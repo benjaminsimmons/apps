@@ -26,5 +26,25 @@ export function askGemini(fetchFn: FetchLike, apiKey: string, prompt: string, mo
 - **http-error**: when the reply has `ok` false, it rejects with an `Error` whose message is `'Gemini error '` followed by the status. Example: `'Gemini error 429'`.
 - **no-answer**: when the reply has no candidates or no text parts, it rejects with an `Error` whose message is `'Gemini gave no answer.'`. Check the reply's shape with `typeof` and `Array.isArray`; do not use `any`.
 
+## Shape
+Read the answer with a small type guard, never with `any`:
+```ts
+function answerText(body: unknown): string {
+  if (typeof body !== 'object' || body === null || !('candidates' in body)) return ''
+  const candidates = body.candidates
+  if (!Array.isArray(candidates) || candidates.length === 0) return ''
+  const first: unknown = candidates[0]
+  if (typeof first !== 'object' || first === null || !('content' in first)) return ''
+  const content: unknown = first.content
+  if (typeof content !== 'object' || content === null || !('parts' in content) || !Array.isArray(content.parts)) return ''
+  let text = ''
+  for (const part of content.parts as unknown[]) {
+    if (typeof part === 'object' && part !== null && 'text' in part && typeof part.text === 'string') text += part.text
+  }
+  return text
+}
+```
+An empty result means "no answer".
+
 ## Out of scope
 Streaming, images, chat history, retries.

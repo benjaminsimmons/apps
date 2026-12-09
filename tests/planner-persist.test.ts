@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest'
+import { browserStore } from '../src/shared/storage.ts'
+import { DATA_FILE, loadData, saveData } from '../src/planner/persist.ts'
+import { emptyData } from '../src/planner/lists.ts'
+import { exportJson, parseJson } from '../src/planner/transfer.ts'
+import { T0, T1, sampleData, sampleTask } from './planner-fixtures.ts'
+
+function mem() {
+  const m = new Map<string, string>()
+  return { m, store: browserStore({ getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }, '') }
+}
+
+describe('planner persist', () => {
+  it('load-empty', async () => {
+    expect(await loadData(mem().store, T1)).toEqual(emptyData(T1))
+  })
+  it('load', async () => {
+    const s = mem()
+    const d = sampleData([sampleTask('a', 'tasks')])
+    s.m.set(DATA_FILE, exportJson(d))
+    expect(await loadData(s.store, T1)).toEqual(d)
+    s.m.set(DATA_FILE, 'junk')
+    await expect(loadData(s.store, T1)).rejects.toThrow('This file is not a Planner backup.')
+  })
+  it('save-new', async () => {
+    const s = mem()
+    const d = sampleData()
+    expect(await saveData(s.store, d)).toBe(d)
+    expect(s.m.get(DATA_FILE)).toBe(exportJson(d))
+  })
+  it('save-merge', async () => {
+    const s = mem()
+    s.m.set(DATA_FILE, exportJson(sampleData([sampleTask('other', 'tasks')])))
+    const merged = await saveData(s.store, sampleData([sampleTask('mine', 'tasks', { updatedAt: T0.toISOString() })]))
+    expect(merged.tasks.map((t: { id: string }) => t.id)).toEqual(['mine', 'other'])
+    expect(parseJson(s.m.get(DATA_FILE) ?? '')).toEqual(merged)
+  })
+  it('save-unreadable', async () => {
+    const s = mem()
+    s.m.set(DATA_FILE, '{broken')
+    const d = sampleData()
+    expect(await saveData(s.store, d)).toBe(d)
+    expect(s.m.get(DATA_FILE)).toBe(exportJson(d))
+  })
+})

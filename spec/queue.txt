@@ -17,3 +17,7 @@ planner-steps.md
 planner-views.md
 planner-focus.md
 planner-ics.md
+planner-transfer.md
+planner-paste.md
+planner-persist.md
+planner-suggest.md
