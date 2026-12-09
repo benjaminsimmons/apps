@@ -4,3 +4,8 @@ storage.md
 folderStore.md
 driveStore.md
 csv.md
+gemini.md
+router.md
+download.md
+askClaude.md
+googleAuth.md
