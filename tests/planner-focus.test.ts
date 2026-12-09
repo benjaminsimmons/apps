@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest'
+import { MAX_GOAL, addArea, addPlan, currentPlan, deleteArea, finishPlan, planProgress, setExtras } from '../src/planner/focus.ts'
+import { T1, sampleData, sampleTask } from './planner-fixtures.ts'
+
+const iso = T1.toISOString()
+const withPlan = () => {
+  const d = addPlan(sampleData([
+    sampleTask('a', 'tasks', { focusId: 'p1' }),
+    sampleTask('b', 'tasks', { focusId: 'p1', done: true }),
+    sampleTask('c', 'tasks', { focusId: 'p1', deleted: true }),
+    sampleTask('d', 'tasks'),
+  ]), 'Spring clean', 'Clear the garage', '2027-03-01', '2027-03-14', 'p1', T1)
+  return d
+}
+
+describe('planner focus', () => {
+  it('extras', () => {
+    expect(setExtras(sampleData(), true).settings.extras).toBe(true)
+  })
+  it('add-area', () => {
+    const d = addArea(sampleData(), ' Home ', 'h', T1)
+    expect(d.areas).toEqual([{ id: 'h', name: 'Home', updatedAt: iso }])
+    expect(() => addArea(d, 'home', 'x', T1)).toThrow('You already have an area called "Home".')
+    expect(() => addArea(d, '', 'x', T1)).toThrow('Give the area a name.')
+  })
+  it('delete-area', () => {
+    const d = addArea(sampleData(), 'Home', 'h', T1)
+    d.lists[1] = { ...d.lists[1], areaId: 'h' }
+    const r = deleteArea(d, 'h', T1)
+    expect(r.areas[0]).toMatchObject({ deleted: true, updatedAt: iso })
+    expect(r.lists[1]).toMatchObject({ areaId: null, updatedAt: iso })
+    expect(deleteArea(d, 'zzz', T1)).toBe(d)
+  })
+  it('add-plan', () => {
+    const d = withPlan()
+    expect(d.plans).toEqual([{ id: 'p1', name: 'Spring clean', goal: 'Clear the garage', start: '2027-03-01', end: '2027-03-14', finished: false, updatedAt: iso }])
+    const s = sampleData()
+    expect(() => addPlan(s, '', 'g', '2027-03-01', '2027-03-02', 'x', T1)).toThrow('Give the Focus plan a name.')
+    expect(() => addPlan(d, 'spring CLEAN', 'g', '2027-03-01', '2027-03-02', 'x', T1)).toThrow('You already have a Focus plan called "Spring clean".')
+    expect(() => addPlan(s, 'P', 'x'.repeat(MAX_GOAL + 1), '2027-03-01', '2027-03-02', 'x', T1)).toThrow('Goals can be at most 300 characters.')
+    expect(() => addPlan(s, 'P', 'g', '', '2027-03-02', 'x', T1)).toThrow('Choose real start and end dates.')
+    expect(() => addPlan(s, 'P', 'g', '2027-03-05', '2027-03-02', 'x', T1)).toThrow('The end date must be on or after the start date.')
+    expect(addPlan(s, 'P', '  g  ', '2027-03-05', '2027-03-05', 'x', T1).plans[0].goal).toBe('g')
+  })
+  it('finish-plan', () => {
+    const r = finishPlan(withPlan(), 'p1', T1)
+    expect(r.plans[0]).toMatchObject({ finished: true, updatedAt: iso })
+    expect(r.tasks.map((t) => t.focusId)).toEqual([null, 'p1', 'p1', null])
+    const d = withPlan()
+    expect(finishPlan(d, 'zzz', T1)).toBe(d)
+  })
+  it('current-plan', () => {
+    const d = addPlan(withPlan(), 'Later', '', '2027-04-01', '2027-04-10', 'p2', T1)
+    expect(currentPlan(d, '2027-03-05')?.id).toBe('p1')
+    expect(currentPlan(finishPlan(d, 'p1', T1), '2027-03-05')?.id).toBe('p2')
+    expect(currentPlan(sampleData(), '2027-03-05')).toBeNull()
+  })
+  it('progress', () => {
+    expect(planProgress(withPlan(), 'p1')).toEqual({ done: 1, total: 2 })
+  })
+  it('never-mutates', () => {
+    const d = withPlan()
+    const copy = structuredClone(d)
+    finishPlan(d, 'p1', T1)
+    addArea(d, 'Work', 'w', T1)
+    expect(d).toEqual(copy)
+  })
+})

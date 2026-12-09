@@ -9,3 +9,11 @@ router.md
 download.md
 askClaude.md
 googleAuth.md
+planner-types.md
+planner-dates.md
+planner-lists.md
+planner-tasks.md
+planner-steps.md
+planner-views.md
+planner-focus.md
+planner-ics.md

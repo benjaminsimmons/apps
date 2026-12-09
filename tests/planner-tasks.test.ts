@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest'
+import { PlannerError } from '../src/planner/lists.ts'
+import { MAX_NOTES, MAX_TITLE, addTask, checkTitle, completeTask, deleteTask, editTask } from '../src/planner/tasks.ts'
+import { T0, T1, sampleData, sampleTask } from './planner-fixtures.ts'
+
+describe('planner tasks', () => {
+  it('check-title', () => {
+    expect(checkTitle('  Buy milk ')).toBe('Buy milk')
+    expect(() => checkTitle(' ')).toThrow(new PlannerError('Write what the task is.'))
+    expect(() => checkTitle('x'.repeat(MAX_TITLE + 1))).toThrow('Tasks can be at most 200 characters.')
+  })
+  it('add-task', () => {
+    const d = addTask(sampleData(), 'shop', ' Buy milk ', 'n1', T1)
+    expect(d.tasks).toEqual([
+      sampleTask('n1', 'shop', { title: 'Buy milk', createdAt: T1.toISOString(), updatedAt: T1.toISOString() }),
+    ])
+    const e = addTask(d, 'tasks', 'Call the dentist', 'n2', T1, { myDay: '2027-03-02', important: true, due: '2027-03-05' })
+    expect(e.tasks[1]).toMatchObject({ id: 'n2', myDay: '2027-03-02', important: true, due: '2027-03-05' })
+    expect(() => addTask(d, 'tasks', 'x', 'n3', T1, { due: '2027-02-30' })).toThrow('Choose a real date for the due date.')
+  })
+  it('add-needs-list', () => {
+    expect(() => addTask(sampleData(), 'gone', 'x', 'n', T1)).toThrow(new PlannerError('That list no longer exists.'))
+    const d = sampleData([sampleTask('a', 'tasks')])
+    d.lists[1] = { ...d.lists[1], deleted: true }
+    expect(() => editTask(d, 'a', { listId: 'shop' }, T1)).toThrow('That list no longer exists.')
+  })
+  it('edit-task', () => {
+    const d = sampleData([sampleTask('a', 'tasks', { due: '2027-03-09', notes: 'old' })])
+    const r = editTask(d, 'a', { notes: 'new' }, T1)
+    expect(r.tasks[0]).toEqual({ ...d.tasks[0], notes: 'new', updatedAt: T1.toISOString() })
+    expect(editTask(d, 'a', { due: null }, T1).tasks[0].due).toBeNull()
+    expect(editTask(d, 'a', { listId: 'shop', important: true }, T1).tasks[0]).toMatchObject({ listId: 'shop', important: true, due: '2027-03-09' })
+    expect(editTask(d, 'zzz', { notes: 'x' }, T1)).toBe(d)
+    const del = sampleData([sampleTask('a', 'tasks', { deleted: true })])
+    expect(editTask(del, 'a', { notes: 'x' }, T1)).toBe(del)
+  })
+  it('edit-checks', () => {
+    const d = sampleData([sampleTask('a', 'tasks')])
+    expect(() => editTask(d, 'a', { title: '' }, T1)).toThrow('Write what the task is.')
+    expect(() => editTask(d, 'a', { due: '2027-13-01' }, T1)).toThrow('Choose a real date for the due date.')
+    expect(() => editTask(d, 'a', { myDay: 'today' }, T1)).toThrow('Choose a real date for the due date.')
+    expect(editTask(d, 'a', { remind: '2027-03-04T09:05' }, T1).tasks[0].remind).toBe('2027-03-04T09:05')
+    for (const bad of ['2027-03-04 09:05', '2027-03-04T24:00', '2027-03-04T09:60', '2027-02-30T09:00', '2027-03-04T9:05'])
+      expect(() => editTask(d, 'a', { remind: bad }, T1)).toThrow('Choose a real date and time for the reminder.')
+    expect(editTask(d, 'a', { remind: null }, T1).tasks[0].remind).toBeNull()
+    expect(() => editTask(d, 'a', { notes: 'x'.repeat(MAX_NOTES + 1) }, T1)).toThrow('Notes can be at most 5,000 characters.')
+  })
+  it('complete', () => {
+    const d = sampleData([sampleTask('a', 'tasks')])
+    const r = completeTask(d, 'a', 'unused', T1)
+    expect(r.tasks).toHaveLength(1)
+    expect(r.tasks[0]).toMatchObject({ done: true, completedAt: T1.toISOString(), updatedAt: T1.toISOString() })
+    expect(completeTask(r, 'a', 'unused', T1).tasks[0]).toMatchObject({ done: false, completedAt: null })
+    expect(completeTask(d, 'zzz', 'x', T1)).toBe(d)
+  })
+  it('complete-repeat', () => {
+    const steps = [{ id: 's1', title: 'Step', done: true }]
+    const d = sampleData([sampleTask('a', 'tasks', { repeat: 'weekly', due: '2027-03-01', remind: '2027-03-01T08:00', steps, myDay: '2027-03-02' })])
+    const r = completeTask(d, 'a', 'b', T1)
+    expect(r.tasks[0].done).toBe(true)
+    expect(r.tasks[1]).toEqual({
+      ...d.tasks[0], id: 'b', done: false, completedAt: null, myDay: null, steps: [{ id: 's1', title: 'Step', done: false }],
+      due: '2027-03-08', remind: '2027-03-08T08:00', createdAt: T1.toISOString(), updatedAt: T1.toISOString(),
+    })
+    const noDue = sampleData([sampleTask('a', 'tasks', { repeat: 'daily' })])
+    expect(completeTask(noDue, 'a', 'b', new Date(2027, 2, 2, 12)).tasks[1].due).toBe('2027-03-03')
+    const undo = completeTask(r, 'a', 'c', T1)
+    expect(undo.tasks).toHaveLength(2)
+  })
+  it('delete-task', () => {
+    const r = deleteTask(sampleData([sampleTask('a', 'tasks')]), 'a', T1)
+    expect(r.tasks[0]).toMatchObject({ deleted: true, updatedAt: T1.toISOString() })
+  })
+  it('never-mutates', () => {
+    const d = sampleData([sampleTask('a', 'tasks', { repeat: 'daily' })])
+    const copy = structuredClone(d)
+    addTask(d, 'tasks', 'x', 'n', T1)
+    editTask(d, 'a', { title: 'y' }, T1)
+    completeTask(d, 'a', 'b', T1)
+    deleteTask(d, 'a', T1)
+    expect(d).toEqual(copy)
+    expect(T0).toBeInstanceOf(Date)
+  })
+})

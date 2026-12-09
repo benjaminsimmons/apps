@@ -22,5 +22,12 @@ export function parseCsv(text: string): string[][]
 - **parse-empty**: `parseCsv('')` gives `[]`; empty cells are empty strings: `parseCsv('a,,c')` gives `[['a', '', 'c']]`.
 - **round-trip**: `parseCsv(toCsv(header, rows))` gives `[header, ...rows]` for any strings.
 
+## Shape
+`parseCsv` walks the text one character at a time with an index `i`, a `row: string[]`, a `cell` string and an `inQuotes` flag:
+- outside quotes, `\r` followed by `\n` is one line ending: end the cell and the row, and step `i` past both characters;
+  a lone `\n` or `\r` is also a line ending;
+- after the loop, push the last cell and row only if the text did not end with a line ending.
+Never split the text on line endings first: quoted cells may hold newlines.
+
 ## Out of scope
 Other separators, type conversion, files larger than memory.

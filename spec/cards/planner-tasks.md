@@ -1,0 +1,50 @@
+# planner tasks.ts
+
+**File:** `src/planner/tasks.ts`
+**Tests:** `tests/planner-tasks.test.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/lists.ts`, `src/planner/dates.ts`
+
+## Purpose
+Every change a user can make to a task, as pure functions that return new data. Deleting marks the task
+`deleted: true` rather than removing it, so the deletion reaches the user's other devices.
+
+## Interface
+```ts
+import type { DateString, PlannerData, Priority, Repeat } from './types.ts'
+
+export const MAX_TITLE = 200
+export const MAX_NOTES = 5000
+
+export interface TaskChanges {
+  title?: string
+  listId?: string
+  due?: DateString | null
+  remind?: string | null
+  repeat?: Repeat
+  notes?: string
+  important?: boolean
+  priority?: Priority
+  focusId?: string | null
+  myDay?: DateString | null
+}
+
+export function checkTitle(title: string): string
+export function addTask(data: PlannerData, listId: string, title: string, id: string, now: Date, extra?: TaskChanges): PlannerData
+export function editTask(data: PlannerData, taskId: string, changes: TaskChanges, now: Date): PlannerData
+export function completeTask(data: PlannerData, taskId: string, newId: string, now: Date): PlannerData
+export function deleteTask(data: PlannerData, taskId: string, now: Date): PlannerData
+```
+
+## Rules
+- **check-title**: `checkTitle` returns the trimmed title. Blank throws `PlannerError('Write what the task is.')` (from `lists.ts`); longer than `MAX_TITLE` throws `PlannerError('Tasks can be at most 200 characters.')`.
+- **add-task**: `addTask` appends a task to `data.tasks` with: `id`, `listId`, the checked title, `done: false`, `important: false`, `myDay: null`, `due: null`, `remind: null`, `repeat: 'none'`, `notes: ''`, `steps: []`, `priority: ''`, `focusId: null`, `createdAt` and `updatedAt` both `now.toISOString()`, `completedAt: null`; then the fields in `extra`, checked as `editTask` checks them.
+- **add-needs-list**: adding to, or moving a task to, a list id that is missing or deleted throws `PlannerError('That list no longer exists.')`.
+- **edit-task**: `editTask` changes only the fields present in `changes` and sets `updatedAt` to `now.toISOString()`. `{ due: null }` removes the due date; leaving `due` out keeps it. A task id that is missing or deleted returns the same data object (`===`).
+- **edit-checks**: a title is checked with `checkTitle`. A due date or My Day date that is not null must pass `isValidDate`, or throws `PlannerError('Choose a real date for the due date.')`. A reminder that is not null must be exactly `YYYY-MM-DDTHH:MM` with a real date (`isValidDate` on the first 10 characters), hours 00 to 23 and minutes 00 to 59, or throws `PlannerError('Choose a real date and time for the reminder.')`. Notes longer than `MAX_NOTES` throw `PlannerError('Notes can be at most 5,000 characters.')`. Checks run in the order of the fields in `TaskChanges`.
+- **complete**: `completeTask` on a task that is not done sets `done: true` and `completedAt: now.toISOString()`. On a done task it sets `done: false` and `completedAt: null`. Either way `updatedAt` becomes `now.toISOString()`. A missing or deleted id returns the same data object.
+- **complete-repeat**: completing (not un-completing) a task whose `repeat` is not `'none'` also appends a new task: a copy of it with `id: newId`, `done: false`, `completedAt: null`, `myDay: null`, every step with `done: false`, `createdAt` and `updatedAt` `now.toISOString()`, and `due` set to `nextDate(task.due ?? todayString(now), task.repeat)`. When the task had a reminder, the new reminder is `nextDate` of the reminder's date (its first 10 characters, same repeat) followed by the same time. `newId` is not used otherwise.
+- **delete-task**: sets `deleted: true` and `updatedAt`.
+- **never-mutates**: no function changes its input.
+
+## Out of scope
+Steps (another file), lists, sorting.

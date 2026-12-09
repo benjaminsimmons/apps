@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest'
+import {
+  importantTasks, listTasks, liveLists, myDayTasks, openCount, overdueTasks, plannedTasks, searchTasks, splitDone,
+} from '../src/planner/views.ts'
+import { sampleData, sampleTask } from './planner-fixtures.ts'
+
+const ids = (ts: { id: string }[]) => ts.map((t) => t.id)
+const data = () => {
+  const d = sampleData([
+    sampleTask('a', 'tasks', { myDay: '2027-03-02', due: '2027-03-09', important: true }),
+    sampleTask('b', 'shop', { myDay: '2027-03-01', due: '2027-03-01', notes: 'Full cream MILK' }),
+    sampleTask('c', 'tasks', { done: true, completedAt: '2027-03-02T10:00:00.000Z', myDay: '2027-03-02', important: true, due: '2027-03-01' }),
+    sampleTask('d', 'tasks', { deleted: true, myDay: '2027-03-02', important: true, due: '2027-03-01' }),
+    sampleTask('e', 'old', { due: '2027-02-01', important: true }),
+    sampleTask('f', 'tasks', { due: '2027-03-01', title: 'Buy milk' }),
+    sampleTask('g', 'tasks', { done: true, completedAt: '2027-03-03T10:00:00.000Z' }),
+  ])
+  d.lists.push({ id: 'old', name: 'Old', areaId: null, updatedAt: '2027-01-01T00:00:00.000Z', deleted: true })
+  return d
+}
+
+describe('planner views', () => {
+  it('live-lists', () => {
+    expect(ids(liveLists(data()))).toEqual(['tasks', 'shop'])
+  })
+  it('list-tasks', () => {
+    expect(ids(listTasks(data(), 'tasks'))).toEqual(['a', 'c', 'f', 'g'])
+    expect(listTasks(data(), 'old')).toEqual([])
+  })
+  it('my-day', () => {
+    expect(ids(myDayTasks(data(), '2027-03-02'))).toEqual(['a', 'c'])
+  })
+  it('important', () => {
+    expect(ids(importantTasks(data()))).toEqual(['a'])
+  })
+  it('planned', () => {
+    expect(ids(plannedTasks(data()))).toEqual(['b', 'f', 'a'])
+  })
+  it('search', () => {
+    expect(ids(searchTasks(data(), '  milk '))).toEqual(['b', 'f'])
+    expect(searchTasks(data(), '   ')).toEqual([])
+  })
+  it('split-done', () => {
+    const s = splitDone(listTasks(data(), 'tasks'))
+    expect(ids(s.open)).toEqual(['a', 'f'])
+    expect(ids(s.done)).toEqual(['g', 'c'])
+  })
+  it('open-count', () => {
+    expect(openCount(listTasks(data(), 'tasks'))).toBe(2)
+  })
+  it('overdue', () => {
+    expect(ids(overdueTasks(data(), '2027-03-02'))).toEqual(['b', 'f'])
+  })
+})
