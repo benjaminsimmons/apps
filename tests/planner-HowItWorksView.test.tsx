@@ -1,0 +1,29 @@
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { HOW_SECTIONS, HowItWorksView } from '../src/planner/HowItWorksView.tsx'
+
+describe('HowItWorksView', () => {
+  it('heading', () => {
+    render(<HowItWorksView />)
+    expect(screen.getByRole('heading', { level: 1, name: 'How Planner works' }).id).toBe('view-title')
+  })
+  it('sections', () => {
+    expect(HOW_SECTIONS).toEqual([
+      'Where your tasks are kept', 'What needs the internet', 'Who can see your tasks', 'Keeping a phone and a computer in step',
+      'Reminders', 'The AI helper', 'Working with Claude',
+    ])
+    render(<HowItWorksView />)
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(HOW_SECTIONS)
+  })
+  it('content', () => {
+    const { container } = render(<HowItWorksView />)
+    const text = container.textContent ?? ''
+    for (const phrase of ['Google Drive', 'Settings', 'offline', 'most recent', 'calendar', 'Gemini', 'Suggest steps with Gemini', 'Claude'])
+      expect(text).toContain(phrase)
+  })
+  it('plain-words', () => {
+    const { container } = render(<HowItWorksView />)
+    for (const word of ['JSON', 'API', 'OAuth', 'localStorage', 'PWA']) expect(container.textContent ?? '').not.toContain(word)
+  })
+})

@@ -1,0 +1,33 @@
+# home Launcher.tsx
+
+**File:** `src/home/Launcher.tsx`
+**Tests:** `tests/home-Launcher.test.tsx`
+**Depends on:** none
+
+## Purpose
+The home page: what these apps are, the list of apps (Planner for now), and how they work, in plain words.
+
+## Interface
+```ts
+import type { JSX } from 'react'
+
+export interface AppInfo {
+  name: string
+  description: string
+  href: string
+}
+
+export const APPS: AppInfo[]
+
+export function Launcher(): JSX.Element
+```
+
+## Rules
+- **apps**: `APPS` is one app: name `Planner`, description `To-do lists, My Day, reminders and repeating tasks. Simple enough for everyday jobs; switch on extras for bigger plans.`, href `'#/planner/my-day'`.
+- **heading**: a `<main id="main" className="page">` with `<h1>` reading `Apps` and a `<p>` reading `Free apps that run in your browser and keep your data where you choose. No account, no adverts, and they work offline.`
+- **cards**: a `<ul className="app-cards">` with one `<li>` per app: an `<h2>` with a link (text the app's name, `href` its href) and a `<p>` with its description.
+- **how**: `<h2>` reading `How these apps work`, then a `<ul>` with exactly these three items: `Your data stays on this device, in a folder you pick, or in your own Google Drive.`, `Add an app to your home screen to use it like any other app, even offline.`, `AI features are optional and use your own Google Gemini key.`
+- **footer**: a `<footer>` with a link `Privacy` (`href` `'#/privacy'`).
+
+## Out of scope
+App icons, search.

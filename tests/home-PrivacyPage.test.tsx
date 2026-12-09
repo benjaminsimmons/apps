@@ -1,0 +1,25 @@
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { PrivacyPage } from '../src/home/PrivacyPage.tsx'
+
+describe('PrivacyPage', () => {
+  it('heading', () => {
+    const { container } = render(<PrivacyPage />)
+    expect(container.querySelector('main#main.page')).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Privacy' }).id).toBe('view-title')
+    expect(screen.getByRole('link', { name: 'Back to all apps' }).getAttribute('href')).toBe('#/')
+  })
+  it('sections', () => {
+    const { container } = render(<PrivacyPage />)
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'What we collect', 'Where your data is', 'Google', 'Claude', 'Removing your data',
+    ])
+    const text = container.textContent ?? ''
+    for (const phrase of ['no accounts', 'Google Drive', 'Anthropic']) expect(text).toContain(phrase)
+  })
+  it('no-trackers', () => {
+    const { container } = render(<PrivacyPage />)
+    expect(container.querySelectorAll('img, script, iframe')).toHaveLength(0)
+  })
+})

@@ -37,3 +37,7 @@ planner-AreasEditor.md
 planner-FocusView.md
 planner-SummaryView.md
 planner-ForAiView.md
+planner-GuideView.md
+planner-HowItWorksView.md
+home-PrivacyPage.md
+home-Launcher.md

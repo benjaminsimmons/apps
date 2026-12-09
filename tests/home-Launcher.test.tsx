@@ -1,0 +1,41 @@
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { APPS, Launcher } from '../src/home/Launcher.tsx'
+
+describe('Launcher', () => {
+  it('apps', () => {
+    expect(APPS).toEqual([{
+      name: 'Planner',
+      description: 'To-do lists, My Day, reminders and repeating tasks. Simple enough for everyday jobs; switch on extras for bigger plans.',
+      href: '#/planner/my-day',
+    }])
+  })
+  it('heading', () => {
+    const { container } = render(<Launcher />)
+    expect(container.querySelector('main#main.page')).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Apps' })).toBeTruthy()
+    expect(screen.getByText(/^Free apps that run in your browser/)).toBeTruthy()
+  })
+  it('cards', () => {
+    const { container } = render(<Launcher />)
+    expect(container.querySelectorAll('ul.app-cards li')).toHaveLength(1)
+    expect(screen.getByRole('link', { name: 'Planner' }).getAttribute('href')).toBe('#/planner/my-day')
+    expect(screen.getByText(APPS[0].description)).toBeTruthy()
+  })
+  it('how', () => {
+    render(<Launcher />)
+    const h = screen.getByRole('heading', { level: 2, name: 'How these apps work' })
+    const items = Array.from(h.nextElementSibling?.querySelectorAll('li') ?? []).map((li) => li.textContent)
+    expect(items).toEqual([
+      'Your data stays on this device, in a folder you pick, or in your own Google Drive.',
+      'Add an app to your home screen to use it like any other app, even offline.',
+      'AI features are optional and use your own Google Gemini key.',
+    ])
+  })
+  it('footer', () => {
+    const { container } = render(<Launcher />)
+    expect(container.querySelector('footer a')?.getAttribute('href')).toBe('#/privacy')
+    expect(screen.getByRole('link', { name: 'Privacy' })).toBeTruthy()
+  })
+})
