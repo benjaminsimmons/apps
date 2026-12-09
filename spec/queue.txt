@@ -30,3 +30,5 @@ planner-Sidebar.md
 planner-StepsEditor.md
 planner-DetailPanel.md
 planner-ListTools.md
+planner-PasteImport.md
+planner-TransferView.md

@@ -1,0 +1,41 @@
+# planner TransferView.tsx
+
+**File:** `src/planner/TransferView.tsx`
+**Tests:** `tests/planner-TransferView.test.tsx`
+**Depends on:** `src/planner/paste.ts`, `src/planner/PasteImport.tsx`, `src/shared/askClaude.ts`
+
+## Purpose
+The "Import and export" page: download a backup or a spreadsheet, restore or merge a backup, paste tasks in,
+and "Ask Claude" links that hand Claude a ready-made request for jobs this app cannot do itself, such as reading
+Microsoft To Do or the person's email.
+
+## Interface
+```ts
+import type { JSX } from 'react'
+import type { PasteRow } from './paste.ts'
+
+export interface TransferViewProps {
+  appUrl: string
+  defaultList: string
+  onExportJson: () => void
+  onExportCsv: () => void
+  onRestore: (backupText: string) => void
+  onImport: (rows: PasteRow[]) => boolean
+}
+
+export const TODO_TASK: string
+export const EMAIL_TASK: string
+
+export function TransferView(props: TransferViewProps): JSX.Element
+```
+
+## Rules
+- **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Import and export`.
+- **backup**: `<h2>` reading `Back up`, a `<p>` reading `Download a copy of all your lists and tasks. Keep it somewhere safe: you can restore it, or merge it with Planner on another device.`, and two `type="button"` buttons: `Download backup` (calls `onExportJson`) and `Download spreadsheet (CSV)` (calls `onExportCsv`).
+- **restore**: `<h2>` reading `Restore or merge a backup`, a `<p>` reading `Tasks in the backup are merged with the ones here. Where both have the same task, the one changed most recently is kept.`, a visible `<label htmlFor="restore-file">` reading `Choose a backup file` and `<input id="restore-file" type="file" accept=".json,application/json">`. Choosing a file reads it with `file.text()` and calls `onRestore` with the text.
+- **paste**: then `<PasteImport defaultList={defaultList} onImport={onImport} />`.
+- **ask-claude**: `<h2>` reading `Ask Claude to bring tasks in`, a `<p>` reading `Claude can read places this app cannot, such as Microsoft To Do or your email, and paste what it finds into the box above. Use Claude with Claude in Chrome turned on.`, and a `<ul className="ask-claude">` of two links, each with `target="_blank"` and `rel="noreferrer"`: `Ask Claude to import from Microsoft To Do` with `href` `claudeUrl(importPrompt(TODO_TASK, appUrl + '#/planner/transfer', appUrl + '#/planner/for-ai'))`, and `Ask Claude to find tasks in my email` with the same but `EMAIL_TASK`.
+- **task-texts**: `TODO_TASK` is `'Open Microsoft To Do at https://to-do.office.com and list every task in each of my lists, with its list name, due date, notes, whether it is important and whether it is done.'` and `EMAIL_TASK` is `'Search my email from the last two weeks for things I need to do, such as bills, appointments and replies I promised, and list each one as a task, with its due date where there is one.'`
+
+## Out of scope
+Making the files (the parent does that), checking the backup (the actions do that).
