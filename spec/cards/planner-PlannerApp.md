@@ -1,0 +1,116 @@
+# planner PlannerApp.tsx
+
+**File:** `src/planner/PlannerApp.tsx`
+**Tests:** `tests/planner-PlannerApp.test.tsx`
+**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/driveStore.ts`, `src/shared/gemini.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/shared/records.ts`, `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/views.ts`, `src/planner/transfer.ts`, `src/planner/ics.ts`, `src/planner/suggest.ts`, `src/planner/Sidebar.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/DetailPanel.tsx`, `src/planner/StepsEditor.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsView.tsx`, `src/planner/AreasEditor.tsx`, `src/planner/SummaryView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`
+
+## Purpose
+The Planner app: the sidebar, the page named in the web address, messages, and the task details panel.
+It joins the other Planner files together; it holds no rules of its own.
+
+## Interface
+```ts
+import type { JSX } from 'react'
+import type { TextStore } from '../shared/storage.ts'
+import type { Route } from '../shared/router.ts'
+import type { FetchLike } from '../shared/driveStore.ts'
+
+export interface PlannerAppProps {
+  store: TextStore
+  route: Route
+  appUrl: string
+  canUseFolder: boolean
+  onUseBrowser: () => void
+  onUseFolder: () => void
+  onUseDrive: () => void
+  geminiKey: string
+  onGeminiKey: (key: string) => void
+  go: (hash: string) => void
+  fetchFn: FetchLike
+}
+
+export function PlannerApp(props: PlannerAppProps): JSX.Element
+```
+
+## Rules
+- **layout**: a `<div className="planner">` holding the `Sidebar`, then `<main id="main" className="planner-main">`, then the details panel when a task is open.
+- **loading**: until `api.loaded` is true, `main` shows only `<p role="status">` reading `Loading your tasks…`.
+- **pages**: the page is `route.view`, or `my-day` when it is empty or unknown. `my-day`, `important`, `planned` and `list` use `TaskView`; the others use the view of that name. Titles, subtitles and empty texts are exactly as in the Shape.
+- **missing-list**: a `list` page whose id is not a live list shows `<h1 id="view-title">` reading `List not found` and a `<p>` reading `This list no longer exists.`
+- **messages**: when `api.message` is not empty, `main` starts with `<p role="alert" className="message">` showing it and a `type="button"` button `Dismiss` that calls `api.clearMessage()`. When `api.saveState` is `'failed'`, a `<p role="alert" className="message">` reading `Your last change could not be saved. Check where your tasks are saved in Settings.` A `note` (from Gemini) shows in `<p role="status">`.
+- **open-task**: opening a task calls `go(routeHash({ app: 'planner', view, id: route.id, params: { task: taskId } }))`. The open task is the live task whose id is `route.params.task`; closing calls `go` with the same route and no params.
+- **downloads**: `Download backup` saves `exportJson(data)` as `'planner-backup-' + today + '.json'` (`application/json`); `Download spreadsheet (CSV)` saves `exportCsv(data)` as `'planner-tasks-' + today + '.csv'` (`text/csv`); `Download reminder` saves `reminderIcs(task, new Date())` as `'planner-reminder.ics'` (`text/calendar`). All use `downloadText(document, …)`.
+- **suggest**: when `geminiKey` is not empty, `StepsEditor` gets `onSuggest`, which asks `askGemini(fetchFn, geminiKey, stepsPrompt(task))`, then adds `parseSteps(answer)` with `actions.addSteps`; on failure the error's message becomes the `note`. When the key is empty, `onSuggest` is null.
+
+## Shape
+```tsx
+export function PlannerApp(props: PlannerAppProps): JSX.Element {
+  const { store, route, go } = props
+  const api = usePlanner(store)
+  const { data, today } = api
+  const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
+  const [note, setNote] = useState('')
+  const [suggesting, setSuggesting] = useState(false)
+  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai']
+  const view = known.includes(route.view) ? route.view : 'my-day'
+  const lists = liveLists(data)
+  const list = view === 'list' ? lists.find((l) => l.id === route.id) ?? null : null
+  const taskId = route.params.task ?? null
+  const task = live(data.tasks).find((t) => t.id === taskId) ?? null
+  const current = view === 'list' ? 'list:' + (route.id ?? '') : view
+  const open = (id: string) => go(routeHash({ app: 'planner', view, id: route.id, params: { task: id } }))
+  const close = () => go(routeHash({ app: 'planner', view, id: route.id }))
+  const rowHandlers = { onToggle: (id: string) => { actions.toggle(id) }, onImportant: (id: string) => { actions.important(id) }, onOpen: open }
+  const taskView = (title: string, subtitle: string, tasks: Task[], showList: boolean, emptyText: string,
+    onAdd: ((t: string) => boolean) | null, tools?: JSX.Element) => (
+    <TaskView title={title} subtitle={subtitle} tasks={tasks} lists={lists} showList={showList} today={today}
+      selectedId={taskId} emptyText={emptyText} onAdd={onAdd} tools={tools} {...rowHandlers} />
+  )
+
+  let content: JSX.Element
+  if (view === 'important') content = taskView('Important', '', importantTasks(data), true, 'Tasks you star appear here.', (t) => actions.addTask('important', null, t))
+  else if (view === 'planned') content = taskView('Planned', 'Tasks with a due date, soonest first.', plannedTasks(data), true, 'Tasks with a due date appear here.', (t) => actions.addTask('planned', null, t))
+  else if (view === 'list') content = list === null
+    ? <section aria-labelledby="view-title"><h1 id="view-title">List not found</h1><p>This list no longer exists.</p></section>
+    : taskView(list.name, '', listTasks(data, list.id), false, 'No tasks in this list yet.', (t) => actions.addTask('list', list.id, t),
+        <ListTools key={list.id} list={list} onRename={(n) => actions.renameList(list.id, n)}
+          onDelete={() => { if (actions.deleteList(list.id)) go(routeHash({ app: 'planner', view: 'my-day' })) }} />)
+  else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} {...rowHandlers} />
+  else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={...} onExportCsv={...} onRestore={(text) => { actions.restore(text) }} onImport={actions.importRows} />
+  else if (view === 'summary') content = <SummaryView data={data} today={today} />
+  else if (view === 'settings') content = <SettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
+      onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} extras={data.settings.extras} onExtras={(on) => { actions.extras(on) }}
+      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey}>
+      <AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={(id) => { actions.deleteArea(id) }} onListArea={(l, a) => { actions.listArea(l, a) }} />
+    </SettingsView>
+  else if (view === 'guide') content = <GuideView />
+  else if (view === 'how-it-works') content = <HowItWorksView />
+  else if (view === 'for-ai') content = <ForAiView appUrl={props.appUrl} />
+  else content = taskView('My Day', 'Tasks you picked for today.', myDayTasks(data, today), true,
+    'Nothing here yet. Add a task, or open a task and choose Add to My Day.', (t) => actions.addTask('my-day', null, t))
+
+  return (
+    <div className="planner">
+      <Sidebar data={data} today={today} current={current} onAddList={actions.addList} />
+      <main id="main" className="planner-main">
+        {api.message !== '' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
+        {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your tasks are saved in Settings.</p>}
+        {note !== '' && <p role="status">{note}</p>}
+        {api.loaded ? content : <p role="status">Loading your tasks…</p>}
+      </main>
+      {task !== null && (
+        <DetailPanel key={task.id} task={task} lists={lists} plans={data.plans} extras={data.settings.extras} today={today}
+          onSave={(c) => actions.save(task.id, c)} onMyDay={() => { actions.myDay(task.id) }}
+          onDelete={() => { if (actions.remove(task.id)) close() }} onClose={close} onReminderFile={...}>
+          <StepsEditor task={task} onAdd={(t) => actions.addStep(task.id, t)} onToggle={(s) => { actions.toggleStep(task.id, s) }}
+            onDelete={(s) => { actions.deleteStep(task.id, s) }} onSuggest={props.geminiKey === '' ? null : () => suggest(task)} suggesting={suggesting} />
+        </DetailPanel>
+      )}
+    </div>
+  )
+}
+```
+When loading is not finished, the main area shows only the loading line (messages above it may still show).
+
+## Out of scope
+Choosing the storage (the parent does that), other apps.

@@ -41,3 +41,7 @@ planner-GuideView.md
 planner-HowItWorksView.md
 home-PrivacyPage.md
 home-Launcher.md
+planner-PlannerApp.md
+App.md
+styles.md
+main.md

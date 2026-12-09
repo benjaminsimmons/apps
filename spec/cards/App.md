@@ -1,0 +1,33 @@
+# App.tsx
+
+**File:** `src/App.tsx`
+**Tests:** `tests/App.test.tsx`
+**Depends on:** `src/shared/router.ts`, `src/shared/storage.ts`, `src/shared/folderStore.ts`, `src/shared/driveStore.ts`, `src/shared/googleAuth.ts`, `src/planner/PlannerApp.tsx`, `src/home/Launcher.tsx`, `src/home/PrivacyPage.tsx`
+
+## Purpose
+The shell for every app: reads the web address after `#`, shows the home page, an app, or the privacy page,
+and holds the choices shared by all apps: where data is saved and the optional Gemini key.
+
+## Interface
+```ts
+import type { JSX } from 'react'
+
+export const GEMINI_KEY = 'apps:gemini-key'
+/** The Google sign-in client for Google Drive. Empty until the owner sets one up. */
+export const GOOGLE_CLIENT_ID = ''
+export const DRIVE_NOT_READY = 'Google Drive is not ready yet: it needs a one-time setup by the people who run these apps. Until then, keep your tasks in this browser or in a folder.'
+
+export function App(): JSX.Element
+```
+
+## Rules
+- **route**: the address is read with `useSyncExternalStore`, using a module-level `subscribe` function that listens for `hashchange` on `window`, and `() => window.location.hash`; the route is `parseHash(hash)`.
+- **pages**: route app `planner` shows `PlannerApp`; `privacy` shows `PrivacyPage`; anything else shows `Launcher`.
+- **title**: an effect sets `document.title` to `Planner` for the Planner, `Privacy` for the privacy page, and `Apps` otherwise.
+- **store**: the store starts as `browserStore(window.localStorage)`. `onUseBrowser` sets a new `browserStore(window.localStorage)`. `onUseFolder` calls `showDirectoryPicker({ mode: 'readwrite' })` on `window` (typed as `window as unknown as { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }`) and, when it resolves, sets `folderStore(handle)`; a cancelled pick changes nothing. `canUseFolder` is `canPickFolder(window)`.
+- **drive**: `onUseDrive` shows `DRIVE_NOT_READY` in a `<p role="status" className="notice">` at the top of the page when `GOOGLE_CLIENT_ID` is empty or `window.google` is missing. Otherwise it sets `driveStore(fetchFn, googleTokenGetter(window.google, GOOGLE_CLIENT_ID, DRIVE_SCOPE, () => Date.now()))`.
+- **gemini-key**: the key starts as `window.localStorage.getItem(GEMINI_KEY) ?? ''`. `onGeminiKey(key)` stores it under `GEMINI_KEY`, or removes that item when `key` is `''`, and updates the state.
+- **props**: `PlannerApp` also gets `appUrl` `window.location.origin + window.location.pathname`, `go` that sets `window.location.hash`, and `fetchFn` `window.fetch.bind(window)`.
+
+## Out of scope
+Other apps, service worker registration (the build adds it).

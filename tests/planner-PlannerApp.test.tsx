@@ -1,0 +1,108 @@
+// @vitest-environment jsdom
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import type { TextStore } from '../src/shared/storage.ts'
+import type { FetchLike } from '../src/shared/driveStore.ts'
+import { parseHash } from '../src/shared/router.ts'
+import { DATA_FILE } from '../src/planner/persist.ts'
+import { exportJson } from '../src/planner/transfer.ts'
+import { PlannerApp, type PlannerAppProps } from '../src/planner/PlannerApp.tsx'
+import { sampleData, sampleTask } from './planner-fixtures.ts'
+
+function memStore(text: string | null): TextStore & { files: Map<string, string> } {
+  const files = new Map<string, string>()
+  if (text !== null) files.set(DATA_FILE, text)
+  return { kind: 'browser', label: 'This browser', files, read: async (n: string) => files.get(n) ?? null, write: async (n: string, t: string) => void files.set(n, t) }
+}
+const noFetch: FetchLike = async () => { throw new Error('no network in tests') }
+const props = (hash: string, extra: Partial<PlannerAppProps> = {}): PlannerAppProps => ({
+  store: memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk' })]))), route: parseHash(hash), appUrl: 'https://example.test/',
+  canUseFolder: false, onUseBrowser: vi.fn(), onUseFolder: vi.fn(), onUseDrive: vi.fn(), geminiKey: '', onGeminiKey: vi.fn(), go: vi.fn(), fetchFn: noFetch, ...extra,
+})
+const loaded = () => waitFor(() => expect(screen.queryByText('Loading your tasks…')).toBeNull())
+
+describe('PlannerApp', () => {
+  it('layout', async () => {
+    const { container } = render(<PlannerApp {...props('#/planner/my-day')} />)
+    expect(container.querySelector('div.planner > nav.sidebar')).toBeTruthy()
+    expect(container.querySelector('div.planner > main#main.planner-main')).toBeTruthy()
+    await loaded()
+  })
+  it('loading', async () => {
+    render(<PlannerApp {...props('#/planner/my-day')} />)
+    expect(screen.getByRole('status').textContent).toBe('Loading your tasks…')
+    await loaded()
+  })
+  it('pages', async () => {
+    const { unmount } = render(<PlannerApp {...props('#/planner/my-day')} />)
+    await loaded()
+    expect(screen.getByRole('heading', { level: 1, name: 'My Day' })).toBeTruthy()
+    await userEvent.type(screen.getByLabelText('Add a task'), 'Walk the dog{Enter}')
+    expect(within(screen.getByRole('list', { name: 'Tasks to do' })).getByRole('button', { name: 'Walk the dog' })).toBeTruthy()
+    unmount()
+    for (const [hash, title] of [['#/planner/list/shop', 'Shopping'], ['#/planner/important', 'Important'], ['#/planner/planned', 'Planned'],
+      ['#/planner/settings', 'Settings'], ['#/planner/transfer', 'Import and export'], ['#/planner/summary', 'Summary'], ['#/planner/guide', 'Planner user guide'],
+      ['#/planner/how-it-works', 'How Planner works'], ['#/planner/for-ai', 'Planner: notes for AI assistants'], ['#/planner/nonsense', 'My Day']]) {
+      const r = render(<PlannerApp {...props(hash)} />)
+      await loaded()
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(title)
+      r.unmount()
+    }
+  })
+  it('missing-list', async () => {
+    render(<PlannerApp {...props('#/planner/list/gone')} />)
+    await loaded()
+    expect(screen.getByRole('heading', { level: 1, name: 'List not found' })).toBeTruthy()
+    expect(screen.getByText('This list no longer exists.')).toBeTruthy()
+  })
+  it('messages', async () => {
+    render(<PlannerApp {...props('#/planner/my-day')} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Add list' }))
+    expect(screen.getByRole('alert').textContent).toContain('Give the list a name.')
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+  it('open-task', async () => {
+    const go = vi.fn()
+    const { unmount } = render(<PlannerApp {...props('#/planner/list/shop', { go })} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Buy milk' }))
+    expect(go).toHaveBeenCalledWith('#/planner/list/shop?task=a')
+    unmount()
+    render(<PlannerApp {...props('#/planner/list/shop?task=a', { go })} />)
+    await loaded()
+    expect(screen.getByRole('heading', { level: 2, name: 'Task details' })).toBeTruthy()
+    expect((screen.getByLabelText('Title') as HTMLInputElement).value).toBe('Buy milk')
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(go).toHaveBeenLastCalledWith('#/planner/list/shop')
+  })
+  it('downloads', async () => {
+    const blobs: Blob[] = []
+    Object.assign(URL, { createObjectURL: (b: Blob) => { blobs.push(b); return 'blob:x' }, revokeObjectURL: () => undefined })
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined)
+    render(<PlannerApp {...props('#/planner/transfer')} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Download backup' }))
+    expect(blobs[0].type).toBe('application/json')
+    expect(JSON.parse(await blobs[0].text()).tasks[0].title).toBe('Buy milk')
+    await userEvent.click(screen.getByRole('button', { name: 'Download spreadsheet (CSV)' }))
+    expect(blobs[1].type).toBe('text/csv')
+    click.mockRestore()
+  })
+  it('suggest', async () => {
+    const { unmount } = render(<PlannerApp {...props('#/planner/list/shop?task=a')} />)
+    await loaded()
+    expect(screen.queryByRole('button', { name: 'Suggest steps with Gemini' })).toBeNull()
+    unmount()
+    const fetchFn: FetchLike = async () => ({
+      ok: true, status: 200, text: async () => '', json: async () => ({ candidates: [{ content: { parts: [{ text: '1. Check fridge\n2. Go to shop' }] } }] }),
+    })
+    render(<PlannerApp {...props('#/planner/list/shop?task=a', { geminiKey: 'test-key', fetchFn })} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Suggest steps with Gemini' }))
+    await waitFor(() => expect(screen.getByLabelText('Check fridge')).toBeTruthy())
+    expect(screen.getByLabelText('Go to shop')).toBeTruthy()
+  })
+})
