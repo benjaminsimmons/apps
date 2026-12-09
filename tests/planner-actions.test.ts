@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest'
+import { PlannerError } from '../src/planner/lists.ts'
+import { plannerActions } from '../src/planner/actions.ts'
+import { exportJson } from '../src/planner/transfer.ts'
+import type { PlannerData } from '../src/planner/types.ts'
+import type { Change } from '../src/planner/usePlanner.ts'
+import { sampleData, sampleTask } from './planner-fixtures.ts'
+
+const NOW = new Date(2027, 2, 2, 9, 30)
+function harness(start: PlannerData) {
+  const h = { data: start, calls: 0, message: '' }
+  let n = 0
+  const run = (change: Change): boolean => {
+    h.calls += 1
+    try {
+      h.data = change(h.data, NOW)
+      return true
+    } catch (e) {
+      if (e instanceof PlannerError) {
+        h.message = e.message
+        return false
+      }
+      throw e
+    }
+  }
+  return { h, a: plannerActions(run, () => `id${++n}`) }
+}
+
+describe('planner actions', () => {
+  it('one-run', () => {
+    const { h, a } = harness(sampleData())
+    expect(a.addTask('list', 'shop', 'Milk')).toBe(true)
+    expect(h.calls).toBe(1)
+    expect(a.addList('')).toBe(false)
+    expect(h.calls).toBe(2)
+    expect(h.message).toBe('Give the list a name.')
+  })
+  it('add-task', () => {
+    const { h, a } = harness(sampleData())
+    a.addTask('list', 'shop', 'Milk')
+    a.addTask('my-day', null, 'Run')
+    a.addTask('important', null, 'Tax')
+    a.addTask('planned', null, 'Bins')
+    a.addTask('list', null, 'Loose')
+    expect(h.data.tasks.map((t) => [t.title, t.listId, t.myDay, t.important, t.due])).toEqual([
+      ['Milk', 'shop', null, false, null],
+      ['Run', 'tasks', '2027-03-02', false, null],
+      ['Tax', 'tasks', null, true, null],
+      ['Bins', 'tasks', null, false, '2027-03-02'],
+      ['Loose', 'tasks', null, false, null],
+    ])
+  })
+  it('task-actions', () => {
+    const { h, a } = harness(sampleData([sampleTask('t', 'tasks', { repeat: 'daily' })]))
+    a.important('t')
+    expect(h.data.tasks[0].important).toBe(true)
+    a.important('t')
+    expect(h.data.tasks[0].important).toBe(false)
+    a.myDay('t')
+    expect(h.data.tasks[0].myDay).toBe('2027-03-02')
+    a.myDay('t')
+    expect(h.data.tasks[0].myDay).toBeNull()
+    expect(a.save('t', { notes: 'hello' })).toBe(true)
+    expect(h.data.tasks[0].notes).toBe('hello')
+    a.toggle('t')
+    expect(h.data.tasks[0].done).toBe(true)
+    expect(h.data.tasks[1].id).toBe('id1')
+    a.remove('t')
+    expect(h.data.tasks[0].deleted).toBe(true)
+    const before = h.data
+    expect(a.important('missing')).toBe(true)
+    expect(h.data).toBe(before)
+  })
+  it('step-actions', () => {
+    const { h, a } = harness(sampleData([sampleTask('t', 'tasks')]))
+    a.addSteps('t', ['Pack', 'Go'])
+    expect(h.calls).toBe(1)
+    expect(h.data.tasks[0].steps.map((s) => s.title)).toEqual(['Pack', 'Go'])
+    a.addStep('t', 'Return')
+    a.toggleStep('t', 'id1')
+    expect(h.data.tasks[0].steps[0].done).toBe(true)
+    a.deleteStep('t', 'id2')
+    expect(h.data.tasks[0].steps.map((s) => s.title)).toEqual(['Pack', 'Return'])
+  })
+  it('list-actions', () => {
+    const { h, a } = harness(sampleData())
+    a.addList('Home')
+    expect(h.data.lists[2]).toMatchObject({ id: 'id1', name: 'Home' })
+    a.renameList('id1', 'House')
+    a.listArea('id1', 'area')
+    expect(h.data.lists[2]).toMatchObject({ name: 'House', areaId: 'area' })
+    a.deleteList('id1')
+    expect(h.data.lists[2].deleted).toBe(true)
+  })
+  it('extras-actions', () => {
+    const { h, a } = harness(sampleData())
+    a.extras(true)
+    expect(h.data.settings.extras).toBe(true)
+    a.addArea('Home')
+    expect(h.data.areas[0]).toMatchObject({ id: 'id1', name: 'Home' })
+    a.deleteArea('id1')
+    expect(h.data.areas[0].deleted).toBe(true)
+    a.addPlan('Week', 'Tidy up', '2027-03-01', '2027-03-07')
+    expect(h.data.plans[0]).toMatchObject({ id: 'id2', name: 'Week', goal: 'Tidy up' })
+    a.finishPlan('id2')
+    expect(h.data.plans[0].finished).toBe(true)
+  })
+  it('import-actions', () => {
+    const { h, a } = harness(sampleData())
+    a.importRows([{ title: 'Pay bill', list: 'Home', due: null, notes: '', important: false, done: false }])
+    expect(h.data.lists[2].name).toBe('Home')
+    expect(h.data.tasks[0].title).toBe('Pay bill')
+    const other = sampleData([sampleTask('x', 'tasks')])
+    expect(a.restore(exportJson(other))).toBe(true)
+    expect(h.data.tasks.map((t) => t.id)).toContain('x')
+    expect(a.restore('nonsense')).toBe(false)
+    expect(h.message).toBe('This file is not a Planner backup.')
+  })
+})

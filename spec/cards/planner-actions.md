@@ -1,0 +1,57 @@
+# planner actions.ts
+
+**File:** `src/planner/actions.ts`
+**Tests:** `tests/planner-actions.test.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/lists.ts`, `src/planner/tasks.ts`, `src/planner/steps.ts`, `src/planner/focus.ts`, `src/planner/views.ts`, `src/planner/dates.ts`, `src/planner/paste.ts`, `src/planner/transfer.ts`
+
+## Purpose
+Every button and form in the Planner screens calls one of these. Each action passes one change to `run`
+(from the `usePlanner` hook), which applies it, shows any error message, and saves.
+
+## Interface
+```ts
+import type { DateString } from './types.ts'
+import type { Change } from './usePlanner.ts'
+import type { TaskChanges } from './tasks.ts'
+import type { PasteRow } from './paste.ts'
+
+export type View = 'my-day' | 'important' | 'planned' | 'list'
+
+export interface Actions {
+  addTask(view: View, listId: string | null, title: string): boolean
+  toggle(taskId: string): boolean
+  important(taskId: string): boolean
+  myDay(taskId: string): boolean
+  remove(taskId: string): boolean
+  save(taskId: string, changes: TaskChanges): boolean
+  addStep(taskId: string, title: string): boolean
+  toggleStep(taskId: string, stepId: string): boolean
+  deleteStep(taskId: string, stepId: string): boolean
+  addSteps(taskId: string, titles: string[]): boolean
+  addList(name: string): boolean
+  renameList(listId: string, name: string): boolean
+  deleteList(listId: string): boolean
+  addArea(name: string): boolean
+  deleteArea(areaId: string): boolean
+  listArea(listId: string, areaId: string | null): boolean
+  addPlan(name: string, goal: string, start: DateString, end: DateString): boolean
+  finishPlan(planId: string): boolean
+  extras(on: boolean): boolean
+  importRows(rows: PasteRow[]): boolean
+  restore(backupText: string): boolean
+}
+
+export function plannerActions(run: (change: Change) => boolean, newId: () => string): Actions
+```
+
+## Rules
+- **one-run**: every action calls `run` exactly once, with a change function, and returns what `run` returns. Ids for new records come from `newId()`, called inside the change function.
+- **add-task**: `addTask` adds to `listId` when the view is `'list'` and `listId` is not null; otherwise to the first live list (`liveLists(data)[0].id`). In `'my-day'` the task gets `{ myDay: todayString(now) }`; in `'important'` `{ important: true }`; in `'planned'` `{ due: todayString(now) }`; in `'list'` nothing extra.
+- **task-actions**: `toggle` is `completeTask(d, taskId, newId(), now)`; `important` flips the task's `important` with `editTask`; `myDay` sets `myDay` to `todayString(now)`, or to null when it already is today; `remove` is `deleteTask`; `save` is `editTask(d, taskId, changes, now)`. When the task is not found, `important` and `myDay` return the data unchanged.
+- **step-actions**: `addStep`, `toggleStep` and `deleteStep` call the functions of the same name in `steps.ts`; `addSteps` adds each title in order with `addStep`, in one change.
+- **list-actions**: `addList(d, name, newId(), now)`, `renameList`, `deleteList`, and `listArea` (which is `setListArea`).
+- **extras-actions**: `addArea(d, name, newId(), now)`, `deleteArea`, `addPlan(d, name, goal, start, end, newId(), now)`, `finishPlan`, and `extras` (which is `setExtras(d, on)`).
+- **import-actions**: `importRows` is `applyPaste(d, rows, newId, now)`; `restore` is `mergeData(d, parseJson(backupText))`, so a file that is not a backup shows the message `'This file is not a Planner backup.'`.
+
+## Out of scope
+Saving, error messages (the hook does both), anything shown on screen.

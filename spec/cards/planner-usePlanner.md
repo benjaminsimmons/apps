@@ -1,0 +1,105 @@
+# planner usePlanner.ts
+
+**File:** `src/planner/usePlanner.ts`
+**Tests:** `tests/planner-usePlanner.test.ts`
+**Depends on:** `src/shared/storage.ts`, `src/planner/types.ts`, `src/planner/lists.ts`, `src/planner/dates.ts`, `src/planner/transfer.ts`, `src/planner/persist.ts`
+
+## Purpose
+The React hook that holds the Planner's data: loads it from the chosen storage, applies each change, and saves it.
+Every change goes through one function, `run`, so error messages and saving work the same everywhere.
+
+## Interface
+```ts
+import type { TextStore } from '../shared/storage.ts'
+import type { DateString, PlannerData } from './types.ts'
+
+export type SaveState = 'saved' | 'saving' | 'failed'
+export type Change = (data: PlannerData, now: Date) => PlannerData
+
+export interface PlannerApi {
+  data: PlannerData
+  loaded: boolean
+  today: DateString
+  message: string
+  saveState: SaveState
+  run(change: Change): boolean
+  clearMessage(): void
+}
+
+export const LOAD_FAILED = 'Your saved tasks could not be read. Restore a backup from Import and export.'
+
+export function systemClock(): Date
+export function usePlanner(store: TextStore, clock?: () => Date): PlannerApi
+```
+
+## Rules
+- **starts-empty**: before loading finishes, `data` is `emptyData(clock())` and `loaded` is false.
+- **loads**: it calls `loadData(store, clock())`; when that resolves, `data` is the loaded data and `loaded` is true.
+- **load-failed**: when loading rejects, `loaded` becomes true, `message` is `LOAD_FAILED`, and `data` stays empty.
+- **today**: `today` is `todayString(clock())`.
+- **run-ok**: `run(change)` calls `change(current data, clock())`, makes the result the new `data`, clears `message`, sets `saveState` to `'saving'`, calls `saveData(store, result)`, returns true, and sets `saveState` to `'saved'` when saving resolves, or `'failed'` when it rejects.
+- **run-error**: when `change` throws a `PlannerError` (from `lists.ts`), `run` returns false, `message` becomes the error's message, and `data` is unchanged. Other errors are thrown again.
+- **clear-message**: `clearMessage()` sets `message` to `''`.
+- **store-switch**: when `store` changes after the first load, it loads from the new store, sets `data` to `mergeData(current data, loaded data)` and saves that to the new store, so nothing is lost when switching.
+- **default-clock**: `clock` defaults to `systemClock`, which returns `new Date()`. The default must be the module-level `systemClock` function itself (never a new arrow function on each render), so the effect does not run again on every render.
+
+## Shape
+```ts
+export function usePlanner(store: TextStore, clock: () => Date = systemClock): PlannerApi {
+  const [data, setData] = useState<PlannerData>(() => emptyData(clock()))
+  const [loaded, setLoaded] = useState(false)
+  const [message, setMessage] = useState('')
+  const [saveState, setSaveState] = useState<SaveState>('saved')
+  const latest = useRef<PlannerData>(data)   // the current data, read only inside callbacks
+  const hasLoaded = useRef(false)             // read and written only inside callbacks
+
+  const save = useCallback((next: PlannerData) => {
+    setSaveState('saving')
+    saveData(store, next).then(() => setSaveState('saved'), () => setSaveState('failed'))
+  }, [store])
+
+  useEffect(() => {
+    let cancelled = false
+    loadData(store, clock()).then(
+      (stored) => {
+        if (cancelled) return
+        const first = !hasLoaded.current
+        hasLoaded.current = true
+        const next = first ? stored : mergeData(latest.current, stored)
+        latest.current = next
+        setData(next)
+        setLoaded(true)
+        if (!first) save(next)
+      },
+      () => {
+        if (cancelled) return
+        hasLoaded.current = true
+        setLoaded(true)
+        setMessage(LOAD_FAILED)
+      },
+    )
+    return () => { cancelled = true }
+  }, [store, clock, save])
+
+  const run = useCallback((change: Change): boolean => {
+    let next: PlannerData
+    try {
+      next = change(latest.current, clock())
+    } catch (e) {
+      if (e instanceof PlannerError) { setMessage(e.message); return false }
+      throw e
+    }
+    latest.current = next
+    setData(next)
+    setMessage('')
+    save(next)
+    return true
+  }, [clock, save])
+
+  const clearMessage = useCallback(() => setMessage(''), [])
+  return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage }
+}
+```
+
+## Out of scope
+Undo, choosing the storage, debouncing saves.

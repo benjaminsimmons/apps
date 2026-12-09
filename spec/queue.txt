@@ -21,3 +21,5 @@ planner-transfer.md
 planner-paste.md
 planner-persist.md
 planner-suggest.md
+planner-usePlanner.md
+planner-actions.md
