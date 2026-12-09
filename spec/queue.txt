@@ -32,3 +32,6 @@ planner-DetailPanel.md
 planner-ListTools.md
 planner-PasteImport.md
 planner-TransferView.md
+planner-SettingsView.md
+planner-AreasEditor.md
+planner-FocusView.md

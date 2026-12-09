@@ -1,0 +1,38 @@
+# planner SettingsView.tsx
+
+**File:** `src/planner/SettingsView.tsx`
+**Tests:** `tests/planner-SettingsView.test.tsx`
+**Depends on:** none
+
+## Purpose
+Settings, in plain words: where tasks are saved, the planning extras switch, and the optional Gemini key.
+
+## Interface
+```ts
+import type { JSX, ReactNode } from 'react'
+
+export interface SettingsViewProps {
+  storeLabel: string
+  canUseFolder: boolean
+  onUseBrowser: () => void
+  onUseFolder: () => void
+  onUseDrive: () => void
+  extras: boolean
+  onExtras: (on: boolean) => void
+  hasGeminiKey: boolean
+  onGeminiKey: (key: string) => void
+  children?: ReactNode
+}
+
+export function SettingsView(props: SettingsViewProps): JSX.Element
+```
+
+## Rules
+- **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Settings`.
+- **storage**: `<h2>` reading `Where your tasks are saved`; a `<p>` reading `Saved in: ` followed by `<strong>` with `storeLabel`; a `<p>` reading `This browser keeps tasks on this device only. A folder on this computer can be inside OneDrive, Dropbox or Google Drive, so it syncs. Google Drive works on phones too.`; then `type="button"` buttons `Keep in this browser` (calls `onUseBrowser`), `Use a folder on this computer` (calls `onUseFolder`, shown only when `canUseFolder` is true) and `Use Google Drive` (calls `onUseDrive`).
+- **extras**: `<h2>` reading `Planning extras`; an `<input type="checkbox" id="extras">` checked when `extras` is true, whose change calls `onExtras` with the new checked value, and a visible `<label htmlFor="extras">` reading `Show areas, priorities and Focus plans`. Then `children` (the areas editor), only when `extras` is true.
+- **gemini**: `<h2>` reading `AI helper (optional)`; a `<p>` reading `Add your own free Gemini key from Google AI Studio to get suggested steps for a task. The key stays in this browser and is sent only to Google. Everything else works without it.`; a `<form>` with a visible `<label htmlFor="gemini-key">` reading `Your Gemini key`, `<input id="gemini-key" type="password" autoComplete="off">` that starts empty, and `<button type="submit">` reading `Save key`. Submitting calls `preventDefault()` and, when the trimmed text is not empty, `onGeminiKey(trimmed text)`, empties the input and shows `<p role="status">` reading `Key saved.`
+- **remove-key**: when `hasGeminiKey` is true, a `<p>` reading `A key is saved in this browser.` and a `type="button"` button `Remove key` that calls `onGeminiKey('')`.
+
+## Out of scope
+Checking the key works, picking the folder (the parent does that).
