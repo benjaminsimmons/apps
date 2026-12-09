@@ -9,7 +9,7 @@ the code back with the errors. Every attempt is logged to spec/runs.jsonl with a
 which spec/provenance.py uses to prove the file was written by the model.
 """
 
-import argparse, hashlib, json, pathlib, re, subprocess, sys, time, urllib.request
+import argparse, hashlib, json, os, pathlib, re, signal, subprocess, sys, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OLLAMA = "http://localhost:11434/api/chat"
@@ -46,9 +46,17 @@ def extract(reply):
     return max(blocks, key=len) if blocks else None
 
 
-def run(cmd):
-    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, shell=True)
-    return r.returncode == 0, (r.stdout + r.stderr)
+def run(cmd, limit=180):
+    """Runs a check; one that takes longer than `limit` seconds (an endless loop in the code) is stopped and fails."""
+    p = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, shell=True,
+                         start_new_session=True)
+    try:
+        out, _ = p.communicate(timeout=limit)
+    except subprocess.TimeoutExpired:
+        os.killpg(p.pid, signal.SIGKILL)
+        out, _ = p.communicate()
+        return False, (out or "") + f"\nSTOPPED: the check ran for over {limit} seconds. The code probably has an endless loop."
+    return p.returncode == 0, out
 
 
 def check(target, tests):
