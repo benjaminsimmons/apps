@@ -1,0 +1,72 @@
+import type { Rec } from '../shared/records.ts'
+
+/** A calendar day written YYYY-MM-DD, for example '2027-03-04'. */
+export type DateString = string
+
+/** How a task comes back after it is completed. */
+export type Repeat = 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yearly'
+
+/** Used only when the planning extras are switched on. '' means no priority. */
+export type Priority = '' | 'high' | 'medium' | 'low'
+
+export interface Step {
+  id: string
+  title: string
+  done: boolean
+}
+
+export interface PlannerList extends Rec {
+  name: string
+  /** The area the list belongs to, or null. */
+  areaId: string | null
+}
+
+export interface Task extends Rec {
+  listId: string
+  title: string
+  done: boolean
+  important: boolean
+  /** The day the task was added to My Day; it shows in My Day only on that day. */
+  myDay: DateString | null
+  due: DateString | null
+  /** When to be reminded, written YYYY-MM-DDTHH:MM in local time, or null. */
+  remind: string | null
+  repeat: Repeat
+  notes: string
+  steps: Step[]
+  priority: Priority
+  /** The Focus plan the task is part of, or null. */
+  focusId: string | null
+  /** ISO time the task was added. */
+  createdAt: string
+  /** ISO time the task was completed, or null. */
+  completedAt: string | null
+}
+
+/** A group of lists, such as Home or Work. */
+export interface Area extends Rec {
+  name: string
+}
+
+/** A short plan: a goal, the dates it runs, and the tasks picked for it. */
+export interface FocusPlan extends Rec {
+  name: string
+  goal: string
+  start: DateString
+  end: DateString
+  finished: boolean
+}
+
+export interface Settings {
+  /** Shows areas, priorities and Focus plans. */
+  extras: boolean
+}
+
+export interface PlannerData {
+  version: 1
+  lists: PlannerList[]
+  tasks: Task[]
+  areas: Area[]
+  plans: FocusPlan[]
+  settings: Settings
+}
