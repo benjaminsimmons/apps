@@ -27,3 +27,6 @@ planner-AddTask.md
 planner-TaskRow.md
 planner-TaskView.md
 planner-Sidebar.md
+planner-StepsEditor.md
+planner-DetailPanel.md
+planner-ListTools.md
