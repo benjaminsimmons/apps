@@ -1,0 +1,127 @@
+"""Build one source file from its spec card with the local Qwen model, looping until its checks pass.
+
+Usage: python3 spec/qwen_build.py spec/cards/<card>.md [--minutes 30] [--attempts 8]
+
+No Claude model is involved: the card, the files it depends on and its tests go straight to the
+local model through Ollama's chat API. The model replies with the whole file; this script writes
+it, runs the card's checks (its tests, the typecheck and lint for that file), and on failure sends
+the code back with the errors. Every attempt is logged to spec/runs.jsonl with a hash of the file,
+which spec/provenance.py uses to prove the file was written by the model.
+"""
+
+import argparse, hashlib, json, pathlib, re, subprocess, sys, time, urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OLLAMA = "http://localhost:11434/api/chat"
+MODEL = "qwen3-coder:30b"
+BUILDER = (ROOT / "spec" / "BUILDER.md").read_text()
+LOG = ROOT / "spec" / "runs.jsonl"
+MAX_ERROR_CHARS = 4000
+
+
+def card_fields(text):
+    """The card's header lines: File, Tests and Depends on."""
+    field = lambda name: (re.search(rf"^\*\*{name}:\*\*\s*(.+)$", text, re.M) or [None, ""])[1].strip()
+    paths = lambda s: [p.strip(" `") for p in s.split(",") if p.strip(" `") and p.strip() != "none"]
+    return field("File").strip("`"), paths(field("Tests")), paths(field("Depends on"))
+
+
+def file_hash(data):
+    """SHA-256 in hex with its digits written as the letters g to p, so the log never holds a
+    long run of digits (the repository's commit check reads those as possible tax file numbers)."""
+    return hashlib.sha256(data).hexdigest().translate(str.maketrans("0123456789", "ghijklmnop"))
+
+
+def ask(messages):
+    body = json.dumps({"model": MODEL, "messages": messages, "stream": False,
+                       "options": {"temperature": 0.2, "num_ctx": 32768}}).encode()
+    req = urllib.request.Request(OLLAMA, body, {"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=1800) as r:
+        out = json.load(r)
+    return out["message"]["content"], out.get("prompt_eval_count", 0), out.get("eval_count", 0)
+
+
+def extract(reply):
+    blocks = re.findall(r"```[a-zA-Z]*\n(.*?)```", reply, re.S)
+    return max(blocks, key=len) if blocks else None
+
+
+def run(cmd):
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, shell=True)
+    return r.returncode == 0, (r.stdout + r.stderr)
+
+
+def check(target, tests):
+    """Runs the card's checks. Typecheck errors are kept only for this file and its tests."""
+    problems = []
+    if tests:
+        ok, out = run("npx vitest run " + " ".join(tests) + " 2>&1")
+        if not ok:
+            problems.append("TESTS FAILED:\n" + re.sub(r"\x1b\[[0-9;]*m", "", out)[-MAX_ERROR_CHARS:])
+    _, out = run("npx tsc -b --pretty false 2>&1")
+    mine = [l for l in out.splitlines() if l.startswith(target) or any(l.startswith(t) for t in tests)]
+    if mine:
+        problems.append("TYPE ERRORS:\n" + "\n".join(mine)[:MAX_ERROR_CHARS])
+    ok, out = run(f"npx eslint {target} 2>&1")
+    if not ok:
+        problems.append("LINT ERRORS:\n" + out[-MAX_ERROR_CHARS:])
+    return problems
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument("card")
+    a.add_argument("--minutes", type=float, default=30)
+    a.add_argument("--attempts", type=int, default=8)
+    args = a.parse_args()
+    card_path = pathlib.Path(args.card)
+    card = card_path.read_text()
+    target, tests, deps = card_fields(card)
+    context = "".join(f"\n\n--- {d} (already written; import from it, do not change it) ---\n{(ROOT / d).read_text()}" for d in deps)
+    test_text = "".join(f"\n\n--- {t} (the tests your file must pass) ---\n{(ROOT / t).read_text()}" for t in tests)
+    task = f"Write the file `{target}` described by this spec card.\n\n{card}{context}{test_text}"
+    if tests:
+        _, out = run("npx tsc -b --pretty false 2>&1")
+        own = [l for l in out.splitlines() if any(l.startswith(t) for t in tests)
+               and "Cannot find module" not in l and target not in l]
+        if own:
+            print("The card's tests have type errors of their own; fix them before running the model:")
+            print("\n".join(own))
+            return 2
+    start, code, problems = time.time(), None, ["(not yet run)"]
+    for attempt in range(1, args.attempts + 1):
+        if time.time() - start > args.minutes * 60:
+            break
+        prompt = task if code is None else (
+            f"{task}\n\n--- Your previous version of {target} ---\n```\n{code}\n```\n\n"
+            "It failed these checks. Fix the file so every check passes, then reply with the whole file again.\n\n"
+            + "\n\n".join(problems))
+        t0 = time.time()
+        reply, tin, tout = ask([{"role": "system", "content": BUILDER}, {"role": "user", "content": prompt}])
+        new = extract(reply)
+        if new is None:
+            problems = ["Your reply had no code block. Reply with the whole file in one fenced code block."]
+        else:
+            code = new.rstrip() + "\n"
+            (ROOT / target).parent.mkdir(parents=True, exist_ok=True)
+            (ROOT / target).write_text(code)
+            problems = check(target, tests)
+        entry = {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "card": card_path.name, "file": target,
+                 "attempt": attempt, "passed": not problems, "seconds": round(time.time() - t0),
+                 "prompt_tokens": tin, "output_tokens": tout,
+                 "hash": file_hash(code.encode()) if code else None,
+                 "problems": [p.splitlines()[0] for p in problems]}
+        with LOG.open("a") as f:
+            f.write(json.dumps(entry) + "\n")
+        print(f"{card_path.name} attempt {attempt}: {'PASS' if not problems else 'fail: ' + '; '.join(entry['problems'])} ({entry['seconds']}s)", flush=True)
+        if not problems:
+            print(f"PASSED in {attempt} attempt(s), {round((time.time() - start) / 60, 1)} min")
+            return 0
+    print(f"FAILED after {attempt} attempt(s), {round((time.time() - start) / 60, 1)} min")
+    for p in problems:
+        print(p[:1500])
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

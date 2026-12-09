@@ -1,0 +1,28 @@
+# Apps: instructions for Claude
+
+Free, server-free progressive web apps on GitHub Pages. First app: Planner.
+The design is in the owner's notes (`Computing/_notes/personal-app-platform.md`).
+
+## How code is written here
+
+- **Every file under `src/` is written by the local model** (Qwen3-Coder on Ollama) from a spec card
+  in `spec/cards/`, using `spec/qwen_build.py`. Claude writes cards, tests, setup files and browser
+  tests, never `src/`. `python3 spec/provenance.py` must pass. The method is in `spec/STANDARD.md`.
+- **Build queue:** add the card name to `spec/queue.txt`; `python3 spec/start_queue.py` runs
+  `spec/run_queue.py` detached, which builds cards in order and commits each file that passes.
+  Watch `spec/queue-status.txt` (its last line is `IDLE` when nothing is left).
+- **A failing card is fixed in the card or its tests**, never in the model's code.
+
+## Rules for every app
+
+- **Code first.** Every feature works with code only. Gemini (the user's own key) is an optional
+  extra, used only for free text or images; say which step needs it.
+- **Reuse `src/shared/`** for storage, import and export, Gemini, routing and downloads.
+  A script or helper needed twice moves into `src/shared/` with a test.
+- **No server, no secrets, no real personal data** anywhere in the repository; all sample
+  and test data is made up.
+- **No Gmail.** Email data comes in through import, the paste-in import box, or an "Ask Claude" prompt.
+- **Built for Claude through the screens:** a link for every view, a plain-text summary page,
+  a "for AI" page listing links and import formats, labelled controls, text beside every chart,
+  no hover-only or drag-only controls.
+- **Published only with a user guide and a how-it-works page**, in the same pull request.
