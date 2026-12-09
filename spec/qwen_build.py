@@ -79,6 +79,8 @@ def main():
     target, tests, deps = card_fields(card)
     context = "".join(f"\n\n--- {d} (already written; import from it, do not change it) ---\n{(ROOT / d).read_text()}" for d in deps)
     test_text = "".join(f"\n\n--- {t} (the tests your file must pass) ---\n{(ROOT / t).read_text()}" for t in tests)
+    helpers = sorted({h for t in tests for h in re.findall(r"from '\./([\w.-]+\.ts)'", (ROOT / t).read_text())})
+    test_text += "".join(f"\n\n--- tests/{h} (made-up sample data the tests use) ---\n{(ROOT / 'tests' / h).read_text()}" for h in helpers)
     task = f"Write the file `{target}` described by this spec card.\n\n{card}{context}{test_text}"
     if tests:
         _, out = run("npx tsc -b --pretty false 2>&1")

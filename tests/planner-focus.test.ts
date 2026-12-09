@@ -45,7 +45,7 @@ describe('planner focus', () => {
   it('finish-plan', () => {
     const r = finishPlan(withPlan(), 'p1', T1)
     expect(r.plans[0]).toMatchObject({ finished: true, updatedAt: iso })
-    expect(r.tasks.map((t) => t.focusId)).toEqual([null, 'p1', 'p1', null])
+    expect(r.tasks.map((t: { focusId: string | null }) => t.focusId)).toEqual([null, 'p1', 'p1', null])
     const d = withPlan()
     expect(finishPlan(d, 'zzz', T1)).toBe(d)
   })
