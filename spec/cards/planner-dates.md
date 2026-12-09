@@ -29,7 +29,7 @@ export function nextDate(date: DateString, repeat: Repeat): DateString
 - **format-absolute**: otherwise it gives the day without a leading zero, the English three-letter month and the year: `formatDue('2027-03-04', '2026-12-09')` is `'4 Mar 2027'`. Months: Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec. Do not use `toLocaleDateString`.
 
 - **next-simple**: `nextDate` gives the next day for `'daily'`, seven days later for `'weekly'`, and `date` unchanged for `'none'`. Example: `nextDate('2027-12-31', 'daily')` is `'2028-01-01'`.
-- **next-weekdays**: for `'weekdays'` it gives the next Monday to Friday after `date`. Friday `'2027-03-05'` gives Monday `'2027-03-08'`; Saturday `'2027-03-06'` gives `'2027-03-08'`; Monday `'2027-03-08'` gives `'2027-03-09'`. Find the weekday with `new Date(Date.UTC(y, m - 1, d)).getUTCDay()`.
+- **next-weekdays**: for `'weekdays'` it gives the next Monday to Friday after `date`. Friday `'2027-03-05'` gives Monday `'2027-03-08'`; Saturday `'2027-03-06'` gives `'2027-03-08'`; Monday `'2027-03-08'` gives `'2027-03-09'`. Work it out by stepping: `let next = addDays(date, 1)`, then while the weekday of `next` is 6 (Saturday) or 0 (Sunday), `next = addDays(next, 1)`. The weekday of a date is `new Date(Date.UTC(y, m - 1, d)).getUTCDay()`. Write `nextDate` as a `switch` on `repeat` with a `return` in each case; declare no variable before the `switch`.
 - **next-monthly**: for `'monthly'` it gives the same day next month, or that month's last day when it is shorter. `'2027-01-31'` gives `'2027-02-28'`; `'2027-12-15'` gives `'2028-01-15'`.
 - **next-yearly**: for `'yearly'` it gives the same day next year; 29 February gives 28 February. `'2028-02-29'` gives `'2029-02-28'`.
 
