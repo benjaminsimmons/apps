@@ -23,3 +23,7 @@ planner-persist.md
 planner-suggest.md
 planner-usePlanner.md
 planner-actions.md
+planner-AddTask.md
+planner-TaskRow.md
+planner-TaskView.md
+planner-Sidebar.md

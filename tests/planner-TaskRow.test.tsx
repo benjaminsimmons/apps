@@ -1,0 +1,61 @@
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { TaskRow, type TaskRowProps } from '../src/planner/TaskRow.tsx'
+import { sampleTask } from './planner-fixtures.ts'
+
+const props = (extra: Partial<TaskRowProps> = {}): TaskRowProps => ({
+  task: sampleTask('t1', 'tasks', { title: 'Pay rent' }), listName: null, today: '2027-03-02', selected: false,
+  onToggle: vi.fn(), onImportant: vi.fn(), onOpen: vi.fn(), ...extra,
+})
+
+describe('TaskRow', () => {
+  it('row', () => {
+    const { container, rerender } = render(<ul><TaskRow {...props()} /></ul>)
+    expect(container.querySelector('li')?.className).toBe('task')
+    rerender(<ul><TaskRow {...props({ selected: true, task: sampleTask('t1', 'tasks', { done: true }) })} /></ul>)
+    expect(container.querySelector('li')?.className).toBe('task done selected')
+  })
+  it('tick', async () => {
+    const p = props()
+    render(<ul><TaskRow {...p} /></ul>)
+    const box = screen.getByRole('checkbox', { name: 'Complete: Pay rent' }) as HTMLInputElement
+    expect(box.checked).toBe(false)
+    await userEvent.click(box)
+    expect(p.onToggle).toHaveBeenCalledWith('t1')
+  })
+  it('title', async () => {
+    const p = props()
+    render(<ul><TaskRow {...p} /></ul>)
+    const b = screen.getByRole('button', { name: 'Pay rent' })
+    expect(b.className).toBe('title')
+    await userEvent.click(b)
+    expect(p.onOpen).toHaveBeenCalledWith('t1')
+  })
+  it('facts', () => {
+    const { container, rerender } = render(<ul><TaskRow {...props()} /></ul>)
+    expect(container.querySelector('.meta')).toBeNull()
+    const task = sampleTask('t1', 'tasks', {
+      title: 'Pay rent', myDay: '2027-03-02', due: '2027-03-01', repeat: 'weekly', remind: '2027-03-01T09:00',
+      steps: [{ id: 'a', title: 'a', done: true }, { id: 'b', title: 'b', done: false }, { id: 'c', title: 'c', done: false }],
+    })
+    rerender(<ul><TaskRow {...props({ task, listName: 'Home' })} /></ul>)
+    expect(container.querySelector('.meta')?.textContent).toBe('Home · My Day · Yesterday · 1 of 3 steps · Repeats · Reminder')
+    expect(container.querySelector('.due')?.className).toBe('due overdue')
+    rerender(<ul><TaskRow {...props({ task: { ...task, done: true } })} /></ul>)
+    expect(container.querySelector('.due')?.className).toBe('due')
+  })
+  it('star', async () => {
+    const p = props()
+    const { rerender } = render(<ul><TaskRow {...p} /></ul>)
+    const star = screen.getByRole('button', { name: 'Important: Pay rent' })
+    expect(star.getAttribute('aria-pressed')).toBe('false')
+    expect(star.textContent).toBe('☆')
+    await userEvent.click(star)
+    expect(p.onImportant).toHaveBeenCalledWith('t1')
+    rerender(<ul><TaskRow {...props({ task: sampleTask('t1', 'tasks', { title: 'Pay rent', important: true }) })} /></ul>)
+    expect(screen.getByRole('button', { name: 'Important: Pay rent' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: 'Important: Pay rent' }).textContent).toBe('★')
+  })
+})

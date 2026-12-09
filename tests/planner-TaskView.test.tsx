@@ -1,0 +1,54 @@
+// @vitest-environment jsdom
+import { render, screen, within } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { TaskView, type TaskViewProps } from '../src/planner/TaskView.tsx'
+import { sampleData, sampleTask } from './planner-fixtures.ts'
+
+const tasks = [
+  sampleTask('a', 'shop', { title: 'Milk' }),
+  sampleTask('b', 'tasks', { title: 'Old', done: true, completedAt: '2027-03-01T00:00:00.000Z' }),
+  sampleTask('c', 'tasks', { title: 'Newer', done: true, completedAt: '2027-03-02T00:00:00.000Z' }),
+]
+const props = (extra: Partial<TaskViewProps> = {}): TaskViewProps => ({
+  title: 'My Day', subtitle: 'Tasks you picked for today', tasks, lists: sampleData().lists, showList: true, today: '2027-03-02',
+  selectedId: 'a', emptyText: 'Nothing here yet.', onAdd: () => true, onToggle: vi.fn(), onImportant: vi.fn(), onOpen: vi.fn(), ...extra,
+})
+
+describe('TaskView', () => {
+  it('heading', () => {
+    const { container } = render(<TaskView {...props({ tools: <button type="button">List options</button> })} />)
+    expect(screen.getByRole('heading', { level: 1, name: 'My Day' }).id).toBe('view-title')
+    expect(container.querySelector('section.task-view')?.getAttribute('aria-labelledby')).toBe('view-title')
+    expect(container.querySelector('.subtitle')?.textContent).toBe('Tasks you picked for today')
+    expect(screen.getByRole('button', { name: 'List options' })).toBeTruthy()
+    const { container: c2 } = render(<TaskView {...props({ subtitle: '' })} />)
+    expect(c2.querySelector('.subtitle')).toBeNull()
+  })
+  it('add', () => {
+    const { rerender } = render(<TaskView {...props()} />)
+    expect(screen.getByLabelText('Add a task')).toBeTruthy()
+    rerender(<TaskView {...props({ onAdd: null })} />)
+    expect(screen.queryByLabelText('Add a task')).toBeNull()
+  })
+  it('open-tasks', () => {
+    const { container, rerender } = render(<TaskView {...props()} />)
+    const open = screen.getByRole('list', { name: 'Tasks to do' })
+    expect(within(open).getAllByRole('listitem')).toHaveLength(1)
+    expect(container.querySelector('.empty')).toBeNull()
+    rerender(<TaskView {...props({ tasks: [] })} />)
+    expect(container.querySelector('.empty')?.textContent).toBe('Nothing here yet.')
+  })
+  it('row-props', () => {
+    const { container, rerender } = render(<TaskView {...props()} />)
+    expect(container.querySelector('li.task.selected')?.textContent).toContain('Milk')
+    expect(container.querySelector('.meta')?.textContent).toBe('Shopping')
+    rerender(<TaskView {...props({ showList: false })} />)
+    expect(container.querySelector('.meta')).toBeNull()
+  })
+  it('completed', () => {
+    const { container } = render(<TaskView {...props()} />)
+    expect(container.querySelector('details.completed summary')?.textContent).toBe('Completed (2)')
+    const done = screen.getByRole('list', { name: 'Completed tasks' })
+    expect(Array.from(done.querySelectorAll('.title')).map((b) => b.textContent)).toEqual(['Newer', 'Old'])
+  })
+})
