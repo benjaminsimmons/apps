@@ -1,0 +1,31 @@
+# planner ForAiView.tsx
+
+**File:** `src/planner/ForAiView.tsx`
+**Tests:** `tests/planner-ForAiView.test.tsx`
+**Depends on:** `src/planner/transfer.ts`
+
+## Purpose
+A plain page for AI assistants (such as Claude in Chrome) that use Planner through its screens on a person's behalf:
+where each page is, how to add tasks, and the import and export formats.
+
+## Interface
+```ts
+import type { JSX } from 'react'
+
+export const PAGES: { view: string; name: string }[]
+
+export function ForAiView(props: { appUrl: string }): JSX.Element
+```
+
+## Rules
+- **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Planner: notes for AI assistants` and a `<p>` reading `This page tells an AI assistant how to use Planner through its screens, on behalf of the person using it. Use only the screens. Do not change settings unless the person asks.`
+- **pages**: `PAGES` is, in order: `my-day` `My Day`, `important` `Important`, `planned` `Planned`, `summary` `Summary (plain text)`, `transfer` `Import and export`, `settings` `Settings`, `guide` `User guide`. Under `<h2>` reading `Pages`, a `<ul>` with one link per page, its text the name and its `href` `appUrl + '#/planner/' + view`.
+- **adding**: `<h2>` reading `Adding tasks`, then a `<p>` reading `Open Import and export, paste the tasks into the "Tasks to import" box, check the preview, and press the Import button. To add one task, type it in the "Add a task" box on any list and press Enter.`
+- **paste-format**: `<h2>` reading `Paste format`, a `<p>` reading `Either one task per line, or rows with a header row. Columns, in any order: Title, List, Due, Notes, Important, Done. Dates are YYYY-MM-DD or DD/MM/YYYY. Important and Done take yes or no. A list that does not exist yet is created.`, then a `<pre>` with exactly these three lines:
+  `Title,List,Due,Notes,Important,Done`
+  `Pay the water bill,Home,2027-03-14,Check the amount first,yes,no`
+  `Book a dentist visit,Health,,,no,no`
+- **export-format**: `<h2>` reading `Backups and spreadsheets`, then a `<p>` reading `Download backup saves a JSON file (version 1, with lists, tasks, areas and plans). Download spreadsheet saves a CSV file with these columns: ` + `CSV_HEADER.join(', ')` + `.`
+
+## Out of scope
+Anything interactive besides the links.

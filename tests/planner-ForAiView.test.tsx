@@ -1,0 +1,40 @@
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { ForAiView, PAGES } from '../src/planner/ForAiView.tsx'
+import { CSV_HEADER } from '../src/planner/transfer.ts'
+
+const url = 'https://example.test/apps/'
+describe('ForAiView', () => {
+  it('heading', () => {
+    render(<ForAiView appUrl={url} />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Planner: notes for AI assistants' }).id).toBe('view-title')
+    expect(screen.getByText(/^This page tells an AI assistant how to use Planner/).textContent).toContain('Do not change settings unless the person asks.')
+  })
+  it('pages', () => {
+    expect(PAGES).toEqual([
+      { view: 'my-day', name: 'My Day' }, { view: 'important', name: 'Important' }, { view: 'planned', name: 'Planned' },
+      { view: 'summary', name: 'Summary (plain text)' }, { view: 'transfer', name: 'Import and export' }, { view: 'settings', name: 'Settings' },
+      { view: 'guide', name: 'User guide' },
+    ])
+    render(<ForAiView appUrl={url} />)
+    expect(screen.getByRole('link', { name: 'Summary (plain text)' }).getAttribute('href')).toBe(url + '#/planner/summary')
+    expect(screen.getAllByRole('link')).toHaveLength(7)
+  })
+  it('adding', () => {
+    render(<ForAiView appUrl={url} />)
+    expect(screen.getByRole('heading', { level: 2, name: 'Adding tasks' })).toBeTruthy()
+    expect(screen.getByText(/^Open Import and export, paste the tasks into the "Tasks to import" box/)).toBeTruthy()
+  })
+  it('paste-format', () => {
+    const { container } = render(<ForAiView appUrl={url} />)
+    expect(screen.getByRole('heading', { level: 2, name: 'Paste format' })).toBeTruthy()
+    expect(container.querySelector('pre')?.textContent?.trim()).toBe(
+      'Title,List,Due,Notes,Important,Done\nPay the water bill,Home,2027-03-14,Check the amount first,yes,no\nBook a dentist visit,Health,,,no,no',
+    )
+  })
+  it('export-format', () => {
+    render(<ForAiView appUrl={url} />)
+    expect(screen.getByText(/^Download backup saves a JSON file/).textContent).toContain(CSV_HEADER.join(', ') + '.')
+  })
+})

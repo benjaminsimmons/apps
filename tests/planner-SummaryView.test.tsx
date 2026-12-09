@@ -1,0 +1,55 @@
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { SummaryView } from '../src/planner/SummaryView.tsx'
+import { sampleData, sampleTask } from './planner-fixtures.ts'
+
+const data = () => {
+  const d = sampleData([
+    sampleTask('a', 'tasks', { title: 'Run', myDay: '2027-03-02', due: '2027-03-03' }),
+    sampleTask('b', 'shop', { title: 'Milk', myDay: '2027-03-02' }),
+    sampleTask('c', 'shop', { title: 'Bread', due: '2027-02-27', focusId: 'p1' }),
+  ])
+  d.plans = [{ id: 'p1', name: 'Week', goal: '', start: '2027-03-01', end: '2027-03-07', finished: false, updatedAt: '2027-03-01T00:00:00.000Z' }]
+  return d
+}
+const items = (heading: string) => {
+  const h = screen.getByRole('heading', { level: 2, name: heading })
+  const next = h.nextElementSibling
+  return next?.tagName === 'UL' ? Array.from(next.querySelectorAll('li')).map((li) => li.textContent) : [next?.textContent]
+}
+
+describe('SummaryView', () => {
+  it('heading', () => {
+    render(<SummaryView data={data()} today="2027-03-02" />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Summary' }).id).toBe('view-title')
+    expect(screen.getByText('Today is 2027-03-02.')).toBeTruthy()
+  })
+  it('my-day', () => {
+    const { unmount } = render(<SummaryView data={data()} today="2027-03-02" />)
+    expect(items('My Day')).toEqual(['Run (due Tomorrow)', 'Milk'])
+    unmount()
+    render(<SummaryView data={sampleData()} today="2027-03-02" />)
+    expect(items('My Day')).toEqual(['Nothing in My Day.'])
+  })
+  it('overdue', () => {
+    const { unmount } = render(<SummaryView data={data()} today="2027-03-02" />)
+    expect(items('Overdue')).toEqual(['Bread, due 27 Feb 2027, in Shopping'])
+    unmount()
+    render(<SummaryView data={sampleData()} today="2027-03-02" />)
+    expect(items('Overdue')).toEqual(['Nothing overdue.'])
+  })
+  it('lists', () => {
+    render(<SummaryView data={data()} today="2027-03-02" />)
+    expect(items('Lists')).toEqual(['Tasks: 1 to do', 'Shopping: 2 to do'])
+  })
+  it('focus', () => {
+    const { unmount } = render(<SummaryView data={data()} today="2027-03-02" />)
+    expect(screen.queryByRole('heading', { name: 'Focus plan' })).toBeNull()
+    unmount()
+    const d = data()
+    d.settings = { extras: true }
+    render(<SummaryView data={d} today="2027-03-02" />)
+    expect(items('Focus plan')).toEqual(['Week: 0 of 1 done, ends 7 Mar 2027.'])
+  })
+})

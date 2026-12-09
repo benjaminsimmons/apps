@@ -1,0 +1,27 @@
+# planner SummaryView.tsx
+
+**File:** `src/planner/SummaryView.tsx`
+**Tests:** `tests/planner-SummaryView.test.tsx`
+**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/dates.ts`, `src/planner/focus.ts`
+
+## Purpose
+A plain-text summary of where things stand, for reading at a glance, by a screen reader, or by an AI assistant
+asked "what's on my plate today?".
+
+## Interface
+```ts
+import type { JSX } from 'react'
+import type { DateString, PlannerData } from './types.ts'
+
+export function SummaryView(props: { data: PlannerData; today: DateString }): JSX.Element
+```
+
+## Rules
+- **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Summary` and a `<p>` reading `'Today is ' + today + '.'`
+- **my-day**: `<h2>` reading `My Day`, then a `<ul>` with one `<li>` per task in `myDayTasks(data, today)` that is not done, reading the title, plus `' (due ' + formatDue(due, today) + ')'` when it has a due date. When there are none, a `<p>` reading `Nothing in My Day.` instead.
+- **overdue**: `<h2>` reading `Overdue`, then a `<ul>` with one `<li>` per task in `overdueTasks(data, today)` reading `title + ', due ' + formatDue(due, today) + ', in ' + the list's name`. When there are none, a `<p>` reading `Nothing overdue.` instead.
+- **lists**: `<h2>` reading `Lists`, then a `<ul>` with one `<li>` per live list reading `name + ': ' + openCount(listTasks(data, list.id)) + ' to do'`.
+- **focus**: only when `data.settings.extras` is true and `currentPlan(data, today)` is not null: `<h2>` reading `Focus plan` and a `<p>` reading `name + ': ' + done + ' of ' + total + ' done, ends ' + formatDue(end, today) + '.'`
+
+## Out of scope
+Links, buttons, charts.
