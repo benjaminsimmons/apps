@@ -61,8 +61,9 @@ const close = () => {
 }
 const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close() }
 // <aside className="detail" aria-labelledby="detail-title" onKeyDown={onKeyDown}>
-// Close: <button type="button" className="secondary" onClick={close}>Close</button>
-// Delete, with `const [confirming, setConfirming] = useState(false)`:
+// The buttons, in this order, straight after the <h2> (all four kinds always written out; Close is never left out):
+<button type="button" className="secondary" onClick={props.onMyDay}>{inMyDay ? 'Remove from My Day' : 'Add to My Day'}</button>
+{props.task.remind !== null && <button type="button" className="secondary" onClick={props.onReminderFile}>Download reminder</button>}
 {confirming ? (
   <>
     <p>Delete this task? This cannot be undone.</p>
@@ -72,6 +73,7 @@ const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close(
 ) : (
   <button type="button" className="danger" onClick={() => setConfirming(true)}>Delete task</button>
 )}
+<button type="button" className="secondary" onClick={close}>Close</button>
 ```
 `useState` reads `changes()` only on the first render, because the function form runs once; `changes` is declared before it, after the field states.
 `KeyboardEvent` is React's: `import { type KeyboardEvent } from 'react'`. A saved note uses `const [saved, setSaved] = useState(false)`, set to true when `onSave` returns true on submit and back to false in every field's `onChange`.
