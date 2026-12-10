@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "apps-dev", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--port", "4190", "--strictPort"], "port": 4190 }
+  ]
+}
