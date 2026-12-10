@@ -1,0 +1,50 @@
+import type { Trip } from '../src/trip/types.ts'
+import { describe, expect, it } from 'vitest'
+import { browserStore } from '../src/shared/storage.ts'
+import { DATA_FILE, SAVE_BLOCKED, loadData, saveData } from '../src/trip/persist.ts'
+import { BAD_BACKUP, exportJson, parseJson } from '../src/trip/transfer.ts'
+import { TripError, emptyTrips } from '../src/trip/types.ts'
+import { sampleData, sampleTrip } from './trip-fixtures.ts'
+
+function mem() {
+  const m = new Map<string, string>()
+  return { m, store: browserStore({ getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }, '') }
+}
+
+describe('trip persist', () => {
+  it('load-empty', async () => {
+    expect(await loadData(mem().store)).toEqual(emptyTrips())
+    expect(DATA_FILE).toBe('trip.json')
+  })
+  it('load', async () => {
+    const s = mem()
+    s.m.set(DATA_FILE, exportJson(sampleData()))
+    expect(await loadData(s.store)).toEqual(sampleData())
+    s.m.set(DATA_FILE, 'junk')
+    await expect(loadData(s.store)).rejects.toThrow(BAD_BACKUP)
+  })
+  it('save-new', async () => {
+    const s = mem()
+    const d = sampleData()
+    expect(await saveData(s.store, d)).toBe(d)
+    expect(s.m.get(DATA_FILE)).toBe(exportJson(d))
+  })
+  it('save-merge', async () => {
+    const s = mem()
+    const stored = sampleData()
+    stored.trips.push(sampleTrip('other', { name: 'Bath' }))
+    s.m.set(DATA_FILE, exportJson(stored))
+    const merged = await saveData(s.store, sampleData())
+    expect(merged.trips.map((t: Trip) => t.id)).toEqual(['lis', 'snow', 'other'])
+    expect(parseJson(s.m.get(DATA_FILE) ?? '')).toEqual(merged)
+  })
+  it('save-unreadable', async () => {
+    const s = mem()
+    s.m.set(DATA_FILE, 'junk')
+    let caught: unknown = null
+    try { await saveData(s.store, sampleData()) } catch (e) { caught = e }
+    expect(caught instanceof TripError).toBe(true)
+    expect((caught as Error).message).toBe(SAVE_BLOCKED)
+    expect(s.m.get(DATA_FILE)).toBe('junk')
+  })
+})
