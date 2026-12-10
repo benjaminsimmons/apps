@@ -67,6 +67,16 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwi
     @apply sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-gray-200 bg-white px-2 md:gap-4 md:px-4 dark:border-gray-800 dark:bg-gray-900;
   }
   /* … the other component rules, in the order of the Rules … */
+  /* The drawer and the details panel are each ONE selector with ONE @apply line holding the phone utilities and the md:/lg: ones together: */
+  .sidebar {
+    @apply invisible fixed top-14 bottom-0 left-0 z-20 w-72 max-w-[85vw] -translate-x-full overflow-y-auto border-r border-gray-200 bg-white p-2 shadow-xl transition-transform duration-200 motion-reduce:transition-none md:visible md:sticky md:top-14 md:z-auto md:h-[calc(100vh-3.5rem)] md:w-auto md:max-w-none md:translate-x-0 md:self-start md:shadow-none dark:border-gray-800 dark:bg-gray-900;
+  }
+  .menu-open .sidebar {
+    @apply visible translate-x-0;
+  }
+  .detail {
+    @apply fixed top-14 right-0 bottom-0 z-20 w-full max-w-md overflow-y-auto border-l border-gray-200 bg-white p-4 shadow-xl lg:sticky lg:top-14 lg:z-auto lg:h-[calc(100vh-3.5rem)] lg:max-w-none lg:self-start lg:shadow-none dark:border-gray-800 dark:bg-gray-900;
+  }
   @media (width >= 64rem) {
     .planner-body:has(> .detail) {
       grid-template-columns: 16rem minmax(0, 1fr) 22rem;
@@ -75,7 +85,8 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwi
 }
 ```
 Copy each rule's utilities exactly, in one `@apply` line per selector (a selector with both phone and `md:`/`lg:` utilities
-puts them all on that one line).
+puts them all on that one line). Never write a variant into a selector: `.sidebar.md\:visible` or `.detail.md\:sticky` match nothing,
+so the menu would stay hidden on a computer. Selectors are only the class names the Rules give.
 
 ## Out of scope
 Animations beyond the menu slide, web fonts, a manual dark-mode switch.

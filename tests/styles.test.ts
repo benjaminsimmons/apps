@@ -43,6 +43,15 @@ describe('styles.css', () => {
     expect(source).toContain('color-scheme: light dark')
     expect(css).toContain('prefers-color-scheme: dark')
   })
+  it('one selector per rule, no variants in selectors', () => {
+    expect(source, 'a selector like .sidebar.md\\:visible matches nothing').not.toMatch(/\.[\w-]+\\:/)
+    const apply = (selector: string) => {
+      const at = source.indexOf('\n  ' + selector + ' {')
+      return at < 0 ? '' : source.slice(at, source.indexOf('}', at))
+    }
+    for (const u of ['invisible', 'fixed', '-translate-x-full', 'md:visible', 'md:sticky', 'md:translate-x-0', 'md:w-auto']) expect(apply('.sidebar'), u).toContain(u)
+    for (const u of ['fixed', 'max-w-md', 'lg:sticky', 'lg:max-w-none', 'lg:shadow-none']) expect(apply('.detail'), u).toContain(u)
+  })
   it('drawer', async () => {
     const css = await built()
     expect(block(css, '.sidebar')).toContain('visibility: hidden')

@@ -43,6 +43,16 @@ describe('Sidebar', () => {
     expect(icons('All apps')).toBe('All apps')
     expect(container.querySelectorAll('nav a').length).toBe(container.querySelectorAll('nav a > svg.icon:first-child').length)
   })
+  it('list-items', () => {
+    const { container } = render(<Sidebar {...props({ data: { ...data(), settings: { ...data().settings, extras: true } } })} />)
+    const lists = Array.from(container.querySelectorAll('nav ul'))
+    expect(lists.map((u) => u.className)).toEqual(['views', 'lists', 'more'])
+    for (const ul of lists) {
+      expect(Array.from(ul.children).map((e) => e.tagName.toLowerCase()), ul.className).toEqual(Array.from(ul.children).map(() => 'li'))
+      for (const li of Array.from(ul.children)) expect(li.querySelectorAll(':scope > a').length, ul.className).toBe(1)
+    }
+    expect(container.querySelectorAll('nav li li').length).toBe(0)
+  })
   it('pick', async () => {
     const onPick = vi.fn()
     // Spread through the props type, so this test typechecks before the new prop is built.

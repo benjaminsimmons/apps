@@ -32,6 +32,7 @@ export function Sidebar(props: SidebarProps): JSX.Element
 ## Rules
 - **nav**: everything is inside `<nav id="planner-menu" className="sidebar" aria-label="Planner">`.
 - **link-shape**: every link in the menu holds, in order: an `<Icon>` (from `Icon.tsx`), then `<span className="name">` with the name, then the area and count spans where the rules below say. Icons: My Day `sun`, Important `star`, Planned `calendar`, each list `list`, Focus plans `target`, Import and export `swap`, Summary `chart`, Settings `settings`, Guide `book`, How it works `info`, For AI assistants `sparkle`, All apps `apps`. The icon is hidden from screen readers, so a link's name stays its text (example: My Day with one task reads `My Day1`).
+- **list-items**: every link in the three lists sits in its own `<li>`; a `<ul>` holds only `<li>` elements, never a bare `<a>` (screen readers and the accessibility check need this).
 - **pick**: clicking any link calls `onPick()` when it is given; the link still goes to its address (no `preventDefault`).
 - **smart-lists**: first a `<ul className="views">` with links to My Day, Important and Planned. Their `href`s are `routeHash({ app: 'planner', view: 'my-day' })`, `'important'` and `'planned'`. Each link's text is the name, followed by `<span className="count">` with a number only when the number is above 0: My Day counts `openCount(myDayTasks(data, today))`, Important counts `importantTasks(data).length`, Planned counts `plannedTasks(data).length`.
 - **lists**: then `<h2>` reading `Lists` and a `<ul className="lists">` with one link per live list (`liveLists(data)`), `href` `routeHash({ app: 'planner', view: 'list', id: list.id })`, showing the list's name, then, when `data.settings.extras` is true and the list's `areaId` is the id of a live area, `<span className="area">` with that area's name, then the count span for `openCount(listTasks(data, list.id))` when above 0.
@@ -41,15 +42,18 @@ export function Sidebar(props: SidebarProps): JSX.Element
 
 ## Shape
 ```tsx
-const item = (href: string, icon: IconName, name: string, isCurrent: boolean, count: number, area?: string) => (
-  <a href={href} aria-current={isCurrent ? 'page' : undefined} onClick={() => { if (props.onPick) props.onPick() }}>
-    <Icon name={icon} />
-    <span className="name">{name}</span>
-    {area !== undefined && <span className="area">{area}</span>}
-    {count > 0 && <span className="count">{count}</span>}
-  </a>
+const item = (key: string, href: string, icon: IconName, name: string, isCurrent: boolean, count: number, area?: string) => (
+  <li key={key}>
+    <a href={href} aria-current={isCurrent ? 'page' : undefined} onClick={() => { if (props.onPick) props.onPick() }}>
+      <Icon name={icon} />
+      <span className="name">{name}</span>
+      {area !== undefined && <span className="area">{area}</span>}
+      {count > 0 && <span className="count">{count}</span>}
+    </a>
+  </li>
 )
 ```
+`item` returns the whole `<li>`, so each `<ul>` holds only `<li>` elements (call it directly inside the `<ul>`, never wrap it in another `<li>`).
 Links in `more` pass a count of 0, so they show no count.
 
 ## Out of scope
