@@ -1,6 +1,9 @@
-import type { FetchLike } from './driveStore.ts'
+import type { FetchLike, FetchReply } from './driveStore.ts'
 
 export const GEMINI_MODEL = 'gemini-2.5-flash'
+export const GEMINI_UNREACHABLE = 'Could not reach Gemini. Check your internet connection and try again.'
+export const GEMINI_BAD_KEY = 'Gemini did not accept your key. Check it in Settings.'
+export const GEMINI_BUSY = 'Gemini is busy, or your free allowance is used up. Try again later.'
 
 export function geminiUrl(model: string): string {
   return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
@@ -23,29 +26,36 @@ function answerText(body: unknown): string {
 
 export async function askGemini(fetchFn: FetchLike, apiKey: string, prompt: string, model?: string): Promise<string> {
   const trimmedKey = apiKey.trim()
-  if (trimmedKey === '') {
+  if (!trimmedKey) {
     throw new Error('No Gemini key: add your own key in Settings to use this.')
   }
   
   const url = geminiUrl(model ?? GEMINI_MODEL)
+  const headers = {
+    'Content-Type': 'application/json',
+    'x-goog-api-key': trimmedKey
+  }
   const body = JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
   
-  const response = await fetchFn(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': trimmedKey
-    },
-    body
-  })
+  let response: FetchReply
+  try {
+    response = await fetchFn(url, { method: 'POST', headers, body })
+  } catch {
+    throw new Error(GEMINI_UNREACHABLE)
+  }
   
   if (!response.ok) {
+    if ([400, 401, 403].includes(response.status)) {
+      throw new Error(GEMINI_BAD_KEY)
+    }
+    if (response.status === 429) {
+      throw new Error(GEMINI_BUSY)
+    }
     throw new Error(`Gemini error ${response.status}`)
   }
   
   const json = await response.json()
   const text = answerText(json)
-  
   if (text === '') {
     throw new Error('Gemini gave no answer.')
   }
