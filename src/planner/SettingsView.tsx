@@ -1,4 +1,4 @@
-import type { FormEvent, JSX, ReactNode } from 'react'
+import type { JSX, ReactNode } from 'react'
 import { useState } from 'react'
 
 export interface SettingsViewProps {
@@ -6,7 +6,8 @@ export interface SettingsViewProps {
   canUseFolder: boolean
   onUseBrowser: () => void
   onUseFolder: () => void
-  onUseDrive: () => void
+  /** Null until Google Drive has been set up for these apps; the Drive button is then hidden. */
+  onUseDrive: (() => void) | null
   extras: boolean
   onExtras: (on: boolean) => void
   hasGeminiKey: boolean
@@ -18,13 +19,15 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
   const [geminiKey, setGeminiKey] = useState('')
   const [status, setStatus] = useState<ReactNode>(null)
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     const trimmed = geminiKey.trim()
     if (trimmed) {
       props.onGeminiKey(trimmed)
       setGeminiKey('')
       setStatus(<p role="status">Key saved.</p>)
+    } else {
+      setStatus(<p role="status">Paste your key into the box first.</p>)
     }
   }
 
@@ -34,15 +37,15 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       
       <h2>Where your tasks are saved</h2>
       <p>Saved in: <strong>{props.storeLabel}</strong></p>
-      <p>This browser keeps tasks on this device only. A folder on this computer can be inside OneDrive, Dropbox or Google Drive, so it syncs. Google Drive works on phones too.</p>
+      <p>This browser keeps tasks on this device only. A folder on this computer can be inside OneDrive, Dropbox or Google Drive for desktop, so your tasks sync to your other computers.</p>
       
-      <div>
-        <button type="button" onClick={props.onUseBrowser}>Keep in this browser</button>
-        {props.canUseFolder && (
-          <button type="button" onClick={props.onUseFolder}>Use a folder on this computer</button>
-        )}
+      <button type="button" onClick={props.onUseBrowser}>Keep in this browser</button>
+      {props.canUseFolder && (
+        <button type="button" onClick={props.onUseFolder}>Use a folder on this computer</button>
+      )}
+      {props.onUseDrive !== null && (
         <button type="button" onClick={props.onUseDrive}>Use Google Drive</button>
-      </div>
+      )}
       
       <h2>Planning extras</h2>
       <input 
@@ -52,7 +55,6 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
         onChange={(e) => props.onExtras(e.target.checked)} 
       />
       <label htmlFor="extras">Show areas, priorities and Focus plans</label>
-      
       {props.extras && props.children}
       
       <h2>AI helper (optional)</h2>
