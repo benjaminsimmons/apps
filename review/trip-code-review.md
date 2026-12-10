@@ -21,7 +21,7 @@ Reviewed on 11 December 2026: the `src` changes on branch planner-usability-and-
   So the restore appears to work, the page then says the change could not be saved, and on reload the restored trips are gone.
   The Planner has a `replaceUnreadable` path for exactly this; Trip needs the same for restore.
 
-- **Restore does not bring back trips changed or deleted after the backup was taken, yet reports success.**
+- **Fixed after the review (restore-wins rule and test in the Trip actions card, rebuilt 11 December 04:56):** **Restore does not bring back trips changed or deleted after the backup was taken, yet reports success.**
   `src/trip/actions.ts` line 73 merges the backup with the newer record winning, so a trip deleted here after the backup stays deleted, and later edits are kept over the backup.
   The page promises "Every trip in the backup comes back as it was" and the status says "Backup restored: N trips", counting trips that did not come back.
   Recovering a deleted trip is the main reason to restore. The Planner's restore was changed on this branch to make the backup win (`restoreData` in `src/planner/transfer.ts`); Trip should match.
