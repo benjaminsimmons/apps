@@ -43,6 +43,7 @@ describe('SettingsView', () => {
   it('gemini', async () => {
     const p = props()
     render(<SettingsView {...p} />)
+    expect(screen.getByText(/^Optional, and safe to ignore/).textContent).toContain('aistudio.google.com')
     const input = screen.getByLabelText('Your Gemini key') as HTMLInputElement
     expect(input.type).toBe('password')
     await userEvent.click(screen.getByRole('button', { name: 'Save key' }))

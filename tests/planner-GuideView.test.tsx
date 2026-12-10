@@ -30,22 +30,89 @@ describe('GuideView', () => {
   })
   it('content', () => {
     const { container } = render(<GuideView />)
-    const expectations: [string, string[]][] = [
-      ['Getting started', ['Add a task', 'Add to Home Screen']],
-      ['My Day', ['Add to My Day']],
-      ['Lists', ['New list', 'List options']],
-      ['Steps, due dates and notes', ['Save changes']],
-      ['Reminders', ['Download reminder', 'calendar']],
-      ['Repeating tasks', ['Repeat']],
-      ['Moving from Microsoft To Do', ['Ask Claude to import from Microsoft To Do', 'Tasks to import']],
-      ['Backups and other devices', ['Download backup', 'Google Drive']],
-      ['Planning extras', ['Show areas, priorities and Focus plans', 'Focus plan']],
-      ['Using Planner with Claude', ['For AI assistants']],
+    const guide: [string, string[]][] = [
+      [
+        "Getting started",
+        [
+          "Open Planner and type a task in the \"Add a task\" box at the top of the page, then press \"Add\" (or Enter on a keyboard). A task added in My Day goes into your \"Tasks\" list and shows in My Day too.",
+          "When a task is done, tap the circle beside it. It moves down to \"Completed\".",
+          "To use Planner like an app, add it to your home screen. On iPhone, tap Share, then Add to Home Screen. On Android, open the browser menu and choose Install app or Add to Home screen.",
+          "Each person uses Planner on their own phone or computer, with their own lists. Nobody else sees them."
+        ]
+      ],
+      [
+        "My Day",
+        [
+          "My Day is a short list of what you plan to do today. Tap a task's name to open its details, then press \"Add to My Day\".",
+          "Each morning My Day starts empty again. Yesterday's tasks do not disappear: they stay in their lists."
+        ]
+      ],
+      [
+        "Important and Planned",
+        [
+          "Tap the star (☆) at the right of a task to mark it important. Tasks you star appear under \"Important\" in the menu.",
+          "\"Planned\" shows every task that has a due date, soonest first."
+        ]
+      ],
+      [
+        "Lists",
+        [
+          "To make a list, type its name in the \"New list\" box in the menu and press \"Add list\". The number beside a list is how many tasks are still to do.",
+          "To rename or delete a list, open it and tap \"List options\" under its name. Deleting a list deletes its tasks too."
+        ]
+      ],
+      [
+        "Steps, due dates and notes",
+        [
+          "Tap a task's name to open its details. There you can change its name, move it to another list, and add a due date or notes. Press \"Save changes\" when you have finished.",
+          "Steps break a task into smaller parts. Type a step in the \"Add a step\" box and press \"Add step\". Steps are saved straight away; they do not need \"Save changes\"."
+        ]
+      ],
+      [
+        "Reminders",
+        [
+          "Planner cannot ring or alert you by itself. Your own calendar does that.",
+          "To get an alert: open the task, choose a time under \"Reminder\", press \"Save changes\", then press \"Download reminder\". Open the file that downloads and choose to add it to your calendar. Your calendar will alert you at that time."
+        ]
+      ],
+      [
+        "Repeating tasks",
+        [
+          "To make a task come back, open it, choose how often under \"Repeat\" (for example Every week), and press \"Save changes\".",
+          "When you tick it off, the next one appears straight away with its next due date."
+        ]
+      ],
+      [
+        "Moving from Microsoft To Do",
+        [
+          "Planner cannot open Microsoft To Do itself. The simplest way is to copy your tasks from Microsoft To Do, then in Planner open \"Import and export\" from the menu, paste them into the \"Tasks to import\" box, one task per line, and press the \"Import\" button.",
+          "If you use Claude with the Claude in Chrome extension, you can instead press \"Ask Claude to import from Microsoft To Do\" on the same page, and Claude will do the copying for you."
+        ]
+      ],
+      [
+        "Backups and other devices",
+        [
+          "Your tasks are kept on this device. To keep a spare copy, open \"Import and export\" and press \"Download backup\" now and then.",
+          "To use Planner on a phone and a computer, open Settings on each and choose \"Use Google Drive\", signing in with the same Google account on both. Planner then keeps both up to date; if you changed the same task on both, the latest change is kept."
+        ]
+      ],
+      [
+        "Planning extras",
+        [
+          "For bigger plans, open Settings and tick \"Show areas, priorities and Focus plans\".",
+          "Areas group your lists, such as Home and Work: make them in Settings, and choose each list's area there too. A priority (High, Medium or Low) can be set in a task's details.",
+          "A Focus plan is a goal with an end date, and the tasks for it. Start one from \"Focus plans\" in the menu, then add a task to it by choosing the plan under \"Focus plan\" in the task's details."
+        ]
+      ],
+      [
+        "Using Planner with Claude",
+        [
+          "This is optional: you do not need it to use Planner. Claude is an AI assistant, and Claude in Chrome is an extension for the Chrome browser that lets Claude use web pages for you.",
+          "With it, you can ask Claude to add tasks it finds in your email. The \"For AI assistants\" page in the menu tells Claude how. Claude only does what you ask, using the same buttons you use."
+        ]
+      ]
     ]
-    for (const [heading, phrases] of expectations) {
-      const text = sectionText(container, heading)
-      for (const phrase of phrases) expect(text, `${heading} mentions ${phrase}`).toContain(phrase)
-    }
+    for (const [heading, paragraphs] of guide) expect(sectionText(container, heading).trim(), heading).toBe(paragraphs.join(' '))
   })
   it('plain-words', () => {
     const { container } = render(<GuideView />)

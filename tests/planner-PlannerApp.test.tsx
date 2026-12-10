@@ -63,6 +63,14 @@ describe('PlannerApp', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Yes, delete this list' }))
     expect(go).toHaveBeenCalledWith('#/planner/my-day')
   })
+  it('areas-in-settings', async () => {
+    render(<PlannerApp {...props('#/planner/settings')} />)
+    await loaded()
+    await userEvent.click(screen.getByLabelText('Show areas, priorities and Focus plans'))
+    expect(screen.getByRole('heading', { level: 3, name: 'Areas' })).toBeTruthy()
+    await userEvent.type(screen.getByLabelText('New area'), 'Home{Enter}')
+    expect(screen.getByRole('button', { name: 'Delete area: Home' })).toBeTruthy()
+  })
   it('missing-list', async () => {
     render(<PlannerApp {...props('#/planner/list/gone')} />)
     await loaded()
