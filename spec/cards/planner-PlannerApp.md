@@ -46,6 +46,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **missing-list**: a `list` page whose id is not a live list shows `<h1 id="view-title">` reading `List not found` and a `<p>` reading `This list no longer exists.`
 - **messages**: when `api.message` is not empty, `main` starts with `<p role="alert" className="message">` showing it and a `type="button"` button `Dismiss` that calls `api.clearMessage()`. When `api.saveState` is `'failed'`, a `<p role="alert" className="message">` reading `Your last change could not be saved. Check where your tasks are saved in Settings.` A `note` (from Gemini) shows in `<p role="status" className="message">` with the note and a `type="button"` button `Dismiss` that clears it.
 - **page-change**: an effect on `view` and `route.id` clears the `note` and calls `api.clearMessage()`, so a message never follows you to another page.
+- **first-visit**: My Day's empty text is `Nothing here yet. Add a task, or open a task and choose Add to My Day. New here? The Guide in the menu shows how Planner works.`
 - **important-subtitle**: the Important page's subtitle is `Tasks you starred, from every list.`
 - **open-task**: opening a task calls `go(routeHash({ app: 'planner', view, id: route.id, params: { task: taskId } }))`; on the `search` page the params also keep `q`: `{ q: query, task: taskId }`. The open task is the live task whose id is `route.params.task`; closing calls `go` with the same route and no params (on the `search` page, `{ q: query }`).
 - **downloads**: `Download backup` saves `exportJson(data)` as `'planner-backup-' + today + '.json'` (`application/json`); `Download spreadsheet (CSV)` saves `exportCsv(data)` as `'planner-tasks-' + today + '.csv'` (`text/csv`); `Download reminder` saves `reminderIcs(task, new Date())` as `'planner-reminder.ics'` (`text/calendar`). All use `downloadText(document, …)`.
@@ -116,7 +117,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   else if (view === 'how-it-works') content = <HowItWorksView />
   else if (view === 'for-ai') content = <ForAiView appUrl={props.appUrl} />
   else content = taskView('My Day', 'Tasks you picked for today.', myDayTasks(data, today), true,
-    'Nothing here yet. Add a task, or open a task and choose Add to My Day.', (t, r) => actions.addTask('my-day', null, t, r))
+    'Nothing here yet. Add a task, or open a task and choose Add to My Day. New here? The Guide in the menu shows how Planner works.', (t, r) => actions.addTask('my-day', null, t, r))
 
   return (
     <div className={menuOpen ? 'planner menu-open' : 'planner'} onKeyDown={onKeyDown}>

@@ -157,6 +157,11 @@ describe('PlannerApp', () => {
     r.rerender(<PlannerApp {...props('#/planner/important')} />)
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
   })
+  it('first-visit', async () => {
+    render(<PlannerApp {...props('#/planner/my-day', { store: memStore(null) })} />)
+    await loaded()
+    expect(screen.getByText(/New here\? The Guide in the menu shows how Planner works\.$/)).toBeTruthy()
+  })
   it('important-subtitle', async () => {
     render(<PlannerApp {...props('#/planner/important')} />)
     await loaded()
