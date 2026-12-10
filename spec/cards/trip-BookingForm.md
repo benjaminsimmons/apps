@@ -39,6 +39,7 @@ export function BookingForm(props: BookingFormProps): JSX.Element
 - **fill**: `onFill(fields)` from `EmailPaste` sets each field it gives and leaves the rest as they are.
 - **save**: the form ends with `<button type="submit">` reading `Save booking`. Submitting calls `preventDefault()` and `onSave` with every field (`BookingInput`).
 - **buttons**: after the form, `type="button"` buttons: `Delete booking` with `className="danger"`, only for an existing booking, which first shows a `<p>` reading `Delete this booking?`, a `danger` button `Yes, delete it` that calls `onDelete`, and a `secondary` button `Keep it`; and `Close` with `className="secondary"`.
+- **react-only**: the file's React import is exactly `import { useState, type FormEvent, type JSX, type KeyboardEvent } from 'react'`. Escape is handled only by React's `onKeyDown={onKeyDown}` prop on the `<aside>`, as in the Shape; never `useEffect`, `document.querySelector` or `addEventListener`.
 - **close-saves**: `Close`, and Escape pressed anywhere in the `<aside>`, never lose edits: when the fields differ from how they started and the title is not blank, it calls `onSave(fields)` first and calls `onClose` only when that returns true; otherwise it just calls `onClose`.
 
 ## Shape
