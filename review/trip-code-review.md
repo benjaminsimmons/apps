@@ -4,7 +4,7 @@ Reviewed on 11 December 2026: the `src` changes on branch planner-usability-and-
 
 ## Must fix
 
-- **Changing or deleting a trip or booking can hit the wrong record once anything has been deleted.**
+- **Fixed after the review (by-id rule and test in the trips and bookings cards, rebuilt 11 December 04:53):** **Changing or deleting a trip or booking can hit the wrong record once anything has been deleted.**
   `src/trip/bookings.ts` lines 85-87 and 119-123 (change a booking), lines 132-142 (delete a booking),
   `src/trip/trips.ts` lines 57-64 (change a trip) and 78-88 (delete a trip).
   Each function finds the record's position in the list of *live* records, then writes to that position in the *full* list, which still holds deleted records.
