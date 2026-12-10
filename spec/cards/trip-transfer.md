@@ -23,6 +23,7 @@ export function mergeData(mine: TripData, theirs: TripData): TripData
 - **export**: `exportJson(data)` is `JSON.stringify(data, null, 2)`.
 - **parse**: `parseJson` gives `{ version: 1, trips, bookings, todos }` from the file, keeping each record as it is.
 - **parse-check**: `parseJson` throws `new TripError(BAD_BACKUP)` when the text is not JSON; when it is not an object with `version` equal to `1` and array `trips`, `bookings` and `todos`; or when any record is wrong. A trip needs string `id`, `name`, `start`, `end` and `updatedAt`. A booking needs string `id`, `tripId`, `title`, `date`, `time`, `place`, `ref`, `notes` and `updatedAt`, a `type` that is in `BOOKING_TYPES`, and boolean `booked`. A to-do needs string `id`, `tripId`, `title` and `updatedAt`, and boolean `done`. `deleted`, when present, must be boolean.
+- **no-any**: never write `any` (lint fails on it). Read the parsed file as `unknown` and narrow it; cast checked values with the real types, for example `obj.trips as Trip[]`, `obj.bookings as Booking[]`, `obj.todos as Todo[]`, and check a booking type with `(BOOKING_TYPES as readonly string[]).includes(b.type as string)`.
 - **round-trip**: `parseJson(exportJson(data))` equals `data`.
 - **merge**: `mergeData(mine, theirs)` is `{ version: 1, trips: mergeRecords(mine.trips, theirs.trips), bookings: mergeRecords(...), todos: mergeRecords(...) }`.
 
