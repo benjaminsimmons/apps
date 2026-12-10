@@ -183,7 +183,7 @@ describe('TripApp', () => {
     render(<TripApp {...props('#/trip/transfer', { go, store: s })} />)
     await loaded()
     await userEvent.click(screen.getByRole('button', { name: 'Download backup' }))
-    expect(names[0]).toMatch(/^trip-backup-\d{4}-\d{2}-\d{2}\.json$/)
+    expect(names[0]).toBe('trip-backup-2027-01-10.json')
     expect(await blobs[0].text()).toBe(exportJson(emptyTrips()))
     await userEvent.upload(screen.getByLabelText('Choose a backup file'), new File([exportJson(sampleData())], 'b.json', { type: 'application/json' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Restore backup' }))
