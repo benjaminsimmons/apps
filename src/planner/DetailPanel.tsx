@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import type { JSX, ReactNode } from 'react'
+import { useState, type JSX, type KeyboardEvent, type ReactNode } from 'react'
 import type { DateString, FocusPlan, PlannerList, Task } from './types.ts'
 import type { TaskChanges } from './tasks.ts'
 
@@ -25,32 +24,52 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   const [repeat, setRepeat] = useState(props.task.repeat)
   const [notes, setNotes] = useState(props.task.notes)
   const [priority, setPriority] = useState(props.task.priority)
-  const [focusId, setFocusId] = useState(props.task.focusId)
+  const [focusId, setFocusId] = useState(props.task.focusId ?? '')
+  const [confirming, setConfirming] = useState(false)
+  const [saved, setSaved] = useState(false)
+
+  const changes = (): TaskChanges => {
+    const c: TaskChanges = { 
+      title, 
+      listId, 
+      due: due === '' ? null : due, 
+      remind: remind === '' ? null : remind, 
+      repeat, 
+      notes 
+    }
+    if (props.extras) { 
+      c.priority = priority; 
+      c.focusId = focusId === '' ? null : focusId 
+    }
+    return c
+  }
+
+  const [start] = useState(() => JSON.stringify(changes()))
+
+  const close = () => {
+    if (JSON.stringify(changes()) === start) { 
+      props.onClose(); 
+      return 
+    }
+    if (props.onSave(changes())) props.onClose()
+  }
+
+  const onKeyDown = (event: KeyboardEvent) => { 
+    if (event.key === 'Escape') close() 
+  }
 
   const inMyDay = props.task.myDay === props.today
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    
-    const changes: TaskChanges = {
-      title,
-      listId,
-      due: due || null,
-      remind: remind || null,
-      repeat,
-      notes,
+    const result = props.onSave(changes())
+    if (result) {
+      setSaved(true)
     }
-    
-    if (props.extras) {
-      changes.priority = priority
-      changes.focusId = focusId || null
-    }
-    
-    props.onSave(changes)
   }
 
   return (
-    <aside className="detail" aria-labelledby="detail-title">
+    <aside className="detail" aria-labelledby="detail-title" onKeyDown={onKeyDown}>
       <h2 id="detail-title">Task details</h2>
       
       <button 
@@ -61,7 +80,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
         {inMyDay ? 'Remove from My Day' : 'Add to My Day'}
       </button>
       
-      {props.task.remind && (
+      {props.task.remind !== null && (
         <button 
           type="button" 
           className="secondary" 
@@ -71,18 +90,38 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
         </button>
       )}
       
-      <button 
-        type="button" 
-        className="danger" 
-        onClick={props.onDelete}
-      >
-        Delete task
-      </button>
+      {confirming ? (
+        <>
+          <p>Delete this task? This cannot be undone.</p>
+          <button 
+            type="button" 
+            className="danger" 
+            onClick={props.onDelete}
+          >
+            Yes, delete this task
+          </button>
+          <button 
+            type="button" 
+            className="secondary" 
+            onClick={() => setConfirming(false)}
+          >
+            Keep it
+          </button>
+        </>
+      ) : (
+        <button 
+          type="button" 
+          className="danger" 
+          onClick={() => setConfirming(true)}
+        >
+          Delete task
+        </button>
+      )}
       
       <button 
         type="button" 
         className="secondary" 
-        onClick={props.onClose}
+        onClick={close}
       >
         Close
       </button>
@@ -94,7 +133,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
             id="detail-title-input" 
             type="text" 
             value={title} 
-            onChange={(e) => setTitle(e.target.value)} 
+            onChange={(e) => { setTitle(e.target.value); setSaved(false) }} 
           />
         </div>
         
@@ -103,9 +142,9 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
           <select 
             id="detail-list" 
             value={listId} 
-            onChange={(e) => setListId(e.target.value)}
+            onChange={(e) => { setListId(e.target.value); setSaved(false) }}
           >
-            {props.lists.map((list) => (
+            {props.lists.map(list => (
               <option key={list.id} value={list.id}>{list.name}</option>
             ))}
           </select>
@@ -117,7 +156,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
             id="detail-due" 
             type="date" 
             value={due} 
-            onChange={(e) => setDue(e.target.value)} 
+            onChange={(e) => { setDue(e.target.value); setSaved(false) }} 
           />
         </div>
         
@@ -127,7 +166,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
             id="detail-remind" 
             type="datetime-local" 
             value={remind} 
-            onChange={(e) => setRemind(e.target.value)} 
+            onChange={(e) => { setRemind(e.target.value); setSaved(false) }} 
           />
         </div>
         
@@ -136,7 +175,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
           <select 
             id="detail-repeat" 
             value={repeat} 
-            onChange={(e) => setRepeat(e.target.value as 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yearly')}
+            onChange={(e) => { setRepeat(e.target.value as 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yearly'); setSaved(false) }}
           >
             <option value="none">Does not repeat</option>
             <option value="daily">Every day</option>
@@ -152,7 +191,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
           <textarea 
             id="detail-notes" 
             value={notes} 
-            onChange={(e) => setNotes(e.target.value)} 
+            onChange={(e) => { setNotes(e.target.value); setSaved(false) }} 
           />
         </div>
         
@@ -163,7 +202,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
               <select 
                 id="detail-priority" 
                 value={priority} 
-                onChange={(e) => setPriority(e.target.value as '' | 'high' | 'medium' | 'low')}
+                onChange={(e) => { setPriority(e.target.value as '' | 'high' | 'medium' | 'low'); setSaved(false) }}
               >
                 <option value="">No priority</option>
                 <option value="high">High</option>
@@ -176,8 +215,8 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
               <label htmlFor="detail-focus">Focus plan</label>
               <select 
                 id="detail-focus" 
-                value={focusId || ''} 
-                onChange={(e) => setFocusId(e.target.value || null)}
+                value={focusId} 
+                onChange={(e) => { setFocusId(e.target.value); setSaved(false) }}
               >
                 <option value="">Not in a Focus plan</option>
                 {props.plans
@@ -191,6 +230,8 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
         )}
         
         <button type="submit">Save changes</button>
+        
+        {saved && <p role="status">Changes saved.</p>}
       </form>
       
       {props.children}
