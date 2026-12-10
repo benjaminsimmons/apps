@@ -58,7 +58,7 @@ export function TopBar(props: TopBarProps): JSX.Element {
   )
 }
 ```
-The parent gives the bar a `key` that changes with the query, so the box shows a new query when the address changes.
+The parent gives the bar no `key`: it is never rebuilt when the query changes, so the search box keeps the keyboard focus after a search. The box's starting text comes from `query` only when the bar first appears.
 
 ## Out of scope
 Searching itself (Planner does that), opening the menu (Planner keeps that state), the stylesheet.

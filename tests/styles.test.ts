@@ -52,6 +52,14 @@ describe('styles.css', () => {
     for (const u of ['invisible', 'fixed', '-translate-x-full', 'md:visible', 'md:sticky', 'md:translate-x-0', 'md:w-auto']) expect(apply('.sidebar'), u).toContain(u)
     for (const u of ['fixed', 'max-w-md', 'lg:sticky', 'lg:max-w-none', 'lg:shadow-none']) expect(apply('.detail'), u).toContain(u)
   })
+  it('stacking and the bar name', async () => {
+    const css = await built()
+    expect(block(css, '.sidebar')).toMatch(/z-index: 40/)
+    expect(block(css, '.backdrop')).toMatch(/z-index: 30/)
+    expect(block(css, '.detail')).toMatch(/z-index: 20/)
+    expect(css).toContain('.topbar .brand {')
+    expect(block(css, '.topbar .brand')).toMatch(/font-weight/)
+  })
   it('drawer', async () => {
     const css = await built()
     expect(block(css, '.sidebar')).toContain('visibility: hidden')

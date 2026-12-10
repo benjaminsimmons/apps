@@ -74,6 +74,16 @@ describe('PlannerApp', () => {
     await loaded()
     expect(screen.getByText('No tasks match your search.')).toBeTruthy()
   })
+  it('search keeps focus', async () => {
+    const p = props('#/planner/my-day')
+    const { rerender } = render(<PlannerApp {...p} />)
+    await loaded()
+    const box = screen.getByLabelText('Search tasks')
+    await userEvent.type(box, 'milk{Enter}')
+    rerender(<PlannerApp {...p} route={parseHash('#/planner/search?q=milk')} />)
+    expect(screen.getByLabelText('Search tasks')).toBe(box)
+    expect(document.activeElement).toBe(box)
+  })
   it('add-repeat', async () => {
     render(<PlannerApp {...props('#/planner/my-day')} />)
     await loaded()
@@ -179,5 +189,24 @@ describe('PlannerApp', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Suggest steps with Gemini' }))
     await waitFor(() => expect(screen.getByLabelText('Check fridge')).toBeTruthy())
     expect(screen.getByLabelText('Go to shop')).toBeTruthy()
+  })
+  it('suggest errors', async () => {
+    const keys: string[] = []
+    let calls = 0
+    const fetchFn: FetchLike = async (_url, init) => {
+      keys.push(String((init?.headers as Record<string, string> | undefined)?.['x-goog-api-key'] ?? ''))
+      calls += 1
+      return calls === 1
+        ? { ok: false, status: 400, text: async () => '', json: async () => ({}) }
+        : { ok: true, status: 200, text: async () => '', json: async () => ({ candidates: [{ content: { parts: [{ text: '1. Check fridge' }] } }] }) }
+    }
+    render(<PlannerApp {...props('#/planner/list/shop?task=a', { geminiKey: ' test-key ', fetchFn })} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Suggest steps with Gemini' }))
+    await waitFor(() => expect(screen.getByText('Gemini error 400')).toBeTruthy())
+    await userEvent.click(screen.getByRole('button', { name: 'Suggest steps with Gemini' }))
+    await waitFor(() => expect(screen.getByLabelText('Check fridge')).toBeTruthy())
+    expect(screen.queryByText('Gemini error 400')).toBeNull()
+    expect(keys).toEqual(['test-key', 'test-key'])
   })
 })

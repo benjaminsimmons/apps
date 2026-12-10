@@ -36,7 +36,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 ## Rules
 - **layout**: a `<div>` whose className is `planner`, plus ` menu-open` while the menu is open. It holds the `TopBar`, then `<div className="planner-body">` holding the `Sidebar`, then (only while the menu is open) `<div className="backdrop" aria-hidden="true">`, then `<main id="main" className="planner-main">`, then the details panel when a task is open.
 - **menu**: the menu starts closed. The top bar's menu button opens it, or closes it when open. It closes when any menu link is clicked (`onPick`), when the backdrop is clicked, when Escape is pressed anywhere inside the planner, and when a search is made.
-- **search**: the top bar's `query` is `route.params.q` (or `''`), and the bar has `key={query}`. Searching goes to `routeHash({ app: 'planner', view: 'search', params: { q: text.trim() } })`. The `search` page is a `TaskView` titled `Search`, with subtitle `Tasks matching "milk".` (the trimmed query in the quotes; `''` when the query is blank), the tasks `searchTasks(data, query)`, list names shown, empty text `No tasks match your search.` (or `Type in the search box to find a task.` when the query is blank), and no add box.
+- **search**: the top bar's `query` is `route.params.q` (or `''`). The bar has no `key`, so it is not rebuilt by a search and the search box keeps the keyboard focus. Searching goes to `routeHash({ app: 'planner', view: 'search', params: { q: text.trim() } })`. The `search` page is a `TaskView` titled `Search`, with subtitle `Tasks matching "milk".` (the trimmed query in the quotes; `''` when the query is blank), the tasks `searchTasks(data, query)`, list names shown, empty text `No tasks match your search.` (or `Type in the search box to find a task.` when the query is blank), and no add box.
 - **add-repeat**: each add box passes its title and repeat to `actions.addTask`, so a task added with Repeat set to Weekly repeats weekly.
 - **loading**: until `api.loaded` is true, `main` shows only `<p role="status">` reading `Loading your tasks…`.
 - **pages**: the page is `route.view`, or `my-day` when it is empty or unknown. `my-day`, `important`, `planned` and `list` use `TaskView`; the others use the view of that name. Titles, subtitles and empty texts are exactly as in the Shape.
@@ -46,7 +46,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **messages**: when `api.message` is not empty, `main` starts with `<p role="alert" className="message">` showing it and a `type="button"` button `Dismiss` that calls `api.clearMessage()`. When `api.saveState` is `'failed'`, a `<p role="alert" className="message">` reading `Your last change could not be saved. Check where your tasks are saved in Settings.` A `note` (from Gemini) shows in `<p role="status">`.
 - **open-task**: opening a task calls `go(routeHash({ app: 'planner', view, id: route.id, params: { task: taskId } }))`; on the `search` page the params also keep `q`: `{ q: query, task: taskId }`. The open task is the live task whose id is `route.params.task`; closing calls `go` with the same route and no params (on the `search` page, `{ q: query }`).
 - **downloads**: `Download backup` saves `exportJson(data)` as `'planner-backup-' + today + '.json'` (`application/json`); `Download spreadsheet (CSV)` saves `exportCsv(data)` as `'planner-tasks-' + today + '.csv'` (`text/csv`); `Download reminder` saves `reminderIcs(task, new Date())` as `'planner-reminder.ics'` (`text/calendar`). All use `downloadText(document, …)`.
-- **suggest**: when `geminiKey` is not empty, `StepsEditor` gets `onSuggest`, which asks `askGemini(fetchFn, geminiKey, stepsPrompt(task))`, then adds `parseSteps(answer)` with `actions.addSteps`; on failure the error's message becomes the `note`. When the key is empty, `onSuggest` is null.
+- **suggest**: when `geminiKey` is not empty, `StepsEditor` gets `onSuggest`, which asks `askGemini(fetchFn, geminiKey, stepsPrompt(task))`, then adds `parseSteps(answer)` with `actions.addSteps` and clears the `note`; on failure the error's message becomes the `note` (example: a key Google refuses shows `Gemini error 400`). Use `askGemini` from `gemini.ts`; never call `fetchFn` directly here, since `askGemini` already trims the key and checks the reply. When the key is empty, `onSuggest` is null.
 
 ## Shape
 ```tsx
@@ -68,6 +68,18 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const current = view === 'list' ? 'list:' + (route.id ?? '') : view
   const open = (id: string) => go(routeHash({ app: 'planner', view, id: route.id, params: view === 'search' ? { q: query, task: id } : { task: id } }))
   const close = () => go(routeHash({ app: 'planner', view, id: route.id, params: view === 'search' ? { q: query } : {} }))
+  const suggest = async (task: Task) => {
+    setSuggesting(true)
+    try {
+      const answer = await askGemini(props.fetchFn, props.geminiKey, stepsPrompt(task))
+      setNote('')
+      actions.addSteps(task.id, parseSteps(answer))
+    } catch (e) {
+      setNote(e instanceof Error ? e.message : String(e))
+    } finally {
+      setSuggesting(false)
+    }
+  }
   const search = (text: string) => { setMenuOpen(false); go(routeHash({ app: 'planner', view: 'search', params: { q: text.trim() } })) }
   const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && menuOpen) setMenuOpen(false) }
   const rowHandlers = { onToggle: (id: string) => { actions.toggle(id) }, onImportant: (id: string) => { actions.important(id) }, onOpen: open }
@@ -103,7 +115,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
 
   return (
     <div className={menuOpen ? 'planner menu-open' : 'planner'} onKeyDown={onKeyDown}>
-      <TopBar key={query} menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} saveState={api.saveState} query={query} onSearch={search} />
+      <TopBar menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} saveState={api.saveState} query={query} onSearch={search} />
       <div className="planner-body">
       <Sidebar data={data} today={today} current={current} onAddList={actions.addList} onPick={() => setMenuOpen(false)} />
       {menuOpen && <div className="backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
@@ -126,7 +138,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   )
 }
 ```
-`KeyboardEvent` is React's (`import { type KeyboardEvent } from 'react'`); `Repeat` comes from `./types.ts`; `searchTasks` from `./views.ts`.
+`askGemini` comes from `../shared/gemini.ts` (`import { askGemini } from '../shared/gemini.ts'`); `KeyboardEvent` is React's (`import { type KeyboardEvent } from 'react'`); `Repeat` comes from `./types.ts`; `searchTasks` from `./views.ts`.
 When loading is not finished, the main area shows only the loading line (messages above it may still show).
 
 ## Out of scope

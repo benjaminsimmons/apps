@@ -4,6 +4,11 @@ import { describe, expect, it } from 'vitest'
 import { APPS, Launcher } from '../src/home/Launcher.tsx'
 
 describe('Launcher', () => {
+  it('footer inside main', () => {
+    const { container } = render(<Launcher />)
+    expect(container.querySelector('main > footer:last-child > a[href="#/privacy"]')?.textContent).toBe('Privacy')
+    expect(container.querySelector('body > div > footer, :scope > footer')).toBeNull()
+  })
   it('top-bar', () => {
     const { container } = render(<Launcher />)
     const header = container.querySelector('header.topbar')
