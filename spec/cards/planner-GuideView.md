@@ -50,7 +50,7 @@ export function GuideView(): JSX.Element
     - If you use Claude with the Claude in Chrome extension, you can instead press "Ask Claude to import from Microsoft To Do" on the same page, and Claude will do the copying for you.
   Backups and other devices:
     - Your tasks are kept on this device. To keep a spare copy, open "Import and export" and press "Download backup" now and then.
-    - To use Planner on two computers, keep your tasks in a folder that syncs, such as OneDrive, Dropbox or Google Drive for desktop: choose "Use a folder on this computer" in Settings on each. To move your tasks to a phone, download a backup from Import and export and restore it on the phone. If you changed the same task in both places, the latest change is kept.
+    - To use Planner on two computers, keep your tasks in a folder that OneDrive, Dropbox or Google Drive for desktop copies between your computers: choose "Use a folder on this computer" in Settings on each. To move your tasks to a phone, download a backup from Import and export and restore it on the phone. If you changed the same task in both places, the latest change is kept.
   Planning extras:
     - For bigger plans, open Settings and tick "Show areas, priorities and Focus plans".
     - Areas group your lists, such as Home and Work: make them in Settings, and choose each list's area there too. A priority (High, Medium or Low) can be set in a task's details.

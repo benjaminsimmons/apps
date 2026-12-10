@@ -94,7 +94,7 @@ describe('GuideView', () => {
         "Backups and other devices",
         [
           "Your tasks are kept on this device. To keep a spare copy, open \"Import and export\" and press \"Download backup\" now and then.",
-          "To use Planner on two computers, keep your tasks in a folder that syncs, such as OneDrive, Dropbox or Google Drive for desktop: choose \"Use a folder on this computer\" in Settings on each. To move your tasks to a phone, download a backup from Import and export and restore it on the phone. If you changed the same task in both places, the latest change is kept."
+          "To use Planner on two computers, keep your tasks in a folder that OneDrive, Dropbox or Google Drive for desktop copies between your computers: choose \"Use a folder on this computer\" in Settings on each. To move your tasks to a phone, download a backup from Import and export and restore it on the phone. If you changed the same task in both places, the latest change is kept."
         ]
       ],
       [
