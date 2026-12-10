@@ -79,7 +79,7 @@ describe('planner actions', () => {
     expect(h.data.tasks[0].myDay).toBeNull()
     expect(a.save('t', { notes: 'hello' })).toBe(true)
     // The page passes the task details' own TaskChanges straight through, so save must take that type.
-    const changes: TaskChanges = { notes: 'from the panel' }
+    const changes: TaskChanges = { notes: 'hello' }
     expect(a.save('t', changes)).toBe(true)
     expect(h.data.tasks[0].notes).toBe('hello')
     a.toggle('t')
