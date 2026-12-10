@@ -1,7 +1,7 @@
 import type { DateString, TripData } from './types.ts'
 import { TripError } from './types.ts'
 import { isValidDate, addDays } from '../planner/dates.ts'
-import { live, touch } from '../shared/records.ts'
+import { touch, live } from '../shared/records.ts'
 
 export const TRIP_NAME_BLANK = 'Give the trip a name.'
 export const TRIP_NAME_LONG = 'Keep the trip name under 100 characters.'
@@ -12,155 +12,140 @@ export const NO_TRIP = 'That trip no longer exists.'
 export const TODO_BLANK = 'Write what needs doing.'
 
 function checkTrip(name: string, start: DateString, end: DateString): void {
-  if (!name.trim()) {
-    throw new TripError(TRIP_NAME_BLANK)
-  }
-  if (name.trim().length > 100) {
-    throw new TripError(TRIP_NAME_LONG)
-  }
-  if (!isValidDate(start) || !isValidDate(end)) {
-    throw new TripError(TRIP_DATES)
-  }
-  if (end < start) {
-    throw new TripError(END_BEFORE_START)
-  }
-  if (addDays(start, 59) < end) {
-    throw new TripError(TRIP_TOO_LONG)
-  }
+  name = name.trim()
+  if (!name) throw new TripError(TRIP_NAME_BLANK)
+  if (name.length > 100) throw new TripError(TRIP_NAME_LONG)
+  if (!isValidDate(start) || !isValidDate(end)) throw new TripError(TRIP_DATES)
+  if (end < start) throw new TripError(END_BEFORE_START)
+  if (addDays(start, 59) < end) throw new TripError(TRIP_TOO_LONG)
 }
 
 export function addTrip(data: TripData, name: string, start: DateString, end: DateString, now: Date, id: string): TripData {
   checkTrip(name, start, end)
   
-  const trimmedName = name.trim()
+  const trip = {
+    id,
+    name: name.trim(),
+    start,
+    end,
+    updatedAt: now.toISOString()
+  }
   
   return {
     ...data,
-    trips: [
-      ...data.trips,
-      {
-        id,
-        name: trimmedName,
-        start,
-        end,
-        updatedAt: now.toISOString(),
-      }
-    ]
+    trips: [...data.trips, trip]
   }
 }
 
 export function updateTrip(data: TripData, id: string, name: string, start: DateString, end: DateString, now: Date): TripData {
   checkTrip(name, start, end)
   
-  const trimmedName = name.trim()
+  const index = data.trips.findIndex(trip => trip.id === id)
+  if (index === -1) throw new TripError(NO_TRIP)
   
-  const liveTrips = live(data.trips)
-  const tripIndex = liveTrips.findIndex(t => t.id === id)
-  if (tripIndex === -1) {
-    throw new TripError(NO_TRIP)
-  }
+  const trip = data.trips[index]
+  if (trip.deleted) throw new TripError(NO_TRIP)
   
-  const updatedTrips = [...data.trips]
-  updatedTrips[tripIndex] = touch({
-    ...updatedTrips[tripIndex],
-    name: trimmedName,
+  const updatedTrip = {
+    ...trip,
+    name: name.trim(),
     start,
     end,
-  }, now)
+    updatedAt: now.toISOString()
+  }
+  
+  const trips = [...data.trips]
+  trips[index] = updatedTrip
   
   return {
     ...data,
-    trips: updatedTrips
+    trips
   }
 }
 
 export function deleteTrip(data: TripData, id: string, now: Date): TripData {
-  const liveTrips = live(data.trips)
-  const tripIndex = liveTrips.findIndex(t => t.id === id)
-  if (tripIndex === -1) {
-    throw new TripError(NO_TRIP)
-  }
+  const index = data.trips.findIndex(trip => trip.id === id)
+  if (index === -1) throw new TripError(NO_TRIP)
   
-  const updatedTrips = [...data.trips]
-  updatedTrips[tripIndex] = touch({
-    ...updatedTrips[tripIndex],
-    deleted: true
-  }, now)
+  const trip = data.trips[index]
+  if (trip.deleted) throw new TripError(NO_TRIP)
   
-  const updatedBookings = data.bookings.map(b => 
-    b.tripId === id ? touch({ ...b, deleted: true }, now) : b
-  )
+  const updatedTrip = touch({ ...trip, deleted: true }, now)
   
-  const updatedTodos = data.todos.map(t => 
-    t.tripId === id ? touch({ ...t, deleted: true }, now) : t
-  )
+  const trips = [...data.trips]
+  trips[index] = updatedTrip
+  
+  const bookings = data.bookings.map(b => b.tripId === id ? touch({ ...b, deleted: true }, now) : b)
+  const todos = data.todos.map(t => t.tripId === id ? touch({ ...t, deleted: true }, now) : t)
   
   return {
     ...data,
-    trips: updatedTrips,
-    bookings: updatedBookings,
-    todos: updatedTodos
+    trips,
+    bookings,
+    todos
   }
 }
 
 export function addTodo(data: TripData, tripId: string, title: string, now: Date, id: string): TripData {
-  const trimmedTitle = title.trim()
-  if (!trimmedTitle) {
-    throw new TripError(TODO_BLANK)
-  }
+  title = title.trim()
+  if (!title) throw new TripError(TODO_BLANK)
   
   const liveTrips = live(data.trips)
-  if (!liveTrips.some(t => t.id === tripId)) {
-    throw new TripError(NO_TRIP)
+  const trip = liveTrips.find(t => t.id === tripId)
+  if (!trip) throw new TripError(NO_TRIP)
+  
+  const todo = {
+    id,
+    tripId,
+    title,
+    done: false,
+    updatedAt: now.toISOString()
   }
   
   return {
     ...data,
-    todos: [
-      ...data.todos,
-      {
-        id,
-        tripId,
-        title: trimmedTitle,
-        done: false,
-        updatedAt: now.toISOString(),
-      }
-    ]
+    todos: [...data.todos, todo]
   }
 }
 
 export function toggleTodo(data: TripData, id: string, now: Date): TripData {
-  const todoIndex = data.todos.findIndex(t => t.id === id)
-  if (todoIndex === -1) {
-    return data
-  }
+  const index = data.todos.findIndex(todo => todo.id === id)
+  if (index === -1) return data
   
-  const updatedTodos = [...data.todos]
-  updatedTodos[todoIndex] = touch({
-    ...updatedTodos[todoIndex],
-    done: !updatedTodos[todoIndex].done,
+  const todo = data.todos[index]
+  if (todo.deleted) return data
+  
+  const updatedTodo = touch({
+    ...todo,
+    done: !todo.done
   }, now)
+  
+  const todos = [...data.todos]
+  todos[index] = updatedTodo
   
   return {
     ...data,
-    todos: updatedTodos
+    todos
   }
 }
 
 export function deleteTodo(data: TripData, id: string, now: Date): TripData {
-  const todoIndex = data.todos.findIndex(t => t.id === id)
-  if (todoIndex === -1) {
-    return data
-  }
+  const index = data.todos.findIndex(todo => todo.id === id)
+  if (index === -1) return data
   
-  const updatedTodos = [...data.todos]
-  updatedTodos[todoIndex] = touch({
-    ...updatedTodos[todoIndex],
-    deleted: true,
+  const todo = data.todos[index]
+  if (todo.deleted) return data
+  
+  const updatedTodo = touch({
+    ...todo,
+    deleted: true
   }, now)
+  
+  const todos = [...data.todos]
+  todos[index] = updatedTodo
   
   return {
     ...data,
-    todos: updatedTodos
+    todos
   }
 }
