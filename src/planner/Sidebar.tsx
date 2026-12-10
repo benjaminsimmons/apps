@@ -1,9 +1,8 @@
-import { useState } from 'react'
-import type { JSX } from 'react'
-import type { DateString, PlannerData } from './types.ts'
+import { type JSX } from 'react'
 import { routeHash } from '../shared/router.ts'
-import { liveLists, myDayTasks, importantTasks, plannedTasks, listTasks, openCount } from './views.ts'
-import { Icon, type IconName } from '../shared/Icon.tsx'
+import { liveLists, myDayTasks, importantTasks, plannedTasks, openCount, listTasks } from './views.ts'
+import type { DateString, PlannerData } from './types.ts'
+import { Icon } from '../shared/Icon.tsx'
 
 export interface SidebarProps {
   data: PlannerData
@@ -18,80 +17,166 @@ export interface SidebarProps {
 export function Sidebar(props: SidebarProps): JSX.Element {
   const { data, today, current, onAddList, onPick } = props
   
-  const [newListName, setNewListName] = useState('')
-  
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (onAddList(newListName)) {
-      setNewListName('')
-    }
-  }
-  
-  const item = (href: string, icon: IconName, name: string, isCurrent: boolean, count: number, area?: string) => (
-    <a href={href} aria-current={isCurrent ? 'page' : undefined} onClick={() => { if (onPick) onPick() }}>
-      <Icon name={icon} />
-      <span className="name">{name}</span>
-      {area !== undefined && <span className="area">{area}</span>}
-      {count > 0 && <span className="count">{count}</span>}
-    </a>
+  const item = (
+    key: string,
+    href: string,
+    icon: 'sun' | 'star' | 'calendar' | 'list' | 'target' | 'swap' | 'chart' | 'settings' | 'book' | 'info' | 'sparkle' | 'apps',
+    name: string,
+    isCurrent: boolean,
+    count: number,
+    area?: string
+  ) => (
+    <li key={key}>
+      <a href={href} aria-current={isCurrent ? 'page' : undefined} onClick={() => { if (onPick) onPick() }}>
+        <Icon name={icon} />
+        <span className="name">{name}</span>
+        {area !== undefined && <span className="area">{area}</span>}
+        {count > 0 && <span className="count">{count}</span>}
+      </a>
+    </li>
   )
   
-  const myDayCount = openCount(myDayTasks(data, today))
-  const importantCount = importantTasks(data).length
-  const plannedCount = plannedTasks(data).length
+  const views = [
+    item(
+      'my-day',
+      routeHash({ app: 'planner', view: 'my-day' }),
+      'sun',
+      'My Day',
+      current === 'my-day',
+      openCount(myDayTasks(data, today))
+    ),
+    item(
+      'important',
+      routeHash({ app: 'planner', view: 'important' }),
+      'star',
+      'Important',
+      current === 'important',
+      importantTasks(data).length
+    ),
+    item(
+      'planned',
+      routeHash({ app: 'planner', view: 'planned' }),
+      'calendar',
+      'Planned',
+      current === 'planned',
+      plannedTasks(data).length
+    )
+  ]
   
-  const areaMap = new Map(data.areas.map(area => [area.id, area.name]))
+  const lists = liveLists(data).map(list => {
+    const count = openCount(listTasks(data, list.id))
+    let areaName: string | undefined
+    
+    if (data.settings.extras && list.areaId) {
+      const area = data.areas.find(a => a.id === list.areaId)
+      if (area) {
+        areaName = area.name
+      }
+    }
+    
+    return item(
+      list.id,
+      routeHash({ app: 'planner', view: 'list', id: list.id }),
+      'list',
+      list.name,
+      current === `list:${list.id}`,
+      count,
+      areaName
+    )
+  })
+  
+  const more = [
+    data.settings.extras && item(
+      'focus',
+      routeHash({ app: 'planner', view: 'focus' }),
+      'target',
+      'Focus plans',
+      current === 'focus',
+      0
+    ),
+    item(
+      'transfer',
+      routeHash({ app: 'planner', view: 'transfer' }),
+      'swap',
+      'Import and export',
+      current === 'transfer',
+      0
+    ),
+    item(
+      'summary',
+      routeHash({ app: 'planner', view: 'summary' }),
+      'chart',
+      'Summary',
+      current === 'summary',
+      0
+    ),
+    item(
+      'settings',
+      routeHash({ app: 'planner', view: 'settings' }),
+      'settings',
+      'Settings',
+      current === 'settings',
+      0
+    ),
+    item(
+      'guide',
+      routeHash({ app: 'planner', view: 'guide' }),
+      'book',
+      'Guide',
+      current === 'guide',
+      0
+    ),
+    item(
+      'how-it-works',
+      routeHash({ app: 'planner', view: 'how-it-works' }),
+      'info',
+      'How it works',
+      current === 'how-it-works',
+      0
+    ),
+    item(
+      'for-ai',
+      routeHash({ app: 'planner', view: 'for-ai' }),
+      'sparkle',
+      'For AI assistants',
+      current === 'for-ai',
+      0
+    ),
+    item(
+      'apps',
+      '#/',
+      'apps',
+      'All apps',
+      false,
+      0
+    )
+  ].filter(Boolean) as JSX.Element[]
   
   return (
     <nav id="planner-menu" className="sidebar" aria-label="Planner">
       <ul className="views">
-        {item(routeHash({ app: 'planner', view: 'my-day' }), 'sun', 'My Day', current === 'my-day', myDayCount)}
-        {item(routeHash({ app: 'planner', view: 'important' }), 'star', 'Important', current === 'important', importantCount)}
-        {item(routeHash({ app: 'planner', view: 'planned' }), 'calendar', 'Planned', current === 'planned', plannedCount)}
+        {views}
       </ul>
       
       <h2>Lists</h2>
       <ul className="lists">
-        {liveLists(data).map(list => {
-          const count = openCount(listTasks(data, list.id))
-          const areaName = data.settings.extras && list.areaId ? areaMap.get(list.areaId) : undefined
-          const isCurrent = current === 'list:' + list.id
-          return (
-            <li key={list.id}>
-              {item(
-                routeHash({ app: 'planner', view: 'list', id: list.id }),
-                'list',
-                list.name,
-                isCurrent,
-                count,
-                areaName
-              )}
-            </li>
-          )
-        })}
+        {lists}
       </ul>
       
-      <form className="new-list" onSubmit={handleSubmit}>
+      <form className="new-list" onSubmit={(e) => {
+        e.preventDefault()
+        const input = e.currentTarget.querySelector('input') as HTMLInputElement
+        if (onAddList(input.value)) {
+          input.value = ''
+        }
+      }}>
         <label htmlFor="new-list">New list</label>
-        <input 
-          id="new-list" 
-          type="text" 
-          autoComplete="off"
-          value={newListName}
-          onChange={(e) => setNewListName(e.target.value)}
-        />
+        <input id="new-list" type="text" autoComplete="off" />
         <button type="submit">Add list</button>
       </form>
       
       <ul className="more">
-        {data.settings.extras && item(routeHash({ app: 'planner', view: 'focus' }), 'target', 'Focus plans', current === 'focus', 0)}
-        {item(routeHash({ app: 'planner', view: 'transfer' }), 'swap', 'Import and export', current === 'transfer', 0)}
-        {item(routeHash({ app: 'planner', view: 'summary' }), 'chart', 'Summary', current === 'summary', 0)}
-        {item(routeHash({ app: 'planner', view: 'settings' }), 'settings', 'Settings', current === 'settings', 0)}
-        {item(routeHash({ app: 'planner', view: 'guide' }), 'book', 'Guide', current === 'guide', 0)}
-        {item(routeHash({ app: 'planner', view: 'how-it-works' }), 'info', 'How it works', current === 'how-it-works', 0)}
-        {item(routeHash({ app: 'planner', view: 'for-ai' }), 'sparkle', 'For AI assistants', current === 'for-ai', 0)}
-        {item('#/', 'apps', 'All apps', false, 0)}
+        {more}
       </ul>
     </nav>
   )
