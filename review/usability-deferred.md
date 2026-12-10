@@ -78,3 +78,9 @@ tests; left for a later wording pass.
 The delete-list warning saying how many tasks go, "Add list" opening the new list, and the paste import message
 staying during the next preview.
 Reason: each changes behaviour in a card not otherwise rebuilt tonight; left for a later pass.
+
+## Trip planner look review: deferred
+
+- **The unticked checkbox in dark mode is the browser's own grey box.** Matching the inputs means
+  `appearance-none` and a drawn check mark for every checkbox in both apps, with its own tests for
+  keyboard focus and contrast. Ticked boxes already use the app's blue (`accent-blue-700`).

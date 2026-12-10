@@ -28,19 +28,19 @@ Reviewed on 11 December 2026: the `src` changes on branch planner-usability-and-
 
 ## Should fix
 
-- **The "Backup restored" and "Trip imported" confirmations are never seen in the real app.**
+- **Fixed after the review (the page stays on Import and export; Trip page `transfer-page` test and the import browser test):** **The "Backup restored" and "Trip imported" confirmations are never seen in the real app.**
   `src/trip/TripApp.tsx` lines 114-116 and 121-123 navigate away straight after a successful restore or import, which unmounts the Import and export page and its status line. The tests pass only because `go` is a mock there.
   Either stay on the page or show the confirmation on the page the user lands on.
 
-- **An import with a `null` entry in `bookings` fails silently.**
+- **Fixed after the review (import `shape-null` test):** **An import with a `null` entry in `bookings` fails silently.**
   `src/trip/importFile.ts` line 64: `typeof null` is `'object'`, so the check passes and line 70 throws a plain `TypeError`, which `run` re-throws.
   The click does nothing visible and only the console shows an error. Treat a non-object or `null` entry as a bad import.
 
-- **Importing the same trip twice duplicates every booking.**
+- **Fixed after the review (bookings already there are skipped; import `no-repeats` test):** **Importing the same trip twice duplicates every booking.**
   `src/trip/importFile.ts` lines 41-55 reuse an existing trip with the same name and dates, then add all bookings again with new ids.
   Pasting Claude's answer a second time (or after a small correction) doubles the trip's bookings. Skip bookings that already match on type, title, date and time, or say clearly that they will be added again.
 
-- **Closing a changed booking with its title cleared throws the changes away without a word.**
+- **Fixed after the review (booking form `close-blank` test):** **Closing a changed booking with its title cleared throws the changes away without a word.**
   `src/trip/BookingForm.tsx` line 34: when the title is blank the form closes without saving, even if other fields were edited. Show the "Give the booking a title" message instead.
 
 ## Works well
