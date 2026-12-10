@@ -5,6 +5,7 @@ const GUIDE = [
     heading: "Getting started",
     paragraphs: [
       "Open Planner and type a task in the \"Add a task\" box at the top of the page, then press \"Add\" (or Enter on a keyboard). A task added in My Day goes into your \"Tasks\" list and shows in My Day too.",
+      "On a phone, the menu is behind the menu button at the top left: tap it to see My Day, your lists and the other pages. On a computer the menu is always on the left.",
       "When a task is done, tap the circle beside it. It moves down to \"Completed\".",
       "To use Planner like an app, add it to your home screen. On iPhone, tap Share, then Add to Home Screen. On Android, open the browser menu and choose Install app or Add to Home screen.",
       "Each person uses Planner on their own phone or computer, with their own lists. Nobody else sees them."
@@ -48,7 +49,7 @@ const GUIDE = [
   {
     heading: "Repeating tasks",
     paragraphs: [
-      "To make a task come back, open it, choose how often under \"Repeat\" (for example Every week), and press \"Save changes\".",
+      "To make a task come back, choose how often under \"Repeat\" beside the \"Add a task\" box as you add it. For a task you already have, open it, choose how often under \"Repeat\" (for example Every week), and press \"Save changes\".",
       "When you tick it off, the next one appears straight away with its next due date."
     ]
   },
