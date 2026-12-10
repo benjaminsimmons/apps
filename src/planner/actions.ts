@@ -1,10 +1,12 @@
 import type { DateString, Repeat } from './types.ts'
 import type { Change } from './usePlanner.ts'
+import type { TaskChanges } from './tasks.ts'
 import type { PasteRow } from './paste.ts'
 import { addTask, editTask, completeTask, deleteTask } from './tasks.ts'
 import { addStep, toggleStep, deleteStep } from './steps.ts'
 import { addList, renameList, deleteList, setListArea } from './lists.ts'
 import { setExtras, addArea, deleteArea, addPlan, finishPlan } from './focus.ts'
+import { applyPaste } from './paste.ts'
 import { restoreData, parseJson } from './transfer.ts'
 import { liveLists } from './views.ts'
 import { todayString } from './dates.ts'
@@ -17,7 +19,7 @@ export interface Actions {
   important(taskId: string): boolean
   myDay(taskId: string): boolean
   remove(taskId: string): boolean
-  save(taskId: string, changes: Partial<Record<string, unknown>>): boolean
+  save(taskId: string, changes: TaskChanges): boolean
   addStep(taskId: string, title: string): boolean
   toggleStep(taskId: string, stepId: string): boolean
   deleteStep(taskId: string, stepId: string): boolean
@@ -40,7 +42,7 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
     addTask(view, listId, title, repeat) {
       return run((data, now) => {
         const target = view === 'list' && listId !== null ? listId : liveLists(data)[0].id
-        const extra: Partial<Record<string, unknown>> = {}
+        const extra: TaskChanges = {}
         switch (view) {
           case 'my-day':
             extra.myDay = todayString(now)
@@ -56,11 +58,11 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
         return addTask(data, target, title, newId(), now, extra)
       })
     },
-    
+
     toggle(taskId) {
       return run((data, now) => completeTask(data, taskId, newId(), now))
     },
-    
+
     important(taskId) {
       return run((data, now) => {
         const task = data.tasks.find(t => t.id === taskId && !t.deleted)
@@ -68,36 +70,37 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
         return editTask(data, taskId, { important: !task.important }, now)
       })
     },
-    
+
     myDay(taskId) {
       return run((data, now) => {
         const task = data.tasks.find(t => t.id === taskId && !t.deleted)
         if (!task) return data
         const today = todayString(now)
-        return editTask(data, taskId, { myDay: task.myDay === today ? null : today }, now)
+        const myDay = task.myDay === today ? null : today
+        return editTask(data, taskId, { myDay }, now)
       })
     },
-    
+
     remove(taskId) {
       return run((data, now) => deleteTask(data, taskId, now))
     },
-    
+
     save(taskId, changes) {
       return run((data, now) => editTask(data, taskId, changes, now))
     },
-    
+
     addStep(taskId, title) {
       return run((data, now) => addStep(data, taskId, title, newId(), now))
     },
-    
+
     toggleStep(taskId, stepId) {
       return run((data, now) => toggleStep(data, taskId, stepId, now))
     },
-    
+
     deleteStep(taskId, stepId) {
       return run((data, now) => deleteStep(data, taskId, stepId, now))
     },
-    
+
     addSteps(taskId, titles) {
       return run((data, now) => {
         let result = data
@@ -107,75 +110,49 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
         return result
       })
     },
-    
+
     addList(name) {
       return run((data, now) => addList(data, name, newId(), now))
     },
-    
+
     renameList(listId, name) {
       return run((data, now) => renameList(data, listId, name, now))
     },
-    
+
     deleteList(listId) {
       return run((data, now) => deleteList(data, listId, now))
     },
-    
+
     addArea(name) {
       return run((data, now) => addArea(data, name, newId(), now))
     },
-    
+
     deleteArea(areaId) {
       return run((data, now) => deleteArea(data, areaId, now))
     },
-    
+
     listArea(listId, areaId) {
       return run((data, now) => setListArea(data, listId, areaId, now))
     },
-    
+
     addPlan(name, goal, start, end) {
       return run((data, now) => addPlan(data, name, goal, start, end, newId(), now))
     },
-    
+
     finishPlan(planId) {
       return run((data, now) => finishPlan(data, planId, now))
     },
-    
+
     extras(on) {
       return run((data) => setExtras(data, on))
     },
-    
+
     importRows(rows) {
-      return run((data, now) => {
-        // This is a simplified version that mimics the behavior from paste.ts
-        let result = data
-        for (const row of rows) {
-          // Find or create list
-          let listId = result.lists.find(l => !l.deleted && l.name.toLowerCase() === row.list.toLowerCase())?.id
-          
-          if (!listId) {
-            result = addList(result, row.list, newId(), now)
-            listId = result.lists[result.lists.length - 1].id
-          }
-          
-          // Add task
-          result = addTask(result, listId, row.title, newId(), now, { 
-            due: row.due, 
-            notes: row.notes, 
-            important: row.important 
-          })
-          
-          // If done, mark it complete
-          if (row.done) {
-            const taskId = result.tasks[result.tasks.length - 1].id
-            result = completeTask(result, taskId, newId(), now)
-          }
-        }
-        return result
-      })
+      return run((data, now) => applyPaste(data, rows, newId, now))
     },
-    
+
     restore(backupText) {
       return run((data, now) => restoreData(data, parseJson(backupText), now), true)
-    }
+    },
   }
 }
