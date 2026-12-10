@@ -1,11 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import type { TextStore } from '../shared/storage.ts'
 import type { DateString, PlannerData } from './types.ts'
-import { emptyData } from './lists.ts'
+import { emptyData, PlannerError } from './lists.ts'
 import { todayString } from './dates.ts'
 import { loadData, saveData } from './persist.ts'
 import { mergeData } from './transfer.ts'
-import { PlannerError } from './lists.ts'
 
 export type SaveState = 'saved' | 'saving' | 'failed'
 export type Change = (data: PlannerData, now: Date) => PlannerData
@@ -16,7 +15,7 @@ export interface PlannerApi {
   today: DateString
   message: string
   saveState: SaveState
-  run(change: Change): boolean
+  run(change: Change, replaceUnreadable?: boolean): boolean
   clearMessage(): void
 }
 
@@ -35,10 +34,10 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
   const hasLoaded = useRef(false)
   const queue = useRef<Promise<void>>(Promise.resolve())
 
-  const save = useCallback(() => {
+  const save = useCallback((replaceUnreadable = false) => {
     setSaveState('saving')
     queue.current = queue.current
-      .then(() => saveData(store, latest.current))
+      .then(() => saveData(store, latest.current, replaceUnreadable))
       .then(() => setSaveState('saved'), () => setSaveState('failed'))
   }, [store])
 
@@ -65,11 +64,11 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
     return () => { cancelled = true }
   }, [store, clock, save])
 
-  const run = useCallback((change: Change): boolean => {
+  const run = useCallback((change: Change, replaceUnreadable = false): boolean => {
     let next: PlannerData
     try {
       next = change(latest.current, clock())
-    } catch (e) {
+    } catch (e: unknown) {
       if (e instanceof PlannerError) { 
         setMessage(e.message); 
         return false 
@@ -79,7 +78,7 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
     latest.current = next
     setData(next)
     setMessage('')
-    save()
+    save(replaceUnreadable)
     return true
   }, [clock, save])
 
