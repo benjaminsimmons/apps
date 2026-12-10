@@ -54,7 +54,27 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
 - **import-actions**: `importRows` is `applyPaste(d, rows, newId, now)`; `restore` is `mergeData(d, parseJson(backupText))`, so a file that is not a backup shows the message `'This file is not a Planner backup.'`. `restore` alone calls `run(change, true)`, so a restored backup may replace a saved file that could not be read; every other action calls `run(change)` with one argument.
 
 ## Shape
-- In `addTask`, pick the list in one line so its type is `string`: `const target = view === 'list' && listId !== null ? listId : liveLists(data)[0].id`.
+- `addTask` is exactly this. The list is chosen inside the change function, from its `data`:
+```ts
+    addTask(view, listId, title) {
+      return run((data, now) => {
+        const target = view === 'list' && listId !== null ? listId : liveLists(data)[0].id
+        const extra: TaskChanges = {}
+        switch (view) {
+          case 'my-day':
+            extra.myDay = todayString(now)
+            break
+          case 'important':
+            extra.important = true
+            break
+          case 'planned':
+            extra.due = todayString(now)
+            break
+        }
+        return addTask(data, target, title, newId(), now, extra)
+      })
+    },
+```
 - A change that does not need the time takes only `data`: `extras(on) { return run((data) => setExtras(data, on)) }` and `restore(text) { return run((data) => mergeData(data, parseJson(text)), true) }`. Never declare a `now` parameter you do not use.
 
 ## Out of scope
