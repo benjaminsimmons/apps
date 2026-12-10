@@ -50,6 +50,19 @@ describe('PlannerApp', () => {
       r.unmount()
     }
   })
+  it('list-options', async () => {
+    const go = vi.fn()
+    render(<PlannerApp {...props('#/planner/list/shop', { go })} />)
+    await loaded()
+    expect(screen.getByText('List options')).toBeTruthy()
+    await userEvent.clear(screen.getByLabelText('List name'))
+    await userEvent.type(screen.getByLabelText('List name'), 'Groceries')
+    await userEvent.click(screen.getByRole('button', { name: 'Rename' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Groceries' })).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Delete list' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, delete this list' }))
+    expect(go).toHaveBeenCalledWith('#/planner/my-day')
+  })
   it('missing-list', async () => {
     render(<PlannerApp {...props('#/planner/list/gone')} />)
     await loaded()
