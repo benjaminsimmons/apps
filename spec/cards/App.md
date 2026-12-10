@@ -25,7 +25,7 @@ export function App(): JSX.Element
 - **pages**: route app `planner` shows `PlannerApp`; `privacy` shows `PrivacyPage`; anything else shows `Launcher`.
 - **title**: an effect sets `document.title` to `Planner` for the Planner, `Privacy` for the privacy page, and `Apps` otherwise.
 - **store**: the store starts as `browserStore(window.localStorage)`. `onUseBrowser` sets a new `browserStore(window.localStorage)`. `onUseFolder` calls `showDirectoryPicker({ mode: 'readwrite' })` on `window` (typed as `window as unknown as { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }`) and, when it resolves, sets `folderStore(handle)`; a cancelled pick changes nothing. `canUseFolder` is `canPickFolder(window)`.
-- **drive**: `onUseDrive` shows `DRIVE_NOT_READY` in a `<p role="status" className="notice">` at the top of the page when `GOOGLE_CLIENT_ID` is empty or `window.google` is missing. Otherwise it sets `driveStore(fetchFn, googleTokenGetter(window.google, GOOGLE_CLIENT_ID, DRIVE_SCOPE, () => Date.now()))`.
+- **drive**: `onUseDrive` shows `DRIVE_NOT_READY` in a `<div role="status" className="notice">` holding a `<p>` with the text and a `<button type="button">Dismiss</button>` that clears the notice (the notice floats over the bottom of the screen, so it must be closable) when `GOOGLE_CLIENT_ID` is empty or `window.google` is missing. Otherwise it sets `driveStore(fetchFn, googleTokenGetter(window.google, GOOGLE_CLIENT_ID, DRIVE_SCOPE, () => Date.now()))`.
 - **gemini-key**: the key starts as `window.localStorage.getItem(GEMINI_KEY) ?? ''`. `onGeminiKey(key)` stores it under `GEMINI_KEY`, or removes that item when `key` is `''`, and updates the state.
 - **props**: `PlannerApp` also gets `appUrl` `window.location.origin + window.location.pathname`, `go` that sets `window.location.hash`, and `fetchFn`, the module-level function in the Shape.
 
@@ -75,7 +75,12 @@ export function App(): JSX.Element {
   else page = <Launcher />
   return (
     <>
-      {notice !== '' && <p role="status" className="notice">{notice}</p>}
+      {notice !== '' && (
+        <div role="status" className="notice">
+          <p>{notice}</p>
+          <button type="button" onClick={() => setNotice('')}>Dismiss</button>
+        </div>
+      )}
       {page}
     </>
   )

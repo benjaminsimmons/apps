@@ -52,7 +52,10 @@ describe('App', () => {
     await goTo('#/planner/settings')
     await waitFor(() => expect(screen.getByRole('button', { name: 'Use Google Drive' })).toBeTruthy())
     await userEvent.click(screen.getByRole('button', { name: 'Use Google Drive' }))
-    expect(document.querySelector('p.notice')?.textContent).toBe(DRIVE_NOT_READY)
+    expect(document.querySelector('.notice p')?.textContent).toBe(DRIVE_NOT_READY)
+    expect(screen.getByRole('status').textContent).toContain(DRIVE_NOT_READY)
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+    expect(document.querySelector('.notice')).toBeNull()
   })
   it('gemini-key', async () => {
     render(<App />)

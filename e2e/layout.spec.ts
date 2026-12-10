@@ -128,6 +128,10 @@ test('with the Google Drive notice showing, the top bar stays at the top and an 
   await close.click({ trial: true })
   await page.getByRole('button', { name: 'Open menu' }).click()
   await page.getByRole('button', { name: 'Close menu' }).click({ trial: true })
+
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Dismiss' }).click()
+  await expect(page.locator('.notice')).toHaveCount(0)
 })
 
 test('a task added with Repeat set to Weekly shows the repeat icon and comes back a week later when ticked off', async ({ page }) => {
