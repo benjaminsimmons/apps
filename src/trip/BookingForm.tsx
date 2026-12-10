@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type JSX, type KeyboardEvent } from 'react'
 import { BOOKING_TITLE_BLANK, blankBooking, type BookingInput } from './bookings.ts'
 import { EmailPaste } from './EmailPaste.tsx'
-import { BOOKING_TYPES, TYPE_LABELS, type Booking, type BookingType, type DateString, type Trip } from './types.ts'
+import type { Booking, DateString, Trip } from './types.ts'
 
 export interface BookingFormProps {
   trip: Trip
@@ -57,10 +57,10 @@ export function BookingForm(props: BookingFormProps): JSX.Element {
           <select 
             id="booking-type" 
             value={fields.type}
-            onChange={(e) => set('type', e.target.value as BookingType)}
+            onChange={(e) => set('type', e.target.value as BookingInput['type'])}
           >
-            {BOOKING_TYPES.map(type => (
-              <option key={type} value={type}>{TYPE_LABELS[type]}</option>
+            {['flight', 'stay', 'train', 'car', 'activity', 'other'].map(type => (
+              <option key={type} value={type}>{type.charAt(0).toUpperCase() + type.slice(1)}</option>
             ))}
           </select>
         </div>
