@@ -4,19 +4,6 @@ import { addList } from './lists.ts'
 import { addTask, completeTask } from './tasks.ts'
 import { isValidDate } from './dates.ts'
 
-export interface PasteRow {
-  title: string
-  list: string
-  due: DateString | null
-  notes: string
-  important: boolean
-  done: boolean
-}
-export interface PastePreview {
-  rows: PasteRow[]
-  problems: string[]
-}
-
 const YES = ['yes', 'y', 'true', '1', 'x']
 
 function isYes(value: string): boolean {
@@ -38,16 +25,16 @@ export function readDate(value: string): DateString | null {
   // Try YYYY-MM-DD format first
   if (isValidDate(trimmed)) return trimmed
   
-  // Try D/M/YYYY or DD/MM/YYYY format (day first)
+  // Try D/M/YYYY or DD/MM/YYYY format (day first, as in Australia)
   const match = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
   if (match) {
-    const [, day, month, year] = match
-    const d = parseInt(day, 10)
-    const m = parseInt(month, 10)
-    const y = parseInt(year, 10)
+    const day = parseInt(match[1], 10)
+    const month = parseInt(match[2], 10)
+    const year = parseInt(match[3], 10)
     
-    // Validate the date
-    const dateStr = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+    // Create a date string in YYYY-MM-DD format
+    const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+    
     if (isValidDate(dateStr)) return dateStr
   }
   
@@ -60,23 +47,19 @@ function parseLines(lines: string[], defaultList: string): PastePreview {
   
   for (let i = 0; i < lines.length; i++) {
     let line = lines[i].trim()
+    if (line === '') continue
     
     // Remove leading spaces and list markers
-    if (line.startsWith('- ') || line.startsWith('* ') || line.startsWith('• ')) {
-      line = line.substring(2)
-    }
+    line = line.replace(/^[ \t]*[-*•] */g, '')
     
     // Check for done marker
     let done = false
-    if (line.startsWith('[ ] ')) {
-      line = line.substring(4)
-    } else if (line.startsWith('[x] ') || line.startsWith('[X] ')) {
-      line = line.substring(4)
+    if (line.startsWith('[ ]')) {
+      line = line.substring(3).trim()
+    } else if (line.startsWith('[x]') || line.startsWith('[X]')) {
+      line = line.substring(3).trim()
       done = true
     }
-    
-    // Skip empty lines
-    if (line === '') continue
     
     const title = cut(line, i + 1, problems)
     
@@ -95,41 +78,63 @@ function parseLines(lines: string[], defaultList: string): PastePreview {
 
 function parseRows(rows: string[][], defaultList: string): PastePreview {
   const problems: string[] = []
-  const result: PasteRow[] = []
+  const resultRows: PasteRow[] = []
   
-  if (rows.length < 2) return { rows: [], problems }
+  // Skip empty header rows
+  let headerIndex = 0
+  while (headerIndex < rows.length && rows[headerIndex].length === 0) {
+    headerIndex++
+  }
   
-  const header = rows[0]
-  const titleIndex = header.findIndex(h => h.trim().toLowerCase() === 'title')
-  const listIndex = header.findIndex(h => h.trim().toLowerCase() === 'list')
-  const dueIndex = header.findIndex(h => h.trim().toLowerCase() === 'due')
-  const notesIndex = header.findIndex(h => h.trim().toLowerCase() === 'notes')
-  const importantIndex = header.findIndex(h => h.trim().toLowerCase() === 'important')
-  const doneIndex = header.findIndex(h => h.trim().toLowerCase() === 'done')
+  if (headerIndex >= rows.length) return { rows: [], problems: [] }
   
-  for (let i = 1; i < rows.length; i++) {
+  const header = rows[headerIndex].map((c) => c.trim().toLowerCase())
+  
+  // Process data rows
+  for (let i = headerIndex + 1; i < rows.length; i++) {
     const row = rows[i]
     
-    // Skip rows with blank title
-    if (titleIndex >= 0 && (!row[titleIndex] || row[titleIndex].trim() === '')) continue
+    // Skip empty rows
+    if (row.length === 0 || (row.length === 1 && row[0] === '')) continue
     
-    let title = titleIndex >= 0 ? row[titleIndex] : ''
-    if (title) {
-      title = cut(title, i + 1, problems)
+    // Map columns by header names
+    const titleCol = header.indexOf('title')
+    const listCol = header.indexOf('list')
+    const dueCol = header.indexOf('due')
+    const notesCol = header.indexOf('notes')
+    const importantCol = header.indexOf('important')
+    const doneCol = header.indexOf('done')
+    
+    // Get title
+    let title = ''
+    if (titleCol >= 0 && row[titleCol] !== undefined) {
+      title = row[titleCol].trim()
     }
     
-    const list = (listIndex >= 0 && row[listIndex]) ? row[listIndex].trim() : defaultList
-    const due = dueIndex >= 0 ? readDate(row[dueIndex] || '') : null
+    // Skip rows with blank titles
+    if (title === '') continue
     
-    if (dueIndex >= 0 && row[dueIndex] && !due) {
-      problems.push(`Row ${i}: "${row[dueIndex]}" is not a date, so the task has no due date.`)
+    // Process other fields
+    const list = (listCol >= 0 && row[listCol] !== undefined && row[listCol].trim() !== '')
+      ? row[listCol].trim()
+      : defaultList
+    
+    let due: DateString | null = null
+    if (dueCol >= 0 && row[dueCol] !== undefined && row[dueCol].trim() !== '') {
+      const dateValue = row[dueCol].trim()
+      due = readDate(dateValue)
+      if (due === null && dateValue !== '') {
+        problems.push(`Row ${i - headerIndex}: "${dateValue}" is not a date, so the task has no due date.`)
+      }
     }
     
-    const notes = notesIndex >= 0 ? row[notesIndex] || '' : ''
-    const important = importantIndex >= 0 ? isYes(row[importantIndex] || '') : false
-    const done = doneIndex >= 0 ? isYes(row[doneIndex] || '') : false
+    const notes = (notesCol >= 0 && row[notesCol] !== undefined) ? row[notesCol].trim() : ''
+    const important = (importantCol >= 0 && row[importantCol] !== undefined) ? isYes(row[importantCol]) : false
+    const done = (doneCol >= 0 && row[doneCol] !== undefined) ? isYes(row[doneCol]) : false
     
-    result.push({
+    title = cut(title, i - headerIndex, problems)
+    
+    resultRows.push({
       title,
       list,
       due,
@@ -139,22 +144,38 @@ function parseRows(rows: string[][], defaultList: string): PastePreview {
     })
   }
   
-  return { rows: result, problems }
+  return { rows: resultRows, problems }
+}
+
+export interface PasteRow {
+  title: string
+  list: string
+  due: DateString | null
+  notes: string
+  important: boolean
+  done: boolean
+}
+
+export interface PastePreview {
+  rows: PasteRow[]
+  problems: string[]
 }
 
 export function parsePaste(text: string, defaultList: string): PastePreview {
   const lines = text.split(/\r?\n/).filter((l) => l.trim() !== '')
   if (lines.length === 0) return { rows: [], problems: [] }
   
-  const header = (parseCsv(lines[0])[0] ?? []).map((c) => c.trim().toLowerCase())
-  return header.includes('title') ? parseRows(parseCsv(text), defaultList) : parseLines(lines, defaultList)
+  const table = lines[0].includes('\t') ? lines.map((l) => l.split('\t')) : parseCsv(lines.join('\n'))
+  const header = (table[0] ?? []).map((c) => c.trim().toLowerCase())
+  
+  return header.includes('title') ? parseRows(table, defaultList) : parseLines(lines, defaultList)
 }
 
 export function applyPaste(data: PlannerData, rows: PasteRow[], newId: () => string, now: Date): PlannerData {
   let result = data
   
   for (const row of rows) {
-    // Find or create the list
+    // Find or create list
     let listId = result.lists.find(l => !l.deleted && l.name.toLowerCase() === row.list.toLowerCase())?.id
     
     if (!listId) {
@@ -162,7 +183,7 @@ export function applyPaste(data: PlannerData, rows: PasteRow[], newId: () => str
       listId = result.lists[result.lists.length - 1].id
     }
     
-    // Add the task
+    // Add task
     result = addTask(result, listId, row.title, newId(), now, { 
       due: row.due, 
       notes: row.notes, 
