@@ -1,0 +1,79 @@
+import { Fragment } from 'react'
+import type { JSX } from 'react'
+import type { DateString, Task } from './types.ts'
+import { formatDue, isOverdue } from './dates.ts'
+
+export interface TaskRowProps {
+  task: Task
+  listName: string | null
+  today: DateString
+  selected: boolean
+  onToggle: (taskId: string) => void
+  onImportant: (taskId: string) => void
+  onOpen: (taskId: string) => void
+}
+
+export function TaskRow(props: TaskRowProps): JSX.Element {
+  const { task, listName, today, selected, onToggle, onImportant, onOpen } = props
+  
+  const className = ['task', task.done ? 'done' : '', selected ? 'selected' : ''].filter(Boolean).join(' ')
+  
+  const facts: JSX.Element[] = []
+  if (listName !== null) facts.push(<span key="list">{listName}</span>)
+  if (task.myDay === today) facts.push(<span key="myday">My Day</span>)
+  if (task.due !== null) {
+    const overdue = isOverdue(task.due, today) && !task.done
+    facts.push(
+      <span 
+        key="due" 
+        className={overdue ? 'due overdue' : 'due'}
+      >
+        {formatDue(task.due, today)}
+      </span>
+    )
+  }
+  if (task.steps.length > 0) {
+    const done = task.steps.filter(s => s.done).length
+    const total = task.steps.length
+    facts.push(<span key="steps">{done} of {total} steps</span>)
+  }
+  if (task.repeat !== 'none') facts.push(<span key="repeat">Repeats</span>)
+  if (task.remind !== null) facts.push(<span key="reminder">Reminder</span>)
+  
+  return (
+    <li className={className}>
+      <input
+        type="checkbox"
+        checked={task.done}
+        aria-label={`Complete: ${task.title}`}
+        onChange={() => onToggle(task.id)}
+      />
+      <button 
+        type="button" 
+        className="title"
+        onClick={() => onOpen(task.id)}
+      >
+        {task.title}
+      </button>
+      {facts.length > 0 && (
+        <span className="meta">
+          {facts.map((f, i) => (
+            <Fragment key={i}>
+              {i > 0 && ' · '}
+              {f}
+            </Fragment>
+          ))}
+        </span>
+      )}
+      <button
+        type="button"
+        className="star"
+        aria-pressed={task.important}
+        aria-label={`Important: ${task.title}`}
+        onClick={() => onImportant(task.id)}
+      >
+        {task.important ? '★' : '☆'}
+      </button>
+    </li>
+  )
+}
