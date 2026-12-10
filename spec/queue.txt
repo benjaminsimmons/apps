@@ -47,3 +47,12 @@ planner-PlannerApp.md
 App.md
 styles.md
 main.md
+trip-types.md
+trip-trips.md
+trip-bookings.md
+trip-views.md
+trip-transfer.md
+trip-importFile.md
+trip-persist.md
+trip-useTrips.md
+trip-emailRead.md
