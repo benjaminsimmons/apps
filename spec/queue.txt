@@ -65,3 +65,7 @@ trip-TodoList.md
 trip-TripView.md
 trip-EmailPaste.md
 trip-BookingForm.md
+trip-TripTransferView.md
+trip-TripSettingsView.md
+trip-TripGuideView.md
+trip-TripHowItWorksView.md

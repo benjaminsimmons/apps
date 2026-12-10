@@ -1,0 +1,26 @@
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { TRIP_GUIDE_SECTIONS, TripGuideView } from '../src/trip/TripGuideView.tsx'
+
+describe('TripGuideView', () => {
+  it('heading', () => {
+    render(<TripGuideView />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Trip planner user guide' }).id).toBe('view-title')
+    expect(screen.getByText(/^Trip planner keeps every booking for a trip in one place/)).toBeTruthy()
+  })
+  it('content', () => {
+    expect(TRIP_GUIDE_SECTIONS).toEqual(['Making a trip', 'Adding bookings', 'Still to book', 'To do',
+      'Filling in a booking from an email', 'Backups and moving to another device', 'Using Trip planner with Claude'])
+    const { container } = render(<TripGuideView />)
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(TRIP_GUIDE_SECTIONS)
+    expect(container.querySelectorAll('section > p')).toHaveLength(15)
+    expect(screen.getByText('Tap a booking to change it or delete it.')).toBeTruthy()
+    expect(screen.getByText(/^Untick "Already booked" for something you still need to book/)).toBeTruthy()
+  })
+  it('list-items', () => {
+    const { container } = render(<TripGuideView />)
+    const tags = new Set(Array.from(container.querySelectorAll('section *')).map((e) => e.tagName))
+    expect([...tags].sort()).toEqual(['H1', 'H2', 'P'])
+  })
+})

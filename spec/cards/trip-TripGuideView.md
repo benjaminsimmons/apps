@@ -1,0 +1,46 @@
+# trip TripGuideView.tsx
+
+**File:** `src/trip/TripGuideView.tsx`
+**Tests:** `tests/trip-TripGuideView.test.tsx`
+**Depends on:** (none)
+
+## Purpose
+The Trip planner's user guide, in plain words for someone using it for the first time.
+
+## Interface
+```ts
+import type { JSX } from 'react'
+
+export const TRIP_GUIDE_SECTIONS: string[]
+
+export function TripGuideView(): JSX.Element
+```
+
+## Rules
+- **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Trip planner user guide` and a `<p>` reading `Trip planner keeps every booking for a trip in one place, day by day, with a countdown to when you go. It is free, needs no account, and works without the internet.`
+- **content**: the text is exactly this, in `GUIDE` (an array of `{ heading: string; paragraphs: string[] }`, not exported). The page renders each section as an `<h2>` followed by one `<p>` per paragraph. `TRIP_GUIDE_SECTIONS` is `GUIDE.map((s) => s.heading)`.
+  Making a trip:
+    - Choose "New trip" in the menu, give the trip a name, pick its first and last day, and press "Make trip".
+    - Your trips are listed in the menu with how many days are left before each one, such as 12d. "Now" means you are on it, and "Done" means it is over.
+    - To change a trip's name or dates, or to delete it, open the trip and choose "Trip options" at the bottom.
+  Adding bookings:
+    - Open a trip and press "Add booking". Choose the type (flight, stay, train, car, activity or other), give it a title such as "Flight to Lisbon", and pick the day. Add the time, place and booking reference if you have them.
+    - Each day of the trip shows its bookings in time order. Bookings with no time come first, as "Any time".
+    - Tap a booking to change it or delete it.
+  Still to book:
+    - Untick "Already booked" for something you still need to book, such as a hotel for the last night.
+    - Everything still to book is listed at the top of the trip, so nothing is forgotten. It is also marked "To book" on its day.
+  To do:
+    - Each trip has its own to-do list at the bottom of its page, for things like ordering currency or renewing a passport. Tick a to-do when it is done.
+  Filling in a booking from an email:
+    - With your own Gemini key from Google, open "Fill in from an email" at the top of the booking form, paste the booking confirmation email, and press "Read the email". The form is filled in for you. Check each box, then press "Save booking".
+    - To add a key, open Settings. Without a key, type the details into the form yourself.
+  Backups and moving to another device:
+    - Open "Import and export" and press "Download backup" now and then, to keep a spare copy of every trip.
+    - To bring your trips back, or to move them to another phone or computer, choose the backup file under "Restore a backup" and press "Restore backup".
+  Using Trip planner with Claude:
+    - On "Import and export", press "Copy prompt for Claude" and give it to Claude. Claude reads your booking emails and writes the trip in the import format. Paste its answer into "Paste to import" and press "Import trip".
+- **list-items**: no other elements.
+
+## Out of scope
+Links, pictures.
