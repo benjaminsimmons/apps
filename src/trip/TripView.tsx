@@ -1,0 +1,91 @@
+import { type JSX, type ReactNode } from 'react'
+import { Icon, type IconName } from '../shared/Icon.tsx'
+import type { BookingType, DateString, Trip, TripData } from './types.ts'
+import {
+  countdown,
+  dateRange,
+  itinerary,
+  stillToBook,
+} from './views.ts'
+
+export const TYPE_ICONS: Record<BookingType, IconName> = {
+  flight: 'plane',
+  stay: 'bed',
+  train: 'train',
+  car: 'car',
+  activity: 'ticket',
+  other: 'pin',
+}
+
+export interface TripViewProps {
+  data: TripData
+  trip: Trip
+  today: DateString
+  /** The booking open in the form, if any. */
+  selectedId: string | null
+  /** Opens the form for a new booking on that day. */
+  onAddBooking: (date: DateString) => void
+  onOpenBooking: (id: string) => void
+  children?: ReactNode
+}
+
+export function TripView(props: TripViewProps): JSX.Element {
+  const { data, trip, today, selectedId, onAddBooking, onOpenBooking, children } = props
+  
+  const firstDay = today >= trip.start ? today : trip.start
+  const tripItinerary = itinerary(data, trip)
+  const toBook = stillToBook(data, trip.id)
+  
+  return (
+    <section className="trip" aria-labelledby="view-title">
+      <div className="trip-head">
+        <h1 id="view-title">{trip.name}</h1>
+        <span className="countdown">{countdown(trip, today)}</span>
+        <button type="button" onClick={() => onAddBooking(firstDay)}>
+          <Icon name="plus" />
+          Add booking
+        </button>
+      </div>
+      
+      <p className="dates">{dateRange(trip)}</p>
+      
+      {toBook.length > 0 && (
+        <p className="still-to-book">
+          <strong>Still to book:</strong> {toBook.map(b => `${b.title} (${tripItinerary.find(d => d.date === b.date)?.label})`).join(', ')}
+        </p>
+      )}
+      
+      <ol className="itinerary">
+        {tripItinerary.map(day => (
+          <li key={day.date} className="day">
+            <h2>{day.label}</h2>
+            {day.bookings.length === 0 ? (
+              <p className="empty">Nothing booked.</p>
+            ) : (
+              <ul className="bookings">
+                {day.bookings.map(booking => (
+                  <li key={booking.id}>
+                    <button 
+                      type="button" 
+                      className="booking" 
+                      aria-current={booking.id === selectedId ? 'true' : undefined}
+                      onClick={() => onOpenBooking(booking.id)}
+                    >
+                      <span className="time">{booking.time === '' ? 'Any time' : booking.time}</span>
+                      <Icon name={TYPE_ICONS[booking.type]} />
+                      <span className="title">{booking.title}</span>
+                      {booking.ref !== '' && <span className="ref">{booking.ref}</span>}
+                      {!booking.booked && <span className="to-book">To book</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ol>
+      
+      {children}
+    </section>
+  )
+}
