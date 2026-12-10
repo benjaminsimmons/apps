@@ -19,7 +19,7 @@ export function TripHowItWorksView(): JSX.Element
 
 ## Rules
 - **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `How Trip planner works`.
-- **content**: the text is exactly this, in `HOW` (an array of `{ heading: string; paragraphs: string[] }`, not exported). The page renders each section as an `<h2>` followed by one `<p>` per paragraph. `TRIP_HOW_SECTIONS` is `HOW.map((s) => s.heading)`.
+- **content**: the text is exactly this, in `HOW` (an array of `{ heading: string; paragraphs: string[] }`, not exported). The page renders each section as its own `<section key={heading}>` (never a `<div>`) holding an `<h2>` followed by one `<p>` per paragraph, so every paragraph is a direct child of a `<section>`. `TRIP_HOW_SECTIONS` is `HOW.map((s) => s.heading)`.
   Where your trips are kept:
     - In this browser on this device, unless you choose a folder in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs your trips to your other computers. There is no Trip planner server and no account.
     - Trip planner keeps its own file, separate from Planner's, so the two apps never mix.
