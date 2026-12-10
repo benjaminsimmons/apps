@@ -41,6 +41,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **add-repeat**: each add box passes its title and repeat to `actions.addTask`, so a task added with Repeat set to Weekly repeats weekly.
 - **loading**: until `api.loaded` is true, `main` shows only `<p role="status">` reading `Loading your tasks…`.
 - **pages**: the page is `route.view`, or `my-day` when it is empty or unknown. `my-day`, `important`, `planned` and `list` use `TaskView`; the others use the view of that name. Titles, subtitles and empty texts are exactly as in the Shape.
+- **keep-everything**: change only what these rules change; every page in the Shape stays, including the `list` page's `ListTools`. `actions.save` takes the `TaskChanges` the details panel gives.
 - **list-options**: a `list` page passes `<ListTools key={list.id} list={list} onRename={…} onDelete={…} />` as the `tools` of its `TaskView`, exactly as in the Shape, so `List options` shows under the list's name. Renaming calls `actions.renameList`; deleting calls `actions.deleteList` and, when that returns true, goes to My Day.
 - **areas-in-settings**: the `settings` page passes `<AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={…} onListArea={…} />` as the children of `SettingsView`, exactly as in the Shape, so with the extras on, Settings shows `Areas`.
 - **missing-list**: a `list` page whose id is not a live list shows `<h1 id="view-title">` reading `List not found` and a `<p>` reading `This list no longer exists.`

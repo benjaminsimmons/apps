@@ -105,8 +105,12 @@ def main():
     task = f"Write the file `{target}` described by this spec card.\n\n{card}{context}{test_text}"
     if tests:
         _, out = run("npx tsc -b --pretty false 2>&1")
+        # When the file already exists, a test's call or assignment mismatch (TS2345, TS2322, TS2339, TS2554)
+        # may be the file's fault, as when a test pins a method's parameter type; the model then sees it in check().
+        rebuild = (ROOT / target).exists()
         own = [l for l in out.splitlines() if any(l.startswith(t) for t in tests)
-               and "Cannot find module" not in l and target not in l]
+               and "Cannot find module" not in l and target not in l
+               and not (rebuild and re.search(r"TS(2345|2322|2339|2554)", l))]
         if own:
             print("The card's tests have type errors of their own; fix them before running the model:")
             print("\n".join(own))

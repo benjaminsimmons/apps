@@ -5,6 +5,7 @@ import { exportJson } from '../src/planner/transfer.ts'
 import type { PlannerData, Repeat } from '../src/planner/types.ts'
 import type { View } from '../src/planner/actions.ts'
 import type { Change } from '../src/planner/usePlanner.ts'
+import type { TaskChanges } from '../src/planner/tasks.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 
 const NOW = new Date(2027, 2, 2, 9, 30)
@@ -77,6 +78,9 @@ describe('planner actions', () => {
     a.myDay('t')
     expect(h.data.tasks[0].myDay).toBeNull()
     expect(a.save('t', { notes: 'hello' })).toBe(true)
+    // The page passes the task details' own TaskChanges straight through, so save must take that type.
+    const changes: TaskChanges = { notes: 'from the panel' }
+    expect(a.save('t', changes)).toBe(true)
     expect(h.data.tasks[0].notes).toBe('hello')
     a.toggle('t')
     expect(h.data.tasks[0].done).toBe(true)
