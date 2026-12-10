@@ -29,7 +29,7 @@ describe('BookingForm', () => {
     const alert = screen.getByRole('alert')
     expect(alert.textContent).toBe('Give the booking a title.')
     expect(alert.className).toBe('message')
-    expect(container.querySelector('h2 + p.message + details.email-paste')).toBeTruthy()
+    expect(container.querySelector('h2 + button.secondary + p.message + details.email-paste')).toBeTruthy()
   })
   it('fields', () => {
     const { container } = render(<BookingForm {...props({ booking: existing })} />)
