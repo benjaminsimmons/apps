@@ -14,7 +14,7 @@ with Tailwind), the browser tests (layout and accessibility in light and dark) a
 Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwind.config`, no `@config`, no `@plugin`.
 
 ## Rules
-- **import**: the first line is exactly `@import "tailwindcss";`. Then `@layer base { … }` for elements, then `@layer components { … }` for the apps' class names. Plain CSS (not `@apply`) is used only where the rules say so.
+- **import**: the first line is exactly `@import "tailwindcss";`. Then `@layer base { … }` for elements, then `@layer components { … }` for the apps' class names. Plain CSS (not `@apply`) is used only for `color-scheme` on `html`.
 - **utilities-only**: every `@apply` uses only Tailwind 4 utilities and variants (`md:` is 48rem and wider, `lg:` 64rem and wider, `dark:` follows the device's dark mode, `hover:`, `focus-visible:`, `checked:`, `first:`, `motion-reduce:`, `placeholder:`). Colours come only from Tailwind's palette: no hex, `rgb()` or `hsl()` colours anywhere in the file.
 - **base-page**: `html` gets plain CSS `color-scheme: light dark;` and `@apply bg-gray-50 font-sans text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100;`. `body` is `m-0 min-h-screen text-base leading-normal`.
 - **base-text**: `h1` is `mt-0 mb-1 text-2xl font-semibold tracking-tight`; `h2` is `mt-6 mb-2 text-lg font-semibold`; `h3` is `mt-4 mb-2 font-semibold`; `p` is `my-2`; `a` is `text-blue-700 underline-offset-2 hover:underline dark:text-blue-400`; `main ul:not([class])` is `list-disc pl-6` and `main ol:not([class])` is `list-decimal pl-6`; `summary` is `cursor-pointer`.
@@ -28,7 +28,7 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwi
 - **search**: `.search` is `relative flex min-w-0 flex-1 items-center md:max-w-md`; `.search .icon` is `pointer-events-none absolute left-3 size-4 text-gray-600 dark:text-gray-400`; `.search input` is `min-h-10 rounded-full border-transparent bg-gray-100 pl-9 dark:border-transparent dark:bg-gray-800`.
 - **save-state**: `.save-state` is `ml-auto hidden text-sm text-gray-600 md:block dark:text-gray-400` (computer only).
 - **all-apps**: `.all-apps` is `inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800`.
-- **body-grid**: `.planner-body` is `md:grid md:grid-cols-[16rem_minmax(0,1fr)]`. As plain CSS, `@media (width >= 64rem) { .planner-body:has(> .detail) { grid-template-columns: 16rem minmax(0, 1fr) 22rem; } }`, so the details panel becomes a third column beside the list on a wide screen.
+- **body-grid**: `.planner-body` is `md:grid md:grid-cols-[16rem_minmax(0,1fr)]`; `.planner-body:has(> .detail)` is `lg:grid-cols-[16rem_minmax(0,1fr)_22rem]`, so the details panel becomes a third column beside the list on a wide screen.
 - **drawer**: `.sidebar` is `invisible fixed top-14 bottom-0 left-0 z-20 w-72 max-w-[85vw] -translate-x-full overflow-y-auto border-r border-gray-200 bg-white p-2 shadow-xl transition-transform duration-200 motion-reduce:transition-none dark:border-gray-800 dark:bg-gray-900` and, from `md:`, `md:visible md:sticky md:top-14 md:z-auto md:h-[calc(100vh-3.5rem)] md:w-auto md:max-w-none md:translate-x-0 md:self-start md:shadow-none`. `.menu-open .sidebar` is `visible translate-x-0`.
 - **backdrop**: `.backdrop` is `fixed inset-x-0 top-14 bottom-0 z-10 bg-black/40 md:hidden`.
 - **menu-items**: `.sidebar ul` is `m-0 list-none p-0`; `.sidebar a` is `flex min-h-11 items-center gap-3 rounded-lg px-3 text-gray-900 no-underline hover:bg-gray-100 hover:no-underline dark:text-gray-100 dark:hover:bg-gray-800`; `.sidebar a[aria-current="page"]` is `bg-blue-50 font-semibold text-blue-800 dark:bg-blue-950 dark:text-blue-200`; `.sidebar .name` is `min-w-0 flex-1 truncate`; `.sidebar .area` is `text-xs text-gray-600 dark:text-gray-400`; `.sidebar .count` is `ml-auto text-sm font-normal text-gray-600 dark:text-gray-400`; `.sidebar h2` is `mt-4 mb-1 px-3 text-sm font-semibold text-gray-600 dark:text-gray-400`; `.sidebar .more` is `mt-2 border-t border-gray-200 pt-2 dark:border-gray-800`.
@@ -74,13 +74,14 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwi
   .menu-open .sidebar {
     @apply visible translate-x-0;
   }
+  .planner-body {
+    @apply md:grid md:grid-cols-[16rem_minmax(0,1fr)];
+  }
+  .planner-body:has(> .detail) {
+    @apply lg:grid-cols-[16rem_minmax(0,1fr)_22rem];
+  }
   .detail {
     @apply fixed top-14 right-0 bottom-0 z-20 w-full max-w-md overflow-y-auto border-l border-gray-200 bg-white p-4 shadow-xl lg:sticky lg:top-14 lg:z-auto lg:h-[calc(100vh-3.5rem)] lg:max-w-none lg:self-start lg:shadow-none dark:border-gray-800 dark:bg-gray-900;
-  }
-  @media (width >= 64rem) {
-    .planner-body:has(> .detail) {
-      grid-template-columns: 16rem minmax(0, 1fr) 22rem;
-    }
   }
 }
 ```

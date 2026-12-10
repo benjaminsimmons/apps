@@ -67,7 +67,7 @@ describe('styles.css', () => {
   it('body-grid', async () => {
     const css = await built()
     expect(css).toContain('.planner-body:has(> .detail)')
-    expect(css).toContain('grid-template-columns: 16rem minmax(0, 1fr) 22rem')
+    expect(css).toMatch(/grid-template-columns: 16rem minmax\(0, ?1fr\) 22rem/)
     expect(css).toContain('64rem')
   })
 })
