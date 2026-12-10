@@ -1,4 +1,4 @@
-import { useState, type JSX, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from 'react'
 import type { DateString, FocusPlan, PlannerList, Task } from './types.ts'
 import type { TaskChanges } from './tasks.ts'
 
@@ -27,7 +27,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   const [focusId, setFocusId] = useState(props.task.focusId ?? '')
   const [confirming, setConfirming] = useState(false)
   const [saved, setSaved] = useState(false)
-
+  
   const changes = (): TaskChanges => {
     const c: TaskChanges = { 
       title, 
@@ -43,49 +43,53 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
     }
     return c
   }
-
+  
   const [start] = useState(() => JSON.stringify(changes()))
-
+  const savedJson = useRef(start)
+  const finished = useRef(false)
+  const saveOnLeave = useRef(() => {})
+  
+  useEffect(() => {
+    saveOnLeave.current = () => {
+      const c = changes()
+      if (!finished.current && JSON.stringify(c) !== savedJson.current && c.title?.trim() !== '') {
+        props.onSave(c)
+      }
+    }
+  })
+  
+  useEffect(() => () => saveOnLeave.current(), [])
+  
   const close = () => {
-    if (JSON.stringify(changes()) === start) { 
-      props.onClose(); 
+    const c = changes()
+    if (JSON.stringify(c) === savedJson.current) { 
+      finished.current = true
+      props.onClose()
       return 
     }
-    if (props.onSave(changes())) props.onClose()
+    if (props.onSave(c)) { 
+      savedJson.current = JSON.stringify(c)
+      finished.current = true
+      props.onClose() 
+    }
   }
-
+  
   const onKeyDown = (event: KeyboardEvent) => { 
     if (event.key === 'Escape') close() 
   }
-
+  
   const inMyDay = props.task.myDay === props.today
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    const result = props.onSave(changes())
-    if (result) {
-      setSaved(true)
-    }
-  }
-
+  
   return (
     <aside className="detail" aria-labelledby="detail-title" onKeyDown={onKeyDown}>
       <h2 id="detail-title">Task details</h2>
       
-      <button 
-        type="button" 
-        className="secondary" 
-        onClick={props.onMyDay}
-      >
+      <button type="button" className="secondary" onClick={props.onMyDay}>
         {inMyDay ? 'Remove from My Day' : 'Add to My Day'}
       </button>
       
       {props.task.remind !== null && (
-        <button 
-          type="button" 
-          className="secondary" 
-          onClick={props.onReminderFile}
-        >
+        <button type="button" className="secondary" onClick={props.onReminderFile}>
           Download reminder
         </button>
       )}
@@ -93,40 +97,31 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
       {confirming ? (
         <>
           <p>Delete this task? This cannot be undone.</p>
-          <button 
-            type="button" 
-            className="danger" 
-            onClick={props.onDelete}
-          >
+          <button type="button" className="danger" onClick={() => { finished.current = true; props.onDelete() }}>
             Yes, delete this task
           </button>
-          <button 
-            type="button" 
-            className="secondary" 
-            onClick={() => setConfirming(false)}
-          >
+          <button type="button" className="secondary" onClick={() => setConfirming(false)}>
             Keep it
           </button>
         </>
       ) : (
-        <button 
-          type="button" 
-          className="danger" 
-          onClick={() => setConfirming(true)}
-        >
+        <button type="button" className="danger" onClick={() => setConfirming(true)}>
           Delete task
         </button>
       )}
       
-      <button 
-        type="button" 
-        className="secondary" 
-        onClick={close}
-      >
+      <button type="button" className="secondary" onClick={close}>
         Close
       </button>
       
-      <form className="detail-form" onSubmit={handleSubmit}>
+      <form className="detail-form" onSubmit={(e) => {
+        e.preventDefault()
+        const c = changes()
+        if (props.onSave(c)) {
+          savedJson.current = JSON.stringify(c)
+          setSaved(true)
+        }
+      }}>
         <div>
           <label htmlFor="detail-title-input">Title</label>
           <input 
@@ -220,7 +215,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
               >
                 <option value="">Not in a Focus plan</option>
                 {props.plans
-                  .filter(plan => !plan.finished)
+                  .filter(plan => !plan.finished && !plan.deleted)
                   .map(plan => (
                     <option key={plan.id} value={plan.id}>{plan.name}</option>
                   ))}
