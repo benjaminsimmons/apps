@@ -12,6 +12,11 @@ export const APPS: AppInfo[] = [
     description: 'To-do lists, My Day, reminders and repeating tasks. Simple enough for everyday jobs; switch on extras for bigger plans.',
     href: '#/planner/my-day',
   },
+  {
+    name: 'Trip planner',
+    description: 'Every booking for a trip in one place, day by day, with a countdown to when you go and a list of what is still to book.',
+    href: '#/trip',
+  },
 ]
 
 export function Launcher(): JSX.Element {
@@ -35,7 +40,7 @@ export function Launcher(): JSX.Element {
         
         <h2>How these apps work</h2>
         <ul>
-          <li>Your data stays on this device, in a folder you pick, or in your own Google Drive.</li>
+          <li>Your data stays on this device, or in a folder you pick that can sync to your other computers.</li>
           <li>Add an app to your home screen to use it like any other app, even offline.</li>
           <li>AI features are optional and use your own Google Gemini key.</li>
         </ul>
