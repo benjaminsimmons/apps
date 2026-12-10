@@ -6,7 +6,8 @@
 
 ## Purpose
 Picks the tasks each screen shows: My Day, Important, Planned, a list, and search. Pure functions; they never change data.
-"Live" below means not marked `deleted: true` (use `live` from `records.ts`).
+"Live" below means not marked `deleted: true` (use `live` from `records.ts`). A live task must also belong to a live list:
+every function below starts from `shownTasks(data)`, a private helper that keeps the live tasks whose `listId` is the id of a live list.
 
 ## Interface
 ```ts
