@@ -1,22 +1,37 @@
 import type { TextStore } from './storage.ts'
-import type { FileHandleLike, FolderHandleLike, FileLike, WritableLike } from './folderStore.ts'
+
+/** The parts of the browser's file and folder handles this file uses. */
+export interface FileLike {
+  text(): Promise<string>
+}
+export interface WritableLike {
+  write(data: string): Promise<void>
+  close(): Promise<void>
+}
+export interface FileHandleLike {
+  getFile(): Promise<FileLike>
+  createWritable(): Promise<WritableLike>
+}
+export interface FolderHandleLike {
+  name: string
+  getFileHandle(name: string, options?: { create?: boolean }): Promise<FileHandleLike>
+}
 
 export function folderStore(folder: FolderHandleLike): TextStore {
   return {
     kind: 'folder',
     label: `Folder: ${folder.name}`,
     async read(name) {
-      let handle: FileHandleLike
       try {
-        handle = await folder.getFileHandle(name)
+        const handle = await folder.getFileHandle(name)
+        const file = await handle.getFile()
+        return file.text()
       } catch (err) {
         if (err instanceof Error && err.name === 'NotFoundError') {
           return null
         }
         throw err
       }
-      const file = await handle.getFile()
-      return await file.text()
     },
     async write(name, text) {
       const handle = await folder.getFileHandle(name, { create: true })
