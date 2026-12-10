@@ -36,6 +36,18 @@ describe('DetailPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Download reminder' }))
     expect(p.onReminderFile).toHaveBeenCalled()
   })
+  it('button styles', () => {
+    const p = props()
+    const { rerender } = render(<DetailPanel {...p} />)
+    const cls = (name: string) => screen.getByRole('button', { name }).className
+    expect(cls('Add to My Day')).toBe('secondary')
+    expect(cls('Delete task')).toBe('danger')
+    expect(cls('Close')).toBe('secondary')
+    expect(cls('Save changes')).toBe('')
+    rerender(<DetailPanel {...p} task={sampleTask('t', 'shop', { myDay: '2027-03-02', remind: '2027-03-04T09:00' })} />)
+    expect(cls('Remove from My Day')).toBe('secondary')
+    expect(cls('Download reminder')).toBe('secondary')
+  })
   it('fields', () => {
     render(<DetailPanel {...props()} />)
     expect(value('Title')).toBe('Buy milk')
