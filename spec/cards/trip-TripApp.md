@@ -43,6 +43,7 @@ export function TripApp(props: TripAppProps): JSX.Element
 - **new-page**: `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `New trip`; a `<p>` reading `Give the trip a name and pick its first and last day.`, or, with no trips yet, `Welcome. Make your first trip: give it a name and pick its first and last day.`; then `<TripForm idPrefix="new-trip" name="" start="" end="" submitLabel="Make trip" … />`, whose save calls `actions.addTrip` and, when that gives an id, goes to that trip's page; then a `<p>` reading `New here? ` followed by `<a href="#/trip/guide">Read the guide</a>`.
 - **booking-form**: the address `routeHash({ app: 'trip', view: 'trip', id: trip.id, params: { booking: 'new', date } })` opens the form for a new booking on `date`; `params: { booking: id }` opens it for that live booking of the trip. The form is `<BookingForm key={…} trip={trip} booking={…} date={route.params.date ?? trip.start} readEmail={…} message={api.message} … />` with `key` `(route.params.booking ?? '') + (route.params.date ?? '')`. It shows only on a trip's page (including the home page showing a trip).
 - **booking-actions**: `TripView`'s `onAddBooking(date)` and `onOpenBooking(id)` go to those addresses (keeping `view: 'trip'` and the trip's id). Saving calls `actions.addBooking(trip.id, input)` for a new booking or `actions.updateBooking(id, input)`, and when that works goes back to the trip's address with no params. Deleting calls `actions.deleteBooking` and then goes back the same way. `Close` goes back the same way.
+- **read-email-plain**: `readEmail` is written exactly as in the Shape, with no `try`/`catch`: errors from `askGemini` (such as `GEMINI_BAD_KEY`) pass through unchanged, and the booking form shows them.
 - **read-email**: with a Gemini key, `readEmail(email)` asks `askGemini(fetchFn, geminiKey, bookingPrompt(email))` and gives `parseBookingReply(answer)`, rejecting with `new Error(NOTHING_FOUND)` when that is null. With no key (`''`) it is null.
 - **transfer-page**: `TripTransferView` with `onExport` saving `exportJson(data)` as `'trip-backup-' + today + '.json'` (`application/json`) with `downloadText(document, …)`, `onRestore={actions.restore}`, and `onImport` calling `actions.importTrip(text)` and, when that is not null, going to the imported trip's page.
 - **settings-page**: `TripSettingsView` with `storeLabel={store.label}` and the store and key props passed through, `hasGeminiKey={geminiKey !== ''}`.
@@ -85,7 +86,9 @@ export function TripApp(props: TripAppProps): JSX.Element {
   }
   const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && menuOpen) setMenuOpen(false) }
 
-  let content: JSX.Element
+  // `content` starts as null, so it is always assigned (TypeScript refuses `let content: JSX.Element` with no value);
+  // every page branch below sets it.
+  let content: JSX.Element | null = null
   // one branch per page, as in the rules; the trip page:
   // <TripView data={data} trip={trip} today={today} selectedId={booking?.id ?? null}
   //   onAddBooking={(date) => go(tripHash(trip, { booking: 'new', date }))} onOpenBooking={(id) => go(tripHash(trip, { booking: id }))}>
