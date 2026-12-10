@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { tripActions, type TripActions } from '../src/trip/actions.ts'
 import { blankBooking } from '../src/trip/bookings.ts'
 import { exportJson } from '../src/trip/transfer.ts'
+import { deleteTrip } from '../src/trip/trips.ts'
 import { TripError, emptyTrips, type TripData } from '../src/trip/types.ts'
 import type { Change } from '../src/trip/useTrips.ts'
 import { NOW, sampleData, sampleTrip } from './trip-fixtures.ts'
@@ -67,5 +68,11 @@ describe('trip actions', () => {
     expect(h.a.importTrip(text)).toEqual({ tripId: 'id1', count: 1 })
     expect(h.data().bookings[0]).toMatchObject({ tripId: 'id1', title: 'Train' })
     expect(h.a.importTrip('nope')).toBeNull()
+  })
+  it('restore-wins', () => {
+    const h = harness(deleteTrip(sampleData(), 'lis', NOW))
+    expect(h.a.restore(exportJson(sampleData()))).toBe(2)
+    expect(h.data().trips.find((t) => t.id === 'lis')?.deleted).toBeUndefined()
+    expect(h.data().bookings.filter((b) => b.tripId === 'lis' && b.deleted !== true)).toHaveLength(4)
   })
 })

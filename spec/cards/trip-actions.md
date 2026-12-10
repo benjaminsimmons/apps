@@ -12,6 +12,7 @@ changes data itself.
 ```ts
 import type { BookingInput } from './bookings.ts'
 import type { Change } from './useTrips.ts'
+import type { TripData } from './types.ts'
 
 export interface TripActions {
   /** Gives the new trip's id, or null when a check failed. */
@@ -38,7 +39,7 @@ export function tripActions(run: (change: Change) => boolean, makeId: () => stri
 - **add-trip**: `addTrip` makes one id with `makeId()` before calling `run`, runs `(d, now) => addTrip(d, name, start, end, now, id)`, and gives the id when `run` returns true, otherwise null.
 - **update-delete**: `updateTrip`, `deleteTrip`, `updateBooking`, `deleteBooking`, `addTodo`, `toggleTodo` and `deleteTodo` each return what `run` returns, running the function of the same name from `trips.ts` or `bookings.ts` with `now`; `addTodo` makes its id with `makeId()`.
 - **add-booking**: `addBooking` works like `addTrip`, with `addBooking(d, tripId, input, now, id)`.
-- **restore**: `restore` runs `(d) => mergeData(d, parseJson(text))`. `parseJson` throws a `TripError`, so a bad file shows its message. It gives the number of trips in the backup that are not deleted when `run` returns true, otherwise null.
+- **restore**: `restore` runs the change in the Shape: the backup's records, stamped with `now`, are merged first with `mergeData(stamped, d)`, so every trip in the backup comes back as it was, even one deleted or changed here after the backup was taken. `parseJson` throws a `TripError`, so a bad file shows its message. It gives the number of trips in the backup that are not deleted when `run` returns true, otherwise null.
 - **import**: `importTrip` runs `(d, now) => { const r = importTrip(d, text, now, makeId); … return r.data }`, keeping `r.tripId` and `r.count` from inside the change, and gives `{ tripId, count }` when `run` returns true, otherwise null. (Import the module's function under another name, `importTrip as importTripFile`, so the names do not clash.)
 
 ## Shape
@@ -47,10 +48,19 @@ given to `run`, so `run` catches the `TripError` and shows its message. Never wr
 ```ts
 restore(text) {
   let live = 0
-  const ok = run((d) => {
+  const ok = run((d, now) => {
     const backup = parseJson(text)
     live = backup.trips.filter((t) => t.deleted !== true).length
-    return mergeData(d, backup)
+    // The backup wins: every record in it is stamped with now and merged first, so it beats anything changed
+    // or deleted here since the backup was taken (mergeData keeps the first list's record on a tie).
+    const at = now.toISOString()
+    const stamped: TripData = {
+      version: 1,
+      trips: backup.trips.map((r) => ({ ...r, updatedAt: at })),
+      bookings: backup.bookings.map((r) => ({ ...r, updatedAt: at })),
+      todos: backup.todos.map((r) => ({ ...r, updatedAt: at })),
+    }
+    return mergeData(stamped, d)
   })
   return ok ? live : null
 },
