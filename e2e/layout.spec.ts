@@ -64,8 +64,8 @@ test('on a phone the menu button opens the menu, and picking a page, Escape or t
   await page.getByRole('button', { name: 'Open menu' }).click()
   await expect(menu(page)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true')
-  const drawer = await box(page, 'nav.sidebar')
-  expect(drawer.x).toBeGreaterThanOrEqual(-1)
+  // The drawer slides in over 0.2 seconds; wait for it to arrive at the left edge.
+  await expect.poll(async () => (await box(page, 'nav.sidebar')).x, { timeout: 3000 }).toBeGreaterThanOrEqual(-1)
   await page.getByRole('link', { name: /^Important/ }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Important' })).toBeVisible()
   await expect(menu(page)).toBeHidden()
