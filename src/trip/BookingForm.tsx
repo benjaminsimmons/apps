@@ -1,8 +1,7 @@
 import { useState, type FormEvent, type JSX, type KeyboardEvent } from 'react'
-import { blankBooking } from './bookings.ts'
+import { BOOKING_TITLE_BLANK, blankBooking, type BookingInput } from './bookings.ts'
 import { EmailPaste } from './EmailPaste.tsx'
-import type { BookingInput } from './bookings.ts'
-import type { Booking, DateString, Trip } from './types.ts'
+import { BOOKING_TYPES, TYPE_LABELS, type Booking, type BookingType, type DateString, type Trip } from './types.ts'
 
 export interface BookingFormProps {
   trip: Trip
@@ -25,62 +24,43 @@ export function BookingForm(props: BookingFormProps): JSX.Element {
     place: props.booking.place, ref: props.booking.ref, notes: props.booking.notes, booked: props.booking.booked,
   })
   const [start] = useState(() => JSON.stringify(fields))
-  const [deleting, setDeleting] = useState(false)
-  
   const set = (key: keyof BookingInput, value: string | boolean) => setFields((f) => ({ ...f, [key]: value }))
   const fill = (found: Partial<BookingInput>) => setFields((f) => ({ ...f, ...found }))
-  
+  const [blank, setBlank] = useState(false)
   const close = () => {
-    if (JSON.stringify(fields) === start || fields.title.trim() === '') { 
-      props.onClose(); 
-      return 
-    }
+    if (JSON.stringify(fields) === start) { props.onClose(); return }
+    if (fields.title.trim() === '') { setBlank(true); return }
     if (props.onSave(fields)) props.onClose()
   }
+  const shown = blank ? BOOKING_TITLE_BLANK : props.message
+  const [deleting, setDeleting] = useState(false)
   
-  const onKeyDown = (event: KeyboardEvent) => { 
-    if (event.key === 'Escape') close() 
-  }
-  
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault()
-    props.onSave(fields)
-  }
-  
-  const handleDelete = () => {
-    if (deleting) {
-      props.onDelete()
-    } else {
-      setDeleting(true)
-    }
-  }
+  const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close() }
   
   return (
     <aside className="detail" aria-labelledby="booking-title" onKeyDown={onKeyDown}>
-      <h2 id="booking-title">
-        {props.booking === null ? 'Add booking' : 'Change booking'}
-      </h2>
-      
-      {props.message !== '' && (
-        <p role="alert" className="message">
-          {props.message}
-        </p>
-      )}
-      
+      <h2 id="booking-title">{props.booking === null ? 'Add booking' : 'Change booking'}</h2>
+      <button type="button" className="secondary" onClick={close}>Close</button>
+      {shown !== '' && <p role="alert" className="message">{shown}</p>}
       <EmailPaste readEmail={props.readEmail} onFill={fill} />
       
-      <form className="detail-form" onSubmit={handleSubmit}>
+      <form className="detail-form" onSubmit={(e: FormEvent) => {
+        e.preventDefault()
+        if (fields.title.trim() === '') {
+          setBlank(true)
+          return
+        }
+        if (props.onSave(fields)) props.onClose()
+      }}>
         <div className="field">
           <label htmlFor="booking-type">Type</label>
           <select 
-            id="booking-type"
+            id="booking-type" 
             value={fields.type}
-            onChange={(e) => set('type', e.target.value as BookingInput['type'])}
+            onChange={(e) => set('type', e.target.value as BookingType)}
           >
-            {['flight', 'stay', 'train', 'car', 'activity', 'other'].map(type => (
-              <option key={type} value={type}>
-                {type.charAt(0).toUpperCase() + type.slice(1)}
-              </option>
+            {BOOKING_TYPES.map(type => (
+              <option key={type} value={type}>{TYPE_LABELS[type]}</option>
             ))}
           </select>
         </div>
@@ -155,45 +135,21 @@ export function BookingForm(props: BookingFormProps): JSX.Element {
             checked={fields.booked}
             onChange={(e) => set('booked', e.target.checked)}
           />
-          <label htmlFor="booking-booked">
-            Already booked (untick if it is still to book)
-          </label>
+          <label htmlFor="booking-booked">Already booked (untick if it is still to book)</label>
         </div>
         
         <button type="submit">Save booking</button>
       </form>
       
-      {props.booking !== null && (
+      {props.booking !== null && (deleting ? (
         <>
-          {deleting ? (
-            <>
-              <p>Delete this booking?</p>
-              <button type="button" className="danger" onClick={handleDelete}>
-                Yes, delete it
-              </button>
-              <button type="button" className="secondary" onClick={() => setDeleting(false)}>
-                Keep it
-              </button>
-            </>
-          ) : (
-            <button 
-              type="button" 
-              className="danger"
-              onClick={handleDelete}
-            >
-              Delete booking
-            </button>
-          )}
+          <p>Delete this booking?</p>
+          <button type="button" className="danger" onClick={props.onDelete}>Yes, delete it</button>
+          <button type="button" className="secondary" onClick={() => setDeleting(false)}>Keep it</button>
         </>
-      )}
-      
-      <button 
-        type="button" 
-        className="secondary"
-        onClick={close}
-      >
-        Close
-      </button>
+      ) : (
+        <button type="button" className="danger" onClick={() => setDeleting(true)}>Delete booking</button>
+      ))}
     </aside>
   )
 }
