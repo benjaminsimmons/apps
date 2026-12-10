@@ -15,7 +15,8 @@ export interface TripsApi {
   today: DateString
   message: string
   saveState: SaveState
-  run(change: Change): boolean
+  /** With `replaceUnreadable` true, this change's save may replace a trips file that could not be read (restore uses it). */
+  run(change: Change, replaceUnreadable?: boolean): boolean
   clearMessage(): void
 }
 
@@ -34,10 +35,10 @@ export function useTrips(store: TextStore, clock: () => Date = systemClock): Tri
   const hasLoaded = useRef(false)
   const queue = useRef<Promise<void>>(Promise.resolve())
 
-  const save = useCallback(() => {
+  const save = useCallback((replaceUnreadable = false) => {
     setSaveState('saving')
     queue.current = queue.current
-      .then(() => saveData(store, latest.current))
+      .then(() => saveData(store, latest.current, replaceUnreadable))
       .then(() => setSaveState('saved'), () => setSaveState('failed'))
   }, [store])
 
@@ -64,33 +65,21 @@ export function useTrips(store: TextStore, clock: () => Date = systemClock): Tri
     return () => { cancelled = true }
   }, [store, save])
 
-  const run = useCallback((change: Change): boolean => {
+  const run = useCallback((change: Change, replaceUnreadable = false): boolean => {
     let next: TripData
     try {
       next = change(latest.current, clock())
     } catch (e) {
-      if (e instanceof TripError) { 
-        setMessage(e.message); 
-        return false 
-      }
+      if (e instanceof TripError) { setMessage(e.message); return false }
       throw e
     }
     latest.current = next
     setData(next)
     setMessage('')
-    save()
+    save(replaceUnreadable)
     return true
   }, [clock, save])
 
   const clearMessage = useCallback(() => setMessage(''), [])
-  
-  return { 
-    data, 
-    loaded, 
-    today: todayString(clock()), 
-    message, 
-    saveState, 
-    run, 
-    clearMessage 
-  }
+  return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage }
 }
