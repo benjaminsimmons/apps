@@ -27,6 +27,8 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   const [priority, setPriority] = useState(props.task.priority)
   const [focusId, setFocusId] = useState(props.task.focusId)
 
+  const inMyDay = props.task.myDay === props.today
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     
@@ -47,83 +49,93 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
     props.onSave(changes)
   }
 
-  const isMyDay = props.task.myDay === props.today
-
   return (
     <aside className="detail" aria-labelledby="detail-title">
       <h2 id="detail-title">Task details</h2>
       
-      <div className="detail-buttons">
-        <button type="button" onClick={props.onMyDay}>
-          {isMyDay ? 'Remove from My Day' : 'Add to My Day'}
+      <button 
+        type="button" 
+        className="secondary" 
+        onClick={props.onMyDay}
+      >
+        {inMyDay ? 'Remove from My Day' : 'Add to My Day'}
+      </button>
+      
+      {props.task.remind && (
+        <button 
+          type="button" 
+          className="secondary" 
+          onClick={props.onReminderFile}
+        >
+          Download reminder
         </button>
-        
-        {props.task.remind && (
-          <button type="button" onClick={props.onReminderFile}>
-            Download reminder
-          </button>
-        )}
-        
-        <button type="button" onClick={props.onDelete}>
-          Delete task
-        </button>
-        
-        <button type="button" onClick={props.onClose}>
-          Close
-        </button>
-      </div>
+      )}
+      
+      <button 
+        type="button" 
+        className="danger" 
+        onClick={props.onDelete}
+      >
+        Delete task
+      </button>
+      
+      <button 
+        type="button" 
+        className="secondary" 
+        onClick={props.onClose}
+      >
+        Close
+      </button>
       
       <form className="detail-form" onSubmit={handleSubmit}>
-        <div className="detail-field">
+        <div>
           <label htmlFor="detail-title-input">Title</label>
           <input 
             id="detail-title-input" 
             type="text" 
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            value={title} 
+            onChange={(e) => setTitle(e.target.value)} 
           />
         </div>
         
-        <div className="detail-field">
+        <div>
           <label htmlFor="detail-list">List</label>
           <select 
-            id="detail-list"
-            value={listId}
+            id="detail-list" 
+            value={listId} 
             onChange={(e) => setListId(e.target.value)}
           >
-            {props.lists.map(list => (
-              <option key={list.id} value={list.id}>
-                {list.name}
-              </option>
+            {props.lists.map((list) => (
+              <option key={list.id} value={list.id}>{list.name}</option>
             ))}
           </select>
         </div>
         
-        <div className="detail-field">
+        <div>
           <label htmlFor="detail-due">Due date</label>
           <input 
             id="detail-due" 
             type="date" 
-            value={due}
-            onChange={(e) => setDue(e.target.value)}
+            value={due} 
+            onChange={(e) => setDue(e.target.value)} 
           />
         </div>
         
-        <div className="detail-field">
+        <div>
           <label htmlFor="detail-remind">Reminder</label>
           <input 
             id="detail-remind" 
             type="datetime-local" 
-            value={remind}
-            onChange={(e) => setRemind(e.target.value)}
+            value={remind} 
+            onChange={(e) => setRemind(e.target.value)} 
           />
         </div>
         
-        <div className="detail-field">
+        <div>
           <label htmlFor="detail-repeat">Repeat</label>
           <select 
-            id="detail-repeat"
-            value={repeat}
+            id="detail-repeat" 
+            value={repeat} 
             onChange={(e) => setRepeat(e.target.value as 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yearly')}
           >
             <option value="none">Does not repeat</option>
@@ -135,22 +147,22 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
           </select>
         </div>
         
-        <div className="detail-field">
+        <div>
           <label htmlFor="detail-notes">Notes</label>
           <textarea 
             id="detail-notes" 
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
+            value={notes} 
+            onChange={(e) => setNotes(e.target.value)} 
           />
         </div>
         
         {props.extras && (
           <>
-            <div className="detail-field">
+            <div>
               <label htmlFor="detail-priority">Priority</label>
               <select 
-                id="detail-priority"
-                value={priority}
+                id="detail-priority" 
+                value={priority} 
                 onChange={(e) => setPriority(e.target.value as '' | 'high' | 'medium' | 'low')}
               >
                 <option value="">No priority</option>
@@ -160,20 +172,18 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
               </select>
             </div>
             
-            <div className="detail-field">
+            <div>
               <label htmlFor="detail-focus">Focus plan</label>
               <select 
-                id="detail-focus"
-                value={focusId || ''}
+                id="detail-focus" 
+                value={focusId || ''} 
                 onChange={(e) => setFocusId(e.target.value || null)}
               >
                 <option value="">Not in a Focus plan</option>
                 {props.plans
                   .filter(plan => !plan.finished)
                   .map(plan => (
-                    <option key={plan.id} value={plan.id}>
-                      {plan.name}
-                    </option>
+                    <option key={plan.id} value={plan.id}>{plan.name}</option>
                   ))}
               </select>
             </div>
