@@ -22,7 +22,7 @@ export interface PlannerApi {
   today: DateString
   message: string
   saveState: SaveState
-  run(change: Change): boolean
+  run(change: Change, replaceUnreadable?: boolean): boolean
   clearMessage(): void
 }
 
@@ -40,6 +40,7 @@ export function usePlanner(store: TextStore, clock?: () => Date): PlannerApi
 - **run-ok**: `run(change)` calls `change(current data, clock())`, makes the result the new `data`, clears `message`, sets `saveState` to `'saving'`, calls `saveData(store, result)`, returns true, and sets `saveState` to `'saved'` when saving resolves, or `'failed'` when it rejects.
 - **run-error**: when `change` throws a `PlannerError` (from `lists.ts`), `run` returns false, `message` becomes the error's message, and `data` is unchanged. Other errors are thrown again. Test it with `e instanceof PlannerError` only: the production build renames classes, so `constructor.name` or `e.name` checks fail there.
 - **save-order**: saves run one at a time, in order: a save starts only after the one before it has finished, and each save writes `latest.current` (the newest data) at the moment it starts, exactly as in the Shape. So two quick changes never write at the same time, and the file ends with both.
+- **replace-unreadable**: `run(change, true)` saves with `saveData(store, latest.current, true)`, so a restored backup replaces a file that could not be read; every other save passes false. With a queue of saves, the flag belongs to the save it was asked for, exactly as in the Shape.
 - **clear-message**: `clearMessage()` sets `message` to `''`.
 - **store-switch**: when `store` changes after the first load, it loads from the new store, sets `data` to `mergeData(current data, loaded data)` and saves that to the new store, so nothing is lost when switching.
 - **default-clock**: `clock` defaults to `systemClock`, which returns `new Date()`. The default must be the module-level `systemClock` function itself (never a new arrow function on each render), so the effect does not run again on every render.
@@ -56,10 +57,10 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
 
   const queue = useRef<Promise<void>>(Promise.resolve())   // the save in progress, if any
 
-  const save = useCallback(() => {
+  const save = useCallback((replaceUnreadable = false) => {
     setSaveState('saving')
     queue.current = queue.current
-      .then(() => saveData(store, latest.current))
+      .then(() => saveData(store, latest.current, replaceUnreadable))
       .then(() => setSaveState('saved'), () => setSaveState('failed'))
   }, [store])
 
@@ -86,7 +87,7 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
     return () => { cancelled = true }
   }, [store, clock, save])
 
-  const run = useCallback((change: Change): boolean => {
+  const run = useCallback((change: Change, replaceUnreadable = false): boolean => {
     let next: PlannerData
     try {
       next = change(latest.current, clock())
@@ -97,7 +98,7 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
     latest.current = next
     setData(next)
     setMessage('')
-    save()
+    save(replaceUnreadable)
     return true
   }, [clock, save])
 

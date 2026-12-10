@@ -41,7 +41,7 @@ export interface Actions {
   restore(backupText: string): boolean
 }
 
-export function plannerActions(run: (change: Change) => boolean, newId: () => string): Actions
+export function plannerActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string): Actions
 ```
 
 ## Rules
@@ -51,11 +51,11 @@ export function plannerActions(run: (change: Change) => boolean, newId: () => st
 - **step-actions**: `addStep`, `toggleStep` and `deleteStep` call the functions of the same name in `steps.ts`; `addSteps` adds each title in order with `addStep`, in one change.
 - **list-actions**: `addList(d, name, newId(), now)`, `renameList`, `deleteList`, and `listArea` (which is `setListArea`).
 - **extras-actions**: `addArea(d, name, newId(), now)`, `deleteArea`, `addPlan(d, name, goal, start, end, newId(), now)`, `finishPlan`, and `extras` (which is `setExtras(d, on)`).
-- **import-actions**: `importRows` is `applyPaste(d, rows, newId, now)`; `restore` is `mergeData(d, parseJson(backupText))`, so a file that is not a backup shows the message `'This file is not a Planner backup.'`.
+- **import-actions**: `importRows` is `applyPaste(d, rows, newId, now)`; `restore` is `mergeData(d, parseJson(backupText))`, so a file that is not a backup shows the message `'This file is not a Planner backup.'`. `restore` alone calls `run(change, true)`, so a restored backup may replace a saved file that could not be read; every other action calls `run(change)` with one argument.
 
 ## Shape
 - In `addTask`, pick the list in one line so its type is `string`: `const target = view === 'list' && listId !== null ? listId : liveLists(data)[0].id`.
-- A change that does not need the time takes only `data`: `extras(on) { return run((data) => setExtras(data, on)) }` and `restore(text) { return run((data) => mergeData(data, parseJson(text))) }`. Never declare a `now` parameter you do not use.
+- A change that does not need the time takes only `data`: `extras(on) { return run((data) => setExtras(data, on)) }` and `restore(text) { return run((data) => mergeData(data, parseJson(text)), true) }`. Never declare a `now` parameter you do not use.
 
 ## Out of scope
 Saving, error messages (the hook does both), anything shown on screen.

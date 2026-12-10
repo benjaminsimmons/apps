@@ -24,6 +24,14 @@ describe('planner paste', () => {
     ])
     expect(parsePaste(' title , done\nA,yes', 'Inbox').rows).toEqual([row('A', { list: 'Inbox', done: true })])
   })
+  it('tab-rows', () => {
+    const p = parsePaste('\nTitle\tList\tDue\tImportant\nBuy milk\tShopping\t2027-01-02\tyes\nCall Sam\t\t\t\n', 'Tasks')
+    expect(p.rows).toEqual([
+      row('Buy milk', { list: 'Shopping', due: '2027-01-02', important: true }),
+      row('Call Sam'),
+    ])
+    expect(p.problems).toEqual([])
+  })
   it('yes-values', () => {
     const p = parsePaste('Title,Important,Done\nA,Y,x\nB,TRUE,1\nC,no,\nD, yes ,0', 'Tasks')
     expect(p.rows.map((r: { important: boolean; done: boolean }) => [r.important, r.done])).toEqual([[true, true], [true, true], [false, false], [true, false]])

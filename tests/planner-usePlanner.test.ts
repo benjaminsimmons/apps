@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { TextStore } from '../src/shared/storage.ts'
 import { PlannerError, addList, emptyData } from '../src/planner/lists.ts'
-import { DATA_FILE } from '../src/planner/persist.ts'
+import { DATA_FILE, UNREADABLE_FILE } from '../src/planner/persist.ts'
 import { exportJson, parseJson } from '../src/planner/transfer.ts'
 import { LOAD_FAILED, systemClock, usePlanner } from '../src/planner/usePlanner.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
@@ -132,6 +132,22 @@ describe('usePlanner', () => {
     })
     expect(most).toBe(1)
     expect(parseJson(files.get(DATA_FILE) ?? '').lists.map((l) => l.name)).toEqual(expect.arrayContaining(['Home', 'Work']))
+  })
+  it('replace-unreadable', async () => {
+    const s11 = memStore('junk')
+    const { result } = renderHook(() => usePlanner(s11, clock))
+    await waitFor(() => expect(result.current.loaded).toBe(true))
+    act(() => {
+      result.current.run((d: PlannerData, now: Date) => addList(d, 'Home', 'h', now))
+    })
+    await waitFor(() => expect(result.current.saveState).toBe('failed'))
+    expect(s11.files.get(DATA_FILE)).toBe('junk')
+    act(() => {
+      result.current.run((d: PlannerData, now: Date) => addList(d, 'Work', 'w', now), true)
+    })
+    await waitFor(() => expect(result.current.saveState).toBe('saved'))
+    expect(s11.files.get(UNREADABLE_FILE)).toBe('junk')
+    expect(parseJson(s11.files.get(DATA_FILE) ?? '').lists.map((l) => l.name)).toEqual(expect.arrayContaining(['Home', 'Work']))
   })
   it('save-failed', async () => {
     const s6 = memStore(null, true)

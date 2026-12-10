@@ -8,10 +8,11 @@ import { sampleData, sampleTask } from './planner-fixtures.ts'
 
 const NOW = new Date(2027, 2, 2, 9, 30)
 function harness(start: PlannerData) {
-  const h = { data: start, calls: 0, message: '' }
+  const h = { data: start, calls: 0, message: '', replaced: [] as boolean[] }
   let n = 0
-  const run = (change: Change): boolean => {
+  const run = (change: Change, replaceUnreadable?: boolean): boolean => {
     h.calls += 1
+    h.replaced.push(replaceUnreadable === true)
     try {
       h.data = change(h.data, NOW)
       return true
@@ -110,8 +111,11 @@ describe('planner actions', () => {
     a.importRows([{ title: 'Pay bill', list: 'Home', due: null, notes: '', important: false, done: false }])
     expect(h.data.lists[2].name).toBe('Home')
     expect(h.data.tasks[0].title).toBe('Pay bill')
+    expect(h.replaced.every((r) => !r)).toBe(true)
     const other = sampleData([sampleTask('x', 'tasks')])
+    h.replaced = []
     expect(a.restore(exportJson(other))).toBe(true)
+    expect(h.replaced).toEqual([true])
     expect(h.data.tasks.map((t) => t.id)).toContain('x')
     expect(a.restore('nonsense')).toBe(false)
     expect(h.message).toBe('This file is not a Planner backup.')
