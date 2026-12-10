@@ -56,3 +56,12 @@ trip-importFile.md
 trip-persist.md
 trip-useTrips.md
 trip-emailRead.md
+trip-actions.md
+trip-TripTopBar.md
+trip-TripMenu.md
+trip-TripForm.md
+trip-TripTools.md
+trip-TodoList.md
+trip-TripView.md
+trip-EmailPaste.md
+trip-BookingForm.md
