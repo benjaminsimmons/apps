@@ -1,0 +1,52 @@
+import type { Rec } from '../shared/records.ts'
+
+/** A day as `YYYY-MM-DD`. */
+export type DateString = string
+
+export type BookingType = 'flight' | 'stay' | 'train' | 'car' | 'activity' | 'other'
+
+export const BOOKING_TYPES: BookingType[] = ['flight', 'stay', 'train', 'car', 'activity', 'other']
+
+export const TYPE_LABELS: Record<BookingType, string> = {
+  flight: 'Flight', stay: 'Stay', train: 'Train', car: 'Car', activity: 'Activity', other: 'Other',
+}
+
+export interface Trip extends Rec {
+  name: string
+  start: DateString
+  end: DateString
+}
+
+export interface Booking extends Rec {
+  tripId: string
+  type: BookingType
+  title: string
+  date: DateString
+  /** `HH:MM` in 24-hour time, or `''` when the booking has no time. */
+  time: string
+  place: string
+  ref: string
+  notes: string
+  /** False while it is still to book. */
+  booked: boolean
+}
+
+export interface Todo extends Rec {
+  tripId: string
+  title: string
+  done: boolean
+}
+
+export interface TripData {
+  version: 1
+  trips: Trip[]
+  bookings: Booking[]
+  todos: Todo[]
+}
+
+/** An error whose message is shown to the user as it is. */
+export class TripError extends Error {}
+
+export function emptyTrips(): TripData {
+  return { version: 1, trips: [], bookings: [], todos: [] }
+}
