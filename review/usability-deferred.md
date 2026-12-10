@@ -38,6 +38,13 @@ in the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA. The review a
 Reason: 44-pixel targets need a larger tap area around each tick without making every row taller, which is a
 layout change across the task rows, steps, to-dos and settings, to be designed and checked on a phone.
 
+### List-side messages show inside the open task panel (third round)
+With a task open on a computer, a message from the list side, such as "Write what the task is." for an empty task
+or "Give the list a name.", now shows inside the panel below "Save changes", where it can be off screen.
+This is a side effect of moving messages into the panel so a Gemini error is visible on a phone.
+Reason: the fix is to show each message beside the box that caused it (list side or panel), which needs the page
+to know where each message came from; the third and last review round for tonight has been used.
+
 ### A "Skip to main content" link
 Reason: a link to `#main` changes the address, and the apps use the address for their pages, so a skip link
 needs its own design (a button that moves focus) and a check in every app.
