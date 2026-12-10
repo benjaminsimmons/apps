@@ -27,7 +27,7 @@ export function App(): JSX.Element
 - **store**: the store starts as `browserStore(window.localStorage)`. `onUseBrowser` sets a new `browserStore(window.localStorage)`. `onUseFolder` calls `showDirectoryPicker({ mode: 'readwrite' })` on `window` (typed as `window as unknown as { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }`) and, when it resolves, sets `folderStore(handle)`; a cancelled pick changes nothing. `canUseFolder` is `canPickFolder(window)`.
 - **drive**: `onUseDrive` shows `DRIVE_NOT_READY` in a `<p role="status" className="notice">` at the top of the page when `GOOGLE_CLIENT_ID` is empty or `window.google` is missing. Otherwise it sets `driveStore(fetchFn, googleTokenGetter(window.google, GOOGLE_CLIENT_ID, DRIVE_SCOPE, () => Date.now()))`.
 - **gemini-key**: the key starts as `window.localStorage.getItem(GEMINI_KEY) ?? ''`. `onGeminiKey(key)` stores it under `GEMINI_KEY`, or removes that item when `key` is `''`, and updates the state.
-- **props**: `PlannerApp` also gets `appUrl` `window.location.origin + window.location.pathname`, `go` that sets `window.location.hash`, and `fetchFn` `window.fetch.bind(window)`.
+- **props**: `PlannerApp` also gets `appUrl` `window.location.origin + window.location.pathname`, `go` that sets `window.location.hash`, and `fetchFn`, the module-level function in the Shape.
 
 ## Shape
 ```tsx
@@ -67,7 +67,7 @@ export function App(): JSX.Element {
     setNotice('')
     setStore(driveStore(fetchFn, googleTokenGetter(google, GOOGLE_CLIENT_ID, DRIVE_SCOPE, () => Date.now())))
   }
-  // onGeminiKey as described in the rules; go sets window.location.hash; fetchFn = window.fetch.bind(window)
+  // onGeminiKey as described in the rules; go sets window.location.hash
 
   let page: JSX.Element
   if (route.app === 'planner') page = <PlannerApp store={store} route={route} ... />
@@ -81,7 +81,7 @@ export function App(): JSX.Element {
   )
 }
 ```
-`fetchFn` is made once at module level: `const fetchFn: FetchLike = window.fetch.bind(window)`. No `any` anywhere.
+`fetchFn` is made once at module level, calling fetch only when used: `const fetchFn: FetchLike = (url, init) => window.fetch(url, init)`. No `any` anywhere.
 
 ## Out of scope
 Other apps, service worker registration (the build adds it).
