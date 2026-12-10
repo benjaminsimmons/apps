@@ -1,5 +1,5 @@
 import type { JSX, ReactNode } from 'react'
-import type { DateString, PlannerList, Task } from './types.ts'
+import type { DateString, PlannerList, Repeat, Task } from './types.ts'
 import { splitDone } from './views.ts'
 import { AddTask } from './AddTask.tsx'
 import { TaskRow } from './TaskRow.tsx'
@@ -13,7 +13,7 @@ export interface TaskViewProps {
   today: DateString
   selectedId: string | null
   emptyText: string
-  onAdd: ((title: string) => boolean) | null
+  onAdd: ((title: string, repeat: Repeat) => boolean) | null
   onToggle: (taskId: string) => void
   onImportant: (taskId: string) => void
   onOpen: (taskId: string) => void
