@@ -2,9 +2,10 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import type { TextStore } from '../shared/storage.ts'
 import type { DateString, PlannerData } from './types.ts'
 import { emptyData } from './lists.ts'
+import { todayString } from './dates.ts'
 import { loadData, saveData } from './persist.ts'
 import { mergeData } from './transfer.ts'
-import { todayString } from './dates.ts'
+import { PlannerError } from './lists.ts'
 
 export type SaveState = 'saved' | 'saving' | 'failed'
 export type Change = (data: PlannerData, now: Date) => PlannerData
@@ -32,13 +33,13 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
   const [saveState, setSaveState] = useState<SaveState>('saved')
   const latest = useRef<PlannerData>(data)
   const hasLoaded = useRef(false)
+  const queue = useRef<Promise<void>>(Promise.resolve())
 
-  const save = useCallback((next: PlannerData) => {
+  const save = useCallback(() => {
     setSaveState('saving')
-    saveData(store, next).then(
-      () => setSaveState('saved'),
-      () => setSaveState('failed')
-    )
+    queue.current = queue.current
+      .then(() => saveData(store, latest.current))
+      .then(() => setSaveState('saved'), () => setSaveState('failed'))
   }, [store])
 
   useEffect(() => {
@@ -52,7 +53,7 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
         latest.current = next
         setData(next)
         setLoaded(true)
-        if (!first) save(next)
+        if (!first) save()
       },
       () => {
         if (cancelled) return
@@ -69,31 +70,28 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
     try {
       next = change(latest.current, clock())
     } catch (e) {
-      if (e instanceof Error && 'message' in e && typeof e.message === 'string') {
-        // Check if it's a PlannerError by looking at the constructor name
-        if (e.constructor.name === 'PlannerError') {
-          setMessage(e.message)
-          return false
-        }
+      if (e instanceof PlannerError) { 
+        setMessage(e.message); 
+        return false 
       }
       throw e
     }
     latest.current = next
     setData(next)
     setMessage('')
-    save(next)
+    save()
     return true
   }, [clock, save])
 
   const clearMessage = useCallback(() => setMessage(''), [])
-
-  return {
-    data,
-    loaded,
-    today: todayString(clock()),
-    message,
-    saveState,
-    run,
-    clearMessage
+  
+  return { 
+    data, 
+    loaded, 
+    today: todayString(clock()), 
+    message, 
+    saveState, 
+    run, 
+    clearMessage 
   }
 }
