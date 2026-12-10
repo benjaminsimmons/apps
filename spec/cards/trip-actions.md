@@ -41,5 +41,31 @@ export function tripActions(run: (change: Change) => boolean, makeId: () => stri
 - **restore**: `restore` runs `(d) => mergeData(d, parseJson(text))`. `parseJson` throws a `TripError`, so a bad file shows its message. It gives the number of trips in the backup that are not deleted when `run` returns true, otherwise null.
 - **import**: `importTrip` runs `(d, now) => { const r = importTrip(d, text, now, makeId); … return r.data }`, keeping `r.tripId` and `r.count` from inside the change, and gives `{ tripId, count }` when `run` returns true, otherwise null. (Import the module's function under another name, `importTrip as importTripFile`, so the names do not clash.)
 
+## Shape
+`restore` and `importTrip` are written exactly like this; the parse and the import happen inside the change
+given to `run`, so `run` catches the `TripError` and shows its message. Never wrap `run` in `try`.
+```ts
+restore(text) {
+  let live = 0
+  const ok = run((d) => {
+    const backup = parseJson(text)
+    live = backup.trips.filter((t) => t.deleted !== true).length
+    return mergeData(d, backup)
+  })
+  return ok ? live : null
+},
+importTrip(text) {
+  let tripId = ''
+  let count = 0
+  const ok = run((d, now) => {
+    const r = importTripFile(d, text, now, makeId)
+    tripId = r.tripId
+    count = r.count
+    return r.data
+  })
+  return ok ? { tripId, count } : null
+},
+```
+
 ## Out of scope
 Showing messages (the hook does that).
