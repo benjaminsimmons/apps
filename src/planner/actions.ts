@@ -1,10 +1,10 @@
-import type { DateString } from './types.ts'
+import type { DateString, Repeat } from './types.ts'
 import type { Change } from './usePlanner.ts'
 import type { TaskChanges } from './tasks.ts'
 import type { PasteRow } from './paste.ts'
-import { addTask, editTask, completeTask, deleteTask } from './tasks.ts'
-import { addStep, toggleStep, deleteStep } from './steps.ts'
-import { addList, renameList, deleteList, setListArea } from './lists.ts'
+import { addTask, completeTask, deleteTask, editTask } from './tasks.ts'
+import { addStep, deleteStep, toggleStep } from './steps.ts'
+import { addList, deleteList, renameList, setListArea } from './lists.ts'
 import { setExtras, addArea, deleteArea, addPlan, finishPlan } from './focus.ts'
 import { liveLists } from './views.ts'
 import { todayString } from './dates.ts'
@@ -14,7 +14,7 @@ import { mergeData, parseJson } from './transfer.ts'
 export type View = 'my-day' | 'important' | 'planned' | 'list'
 
 export interface Actions {
-  addTask(view: View, listId: string | null, title: string): boolean
+  addTask(view: View, listId: string | null, title: string, repeat?: Repeat): boolean
   toggle(taskId: string): boolean
   important(taskId: string): boolean
   myDay(taskId: string): boolean
@@ -39,7 +39,7 @@ export interface Actions {
 
 export function plannerActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string): Actions {
   return {
-    addTask(view, listId, title) {
+    addTask(view, listId, title, repeat) {
       return run((data, now) => {
         const target = view === 'list' && listId !== null ? listId : liveLists(data)[0].id
         const extra: TaskChanges = {}
@@ -54,6 +54,7 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
             extra.due = todayString(now)
             break
         }
+        if (repeat !== undefined && repeat !== 'none') extra.repeat = repeat
         return addTask(data, target, title, newId(), now, extra)
       })
     },
