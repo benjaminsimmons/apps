@@ -27,24 +27,28 @@ function memStore(initial: string | null, failWrites = false): TextStore & { fil
 
 describe('usePlanner', () => {
   it('starts-empty', () => {
-    const { result } = renderHook(() => usePlanner(memStore(null), clock))
+    const s1 = memStore(null)
+    const { result } = renderHook(() => usePlanner(s1, clock))
     expect(result.current.loaded).toBe(false)
     expect(result.current.data).toEqual(emptyData(NOW))
   })
   it('loads', async () => {
     const d = sampleData([sampleTask('a', 'tasks')])
-    const { result } = renderHook(() => usePlanner(memStore(exportJson(d)), clock))
+    const s2 = memStore(exportJson(d))
+    const { result } = renderHook(() => usePlanner(s2, clock))
     await waitFor(() => expect(result.current.loaded).toBe(true))
     expect(result.current.data).toEqual(d)
   })
   it('load-failed', async () => {
-    const { result } = renderHook(() => usePlanner(memStore('junk'), clock))
+    const s3 = memStore('junk')
+    const { result } = renderHook(() => usePlanner(s3, clock))
     await waitFor(() => expect(result.current.loaded).toBe(true))
     expect(result.current.message).toBe(LOAD_FAILED)
     expect(result.current.data).toEqual(emptyData(NOW))
   })
   it('today', () => {
-    const { result } = renderHook(() => usePlanner(memStore(null), clock))
+    const s4 = memStore(null)
+    const { result } = renderHook(() => usePlanner(s4, clock))
     expect(result.current.today).toBe('2027-03-02')
   })
   it('run-ok', async () => {
@@ -61,7 +65,8 @@ describe('usePlanner', () => {
     expect(parseJson(store.files.get(DATA_FILE) ?? '').lists).toHaveLength(2)
   })
   it('run-error', async () => {
-    const { result } = renderHook(() => usePlanner(memStore(null), clock))
+    const s5 = memStore(null)
+    const { result } = renderHook(() => usePlanner(s5, clock))
     await waitFor(() => expect(result.current.loaded).toBe(true))
     const before = result.current.data
     let ok = true
@@ -82,7 +87,8 @@ describe('usePlanner', () => {
     expect(result.current.message).toBe('')
   })
   it('save-failed', async () => {
-    const { result } = renderHook(() => usePlanner(memStore(null, true), clock))
+    const s6 = memStore(null, true)
+    const { result } = renderHook(() => usePlanner(s6, clock))
     await waitFor(() => expect(result.current.loaded).toBe(true))
     act(() => {
       result.current.run((d: PlannerData, now: Date) => addList(d, 'Home', 'h', now))
@@ -90,7 +96,8 @@ describe('usePlanner', () => {
     await waitFor(() => expect(result.current.saveState).toBe('failed'))
   })
   it('clear-message', async () => {
-    const { result } = renderHook(() => usePlanner(memStore('junk'), clock))
+    const s7 = memStore('junk')
+    const { result } = renderHook(() => usePlanner(s7, clock))
     await waitFor(() => expect(result.current.message).toBe(LOAD_FAILED))
     act(() => result.current.clearMessage())
     expect(result.current.message).toBe('')
@@ -108,7 +115,8 @@ describe('usePlanner', () => {
     const before = Date.now()
     const t = systemClock().getTime()
     expect(t).toBeGreaterThanOrEqual(before)
-    const { result, rerender } = renderHook(() => usePlanner(memStore(null)))
+    const s8 = memStore(null)
+    const { result, rerender } = renderHook(() => usePlanner(s8))
     rerender()
     expect(result.current.loaded).toBe(false)
   })
