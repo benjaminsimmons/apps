@@ -67,6 +67,14 @@ describe('styles.css', () => {
     expect(rule).toMatch(/bottom: calc\(var\(--spacing\) \* 4\)/)
     expect(rule).toMatch(/z-index: 50/)
   })
+  it('list options and button variants', async () => {
+    const css = await built()
+    for (const s of ['.list-tools > summary', '.list-tools[open]', '.list-rename', '.list-rename .grow', '.list-delete', 'button.secondary', 'button.danger']) expect(css, s).toContain(s + ' {')
+    expect(block(css, '.list-rename')).toMatch(/display: flex/)
+    expect(block(css, '.list-tools')).toMatch(/border-radius/)
+    expect(block(css, 'button.danger')).toMatch(/color: var\(--color-red-700\)/)
+    expect(block(css, 'button.danger')).toMatch(/background-color: transparent/)
+  })
   it('drawer', async () => {
     const css = await built()
     expect(block(css, '.sidebar')).toContain('visibility: hidden')
