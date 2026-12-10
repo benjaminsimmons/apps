@@ -100,13 +100,13 @@ test('a to-do can be added and ticked off', async ({ page }) => {
   await makeTrip(page, 'Snowdonia', inDays(5), inDays(7))
   await page.getByLabel('New to-do').fill('Pack walking boots')
   await page.getByRole('button', { name: 'Add', exact: true }).click()
-  const box = page.getByLabel('Pack walking boots')
+  const box = page.getByRole('checkbox', { name: 'Pack walking boots' })
   await expect(box).not.toBeChecked()
   await box.check()
   await expect(box).toBeChecked()
   await expect(page.locator('.todo-items label.done')).toHaveText('Pack walking boots')
   await page.reload()
-  await expect(page.getByLabel('Pack walking boots')).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Pack walking boots' })).toBeChecked()
 })
 
 test('a pasted confirmation email fills in the booking form through Gemini (mocked)', async ({ page }) => {
@@ -170,7 +170,7 @@ test('a backup can be downloaded and restored into an empty app, bringing every 
   await menu(page).getByRole('link', { name: /Lisbon weekend/ }).click()
   await expect(page.getByRole('button', { name: /Flight to Lisbon/ })).toBeVisible()
   await menu(page).getByRole('link', { name: /Snowdonia/ }).click()
-  await expect(page.getByLabel('Pack walking boots')).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: 'Pack walking boots' })).toBeVisible()
 })
 
 test('a trip written in the import format comes in with its bookings', async ({ page }) => {
@@ -220,7 +220,7 @@ test('the Trip planner passes the accessibility scan in light and dark, on a com
   await addBooking(page, { type: 'stay', title: 'Hotel for the last night', date: inDays(14), booked: false })
   await page.getByLabel('New to-do').fill('Order euros')
   await page.getByRole('button', { name: 'Add', exact: true }).click()
-  await page.getByLabel('Order euros').check()
+  await page.getByRole('checkbox', { name: 'Order euros' }).check()
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme })
     await page.setViewportSize(COMPUTER)

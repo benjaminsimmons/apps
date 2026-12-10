@@ -81,4 +81,11 @@ describe('planner tasks', () => {
     expect(d).toEqual(copy)
     expect(T0).toBeInstanceOf(Date)
   })
+  it('complete-repeat local day', () => {
+    // 01:00 local time on 2 March: in a time zone east of London the UTC date is still 1 March.
+    const early = new Date(2027, 2, 2, 1, 0, 0)
+    const d = sampleData()
+    d.tasks = [sampleTask('w', 'shop', { repeat: 'weekly', due: null })]
+    expect(completeTask(d, 'w', 'next', early).tasks.find((x) => x.id === 'next')?.due).toBe('2027-03-09')
+  })
 })
