@@ -1,9 +1,11 @@
 import { PlannerError } from './lists.ts'
 import type { DateString, PlannerData, Priority, Repeat, Task } from './types.ts'
-import { isValidDate, nextDate } from './dates.ts'
+import { isValidDate, nextDate, todayString } from './dates.ts'
 
 export const MAX_TITLE = 200
 export const MAX_NOTES = 5000
+
+const REMIND = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/
 
 export interface TaskChanges {
   title?: string
@@ -36,19 +38,15 @@ function checkChanges(data: PlannerData, changes: TaskChanges): TaskChanges {
     throw new PlannerError('That list no longer exists.')
   if (changes.due !== undefined && changes.due !== null && !isValidDate(changes.due))
     throw new PlannerError('Choose a real date for the due date.')
-  const REMIND = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/
   if (changes.remind !== undefined && changes.remind !== null) {
-    const match = changes.remind.match(REMIND)
+    const match = REMIND.exec(changes.remind)
     if (!match) {
       throw new PlannerError('Choose a real date and time for the reminder.')
     }
-    const [, datePart, hourStr, minuteStr] = match
-    const hour = parseInt(hourStr, 10)
-    const minute = parseInt(minuteStr, 10)
-    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
-      throw new PlannerError('Choose a real date and time for the reminder.')
-    }
-    if (!isValidDate(datePart)) {
+    const datePart = match[1]
+    const hour = parseInt(match[2], 10)
+    const minute = parseInt(match[3], 10)
+    if (!isValidDate(datePart) || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
       throw new PlannerError('Choose a real date and time for the reminder.')
     }
   }
@@ -110,17 +108,21 @@ export function completeTask(data: PlannerData, taskId: string, newId: string, n
   const task = findLive(data, taskId)
   if (!task) return data
   
+  const today = todayString(now)
   const isCompleting = !task.done
-  const completedAt = isCompleting ? now.toISOString() : null
-  const updated = { ...task, done: !task.done, completedAt, updatedAt: now.toISOString() }
+  const updated = {
+    ...task,
+    done: isCompleting,
+    completedAt: isCompleting ? now.toISOString() : null,
+    updatedAt: now.toISOString(),
+  }
   
   let result = replaceTask(data, updated)
   
   if (isCompleting && task.repeat !== 'none') {
-    const due = task.due ? nextDate(task.due, task.repeat) : nextDate(now.toISOString().split('T')[0], task.repeat)
+    const due = task.due ? nextDate(task.due, task.repeat) : nextDate(today, task.repeat)
     const remind = task.remind ? 
-      `${nextDate(task.remind.substring(0, 10), task.repeat)}${task.remind.substring(10)}` : 
-      null
+      `${nextDate(task.remind.substring(0, 10), task.repeat)}T${task.remind.substring(11, 16)}` : null
     
     const newTask: Task = {
       ...task,
