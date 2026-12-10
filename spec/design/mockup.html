@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light dark">
+<title>Planner restyle mockup</title>
+<style>
+:root{--page:#f9fafb;--surface:#fff;--ink:#111827;--muted:#4b5563;--line:#e5e7eb;--accent:#1d4ed8;--cur-bg:#eff6ff;--cur-ink:#1e40af;--star:#b45309}
+@media (prefers-color-scheme: dark){:root{--page:#030712;--surface:#111827;--ink:#f3f4f6;--muted:#9ca3af;--line:#1f2937;--accent:#2563eb;--cur-bg:#172554;--cur-ink:#bfdbfe;--star:#fbbf24}}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--page);color:var(--ink);margin:0;padding:2rem}
+h1.doc{font-size:1.25rem;margin:0 0 1rem}
+.frames{display:flex;gap:2rem;flex-wrap:wrap;align-items:flex-start}
+.cap{color:var(--muted);font-size:.85rem;text-align:center;margin:.5rem 0 0}
+.phone{width:390px;height:620px;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--page);position:relative}
+.desk{width:1000px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--page)}
+.bar{display:flex;align-items:center;gap:.75rem;height:56px;padding:0 .75rem;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{font-weight:600;width:15rem}
+.search{flex:1;max-width:28rem;height:40px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:0 .75rem;color:var(--muted);background:var(--page)}
+.saved{color:var(--muted);font-size:.85rem;margin-left:auto}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{padding:1rem}
+.h1{font-size:1.5rem;font-weight:600;margin:0}
+.sub{color:var(--muted);margin:.25rem 0 .75rem}
+.add{display:flex;gap:.5rem;align-items:flex-end;margin-bottom:.75rem}
+.field{display:flex;flex-direction:column;gap:.25rem;font-size:.8rem;color:var(--muted)}
+.field.grow{flex:1}
+.box{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.sel{width:6.5rem}
+.btn{height:44px;padding:0 1rem;border-radius:8px;background:var(--accent);color:#fff;display:flex;align-items:center;font-weight:600}
+.rows{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{display:grid;grid-template-columns:auto 1fr auto;column-gap:.75rem;align-items:center;padding:.6rem .75rem;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.tick{width:20px;height:20px;border-radius:50%;border:2px solid var(--muted)}
+.facts{grid-column:2;color:var(--muted);font-size:.8rem;display:flex;gap:.25rem;align-items:center}
+.facts svg{width:14px;height:14px}
+.star{color:var(--star)}
+.comp{color:var(--muted);margin:.75rem 0}
+.menu{background:var(--surface);border-right:1px solid var(--line);padding:.5rem}
+.item{display:flex;align-items:center;gap:.75rem;min-height:44px;padding:0 .75rem;border-radius:8px}
+.item.cur{background:var(--cur-bg);color:var(--cur-ink);font-weight:600}
+.item .n{margin-left:auto;color:var(--muted);font-size:.85rem}
+.grp{color:var(--muted);font-size:.8rem;padding:.75rem .75rem .25rem}
+.drawer{position:absolute;top:56px;left:0;bottom:0;width:18rem;box-shadow:0 20px 25px -5px rgb(0 0 0/.25)}
+.dim{position:absolute;top:56px;left:0;right:0;bottom:0;background:rgb(0 0 0/.4)}
+.cols{display:grid;grid-template-columns:16rem 1fr 22rem;min-height:520px}
+.detail{background:var(--surface);border-left:1px solid var(--line);padding:1rem}
+.detail .lab{color:var(--muted);font-size:.8rem;margin-top:.75rem}
+</style>
+</head>
+<body>
+<h1 class="doc">Planner restyle: approved mockup (see DESIGN.md for the rules)</h1>
+<div class="frames">
+  <div>
+    <div class="phone">
+      <div class="bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><div class="search" style="max-width:none">Search tasks</div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></div>
+      <main>
+        <p class="h1">My Day</p><p class="sub">Tasks you picked for today.</p>
+        <div class="add"><div class="field grow">Add a task<div class="box"></div></div><div class="field">Repeat<div class="box sel"></div></div><div class="btn">Add</div></div>
+        <div class="rows">
+          <div class="row"><span class="tick"></span><span>Book dentist</span><span class="star">★</span></div>
+          <div class="row"><span class="tick"></span><span>Renew car rego</span><span class="star">☆</span><span class="facts">Home · Due Fri</span></div>
+          <div class="row"><span class="tick"></span><span>Pay council rates</span><span class="star">☆</span><span class="facts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>Repeats</span></div>
+        </div>
+        <p class="comp">▸ Completed (3)</p>
+      </main>
+    </div>
+    <p class="cap">Phone: tasks start right under the bar; the menu is hidden</p>
+  </div>
+  <div>
+    <div class="phone">
+      <div class="bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><div class="search" style="max-width:none">Search tasks</div></div>
+      <div class="dim"></div>
+      <div class="drawer menu">
+        <div class="item cur">My Day</div><div class="item">Important</div><div class="item">Planned <span class="n">2</span></div>
+        <div class="grp">Lists</div><div class="item">Tasks <span class="n">6</span></div><div class="item">Shopping <span class="n">4</span></div>
+        <div class="grp">More</div><div class="item">Import and export</div><div class="item">Settings</div><div class="item">Guide</div><div class="item">All apps</div>
+      </div>
+    </div>
+    <p class="cap">Phone: the menu slides out over a dimmed page</p>
+  </div>
+  <div>
+    <div class="desk">
+      <div class="bar"><span class="brand">Planner</span><div class="search">Search tasks</div><span class="saved">Saved</span></div>
+      <div class="cols">
+        <div class="menu"><div class="item cur">My Day</div><div class="item">Important</div><div class="item">Planned</div><div class="grp">Lists</div><div class="item">Tasks <span class="n">6</span></div><div class="item">Shopping <span class="n">4</span></div></div>
+        <main>
+          <p class="h1">My Day</p><p class="sub">Tasks you picked for today.</p>
+          <div class="add"><div class="field grow">Add a task<div class="box"></div></div><div class="field">Repeat<div class="box sel"></div></div><div class="btn">Add</div></div>
+          <div class="rows"><div class="row"><span class="tick"></span><span>Book dentist</span><span class="star">★</span></div><div class="row" style="background:var(--cur-bg)"><span class="tick"></span><span>Renew car rego</span><span class="star">☆</span><span class="facts">Due Fri</span></div></div>
+        </main>
+        <aside class="detail"><strong>Renew car rego</strong><div class="lab">Due date</div><div>Fri 11 Dec</div><div class="lab">Steps</div><div>Find the renewal letter</div><div class="lab">Notes</div></aside>
+      </div>
+    </div>
+    <p class="cap">Computer: the menu stays open; task details open beside the list</p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,98 @@
+# Design rules for the apps (Tailwind restyle)
+
+The look every screen follows. `spec/design/mockup.html` shows it; where the two differ, this file wins.
+Backlog: #255 (Restyle the apps with Tailwind: top bar, side menu, dark mode, less scrolling).
+
+## How Tailwind is used
+
+- Tailwind 4, through the `@tailwindcss/vite` plugin. There is no `tailwind.config.js`.
+- `src/styles.css` starts with `@import "tailwindcss";` and styles the apps' own class names
+  (`.topbar`, `.sidebar`, `.task` …) with `@apply`, inside `@layer base` and `@layer components`.
+- Components keep their plain class names; they do not carry long utility lists. The one utility
+  class used in components is `sr-only`, for text that only screen readers read.
+- Dark mode follows the device: Tailwind's `dark:` variant (`prefers-color-scheme: dark`).
+  `index.html` declares `<meta name="color-scheme" content="light dark">`.
+
+## Colours (Tailwind's own palette)
+
+| Role | Light | Dark |
+|---|---|---|
+| Page background | `gray-50` | `gray-950` |
+| Surfaces (bar, menu, rows, panels) | `white` | `gray-900` |
+| Text | `gray-900` | `gray-100` |
+| Muted text (subtitles, task facts, counts) | `gray-600` | `gray-400` |
+| Lines and borders | `gray-200` | `gray-800` |
+| Accent: main buttons (white text) | `blue-700` | `blue-600` |
+| Accent: links, focus ring | `blue-700` | `blue-400` |
+| Current page in the menu | `blue-50` background, `blue-800` text | `blue-950` background, `blue-200` text |
+| Star (important) | `amber-700` | `amber-400` |
+| Danger (errors, overdue) | `red-700` | `red-400` |
+
+Every text colour keeps a contrast of at least 4.5 to 1 on its background, in both modes.
+No gradients, no heavy shadows: surfaces are separated by 1px lines; the menu drawer and the details
+panel on a phone may use `shadow-xl`.
+
+## Type and spacing
+
+- System font stack, 16px body, line height 1.5. Headings: page `h1` `text-2xl font-semibold`,
+  `h2` `text-lg font-semibold`.
+- Controls are at least 44px tall (`min-h-11`) for touch; rounded `rounded-lg`.
+- Focus: every link, button, input, select, textarea and summary shows a 2px accent ring
+  (`outline-2 outline-offset-2`) on `:focus-visible`.
+
+## Layout: Planner
+
+```
+phone (< 48rem)                       computer (>= 48rem)                   wide (>= 64rem)
++---------------------------+         +-----------------------------------+  + details beside the list:
+| [menu] [ search ... ] [apps]|       | Planner [ search ]    Saved [apps]|  +--------+---------+--------+
++---------------------------+         +--------+--------------------------+  | menu   | list    | details|
+| My Day                    |         | menu   | My Day                   |  +--------+---------+--------+
+| [Add a task ...][Repeat][+]|        | (open) | [Add a task][Repeat][Add]|
+| ( ) task one          *   |         |        | ( ) task one          *  |
+| ( ) task two          *   |         |        | ( ) task two          *  |
+```
+
+- **Top bar** (`header.topbar`): sticky at the top (`sticky top-0 z-30`), 3.5rem tall, surface colour,
+  a line below. Left to right: the menu button (phone only), the app name `Planner` as a link to My Day
+  (computer only, as wide as the menu), the search box (fills the space; at most 28rem on a computer),
+  the save status (`Saved`, `Saving…`, `Not saved`; computer only), and an `All apps` icon link.
+- **Menu** (`nav.sidebar#planner-menu`): on a computer, a column 16rem wide on the left, sticky under
+  the bar, as tall as the window, scrolling on its own. On a phone it is a drawer: fixed on the left,
+  under the bar, 18rem wide (at most 85% of the screen), hidden (`invisible -translate-x-full`) until
+  the menu button opens it, then shown with a short slide (`transition-transform`). A dimmed backdrop
+  button covers the rest of the screen while it is open. It closes when a page is picked, when the
+  backdrop is tapped, or on Escape.
+- **Menu items**: each link is a row with an icon (1.25rem), the name, and the count pushed to the right
+  as a small muted number. The current page uses the "current page" colours. Groups are separated by a
+  small muted heading (`Lists`) or a line.
+- **Main area**: padding 1rem on a phone, 1.5rem on a computer, content at most 48rem wide.
+  The page `h1` comes first, then any tools (List options), the subtitle, the add box, then the tasks.
+- **Add box**: one row: the task box (fills the space), the Repeat choice, the `Add` button. Their
+  labels sit above them, small and muted.
+- **Task rows**: one row per task, on the surface colour with a line between rows (a list, not cards).
+  A round tick on the left, the title filling the middle, the star on the right. The facts (list, due
+  date, steps, `Repeats` with its icon, `Reminder`) sit on a second, smaller muted line under the title,
+  only when there are any. A selected task has the current-page background.
+- **Completed**: a `details` element, folded until opened, with `Completed (n)` as its summary.
+- **Details panel** (`aside.detail`): at 64rem and wider, a third column 22rem wide, beside the list,
+  sticky under the bar, scrolling on its own. Narrower than that, it is fixed on the right under the bar,
+  full height, at most 28rem wide, over the list, with `shadow-xl`; its `Close` button closes it.
+- **Other pages** (Settings, Import and export, Guide, …) use the same main area; forms stack their
+  fields with labels above, and sections are separated by space, not boxes.
+
+## Layout: app list and Privacy
+
+The same top bar, with only the name `Apps` (a link to the app list) on the left. The page below is
+centred, at most 48rem wide. Each app on the app list is a card: surface colour, 1px line, `rounded-xl`,
+1rem padding.
+
+## Icons
+
+Outline icons drawn as inline SVG by `src/shared/Icon.tsx`, 24 by 24, `stroke="currentColor"`,
+stroke width 2, round ends, always `aria-hidden="true"`. Text next to them, or an `aria-label` on the
+button, carries the meaning. No icon font or package.
+
+Icons by place: menu button `menu`; My Day `sun`; Important `star`; Planned `calendar`; each list `list`;
+Focus plans `target`; Import and export `swap`; Summary `chart`; Settings `settings`; Guide `book`;
+How it works `info`; For AI assistants `sparkle`; All apps `apps`; search `search`; repeating task `repeat`.
