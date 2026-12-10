@@ -38,7 +38,7 @@ const addTask = async (page: Page, title: string) => {
 test('the home page lists Planner and links to it', async ({ page }) => {
   await page.goto('./')
   await expect(page.getByRole('heading', { level: 1, name: 'Apps' })).toBeVisible()
-  await page.getByRole('link', { name: 'Planner' }).click()
+  await page.getByRole('link', { name: 'Planner', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'My Day' })).toBeVisible()
   await expect(page).toHaveTitle('Planner')
 })
