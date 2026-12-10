@@ -5,7 +5,7 @@ import { sampleTask } from './planner-fixtures.ts'
 const now = new Date('2027-03-02T09:30:15.123Z')
 describe('planner ics', () => {
   it('escape', () => {
-    expect(icsText('a;b,c\\d\ne')).toBe('a\;b\\,c\\\\d\\ne')
+    expect(icsText('a;b,c\\d\ne')).toBe('a\\;b\\,c\\\\d\\ne')
   })
   it('no-reminder', () => {
     expect(reminderIcs(sampleTask('a', 'tasks'), now)).toBeNull()
