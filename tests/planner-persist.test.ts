@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { browserStore } from '../src/shared/storage.ts'
+import { browserStore, type TextStore } from '../src/shared/storage.ts'
+import type { PlannerData } from '../src/planner/types.ts'
 import { DATA_FILE, SAVE_BLOCKED, UNREADABLE_FILE, loadData, saveData } from '../src/planner/persist.ts'
 import { emptyData } from '../src/planner/lists.ts'
 import { exportJson, parseJson } from '../src/planner/transfer.ts'
@@ -46,7 +47,9 @@ describe('planner persist', () => {
     const s = mem()
     s.m.set(DATA_FILE, '{broken')
     const d = sampleData([sampleTask('a', 'tasks')])
-    expect(await saveData(s.store, d, true)).toBe(d)
+    // Called through a three-argument type, so the test typechecks before the file has the new argument.
+    const saveReplacing = saveData as (store: TextStore, data: PlannerData, replaceUnreadable: boolean) => Promise<PlannerData>
+    expect(await saveReplacing(s.store, d, true)).toBe(d)
     expect(s.m.get(UNREADABLE_FILE)).toBe('{broken')
     expect(s.m.get(DATA_FILE)).toBe(exportJson(d))
   })

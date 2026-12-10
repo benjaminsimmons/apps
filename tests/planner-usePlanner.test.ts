@@ -5,7 +5,7 @@ import type { TextStore } from '../src/shared/storage.ts'
 import { PlannerError, addList, emptyData } from '../src/planner/lists.ts'
 import { DATA_FILE, UNREADABLE_FILE } from '../src/planner/persist.ts'
 import { exportJson, parseJson } from '../src/planner/transfer.ts'
-import { LOAD_FAILED, systemClock, usePlanner } from '../src/planner/usePlanner.ts'
+import { LOAD_FAILED, systemClock, usePlanner, type Change } from '../src/planner/usePlanner.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 import type { PlannerData } from '../src/planner/types.ts'
 
@@ -143,7 +143,8 @@ describe('usePlanner', () => {
     await waitFor(() => expect(result.current.saveState).toBe('failed'))
     expect(s11.files.get(DATA_FILE)).toBe('junk')
     act(() => {
-      result.current.run((d: PlannerData, now: Date) => addList(d, 'Work', 'w', now), true)
+      const runReplacing = result.current.run as (change: Change, replaceUnreadable: boolean) => boolean
+      runReplacing((d: PlannerData, now: Date) => addList(d, 'Work', 'w', now), true)
     })
     await waitFor(() => expect(result.current.saveState).toBe('saved'))
     expect(s11.files.get(UNREADABLE_FILE)).toBe('junk')
