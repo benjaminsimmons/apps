@@ -16,19 +16,20 @@ export function HowItWorksView(): JSX.Element {
       <h1 id="view-title">How Planner works</h1>
       
       <h2>Where your tasks are kept</h2>
-      <p>Your tasks are stored in this browser on this device. You can choose to save them to a folder or your own Google Drive in Settings. There is no Planner server and no account required.</p>
+      <p>Your tasks are stored right in this browser on this device. If you choose a folder in Settings, they'll sync to your other computers through OneDrive, Dropbox, or Google Drive for desktop.</p>
+      <p>There's no Planner server and no account needed.</p>
       
       <h2>What needs the internet</h2>
-      <p>Only opening Planner for the first time, accessing Google Drive, and using the AI helper require an internet connection. Everything else works offline once you've set up your preferences.</p>
+      <p>Only opening Planner for the first time and using the AI helper require an internet connection. Everything else works offline, with no setup required.</p>
       
       <h2>Who can see your tasks</h2>
-      <p>Your tasks are only visible to you and anyone who has access to your device or your Google Drive. The people who make Planner never see your tasks.</p>
+      <p>Only you can see your tasks, and anyone who has access to your device or your synced folder. The people who make Planner never see them.</p>
       
       <h2>Keeping a phone and a computer in step</h2>
-      <p>Both your phone and computer save to the same Google Drive or folder. When both devices change the same task, the most recent change is kept.</p>
+      <p>Two computers can share a synced folder. To move tasks to a phone, download a backup and restore it there. When both changed the same task, the most recent change is kept.</p>
       
       <h2>Reminders</h2>
-      <p>Planner creates a calendar file that your own calendar app shows as an alert.</p>
+      <p>Planner creates a calendar file that your own calendar app will show as an alert.</p>
       
       <h2>The AI helper</h2>
       <p>The AI helper is optional. It uses your own Gemini key from Google. Only the task's name and notes are sent to Google, only when you press "Suggest steps with Gemini".</p>
