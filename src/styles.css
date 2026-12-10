@@ -224,11 +224,38 @@
   .notice p {
     @apply m-0 flex-1 text-sm;
   }
+  button.secondary {
+    @apply bg-gray-100 text-gray-900 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700;
+  }
+  button.danger {
+    @apply border border-red-300 bg-transparent text-red-700 hover:bg-red-50 dark:border-red-800 dark:bg-transparent dark:text-red-300 dark:hover:bg-red-950;
+  }
   .steps, .areas, .problems, .plan {
     @apply list-none p-0;
   }
   .list-tools {
-    @apply mb-3;
+    @apply mb-4 rounded-lg border border-gray-200 bg-white px-3 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .list-tools > summary {
+    @apply flex min-h-11 items-center text-sm font-semibold text-gray-700 dark:text-gray-300;
+  }
+  .list-tools[open] {
+    @apply pb-3;
+  }
+  .list-rename {
+    @apply flex items-end gap-2;
+  }
+  .list-rename .field {
+    @apply flex flex-col;
+  }
+  .list-rename .grow {
+    @apply min-w-0 flex-1;
+  }
+  .list-delete {
+    @apply mt-3 flex flex-wrap items-center gap-2;
+  }
+  .list-delete p {
+    @apply m-0 w-full text-sm text-red-700 dark:text-red-300;
   }
   .ask-claude {
     @apply flex flex-wrap gap-2;
