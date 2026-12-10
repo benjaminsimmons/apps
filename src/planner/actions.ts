@@ -6,10 +6,10 @@ import { addTask, editTask, completeTask, deleteTask } from './tasks.ts'
 import { addStep, toggleStep, deleteStep } from './steps.ts'
 import { addList, renameList, deleteList, setListArea } from './lists.ts'
 import { setExtras, addArea, deleteArea, addPlan, finishPlan } from './focus.ts'
-import { applyPaste } from './paste.ts'
-import { mergeData, parseJson } from './transfer.ts'
 import { liveLists } from './views.ts'
 import { todayString } from './dates.ts'
+import { applyPaste } from './paste.ts'
+import { mergeData, parseJson } from './transfer.ts'
 
 export type View = 'my-day' | 'important' | 'planned' | 'list'
 
@@ -40,29 +40,28 @@ export interface Actions {
 export function plannerActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string): Actions {
   return {
     addTask(view, listId, title) {
-      const target = view === 'list' && listId !== null ? listId : liveLists(run((data) => data)[0]).at(0)?.id
-      if (!target) return false
-      
-      let extra: TaskChanges | undefined
-      switch (view) {
-        case 'my-day':
-          extra = { myDay: todayString() }
-          break
-        case 'important':
-          extra = { important: true }
-          break
-        case 'planned':
-          extra = { due: todayString() }
-          break
-      }
-      
-      return run((data, now) => addTask(data, target, title, newId(), now, extra))
+      return run((data, now) => {
+        const target = view === 'list' && listId !== null ? listId : liveLists(data)[0].id
+        const extra: TaskChanges = {}
+        switch (view) {
+          case 'my-day':
+            extra.myDay = todayString(now)
+            break
+          case 'important':
+            extra.important = true
+            break
+          case 'planned':
+            extra.due = todayString(now)
+            break
+        }
+        return addTask(data, target, title, newId(), now, extra)
+      })
     },
-    
+
     toggle(taskId) {
       return run((data, now) => completeTask(data, taskId, newId(), now))
     },
-    
+
     important(taskId) {
       return run((data, now) => {
         const task = data.tasks.find(t => t.id === taskId && !t.deleted)
@@ -70,7 +69,7 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
         return editTask(data, taskId, { important: !task.important }, now)
       })
     },
-    
+
     myDay(taskId) {
       return run((data, now) => {
         const task = data.tasks.find(t => t.id === taskId && !t.deleted)
@@ -80,27 +79,27 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
         return editTask(data, taskId, { myDay }, now)
       })
     },
-    
+
     remove(taskId) {
       return run((data, now) => deleteTask(data, taskId, now))
     },
-    
+
     save(taskId, changes) {
       return run((data, now) => editTask(data, taskId, changes, now))
     },
-    
+
     addStep(taskId, title) {
       return run((data, now) => addStep(data, taskId, title, newId(), now))
     },
-    
+
     toggleStep(taskId, stepId) {
       return run((data, now) => toggleStep(data, taskId, stepId, now))
     },
-    
+
     deleteStep(taskId, stepId) {
       return run((data, now) => deleteStep(data, taskId, stepId, now))
     },
-    
+
     addSteps(taskId, titles) {
       return run((data, now) => {
         let result = data
@@ -110,49 +109,49 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
         return result
       })
     },
-    
+
     addList(name) {
       return run((data, now) => addList(data, name, newId(), now))
     },
-    
+
     renameList(listId, name) {
       return run((data, now) => renameList(data, listId, name, now))
     },
-    
+
     deleteList(listId) {
       return run((data, now) => deleteList(data, listId, now))
     },
-    
+
     addArea(name) {
       return run((data, now) => addArea(data, name, newId(), now))
     },
-    
+
     deleteArea(areaId) {
       return run((data, now) => deleteArea(data, areaId, now))
     },
-    
+
     listArea(listId, areaId) {
       return run((data, now) => setListArea(data, listId, areaId, now))
     },
-    
+
     addPlan(name, goal, start, end) {
       return run((data, now) => addPlan(data, name, goal, start, end, newId(), now))
     },
-    
+
     finishPlan(planId) {
       return run((data, now) => finishPlan(data, planId, now))
     },
-    
+
     extras(on) {
       return run((data) => setExtras(data, on))
     },
-    
+
     importRows(rows) {
       return run((data, now) => applyPaste(data, rows, newId, now))
     },
-    
+
     restore(backupText) {
       return run((data) => mergeData(data, parseJson(backupText)), true)
-    }
+    },
   }
 }
