@@ -59,12 +59,35 @@ function cleanTask(r: Raw): Task {
   }
 }
 // cleanList, cleanArea and cleanPlan follow the same pattern.
-// In parseJson, after the top-level checks:
-//   lists: parsed.lists.filter((r) => has(r, ['name'])).map(cleanList)
-//   tasks: parsed.tasks.filter((r) => has(r, ['listId', 'title'])).map(cleanTask)
-//   areas: parsed.areas.filter((r) => has(r, ['name'])).map(cleanArea)
-//   plans: parsed.plans.filter((r) => has(r, ['name', 'start', 'end'])).map(cleanPlan)
+
+const NOT_BACKUP = 'This file is not a Planner backup.'
+function readObject(text: string): Raw {
+  try {
+    const value: unknown = JSON.parse(text)
+    if (isRaw(value)) return value
+  } catch {
+    // not JSON: falls through to the error below
+  }
+  throw new PlannerError(NOT_BACKUP)
+}
+
+export function parseJson(text: string): PlannerData {
+  const raw = readObject(text)
+  const { lists, tasks, areas, plans, settings } = raw   // consts, so the checks below narrow them
+  if (raw.version !== 1 || !Array.isArray(lists) || !Array.isArray(tasks) || !Array.isArray(areas)
+    || !Array.isArray(plans) || !isRaw(settings)) throw new PlannerError(NOT_BACKUP)
+  return {
+    version: 1,
+    lists: lists.filter((r) => has(r, ['name'])).map(cleanList),
+    tasks: tasks.filter((r) => has(r, ['listId', 'title'])).map(cleanTask),
+    areas: areas.filter((r) => has(r, ['name'])).map(cleanArea),
+    plans: plans.filter((r) => has(r, ['name', 'start', 'end'])).map(cleanPlan),
+    settings: { extras: settings.extras === true },
+  }
+}
 ```
+```
+No `any` anywhere, and no `as` except those in `base` and `cleanTask` above.
 
 ## Out of scope
 Reading CSV (the paste-in import does that), other file types.

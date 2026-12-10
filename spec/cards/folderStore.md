@@ -33,6 +33,8 @@ export function folderStore(folder: FolderHandleLike): TextStore
 export function canPickFolder(win: object): boolean
 ```
 
+This file declares and exports all four interfaces above itself, exactly as written. It never imports from `./folderStore.ts`.
+
 ## Rules
 - **folder-kind**: `kind` is `'folder'` and `label` is `'Folder: '` followed by the folder's name. Example: a folder named `Planner data` gives `'Folder: Planner data'`.
 - **folder-read**: `read(name)` calls `folder.getFileHandle(name)` with no options, then `getFile()`, then `text()`, and resolves to that text.

@@ -1,43 +1,28 @@
 import type { TextStore } from './storage.ts'
-
-/** The parts of the browser's file and folder handles this file uses. */
-export interface FileLike {
-  text(): Promise<string>
-}
-export interface WritableLike {
-  write(data: string): Promise<void>
-  close(): Promise<void>
-}
-export interface FileHandleLike {
-  getFile(): Promise<FileLike>
-  createWritable(): Promise<WritableLike>
-}
-export interface FolderHandleLike {
-  name: string
-  getFileHandle(name: string, options?: { create?: boolean }): Promise<FileHandleLike>
-}
+import type { FileHandleLike, FolderHandleLike, FileLike, WritableLike } from './folderStore.ts'
 
 export function folderStore(folder: FolderHandleLike): TextStore {
   return {
     kind: 'folder',
     label: `Folder: ${folder.name}`,
     async read(name) {
+      let handle: FileHandleLike
       try {
-        const handle = await folder.getFileHandle(name)
-        const file = await handle.getFile()
-        return await file.text()
+        handle = await folder.getFileHandle(name)
       } catch (err) {
-        if (err instanceof Error && err.message === 'NotFoundError') {
+        if (err instanceof Error && err.name === 'NotFoundError') {
           return null
         }
         throw err
       }
+      const file = await handle.getFile()
+      return await file.text()
     },
     async write(name, text) {
       const handle = await folder.getFileHandle(name, { create: true })
-      const writable = await handle.createWritable()
-      await writable.write(text)
-      await writable.close()
+      const writer = await handle.createWritable()
+      await writer.write(text)
+      await writer.close()
     }
   }
 }
