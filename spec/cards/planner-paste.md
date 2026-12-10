@@ -39,5 +39,23 @@ export function applyPaste(data: PlannerData, rows: PasteRow[], newId: () => str
 - **long-title**: a title longer than 200 characters is cut to its first 200 characters with the problem `'Row ' + n + ': the title was cut to 200 characters.'` (in lines mode `n` counts the non-blank lines from 1).
 - **apply**: `applyPaste` adds each row in order. Its list is the live list whose name matches `row.list` ignoring case; when there is none, a new list named `row.list` is added first with `addList(data, row.list, newId(), now)`. The task is added with `addTask(data, listId, row.title, newId(), now, { due: row.due, notes: row.notes, important: row.important })`; when `row.done` is true it is then marked done with `done: true` and `completedAt: now.toISOString()`.
 
+## Shape
+Keep the file under about 130 lines, with these functions, each written once:
+```ts
+const YES = ['yes', 'y', 'true', '1', 'x']
+function isYes(value: string): boolean { return YES.includes(value.trim().toLowerCase()) }
+function cut(title: string, n: number, problems: string[]): string  // cuts to 200 and adds the long-title problem
+function parseLines(lines: string[], defaultList: string): PastePreview
+function parseRows(rows: string[][], defaultList: string): PastePreview  // rows[0] is the header
+export function parsePaste(text: string, defaultList: string): PastePreview {
+  const lines = text.split(/\r?\n/).filter((l) => l.trim() !== '')
+  if (lines.length === 0) return { rows: [], problems: [] }
+  const header = (parseCsv(lines[0])[0] ?? []).map((c) => c.trim().toLowerCase())
+  return header.includes('title') ? parseRows(parseCsv(text), defaultList) : parseLines(lines, defaultList)
+}
+```
+In `applyPaste`, call `newId()` (with brackets) each time an id is needed: `addList(data, row.list, newId(), now)`, `addTask(data, listId, row.title, newId(), now, …)`.
+When a new list is added, its id is the last entry of the new data's `lists`.
+
 ## Out of scope
 Steps, reminders and repeats in pasted text; other date formats.
