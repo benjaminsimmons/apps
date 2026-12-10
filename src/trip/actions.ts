@@ -1,5 +1,6 @@
 import type { BookingInput } from './bookings.ts'
 import type { Change } from './useTrips.ts'
+import type { TripData } from './types.ts'
 import { addTrip as tripsAddTrip, updateTrip, deleteTrip, addTodo, toggleTodo, deleteTodo } from './trips.ts'
 import { addBooking as bookingsAddBooking, updateBooking, deleteBooking } from './bookings.ts'
 import { parseJson, mergeData } from './transfer.ts'
@@ -25,57 +26,67 @@ export interface TripActions {
 
 export function tripActions(run: (change: Change) => boolean, makeId: () => string): TripActions {
   return {
-    addTrip(name, start, end) {
+    addTrip(name: string, start: string, end: string): string | null {
       const id = makeId()
       const ok = run((d, now) => tripsAddTrip(d, name, start, end, now, id))
       return ok ? id : null
     },
     
-    updateTrip(id, name, start, end) {
+    updateTrip(id: string, name: string, start: string, end: string): boolean {
       return run((d, now) => updateTrip(d, id, name, start, end, now))
     },
     
-    deleteTrip(id) {
+    deleteTrip(id: string): boolean {
       return run((d, now) => deleteTrip(d, id, now))
     },
     
-    addBooking(tripId, input) {
+    addBooking(tripId: string, input: BookingInput): string | null {
       const id = makeId()
       const ok = run((d, now) => bookingsAddBooking(d, tripId, input, now, id))
       return ok ? id : null
     },
     
-    updateBooking(id, input) {
+    updateBooking(id: string, input: BookingInput): boolean {
       return run((d, now) => updateBooking(d, id, input, now))
     },
     
-    deleteBooking(id) {
+    deleteBooking(id: string): boolean {
       return run((d, now) => deleteBooking(d, id, now))
     },
     
-    addTodo(tripId, title) {
-      return run((d, now) => addTodo(d, tripId, title, now, makeId()))
+    addTodo(tripId: string, title: string): boolean {
+      const id = makeId()
+      return run((d, now) => addTodo(d, tripId, title, now, id))
     },
     
-    toggleTodo(id) {
+    toggleTodo(id: string): boolean {
       return run((d, now) => toggleTodo(d, id, now))
     },
     
-    deleteTodo(id) {
+    deleteTodo(id: string): boolean {
       return run((d, now) => deleteTodo(d, id, now))
     },
     
-    restore(text) {
+    restore(text: string): number | null {
       let live = 0
-      const ok = run((d) => {
+      const ok = run((d, now) => {
         const backup = parseJson(text)
         live = backup.trips.filter((t) => t.deleted !== true).length
-        return mergeData(d, backup)
+        // The backup wins: every record in it is stamped with now and merged first, so it beats anything changed
+        // or deleted here since the backup was taken (mergeData keeps the first list's record on a tie).
+        const at = now.toISOString()
+        const stamped: TripData = {
+          version: 1,
+          trips: backup.trips.map((r) => ({ ...r, updatedAt: at })),
+          bookings: backup.bookings.map((r) => ({ ...r, updatedAt: at })),
+          todos: backup.todos.map((r) => ({ ...r, updatedAt: at })),
+        }
+        return mergeData(stamped, d)
       })
       return ok ? live : null
     },
     
-    importTrip(text) {
+    importTrip(text: string): { tripId: string; count: number } | null {
       let tripId = ''
       let count = 0
       const ok = run((d, now) => {
@@ -85,6 +96,6 @@ export function tripActions(run: (change: Change) => boolean, makeId: () => stri
         return r.data
       })
       return ok ? { tripId, count } : null
-    },
+    }
   }
 }
