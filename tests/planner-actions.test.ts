@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { PlannerError } from '../src/planner/lists.ts'
 import { plannerActions } from '../src/planner/actions.ts'
 import { exportJson } from '../src/planner/transfer.ts'
-import type { PlannerData } from '../src/planner/types.ts'
+import type { PlannerData, Repeat } from '../src/planner/types.ts'
+import type { View } from '../src/planner/actions.ts'
 import type { Change } from '../src/planner/usePlanner.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 
@@ -50,6 +51,20 @@ describe('planner actions', () => {
       ['Bins', 'tasks', null, false, '2027-03-02'],
       ['Loose', 'tasks', null, false, null],
     ])
+  })
+  it('add-task with repeat', () => {
+    const { h, a } = harness(sampleData())
+    // Called through a typed alias, so this test typechecks before the new argument is built.
+    const addTask = a.addTask as (view: View, listId: string | null, title: string, repeat?: Repeat) => boolean
+    expect(addTask('list', 'shop', 'Bins', 'weekly')).toBe(true)
+    addTask('my-day', null, 'Walk', 'none')
+    addTask('list', 'shop', 'Milk')
+    expect(h.data.tasks.map((t) => [t.title, t.listId, t.repeat, t.myDay])).toEqual([
+      ['Bins', 'shop', 'weekly', null],
+      ['Walk', 'tasks', 'none', '2027-03-02'],
+      ['Milk', 'shop', 'none', null],
+    ])
+    expect(h.calls).toBe(3)
   })
   it('task-actions', () => {
     const { h, a } = harness(sampleData([sampleTask('t', 'tasks', { repeat: 'daily' })]))

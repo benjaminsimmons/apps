@@ -1,0 +1,64 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { compile } from '@tailwindcss/node'
+import { describe, expect, it } from 'vitest'
+
+const srcDir = fileURLToPath(new URL('../src', import.meta.url))
+const source = readFileSync(fileURLToPath(new URL('../src/styles.css', import.meta.url)), 'utf8')
+
+// Compiles the stylesheet the way the Vite plugin does; an unknown utility in an @apply throws here.
+async function built(): Promise<string> {
+  const compiler = await compile(source, { base: srcDir, onDependency: () => undefined })
+  return compiler.build(['sr-only'])
+}
+// The declarations of the first rule whose selector is exactly `selector`.
+function block(css: string, selector: string): string {
+  const at = css.indexOf(selector + ' {')
+  if (at < 0) return ''
+  return css.slice(at, css.indexOf('}', at))
+}
+
+describe('styles.css', () => {
+  it('import', () => {
+    expect(source.split('\n')[0].trim()).toBe('@import "tailwindcss";')
+    expect(source).toContain('@layer base')
+    expect(source).toContain('@layer components')
+    expect(source).not.toMatch(/@config|@plugin|tailwind\.config/)
+  })
+  it('utilities-only', async () => {
+    await expect(built()).resolves.toContain('.topbar')
+    expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(/)
+  })
+  it('every class the screens use is styled', async () => {
+    const css = await built()
+    for (const selector of ['.icon', '.topbar', '.menu-button', '.search', '.save-state', '.all-apps', '.planner-body', '.sidebar',
+      '.menu-open .sidebar', '.backdrop', '.planner-main', '.page', '.subtitle', '.add-task', '.tasks', '.task', '.task .title',
+      '.task .meta', '.task .star', '.task.done .title', '.task.selected', '.repeat', '.due.overdue', '.completed', '.detail',
+      '.message', '.notice', '.app-cards', '.sr-only', '.sidebar a[aria-current="page"]', '.planner .topbar .brand']) {
+      expect(css, selector).toContain(selector)
+    }
+  })
+  it('base-page and dark mode', async () => {
+    const css = await built()
+    expect(source).toContain('color-scheme: light dark')
+    expect(css).toContain('prefers-color-scheme: dark')
+  })
+  it('drawer', async () => {
+    const css = await built()
+    expect(block(css, '.sidebar')).toContain('visibility: hidden')
+    expect(block(css, '.sidebar')).toContain('position: fixed')
+    expect(block(css, '.menu-open .sidebar')).toContain('visibility: visible')
+    expect(css).toContain('48rem')
+  })
+  it('topbar', async () => {
+    const css = await built()
+    expect(block(css, '.topbar')).toContain('position: sticky')
+    expect(block(css, '.topbar')).toMatch(/top: (0|calc\(var\(--spacing\) \* 0\))/)
+  })
+  it('body-grid', async () => {
+    const css = await built()
+    expect(css).toContain('.planner-body:has(> .detail)')
+    expect(css).toContain('grid-template-columns: 16rem minmax(0, 1fr) 22rem')
+    expect(css).toContain('64rem')
+  })
+})

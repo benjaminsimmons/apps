@@ -23,6 +23,7 @@ export function Launcher(): JSX.Element
 ```
 
 ## Rules
+- **top-bar**: before the `<main>`, a `<header className="topbar">` holding only `<a className="brand" href="#/">` reading `Apps`, the same bar as Planner's (see `spec/design/DESIGN.md`, Layout: app list and Privacy). The component returns the header and the main together in a fragment (`<>…</>`).
 - **apps**: `APPS` is one app: name `Planner`, description `To-do lists, My Day, reminders and repeating tasks. Simple enough for everyday jobs; switch on extras for bigger plans.`, href `'#/planner/my-day'`.
 - **heading**: a `<main id="main" className="page">` with `<h1>` reading `Apps` and a `<p>` reading `Free apps that run in your browser and keep your data where you choose. No account, no adverts, and they work offline.`
 - **cards**: a `<ul className="app-cards">` with one `<li>` per app: an `<h2>` with a link (text the app's name, `href` its href) and a `<p>` with its description.

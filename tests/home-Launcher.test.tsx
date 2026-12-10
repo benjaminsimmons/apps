@@ -4,6 +4,15 @@ import { describe, expect, it } from 'vitest'
 import { APPS, Launcher } from '../src/home/Launcher.tsx'
 
 describe('Launcher', () => {
+  it('top-bar', () => {
+    const { container } = render(<Launcher />)
+    const header = container.querySelector('header.topbar')
+    expect(header?.nextElementSibling?.tagName.toLowerCase()).toBe('main')
+    expect(header?.children.length).toBe(1)
+    const brand = header?.querySelector('a.brand')
+    expect(brand?.textContent).toBe('Apps')
+    expect(brand?.getAttribute('href')).toBe('#/')
+  })
   it('apps', () => {
     expect(APPS).toEqual([{
       name: 'Planner',

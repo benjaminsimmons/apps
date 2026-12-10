@@ -1,4 +1,5 @@
 ids.md
+shared-Icon.md
 records.md
 storage.md
 folderStore.md
@@ -27,6 +28,7 @@ planner-AddTask.md
 planner-TaskRow.md
 planner-TaskView.md
 planner-Sidebar.md
+planner-TopBar.md
 planner-StepsEditor.md
 planner-DetailPanel.md
 planner-ListTools.md

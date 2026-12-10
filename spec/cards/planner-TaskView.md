@@ -11,7 +11,7 @@ the tasks still to do, and the completed tasks folded away underneath.
 ## Interface
 ```ts
 import type { JSX, ReactNode } from 'react'
-import type { DateString, PlannerList, Task } from './types.ts'
+import type { DateString, PlannerList, Repeat, Task } from './types.ts'
 
 export interface TaskViewProps {
   title: string
@@ -22,7 +22,7 @@ export interface TaskViewProps {
   today: DateString
   selectedId: string | null
   emptyText: string
-  onAdd: ((title: string) => boolean) | null
+  onAdd: ((title: string, repeat: Repeat) => boolean) | null
   onToggle: (taskId: string) => void
   onImportant: (taskId: string) => void
   onOpen: (taskId: string) => void
@@ -34,7 +34,7 @@ export function TaskView(props: TaskViewProps): JSX.Element
 
 ## Rules
 - **heading**: a `<section className="task-view" aria-labelledby="view-title">` starting with `<h1 id="view-title">` showing `title`, then `tools` when given, then a `<p className="subtitle">` with `subtitle` only when it is not empty.
-- **add**: then `<AddTask onAdd={onAdd} />` only when `onAdd` is not null.
+- **add**: then `<AddTask onAdd={onAdd} />` only when `onAdd` is not null. The title and the repeat chosen in the add box both reach `onAdd`.
 - **open-tasks**: the tasks not done (from `splitDone(tasks)`) in a `<ul className="tasks" aria-label="Tasks to do">` of `TaskRow`s. When there are none, a `<p className="empty">` with `emptyText` comes before the list.
 - **row-props**: each `TaskRow` gets `key={task.id}`, the task, `today`, `selected` true when the task's id is `selectedId`, the three handlers, and `listName`: the name of the list in `lists` with the task's `listId` when `showList` is true, otherwise null.
 - **completed**: when there are done tasks, a `<details className="completed">` follows, with `<summary>` reading `'Completed (' + count + ')'` and a `<ul className="tasks" aria-label="Completed tasks">` of their `TaskRow`s, latest completed first.

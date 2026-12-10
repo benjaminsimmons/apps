@@ -23,6 +23,37 @@ describe('Sidebar', () => {
   it('nav', () => {
     render(<Sidebar {...props()} />)
     expect(screen.getByRole('navigation', { name: 'Planner' }).className).toBe('sidebar')
+    expect(screen.getByRole('navigation', { name: 'Planner' }).id).toBe('planner-menu')
+  })
+  it('link-shape', () => {
+    const { container } = render(<Sidebar {...props({ data: { ...data(), settings: { ...data().settings, extras: true } } })} />)
+    const icons = (name: string | RegExp) => {
+      const a = link(name)
+      expect(a.firstElementChild?.tagName.toLowerCase(), String(name)).toBe('svg')
+      expect(a.firstElementChild?.getAttribute('aria-hidden')).toBe('true')
+      return a.querySelector('span.name')?.textContent
+    }
+    expect(icons(/^My Day/)).toBe('My Day')
+    expect(icons(/^Important/)).toBe('Important')
+    expect(icons(/^Planned/)).toBe('Planned')
+    expect(icons(/^Shopping/)).toBe('Shopping')
+    expect(icons('Focus plans')).toBe('Focus plans')
+    expect(icons('Import and export')).toBe('Import and export')
+    expect(icons('Settings')).toBe('Settings')
+    expect(icons('All apps')).toBe('All apps')
+    expect(container.querySelectorAll('nav a').length).toBe(container.querySelectorAll('nav a > svg.icon:first-child').length)
+  })
+  it('pick', async () => {
+    const onPick = vi.fn()
+    // Spread through the props type, so this test typechecks before the new prop is built.
+    const p = { ...props(), onPick } as SidebarProps
+    render(<Sidebar {...p} />)
+    link(/^Important/).addEventListener('click', (e) => e.preventDefault())
+    await userEvent.click(link(/^Important/))
+    expect(onPick).toHaveBeenCalledTimes(1)
+    link('Settings').addEventListener('click', (e) => e.preventDefault())
+    await userEvent.click(link('Settings'))
+    expect(onPick).toHaveBeenCalledTimes(2)
   })
   it('smart-lists', () => {
     render(<Sidebar {...props()} />)

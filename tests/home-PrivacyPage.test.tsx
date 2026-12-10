@@ -4,6 +4,15 @@ import { describe, expect, it } from 'vitest'
 import { PrivacyPage } from '../src/home/PrivacyPage.tsx'
 
 describe('PrivacyPage', () => {
+  it('top-bar', () => {
+    const { container } = render(<PrivacyPage />)
+    const header = container.querySelector('header.topbar')
+    expect(header?.nextElementSibling?.tagName.toLowerCase()).toBe('main')
+    expect(header?.children.length).toBe(1)
+    const brand = header?.querySelector('a.brand')
+    expect(brand?.textContent).toBe('Apps')
+    expect(brand?.getAttribute('href')).toBe('#/')
+  })
   it('heading', () => {
     const { container } = render(<PrivacyPage />)
     expect(container.querySelector('main#main.page')).toBeTruthy()

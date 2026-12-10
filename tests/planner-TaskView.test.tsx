@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { TaskView, type TaskViewProps } from '../src/planner/TaskView.tsx'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
@@ -29,6 +30,14 @@ describe('TaskView', () => {
     expect(screen.getByLabelText('Add a task')).toBeTruthy()
     rerender(<TaskView {...props({ onAdd: null })} />)
     expect(screen.queryByLabelText('Add a task')).toBeNull()
+  })
+  it('add passes the repeat', async () => {
+    const onAdd = vi.fn(() => true)
+    render(<TaskView {...props({ onAdd })} />)
+    await userEvent.type(screen.getByLabelText('Add a task'), 'Bins')
+    await userEvent.selectOptions(screen.getByLabelText('Repeat'), 'weekly')
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }))
+    expect(onAdd).toHaveBeenCalledWith('Bins', 'weekly')
   })
   it('open-tasks', () => {
     const { container, rerender } = render(<TaskView {...props()} />)

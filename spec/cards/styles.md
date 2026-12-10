@@ -1,29 +1,81 @@
 # styles.css
 
 **File:** `src/styles.css`
-**Tests:** none
-**Depends on:** `src/planner/PlannerApp.tsx`, `src/planner/Sidebar.tsx`, `src/planner/TaskRow.tsx`, `src/planner/TaskView.tsx`, `src/planner/DetailPanel.tsx`, `src/home/Launcher.tsx`
+**Tests:** `tests/styles.test.ts`
+**Depends on:** `src/planner/PlannerApp.tsx`, `src/planner/TopBar.tsx`, `src/planner/Sidebar.tsx`, `src/planner/AddTask.tsx`, `src/planner/TaskRow.tsx`, `src/planner/TaskView.tsx`, `src/planner/DetailPanel.tsx`, `src/home/Launcher.tsx`
 
 ## Purpose
-The look of the apps: calm and readable like Microsoft To Do, usable by keyboard and on a phone. Checked by the browser tests (accessibility at phone width) and Lighthouse.
+The look of the apps, written with Tailwind 4 (see `spec/design/DESIGN.md`): a slim top bar, a menu that is a drawer on a
+phone and a column on a computer, one-line task rows, details beside the list on a wide screen, light and dark following
+the device. The screens keep plain class names; this file styles them with `@apply`. Checked by the test (it must compile
+with Tailwind), the browser tests (layout and accessibility in light and dark) and Lighthouse.
 
 ## Interface
-Plain CSS, no imports, no frameworks. Reply with the CSS in one code block.
+Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwind.config`, no `@config`, no `@plugin`.
 
 ## Rules
-- **palette**: define on `:root`: `--ink: #1b2330`, `--muted: #4b5566`, `--accent: #2f5fb3`, `--accent-ink: #ffffff`, `--danger: #a1261b`, `--surface: #ffffff`, `--page: #f4f6fa`, `--line: #cdd4df`, `--star: #8a5a00`. Use only these colours, so text contrast stays at least 4.5 to 1.
-- **base**: `body` uses a system font stack (`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`), 16px, line height 1.5, `color: var(--ink)`, `background: var(--page)`, margin 0. `*, *::before, *::after` use `box-sizing: border-box`.
-- **focus**: every `a`, `button`, `input`, `select`, `textarea` and `summary` shows `outline: 3px solid var(--accent); outline-offset: 2px` on `:focus-visible`.
-- **page**: `.page` is centred, at most 48rem wide, with 1rem padding.
-- **planner-layout**: `.planner` is a single column on narrow screens. From 48rem wide it is a grid with a 16rem sidebar and the main area; from 72rem wide a third 22rem column holds `.detail`. `.planner-main` and `.detail` have 1rem padding; `.sidebar` has 1rem padding, `var(--surface)` background and a `var(--line)` border on its right on wide screens.
-- **sidebar**: `.sidebar ul` has no bullets and no padding; its links are block links at least 44px tall, `var(--ink)` coloured, no underline, with the `.count` pushed to the right; `a[aria-current="page"]` has a `var(--page)` background and bold text. `.sidebar .area` is small and `var(--muted)`.
-- **forms**: inputs, selects and textareas are full width (except checkboxes), at least 44px tall, with a `var(--line)` border, 0.5rem padding and rounded corners. Labels are block, bold, with a small gap below. `.add-task` shows its input and button side by side.
-- **buttons**: buttons are at least 44px tall, rounded, `var(--accent)` background, `var(--accent-ink)` text, no border, 0 1rem padding. `.title` buttons and `.star` buttons have no background: `.title` is `var(--ink)`, left aligned, filling the row; `.star` is `var(--star)` and 1.25rem.
-- **tasks**: `.tasks` has no bullets and no padding; each `.task` is a row (flex, wrap, centred, gap 0.5rem) with a `var(--surface)` background, rounded, with 0.25rem 0.5rem padding and a gap between tasks; its checkbox is 1.4rem round (`border-radius: 50%`, `accent-color: var(--accent)`); `.task.done .title` has a line through it and `var(--muted)` colour; `.task.selected` has a 2px `var(--accent)` outline; `.meta` is on its own line, small, `var(--muted)`; `.due.overdue` is `var(--danger)` and bold.
-- **messages**: `.message` and `[role="alert"]` are `var(--danger)` with a light `var(--danger)` border and padding; `.notice` has a `var(--line)` border and padding; `.empty` and `.subtitle` are `var(--muted)`.
-- **tables**: tables are full width with collapsed borders; cells have a `var(--line)` bottom border and 0.25rem padding.
-- **cards**: `.app-cards` has no bullets; each `li` is a `var(--surface)` card with 1rem padding, rounded, with a `var(--line)` border.
-- **count**: `.count` is a small rounded pill with `var(--page)` background.
+- **import**: the first line is exactly `@import "tailwindcss";`. Then `@layer base { … }` for elements, then `@layer components { … }` for the apps' class names. Plain CSS (not `@apply`) is used only where the rules say so.
+- **utilities-only**: every `@apply` uses only Tailwind 4 utilities and variants (`md:` is 48rem and wider, `lg:` 64rem and wider, `dark:` follows the device's dark mode, `hover:`, `focus-visible:`, `checked:`, `first:`, `motion-reduce:`, `placeholder:`). Colours come only from Tailwind's palette: no hex, `rgb()` or `hsl()` colours anywhere in the file.
+- **base-page**: `html` gets plain CSS `color-scheme: light dark;` and `@apply bg-gray-50 font-sans text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100;`. `body` is `m-0 min-h-screen text-base leading-normal`.
+- **base-text**: `h1` is `mt-0 mb-1 text-2xl font-semibold tracking-tight`; `h2` is `mt-6 mb-2 text-lg font-semibold`; `h3` is `mt-4 mb-2 font-semibold`; `p` is `my-2`; `a` is `text-blue-700 underline-offset-2 hover:underline dark:text-blue-400`; `main ul:not([class])` is `list-disc pl-6` and `main ol:not([class])` is `list-decimal pl-6`; `summary` is `cursor-pointer`.
+- **base-focus**: `a, button, input, select, textarea, summary` get `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-400`.
+- **base-forms**: `label` is `mb-1 block text-sm font-medium text-gray-600 dark:text-gray-400`. `input:not([type="checkbox"]):not([type="radio"]), select, textarea` are `block min-h-11 w-full rounded-lg border border-gray-400 bg-white px-3 py-2 text-base text-gray-900 placeholder:text-gray-600 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400`. `input[type="checkbox"]` is `size-5 accent-blue-700`.
+- **base-buttons**: `button` is `inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border-0 bg-blue-700 px-4 font-semibold text-white hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-700`; `button:disabled` is `cursor-not-allowed opacity-60`.
+- **base-tables**: `table` is `w-full border-collapse text-sm`; `th, td` are `border-b border-gray-200 px-2 py-2 text-left dark:border-gray-800`.
+- **icon**: `.icon` is `size-5 shrink-0`.
+- **topbar**: `.topbar` is `sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-gray-200 bg-white px-2 md:gap-4 md:px-4 dark:border-gray-800 dark:bg-gray-900`. `.topbar .brand` is `px-2 text-lg font-semibold text-gray-900 no-underline hover:no-underline dark:text-gray-100`. Inside Planner, `.planner .topbar .brand` is `hidden md:block md:w-56` (the name shows on a computer only).
+- **menu-button**: `.menu-button` is `min-w-11 bg-transparent p-0 text-gray-700 hover:bg-gray-100 md:hidden dark:text-gray-300 dark:hover:bg-gray-800` (shown on a phone only).
+- **search**: `.search` is `relative flex min-w-0 flex-1 items-center md:max-w-md`; `.search .icon` is `pointer-events-none absolute left-3 size-4 text-gray-600 dark:text-gray-400`; `.search input` is `min-h-10 rounded-full border-transparent bg-gray-100 pl-9 dark:border-transparent dark:bg-gray-800`.
+- **save-state**: `.save-state` is `ml-auto hidden text-sm text-gray-600 md:block dark:text-gray-400` (computer only).
+- **all-apps**: `.all-apps` is `inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800`.
+- **body-grid**: `.planner-body` is `md:grid md:grid-cols-[16rem_minmax(0,1fr)]`. As plain CSS, `@media (width >= 64rem) { .planner-body:has(> .detail) { grid-template-columns: 16rem minmax(0, 1fr) 22rem; } }`, so the details panel becomes a third column beside the list on a wide screen.
+- **drawer**: `.sidebar` is `invisible fixed top-14 bottom-0 left-0 z-20 w-72 max-w-[85vw] -translate-x-full overflow-y-auto border-r border-gray-200 bg-white p-2 shadow-xl transition-transform duration-200 motion-reduce:transition-none dark:border-gray-800 dark:bg-gray-900` and, from `md:`, `md:visible md:sticky md:top-14 md:z-auto md:h-[calc(100vh-3.5rem)] md:w-auto md:max-w-none md:translate-x-0 md:self-start md:shadow-none`. `.menu-open .sidebar` is `visible translate-x-0`.
+- **backdrop**: `.backdrop` is `fixed inset-x-0 top-14 bottom-0 z-10 bg-black/40 md:hidden`.
+- **menu-items**: `.sidebar ul` is `m-0 list-none p-0`; `.sidebar a` is `flex min-h-11 items-center gap-3 rounded-lg px-3 text-gray-900 no-underline hover:bg-gray-100 hover:no-underline dark:text-gray-100 dark:hover:bg-gray-800`; `.sidebar a[aria-current="page"]` is `bg-blue-50 font-semibold text-blue-800 dark:bg-blue-950 dark:text-blue-200`; `.sidebar .name` is `min-w-0 flex-1 truncate`; `.sidebar .area` is `text-xs text-gray-600 dark:text-gray-400`; `.sidebar .count` is `ml-auto text-sm font-normal text-gray-600 dark:text-gray-400`; `.sidebar h2` is `mt-4 mb-1 px-3 text-sm font-semibold text-gray-600 dark:text-gray-400`; `.sidebar .more` is `mt-2 border-t border-gray-200 pt-2 dark:border-gray-800`.
+- **new-list**: `.new-list` is `mt-2 flex flex-col gap-2 px-3`; `.new-list button` is `bg-gray-100 text-gray-900 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700`.
+- **main**: `.planner-main` is `mx-auto w-full max-w-3xl p-4 md:p-6`; `.page` is `mx-auto max-w-3xl p-4 md:p-6`; `.subtitle` is `mt-0 mb-3 text-sm text-gray-600 dark:text-gray-400`; `.empty` is `text-gray-600 dark:text-gray-400`.
+- **add-box**: `.add-task` is `mb-4 flex items-end gap-2`; `.add-task .field` is `flex flex-col`; `.add-task .grow` is `min-w-0 flex-1`; `.add-task label` is `text-xs`; `.add-task select` is `w-auto`.
+- **task-list**: `.tasks` is `m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900`; `.tasks:empty` is `hidden`.
+- **task-row**: `.task` is `grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 border-t border-gray-200 px-3 py-1 first:border-t-0 dark:border-gray-800`. `.task > input[type="checkbox"]` is `col-start-1 row-span-2 row-start-1 size-5 cursor-pointer appearance-none rounded-full border-2 border-gray-500 checked:border-blue-700 checked:bg-blue-700 dark:border-gray-400 dark:checked:border-blue-500 dark:checked:bg-blue-500`. `.task .title` is `col-start-2 row-start-1 min-h-9 justify-start bg-transparent px-0 py-1 text-left font-normal text-gray-900 hover:bg-transparent hover:underline dark:bg-transparent dark:text-gray-100 dark:hover:bg-transparent`. `.task .meta` is `col-start-2 row-start-2 flex flex-wrap items-center gap-x-1 pb-1 text-xs text-gray-600 dark:text-gray-400`. `.task .star` is `col-start-3 row-span-2 row-start-1 min-w-11 bg-transparent p-0 text-xl font-normal text-amber-700 hover:bg-gray-100 dark:bg-transparent dark:text-amber-400 dark:hover:bg-gray-800`.
+- **task-states**: `.task.done .title` is `text-gray-600 line-through dark:text-gray-400`; `.task.selected` is `bg-blue-50 dark:bg-blue-950`; `.repeat` is `inline-flex items-center gap-1`; `.repeat .icon` is `size-3.5`; `.due.overdue` is `font-semibold text-red-700 dark:text-red-400`.
+- **completed**: `.completed` is `mt-4`; `.completed > summary` is `flex min-h-11 items-center font-semibold text-gray-700 dark:text-gray-300`; `.completed .tasks` is `mt-2`.
+- **detail**: `.detail` is `fixed top-14 right-0 bottom-0 z-20 w-full max-w-md overflow-y-auto border-l border-gray-200 bg-white p-4 shadow-xl dark:border-gray-800 dark:bg-gray-900` and, from `lg:`, `lg:sticky lg:top-14 lg:z-auto lg:h-[calc(100vh-3.5rem)] lg:max-w-none lg:self-start lg:shadow-none`. `.detail-buttons` is `flex flex-wrap gap-2`; `.detail-form` is `mt-4 flex flex-col gap-3`.
+- **messages**: `.message` is `mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300`; `.notice` is `m-4 rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900`.
+- **lists-in-pages**: `.steps`, `.areas`, `.problems` and `.plan` lists are `list-none p-0`; `.list-tools` is `mb-3`; `.ask-claude` is `flex flex-wrap gap-2`.
+- **app-cards**: `.app-cards` is `m-0 grid list-none gap-4 p-0 md:grid-cols-2`; `.app-cards li` is `rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900`; `.app-cards h2` is `mt-0`.
+
+## Shape
+```css
+@import "tailwindcss";
+
+@layer base {
+  html {
+    color-scheme: light dark;
+    @apply bg-gray-50 font-sans text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100;
+  }
+  body {
+    @apply m-0 min-h-screen text-base leading-normal;
+  }
+  /* … the other base rules, one selector per block … */
+}
+
+@layer components {
+  .icon {
+    @apply size-5 shrink-0;
+  }
+  .topbar {
+    @apply sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-gray-200 bg-white px-2 md:gap-4 md:px-4 dark:border-gray-800 dark:bg-gray-900;
+  }
+  /* … the other component rules, in the order of the Rules … */
+  @media (width >= 64rem) {
+    .planner-body:has(> .detail) {
+      grid-template-columns: 16rem minmax(0, 1fr) 22rem;
+    }
+  }
+}
+```
+Copy each rule's utilities exactly, in one `@apply` line per selector (a selector with both phone and `md:`/`lg:` utilities
+puts them all on that one line).
 
 ## Out of scope
-Dark mode, animations, web fonts.
+Animations beyond the menu slide, web fonts, a manual dark-mode switch.

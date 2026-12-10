@@ -23,6 +23,7 @@ export function GuideView(): JSX.Element
 - **content**: the text is exactly this, in `GUIDE` (an array of `{ heading: string; paragraphs: string[] }`, not exported), and the page renders each section as an `<h2>` followed by one `<p>` per paragraph. `GUIDE_SECTIONS` is `GUIDE.map((s) => s.heading)`.
   Getting started:
     - Open Planner and type a task in the "Add a task" box at the top of the page, then press "Add" (or Enter on a keyboard). A task added in My Day goes into your "Tasks" list and shows in My Day too.
+    - On a phone, the menu is behind the menu button at the top left: tap it to see My Day, your lists and the other pages. On a computer the menu is always on the left.
     - When a task is done, tap the circle beside it. It moves down to "Completed".
     - To use Planner like an app, add it to your home screen. On iPhone, tap Share, then Add to Home Screen. On Android, open the browser menu and choose Install app or Add to Home screen.
     - Each person uses Planner on their own phone or computer, with their own lists. Nobody else sees them.
@@ -42,7 +43,7 @@ export function GuideView(): JSX.Element
     - Planner cannot ring or alert you by itself. Your own calendar does that.
     - To get an alert: open the task, choose a time under "Reminder", press "Save changes", then press "Download reminder". Open the file that downloads and choose to add it to your calendar. Your calendar will alert you at that time.
   Repeating tasks:
-    - To make a task come back, open it, choose how often under "Repeat" (for example Every week), and press "Save changes".
+    - To make a task come back, choose how often under "Repeat" beside the "Add a task" box as you add it. For a task you already have, open it, choose how often under "Repeat" (for example Every week), and press "Save changes".
     - When you tick it off, the next one appears straight away with its next due date.
   Moving from Microsoft To Do:
     - Planner cannot open Microsoft To Do itself. The simplest way is to copy your tasks from Microsoft To Do, then in Planner open "Import and export" from the menu, paste them into the "Tasks to import" box, one task per line, and press the "Import" button.
