@@ -1,0 +1,148 @@
+import { TripError } from './types.ts'
+import type { DateString, TripData } from './types.ts'
+import { NO_TRIP } from './trips.ts'
+import { isValidDate } from '../planner/dates.ts'
+import { live, touch } from '../shared/records.ts'
+
+/** What the booking form gives. */
+export interface BookingInput {
+  type: 'flight' | 'stay' | 'train' | 'car' | 'activity' | 'other'
+  title: string
+  date: DateString
+  time: string
+  place: string
+  ref: string
+  notes: string
+  booked: boolean
+}
+
+export const BOOKING_TITLE_BLANK = 'Give the booking a title.'
+export const BOOKING_DATE = 'Enter the date of the booking.'
+export const BOOKING_OUTSIDE = 'Pick a date between the first and last day of the trip.'
+export const BOOKING_TIME = 'Enter the time as hours and minutes, for example 07:40.'
+export const NO_BOOKING = 'That booking no longer exists.'
+
+export function blankBooking(date: DateString): BookingInput {
+  return {
+    type: 'flight',
+    title: '',
+    date,
+    time: '',
+    place: '',
+    ref: '',
+    notes: '',
+    booked: true
+  }
+}
+
+export function addBooking(data: TripData, tripId: string, input: BookingInput, now: Date, id: string): TripData {
+  const liveTrips = live(data.trips)
+  if (!liveTrips.some(t => t.id === tripId)) {
+    throw new TripError(NO_TRIP)
+  }
+  
+  const trimmed = {
+    ...input,
+    title: input.title.trim(),
+    place: input.place.trim(),
+    ref: input.ref.trim(),
+    notes: input.notes.trim(),
+    time: input.time.trim()
+  }
+  
+  if (!trimmed.title) {
+    throw new TripError(BOOKING_TITLE_BLANK)
+  }
+  
+  if (!isValidDate(trimmed.date)) {
+    throw new TripError(BOOKING_DATE)
+  }
+  
+  const trip = liveTrips.find(t => t.id === tripId)!
+  if (trimmed.date < trip.start || trimmed.date > trip.end) {
+    throw new TripError(BOOKING_OUTSIDE)
+  }
+  
+  if (trimmed.time && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(trimmed.time)) {
+    throw new TripError(BOOKING_TIME)
+  }
+  
+  return {
+    ...data,
+    bookings: [
+      ...data.bookings,
+      {
+        id,
+        tripId,
+        ...trimmed,
+        updatedAt: now.toISOString()
+      }
+    ]
+  }
+}
+
+export function updateBooking(data: TripData, id: string, input: BookingInput, now: Date): TripData {
+  const liveBookings = live(data.bookings)
+  const bookingIndex = liveBookings.findIndex(b => b.id === id)
+  if (bookingIndex === -1) {
+    throw new TripError(NO_BOOKING)
+  }
+  
+  const booking = liveBookings[bookingIndex]
+  
+  const trimmed = {
+    ...input,
+    title: input.title.trim(),
+    place: input.place.trim(),
+    ref: input.ref.trim(),
+    notes: input.notes.trim(),
+    time: input.time.trim()
+  }
+  
+  if (!trimmed.title) {
+    throw new TripError(BOOKING_TITLE_BLANK)
+  }
+  
+  if (!isValidDate(trimmed.date)) {
+    throw new TripError(BOOKING_DATE)
+  }
+  
+  const trip = live(data.trips).find(t => t.id === booking.tripId)!
+  if (trimmed.date < trip.start || trimmed.date > trip.end) {
+    throw new TripError(BOOKING_OUTSIDE)
+  }
+  
+  if (trimmed.time && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(trimmed.time)) {
+    throw new TripError(BOOKING_TIME)
+  }
+  
+  const updatedBookings = [...data.bookings]
+  updatedBookings[bookingIndex] = touch({
+    ...updatedBookings[bookingIndex],
+    ...trimmed
+  }, now)
+  
+  return {
+    ...data,
+    bookings: updatedBookings
+  }
+}
+
+export function deleteBooking(data: TripData, id: string, now: Date): TripData {
+  const liveBookings = live(data.bookings)
+  const bookingIndex = liveBookings.findIndex(b => b.id === id)
+  if (bookingIndex === -1) {
+    throw new TripError(NO_BOOKING)
+  }
+  
+  const updatedBookings = [...data.bookings]
+  updatedBookings[bookingIndex] = touch({
+    ...updatedBookings[bookingIndex],
+    deleted: true
+  }, now)
+  
+  return {
+    ...data,
+    bookings: updatedBookings
+  }
+}
