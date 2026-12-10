@@ -2,7 +2,7 @@
 
 **File:** `src/trip/TripForm.tsx`
 **Tests:** `tests/trip-TripForm.test.tsx`
-**Depends on:** (none)
+**Depends on:** none
 
 ## Purpose
 The three boxes for a trip, its name and its first and last day, used both to make a new trip and to change one.

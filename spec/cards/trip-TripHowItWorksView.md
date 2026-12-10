@@ -2,7 +2,7 @@
 
 **File:** `src/trip/TripHowItWorksView.tsx`
 **Tests:** `tests/trip-TripHowItWorksView.test.tsx`
-**Depends on:** (none)
+**Depends on:** none
 
 ## Purpose
 How the Trip planner works behind the screens, in plain words: where trips are kept, who can see them, and what

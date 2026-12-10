@@ -2,7 +2,7 @@
 
 **File:** `src/trip/TripGuideView.tsx`
 **Tests:** `tests/trip-TripGuideView.test.tsx`
-**Depends on:** (none)
+**Depends on:** none
 
 ## Purpose
 The Trip planner's user guide, in plain words for someone using it for the first time.

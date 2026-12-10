@@ -2,7 +2,7 @@
 
 **File:** `src/trip/TripSettingsView.tsx`
 **Tests:** `tests/trip-TripSettingsView.test.tsx`
-**Depends on:** (none)
+**Depends on:** none
 
 ## Purpose
 The Trip planner's settings: where trips are saved (the same three choices as the Planner, in its own file), and
