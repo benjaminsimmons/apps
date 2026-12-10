@@ -49,6 +49,7 @@ export function deleteBooking(data: TripData, id: string, now: Date): TripData
   ```
   plus whatever the file uses from `../shared/records.ts`.
 - **add**: `addBooking` appends `{ id, tripId, ...tidied input, updatedAt: now.toISOString() }` to `bookings`, with the fields in any order.
+- **by-id**: every change finds its record by id in the full list (`data.bookings.map((r) => r.id === id ? … : r)` or `findIndex` on `data.bookings` itself), never by its position in `live(...)`, because the full list also holds deleted records and the two positions differ once anything is deleted. A deleted record counts as missing.
 - **update**: `updateBooking` replaces every input field of the live booking with that id (keeping `id` and `tripId`) and touches it with `now`. No live booking with that id throws `TripError(NO_BOOKING)`, checked before the other checks. A deleted booking is not live: find it with `data.bookings.find((b) => b.id === id && b.deleted !== true)`, so updating a booking after `deleteBooking` throws `NO_BOOKING`.
 - **delete**: `deleteBooking` marks that booking `deleted: true` and touches it with `now`.
 

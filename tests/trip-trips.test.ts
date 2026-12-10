@@ -69,4 +69,12 @@ describe('trips', () => {
     fails(() => updateTrip(gone, 'lis', 'X', '2027-01-20', '2027-01-26', NOW), NO_TRIP)
     fails(() => addTodo(gone, 'lis', 'Pack', NOW, 'n'), NO_TRIP)
   })
+  it('by-id', () => {
+    const d = deleteTrip(sampleData(), 'lis', NOW)
+    const r = updateTrip(d, 'snow', 'Snowdon', '2027-03-12', '2027-03-14', NOW)
+    expect(r.trips.find((t: Trip) => t.id === 'snow')?.name).toBe('Snowdon')
+    expect(r.trips.find((t: Trip) => t.id === 'lis')).toMatchObject({ name: 'Lisbon', deleted: true })
+    const gone = deleteTrip(d, 'snow', NOW)
+    expect(gone.trips.find((t: Trip) => t.id === 'snow')?.deleted).toBe(true)
+  })
 })

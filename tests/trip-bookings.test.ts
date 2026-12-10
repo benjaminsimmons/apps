@@ -55,4 +55,13 @@ describe('bookings', () => {
   it('delete', () => {
     expect(deleteBooking(sampleData(), 'b2', NOW).bookings.find((b: Booking) => b.id === 'b2')).toMatchObject({ deleted: true, updatedAt: NOW.toISOString() })
   })
+  it('by-id', () => {
+    const d = deleteBooking(sampleData(), 'b1', NOW)
+    const r = updateBooking(d, 'b3', input({ title: 'Z2' }), NOW)
+    expect(r.bookings.find((b: Booking) => b.id === 'b3')?.title).toBe('Z2')
+    expect(r.bookings.find((b: Booking) => b.id === 'b2')?.title).toBe('Casa Alfama')
+    const gone = deleteBooking(d, 'b3', NOW)
+    expect(gone.bookings.find((b: Booking) => b.id === 'b3')?.deleted).toBe(true)
+    expect(gone.bookings.find((b: Booking) => b.id === 'b2')?.deleted).toBeUndefined()
+  })
 })
