@@ -34,7 +34,7 @@ describe('styles.css', () => {
     for (const selector of ['.icon', '.topbar', '.menu-button', '.search', '.save-state', '.all-apps', '.planner-body', '.sidebar',
       '.menu-open .sidebar', '.backdrop', '.planner-main', '.page', '.subtitle', '.add-task', '.tasks', '.task', '.task .title',
       '.task .meta', '.task .star', '.task.done .title', '.task.selected', '.repeat', '.due.overdue', '.completed', '.detail',
-      '.message', '.notice', '.app-cards', '.sr-only', '.sidebar a[aria-current="page"]', '.planner .topbar .brand']) {
+      '.message', '.notice', '.app-cards', '.sr-only', '.sidebar a[aria-current="page"]', '.planner .topbar .brand', '.sidebar ul', '.sidebar a', '.sidebar .name', '.sidebar .count', '.sidebar h2', '.sidebar .more', '.new-list']) {
       expect(css, selector).toContain(selector)
     }
   })

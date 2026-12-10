@@ -67,6 +67,37 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwi
     @apply sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-gray-200 bg-white px-2 md:gap-4 md:px-4 dark:border-gray-800 dark:bg-gray-900;
   }
   /* … the other component rules, in the order of the Rules … */
+  /* The menu's own rules, written out in full: every one of them is needed, or the menu loses its look. */
+  .sidebar ul {
+    @apply m-0 list-none p-0;
+  }
+  .sidebar a {
+    @apply flex min-h-11 items-center gap-3 rounded-lg px-3 text-gray-900 no-underline hover:bg-gray-100 hover:no-underline dark:text-gray-100 dark:hover:bg-gray-800;
+  }
+  .sidebar a[aria-current="page"] {
+    @apply bg-blue-50 font-semibold text-blue-800 dark:bg-blue-950 dark:text-blue-200;
+  }
+  .sidebar .name {
+    @apply min-w-0 flex-1 truncate;
+  }
+  .sidebar .area {
+    @apply text-xs text-gray-600 dark:text-gray-400;
+  }
+  .sidebar .count {
+    @apply ml-auto text-sm font-normal text-gray-600 dark:text-gray-400;
+  }
+  .sidebar h2 {
+    @apply mt-4 mb-1 px-3 text-sm font-semibold text-gray-600 dark:text-gray-400;
+  }
+  .sidebar .more {
+    @apply mt-2 border-t border-gray-200 pt-2 dark:border-gray-800;
+  }
+  .new-list {
+    @apply mt-2 flex flex-col gap-2 px-3;
+  }
+  .new-list button {
+    @apply bg-gray-100 text-gray-900 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700;
+  }
   /* The drawer and the details panel are each ONE selector with ONE @apply line holding the phone utilities and the md:/lg: ones together: */
   .sidebar {
     @apply invisible fixed top-14 bottom-0 left-0 z-40 w-72 max-w-[85vw] -translate-x-full overflow-y-auto border-r border-gray-200 bg-white p-2 shadow-xl transition-transform duration-200 motion-reduce:transition-none md:visible md:sticky md:top-14 md:z-auto md:h-[calc(100vh-3.5rem)] md:w-auto md:max-w-none md:translate-x-0 md:self-start md:shadow-none dark:border-gray-800 dark:bg-gray-900;
