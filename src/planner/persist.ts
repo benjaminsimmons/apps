@@ -4,21 +4,19 @@ import { emptyData } from './lists.ts'
 import { parseJson, exportJson, mergeData } from './transfer.ts'
 
 export const DATA_FILE = 'planner.json'
+export const SAVE_BLOCKED = 'Your saved tasks could not be read, so Planner has not saved over them. Download a backup from Import and export, then ask for help.'
 
 export async function loadData(store: TextStore, now: Date): Promise<PlannerData> {
   const text = await store.read(DATA_FILE)
   if (text === null) {
     return emptyData(now)
   }
-  
   return parseJson(text)
 }
 
 export async function saveData(store: TextStore, data: PlannerData): Promise<PlannerData> {
   const text = await store.read(DATA_FILE)
-  
   if (text === null) {
-    // No existing file, just write the new data
     await store.write(DATA_FILE, exportJson(data))
     return data
   }
@@ -29,8 +27,6 @@ export async function saveData(store: TextStore, data: PlannerData): Promise<Pla
     await store.write(DATA_FILE, exportJson(merged))
     return merged
   } catch {
-    // If we can't parse the existing file, overwrite it with new data
-    await store.write(DATA_FILE, exportJson(data))
-    return data
+    throw new Error(SAVE_BLOCKED)
   }
 }
