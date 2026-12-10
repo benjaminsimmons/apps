@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { App, DRIVE_NOT_READY, GEMINI_KEY } from '../src/App.tsx'
@@ -67,6 +67,6 @@ describe('App', () => {
   it('props', async () => {
     render(<App />)
     await goTo('#/planner/for-ai')
-    await waitFor(() => expect(screen.getByRole('link', { name: 'My Day' }).getAttribute('href')).toBe(window.location.origin + window.location.pathname + '#/planner/my-day'))
+    await waitFor(() => expect(within(screen.getByRole('main')).getByRole('link', { name: 'My Day' }).getAttribute('href')).toBe(window.location.origin + window.location.pathname + '#/planner/my-day'))
   })
 })
