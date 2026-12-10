@@ -8,7 +8,7 @@ import { sampleBooking, sampleTrip } from './trip-fixtures.ts'
 
 const props = (extra: Partial<BookingFormProps> = {}): BookingFormProps => ({
   trip: sampleTrip('lis'), booking: null, date: '2027-01-23', readEmail: null,
-  onSave: vi.fn(() => true), onDelete: vi.fn(), onClose: vi.fn(), ...extra,
+  onSave: vi.fn(() => true), onDelete: vi.fn(), onClose: vi.fn(), message: '', ...extra,
 })
 const value = (label: string) => (screen.getByLabelText(label) as HTMLInputElement).value
 const existing = sampleBooking('b1', 'lis', { notes: 'Window seat' })
@@ -22,6 +22,14 @@ describe('BookingForm', () => {
     unmount()
     render(<BookingForm {...props({ booking: existing })} />)
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Change booking')
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+  it('message', () => {
+    const { container } = render(<BookingForm {...props({ message: 'Give the booking a title.' })} />)
+    const alert = screen.getByRole('alert')
+    expect(alert.textContent).toBe('Give the booking a title.')
+    expect(alert.className).toBe('message')
+    expect(container.querySelector('h2 + p.message + details.email-paste')).toBeTruthy()
   })
   it('fields', () => {
     const { container } = render(<BookingForm {...props({ booking: existing })} />)
