@@ -5,11 +5,13 @@ import type { PlannerList } from './types.ts'
 export function ListTools(props: { list: PlannerList; onRename: (name: string) => boolean; onDelete: () => void }): JSX.Element {
   const [name, setName] = useState(props.list.name)
   const [confirming, setConfirming] = useState(false)
+  const [renamed, setRenamed] = useState(false)
 
   const rename = (e: React.FormEvent) => {
     e.preventDefault()
-    if (props.onRename(name)) {
-      setName(props.list.name)
+    if (props.onRename(name.trim())) {
+      setName(name.trim())
+      setRenamed(true)
     }
   }
 
@@ -28,6 +30,7 @@ export function ListTools(props: { list: PlannerList; onRename: (name: string) =
         </div>
         <button type="submit">Rename</button>
       </form>
+      {renamed && <p role="status">List renamed.</p>}
       <div className="list-delete">
         {confirming ? (
           <>
