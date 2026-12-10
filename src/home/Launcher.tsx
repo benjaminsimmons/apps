@@ -39,10 +39,11 @@ export function Launcher(): JSX.Element {
           <li>Add an app to your home screen to use it like any other app, even offline.</li>
           <li>AI features are optional and use your own Google Gemini key.</li>
         </ul>
+        
+        <footer>
+          <a href="#/privacy">Privacy</a>
+        </footer>
       </main>
-      <footer>
-        <a href="#/privacy">Privacy</a>
-      </footer>
     </>
   )
 }
