@@ -57,7 +57,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const lists = liveLists(data)
   const list = view === 'list' ? lists.find((l) => l.id === route.id) ?? null : null
   const taskId = route.params.task ?? null
-  const task = data.tasks.find((t) => t.id === taskId) ?? null
+  const task = data.tasks.find((t) => t.id === taskId && !t.deleted) ?? null
   const current = view === 'list' ? 'list:' + (route.id ?? '') : view
   const open = (id: string) => go(routeHash({ app: 'planner', view, id: route.id, params: view === 'search' ? { q: query, task: id } : { task: id } }))
   const close = () => go(routeHash({ app: 'planner', view, id: route.id, params: view === 'search' ? { q: query } : {} }))
@@ -75,12 +75,12 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   }
   const clearMessage = api.clearMessage
   useEffect(() => { 
-    // Use a callback to avoid calling setState directly in effect
-    const cleanup = () => {
+    // Avoid calling setState directly in effect
+    const timer = setTimeout(() => {
       setNote('')
       clearMessage()
-    }
-    cleanup()
+    }, 0)
+    return () => clearTimeout(timer)
   }, [view, route.id, clearMessage])
   const search = (text: string) => { setMenuOpen(false); go(routeHash({ app: 'planner', view: 'search', params: { q: text.trim() } })) }
   const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && menuOpen) setMenuOpen(false) }
@@ -100,16 +100,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
         <ListTools key={list.id} list={list} onRename={(n) => actions.renameList(list.id, n)}
           onDelete={() => { if (actions.deleteList(list.id)) go(routeHash({ app: 'planner', view: 'my-day' })) }} />)
   else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} {...rowHandlers} />
-  else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} 
-      onExportJson={() => {
-        const json = exportJson(data)
-        downloadText(document, 'planner-backup-' + today + '.json', json, 'application/json')
-      }} 
-      onExportCsv={() => {
-        const csv = exportCsv(data)
-        downloadText(document, 'planner-tasks-' + today + '.csv', csv, 'text/csv')
-      }} 
-      onRestore={actions.restore} onImport={actions.importRows} />
+  else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={() => downloadText(document, 'planner-backup-' + today + '.json', exportJson(data), 'application/json')} onExportCsv={() => downloadText(document, 'planner-tasks-' + today + '.csv', exportCsv(data), 'text/csv')} onRestore={actions.restore} onImport={actions.importRows} />
   else if (view === 'summary') content = <SummaryView data={data} today={today} />
   else if (view === 'settings') content = <SettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
       onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} extras={data.settings.extras} onExtras={(on) => { actions.extras(on) }}
@@ -124,6 +115,13 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   else content = taskView('My Day', 'Tasks you picked for today.', myDayTasks(data, today), true,
     'Nothing here yet. Add a task, or open a task and choose Add to My Day. New here? The Guide in the menu shows how Planner works.', (t, r) => actions.addTask('my-day', null, t, r))
 
+  const messages = (
+    <>
+      {api.message !== '' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
+      {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your tasks are saved in Settings.</p>}
+      {note !== '' && <p role="status" className="message">{note} <button type="button" onClick={() => setNote('')}>Dismiss</button></p>}
+    </>
+  )
   return (
     <div className={menuOpen ? 'planner menu-open' : 'planner'} onKeyDown={onKeyDown}>
       <TopBar menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} saveState={api.saveState} query={query} onSearch={search} />
@@ -131,9 +129,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       <Sidebar data={data} today={today} current={current} onAddList={actions.addList} onPick={() => setMenuOpen(false)} />
       {menuOpen && <div className="backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
       <main id="main" className="planner-main">
-        {api.message !== '' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
-        {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your tasks are saved in Settings.</p>}
-        {note !== '' && <p role="status" className="message">{note} <button type="button" onClick={() => setNote('')}>Dismiss</button></p>}
+        {task === null && messages}
         {api.loaded ? content : <p role="status">Loading your tasks…</p>}
       </main>
       {task !== null && (
@@ -143,6 +139,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
             const ics = reminderIcs(task, new Date())
             if (ics) downloadText(document, 'planner-reminder.ics', ics, 'text/calendar')
           }}>
+          {messages}
           <StepsEditor task={task} onAdd={(t) => actions.addStep(task.id, t)} onToggle={(s) => { actions.toggleStep(task.id, s) }}
             onDelete={(s) => { actions.deleteStep(task.id, s) }} onSuggest={props.geminiKey === '' ? null : () => suggest(task)} suggesting={suggesting} />
         </DetailPanel>
