@@ -32,5 +32,22 @@ export function TaskRow(props: TaskRowProps): JSX.Element
 - **facts**: then, only when there is at least one fact, a `<span className="meta">` holding the facts in this order, separated by `' · '`: `listName` when it is not null; `My Day` when `task.myDay` equals `today`; the due date as `formatDue(task.due, today)`, inside a `<span>` whose className is `due`, or `due overdue` when `isOverdue(task.due, today)` is true and the task is not done; the steps as `'1 of 3 steps'` (done steps of all steps) when there are steps; `Repeats` when `task.repeat` is not `'none'`; `Reminder` when `task.remind` is not null.
 - **star**: last a `<button type="button" className="star">` with `aria-pressed` equal to `task.important`, `aria-label` set to `'Important: '` + the title, showing `★` when important and `☆` when not; clicking it calls `onImportant(task.id)`.
 
+## Shape
+Build the facts as an array of React nodes, then put `' · '` between them as separate text, never by joining strings
+(joining would turn the due-date `<span>` into `[object Object]`):
+```tsx
+const facts: JSX.Element[] = []
+if (listName !== null) facts.push(<span key="list">{listName}</span>)
+if (task.myDay === today) facts.push(<span key="myday">My Day</span>)
+if (task.due !== null) facts.push(<span key="due" className={overdue ? 'due overdue' : 'due'}>{formatDue(task.due, today)}</span>)
+// ... steps, Repeats, Reminder the same way
+{facts.length > 0 && (
+  <span className="meta">
+    {facts.map((f, i) => (<Fragment key={i}>{i > 0 && ' · '}{f}</Fragment>))}
+  </span>
+)}
+```
+`aria-pressed` takes the boolean itself: `aria-pressed={task.important}`, not a string.
+
 ## Out of scope
 Editing, dragging, the details panel.
