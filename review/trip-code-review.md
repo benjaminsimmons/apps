@@ -14,7 +14,7 @@ Reviewed on 11 December 2026: the `src` changes on branch planner-usability-and-
   Deleting a trip in that state marks the wrong trip deleted but still deletes the right trip's bookings and to-dos.
   This is silent data loss in everyday use, as soon as a user has deleted one booking or trip. Look the record up by id in the full list (as `toggleTodo` and `deleteTodo` already do).
 
-- **Restoring a backup cannot fix an unreadable trips file, which is the recovery the app tells the user to do.**
+- **Fixed after the review (save-replace, replace-unreadable and restore-replaces rules and tests in the Trip saving, data hook and actions cards, plus a browser test; rebuilt 11 December 05:34):** **Restoring a backup cannot fix an unreadable trips file, which is the recovery the app tells the user to do.**
   `src/trip/persist.ts` lines 23-30 and `src/trip/useTrips.ts` line 22.
   When `trip.json` cannot be read, the app says "Restore a backup from Import and export".
   But every save first re-reads the stored file and, when it will not parse, refuses to write (`SAVE_BLOCKED`), restore included.
