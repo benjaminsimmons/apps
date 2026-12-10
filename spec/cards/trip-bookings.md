@@ -42,7 +42,7 @@ export function deleteBooking(data: TripData, id: string, now: Date): TripData
 - **tidy**: first make a trimmed copy of the input (`title`, `place`, `ref`, `notes` and `time` each `.trim()`ed), then run every check of **check** on that trimmed copy, and save the trimmed copy. So `' 10:30 '` passes the time check and is saved as `'10:30'`.
 - **own-types**: `BookingInput` is declared and exported in this file, `bookings.ts`, exactly as in the Interface; it is never imported from `./types.ts`. Import only `Trip`, `Booking`, `BookingType`, `TripData`, `DateString` and `TripError` from `./types.ts`.
 - **add**: `addBooking` appends `{ id, tripId, ...tidied input, updatedAt: now.toISOString() }` to `bookings`, with the fields in any order.
-- **update**: `updateBooking` replaces every input field of the live booking with that id (keeping `id` and `tripId`) and touches it with `now`. No live booking with that id throws `TripError(NO_BOOKING)`, checked before the other checks.
+- **update**: `updateBooking` replaces every input field of the live booking with that id (keeping `id` and `tripId`) and touches it with `now`. No live booking with that id throws `TripError(NO_BOOKING)`, checked before the other checks. A deleted booking is not live: find it with `data.bookings.find((b) => b.id === id && b.deleted !== true)`, so updating a booking after `deleteBooking` throws `NO_BOOKING`.
 - **delete**: `deleteBooking` marks that booking `deleted: true` and touches it with `now`.
 
 ## Out of scope
