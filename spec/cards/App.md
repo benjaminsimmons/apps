@@ -29,5 +29,59 @@ export function App(): JSX.Element
 - **gemini-key**: the key starts as `window.localStorage.getItem(GEMINI_KEY) ?? ''`. `onGeminiKey(key)` stores it under `GEMINI_KEY`, or removes that item when `key` is `''`, and updates the state.
 - **props**: `PlannerApp` also gets `appUrl` `window.location.origin + window.location.pathname`, `go` that sets `window.location.hash`, and `fetchFn` `window.fetch.bind(window)`.
 
+## Shape
+```tsx
+interface PickerWindow { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }
+interface GoogleWindow { google?: GoogleLike }
+
+function subscribe(onChange: () => void): () => void {
+  window.addEventListener('hashchange', onChange)
+  return () => window.removeEventListener('hashchange', onChange)
+}
+function readHash(): string {
+  return window.location.hash
+}
+
+export function App(): JSX.Element {
+  // The snapshot must be the hash string: a new route object on every read loops forever.
+  const hash = useSyncExternalStore(subscribe, readHash)
+  const route = useMemo(() => parseHash(hash), [hash])
+  const [store, setStore] = useState<TextStore>(() => browserStore(window.localStorage))
+  const [geminiKey, setGeminiKey] = useState(() => window.localStorage.getItem(GEMINI_KEY) ?? '')
+  const [notice, setNotice] = useState('')
+
+  useEffect(() => {
+    document.title = route.app === 'planner' ? 'Planner' : route.app === 'privacy' ? 'Privacy' : 'Apps'
+  }, [route.app])
+
+  const onUseBrowser = () => { setNotice(''); setStore(browserStore(window.localStorage)) }
+  const onUseFolder = () => {
+    ;(window as unknown as PickerWindow).showDirectoryPicker({ mode: 'readwrite' }).then(
+      (handle) => { setNotice(''); setStore(folderStore(handle)) },
+      () => undefined,
+    )
+  }
+  const onUseDrive = () => {
+    const google = (window as unknown as GoogleWindow).google
+    if (GOOGLE_CLIENT_ID === '' || google === undefined) { setNotice(DRIVE_NOT_READY); return }
+    setNotice('')
+    setStore(driveStore(fetchFn, googleTokenGetter(google, GOOGLE_CLIENT_ID, DRIVE_SCOPE, () => Date.now())))
+  }
+  // onGeminiKey as described in the rules; go sets window.location.hash; fetchFn = window.fetch.bind(window)
+
+  let page: JSX.Element
+  if (route.app === 'planner') page = <PlannerApp store={store} route={route} ... />
+  else if (route.app === 'privacy') page = <PrivacyPage />
+  else page = <Launcher />
+  return (
+    <>
+      {notice !== '' && <p role="status" className="notice">{notice}</p>}
+      {page}
+    </>
+  )
+}
+```
+`fetchFn` is made once at module level: `const fetchFn: FetchLike = window.fetch.bind(window)`. No `any` anywhere.
+
 ## Out of scope
 Other apps, service worker registration (the build adds it).
