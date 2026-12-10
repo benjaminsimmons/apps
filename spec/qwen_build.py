@@ -9,7 +9,7 @@ the code back with the errors. Every attempt is logged to spec/runs.jsonl with a
 which spec/provenance.py uses to prove the file was written by the model.
 """
 
-import argparse, hashlib, json, os, pathlib, re, signal, subprocess, sys, time, urllib.request
+import argparse, fcntl, hashlib, json, os, pathlib, re, signal, subprocess, sys, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OLLAMA = "http://localhost:11434/api/chat"
@@ -32,7 +32,20 @@ def file_hash(data):
     return hashlib.sha256(data).hexdigest().translate(str.maketrans("0123456789", "ghijklmnop"))
 
 
+def model_lock_path():
+    """One lock file for every worktree of this repository, in git's shared folder."""
+    common = subprocess.run(["git", "rev-parse", "--git-common-dir"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    return (ROOT / common).resolve() / "qwen-model.lock"
+
+
 def ask(messages):
+    """Asks Qwen. Only one worktree's queue talks to the model at a time: the Mac has room for one copy of it."""
+    with open(model_lock_path(), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return ask_unlocked(messages)
+
+
+def ask_unlocked(messages):
     body = json.dumps({"model": MODEL, "messages": messages, "stream": False,
                        "options": {"temperature": 0.2, "num_ctx": 32768}}).encode()
     req = urllib.request.Request(OLLAMA, body, {"Content-Type": "application/json"})
