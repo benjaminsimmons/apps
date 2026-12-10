@@ -1,0 +1,44 @@
+import type { JSX } from 'react'
+import { CSV_HEADER } from './transfer.ts'
+
+export const PAGES: { view: string; name: string }[] = [
+  { view: 'my-day', name: 'My Day' },
+  { view: 'important', name: 'Important' },
+  { view: 'planned', name: 'Planned' },
+  { view: 'summary', name: 'Summary (plain text)' },
+  { view: 'transfer', name: 'Import and export' },
+  { view: 'settings', name: 'Settings' },
+  { view: 'guide', name: 'User guide' }
+]
+
+export function ForAiView(props: { appUrl: string }): JSX.Element {
+  return (
+    <section aria-labelledby="view-title">
+      <h1 id="view-title">Planner: notes for AI assistants</h1>
+      <p>This page tells an AI assistant how to use Planner through its screens, on behalf of the person using it. Use only the screens. Do not change settings unless the person asks.</p>
+      
+      <h2>Pages</h2>
+      <ul>
+        {PAGES.map(page => (
+          <li key={page.view}>
+            <a href={props.appUrl + '#/planner/' + page.view}>{page.name}</a>
+          </li>
+        ))}
+      </ul>
+      
+      <h2>Adding tasks</h2>
+      <p>Open Import and export, paste the tasks into the "Tasks to import" box, check the preview, and press the Import button. To add one task, type it in the "Add a task" box on any list and press Enter.</p>
+      
+      <h2>Paste format</h2>
+      <p>Either one task per line, or rows with a header row. Columns, in any order: Title, List, Due, Notes, Important, Done. Dates are YYYY-MM-DD or DD/MM/YYYY. Important and Done take yes or no. A list that does not exist yet is created.</p>
+      <pre>
+        {`Title,List,Due,Notes,Important,Done
+Pay the water bill,Home,2027-03-14,Check the amount first,yes,no
+Book a dentist visit,Health,,,no,no`}
+      </pre>
+      
+      <h2>Backups and spreadsheets</h2>
+      <p>Download backup saves a JSON file (version 1, with lists, tasks, areas and plans). Download spreadsheet saves a CSV file with these columns: {CSV_HEADER.join(', ')}. </p>
+    </section>
+  )
+}
