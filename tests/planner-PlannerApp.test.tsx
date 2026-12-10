@@ -228,11 +228,14 @@ describe('PlannerApp', () => {
         ? { ok: false, status: 400, text: async () => '', json: async () => ({}) }
         : { ok: true, status: 200, text: async () => '', json: async () => ({ candidates: [{ content: { parts: [{ text: '1. Check fridge' }] } }] }) }
     }
-    render(<PlannerApp {...props('#/planner/list/shop?task=a', { geminiKey: ' test-key ', fetchFn })} />)
+    const { container } = render(<PlannerApp {...props('#/planner/list/shop?task=a', { geminiKey: ' test-key ', fetchFn })} />)
     await loaded()
     await userEvent.click(screen.getByRole('button', { name: 'Suggest steps with Gemini' }))
     const bad = 'Gemini did not accept your key. Check it in Settings.'
     await waitFor(() => expect(screen.getByText(bad)).toBeTruthy())
+    // messages-in-panel: with a task open the message is inside the panel, beside the steps, not behind it in main.
+    expect(container.querySelector('aside.detail')?.textContent).toContain(bad)
+    expect(container.querySelector('main')?.textContent).not.toContain(bad)
     await userEvent.click(screen.getByRole('button', { name: 'Suggest steps with Gemini' }))
     await waitFor(() => expect(screen.getByLabelText('Check fridge')).toBeTruthy())
     expect(screen.queryByText(bad)).toBeNull()

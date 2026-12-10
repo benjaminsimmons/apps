@@ -44,7 +44,7 @@ export function GuideView(): JSX.Element
     - To get an alert: open the task, choose a time under "Reminder", press "Save changes", then press "Download reminder". Open the file that downloads and choose to add it to your calendar. Your calendar will alert you at that time.
   Repeating tasks:
     - To make a task come back, choose how often under "Repeat" beside the "Add a task" box as you add it. For a task you already have, open it, choose how often under "Repeat" (for example Every week), and press "Save changes".
-    - When you tick it off, the next one appears straight away with its next due date.
+    - When you tick it off, the next one appears straight away in its list, with its next due date. It is not in My Day until you add it there.
   Moving from Microsoft To Do:
     - Planner cannot open Microsoft To Do itself. The simplest way is to copy your tasks from Microsoft To Do, then in Planner open "Import and export" from the menu, paste them into the "Tasks to import" box, one task per line, and press the "Import" button.
     - If you use Claude with the Claude in Chrome extension, you can instead press "Ask Claude to import from Microsoft To Do" on the same page, and Claude will do the copying for you.

@@ -44,6 +44,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element
 - **saved-note**: after `Save changes` when `onSave` returns true, a `<p role="status">` at the end of the form reads `Changes saved.`; it goes again when any field changes.
 - **close-saves**: `Close` never loses edits. When any field differs from the task (compare `JSON.stringify(changes())` with `JSON.stringify(start)` as in the Shape), `Close` first calls `onSave(changes())` and calls `onClose` only when that returns true (when it returns false the panel stays open and the page shows why). With nothing changed it just calls `onClose`.
 - **escape**: pressing Escape anywhere inside the `<aside>` does what `Close` does. Do this with React's `onKeyDown={onKeyDown}` prop on the `<aside>` itself, exactly as in the Shape; never with `useEffect`, `document.querySelector` or `addEventListener`.
+- **leave-saves**: leaving the panel any other way never loses edits either. When the panel goes away (another task is opened, another page is picked, a search is made), if any field differs from what was last saved and the title is not blank, it calls `onSave(changes())` once, as it goes. It does not do this after `Close` or `Escape` already saved or closed, after a delete, or when nothing changed. Built exactly as in the Shape: a `savedJson` ref, a `finished` ref and a `saveOnLeave` ref kept current by an effect with no dependency list, called from the cleanup of an effect with `[]`.
 - **delete-confirm**: `Delete task` does not delete at once. It is replaced by a `<p>` reading `Delete this task? This cannot be undone.`, a `type="button"` button `Yes, delete this task` with `className="danger"` that calls `onDelete`, and a `type="button"` button `Keep it` with `className="secondary"` that brings `Delete task` back.
 
 ## Shape
@@ -55,10 +56,23 @@ const changes = (): TaskChanges => {
 }
 // `start` is worked out once, from the task, exactly as `changes()` would give it before any edit:
 const [start] = useState(() => JSON.stringify(changes()))
+const savedJson = useRef(start)   // what the task holds now, as JSON
+const finished = useRef(false)    // true once Close, Escape or a delete has run
+const saveOnLeave = useRef(() => {})
+useEffect(() => {
+  saveOnLeave.current = () => {
+    const c = changes()
+    if (!finished.current && JSON.stringify(c) !== savedJson.current && c.title.trim() !== '') props.onSave(c)
+  }
+})
+useEffect(() => () => saveOnLeave.current(), [])
 const close = () => {
-  if (JSON.stringify(changes()) === start) { props.onClose(); return }
-  if (props.onSave(changes())) props.onClose()
+  const c = changes()
+  if (JSON.stringify(c) === savedJson.current) { finished.current = true; props.onClose(); return }
+  if (props.onSave(c)) { savedJson.current = JSON.stringify(c); finished.current = true; props.onClose() }
 }
+// On submit, when onSave(changes()) returns true: savedJson.current = JSON.stringify(changes()) and setSaved(true).
+// `Yes, delete this task`: onClick={() => { finished.current = true; props.onDelete() }}
 const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close() }
 // <aside className="detail" aria-labelledby="detail-title" onKeyDown={onKeyDown}>
 // The buttons, in this order, straight after the <h2> (all four kinds always written out; Close is never left out):
@@ -67,7 +81,7 @@ const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close(
 {confirming ? (
   <>
     <p>Delete this task? This cannot be undone.</p>
-    <button type="button" className="danger" onClick={props.onDelete}>Yes, delete this task</button>
+    <button type="button" className="danger" onClick={() => { finished.current = true; props.onDelete() }}>Yes, delete this task</button>
     <button type="button" className="secondary" onClick={() => setConfirming(false)}>Keep it</button>
   </>
 ) : (
@@ -76,7 +90,7 @@ const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close(
 <button type="button" className="secondary" onClick={close}>Close</button>
 ```
 `useState` reads `changes()` only on the first render, because the function form runs once; `changes` is declared before it, after the field states.
-`KeyboardEvent` is React's: `import { type KeyboardEvent } from 'react'`. A saved note uses `const [saved, setSaved] = useState(false)`, set to true when `onSave` returns true on submit and back to false in every field's `onChange`.
+Imports from React: `import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from 'react'`. A saved note uses `const [saved, setSaved] = useState(false)`, set to true when `onSave` returns true on submit and back to false in every field's `onChange`.
 
 ## Out of scope
 Validating input (the actions do that and show messages), steps (passed in as children).

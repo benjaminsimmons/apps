@@ -80,7 +80,7 @@ describe('GuideView', () => {
         "Repeating tasks",
         [
           "To make a task come back, choose how often under \"Repeat\" beside the \"Add a task\" box as you add it. For a task you already have, open it, choose how often under \"Repeat\" (for example Every week), and press \"Save changes\".",
-          "When you tick it off, the next one appears straight away with its next due date."
+          "When you tick it off, the next one appears straight away in its list, with its next due date. It is not in My Day until you add it there."
         ]
       ],
       [

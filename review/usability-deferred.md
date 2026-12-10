@@ -6,7 +6,6 @@ through its card, with a test.
 
 ## Fixed tonight, with a test (for reference)
 
-- Tick circle and checkboxes too small: every checkbox is now 24 by 24 pixels (stylesheet card, `tap-size` test).
 - Steps laid out on three lines: each step is one row, with a small grey delete button (`check-rows` test).
 - No sign that "Save changes" worked: the panel now says "Changes saved." (`saved-note` test).
 - "Completed (n)" does not look tappable: every fold-out section shows an arrow that turns when open (`summary-arrow` test).
@@ -14,6 +13,12 @@ through its card, with a test.
 - Error messages follow you to other pages: messages clear on a page change (`page-change` test).
 - Empty "Save key" says nothing: it now says "Paste your key into the box first." (Settings `gemini` test).
 - First-time user not pointed to the Guide: the empty My Day says where the Guide is (`first-visit` test).
+- Edits lost when leaving the task details some other way (second round): opening another task, picking a page
+  or searching now saves the edits first (`leave-saves` test).
+- A Gemini error hidden behind the task details on a phone (second round): with a task open, messages show
+  inside the panel, beside the steps (`messages-in-panel`, in the page's `suggest errors` test).
+- The Guide's line on repeating tasks (second round): it now says the next one appears in its list and is not
+  in My Day until you add it there (`content` test).
 - Small wording, in part: Important has a subtitle (`important-subtitle` test); How it works no longer says
   "once you've set up your preferences" (`no-setup-words` test).
 
@@ -22,8 +27,16 @@ through its card, with a test.
 ### Keyboard focus in task details, after ticking, and in the phone menu
 Moving focus into the panel when it opens, back to the task after Close, to the next task after a tick,
 and to the menu button after Escape.
+Includes, from the second round: Escape closes the panel only once focus is inside it; straight after a
+task opens, focus is still on the list row behind it.
 Reason: it needs a focus plan shared by the page, the task list, the panel and the menu, built and tested
 together, and four of those cards are being rebuilt tonight already.
+
+### Tick circle and checkboxes at 44 by 44 pixels
+They went from 20 to 24 pixels tonight (stylesheet card, `tap-size` test), which meets the minimum target size
+in the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA. The review asked for 44 by 44.
+Reason: 44-pixel targets need a larger tap area around each tick without making every row taller, which is a
+layout change across the task rows, steps, to-dos and settings, to be designed and checked on a phone.
 
 ### A "Skip to main content" link
 Reason: a link to `#main` changes the address, and the apps use the address for their pages, so a skip link

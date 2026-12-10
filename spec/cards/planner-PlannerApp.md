@@ -46,6 +46,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **areas-in-settings**: the `settings` page passes `<AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={…} onListArea={…} />` as the children of `SettingsView`, exactly as in the Shape, so with the extras on, Settings shows `Areas`.
 - **missing-list**: a `list` page whose id is not a live list shows `<h1 id="view-title">` reading `List not found` and a `<p>` reading `This list no longer exists.`
 - **messages**: when `api.message` is not empty, `main` starts with `<p role="alert" className="message">` showing it and a `type="button"` button `Dismiss` that calls `api.clearMessage()`. When `api.saveState` is `'failed'`, a `<p role="alert" className="message">` reading `Your last change could not be saved. Check where your tasks are saved in Settings.` A `note` (from Gemini) shows in `<p role="status" className="message">` with the note and a `type="button"` button `Dismiss` that clears it.
+- **messages-in-panel**: while a task is open, the three message paragraphs of **messages** (the message with Dismiss, the save failure, the note with Dismiss) are not in `main`; they are the first children of the `DetailPanel`, before `StepsEditor`, so a Gemini error shows beside the steps and is not hidden behind the panel on a phone. Build them once as `const messages = (<>…</>)`, then write `{task === null && messages}` in `main` and `{messages}` inside the `DetailPanel`.
 - **page-change**: an effect on `view` and `route.id` clears the `note` and calls `api.clearMessage()`, so a message never follows you to another page.
 - **first-visit**: My Day's empty text is `Nothing here yet. Add a task, or open a task and choose Add to My Day. New here? The Guide in the menu shows how Planner works.`
 - **important-subtitle**: the Important page's subtitle is `Tasks you starred, from every list.`
@@ -153,6 +154,13 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   else content = taskView('My Day', 'Tasks you picked for today.', myDayTasks(data, today), true,
     'Nothing here yet. Add a task, or open a task and choose Add to My Day. New here? The Guide in the menu shows how Planner works.', (t, r) => actions.addTask('my-day', null, t, r))
 
+  const messages = (
+    <>
+      {api.message !== '' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
+      {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your tasks are saved in Settings.</p>}
+      {note !== '' && <p role="status" className="message">{note} <button type="button" onClick={() => setNote('')}>Dismiss</button></p>}
+    </>
+  )
   return (
     <div className={menuOpen ? 'planner menu-open' : 'planner'} onKeyDown={onKeyDown}>
       <TopBar menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} saveState={api.saveState} query={query} onSearch={search} />
@@ -160,9 +168,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       <Sidebar data={data} today={today} current={current} onAddList={actions.addList} onPick={() => setMenuOpen(false)} />
       {menuOpen && <div className="backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
       <main id="main" className="planner-main">
-        {api.message !== '' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
-        {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your tasks are saved in Settings.</p>}
-        {note !== '' && <p role="status" className="message">{note} <button type="button" onClick={() => setNote('')}>Dismiss</button></p>}
+        {task === null && messages}
         {api.loaded ? content : <p role="status">Loading your tasks…</p>}
       </main>
       {task !== null && (
@@ -172,6 +178,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
             const ics = reminderIcs(task, new Date())
             if (ics) downloadText(document, 'planner-reminder.ics', ics, 'text/calendar')
           }}>
+          {messages}
           <StepsEditor task={task} onAdd={(t) => actions.addStep(task.id, t)} onToggle={(s) => { actions.toggleStep(task.id, s) }}
             onDelete={(s) => { actions.deleteStep(task.id, s) }} onSuggest={props.geminiKey === '' ? null : () => suggest(task)} suggesting={suggesting} />
         </DetailPanel>
