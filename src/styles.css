@@ -219,7 +219,7 @@
     @apply mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300;
   }
   .notice {
-    @apply m-4 rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900;
+    @apply fixed inset-x-4 bottom-4 z-50 m-0 rounded-lg border border-gray-200 bg-white p-3 shadow-xl md:left-auto md:w-96 dark:border-gray-800 dark:bg-gray-900;
   }
   .steps, .areas, .problems, .plan {
     @apply list-none p-0;
