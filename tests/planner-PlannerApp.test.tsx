@@ -149,6 +149,29 @@ describe('PlannerApp', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
     expect(screen.queryByRole('alert')).toBeNull()
   })
+  it('page-change', async () => {
+    const r = render(<PlannerApp {...props('#/planner/my-day')} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Add list' }))
+    expect(screen.getByRole('alert').textContent).toContain('Give the list a name.')
+    r.rerender(<PlannerApp {...props('#/planner/important')} />)
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+  })
+  it('important-subtitle', async () => {
+    render(<PlannerApp {...props('#/planner/important')} />)
+    await loaded()
+    expect(screen.getByText('Tasks you starred, from every list.')).toBeTruthy()
+  })
+  it('note-dismiss', async () => {
+    const offline: FetchLike = async () => { throw new TypeError('Failed to fetch') }
+    render(<PlannerApp {...props('#/planner/list/shop?task=a', { geminiKey: 'k', fetchFn: offline })} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Suggest steps with Gemini' }))
+    const note = await screen.findByText(/Could not reach Gemini/)
+    expect(note.className).toBe('message')
+    await userEvent.click(within(note).getByRole('button', { name: 'Dismiss' }))
+    expect(screen.queryByText(/Could not reach Gemini/)).toBeNull()
+  })
   it('open-task', async () => {
     const go = vi.fn()
     const { unmount } = render(<PlannerApp {...props('#/planner/list/shop', { go })} />)
@@ -203,10 +226,11 @@ describe('PlannerApp', () => {
     render(<PlannerApp {...props('#/planner/list/shop?task=a', { geminiKey: ' test-key ', fetchFn })} />)
     await loaded()
     await userEvent.click(screen.getByRole('button', { name: 'Suggest steps with Gemini' }))
-    await waitFor(() => expect(screen.getByText('Gemini error 400')).toBeTruthy())
+    const bad = 'Gemini did not accept your key. Check it in Settings.'
+    await waitFor(() => expect(screen.getByText(bad)).toBeTruthy())
     await userEvent.click(screen.getByRole('button', { name: 'Suggest steps with Gemini' }))
     await waitFor(() => expect(screen.getByLabelText('Check fridge')).toBeTruthy())
-    expect(screen.queryByText('Gemini error 400')).toBeNull()
+    expect(screen.queryByText(bad)).toBeNull()
     expect(keys).toEqual(['test-key', 'test-key'])
   })
 })

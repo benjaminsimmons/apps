@@ -19,8 +19,13 @@ describe('HowItWorksView', () => {
   it('content', () => {
     const { container } = render(<HowItWorksView />)
     const text = container.textContent ?? ''
-    for (const phrase of ['Google Drive', 'Settings', 'offline', 'most recent', 'calendar', 'Gemini', 'Suggest steps with Gemini', 'Claude'])
+    for (const phrase of ['Google Drive for desktop', 'backup', 'Settings', 'offline', 'most recent', 'calendar', 'Gemini', 'Suggest steps with Gemini', 'Claude'])
       expect(text).toContain(phrase)
+  })
+  it('no-setup-words', () => {
+    const { container } = render(<HowItWorksView />)
+    expect(container.textContent ?? '').not.toContain('preferences')
+    expect(container.textContent ?? '').not.toContain('your own Google Drive')
   })
   it('plain-words', () => {
     const { container } = render(<HowItWorksView />)

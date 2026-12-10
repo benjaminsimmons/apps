@@ -111,11 +111,11 @@ test('the top bar stays visible after scrolling, on a phone and on a computer', 
   }
 })
 
-test('with the Google Drive notice showing, the top bar stays at the top and an open task can still be closed on a phone', async ({ page }) => {
+test('Settings shows no Google Drive button until Drive is set up, and an open task can be closed on a phone', async ({ page }) => {
   await page.setViewportSize(PHONE)
   await openPlanner(page, 'settings')
-  await page.getByRole('button', { name: 'Use Google Drive' }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'Google Drive is not ready' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Keep in this browser' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Use Google Drive' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Open menu' }).click()
   await page.getByRole('link', { name: /^My Day/ }).click()
   await addTask(page, 'Return the library books')
@@ -125,13 +125,8 @@ test('with the Google Drive notice showing, the top bar stays at the top and an 
   const close = page.locator('.detail').getByRole('button', { name: 'Close' })
   const c = await close.boundingBox()
   expect(c && c.y, 'Close button below the top bar').toBeGreaterThanOrEqual(bar.y + bar.height - 1)
-  await close.click({ trial: true })
-  await page.getByRole('button', { name: 'Open menu' }).click()
-  await page.getByRole('button', { name: 'Close menu' }).click({ trial: true })
-
-  await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'Dismiss' }).click()
-  await expect(page.locator('.notice')).toHaveCount(0)
+  await close.click()
+  await expect(page.locator('.detail')).toHaveCount(0)
 })
 
 test('a task added with Repeat set to Weekly shows the repeat icon and comes back a week later when ticked off', async ({ page }) => {

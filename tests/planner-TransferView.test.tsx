@@ -5,8 +5,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { claudeUrl, importPrompt } from '../src/shared/askClaude.ts'
 import { EMAIL_TASK, TODO_TASK, TransferView, type TransferViewProps } from '../src/planner/TransferView.tsx'
 
-const props = (): TransferViewProps => ({
-  appUrl: 'https://example.test/apps/', defaultList: 'Tasks', onExportJson: vi.fn(), onExportCsv: vi.fn(), onRestore: vi.fn(), onImport: vi.fn(() => true),
+const props = (extra: Partial<TransferViewProps> = {}): TransferViewProps => ({
+  appUrl: 'https://example.test/apps/', defaultList: 'Tasks', onExportJson: vi.fn(), onExportCsv: vi.fn(), onRestore: vi.fn(() => true), onImport: vi.fn(() => true), ...extra,
 })
 
 describe('TransferView', () => {
@@ -30,6 +30,17 @@ describe('TransferView', () => {
     expect(input.getAttribute('accept')).toBe('.json,application/json')
     await userEvent.upload(input, new File(['{"version":1}'], 'backup.json', { type: 'application/json' }))
     await vi.waitFor(() => expect(p.onRestore).toHaveBeenCalledWith('{"version":1}'))
+    expect(await screen.findByRole('status')).toHaveProperty('textContent', 'Backup restored.')
+    expect(screen.getByRole('heading', { level: 2, name: 'Restore a backup' })).toBeTruthy()
+    expect(screen.getByText(/including tasks you have deleted since/)).toBeTruthy()
+    expect(input.value).toBe('')
+  })
+  it('restore-failed', async () => {
+    const p = props({ onRestore: vi.fn(() => false) })
+    render(<TransferView {...p} />)
+    await userEvent.upload(screen.getByLabelText('Choose a backup file'), new File(['junk'], 'b.json', { type: 'application/json' }))
+    await vi.waitFor(() => expect(p.onRestore).toHaveBeenCalledWith('junk'))
+    expect(screen.queryByText('Backup restored.')).toBeNull()
   })
   it('paste', () => {
     render(<TransferView {...props()} />)

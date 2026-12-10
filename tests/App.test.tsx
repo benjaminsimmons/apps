@@ -2,7 +2,7 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { App, DRIVE_NOT_READY, GEMINI_KEY } from '../src/App.tsx'
+import { App, DRIVE_NOT_READY, GEMINI_KEY, GOOGLE_CLIENT_ID } from '../src/App.tsx'
 
 const goTo = async (hash: string) => {
   await act(async () => {
@@ -48,14 +48,14 @@ describe('App', () => {
     expect(screen.queryByRole('button', { name: 'Use a folder on this computer' })).toBeNull()
   })
   it('drive', async () => {
+    expect(DRIVE_NOT_READY).toContain('Google Drive is not ready yet')
+  })
+  it('drive-hidden', async () => {
     render(<App />)
     await goTo('#/planner/settings')
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Use Google Drive' })).toBeTruthy())
-    await userEvent.click(screen.getByRole('button', { name: 'Use Google Drive' }))
-    expect(document.querySelector('.notice p')?.textContent).toBe(DRIVE_NOT_READY)
-    expect(screen.getByRole('status').textContent).toContain(DRIVE_NOT_READY)
-    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
-    expect(document.querySelector('.notice')).toBeNull()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Keep in this browser' })).toBeTruthy())
+    expect(GOOGLE_CLIENT_ID).toBe('')
+    expect(screen.queryByRole('button', { name: 'Use Google Drive' })).toBeNull()
   })
   it('gemini-key', async () => {
     render(<App />)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { FetchLike, FetchReply } from '../src/shared/driveStore.ts'
-import { GEMINI_MODEL, askGemini, geminiUrl } from '../src/shared/gemini.ts'
+import { GEMINI_BAD_KEY, GEMINI_BUSY, GEMINI_MODEL, GEMINI_UNREACHABLE, askGemini, geminiUrl } from '../src/shared/gemini.ts'
 
 type Call = { url: string; init?: { method?: string; headers?: Record<string, string>; body?: string } }
 function fake(status: number, body: unknown) {
@@ -39,7 +39,17 @@ describe('gemini', () => {
     expect(await askGemini(fake(200, good).fetchFn, 'k', 'x')).toBe('Hello')
   })
   it('http-error', async () => {
-    await expect(askGemini(fake(429, {}).fetchFn, 'k', 'x')).rejects.toThrow('Gemini error 429')
+    await expect(askGemini(fake(429, {}).fetchFn, 'k', 'x')).rejects.toThrow(GEMINI_BUSY)
+    await expect(askGemini(fake(400, {}).fetchFn, 'k', 'x')).rejects.toThrow(GEMINI_BAD_KEY)
+    await expect(askGemini(fake(403, {}).fetchFn, 'k', 'x')).rejects.toThrow(GEMINI_BAD_KEY)
+    await expect(askGemini(fake(500, {}).fetchFn, 'k', 'x')).rejects.toThrow('Gemini error 500')
+    expect(GEMINI_BUSY).toBe('Gemini is busy, or your free allowance is used up. Try again later.')
+    expect(GEMINI_BAD_KEY).toBe('Gemini did not accept your key. Check it in Settings.')
+  })
+  it('unreachable', async () => {
+    const offline: FetchLike = async () => { throw new TypeError('Failed to fetch') }
+    await expect(askGemini(offline, 'k', 'x')).rejects.toThrow(GEMINI_UNREACHABLE)
+    expect(GEMINI_UNREACHABLE).toBe('Could not reach Gemini. Check your internet connection and try again.')
   })
   it('no-answer', async () => {
     await expect(askGemini(fake(200, {}).fetchFn, 'k', 'x')).rejects.toThrow('Gemini gave no answer.')

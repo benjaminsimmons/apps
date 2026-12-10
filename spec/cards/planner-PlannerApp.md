@@ -23,7 +23,8 @@ export interface PlannerAppProps {
   canUseFolder: boolean
   onUseBrowser: () => void
   onUseFolder: () => void
-  onUseDrive: () => void
+  /** Null until Google Drive has been set up; Settings then hides its button. */
+  onUseDrive: (() => void) | null
   geminiKey: string
   onGeminiKey: (key: string) => void
   go: (hash: string) => void
@@ -43,10 +44,12 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **list-options**: a `list` page passes `<ListTools key={list.id} list={list} onRename={…} onDelete={…} />` as the `tools` of its `TaskView`, exactly as in the Shape, so `List options` shows under the list's name. Renaming calls `actions.renameList`; deleting calls `actions.deleteList` and, when that returns true, goes to My Day.
 - **areas-in-settings**: the `settings` page passes `<AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={…} onListArea={…} />` as the children of `SettingsView`, exactly as in the Shape, so with the extras on, Settings shows `Areas`.
 - **missing-list**: a `list` page whose id is not a live list shows `<h1 id="view-title">` reading `List not found` and a `<p>` reading `This list no longer exists.`
-- **messages**: when `api.message` is not empty, `main` starts with `<p role="alert" className="message">` showing it and a `type="button"` button `Dismiss` that calls `api.clearMessage()`. When `api.saveState` is `'failed'`, a `<p role="alert" className="message">` reading `Your last change could not be saved. Check where your tasks are saved in Settings.` A `note` (from Gemini) shows in `<p role="status">`.
+- **messages**: when `api.message` is not empty, `main` starts with `<p role="alert" className="message">` showing it and a `type="button"` button `Dismiss` that calls `api.clearMessage()`. When `api.saveState` is `'failed'`, a `<p role="alert" className="message">` reading `Your last change could not be saved. Check where your tasks are saved in Settings.` A `note` (from Gemini) shows in `<p role="status" className="message">` with the note and a `type="button"` button `Dismiss` that clears it.
+- **page-change**: an effect on `view` and `route.id` clears the `note` and calls `api.clearMessage()`, so a message never follows you to another page.
+- **important-subtitle**: the Important page's subtitle is `Tasks you starred, from every list.`
 - **open-task**: opening a task calls `go(routeHash({ app: 'planner', view, id: route.id, params: { task: taskId } }))`; on the `search` page the params also keep `q`: `{ q: query, task: taskId }`. The open task is the live task whose id is `route.params.task`; closing calls `go` with the same route and no params (on the `search` page, `{ q: query }`).
 - **downloads**: `Download backup` saves `exportJson(data)` as `'planner-backup-' + today + '.json'` (`application/json`); `Download spreadsheet (CSV)` saves `exportCsv(data)` as `'planner-tasks-' + today + '.csv'` (`text/csv`); `Download reminder` saves `reminderIcs(task, new Date())` as `'planner-reminder.ics'` (`text/calendar`). All use `downloadText(document, …)`.
-- **suggest**: when `geminiKey` is not empty, `StepsEditor` gets `onSuggest`, which asks `askGemini(fetchFn, geminiKey, stepsPrompt(task))`, then adds `parseSteps(answer)` with `actions.addSteps` and clears the `note`; on failure the error's message becomes the `note` (example: a key Google refuses shows `Gemini error 400`). Use `askGemini` from `gemini.ts`; never call `fetchFn` directly here, since `askGemini` already trims the key and checks the reply. When the key is empty, `onSuggest` is null.
+- **suggest**: when `geminiKey` is not empty, `StepsEditor` gets `onSuggest`, which asks `askGemini(fetchFn, geminiKey, stepsPrompt(task))`, then adds `parseSteps(answer)` with `actions.addSteps` and clears the `note`; on failure the error's message becomes the `note` (example: a key Google refuses shows `Gemini did not accept your key. Check it in Settings.`). Use `askGemini` from `gemini.ts`; never call `fetchFn` directly here, since `askGemini` already trims the key and checks the reply. When the key is empty, `onSuggest` is null.
 
 ## Shape
 ```tsx
@@ -80,6 +83,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       setSuggesting(false)
     }
   }
+  const clearMessage = api.clearMessage
+  useEffect(() => { setNote(''); clearMessage() }, [view, route.id, clearMessage])
   const search = (text: string) => { setMenuOpen(false); go(routeHash({ app: 'planner', view: 'search', params: { q: text.trim() } })) }
   const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && menuOpen) setMenuOpen(false) }
   const rowHandlers = { onToggle: (id: string) => { actions.toggle(id) }, onImportant: (id: string) => { actions.important(id) }, onOpen: open }
@@ -90,7 +95,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   )
 
   let content: JSX.Element
-  if (view === 'important') content = taskView('Important', '', importantTasks(data), true, 'Tasks you star appear here.', (t, r) => actions.addTask('important', null, t, r))
+  if (view === 'important') content = taskView('Important', 'Tasks you starred, from every list.', importantTasks(data), true, 'Tasks you star appear here.', (t, r) => actions.addTask('important', null, t, r))
   else if (view === 'planned') content = taskView('Planned', 'Tasks with a due date, soonest first.', plannedTasks(data), true, 'Tasks with a due date appear here.', (t, r) => actions.addTask('planned', null, t, r))
   else if (view === 'list') content = list === null
     ? <section aria-labelledby="view-title"><h1 id="view-title">List not found</h1><p>This list no longer exists.</p></section>
@@ -98,7 +103,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
         <ListTools key={list.id} list={list} onRename={(n) => actions.renameList(list.id, n)}
           onDelete={() => { if (actions.deleteList(list.id)) go(routeHash({ app: 'planner', view: 'my-day' })) }} />)
   else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} {...rowHandlers} />
-  else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={...} onExportCsv={...} onRestore={(text) => { actions.restore(text) }} onImport={actions.importRows} />
+  else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={...} onExportCsv={...} onRestore={actions.restore} onImport={actions.importRows} />
   else if (view === 'summary') content = <SummaryView data={data} today={today} />
   else if (view === 'settings') content = <SettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
       onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} extras={data.settings.extras} onExtras={(on) => { actions.extras(on) }}
@@ -122,7 +127,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       <main id="main" className="planner-main">
         {api.message !== '' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
         {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your tasks are saved in Settings.</p>}
-        {note !== '' && <p role="status">{note}</p>}
+        {note !== '' && <p role="status" className="message">{note} <button type="button" onClick={() => setNote('')}>Dismiss</button></p>}
         {api.loaded ? content : <p role="status">Loading your tasks…</p>}
       </main>
       {task !== null && (

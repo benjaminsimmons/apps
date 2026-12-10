@@ -28,6 +28,9 @@ describe('SettingsView', () => {
     expect(p.onUseDrive).toHaveBeenCalled()
     rerender(<SettingsView {...props({ canUseFolder: false })} />)
     expect(screen.queryByRole('button', { name: 'Use a folder on this computer' })).toBeNull()
+    rerender(<SettingsView {...({ ...props(), onUseDrive: null } as unknown as SettingsViewProps)} />)
+    expect(screen.queryByRole('button', { name: 'Use Google Drive' })).toBeNull()
+    expect(screen.getByText(/Google Drive for desktop, so your tasks sync to your other computers\.$/)).toBeTruthy()
   })
   it('extras', async () => {
     const p = props()
@@ -53,6 +56,8 @@ describe('SettingsView', () => {
     expect(p.onGeminiKey).toHaveBeenCalledWith('test-key-123')
     expect(input.value).toBe('')
     expect(screen.getByRole('status').textContent).toBe('Key saved.')
+    await userEvent.click(screen.getByRole('button', { name: 'Save key' }))
+    expect(screen.getByRole('status').textContent).toBe('Paste your key into the box first.')
   })
   it('remove-key', async () => {
     const p = props({ hasGeminiKey: true })

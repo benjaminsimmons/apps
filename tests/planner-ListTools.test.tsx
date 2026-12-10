@@ -33,6 +33,8 @@ describe('ListTools', () => {
     await userEvent.type(input, 'Groceries')
     await userEvent.click(screen.getByRole('button', { name: 'Rename' }))
     expect(onRename).toHaveBeenCalledWith('Groceries')
+    expect(input.value).toBe('Groceries')
+    expect(screen.getByRole('status').textContent).toBe('List renamed.')
   })
   it('delete-confirm', async () => {
     const onDelete = vi.fn()

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseCsv } from '../src/shared/csv.ts'
 import { PlannerError } from '../src/planner/lists.ts'
-import { CSV_HEADER, exportCsv, exportJson, mergeData, parseJson } from '../src/planner/transfer.ts'
+import { CSV_HEADER, exportCsv, exportJson, mergeData, restoreData, parseJson } from '../src/planner/transfer.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 
 describe('planner transfer', () => {
@@ -54,6 +54,23 @@ describe('planner transfer', () => {
     expect(m.areas).toHaveLength(1)
     expect(m.settings).toEqual({ extras: true })
     expect(m.version).toBe(1)
+  })
+  it('restore-data', () => {
+    const now = new Date('2027-06-01T00:00:00.000Z')
+    const backup = sampleData([sampleTask('a', 'tasks', { title: 'Buy milk', updatedAt: '2027-01-01T00:00:00.000Z' })])
+    const mine = sampleData([
+      sampleTask('a', 'tasks', { title: 'Buy milk', deleted: true, updatedAt: '2027-05-01T00:00:00.000Z' }),
+      sampleTask('c', 'tasks', { title: 'Added later', updatedAt: '2027-05-02T00:00:00.000Z' }),
+    ])
+    mine.settings = { extras: true }
+    const r = restoreData(mine, backup, now)
+    const a = r.tasks.find((t: { id: string }) => t.id === 'a')
+    expect(a?.deleted).toBeUndefined()
+    expect(a?.updatedAt).toBe(now.toISOString())
+    expect(r.tasks.map((t: { id: string }) => t.id)).toEqual(['a', 'c'])
+    expect(r.lists.every((l: { updatedAt: string }) => l.updatedAt === now.toISOString())).toBe(true)
+    expect(r.settings).toEqual({ extras: true })
+    expect(backup.tasks[0].updatedAt).toBe('2027-01-01T00:00:00.000Z')
   })
   it('csv-header', () => {
     expect(CSV_HEADER).toEqual(['Title', 'List', 'Done', 'Due', 'Important', 'My Day', 'Repeat', 'Notes', 'Steps', 'Priority', 'Focus plan', 'Created', 'Completed'])

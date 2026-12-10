@@ -42,7 +42,7 @@ describe('Launcher', () => {
     const h = screen.getByRole('heading', { level: 2, name: 'How these apps work' })
     const items = Array.from(h.nextElementSibling?.querySelectorAll('li') ?? []).map((li) => li.textContent)
     expect(items).toEqual([
-      'Your data stays on this device, in a folder you pick, or in your own Google Drive.',
+      'Your data stays on this device, or in a folder you pick that can sync to your other computers.',
       'Add an app to your home screen to use it like any other app, even offline.',
       'AI features are optional and use your own Google Gemini key.',
     ])
