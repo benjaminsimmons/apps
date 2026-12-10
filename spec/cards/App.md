@@ -2,7 +2,7 @@
 
 **File:** `src/App.tsx`
 **Tests:** `tests/App.test.tsx`
-**Depends on:** `src/shared/router.ts`, `src/shared/storage.ts`, `src/shared/folderStore.ts`, `src/shared/driveStore.ts`, `src/shared/googleAuth.ts`, `src/planner/PlannerApp.tsx`, `src/home/Launcher.tsx`, `src/home/PrivacyPage.tsx`
+**Depends on:** `src/shared/router.ts`, `src/shared/storage.ts`, `src/shared/folderStore.ts`, `src/shared/driveStore.ts`, `src/shared/googleAuth.ts`, `src/planner/PlannerApp.tsx`, `src/trip/TripApp.tsx`, `src/home/Launcher.tsx`, `src/home/PrivacyPage.tsx`
 
 ## Purpose
 The shell for every app: reads the web address after `#`, shows the home page, an app, or the privacy page,
@@ -22,8 +22,9 @@ export function App(): JSX.Element
 
 ## Rules
 - **route**: the address is read with `useSyncExternalStore`, using a module-level `subscribe` function that listens for `hashchange` on `window`, and `() => window.location.hash`; the route is `parseHash(hash)`.
-- **pages**: route app `planner` shows `PlannerApp`; `privacy` shows `PrivacyPage`; anything else shows `Launcher`.
-- **title**: an effect sets `document.title` to `Planner` for the Planner, `Privacy` for the privacy page, and `Apps` otherwise.
+- **pages**: route app `planner` shows `PlannerApp`; `trip` shows `TripApp`; `privacy` shows `PrivacyPage`; anything else shows `Launcher`.
+- **trip-props**: `TripApp` gets the same `store`, `route`, `canUseFolder`, `onUseBrowser`, `onUseFolder`, `onUseDrive` (null while `GOOGLE_CLIENT_ID` is `''`), `geminiKey`, `onGeminiKey`, `go` and `fetchFn` as `PlannerApp`. Each app keeps its own file in the chosen storage (`planner.json`, `trip.json`), so they share the storage choice and the Gemini key but never each other's data.
+- **title**: an effect sets `document.title` to `Planner` for the Planner, `Trip planner` for the Trip planner, `Privacy` for the privacy page, and `Apps` otherwise.
 - **store**: the store starts as `browserStore(window.localStorage)`. `onUseBrowser` sets a new `browserStore(window.localStorage)`. `onUseFolder` calls `showDirectoryPicker({ mode: 'readwrite' })` on `window` (typed as `window as unknown as { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }`) and, when it resolves, sets `folderStore(handle)`; a cancelled pick changes nothing. `canUseFolder` is `canPickFolder(window)`.
 - **drive**: `onUseDrive` shows `DRIVE_NOT_READY` in a `<div role="status" className="notice">` holding a `<p>` with the text and a `<button type="button">Dismiss</button>` that clears the notice (the notice floats over the bottom of the screen, so it must be closable) when `GOOGLE_CLIENT_ID` is empty or `window.google` is missing. Otherwise it sets `driveStore(fetchFn, googleTokenGetter(window.google, GOOGLE_CLIENT_ID, DRIVE_SCOPE, () => Date.now()))`.
 - **drive-hidden**: while `GOOGLE_CLIENT_ID` is `''`, `PlannerApp` gets `onUseDrive={null}`, so Settings shows no Google Drive button; once it is set, it gets `onUseDrive`.
@@ -52,7 +53,7 @@ export function App(): JSX.Element {
   const [notice, setNotice] = useState('')
 
   useEffect(() => {
-    document.title = route.app === 'planner' ? 'Planner' : route.app === 'privacy' ? 'Privacy' : 'Apps'
+    document.title = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'privacy' ? 'Privacy' : 'Apps'
   }, [route.app])
 
   const onUseBrowser = () => { setNotice(''); setStore(browserStore(window.localStorage)) }
@@ -72,6 +73,7 @@ export function App(): JSX.Element {
 
   let page: JSX.Element
   if (route.app === 'planner') page = <PlannerApp store={store} route={route} ... />
+  else if (route.app === 'trip') page = <TripApp store={store} route={route} ... />
   else if (route.app === 'privacy') page = <PrivacyPage />
   else page = <Launcher />
   return (

@@ -23,6 +23,10 @@ describe('Launcher', () => {
       name: 'Planner',
       description: 'To-do lists, My Day, reminders and repeating tasks. Simple enough for everyday jobs; switch on extras for bigger plans.',
       href: '#/planner/my-day',
+    }, {
+      name: 'Trip planner',
+      description: 'Every booking for a trip in one place, day by day, with a countdown to when you go and a list of what is still to book.',
+      href: '#/trip',
     }])
   })
   it('heading', () => {
@@ -33,7 +37,7 @@ describe('Launcher', () => {
   })
   it('cards', () => {
     const { container } = render(<Launcher />)
-    expect(container.querySelectorAll('ul.app-cards li')).toHaveLength(1)
+    expect(container.querySelectorAll('ul.app-cards li')).toHaveLength(2)
     expect(screen.getByRole('link', { name: 'Planner' }).getAttribute('href')).toBe('#/planner/my-day')
     expect(screen.getByText(APPS[0].description)).toBeTruthy()
   })

@@ -93,4 +93,31 @@ describe('styles.css', () => {
     expect(css).toMatch(/grid-template-columns: 16rem minmax\(0, ?1fr\) 22rem/)
     expect(css).toContain('64rem')
   })
+  it('tap-size', async () => {
+    const css = await built()
+    expect(block(css, 'input[type="checkbox"]')).toMatch(/width: calc\(var\(--spacing\) \* 6\)/)
+    expect(block(css, '.task > input[type="checkbox"]')).toMatch(/width: calc\(var\(--spacing\) \* 6\)/)
+  })
+  it('summary-arrow', async () => {
+    const css = await built()
+    expect(css).toContain("'▸'")
+    expect(css).toContain("'▾'")
+    expect(css).toContain('details[open] > summary')
+  })
+  it('check-rows', async () => {
+    const css = await built()
+    for (const s of ['.steps li', '.steps li label', '.steps li button', '.todo-items li', '.todo-items label', '.todo-items label.done']) expect(css, s).toContain(s + ' {')
+    expect(block(css, '.steps li')).toMatch(/display: flex/)
+    expect(block(css, '.todo-items li')).toMatch(/display: flex/)
+  })
+  it('trip', async () => {
+    const css = await built()
+    for (const s of ['.trip-head', '.trip-head h1', '.trip-head button', '.countdown', '.dates', '.still-to-book', '.itinerary', '.day', '.day h2',
+      '.bookings', '.bookings li', 'button.booking', 'button.booking[aria-current="true"]', '.booking .time', '.booking .title', '.booking .ref',
+      '.to-book', '.todos', '.add-todo', '.add-todo .grow', '.trip-form', '.email-paste', '.email-paste > summary', '.email-paste[open]',
+      '.check', '.check label', '.choices', '.confirm', '.confirm p']) expect(css, s).toContain(s + ' {')
+    expect(block(css, '.still-to-book')).toMatch(/--color-amber-50/)
+    expect(block(css, '.countdown')).toMatch(/border-radius/)
+    expect(block(css, 'button.booking')).toMatch(/width: 100%/)
+  })
 })

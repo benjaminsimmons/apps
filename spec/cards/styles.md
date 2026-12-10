@@ -19,7 +19,7 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwi
 - **base-page**: `html` gets plain CSS `color-scheme: light dark;` and `@apply bg-gray-50 font-sans text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100;`. `body` is `m-0 min-h-screen text-base leading-normal`.
 - **base-text**: `h1` is `mt-0 mb-1 text-2xl font-semibold tracking-tight`; `h2` is `mt-6 mb-2 text-lg font-semibold`; `h3` is `mt-4 mb-2 font-semibold`; `p` is `my-2`; `a` is `text-blue-700 underline-offset-2 hover:underline dark:text-blue-400`; `main ul:not([class])` is `list-disc pl-6` and `main ol:not([class])` is `list-decimal pl-6`; `summary` is `cursor-pointer`.
 - **base-focus**: `a, button, input, select, textarea, summary` get `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-400`.
-- **base-forms**: `label` is `mb-1 block text-sm font-medium text-gray-600 dark:text-gray-400`. `input:not([type="checkbox"]):not([type="radio"]), select, textarea` are `block min-h-11 w-full rounded-lg border border-gray-400 bg-white px-3 py-2 text-base text-gray-900 placeholder:text-gray-600 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400`. `input[type="checkbox"]` is `size-5 accent-blue-700`.
+- **base-forms**: `label` is `mb-1 block text-sm font-medium text-gray-600 dark:text-gray-400`. `input:not([type="checkbox"]):not([type="radio"]), select, textarea` are `block min-h-11 w-full rounded-lg border border-gray-400 bg-white px-3 py-2 text-base text-gray-900 placeholder:text-gray-600 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400`. `input[type="checkbox"]` is `size-6 shrink-0 accent-blue-700`.
 - **base-buttons**: `button` is `inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border-0 bg-blue-700 px-4 font-semibold text-white hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-700`; `button:disabled` is `cursor-not-allowed opacity-60`.
 - **base-tables**: `table` is `w-full border-collapse text-sm`; `th, td` are `border-b border-gray-200 px-2 py-2 text-left dark:border-gray-800`.
 - **icon**: `.icon` is `size-5 shrink-0`.
@@ -36,7 +36,7 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwi
 - **main**: `.planner-main` is `mx-auto w-full max-w-3xl p-4 md:p-6`; `.page` is `mx-auto max-w-3xl p-4 md:p-6`; `.subtitle` is `mt-0 mb-3 text-sm text-gray-600 dark:text-gray-400`; `.empty` is `text-gray-600 dark:text-gray-400`.
 - **add-box**: `.add-task` is `mb-4 flex items-end gap-2`; `.add-task .field` is `flex flex-col`; `.add-task .grow` is `min-w-0 flex-1`; `.add-task label` is `text-xs`; `.add-task select` is `w-auto`.
 - **task-list**: `.tasks` is `m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900`; `.tasks:empty` is `hidden`.
-- **task-row**: `.task` is `grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 border-t border-gray-200 px-3 py-1 first:border-t-0 dark:border-gray-800`. `.task > input[type="checkbox"]` is `col-start-1 row-span-2 row-start-1 size-5 cursor-pointer appearance-none rounded-full border-2 border-gray-500 checked:border-blue-700 checked:bg-blue-700 dark:border-gray-400 dark:checked:border-blue-500 dark:checked:bg-blue-500`. `.task .title` is `col-start-2 row-start-1 min-h-9 justify-start bg-transparent px-0 py-1 text-left font-normal text-gray-900 hover:bg-transparent hover:underline dark:bg-transparent dark:text-gray-100 dark:hover:bg-transparent`. `.task .meta` is `col-start-2 row-start-2 flex flex-wrap items-center gap-x-1 pb-1 text-xs text-gray-600 dark:text-gray-400`. `.task .star` is `col-start-3 row-span-2 row-start-1 min-w-11 bg-transparent p-0 text-xl font-normal text-amber-700 hover:bg-gray-100 dark:bg-transparent dark:text-amber-400 dark:hover:bg-gray-800`.
+- **task-row**: (the round tick is `size-6`, see **tap-size**) `.task` is `grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 border-t border-gray-200 px-3 py-1 first:border-t-0 dark:border-gray-800`. `.task > input[type="checkbox"]` is `col-start-1 row-span-2 row-start-1 size-6 cursor-pointer appearance-none rounded-full border-2 border-gray-500 checked:border-blue-700 checked:bg-blue-700 dark:border-gray-400 dark:checked:border-blue-500 dark:checked:bg-blue-500`. `.task .title` is `col-start-2 row-start-1 min-h-9 justify-start bg-transparent px-0 py-1 text-left font-normal text-gray-900 hover:bg-transparent hover:underline dark:bg-transparent dark:text-gray-100 dark:hover:bg-transparent`. `.task .meta` is `col-start-2 row-start-2 flex flex-wrap items-center gap-x-1 pb-1 text-xs text-gray-600 dark:text-gray-400`. `.task .star` is `col-start-3 row-span-2 row-start-1 min-w-11 bg-transparent p-0 text-xl font-normal text-amber-700 hover:bg-gray-100 dark:bg-transparent dark:text-amber-400 dark:hover:bg-gray-800`.
 - **task-states**: `.task.done .title` is `text-gray-600 line-through dark:text-gray-400`; `.task.selected` is `bg-blue-50 dark:bg-blue-950`; `.repeat` is `inline-flex items-center gap-1`; `.repeat .icon` is `size-3.5`; `.due.overdue` is `font-semibold text-red-700 dark:text-red-400`.
 - **completed**: `.completed` is `mt-4`; `.completed > summary` is `flex min-h-11 items-center font-semibold text-gray-700 dark:text-gray-300`; `.completed .tasks` is `mt-2`.
 - **detail**: `.detail` is `fixed top-14 right-0 bottom-0 z-20 w-full max-w-md overflow-y-auto border-l border-gray-200 bg-white p-4 shadow-xl dark:border-gray-800 dark:bg-gray-900` and, from `lg:`, `lg:sticky lg:top-14 lg:z-auto lg:h-[calc(100vh-3.5rem)] lg:max-w-none lg:self-start lg:shadow-none`. `.detail-buttons` is `flex flex-wrap gap-2`; `.detail-form` is `mt-4 flex flex-col gap-3`.
@@ -44,6 +44,11 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwi
 - **button-variants**: `button.secondary` is `bg-gray-100 text-gray-900 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700`; `button.danger` is `border border-red-300 bg-transparent text-red-700 hover:bg-red-50 dark:border-red-800 dark:bg-transparent dark:text-red-300 dark:hover:bg-red-950` (quieter than the main blue button, and red so deleting never looks like the safe choice).
 - **lists-in-pages**: `.steps`, `.areas`, `.problems` and `.plan` lists are `list-none p-0`; `.list-tools` is `mb-4 rounded-lg border border-gray-200 bg-white px-3 dark:border-gray-800 dark:bg-gray-900`; `.list-tools > summary` is `flex min-h-11 items-center text-sm font-semibold text-gray-700 dark:text-gray-300`; `.list-tools[open]` is `pb-3`; `.list-rename` is `flex items-end gap-2`; `.list-rename .field` is `flex flex-col`; `.list-rename .grow` is `min-w-0 flex-1`; `.list-delete` is `mt-3 flex flex-wrap items-center gap-2`; `.list-delete p` is `m-0 w-full text-sm text-red-700 dark:text-red-300`; `.ask-claude` is `flex flex-wrap gap-2`.
 - **app-cards**: `.app-cards` is `m-0 grid list-none gap-4 p-0 md:grid-cols-2`; `.app-cards li` is `rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900`; `.app-cards h2` is `mt-0`.
+
+- **tap-size**: every checkbox is at least 24 by 24 pixels: the base `input[type="checkbox"]` is `size-6 shrink-0 accent-blue-700`, and the task row's round tick is `size-6` too.
+- **summary-arrow**: every `<summary>` shows an arrow: base `summary` is `cursor-pointer list-none before:mr-2 before:inline-block before:content-['▸']`, and `details[open] > summary` is `before:content-['▾']`.
+- **check-rows**: steps and to-dos sit on one row each: `.steps ul` and `.todo-items` are `m-0 list-none p-0`; `.steps li` and `.todo-items li` are `flex min-h-11 items-center gap-3`; their `label` is `m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100`; `.steps li button` is `min-w-11 bg-transparent px-2 text-gray-600 hover:bg-gray-100 dark:bg-transparent dark:text-gray-400 dark:hover:bg-gray-800`; `.todo-items label.done` is `text-gray-600 line-through dark:text-gray-400`.
+- **trip**: the Trip planner's classes, exactly as written out at the end of the Shape: `.trip-head`, `.trip-head h1`, `.trip-head button`, `.countdown`, `.dates`, `.still-to-book`, `.itinerary`, `.day`, `.day h2`, `.bookings`, `.bookings li`, `button.booking`, `button.booking[aria-current="true"]`, `.booking .time`, `.booking .title`, `.booking .ref`, `.to-book`, `.todos`, `.add-todo`, `.add-todo .grow`, `.trip-form`, `.email-paste`, `.email-paste > summary`, `.email-paste[open]`, `.check`, `.check label`, `.choices`, `.confirm`, `.confirm p`.
 
 ## Shape
 ```css
@@ -144,6 +149,122 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwi
   }
   .detail {
     @apply fixed top-14 right-0 bottom-0 z-20 w-full max-w-md overflow-y-auto border-l border-gray-200 bg-white p-4 shadow-xl lg:sticky lg:top-14 lg:z-auto lg:h-[calc(100vh-3.5rem)] lg:max-w-none lg:self-start lg:shadow-none dark:border-gray-800 dark:bg-gray-900;
+  }
+  /* Bigger checkboxes, arrows on fold-out sections, and one-row steps and to-dos, written out in full: */
+  /* (in @layer base:) input[type="checkbox"] { @apply size-6 shrink-0 accent-blue-700; }
+     summary { @apply cursor-pointer list-none before:mr-2 before:inline-block before:content-['▸']; }
+     details[open] > summary { @apply before:content-['▾']; } */
+  .steps ul {
+    @apply m-0 list-none p-0;
+  }
+  .steps li {
+    @apply flex min-h-11 items-center gap-3;
+  }
+  .steps li label {
+    @apply m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100;
+  }
+  .steps li button {
+    @apply min-w-11 bg-transparent px-2 text-gray-600 hover:bg-gray-100 dark:bg-transparent dark:text-gray-400 dark:hover:bg-gray-800;
+  }
+  .todo-items {
+    @apply m-0 list-none p-0;
+  }
+  .todo-items li {
+    @apply flex min-h-11 items-center gap-3;
+  }
+  .todo-items label {
+    @apply m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100;
+  }
+  .todo-items label.done {
+    @apply text-gray-600 line-through dark:text-gray-400;
+  }
+  /* The Trip planner, written out in full: */
+  .trip-head {
+    @apply flex flex-wrap items-center gap-3;
+  }
+  .trip-head h1 {
+    @apply mb-0;
+  }
+  .trip-head button {
+    @apply ml-auto;
+  }
+  .countdown {
+    @apply rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-800 dark:bg-blue-950 dark:text-blue-200;
+  }
+  .dates {
+    @apply mt-1 text-sm text-gray-600 dark:text-gray-400;
+  }
+  .still-to-book {
+    @apply rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200;
+  }
+  .itinerary {
+    @apply m-0 mt-4 list-none p-0;
+  }
+  .day {
+    @apply mb-4;
+  }
+  .day h2 {
+    @apply mt-0 mb-2 text-base;
+  }
+  .bookings {
+    @apply m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .bookings li {
+    @apply border-t border-gray-200 first:border-t-0 dark:border-gray-800;
+  }
+  button.booking {
+    @apply flex w-full justify-start gap-3 rounded-none bg-transparent px-3 py-2 text-left font-normal text-gray-900 hover:bg-gray-50 dark:bg-transparent dark:text-gray-100 dark:hover:bg-gray-800;
+  }
+  button.booking[aria-current="true"] {
+    @apply bg-blue-50 dark:bg-blue-950;
+  }
+  .booking .time {
+    @apply w-16 shrink-0 text-sm text-gray-600 tabular-nums dark:text-gray-400;
+  }
+  .booking .title {
+    @apply min-w-0 flex-1 truncate;
+  }
+  .booking .ref {
+    @apply text-sm text-gray-600 dark:text-gray-400;
+  }
+  .to-book {
+    @apply rounded-full bg-amber-100 px-2 text-xs font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100;
+  }
+  .todos {
+    @apply mt-6;
+  }
+  .add-todo {
+    @apply flex items-end gap-2;
+  }
+  .add-todo .grow {
+    @apply min-w-0 flex-1;
+  }
+  .trip-form {
+    @apply flex flex-col gap-3 md:max-w-md;
+  }
+  .email-paste {
+    @apply mb-4 rounded-lg border border-gray-200 px-3 dark:border-gray-800;
+  }
+  .email-paste > summary {
+    @apply flex min-h-11 items-center text-sm font-semibold text-gray-700 dark:text-gray-300;
+  }
+  .email-paste[open] {
+    @apply pb-3;
+  }
+  .check {
+    @apply flex min-h-11 items-center gap-3;
+  }
+  .check label {
+    @apply m-0 text-base font-normal text-gray-900 dark:text-gray-100;
+  }
+  .choices {
+    @apply flex flex-wrap gap-2;
+  }
+  .confirm {
+    @apply mt-2 flex flex-wrap items-center gap-2;
+  }
+  .confirm p {
+    @apply m-0 w-full;
   }
 }
 ```

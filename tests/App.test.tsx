@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { App, DRIVE_NOT_READY, GEMINI_KEY, GOOGLE_CLIENT_ID } from '../src/App.tsx'
@@ -28,6 +28,23 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Privacy' })).toBeTruthy()
     await goTo('#/somewhere-else')
     expect(screen.getByRole('heading', { level: 1, name: 'Apps' })).toBeTruthy()
+    await goTo('#/trip/guide')
+    expect(screen.getByRole('heading', { level: 1, name: 'Trip planner user guide' })).toBeTruthy()
+  })
+  it('trip-props', async () => {
+    window.localStorage.setItem('apps:planner.json', JSON.stringify({ version: 1, lists: [], tasks: [], areas: [], plans: [], settings: { extras: false } }))
+    render(<App />)
+    await goTo('#/trip/new')
+    await waitFor(() => expect(screen.getByLabelText('Trip name')).toBeTruthy())
+    await userEvent.type(screen.getByLabelText('Trip name'), 'Bath')
+    fireEvent.change(screen.getByLabelText('First day'), { target: { value: '2030-05-01' } })
+    await userEvent.click(screen.getByRole('button', { name: 'Make trip' }))
+    await waitFor(() => expect(window.localStorage.getItem('apps:trip.json') ?? '').toContain('Bath'))
+    expect(window.localStorage.getItem('apps:planner.json') ?? '').not.toContain('Bath')
+    await waitFor(() => expect(window.location.hash).toMatch(/^#\/trip\/trip\//))
+    await goTo('#/trip/settings')
+    await waitFor(() => expect(screen.getByText('This browser', { selector: 'strong' })).toBeTruthy())
+    expect(screen.queryByRole('button', { name: 'Use Google Drive' })).toBeNull()
   })
   it('title', async () => {
     render(<App />)
@@ -36,6 +53,8 @@ describe('App', () => {
     expect(document.title).toBe('Planner')
     await goTo('#/privacy')
     expect(document.title).toBe('Privacy')
+    await goTo('#/trip')
+    expect(document.title).toBe('Trip planner')
   })
   it('store', async () => {
     render(<App />)
