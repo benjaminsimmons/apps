@@ -53,5 +53,9 @@ export function plannerActions(run: (change: Change) => boolean, newId: () => st
 - **extras-actions**: `addArea(d, name, newId(), now)`, `deleteArea`, `addPlan(d, name, goal, start, end, newId(), now)`, `finishPlan`, and `extras` (which is `setExtras(d, on)`).
 - **import-actions**: `importRows` is `applyPaste(d, rows, newId, now)`; `restore` is `mergeData(d, parseJson(backupText))`, so a file that is not a backup shows the message `'This file is not a Planner backup.'`.
 
+## Shape
+- In `addTask`, pick the list in one line so its type is `string`: `const target = view === 'list' && listId !== null ? listId : liveLists(data)[0].id`.
+- A change that does not need the time takes only `data`: `extras(on) { return run((data) => setExtras(data, on)) }` and `restore(text) { return run((data) => mergeData(data, parseJson(text))) }`. Never declare a `now` parameter you do not use.
+
 ## Out of scope
 Saving, error messages (the hook does both), anything shown on screen.
