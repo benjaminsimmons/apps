@@ -111,6 +111,25 @@ test('the top bar stays visible after scrolling, on a phone and on a computer', 
   }
 })
 
+test('with the Google Drive notice showing, the top bar stays at the top and an open task can still be closed on a phone', async ({ page }) => {
+  await page.setViewportSize(PHONE)
+  await openPlanner(page, 'settings')
+  await page.getByRole('button', { name: 'Use Google Drive' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Google Drive is not ready' })).toBeVisible()
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await page.getByRole('link', { name: /^My Day/ }).click()
+  await addTask(page, 'Return the library books')
+  await page.getByRole('button', { name: 'Return the library books', exact: true }).click()
+  const bar = await box(page, 'header.topbar')
+  expect(Math.abs(bar.y), 'top bar at the top').toBeLessThan(1)
+  const close = page.locator('.detail').getByRole('button', { name: 'Close' })
+  const c = await close.boundingBox()
+  expect(c && c.y, 'Close button below the top bar').toBeGreaterThanOrEqual(bar.y + bar.height - 1)
+  await close.click({ trial: true })
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await page.getByRole('button', { name: 'Close menu' }).click({ trial: true })
+})
+
 test('a task added with Repeat set to Weekly shows the repeat icon and comes back a week later when ticked off', async ({ page }) => {
   await page.setViewportSize(COMPUTER)
   await openPlanner(page)

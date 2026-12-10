@@ -60,6 +60,13 @@ describe('styles.css', () => {
     expect(css).toContain('.topbar .brand {')
     expect(block(css, '.topbar .brand')).toMatch(/font-weight/)
   })
+  it('notice floats at the bottom', async () => {
+    const css = await built()
+    const rule = block(css, '.notice')
+    expect(rule).toMatch(/position: fixed/)
+    expect(rule).toMatch(/bottom: calc\(var\(--spacing\) \* 4\)/)
+    expect(rule).toMatch(/z-index: 50/)
+  })
   it('drawer', async () => {
     const css = await built()
     expect(block(css, '.sidebar')).toContain('visibility: hidden')
