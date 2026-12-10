@@ -54,6 +54,39 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **suggest**: when `geminiKey` is not empty, `StepsEditor` gets `onSuggest`, which asks `askGemini(fetchFn, geminiKey, stepsPrompt(task))`, then adds `parseSteps(answer)` with `actions.addSteps` and clears the `note`; on failure the error's message becomes the `note` (example: a key Google refuses shows `Gemini did not accept your key. Check it in Settings.`). Use `askGemini` from `gemini.ts`; never call `fetchFn` directly here, since `askGemini` already trims the key and checks the reply. When the key is empty, `onSuggest` is null.
 
 ## Shape
+The file starts with exactly these imports; keep every one of them, including the three `import type` lines for the props:
+```tsx
+import { useState, useEffect, useMemo, type JSX, type KeyboardEvent } from 'react'
+import { usePlanner } from './usePlanner.ts'
+import { plannerActions } from './actions.ts'
+import { routeHash } from '../shared/router.ts'
+import { exportJson, exportCsv } from './transfer.ts'
+import { downloadText } from '../shared/download.ts'
+import { newId } from '../shared/ids.ts'
+import { liveLists, myDayTasks, importantTasks, plannedTasks, listTasks, searchTasks } from './views.ts'
+import { askGemini } from '../shared/gemini.ts'
+import { stepsPrompt, parseSteps } from './suggest.ts'
+import { TopBar } from './TopBar.tsx'
+import { Sidebar } from './Sidebar.tsx'
+import { TaskView } from './TaskView.tsx'
+import { ListTools } from './ListTools.tsx'
+import { DetailPanel } from './DetailPanel.tsx'
+import { StepsEditor } from './StepsEditor.tsx'
+import { FocusView } from './FocusView.tsx'
+import { TransferView } from './TransferView.tsx'
+import { SettingsView } from './SettingsView.tsx'
+import { AreasEditor } from './AreasEditor.tsx'
+import { SummaryView } from './SummaryView.tsx'
+import { GuideView } from './GuideView.tsx'
+import { HowItWorksView } from './HowItWorksView.tsx'
+import { ForAiView } from './ForAiView.tsx'
+import { reminderIcs } from './ics.ts'
+import type { Repeat, Task } from './types.ts'
+import type { TextStore } from '../shared/storage.ts'
+import type { Route } from '../shared/router.ts'
+import type { FetchLike } from '../shared/driveStore.ts'
+```
+Drop an import only if the finished file never uses it (lint fails on unused imports).
 ```tsx
 export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const { store, route, go } = props
@@ -135,7 +168,10 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       {task !== null && (
         <DetailPanel key={task.id} task={task} lists={lists} plans={data.plans} extras={data.settings.extras} today={today}
           onSave={(c) => actions.save(task.id, c)} onMyDay={() => { actions.myDay(task.id) }}
-          onDelete={() => { if (actions.remove(task.id)) close() }} onClose={close} onReminderFile={...}>
+          onDelete={() => { if (actions.remove(task.id)) close() }} onClose={close} onReminderFile={() => {
+            const ics = reminderIcs(task, new Date())
+            if (ics) downloadText(document, 'planner-reminder.ics', ics, 'text/calendar')
+          }}>
           <StepsEditor task={task} onAdd={(t) => actions.addStep(task.id, t)} onToggle={(s) => { actions.toggleStep(task.id, s) }}
             onDelete={(s) => { actions.deleteStep(task.id, s) }} onSuggest={props.geminiKey === '' ? null : () => suggest(task)} suggesting={suggesting} />
         </DetailPanel>
