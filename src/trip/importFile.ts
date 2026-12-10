@@ -1,7 +1,7 @@
 import { TripError } from './types.ts'
-import type { TripData } from './types.ts'
+import type { TripData, BookingType } from './types.ts'
 import { addTrip } from './trips.ts'
-import { addBooking, BookingInput } from './bookings.ts'
+import { addBooking } from './bookings.ts'
 import { liveTrips } from './views.ts'
 
 export const BAD_IMPORT = 'This is not a trip to import. Check it follows the import format below.'
@@ -18,89 +18,103 @@ export interface ImportResult {
 }
 
 export function importTrip(data: TripData, text: string, now: Date, makeId: () => string): ImportResult {
-  let parsed: { trip: { name: string; start: string; end: string }; bookings: object[] }
+  let parsed: { trip: { name: string; start: string; end: string }; bookings: Array<{ [key: string]: unknown }> }
   try {
     parsed = JSON.parse(text)
   } catch {
     throw new TripError(BAD_IMPORT)
   }
-  
-  if (!parsed || typeof parsed !== 'object' || !parsed.trip || typeof parsed.trip !== 'object' ||
-      !parsed.bookings || !Array.isArray(parsed.bookings)) {
+
+  if (!parsed || typeof parsed !== 'object' || parsed === null) {
     throw new TripError(BAD_IMPORT)
   }
-  
+
   const { trip, bookings } = parsed
-  
-  if (typeof trip.name !== 'string' || typeof trip.start !== 'string' || typeof trip.end !== 'string') {
+
+  if (!trip || typeof trip !== 'object' || trip === null) {
     throw new TripError(BAD_IMPORT)
   }
-  
-  // Find existing trip with same name and dates
-  const trimmedName = trip.name.trim()
-  const existingTrip = liveTrips(data).find(t => 
-    t.name.toLowerCase() === trimmedName.toLowerCase() && 
-    t.start === trip.start && 
-    t.end === trip.end
+
+  const { name, start, end } = trip
+  if (typeof name !== 'string' || typeof start !== 'string' || typeof end !== 'string') {
+    throw new TripError(BAD_IMPORT)
+  }
+
+  if (!Array.isArray(bookings)) {
+    throw new TripError(BAD_IMPORT)
+  }
+
+  for (const b of bookings) {
+    if (typeof b !== 'object' || b === null || Array.isArray(b)) {
+      throw new TripError(BAD_IMPORT)
+    }
+  }
+
+  const trips = liveTrips(data)
+  const existingTrip = trips.find(t => 
+    t.name.trim().toLowerCase() === name.trim().toLowerCase() &&
+    t.start === start &&
+    t.end === end
   )
-  
+
+  let newData = data
   let tripId: string
+
   if (existingTrip) {
     tripId = existingTrip.id
   } else {
-    // Add new trip
-    const newData = addTrip(data, trip.name, trip.start, trip.end, now, makeId())
+    const result = addTrip(data, name, start, end, now, makeId())
+    newData = result
     tripId = newData.trips[newData.trips.length - 1].id
-    data = newData
   }
-  
-  // Process bookings
+
   let count = 0
-  
-  // First, validate all bookings to ensure they're valid before any are added
-  const bookingInputs: BookingInput[] = []
+
   for (let i = 0; i < bookings.length; i++) {
-    const booking = bookings[i]
-    if (typeof booking !== 'object') {
-      throw new TripError(BAD_IMPORT)
+    const b = bookings[i]
+    
+    // Determine booking type
+    let type: BookingType = 'other'
+    if (b.type && typeof b.type === 'string' && ['flight', 'stay', 'train', 'car', 'activity', 'other'].includes(b.type)) {
+      type = b.type as BookingType
     }
-    
-    const bookingObj = booking as Record<string, unknown>
-    
-    let type = bookingObj.type
-    if (!type || typeof type !== 'string' || !['flight', 'stay', 'train', 'car', 'activity', 'other'].includes(type)) {
-      type = 'other'
+
+    const input = {
+      type,
+      title: typeof b.title === 'string' ? b.title : '',
+      date: typeof b.date === 'string' ? b.date : '',
+      time: typeof b.time === 'string' ? b.time : '',
+      place: typeof b.place === 'string' ? b.place : '',
+      ref: typeof b.ref === 'string' ? b.ref : '',
+      notes: typeof b.notes === 'string' ? b.notes : '',
+      booked: typeof b.booked === 'boolean' ? b.booked : true
     }
-    
-    const input: BookingInput = {
-      type: type as 'flight' | 'stay' | 'train' | 'car' | 'activity' | 'other',
-      title: typeof bookingObj.title === 'string' ? bookingObj.title : '',
-      date: typeof bookingObj.date === 'string' ? bookingObj.date : '',
-      time: typeof bookingObj.time === 'string' ? bookingObj.time : '',
-      place: typeof bookingObj.place === 'string' ? bookingObj.place : '',
-      ref: typeof bookingObj.ref === 'string' ? bookingObj.ref : '',
-      notes: typeof bookingObj.notes === 'string' ? bookingObj.notes : '',
-      booked: typeof bookingObj.booked === 'boolean' ? bookingObj.booked : true
+
+    // Check if this booking already exists in the trip
+    const isDuplicate = newData.bookings.some(booking => 
+      booking.tripId === tripId &&
+      booking.type === input.type &&
+      booking.title.trim().toLowerCase() === input.title.trim().toLowerCase() &&
+      booking.date === input.date &&
+      booking.time === input.time
+    )
+
+    if (isDuplicate) {
+      continue
     }
-    
-    bookingInputs.push(input)
-  }
-  
-  // Now add all bookings, throwing if any fail
-  const newData = { ...data }
-  for (let i = 0; i < bookingInputs.length; i++) {
-    const input = bookingInputs[i]
+
     try {
       const result = addBooking(newData, tripId, input, now, makeId())
-      Object.assign(newData, result)
+      newData = result
       count++
     } catch (e) {
-      if (e instanceof TripError) {
-        throw new TripError(`Booking ${i + 1}: ${e.message}`)
-      }
-      throw e
+      throw new TripError(`Booking ${i + 1}: ${(e as Error).message}`)
     }
   }
-  
-  return { data: newData, tripId, count }
+
+  return {
+    data: newData,
+    tripId,
+    count
+  }
 }
