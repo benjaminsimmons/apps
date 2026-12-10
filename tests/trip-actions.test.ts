@@ -75,4 +75,13 @@ describe('trip actions', () => {
     expect(h.data().trips.find((t) => t.id === 'lis')?.deleted).toBeUndefined()
     expect(h.data().bookings.filter((b) => b.tripId === 'lis' && b.deleted !== true)).toHaveLength(4)
   })
+  it('restore-replaces', () => {
+    const flags: (boolean | undefined)[] = []
+    let data = emptyTrips()
+    const run = (change: Change, replaceUnreadable?: boolean): boolean => { flags.push(replaceUnreadable); data = change(data, NOW); return true }
+    const a = tripActions(run, () => 'x')
+    expect(a.restore(exportJson(sampleData()))).toBe(2)
+    expect(a.addTodo('lis', 'Pack')).toBe(true)
+    expect(flags).toEqual([true, undefined])
+  })
 })

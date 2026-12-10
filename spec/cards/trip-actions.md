@@ -32,14 +32,14 @@ export interface TripActions {
   importTrip(text: string): { tripId: string; count: number } | null
 }
 
-export function tripActions(run: (change: Change) => boolean, makeId: () => string): TripActions
+export function tripActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, makeId: () => string): TripActions
 ```
 
 ## Rules
 - **add-trip**: `addTrip` makes one id with `makeId()` before calling `run`, runs `(d, now) => addTrip(d, name, start, end, now, id)`, and gives the id when `run` returns true, otherwise null.
 - **update-delete**: `updateTrip`, `deleteTrip`, `updateBooking`, `deleteBooking`, `addTodo`, `toggleTodo` and `deleteTodo` each return what `run` returns, running the function of the same name from `trips.ts` or `bookings.ts` with `now`; `addTodo` makes its id with `makeId()`.
 - **add-booking**: `addBooking` works like `addTrip`, with `addBooking(d, tripId, input, now, id)`.
-- **restore**: `restore` runs the change in the Shape: the backup's records, stamped with `now`, are merged first with `mergeData(stamped, d)`, so every trip in the backup comes back as it was, even one deleted or changed here after the backup was taken. `parseJson` throws a `TripError`, so a bad file shows its message. It gives the number of trips in the backup that are not deleted when `run` returns true, otherwise null.
+- **restore**: `restore` runs the change in the Shape with `run(change, true)`, so it can replace a trips file that could not be read (every other action calls `run` with the change alone): the backup's records, stamped with `now`, are merged first with `mergeData(stamped, d)`, so every trip in the backup comes back as it was, even one deleted or changed here after the backup was taken. `parseJson` throws a `TripError`, so a bad file shows its message. It gives the number of trips in the backup that are not deleted when `run` returns true, otherwise null.
 - **import**: `importTrip` runs `(d, now) => { const r = importTrip(d, text, now, makeId); … return r.data }`, keeping `r.tripId` and `r.count` from inside the change, and gives `{ tripId, count }` when `run` returns true, otherwise null. (Import the module's function under another name, `importTrip as importTripFile`, so the names do not clash.)
 
 ## Shape
@@ -61,7 +61,7 @@ restore(text) {
       todos: backup.todos.map((r) => ({ ...r, updatedAt: at })),
     }
     return mergeData(stamped, d)
-  })
+  }, true)   // true: a restore may replace a trips file that could not be read
   return ok ? live : null
 },
 importTrip(text) {

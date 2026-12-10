@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
 // Browser tests for #248 (Trip planner app). All trips and bookings are made up.
@@ -171,6 +171,31 @@ test('a backup can be downloaded and restored into an empty app, bringing every 
   await expect(page.getByRole('button', { name: /Flight to Lisbon/ })).toBeVisible()
   await menu(page).getByRole('link', { name: /Snowdonia/ }).click()
   await expect(page.getByRole('checkbox', { name: 'Pack walking boots' })).toBeVisible()
+})
+
+test('when the saved trips cannot be read, restoring a backup replaces them and they stay after a reload', async ({ page }, testInfo) => {
+  await openTrip(page)
+  await page.evaluate(() => window.localStorage.setItem('apps:trip.json', 'not a trips file'))
+  await page.reload()
+  await expect(page.getByText('Your saved trips could not be read. Restore a backup from Import and export.')).toBeVisible()
+  const stamp = new Date().toISOString()
+  const backup = {
+    version: 1,
+    trips: [{ id: 'bath', name: 'Bath weekend', start: inDays(20), end: inDays(21), updatedAt: stamp }],
+    bookings: [{ id: 'r1', tripId: 'bath', type: 'train', title: 'Train to Bath', date: inDays(20), time: '09:30', place: 'Paddington', ref: 'GW123', notes: '', booked: true, updatedAt: stamp }],
+    todos: [],
+  }
+  const file = testInfo.outputPath('trip-backup.json')
+  writeFileSync(file, JSON.stringify(backup))
+  await menu(page).getByRole('link', { name: 'Import and export' }).click()
+  await page.getByLabel('Choose a backup file').setInputFiles(file)
+  await page.getByRole('button', { name: 'Restore backup' }).click()
+  await expect(page.getByRole('status')).toHaveText('Backup restored: 1 trip.')
+  await expect(page.locator('.save-state')).toHaveText('Saved')
+  await page.reload()
+  await expect(page.getByText('Loading your trips…')).toHaveCount(0)
+  await expect(menu(page).locator('ul.lists .name')).toHaveText(['Bath weekend'])
+  expect(await page.evaluate(() => window.localStorage.getItem('apps:trip.unreadable.json'))).toBe('not a trips file')
 })
 
 test('a trip written in the import format comes in with its bookings', async ({ page }) => {

@@ -22,7 +22,8 @@ export interface TripsApi {
   today: DateString
   message: string
   saveState: SaveState
-  run(change: Change): boolean
+  /** With `replaceUnreadable` true, this change's save may replace a trips file that could not be read (restore uses it). */
+  run(change: Change, replaceUnreadable?: boolean): boolean
   clearMessage(): void
 }
 
@@ -39,6 +40,7 @@ export function useTrips(store: TextStore, clock?: () => Date): TripsApi
 - **today**: `today` is `todayString(clock())` from `src/planner/dates.ts`.
 - **run-ok**: `run(change)` calls `change(current data, clock())`, makes the result the new `data`, clears `message`, sets `saveState` to `'saving'`, saves, returns true, and sets `saveState` to `'saved'` when saving resolves or `'failed'` when it rejects.
 - **run-error**: when `change` throws a `TripError`, `run` returns false, `message` becomes the error's message and `data` is unchanged. Other errors are thrown again. Check with `e instanceof TripError` only.
+- **replace-unreadable**: `run(change, true)` saves with `saveData(store, latest.current, true)`, so a restored backup replaces a file that could not be read; every other save passes false. With a queue of saves, the flag belongs to the save it was asked for, exactly as in the Shape.
 - **save-order**: saves run one at a time, in order, each writing the newest data when it starts, exactly as in the Shape.
 - **store-switch**: when `store` changes after the first load, it loads from the new store, sets `data` to `mergeData(current data, loaded data)` and saves that, so nothing is lost when switching.
 - **clear-message**: `clearMessage()` sets `message` to `''`.
@@ -59,10 +61,10 @@ export function useTrips(store: TextStore, clock: () => Date = systemClock): Tri
   const hasLoaded = useRef(false)
   const queue = useRef<Promise<void>>(Promise.resolve())
 
-  const save = useCallback(() => {
+  const save = useCallback((replaceUnreadable = false) => {
     setSaveState('saving')
     queue.current = queue.current
-      .then(() => saveData(store, latest.current))
+      .then(() => saveData(store, latest.current, replaceUnreadable))
       .then(() => setSaveState('saved'), () => setSaveState('failed'))
   }, [store])
 
@@ -89,7 +91,7 @@ export function useTrips(store: TextStore, clock: () => Date = systemClock): Tri
     return () => { cancelled = true }
   }, [store, save])
 
-  const run = useCallback((change: Change): boolean => {
+  const run = useCallback((change: Change, replaceUnreadable = false): boolean => {
     let next: TripData
     try {
       next = change(latest.current, clock())
@@ -100,7 +102,7 @@ export function useTrips(store: TextStore, clock: () => Date = systemClock): Tri
     latest.current = next
     setData(next)
     setMessage('')
-    save()
+    save(replaceUnreadable)
     return true
   }, [clock, save])
 

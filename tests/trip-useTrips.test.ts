@@ -3,11 +3,11 @@ import type { Trip } from '../src/trip/types.ts'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { TextStore } from '../src/shared/storage.ts'
-import { DATA_FILE } from '../src/trip/persist.ts'
+import { DATA_FILE, UNREADABLE_FILE } from '../src/trip/persist.ts'
 import { exportJson, parseJson } from '../src/trip/transfer.ts'
 import { addTrip, TRIP_NAME_BLANK } from '../src/trip/trips.ts'
 import { emptyTrips, type TripData } from '../src/trip/types.ts'
-import { LOAD_FAILED, systemClock, useTrips } from '../src/trip/useTrips.ts'
+import { LOAD_FAILED, systemClock, useTrips, type Change } from '../src/trip/useTrips.ts'
 import { sampleData, sampleTrip } from './trip-fixtures.ts'
 
 const NOW = new Date(2027, 0, 10, 9, 30)
@@ -110,5 +110,20 @@ describe('useTrips', () => {
   it('default-clock', () => {
     expect(systemClock()).toBeInstanceOf(Date)
     expect(Math.abs(systemClock().getTime() - Date.now())).toBeLessThan(1000)
+  })
+  it('replace-unreadable', async () => {
+    const s = memStore('junk')
+    const { result } = renderHook(() => useTrips(s, clock))
+    await waitFor(() => expect(result.current.loaded).toBe(true))
+    act(() => { result.current.run((d: TripData, now: Date) => addTrip(d, 'Lisbon', '2027-01-22', '2027-01-25', now, 'lis')) })
+    await waitFor(() => expect(result.current.saveState).toBe('failed'))
+    expect(s.files.get(DATA_FILE)).toBe('junk')
+    act(() => {
+      const runReplacing = result.current.run as (change: Change, replaceUnreadable: boolean) => boolean
+      runReplacing((d: TripData, now: Date) => addTrip(d, 'Bath', '2027-02-01', '2027-02-02', now, 'bath'), true)
+    })
+    await waitFor(() => expect(result.current.saveState).toBe('saved'))
+    expect(s.files.get(UNREADABLE_FILE)).toBe('junk')
+    expect(parseJson(s.files.get(DATA_FILE) ?? '').trips.map((t: Trip) => t.name)).toEqual(expect.arrayContaining(['Lisbon', 'Bath']))
   })
 })
