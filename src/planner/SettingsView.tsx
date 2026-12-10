@@ -1,0 +1,75 @@
+import type { FormEvent, JSX, ReactNode } from 'react'
+import { useState } from 'react'
+
+export interface SettingsViewProps {
+  storeLabel: string
+  canUseFolder: boolean
+  onUseBrowser: () => void
+  onUseFolder: () => void
+  onUseDrive: () => void
+  extras: boolean
+  onExtras: (on: boolean) => void
+  hasGeminiKey: boolean
+  onGeminiKey: (key: string) => void
+  children?: ReactNode
+}
+
+export function SettingsView(props: SettingsViewProps): JSX.Element {
+  const [geminiKey, setGeminiKey] = useState('')
+  const [status, setStatus] = useState<ReactNode>(null)
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    const trimmed = geminiKey.trim()
+    if (trimmed) {
+      props.onGeminiKey(trimmed)
+      setGeminiKey('')
+      setStatus(<p role="status">Key saved.</p>)
+    }
+  }
+
+  return (
+    <section aria-labelledby="view-title">
+      <h1 id="view-title">Settings</h1>
+      
+      <h2>Where your tasks are saved</h2>
+      <p>Saved in: <strong>{props.storeLabel}</strong></p>
+      <p>This browser keeps tasks on this device only. A folder on this computer can be inside OneDrive, Dropbox or Google Drive, so it syncs. Google Drive works on phones too.</p>
+      <button type="button" onClick={props.onUseBrowser}>Keep in this browser</button>
+      {props.canUseFolder && <button type="button" onClick={props.onUseFolder}>Use a folder on this computer</button>}
+      <button type="button" onClick={props.onUseDrive}>Use Google Drive</button>
+      
+      <h2>Planning extras</h2>
+      <input 
+        type="checkbox" 
+        id="extras" 
+        checked={props.extras} 
+        onChange={(e) => props.onExtras(e.target.checked)} 
+      />
+      <label htmlFor="extras">Show areas, priorities and Focus plans</label>
+      {props.extras && props.children}
+      
+      <h2>AI helper (optional)</h2>
+      <p>Add your own free Gemini key from Google AI Studio to get suggested steps for a task. The key stays in this browser and is sent only to Google. Everything else works without it.</p>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="gemini-key">Your Gemini key</label>
+        <input 
+          id="gemini-key" 
+          type="password" 
+          autoComplete="off"
+          value={geminiKey}
+          onChange={(e) => setGeminiKey(e.target.value)}
+        />
+        <button type="submit">Save key</button>
+      </form>
+      {status}
+      
+      {props.hasGeminiKey && (
+        <>
+          <p>A key is saved in this browser.</p>
+          <button type="button" onClick={() => props.onGeminiKey('')}>Remove key</button>
+        </>
+      )}
+    </section>
+  )
+}
