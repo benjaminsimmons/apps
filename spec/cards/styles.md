@@ -23,7 +23,7 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwi
 - **base-buttons**: `button` is `inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border-0 bg-blue-700 px-4 font-semibold text-white hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-700`; `button:disabled` is `cursor-not-allowed opacity-60`.
 - **base-tables**: `table` is `w-full border-collapse text-sm`; `th, td` are `border-b border-gray-200 px-2 py-2 text-left dark:border-gray-800`.
 - **icon**: `.icon` is `size-5 shrink-0`.
-- **topbar**: `.topbar` is `sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-gray-200 bg-white px-2 md:gap-4 md:px-4 dark:border-gray-800 dark:bg-gray-900`. `.topbar .brand` is `px-2 text-lg font-semibold text-gray-900 no-underline hover:no-underline dark:text-gray-100` (its own rule, before the Planner one; keep both). Inside Planner, `.planner .topbar .brand` is `hidden md:block md:w-56` (the name shows on a computer only).
+- **topbar**: `.topbar` is `sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-gray-200 bg-white px-2 md:gap-4 md:px-4 dark:border-gray-800 dark:bg-gray-900`. `.topbar .brand` is `px-2 text-lg font-semibold text-gray-900 no-underline hover:no-underline dark:text-gray-100` (its own rule, before the Planner one; keep both). Inside Planner, `.planner .topbar .brand` is `hidden md:block md:w-56` (the name shows on a computer only). Straight after it, its own rule: `.planner .topbar:not(:has(.search)) .brand` is `block min-w-0 flex-1 truncate`, so in the Trip planner, whose bar has no search box, the name `Trip planner` shows on a phone too and fills the space.
 - **menu-button**: `.menu-button` is `min-w-11 bg-transparent p-0 text-gray-700 hover:bg-gray-100 md:hidden dark:text-gray-300 dark:hover:bg-gray-800` (shown on a phone only).
 - **search**: `.search` is `relative flex min-w-0 flex-1 items-center md:max-w-md`; `.search .icon` is `pointer-events-none absolute left-3 size-4 text-gray-600 dark:text-gray-400`; `.search input` is `min-h-10 rounded-full border-transparent bg-gray-100 pl-9 dark:border-transparent dark:bg-gray-800`.
 - **save-state**: `.save-state` is `ml-auto hidden text-sm text-gray-600 md:block dark:text-gray-400` (computer only).
@@ -47,8 +47,8 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwi
 
 - **tap-size**: every checkbox is at least 24 by 24 pixels: the base `input[type="checkbox"]` is `size-6 shrink-0 accent-blue-700`, and the task row's round tick is `size-6` too.
 - **summary-arrow**: every `<summary>` shows an arrow: base `summary` is `cursor-pointer list-none before:mr-2 before:inline-block before:content-['▸']`, and `details[open] > summary` is `before:content-['▾']`.
-- **check-rows**: steps and to-dos sit on one row each: `.steps ul` and `.todo-items` are `m-0 list-none p-0`; `.steps li` and `.todo-items li` are `flex min-h-11 items-center gap-3`; their `label` is `m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100`; `.steps li button` is `min-w-11 bg-transparent px-2 text-gray-600 hover:bg-gray-100 dark:bg-transparent dark:text-gray-400 dark:hover:bg-gray-800`; `.todo-items label.done` is `text-gray-600 line-through dark:text-gray-400`.
-- **trip**: the Trip planner's classes, exactly as written out at the end of the Shape: `.trip-head`, `.trip-head h1`, `.trip-head button`, `.countdown`, `.dates`, `.still-to-book`, `.itinerary`, `.day`, `.day h2`, `.bookings`, `.bookings li`, `button.booking`, `button.booking[aria-current="true"]`, `.booking .time`, `.booking .title`, `.booking .ref`, `.to-book`, `.todos`, `.add-todo`, `.add-todo .grow`, `.trip-form`, `.email-paste`, `.email-paste > summary`, `.email-paste[open]`, `.check`, `.check label`, `.choices`, `.confirm`, `.confirm p`.
+- **check-rows**: steps and to-dos sit on one row each: `.steps ul` is `m-0 list-none p-0`; `.todo-items` is `m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900` (a panel, like the bookings); `.steps li` is `flex min-h-11 items-center gap-3`; `.todo-items li` is `flex min-h-11 items-center gap-3 border-t border-gray-200 px-3 first:border-t-0 dark:border-gray-800`; `.todo-items li button` (the to-do's Delete) is the same quiet button as `.steps li button`; their `label` is `m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100`; `.steps li button` is `min-w-11 bg-transparent px-2 text-gray-600 hover:bg-gray-100 dark:bg-transparent dark:text-gray-400 dark:hover:bg-gray-800`; `.todo-items label.done` is `text-gray-600 line-through dark:text-gray-400`.
+- **trip**: the Trip planner's classes, exactly as written out at the end of the Shape (on a phone `Add booking` is a full-width button on its own line, and a long booking title wraps rather than being cut short): `.trip-head`, `.trip-head h1`, `.trip-head button`, `.countdown`, `.dates`, `.still-to-book`, `.itinerary`, `.day`, `.day h2`, `.bookings`, `.bookings li`, `button.booking`, `button.booking[aria-current="true"]`, `.booking .time`, `.booking .title`, `.booking .ref`, `.to-book`, `.todos`, `.add-todo`, `.add-todo .grow`, `.trip-form`, `.email-paste`, `.email-paste > summary`, `.email-paste[open]`, `.check`, `.check label`, `.choices`, `.confirm`, `.confirm p`.
 
 ## Shape
 ```css
@@ -167,10 +167,13 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwi
     @apply min-w-11 bg-transparent px-2 text-gray-600 hover:bg-gray-100 dark:bg-transparent dark:text-gray-400 dark:hover:bg-gray-800;
   }
   .todo-items {
-    @apply m-0 list-none p-0;
+    @apply m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
   }
   .todo-items li {
-    @apply flex min-h-11 items-center gap-3;
+    @apply flex min-h-11 items-center gap-3 border-t border-gray-200 px-3 first:border-t-0 dark:border-gray-800;
+  }
+  .todo-items li button {
+    @apply min-w-11 bg-transparent px-2 text-gray-600 hover:bg-gray-100 dark:bg-transparent dark:text-gray-400 dark:hover:bg-gray-800;
   }
   .todo-items label {
     @apply m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100;
@@ -186,7 +189,7 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwi
     @apply mb-0;
   }
   .trip-head button {
-    @apply ml-auto;
+    @apply w-full justify-center md:ml-auto md:w-auto;
   }
   .countdown {
     @apply rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-800 dark:bg-blue-950 dark:text-blue-200;
@@ -222,7 +225,7 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwi
     @apply w-16 shrink-0 text-sm text-gray-600 tabular-nums dark:text-gray-400;
   }
   .booking .title {
-    @apply min-w-0 flex-1 truncate;
+    @apply min-w-0 flex-1 break-words;
   }
   .booking .ref {
     @apply text-sm text-gray-600 dark:text-gray-400;

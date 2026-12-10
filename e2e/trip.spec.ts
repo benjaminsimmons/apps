@@ -166,6 +166,7 @@ test('a backup can be downloaded and restored into an empty app, bringing every 
   await page.getByLabel('Choose a backup file').setInputFiles(path)
   await page.getByRole('button', { name: 'Restore backup' }).click()
   await expect(page.getByRole('status')).toHaveText('Backup restored: 2 trips.')
+  await expect(page.getByRole('heading', { level: 1, name: 'Import and export' })).toBeVisible()
   await expect(menu(page).locator('ul.lists .name')).toHaveText(['Lisbon weekend', 'Snowdonia'])
   await menu(page).getByRole('link', { name: /Lisbon weekend/ }).click()
   await expect(page.getByRole('button', { name: /Flight to Lisbon/ })).toBeVisible()
@@ -203,6 +204,8 @@ test('a trip written in the import format comes in with its bookings', async ({ 
   const file = { trip: { name: 'Edinburgh', start: inDays(50), end: inDays(51) }, bookings: [{ type: 'train', title: 'Train to Edinburgh', date: inDays(50), time: '10:00', ref: 'LNER1', booked: true }] }
   await page.getByLabel('Paste to import').fill(JSON.stringify(file))
   await page.getByRole('button', { name: 'Import trip' }).click()
+  await expect(page.getByRole('status')).toHaveText('Trip imported with 1 booking.')
+  await menu(page).getByRole('link', { name: /Edinburgh/ }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Edinburgh' })).toBeVisible()
   await expect(page.getByRole('button', { name: /Train to Edinburgh/ }).locator('.time')).toHaveText('10:00')
 })
@@ -225,8 +228,13 @@ test('on a phone the menu is hidden and the trip, its countdown and Add booking 
     page.getByRole('button', { name: /Flight to Lisbon/ })]) {
     await expect(el).toBeInViewport()
   }
+  await expect(page.locator('.topbar .brand')).toHaveText('Trip planner')
+  await expect(page.locator('.topbar .brand')).toBeInViewport()
   const width = await page.evaluate(() => document.documentElement.scrollWidth)
   expect(width, 'no sideways scrolling').toBeLessThanOrEqual(PHONE.width)
+  await page.getByRole('button', { name: /Flight to Lisbon/ }).click()
+  await expect(page.getByRole('button', { name: 'Close' })).toBeInViewport()
+  await page.getByRole('button', { name: 'Close' }).click()
   await page.getByRole('button', { name: 'Open menu' }).click()
   await expect(menu(page)).toBeVisible()
   await menu(page).getByRole('link', { name: 'Guide' }).click()

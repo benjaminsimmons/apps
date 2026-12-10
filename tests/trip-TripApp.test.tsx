@@ -192,7 +192,8 @@ describe('TripApp', () => {
     await userEvent.click(screen.getByLabelText('Paste to import'))
     await userEvent.paste(JSON.stringify({ trip: { name: 'Porto', start: '2027-05-01', end: '2027-05-03' }, bookings: [{ title: 'Train', date: '2027-05-01' }] }))
     await userEvent.click(screen.getByRole('button', { name: 'Import trip' }))
-    expect(String(go.mock.calls.at(-1)?.[0])).toMatch(/^#\/trip\/trip\/.+/)
+    expect(screen.getByRole('status').textContent).toBe('Trip imported with 1 booking.')
+    expect(go).not.toHaveBeenCalled()
     click.mockRestore()
   })
   it('settings-page', async () => {

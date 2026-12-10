@@ -38,9 +38,11 @@ export function BookingForm(props: BookingFormProps): JSX.Element
 - **booked**: then a `<div className="check">` with `<input type="checkbox" id="booking-booked">` checked when `booked` is true, and `<label htmlFor="booking-booked">` reading `Already booked (untick if it is still to book)`.
 - **fill**: `onFill(fields)` from `EmailPaste` sets each field it gives and leaves the rest as they are.
 - **save**: the form ends with `<button type="submit">` reading `Save booking`. Submitting calls `preventDefault()` and `onSave` with every field (`BookingInput`).
-- **buttons**: after the form, `type="button"` buttons: `Delete booking` with `className="danger"`, only for an existing booking, which first shows a `<p>` reading `Delete this booking?`, a `danger` button `Yes, delete it` that calls `onDelete`, and a `secondary` button `Keep it`; and `Close` with `className="secondary"`.
+- **buttons**: after the form, `type="button"` buttons: `Delete booking` with `className="danger"`, only for an existing booking, which first shows a `<p>` reading `Delete this booking?`, a `danger` button `Yes, delete it` that calls `onDelete`, and a `secondary` button `Keep it`; (`Close` is not here: see **close-top**).
 - **react-only**: the file's React import is exactly `import { useState, type FormEvent, type JSX, type KeyboardEvent } from 'react'`. Escape is handled only by React's `onKeyDown={onKeyDown}` prop on the `<aside>`, as in the Shape; never `useEffect`, `document.querySelector` or `addEventListener`.
-- **close-saves**: `Close`, and Escape pressed anywhere in the `<aside>`, never lose edits: when the fields differ from how they started and the title is not blank, it calls `onSave(fields)` first and calls `onClose` only when that returns true; otherwise it just calls `onClose`.
+- **close-top**: the panel's first button is `Close` (`type="button"`, `className="secondary"`), straight after the `<h2>` and before the message, so on a phone it is on the first screen; it is the only Close button.
+- **close-blank**: when the fields differ from how they started and the title is blank, `Close` and Escape do not close and do not save: the panel shows `<p role="alert" className="message">` reading `BOOKING_TITLE_BLANK` (from `./bookings.ts`, `Give the booking a title.`) straight after the Close button, so the changes are not lost.
+- **close-saves**: `Close`, and Escape pressed anywhere in the `<aside>`, never lose edits: when the fields differ from how they started and the title is not blank, it calls `onSave(fields)` first and calls `onClose` only when that returns true; when nothing changed it just calls `onClose`.
 
 ## Shape
 ```tsx
@@ -51,10 +53,16 @@ const [fields, setFields] = useState<BookingInput>(() => props.booking === null 
 const [start] = useState(() => JSON.stringify(fields))
 const set = (key: keyof BookingInput, value: string | boolean) => setFields((f) => ({ ...f, [key]: value }))
 const fill = (found: Partial<BookingInput>) => setFields((f) => ({ ...f, ...found }))
+const [blank, setBlank] = useState(false)
 const close = () => {
-  if (JSON.stringify(fields) === start || fields.title.trim() === '') { props.onClose(); return }
+  if (JSON.stringify(fields) === start) { props.onClose(); return }
+  if (fields.title.trim() === '') { setBlank(true); return }
   if (props.onSave(fields)) props.onClose()
 }
+// Straight after the <h2>:
+//   <button type="button" className="secondary" onClick={close}>Close</button>
+//   {blank && <p role="alert" className="message">{BOOKING_TITLE_BLANK}</p>}
+// `import { BOOKING_TITLE_BLANK, blankBooking, type BookingInput } from './bookings.ts'`
 const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close() }
 // <aside className="detail" aria-labelledby="booking-title" onKeyDown={onKeyDown}>
 // Title: <input id="booking-title-input" type="text" autoComplete="off" value={fields.title} onChange={(e) => set('title', e.target.value)} />

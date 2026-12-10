@@ -81,6 +81,26 @@ phone (< 48rem)                       computer (>= 48rem)                   wide
 - **Other pages** (Settings, Import and export, Guide, …) use the same main area; forms stack their
   fields with labels above, and sections are separated by space, not boxes.
 
+## Layout: Trip planner
+
+The same frame as the Planner: top bar, menu (drawer on a phone), main column, and a panel beside it
+from 64rem.
+
+- **Top bar**: the menu button (phone only), the name `Trip planner` as a link to the trip list
+  (on a phone too, filling the space, since there is no search box), the save status, and `All apps`.
+- **Menu** (`nav.sidebar#trip-menu`): under a `Trips` heading the trips, then New trip,
+  Import and export, Settings, Guide, How it works and All apps.
+- **Trip page**: the trip name as the heading with the countdown badge (`12 days to go`, `Under way`,
+  `Finished`) and the dates beneath; `Add booking` sits right of the heading on a computer and is a
+  full-width button on its own line on a phone. Then the amber `Still to book` banner, if any.
+- **Itinerary**: one block per day, a small heading, then the bookings on a white panel
+  (dark: gray-900) with a line between rows. Each row: time, title (wraps, never cut short),
+  reference, and a `To book` badge when it is not booked.
+- **Booking form** (`aside.detail`): beside the itinerary from 64rem, over it on a phone. `Close` is
+  the first button, straight under the heading, so it is on the first screen.
+- **To-do list**: under the itinerary, on the same white panel with lines between rows; each row a
+  checkbox, its text (struck through and muted when ticked) and a quiet `Delete` text button.
+
 ## Layout: app list and Privacy
 
 The same top bar, with only the name `Apps` (a link to the app list) on the left. The page below is
