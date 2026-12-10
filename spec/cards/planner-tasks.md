@@ -46,5 +46,34 @@ export function deleteTask(data: PlannerData, taskId: string, now: Date): Planne
 - **delete-task**: sets `deleted: true` and `updatedAt`.
 - **never-mutates**: no function changes its input.
 
+## Shape
+Keep the file under about 120 lines: one checking function shared by adding and editing, and each export short.
+Define every function once; `checkTitle` is the exported one, with no private copy.
+```ts
+const REMIND = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/
+
+function checkChanges(data: PlannerData, changes: TaskChanges): TaskChanges {
+  const out: TaskChanges = { ...changes }
+  if (changes.title !== undefined) out.title = checkTitle(changes.title)
+  if (changes.listId !== undefined && !data.lists.some((l) => l.id === changes.listId && !l.deleted))
+    throw new PlannerError('That list no longer exists.')
+  if (changes.due !== undefined && changes.due !== null && !isValidDate(changes.due))
+    throw new PlannerError('Choose a real date for the due date.')
+  // ... the reminder check with REMIND, the notes length, then myDay like due
+  return out
+}
+
+function findLive(data: PlannerData, taskId: string): Task | null {
+  return data.tasks.find((t) => t.id === taskId && !t.deleted) ?? null
+}
+
+function replaceTask(data: PlannerData, task: Task): PlannerData {
+  return { ...data, tasks: data.tasks.map((t) => (t.id === task.id ? task : t)) }
+}
+```
+`addTask` checks `listId` with `checkChanges(data, { listId })` first, builds the new task, then applies
+`checkChanges(data, extra ?? {})` over it. `editTask` is `findLive`, `checkChanges`, then `replaceTask` with
+`{ ...task, ...checked, updatedAt }`. `completeTask` uses `findLive` and `replaceTask`, then appends the copy for a repeat.
+
 ## Out of scope
 Steps (another file), lists, sorting.
