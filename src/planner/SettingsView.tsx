@@ -35,9 +35,14 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       <h2>Where your tasks are saved</h2>
       <p>Saved in: <strong>{props.storeLabel}</strong></p>
       <p>This browser keeps tasks on this device only. A folder on this computer can be inside OneDrive, Dropbox or Google Drive, so it syncs. Google Drive works on phones too.</p>
-      <button type="button" onClick={props.onUseBrowser}>Keep in this browser</button>
-      {props.canUseFolder && <button type="button" onClick={props.onUseFolder}>Use a folder on this computer</button>}
-      <button type="button" onClick={props.onUseDrive}>Use Google Drive</button>
+      
+      <div>
+        <button type="button" onClick={props.onUseBrowser}>Keep in this browser</button>
+        {props.canUseFolder && (
+          <button type="button" onClick={props.onUseFolder}>Use a folder on this computer</button>
+        )}
+        <button type="button" onClick={props.onUseDrive}>Use Google Drive</button>
+      </div>
       
       <h2>Planning extras</h2>
       <input 
@@ -47,10 +52,12 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
         onChange={(e) => props.onExtras(e.target.checked)} 
       />
       <label htmlFor="extras">Show areas, priorities and Focus plans</label>
+      
       {props.extras && props.children}
       
       <h2>AI helper (optional)</h2>
-      <p>Add your own free Gemini key from Google AI Studio to get suggested steps for a task. The key stays in this browser and is sent only to Google. Everything else works without it.</p>
+      <p>Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. The key stays in this browser and is sent only to Google.</p>
+      
       <form onSubmit={handleSubmit}>
         <label htmlFor="gemini-key">Your Gemini key</label>
         <input 
@@ -62,6 +69,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
         />
         <button type="submit">Save key</button>
       </form>
+      
       {status}
       
       {props.hasGeminiKey && (
