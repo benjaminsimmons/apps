@@ -1,6 +1,7 @@
 import type { JSX } from 'react'
 
 export type IconName = 'menu' | 'close' | 'sun' | 'star' | 'calendar' | 'list' | 'target' | 'swap' | 'chart' | 'settings' | 'book' | 'info' | 'sparkle' | 'apps' | 'search' | 'repeat'
+  | 'plane' | 'bed' | 'train' | 'car' | 'ticket' | 'pin' | 'plus'
 
 const PATHS: Record<IconName, string[]> = {
   menu: ['M4 6h16M4 12h16M4 18h16'],
@@ -19,6 +20,13 @@ const PATHS: Record<IconName, string[]> = {
   apps: ['M4 4h6v6h-6z', 'M14 4h6v6h-6z', 'M4 14h6v6h-6z', 'M14 14h6v6h-6z'],
   search: ['M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0', 'M20 20l-3.5-3.5'],
   repeat: ['M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3'],
+  plane: ['M2 16l20-6-20-6 3 6-3 6z', 'M5 10h9'],
+  bed: ['M3 18V6M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6', 'M5 11a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'],
+  train: ['M6 3h12v13H6z', 'M6 10h12M9 19l-2 3M15 19l2 3M9 13h.01M15 13h.01'],
+  car: ['M3 16v-4l2-5h14l2 5v4H3z', 'M3 12h18', 'M6 18a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0', 'M15 18a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0'],
+  ticket: ['M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z', 'M14 7v10'],
+  pin: ['M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z', 'M10 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'],
+  plus: ['M12 5v14M5 12h14'],
 }
 
 export function Icon(props: { name: IconName; className?: string }): JSX.Element {
