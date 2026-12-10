@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { JSX } from 'react'
 import type { DateString, PlannerData } from './types.ts'
 import { currentPlan, planProgress } from './focus.ts'
-import { addDays, formatDue } from './dates.ts'
+import { formatDue, addDays } from './dates.ts'
 import { TaskRow } from './TaskRow.tsx'
 
 export interface FocusViewProps {
@@ -18,37 +18,41 @@ export interface FocusViewProps {
 export function FocusView(props: FocusViewProps): JSX.Element {
   const { data, today, onAddPlan, onFinish, onToggle, onImportant, onOpen } = props
   
-  const [planName, setPlanName] = useState('')
-  const [planGoal, setPlanGoal] = useState('')
+  const [name, setName] = useState('')
+  const [goal, setGoal] = useState('')
+  const [start, setStart] = useState(today)
+  const [end, setEnd] = useState(addDays(today, 13))
   
-  const current = currentPlan(data, today)
+  const plan = currentPlan(data, today)
   
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (onAddPlan(planName, planGoal, today, addDays(today, 13))) {
-      setPlanName('')
-      setPlanGoal('')
+    if (onAddPlan(name, goal, start, end)) {
+      setName('')
+      setGoal('')
     }
   }
+  
+  const finishedPlans = data.plans.filter(p => p.finished && !p.deleted)
   
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">Focus plans</h1>
       <p>A Focus plan is a short burst of work: choose a goal and an end date, then add tasks to it from each task's details.</p>
       
-      {current ? (
+      {plan ? (
         <article className="plan" aria-labelledby="current-plan">
-          <h2 id="current-plan">{current.name}</h2>
-          {current.goal && <p>{current.goal}</p>}
-          <p>Ends {formatDue(current.end, today)}</p>
+          <h2 id="current-plan">{plan.name}</h2>
+          {plan.goal && <p>{plan.goal}</p>}
+          <p>Ends {formatDue(plan.end, today)}</p>
           {(() => {
-            const progress = planProgress(data, current.id)
+            const progress = planProgress(data, plan.id)
             return <p>{progress.done} of {progress.total} done</p>
           })()}
           
           <ul className="tasks">
             {data.tasks
-              .filter(task => task.focusId === current.id && !task.deleted)
+              .filter(task => task.focusId === plan.id && !task.deleted)
               .map(task => (
                 <TaskRow
                   key={task.id}
@@ -65,7 +69,7 @@ export function FocusView(props: FocusViewProps): JSX.Element {
           
           <button 
             type="button" 
-            onClick={() => onFinish(current.id)}
+            onClick={() => onFinish(plan.id)}
           >
             Finish this plan
           </button>
@@ -81,9 +85,8 @@ export function FocusView(props: FocusViewProps): JSX.Element {
           <input
             id="plan-name"
             type="text"
-            value={planName}
-            onChange={(e) => setPlanName(e.target.value)}
-            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
           />
         </p>
         
@@ -92,8 +95,8 @@ export function FocusView(props: FocusViewProps): JSX.Element {
           <input
             id="plan-goal"
             type="text"
-            value={planGoal}
-            onChange={(e) => setPlanGoal(e.target.value)}
+            value={goal}
+            onChange={(e) => setGoal(e.target.value)}
           />
         </p>
         
@@ -102,8 +105,8 @@ export function FocusView(props: FocusViewProps): JSX.Element {
           <input
             id="plan-start"
             type="date"
-            value={today}
-            readOnly
+            value={start}
+            onChange={(e) => setStart(e.target.value)}
           />
         </p>
         
@@ -112,28 +115,26 @@ export function FocusView(props: FocusViewProps): JSX.Element {
           <input
             id="plan-end"
             type="date"
-            value={addDays(today, 13)}
-            readOnly
+            value={end}
+            onChange={(e) => setEnd(e.target.value)}
           />
         </p>
         
         <button type="submit">Start plan</button>
       </form>
       
-      {data.plans.some(plan => plan.finished && !plan.deleted) && (
+      {finishedPlans.length > 0 && (
         <>
           <h2>Finished plans</h2>
           <ul>
-            {data.plans
-              .filter(plan => plan.finished && !plan.deleted)
-              .map(plan => {
-                const progress = planProgress(data, plan.id)
-                return (
-                  <li key={plan.id}>
-                    {plan.name}: {progress.done} of {progress.total} done
-                  </li>
-                )
-              })}
+            {finishedPlans.map(plan => {
+              const progress = planProgress(data, plan.id)
+              return (
+                <li key={plan.id}>
+                  {plan.name}: {progress.done} of {progress.total} done
+                </li>
+              )
+            })}
           </ul>
         </>
       )}
