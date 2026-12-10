@@ -1,10 +1,10 @@
 import type { BookingInput } from './bookings.ts'
 import type { Change } from './useTrips.ts'
 import type { TripData } from './types.ts'
-import { addTrip as tripsAddTrip, updateTrip, deleteTrip, addTodo, toggleTodo, deleteTodo } from './trips.ts'
-import { addBooking as bookingsAddBooking, updateBooking, deleteBooking } from './bookings.ts'
 import { parseJson, mergeData } from './transfer.ts'
 import { importTrip as importTripFile } from './importFile.ts'
+import { addTrip, updateTrip, deleteTrip, addTodo, toggleTodo, deleteTodo } from './trips.ts'
+import { addBooking, updateBooking, deleteBooking } from './bookings.ts'
 
 export interface TripActions {
   /** Gives the new trip's id, or null when a check failed. */
@@ -24,11 +24,11 @@ export interface TripActions {
   importTrip(text: string): { tripId: string; count: number } | null
 }
 
-export function tripActions(run: (change: Change) => boolean, makeId: () => string): TripActions {
+export function tripActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, makeId: () => string): TripActions {
   return {
     addTrip(name: string, start: string, end: string): string | null {
       const id = makeId()
-      const ok = run((d, now) => tripsAddTrip(d, name, start, end, now, id))
+      const ok = run((d, now) => addTrip(d, name, start, end, now, id))
       return ok ? id : null
     },
     
@@ -42,7 +42,7 @@ export function tripActions(run: (change: Change) => boolean, makeId: () => stri
     
     addBooking(tripId: string, input: BookingInput): string | null {
       const id = makeId()
-      const ok = run((d, now) => bookingsAddBooking(d, tripId, input, now, id))
+      const ok = run((d, now) => addBooking(d, tripId, input, now, id))
       return ok ? id : null
     },
     
@@ -82,7 +82,7 @@ export function tripActions(run: (change: Change) => boolean, makeId: () => stri
           todos: backup.todos.map((r) => ({ ...r, updatedAt: at })),
         }
         return mergeData(stamped, d)
-      })
+      }, true)   // true: a restore may replace a trips file that could not be read
       return ok ? live : null
     },
     
