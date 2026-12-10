@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { browserStore } from '../src/shared/storage.ts'
-import { DATA_FILE, loadData, saveData } from '../src/planner/persist.ts'
+import { DATA_FILE, SAVE_BLOCKED, loadData, saveData } from '../src/planner/persist.ts'
 import { emptyData } from '../src/planner/lists.ts'
 import { exportJson, parseJson } from '../src/planner/transfer.ts'
 import { T0, T1, sampleData, sampleTask } from './planner-fixtures.ts'
@@ -38,8 +38,8 @@ describe('planner persist', () => {
   it('save-unreadable', async () => {
     const s = mem()
     s.m.set(DATA_FILE, '{broken')
-    const d = sampleData()
-    expect(await saveData(s.store, d)).toBe(d)
-    expect(s.m.get(DATA_FILE)).toBe(exportJson(d))
+    await expect(saveData(s.store, sampleData())).rejects.toThrow(SAVE_BLOCKED)
+    expect(SAVE_BLOCKED).toContain('has not saved over them')
+    expect(s.m.get(DATA_FILE)).toBe('{broken')
   })
 })

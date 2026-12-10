@@ -8,7 +8,7 @@ function fakeFolder(name: string) {
     name,
     async getFileHandle(file: string, options?: { create?: boolean }): Promise<FileHandleLike> {
       calls.push(`getFileHandle ${file} ${options?.create ? 'create' : 'open'}`)
-      if (!files.has(file) && !options?.create) throw new Error('NotFoundError')
+      if (!files.has(file) && !options?.create) throw new DOMException('A requested file or directory could not be found at the time an operation was processed.', 'NotFoundError')
       return {
         async getFile() {
           calls.push('getFile')
@@ -48,6 +48,8 @@ describe('folderStore', () => {
   })
   it('folder-read-missing', async () => {
     expect(await folderStore(fakeFolder('x').folder).read('none.json')).toBeNull()
+    const refused: FolderHandleLike = { name: 'y', getFileHandle: async () => { throw new DOMException('The request is not allowed.', 'NotAllowedError') } }
+    await expect(folderStore(refused).read('a.json')).rejects.toThrow('The request is not allowed.')
   })
   it('folder-write', async () => {
     const f = fakeFolder('x')

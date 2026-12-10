@@ -86,6 +86,53 @@ describe('usePlanner', () => {
     })
     expect(result.current.message).toBe('')
   })
+  it('run-error-built', async () => {
+    // The production build renames classes; the check must not depend on the name.
+    const s9 = memStore(null)
+    const { result } = renderHook(() => usePlanner(s9, clock))
+    await waitFor(() => expect(result.current.loaded).toBe(true))
+    const name = Object.getOwnPropertyDescriptor(PlannerError, 'name')
+    Object.defineProperty(PlannerError, 'name', { value: 'y', configurable: true })
+    try {
+      let ok = true
+      act(() => {
+        ok = result.current.run(() => {
+          throw new PlannerError('Give the list a name.')
+        })
+      })
+      expect(ok).toBe(false)
+      expect(result.current.message).toBe('Give the list a name.')
+    } finally {
+      if (name) Object.defineProperty(PlannerError, 'name', name)
+    }
+  })
+  it('save-order', async () => {
+    const files = new Map<string, string>()
+    const pending: (() => void)[] = []
+    let writing = 0
+    let most = 0
+    const s10: TextStore = {
+      kind: 'browser', label: 'Test',
+      read: async (name: string) => files.get(name) ?? null,
+      write: (name: string, text: string) => new Promise<void>((resolve) => {
+        writing += 1
+        most = Math.max(most, writing)
+        pending.push(() => { files.set(name, text); writing -= 1; resolve() })
+      }),
+    }
+    const { result } = renderHook(() => usePlanner(s10, clock))
+    await waitFor(() => expect(result.current.loaded).toBe(true))
+    act(() => {
+      result.current.run((d: PlannerData, now: Date) => addList(d, 'Home', 'h', now))
+      result.current.run((d: PlannerData, now: Date) => addList(d, 'Work', 'w', now))
+    })
+    await waitFor(() => {
+      for (const release of pending.splice(0)) release()
+      expect(result.current.saveState).toBe('saved')
+    })
+    expect(most).toBe(1)
+    expect(parseJson(files.get(DATA_FILE) ?? '').lists.map((l) => l.name)).toEqual(expect.arrayContaining(['Home', 'Work']))
+  })
   it('save-failed', async () => {
     const s6 = memStore(null, true)
     const { result } = renderHook(() => usePlanner(s6, clock))

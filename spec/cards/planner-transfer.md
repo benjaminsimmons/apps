@@ -23,10 +23,48 @@ export function exportCsv(data: PlannerData): string
 ## Rules
 - **export-json**: `exportJson(data)` is `JSON.stringify(data, null, 2)`.
 - **parse-json**: `parseJson` returns the parsed data when it is an object with `version` equal to 1 and `lists`, `tasks`, `areas` and `plans` all arrays, and `settings` an object. When `settings.extras` is not a boolean it becomes `false`.
+- **parse-json-records**: `parseJson` checks every record, so a hand-edited backup can never break the screens. A record is kept only when it is an object whose `id` and `updatedAt` are strings, and: a list or area also has a string `name`; a task also has strings `listId` and `title`; a plan also has strings `name`, `start` and `end`. Other records are left out. Fields of a kept record that are missing or of the wrong type get their defaults, exactly as in the Shape: a task's `done` and `important` false; `myDay`, `due`, `remind`, `focusId` and `completedAt` null; `repeat` `'none'` (unless one of the six repeats); `notes` `''`; `priority` `''` (unless high, medium or low); `createdAt` its `updatedAt`; `steps` only the entries that are objects with string `id` and `title`, each `done` true only when it was true. A list's `areaId` is null unless a string; a plan's `goal` is `''` unless a string and `finished` is true only when it was true. `deleted` is kept only when it is a boolean.
 - **parse-json-bad**: text that is not JSON, or JSON of another shape, throws `PlannerError('This file is not a Planner backup.')` (from `lists.ts`).
 - **merge**: `mergeData` merges `lists`, `tasks`, `areas` and `plans` each with `mergeRecords(mine.x, theirs.x)`, keeps `mine.settings`, and has `version: 1`.
 - **csv-header**: `CSV_HEADER` is `['Title', 'List', 'Done', 'Due', 'Important', 'My Day', 'Repeat', 'Notes', 'Steps', 'Priority', 'Focus plan', 'Created', 'Completed']`.
 - **csv-rows**: `exportCsv` is `toCsv(CSV_HEADER, rows)` with one row per live task (not `deleted: true`) whose list is live, in order: the title; the list's name; `'yes'` or `'no'`; the due date or `''`; `'yes'` or `'no'`; the My Day date or `''`; the repeat, or `''` for `'none'`; the notes; the steps, each written `[x] ` (done) or `[ ] ` (not done) before its title, joined with `'; '`; the priority; the Focus plan's name or `''`; `createdAt`; `completedAt` or `''`.
+
+## Shape
+```ts
+type Raw = Record<string, unknown>
+const isRaw = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v)
+const text = (v: unknown, otherwise: string): string => (typeof v === 'string' ? v : otherwise)
+const textOrNull = (v: unknown): string | null => (typeof v === 'string' ? v : null)
+const has = (v: unknown, keys: string[]): v is Raw => isRaw(v) && ['id', 'updatedAt', ...keys].every((k) => typeof v[k] === 'string')
+const REPEATS: Repeat[] = ['none', 'daily', 'weekdays', 'weekly', 'monthly', 'yearly']
+const PRIORITIES: Priority[] = ['', 'high', 'medium', 'low']
+
+function base(r: Raw): Rec {
+  const rec: Rec = { id: r.id as string, updatedAt: r.updatedAt as string }
+  if (typeof r.deleted === 'boolean') rec.deleted = r.deleted
+  return rec
+}
+function cleanStep(s: unknown): Step[] {
+  return isRaw(s) && typeof s.id === 'string' && typeof s.title === 'string' ? [{ id: s.id, title: s.title, done: s.done === true }] : []
+}
+function cleanTask(r: Raw): Task {
+  return {
+    ...base(r), listId: r.listId as string, title: r.title as string,
+    done: r.done === true, important: r.important === true,
+    myDay: textOrNull(r.myDay), due: textOrNull(r.due), remind: textOrNull(r.remind),
+    repeat: REPEATS.find((x) => x === r.repeat) ?? 'none', notes: text(r.notes, ''),
+    steps: Array.isArray(r.steps) ? r.steps.flatMap(cleanStep) : [],
+    priority: PRIORITIES.find((x) => x === r.priority) ?? '', focusId: textOrNull(r.focusId),
+    createdAt: text(r.createdAt, r.updatedAt as string), completedAt: textOrNull(r.completedAt),
+  }
+}
+// cleanList, cleanArea and cleanPlan follow the same pattern.
+// In parseJson, after the top-level checks:
+//   lists: parsed.lists.filter((r) => has(r, ['name'])).map(cleanList)
+//   tasks: parsed.tasks.filter((r) => has(r, ['listId', 'title'])).map(cleanTask)
+//   areas: parsed.areas.filter((r) => has(r, ['name'])).map(cleanArea)
+//   plans: parsed.plans.filter((r) => has(r, ['name', 'start', 'end'])).map(cleanPlan)
+```
 
 ## Out of scope
 Reading CSV (the paste-in import does that), other file types.

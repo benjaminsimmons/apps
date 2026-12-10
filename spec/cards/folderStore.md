@@ -36,7 +36,7 @@ export function canPickFolder(win: object): boolean
 ## Rules
 - **folder-kind**: `kind` is `'folder'` and `label` is `'Folder: '` followed by the folder's name. Example: a folder named `Planner data` gives `'Folder: Planner data'`.
 - **folder-read**: `read(name)` calls `folder.getFileHandle(name)` with no options, then `getFile()`, then `text()`, and resolves to that text.
-- **folder-read-missing**: when `getFileHandle` rejects (the file does not exist), `read` resolves to `null` instead of rejecting.
+- **folder-read-missing**: when `getFileHandle` rejects with an error whose `name` is `'NotFoundError'` (browsers throw a `DOMException` with that name and a sentence as its message), `read` resolves to `null`. Check `err instanceof Error && err.name === 'NotFoundError'`, never the message. Any other error is thrown again.
 - **folder-write**: `write(name, text)` calls `folder.getFileHandle(name, { create: true })`, then `createWritable()`, then `write(text)`, then `close()`, in that order.
 - **can-pick-folder**: `canPickFolder(win)` is true only when `win` has a property named `showDirectoryPicker` (use `'showDirectoryPicker' in win`).
 

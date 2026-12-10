@@ -15,6 +15,31 @@ describe('planner transfer', () => {
     const odd = { ...d, settings: {} }
     expect(parseJson(JSON.stringify(odd)).settings.extras).toBe(false)
   })
+  it('parse-json-records', () => {
+    const d = sampleData([sampleTask('a', 'tasks', { steps: [{ id: 's1', title: 'Step one', done: true }] })])
+    const raw = JSON.parse(exportJson(d))
+    const when = '2027-01-01T00:00:00.000Z'
+    raw.tasks.push(
+      { id: 'x', listId: 'tasks', title: 'Hand typed', updatedAt: when, repeat: 'hourly', steps: [{ id: 's', title: 'Step' }, 'bad', null] },
+      { id: 7, listId: 'tasks', title: 'Number id', updatedAt: when },
+      { id: 'y', title: 'No list', updatedAt: when },
+      'junk', null,
+    )
+    raw.lists.push({ id: 'l2', updatedAt: when })
+    raw.areas.push({ id: 'ar', name: 'Home', updatedAt: when, deleted: true }, { name: 'No id' })
+    raw.plans.push({ id: 'p', name: 'Tax time', start: '2027-03-01', end: '2027-03-14', updatedAt: when }, { id: 'q', name: 'No dates', updatedAt: when })
+    const out = parseJson(JSON.stringify(raw))
+    expect(out.tasks.map((t) => t.id)).toEqual(['a', 'x'])
+    expect(out.tasks[0]).toEqual(d.tasks[0])
+    expect(out.tasks[1]).toEqual({
+      id: 'x', listId: 'tasks', title: 'Hand typed', updatedAt: when, done: false, important: false, myDay: null, due: null,
+      remind: null, repeat: 'none', notes: '', steps: [{ id: 's', title: 'Step', done: false }], priority: '', focusId: null,
+      createdAt: when, completedAt: null,
+    })
+    expect(out.lists).toEqual(d.lists)
+    expect(out.areas).toEqual([{ id: 'ar', name: 'Home', updatedAt: when, deleted: true }])
+    expect(out.plans).toEqual([{ id: 'p', name: 'Tax time', goal: '', start: '2027-03-01', end: '2027-03-14', finished: false, updatedAt: when }])
+  })
   it('parse-json-bad', () => {
     for (const bad of ['not json', '[]', '{"version":2,"lists":[],"tasks":[],"areas":[],"plans":[],"settings":{}}', '{"version":1,"lists":[]}', 'null'])
       expect(() => parseJson(bad)).toThrow(new PlannerError('This file is not a Planner backup.'))

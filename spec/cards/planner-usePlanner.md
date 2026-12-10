@@ -38,7 +38,8 @@ export function usePlanner(store: TextStore, clock?: () => Date): PlannerApi
 - **load-failed**: when loading rejects, `loaded` becomes true, `message` is `LOAD_FAILED`, and `data` stays empty.
 - **today**: `today` is `todayString(clock())`.
 - **run-ok**: `run(change)` calls `change(current data, clock())`, makes the result the new `data`, clears `message`, sets `saveState` to `'saving'`, calls `saveData(store, result)`, returns true, and sets `saveState` to `'saved'` when saving resolves, or `'failed'` when it rejects.
-- **run-error**: when `change` throws a `PlannerError` (from `lists.ts`), `run` returns false, `message` becomes the error's message, and `data` is unchanged. Other errors are thrown again.
+- **run-error**: when `change` throws a `PlannerError` (from `lists.ts`), `run` returns false, `message` becomes the error's message, and `data` is unchanged. Other errors are thrown again. Test it with `e instanceof PlannerError` only: the production build renames classes, so `constructor.name` or `e.name` checks fail there.
+- **save-order**: saves run one at a time, in order: a save starts only after the one before it has finished, and each save writes `latest.current` (the newest data) at the moment it starts, exactly as in the Shape. So two quick changes never write at the same time, and the file ends with both.
 - **clear-message**: `clearMessage()` sets `message` to `''`.
 - **store-switch**: when `store` changes after the first load, it loads from the new store, sets `data` to `mergeData(current data, loaded data)` and saves that to the new store, so nothing is lost when switching.
 - **default-clock**: `clock` defaults to `systemClock`, which returns `new Date()`. The default must be the module-level `systemClock` function itself (never a new arrow function on each render), so the effect does not run again on every render.
@@ -53,9 +54,13 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
   const latest = useRef<PlannerData>(data)   // the current data, read only inside callbacks
   const hasLoaded = useRef(false)             // read and written only inside callbacks
 
-  const save = useCallback((next: PlannerData) => {
+  const queue = useRef<Promise<void>>(Promise.resolve())   // the save in progress, if any
+
+  const save = useCallback(() => {
     setSaveState('saving')
-    saveData(store, next).then(() => setSaveState('saved'), () => setSaveState('failed'))
+    queue.current = queue.current
+      .then(() => saveData(store, latest.current))
+      .then(() => setSaveState('saved'), () => setSaveState('failed'))
   }, [store])
 
   useEffect(() => {
@@ -69,7 +74,7 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
         latest.current = next
         setData(next)
         setLoaded(true)
-        if (!first) save(next)
+        if (!first) save()
       },
       () => {
         if (cancelled) return
@@ -92,7 +97,7 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
     latest.current = next
     setData(next)
     setMessage('')
-    save(next)
+    save()
     return true
   }, [clock, save])
 

@@ -24,7 +24,7 @@ export function saveData(store: TextStore, data: PlannerData): Promise<PlannerDa
 - **load**: otherwise it resolves to `parseJson` of the text; when that throws, `loadData` rejects with the same error.
 - **save-new**: when there is no file yet, `saveData` writes `exportJson(data)` to `DATA_FILE` and resolves to `data`.
 - **save-merge**: when there is a file that `parseJson` can read, it writes `exportJson(mergeData(data, stored))` and resolves to the merged data.
-- **save-unreadable**: when the file cannot be read as a backup, it writes `exportJson(data)` over it and resolves to `data`.
+- **save-unreadable**: when the file cannot be read as a backup, `saveData` rejects with `PlannerError(SAVE_BLOCKED)` and writes nothing, so a damaged or newer file is never overwritten. `export const SAVE_BLOCKED = 'Your saved tasks could not be read, so Planner has not saved over them. Download a backup from Import and export, then ask for help.'`
 
 ## Out of scope
 Choosing the storage, retrying, locking.
