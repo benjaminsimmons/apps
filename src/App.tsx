@@ -12,16 +12,23 @@ import { TripApp } from './trip/TripApp.tsx'
 import { Launcher } from './home/Launcher.tsx'
 import { PrivacyPage } from './home/PrivacyPage.tsx'
 
+/** The developer's own key from `.env.local`, on the local dev server only; `''` in a production build. */
+export function devGeminiKey(): string {
+  if (!import.meta.env.DEV) return ''
+  const key: unknown = import.meta.env.VITE_GEMINI_TEST_KEY
+  return typeof key === 'string' ? key.trim() : ''
+}
+
+/** Leaving the page for Google's sign-in. An object, so tests can replace `to`. */
+export const nav: { to(url: string): void } = { to: (url) => window.location.assign(url) }
+
 /** 'apps:gemini-key' in the main version, 'apps-test:gemini-key' in the test version. */
 export const GEMINI_KEY = EDITION.prefix + 'gemini-key'
+
 /** The Google sign-in client for Google Drive (the Google Cloud project "Apps"). Public by design, not a secret. */
 export const GOOGLE_CLIENT_ID = '840422606157-jgehf3berpq98g851bgmlinvfja8jieh.apps.googleusercontent.com'
 export const DRIVE_RECONNECT = 'Your Google Drive sign-in has run out. Sign in again to keep saving there.'
 export const DRIVE_SIGN_IN_FAILED = 'Google Drive sign-in did not finish, so your data stays where it was.'
-/** Leaving the page for Google's sign-in. An object, so tests can replace `to`. */
-export const nav: { to(url: string): void } = { to: (url) => window.location.assign(url) }
-
-const fetchFn: FetchLike = (url, init) => window.fetch(url, init)
 
 interface PickerWindow { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }
 
@@ -43,6 +50,8 @@ function subscribe(onChange: () => void): () => void {
 function readHash(): string {
   return window.location.hash
 }
+
+const fetchFn: FetchLike = (url, init) => window.fetch(url, init)
 
 export function App(): JSX.Element {
   const [reply] = useState(takeSignInReply)
@@ -71,7 +80,7 @@ export function App(): JSX.Element {
     }
   }
   const [store, setStore] = useState<TextStore>(() => (driveChosen() ? driveFor() : browserStore(window.localStorage, EDITION.prefix)))
-  const [geminiKey, setGeminiKey] = useState(() => window.localStorage.getItem(GEMINI_KEY) ?? '')
+  const [geminiKey, setGeminiKey] = useState(() => window.localStorage.getItem(GEMINI_KEY) ?? devGeminiKey())
   const [notice, setNotice] = useState(reply?.kind === 'failed' ? DRIVE_SIGN_IN_FAILED : '')
   const leaveDrive = () => { window.localStorage.removeItem(EDITION.prefix + STORAGE_ITEM); setReconnect(false) }
 
