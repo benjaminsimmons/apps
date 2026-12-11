@@ -1,0 +1,55 @@
+# menu MenuTopBar.tsx
+
+**File:** `src/menu/MenuTopBar.tsx`
+**Tests:** `tests/menu-MenuTopBar.test.tsx`
+**Depends on:** `src/shared/Icon.tsx`, `src/menu/useMenu.ts`
+
+## Purpose
+The bar across the top of the Menu planner: the menu button (on a phone), the app's name, whether changes are
+saved, and the way back to all apps. It is the Trip planner's bar with the Menu planner's name.
+
+## Interface
+```ts
+import type { JSX } from 'react'
+import type { SaveState } from './useMenu.ts'
+
+export interface MenuTopBarProps {
+  menuOpen: boolean
+  onMenu: () => void
+  saveState: SaveState
+}
+
+export function MenuTopBar(props: MenuTopBarProps): JSX.Element
+```
+
+## Rules
+- **bar**: everything is inside `<header className="topbar">`, in the order of the rules below, exactly as in the Shape.
+- **menu-button**: first a `<button type="button" className="menu-button">` with `aria-controls="menu-nav"`, `aria-expanded` equal to `menuOpen`, and `aria-label` `Open menu` when closed or `Close menu` when open, showing `<Icon name="menu" />`, or `<Icon name="close" />` when open. Clicking it calls `onMenu()`.
+- **brand**: then `<a className="brand" href="#/menu">` reading `Menu planner`.
+- **save-state**: then `<span className="save-state">` reading `Saved`, `Saving…` or `Not saved` for `'saved'`, `'saving'` and `'failed'`.
+- **all-apps**: last `<a className="all-apps" href="#/" aria-label="All apps">` showing `<Icon name="apps" />`.
+
+## Shape
+```tsx
+import type { JSX } from 'react'
+import { Icon } from '../shared/Icon.tsx'
+import type { SaveState } from './useMenu.ts'
+
+export function MenuTopBar(props: MenuTopBarProps): JSX.Element {
+  const saved = props.saveState === 'saved' ? 'Saved' : props.saveState === 'saving' ? 'Saving…' : 'Not saved'
+  return (
+    <header className="topbar">
+      <button type="button" className="menu-button" aria-controls="menu-nav" aria-expanded={props.menuOpen}
+        aria-label={props.menuOpen ? 'Close menu' : 'Open menu'} onClick={props.onMenu}>
+        <Icon name={props.menuOpen ? 'close' : 'menu'} />
+      </button>
+      <a className="brand" href="#/menu">Menu planner</a>
+      <span className="save-state">{saved}</span>
+      <a className="all-apps" href="#/" aria-label="All apps"><Icon name="apps" /></a>
+    </header>
+  )
+}
+```
+
+## Out of scope
+Opening the menu (the page keeps that state).
