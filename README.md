@@ -58,5 +58,7 @@ and the "Secrets check" workflow fails any pull request that does; `npm run secr
 every file by hand. The scanner is `scripts/check_secrets.py`, with its tests beside it. It
 names the file, line and kind of secret, never the secret itself.
 
-Your own keys for local testing go in `.env.local`, which git ignores (`*.local`). The scanner
+Your own keys for local testing go in `.env.local`, which git ignores (`*.local`). `GEMINI_TEST_KEY=` there fills in
+the Gemini key on `npm run dev` only: `vite.config.ts` passes it to the dev server, never to a
+build or the tests. Never give it a `VITE_` name: Vite copies every `VITE_` value into the built site. The scanner
 refuses any `.env` file except `.env.example`.
