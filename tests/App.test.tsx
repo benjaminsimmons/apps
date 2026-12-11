@@ -140,6 +140,18 @@ describe('App', () => {
     expect(window.localStorage.getItem('apps:' + STORAGE_ITEM)).toBeNull()
     vi.unstubAllGlobals()
   })
+  it('drive-first-move', async () => {
+    const asked = fakeDrive()
+    const kept = JSON.stringify({ version: 1, trips: [], items: [] })
+    window.localStorage.setItem('apps:trip.json', kept)
+    window.localStorage.setItem('apps:' + STORAGE_ITEM, 'drive')
+    saveSignIn(window.localStorage, 'apps:', 'kept-token', Date.now() + 3_000_000)
+    render(<App />)
+    await goTo('#/trip')
+    await waitFor(() => expect(asked.some((a) => a.url.includes('upload') || a.url.endsWith('/files'))).toBe(true))
+    expect(window.localStorage.getItem('apps:trip.json')).toBe(kept)
+    vi.unstubAllGlobals()
+  })
   it('reconnect', async () => {
     const asked = fakeDrive()
     const to = vi.spyOn(nav, 'to').mockImplementation(() => undefined)

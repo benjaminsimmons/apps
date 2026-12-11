@@ -35,7 +35,8 @@ export function App(): JSX.Element
 - **drive-shown**: `PlannerApp` and `TripApp` get `onUseDrive`, so each Settings page shows `Use Google Drive`.
 - **sign-in-reply**: the first hook in `App` is `useState(takeSignInReply)`, before the address is read. `takeSignInReply` (module level) calls `readSignInReply(window.location.hash, Date.now())`. When it is `'signed-in'` it calls `saveSignIn(window.localStorage, EDITION.prefix, token, expiresAt)` and sets `EDITION.prefix + STORAGE_ITEM` to `'drive'`. For any reply it then calls `window.history.replaceState(null, '', window.location.pathname + window.location.search + reply.state)`, so the address goes back to the page the user was on and the token never stays in the address. It returns the reply, or null.
 - **sign-in-failed**: after a `'failed'` reply the notice starts as `DRIVE_SIGN_IN_FAILED`, and the storage choice is unchanged.
-- **drive-store**: `driveFor()` is `namedStore(driveStore(fetchFn, getToken), EDITION.test ? 'test-' : '')`, so the test version keeps its own files in Drive (`test-trip.json`) apart from the main version's (`trip.json`). `getToken` gives `savedToken(window.localStorage, EDITION.prefix, Date.now())` when it is not `''`; otherwise it shows the reconnect notice and rejects with `new Error(DRIVE_RECONNECT)`.
+- **drive-store**: `driveFor()` is `namedStore(driveStore(fetchFn, getToken), EDITION.test ? 'test-' : '')`, so the test version keeps its own files in Drive (`test-trip.json`) apart from the main version's (`trip.json`).
+- **drive-first-move**: the Drive store's `read(name)` falls back to this browser's copy when Drive has no such file: when the Drive read gives `null`, it reads `browserStore(window.localStorage, EDITION.prefix).read(name)`, and if that is not `null` it writes that text to Drive under the same name before returning it. So the first sign-in copies what was kept in this browser into Drive. When Drive has the file, Drive's copy is used and the browser copy is left alone. `getToken` gives `savedToken(window.localStorage, EDITION.prefix, Date.now())` when it is not `''`; otherwise it shows the reconnect notice and rejects with `new Error(DRIVE_RECONNECT)`.
 - **reconnect**: while the reconnect notice is on (from the start when Drive is the chosen storage and `savedToken(...)` is `''`, or once `getToken` finds no token), the page shows `<div role="alert" className="notice">` with `<p>` reading `DRIVE_RECONNECT` and `<button type="button">Reconnect Google Drive</button>` that calls `onUseDrive`.
 - **notice**: any other notice shows in a `<div role="status" className="notice">` holding a `<p>` with the text and a `<button type="button">Dismiss</button>` that clears it.
 - **test-banner**: in the test version, every page starts with `<p className="edition-banner">` reading `Test version. What you save here is kept apart from the main version.`, placed before the page in a fragment, exactly as in the Shape; the main version shows nothing extra.
@@ -88,12 +89,25 @@ export function App(): JSX.Element {
   const route = useMemo(() => parseHash(hash), [hash])
   const driveChosen = () => window.localStorage.getItem(EDITION.prefix + STORAGE_ITEM) === 'drive'
   const [reconnect, setReconnect] = useState(() => driveChosen() && savedToken(window.localStorage, EDITION.prefix, Date.now()) === '')
-  const driveFor = (): TextStore => namedStore(driveStore(fetchFn, () => {
-    const token = savedToken(window.localStorage, EDITION.prefix, Date.now())
-    if (token !== '') return Promise.resolve(token)
-    setReconnect(true)
-    return Promise.reject(new Error(DRIVE_RECONNECT))
-  }), EDITION.test ? 'test-' : '')
+  const driveFor = (): TextStore => {
+    const drive = namedStore(driveStore(fetchFn, () => {
+      const token = savedToken(window.localStorage, EDITION.prefix, Date.now())
+      if (token !== '') return Promise.resolve(token)
+      setReconnect(true)
+      return Promise.reject(new Error(DRIVE_RECONNECT))
+    }), EDITION.test ? 'test-' : '')
+    const local = browserStore(window.localStorage, EDITION.prefix)
+    return {
+      ...drive,
+      async read(name) {
+        const text = await drive.read(name)
+        if (text !== null) return text
+        const kept = await local.read(name)
+        if (kept !== null) await drive.write(name, kept)
+        return kept
+      },
+    }
+  }
   const [store, setStore] = useState<TextStore>(() => (driveChosen() ? driveFor() : browserStore(window.localStorage, EDITION.prefix)))
   const [geminiKey, setGeminiKey] = useState(() => window.localStorage.getItem(GEMINI_KEY) ?? '')
   const [notice, setNotice] = useState(reply?.kind === 'failed' ? DRIVE_SIGN_IN_FAILED : '')
