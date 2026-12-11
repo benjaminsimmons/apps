@@ -2,12 +2,12 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { CLAUDE_PROMPT, TripTransferView, type TripTransferViewProps } from '../src/trip/TripTransferView.tsx'
+import { CLAUDE_PROMPT, IMPORT_EMPTY, TripTransferView, type TripTransferViewProps } from '../src/trip/TripTransferView.tsx'
 import { IMPORT_EXAMPLE } from '../src/trip/importFile.ts'
 import { claudeUrl } from '../src/shared/askClaude.ts'
 
 const props = (extra: Partial<TripTransferViewProps> = {}): TripTransferViewProps => ({
-  onExport: vi.fn(), onRestore: vi.fn(() => 2), onImport: vi.fn(() => ({ tripId: 'x', count: 3 })), ...extra,
+  onExport: vi.fn(), onRestore: vi.fn(() => 2), onImport: vi.fn(() => ({ tripId: 'x', count: 3 })), message: '', ...extra,
 })
 const status = () => screen.getByRole('status').textContent
 const pick = async (name = 'trip-backup.json', text = '{"version":1}') => {
@@ -74,6 +74,50 @@ describe('TripTransferView', () => {
     await userEvent.paste('junk')
     await userEvent.click(screen.getByRole('button', { name: 'Import trip' }))
     expect(box.value).toBe('junk')
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+  it('import-empty', async () => {
+    const p = props()
+    render(<TripTransferView {...p} />)
+    await userEvent.click(screen.getByLabelText('Paste to import'))
+    await userEvent.paste('   ')
+    await userEvent.click(screen.getByRole('button', { name: 'Import trip' }))
+    expect(p.onImport).not.toHaveBeenCalled()
+    const alert = screen.getByRole('alert')
+    expect(alert.textContent).toBe(IMPORT_EMPTY)
+    expect(alert.className).toBe('message')
+  })
+  it('failed', async () => {
+    const p = props({ onImport: vi.fn(() => null) })
+    const { rerender } = render(<TripTransferView {...p} />)
+    await userEvent.click(screen.getByLabelText('Paste to import'))
+    await userEvent.paste('junk')
+    await userEvent.click(screen.getByRole('button', { name: 'Import trip' }))
+    expect(screen.queryByRole('alert')).toBeNull()
+    rerender(<TripTransferView {...p} message="This is not a trip." />)
+    const alert = screen.getByRole('alert')
+    expect(alert.textContent).toBe('This is not a trip.')
+    expect(alert.className).toBe('message')
+    expect(screen.getByRole('button', { name: 'Import trip' }).nextElementSibling).toBe(alert)
+    rerender(<TripTransferView {...p} message="" />)
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+  it('result-here', async () => {
+    const writeText = vi.fn(async () => undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    render(<TripTransferView {...props()} />)
+    const h1 = screen.getByRole('heading', { level: 1 })
+    await userEvent.click(screen.getByLabelText('Paste to import'))
+    await userEvent.paste('{}')
+    await userEvent.click(screen.getByRole('button', { name: 'Import trip' }))
+    expect(screen.getByRole('button', { name: 'Import trip' }).nextElementSibling).toBe(screen.getByRole('status'))
+    expect(h1.nextElementSibling?.getAttribute('role')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Copy prompt for Claude' }))
+    await waitFor(() => expect(status()).toBe('Prompt copied. Paste it into Claude.'))
+    expect(screen.getByRole('link', { name: 'Open Claude' }).nextElementSibling).toBe(screen.getByRole('status'))
+    await pick()
+    await userEvent.click(await screen.findByRole('button', { name: 'Restore backup' }))
+    expect(screen.getByLabelText('Choose a backup file').nextElementSibling).toBe(screen.getByRole('status'))
   })
   it('format', () => {
     const { container } = render(<TripTransferView {...props()} />)

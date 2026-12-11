@@ -205,9 +205,29 @@ test('a trip written in the import format comes in with its bookings', async ({ 
   await page.getByLabel('Paste to import').fill(JSON.stringify(file))
   await page.getByRole('button', { name: 'Import trip' }).click()
   await expect(page.getByRole('status')).toHaveText('Trip imported with 1 booking.')
+  await expect(page.getByRole('status')).toBeInViewport()
   await menu(page).getByRole('link', { name: /Edinburgh/ }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Edinburgh' })).toBeVisible()
   await expect(page.getByRole('button', { name: /Train to Edinburgh/ }).locator('.time')).toHaveText('10:00')
+})
+
+test('on a phone, the import result shows under the button, including errors', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await openTrip(page, 'transfer')
+  const button = page.getByRole('button', { name: 'Import trip' })
+  await button.click()
+  await expect(page.getByRole('alert')).toHaveText('Paste a trip into the box first.')
+  await expect(page.getByRole('alert')).toBeInViewport()
+  await page.getByLabel('Paste to import').fill('not a trip')
+  await button.click()
+  await expect(page.getByRole('alert')).toHaveText('This is not a trip to import. Check it follows the import format below.')
+  await expect(page.getByRole('alert')).toBeInViewport()
+  const file = { trip: { name: 'Cardiff', start: inDays(60), end: inDays(61) }, bookings: [{ type: 'stay', title: 'Hotel', date: inDays(60), booked: true }] }
+  await page.getByLabel('Paste to import').fill(JSON.stringify(file))
+  await button.click()
+  await expect(page.getByRole('status')).toHaveText('Trip imported with 1 booking.')
+  await expect(page.getByRole('status')).toBeInViewport()
+  await expect(page.getByRole('alert')).toHaveCount(0)
 })
 
 test('the guide and how-it-works pages render', async ({ page }) => {
