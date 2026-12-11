@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { App, DRIVE_RECONNECT, DRIVE_SIGN_IN_FAILED, GEMINI_KEY, GOOGLE_CLIENT_ID, nav } from '../src/App.tsx'
+import { App, devGeminiKey, DRIVE_RECONNECT, DRIVE_SIGN_IN_FAILED, GEMINI_KEY, GOOGLE_CLIENT_ID, nav } from '../src/App.tsx'
 import { GOOGLE_SIGN_IN, SIGN_IN_ITEM, STORAGE_ITEM, saveSignIn } from '../src/shared/driveSignIn.ts'
 
 // A made-up Google Drive: it lists files by name and records which token and names were asked for. No real Google calls.
@@ -179,6 +179,23 @@ describe('App', () => {
     expect(window.localStorage.getItem(GEMINI_KEY)).toBe('made-up-key')
     await userEvent.click(screen.getByRole('button', { name: 'Remove key' }))
     expect(window.localStorage.getItem(GEMINI_KEY)).toBeNull()
+  })
+  it('dev-key', async () => {
+    vi.stubEnv('VITE_GEMINI_TEST_KEY', 'made-up-dev-key')
+    try {
+      expect(devGeminiKey()).toBe('made-up-dev-key')
+      render(<App />)
+      await goTo('#/planner/settings')
+      await waitFor(() => expect(screen.getByText('A key is saved in this browser.')).toBeTruthy())
+      expect(window.localStorage.getItem(GEMINI_KEY)).toBeNull()
+      vi.stubEnv('DEV', false)
+      expect(devGeminiKey()).toBe('')
+      vi.stubEnv('DEV', true)
+      vi.stubEnv('VITE_GEMINI_TEST_KEY', '')
+      expect(devGeminiKey()).toBe('')
+    } finally {
+      vi.unstubAllEnvs()
+    }
   })
   it('props', async () => {
     render(<App />)

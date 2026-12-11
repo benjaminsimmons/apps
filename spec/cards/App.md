@@ -22,6 +22,8 @@ export const DRIVE_SIGN_IN_FAILED = 'Google Drive sign-in did not finish, so you
 /** Leaving the page for Google's sign-in. An object, so tests can replace `to`. */
 export const nav: { to(url: string): void } = { to: (url) => window.location.assign(url) }
 
+/** The developer's own key from `.env.local`, on the local dev server only; `''` in a production build. */
+export function devGeminiKey(): string
 export function App(): JSX.Element
 ```
 
@@ -56,12 +58,20 @@ export function App(): JSX.Element
   `import { Launcher } from './home/Launcher.tsx'`,
   `import { PrivacyPage } from './home/PrivacyPage.tsx'`.
   The one window shape is exactly `interface PickerWindow { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }`.
-- **gemini-key**: the key starts as `window.localStorage.getItem(GEMINI_KEY) ?? ''`. `onGeminiKey(key)` stores it under `GEMINI_KEY`, or removes that item when `key` is `''`, and updates the state.
+- **gemini-key**: the key starts as `window.localStorage.getItem(GEMINI_KEY) ?? devGeminiKey()`. `onGeminiKey(key)` stores it under `GEMINI_KEY`, or removes that item when `key` is `''`, and updates the state.
+- **dev-key**: `devGeminiKey()` (module level, exported) returns `import.meta.env.VITE_GEMINI_TEST_KEY` when `import.meta.env.DEV` is true and that value is a non-empty string, otherwise `''`. It lets a developer's own key in the git-ignored `.env.local` fill in the key on the local dev server only. It is never written to `localStorage`, and in a production build (`DEV` false) it is always `''`.
 - **props**: `PlannerApp` also gets `appUrl` `window.location.origin + window.location.pathname`, `go` that sets `window.location.hash`, and `fetchFn`, the module-level function in the Shape.
 
 ## Shape
 ```tsx
 interface PickerWindow { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }
+
+/** The developer's own key from `.env.local`, on the local dev server only. */
+export function devGeminiKey(): string {
+  if (!import.meta.env.DEV) return ''
+  const key: unknown = import.meta.env.VITE_GEMINI_TEST_KEY
+  return typeof key === 'string' ? key.trim() : ''
+}
 
 function takeSignInReply(): SignInReply | null {
   const reply = readSignInReply(window.location.hash, Date.now())
@@ -109,7 +119,7 @@ export function App(): JSX.Element {
     }
   }
   const [store, setStore] = useState<TextStore>(() => (driveChosen() ? driveFor() : browserStore(window.localStorage, EDITION.prefix)))
-  const [geminiKey, setGeminiKey] = useState(() => window.localStorage.getItem(GEMINI_KEY) ?? '')
+  const [geminiKey, setGeminiKey] = useState(() => window.localStorage.getItem(GEMINI_KEY) ?? devGeminiKey())
   const [notice, setNotice] = useState(reply?.kind === 'failed' ? DRIVE_SIGN_IN_FAILED : '')
   const leaveDrive = () => { window.localStorage.removeItem(EDITION.prefix + STORAGE_ITEM); setReconnect(false) }
 
