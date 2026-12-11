@@ -221,15 +221,6 @@
   .detail-form {
     @apply mt-4 flex flex-col gap-3;
   }
-  .message {
-    @apply mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300;
-  }
-  .notice {
-    @apply fixed inset-x-4 bottom-4 z-50 m-0 flex items-start gap-3 rounded-lg border border-gray-200 bg-white p-3 shadow-xl md:left-auto md:w-96 dark:border-gray-800 dark:bg-gray-900;
-  }
-  .notice p {
-    @apply m-0 flex-1 text-sm;
-  }
   button.secondary {
     @apply bg-gray-100 text-gray-900 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700;
   }
@@ -260,15 +251,6 @@
   .list-delete p {
     @apply m-0 w-full text-sm text-red-700 dark:text-red-300;
   }
-  .app-cards {
-    @apply m-0 grid list-none gap-4 p-0 md:grid-cols-2;
-  }
-  .app-cards li {
-    @apply rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900;
-  }
-  .app-cards h2 {
-    @apply mt-0;
-  }
   .steps ul {
     @apply m-0 list-none p-0;
   }
@@ -295,6 +277,27 @@
   }
   .todo-items label.done {
     @apply text-gray-600 line-through dark:text-gray-400;
+  }
+  .edition-banner {
+    @apply m-0 bg-amber-100 px-3 py-1 text-center text-sm font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100;
+  }
+  .message {
+    @apply mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300;
+  }
+  .notice {
+    @apply fixed inset-x-4 bottom-4 z-50 m-0 flex items-start gap-3 rounded-lg border border-gray-200 bg-white p-3 shadow-xl md:left-auto md:w-96 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .notice p {
+    @apply m-0 flex-1 text-sm;
+  }
+  .app-cards {
+    @apply m-0 grid list-none gap-4 p-0 md:grid-cols-2;
+  }
+  .app-cards li {
+    @apply rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .app-cards h2 {
+    @apply mt-0;
   }
   .trip-head {
     @apply flex flex-wrap items-center gap-3;
