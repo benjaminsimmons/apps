@@ -25,6 +25,16 @@ Open the apps' web address, pick an app, and start. Each app has a user guide an
 These apps are provided as they are, with no warranty. Keep your own backups with the
 Export button in each app. See [LICENSE](LICENSE).
 
+## Where it is published
+
+- **Main version:** https://benjaminsimmons.github.io/apps/ (the `main` branch).
+- **Test version:** https://benjaminsimmons.github.io/apps/test/ (the `integration` branch). It says
+  "Test version" at the top, and saves under its own name in the browser, so trying it never
+  changes what the main version has saved.
+
+New work is merged into `integration` first and tried on the test version. A pull request from
+`integration` into `main` publishes it to the main version. `.github/workflows/pages.yml` builds both.
+
 ## For developers
 
 React, TypeScript and Vite; tests with Vitest and Playwright.

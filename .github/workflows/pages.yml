@@ -1,0 +1,70 @@
+# Publishes both versions of the apps to GitHub Pages on every push to main or integration:
+#   main        -> https://benjaminsimmons.github.io/apps/       (the main version)
+#   integration -> https://benjaminsimmons.github.io/apps/test/  (the test version, own saved data)
+# Each branch is checked (types, lint, unit tests) before it is built. The browser tests and
+# Lighthouse run on the developer's machine, since they need a local server.
+name: Publish to GitHub Pages
+
+on:
+  push:
+    branches: [main, integration]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the main version
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+      - name: Check out the test version
+        uses: actions/checkout@v4
+        with:
+          ref: integration
+          path: integration
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check and build the main version
+        working-directory: main
+        run: |
+          npm ci
+          npm run typecheck
+          npm run lint
+          npm test
+          npm run icons
+          npx vite build --outDir ../site --emptyOutDir
+      - name: Check and build the test version
+        working-directory: integration
+        run: |
+          npm ci
+          npm run typecheck
+          npm run lint
+          npm test
+          npm run icons
+          VITE_EDITION=test npx vite build --outDir ../site/test --emptyOutDir
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

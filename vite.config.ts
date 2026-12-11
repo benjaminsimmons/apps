@@ -32,6 +32,9 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
         navigateFallback: 'index.html',
+        // The test version lives under /test/ on the same site and has its own service worker:
+        // the main version's must not answer for it.
+        navigateFallbackDenylist: process.env.VITE_EDITION === 'test' ? [] : [/\/test\//],
       },
     }),
   ],
