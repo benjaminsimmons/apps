@@ -8,16 +8,16 @@ import { GOOGLE_SIGN_IN, SIGN_IN_ITEM, STORAGE_ITEM, saveSignIn } from '../src/s
 // A made-up Google Drive: it lists files by name and records which token and names were asked for. No real Google calls.
 function fakeDrive(files: Record<string, string> = {}) {
   const asked: { url: string; auth: string }[] = []
-  const fetchFake = vi.fn(async (url: string, init?: { headers?: Record<string, string> }) => {
+  const fetchFake = vi.fn(async (url: string, init?: { headers?: Record<string, string> }): Promise<{ ok: boolean; status: number; json(): Promise<unknown>; text(): Promise<string> }> => {
     asked.push({ url, auth: init?.headers?.Authorization ?? '' })
     const name = /name%3D'([^']+)'|name='([^']+)'/.exec(decodeURIComponent(url))
     const wanted = name ? (name[1] ?? name[2]) : ''
     if (url.includes('?q=')) {
       const found = wanted in files ? [{ id: 'id-' + wanted }] : []
-      return { ok: true, status: 200, json: async () => ({ files: found }), text: async () => '' }
+      return { ok: true, status: 200, json: async (): Promise<unknown> => ({ files: found }), text: async (): Promise<string> => '' }
     }
     const id = /files\/id-([^?]+)\?alt=media/.exec(url)
-    return { ok: true, status: 200, json: async () => ({ id: 'new-id' }), text: async () => (id ? files[id[1]] ?? '' : '') }
+    return { ok: true, status: 200, json: async (): Promise<unknown> => ({ id: 'new-id' }), text: async (): Promise<string> => (id ? files[id[1]] ?? '' : '') }
   })
   vi.stubGlobal('fetch', fetchFake)
   return asked
