@@ -230,6 +230,44 @@ test('on a phone, the import result shows under the button, including errors', a
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
 
+test('Use Google Drive goes to Google sign-in and comes back saving trips to Drive', async ({ page }) => {
+  // Google's sign-in page and Google Drive are both faked here; nothing reaches Google.
+  const files = new Map<string, string>()
+  const signIns: URL[] = []
+  await page.route('https://accounts.google.com/**', (route) => {
+    const asked = new URL(route.request().url())
+    signIns.push(asked)
+    const back = (asked.searchParams.get('redirect_uri') ?? '') + '#access_token=fake-token&token_type=Bearer&expires_in=3599&state='
+      + encodeURIComponent(asked.searchParams.get('state') ?? '')
+    return route.fulfill({ status: 302, headers: { location: back } })
+  })
+  await page.route('https://www.googleapis.com/**', async (route) => {
+    const req = route.request()
+    expect(req.headers()['authorization']).toBe('Bearer fake-token')
+    const url = new URL(req.url())
+    const named = /name='([^']+)'/.exec(url.searchParams.get('q') ?? '')
+    const cors = { 'access-control-allow-origin': '*' }
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } })
+    if (named) return route.fulfill({ headers: cors, json: { files: files.has(named[1]) ? [{ id: named[1] }] : [] } })
+    if (req.method() === 'POST') return route.fulfill({ headers: cors, json: { id: (req.postDataJSON() as { name: string }).name } })
+    const id = decodeURIComponent(url.pathname.split('/').pop() ?? '')
+    if (req.method() === 'PATCH') { files.set(id, req.postData() ?? ''); return route.fulfill({ headers: cors, json: { id } }) }
+    return route.fulfill({ headers: cors, body: files.get(id) ?? '' })
+  })
+  await makeTrip(page, 'Hobart', inDays(70), inDays(72))
+  await openTrip(page, 'settings')
+  await page.getByRole('button', { name: 'Use Google Drive' }).click()
+  await expect(page).toHaveURL(/#\/trip\/settings$/)
+  expect(signIns).toHaveLength(1)
+  expect(signIns[0].searchParams.get('response_type')).toBe('token')
+  await expect(page.locator('strong', { hasText: 'Google Drive' })).toBeVisible()
+  await expect.poll(() => files.get('trip.json') ?? '').toContain('Hobart')
+  await page.reload()
+  await expect(page.getByText('Loading your trips…')).toHaveCount(0)
+  await expect(page.locator('strong', { hasText: 'Google Drive' })).toBeVisible()
+  await expect(menu(page).locator('ul.lists .name')).toHaveText(['Hobart'])
+})
+
 test('the guide and how-it-works pages render', async ({ page }) => {
   await openTrip(page, 'guide')
   await expect(page.getByRole('heading', { level: 1, name: 'Trip planner user guide' })).toBeVisible()
