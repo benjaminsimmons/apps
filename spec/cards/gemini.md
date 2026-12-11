@@ -12,7 +12,7 @@ Every app works without it; this is only called when the user has added a key.
 ```ts
 import type { FetchLike } from './driveStore.ts'
 
-export const GEMINI_MODEL = 'gemini-2.5-flash'
+export const GEMINI_MODEL = 'gemini-3.5-flash-lite'
 export const GEMINI_UNREACHABLE = 'Could not reach Gemini. Check your internet connection and try again.'
 export const GEMINI_BAD_KEY = 'Gemini did not accept your key. Check it in Settings.'
 export const GEMINI_BUSY = 'Gemini is busy, or your free allowance is used up. Try again later.'
