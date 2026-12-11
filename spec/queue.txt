@@ -43,8 +43,7 @@ planner-GuideView.md
 planner-HowItWorksView.md
 home-PrivacyPage.md
 home-Launcher.md
-planner-Planneredition.md
-App.md
+planner-PlannerApp.md
 styles.md
 main.md
 trip-types.md
@@ -70,4 +69,5 @@ trip-TripSettingsView.md
 trip-TripGuideView.md
 trip-TripHowItWorksView.md
 trip-TripApp.md
+edition.md
 App.md
