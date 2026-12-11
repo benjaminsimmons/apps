@@ -32,6 +32,20 @@ export function App(): JSX.Element
 - **drive-hidden**: while `GOOGLE_CLIENT_ID` is `''`, `PlannerApp` gets `onUseDrive={null}`, so Settings shows no Google Drive button; once it is set, it gets `onUseDrive`.
 - **test-banner**: in the test version, every page starts with `<p className="edition-banner">` reading `Test version. What you save here is kept apart from the main version.`, placed before the page in a fragment, exactly as in the Shape; the main version shows nothing extra.
 - **test-edition**: in the test version, `GEMINI_KEY` is `'apps-test:gemini-key'`, every `browserStore` uses `EDITION.prefix`, and the title starts with `Test version - `, so nothing it saves touches the main version's data.
+- **imports**: the file's imports are exactly these lines, and no others; never declare your own shape for Google or for a folder, use `GoogleLike` and `FolderHandleLike` as imported:
+  `import { useState, useEffect, useMemo, useSyncExternalStore } from 'react'`,
+  `import type { JSX } from 'react'`,
+  `import { EDITION } from './shared/edition.ts'`,
+  `import { parseHash } from './shared/router.ts'`,
+  `import { browserStore, type TextStore } from './shared/storage.ts'`,
+  `import { folderStore, canPickFolder, type FolderHandleLike } from './shared/folderStore.ts'`,
+  `import { driveStore, type FetchLike } from './shared/driveStore.ts'`,
+  `import { googleTokenGetter, DRIVE_SCOPE, type GoogleLike } from './shared/googleAuth.ts'`,
+  `import { PlannerApp } from './planner/PlannerApp.tsx'`,
+  `import { TripApp } from './trip/TripApp.tsx'`,
+  `import { Launcher } from './home/Launcher.tsx'`,
+  `import { PrivacyPage } from './home/PrivacyPage.tsx'`.
+  The two window shapes are exactly `interface PickerWindow { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }` and `interface GoogleWindow { google?: GoogleLike }`.
 - **gemini-key**: the key starts as `window.localStorage.getItem(GEMINI_KEY) ?? ''`. `onGeminiKey(key)` stores it under `GEMINI_KEY`, or removes that item when `key` is `''`, and updates the state.
 - **props**: `PlannerApp` also gets `appUrl` `window.location.origin + window.location.pathname`, `go` that sets `window.location.hash`, and `fetchFn`, the module-level function in the Shape.
 
