@@ -70,4 +70,5 @@ trip-TripGuideView.md
 trip-TripHowItWorksView.md
 trip-TripApp.md
 edition.md
+driveSignIn.md
 App.md

@@ -1,8 +1,27 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { App, DRIVE_NOT_READY, GEMINI_KEY, GOOGLE_CLIENT_ID } from '../src/App.tsx'
+import { App, DRIVE_RECONNECT, DRIVE_SIGN_IN_FAILED, GEMINI_KEY, GOOGLE_CLIENT_ID, nav } from '../src/App.tsx'
+import { GOOGLE_SIGN_IN, SIGN_IN_ITEM, STORAGE_ITEM, saveSignIn } from '../src/shared/driveSignIn.ts'
+
+// A made-up Google Drive: it lists files by name and records which token and names were asked for. No real Google calls.
+function fakeDrive(files: Record<string, string> = {}) {
+  const asked: { url: string; auth: string }[] = []
+  const fetchFake = vi.fn(async (url: string, init?: { headers?: Record<string, string> }): Promise<{ ok: boolean; status: number; json(): Promise<unknown>; text(): Promise<string> }> => {
+    asked.push({ url, auth: init?.headers?.Authorization ?? '' })
+    const name = /name%3D'([^']+)'|name='([^']+)'/.exec(decodeURIComponent(url))
+    const wanted = name ? (name[1] ?? name[2]) : ''
+    if (url.includes('?q=')) {
+      const found = wanted in files ? [{ id: 'id-' + wanted }] : []
+      return { ok: true, status: 200, json: async (): Promise<unknown> => ({ files: found }), text: async (): Promise<string> => '' }
+    }
+    const id = /files\/id-([^?]+)\?alt=media/.exec(url)
+    return { ok: true, status: 200, json: async (): Promise<unknown> => ({ id: 'new-id' }), text: async (): Promise<string> => (id ? files[id[1]] ?? '' : '') }
+  })
+  vi.stubGlobal('fetch', fetchFake)
+  return asked
+}
 
 const goTo = async (hash: string) => {
   await act(async () => {
@@ -44,7 +63,7 @@ describe('App', () => {
     await waitFor(() => expect(window.location.hash).toMatch(/^#\/trip\/trip\//))
     await goTo('#/trip/settings')
     await waitFor(() => expect(screen.getByText('This browser', { selector: 'strong' })).toBeTruthy())
-    expect(screen.queryByRole('button', { name: 'Use Google Drive' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Use Google Drive' })).toBeTruthy()
   })
   it('title', async () => {
     render(<App />)
@@ -67,14 +86,89 @@ describe('App', () => {
     expect(screen.queryByRole('button', { name: 'Use a folder on this computer' })).toBeNull()
   })
   it('drive', async () => {
-    expect(DRIVE_NOT_READY).toContain('Google Drive is not ready yet')
+    const to = vi.spyOn(nav, 'to').mockImplementation(() => undefined)
+    try {
+      render(<App />)
+      await goTo('#/trip/settings')
+      await userEvent.click(await screen.findByRole('button', { name: 'Use Google Drive' }))
+      const url = new URL(to.mock.calls[0][0])
+      expect(url.origin + url.pathname).toBe(GOOGLE_SIGN_IN)
+      expect(url.searchParams.get('client_id')).toBe(GOOGLE_CLIENT_ID)
+      expect(url.searchParams.get('redirect_uri')).toBe(window.location.origin + window.location.pathname)
+      expect(url.searchParams.get('response_type')).toBe('token')
+      expect(url.searchParams.get('scope')).toBe('https://www.googleapis.com/auth/drive.file')
+      expect(url.searchParams.get('state')).toBe('#/trip/settings')
+    } finally {
+      to.mockRestore()
+    }
   })
-  it('drive-hidden', async () => {
+  it('drive-shown', async () => {
+    expect(GOOGLE_CLIENT_ID).toMatch(/\.apps\.googleusercontent\.com$/)
     render(<App />)
     await goTo('#/planner/settings')
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Keep in this browser' })).toBeTruthy())
-    expect(GOOGLE_CLIENT_ID).toBe('')
-    expect(screen.queryByRole('button', { name: 'Use Google Drive' })).toBeNull()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Use Google Drive' })).toBeTruthy())
+  })
+  it('sign-in-reply', async () => {
+    const asked = fakeDrive({ 'trip.json': '' })
+    window.location.hash = '#access_token=fake-token&token_type=Bearer&expires_in=3599&state=%23%2Ftrip%2Fsettings'
+    render(<App />)
+    expect(window.location.hash).toBe('#/trip/settings')
+    expect(window.localStorage.getItem('apps:' + STORAGE_ITEM)).toBe('drive')
+    expect(window.localStorage.getItem('apps:' + SIGN_IN_ITEM)).toContain('fake-token')
+    await waitFor(() => expect(screen.getByText('Google Drive', { selector: 'strong' })).toBeTruthy())
+    await waitFor(() => expect(asked.some((a) => a.auth === 'Bearer fake-token' && decodeURIComponent(a.url).includes("name='trip.json'"))).toBe(true))
+    vi.unstubAllGlobals()
+  })
+  it('sign-in-failed', async () => {
+    window.location.hash = '#error=access_denied&state=%23%2Ftrip%2Fsettings'
+    render(<App />)
+    expect(window.location.hash).toBe('#/trip/settings')
+    expect(document.querySelector('div.notice[role="status"] p')?.textContent).toBe(DRIVE_SIGN_IN_FAILED)
+    expect(window.localStorage.getItem('apps:' + STORAGE_ITEM)).toBeNull()
+    await waitFor(() => expect(screen.getByText('This browser', { selector: 'strong' })).toBeTruthy())
+  })
+  it('drive-store', async () => {
+    const asked = fakeDrive()
+    window.localStorage.setItem('apps:' + STORAGE_ITEM, 'drive')
+    saveSignIn(window.localStorage, 'apps:', 'kept-token', Date.now() + 3_000_000)
+    render(<App />)
+    await goTo('#/trip/settings')
+    await waitFor(() => expect(screen.getByText('Google Drive', { selector: 'strong' })).toBeTruthy())
+    await waitFor(() => expect(asked.some((a) => a.auth === 'Bearer kept-token')).toBe(true))
+    expect(screen.queryByRole('alert')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Keep in this browser' }))
+    expect(window.localStorage.getItem('apps:' + STORAGE_ITEM)).toBeNull()
+    vi.unstubAllGlobals()
+  })
+  it('drive-first-move', async () => {
+    const asked = fakeDrive()
+    const kept = JSON.stringify({ version: 1, trips: [], items: [] })
+    window.localStorage.setItem('apps:trip.json', kept)
+    window.localStorage.setItem('apps:' + STORAGE_ITEM, 'drive')
+    saveSignIn(window.localStorage, 'apps:', 'kept-token', Date.now() + 3_000_000)
+    render(<App />)
+    await goTo('#/trip')
+    await waitFor(() => expect(asked.some((a) => a.url.includes('upload') || a.url.endsWith('/files'))).toBe(true))
+    expect(window.localStorage.getItem('apps:trip.json')).toBe(kept)
+    vi.unstubAllGlobals()
+  })
+  it('reconnect', async () => {
+    const asked = fakeDrive()
+    const to = vi.spyOn(nav, 'to').mockImplementation(() => undefined)
+    try {
+      window.localStorage.setItem('apps:' + STORAGE_ITEM, 'drive')
+      saveSignIn(window.localStorage, 'apps:', 'old-token', Date.now() - 1000)
+      render(<App />)
+      await goTo('#/trip')
+      const alert = await screen.findByText(DRIVE_RECONNECT)
+      expect(alert.closest('[role="alert"]')?.className).toBe('notice')
+      expect(asked.some((a) => a.auth === 'Bearer old-token')).toBe(false)
+      await userEvent.click(screen.getByRole('button', { name: 'Reconnect Google Drive' }))
+      expect(new URL(to.mock.calls[0][0]).searchParams.get('state')).toBe('#/trip')
+    } finally {
+      to.mockRestore()
+      vi.unstubAllGlobals()
+    }
   })
   it('gemini-key', async () => {
     render(<App />)
@@ -112,6 +206,14 @@ describe('App', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Make trip' }))
       await waitFor(() => expect(window.localStorage.getItem('apps-test:trip.json') ?? '').toContain('Bath'))
       expect(window.localStorage.getItem('apps:trip.json')).toBeNull()
+      cleanup()
+      const asked = fakeDrive()
+      window.localStorage.setItem('apps-test:' + STORAGE_ITEM, 'drive')
+      saveSignIn(window.localStorage, 'apps-test:', 'test-token', Date.now() + 3_000_000)
+      render(<fresh.App />)
+      await waitFor(() => expect(asked.some((a) => decodeURIComponent(a.url).includes("name='test-trip.json'"))).toBe(true))
+      expect(asked.some((a) => decodeURIComponent(a.url).includes("name='trip.json'"))).toBe(false)
+      vi.unstubAllGlobals()
     } finally {
       vi.unstubAllEnvs()
       vi.resetModules()

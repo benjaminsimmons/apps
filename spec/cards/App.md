@@ -2,7 +2,7 @@
 
 **File:** `src/App.tsx`
 **Tests:** `tests/App.test.tsx`
-**Depends on:** `src/shared/edition.ts`, `src/shared/router.ts`, `src/shared/storage.ts`, `src/shared/folderStore.ts`, `src/shared/driveStore.ts`, `src/shared/googleAuth.ts`, `src/planner/PlannerApp.tsx`, `src/trip/TripApp.tsx`, `src/home/Launcher.tsx`, `src/home/PrivacyPage.tsx`
+**Depends on:** `src/shared/edition.ts`, `src/shared/router.ts`, `src/shared/storage.ts`, `src/shared/folderStore.ts`, `src/shared/driveStore.ts`, `src/shared/googleAuth.ts`, `src/shared/driveSignIn.ts`, `src/planner/PlannerApp.tsx`, `src/trip/TripApp.tsx`, `src/home/Launcher.tsx`, `src/home/PrivacyPage.tsx`
 
 ## Purpose
 The shell for every app: reads the web address after `#`, shows the home page, an app, or the privacy page,
@@ -15,9 +15,12 @@ import { EDITION } from './shared/edition.ts'
 
 /** 'apps:gemini-key' in the main version, 'apps-test:gemini-key' in the test version. */
 export const GEMINI_KEY = EDITION.prefix + 'gemini-key'
-/** The Google sign-in client for Google Drive. Empty until the owner sets one up. */
-export const GOOGLE_CLIENT_ID = ''
-export const DRIVE_NOT_READY = 'Google Drive is not ready yet: it needs a one-time setup by the people who run these apps. Until then, keep your tasks in this browser or in a folder.'
+/** The Google sign-in client for Google Drive (the Google Cloud project "Apps"). Public by design, not a secret. */
+export const GOOGLE_CLIENT_ID = '840422606157-jgehf3berpq98g851bgmlinvfja8jieh.apps.googleusercontent.com'
+export const DRIVE_RECONNECT = 'Your Google Drive sign-in has run out. Sign in again to keep saving there.'
+export const DRIVE_SIGN_IN_FAILED = 'Google Drive sign-in did not finish, so your data stays where it was.'
+/** Leaving the page for Google's sign-in. An object, so tests can replace `to`. */
+export const nav: { to(url: string): void } = { to: (url) => window.location.assign(url) }
 
 export function App(): JSX.Element
 ```
@@ -25,11 +28,17 @@ export function App(): JSX.Element
 ## Rules
 - **route**: the address is read with `useSyncExternalStore`, using a module-level `subscribe` function that listens for `hashchange` on `window`, and `() => window.location.hash`; the route is `parseHash(hash)`.
 - **pages**: route app `planner` shows `PlannerApp`; `trip` shows `TripApp`; `privacy` shows `PrivacyPage`; anything else shows `Launcher`.
-- **trip-props**: `TripApp` gets the same `store`, `route`, `canUseFolder`, `onUseBrowser`, `onUseFolder`, `onUseDrive` (null while `GOOGLE_CLIENT_ID` is `''`), `geminiKey`, `onGeminiKey`, `go` and `fetchFn` as `PlannerApp`. Each app keeps its own file in the chosen storage (`planner.json`, `trip.json`), so they share the storage choice and the Gemini key but never each other's data.
+- **trip-props**: `TripApp` gets the same `store`, `route`, `canUseFolder`, `onUseBrowser`, `onUseFolder`, `onUseDrive`, `geminiKey`, `onGeminiKey`, `go` and `fetchFn` as `PlannerApp`. Each app keeps its own file in the chosen storage (`planner.json`, `trip.json`), so they share the storage choice and the Gemini key but never each other's data.
 - **title**: an effect sets `document.title` to `Planner` for the Planner, `Trip planner` for the Trip planner, `Privacy` for the privacy page, and `Apps` otherwise. In the test version (`EDITION.test`) the title starts with `EDITION.label + ' - '`, for example `Test version - Planner`.
-- **store**: the store starts as `browserStore(window.localStorage, EDITION.prefix)`. `onUseBrowser` sets a new `browserStore(window.localStorage, EDITION.prefix)`. `onUseFolder` calls `showDirectoryPicker({ mode: 'readwrite' })` on `window` (typed as `window as unknown as { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }`) and, when it resolves, sets `folderStore(handle)`; a cancelled pick changes nothing. `canUseFolder` is `canPickFolder(window)`.
-- **drive**: `onUseDrive` shows `DRIVE_NOT_READY` in a `<div role="status" className="notice">` holding a `<p>` with the text and a `<button type="button">Dismiss</button>` that clears the notice (the notice floats over the bottom of the screen, so it must be closable) when `GOOGLE_CLIENT_ID` is empty or `window.google` is missing. Otherwise it sets `driveStore(fetchFn, googleTokenGetter(window.google, GOOGLE_CLIENT_ID, DRIVE_SCOPE, () => Date.now()))`.
-- **drive-hidden**: while `GOOGLE_CLIENT_ID` is `''`, `PlannerApp` gets `onUseDrive={null}`, so Settings shows no Google Drive button; once it is set, it gets `onUseDrive`.
+- **store**: the store starts as `driveFor()` when `window.localStorage.getItem(EDITION.prefix + STORAGE_ITEM)` is `'drive'`, otherwise as `browserStore(window.localStorage, EDITION.prefix)`. `onUseBrowser` and `onUseFolder` (once a folder is picked) remove that item and clear the reconnect notice. `onUseBrowser` sets a new `browserStore(window.localStorage, EDITION.prefix)`. `onUseFolder` calls `showDirectoryPicker({ mode: 'readwrite' })` on `window` (typed as `window as unknown as { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }`) and, when it resolves, sets `folderStore(handle)`; a cancelled pick changes nothing. `canUseFolder` is `canPickFolder(window)`.
+- **drive**: `onUseDrive` clears the notice and calls `nav.to(signInUrl(GOOGLE_CLIENT_ID, window.location.origin + window.location.pathname, DRIVE_SCOPE, state))`, where `state` is `window.location.hash`, or `'#/'` when that is `''`. The whole page goes to Google; no pop-up is used.
+- **drive-shown**: `PlannerApp` and `TripApp` get `onUseDrive`, so each Settings page shows `Use Google Drive`.
+- **sign-in-reply**: the first hook in `App` is `useState(takeSignInReply)`, before the address is read. `takeSignInReply` (module level) calls `readSignInReply(window.location.hash, Date.now())`. When it is `'signed-in'` it calls `saveSignIn(window.localStorage, EDITION.prefix, token, expiresAt)` and sets `EDITION.prefix + STORAGE_ITEM` to `'drive'`. For any reply it then calls `window.history.replaceState(null, '', window.location.pathname + window.location.search + reply.state)`, so the address goes back to the page the user was on and the token never stays in the address. It returns the reply, or null.
+- **sign-in-failed**: after a `'failed'` reply the notice starts as `DRIVE_SIGN_IN_FAILED`, and the storage choice is unchanged.
+- **drive-store**: `driveFor()` is `namedStore(driveStore(fetchFn, getToken), EDITION.test ? 'test-' : '')`, so the test version keeps its own files in Drive (`test-trip.json`) apart from the main version's (`trip.json`).
+- **drive-first-move**: the Drive store's `read(name)` falls back to this browser's copy when Drive has no such file: when the Drive read gives `null`, it reads `browserStore(window.localStorage, EDITION.prefix).read(name)`, and if that is not `null` it writes that text to Drive under the same name before returning it. So the first sign-in copies what was kept in this browser into Drive. When Drive has the file, Drive's copy is used and the browser copy is left alone. `getToken` gives `savedToken(window.localStorage, EDITION.prefix, Date.now())` when it is not `''`; otherwise it shows the reconnect notice and rejects with `new Error(DRIVE_RECONNECT)`.
+- **reconnect**: while the reconnect notice is on (from the start when Drive is the chosen storage and `savedToken(...)` is `''`, or once `getToken` finds no token), the page shows `<div role="alert" className="notice">` with `<p>` reading `DRIVE_RECONNECT` and `<button type="button">Reconnect Google Drive</button>` that calls `onUseDrive`.
+- **notice**: any other notice shows in a `<div role="status" className="notice">` holding a `<p>` with the text and a `<button type="button">Dismiss</button>` that clears it.
 - **test-banner**: in the test version, every page starts with `<p className="edition-banner">` reading `Test version. What you save here is kept apart from the main version.`, placed before the page in a fragment, exactly as in the Shape; the main version shows nothing extra.
 - **test-edition**: in the test version, `GEMINI_KEY` is `'apps-test:gemini-key'`, every `browserStore` uses `EDITION.prefix`, and the title starts with `Test version - `, so nothing it saves touches the main version's data.
 - **imports**: the file's imports are exactly these lines, and no others; never declare your own shape for Google or for a folder, use `GoogleLike` and `FolderHandleLike` as imported:
@@ -40,19 +49,30 @@ export function App(): JSX.Element
   `import { browserStore, type TextStore } from './shared/storage.ts'`,
   `import { folderStore, canPickFolder, type FolderHandleLike } from './shared/folderStore.ts'`,
   `import { driveStore, type FetchLike } from './shared/driveStore.ts'`,
-  `import { googleTokenGetter, DRIVE_SCOPE, type GoogleLike } from './shared/googleAuth.ts'`,
+  `import { DRIVE_SCOPE } from './shared/googleAuth.ts'`,
+  `import { namedStore, readSignInReply, saveSignIn, savedToken, signInUrl, STORAGE_ITEM, type SignInReply } from './shared/driveSignIn.ts'`,
   `import { PlannerApp } from './planner/PlannerApp.tsx'`,
   `import { TripApp } from './trip/TripApp.tsx'`,
   `import { Launcher } from './home/Launcher.tsx'`,
   `import { PrivacyPage } from './home/PrivacyPage.tsx'`.
-  The two window shapes are exactly `interface PickerWindow { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }` and `interface GoogleWindow { google?: GoogleLike }`.
+  The one window shape is exactly `interface PickerWindow { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }`.
 - **gemini-key**: the key starts as `window.localStorage.getItem(GEMINI_KEY) ?? ''`. `onGeminiKey(key)` stores it under `GEMINI_KEY`, or removes that item when `key` is `''`, and updates the state.
 - **props**: `PlannerApp` also gets `appUrl` `window.location.origin + window.location.pathname`, `go` that sets `window.location.hash`, and `fetchFn`, the module-level function in the Shape.
 
 ## Shape
 ```tsx
 interface PickerWindow { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }
-interface GoogleWindow { google?: GoogleLike }
+
+function takeSignInReply(): SignInReply | null {
+  const reply = readSignInReply(window.location.hash, Date.now())
+  if (reply === null) return null
+  if (reply.kind === 'signed-in') {
+    saveSignIn(window.localStorage, EDITION.prefix, reply.token, reply.expiresAt)
+    window.localStorage.setItem(EDITION.prefix + STORAGE_ITEM, 'drive')
+  }
+  window.history.replaceState(null, '', window.location.pathname + window.location.search + reply.state)
+  return reply
+}
 
 function subscribe(onChange: () => void): () => void {
   window.addEventListener('hashchange', onChange)
@@ -63,30 +83,52 @@ function readHash(): string {
 }
 
 export function App(): JSX.Element {
+  const [reply] = useState(takeSignInReply)
   // The snapshot must be the hash string: a new route object on every read loops forever.
   const hash = useSyncExternalStore(subscribe, readHash)
   const route = useMemo(() => parseHash(hash), [hash])
-  const [store, setStore] = useState<TextStore>(() => browserStore(window.localStorage, EDITION.prefix))
+  const driveChosen = () => window.localStorage.getItem(EDITION.prefix + STORAGE_ITEM) === 'drive'
+  const [reconnect, setReconnect] = useState(() => driveChosen() && savedToken(window.localStorage, EDITION.prefix, Date.now()) === '')
+  const driveFor = (): TextStore => {
+    const drive = namedStore(driveStore(fetchFn, () => {
+      const token = savedToken(window.localStorage, EDITION.prefix, Date.now())
+      if (token !== '') return Promise.resolve(token)
+      setReconnect(true)
+      return Promise.reject(new Error(DRIVE_RECONNECT))
+    }), EDITION.test ? 'test-' : '')
+    const local = browserStore(window.localStorage, EDITION.prefix)
+    return {
+      ...drive,
+      async read(name) {
+        const text = await drive.read(name)
+        if (text !== null) return text
+        const kept = await local.read(name)
+        if (kept !== null) await drive.write(name, kept)
+        return kept
+      },
+    }
+  }
+  const [store, setStore] = useState<TextStore>(() => (driveChosen() ? driveFor() : browserStore(window.localStorage, EDITION.prefix)))
   const [geminiKey, setGeminiKey] = useState(() => window.localStorage.getItem(GEMINI_KEY) ?? '')
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState(reply?.kind === 'failed' ? DRIVE_SIGN_IN_FAILED : '')
+  const leaveDrive = () => { window.localStorage.removeItem(EDITION.prefix + STORAGE_ITEM); setReconnect(false) }
 
   useEffect(() => {
     const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'privacy' ? 'Privacy' : 'Apps'
     document.title = EDITION.test ? EDITION.label + ' - ' + name : name
   }, [route.app])
 
-  const onUseBrowser = () => { setNotice(''); setStore(browserStore(window.localStorage, EDITION.prefix)) }
+  const onUseBrowser = () => { setNotice(''); leaveDrive(); setStore(browserStore(window.localStorage, EDITION.prefix)) }
   const onUseFolder = () => {
     ;(window as unknown as PickerWindow).showDirectoryPicker({ mode: 'readwrite' }).then(
-      (handle) => { setNotice(''); setStore(folderStore(handle)) },
+      (handle) => { setNotice(''); leaveDrive(); setStore(folderStore(handle)) },
       () => undefined,
     )
   }
   const onUseDrive = () => {
-    const google = (window as unknown as GoogleWindow).google
-    if (GOOGLE_CLIENT_ID === '' || google === undefined) { setNotice(DRIVE_NOT_READY); return }
     setNotice('')
-    setStore(driveStore(fetchFn, googleTokenGetter(google, GOOGLE_CLIENT_ID, DRIVE_SCOPE, () => Date.now())))
+    const state = window.location.hash === '' ? '#/' : window.location.hash
+    nav.to(signInUrl(GOOGLE_CLIENT_ID, window.location.origin + window.location.pathname, DRIVE_SCOPE, state))
   }
   // onGeminiKey as described in the rules; go sets window.location.hash
   // The return wraps the page: <>{EDITION.test && <p className="edition-banner">Test version. What you save here is kept apart from the main version.</p>}{page}{notice…}</>
@@ -98,6 +140,12 @@ export function App(): JSX.Element {
   else page = <Launcher />
   return (
     <>
+      {reconnect && (
+        <div role="alert" className="notice">
+          <p>{DRIVE_RECONNECT}</p>
+          <button type="button" onClick={onUseDrive}>Reconnect Google Drive</button>
+        </div>
+      )}
       {notice !== '' && (
         <div role="status" className="notice">
           <p>{notice}</p>

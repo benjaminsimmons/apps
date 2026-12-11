@@ -5,22 +5,36 @@ import { parseHash } from './shared/router.ts'
 import { browserStore, type TextStore } from './shared/storage.ts'
 import { folderStore, canPickFolder, type FolderHandleLike } from './shared/folderStore.ts'
 import { driveStore, type FetchLike } from './shared/driveStore.ts'
-import { googleTokenGetter, DRIVE_SCOPE, type GoogleLike } from './shared/googleAuth.ts'
+import { DRIVE_SCOPE } from './shared/googleAuth.ts'
+import { namedStore, readSignInReply, saveSignIn, savedToken, signInUrl, STORAGE_ITEM, type SignInReply } from './shared/driveSignIn.ts'
 import { PlannerApp } from './planner/PlannerApp.tsx'
 import { TripApp } from './trip/TripApp.tsx'
 import { Launcher } from './home/Launcher.tsx'
 import { PrivacyPage } from './home/PrivacyPage.tsx'
 
-interface PickerWindow { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }
-interface GoogleWindow { google?: GoogleLike }
-
 /** 'apps:gemini-key' in the main version, 'apps-test:gemini-key' in the test version. */
 export const GEMINI_KEY = EDITION.prefix + 'gemini-key'
-/** The Google sign-in client for Google Drive. Empty until the owner sets one up. */
-export const GOOGLE_CLIENT_ID = ''
-export const DRIVE_NOT_READY = 'Google Drive is not ready yet: it needs a one-time setup by the people who run these apps. Until then, keep your tasks in this browser or in a folder.'
+/** The Google sign-in client for Google Drive (the Google Cloud project "Apps"). Public by design, not a secret. */
+export const GOOGLE_CLIENT_ID = '840422606157-jgehf3berpq98g851bgmlinvfja8jieh.apps.googleusercontent.com'
+export const DRIVE_RECONNECT = 'Your Google Drive sign-in has run out. Sign in again to keep saving there.'
+export const DRIVE_SIGN_IN_FAILED = 'Google Drive sign-in did not finish, so your data stays where it was.'
+/** Leaving the page for Google's sign-in. An object, so tests can replace `to`. */
+export const nav: { to(url: string): void } = { to: (url) => window.location.assign(url) }
 
 const fetchFn: FetchLike = (url, init) => window.fetch(url, init)
+
+interface PickerWindow { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }
+
+function takeSignInReply(): SignInReply | null {
+  const reply = readSignInReply(window.location.hash, Date.now())
+  if (reply === null) return null
+  if (reply.kind === 'signed-in') {
+    saveSignIn(window.localStorage, EDITION.prefix, reply.token, reply.expiresAt)
+    window.localStorage.setItem(EDITION.prefix + STORAGE_ITEM, 'drive')
+  }
+  window.history.replaceState(null, '', window.location.pathname + window.location.search + reply.state)
+  return reply
+}
 
 function subscribe(onChange: () => void): () => void {
   window.addEventListener('hashchange', onChange)
@@ -31,32 +45,53 @@ function readHash(): string {
 }
 
 export function App(): JSX.Element {
+  const [reply] = useState(takeSignInReply)
   // The snapshot must be the hash string: a new route object on every read loops forever.
   const hash = useSyncExternalStore(subscribe, readHash)
   const route = useMemo(() => parseHash(hash), [hash])
-  const [store, setStore] = useState<TextStore>(() => browserStore(window.localStorage, EDITION.prefix))
+  const driveChosen = () => window.localStorage.getItem(EDITION.prefix + STORAGE_ITEM) === 'drive'
+  const [reconnect, setReconnect] = useState(() => driveChosen() && savedToken(window.localStorage, EDITION.prefix, Date.now()) === '')
+  const driveFor = (): TextStore => {
+    const drive = namedStore(driveStore(fetchFn, () => {
+      const token = savedToken(window.localStorage, EDITION.prefix, Date.now())
+      if (token !== '') return Promise.resolve(token)
+      setReconnect(true)
+      return Promise.reject(new Error(DRIVE_RECONNECT))
+    }), EDITION.test ? 'test-' : '')
+    const local = browserStore(window.localStorage, EDITION.prefix)
+    return {
+      ...drive,
+      async read(name) {
+        const text = await drive.read(name)
+        if (text !== null) return text
+        const kept = await local.read(name)
+        if (kept !== null) await drive.write(name, kept)
+        return kept
+      },
+    }
+  }
+  const [store, setStore] = useState<TextStore>(() => (driveChosen() ? driveFor() : browserStore(window.localStorage, EDITION.prefix)))
   const [geminiKey, setGeminiKey] = useState(() => window.localStorage.getItem(GEMINI_KEY) ?? '')
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState(reply?.kind === 'failed' ? DRIVE_SIGN_IN_FAILED : '')
+  const leaveDrive = () => { window.localStorage.removeItem(EDITION.prefix + STORAGE_ITEM); setReconnect(false) }
 
   useEffect(() => {
     const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'privacy' ? 'Privacy' : 'Apps'
     document.title = EDITION.test ? EDITION.label + ' - ' + name : name
   }, [route.app])
 
-  const onUseBrowser = () => { setNotice(''); setStore(browserStore(window.localStorage, EDITION.prefix)) }
+  const onUseBrowser = () => { setNotice(''); leaveDrive(); setStore(browserStore(window.localStorage, EDITION.prefix)) }
   const onUseFolder = () => {
-    (window as unknown as PickerWindow).showDirectoryPicker({ mode: 'readwrite' }).then(
-      (handle) => { setNotice(''); setStore(folderStore(handle)) },
+    ;(window as unknown as PickerWindow).showDirectoryPicker({ mode: 'readwrite' }).then(
+      (handle) => { setNotice(''); leaveDrive(); setStore(folderStore(handle)) },
       () => undefined,
     )
   }
   const onUseDrive = () => {
-    const google = (window as unknown as GoogleWindow).google
-    if (GOOGLE_CLIENT_ID === '' || google === undefined) { setNotice(DRIVE_NOT_READY); return }
     setNotice('')
-    setStore(driveStore(fetchFn, googleTokenGetter(google, GOOGLE_CLIENT_ID, DRIVE_SCOPE, () => Date.now())))
+    const state = window.location.hash === '' ? '#/' : window.location.hash
+    nav.to(signInUrl(GOOGLE_CLIENT_ID, window.location.origin + window.location.pathname, DRIVE_SCOPE, state))
   }
-  
   const onGeminiKey = (key: string) => {
     if (key === '') {
       window.localStorage.removeItem(GEMINI_KEY)
@@ -65,10 +100,7 @@ export function App(): JSX.Element {
     }
     setGeminiKey(key)
   }
-  
-  const go = (hash: string) => {
-    window.location.hash = hash
-  }
+  const go = (hash: string) => { window.location.hash = hash }
 
   let page: JSX.Element
   if (route.app === 'planner') {
@@ -80,7 +112,7 @@ export function App(): JSX.Element {
         canUseFolder={canPickFolder(window)}
         onUseBrowser={onUseBrowser}
         onUseFolder={onUseFolder}
-        onUseDrive={GOOGLE_CLIENT_ID === '' ? null : onUseDrive}
+        onUseDrive={onUseDrive}
         geminiKey={geminiKey}
         onGeminiKey={onGeminiKey}
         go={go}
@@ -95,7 +127,7 @@ export function App(): JSX.Element {
         canUseFolder={canPickFolder(window)}
         onUseBrowser={onUseBrowser}
         onUseFolder={onUseFolder}
-        onUseDrive={GOOGLE_CLIENT_ID === '' ? null : onUseDrive}
+        onUseDrive={onUseDrive}
         geminiKey={geminiKey}
         onGeminiKey={onGeminiKey}
         go={go}
@@ -112,6 +144,12 @@ export function App(): JSX.Element {
     <>
       {EDITION.test && (
         <p className="edition-banner">Test version. What you save here is kept apart from the main version.</p>
+      )}
+      {reconnect && (
+        <div role="alert" className="notice">
+          <p>{DRIVE_RECONNECT}</p>
+          <button type="button" onClick={onUseDrive}>Reconnect Google Drive</button>
+        </div>
       )}
       {notice !== '' && (
         <div role="status" className="notice">

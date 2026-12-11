@@ -111,11 +111,11 @@ test('the top bar stays visible after scrolling, on a phone and on a computer', 
   }
 })
 
-test('Settings shows no Google Drive button until Drive is set up, and an open task can be closed on a phone', async ({ page }) => {
+test('Settings offers Google Drive, and an open task can be closed on a phone', async ({ page }) => {
   await page.setViewportSize(PHONE)
   await openPlanner(page, 'settings')
   await expect(page.getByRole('button', { name: 'Keep in this browser' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Use Google Drive' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Use Google Drive' })).toBeVisible()
   await page.getByRole('button', { name: 'Open menu' }).click()
   await page.getByRole('link', { name: /^My Day/ }).click()
   await addTask(page, 'Return the library books')
