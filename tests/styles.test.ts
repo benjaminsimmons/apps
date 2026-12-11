@@ -135,4 +135,8 @@ describe('styles.css', () => {
     expect(block(css, '.planner .topbar:not(:has(.search)) .brand')).toMatch(/display: block/)
     expect(block(css, '.planner .topbar .brand')).toMatch(/display: none/)
   })
+  it('edition-banner', async () => {
+    const css = await built()
+    expect(block(css, '.edition-banner')).toMatch(/--color-amber-100/)
+  })
 })

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { App, DRIVE_NOT_READY, GEMINI_KEY, GOOGLE_CLIENT_ID } from '../src/App.tsx'
 
 const goTo = async (hash: string) => {
@@ -90,5 +90,31 @@ describe('App', () => {
     render(<App />)
     await goTo('#/planner/for-ai')
     await waitFor(() => expect(within(screen.getByRole('main')).getByRole('link', { name: 'My Day' }).getAttribute('href')).toBe(window.location.origin + window.location.pathname + '#/planner/my-day'))
+  })
+  it('test-banner', async () => {
+    expect(GEMINI_KEY).toBe('apps:gemini-key')
+    render(<App />)
+    expect(document.querySelector('.edition-banner')).toBeNull()
+  })
+  it('test-edition', async () => {
+    vi.stubEnv('VITE_EDITION', 'test')
+    vi.resetModules()
+    const fresh = await import('../src/App.tsx')
+    try {
+      expect(fresh.GEMINI_KEY).toBe('apps-test:gemini-key')
+      render(<fresh.App />)
+      expect(document.querySelector('p.edition-banner')?.textContent).toBe('Test version. What you save here is kept apart from the main version.')
+      expect(document.title).toBe('Test version - Apps')
+      await goTo('#/trip/new')
+      await waitFor(() => expect(screen.getByLabelText('Trip name')).toBeTruthy())
+      await userEvent.type(screen.getByLabelText('Trip name'), 'Bath')
+      fireEvent.change(screen.getByLabelText('First day'), { target: { value: '2030-05-01' } })
+      await userEvent.click(screen.getByRole('button', { name: 'Make trip' }))
+      await waitFor(() => expect(window.localStorage.getItem('apps-test:trip.json') ?? '').toContain('Bath'))
+      expect(window.localStorage.getItem('apps:trip.json')).toBeNull()
+    } finally {
+      vi.unstubAllEnvs()
+      vi.resetModules()
+    }
   })
 })
