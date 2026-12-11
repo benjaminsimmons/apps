@@ -49,3 +49,14 @@ npm run build
 
 The code under `src/` is written by a local open-source model (Qwen3-Coder) from the spec
 cards in `spec/cards/`; `python3 spec/provenance.py` checks that. See `spec/STANDARD.md`.
+
+### Keeping secrets out
+
+This repository is public, so no key, token or password may ever be committed.
+`npm ci` switches on a git hook (`.githooks/pre-commit`) that refuses a commit carrying one,
+and the "Secrets check" workflow fails any pull request that does; `npm run secrets` checks
+every file by hand. The scanner is `scripts/check_secrets.py`, with its tests beside it. It
+names the file, line and kind of secret, never the secret itself.
+
+Your own keys for local testing go in `.env.local`, which git ignores (`*.local`). The scanner
+refuses any `.env` file except `.env.example`.
