@@ -63,7 +63,7 @@ describe('App', () => {
     await waitFor(() => expect(window.location.hash).toMatch(/^#\/trip\/trip\//))
     await goTo('#/trip/settings')
     await waitFor(() => expect(screen.getByText('This browser', { selector: 'strong' })).toBeTruthy())
-    expect(screen.queryByRole('button', { name: 'Use Google Drive' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Use Google Drive' })).toBeTruthy()
   })
   it('title', async () => {
     render(<App />)
@@ -123,7 +123,7 @@ describe('App', () => {
     window.location.hash = '#error=access_denied&state=%23%2Ftrip%2Fsettings'
     render(<App />)
     expect(window.location.hash).toBe('#/trip/settings')
-    expect(screen.getByRole('status').textContent).toContain(DRIVE_SIGN_IN_FAILED)
+    expect(document.querySelector('div.notice[role="status"] p')?.textContent).toBe(DRIVE_SIGN_IN_FAILED)
     expect(window.localStorage.getItem('apps:' + STORAGE_ITEM)).toBeNull()
     await waitFor(() => expect(screen.getByText('This browser', { selector: 'strong' })).toBeTruthy())
   })
