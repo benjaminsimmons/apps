@@ -51,12 +51,25 @@ export function App(): JSX.Element {
   const route = useMemo(() => parseHash(hash), [hash])
   const driveChosen = () => window.localStorage.getItem(EDITION.prefix + STORAGE_ITEM) === 'drive'
   const [reconnect, setReconnect] = useState(() => driveChosen() && savedToken(window.localStorage, EDITION.prefix, Date.now()) === '')
-  const driveFor = (): TextStore => namedStore(driveStore(fetchFn, () => {
-    const token = savedToken(window.localStorage, EDITION.prefix, Date.now())
-    if (token !== '') return Promise.resolve(token)
-    setReconnect(true)
-    return Promise.reject(new Error(DRIVE_RECONNECT))
-  }), EDITION.test ? 'test-' : '')
+  const driveFor = (): TextStore => {
+    const drive = namedStore(driveStore(fetchFn, () => {
+      const token = savedToken(window.localStorage, EDITION.prefix, Date.now())
+      if (token !== '') return Promise.resolve(token)
+      setReconnect(true)
+      return Promise.reject(new Error(DRIVE_RECONNECT))
+    }), EDITION.test ? 'test-' : '')
+    const local = browserStore(window.localStorage, EDITION.prefix)
+    return {
+      ...drive,
+      async read(name) {
+        const text = await drive.read(name)
+        if (text !== null) return text
+        const kept = await local.read(name)
+        if (kept !== null) await drive.write(name, kept)
+        return kept
+      },
+    }
+  }
   const [store, setStore] = useState<TextStore>(() => (driveChosen() ? driveFor() : browserStore(window.localStorage, EDITION.prefix)))
   const [geminiKey, setGeminiKey] = useState(() => window.localStorage.getItem(GEMINI_KEY) ?? '')
   const [notice, setNotice] = useState(reply?.kind === 'failed' ? DRIVE_SIGN_IN_FAILED : '')
@@ -129,7 +142,9 @@ export function App(): JSX.Element {
   
   return (
     <>
-      {EDITION.test && <p className="edition-banner">Test version. What you save here is kept apart from the main version.</p>}
+      {EDITION.test && (
+        <p className="edition-banner">Test version. What you save here is kept apart from the main version.</p>
+      )}
       {reconnect && (
         <div role="alert" className="notice">
           <p>{DRIVE_RECONNECT}</p>
