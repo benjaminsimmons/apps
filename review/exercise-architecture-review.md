@@ -6,6 +6,10 @@ Summary: the Exercise planner already uses the four pieces moved to `src/shared`
 
 ## Must fix
 
+None. The two helpers below moved into `src/shared` (`dayOfWeek` in `dates.ts`, `byName` in `records.ts`) and the five files that wrote them again now use the shared ones, built by Qwen from cards.
+
+## Done on branch exercise-planner
+
 **Weekday-of-a-date helper written three times (one shared `dayOfWeek`)**
 
 Evidence:
