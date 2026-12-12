@@ -40,7 +40,7 @@ const GUIDE = [
   {
     heading: 'Your own exercises and types',
     paragraphs: [
-      'Open "Exercises" to add your own, with a few lines on how to do it. With your own Gemini key, "Write with Gemini" writes them for you to check before you save. Each exercise has a type, which says what you count: reps, seconds, kilograms or kilometres.',
+      'Open "Exercises" to add your own, with a few lines on how to do it. With your own Gemini key, "Write with Gemini" writes them for you to check before you save, and "Find exercises with Gemini" suggests new ones from what you describe, such as a gentler alternative to sit-ups. Each exercise has a type, which says what you count: reps, seconds, kilograms or kilometres.',
       'Open "Exercise types" to make a type of your own, such as "Weights", counted in reps and kilograms.'
     ]
   },
