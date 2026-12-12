@@ -46,20 +46,10 @@ export function LibraryView(props: LibraryViewProps): JSX.Element {
         <p className="empty">Add an exercise type first, under <a href="#/exercise/types">Exercise types</a>.</p>
       ) : (
         <>
-          <ExerciseForm 
-            idPrefix="new-exercise" 
-            start={blankExercise(props.types[0].id)} 
-            types={props.types} 
-            submitLabel="Add exercise" 
-            onSave={props.onAdd} 
-            resetOnSave={true} 
-            writeHowTo={props.writeHowTo} 
-          />
-          <SuggestExercises 
-            suggest={props.suggest} 
-            typeName={props.typeName} 
-            onAdd={props.onAddSuggested} 
-          />
+          <ExerciseForm idPrefix="new-exercise" start={blankExercise(props.types[0].id)} types={props.types} submitLabel="Add exercise" onSave={props.onAdd} resetOnSave={true} writeHowTo={props.writeHowTo} />
+          {props.types.length > 0 && (
+            <SuggestExercises suggest={props.suggest} typeName={props.typeName} onAdd={props.onAddSuggested} />
+          )}
         </>
       )}
     </section>
