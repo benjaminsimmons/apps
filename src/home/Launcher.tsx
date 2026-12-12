@@ -17,6 +17,11 @@ export const APPS: AppInfo[] = [
     description: 'Every booking for a trip in one place, day by day, with a countdown to when you go and a list of what is still to book.',
     href: '#/trip',
   },
+  {
+    name: 'Menu planner',
+    description: 'Your meals and what each one needs, a shopping list sorted by shop and aisle, and a week put in order so food is eaten before its best-before date.',
+    href: '#/menu',
+  },
 ]
 
 export function Launcher(): JSX.Element {
