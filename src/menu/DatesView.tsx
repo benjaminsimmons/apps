@@ -1,5 +1,5 @@
 import { useState, type JSX } from 'react'
-import { dayLabel } from '../trip/views.ts'
+import { dayLabel } from '../shared/dates.ts'
 import { matchItem } from './match.ts'
 import type { SpokenDate } from './phrase.ts'
 import type { Listener } from './speech.ts'
