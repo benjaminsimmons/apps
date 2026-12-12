@@ -2,6 +2,13 @@
   "about": "What changed in each release, newest first, shown on the What changed page (#/changes). Every release to the test version or the main version adds one entry, in plain words. versions gives the new version of each line the release changes (planner, trip, menu, exercise, or platform for the shared code every app uses): a test release raises each one by one step (patch for fixes, minor for something new, major when saved data must be converted); a main release carries across numbers already given on the test site. Every line in changes has a version, and every version has a change. build is the number on the version line once the release is live; time is when it was merged.",
   "releases": [
     {
+      "edition": "test", "build": 532, "time": "2026-12-13T09:41:04+10:00",
+      "versions": {"platform": "1.5.0"},
+      "changes": [
+        { "app": "platform", "text": "Each app now has its own version number, such as Menu planner 1.1.0, and the shared parts of every app have one too (Platform). They show at the foot of every page with the build number. The What changed page shows the time of each release and the versions it brought, and can show only the Platform changes." }
+      ]
+    },
+    {
       "edition": "test", "build": 525, "time": "2026-12-13T09:00:01+10:00",
       "versions": {"exercise": "1.2.0"},
       "changes": [
