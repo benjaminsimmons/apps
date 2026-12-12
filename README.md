@@ -11,7 +11,7 @@ planning features (areas, priorities and Focus plans) can be switched on in sett
 ## Using it
 
 Open the apps' web address, pick an app, and start. Each app has a user guide and a
-"How it works" page inside it.
+"How it works" page inside it, and the "What changed" page lists what is new in each version.
 
 - **Your data** stays on your device or in storage you own. We never see it.
 - **AI is optional.** Some features can use Google's Gemini model with your own free key
