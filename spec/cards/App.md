@@ -2,7 +2,7 @@
 
 **File:** `src/App.tsx`
 **Tests:** `tests/App.test.tsx`
-**Depends on:** `src/shared/userSettings.ts`, `src/shared/edition.ts`, `src/shared/router.ts`, `src/shared/storage.ts`, `src/shared/folderStore.ts`, `src/shared/driveStore.ts`, `src/shared/googleAuth.ts`, `src/shared/driveSignIn.ts`, `src/planner/PlannerApp.tsx`, `src/trip/TripApp.tsx`, `src/menu/MenuApp.tsx`, `src/exercise/ExerciseApp.tsx`, `src/home/Launcher.tsx`, `src/home/PrivacyPage.tsx`
+**Depends on:** `src/shared/version.ts`, `src/shared/userSettings.ts`, `src/shared/edition.ts`, `src/shared/router.ts`, `src/shared/storage.ts`, `src/shared/folderStore.ts`, `src/shared/driveStore.ts`, `src/shared/googleAuth.ts`, `src/shared/driveSignIn.ts`, `src/planner/PlannerApp.tsx`, `src/trip/TripApp.tsx`, `src/menu/MenuApp.tsx`, `src/exercise/ExerciseApp.tsx`, `src/home/Launcher.tsx`, `src/home/PrivacyPage.tsx`
 
 ## Purpose
 The shell for every app: reads the web address after `#`, shows the home page, an app, or the privacy page,
@@ -44,6 +44,7 @@ export function App(): JSX.Element
 - **reconnect**: while the reconnect notice is on (from the start when Drive is the chosen storage and `savedToken(...)` is `''`, or once `getToken` finds no token), the page shows `<div role="alert" className="notice">` with `<p>` reading `DRIVE_RECONNECT` and `<button type="button">Reconnect Google Drive</button>` that calls `onUseDrive`.
 - **notice**: any other notice shows in a `<div role="status" className="notice">` holding a `<p>` with the text and a `<button type="button">Dismiss</button>` that clears it.
 - **test-banner**: in the test version, every page starts with `<p className="edition-banner">` reading `Test version. What you save here is kept apart from the main version.`, placed before the page in a fragment, exactly as in the Shape; the main version shows nothing extra.
+- **version**: after the page, last in the fragment, every page shows `<p className="app-version">` with `appVersion()`, so the user can see which version is running and when it was deployed (#265 (Show the version number and deploy date in the apps)).
 - **test-edition**: in the test version, `GEMINI_KEY` is `'apps-test:gemini-key'`, every `browserStore` uses `EDITION.prefix`, and the title starts with `Test version - `, so nothing it saves touches the main version's data.
 - **imports**: the file's imports are exactly these lines, and no others; never declare your own shape for Google or for a folder, use `GoogleLike` and `FolderHandleLike` as imported:
   `import { useState, useEffect, useMemo, useSyncExternalStore } from 'react'`,
@@ -55,6 +56,7 @@ export function App(): JSX.Element
   `import { driveStore, type FetchLike } from './shared/driveStore.ts'`,
   `import { DRIVE_SCOPE } from './shared/googleAuth.ts'`,
   `import { APPDATA_SCOPE, settingsStore } from './shared/userSettings.ts'`,
+  `import { appVersion } from './shared/version.ts'`,
   `import { namedStore, readSignInReply, saveSignIn, savedToken, signInUrl, STORAGE_ITEM, type SignInReply } from './shared/driveSignIn.ts'`,
   `import { PlannerApp } from './planner/PlannerApp.tsx'`,
   `import { TripApp } from './trip/TripApp.tsx'`,
@@ -80,6 +82,7 @@ import { folderStore, canPickFolder, type FolderHandleLike } from './shared/fold
 import { driveStore, type FetchLike } from './shared/driveStore.ts'
 import { DRIVE_SCOPE } from './shared/googleAuth.ts'
 import { APPDATA_SCOPE, settingsStore } from './shared/userSettings.ts'
+import { appVersion } from './shared/version.ts'
 import { namedStore, readSignInReply, saveSignIn, savedToken, signInUrl, STORAGE_ITEM, type SignInReply } from './shared/driveSignIn.ts'
 import { PlannerApp } from './planner/PlannerApp.tsx'
 import { TripApp } from './trip/TripApp.tsx'
@@ -236,6 +239,7 @@ export function App(): JSX.Element {
         </div>
       )}
       {page}
+      <p className="app-version">{appVersion()}</p>
     </>
   )
 }

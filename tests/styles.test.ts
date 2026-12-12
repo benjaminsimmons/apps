@@ -177,4 +177,9 @@ describe('styles.css', () => {
     const css = await built()
     expect(block(css, '.edition-banner')).toMatch(/--color-amber-100/)
   })
+  it('app-version', async () => {
+    const css = await built()
+    expect(block(css, '.app-version')).toMatch(/--color-gray-500/)
+    expect(block(css, '.app-version')).toMatch(/text-align: center/)
+  })
 })

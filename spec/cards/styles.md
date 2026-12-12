@@ -42,6 +42,7 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwi
 - **completed**: `.completed` is `mt-4`; `.completed > summary` is `flex min-h-11 items-center font-semibold text-gray-700 dark:text-gray-300`; `.completed .tasks` is `mt-2`.
 - **detail**: `.detail` is `fixed top-14 right-0 bottom-0 z-20 w-full max-w-md overflow-y-auto border-l border-gray-200 bg-white p-4 shadow-xl dark:border-gray-800 dark:bg-gray-900` and, from `lg:`, `lg:sticky lg:top-14 lg:z-auto lg:h-[calc(100vh-3.5rem)] lg:max-w-none lg:self-start lg:shadow-none`. `.detail-buttons` is `flex flex-wrap gap-2`; `.detail-form` is `mt-4 flex flex-col gap-3`.
 - **edition-banner**: `.edition-banner` is `m-0 bg-amber-100 px-3 py-1 text-center text-sm font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100` (the test version's line at the top of every page).
+- **app-version**: `.app-version` is `m-0 px-3 py-4 text-center text-xs text-gray-500 dark:text-gray-400` (the version line at the foot of every page).
 - **messages**: `.message` is `mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300`; `.notice` is `fixed inset-x-4 bottom-4 z-50 m-0 flex items-start gap-3 rounded-lg border border-gray-200 bg-white p-3 shadow-xl md:left-auto md:w-96 dark:border-gray-800 dark:bg-gray-900`; `.notice p` is `m-0 flex-1 text-sm` (a floating message at the bottom of the screen: it takes no room at the top, so the sticky top bar stays at the very top and the drawer and details panel, which start 3.5rem down, never slide under it).
 - **button-variants**: `button.secondary` is `bg-gray-100 text-gray-900 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700`; `button.danger` is `border border-red-300 bg-transparent text-red-700 hover:bg-red-50 dark:border-red-800 dark:bg-transparent dark:text-red-300 dark:hover:bg-red-950` (quieter than the main blue button, and red so deleting never looks like the safe choice).
 - **lists-in-pages**: `.steps`, `.areas`, `.problems` and `.plan` lists are `list-none p-0`; `.list-tools` is `mb-4 rounded-lg border border-gray-200 bg-white px-3 dark:border-gray-800 dark:bg-gray-900`; `.list-tools > summary` is `flex min-h-11 items-center text-sm font-semibold text-gray-700 dark:text-gray-300`; `.list-tools[open]` is `pb-3`; `.list-rename` is `flex items-end gap-2`; `.list-rename .field` is `flex flex-col`; `.list-rename .grow` is `min-w-0 flex-1`; `.list-delete` is `mt-3 flex flex-wrap items-center gap-2`; `.list-delete p` is `m-0 w-full text-sm text-red-700 dark:text-red-300`; `.ask-claude` is `flex flex-wrap gap-2`.
@@ -187,6 +188,9 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwi
   }
   .edition-banner {
     @apply m-0 bg-amber-100 px-3 py-1 text-center text-sm font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100;
+  }
+  .app-version {
+    @apply m-0 px-3 py-4 text-center text-xs text-gray-500 dark:text-gray-400;
   }
   /* The Trip planner, written out in full: */
   .trip-head {
