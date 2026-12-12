@@ -12,7 +12,7 @@ export interface MenuSettingsViewProps {
   onGeminiKey: (key: string) => void
 }
 
-const AI_HELP = 'Optional, and safe to ignore: everything else works without it. A Gemini key lets Menu planner read best-before dates it could not make out by itself, when you ask it to. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. The key stays in this browser and is sent only to Google, with the words you ask it to read.'
+const AI_HELP = 'Optional, and safe to ignore: everything else works without it. A Gemini key lets Menu planner read best-before dates it could not make out by itself, when you ask it to. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive, so your other devices have it too. It is sent only to Google, with the words you ask it to read.'
 
 export function MenuSettingsView(props: MenuSettingsViewProps): JSX.Element {
   return <SettingsView {...props} things="meals" aiHelp={AI_HELP} keyInputId="menu-gemini-key" />
