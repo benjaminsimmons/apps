@@ -265,6 +265,7 @@ test('on a phone the menu is hidden and the week fits the screen', async ({ page
 })
 
 test('the Menu planner passes the accessibility scan in light and dark, on a computer and a phone', async ({ page }) => {
+  test.setTimeout(180_000) // about 22 scans in two colour schemes
   const { default: AxeBuilder } = await import('@axe-core/playwright')
   const check = async (where: string) => {
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
@@ -282,7 +283,7 @@ test('the Menu planner passes the accessibility scan in light and dark, on a com
       await check(`${scheme} ${view || 'week'}`)
     }
     await openMenuApp(page, 'meals')
-    await page.locator('ul.meal-list a').first().click()
+    await page.locator('ul.meal-list a', { hasText: 'Spaghetti bolognese' }).click()
     await page.getByRole('button', { name: 'Change Beef mince' }).click()
     await page.getByText('Meal options').click()
     await check(`${scheme} meal page with a change open`)
@@ -295,5 +296,6 @@ test('the Menu planner passes the accessibility scan in light and dark, on a com
     await page.getByRole('button', { name: 'Open menu' }).click()
     await expect(nav(page)).toBeVisible()
     await check(`${scheme} phone with the menu open`)
+    await page.getByRole('button', { name: 'Close menu' }).click()
   }
 })
