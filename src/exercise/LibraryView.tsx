@@ -12,6 +12,8 @@ export interface LibraryViewProps {
   typeName: (typeId: string) => string
   /** True when the exercise was added. */
   onAdd: (input: ExerciseInput) => boolean
+  /** Asks Gemini to write how to do an exercise; null when there is no Gemini key (`ExerciseForm`'s `writeHowTo`). */
+  writeHowTo: ((name: string, typeId: string) => Promise<string>) | null
 }
 
 export function LibraryView(props: LibraryViewProps): JSX.Element {
@@ -44,6 +46,7 @@ export function LibraryView(props: LibraryViewProps): JSX.Element {
           submitLabel="Add exercise" 
           onSave={props.onAdd} 
           resetOnSave={true} 
+          writeHowTo={props.writeHowTo} 
         />
       )}
     </section>

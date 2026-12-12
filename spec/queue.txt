@@ -126,6 +126,7 @@ exercise-PlanEditor.md
 exercise-PlanTools.md
 exercise-DraftPlan.md
 exercise-TemplatesView.md
+exercise-howTo.md
 exercise-ExerciseForm.md
 exercise-LibraryView.md
 exercise-TrendLine.md

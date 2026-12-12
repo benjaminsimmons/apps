@@ -10,6 +10,8 @@ export interface ExerciseToolsProps {
   /** True when the change was saved. */
   onSave: (input: ExerciseInput) => boolean
   onDelete: () => void
+  /** Asks Gemini to write how to do an exercise; null when there is no Gemini key (`ExerciseForm`'s `writeHowTo`). */
+  writeHowTo: ((name: string, typeId: string) => Promise<string>) | null
 }
 
 export function ExerciseTools(props: ExerciseToolsProps): JSX.Element {
@@ -24,7 +26,7 @@ export function ExerciseTools(props: ExerciseToolsProps): JSX.Element {
   return (
     <details className="list-tools">
       <summary>Change this exercise</summary>
-      <ExerciseForm idPrefix="edit-exercise" start={{ name: e.name, typeId: e.typeId, howTo: e.howTo }} types={props.types} submitLabel="Save changes" onSave={save} resetOnSave={false} />
+      <ExerciseForm idPrefix="edit-exercise" start={{ name: e.name, typeId: e.typeId, howTo: e.howTo }} types={props.types} submitLabel="Save changes" onSave={save} resetOnSave={false} writeHowTo={props.writeHowTo} />
       {saved && <p role="status">Changes saved.</p>}
       <div className="list-delete">
         {confirming ? (
