@@ -55,13 +55,11 @@ export function LibraryView(props: LibraryViewProps): JSX.Element {
             resetOnSave={true} 
             writeHowTo={props.writeHowTo} 
           />
-          {props.suggest !== null && (
-            <SuggestExercises 
-              suggest={props.suggest} 
-              typeName={props.typeName} 
-              onAdd={props.onAddSuggested} 
-            />
-          )}
+          <SuggestExercises 
+            suggest={props.suggest} 
+            typeName={props.typeName} 
+            onAdd={props.onAddSuggested} 
+          />
         </>
       )}
     </section>
