@@ -34,3 +34,8 @@ export function dayLabel(date: DateString): string {
   const utc = new Date(Date.UTC(year, month - 1, day))
   return `${WEEKDAYS[utc.getUTCDay()]} ${day} ${MONTHS[utc.getUTCMonth()]}`
 }
+
+/** The day of the week of a date: 0 for Sunday to 6 for Saturday. */
+export function dayOfWeek(date: DateString): number {
+  return new Date(date + 'T00:00:00Z').getUTCDay()
+}
