@@ -2,7 +2,7 @@
 
 **File:** `src/exercise/ExerciseApp.tsx`
 **Tests:** `tests/exercise-ExerciseApp.test.tsx`
-**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/ids.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/shared/driveStore.ts`, `src/shared/records.ts`, `src/exercise/types.ts`, `src/exercise/starter.ts`, `src/exercise/progress.ts`, `src/exercise/views.ts`, `src/exercise/draft.ts`, `src/exercise/howTo.ts`, `src/exercise/transfer.ts`, `src/exercise/useExercise.ts`, `src/exercise/actions.ts`, `src/exercise/ExerciseTopBar.tsx`, `src/exercise/ExerciseNav.tsx`, `src/exercise/TodayView.tsx`, `src/exercise/PlansView.tsx`, `src/exercise/PlanEditor.tsx`, `src/exercise/PlanTools.tsx`, `src/exercise/DraftPlan.tsx`, `src/exercise/TemplatesView.tsx`, `src/exercise/LibraryView.tsx`, `src/exercise/ExercisePage.tsx`, `src/exercise/ExerciseTools.tsx`, `src/exercise/ProgressView.tsx`, `src/exercise/TypesView.tsx`, `src/exercise/ExerciseTransferView.tsx`, `src/exercise/ExerciseSettingsView.tsx`, `src/exercise/ExerciseGuideView.tsx`, `src/exercise/ExerciseHowItWorksView.tsx`, `src/exercise/persist.ts`
+**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/ids.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/shared/driveStore.ts`, `src/shared/records.ts`, `src/exercise/types.ts`, `src/exercise/starter.ts`, `src/exercise/progress.ts`, `src/exercise/views.ts`, `src/exercise/draft.ts`, `src/exercise/howTo.ts`, `src/exercise/transfer.ts`, `src/exercise/useExercise.ts`, `src/exercise/actions.ts`, `src/exercise/ExerciseTopBar.tsx`, `src/exercise/ExerciseNav.tsx`, `src/exercise/TodayView.tsx`, `src/exercise/PlansView.tsx`, `src/exercise/PlanEditor.tsx`, `src/exercise/PlanTools.tsx`, `src/exercise/DraftPlan.tsx`, `src/exercise/TemplatesView.tsx`, `src/exercise/LibraryView.tsx`, `src/exercise/ExercisePage.tsx`, `src/exercise/ExerciseTools.tsx`, `src/exercise/ProgressView.tsx`, `src/exercise/TypesView.tsx`, `src/exercise/ExerciseTransferView.tsx`, `src/exercise/ExerciseSettingsView.tsx`, `src/exercise/ExerciseGuideView.tsx`, `src/exercise/ExerciseHowItWorksView.tsx`, `src/exercise/persist.ts`, `src/shared/drawer.ts`
 
 ## Purpose
 The Exercise planner's page: the top bar, the side menu, and the page the address names. It works like the Menu
@@ -34,8 +34,8 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element
 ```
 
 ## Rules
-- **layout**: a `<div>` whose className is `planner`, plus ` menu-open` while the menu is open, holding `ExerciseTopBar`, then `<div className="planner-body">` holding `ExerciseNav`, the backdrop (only while the menu is open), then `<main id="main" className="planner-main">`, exactly as in the Shape.
-- **menu**: the menu starts closed; the top bar's button opens and closes it; it closes when a menu link is clicked (`onPick`), when the backdrop is clicked, and when Escape is pressed while it is open.
+- **layout**: a `<div>` whose className is `planner`, plus ` menu-open` while the menu is open, holding `ExerciseTopBar`, then `<div className="planner-body">` holding `ExerciseNav`, the backdrop (only while the menu is open), then `<main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>`, exactly as in the Shape.
+- **menu**: the menu's state is `const drawer = useDrawer(route, 'exercise-nav')` from `../shared/drawer.ts`, which starts closed, closes on every page change and handles Escape. The top bar's button calls `drawer.toggle`, a menu link (`onPick`) calls `drawer.close`, and the backdrop calls `drawer.dismiss`. While it is open, `main` has `inert={drawer.open}`, so Tab never reaches the page behind the menu. `main` also has `tabIndex={-1}`, so dismissing a notice can hand it the keyboard. No `menuOpen` state or Escape handler of its own.
 - **loading**: until `api.loaded` is true, `main` shows only `<p role="status">` reading `Loading your exercise plans…`.
 - **pages**: `route.view` picks the page: `plans` (a plan's page when `route.id` is not null, otherwise the plans list), `library` (an exercise's page when `route.id` is not null, otherwise the library), `progress`, `templates`, `types`, `transfer`, `settings`, `guide` or `how-it-works`. Anything else, `''` included, is the today page.
 - **today-page**: `<TodayView today={today} items={todayItems(data, today)} planInUse={livePlans(data).some((p) => p.active)} onLog={actions.addLog} />`.
@@ -58,10 +58,11 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element
 
 ## Shape
 ```tsx
-import { type KeyboardEvent, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import type { JSX } from 'react'
 import type { FetchLike } from '../shared/driveStore.ts'
 import { routeHash, type Route } from '../shared/router.ts'
+import { useDrawer } from '../shared/drawer.ts'
 import type { TextStore } from '../shared/storage.ts'
 import { newId } from '../shared/ids.ts'
 import { downloadText } from '../shared/download.ts'
@@ -85,7 +86,7 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
   const api = useExercise(store, props.clock)
   const { data, today } = api
   const actions = useMemo(() => exerciseActions(api.run, newId), [api.run])
-  const [menuOpen, setMenuOpen] = useState(false)
+  const drawer = useDrawer(route, 'exercise-nav')
   const known = ['plans', 'library', 'progress', 'templates', 'types', 'transfer', 'settings', 'guide', 'how-it-works']
   const page = known.includes(route.view) ? route.view : 'today'
   const plan = page === 'plans' && route.id !== null ? live(data.plans).find((p) => p.id === route.id) ?? null : null
@@ -107,18 +108,17 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
     if (text === '') throw new Error(HOWTO_NOTHING)
     return text
   }
-  const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && menuOpen) setMenuOpen(false) }
 
   // `content` starts as null, so it is always assigned; every page branch below sets it, one branch per page, as in the rules.
   let content: JSX.Element | null = null
 
   return (
-    <div className={menuOpen ? 'planner menu-open' : 'planner'} onKeyDown={onKeyDown}>
-      <ExerciseTopBar menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} saveState={api.saveState} />
+    <div className={drawer.open ? 'planner menu-open' : 'planner'}>
+      <ExerciseTopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} />
       <div className="planner-body">
-        <ExerciseNav plans={livePlans(data).length} exercises={liveExercises(data).length} current={page} onPick={() => setMenuOpen(false)} />
-        {menuOpen && <div className="backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
-        <main id="main" className="planner-main">
+        <ExerciseNav plans={livePlans(data).length} exercises={liveExercises(data).length} current={page} onPick={drawer.close} />
+        {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}
+        <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
           {api.message !== '' && page !== 'transfer' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
           {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your exercise plans are saved in Settings.</p>}
           {api.loaded ? content : <p role="status">Loading your exercise plans…</p>}

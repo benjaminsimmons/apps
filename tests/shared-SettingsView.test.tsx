@@ -44,6 +44,7 @@ describe('shared SettingsView', () => {
     expect(input.type).toBe('password')
     expect(input.id).toBe('sample-gemini-key')
     expect(input.getAttribute('autocomplete')).toBe('off')
+    expect(input.closest('form')?.className).toBe('key-form')
     expect(input.value).toBe('')
     await userEvent.click(screen.getByRole('button', { name: 'Save key' }))
     expect(p.onGeminiKey).not.toHaveBeenCalled()

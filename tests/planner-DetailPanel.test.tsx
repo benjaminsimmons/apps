@@ -20,6 +20,12 @@ describe('DetailPanel', () => {
     const { container } = render(<DetailPanel {...props()} />)
     expect(container.querySelector('aside.detail')?.getAttribute('aria-labelledby')).toBe('detail-title')
     expect(screen.getByRole('heading', { level: 2, name: 'Task details' }).id).toBe('detail-title')
+    const head = container.querySelector('aside.detail > div.detail-head')
+    expect(Array.from(head?.children ?? []).map((e) => e.textContent)).toEqual(['Task details', 'Close'])
+    expect(head?.querySelector('button')?.className).toBe('secondary')
+    const row = container.querySelector('aside.detail > div.detail-buttons')
+    expect(Array.from(row?.children ?? []).map((e) => e.textContent)).toEqual(['Add to My Day', 'Delete task'])
+    expect(screen.getAllByRole('button', { name: 'Close' })).toHaveLength(1)
   })
   it('buttons', async () => {
     const p = props()

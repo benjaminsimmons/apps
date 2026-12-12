@@ -33,8 +33,8 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element
 ```
 
 ## Rules
-- **panel**: an `<aside className="detail" aria-labelledby="detail-title">` starting with `<h2 id="detail-title">` reading `Task details`.
-- **buttons**: then, all `type="button"`: `Add to My Day` (or `Remove from My Day` when `task.myDay` equals `today`) calling `onMyDay`; `Download reminder` calling `onReminderFile`, only when `task.remind` is not null; `Delete task` calling `onDelete`; `Close` calling `onClose`. Styles, by `className`, each a fixed string, never worked out from state: the My Day button is always `className="secondary"`, whether it reads `Add to My Day` or `Remove from My Day`; `Download reminder` and `Close` are `className="secondary"`; `Delete task` is `className="danger"`. Only `Save changes` keeps the main blue style, with no `className`.
+- **panel**: an `<aside className="detail" aria-labelledby="detail-title">` starting with `<div className="detail-head">` holding `<h2 id="detail-title">` reading `Task details` and the `Close` button (`type="button"`, `className="secondary"`, calling `close`), so Close sits quietly beside the heading.
+- **buttons**: then a `<div className="detail-buttons">` holding, all `type="button"`: `Add to My Day` (or `Remove from My Day` when `task.myDay` equals `today`) with `className="secondary"` calling `onMyDay`; `Download reminder` with `className="secondary"` calling `onReminderFile`, only when `task.remind` is not null; then `Delete task` with `className="danger"` (or the delete confirmation). `Close` is not in this row; it is in the head, above.
   Example: `<button type="button" className="secondary" onClick={props.onMyDay}>{inMyDay ? 'Remove from My Day' : 'Add to My Day'}</button>`.
 - **fields**: then a `<form className="detail-form">` with these fields, each with a visible `<label htmlFor>`, each starting from the task's value (null shows as `''`), with no `required` attribute:
   `Title` (`<input id="detail-title-input" type="text">`), `List` (`<select id="detail-list">`, one `<option value={list.id}>` per list in `lists`, showing its name), `Due date` (`<input id="detail-due" type="date">`), `Reminder` (`<input id="detail-remind" type="datetime-local">`), `Repeat` (`<select id="detail-repeat">` with options `none` `Does not repeat`, `daily` `Every day`, `weekdays` `Every weekday`, `weekly` `Every week`, `monthly` `Every month`, `yearly` `Every year`), `Notes` (`<textarea id="detail-notes">`).
@@ -75,7 +75,11 @@ const close = () => {
 // `Yes, delete this task`: onClick={() => { finished.current = true; props.onDelete() }}
 const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close() }
 // <aside className="detail" aria-labelledby="detail-title" onKeyDown={onKeyDown}>
-// The buttons, in this order, straight after the <h2> (all four kinds always written out; Close is never left out):
+<div className="detail-head">
+  <h2 id="detail-title">Task details</h2>
+  <button type="button" className="secondary" onClick={close}>Close</button>
+</div>
+<div className="detail-buttons">
 <button type="button" className="secondary" onClick={props.onMyDay}>{inMyDay ? 'Remove from My Day' : 'Add to My Day'}</button>
 {props.task.remind !== null && <button type="button" className="secondary" onClick={props.onReminderFile}>Download reminder</button>}
 {confirming ? (
@@ -87,7 +91,7 @@ const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close(
 ) : (
   <button type="button" className="danger" onClick={() => setConfirming(true)}>Delete task</button>
 )}
-<button type="button" className="secondary" onClick={close}>Close</button>
+</div>
 ```
 `useState` reads `changes()` only on the first render, because the function form runs once; `changes` is declared before it, after the field states.
 Imports from React: `import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from 'react'`. A saved note uses `const [saved, setSaved] = useState(false)`, set to true when `onSave` returns true on submit and back to false in every field's `onChange`.

@@ -2,7 +2,7 @@
 
 **File:** `src/trip/TripApp.tsx`
 **Tests:** `tests/trip-TripApp.test.tsx`
-**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/records.ts`, `src/shared/ids.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/shared/driveStore.ts`, `src/trip/types.ts`, `src/trip/bookings.ts`, `src/trip/views.ts`, `src/trip/transfer.ts`, `src/trip/emailRead.ts`, `src/trip/useTrips.ts`, `src/trip/actions.ts`, `src/trip/TripTopBar.tsx`, `src/trip/TripMenu.tsx`, `src/trip/TripForm.tsx`, `src/trip/TripTools.tsx`, `src/trip/TodoList.tsx`, `src/trip/TripView.tsx`, `src/trip/BookingForm.tsx`, `src/trip/TripTransferView.tsx`, `src/trip/TripSettingsView.tsx`, `src/trip/TripGuideView.tsx`, `src/trip/TripHowItWorksView.tsx`
+**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/records.ts`, `src/shared/ids.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/shared/driveStore.ts`, `src/trip/types.ts`, `src/trip/bookings.ts`, `src/trip/views.ts`, `src/trip/transfer.ts`, `src/trip/emailRead.ts`, `src/trip/useTrips.ts`, `src/trip/actions.ts`, `src/trip/TripTopBar.tsx`, `src/trip/TripMenu.tsx`, `src/trip/TripForm.tsx`, `src/trip/TripTools.tsx`, `src/trip/TodoList.tsx`, `src/trip/TripView.tsx`, `src/trip/BookingForm.tsx`, `src/trip/TripTransferView.tsx`, `src/trip/TripSettingsView.tsx`, `src/trip/TripGuideView.tsx`, `src/trip/TripHowItWorksView.tsx`, `src/shared/drawer.ts`
 
 ## Purpose
 The Trip planner's page: the top bar, the side menu, the page the address names, and the booking form beside it.
@@ -34,8 +34,8 @@ export function TripApp(props: TripAppProps): JSX.Element
 ```
 
 ## Rules
-- **layout**: a `<div>` whose className is `planner`, plus ` menu-open` while the menu is open, holding `TripTopBar`, then `<div className="planner-body">` holding `TripMenu`, the backdrop (only while the menu is open), `<main id="main" className="planner-main">`, then the booking form when it is open.
-- **menu**: the menu starts closed; the top bar's button opens and closes it; it closes when a menu link is clicked (`onPick`), when the backdrop is clicked, and when Escape is pressed while it is open.
+- **layout**: a `<div>` whose className is `planner`, plus ` menu-open` while the menu is open, holding `TripTopBar`, then `<div className="planner-body">` holding `TripMenu`, the backdrop (only while the menu is open), `<main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>`, then the booking form when it is open.
+- **menu**: the menu's state is `const drawer = useDrawer(route, 'trip-menu')` from `../shared/drawer.ts`, which starts closed, closes on every page change and handles Escape. The top bar's button calls `drawer.toggle`, a menu link (`onPick`) calls `drawer.close`, and the backdrop calls `drawer.dismiss`. While it is open, `main` has `inert={drawer.open}`, so Tab never reaches the page behind the menu. `main` also has `tabIndex={-1}`, so dismissing a notice can hand it the keyboard. No `menuOpen` state or Escape handler of its own.
 - **loading**: until `api.loaded` is true, `main` shows only `<p role="status">` reading `Loading your trips…`.
 - **pages**: `route.view` picks the page: `trip` (the live trip whose id is `route.id`), `new`, `transfer`, `settings`, `guide` or `how-it-works`. Anything else is the home page, which shows the next trip (the first of `liveTrips(data)` whose `end` is today or later, otherwise the last one), or the `new` page when there are no trips.
 - **trip-page**: a trip's page is `TripView`, with children `<TripTools key={trip.id} …/>` (saving calls `actions.updateTrip`; deleting calls `actions.deleteTrip` and, when that returns true, goes to `'#/trip'`) then `TodoList` with `tripTodos(data, trip.id)` and `actions.addTodo`, `toggleTodo` and `deleteTodo`.
@@ -58,7 +58,7 @@ export function TripApp(props: TripAppProps): JSX.Element {
   const api = useTrips(store, props.clock)
   const { data, today } = api
   const actions = useMemo(() => tripActions(api.run, newId), [api.run])
-  const [menuOpen, setMenuOpen] = useState(false)
+  const drawer = useDrawer(route, 'trip-menu')
   const trips = liveTrips(data)
   const known = ['trip', 'new', 'transfer', 'settings', 'guide', 'how-it-works']
   const view = known.includes(route.view) ? route.view : ''
@@ -84,7 +84,6 @@ export function TripApp(props: TripAppProps): JSX.Element {
     if (ok) back()
     return ok
   }
-  const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && menuOpen) setMenuOpen(false) }
 
   // `content` starts as null, so it is always assigned (TypeScript refuses `let content: JSX.Element` with no value);
   // every page branch below sets it.
@@ -97,12 +96,12 @@ export function TripApp(props: TripAppProps): JSX.Element {
   // </TripView>
 
   return (
-    <div className={menuOpen ? 'planner menu-open' : 'planner'} onKeyDown={onKeyDown}>
-      <TripTopBar menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} saveState={api.saveState} />
+    <div className={drawer.open ? 'planner menu-open' : 'planner'}>
+      <TripTopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} />
       <div className="planner-body">
-        <TripMenu data={data} today={today} current={page === 'trip' && trip !== null ? 'trip:' + trip.id : page} onPick={() => setMenuOpen(false)} />
-        {menuOpen && <div className="backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
-        <main id="main" className="planner-main">
+        <TripMenu data={data} today={today} current={page === 'trip' && trip !== null ? 'trip:' + trip.id : page} onPick={drawer.close} />
+        {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}
+        <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
           {api.message !== '' && !formOpen && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
           {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your trips are saved in Settings.</p>}
           {api.loaded ? content : <p role="status">Loading your trips…</p>}
@@ -117,7 +116,9 @@ export function TripApp(props: TripAppProps): JSX.Element {
   )
 }
 ```
-`KeyboardEvent` is React's (`import { type KeyboardEvent, useEffect, useMemo, useState } from 'react'`); `live` comes from `../shared/records.ts`; `newId` from `../shared/ids.ts`; `Trip` from `./types.ts`; `BookingInput` from `./bookings.ts`.
+React's hooks come from `import { useEffect, useMemo } from 'react'` (no `useState`: the menu's state is in `useDrawer`); `live` comes from `../shared/records.ts`; `newId` from `../shared/ids.ts`; `Trip` from `./types.ts`; `BookingInput` from `./bookings.ts`.
+
+`useDrawer` comes from `../shared/drawer.ts` (`import { useDrawer } from '../shared/drawer.ts'`).
 
 ## Out of scope
 Choosing the storage (the app does that), the stylesheet.
