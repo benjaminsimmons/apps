@@ -5,7 +5,7 @@
 **Depends on:** none
 
 ## Purpose
-The home page: what these apps are, the list of apps (Planner for now), and how they work, in plain words.
+The home page: what these apps are, the list of apps, and how they work, in plain words.
 
 ## Interface
 ```ts
@@ -24,7 +24,7 @@ export function Launcher(): JSX.Element
 
 ## Rules
 - **top-bar**: before the `<main>`, a `<header className="topbar">` holding only `<a className="brand" href="#/">` reading `Apps`, the same bar as Planner's (see `spec/design/DESIGN.md`, Layout: app list and Privacy). The component returns the header and the main together in a fragment (`<>…</>`); everything else, the footer included, is inside the `<main>`.
-- **apps**: `APPS` is two apps, in this order: name `Planner`, description `To-do lists, My Day, reminders and repeating tasks. Simple enough for everyday jobs; switch on extras for bigger plans.`, href `'#/planner/my-day'`; and name `Trip planner`, description `Every booking for a trip in one place, day by day, with a countdown to when you go and a list of what is still to book.`, href `'#/trip'`.
+- **apps**: `APPS` is three apps, in this order: name `Planner`, description `To-do lists, My Day, reminders and repeating tasks. Simple enough for everyday jobs; switch on extras for bigger plans.`, href `'#/planner/my-day'`; name `Trip planner`, description `Every booking for a trip in one place, day by day, with a countdown to when you go and a list of what is still to book.`, href `'#/trip'`; and name `Menu planner`, description `Your meals and what each one needs, a shopping list sorted by shop and aisle, and a week put in order so food is eaten before its best-before date.`, href `'#/menu'`.
 - **heading**: a `<main id="main" className="page">` with `<h1>` reading `Apps` and a `<p>` reading `Free apps that run in your browser and keep your data where you choose. No account, no adverts, and they work offline.`
 - **cards**: a `<ul className="app-cards">` with one `<li>` per app: an `<h2>` with a link (text the app's name, `href` its href) and a `<p>` with its description.
 - **how**: `<h2>` reading `How these apps work`, then a `<ul>` with exactly these three items: `Your data stays on this device, or in a folder you pick that can sync to your other computers.`, `Add an app to your home screen to use it like any other app, even offline.`, `AI features are optional and use your own Google Gemini key.`

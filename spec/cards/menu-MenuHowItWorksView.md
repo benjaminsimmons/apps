@@ -1,0 +1,40 @@
+# menu MenuHowItWorksView.tsx
+
+**File:** `src/menu/MenuHowItWorksView.tsx`
+**Tests:** `tests/menu-MenuHowItWorksView.test.tsx`
+**Depends on:** none
+
+## Purpose
+How the Menu planner works behind the screens, in plain words: where meals are kept, what listening sends, how the
+week is put in order, and what the optional AI helper sends.
+
+## Interface
+```ts
+import type { JSX } from 'react'
+
+export const MENU_HOW_SECTIONS: string[]
+
+export function MenuHowItWorksView(): JSX.Element
+```
+
+## Rules
+- **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `How Menu planner works`.
+- **content**: the text is exactly this, in `HOW` (an array of `{ heading: string; paragraphs: string[] }`, not exported). The page renders each section as its own `<section key={heading}>` (never a `<div>`) holding an `<h2>` followed by one `<p>` per paragraph, so every paragraph is a direct child of a `<section>`. `MENU_HOW_SECTIONS` is `HOW.map((s) => s.heading)`.
+  Where your meals are kept:
+    - In this browser on this device, unless you choose a folder or Google Drive in Settings. There is no Menu planner server and no account.
+    - Menu planner keeps its own file, separate from the other apps', so they never mix.
+  Listening for dates:
+    - "Speak the dates" uses your browser's own speech recognition. Some browsers send the sound to their maker, such as Google for Chrome, to turn it into words; the app only receives the words. Where a browser cannot listen, you type instead.
+    - The app reads the dates itself, and matches each food to this week's ingredients by the words they share.
+  How the week is put in order:
+    - Each meal takes the earliest best-before date among its ingredients. Meals are put on days from the earliest date to the latest, and meals with no dates come last. Meals with the same date stay next to each other.
+  What needs the internet:
+    - Only opening Menu planner for the first time, listening in browsers that turn speech into words online, and the AI helper. Everything else works offline.
+  The AI helper:
+    - It is optional and uses your own Gemini key from Google. Only the words you ask it to read, today's date and the names of this week's food are sent, and only when you press "Ask Gemini to read it".
+  Backups:
+    - A backup is one file holding every meal and this week's plan. Restoring it brings every meal in it back as it was, and keeps any meals that are not in it.
+- **plain-words**: the page never uses these words: `JSON`, `API`, `OAuth`, `localStorage`, `PWA`.
+
+## Out of scope
+Links, diagrams.

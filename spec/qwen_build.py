@@ -47,7 +47,7 @@ def ask(messages):
 
 def ask_unlocked(messages):
     body = json.dumps({"model": MODEL, "messages": messages, "stream": False,
-                       "options": {"temperature": 0.2, "num_ctx": 32768}}).encode()
+                       "options": {"temperature": 0.2, "num_ctx": 65536, "num_predict": 16384}}).encode()
     req = urllib.request.Request(OLLAMA, body, {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=1800) as r:
         out = json.load(r)
@@ -100,7 +100,9 @@ def main():
     target, tests, deps = card_fields(card)
     context = "".join(f"\n\n--- {d} (already written; import from it, do not change it) ---\n{(ROOT / d).read_text()}" for d in deps)
     test_text = "".join(f"\n\n--- {t} (the tests your file must pass) ---\n{(ROOT / t).read_text()}" for t in tests)
-    helpers = sorted({h for t in tests for h in re.findall(r"from '\./([\w.-]+\.ts)'", (ROOT / t).read_text())})
+    # Only real files in tests/: a test may also quote an import line from the source it checks.
+    helpers = sorted({h for t in tests for h in re.findall(r"from '\./([\w.-]+\.ts)'", (ROOT / t).read_text())
+                      if (ROOT / 'tests' / h).is_file()})
     test_text += "".join(f"\n\n--- tests/{h} (made-up sample data the tests use) ---\n{(ROOT / 'tests' / h).read_text()}" for h in helpers)
     task = f"Write the file `{target}` described by this spec card.\n\n{card}{context}{test_text}"
     if tests:
@@ -111,7 +113,9 @@ def main():
         rebuild = (ROOT / target).exists()
         own = [l for l in out.splitlines() if any(l.startswith(t) for t in tests)
                and "Cannot find module" not in l and target not in l
-               and not (rebuild and re.search(r"TS(2305|2345|2322|2339|2353|2554)", l))]
+               and not (rebuild and re.search(r"TS(2305|2345|2322|2339|2353|2554)", l))
+               # Before the file exists, values from it have no type, so callbacks over them read as implicit any.
+               and not (not rebuild and re.search(r"TS70(06|31)", l))]
         if own:
             print("The card's tests have type errors of their own; fix them before running the model:")
             print("\n".join(own))

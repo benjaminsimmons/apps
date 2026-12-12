@@ -101,6 +101,32 @@ from 64rem.
 - **To-do list**: under the itinerary, on the same white panel with lines between rows; each row a
   checkbox, its text (struck through and muted when ticked) and a quiet `Delete` text button.
 
+## Layout: Menu planner
+
+The same frame as the Trip planner: top bar, menu (drawer on a phone), and one main column. There is no
+side panel: every page is one column, so it reads the same on a phone in the kitchen as on a computer.
+
+- **Top bar**: the menu button (phone only), the name `Menu planner` as a link to this week, the save
+  status, and `All apps`.
+- **Menu** (`nav.sidebar#menu-nav`): This week, Pick meals (with `4/7`), Shopping list, Best-before
+  dates and Meals (with the number of meals), then Import and export, Settings, Guide, How it works and
+  All apps.
+- **This week**: the days on one white panel with a line between rows. Each row: the day (`Mon 4 Jan`),
+  the meal's name as a link, its earliest best-before date, and quiet `Earlier` and `Later` buttons on
+  the right, at least 44 pixels tall. A day whose food would be past its date is tinted amber with
+  `Past its best-before by then`. `Sort by best-before dates` sits under the list.
+- **Pick meals**: a count (`4 of 7 picked`) and the meals as checkbox rows on one panel; starting a new
+  week sits in a closed `Start a new week` box under the list.
+- **Meals and a meal's page**: an add box like the Planner's, then the meals as rows with their number
+  of ingredients. A meal's page lists its ingredients (name in bold, then amount, shop and aisle in small
+  grey text), with `Change` and `Delete` as quiet buttons, then the add-ingredient form, then a closed
+  `Meal options` box for renaming and deleting.
+- **Shopping list**: `Copy list` first, then one block per shop (a heading), and inside it an aisle
+  heading and the items on a panel: name in bold, the amounts, and the meals it is for in small text.
+- **Best-before dates**: `Speak the dates` (the main blue button), the box to type in, an example
+  line, `Read the dates`; under it what was saved, an amber box for foods it could not match, then
+  every food of the week with a date box, on one panel.
+
 ## Layout: app list and Privacy
 
 The same top bar, with only the name `Apps` (a link to the app list) on the left. The page below is

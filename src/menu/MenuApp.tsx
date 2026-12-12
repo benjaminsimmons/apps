@@ -1,0 +1,207 @@
+import { type KeyboardEvent, useEffect, useMemo, useState } from 'react'
+import type { JSX } from 'react'
+import type { FetchLike } from '../shared/driveStore.ts'
+import { routeHash, type Route } from '../shared/router.ts'
+import type { TextStore } from '../shared/storage.ts'
+import { newId } from '../shared/ids.ts'
+import { downloadText } from '../shared/download.ts'
+import { askGemini } from '../shared/gemini.ts'
+import { live } from '../shared/records.ts'
+import type { SpokenDate } from './phrase.ts'
+import { browserListener, type Listener } from './speech.ts'
+import { DATES_NOTHING, datesPrompt, parseDatesReply } from './speechAi.ts'
+import { currentWeek } from './week.ts'
+import { shoppingList } from './shopping.ts'
+import { knownShops, liveMeals, planDays, weekItems } from './views.ts'
+import { exportJson } from './transfer.ts'
+import { useMenu } from './useMenu.ts'
+import { menuActions } from './actions.ts'
+import { MenuTopBar } from './MenuTopBar.tsx'
+import { MenuNav } from './MenuNav.tsx'
+import { WeekView } from './WeekView.tsx'
+import { PickView } from './PickView.tsx'
+import { MealsView } from './MealsView.tsx'
+import { MealEditor } from './MealEditor.tsx'
+import { MealTools } from './MealTools.tsx'
+import { ShoppingView } from './ShoppingView.tsx'
+import { DatesView } from './DatesView.tsx'
+import { MenuTransferView } from './MenuTransferView.tsx'
+import { MenuSettingsView } from './MenuSettingsView.tsx'
+import { MenuGuideView } from './MenuGuideView.tsx'
+import { MenuHowItWorksView } from './MenuHowItWorksView.tsx'
+
+export interface MenuAppProps {
+  store: TextStore
+  route: Route
+  canUseFolder: boolean
+  onUseBrowser: () => void
+  onUseFolder: () => void
+  onUseDrive: (() => void) | null
+  geminiKey: string
+  onGeminiKey: (key: string) => void
+  go: (hash: string) => void
+  fetchFn: FetchLike
+  /** For tests; the hook's own clock when not given. */
+  clock?: () => Date
+  /** For tests; `browserListener(window)` when not given. Null means the browser cannot listen. */
+  listener?: Listener | null
+}
+
+export function MenuApp(props: MenuAppProps): JSX.Element {
+  const { store, route, go } = props
+  const api = useMenu(store, props.clock)
+  const { data, today } = api
+  const actions = useMemo(() => menuActions(api.run, newId), [api.run])
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [listener] = useState<Listener | null>(() => (props.listener !== undefined ? props.listener : browserListener(window)))
+  const known = ['pick', 'meals', 'meal', 'shopping', 'dates', 'transfer', 'settings', 'guide', 'how-it-works']
+  const page = known.includes(route.view) ? route.view : 'week'
+  const week = currentWeek(data)
+  const meal = page === 'meal' ? live(data.meals).find((m) => m.id === route.id) ?? null : null
+  const clearMessage = api.clearMessage
+  useEffect(() => { clearMessage() }, [page, route.id, clearMessage])
+  const readWithAi = props.geminiKey === '' ? null : async (text: string): Promise<SpokenDate[]> => {
+    const answer = await askGemini(props.fetchFn, props.geminiKey, datesPrompt(text, weekItems(data).map((i) => i.name), today))
+    const found = parseDatesReply(answer)
+    if (found === null) throw new Error(DATES_NOTHING)
+    return found
+  }
+  const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && menuOpen) setMenuOpen(false) }
+
+  // `content` starts as null, so it is always assigned; every page branch below sets it, one branch per page, as in the rules.
+  let content: JSX.Element | null = null
+
+  if (!api.loaded) {
+    content = <p role="status">Loading your meals…</p>
+  } else if (page === 'week') {
+    content = (
+      <WeekView 
+        days={planDays(data)} 
+        hasDates={Object.keys(week?.bestBefore ?? {}).length > 0} 
+        byHand={week?.byHand ?? false} 
+        onMove={(id, step) => { actions.moveMeal(id, step) }} 
+        onSort={() => { actions.sortWeek() }} 
+      />
+    )
+  } else if (page === 'pick') {
+    content = (
+      <PickView 
+        meals={liveMeals(data)} 
+        picked={week?.mealIds ?? []} 
+        start={week?.start ?? null} 
+        today={today} 
+        onToggle={(id) => { actions.togglePick(id) }} 
+        onStartWeek={actions.startWeek} 
+      />
+    )
+  } else if (page === 'meals') {
+    content = (
+      <MealsView 
+        meals={liveMeals(data)} 
+        onAdd={(name) => {
+          const id = actions.addMeal(name)
+          if (id !== null) {
+            go(routeHash({ app: 'menu', view: 'meal', id }))
+            return true
+          }
+          return false
+        }} 
+      />
+    )
+  } else if (page === 'meal' && meal !== null) {
+    content = (
+      <>
+        <MealEditor 
+          key={meal.id} 
+          meal={meal} 
+          shops={knownShops(data)} 
+          onAdd={(input) => { return actions.addIngredient(meal.id, input) }} 
+          onUpdate={(ingredientId, input) => { return actions.updateIngredient(meal.id, ingredientId, input) }} 
+          onDelete={(ingredientId) => { actions.deleteIngredient(meal.id, ingredientId) }} 
+        />
+        <MealTools 
+          key={meal.id} 
+          meal={meal} 
+          onRename={(name) => { 
+            const ok = actions.renameMeal(meal.id, name)
+            if (ok) {
+              go('#/menu/meals')
+            }
+            return ok
+          }} 
+          onDelete={() => { 
+            const ok = actions.deleteMeal(meal.id)
+            if (ok) {
+              go('#/menu/meals')
+            }
+          }} 
+        />
+      </>
+    )
+  } else if (page === 'meal' && meal === null) {
+    content = (
+      <section aria-labelledby="view-title">
+        <h1 id="view-title">Meal not found</h1>
+        <p>This meal no longer exists.</p>
+      </section>
+    )
+  } else if (page === 'shopping') {
+    content = <ShoppingView groups={shoppingList(data)} />
+  } else if (page === 'dates') {
+    content = (
+      <DatesView 
+        items={weekItems(data)} 
+        listener={listener} 
+        readWithAi={readWithAi} 
+        today={today} 
+        onRecord={actions.recordDates} 
+      />
+    )
+  } else if (page === 'transfer') {
+    content = (
+      <MenuTransferView 
+        onExport={() => { 
+          downloadText(document, 'menu-backup-' + today + '.json', exportJson(data), 'application/json')
+        }} 
+        onRestore={actions.restore} 
+        message={api.message} 
+      />
+    )
+  } else if (page === 'settings') {
+    content = (
+      <MenuSettingsView 
+        storeLabel={store.label} 
+        canUseFolder={props.canUseFolder} 
+        onUseBrowser={props.onUseBrowser} 
+        onUseFolder={props.onUseFolder} 
+        onUseDrive={props.onUseDrive} 
+        hasGeminiKey={props.geminiKey !== ''} 
+        onGeminiKey={props.onGeminiKey} 
+      />
+    )
+  } else if (page === 'guide') {
+    content = <MenuGuideView />
+  } else if (page === 'how-it-works') {
+    content = <MenuHowItWorksView />
+  }
+
+  return (
+    <div className={menuOpen ? 'planner menu-open' : 'planner'} onKeyDown={onKeyDown}>
+      <MenuTopBar menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} saveState={api.saveState} />
+      <div className="planner-body">
+        <MenuNav 
+          picked={week?.mealIds.length ?? 0} 
+          meals={liveMeals(data).length} 
+          current={page === 'meal' ? 'meals' : page} 
+          onPick={() => setMenuOpen(false)} 
+        />
+        {menuOpen && <div className="backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
+        <main id="main" className="planner-main">
+          {api.message !== '' && page !== 'transfer' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
+          {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your meals are saved in Settings.</p>}
+          {content}
+        </main>
+      </div>
+    </div>
+  )
+}

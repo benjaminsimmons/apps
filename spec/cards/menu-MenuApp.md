@@ -1,0 +1,125 @@
+# menu MenuApp.tsx
+
+**File:** `src/menu/MenuApp.tsx`
+**Tests:** `tests/menu-MenuApp.test.tsx`
+**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/ids.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/shared/driveStore.ts`, `src/menu/types.ts`, `src/menu/week.ts`, `src/menu/shopping.ts`, `src/menu/views.ts`, `src/menu/transfer.ts`, `src/menu/speech.ts`, `src/menu/speechAi.ts`, `src/menu/phrase.ts`, `src/menu/useMenu.ts`, `src/menu/actions.ts`, `src/menu/MenuTopBar.tsx`, `src/menu/MenuNav.tsx`, `src/menu/WeekView.tsx`, `src/menu/PickView.tsx`, `src/menu/MealsView.tsx`, `src/menu/MealEditor.tsx`, `src/menu/MealTools.tsx`, `src/menu/ShoppingView.tsx`, `src/menu/DatesView.tsx`, `src/menu/MenuTransferView.tsx`, `src/menu/MenuSettingsView.tsx`, `src/menu/MenuGuideView.tsx`, `src/menu/MenuHowItWorksView.tsx`
+
+## Purpose
+The Menu planner's page: the top bar, the side menu, and the page the address names. It works like the Trip
+planner's page, so the apps feel the same.
+
+## Interface
+```ts
+import type { JSX } from 'react'
+import type { FetchLike } from '../shared/driveStore.ts'
+import type { Route } from '../shared/router.ts'
+import type { TextStore } from '../shared/storage.ts'
+import type { Listener } from './speech.ts'
+
+export interface MenuAppProps {
+  store: TextStore
+  route: Route
+  canUseFolder: boolean
+  onUseBrowser: () => void
+  onUseFolder: () => void
+  onUseDrive: (() => void) | null
+  geminiKey: string
+  onGeminiKey: (key: string) => void
+  go: (hash: string) => void
+  fetchFn: FetchLike
+  /** For tests; the hook's own clock when not given. */
+  clock?: () => Date
+  /** For tests; `browserListener(window)` when not given. Null means the browser cannot listen. */
+  listener?: Listener | null
+}
+
+export function MenuApp(props: MenuAppProps): JSX.Element
+```
+
+## Rules
+- **layout**: a `<div>` whose className is `planner`, plus ` menu-open` while the menu is open, holding `MenuTopBar`, then `<div className="planner-body">` holding `MenuNav`, the backdrop (only while the menu is open), then `<main id="main" className="planner-main">`, exactly as in the Shape.
+- **menu**: the menu starts closed; the top bar's button opens and closes it; it closes when a menu link is clicked (`onPick`), when the backdrop is clicked, and when Escape is pressed while it is open.
+- **loading**: until `api.loaded` is true, `main` shows only `<p role="status">` reading `Loading your meals…`.
+- **pages**: `route.view` picks the page: `pick`, `meals`, `meal` (the live meal whose id is `route.id`), `shopping`, `dates`, `transfer`, `settings`, `guide` or `how-it-works`. Anything else, `''` included, is the week page.
+- **week-page**: `<WeekView days={planDays(data)} hasDates={…} byHand={week?.byHand ?? false} onMove={(id, step) => { actions.moveMeal(id, step) }} onSort={() => { actions.sortWeek() }} />`, where `week` is `currentWeek(data)` and `hasDates` is true when the week has at least one key in `bestBefore`.
+- **pick-page**: `<PickView meals={liveMeals(data)} picked={week?.mealIds ?? []} start={week?.start ?? null} today={today} onToggle={(id) => { actions.togglePick(id) }} onStartWeek={actions.startWeek} />`.
+- **meals-page**: `<MealsView meals={liveMeals(data)} onAdd={…} />`; adding calls `actions.addMeal(name)` and, when that gives an id, goes to `routeHash({ app: 'menu', view: 'meal', id })` and returns true; otherwise it returns false.
+- **meal-page**: for a live meal, `<MealEditor key={meal.id} meal={meal} shops={knownShops(data)} …>` with `onAdd` calling `actions.addIngredient(meal.id, input)`, `onUpdate` calling `actions.updateIngredient(meal.id, ingredientId, input)` and `onDelete` calling `actions.deleteIngredient(meal.id, ingredientId)`, holding `<MealTools key={meal.id} meal={meal} … />` whose rename calls `actions.renameMeal(meal.id, name)` and whose delete calls `actions.deleteMeal(meal.id)` and, when that returns true, goes to `'#/menu/meals'`.
+- **missing-meal**: a `meal` page whose id is not a live meal shows `<h1 id="view-title">` reading `Meal not found` and a `<p>` reading `This meal no longer exists.`, inside `<section aria-labelledby="view-title">`.
+- **shopping-page**: `<ShoppingView groups={shoppingList(data)} />`.
+- **dates-page**: `<DatesView items={weekItems(data)} listener={listener} readWithAi={readWithAi} today={today} onRecord={actions.recordDates} />`.
+- **listener**: `listener` is made once, with `useState`, as `props.listener` when it is not `undefined`, otherwise `browserListener(window)`, exactly as in the Shape.
+- **read-with-ai**: `readWithAi` is written exactly as in the Shape, with no `try`/`catch`: with no Gemini key (`''`) it is null; otherwise it asks `askGemini(fetchFn, geminiKey, datesPrompt(text, weekItems(data).map((i) => i.name), today))` and gives `parseDatesReply(answer)`, rejecting with `new Error(DATES_NOTHING)` when that is null. Errors from `askGemini` (such as `GEMINI_BAD_KEY`) pass through unchanged and the dates box shows them.
+- **transfer-page**: `<MenuTransferView onExport={…} onRestore={actions.restore} message={api.message} />`, with `onExport` saving `exportJson(data)` as `'menu-backup-' + today + '.json'` (`application/json`) with `downloadText(document, …)`, where `today` is the one from `useMenu` (never `new Date()` or `toISOString` for the name). It never calls `go`.
+- **settings-page**: `<MenuSettingsView storeLabel={store.label} … hasGeminiKey={geminiKey !== ''} />` with the store and key props passed through.
+- **messages**: when `api.message` is not empty and the page is not `transfer` (which shows it under the button pressed), `main` starts with `<p role="alert" className="message">` with it and a `type="button"` button `Dismiss` that calls `api.clearMessage()`. When `api.saveState` is `'failed'`, `<p role="alert" className="message">` reading `Your last change could not be saved. Check where your meals are saved in Settings.`
+- **page-change**: an effect on the page and `route.id` calls `api.clearMessage()`, so a message never follows you to another page.
+- **current**: the menu's `current` is the page's name, except that a meal's page is `'meals'`.
+
+## Shape
+```tsx
+import { type KeyboardEvent, useEffect, useMemo, useState } from 'react'
+import type { JSX } from 'react'
+import type { FetchLike } from '../shared/driveStore.ts'
+import { routeHash, type Route } from '../shared/router.ts'
+import type { TextStore } from '../shared/storage.ts'
+import { newId } from '../shared/ids.ts'
+import { downloadText } from '../shared/download.ts'
+import { askGemini } from '../shared/gemini.ts'
+import { live } from '../shared/records.ts'
+import type { SpokenDate } from './phrase.ts'
+import { browserListener, type Listener } from './speech.ts'
+import { DATES_NOTHING, datesPrompt, parseDatesReply } from './speechAi.ts'
+import { currentWeek } from './week.ts'
+import { shoppingList } from './shopping.ts'
+import { knownShops, liveMeals, planDays, weekItems } from './views.ts'
+import { exportJson } from './transfer.ts'
+import { useMenu } from './useMenu.ts'
+import { menuActions } from './actions.ts'
+// …and one import line per component: MenuTopBar, MenuNav, WeekView, PickView, MealsView, MealEditor, MealTools,
+// ShoppingView, DatesView, MenuTransferView, MenuSettingsView, MenuGuideView, MenuHowItWorksView, each from './<Name>.tsx'.
+
+export function MenuApp(props: MenuAppProps): JSX.Element {
+  const { store, route, go } = props
+  const api = useMenu(store, props.clock)
+  const { data, today } = api
+  const actions = useMemo(() => menuActions(api.run, newId), [api.run])
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [listener] = useState<Listener | null>(() => (props.listener !== undefined ? props.listener : browserListener(window)))
+  const known = ['pick', 'meals', 'meal', 'shopping', 'dates', 'transfer', 'settings', 'guide', 'how-it-works']
+  const page = known.includes(route.view) ? route.view : 'week'
+  const week = currentWeek(data)
+  const meal = page === 'meal' ? live(data.meals).find((m) => m.id === route.id) ?? null : null
+  const clearMessage = api.clearMessage
+  useEffect(() => { clearMessage() }, [page, route.id, clearMessage])
+  const readWithAi = props.geminiKey === '' ? null : async (text: string): Promise<SpokenDate[]> => {
+    const answer = await askGemini(props.fetchFn, props.geminiKey, datesPrompt(text, weekItems(data).map((i) => i.name), today))
+    const found = parseDatesReply(answer)
+    if (found === null) throw new Error(DATES_NOTHING)
+    return found
+  }
+  const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && menuOpen) setMenuOpen(false) }
+
+  // `content` starts as null, so it is always assigned; every page branch below sets it, one branch per page, as in the rules.
+  let content: JSX.Element | null = null
+
+  return (
+    <div className={menuOpen ? 'planner menu-open' : 'planner'} onKeyDown={onKeyDown}>
+      <MenuTopBar menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} saveState={api.saveState} />
+      <div className="planner-body">
+        <MenuNav picked={week?.mealIds.length ?? 0} meals={liveMeals(data).length} current={page === 'meal' ? 'meals' : page} onPick={() => setMenuOpen(false)} />
+        {menuOpen && <div className="backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
+        <main id="main" className="planner-main">
+          {api.message !== '' && page !== 'transfer' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
+          {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your meals are saved in Settings.</p>}
+          {api.loaded ? content : <p role="status">Loading your meals…</p>}
+        </main>
+      </div>
+    </div>
+  )
+}
+```
+`TextStore`, `Route` and `FetchLike` are used only in `MenuAppProps`. No `any` anywhere.
+
+## Out of scope
+Choosing the storage (the app does that), the stylesheet.

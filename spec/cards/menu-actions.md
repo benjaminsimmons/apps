@@ -1,0 +1,83 @@
+# menu actions.ts
+
+**File:** `src/menu/actions.ts`
+**Tests:** `tests/menu-actions.test.ts`
+**Depends on:** `src/menu/types.ts`, `src/menu/meals.ts`, `src/menu/week.ts`, `src/menu/transfer.ts`, `src/menu/useMenu.ts`
+
+## Purpose
+The Menu planner's actions, each one a call to `run` with a change from the data modules, so the page never
+changes data itself.
+
+## Interface
+```ts
+import type { IngredientInput } from './meals.ts'
+import type { Change } from './useMenu.ts'
+import type { DateEntry } from './week.ts'
+
+export interface MenuActions {
+  /** Gives the new meal's id, or null when a check failed. */
+  addMeal(name: string): string | null
+  renameMeal(id: string, name: string): boolean
+  deleteMeal(id: string): boolean
+  addIngredient(mealId: string, input: IngredientInput): boolean
+  updateIngredient(mealId: string, ingredientId: string, input: IngredientInput): boolean
+  deleteIngredient(mealId: string, ingredientId: string): boolean
+  startWeek(start: string): boolean
+  togglePick(mealId: string): boolean
+  moveMeal(mealId: string, step: -1 | 1): boolean
+  recordDates(entries: DateEntry[]): boolean
+  sortWeek(): boolean
+  /** Merges a backup file in. Gives the number of live meals in the backup, or null when it is not a backup. */
+  restore(text: string): number | null
+}
+
+export function menuActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, makeId: () => string): MenuActions
+```
+
+## Rules
+- **imports**: the file's imports are exactly these lines and no others; the data functions are imported under new names ending `Data`, so they never clash with the action names:
+  ```ts
+  import type { MenuData } from './types.ts'
+  import {
+    addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData,
+    addIngredient as addIngredientData, updateIngredient as updateIngredientData, deleteIngredient as deleteIngredientData,
+    type IngredientInput,
+  } from './meals.ts'
+  import {
+    startWeek as startWeekData, togglePick as togglePickData, moveMeal as moveMealData,
+    recordDates as recordDatesData, sortWeek as sortWeekData, type DateEntry,
+  } from './week.ts'
+  import { mergeData, parseJson } from './transfer.ts'
+  import type { Change } from './useMenu.ts'
+  ```
+- **add-meal**: `addMeal(name)` makes one id with `makeId()` before calling `run`, runs `(d, now) => addMealData(d, name, now, id)`, and gives the id when `run` returns true, otherwise null.
+- **add-ingredient**: `addIngredient(mealId, input)` makes its id with `makeId()` and runs `(d, now) => addIngredientData(d, mealId, input, now, id)`, returning what `run` returns.
+- **the-rest**: `renameMeal`, `deleteMeal`, `updateIngredient`, `deleteIngredient`, `startWeek`, `togglePick`, `moveMeal`, `recordDates` and `sortWeek` each return what `run` returns, running the data function of the same name (imported as `…Data`) with the same arguments and `now`.
+- **restore**: `restore` is written exactly as in the Shape. `parseJson` throws a `MenuError`, so a bad file shows its message and gives null. It gives the number of meals in the backup that are not deleted when `run` returns true, otherwise null.
+- **restore-wins**: the backup's records, stamped with `now`, are merged first with `mergeData(stamped, d)`, so every meal in the backup comes back as it was, even one deleted or changed here after the backup was taken.
+- **restore-replaces**: `restore` runs with `run(change, true)`, so it can replace a menu file that could not be read; every other action calls `run` with the change alone.
+
+## Shape
+```ts
+restore(text) {
+  let count = 0
+  const ok = run((d, now) => {
+    const backup = parseJson(text)
+    count = backup.meals.filter((m) => m.deleted !== true).length
+    // The backup wins: every record in it is stamped with now and merged first, so it beats anything changed
+    // or deleted here since the backup was taken (mergeData keeps the first list's record on a tie).
+    const at = now.toISOString()
+    const stamped: MenuData = {
+      version: 1,
+      meals: backup.meals.map((r) => ({ ...r, updatedAt: at })),
+      weeks: backup.weeks.map((r) => ({ ...r, updatedAt: at })),
+    }
+    return mergeData(stamped, d)
+  }, true)   // true: a restore may replace a menu file that could not be read
+  return ok ? count : null
+},
+```
+Never wrap `run` in `try`: the change throws, and `run` catches it and shows the message.
+
+## Out of scope
+Showing messages (the hook does that).

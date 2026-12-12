@@ -9,6 +9,7 @@ import { DRIVE_SCOPE } from './shared/googleAuth.ts'
 import { namedStore, readSignInReply, saveSignIn, savedToken, signInUrl, STORAGE_ITEM, type SignInReply } from './shared/driveSignIn.ts'
 import { PlannerApp } from './planner/PlannerApp.tsx'
 import { TripApp } from './trip/TripApp.tsx'
+import { MenuApp } from './menu/MenuApp.tsx'
 import { Launcher } from './home/Launcher.tsx'
 import { PrivacyPage } from './home/PrivacyPage.tsx'
 
@@ -24,7 +25,6 @@ export const nav: { to(url: string): void } = { to: (url) => window.location.ass
 
 /** 'apps:gemini-key' in the main version, 'apps-test:gemini-key' in the test version. */
 export const GEMINI_KEY = EDITION.prefix + 'gemini-key'
-
 /** The Google sign-in client for Google Drive (the Google Cloud project "Apps"). Public by design, not a secret. */
 export const GOOGLE_CLIENT_ID = '840422606157-jgehf3berpq98g851bgmlinvfja8jieh.apps.googleusercontent.com'
 export const DRIVE_RECONNECT = 'Your Google Drive sign-in has run out. Sign in again to keep saving there.'
@@ -85,7 +85,7 @@ export function App(): JSX.Element {
   const leaveDrive = () => { window.localStorage.removeItem(EDITION.prefix + STORAGE_ITEM); setReconnect(false) }
 
   useEffect(() => {
-    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'privacy' ? 'Privacy' : 'Apps'
+    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'privacy' ? 'Privacy' : 'Apps'
     document.title = EDITION.test ? EDITION.label + ' - ' + name : name
   }, [route.app])
 
@@ -112,43 +112,12 @@ export function App(): JSX.Element {
   const go = (hash: string) => { window.location.hash = hash }
 
   let page: JSX.Element
-  if (route.app === 'planner') {
-    page = (
-      <PlannerApp 
-        store={store} 
-        route={route} 
-        appUrl={window.location.origin + window.location.pathname}
-        canUseFolder={canPickFolder(window)}
-        onUseBrowser={onUseBrowser}
-        onUseFolder={onUseFolder}
-        onUseDrive={onUseDrive}
-        geminiKey={geminiKey}
-        onGeminiKey={onGeminiKey}
-        go={go}
-        fetchFn={fetchFn}
-      />
-    )
-  } else if (route.app === 'trip') {
-    page = (
-      <TripApp 
-        store={store} 
-        route={route} 
-        canUseFolder={canPickFolder(window)}
-        onUseBrowser={onUseBrowser}
-        onUseFolder={onUseFolder}
-        onUseDrive={onUseDrive}
-        geminiKey={geminiKey}
-        onGeminiKey={onGeminiKey}
-        go={go}
-        fetchFn={fetchFn}
-      />
-    )
-  } else if (route.app === 'privacy') {
-    page = <PrivacyPage />
-  } else {
-    page = <Launcher />
-  }
-  
+  if (route.app === 'planner') page = <PlannerApp store={store} route={route} appUrl={window.location.origin + window.location.pathname} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} />
+  else if (route.app === 'trip') page = <TripApp store={store} route={route} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} />
+  else if (route.app === 'menu') page = <MenuApp store={store} route={route} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} />
+  else if (route.app === 'privacy') page = <PrivacyPage />
+  else page = <Launcher />
+
   return (
     <>
       {EDITION.test && (

@@ -1,0 +1,43 @@
+import type { JSX } from 'react'
+import { Icon, type IconName } from '../shared/Icon.tsx'
+
+export interface MenuNavProps {
+  /** How many meals are picked this week. */
+  picked: number
+  /** How many meals there are. */
+  meals: number
+  /** Which page is shown: 'week', 'pick', 'shopping', 'dates', 'meals', 'transfer', 'settings', 'guide' or 'how-it-works'. */
+  current: string
+  /** Called when any link is clicked, so the phone drawer can close. */
+  onPick?: () => void
+}
+
+export function MenuNav(props: MenuNavProps): JSX.Element {
+  const item = (page: string, href: string, icon: IconName, name: string, count?: string) => (
+    <li key={page}>
+      <a href={href} aria-current={props.current === page ? 'page' : undefined} onClick={() => { if (props.onPick) props.onPick() }}>
+        <Icon name={icon} />
+        <span className="name">{name}</span>
+        {count !== undefined && <span className="count">{count}</span>}
+      </a>
+    </li>
+  )
+  return (
+    <nav id="menu-nav" className="sidebar" aria-label="Menu planner">
+      <ul className="views">
+        {item('week', '#/menu', 'sun', 'This week')}
+        {item('pick', '#/menu/pick', 'target', 'Pick meals', props.picked + '/7')}
+        {item('shopping', '#/menu/shopping', 'list', 'Shopping list')}
+        {item('dates', '#/menu/dates', 'calendar', 'Best-before dates')}
+        {item('meals', '#/menu/meals', 'star', 'Meals', String(props.meals))}
+      </ul>
+      <ul className="more">
+        {item('transfer', '#/menu/transfer', 'swap', 'Import and export')}
+        {item('settings', '#/menu/settings', 'settings', 'Settings')}
+        {item('guide', '#/menu/guide', 'book', 'Guide')}
+        {item('how-it-works', '#/menu/how-it-works', 'info', 'How it works')}
+        {item('all-apps', '#/', 'apps', 'All apps')}
+      </ul>
+    </nav>
+  )
+}

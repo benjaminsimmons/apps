@@ -43,6 +43,9 @@ describe('styles.css', () => {
     expect(source).toContain('color-scheme: light dark')
     expect(css).toContain('prefers-color-scheme: dark')
   })
+  it('inline-links', async () => {
+    expect(block(await built(), 'p a')).toContain('text-decoration-line: underline')
+  })
   it('one selector per rule, no variants in selectors', () => {
     expect(source, 'a selector like .sidebar.md\\:visible matches nothing').not.toMatch(/\.[\w-]+\\:/)
     const apply = (selector: string) => {
@@ -122,6 +125,22 @@ describe('styles.css', () => {
     expect(block(css, '.booking .title')).toMatch(/overflow-wrap: break-word/)
     expect(block(css, '.booking .title')).not.toMatch(/text-overflow/)
     expect(block(css, '.trip-head button')).toMatch(/width: 100%/)
+  })
+  it('menu', async () => {
+    const css = await built()
+    for (const s of ['.ingredient-form', '.ingredient-form .field', '.ingredients', '.ingredients li', '.ingredients .name', '.facts',
+      '.add-meal', '.add-meal .field', '.add-meal .grow', '.meal-list', '.meal-list li', '.meal-list a', '.meal-list .count',
+      '.pick-list', '.pick-list li', '.pick-list label', '.picked-count', '.week-plan', '.plan-day', '.plan-day.late', '.day-label',
+      '.meal-name', '.use-by', '.late-note', '.moves', '.moves button', '.shop', '.shopping-items', '.shopping-items li',
+      '.shopping-items .name', '.amount', '.for', '.speak', '.speak .field', '.speak textarea', '.hint', '.left-over', '.unmatched',
+      '.unmatched ul', '.unmatched li', '.unmatched label', '.date-items', '.date-items li', '.date-items label', '.date-items input']) {
+      expect(css, s).toContain(s + ' {')
+    }
+    expect(block(css, '.plan-day')).toMatch(/display: grid/)
+    expect(block(css, '.plan-day.late')).toMatch(/--color-amber-50/)
+    expect(block(css, '.moves button')).toMatch(/min-height/)
+    expect(block(css, '.meal-name')).toMatch(/overflow-wrap: break-word/)
+    expect(block(css, '.week-plan')).toMatch(/border-radius/)
   })
   it('trip-todos', async () => {
     const css = await built()
