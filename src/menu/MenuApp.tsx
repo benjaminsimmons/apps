@@ -10,6 +10,7 @@ import { live } from '../shared/records.ts'
 import type { SpokenDate } from './phrase.ts'
 import { browserListener, type Listener } from './speech.ts'
 import { DATES_NOTHING, datesPrompt, parseDatesReply } from './speechAi.ts'
+import { SUGGEST_NOTHING, parseSuggestReply, suggestPrompt, type SuggestedMeal } from './suggest.ts'
 import { currentWeek } from './week.ts'
 import { shoppingList } from './shopping.ts'
 import { knownShops, liveMeals, planDays, weekItems } from './views.ts'
@@ -66,6 +67,12 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
     if (found === null) throw new Error(DATES_NOTHING)
     return found
   }
+  const suggestMeals = props.geminiKey === '' ? null : async (text: string): Promise<SuggestedMeal[]> => {
+    const answer = await askGemini(props.fetchFn, props.geminiKey, suggestPrompt(text, data))
+    const found = parseSuggestReply(answer, data)
+    if (found === null) throw new Error(SUGGEST_NOTHING)
+    return found
+  }
   const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && menuOpen) setMenuOpen(false) }
 
   // `content` starts as null, so it is always assigned; every page branch below sets it, one branch per page, as in the rules.
@@ -106,26 +113,30 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
           }
           return false
         }} 
+        suggest={suggestMeals} 
+        onAddSuggested={(meal) => { 
+          actions.addSuggestedMeal(meal)
+          return true
+        }} 
       />
     )
   } else if (page === 'meal' && meal !== null) {
     content = (
-      <>
-        <MealEditor 
-          key={meal.id} 
-          meal={meal} 
-          shops={knownShops(data)} 
-          onAdd={(input) => { return actions.addIngredient(meal.id, input) }} 
-          onUpdate={(ingredientId, input) => { return actions.updateIngredient(meal.id, ingredientId, input) }} 
-          onDelete={(ingredientId) => { actions.deleteIngredient(meal.id, ingredientId) }} 
-        />
+      <MealEditor 
+        key={meal.id} 
+        meal={meal} 
+        shops={knownShops(data)} 
+        onAdd={(input) => { return actions.addIngredient(meal.id, input) }} 
+        onUpdate={(ingredientId, input) => { return actions.updateIngredient(meal.id, ingredientId, input) }} 
+        onDelete={(ingredientId) => { actions.deleteIngredient(meal.id, ingredientId) }} 
+      >
         <MealTools 
           key={meal.id} 
           meal={meal} 
           onRename={(name) => { 
             const ok = actions.renameMeal(meal.id, name)
             if (ok) {
-              go('#/menu/meals')
+              // The page will reload with the new name
             }
             return ok
           }} 
@@ -134,9 +145,10 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
             if (ok) {
               go('#/menu/meals')
             }
+            return ok
           }} 
         />
-      </>
+      </MealEditor>
     )
   } else if (page === 'meal' && meal === null) {
     content = (
@@ -161,7 +173,8 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
     content = (
       <MenuTransferView 
         onExport={() => { 
-          downloadText(document, 'menu-backup-' + today + '.json', exportJson(data), 'application/json')
+          const todayStr = today
+          downloadText(document, 'menu-backup-' + todayStr + '.json', exportJson(data), 'application/json')
         }} 
         onRestore={actions.restore} 
         message={api.message} 
@@ -189,12 +202,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
     <div className={menuOpen ? 'planner menu-open' : 'planner'} onKeyDown={onKeyDown}>
       <MenuTopBar menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} saveState={api.saveState} />
       <div className="planner-body">
-        <MenuNav 
-          picked={week?.mealIds.length ?? 0} 
-          meals={liveMeals(data).length} 
-          current={page === 'meal' ? 'meals' : page} 
-          onPick={() => setMenuOpen(false)} 
-        />
+        <MenuNav picked={week?.mealIds.length ?? 0} meals={liveMeals(data).length} current={page === 'meal' ? 'meals' : page} onPick={() => setMenuOpen(false)} />
         {menuOpen && <div className="backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
         <main id="main" className="planner-main">
           {api.message !== '' && page !== 'transfer' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
