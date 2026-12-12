@@ -104,7 +104,7 @@ fetch('/token', { method: 'POST', body: JSON.stringify({ token: p.get('access_to
 </script>"""
 
 
-def wait_for_token(state: str) -> str:
+def wait_for_token(state: str, open_browser: bool = True) -> str:
     got: dict = {}
 
     class Reply(BaseHTTPRequestHandler):
@@ -132,8 +132,12 @@ def wait_for_token(state: str) -> str:
     except OSError:
         sys.exit(f"Port {PORT} is in use. Stop the dev server, then run this again.")
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    webbrowser.open(sign_in_url(CLIENT_ID, f"http://localhost:{PORT}/", state))
-    print("Sign in with Google in the browser tab that just opened…")
+    url = sign_in_url(CLIENT_ID, f"http://localhost:{PORT}/", state)
+    if open_browser:
+        webbrowser.open(url)
+        print("Sign in with Google in the browser tab that just opened…")
+    else:
+        print("Open this address and sign in with Google:", url, flush=True)
     deadline = time.time() + 300
     while not got and time.time() < deadline:
         time.sleep(0.5)
@@ -146,13 +150,15 @@ def wait_for_token(state: str) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--main", action="store_true", help="save for the main version instead of the test version")
-    file_name = "settings.json" if parser.parse_args().main else "test-settings.json"
+    parser.add_argument("--no-browser", action="store_true", help="print the sign-in address instead of opening it")
+    args = parser.parse_args()
+    file_name = "settings.json" if args.main else "test-settings.json"
     key = read_env_key(ENV_FILE)
     if not key:
         sys.exit(f"No GEMINI_TEST_KEY in {ENV_FILE}.")
     if not key_works(call, key):
         sys.exit("Gemini did not accept the key in .env.local, so nothing was saved.")
-    token = wait_for_token(secrets.token_urlsafe(16))
+    token = wait_for_token(secrets.token_urlsafe(16), open_browser=not args.no_browser)
     try:
         save_key(call, token, file_name, key, datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"))
     except urllib.error.HTTPError as e:
