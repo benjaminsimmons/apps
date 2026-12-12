@@ -7,7 +7,9 @@ export const NOTHING_FOUND = 'Gemini could not find a booking in that email. Fil
 export function bookingPrompt(email: string): string {
   return [
     'Read this booking confirmation email and reply with only a JSON object, no other text.',
-    'Use these keys: type (one of flight, stay, train, car, activity, other), title (a short name, for example Flight to Lisbon), date (YYYY-MM-DD), time (HH:MM in 24-hour time, or empty), place, ref (the booking reference).',
+    'If the email is not a booking confirmation, reply with {} and nothing else.',
+    'Use these keys: type (one of flight, stay, train, car, activity, other), title (a short name, for example Flight to Lisbon), date (YYYY-MM-DD; for a stay the check-in date), time (HH:MM in 24-hour time, or empty), place, ref (the booking reference).',
+    'A date like 04/02/2027 from a US company (Amtrak, United, Delta, Marriott) is month/day; otherwise day/month.',
     'Leave a key out when the email does not say.',
     'Email:',
     email.trim()
