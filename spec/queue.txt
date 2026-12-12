@@ -97,8 +97,8 @@ menu-MenuSettingsView.md
 menu-MenuGuideView.md
 menu-MenuHowItWorksView.md
 menu-MenuApp.md
-styles.md
 home-Launcher.md
+styles.md
 edition.md
 driveSignIn.md
 App.md
