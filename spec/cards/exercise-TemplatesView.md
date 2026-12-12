@@ -2,7 +2,7 @@
 
 **File:** `src/exercise/TemplatesView.tsx`
 **Tests:** `tests/exercise-TemplatesView.test.tsx`
-**Depends on:** `src/exercise/types.ts`, `src/exercise/views.ts`
+**Depends on:** `src/exercise/types.ts`, `src/exercise/views.ts`, `src/exercise/starter.ts`
 
 ## Purpose
 The ready-made plans, each with what it is and a button to copy it into a plan of the user's own, with the

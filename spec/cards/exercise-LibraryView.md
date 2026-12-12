@@ -2,7 +2,7 @@
 
 **File:** `src/exercise/LibraryView.tsx`
 **Tests:** `tests/exercise-LibraryView.test.tsx`
-**Depends on:** `src/exercise/types.ts`, `src/exercise/library.ts`, `src/exercise/ExerciseForm.tsx`
+**Depends on:** `src/exercise/types.ts`, `src/exercise/library.ts`, `src/exercise/ExerciseForm.tsx`, `src/exercise/views.ts`
 
 ## Purpose
 The exercise library: every exercise as a link to its page, with its type, and the form to add a new one.

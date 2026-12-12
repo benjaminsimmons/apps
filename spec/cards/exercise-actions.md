@@ -2,7 +2,7 @@
 
 **File:** `src/exercise/actions.ts`
 **Tests:** `tests/exercise-actions.test.ts`
-**Depends on:** `src/exercise/types.ts`, `src/exercise/library.ts`, `src/exercise/plans.ts`, `src/exercise/planItems.ts`, `src/exercise/templates.ts`, `src/exercise/log.ts`, `src/exercise/draft.ts`, `src/exercise/transfer.ts`, `src/exercise/useExercise.ts`
+**Depends on:** `src/exercise/types.ts`, `src/exercise/library.ts`, `src/exercise/plans.ts`, `src/exercise/planItems.ts`, `src/exercise/templates.ts`, `src/exercise/log.ts`, `src/exercise/draft.ts`, `src/exercise/transfer.ts`, `src/exercise/useExercise.ts`, `src/exercise/starter.ts`
 
 ## Purpose
 The Exercise planner's actions, each one a call to `run` with a change from the data modules, so the page never

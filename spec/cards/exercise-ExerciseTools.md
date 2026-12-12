@@ -2,7 +2,7 @@
 
 **File:** `src/exercise/ExerciseTools.tsx`
 **Tests:** `tests/exercise-ExerciseTools.test.tsx`
-**Depends on:** `src/exercise/types.ts`, `src/exercise/library.ts`, `src/exercise/ExerciseForm.tsx`
+**Depends on:** `src/exercise/types.ts`, `src/exercise/library.ts`, `src/exercise/ExerciseForm.tsx`, `src/exercise/views.ts`
 
 ## Purpose
 "Change this exercise" on an exercise's page: change its name, type or how-to text, or delete it with a second

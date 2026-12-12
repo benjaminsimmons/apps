@@ -2,7 +2,7 @@
 
 **File:** `src/exercise/PlanItemForm.tsx`
 **Tests:** `tests/exercise-PlanItemForm.test.tsx`
-**Depends on:** `src/exercise/types.ts`, `src/exercise/planItems.ts`
+**Depends on:** `src/exercise/types.ts`, `src/exercise/planItems.ts`, `src/exercise/views.ts`
 
 ## Purpose
 Adding an exercise to a plan: the day, the exercise, how many sets, and a target for each thing the exercise

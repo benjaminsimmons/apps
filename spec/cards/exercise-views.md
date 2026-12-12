@@ -2,7 +2,7 @@
 
 **File:** `src/exercise/views.ts`
 **Tests:** `tests/exercise-views.test.ts`
-**Depends on:** `src/shared/records.ts`, `src/shared/dates.ts`, `src/exercise/types.ts`, `src/exercise/format.ts`, `src/exercise/progress.ts`
+**Depends on:** `src/shared/records.ts`, `src/shared/dates.ts`, `src/exercise/types.ts`, `src/exercise/format.ts`, `src/exercise/progress.ts`, `src/exercise/starter.ts`
 
 ## Purpose
 What the screens show, worked out from the data: the lists in order, today's exercises with what is already
