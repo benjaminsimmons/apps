@@ -72,7 +72,7 @@ test('an exercise planned for today is logged from the Today page and kept after
   await page.getByLabel('New plan').fill('Every day')
   await page.getByRole('button', { name: 'Make plan' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Every day' })).toBeVisible()
-  await page.getByLabel('Day').selectOption(todayWeekday())
+  await page.getByLabel('Day', { exact: true }).selectOption(todayWeekday())
   await page.getByLabel('Exercise', { exact: true }).selectOption({ label: 'Chair squat' })
   await page.getByLabel('Target reps').fill('10')
   await page.getByRole('button', { name: 'Add to plan' }).click()
@@ -240,6 +240,7 @@ test('on a phone the menu is hidden and every page fits the screen', async ({ pa
 })
 
 test('the Exercise planner passes the accessibility scan in light and dark, on a computer and a phone', async ({ page }) => {
+  test.setTimeout(180_000) // many scans in two colour schemes
   const { default: AxeBuilder } = await import('@axe-core/playwright')
   const check = async (where: string) => {
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
@@ -271,5 +272,6 @@ test('the Exercise planner passes the accessibility scan in light and dark, on a
     await page.getByRole('button', { name: 'Open menu' }).click()
     await expect(nav(page)).toBeVisible()
     await check(`${scheme} phone with the menu open`)
+    await page.getByRole('button', { name: 'Close menu' }).click()
   }
 })
