@@ -30,7 +30,11 @@ export function PickView(props: PickViewProps): JSX.Element
 
 ## Rules
 - **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Pick meals`, then `<p className="subtitle">` reading `Pick seven meals for the week. They are not tied to days: after shopping, record the best-before dates and the week is put in order.`
-- **count**: then, when `start` is not null, a `<p>` reading `Week starting ` + `dayLabel(start)` + `.` (for example `Week starting Mon 4 Jan.`); then `<p className="picked-count">` reading `n of 7 picked`, where `n` counts the meals in `meals` whose id is in `picked`.
+- **count**: then, when `start` is not null, a `<p>` reading `Week starting ` + `dayLabel(start)` + `.` (for example `Week starting Mon 4 Jan.`); then `<p className="picked-count">` reading `n of 7 picked`, where `n` counts the meals in `meals` whose id is in `picked`. Only the week line depends on `start`; the count always shows. Exactly:
+  ```tsx
+  {props.start !== null && <p>Week starting {dayLabel(props.start)}.</p>}
+  <p className="picked-count">{count} of 7 picked</p>
+  ```
 - **empty**: with no meals, `<p className="empty">` holding `No meals yet. `, then `<a href="#/menu/meals">Add some meals</a>`, then ` first.`
 - **list**: otherwise `<ul className="pick-list">` with one `<li>` per meal in the order given, holding `<input type="checkbox" id={'pick-' + meal.id}>`, checked when `picked` holds the id, whose change calls `onToggle(meal.id)`, then `<label htmlFor={'pick-' + meal.id}>` with the meal's name. No box is ever `disabled`: picking an eighth shows the app's message instead.
 - **new-week**: last, a `<details className="list-tools">` with `<summary>` reading `Start a new week`, holding a `<form className="list-rename">` with a `<div className="field grow">` holding a visible `<label htmlFor="week-start">` reading `First day` and `<input id="week-start" type="date">` starting at `today`, then `<button type="submit">` reading `Start new week`; then a `<p>` reading `This clears the picked meals and the best-before dates.` Submitting calls `preventDefault()` and `onStartWeek(date)`; when that returns true, a `<p role="status">` reading `New week started.` follows.
