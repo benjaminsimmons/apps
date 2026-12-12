@@ -339,4 +339,19 @@ describe('App', () => {
       vi.resetModules()
     }
   })
+  it('version', async () => {
+    vi.stubEnv('VITE_APP_VERSION', '412 (abc1234)')
+    vi.stubEnv('VITE_BUILT_AT', new Date(2026, 11, 12, 20, 40).toISOString())
+    try {
+      const { container } = render(<App />)
+      await goTo('#/exercise')
+      const line = container.querySelector('p.app-version')
+      expect(line?.textContent).toBe('Version 412 (abc1234), deployed Sat 12 Dec 2026 at 8:40 pm')
+      expect(container.lastElementChild).toBe(line)
+      await goTo('#/')
+      expect(container.lastElementChild?.className).toBe('app-version')
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
 })

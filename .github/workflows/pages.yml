@@ -28,11 +28,14 @@ jobs:
         with:
           ref: main
           path: main
+          # All the history, so the version number (the commit count) is right.
+          fetch-depth: 0
       - name: Check out the test version
         uses: actions/checkout@v4
         with:
           ref: integration
           path: integration
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22

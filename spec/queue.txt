@@ -144,6 +144,7 @@ styles.md
 edition.md
 driveSignIn.md
 shared-userSettings.md
+shared-version.md
 App.md
 
 # Shared app parts (branch shared-app-parts): the four shared cards above, and these changed cards,
