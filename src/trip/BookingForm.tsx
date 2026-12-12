@@ -16,6 +16,8 @@ export interface BookingFormProps {
   onClose: () => void
   /** The app's message, such as why a save failed, shown inside the form so it is seen on a phone. '' when none. */
   message: string
+  /** True while the phone menu is open over the page, so Tab cannot reach the panel behind it. */
+  inert?: boolean
 }
 
 export function BookingForm(props: BookingFormProps): JSX.Element {
@@ -38,7 +40,7 @@ export function BookingForm(props: BookingFormProps): JSX.Element {
   const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close() }
   
   return (
-    <aside className="detail" aria-labelledby="booking-title" onKeyDown={onKeyDown}>
+    <aside className="detail" aria-labelledby="booking-title" inert={props.inert === true} onKeyDown={onKeyDown}>
       <h2 id="booking-title">{props.booking === null ? 'Add booking' : 'Change booking'}</h2>
       <button type="button" className="secondary" onClick={close}>Close</button>
       {shown !== '' && <p role="alert" className="message">{shown}</p>}
