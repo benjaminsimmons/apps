@@ -62,3 +62,6 @@ The entries live in `changelog.json` at the top of the repository and show on th
 4. Push, pull request, merge (test version: as the plan approved; main version: only on Ben's word).
 5. **After it is live**, open the site and check that the version line shows the number in the entry.
    If it does not (something landed in between), correct the entry in the next release.
+6. **After every merge into `integration`, email Ben** once the test site has published: what the release
+   brings (the change log lines), the version number, and the test site link. Pre-approved, no need to ask.
+   Ben's rule, 2026-12-13.
