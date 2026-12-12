@@ -80,48 +80,77 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   
   const inMyDay = props.task.myDay === props.today
   
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const c = changes()
+    const success = props.onSave(c)
+    if (success) {
+      savedJson.current = JSON.stringify(c)
+      setSaved(true)
+      // Reset saved status after a delay to allow user to see the message
+      setTimeout(() => setSaved(false), 2000)
+    }
+  }
+  
   return (
     <aside className="detail" aria-labelledby="detail-title" onKeyDown={onKeyDown}>
-      <h2 id="detail-title">Task details</h2>
+      <div className="detail-head">
+        <h2 id="detail-title">Task details</h2>
+        <button type="button" className="secondary" onClick={close}>Close</button>
+      </div>
       
-      <button type="button" className="secondary" onClick={props.onMyDay}>
-        {inMyDay ? 'Remove from My Day' : 'Add to My Day'}
-      </button>
-      
-      {props.task.remind !== null && (
-        <button type="button" className="secondary" onClick={props.onReminderFile}>
-          Download reminder
+      <div className="detail-buttons">
+        <button 
+          type="button" 
+          className="secondary" 
+          onClick={props.onMyDay}
+        >
+          {inMyDay ? 'Remove from My Day' : 'Add to My Day'}
         </button>
-      )}
-      
-      {confirming ? (
-        <>
-          <p>Delete this task? This cannot be undone.</p>
-          <button type="button" className="danger" onClick={() => { finished.current = true; props.onDelete() }}>
-            Yes, delete this task
+        
+        {props.task.remind !== null && (
+          <button 
+            type="button" 
+            className="secondary" 
+            onClick={props.onReminderFile}
+          >
+            Download reminder
           </button>
-          <button type="button" className="secondary" onClick={() => setConfirming(false)}>
-            Keep it
+        )}
+        
+        {confirming ? (
+          <>
+            <p>Delete this task? This cannot be undone.</p>
+            <button 
+              type="button" 
+              className="danger" 
+              onClick={() => { 
+                finished.current = true; 
+                props.onDelete() 
+              }}
+            >
+              Yes, delete this task
+            </button>
+            <button 
+              type="button" 
+              className="secondary" 
+              onClick={() => setConfirming(false)}
+            >
+              Keep it
+            </button>
+          </>
+        ) : (
+          <button 
+            type="button" 
+            className="danger" 
+            onClick={() => setConfirming(true)}
+          >
+            Delete task
           </button>
-        </>
-      ) : (
-        <button type="button" className="danger" onClick={() => setConfirming(true)}>
-          Delete task
-        </button>
-      )}
+        )}
+      </div>
       
-      <button type="button" className="secondary" onClick={close}>
-        Close
-      </button>
-      
-      <form className="detail-form" onSubmit={(e) => {
-        e.preventDefault()
-        const c = changes()
-        if (props.onSave(c)) {
-          savedJson.current = JSON.stringify(c)
-          setSaved(true)
-        }
-      }}>
+      <form className="detail-form" onSubmit={handleSubmit}>
         <div>
           <label htmlFor="detail-title-input">Title</label>
           <input 
@@ -226,7 +255,9 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
         
         <button type="submit">Save changes</button>
         
-        {saved && <p role="status">Changes saved.</p>}
+        {saved && (
+          <p role="status">Changes saved.</p>
+        )}
       </form>
       
       {props.children}
