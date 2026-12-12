@@ -1,0 +1,48 @@
+import { useState, type FormEvent, type JSX } from 'react'
+import type { Meal } from './types.ts'
+
+export interface MealsViewProps {
+  /** Already in order (`liveMeals`). */
+  meals: Meal[]
+  /** True when the meal was added (the page then opens it). */
+  onAdd: (name: string) => boolean
+}
+
+export function MealsView(props: MealsViewProps): JSX.Element {
+  const [name, setName] = useState('')
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    if (props.onAdd(name)) {
+      setName('')
+    }
+  }
+
+  return (
+    <section aria-labelledby="view-title">
+      <h1 id="view-title">Meals</h1>
+      <p className="subtitle">Your meals, each with what it needs. Pick seven of them for the week under Pick meals.</p>
+      <form className="add-meal" onSubmit={submit}>
+        <div className="field grow">
+          <label htmlFor="new-meal">New meal</label>
+          <input id="new-meal" type="text" autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <button type="submit">Add meal</button>
+      </form>
+      {props.meals.length === 0 ? (
+        <p className="empty">No meals yet. Add your first one above.</p>
+      ) : (
+        <ul className="meal-list">
+          {props.meals.map((m) => (
+            <li key={m.id}>
+              <a href={'#/menu/meal/' + encodeURIComponent(m.id)}>
+                <span className="name">{m.name}</span>
+                <span className="count">{m.ingredients.length === 1 ? '1 ingredient' : m.ingredients.length + ' ingredients'}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
