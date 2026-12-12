@@ -2,7 +2,7 @@
 
 **File:** `src/shared/version.ts`
 **Tests:** `tests/shared-version.test.ts`
-**Depends on:** nothing
+**Depends on:** none
 
 ## Purpose
 The line at the foot of every page that says which version of the apps is running and when it was deployed,
