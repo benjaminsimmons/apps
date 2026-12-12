@@ -47,7 +47,7 @@ def ask(messages):
 
 def ask_unlocked(messages):
     body = json.dumps({"model": MODEL, "messages": messages, "stream": False,
-                       "options": {"temperature": 0.2, "num_ctx": 65536}}).encode()
+                       "options": {"temperature": 0.2, "num_ctx": 65536, "num_predict": 16384}}).encode()
     req = urllib.request.Request(OLLAMA, body, {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=1800) as r:
         out = json.load(r)
