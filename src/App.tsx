@@ -7,6 +7,7 @@ import { folderStore, canPickFolder, type FolderHandleLike } from './shared/fold
 import { driveStore, type FetchLike } from './shared/driveStore.ts'
 import { DRIVE_SCOPE } from './shared/googleAuth.ts'
 import { APPDATA_SCOPE, settingsStore } from './shared/userSettings.ts'
+import { appVersion } from './shared/version.ts'
 import { namedStore, readSignInReply, saveSignIn, savedToken, signInUrl, STORAGE_ITEM, type SignInReply } from './shared/driveSignIn.ts'
 import { PlannerApp } from './planner/PlannerApp.tsx'
 import { TripApp } from './trip/TripApp.tsx'
@@ -163,6 +164,7 @@ export function App(): JSX.Element {
         </div>
       )}
       {page}
+      <p className="app-version">{appVersion()}</p>
     </>
   )
 }
