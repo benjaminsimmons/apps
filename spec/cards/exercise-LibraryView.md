@@ -22,6 +22,8 @@ export interface LibraryViewProps {
   typeName: (typeId: string) => string
   /** True when the exercise was added. */
   onAdd: (input: ExerciseInput) => boolean
+  /** Asks Gemini to write how to do an exercise; null when there is no Gemini key (`ExerciseForm`'s `writeHowTo`). */
+  writeHowTo: ((name: string, typeId: string) => Promise<string>) | null
 }
 
 export function LibraryView(props: LibraryViewProps): JSX.Element
@@ -31,7 +33,8 @@ export function LibraryView(props: LibraryViewProps): JSX.Element
 - **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Exercises` and `<p className="subtitle">` reading `Your exercise library. Each exercise has a type, which says what you count for it.`
 - **empty**: with no exercises, a `<p className="empty">` reading `No exercises yet. Add one below, or ` followed by `<a href="#/exercise/templates">start from a template</a>` and `.`
 - **list**: otherwise a `<ul className="exercise-list">` with one `<li>` per exercise, in the order given, holding one link to `'#/exercise/library/' + encodeURIComponent(exercise.id)` with `<span className="name">` with its name and `<span className="count">` with `typeName(exercise.typeId)`.
-- **add**: then `<h2>` reading `Add an exercise` and `<ExerciseForm idPrefix="new-exercise" start={blankExercise(types[0].id)} types={types} submitLabel="Add exercise" onSave={onAdd} resetOnSave={true} />`.
+- **add**: then `<h2>` reading `Add an exercise` and `<ExerciseForm idPrefix="new-exercise" start={blankExercise(types[0].id)} types={types} submitLabel="Add exercise" onSave={onAdd} resetOnSave={true} writeHowTo={writeHowTo} />`.
+- **write-how-to**: `writeHowTo` goes to the form unchanged, so with a Gemini key the form shows `Write with Gemini` (#263 (Exercise planner: how-to descriptions, filled in by Gemini)).
 - **no-types**: when there are no types, instead of the form, `<p className="empty">` reading `Add an exercise type first, under ` followed by `<a href="#/exercise/types">Exercise types</a>` and `.`
 
 ## Shape
@@ -59,7 +62,7 @@ import { ExerciseForm } from './ExerciseForm.tsx'
   <h2>Add an exercise</h2>
   {props.types.length === 0
     ? <p className="empty">Add an exercise type first, under <a href="#/exercise/types">Exercise types</a>.</p>
-    : <ExerciseForm idPrefix="new-exercise" start={blankExercise(props.types[0].id)} types={props.types} submitLabel="Add exercise" onSave={props.onAdd} resetOnSave={true} />}
+    : <ExerciseForm idPrefix="new-exercise" start={blankExercise(props.types[0].id)} types={props.types} submitLabel="Add exercise" onSave={props.onAdd} resetOnSave={true} writeHowTo={props.writeHowTo} />}
 </section>
 ```
 

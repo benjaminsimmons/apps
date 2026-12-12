@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { LibraryView, type LibraryViewProps } from '../src/exercise/LibraryView.tsx'
@@ -9,7 +9,7 @@ import { sampleData, sampleExercise } from './exercise-fixtures.ts'
 const d = sampleData()
 const props = (extra: Partial<LibraryViewProps> = {}): LibraryViewProps => ({
   exercises: liveExercises(d), types: liveTypes(d), typeName: (id: string): string => d.types.find((t) => t.id === id)?.name ?? '',
-  onAdd: vi.fn((): boolean => true), ...extra,
+  onAdd: vi.fn((): boolean => true), writeHowTo: null, ...extra,
 })
 
 describe('LibraryView', () => {
@@ -51,5 +51,13 @@ describe('LibraryView', () => {
     const link = screen.getByRole('link', { name: 'Exercise types' })
     expect(link.getAttribute('href')).toBe('#/exercise/types')
     expect(link.parentElement?.textContent).toBe('Add an exercise type first, under Exercise types.')
+  })
+  it('write-how-to', async () => {
+    const writeHowTo = vi.fn(async (): Promise<string> => 'Step one.')
+    render(<LibraryView {...props({ writeHowTo })} />)
+    if ((screen.getByLabelText('Name') as HTMLInputElement).value === '') await userEvent.type(screen.getByLabelText('Name'), 'Lunge')
+    await userEvent.click(screen.getByRole('button', { name: 'Write with Gemini' }))
+    expect(writeHowTo).toHaveBeenCalled()
+    await waitFor(() => expect((screen.getByLabelText('How to do it') as HTMLTextAreaElement).value).toBe('Step one.'))
   })
 })

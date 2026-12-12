@@ -37,7 +37,7 @@ export function ExerciseGuideView(): JSX.Element
     - Open "Progress", or an exercise's page, to see a line of your best set each day, with the same facts written out beside it.
     - The best set is the one with the most of the first thing the exercise counts: the most reps, the longest hold, the most kilograms.
   Your own exercises and types:
-    - Open "Exercises" to add your own, with a few lines on how to do it. Each exercise has a type, which says what you count: reps, seconds, kilograms or kilometres.
+    - Open "Exercises" to add your own, with a few lines on how to do it. With your own Gemini key, "Write with Gemini" writes them for you to check before you save. Each exercise has a type, which says what you count: reps, seconds, kilograms or kilometres.
     - Open "Exercise types" to make a type of your own, such as "Weights", counted in reps and kilograms.
   Drafting a plan with Gemini:
     - If you have added your own Gemini key in Settings, open "Draft a plan with Gemini" on the Plans page, or "Change this plan with Gemini" on a plan's page, and write what you would like, such as "three short sessions a week, nothing on the floor".
