@@ -69,8 +69,7 @@ export function deleteType(data: ExerciseData, id: string, now: Date): ExerciseD
     throw new ExerciseError(TYPE_IN_USE)
   }
 
-  const type = data.types[typeIndex]
-  const updatedType = { ...type, deleted: true }
+  const updatedType = { ...data.types[typeIndex], deleted: true }
   const touchedType = touch(updatedType, now)
 
   return {
@@ -129,8 +128,7 @@ export function updateExercise(data: ExerciseData, id: string, input: ExerciseIn
   }
 
   const liveExercises = data.exercises.filter((e) => !e.deleted)
-  const exercise = data.exercises[exerciseIndex]
-  if (liveExercises.some((e) => e.id !== id && e.name.toLowerCase() === trimmedName.toLowerCase())) {
+  if (liveExercises.some((e) => e.name.toLowerCase() === trimmedName.toLowerCase() && e.id !== id)) {
     throw new ExerciseError(EXERCISE_NAME_TAKEN)
   }
 
@@ -140,7 +138,7 @@ export function updateExercise(data: ExerciseData, id: string, input: ExerciseIn
   }
 
   const updatedExercise = {
-    ...exercise,
+    ...data.exercises[exerciseIndex],
     name: trimmedName,
     typeId: input.typeId,
     howTo: input.howTo.trim(),
@@ -160,16 +158,15 @@ export function deleteExercise(data: ExerciseData, id: string, now: Date): Exerc
     throw new ExerciseError(NO_EXERCISE)
   }
 
-  const exercise = data.exercises[exerciseIndex]
-  const updatedExercise = { ...exercise, deleted: true }
+  const updatedExercise = { ...data.exercises[exerciseIndex], deleted: true }
   const touchedExercise = touch(updatedExercise, now)
 
   const updatedPlans = data.plans.map((plan) => {
-    const updatedItems = plan.items.filter((item) => item.exerciseId !== id)
-    if (updatedItems.length === plan.items.length) {
+    const planItems = plan.items.filter((item) => item.exerciseId !== id)
+    if (planItems.length === plan.items.length) {
       return plan
     }
-    return touch({ ...plan, items: updatedItems }, now)
+    return touch({ ...plan, items: planItems }, now)
   })
 
   return {
