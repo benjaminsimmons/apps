@@ -1,0 +1,72 @@
+import type { JSX } from 'react'
+
+const GUIDE = [
+  {
+    heading: 'Adding meals',
+    paragraphs: [
+      'Open "Meals" in the menu, type the meal\'s name, such as "Spaghetti bolognese", and press "Add meal".',
+      'On the meal\'s page, add each ingredient: what it is, how much, the shop you buy it at (such as ALDI or Coles) and its aisle (such as Meat, Fruit and veg or Frozen). Press "Add ingredient" after each one.',
+      'To change an ingredient, press "Change" beside it. To rename or delete the meal, open "Meal options" at the bottom.'
+    ]
+  },
+  {
+    heading: 'Picking the week',
+    paragraphs: [
+      'Open "Pick meals" and tick seven meals. They are not tied to days yet.',
+      'When the week is over, open "Start a new week" on the same page, pick its first day and press "Start new week". This clears the picked meals and the dates.'
+    ]
+  },
+  {
+    heading: 'Shopping',
+    paragraphs: [
+      'Shopping list" lists everything the picked meals need, sorted by shop, then by aisle within each shop. The same ingredient from two meals is on one line, with both amounts.',
+      'Press "Copy list" to paste the list into a note or a message.'
+    ]
+  },
+  {
+    heading: 'Best-before dates',
+    paragraphs: [
+      'After shopping, open "Best-before dates", press "Speak the dates", open the fridge and read out each food and its date, such as "mince meat 1st Jan, chicken 2nd Jan".',
+      'If your browser cannot listen, type the same words into the box and press "Read the dates". Dates can be said as 1st Jan, 1 January, 2/1, today, tomorrow or a day of the week.',
+      'Each food is matched to this week\'s ingredients. If the app is not sure which one you meant, it asks you to choose. You can also set or correct any date by hand in the list at the bottom.'
+    ]
+  },
+  {
+    heading: 'The week in order',
+    paragraphs: [
+      'This week" puts the meals on days so the food that goes off soonest is eaten first. A meal whose food would be past its date by its day is marked "Past its best-before by then".',
+      'Press "Earlier" or "Later" to move a meal yourself. Press "Sort by best-before dates" to put them back in date order.'
+    ]
+  },
+  {
+    heading: 'Reading harder sentences with Gemini',
+    paragraphs: [
+      'If the app cannot read what you said, and you have added your own Gemini key in Settings, press "Ask Gemini to read it". Only those words, the date and this week\'s food names are sent to Google.'
+    ]
+  },
+  {
+    heading: 'Backups and moving to another device',
+    paragraphs: [
+      'Open "Import and export" and press "Download backup" now and then. To bring your meals back, or to move them to another phone, choose the file under "Restore a backup" and press "Restore backup".'
+    ]
+  }
+]
+
+export const MENU_GUIDE_SECTIONS = GUIDE.map((s) => s.heading)
+
+export function MenuGuideView(): JSX.Element {
+  return (
+    <section aria-labelledby="view-title">
+      <h1 id="view-title">Menu planner user guide</h1>
+      <p>Menu planner keeps your meals and what each one needs, makes the week's shopping list sorted by shop and aisle, and puts the week in order so food is eaten before its best-before date. It is free, needs no account, and works without the internet.</p>
+      {GUIDE.map((section) => (
+        <>
+          <h2>{section.heading}</h2>
+          {section.paragraphs.map((paragraph, i) => (
+            <p key={i}>{paragraph}</p>
+          ))}
+        </>
+      ))}
+    </section>
+  )
+}
