@@ -2,7 +2,7 @@
 
 **File:** `src/exercise/ExerciseApp.tsx`
 **Tests:** `tests/exercise-ExerciseApp.test.tsx`
-**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/ids.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/shared/driveStore.ts`, `src/shared/records.ts`, `src/exercise/types.ts`, `src/exercise/starter.ts`, `src/exercise/progress.ts`, `src/exercise/views.ts`, `src/exercise/draft.ts`, `src/exercise/howTo.ts`, `src/exercise/transfer.ts`, `src/exercise/useExercise.ts`, `src/exercise/actions.ts`, `src/exercise/ExerciseTopBar.tsx`, `src/exercise/ExerciseNav.tsx`, `src/exercise/TodayView.tsx`, `src/exercise/PlansView.tsx`, `src/exercise/PlanEditor.tsx`, `src/exercise/PlanTools.tsx`, `src/exercise/DraftPlan.tsx`, `src/exercise/TemplatesView.tsx`, `src/exercise/LibraryView.tsx`, `src/exercise/ExercisePage.tsx`, `src/exercise/ExerciseTools.tsx`, `src/exercise/ProgressView.tsx`, `src/exercise/TypesView.tsx`, `src/exercise/ExerciseTransferView.tsx`, `src/exercise/ExerciseSettingsView.tsx`, `src/exercise/ExerciseGuideView.tsx`, `src/exercise/ExerciseHowItWorksView.tsx`, `src/exercise/persist.ts`, `src/shared/drawer.ts`
+**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/ids.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/shared/driveStore.ts`, `src/shared/records.ts`, `src/exercise/types.ts`, `src/exercise/starter.ts`, `src/exercise/progress.ts`, `src/exercise/views.ts`, `src/exercise/draft.ts`, `src/exercise/howTo.ts`, `src/exercise/transfer.ts`, `src/exercise/useExercise.ts`, `src/exercise/actions.ts`, `src/exercise/ExerciseTopBar.tsx`, `src/exercise/ExerciseNav.tsx`, `src/exercise/TodayView.tsx`, `src/exercise/PlansView.tsx`, `src/exercise/PlanEditor.tsx`, `src/exercise/PlanTools.tsx`, `src/exercise/DraftPlan.tsx`, `src/exercise/TemplatesView.tsx`, `src/exercise/LibraryView.tsx`, `src/exercise/ExercisePage.tsx`, `src/exercise/ExerciseTools.tsx`, `src/exercise/ProgressView.tsx`, `src/exercise/TypesView.tsx`, `src/exercise/ExerciseTransferView.tsx`, `src/exercise/ExerciseSettingsView.tsx`, `src/exercise/ExerciseGuideView.tsx`, `src/exercise/ExerciseHowItWorksView.tsx`, `src/exercise/persist.ts`, `src/shared/drawer.ts`, `src/exercise/suggest.ts`
 
 ## Purpose
 The Exercise planner's page: the top bar, the side menu, and the page the address names. It works like the Menu
@@ -35,6 +35,7 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element
 
 ## Rules
 - **layout**: a `<div>` whose className is `planner`, plus ` menu-open` while the menu is open, holding `ExerciseTopBar`, then `<div className="planner-body">` holding `ExerciseNav`, the backdrop (only while the menu is open), then `<main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>`, exactly as in the Shape.
+- **suggest-exercises**: `suggestExercises` is written exactly as in the Shape, with no `try`/`catch`: with no Gemini key it is null; otherwise it asks `askGemini(fetchFn, geminiKey, suggestPrompt(text, data))` and gives `parseSuggestReply(answer, data)`, rejecting with `new Error(SUGGEST_NOTHING)` when that is null. The Exercises page gets it as `suggest`; `onAddSuggested` adds the exercise with `actions.addExercise({ name, typeId, howTo })` and stays on the page; without a key, `suggest` is null and the page's panel says how to add one (#268 (Exercise planner: Gemini suggests exercises to add, with how to do them)).
 - **menu**: the menu's state is `const drawer = useDrawer(route, 'exercise-nav')` from `../shared/drawer.ts`, which starts closed, closes on every page change and handles Escape. The top bar's button calls `drawer.toggle`, a menu link (`onPick`) calls `drawer.close`, and the backdrop calls `drawer.dismiss`. While it is open, `main` has `inert={drawer.open}`, so Tab never reaches the page behind the menu. `main` also has `tabIndex={-1}`, so dismissing a notice can hand it the keyboard. No `menuOpen` state or Escape handler of its own.
 - **loading**: until `api.loaded` is true, `main` shows only `<p role="status">` reading `Loading your exercise plans…`.
 - **pages**: `route.view` picks the page: `plans` (a plan's page when `route.id` is not null, otherwise the plans list), `library` (an exercise's page when `route.id` is not null, otherwise the library), `progress`, `templates`, `types`, `transfer`, `settings`, `guide` or `how-it-works`. Anything else, `''` included, is the today page.
@@ -42,7 +43,7 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element
 - **plans-page**: `<PlansView plans={livePlans(data)} onAdd={…}>` holding `<DraftPlan draft={draftWith(null)} adjusting={false} describe={(item) => itemText(data, item)} onSave={…} />`. Adding calls `actions.addPlan(name)`; saving the draft calls `actions.saveDraft(draft)`. Either way, when that gives an id it goes to `planHash(id)` and returns true; otherwise it returns false. `planHash` is `(id: string) => routeHash({ app: 'exercise', view: 'plans', id })`.
 - **plan-page**: for a live plan (found in `live(data.plans)` by `route.id`), `<PlanEditor key={plan.id} plan={plan} days={planDays(data, plan)} exercises={liveExercises(data)} measuresFor={(id) => measuresOf(data, id)} …>` with `onActive` calling `actions.setPlanActive(plan.id, active)`, `onAdd` calling `actions.addPlanItem(plan.id, input)` and `onRemove` calling `actions.removePlanItem(plan.id, itemId)`, holding `<PlanTools key={plan.id} plan={plan} …/>` (rename calls `actions.renamePlan(plan.id, name)`; copy calls `actions.copyPlan(plan.id)` and, when that gives an id, goes to `planHash(id)`; delete calls `actions.deletePlan(plan.id)` and, when that returns true, goes to `'#/exercise/plans'`), then `<DraftPlan key={plan.id} draft={draftWith(plan)} adjusting={true} describe={(item) => itemText(data, item)} onSave={(draft) => actions.adjustPlan(plan.id, draft)} />`.
 - **missing-plan**: a plan's page whose id is not a live plan shows `<h1 id="view-title">` reading `Plan not found` and a `<p>` reading `This plan no longer exists.`, inside `<section aria-labelledby="view-title">`.
-- **library-page**: `<LibraryView exercises={liveExercises(data)} types={liveTypes(data)} typeName={typeName} onAdd={actions.addExercise} writeHowTo={writeHowTo} />`, where `typeName` is `(id: string) => live(data.types).find((t) => t.id === id)?.name ?? ''`. Adding stays on the page.
+- **library-page**: `<LibraryView exercises={liveExercises(data)} types={liveTypes(data)} typeName={typeName} onAdd={actions.addExercise} writeHowTo={writeHowTo} suggest={suggestExercises} onAddSuggested={(s) => actions.addExercise({ name: s.name, typeId: s.typeId, howTo: s.howTo })} />`, where `typeName` is `(id: string) => live(data.types).find((t) => t.id === id)?.name ?? ''`. Adding stays on the page.
 - **exercise-page**: for a live exercise (found in `live(data.exercises)` by `route.id`), with `const points = history(data, exercise.id)` and `const measures = measuresOf(data, exercise.id)`: `<ExercisePage key={exercise.id} exercise={exercise} typeName={typeName(exercise.typeId)} measures={measures} points={trendPoints(points.map((p) => p.value))} summary={trendSummary(points, measures)} logs={logRows(data, exercise.id)} today={today} onLog={actions.addLog} onDeleteLog={(id) => { actions.deleteLog(id) }}>` holding `<ExerciseTools key={exercise.id} exercise={exercise} types={liveTypes(data)} onSave={(input) => actions.updateExercise(exercise.id, input)} onDelete={…} writeHowTo={writeHowTo} />`, whose delete calls `actions.deleteExercise(exercise.id)` and, when that returns true, goes to `'#/exercise/library'`.
 - **missing-exercise**: an exercise's page whose id is not a live exercise shows `<h1 id="view-title">` reading `Exercise not found` and a `<p>` reading `This exercise no longer exists.`, inside `<section aria-labelledby="view-title">`.
 - **progress-page**: `<ProgressView rows={progressRows(data)} />`.
@@ -75,6 +76,7 @@ import { history, trendPoints, trendSummary } from './progress.ts'
 import { itemText, liveExercises, livePlans, liveTypes, logRows, measuresOf, planDays, progressRows, todayItems, typeUses } from './views.ts'
 import { DRAFT_NOTHING, draftPrompt, parseDraftReply, type PlanDraft } from './draft.ts'
 import { HOWTO_NOTHING, howToPrompt, parseHowTo } from './howTo.ts'
+import { SUGGEST_NOTHING, parseSuggestReply, suggestPrompt, type SuggestedExercise } from './suggest.ts'
 import { exportJson } from './transfer.ts'
 import { useExercise } from './useExercise.ts'
 import { exerciseActions } from './actions.ts'
@@ -137,6 +139,12 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
     const text = parseHowTo(answer)
     if (text === '') throw new Error(HOWTO_NOTHING)
     return text
+  }
+  const suggestExercises = props.geminiKey === '' ? null : async (text: string): Promise<SuggestedExercise[]> => {
+    const answer = await askGemini(props.fetchFn, props.geminiKey, suggestPrompt(text, data))
+    const found = parseSuggestReply(answer, data)
+    if (found === null) throw new Error(SUGGEST_NOTHING)
+    return found
   }
 
   // `content` starts as null, so it is always assigned; every page branch below sets it, one branch per page, as in the rules.
@@ -234,7 +242,7 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
           </section>
         )
       } else {
-        content = <LibraryView exercises={liveExercises(data)} types={liveTypes(data)} typeName={typeName} onAdd={actions.addExercise} writeHowTo={writeHowTo} />
+        content = <LibraryView exercises={liveExercises(data)} types={liveTypes(data)} typeName={typeName} onAdd={actions.addExercise} writeHowTo={writeHowTo} suggest={suggestExercises} onAddSuggested={(s) => actions.addExercise({ name: s.name, typeId: s.typeId, howTo: s.howTo })} />
       }
     } else {
       const points = history(data, exercise.id)

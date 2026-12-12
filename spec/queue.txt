@@ -133,6 +133,8 @@ exercise-DraftPlan.md
 exercise-TemplatesView.md
 exercise-howTo.md
 exercise-ExerciseForm.md
+exercise-suggest.md
+exercise-SuggestExercises.md
 exercise-LibraryView.md
 exercise-TrendLine.md
 exercise-ExercisePage.md

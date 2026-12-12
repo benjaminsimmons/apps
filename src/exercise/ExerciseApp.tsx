@@ -14,6 +14,7 @@ import { history, trendPoints, trendSummary } from './progress.ts'
 import { itemText, liveExercises, livePlans, liveTypes, logRows, measuresOf, planDays, progressRows, todayItems, typeUses } from './views.ts'
 import { DRAFT_NOTHING, draftPrompt, parseDraftReply, type PlanDraft } from './draft.ts'
 import { HOWTO_NOTHING, howToPrompt, parseHowTo } from './howTo.ts'
+import { SUGGEST_NOTHING, parseSuggestReply, suggestPrompt, type SuggestedExercise } from './suggest.ts'
 import { exportJson } from './transfer.ts'
 import { useExercise } from './useExercise.ts'
 import { exerciseActions } from './actions.ts'
@@ -76,6 +77,12 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
     const text = parseHowTo(answer)
     if (text === '') throw new Error(HOWTO_NOTHING)
     return text
+  }
+  const suggestExercises = props.geminiKey === '' ? null : async (text: string): Promise<SuggestedExercise[]> => {
+    const answer = await askGemini(props.fetchFn, props.geminiKey, suggestPrompt(text, data))
+    const found = parseSuggestReply(answer, data)
+    if (found === null) throw new Error(SUGGEST_NOTHING)
+    return found
   }
 
   // `content` starts as null, so it is always assigned; every page branch below sets it, one branch per page, as in the rules.
@@ -173,7 +180,7 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
           </section>
         )
       } else {
-        content = <LibraryView exercises={liveExercises(data)} types={liveTypes(data)} typeName={typeName} onAdd={actions.addExercise} writeHowTo={writeHowTo} />
+        content = <LibraryView exercises={liveExercises(data)} types={liveTypes(data)} typeName={typeName} onAdd={actions.addExercise} writeHowTo={writeHowTo} suggest={suggestExercises} onAddSuggested={(s) => actions.addExercise({ name: s.name, typeId: s.typeId, howTo: s.howTo })} />
       }
     } else {
       const points = history(data, exercise.id)
