@@ -190,6 +190,7 @@ export function TripApp(props: TripAppProps): JSX.Element {
             onSave={saveBooking} 
             onDelete={() => { if (booking !== null && actions.deleteBooking(booking.id)) back() }} 
             onClose={back} 
+            inert={drawer.open}
           />
         )}
       </div>
