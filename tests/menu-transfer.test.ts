@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BAD_BACKUP, exportJson, mergeData, parseJson } from '../src/menu/transfer.ts'
-import { MenuError, emptyMenu } from '../src/menu/types.ts'
+import { MenuError, emptyMenu, type Prefs } from '../src/menu/types.ts'
 import { NOW, sampleData, sampleMeal, sampleWeek } from './menu-fixtures.ts'
 
 const bad = (value: unknown): void => {
@@ -12,6 +12,7 @@ const bad = (value: unknown): void => {
   }
   throw new Error('expected BAD_BACKUP for ' + text)
 }
+const prefs = (over: Partial<Prefs> = {}): Prefs => ({ id: 'household', updatedAt: '2027-01-01T00:00:00.000Z', avoid: ['onion'], allergies: ['peanuts'], level: 'simple', ...over })
 const good = (): Record<string, unknown> => JSON.parse(exportJson(sampleData())) as Record<string, unknown>
 
 describe('menu transfer', () => {
@@ -53,6 +54,17 @@ describe('menu transfer', () => {
     const d = sampleData()
     d.weeks = [sampleWeek({ bestBefore: { 'beef mince': '2027-01-06' }, byHand: true })]
     expect(parseJson(exportJson(d))).toEqual(d)
+  })
+  it('prefs', () => {
+    expect('prefs' in parseJson(exportJson(sampleData()))).toBe(false)
+    const d = { ...sampleData(), prefs: [prefs()] }
+    expect(parseJson(exportJson(d))).toEqual(d)
+    for (const wrong of [{ level: 'expert' }, { avoid: 'onion' }, { allergies: [1] }, { id: 7 }, { updatedAt: null }]) bad({ ...good(), prefs: [{ ...prefs(), ...wrong }] })
+    bad({ ...good(), prefs: 'none' })
+    const later = prefs({ updatedAt: NOW.toISOString(), avoid: ['garlic'] })
+    expect(mergeData({ ...sampleData(), prefs: [prefs()] }, { ...sampleData(), prefs: [later] }).prefs).toEqual([later])
+    expect(mergeData(sampleData(), { ...sampleData(), prefs: [later] }).prefs).toEqual([later])
+    expect('prefs' in mergeData(sampleData(), sampleData())).toBe(false)
   })
   it('merge', () => {
     const mine = sampleData()

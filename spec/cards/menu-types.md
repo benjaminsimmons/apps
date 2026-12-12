@@ -57,8 +57,27 @@ export interface MenuData {
   meals: Meal[]
   /** Holds at most one live week, whose id is `WEEK_ID`. */
   weeks: Week[]
+  /** The household's food preferences: at most one live record, whose id is `PREFS_ID`. Missing in files saved before preferences existed. */
+  prefs?: Prefs[]
 }
 
+/** How involved recipes may be. */
+export type RecipeLevel = 'simple' | 'normal' | 'advanced'
+
+export const RECIPE_LEVELS: RecipeLevel[] = ['simple', 'normal', 'advanced']
+
+export const RECIPE_LEVEL_LABELS: Record<RecipeLevel, string> = {
+  simple: 'Simple: few ingredients and steps', normal: 'Normal: everyday home cooking', advanced: 'Advanced: more ingredients and techniques',
+}
+
+/** What the household eats: foods to avoid, allergies, and how involved recipes may be. Lists are in the order written. */
+export interface Prefs extends Rec {
+  avoid: string[]
+  allergies: string[]
+  level: RecipeLevel
+}
+
+export const PREFS_ID = 'household'
 export const WEEK_ID = 'this-week'
 export const WEEK_SIZE = 7
 
@@ -72,6 +91,7 @@ export function emptyMenu(): MenuData
 - **empty**: `emptyMenu()` gives `{ version: 1, meals: [], weeks: [] }`, a new object each call.
 - **error**: `MenuError` extends `Error`; `new MenuError('x').message` is `'x'` and it is `instanceof Error`.
 - **aisles**: `AISLES`, `AISLE_LABELS`, `WEEK_ID` and `WEEK_SIZE` are exactly as in the Interface.
+- **prefs**: `RECIPE_LEVELS`, `RECIPE_LEVEL_LABELS` and `PREFS_ID` are exactly as in the Interface; `emptyMenu()` has no `prefs` (#274 (Menu planner: food preferences, allergies and recipe level, passed to Gemini)).
 
 ## Out of scope
 Any logic beyond `emptyMenu`.
