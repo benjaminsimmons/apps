@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import type { TextStore } from '../shared/storage.ts'
+import type { SaveState } from '../shared/TopBar.tsx'
 import type { DateString, TripData } from './types.ts'
-import { emptyTrips, TripError } from './types.ts'
-import { todayString } from '../planner/dates.ts'
 import { loadData, saveData } from './persist.ts'
+import { emptyTrips, TripError } from './types.ts'
+import { todayString } from '../shared/dates.ts'
 import { mergeData } from './transfer.ts'
 
-export type SaveState = 'saved' | 'saving' | 'failed'
 export type Change = (data: TripData, now: Date) => TripData
 
 export interface TripsApi {
@@ -81,5 +81,14 @@ export function useTrips(store: TextStore, clock: () => Date = systemClock): Tri
   }, [clock, save])
 
   const clearMessage = useCallback(() => setMessage(''), [])
-  return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage }
+  
+  return { 
+    data, 
+    loaded, 
+    today: todayString(clock()), 
+    message, 
+    saveState, 
+    run, 
+    clearMessage 
+  }
 }
