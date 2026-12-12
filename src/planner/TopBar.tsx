@@ -13,6 +13,11 @@ export interface TopBarProps {
 
 export function TopBar(props: TopBarProps): JSX.Element {
   const [text, setText] = useState(props.query)
+  const [seen, setSeen] = useState(props.query)
+  if (props.query !== seen) {
+    setSeen(props.query)
+    setText(props.query)
+  }
   const submit = (event: FormEvent) => { event.preventDefault(); props.onSearch(text) }
   return (
     <SharedTopBar menuOpen={props.menuOpen} onMenu={props.onMenu} saveState={props.saveState}
