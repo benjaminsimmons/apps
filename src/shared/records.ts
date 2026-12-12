@@ -67,3 +67,8 @@ export function mergeRecords<T extends Rec>(mine: T[], theirs: T[]): T[] {
 export function live<T extends Rec>(records: T[]): T[] {
   return records.filter(record => !record.deleted)
 }
+
+/** Sorts things by name, ignoring case: `list.sort(byName)`. */
+export function byName(a: { name: string }, b: { name: string }): number {
+  return a.name.toLowerCase().localeCompare(b.name.toLowerCase())
+}
