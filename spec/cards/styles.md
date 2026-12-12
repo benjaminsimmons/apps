@@ -271,6 +271,15 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwi
   .confirm {
     @apply mt-2 flex flex-wrap items-center gap-2;
   }
+  .app-cards {
+    @apply m-0 grid list-none gap-4 p-0 md:grid-cols-2;
+  }
+  .app-cards li {
+    @apply rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .app-cards h2 {
+    @apply mt-0;
+  }
   .confirm p {
     @apply m-0 w-full;
   }
