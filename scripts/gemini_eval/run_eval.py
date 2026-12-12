@@ -73,6 +73,15 @@ def score(feature: str, parsed, expect: dict) -> tuple[float, list[str]]:
         if any(s[:2].strip(".)- ").isdigit() for s in parsed or []):
             missed.append("numbering left in a step")
         return (2 - len(missed)) / 2, missed
+    if feature == "draft":
+        if not parsed or not parsed.get("items"):
+            return 0.0, ["no plan"]
+        days = {i["day"] for i in parsed["items"]}
+        if len(days) < expect["min_days"]:
+            missed.append(f"{len(days)} days, wanted at least {expect['min_days']}")
+        if parsed.get("skipped", 0):
+            missed.append(f"{parsed['skipped']} items dropped")
+        return (2 - len(missed)) / 2, missed
     raise ValueError(feature)
 
 
