@@ -56,7 +56,7 @@ export function Launcher(): JSX.Element {
         </ul>
         
         <footer>
-          <a href="#/privacy">Privacy</a>
+          <a href="#/privacy">Privacy</a> · <a href="#/changes">What changed</a>
         </footer>
       </main>
     </>
