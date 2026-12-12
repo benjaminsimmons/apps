@@ -15,6 +15,8 @@ import { MenuApp } from './menu/MenuApp.tsx'
 import { ExerciseApp } from './exercise/ExerciseApp.tsx'
 import { Launcher } from './home/Launcher.tsx'
 import { PrivacyPage } from './home/PrivacyPage.tsx'
+import { ChangeLogPage } from './home/ChangeLogPage.tsx'
+import { RELEASES } from './shared/changelog.ts'
 
 /** The developer's own key from `.env.local`, on the local dev server only. */
 export function devGeminiKey(): string {
@@ -113,7 +115,7 @@ export function App(): JSX.Element {
   }, [])
 
   useEffect(() => {
-    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'privacy' ? 'Privacy' : 'Apps'
+    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'privacy' ? 'Privacy' : route.app === 'changes' ? 'What changed' : 'Apps'
     document.title = EDITION.test ? EDITION.label + ' - ' + name : name
   }, [route.app])
 
@@ -146,6 +148,7 @@ export function App(): JSX.Element {
   else if (route.app === 'menu') page = <MenuApp store={store} route={route} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} />
   else if (route.app === 'exercise') page = <ExerciseApp store={store} route={route} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} />
   else if (route.app === 'privacy') page = <PrivacyPage />
+  else if (route.app === 'changes') page = <ChangeLogPage test={EDITION.test} releases={RELEASES} />
   else page = <Launcher />
 
   return (
@@ -164,7 +167,7 @@ export function App(): JSX.Element {
         </div>
       )}
       {page}
-      <p className="app-version">{appVersion()}</p>
+      <p className="app-version">{appVersion()} · <a href="#/changes">What changed</a></p>
     </>
   )
 }
