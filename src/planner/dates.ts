@@ -1,5 +1,5 @@
 import type { DateString, Repeat } from './types.ts'
-import { addDays } from '../shared/dates.ts'
+import { addDays, dayOfWeek } from '../shared/dates.ts'
 
 export { addDays, isValidDate, todayString } from '../shared/dates.ts'
 
@@ -48,11 +48,7 @@ export function nextDate(date: DateString, repeat: Repeat): DateString {
     }
     case 'weekdays': {
       let next = addDays(date, 1)
-      const getDayOfWeek = (d: DateString) => {
-        const [y, m, day] = d.split('-').map(Number)
-        return new Date(Date.UTC(y, m - 1, day)).getUTCDay()
-      }
-      while (getDayOfWeek(next) === 0 || getDayOfWeek(next) === 6) {
+      while (dayOfWeek(next) === 0 || dayOfWeek(next) === 6) {
         next = addDays(next, 1)
       }
       return next
