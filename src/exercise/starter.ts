@@ -6,31 +6,31 @@ export const STARTER_STAMP = '2026-12-01T00:00:00.000Z'
 const EXERCISES: Exercise[] = [
   {
     id: 'wall-push-up', name: 'Wall push-up', typeId: 'starter-reps', updatedAt: STARTER_STAMP,
-    howTo: 'Stand facing a wall, a little more than an arm length away, and put your hands flat on it at shoulder height.\nBend your elbows to bring your chest towards the wall, keeping your body straight from head to heels.\nPush back to the start, breathing out as you push.',
+    howTo: 'Stand facing a wall, a little more than an arm length away, and put your hands flat on it at shoulder height.\nBend your elbows to bring your chest towards the wall, keeping your body straight from head to heels.\nPush back to the start, breathing out as you push.\nTip: Keep your neck long and look at the wall, not down.\nAvoid: Letting your hips sag or stick out behind you.\nEasier: Stand a little closer to the wall.\nHarder: Use a kitchen counter or a sturdy table edge instead of the wall.',
   },
   {
     id: 'chair-squat', name: 'Chair squat', typeId: 'starter-reps', updatedAt: STARTER_STAMP,
-    howTo: 'Stand in front of a sturdy chair with your feet hip-width apart.\nSit back and down slowly until you touch the seat, keeping your knees in line with your toes.\nStand up again, without using your hands if you can.',
+    howTo: 'Stand in front of a sturdy chair with your feet hip-width apart.\nSit back and down slowly until you touch the seat, keeping your knees in line with your toes.\nStand up again, without using your hands if you can.\nTip: Push your weight through your heels and keep your chest lifted.\nAvoid: Letting your knees fall in towards each other.\nEasier: Use your hands on the chair to help you stand.\nHarder: Pause just above the seat for two seconds before you sit.',
   },
   {
     id: 'glute-bridge', name: 'Glute bridge', typeId: 'starter-reps', updatedAt: STARTER_STAMP,
-    howTo: 'Lie on your back with your knees bent and your feet flat on the floor.\nSqueeze your buttocks and lift your hips until your body is straight from shoulders to knees.\nHold for one breath, then lower slowly.',
+    howTo: 'Lie on your back with your knees bent and your feet flat on the floor.\nSqueeze your buttocks and lift your hips until your body is straight from shoulders to knees.\nHold for one breath, then lower slowly.\nTip: Push through your heels and keep your knees pointing forward.\nAvoid: Arching your lower back at the top.\nEasier: Lift your hips only part of the way.\nHarder: Hold at the top for three breaths.',
   },
   {
     id: 'bird-dog', name: 'Bird dog', typeId: 'starter-reps', updatedAt: STARTER_STAMP,
-    howTo: 'Kneel on all fours with your hands under your shoulders and your knees under your hips.\nReach one arm forward and the opposite leg back, keeping your back flat and your hips level.\nCome back slowly and swap sides. One rep is both sides.',
+    howTo: 'Kneel on all fours with your hands under your shoulders and your knees under your hips.\nReach one arm forward and the opposite leg back, keeping your back flat and your hips level.\nCome back slowly and swap sides. One rep is both sides.\nTip: Move slowly, as if a cup of tea were balanced on your back.\nAvoid: Lifting the leg so high that your back arches.\nEasier: Move only the arm, or only the leg.\nHarder: Hold the reach for three seconds before coming back.',
   },
   {
     id: 'calf-raise', name: 'Calf raise', typeId: 'starter-reps', updatedAt: STARTER_STAMP,
-    howTo: 'Stand tall, holding the back of a sturdy chair for balance.\nRise slowly onto the balls of your feet.\nLower your heels slowly back to the floor.',
+    howTo: 'Stand tall, holding the back of a sturdy chair for balance.\nRise slowly onto the balls of your feet.\nLower your heels slowly back to the floor.\nTip: Rise straight up, keeping your weight over your big toes.\nAvoid: Rolling your ankles outwards.\nEasier: Hold the chair with both hands.\nHarder: Lower your heels for a slow count of three.',
   },
   {
     id: 'step-up', name: 'Step-up', typeId: 'starter-reps', updatedAt: STARTER_STAMP,
-    howTo: 'Stand facing a low step or the bottom stair, holding a rail or the wall.\nStep up with one foot, bring the other up beside it, then step down the same way.\nLead with the other foot next time. One rep is up and down with each foot leading once.',
+    howTo: 'Stand facing a low step or the bottom stair, holding a rail or the wall.\nStep up with one foot, bring the other up beside it, then step down the same way.\nLead with the other foot next time. One rep is up and down with each foot leading once.\nTip: Put your whole foot on the step and push through your heel.\nAvoid: Pushing off with the foot left on the floor.\nEasier: Use a lower step, and hold the rail with both hands.\nHarder: Step up slowly, taking three seconds.',
   },
   {
     id: 'knee-plank', name: 'Plank on the knees', typeId: 'starter-hold', updatedAt: STARTER_STAMP,
-    howTo: 'Lie face down, then lift yourself onto your forearms and knees, elbows under your shoulders.\nKeep a straight line from your shoulders to your knees, without letting your hips sag.\nHold the position, breathing normally.',
+    howTo: 'Lie face down, then lift yourself onto your forearms and knees, elbows under your shoulders.\nKeep a straight line from your shoulders to your knees, without letting your hips sag.\nHold the position, breathing normally.\nTip: Gently tighten your stomach, as if bracing for a cough.\nAvoid: Holding your breath.\nEasier: Do it standing, leaning your forearms on a wall.\nHarder: Hold for five seconds longer each week.',
   },
 ]
 
