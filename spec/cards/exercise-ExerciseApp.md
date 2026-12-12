@@ -1,0 +1,125 @@
+# exercise ExerciseApp.tsx
+
+**File:** `src/exercise/ExerciseApp.tsx`
+**Tests:** `tests/exercise-ExerciseApp.test.tsx`
+**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/ids.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/shared/driveStore.ts`, `src/shared/records.ts`, `src/exercise/types.ts`, `src/exercise/starter.ts`, `src/exercise/progress.ts`, `src/exercise/views.ts`, `src/exercise/draft.ts`, `src/exercise/transfer.ts`, `src/exercise/useExercise.ts`, `src/exercise/actions.ts`, `src/exercise/ExerciseTopBar.tsx`, `src/exercise/ExerciseNav.tsx`, `src/exercise/TodayView.tsx`, `src/exercise/PlansView.tsx`, `src/exercise/PlanEditor.tsx`, `src/exercise/PlanTools.tsx`, `src/exercise/DraftPlan.tsx`, `src/exercise/TemplatesView.tsx`, `src/exercise/LibraryView.tsx`, `src/exercise/ExercisePage.tsx`, `src/exercise/ExerciseTools.tsx`, `src/exercise/ProgressView.tsx`, `src/exercise/TypesView.tsx`, `src/exercise/ExerciseTransferView.tsx`, `src/exercise/ExerciseSettingsView.tsx`, `src/exercise/ExerciseGuideView.tsx`, `src/exercise/ExerciseHowItWorksView.tsx`
+
+## Purpose
+The Exercise planner's page: the top bar, the side menu, and the page the address names. It works like the Menu
+and Trip planners' pages, so the apps feel the same.
+
+## Interface
+```ts
+import type { JSX } from 'react'
+import type { FetchLike } from '../shared/driveStore.ts'
+import type { Route } from '../shared/router.ts'
+import type { TextStore } from '../shared/storage.ts'
+
+export interface ExerciseAppProps {
+  store: TextStore
+  route: Route
+  canUseFolder: boolean
+  onUseBrowser: () => void
+  onUseFolder: () => void
+  onUseDrive: (() => void) | null
+  geminiKey: string
+  onGeminiKey: (key: string) => void
+  go: (hash: string) => void
+  fetchFn: FetchLike
+  /** For tests; the hook's own clock when not given. */
+  clock?: () => Date
+}
+
+export function ExerciseApp(props: ExerciseAppProps): JSX.Element
+```
+
+## Rules
+- **layout**: a `<div>` whose className is `planner`, plus ` menu-open` while the menu is open, holding `ExerciseTopBar`, then `<div className="planner-body">` holding `ExerciseNav`, the backdrop (only while the menu is open), then `<main id="main" className="planner-main">`, exactly as in the Shape.
+- **menu**: the menu starts closed; the top bar's button opens and closes it; it closes when a menu link is clicked (`onPick`), when the backdrop is clicked, and when Escape is pressed while it is open.
+- **loading**: until `api.loaded` is true, `main` shows only `<p role="status">` reading `Loading your exercise plans…`.
+- **pages**: `route.view` picks the page: `plans` (a plan's page when `route.id` is not null, otherwise the plans list), `library` (an exercise's page when `route.id` is not null, otherwise the library), `progress`, `templates`, `types`, `transfer`, `settings`, `guide` or `how-it-works`. Anything else, `''` included, is the today page.
+- **today-page**: `<TodayView today={today} items={todayItems(data, today)} planInUse={livePlans(data).some((p) => p.active)} onLog={actions.addLog} />`.
+- **plans-page**: `<PlansView plans={livePlans(data)} onAdd={…}>` holding `<DraftPlan draft={draftWith(null)} adjusting={false} describe={(item) => itemText(data, item)} onSave={…} />`. Adding calls `actions.addPlan(name)`; saving the draft calls `actions.saveDraft(draft)`. Either way, when that gives an id it goes to `planHash(id)` and returns true; otherwise it returns false. `planHash` is `(id: string) => routeHash({ app: 'exercise', view: 'plans', id })`.
+- **plan-page**: for a live plan (found in `live(data.plans)` by `route.id`), `<PlanEditor key={plan.id} plan={plan} days={planDays(data, plan)} exercises={liveExercises(data)} measuresFor={(id) => measuresOf(data, id)} …>` with `onActive` calling `actions.setPlanActive(plan.id, active)`, `onAdd` calling `actions.addPlanItem(plan.id, input)` and `onRemove` calling `actions.removePlanItem(plan.id, itemId)`, holding `<PlanTools key={plan.id} plan={plan} …/>` (rename calls `actions.renamePlan(plan.id, name)`; copy calls `actions.copyPlan(plan.id)` and, when that gives an id, goes to `planHash(id)`; delete calls `actions.deletePlan(plan.id)` and, when that returns true, goes to `'#/exercise/plans'`), then `<DraftPlan key={plan.id} draft={draftWith(plan)} adjusting={true} describe={(item) => itemText(data, item)} onSave={(draft) => actions.adjustPlan(plan.id, draft)} />`.
+- **missing-plan**: a plan's page whose id is not a live plan shows `<h1 id="view-title">` reading `Plan not found` and a `<p>` reading `This plan no longer exists.`, inside `<section aria-labelledby="view-title">`.
+- **library-page**: `<LibraryView exercises={liveExercises(data)} types={liveTypes(data)} typeName={typeName} onAdd={actions.addExercise} />`, where `typeName` is `(id: string) => live(data.types).find((t) => t.id === id)?.name ?? ''`. Adding stays on the page.
+- **exercise-page**: for a live exercise (found in `live(data.exercises)` by `route.id`), with `const points = history(data, exercise.id)` and `const measures = measuresOf(data, exercise.id)`: `<ExercisePage key={exercise.id} exercise={exercise} typeName={typeName(exercise.typeId)} measures={measures} points={trendPoints(points.map((p) => p.value))} summary={trendSummary(points, measures)} logs={logRows(data, exercise.id)} today={today} onLog={actions.addLog} onDeleteLog={(id) => { actions.deleteLog(id) }}>` holding `<ExerciseTools key={exercise.id} exercise={exercise} types={liveTypes(data)} onSave={(input) => actions.updateExercise(exercise.id, input)} onDelete={…} />`, whose delete calls `actions.deleteExercise(exercise.id)` and, when that returns true, goes to `'#/exercise/library'`.
+- **missing-exercise**: an exercise's page whose id is not a live exercise shows `<h1 id="view-title">` reading `Exercise not found` and a `<p>` reading `This exercise no longer exists.`, inside `<section aria-labelledby="view-title">`.
+- **progress-page**: `<ProgressView rows={progressRows(data)} />`.
+- **templates-page**: `<TemplatesView templates={TEMPLATES} onUse={…} />`; using one calls `actions.applyTemplate(template)` and, when that gives an id, goes to `planHash(id)`.
+- **types-page**: `<TypesView types={liveTypes(data)} usesOf={(id) => typeUses(data, id)} onAdd={actions.addType} onDelete={(id) => { actions.deleteType(id) }} />`.
+- **draft**: `draftWith` is written exactly as in the Shape, with no `try`/`catch`: with no Gemini key (`''`) it gives null; otherwise a function that asks `askGemini(fetchFn, geminiKey, draftPrompt(text, data, base))` and gives `parseDraftReply(answer, data)`, rejecting with `new Error(DRAFT_NOTHING)` when that is null. Errors from `askGemini` (such as `GEMINI_BAD_KEY`) pass through unchanged and the draft box shows them.
+- **transfer-page**: `<ExerciseTransferView onExport={…} onRestore={actions.restore} message={api.message} />`, with `onExport` saving `exportJson(data)` as `'exercise-backup-' + today + '.json'` (`application/json`) with `downloadText(document, …)`, where `today` is the one from `useExercise` (never `new Date()` or `toISOString` for the name). It never calls `go`.
+- **settings-page**: `<ExerciseSettingsView storeLabel={store.label} … hasGeminiKey={geminiKey !== ''} />` with the store and key props passed through.
+- **messages**: when `api.message` is not empty and the page is not `transfer` (which shows it under the button pressed), `main` starts with `<p role="alert" className="message">` with it and a `type="button"` button `Dismiss` that calls `api.clearMessage()`. When `api.saveState` is `'failed'`, `<p role="alert" className="message">` reading `Your last change could not be saved. Check where your exercise plans are saved in Settings.`
+- **page-change**: an effect on the page and `route.id` calls `api.clearMessage()`, so a message never follows you to another page.
+- **current**: the menu's `current` is the page's name (`today` for the today page); a plan's page is `'plans'` and an exercise's page is `'library'`. The menu's counts are `livePlans(data).length` and `liveExercises(data).length`.
+
+## Shape
+```tsx
+import { type KeyboardEvent, useEffect, useMemo, useState } from 'react'
+import type { JSX } from 'react'
+import type { FetchLike } from '../shared/driveStore.ts'
+import { routeHash, type Route } from '../shared/router.ts'
+import type { TextStore } from '../shared/storage.ts'
+import { newId } from '../shared/ids.ts'
+import { downloadText } from '../shared/download.ts'
+import { askGemini } from '../shared/gemini.ts'
+import { live } from '../shared/records.ts'
+import type { Plan } from './types.ts'
+import { TEMPLATES } from './starter.ts'
+import { history, trendPoints, trendSummary } from './progress.ts'
+import { itemText, liveExercises, livePlans, liveTypes, logRows, measuresOf, planDays, progressRows, todayItems, typeUses } from './views.ts'
+import { DRAFT_NOTHING, draftPrompt, parseDraftReply, type PlanDraft } from './draft.ts'
+import { exportJson } from './transfer.ts'
+import { useExercise } from './useExercise.ts'
+import { exerciseActions } from './actions.ts'
+// …and one import line per component: ExerciseTopBar, ExerciseNav, TodayView, PlansView, PlanEditor, PlanTools, DraftPlan,
+// TemplatesView, LibraryView, ExercisePage, ExerciseTools, ProgressView, TypesView, ExerciseTransferView,
+// ExerciseSettingsView, ExerciseGuideView, ExerciseHowItWorksView, each from './<Name>.tsx'.
+
+export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
+  const { store, route, go } = props
+  const api = useExercise(store, props.clock)
+  const { data, today } = api
+  const actions = useMemo(() => exerciseActions(api.run, newId), [api.run])
+  const [menuOpen, setMenuOpen] = useState(false)
+  const known = ['plans', 'library', 'progress', 'templates', 'types', 'transfer', 'settings', 'guide', 'how-it-works']
+  const page = known.includes(route.view) ? route.view : 'today'
+  const plan = page === 'plans' && route.id !== null ? live(data.plans).find((p) => p.id === route.id) ?? null : null
+  const exercise = page === 'library' && route.id !== null ? live(data.exercises).find((e) => e.id === route.id) ?? null : null
+  const clearMessage = api.clearMessage
+  useEffect(() => { clearMessage() }, [page, route.id, clearMessage])
+  const planHash = (id: string) => routeHash({ app: 'exercise', view: 'plans', id })
+  const typeName = (id: string) => live(data.types).find((t) => t.id === id)?.name ?? ''
+  const draftWith = (base: Plan | null) => props.geminiKey === '' ? null : async (text: string): Promise<PlanDraft> => {
+    const answer = await askGemini(props.fetchFn, props.geminiKey, draftPrompt(text, data, base))
+    const found = parseDraftReply(answer, data)
+    if (found === null) throw new Error(DRAFT_NOTHING)
+    return found
+  }
+  const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && menuOpen) setMenuOpen(false) }
+
+  // `content` starts as null, so it is always assigned; every page branch below sets it, one branch per page, as in the rules.
+  let content: JSX.Element | null = null
+
+  return (
+    <div className={menuOpen ? 'planner menu-open' : 'planner'} onKeyDown={onKeyDown}>
+      <ExerciseTopBar menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} saveState={api.saveState} />
+      <div className="planner-body">
+        <ExerciseNav plans={livePlans(data).length} exercises={liveExercises(data).length} current={page} onPick={() => setMenuOpen(false)} />
+        {menuOpen && <div className="backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
+        <main id="main" className="planner-main">
+          {api.message !== '' && page !== 'transfer' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
+          {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your exercise plans are saved in Settings.</p>}
+          {api.loaded ? content : <p role="status">Loading your exercise plans…</p>}
+        </main>
+      </div>
+    </div>
+  )
+}
+```
+`TextStore`, `Route` and `FetchLike` are used only in `ExerciseAppProps`. `page` is already `'plans'` or `'library'` on a plan's or an exercise's page, so `current={page}` covers the **current** rule. No `any` anywhere.
+
+## Out of scope
+Choosing the storage (the app does that), the stylesheet.

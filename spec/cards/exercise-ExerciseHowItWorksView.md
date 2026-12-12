@@ -1,0 +1,41 @@
+# exercise ExerciseHowItWorksView.tsx
+
+**File:** `src/exercise/ExerciseHowItWorksView.tsx`
+**Tests:** `tests/exercise-ExerciseHowItWorksView.test.tsx`
+**Depends on:** none
+
+## Purpose
+How the Exercise planner works behind the screens, in plain words: where plans are kept, why exercise types and
+templates are data rather than code, how progress is worked out, and what the optional AI helper sends.
+
+## Interface
+```ts
+import type { JSX } from 'react'
+
+export const EXERCISE_HOW_SECTIONS: string[]
+
+export function ExerciseHowItWorksView(): JSX.Element
+```
+
+## Rules
+- **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `How Exercise planner works`.
+- **content**: the text is exactly this, in `HOW` (an array of `{ heading: string; paragraphs: string[] }`, not exported). The page renders each section as its own `<section key={heading}>` (never a `<div>`) holding an `<h2>` followed by one `<p>` per paragraph, so every paragraph is a direct child of a `<section>`. `EXERCISE_HOW_SECTIONS` is `HOW.map((s) => s.heading)`.
+  Where your plans are kept:
+    - In this browser on this device, unless you choose a folder or Google Drive in Settings. There is no Exercise planner server and no account.
+    - Exercise planner keeps its own file, separate from the other apps', so they never mix.
+  Exercises, types and templates are yours to change:
+    - What an exercise counts comes from its type, and a type is something you can add or change yourself, not something built into the app. Templates are ready-made plans the app comes with; using one copies it into your own plans.
+    - Deleting an exercise takes it out of your plans but keeps its logged sets, so tidying up never loses your history.
+  How progress is worked out:
+    - For each day you logged an exercise, the app takes the best set, judged by the first thing its type counts. The line joins those days in order, evenly spaced, and the sentence beside it says where you started, where you are now and your best.
+  What needs the internet:
+    - Only opening Exercise planner for the first time, Google Drive if you choose it, and the AI helper. Everything else works offline.
+  The AI helper:
+    - It is optional and uses your own Gemini key from Google. Only what you write, and the names and types of your exercises, are sent, and only when you press "Ask Gemini".
+    - The app checks Gemini's answer. Anything that names an exercise you do not have, or a day or number that does not make sense, is left out, and you are told how many. Nothing is saved until you press the button under the draft.
+  Backups:
+    - A backup is one file holding every exercise, type, plan and logged set. Restoring it brings everything in it back as it was, and keeps anything that is not in it.
+- **plain-words**: the page never uses these words: `JSON`, `API`, `OAuth`, `localStorage`, `PWA`.
+
+## Out of scope
+Links, diagrams.
