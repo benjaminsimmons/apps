@@ -1,4 +1,4 @@
-import { addDays, isValidDate } from '../planner/dates.ts'
+import { addDays, isValidDate } from '../shared/dates.ts'
 import type { DateString } from './types.ts'
 
 export interface SpokenDate {
@@ -43,10 +43,6 @@ function weekdayOf(d: DateString): number {
   return new Date(d + 'T00:00:00Z').getUTCDay()
 }
 
-function isMonth(word: string | undefined): word is string {
-  return word !== undefined && Object.hasOwn(MONTHS, word)
-}
-
 /** The date for a day and month, in the given year or the year rule's; null when it is not a real date. */
 function dated(day: number, month: number, year: number | null, length: number, today: DateString): { date: DateString; length: number } | null {
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -62,7 +58,9 @@ function yearAt(words: string[], at: number): number | null {
   return w !== undefined && /^\d{4}$/.test(w) ? Number(w) : null
 }
 
-const DAY = /^(\d{1,2})(st|nd|rd|th)?$/
+function isMonth(word: string | undefined): word is string {
+  return word !== undefined && Object.hasOwn(MONTHS, word)
+}
 
 export function readDate(words: string[], at: number, today: DateString): { date: DateString; length: number } | null {
   const word = words[at]
@@ -76,6 +74,7 @@ export function readDate(words: string[], at: number, today: DateString): { date
     const year = slash[3] === undefined ? null : slash[3].length === 2 ? 2000 + Number(slash[3]) : Number(slash[3])
     return dated(Number(slash[1]), Number(slash[2]), year, 1, today)
   }
+  const DAY = /^(\d{1,2})(st|nd|rd|th)?$/
   const day = DAY.exec(word)
   if (day) {
     const next = words[at + 1] === 'of' ? at + 2 : at + 1
