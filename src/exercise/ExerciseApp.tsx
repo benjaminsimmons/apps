@@ -1,7 +1,8 @@
-import { type KeyboardEvent, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import type { JSX } from 'react'
 import type { FetchLike } from '../shared/driveStore.ts'
 import { routeHash, type Route } from '../shared/router.ts'
+import { useDrawer } from '../shared/drawer.ts'
 import type { TextStore } from '../shared/storage.ts'
 import { newId } from '../shared/ids.ts'
 import { downloadText } from '../shared/download.ts'
@@ -54,7 +55,7 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
   const api = useExercise(store, props.clock)
   const { data, today } = api
   const actions = useMemo(() => exerciseActions(api.run, newId), [api.run])
-  const [menuOpen, setMenuOpen] = useState(false)
+  const drawer = useDrawer(route, 'exercise-nav')
   const known = ['plans', 'library', 'progress', 'templates', 'types', 'transfer', 'settings', 'guide', 'how-it-works']
   const page = known.includes(route.view) ? route.view : 'today'
   const plan = page === 'plans' && route.id !== null ? live(data.plans).find((p) => p.id === route.id) ?? null : null
@@ -76,7 +77,6 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
     if (text === '') throw new Error(HOWTO_NOTHING)
     return text
   }
-  const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && menuOpen) setMenuOpen(false) }
 
   // `content` starts as null, so it is always assigned; every page branch below sets it, one branch per page, as in the rules.
   let content: JSX.Element | null = null
@@ -233,12 +233,12 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
   }
 
   return (
-    <div className={menuOpen ? 'planner menu-open' : 'planner'} onKeyDown={onKeyDown}>
-      <ExerciseTopBar menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} saveState={api.saveState} />
+    <div className={drawer.open ? 'planner menu-open' : 'planner'}>
+      <ExerciseTopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} />
       <div className="planner-body">
-        <ExerciseNav plans={livePlans(data).length} exercises={liveExercises(data).length} current={page} onPick={() => setMenuOpen(false)} />
-        {menuOpen && <div className="backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
-        <main id="main" className="planner-main">
+        <ExerciseNav plans={livePlans(data).length} exercises={liveExercises(data).length} current={page} onPick={drawer.close} />
+        {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}
+        <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
           {api.message !== '' && page !== 'transfer' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
           {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your exercise plans are saved in Settings.</p>}
           {api.loaded ? content : <p role="status">Loading your exercise plans…</p>}

@@ -46,7 +46,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       </div>
       <h2>AI helper (optional)</h2>
       <p>{props.aiHelp}</p>
-      <form onSubmit={save}>
+      <form className="key-form" onSubmit={save}>
         <label htmlFor={props.keyInputId}>Your Gemini key</label>
         <input id={props.keyInputId} type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} />
         <button type="submit">Save key</button>

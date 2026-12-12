@@ -181,6 +181,9 @@ describe('App', () => {
     expect(document.querySelector('div.notice[role="status"] p')?.textContent).toBe(DRIVE_SIGN_IN_FAILED)
     expect(window.localStorage.getItem('apps:' + STORAGE_ITEM)).toBeNull()
     await waitFor(() => expect(screen.getByText('This browser', { selector: 'strong' })).toBeTruthy())
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+    expect(document.querySelector('div.notice')).toBeNull()
+    expect(document.activeElement).toBe(document.getElementById('main'))
   })
   it('drive-store', async () => {
     const asked = fakeDrive()

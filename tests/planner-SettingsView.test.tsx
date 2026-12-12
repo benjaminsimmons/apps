@@ -40,8 +40,17 @@ describe('SettingsView', () => {
     expect(screen.queryByText('Areas editor')).toBeNull()
     await userEvent.click(box)
     expect(p.onExtras).toHaveBeenCalledWith(true)
+    const row = box.parentElement
+    expect(row?.tagName).toBe('DIV')
+    expect(row?.className).toBe('check')
+    expect(Array.from(row?.children ?? []).map((e) => e.tagName)).toEqual(['INPUT', 'LABEL'])
     rerender(<SettingsView {...props({ extras: true })}><p>Areas editor</p></SettingsView>)
     expect(screen.getByText('Areas editor')).toBeTruthy()
+  })
+  it('gaps', () => {
+    const { container } = render(<SettingsView {...props({ canUseFolder: true, onUseDrive: vi.fn() })} />)
+    expect(Array.from(container.querySelectorAll('div.choices > button')).map((b) => b.textContent)).toEqual(['Keep in this browser', 'Use a folder on this computer', 'Use Google Drive'])
+    expect(screen.getByLabelText('Your Gemini key').closest('form')?.className).toBe('key-form')
   })
   it('gemini', async () => {
     const p = props()

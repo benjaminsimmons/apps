@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { TextStore } from '../src/shared/storage.ts'
@@ -30,6 +30,26 @@ describe('PlannerApp', () => {
     expect(container.querySelector('div.planner > div.planner-body > main#main.planner-main')).toBeTruthy()
     expect(container.querySelector('.backdrop')).toBeNull()
     await loaded()
+  })
+  it('menu-drawer', async () => {
+    const { container, rerender } = render(<PlannerApp {...props('#/planner/my-day')} />)
+    await loaded()
+    const main = (): Element | null => container.querySelector('main#main')
+    expect(main()?.getAttribute('tabindex')).toBe('-1')
+    expect(main()?.hasAttribute('inert')).toBe(false)
+    await userEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+    expect(main()?.hasAttribute('inert')).toBe(true)
+    document.body.focus()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(container.querySelector('div.planner')?.className).toBe('planner')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Open menu' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+    fireEvent.click(container.querySelector('.backdrop') as Element)
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Open menu' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+    rerender(<PlannerApp {...props('#/planner/important')} />)
+    expect(container.querySelector('div.planner')?.className).toBe('planner')
+    expect(main()?.hasAttribute('inert')).toBe(false)
   })
   it('menu', async () => {
     const { container } = render(<PlannerApp {...props('#/planner/my-day')} />)

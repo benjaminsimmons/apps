@@ -14,6 +14,12 @@ const value = (label: string) => (screen.getByLabelText(label) as HTMLInputEleme
 const existing = sampleBooking('b1', 'lis', { notes: 'Window seat' })
 
 describe('BookingForm', () => {
+  it('inert', () => {
+    const { container, rerender } = render(<BookingForm {...props()} />)
+    expect(container.querySelector('aside.detail')?.hasAttribute('inert')).toBe(false)
+    rerender(<BookingForm {...props({ inert: true })} />)
+    expect(container.querySelector('aside.detail')?.hasAttribute('inert')).toBe(true)
+  })
   it('panel', () => {
     const { container, unmount } = render(<BookingForm {...props()} />)
     expect(container.querySelector('aside.detail')?.getAttribute('aria-labelledby')).toBe('booking-title')

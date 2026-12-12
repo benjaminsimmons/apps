@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
-import type { JSX, KeyboardEvent } from 'react'
+import { useEffect, useMemo } from 'react'
+import type { JSX } from 'react'
 import { liveTrips } from './views.ts'
 import { useTrips } from './useTrips.ts'
 import { tripActions } from './actions.ts'
 import { newId } from '../shared/ids.ts'
 import { routeHash } from '../shared/router.ts'
+import { useDrawer } from '../shared/drawer.ts'
 import type { Trip } from './types.ts'
 import { BookingForm } from './BookingForm.tsx'
 import { TripView } from './TripView.tsx'
@@ -47,7 +48,7 @@ export function TripApp(props: TripAppProps): JSX.Element {
   const api = useTrips(store, props.clock)
   const { data, today } = api
   const actions = useMemo(() => tripActions(api.run, newId), [api.run])
-  const [menuOpen, setMenuOpen] = useState(false)
+  const drawer = useDrawer(route, 'trip-menu')
   const trips = liveTrips(data)
   const known = ['trip', 'new', 'transfer', 'settings', 'guide', 'how-it-works']
   const view = known.includes(route.view) ? route.view : ''
@@ -76,7 +77,6 @@ export function TripApp(props: TripAppProps): JSX.Element {
     return ok
   }
   
-  const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && menuOpen) setMenuOpen(false) }
 
   // `content` starts as null, so it is always assigned (TypeScript refuses `let content: JSX.Element` with no value);
   // every page branch below sets it.
@@ -164,17 +164,17 @@ export function TripApp(props: TripAppProps): JSX.Element {
   }
 
   return (
-    <div className={menuOpen ? 'planner menu-open' : 'planner'} onKeyDown={onKeyDown}>
-      <TripTopBar menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} saveState={api.saveState} />
+    <div className={drawer.open ? 'planner menu-open' : 'planner'}>
+      <TripTopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} />
       <div className="planner-body">
         <TripMenu 
           data={data} 
           today={today} 
           current={page === 'trip' && trip !== null ? 'trip:' + trip.id : page} 
-          onPick={() => setMenuOpen(false)} 
+          onPick={drawer.close} 
         />
-        {menuOpen && <div className="backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
-        <main id="main" className="planner-main">
+        {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}
+        <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
           {api.message !== '' && !formOpen && page !== 'transfer' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
           {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your trips are saved in Settings.</p>}
           {api.loaded ? content : <p role="status">Loading your trips…</p>}
@@ -190,6 +190,7 @@ export function TripApp(props: TripAppProps): JSX.Element {
             onSave={saveBooking} 
             onDelete={() => { if (booking !== null && actions.deleteBooking(booking.id)) back() }} 
             onClose={back} 
+            inert={drawer.open}
           />
         )}
       </div>

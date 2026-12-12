@@ -191,3 +191,68 @@ test('dark mode follows the device, and the pages pass the accessibility scan in
     await check(`${scheme} phone with the menu open`)
   }
 })
+
+// The menu fixes from the restyle code review, in all four apps (src/shared/drawer.ts).
+const APPS = [
+  { name: 'Planner', start: '#/planner/my-day', link: /^Important/ },
+  { name: 'Trip planner', start: '#/trip', link: /^Guide/ },
+  { name: 'Menu planner', start: '#/menu', link: /^Guide/ },
+  { name: 'Exercise planner', start: '#/exercise', link: /^Guide/ },
+]
+for (const app of APPS) {
+  test(`${app.name}: Back closes the menu, Escape returns to the menu button, Tab stays out of the page behind`, async ({ page }) => {
+    await page.setViewportSize(PHONE)
+    await page.goto('./' + app.start)
+    await expect(page.locator('main#main p[role="status"]')).toHaveCount(0)
+    const nav = page.getByRole('navigation', { name: app.name, exact: true })
+    const open = async () => {
+      await page.getByRole('button', { name: 'Open menu' }).click()
+      await expect(nav).toBeVisible()
+      await expect.poll(async () => (await nav.boundingBox())?.x ?? -999, { timeout: 3000 }).toBeGreaterThanOrEqual(-1)
+    }
+    await open()
+    await nav.getByRole('link', { name: app.link }).click()
+    await expect(nav).toBeHidden()
+    await open()
+    await page.goBack()
+    await expect(nav).toBeHidden()
+    await expect(page.locator('div.planner')).toHaveClass('planner')
+
+    await open()
+    await nav.getByRole('link').last().focus()
+    await page.keyboard.press('Tab')
+    expect(await page.evaluate(() => document.activeElement?.closest('main, .detail') === null), 'Tab left the menu for the page behind').toBe(true)
+    await nav.getByRole('link').first().focus()
+    await page.keyboard.press('Escape')
+    await expect(nav).toBeHidden()
+    await expect(page.getByRole('button', { name: 'Open menu' })).toBeFocused()
+  })
+}
+
+test('task details: Close sits beside the heading, which lines up with the page heading', async ({ page }) => {
+  await page.setViewportSize(COMPUTER)
+  await openPlanner(page)
+  await addTask(page, 'Line up the headings')
+  await page.getByRole('button', { name: 'Line up the headings', exact: true }).click()
+  const h1 = await box(page, 'main h1')
+  const h2 = await box(page, '#detail-title')
+  expect(Math.abs((h1.y + h1.height / 2) - (h2.y + h2.height / 2)), 'heading centres').toBeLessThanOrEqual(8)
+  const close = await box(page, '.detail-head button')
+  expect(Math.abs(close.y - h2.y), 'Close on the heading line').toBeLessThanOrEqual(16)
+})
+
+test('on a phone, with a task open, Tab from the open menu never reaches the task details behind it', async ({ page }) => {
+  await page.setViewportSize(PHONE)
+  await openPlanner(page)
+  await addTask(page, 'Behind the menu')
+  await page.getByRole('button', { name: 'Behind the menu', exact: true }).click()
+  await expect(page.locator('aside.detail')).toBeVisible()
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await expect(menu(page)).toBeVisible()
+  await expect.poll(async () => (await box(page, 'nav.sidebar')).x, { timeout: 3000 }).toBeGreaterThanOrEqual(-1)
+  await menu(page).getByRole('link').last().focus()
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press('Tab')
+    expect(await page.evaluate(() => document.activeElement?.closest('main, .detail') === null), `Tab ${i + 1}`).toBe(true)
+  }
+})

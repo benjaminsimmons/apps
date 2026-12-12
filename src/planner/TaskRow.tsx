@@ -1,5 +1,4 @@
-import { Fragment } from 'react'
-import type { JSX } from 'react'
+import { Fragment, type JSX } from 'react'
 import type { DateString, Task } from './types.ts'
 import { formatDue, isOverdue } from './dates.ts'
 import { Icon } from '../shared/Icon.tsx'
@@ -17,17 +16,22 @@ export interface TaskRowProps {
 export function TaskRow(props: TaskRowProps): JSX.Element {
   const { task, listName, today, selected, onToggle, onImportant, onOpen } = props
   
-  const className = ['task', task.done ? 'done' : '', selected ? 'selected' : ''].join(' ').trim()
+  const className = [
+    'task',
+    task.done ? 'done' : '',
+    selected ? 'selected' : ''
+  ].filter(Boolean).join(' ')
+  
+  const overdue = isOverdue(task.due, today)
   
   const facts: JSX.Element[] = []
   if (listName !== null) facts.push(<span key="list">{listName}</span>)
   if (task.myDay === today) facts.push(<span key="myday">My Day</span>)
   if (task.due !== null) {
-    const overdue = isOverdue(task.due, today) && !task.done
     facts.push(
       <span 
         key="due" 
-        className={overdue ? 'due overdue' : 'due'}
+        className={overdue && !task.done ? 'due overdue' : 'due'}
       >
         {formatDue(task.due, today)}
       </span>

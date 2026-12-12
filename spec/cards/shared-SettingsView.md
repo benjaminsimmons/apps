@@ -36,7 +36,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element
 ## Rules
 - **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Settings`.
 - **storage**: `<h2>` reading `Where your ` + `things` + ` are saved`; a `<p>` reading `Saved in: ` then `<strong>` with `storeLabel`; a `<p>` reading `This browser keeps ` + `things` + ` on this device only. A folder on this computer can be inside OneDrive, Dropbox or Google Drive for desktop, so your ` + `things` + ` sync to your other computers.`; then a `<div className="choices">` with `type="button"` buttons `Keep in this browser` (`onUseBrowser`), `Use a folder on this computer` (`onUseFolder`, only when `canUseFolder`), and `Use Google Drive` (`onUseDrive`, only when it is not null).
-- **gemini**: `<h2>` reading `AI helper (optional)`; a `<p>` reading `aiHelp`; a `<form>` with a visible `<label htmlFor={keyInputId}>` reading `Your Gemini key`, `<input id={keyInputId} type="password" autoComplete="off">` starting empty, and `<button type="submit">` reading `Save key`. Submitting calls `preventDefault()`; with trimmed text it calls `onGeminiKey(trimmed)`, empties the box and shows `<p role="status">` reading `Key saved.`; with no text it shows `Paste your key into the box first.` in that line instead.
+- **gemini**: `<h2>` reading `AI helper (optional)`; a `<p>` reading `aiHelp`; a `<form className="key-form">` with a visible `<label htmlFor={keyInputId}>` reading `Your Gemini key`, `<input id={keyInputId} type="password" autoComplete="off">` starting empty, and `<button type="submit">` reading `Save key`. Submitting calls `preventDefault()`; with trimmed text it calls `onGeminiKey(trimmed)`, empties the box and shows `<p role="status">` reading `Key saved.`; with no text it shows `Paste your key into the box first.` in that line instead.
 - **remove-key**: when `hasGeminiKey` is true, a `<p>` reading `A key is saved in this browser.` and a `type="button"` button `Remove key` with `className="secondary"` that calls `onGeminiKey('')`.
 
 ## Shape
@@ -90,7 +90,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       </div>
       <h2>AI helper (optional)</h2>
       <p>{props.aiHelp}</p>
-      <form onSubmit={save}>
+      <form className="key-form" onSubmit={save}>
         <label htmlFor={props.keyInputId}>Your Gemini key</label>
         <input id={props.keyInputId} type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} />
         <button type="submit">Save key</button>

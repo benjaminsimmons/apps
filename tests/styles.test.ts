@@ -85,6 +85,17 @@ describe('styles.css', () => {
     expect(block(css, '.menu-open .sidebar')).toContain('visibility: visible')
     expect(css).toContain('48rem')
   })
+  it('fixes', async () => {
+    const css = await built()
+    expect(block(css, '.sidebar')).toMatch(/transition-property: translate, ?visibility/)
+    expect(block(css, '.detail-head')).toContain('justify-content: space-between')
+    expect(block(css, '.detail-head h2')).toMatch(/margin: (0|calc\(var\(--spacing\) \* 0\))/)
+    expect(block(css, '.key-form')).toContain('flex-direction: column')
+    expect(block(css, '.key-form')).toMatch(/gap: calc\(var\(--spacing\) \* 2\)/)
+    expect(block(css, '.page > footer')).toMatch(/margin-top: calc\(var\(--spacing\) \* 6\)/)
+    expect(block(css, 'main:focus')).toMatch(/outline-style: none/)
+    expect(source).toMatch(/\.detail \{\n {4}@apply [^;]*md:p-6/)
+  })
   it('topbar', async () => {
     const css = await built()
     expect(block(css, '.topbar')).toContain('position: sticky')

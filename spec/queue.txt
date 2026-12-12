@@ -11,6 +11,7 @@ download.md
 askClaude.md
 googleAuth.md
 shared-dates.md
+shared-drawer.md
 shared-TopBar.md
 shared-SettingsView.md
 shared-persist.md

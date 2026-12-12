@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from 'react'
 import type { DateString, FocusPlan, PlannerList, Task } from './types.ts'
 import type { TaskChanges } from './tasks.ts'
+import type { Priority, Repeat } from './types.ts'
 
 export interface DetailPanelProps {
   task: Task
@@ -14,6 +15,8 @@ export interface DetailPanelProps {
   onClose: () => void
   onReminderFile: () => void
   children?: ReactNode
+  /** True while the phone menu is open over the page, so Tab cannot reach the panel behind it. */
+  inert?: boolean
 }
 
 export function DetailPanel(props: DetailPanelProps): JSX.Element {
@@ -44,9 +47,10 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
     return c
   }
   
+  // `start` is worked out once, from the task, exactly as `changes()` would give it before any edit:
   const [start] = useState(() => JSON.stringify(changes()))
-  const savedJson = useRef(start)
-  const finished = useRef(false)
+  const savedJson = useRef(start)   // what the task holds now, as JSON
+  const finished = useRef(false)    // true once Close, Escape or a delete has run
   const saveOnLeave = useRef(() => {})
   
   useEffect(() => {
@@ -63,13 +67,13 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   const close = () => {
     const c = changes()
     if (JSON.stringify(c) === savedJson.current) { 
-      finished.current = true
-      props.onClose()
+      finished.current = true; 
+      props.onClose(); 
       return 
     }
     if (props.onSave(c)) { 
-      savedJson.current = JSON.stringify(c)
-      finished.current = true
+      savedJson.current = JSON.stringify(c); 
+      finished.current = true; 
       props.onClose() 
     }
   }
@@ -78,155 +82,171 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
     if (event.key === 'Escape') close() 
   }
   
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const c = changes()
+    const success = props.onSave(c)
+    if (success) {
+      savedJson.current = JSON.stringify(c)
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2000)
+    }
+  }
+  
   const inMyDay = props.task.myDay === props.today
   
   return (
-    <aside className="detail" aria-labelledby="detail-title" onKeyDown={onKeyDown}>
-      <h2 id="detail-title">Task details</h2>
+    <aside 
+      className="detail" 
+      aria-labelledby="detail-title" 
+      inert={props.inert === true} 
+      onKeyDown={onKeyDown}
+    >
+      <div className="detail-head">
+        <h2 id="detail-title">Task details</h2>
+        <button type="button" className="secondary" onClick={close}>Close</button>
+      </div>
       
-      <button type="button" className="secondary" onClick={props.onMyDay}>
-        {inMyDay ? 'Remove from My Day' : 'Add to My Day'}
-      </button>
-      
-      {props.task.remind !== null && (
-        <button type="button" className="secondary" onClick={props.onReminderFile}>
-          Download reminder
+      <div className="detail-buttons">
+        <button 
+          type="button" 
+          className="secondary" 
+          onClick={props.onMyDay}
+        >
+          {inMyDay ? 'Remove from My Day' : 'Add to My Day'}
         </button>
-      )}
-      
-      {confirming ? (
-        <>
-          <p>Delete this task? This cannot be undone.</p>
-          <button type="button" className="danger" onClick={() => { finished.current = true; props.onDelete() }}>
-            Yes, delete this task
-          </button>
-          <button type="button" className="secondary" onClick={() => setConfirming(false)}>
-            Keep it
-          </button>
-        </>
-      ) : (
-        <button type="button" className="danger" onClick={() => setConfirming(true)}>
-          Delete task
-        </button>
-      )}
-      
-      <button type="button" className="secondary" onClick={close}>
-        Close
-      </button>
-      
-      <form className="detail-form" onSubmit={(e) => {
-        e.preventDefault()
-        const c = changes()
-        if (props.onSave(c)) {
-          savedJson.current = JSON.stringify(c)
-          setSaved(true)
-        }
-      }}>
-        <div>
-          <label htmlFor="detail-title-input">Title</label>
-          <input 
-            id="detail-title-input" 
-            type="text" 
-            value={title} 
-            onChange={(e) => { setTitle(e.target.value); setSaved(false) }} 
-          />
-        </div>
         
-        <div>
-          <label htmlFor="detail-list">List</label>
-          <select 
-            id="detail-list" 
-            value={listId} 
-            onChange={(e) => { setListId(e.target.value); setSaved(false) }}
+        {props.task.remind !== null && (
+          <button 
+            type="button" 
+            className="secondary" 
+            onClick={props.onReminderFile}
           >
-            {props.lists.map(list => (
-              <option key={list.id} value={list.id}>{list.name}</option>
-            ))}
-          </select>
-        </div>
+            Download reminder
+          </button>
+        )}
         
-        <div>
-          <label htmlFor="detail-due">Due date</label>
-          <input 
-            id="detail-due" 
-            type="date" 
-            value={due} 
-            onChange={(e) => { setDue(e.target.value); setSaved(false) }} 
-          />
-        </div>
-        
-        <div>
-          <label htmlFor="detail-remind">Reminder</label>
-          <input 
-            id="detail-remind" 
-            type="datetime-local" 
-            value={remind} 
-            onChange={(e) => { setRemind(e.target.value); setSaved(false) }} 
-          />
-        </div>
-        
-        <div>
-          <label htmlFor="detail-repeat">Repeat</label>
-          <select 
-            id="detail-repeat" 
-            value={repeat} 
-            onChange={(e) => { setRepeat(e.target.value as 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yearly'); setSaved(false) }}
+        {confirming ? (
+          <>
+            <p>Delete this task? This cannot be undone.</p>
+            <button 
+              type="button" 
+              className="danger" 
+              onClick={() => { finished.current = true; props.onDelete() }}
+            >
+              Yes, delete this task
+            </button>
+            <button 
+              type="button" 
+              className="secondary" 
+              onClick={() => setConfirming(false)}
+            >
+              Keep it
+            </button>
+          </>
+        ) : (
+          <button 
+            type="button" 
+            className="danger" 
+            onClick={() => setConfirming(true)}
           >
-            <option value="none">Does not repeat</option>
-            <option value="daily">Every day</option>
-            <option value="weekdays">Every weekday</option>
-            <option value="weekly">Every week</option>
-            <option value="monthly">Every month</option>
-            <option value="yearly">Every year</option>
-          </select>
-        </div>
+            Delete task
+          </button>
+        )}
+      </div>
+      
+      <form className="detail-form" onSubmit={handleSubmit}>
+        <label htmlFor="detail-title-input">Title</label>
+        <input 
+          id="detail-title-input" 
+          type="text" 
+          value={title} 
+          onChange={(e) => { setTitle(e.target.value); setSaved(false) }} 
+        />
         
-        <div>
-          <label htmlFor="detail-notes">Notes</label>
-          <textarea 
-            id="detail-notes" 
-            value={notes} 
-            onChange={(e) => { setNotes(e.target.value); setSaved(false) }} 
-          />
-        </div>
+        <label htmlFor="detail-list">List</label>
+        <select 
+          id="detail-list" 
+          value={listId} 
+          onChange={(e) => { setListId(e.target.value); setSaved(false) }}
+        >
+          {props.lists.map(list => (
+            <option key={list.id} value={list.id}>{list.name}</option>
+          ))}
+        </select>
+        
+        <label htmlFor="detail-due">Due date</label>
+        <input 
+          id="detail-due" 
+          type="date" 
+          value={due} 
+          onChange={(e) => { setDue(e.target.value); setSaved(false) }} 
+        />
+        
+        <label htmlFor="detail-remind">Reminder</label>
+        <input 
+          id="detail-remind" 
+          type="datetime-local" 
+          value={remind} 
+          onChange={(e) => { setRemind(e.target.value); setSaved(false) }} 
+        />
+        
+        <label htmlFor="detail-repeat">Repeat</label>
+        <select 
+          id="detail-repeat" 
+          value={repeat} 
+          onChange={(e) => { setRepeat(e.target.value as Repeat); setSaved(false) }}
+        >
+          <option value="none">Does not repeat</option>
+          <option value="daily">Every day</option>
+          <option value="weekdays">Every weekday</option>
+          <option value="weekly">Every week</option>
+          <option value="monthly">Every month</option>
+          <option value="yearly">Every year</option>
+        </select>
+        
+        <label htmlFor="detail-notes">Notes</label>
+        <textarea 
+          id="detail-notes" 
+          value={notes} 
+          onChange={(e) => { setNotes(e.target.value); setSaved(false) }} 
+        />
         
         {props.extras && (
           <>
-            <div>
-              <label htmlFor="detail-priority">Priority</label>
-              <select 
-                id="detail-priority" 
-                value={priority} 
-                onChange={(e) => { setPriority(e.target.value as '' | 'high' | 'medium' | 'low'); setSaved(false) }}
-              >
-                <option value="">No priority</option>
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
-              </select>
-            </div>
+            <label htmlFor="detail-priority">Priority</label>
+            <select 
+              id="detail-priority" 
+              value={priority} 
+              onChange={(e) => { setPriority(e.target.value as Priority); setSaved(false) }}
+            >
+              <option value="">No priority</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
             
-            <div>
-              <label htmlFor="detail-focus">Focus plan</label>
-              <select 
-                id="detail-focus" 
-                value={focusId} 
-                onChange={(e) => { setFocusId(e.target.value); setSaved(false) }}
-              >
-                <option value="">Not in a Focus plan</option>
-                {props.plans
-                  .filter(plan => !plan.finished && !plan.deleted)
-                  .map(plan => (
-                    <option key={plan.id} value={plan.id}>{plan.name}</option>
-                  ))}
-              </select>
-            </div>
+            <label htmlFor="detail-focus">Focus plan</label>
+            <select 
+              id="detail-focus" 
+              value={focusId} 
+              onChange={(e) => { setFocusId(e.target.value); setSaved(false) }}
+            >
+              <option value="">Not in a Focus plan</option>
+              {props.plans
+                .filter(plan => !plan.finished && !plan.deleted)
+                .map(plan => (
+                  <option key={plan.id} value={plan.id}>{plan.name}</option>
+                ))}
+            </select>
           </>
         )}
         
         <button type="submit">Save changes</button>
         
-        {saved && <p role="status">Changes saved.</p>}
+        {saved && (
+          <p role="status">Changes saved.</p>
+        )}
       </form>
       
       {props.children}

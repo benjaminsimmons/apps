@@ -54,6 +54,11 @@ export interface TopBarProps {
 
 export function TopBar(props: TopBarProps): JSX.Element {
   const [text, setText] = useState(props.query)
+  const [seen, setSeen] = useState(props.query)
+  if (props.query !== seen) {
+    setSeen(props.query)
+    setText(props.query)
+  }
   const submit = (event: FormEvent) => { event.preventDefault(); props.onSearch(text) }
   return (
     <SharedTopBar menuOpen={props.menuOpen} onMenu={props.onMenu} saveState={props.saveState}
@@ -68,7 +73,7 @@ export function TopBar(props: TopBarProps): JSX.Element {
 }
 ```
 The shared bar is imported as `SharedTopBar` because this file's own component is also called `TopBar`.
-The parent gives the bar no `key`: it is never rebuilt when the query changes, so the search box keeps the keyboard focus after a search. The box's starting text comes from `query` only when the bar first appears.
+The parent gives the bar no `key`: it is never rebuilt when the query changes, so the search box keeps the keyboard focus after a search. The box starts with `query`, and whenever `query` changes from outside (Back, Forward, a menu link) the box is set to the new `query` during render, as in the Shape, so it never keeps old text; typing does not change `query`, so it never overwrites what is being typed.
 
 ## Out of scope
 Searching itself (Planner does that), opening the menu (Planner keeps that state), the stylesheet.

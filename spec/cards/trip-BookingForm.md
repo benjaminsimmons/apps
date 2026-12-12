@@ -27,13 +27,15 @@ export interface BookingFormProps {
   onClose: () => void
   /** The app's message, such as why a save failed, shown inside the form so it is seen on a phone. '' when none. */
   message: string
+  /** True while the phone menu is open over the page, so Tab cannot reach the panel behind it. */
+  inert?: boolean
 }
 
 export function BookingForm(props: BookingFormProps): JSX.Element
 ```
 
 ## Rules
-- **panel**: an `<aside className="detail" aria-labelledby="booking-title">` starting with `<h2 id="booking-title">` reading `Add booking` for a new one or `Change booking` otherwise, then the `Close` button (**close-top**), then, when there is a message to show, `<p role="alert" className="message">` with it, then `<EmailPaste readEmail={readEmail} onFill={…} />`. The message shown is `BOOKING_TITLE_BLANK` after a blank-title Close (**close-blank**), otherwise `message` when it is not `''`; never two.
+- **panel**: an `<aside className="detail" aria-labelledby="booking-title" inert={props.inert === true}>` starting with `<h2 id="booking-title">` reading `Add booking` for a new one or `Change booking` otherwise, then the `Close` button (**close-top**), then, when there is a message to show, `<p role="alert" className="message">` with it, then `<EmailPaste readEmail={readEmail} onFill={…} />`. The message shown is `BOOKING_TITLE_BLANK` after a blank-title Close (**close-blank**), otherwise `message` when it is not `''`; never two.
 - **fields**: then a `<form className="detail-form">` with these fields, each in a `<div className="field">` with a visible `<label htmlFor>`, starting from the booking's values (a new booking starts from `blankBooking(date)`), with no `required` attribute: `Type` (`<select id="booking-type">`, one `<option value={type}>` per `BOOKING_TYPES` showing `TYPE_LABELS[type]`), `Title` (`<input id="booking-title-input" type="text" autoComplete="off">`), `Date` (`<input id="booking-date" type="date">` with `min={trip.start}` and `max={trip.end}`), `Time` (`<input id="booking-time" type="time">`), `Place` (`<input id="booking-place" type="text">`), `Booking reference` (`<input id="booking-ref" type="text" autoComplete="off">`), `Notes` (`<textarea id="booking-notes">`).
 - **booked**: then a `<div className="check">` with `<input type="checkbox" id="booking-booked">` checked when `booked` is true, and `<label htmlFor="booking-booked">` reading `Already booked (untick if it is still to book)`.
 - **fill**: `onFill(fields)` from `EmailPaste` sets each field it gives and leaves the rest as they are.
@@ -78,7 +80,7 @@ const [deleting, setDeleting] = useState(false)
 //     <button type="button" className="danger" onClick={() => setDeleting(true)}>Delete booking</button>
 //   ))}
 const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close() }
-// <aside className="detail" aria-labelledby="booking-title" onKeyDown={onKeyDown}>
+// <aside className="detail" aria-labelledby="booking-title" inert={props.inert === true} onKeyDown={onKeyDown}>
 // Title: <input id="booking-title-input" type="text" autoComplete="off" value={fields.title} onChange={(e) => set('title', e.target.value)} />
 // Booked: <input type="checkbox" id="booking-booked" checked={fields.booked} onChange={(e) => set('booked', e.target.checked)} />
 ```

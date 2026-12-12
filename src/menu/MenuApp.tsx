@@ -1,7 +1,8 @@
-import { type KeyboardEvent, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { JSX } from 'react'
 import type { FetchLike } from '../shared/driveStore.ts'
 import { routeHash, type Route } from '../shared/router.ts'
+import { useDrawer } from '../shared/drawer.ts'
 import type { TextStore } from '../shared/storage.ts'
 import { newId } from '../shared/ids.ts'
 import { downloadText } from '../shared/download.ts'
@@ -53,7 +54,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   const api = useMenu(store, props.clock)
   const { data, today } = api
   const actions = useMemo(() => menuActions(api.run, newId), [api.run])
-  const [menuOpen, setMenuOpen] = useState(false)
+  const drawer = useDrawer(route, 'menu-nav')
   const [listener] = useState<Listener | null>(() => (props.listener !== undefined ? props.listener : browserListener(window)))
   const known = ['pick', 'meals', 'meal', 'shopping', 'dates', 'transfer', 'settings', 'guide', 'how-it-works']
   const page = known.includes(route.view) ? route.view : 'week'
@@ -73,7 +74,6 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
     if (found === null) throw new Error(SUGGEST_NOTHING)
     return found
   }
-  const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && menuOpen) setMenuOpen(false) }
 
   // `content` starts as null, so it is always assigned; every page branch below sets it, one branch per page, as in the rules.
   let content: JSX.Element | null = null
@@ -199,12 +199,12 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   }
 
   return (
-    <div className={menuOpen ? 'planner menu-open' : 'planner'} onKeyDown={onKeyDown}>
-      <MenuTopBar menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} saveState={api.saveState} />
+    <div className={drawer.open ? 'planner menu-open' : 'planner'}>
+      <MenuTopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} />
       <div className="planner-body">
-        <MenuNav picked={week?.mealIds.length ?? 0} meals={liveMeals(data).length} current={page === 'meal' ? 'meals' : page} onPick={() => setMenuOpen(false)} />
-        {menuOpen && <div className="backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
-        <main id="main" className="planner-main">
+        <MenuNav picked={week?.mealIds.length ?? 0} meals={liveMeals(data).length} current={page === 'meal' ? 'meals' : page} onPick={drawer.close} />
+        {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}
+        <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
           {api.message !== '' && page !== 'transfer' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
           {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your meals are saved in Settings.</p>}
           {content}

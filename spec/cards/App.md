@@ -42,7 +42,7 @@ export function App(): JSX.Element
 - **drive-store**: `driveFor()` is `namedStore(driveStore(fetchFn, getToken), EDITION.test ? 'test-' : '')`, so the test version keeps its own files in Drive (`test-trip.json`) apart from the main version's (`trip.json`).
 - **drive-first-move**: the Drive store's `read(name)` falls back to this browser's copy when Drive has no such file: when the Drive read gives `null`, it reads `browserStore(window.localStorage, EDITION.prefix).read(name)`, and if that is not `null` it writes that text to Drive under the same name before returning it. So the first sign-in copies what was kept in this browser into Drive. When Drive has the file, Drive's copy is used and the browser copy is left alone. `getToken` gives `savedToken(window.localStorage, EDITION.prefix, Date.now())` when it is not `''`; otherwise it shows the reconnect notice and rejects with `new Error(DRIVE_RECONNECT)`.
 - **reconnect**: while the reconnect notice is on (from the start when Drive is the chosen storage and `savedToken(...)` is `''`, or once `getToken` finds no token), the page shows `<div role="alert" className="notice">` with `<p>` reading `DRIVE_RECONNECT` and `<button type="button">Reconnect Google Drive</button>` that calls `onUseDrive`.
-- **notice**: any other notice shows in a `<div role="status" className="notice">` holding a `<p>` with the text and a `<button type="button">Dismiss</button>` that clears it.
+- **notice**: any other notice shows in a `<div role="status" className="notice">` holding a `<p>` with the text and a `<button type="button">Dismiss</button>` that clears it and then moves the keyboard to the page's `main` with `document.getElementById('main')?.focus()`, so it is not lost when the button goes.
 - **test-banner**: in the test version, every page starts with `<p className="edition-banner">` reading `Test version. What you save here is kept apart from the main version.`, placed before the page in a fragment, exactly as in the Shape; the main version shows nothing extra.
 - **version**: after the page, last in the fragment, every page shows `<p className="app-version">` with `appVersion()`, so the user can see which version is running and when it was deployed (#265 (Show the version number and deploy date in the apps)).
 - **test-edition**: in the test version, `GEMINI_KEY` is `'apps-test:gemini-key'`, every `browserStore` uses `EDITION.prefix`, and the title starts with `Test version - `, so nothing it saves touches the main version's data.
@@ -235,7 +235,7 @@ export function App(): JSX.Element {
       {notice !== '' && (
         <div role="status" className="notice">
           <p>{notice}</p>
-          <button type="button" onClick={() => setNotice('')}>Dismiss</button>
+          <button type="button" onClick={() => { setNotice(''); document.getElementById('main')?.focus() }}>Dismiss</button>
         </div>
       )}
       {page}

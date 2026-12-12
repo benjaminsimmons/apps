@@ -16,6 +16,7 @@ describe('PrivacyPage', () => {
   it('heading', () => {
     const { container } = render(<PrivacyPage />)
     expect(container.querySelector('main#main.page')).toBeTruthy()
+    expect(container.querySelector('main#main')?.getAttribute('tabindex')).toBe('-1')
     expect(screen.getByRole('heading', { level: 1, name: 'Privacy' }).id).toBe('view-title')
     expect(screen.getByRole('link', { name: 'Back to all apps' }).getAttribute('href')).toBe('#/')
   })
