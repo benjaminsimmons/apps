@@ -35,7 +35,7 @@ export function Launcher(): JSX.Element {
       <header className="topbar">
         <a className="brand" href="#/">Apps</a>
       </header>
-      <main id="main" className="page">
+      <main id="main" className="page" tabIndex={-1}>
         <h1>Apps</h1>
         <p>Free apps that run in your browser and keep your data where you choose. No account, no adverts, and they work offline.</p>
         
