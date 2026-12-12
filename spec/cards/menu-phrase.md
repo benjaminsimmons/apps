@@ -2,7 +2,7 @@
 
 **File:** `src/menu/phrase.ts`
 **Tests:** `tests/menu-phrase.test.ts`
-**Depends on:** `src/planner/dates.ts`, `src/menu/types.ts`
+**Depends on:** `src/shared/dates.ts`, `src/menu/types.ts`
 
 ## Purpose
 Reads best-before dates out of what was said or typed, such as `mince meat 1st Jan, chicken 2nd Jan`, into
@@ -61,7 +61,7 @@ export function parseSpokenDates(text: string, today: DateString): ParsedPhrase
 - **left-over**: words with no date after them are left over: `eggs, chicken 2nd Jan` gives chicken and `leftOver` `'eggs'`; `cheese sometime soon` gives no items and `leftOver` `'cheese sometime soon'`.
 
 ## Shape
-The imports are exactly `import { addDays, isValidDate } from '../planner/dates.ts'` and `import type { DateString } from './types.ts'`; nothing else is imported.
+The imports are exactly `import { addDays, isValidDate } from '../shared/dates.ts'` and `import type { DateString } from './types.ts'`; nothing else is imported.
 ```ts
 const DAY = /^(\d{1,2})(st|nd|rd|th)?$/
 

@@ -2,7 +2,7 @@
 
 **File:** `src/menu/DatesView.tsx`
 **Tests:** `tests/menu-DatesView.test.tsx`
-**Depends on:** `src/trip/views.ts`, `src/menu/match.ts`, `src/menu/phrase.ts`, `src/menu/speech.ts`, `src/menu/week.ts`, `src/menu/views.ts`, `src/menu/SpeakDates.tsx`
+**Depends on:** `src/shared/dates.ts`, `src/menu/match.ts`, `src/menu/phrase.ts`, `src/menu/speech.ts`, `src/menu/week.ts`, `src/menu/views.ts`, `src/menu/SpeakDates.tsx`
 
 ## Purpose
 The best-before dates page, used after shopping: speak or type the dates, each is matched to this week's
@@ -43,7 +43,7 @@ export function DatesView(props: DatesViewProps): JSX.Element
 ## Shape
 ```tsx
 import { useState, type JSX } from 'react'
-import { dayLabel } from '../trip/views.ts'
+import { dayLabel } from '../shared/dates.ts'
 import { matchItem } from './match.ts'
 import type { SpokenDate } from './phrase.ts'
 import type { Listener } from './speech.ts'

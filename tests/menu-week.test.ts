@@ -30,7 +30,7 @@ describe('menu week', () => {
     const imports = source.split('\n').filter((l) => l.startsWith('import ') && !l.startsWith('import type '))
     expect(imports).toEqual([
       "import { live, touch } from '../shared/records.ts'",
-      "import { isValidDate, todayString } from '../planner/dates.ts'",
+      "import { isValidDate, todayString } from '../shared/dates.ts'",
       "import { MenuError, WEEK_ID, WEEK_SIZE } from './types.ts'",
       "import { NO_MEAL } from './meals.ts'",
       "import { orderByBestBefore } from './order.ts'",

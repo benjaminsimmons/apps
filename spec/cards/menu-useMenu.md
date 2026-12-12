@@ -2,7 +2,7 @@
 
 **File:** `src/menu/useMenu.ts`
 **Tests:** `tests/menu-useMenu.test.ts`
-**Depends on:** `src/shared/storage.ts`, `src/planner/dates.ts`, `src/menu/types.ts`, `src/menu/transfer.ts`, `src/menu/persist.ts`
+**Depends on:** `src/shared/storage.ts`, `src/shared/dates.ts`, `src/shared/TopBar.tsx`, `src/menu/types.ts`, `src/menu/transfer.ts`, `src/menu/persist.ts`
 
 ## Purpose
 The React hook that holds the Menu planner's data: loads it from the chosen storage, applies each change, and
@@ -12,9 +12,9 @@ It works exactly like the Trip planner's `useTrips`.
 ## Interface
 ```ts
 import type { TextStore } from '../shared/storage.ts'
+import type { SaveState } from '../shared/TopBar.tsx'
 import type { DateString, MenuData } from './types.ts'
 
-export type SaveState = 'saved' | 'saving' | 'failed'
 export type Change = (data: MenuData, now: Date) => MenuData
 
 export interface MenuApi {
@@ -38,7 +38,7 @@ export function useMenu(store: TextStore, clock?: () => Date): MenuApi
 - **starts-empty**: before loading finishes, `data` is `emptyMenu()` and `loaded` is false.
 - **loads**: it calls `loadData(store)`; when that resolves, `data` is the loaded data and `loaded` is true.
 - **load-failed**: when loading rejects, `loaded` becomes true, `message` is `LOAD_FAILED`, and `data` stays empty.
-- **today**: `today` is `todayString(clock())` from `src/planner/dates.ts`.
+- **today**: `today` is `todayString(clock())` from `src/shared/dates.ts`.
 - **run-ok**: `run(change)` calls `change(current data, clock())`, makes the result the new `data`, clears `message`, sets `saveState` to `'saving'`, saves, returns true, and sets `saveState` to `'saved'` when saving resolves or `'failed'` when it rejects.
 - **run-error**: when `change` throws a `MenuError`, `run` returns false, `message` becomes the error's message and `data` is unchanged. Other errors are thrown again. Check with `e instanceof MenuError` only.
 - **save-order**: saves run one at a time, in order, each writing the newest data when it starts, exactly as in the Shape.
@@ -51,7 +51,8 @@ export function useMenu(store: TextStore, clock?: () => Date): MenuApi
 ```ts
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TextStore } from '../shared/storage.ts'
-import { todayString } from '../planner/dates.ts'
+import type { SaveState } from '../shared/TopBar.tsx'
+import { todayString } from '../shared/dates.ts'
 import { MenuError, emptyMenu } from './types.ts'
 import type { DateString, MenuData } from './types.ts'
 import { mergeData } from './transfer.ts'
@@ -119,6 +120,8 @@ export function useMenu(store: TextStore, clock: () => Date = systemClock): Menu
   return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage }
 }
 ```
+
+`SaveState` is imported from `src/shared/TopBar.tsx`, where it is declared once for every app; this file does not declare or export it.
 
 ## Out of scope
 Choosing the storage.

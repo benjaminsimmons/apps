@@ -1,0 +1,113 @@
+# shared SettingsView.tsx
+
+**File:** `src/shared/SettingsView.tsx`
+**Tests:** `tests/shared-SettingsView.test.tsx`
+**Depends on:** none
+
+## Purpose
+The settings page the Menu planner and the Trip planner share: where the app's things are saved (this browser,
+a folder on this computer, or Google Drive) and the optional Gemini key form. Each app passes the word for its
+things (`meals`, `trips`), its own sentence about what the AI helper does, and the id of the key box.
+
+## Interface
+```ts
+import type { JSX } from 'react'
+
+export interface SettingsViewProps {
+  storeLabel: string
+  canUseFolder: boolean
+  onUseBrowser: () => void
+  onUseFolder: () => void
+  /** Null when Google Drive cannot be used; the button is then hidden. */
+  onUseDrive: (() => void) | null
+  hasGeminiKey: boolean
+  onGeminiKey: (key: string) => void
+  /** The app's things, plural and in lower case, for example `meals`. */
+  things: string
+  /** The whole paragraph under `AI helper (optional)`. */
+  aiHelp: string
+  /** The id of the key box, for example `menu-gemini-key`. */
+  keyInputId: string
+}
+
+export function SettingsView(props: SettingsViewProps): JSX.Element
+```
+
+## Rules
+- **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Settings`.
+- **storage**: `<h2>` reading `Where your ` + `things` + ` are saved`; a `<p>` reading `Saved in: ` then `<strong>` with `storeLabel`; a `<p>` reading `This browser keeps ` + `things` + ` on this device only. A folder on this computer can be inside OneDrive, Dropbox or Google Drive for desktop, so your ` + `things` + ` sync to your other computers.`; then a `<div className="choices">` with `type="button"` buttons `Keep in this browser` (`onUseBrowser`), `Use a folder on this computer` (`onUseFolder`, only when `canUseFolder`), and `Use Google Drive` (`onUseDrive`, only when it is not null).
+- **gemini**: `<h2>` reading `AI helper (optional)`; a `<p>` reading `aiHelp`; a `<form>` with a visible `<label htmlFor={keyInputId}>` reading `Your Gemini key`, `<input id={keyInputId} type="password" autoComplete="off">` starting empty, and `<button type="submit">` reading `Save key`. Submitting calls `preventDefault()`; with trimmed text it calls `onGeminiKey(trimmed)`, empties the box and shows `<p role="status">` reading `Key saved.`; with no text it shows `Paste your key into the box first.` in that line instead.
+- **remove-key**: when `hasGeminiKey` is true, a `<p>` reading `A key is saved in this browser.` and a `type="button"` button `Remove key` with `className="secondary"` that calls `onGeminiKey('')`.
+
+## Shape
+The whole file, exactly:
+```tsx
+import { useState, type FormEvent, type JSX } from 'react'
+
+export interface SettingsViewProps {
+  storeLabel: string
+  canUseFolder: boolean
+  onUseBrowser: () => void
+  onUseFolder: () => void
+  /** Null when Google Drive cannot be used; the button is then hidden. */
+  onUseDrive: (() => void) | null
+  hasGeminiKey: boolean
+  onGeminiKey: (key: string) => void
+  /** The app's things, plural and in lower case, for example `meals`. */
+  things: string
+  /** The whole paragraph under `AI helper (optional)`. */
+  aiHelp: string
+  /** The id of the key box, for example `menu-gemini-key`. */
+  keyInputId: string
+}
+
+export function SettingsView(props: SettingsViewProps): JSX.Element {
+  const [key, setKey] = useState('')
+  const [status, setStatus] = useState('')
+
+  const save = (event: FormEvent) => {
+    event.preventDefault()
+    const trimmed = key.trim()
+    if (trimmed === '') {
+      setStatus('Paste your key into the box first.')
+      return
+    }
+    props.onGeminiKey(trimmed)
+    setKey('')
+    setStatus('Key saved.')
+  }
+
+  return (
+    <section aria-labelledby="view-title">
+      <h1 id="view-title">Settings</h1>
+      <h2>{'Where your ' + props.things + ' are saved'}</h2>
+      <p>Saved in: <strong>{props.storeLabel}</strong></p>
+      <p>{'This browser keeps ' + props.things + ' on this device only. A folder on this computer can be inside OneDrive, Dropbox or Google Drive for desktop, so your ' + props.things + ' sync to your other computers.'}</p>
+      <div className="choices">
+        <button type="button" onClick={props.onUseBrowser}>Keep in this browser</button>
+        {props.canUseFolder && <button type="button" onClick={props.onUseFolder}>Use a folder on this computer</button>}
+        {props.onUseDrive !== null && <button type="button" onClick={props.onUseDrive}>Use Google Drive</button>}
+      </div>
+      <h2>AI helper (optional)</h2>
+      <p>{props.aiHelp}</p>
+      <form onSubmit={save}>
+        <label htmlFor={props.keyInputId}>Your Gemini key</label>
+        <input id={props.keyInputId} type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} />
+        <button type="submit">Save key</button>
+      </form>
+      {status && <p role="status">{status}</p>}
+      {props.hasGeminiKey && (
+        <>
+          <p>A key is saved in this browser.</p>
+          <button type="button" className="secondary" onClick={() => props.onGeminiKey('')}>Remove key</button>
+        </>
+      )}
+    </section>
+  )
+}
+```
+Each text is written as one string so the paragraph's text is exactly the sentence in the Rules.
+
+## Out of scope
+Choosing a folder or signing in (the app does that), the Planner's settings page (it has a planning-extras
+section and its own layout, so it keeps its own file).

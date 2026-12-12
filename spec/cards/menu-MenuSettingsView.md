@@ -2,11 +2,12 @@
 
 **File:** `src/menu/MenuSettingsView.tsx`
 **Tests:** `tests/menu-MenuSettingsView.test.tsx`
-**Depends on:** none
+**Depends on:** `src/shared/SettingsView.tsx`
 
 ## Purpose
 The Menu planner's settings: where meals are saved (the same three choices as the other apps, in its own file),
-and the optional Gemini key that reads best-before dates the app could not make out by itself.
+and the optional Gemini key that reads best-before dates the app could not make out by itself. The page itself is the shared `SettingsView` in `src/shared/SettingsView.tsx`; this file gives it
+the Menu planner's word for its things, its AI-helper paragraph and the id of the key box.
 
 ## Interface
 ```ts
@@ -27,26 +28,35 @@ export function MenuSettingsView(props: MenuSettingsViewProps): JSX.Element
 ```
 
 ## Rules
-- **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Settings`.
-- **storage**: `<h2>` reading `Where your meals are saved`; a `<p>` reading `Saved in: ` then `<strong>` with `storeLabel`; a `<p>` reading `This browser keeps meals on this device only. A folder on this computer can be inside OneDrive, Dropbox or Google Drive for desktop, so your meals sync to your other computers.`; then a `<div className="choices">` with `type="button"` buttons `Keep in this browser` (`onUseBrowser`), `Use a folder on this computer` (`onUseFolder`, only when `canUseFolder`), and `Use Google Drive` (`onUseDrive`, only when it is not null).
-- **gemini**: `<h2>` reading `AI helper (optional)`; a `<p>` reading `Optional, and safe to ignore: everything else works without it. A Gemini key lets Menu planner read best-before dates it could not make out by itself, when you ask it to. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. The key stays in this browser and is sent only to Google, with the words you ask it to read.`; a `<form>` with a visible `<label htmlFor="menu-gemini-key">` reading `Your Gemini key`, `<input id="menu-gemini-key" type="password" autoComplete="off">` starting empty, and `<button type="submit">` reading `Save key`. Submitting calls `preventDefault()`; with trimmed text it calls `onGeminiKey(trimmed)`, empties the box and shows `<p role="status">` reading `Key saved.`; with no text it shows `Paste your key into the box first.` in that line instead.
-- **remove-key**: when `hasGeminiKey` is true, a `<p>` reading `A key is saved in this browser.` and a `type="button"` button `Remove key` with `className="secondary"` that calls `onGeminiKey('')`.
+- **heading**: it renders the shared `SettingsView` and nothing else, exactly as in the Shape: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Settings`.
+- **storage**: `<h2>` reading `Where your meals are saved`; `Saved in: ` with `storeLabel` in `<strong>`; the sentence `This browser keeps meals on this device only. …`; and the `div.choices` buttons `Keep in this browser`, `Use a folder on this computer` (only when `canUseFolder`) and `Use Google Drive` (only when `onUseDrive` is not null).
+- **gemini**: the AI-helper paragraph reads exactly `AI_HELP` in the Shape; the key box has id `menu-gemini-key`; saving an empty box shows `Paste your key into the box first.`, saving a key calls `onGeminiKey` with it trimmed and shows `Key saved.`.
+- **remove-key**: when `hasGeminiKey` is true, the `Remove key` button with `className="secondary"` calls `onGeminiKey('')`.
 
 ## Shape
+The whole file, exactly:
 ```tsx
-import { useState, type FormEvent, type JSX } from 'react'
+import type { JSX } from 'react'
+import { SettingsView } from '../shared/SettingsView.tsx'
 
-const [key, setKey] = useState('')
-const [status, setStatus] = useState('')
-const save = (event: FormEvent) => {
-  event.preventDefault()
-  const trimmed = key.trim()
-  if (trimmed === '') { setStatus('Paste your key into the box first.'); return }
-  props.onGeminiKey(trimmed)
-  setKey('')
-  setStatus('Key saved.')
+export interface MenuSettingsViewProps {
+  storeLabel: string
+  canUseFolder: boolean
+  onUseBrowser: () => void
+  onUseFolder: () => void
+  /** Null when Google Drive cannot be used; the button is then hidden. */
+  onUseDrive: (() => void) | null
+  hasGeminiKey: boolean
+  onGeminiKey: (key: string) => void
+}
+
+const AI_HELP = 'Optional, and safe to ignore: everything else works without it. A Gemini key lets Menu planner read best-before dates it could not make out by itself, when you ask it to. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. The key stays in this browser and is sent only to Google, with the words you ask it to read.'
+
+export function MenuSettingsView(props: MenuSettingsViewProps): JSX.Element {
+  return <SettingsView {...props} things="meals" aiHelp={AI_HELP} keyInputId="menu-gemini-key" />
 }
 ```
+`AI_HELP` is not exported.
 
 ## Out of scope
-Choosing a folder or signing in (the app does that).
+Choosing a folder or signing in (the app does that), the page's markup (the shared `SettingsView` has it).

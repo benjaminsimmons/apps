@@ -2,7 +2,7 @@
 
 **File:** `src/trip/emailRead.ts`
 **Tests:** `tests/trip-emailRead.test.ts`
-**Depends on:** `src/planner/dates.ts`, `src/trip/types.ts`, `src/trip/bookings.ts`
+**Depends on:** `src/shared/dates.ts`, `src/trip/types.ts`, `src/trip/bookings.ts`
 
 ## Purpose
 The optional Gemini step: the question asked about a pasted confirmation email, and reading Gemini's answer back

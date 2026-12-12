@@ -10,6 +10,10 @@ router.md
 download.md
 askClaude.md
 googleAuth.md
+shared-dates.md
+shared-TopBar.md
+shared-SettingsView.md
+shared-persist.md
 planner-types.md
 planner-dates.md
 planner-lists.md
@@ -102,3 +106,32 @@ styles.md
 edition.md
 driveSignIn.md
 App.md
+
+# Shared app parts (branch shared-app-parts): the four shared cards above, and these changed cards,
+# which the queue rebuilds in place above because their card or tests changed. In build order:
+# planner-types.md
+# planner-dates.md
+# planner-persist.md
+# planner-usePlanner.md
+# planner-TopBar.md
+# trip-types.md
+# trip-trips.md
+# trip-bookings.md
+# trip-views.md
+# trip-persist.md
+# trip-useTrips.md
+# trip-emailRead.md
+# trip-TripTopBar.md
+# trip-TripSettingsView.md
+# menu-types.md
+# menu-week.md
+# menu-phrase.md
+# menu-speechAi.md
+# menu-persist.md
+# menu-useMenu.md
+# menu-views.md
+# menu-MenuTopBar.md
+# menu-PickView.md
+# menu-WeekView.md
+# menu-DatesView.md
+# menu-MenuSettingsView.md

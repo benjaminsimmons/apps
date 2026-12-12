@@ -2,7 +2,7 @@
 
 **File:** `src/trip/trips.ts`
 **Tests:** `tests/trip-trips.test.ts`
-**Depends on:** `src/shared/records.ts`, `src/planner/dates.ts`, `src/trip/types.ts`
+**Depends on:** `src/shared/records.ts`, `src/shared/dates.ts`, `src/trip/types.ts`
 
 ## Purpose
 Making, changing and deleting trips, and a trip's to-do list. Every function takes the data and returns new data;

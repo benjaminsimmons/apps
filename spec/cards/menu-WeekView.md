@@ -2,7 +2,7 @@
 
 **File:** `src/menu/WeekView.tsx`
 **Tests:** `tests/menu-WeekView.test.tsx`
-**Depends on:** `src/trip/views.ts`, `src/menu/views.ts`
+**Depends on:** `src/shared/dates.ts`, `src/menu/views.ts`
 
 ## Purpose
 This week day by day, as the home page of the Menu planner: which meal is eaten on which day, the best-before
@@ -40,7 +40,7 @@ export function WeekView(props: WeekViewProps): JSX.Element
 ## Shape
 ```tsx
 import type { JSX } from 'react'
-import { dayLabel } from '../trip/views.ts'
+import { dayLabel } from '../shared/dates.ts'
 import type { PlanDay } from './views.ts'
 
 // one day:

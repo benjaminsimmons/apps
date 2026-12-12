@@ -2,7 +2,7 @@
 
 **File:** `src/menu/week.ts`
 **Tests:** `tests/menu-week.test.ts`
-**Depends on:** `src/shared/records.ts`, `src/planner/dates.ts`, `src/menu/types.ts`, `src/menu/meals.ts`, `src/menu/order.ts`
+**Depends on:** `src/shared/records.ts`, `src/shared/dates.ts`, `src/menu/types.ts`, `src/menu/meals.ts`, `src/menu/order.ts`
 
 ## Purpose
 This week's plan: picking up to seven meals, starting a new week, recording best-before dates, putting the meals
@@ -37,7 +37,7 @@ export function sortWeek(data: MenuData, now: Date): MenuData
 - **imports**: the file's value imports are exactly these lines (types come from `./types.ts` in one `import type` line):
   ```ts
   import { live, touch } from '../shared/records.ts'
-  import { isValidDate, todayString } from '../planner/dates.ts'
+  import { isValidDate, todayString } from '../shared/dates.ts'
   import { MenuError, WEEK_ID, WEEK_SIZE } from './types.ts'
   import { NO_MEAL } from './meals.ts'
   import { orderByBestBefore } from './order.ts'
