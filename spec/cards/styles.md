@@ -50,6 +50,7 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwi
 - **summary-arrow**: every `<summary>` shows an arrow: base `summary` is `cursor-pointer list-none before:mr-2 before:inline-block before:content-['▸']`, and `details[open] > summary` is `before:content-['▾']`.
 - **check-rows**: steps and to-dos sit on one row each: `.steps ul` is `m-0 list-none p-0`; `.todo-items` is `m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900` (a panel, like the bookings); `.steps li` is `flex min-h-11 items-center gap-3`; `.todo-items li` is `flex min-h-11 items-center gap-3 border-t border-gray-200 px-3 first:border-t-0 dark:border-gray-800`; `.todo-items li button` (the to-do's Delete) is the same quiet button as `.steps li button`; their `label` is `m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100`; `.steps li button` is `min-w-11 bg-transparent px-2 text-gray-600 hover:bg-gray-100 dark:bg-transparent dark:text-gray-400 dark:hover:bg-gray-800`; `.todo-items label.done` is `text-gray-600 line-through dark:text-gray-400`.
 - **trip**: the Trip planner's classes, exactly as written out at the end of the Shape (on a phone `Add booking` is a full-width button on its own line, and a long booking title wraps rather than being cut short): `.trip-head`, `.trip-head h1`, `.trip-head button`, `.countdown`, `.dates`, `.still-to-book`, `.itinerary`, `.day`, `.day h2`, `.bookings`, `.bookings li`, `button.booking`, `button.booking[aria-current="true"]`, `.booking .time`, `.booking .title`, `.booking .ref`, `.to-book`, `.todos`, `.add-todo`, `.add-todo .grow`, `.trip-form`, `.email-paste`, `.email-paste > summary`, `.email-paste[open]`, `.check`, `.check label`, `.choices`, `.confirm`, `.confirm p`.
+- **menu**: the Menu planner's classes, exactly as written out at the end of the Shape (lists of ingredients, meals, picks, the week, shopping and dates sit on the same white panel with a line between rows as the bookings; a day whose food is past its best-before date is tinted amber; the Earlier and Later buttons are at least 44 pixels tall): `.ingredient-form`, `.ingredient-form .field`, `.ingredients`, `.ingredients li`, `.ingredients .name`, `.facts`, `.add-meal`, `.add-meal .field`, `.add-meal .grow`, `.meal-list`, `.meal-list li`, `.meal-list a`, `.meal-list .count`, `.pick-list`, `.pick-list li`, `.pick-list label`, `.picked-count`, `.week-plan`, `.plan-day`, `.plan-day.late`, `.day-label`, `.meal-name`, `.use-by`, `.late-note`, `.moves`, `.moves button`, `.shop`, `.shopping-items`, `.shopping-items li`, `.shopping-items .name`, `.amount`, `.for`, `.speak`, `.speak .field`, `.speak textarea`, `.hint`, `.left-over`, `.unmatched`, `.unmatched ul`, `.unmatched li`, `.unmatched label`, `.date-items`, `.date-items li`, `.date-items label`, `.date-items input`.
 
 ## Shape
 ```css
@@ -272,6 +273,141 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports, no `tailwi
   }
   .confirm p {
     @apply m-0 w-full;
+  }
+  .ingredient-form {
+    @apply mt-2 flex flex-col gap-3 md:max-w-md;
+  }
+  .ingredient-form .field {
+    @apply flex flex-col;
+  }
+  .ingredients {
+    @apply m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .ingredients li {
+    @apply flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-gray-200 px-3 py-2 first:border-t-0 dark:border-gray-800;
+  }
+  .ingredients .name {
+    @apply min-w-0 flex-1 font-semibold break-words;
+  }
+  .facts {
+    @apply text-sm text-gray-600 dark:text-gray-400;
+  }
+  .add-meal {
+    @apply mb-4 flex items-end gap-2;
+  }
+  .add-meal .field {
+    @apply flex flex-col;
+  }
+  .add-meal .grow {
+    @apply min-w-0 flex-1;
+  }
+  .meal-list {
+    @apply m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .meal-list li {
+    @apply border-t border-gray-200 first:border-t-0 dark:border-gray-800;
+  }
+  .meal-list a {
+    @apply flex min-h-11 items-center gap-3 px-3 text-gray-900 no-underline hover:bg-gray-100 dark:text-gray-100 dark:hover:bg-gray-800;
+  }
+  .meal-list .count {
+    @apply ml-auto text-sm text-gray-600 dark:text-gray-400;
+  }
+  .pick-list {
+    @apply m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .pick-list li {
+    @apply flex min-h-11 items-center gap-3 border-t border-gray-200 px-3 first:border-t-0 dark:border-gray-800;
+  }
+  .pick-list label {
+    @apply m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100;
+  }
+  .picked-count {
+    @apply mb-3 font-semibold;
+  }
+  .week-plan {
+    @apply m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .plan-day {
+    @apply grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-x-3 border-t border-gray-200 px-3 py-2 first:border-t-0 dark:border-gray-800;
+  }
+  .plan-day.late {
+    @apply bg-amber-50 dark:bg-amber-950;
+  }
+  .day-label {
+    @apply col-start-1 row-span-3 row-start-1 text-sm font-semibold text-gray-700 dark:text-gray-300;
+  }
+  .meal-name {
+    @apply col-start-2 font-semibold break-words;
+  }
+  .use-by {
+    @apply col-start-2 text-sm text-gray-600 dark:text-gray-400;
+  }
+  .late-note {
+    @apply col-start-2 text-sm font-semibold text-amber-900 dark:text-amber-200;
+  }
+  .moves {
+    @apply col-start-3 row-span-3 row-start-1 flex flex-col gap-1;
+  }
+  .moves button {
+    @apply min-h-11 px-3 text-sm;
+  }
+  .shop {
+    @apply mb-6;
+  }
+  .shopping-items {
+    @apply m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .shopping-items li {
+    @apply flex flex-wrap items-baseline gap-x-2 border-t border-gray-200 px-3 py-2 first:border-t-0 dark:border-gray-800;
+  }
+  .shopping-items .name {
+    @apply font-semibold break-words;
+  }
+  .amount {
+    @apply text-gray-700 dark:text-gray-300;
+  }
+  .for {
+    @apply w-full text-sm text-gray-600 dark:text-gray-400;
+  }
+  .speak {
+    @apply mb-4 flex flex-col items-start gap-3;
+  }
+  .speak .field {
+    @apply flex w-full flex-col;
+  }
+  .speak textarea {
+    @apply w-full;
+  }
+  .hint {
+    @apply m-0 text-sm text-gray-600 dark:text-gray-400;
+  }
+  .left-over {
+    @apply m-0 text-sm text-amber-900 dark:text-amber-200;
+  }
+  .unmatched {
+    @apply mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950;
+  }
+  .unmatched ul {
+    @apply m-0 flex list-none flex-col gap-3 p-0;
+  }
+  .unmatched li {
+    @apply flex flex-wrap items-end gap-2;
+  }
+  .unmatched label {
+    @apply w-full;
+  }
+  .date-items {
+    @apply m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .date-items li {
+    @apply flex min-h-11 flex-wrap items-center gap-x-3 border-t border-gray-200 px-3 py-1 first:border-t-0 dark:border-gray-800;
+  }
+  .date-items label {
+    @apply m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100;
+  }
+  .date-items input {
+    @apply w-auto;
   }
 }
 ```

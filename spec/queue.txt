@@ -42,9 +42,7 @@ planner-ForAiView.md
 planner-GuideView.md
 planner-HowItWorksView.md
 home-PrivacyPage.md
-home-Launcher.md
 planner-PlannerApp.md
-styles.md
 main.md
 trip-types.md
 trip-trips.md
@@ -99,6 +97,8 @@ menu-MenuSettingsView.md
 menu-MenuGuideView.md
 menu-MenuHowItWorksView.md
 menu-MenuApp.md
+styles.md
+home-Launcher.md
 edition.md
 driveSignIn.md
 App.md

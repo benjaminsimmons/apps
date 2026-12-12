@@ -49,6 +49,8 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Apps' })).toBeTruthy()
     await goTo('#/trip/guide')
     expect(screen.getByRole('heading', { level: 1, name: 'Trip planner user guide' })).toBeTruthy()
+    await goTo('#/menu/guide')
+    expect(screen.getByRole('heading', { level: 1, name: 'Menu planner user guide' })).toBeTruthy()
   })
   it('trip-props', async () => {
     window.localStorage.setItem('apps:planner.json', JSON.stringify({ version: 1, lists: [], tasks: [], areas: [], plans: [], settings: { extras: false } }))
@@ -65,6 +67,20 @@ describe('App', () => {
     await waitFor(() => expect(screen.getByText('This browser', { selector: 'strong' })).toBeTruthy())
     expect(screen.getByRole('button', { name: 'Use Google Drive' })).toBeTruthy()
   })
+  it('menu-props', async () => {
+    window.localStorage.setItem('apps:trip.json', JSON.stringify({ version: 1, trips: [], bookings: [], todos: [] }))
+    render(<App />)
+    await goTo('#/menu/meals')
+    await waitFor(() => expect(screen.getByLabelText('New meal')).toBeTruthy())
+    await userEvent.type(screen.getByLabelText('New meal'), 'Pumpkin soup')
+    await userEvent.click(screen.getByRole('button', { name: 'Add meal' }))
+    await waitFor(() => expect(window.localStorage.getItem('apps:menu.json') ?? '').toContain('Pumpkin soup'))
+    expect(window.localStorage.getItem('apps:trip.json') ?? '').not.toContain('Pumpkin soup')
+    await waitFor(() => expect(window.location.hash).toMatch(/^#\/menu\/meal\//))
+    await goTo('#/menu/settings')
+    await waitFor(() => expect(screen.getByText('This browser', { selector: 'strong' })).toBeTruthy())
+    expect(screen.getByRole('button', { name: 'Use Google Drive' })).toBeTruthy()
+  })
   it('title', async () => {
     render(<App />)
     expect(document.title).toBe('Apps')
@@ -74,6 +90,8 @@ describe('App', () => {
     expect(document.title).toBe('Privacy')
     await goTo('#/trip')
     expect(document.title).toBe('Trip planner')
+    await goTo('#/menu')
+    expect(document.title).toBe('Menu planner')
   })
   it('store', async () => {
     render(<App />)

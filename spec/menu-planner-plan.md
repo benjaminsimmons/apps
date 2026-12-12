@@ -1,5 +1,9 @@
 # Menu planner: build plan and changes to existing cards
 
+Applied: the queue lines and every change below are now in `spec/queue.txt`, `App.md`, `tests/App.test.tsx`,
+`home-Launcher.md`, `tests/home-Launcher.test.tsx`, `styles.md`, `tests/styles.test.ts` and `spec/design/DESIGN.md`
+(after the merge of the Drive sign-in work). This file stays as the record of what changed and why.
+
 For #258 (Menu planner app). This branch (`menu-planner-spec`) adds only new files: 30 cards
 `spec/cards/menu-*.md`, their unit tests `tests/menu-*.test.ts(x)`, the shared test data
 `tests/menu-fixtures.ts`, and the browser tests `e2e/menu.spec.ts`. No existing file was changed, because
