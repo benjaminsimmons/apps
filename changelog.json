@@ -1,0 +1,83 @@
+{
+  "about": "What changed in each release, newest first, shown on the What changed page (#/changes). Every release to the test version or the main version adds one entry here, in plain words. version is the number on the version line once the release is live; app is planner, trip, menu, exercise, or all for every app and the app list.",
+  "releases": [
+    {
+      "edition": "test",
+      "version": 493,
+      "date": "2026-12-13",
+      "changes": [
+        { "app": "all", "text": "The side menu closes when you change page, including with Back. Escape, or tapping outside it, closes it and puts you back on the menu button." },
+        { "app": "all", "text": "On a phone, Tab stays inside the open menu instead of reaching the page behind it, and the menu slides away when it closes." },
+        { "app": "planner", "text": "Task details: the heading lines up with the page heading, and Close and Delete task no longer wrap onto their own lines." },
+        { "app": "planner", "text": "Settings: the buttons have even gaps, and the Planning extras tick box is one easy-to-tap row." },
+        { "app": "planner", "text": "The search box clears when you leave search with Back." }
+      ]
+    },
+    {
+      "edition": "test",
+      "version": 466,
+      "date": "2026-12-13",
+      "changes": [
+        { "app": "menu", "text": "Suggest meals with Gemini: describe what you fancy and get meals with their ingredients, shop and aisle, to check and add to your meal list. Needs your own Gemini key." }
+      ]
+    },
+    {
+      "edition": "test",
+      "version": 457,
+      "date": "2026-12-12",
+      "changes": [
+        { "app": "all", "text": "The foot of every page shows the version number and when it was deployed." }
+      ]
+    },
+    {
+      "edition": "test",
+      "version": 449,
+      "date": "2026-12-12",
+      "changes": [
+        { "app": "exercise", "text": "Each exercise has a few lines on how to do it. With your own Gemini key, Write with Gemini drafts them for you to check." }
+      ]
+    },
+    {
+      "edition": "test",
+      "version": 432,
+      "date": "2026-12-12",
+      "changes": [
+        { "app": "all", "text": "Your Gemini key is kept in your own Google Drive too, so your other devices have it." }
+      ]
+    },
+    {
+      "edition": "test",
+      "version": 421,
+      "date": "2026-12-12",
+      "changes": [
+        { "app": "exercise", "text": "New app: plan your week from an exercise library, log what you did, and see your progress. Gemini can draft a plan if you add your own key." }
+      ]
+    },
+    {
+      "edition": "test",
+      "version": 322,
+      "date": "2026-12-12",
+      "changes": [
+        { "app": "menu", "text": "New app: keep a meal list, plan the week's meals, and get a shopping list by shop and aisle." }
+      ]
+    },
+    {
+      "edition": "test",
+      "version": 262,
+      "date": "2026-12-12",
+      "changes": [
+        { "app": "all", "text": "Sign in with Google Drive to keep your data in your own Drive." }
+      ]
+    },
+    {
+      "edition": "main",
+      "version": 248,
+      "date": "2026-12-11",
+      "changes": [
+        { "app": "planner", "text": "A slim top bar, a side menu, task details beside the list, and light and dark modes that follow your device." },
+        { "app": "trip", "text": "New app: plan a trip day by day and keep its bookings together." },
+        { "app": "all", "text": "A test version at /apps/test/ shows what is coming next, with its saved data kept apart." }
+      ]
+    }
+  ]
+}

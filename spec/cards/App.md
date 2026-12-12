@@ -2,7 +2,7 @@
 
 **File:** `src/App.tsx`
 **Tests:** `tests/App.test.tsx`
-**Depends on:** `src/shared/version.ts`, `src/shared/userSettings.ts`, `src/shared/edition.ts`, `src/shared/router.ts`, `src/shared/storage.ts`, `src/shared/folderStore.ts`, `src/shared/driveStore.ts`, `src/shared/googleAuth.ts`, `src/shared/driveSignIn.ts`, `src/planner/PlannerApp.tsx`, `src/trip/TripApp.tsx`, `src/menu/MenuApp.tsx`, `src/exercise/ExerciseApp.tsx`, `src/home/Launcher.tsx`, `src/home/PrivacyPage.tsx`
+**Depends on:** `src/shared/version.ts`, `src/shared/changelog.ts`, `src/home/ChangeLogPage.tsx`, `src/shared/userSettings.ts`, `src/shared/edition.ts`, `src/shared/router.ts`, `src/shared/storage.ts`, `src/shared/folderStore.ts`, `src/shared/driveStore.ts`, `src/shared/googleAuth.ts`, `src/shared/driveSignIn.ts`, `src/planner/PlannerApp.tsx`, `src/trip/TripApp.tsx`, `src/menu/MenuApp.tsx`, `src/exercise/ExerciseApp.tsx`, `src/home/Launcher.tsx`, `src/home/PrivacyPage.tsx`
 
 ## Purpose
 The shell for every app: reads the web address after `#`, shows the home page, an app, or the privacy page,
@@ -29,11 +29,11 @@ export function App(): JSX.Element
 
 ## Rules
 - **route**: the address is read with `useSyncExternalStore`, using a module-level `subscribe` function that listens for `hashchange` on `window`, and `() => window.location.hash`; the route is `parseHash(hash)`.
-- **pages**: route app `planner` shows `PlannerApp`; `trip` shows `TripApp`; `menu` shows `MenuApp`; `exercise` shows `ExerciseApp`; `privacy` shows `PrivacyPage`; anything else shows `Launcher`.
+- **pages**: route app `planner` shows `PlannerApp`; `trip` shows `TripApp`; `menu` shows `MenuApp`; `exercise` shows `ExerciseApp`; `privacy` shows `PrivacyPage`; `changes` shows `<ChangeLogPage test={EDITION.test} releases={RELEASES} />` (#272 (Apps: a change log page, filtered by app or showing all)); anything else shows `Launcher`.
 - **trip-props**: `TripApp` gets the same `store`, `route`, `canUseFolder`, `onUseBrowser`, `onUseFolder`, `onUseDrive`, `geminiKey`, `onGeminiKey`, `go` and `fetchFn` as `PlannerApp`. Each app keeps its own file in the chosen storage (`planner.json`, `trip.json`), so they share the storage choice and the Gemini key but never each other's data.
 - **menu-props**: `MenuApp` gets the same `store`, `route`, `canUseFolder`, `onUseBrowser`, `onUseFolder`, `onUseDrive`, `geminiKey`, `onGeminiKey`, `go` and `fetchFn` as `TripApp`, and nothing else (it makes its own listener). It keeps its own file, `menu.json`, in the chosen storage, so it shares the storage choice and the Gemini key with the other apps but never their data.
 - **exercise-props**: `ExerciseApp` gets the same `store`, `route`, `canUseFolder`, `onUseBrowser`, `onUseFolder`, `onUseDrive`, `geminiKey`, `onGeminiKey`, `go` and `fetchFn` as `MenuApp`, and nothing else. It keeps its own file, `exercise.json`, in the chosen storage, so it shares the storage choice and the Gemini key with the other apps but never their data.
-- **title**: an effect sets `document.title` to `Planner` for the Planner, `Trip planner` for the Trip planner, `Menu planner` for the Menu planner, `Exercise planner` for the Exercise planner, `Privacy` for the privacy page, and `Apps` otherwise. In the test version (`EDITION.test`) the title starts with `EDITION.label + ' - '`, for example `Test version - Planner`.
+- **title**: an effect sets `document.title` to `Planner` for the Planner, `Trip planner` for the Trip planner, `Menu planner` for the Menu planner, `Exercise planner` for the Exercise planner, `Privacy` for the privacy page, `What changed` for the change log, and `Apps` otherwise. In the test version (`EDITION.test`) the title starts with `EDITION.label + ' - '`, for example `Test version - Planner`.
 - **store**: the store starts as `driveFor()` when `window.localStorage.getItem(EDITION.prefix + STORAGE_ITEM)` is `'drive'`, otherwise as `browserStore(window.localStorage, EDITION.prefix)`. `onUseBrowser` and `onUseFolder` (once a folder is picked) remove that item and clear the reconnect notice. `onUseBrowser` sets a new `browserStore(window.localStorage, EDITION.prefix)`. `onUseFolder` calls `showDirectoryPicker({ mode: 'readwrite' })` on `window` (typed as `window as unknown as { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }`) and, when it resolves, sets `folderStore(handle)`; a cancelled pick changes nothing. `canUseFolder` is `canPickFolder(window)`.
 - **drive**: `onUseDrive` clears the notice and calls `nav.to(signInUrl(GOOGLE_CLIENT_ID, window.location.origin + window.location.pathname, SIGN_IN_SCOPE, state))`, where `SIGN_IN_SCOPE` (exported) is `DRIVE_SCOPE + ' ' + APPDATA_SCOPE`, where `state` is `window.location.hash`, or `'#/'` when that is `''`. The whole page goes to Google; no pop-up is used.
 - **drive-shown**: `PlannerApp`, `TripApp`, `MenuApp` and `ExerciseApp` get `onUseDrive`, so each Settings page shows `Use Google Drive`.
@@ -44,7 +44,7 @@ export function App(): JSX.Element
 - **reconnect**: while the reconnect notice is on (from the start when Drive is the chosen storage and `savedToken(...)` is `''`, or once `getToken` finds no token), the page shows `<div role="alert" className="notice">` with `<p>` reading `DRIVE_RECONNECT` and `<button type="button">Reconnect Google Drive</button>` that calls `onUseDrive`.
 - **notice**: any other notice shows in a `<div role="status" className="notice">` holding a `<p>` with the text and a `<button type="button">Dismiss</button>` that clears it and then moves the keyboard to the page's `main` with `document.getElementById('main')?.focus()`, so it is not lost when the button goes.
 - **test-banner**: in the test version, every page starts with `<p className="edition-banner">` reading `Test version. What you save here is kept apart from the main version.`, placed before the page in a fragment, exactly as in the Shape; the main version shows nothing extra.
-- **version**: after the page, last in the fragment, every page shows `<p className="app-version">` with `appVersion()`, so the user can see which version is running and when it was deployed (#265 (Show the version number and deploy date in the apps)).
+- **version**: after the page, last in the fragment, every page shows `<p className="app-version">` with `appVersion()`, then ` · ` and a link `What changed` (`href` `'#/changes'`), so the user can see which version is running and when it was deployed (#265 (Show the version number and deploy date in the apps)).
 - **test-edition**: in the test version, `GEMINI_KEY` is `'apps-test:gemini-key'`, every `browserStore` uses `EDITION.prefix`, and the title starts with `Test version - `, so nothing it saves touches the main version's data.
 - **imports**: the file's imports are exactly these lines, and no others; never declare your own shape for Google or for a folder, use `GoogleLike` and `FolderHandleLike` as imported:
   `import { useState, useEffect, useMemo, useSyncExternalStore } from 'react'`,
@@ -63,7 +63,8 @@ export function App(): JSX.Element
   `import { MenuApp } from './menu/MenuApp.tsx'`,
   `import { ExerciseApp } from './exercise/ExerciseApp.tsx'`,
   `import { Launcher } from './home/Launcher.tsx'`,
-  `import { PrivacyPage } from './home/PrivacyPage.tsx'`.
+  `import { PrivacyPage } from './home/PrivacyPage.tsx'`, `import { ChangeLogPage } from './home/ChangeLogPage.tsx'`,
+  `import { RELEASES } from './shared/changelog.ts'`.
   The one window shape is exactly `interface PickerWindow { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }`.
 - **gemini-key**: the key starts as `window.localStorage.getItem(GEMINI_KEY) ?? devGeminiKey()`. `onGeminiKey(key)` stores it under `GEMINI_KEY`, or removes that item when `key` is `''`, and updates the state.
 - **drive-key**: while Drive is the chosen storage and a sign-in is saved, the key also lives in the user's hidden Drive app data, in `SETTINGS_FILE` (exported: `'test-settings.json'` in the test version, `'settings.json'` in the main one), through `settingsStore(fetchFn, getToken, SETTINGS_FILE)` from `driveSettings()` in the Shape. `onGeminiKey` then also saves `{ geminiApiKey: key }`, or `{ geminiApiKey: null }` for `''` so Remove key clears both copies. When `App` starts, it reads the settings once: a key in Drive with none in this browser is stored under `GEMINI_KEY` and shown; a key in this browser with none in Drive is saved to Drive. A failed settings call changes nothing and shows nothing. The developer key from `devGeminiKey()` is never saved to Drive.
@@ -90,6 +91,8 @@ import { MenuApp } from './menu/MenuApp.tsx'
 import { ExerciseApp } from './exercise/ExerciseApp.tsx'
 import { Launcher } from './home/Launcher.tsx'
 import { PrivacyPage } from './home/PrivacyPage.tsx'
+import { ChangeLogPage } from './home/ChangeLogPage.tsx'
+import { RELEASES } from './shared/changelog.ts'
 
 /** The developer's own key from `.env.local`, on the local dev server only. */
 export function devGeminiKey(): string {
@@ -188,7 +191,7 @@ export function App(): JSX.Element {
   }, [])
 
   useEffect(() => {
-    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'privacy' ? 'Privacy' : 'Apps'
+    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'privacy' ? 'Privacy' : route.app === 'changes' ? 'What changed' : 'Apps'
     document.title = EDITION.test ? EDITION.label + ' - ' + name : name
   }, [route.app])
 
@@ -221,6 +224,7 @@ export function App(): JSX.Element {
   else if (route.app === 'menu') page = <MenuApp store={store} route={route} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} />
   else if (route.app === 'exercise') page = <ExerciseApp store={store} route={route} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} />
   else if (route.app === 'privacy') page = <PrivacyPage />
+  else if (route.app === 'changes') page = <ChangeLogPage test={EDITION.test} releases={RELEASES} />
   else page = <Launcher />
 
   return (
@@ -239,7 +243,7 @@ export function App(): JSX.Element {
         </div>
       )}
       {page}
-      <p className="app-version">{appVersion()}</p>
+      <p className="app-version">{appVersion()} · <a href="#/changes">What changed</a></p>
     </>
   )
 }

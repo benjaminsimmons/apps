@@ -7,6 +7,8 @@ describe('Launcher', () => {
   it('footer inside main', () => {
     const { container } = render(<Launcher />)
     expect(container.querySelector('main > footer:last-child > a[href="#/privacy"]')?.textContent).toBe('Privacy')
+    expect(container.querySelector('main > footer:last-child > a[href="#/changes"]')?.textContent).toBe('What changed')
+    expect(container.querySelector('main > footer')?.textContent).toBe('Privacy · What changed')
     expect(container.querySelector('body > div > footer, :scope > footer')).toBeNull()
   })
   it('top-bar', () => {
