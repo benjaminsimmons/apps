@@ -27,13 +27,15 @@ export interface DetailPanelProps {
   onClose: () => void
   onReminderFile: () => void
   children?: ReactNode
+  /** True while the phone menu is open over the page, so Tab cannot reach the panel behind it. */
+  inert?: boolean
 }
 
 export function DetailPanel(props: DetailPanelProps): JSX.Element
 ```
 
 ## Rules
-- **panel**: an `<aside className="detail" aria-labelledby="detail-title">` starting with `<div className="detail-head">` holding `<h2 id="detail-title">` reading `Task details` and the `Close` button (`type="button"`, `className="secondary"`, calling `close`), so Close sits quietly beside the heading.
+- **panel**: an `<aside className="detail" aria-labelledby="detail-title" inert={props.inert === true}>` starting with `<div className="detail-head">` holding `<h2 id="detail-title">` reading `Task details` and the `Close` button (`type="button"`, `className="secondary"`, calling `close`), so Close sits quietly beside the heading.
 - **buttons**: then a `<div className="detail-buttons">` holding, all `type="button"`: `Add to My Day` (or `Remove from My Day` when `task.myDay` equals `today`) with `className="secondary"` calling `onMyDay`; `Download reminder` with `className="secondary"` calling `onReminderFile`, only when `task.remind` is not null; then `Delete task` with `className="danger"` (or the delete confirmation). `Close` is not in this row; it is in the head, above.
   Example: `<button type="button" className="secondary" onClick={props.onMyDay}>{inMyDay ? 'Remove from My Day' : 'Add to My Day'}</button>`.
 - **fields**: then a `<form className="detail-form">` with these fields, each with a visible `<label htmlFor>`, each starting from the task's value (null shows as `''`), with no `required` attribute:
@@ -74,7 +76,7 @@ const close = () => {
 // On submit, when onSave(changes()) returns true: savedJson.current = JSON.stringify(changes()) and setSaved(true).
 // `Yes, delete this task`: onClick={() => { finished.current = true; props.onDelete() }}
 const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close() }
-// <aside className="detail" aria-labelledby="detail-title" onKeyDown={onKeyDown}>
+// <aside className="detail" aria-labelledby="detail-title" inert={props.inert === true} onKeyDown={onKeyDown}>
 <div className="detail-head">
   <h2 id="detail-title">Task details</h2>
   <button type="button" className="secondary" onClick={close}>Close</button>

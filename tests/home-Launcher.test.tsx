@@ -40,6 +40,7 @@ describe('Launcher', () => {
   it('heading', () => {
     const { container } = render(<Launcher />)
     expect(container.querySelector('main#main.page')).toBeTruthy()
+    expect(container.querySelector('main#main')?.getAttribute('tabindex')).toBe('-1')
     expect(screen.getByRole('heading', { level: 1, name: 'Apps' })).toBeTruthy()
     expect(screen.getByText(/^Free apps that run in your browser/)).toBeTruthy()
   })

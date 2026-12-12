@@ -26,6 +26,11 @@ describe('DetailPanel', () => {
     const row = container.querySelector('aside.detail > div.detail-buttons')
     expect(Array.from(row?.children ?? []).map((e) => e.textContent)).toEqual(['Add to My Day', 'Delete task'])
     expect(screen.getAllByRole('button', { name: 'Close' })).toHaveLength(1)
+    expect(container.querySelector('aside.detail')?.hasAttribute('inert')).toBe(false)
+  })
+  it('inert', () => {
+    const { container } = render(<DetailPanel {...props({ inert: true })} />)
+    expect(container.querySelector('aside.detail')?.hasAttribute('inert')).toBe(true)
   })
   it('buttons', async () => {
     const p = props()

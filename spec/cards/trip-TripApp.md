@@ -35,7 +35,7 @@ export function TripApp(props: TripAppProps): JSX.Element
 
 ## Rules
 - **layout**: a `<div>` whose className is `planner`, plus ` menu-open` while the menu is open, holding `TripTopBar`, then `<div className="planner-body">` holding `TripMenu`, the backdrop (only while the menu is open), `<main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>`, then the booking form when it is open.
-- **menu**: the menu's state is `const drawer = useDrawer(route, 'trip-menu')` from `../shared/drawer.ts`, which starts closed, closes on every page change and handles Escape. The top bar's button calls `drawer.toggle`, a menu link (`onPick`) calls `drawer.close`, and the backdrop calls `drawer.dismiss`. While it is open, `main` has `inert={drawer.open}`, so Tab never reaches the page behind the menu. `main` also has `tabIndex={-1}`, so dismissing a notice can hand it the keyboard. No `menuOpen` state or Escape handler of its own.
+- **menu**: the menu's state is `const drawer = useDrawer(route, 'trip-menu')` from `../shared/drawer.ts`, which starts closed, closes on every page change and handles Escape. The top bar's button calls `drawer.toggle`, a menu link (`onPick`) calls `drawer.close`, and the backdrop calls `drawer.dismiss`. While it is open, `main` has `inert={drawer.open}` and so has the `BookingForm` (`inert={drawer.open}`), so Tab never reaches the page behind the menu. `main` also has `tabIndex={-1}`, so dismissing a notice can hand it the keyboard. No `menuOpen` state or Escape handler of its own.
 - **loading**: until `api.loaded` is true, `main` shows only `<p role="status">` reading `Loading your trips…`.
 - **pages**: `route.view` picks the page: `trip` (the live trip whose id is `route.id`), `new`, `transfer`, `settings`, `guide` or `how-it-works`. Anything else is the home page, which shows the next trip (the first of `liveTrips(data)` whose `end` is today or later, otherwise the last one), or the `new` page when there are no trips.
 - **trip-page**: a trip's page is `TripView`, with children `<TripTools key={trip.id} …/>` (saving calls `actions.updateTrip`; deleting calls `actions.deleteTrip` and, when that returns true, goes to `'#/trip'`) then `TodoList` with `tripTodos(data, trip.id)` and `actions.addTodo`, `toggleTodo` and `deleteTodo`.
@@ -246,6 +246,7 @@ export function TripApp(props: TripAppProps): JSX.Element {
             onSave={saveBooking} 
             onDelete={() => { if (booking !== null && actions.deleteBooking(booking.id)) back() }} 
             onClose={back} 
+            inert={drawer.open}
           />
         )}
       </div>
