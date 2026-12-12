@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TextStore } from '../shared/storage.ts'
-import { todayString } from '../planner/dates.ts'
+import type { SaveState } from '../shared/TopBar.tsx'
+import { todayString } from '../shared/dates.ts'
 import { MenuError, emptyMenu } from './types.ts'
 import type { DateString, MenuData } from './types.ts'
 import { mergeData } from './transfer.ts'
@@ -8,22 +9,6 @@ import { loadData, saveData } from './persist.ts'
 
 export function systemClock(): Date {
   return new Date()
-}
-
-export const LOAD_FAILED = 'Your saved meals could not be read. Restore a backup from Import and export.'
-
-export type SaveState = 'saved' | 'saving' | 'failed'
-export type Change = (data: MenuData, now: Date) => MenuData
-
-export interface MenuApi {
-  data: MenuData
-  loaded: boolean
-  today: DateString
-  message: string
-  saveState: SaveState
-  /** With `replaceUnreadable` true, this change's save may replace a menu file that could not be read (restore uses it). */
-  run(change: Change, replaceUnreadable?: boolean): boolean
-  clearMessage(): void
 }
 
 export function useMenu(store: TextStore, clock: () => Date = systemClock): MenuApi {
@@ -83,3 +68,18 @@ export function useMenu(store: TextStore, clock: () => Date = systemClock): Menu
   const clearMessage = useCallback(() => setMessage(''), [])
   return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage }
 }
+
+export type Change = (data: MenuData, now: Date) => MenuData
+
+export interface MenuApi {
+  data: MenuData
+  loaded: boolean
+  today: DateString
+  message: string
+  saveState: SaveState
+  /** With `replaceUnreadable` true, this change's save may replace a menu file that could not be read (restore uses it). */
+  run(change: Change, replaceUnreadable?: boolean): boolean
+  clearMessage(): void
+}
+
+export const LOAD_FAILED = 'Your saved meals could not be read. Restore a backup from Import and export.'
