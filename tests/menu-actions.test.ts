@@ -26,11 +26,11 @@ const garlic = { name: 'Garlic', amount: '1 bulb', shop: 'ALDI', aisle: 'veg' as
 describe('menu actions', () => {
   it('imports', () => {
     const source = readFileSync(fileURLToPath(new URL('../src/menu/actions.ts', import.meta.url)), 'utf8')
-    for (const name of ['addMeal', 'renameMeal', 'deleteMeal', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'startWeek', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek']) {
+    for (const name of ['addMeal', 'renameMeal', 'deleteMeal', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'startWeek', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek', 'addSuggestedMeal']) {
       expect(source, name).toContain(name + ' as ' + name + 'Data')
     }
     const froms = [...source.matchAll(/ from '([^']+)'/g)].map((m) => m[1])
-    expect([...new Set(froms)].sort()).toEqual(['./meals.ts', './transfer.ts', './types.ts', './useMenu.ts', './week.ts'])
+    expect([...new Set(froms)].sort()).toEqual(['./meals.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './week.ts'])
     const h = harness()
     expect(h.a.togglePick('pizza')).toBe(true)
     expect(h.data().weeks[0].mealIds).toContain('pizza')
@@ -41,6 +41,16 @@ describe('menu actions', () => {
     expect(h.data().meals[0]).toMatchObject({ id: 'id1', name: 'Tacos', updatedAt: NOW.toISOString() })
     expect(h.a.addMeal('tacos')).toBeNull()
     expect(h.message()).toBe('There is already a meal with that name.')
+  })
+  it('add-suggested', () => {
+    const h = harness()
+    const curry = { name: 'Lamb curry', ingredients: [garlic, { ...garlic, name: 'Lamb', aisle: 'meat' as const }] }
+    expect(h.a.addSuggestedMeal(curry)).toBe(true)
+    expect(meal(h.data(), 'id1')).toMatchObject({ name: 'Lamb curry', updatedAt: NOW.toISOString() })
+    expect(meal(h.data(), 'id1')?.ingredients.map((i) => [i.id, i.name])).toEqual([['id2', 'Garlic'], ['id3', 'Lamb']])
+    expect(h.a.addSuggestedMeal({ ...curry, name: 'chicken SALAD' })).toBe(false)
+    expect(h.message()).toBe('There is already a meal with that name.')
+    expect(h.data().meals.filter((m) => m.name.toLowerCase() === 'chicken salad')).toHaveLength(1)
   })
   it('add-ingredient', () => {
     const h = harness()

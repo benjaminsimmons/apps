@@ -83,13 +83,15 @@ menu-speechAi.md
 menu-transfer.md
 menu-persist.md
 menu-useMenu.md
-menu-actions.md
 menu-views.md
+menu-suggest.md
+menu-actions.md
 menu-MenuTopBar.md
 menu-MenuNav.md
 menu-IngredientForm.md
 menu-MealTools.md
 menu-MealEditor.md
+menu-SuggestMeals.md
 menu-MealsView.md
 menu-PickView.md
 menu-WeekView.md
