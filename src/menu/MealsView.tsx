@@ -1,16 +1,22 @@
 import { useState, type FormEvent, type JSX } from 'react'
+import { SuggestMeals } from './SuggestMeals.tsx'
 import type { Meal } from './types.ts'
+import type { SuggestedMeal } from './suggest.ts'
 
 export interface MealsViewProps {
   /** Already in order (`liveMeals`). */
   meals: Meal[]
   /** True when the meal was added (the page then opens it). */
   onAdd: (name: string) => boolean
+  /** Asks Gemini for meals; null when there is no Gemini key. */
+  suggest: ((text: string) => Promise<SuggestedMeal[]>) | null
+  /** True when the suggested meal was added. */
+  onAddSuggested: (meal: SuggestedMeal) => boolean
 }
 
 export function MealsView(props: MealsViewProps): JSX.Element {
   const [name, setName] = useState('')
-
+  
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (props.onAdd(name)) {
@@ -29,6 +35,7 @@ export function MealsView(props: MealsViewProps): JSX.Element {
         </div>
         <button type="submit">Add meal</button>
       </form>
+      <SuggestMeals suggest={props.suggest} onAdd={props.onAddSuggested} />
       {props.meals.length === 0 ? (
         <p className="empty">No meals yet. Add your first one above.</p>
       ) : (
