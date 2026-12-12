@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { App, devGeminiKey, DRIVE_RECONNECT, DRIVE_SIGN_IN_FAILED, GEMINI_KEY, GOOGLE_CLIENT_ID, nav } from '../src/App.tsx'
+import { App, devGeminiKey, DRIVE_RECONNECT, DRIVE_SIGN_IN_FAILED, GEMINI_KEY, GOOGLE_CLIENT_ID, nav, SETTINGS_FILE, SIGN_IN_SCOPE } from '../src/App.tsx'
 import { GOOGLE_SIGN_IN, SIGN_IN_ITEM, STORAGE_ITEM, saveSignIn } from '../src/shared/driveSignIn.ts'
 
 // A made-up Google Drive: it lists files by name and records which token and names were asked for. No real Google calls.
@@ -21,6 +21,24 @@ function fakeDrive(files: Record<string, string> = {}) {
   })
   vi.stubGlobal('fetch', fetchFake)
   return asked
+}
+
+// A made-up Drive whose hidden app data folder holds the settings file. No real Google calls.
+function fakeSettingsDrive(start: string | null) {
+  const sent: { url: string; method: string; body: string }[] = []
+  let content = start
+  const reply = (json: unknown, text = '') => ({ ok: true, status: 200, json: async (): Promise<unknown> => json, text: async (): Promise<string> => text })
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: { method?: string; body?: string }) => {
+    const body = init?.body ?? ''
+    sent.push({ url, method: init?.method ?? 'GET', body })
+    if (url.includes('spaces=appDataFolder')) return reply({ files: content === null ? [] : [{ id: 'settings-id' }] })
+    if (url.includes('/files/settings-id?alt=media')) return reply({}, content ?? '')
+    if (url.includes('/files/settings-id?uploadType=media')) { content = body; return reply({}) }
+    if (url.includes('uploadType=multipart') && body.includes('appDataFolder')) { content = body.split('\r\n\r\n')[2].split('\r\n--')[0]; return reply({ id: 'settings-id' }) }
+    if (url.includes('?q=')) return reply({ files: [] })
+    return reply({ id: 'new-id' })
+  }))
+  return { sent, saved: (): Record<string, unknown> => JSON.parse(content ?? '{}') as Record<string, unknown> }
 }
 
 const goTo = async (hash: string) => {
@@ -132,7 +150,8 @@ describe('App', () => {
       expect(url.searchParams.get('client_id')).toBe(GOOGLE_CLIENT_ID)
       expect(url.searchParams.get('redirect_uri')).toBe(window.location.origin + window.location.pathname)
       expect(url.searchParams.get('response_type')).toBe('token')
-      expect(url.searchParams.get('scope')).toBe('https://www.googleapis.com/auth/drive.file')
+      expect(url.searchParams.get('scope')).toBe('https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata')
+      expect(SIGN_IN_SCOPE).toBe(url.searchParams.get('scope'))
       expect(url.searchParams.get('state')).toBe('#/trip/settings')
     } finally {
       to.mockRestore()
@@ -215,6 +234,54 @@ describe('App', () => {
     expect(window.localStorage.getItem(GEMINI_KEY)).toBe('made-up-key')
     await userEvent.click(screen.getByRole('button', { name: 'Remove key' }))
     expect(window.localStorage.getItem(GEMINI_KEY)).toBeNull()
+  })
+  it('drive-key', async () => {
+    const onDrive = () => {
+      window.localStorage.setItem('apps:' + STORAGE_ITEM, 'drive')
+      saveSignIn(window.localStorage, 'apps:', 'kept-token', Date.now() + 3_000_000)
+    }
+    try {
+      // A key kept in Drive fills an empty browser, from the hidden app data folder.
+      let drive = fakeSettingsDrive(JSON.stringify({ geminiApiKey: 'made-up-drive-key', fromAnotherApp: 1 }))
+      onDrive()
+      render(<App />)
+      await goTo('#/planner/settings')
+      await waitFor(() => expect(window.localStorage.getItem(GEMINI_KEY)).toBe('made-up-drive-key'))
+      expect(await screen.findByText('A key is saved in this browser.')).toBeTruthy()
+      expect(SETTINGS_FILE).toBe('settings.json')
+      expect(drive.sent.find((s) => s.url.includes('spaces=appDataFolder'))?.url).toContain(encodeURIComponent("name='settings.json'"))
+      // Remove key clears Drive's copy too; other settings stay.
+      await userEvent.click(screen.getByRole('button', { name: 'Remove key' }))
+      await waitFor(() => expect('geminiApiKey' in drive.saved()).toBe(false))
+      expect(drive.saved().fromAnotherApp).toBe(1)
+      // Saving a key in Settings saves it to Drive.
+      await userEvent.type(screen.getByLabelText('Your Gemini key'), 'made-up-new-key')
+      await userEvent.click(screen.getByRole('button', { name: 'Save key' }))
+      await waitFor(() => expect(drive.saved().geminiApiKey).toBe('made-up-new-key'))
+      cleanup()
+
+      // A key in this browser fills an empty Drive, as a new file in the app data folder.
+      window.localStorage.clear()
+      drive = fakeSettingsDrive(null)
+      onDrive()
+      window.localStorage.setItem(GEMINI_KEY, 'made-up-browser-key')
+      render(<App />)
+      await waitFor(() => expect(drive.saved().geminiApiKey).toBe('made-up-browser-key'))
+      expect(drive.sent.some((s) => s.method === 'POST' && s.body.includes('"parents":["appDataFolder"]'))).toBe(true)
+      cleanup()
+
+      // Not on Drive: the key stays in this browser only.
+      window.localStorage.clear()
+      drive = fakeSettingsDrive(null)
+      render(<App />)
+      await goTo('#/planner/settings')
+      await userEvent.type(await screen.findByLabelText('Your Gemini key'), 'made-up-key')
+      await userEvent.click(screen.getByRole('button', { name: 'Save key' }))
+      expect(window.localStorage.getItem(GEMINI_KEY)).toBe('made-up-key')
+      expect(drive.sent.some((s) => s.url.includes('appDataFolder'))).toBe(false)
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
   it('dev-key', async () => {
     vi.stubEnv('VITE_GEMINI_TEST_KEY', 'made-up-dev-key')
