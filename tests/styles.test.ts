@@ -43,6 +43,9 @@ describe('styles.css', () => {
     expect(source).toContain('color-scheme: light dark')
     expect(css).toContain('prefers-color-scheme: dark')
   })
+  it('inline-links', async () => {
+    expect(block(await built(), 'p a')).toContain('text-decoration-line: underline')
+  })
   it('one selector per rule, no variants in selectors', () => {
     expect(source, 'a selector like .sidebar.md\\:visible matches nothing').not.toMatch(/\.[\w-]+\\:/)
     const apply = (selector: string) => {
