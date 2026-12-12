@@ -16,7 +16,7 @@ import { ExerciseApp } from './exercise/ExerciseApp.tsx'
 import { Launcher } from './home/Launcher.tsx'
 import { PrivacyPage } from './home/PrivacyPage.tsx'
 import { ChangeLogPage } from './home/ChangeLogPage.tsx'
-import { RELEASES } from './shared/changelog.ts'
+import { RELEASES, currentVersions, versionParts } from './shared/changelog.ts'
 
 /** The developer's own key from `.env.local`, on the local dev server only. */
 export function devGeminiKey(): string {
@@ -167,7 +167,7 @@ export function App(): JSX.Element {
         </div>
       )}
       {page}
-      <p className="app-version">{appVersion()} · <a href="#/changes">What changed</a></p>
+      <p className="app-version">{appVersion(versionParts(currentVersions(RELEASES, EDITION.test), route.app))} · <a href="#/changes">What changed</a></p>
     </>
   )
 }

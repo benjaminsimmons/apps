@@ -2,6 +2,8 @@ import type { JSX } from 'react'
 import type { Exercise, ExerciseType } from './types.ts'
 import { blankExercise, type ExerciseInput } from './library.ts'
 import { ExerciseForm } from './ExerciseForm.tsx'
+import { SuggestExercises } from './SuggestExercises.tsx'
+import type { SuggestedExercise } from './suggest.ts'
 
 export interface LibraryViewProps {
   /** Already in order (`liveExercises`). */
@@ -14,6 +16,10 @@ export interface LibraryViewProps {
   onAdd: (input: ExerciseInput) => boolean
   /** Asks Gemini to write how to do an exercise; null when there is no Gemini key (`ExerciseForm`'s `writeHowTo`). */
   writeHowTo: ((name: string, typeId: string) => Promise<string>) | null
+  /** Asks Gemini for exercises; null when there is no Gemini key. */
+  suggest: ((text: string) => Promise<SuggestedExercise[]>) | null
+  /** True when the suggested exercise was added. */
+  onAddSuggested: (exercise: SuggestedExercise) => boolean
 }
 
 export function LibraryView(props: LibraryViewProps): JSX.Element {
@@ -39,15 +45,12 @@ export function LibraryView(props: LibraryViewProps): JSX.Element {
       {props.types.length === 0 ? (
         <p className="empty">Add an exercise type first, under <a href="#/exercise/types">Exercise types</a>.</p>
       ) : (
-        <ExerciseForm 
-          idPrefix="new-exercise" 
-          start={blankExercise(props.types[0].id)} 
-          types={props.types} 
-          submitLabel="Add exercise" 
-          onSave={props.onAdd} 
-          resetOnSave={true} 
-          writeHowTo={props.writeHowTo} 
-        />
+        <>
+          <ExerciseForm idPrefix="new-exercise" start={blankExercise(props.types[0].id)} types={props.types} submitLabel="Add exercise" onSave={props.onAdd} resetOnSave={true} writeHowTo={props.writeHowTo} />
+          {props.types.length > 0 && (
+            <SuggestExercises suggest={props.suggest} typeName={props.typeName} onAdd={props.onAddSuggested} />
+          )}
+        </>
       )}
     </section>
   )

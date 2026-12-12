@@ -44,7 +44,7 @@ export function App(): JSX.Element
 - **reconnect**: while the reconnect notice is on (from the start when Drive is the chosen storage and `savedToken(...)` is `''`, or once `getToken` finds no token), the page shows `<div role="alert" className="notice">` with `<p>` reading `DRIVE_RECONNECT` and `<button type="button">Reconnect Google Drive</button>` that calls `onUseDrive`.
 - **notice**: any other notice shows in a `<div role="status" className="notice">` holding a `<p>` with the text and a `<button type="button">Dismiss</button>` that clears it and then moves the keyboard to the page's `main` with `document.getElementById('main')?.focus()`, so it is not lost when the button goes.
 - **test-banner**: in the test version, every page starts with `<p className="edition-banner">` reading `Test version. What you save here is kept apart from the main version.`, placed before the page in a fragment, exactly as in the Shape; the main version shows nothing extra.
-- **version**: after the page, last in the fragment, every page shows `<p className="app-version">` with `appVersion()`, then ` · ` and a link `What changed` (`href` `'#/changes'`), so the user can see which version is running and when it was deployed (#265 (Show the version number and deploy date in the apps)).
+- **version**: after the page, last in the fragment, every page shows `<p className="app-version">` with `appVersion(versionParts(currentVersions(RELEASES, EDITION.test), route.app))` (the app's own version and the platform's, #278 (Apps: proper version numbers, major.minor per app and for the shared platform)), then ` · ` and a link `What changed` (`href` `'#/changes'`), so the user can see which version is running and when it was deployed (#265 (Show the version number and deploy date in the apps)).
 - **test-edition**: in the test version, `GEMINI_KEY` is `'apps-test:gemini-key'`, every `browserStore` uses `EDITION.prefix`, and the title starts with `Test version - `, so nothing it saves touches the main version's data.
 - **imports**: the file's imports are exactly these lines, and no others; never declare your own shape for Google or for a folder, use `GoogleLike` and `FolderHandleLike` as imported:
   `import { useState, useEffect, useMemo, useSyncExternalStore } from 'react'`,
@@ -64,7 +64,7 @@ export function App(): JSX.Element
   `import { ExerciseApp } from './exercise/ExerciseApp.tsx'`,
   `import { Launcher } from './home/Launcher.tsx'`,
   `import { PrivacyPage } from './home/PrivacyPage.tsx'`, `import { ChangeLogPage } from './home/ChangeLogPage.tsx'`,
-  `import { RELEASES } from './shared/changelog.ts'`.
+  `import { RELEASES, currentVersions, versionParts } from './shared/changelog.ts'`.
   The one window shape is exactly `interface PickerWindow { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }`.
 - **gemini-key**: the key starts as `window.localStorage.getItem(GEMINI_KEY) ?? devGeminiKey()`. `onGeminiKey(key)` stores it under `GEMINI_KEY`, or removes that item when `key` is `''`, and updates the state.
 - **drive-key**: while Drive is the chosen storage and a sign-in is saved, the key also lives in the user's hidden Drive app data, in `SETTINGS_FILE` (exported: `'test-settings.json'` in the test version, `'settings.json'` in the main one), through `settingsStore(fetchFn, getToken, SETTINGS_FILE)` from `driveSettings()` in the Shape. `onGeminiKey` then also saves `{ geminiApiKey: key }`, or `{ geminiApiKey: null }` for `''` so Remove key clears both copies. When `App` starts, it reads the settings once: a key in Drive with none in this browser is stored under `GEMINI_KEY` and shown; a key in this browser with none in Drive is saved to Drive. A failed settings call changes nothing and shows nothing. The developer key from `devGeminiKey()` is never saved to Drive.
@@ -92,7 +92,7 @@ import { ExerciseApp } from './exercise/ExerciseApp.tsx'
 import { Launcher } from './home/Launcher.tsx'
 import { PrivacyPage } from './home/PrivacyPage.tsx'
 import { ChangeLogPage } from './home/ChangeLogPage.tsx'
-import { RELEASES } from './shared/changelog.ts'
+import { RELEASES, currentVersions, versionParts } from './shared/changelog.ts'
 
 /** The developer's own key from `.env.local`, on the local dev server only. */
 export function devGeminiKey(): string {
@@ -243,7 +243,7 @@ export function App(): JSX.Element {
         </div>
       )}
       {page}
-      <p className="app-version">{appVersion()} · <a href="#/changes">What changed</a></p>
+      <p className="app-version">{appVersion(versionParts(currentVersions(RELEASES, EDITION.test), route.app))} · <a href="#/changes">What changed</a></p>
     </>
   )
 }

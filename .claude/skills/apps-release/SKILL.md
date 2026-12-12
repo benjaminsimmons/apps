@@ -35,23 +35,29 @@ update every guide in the app).
 3. **For a main release**, the review covers everything merged into `integration` since the last
    main release, not only the last branch.
 
-## The change log
+## The change log and version numbers
 
 The entries live in `changelog.json` at the top of the repository and show on the What changed page
-(`#/changes`). One entry per release:
+(`#/changes`); the versions also show at the foot of every page. One entry per release:
 
-- `edition` `test` or `main`; `date` the day of the merge, `YYYY-MM-DD`.
-- `version`: the number the version line will show once the release is live. Pull requests merge with a
-  merge commit, so it is the number of commits in both branches plus that merge commit. Commit the entry
-  last, so work it out with the entry commit counted too:
-  `echo $(( $(git rev-list --count origin/<base> HEAD) + 2 ))`, where `<base>` is `integration` or `main`.
-  Nothing may be committed to the branch after it.
-- `changes`: one line each, in plain words a user would follow, per app (`planner`, `trip`, `menu`,
-  `exercise`), or `all` for every app and the app list. Say what the user can now do or see, not how it
-  was built. No backlog numbers or code names.
-- A main release adds a `main` entry summing up the test releases it brings across.
+- `edition` `test` or `main`.
+- `time`: when it merges, an ISO time with its offset, for example `2026-12-13T09:00:01+10:00`.
+  Write the time just before the merge, and correct it in the next release if it is far out.
+- `versions`: the new version of each line the release changes. The lines are `planner`, `trip`, `menu`,
+  `exercise`, and `platform` (the shared code every app uses: the app list, storage, Google Drive, the menu and
+  layout, the change log page). A test release raises each changed line by exactly one step from its last version:
+  - **patch** for fixes and wording (1.1.0 to 1.1.1);
+  - **minor** for something new the user can do (1.1.1 to 1.2.0);
+  - **major** only when saved data must be converted to a new shape (1.27.3 to 2.0.0).
+  A new app starts at 1.0.0. A main release gives no new numbers: it lists each line's latest test version that
+  it brings across. `tests/shared-changelog.test.ts` refuses a number that is not the next step.
+- `build`: the commit count the version line will show once it is live. Pull requests merge with a merge commit,
+  so with the entry committed last it is `echo $(( $(git rev-list --count origin/<base> HEAD) + 2 ))`, worked out
+  before that commit, where `<base>` is `integration` or `main`. Nothing may be committed after it.
+- `changes`: one line each, in plain words a user would follow, for each line in `versions` and no other. Say what
+  the user can now do or see, not how it was built. No backlog numbers or code names.
 
-`tests/shared-changelog.test.ts` checks the file; run it after editing.
+Run `npx vitest run tests/shared-changelog.test.ts` after editing.
 
 ## Order of a release
 
@@ -60,7 +66,7 @@ The entries live in `changelog.json` at the top of the repository and show on th
 2. The guides review, and its fixes built and checked.
 3. The change log entry, committed last.
 4. Push, pull request, merge (test version: as the plan approved; main version: only on Ben's word).
-5. **After it is live**, open the site and check that the version line shows the number in the entry.
+5. **After it is live**, open the site and check that the version line shows the build number and versions in the entry.
    If it does not (something landed in between), correct the entry in the next release.
 6. **After every merge into `integration`, email Ben** once the test site has published: what the release
    brings (the change log lines), the version number, and the test site link. Pre-approved, no need to ask.

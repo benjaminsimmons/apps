@@ -30,8 +30,8 @@ const HOW = [
   {
     heading: 'The AI helper',
     paragraphs: [
-      'It is optional and uses your own Gemini key from Google. Only what you write, and the names and types of your exercises, are sent, and only when you press "Ask Gemini".',
-      "The app checks Gemini's answer. Anything that names an exercise you do not have, or a day or number that does not make sense, is left out, and you are told how many. Nothing is saved until you press the button under the draft."
+      'It is optional and uses your own Gemini key from Google. Only what you write, the names of your exercises, and the names of your exercise types with what each counts are sent, and only when you press "Ask Gemini" or "Write with Gemini".',
+      "The app checks Gemini's answer. In a plan draft, anything that names an exercise you do not have, or a day or number that does not make sense, is left out, and you are told how many. Suggested exercises must use one of your types and a name you do not already have, and at most five are shown. Nothing is saved until you press the button under the draft or under the suggestion."
     ]
   },
   {
@@ -40,7 +40,7 @@ const HOW = [
       'A backup is one file holding every exercise, type, plan and logged set. Restoring it brings everything in it back as it was, and keeps anything that is not in it.'
     ]
   }
-]
+] as const
 
 export const EXERCISE_HOW_SECTIONS = HOW.map((s) => s.heading)
 
@@ -51,8 +51,8 @@ export function ExerciseHowItWorksView(): JSX.Element {
       {HOW.map((section) => (
         <section key={section.heading}>
           <h2>{section.heading}</h2>
-          {section.paragraphs.map((paragraph, i) => (
-            <p key={i}>{paragraph}</p>
+          {section.paragraphs.map((p, i) => (
+            <p key={i}>{p}</p>
           ))}
         </section>
       ))}

@@ -17,6 +17,8 @@ describe('ExerciseHowItWorksView', () => {
     expect(container.querySelectorAll('section > section')).toHaveLength(6)
     expect(screen.getByText("Exercise planner keeps its own file, separate from the other apps', so they never mix.")).toBeTruthy()
     expect(screen.getByText(/^The app checks Gemini's answer\./)).toBeTruthy()
+    expect(screen.getByText(/the names of your exercise types with what each counts are sent/)).toBeTruthy()
+    expect(screen.getByText(/Suggested exercises must use one of your types and a name you do not already have, and at most five are shown\./)).toBeTruthy()
   })
   it('plain-words', () => {
     const { container } = render(<ExerciseHowItWorksView />)
