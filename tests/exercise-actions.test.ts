@@ -74,7 +74,7 @@ describe('exercise actions', () => {
     const h = harness()
     expect(h.a.adjustPlan('plan1', { name: 'Ignored', skipped: 0, items: [{ day: 'sat', exerciseId: 'walk', sets: 1, target: { kilometres: 3 } }] })).toBe(true)
     expect(plan(h.data(), 'plan1')).toMatchObject({ name: 'Gentle start', items: [{ id: 'id1', day: 'sat', exerciseId: 'walk', sets: 1, target: { kilometres: 3 } }] })
-    expect(h.a.adjustPlan('nope', { name: 'x', skipped: 0, items: [] })).toBe(false)
+    expect(h.a.adjustPlan('nope', { name: 'x', skipped: 0, items: [{ day: 'sat', exerciseId: 'walk', sets: 1, target: {} }] })).toBe(false)
     expect(h.message()).toBe('That plan no longer exists.')
   })
   it('the-rest', () => {
