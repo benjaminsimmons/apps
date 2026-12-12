@@ -1,6 +1,10 @@
 {
   "about": "What changed in each release, newest first, shown on the What changed page (#/changes). Every release to the test version or the main version adds one entry here, in plain words. version is the number on the version line once the release is live; app is planner, trip, menu, exercise, or all for every app and the app list.",
   "releases": [
+    { "edition": "test", "version": 507, "date": "2026-12-13", "changes": [
+        { "app": "all", "text": "A new What changed page lists what is new in each version, newest first. Pick one app or see them all. Find it at the foot of every page and on the app list." }
+      ]
+    },
     {
       "edition": "test",
       "version": 493,
