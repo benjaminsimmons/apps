@@ -6,6 +6,7 @@ import { browserStore, type TextStore } from './shared/storage.ts'
 import { folderStore, canPickFolder, type FolderHandleLike } from './shared/folderStore.ts'
 import { driveStore, type FetchLike } from './shared/driveStore.ts'
 import { DRIVE_SCOPE } from './shared/googleAuth.ts'
+import { APPDATA_SCOPE, settingsStore } from './shared/userSettings.ts'
 import { namedStore, readSignInReply, saveSignIn, savedToken, signInUrl, STORAGE_ITEM, type SignInReply } from './shared/driveSignIn.ts'
 import { PlannerApp } from './planner/PlannerApp.tsx'
 import { TripApp } from './trip/TripApp.tsx'
@@ -42,6 +43,10 @@ function readHash(): string {
 
 /** 'apps:gemini-key' in the main version, 'apps-test:gemini-key' in the test version. */
 export const GEMINI_KEY = EDITION.prefix + 'gemini-key'
+/** The user's private settings file in their hidden Drive app data folder; the test version keeps its own. */
+export const SETTINGS_FILE = EDITION.test ? 'test-settings.json' : 'settings.json'
+/** What the Google sign-in asks for: the app's own Drive files, and the hidden app data folder for settings. */
+export const SIGN_IN_SCOPE = DRIVE_SCOPE + ' ' + APPDATA_SCOPE
 /** The Google sign-in client for Google Drive (the Google Cloud project "Apps"). Public by design, not a secret. */
 export const GOOGLE_CLIENT_ID = '840422606157-jgehf3berpq98g851bgmlinvfja8jieh.apps.googleusercontent.com'
 export const DRIVE_RECONNECT = 'Your Google Drive sign-in has run out. Sign in again to keep saving there.'
@@ -50,6 +55,14 @@ export const DRIVE_SIGN_IN_FAILED = 'Google Drive sign-in did not finish, so you
 export const nav: { to(url: string): void } = { to: (url) => window.location.assign(url) }
 
 const fetchFn: FetchLike = (url, init) => window.fetch(url, init)
+
+/** The settings file in Drive while a sign-in is saved; null otherwise. It never shows the reconnect notice. */
+function driveSettings() {
+  if (window.localStorage.getItem(EDITION.prefix + STORAGE_ITEM) !== 'drive') return null
+  const token = savedToken(window.localStorage, EDITION.prefix, Date.now())
+  if (token === '') return null
+  return settingsStore(fetchFn, () => Promise.resolve(token), SETTINGS_FILE)
+}
 
 export function App(): JSX.Element {
   const [reply] = useState(takeSignInReply)
@@ -82,6 +95,22 @@ export function App(): JSX.Element {
   const [notice, setNotice] = useState(reply?.kind === 'failed' ? DRIVE_SIGN_IN_FAILED : '')
   const leaveDrive = () => { window.localStorage.removeItem(EDITION.prefix + STORAGE_ITEM); setReconnect(false) }
 
+  // After a Drive sign-in, the key follows the user: Drive's copy fills an empty browser, and a browser's key fills an empty Drive.
+  useEffect(() => {
+    const settings = driveSettings()
+    if (settings === null) return
+    settings.get().then((saved) => {
+      const inDrive = typeof saved.geminiApiKey === 'string' ? saved.geminiApiKey : ''
+      const here = window.localStorage.getItem(GEMINI_KEY) ?? ''
+      if (inDrive !== '' && here === '') {
+        window.localStorage.setItem(GEMINI_KEY, inDrive)
+        setGeminiKey(inDrive)
+      } else if (inDrive === '' && here !== '') {
+        return settings.save({ geminiApiKey: here }, new Date())
+      }
+    }).catch(() => undefined)
+  }, [])
+
   useEffect(() => {
     const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'privacy' ? 'Privacy' : 'Apps'
     document.title = EDITION.test ? EDITION.label + ' - ' + name : name
@@ -97,7 +126,7 @@ export function App(): JSX.Element {
   const onUseDrive = () => {
     setNotice('')
     const state = window.location.hash === '' ? '#/' : window.location.hash
-    nav.to(signInUrl(GOOGLE_CLIENT_ID, window.location.origin + window.location.pathname, DRIVE_SCOPE, state))
+    nav.to(signInUrl(GOOGLE_CLIENT_ID, window.location.origin + window.location.pathname, SIGN_IN_SCOPE, state))
   }
   const onGeminiKey = (key: string) => {
     if (key === '') {
@@ -106,6 +135,7 @@ export function App(): JSX.Element {
       window.localStorage.setItem(GEMINI_KEY, key)
     }
     setGeminiKey(key)
+    driveSettings()?.save({ geminiApiKey: key === '' ? null : key }, new Date()).catch(() => undefined)
   }
   const go = (hash: string) => { window.location.hash = hash }
 

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drive sharing test (drive.file scope)</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #111; }
+  h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 1.6rem; }
+  button { font: inherit; padding: .5rem .9rem; margin: .2rem 0; border-radius: .5rem; border: 1px solid #555; background: #fff; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  .who { font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; margin-top: .5rem; }
+  td, th { border: 1px solid #ccc; padding: .3rem .5rem; text-align: left; vertical-align: top; }
+  .pass { color: #05631f; font-weight: 600; } .fail { color: #9b1c1c; font-weight: 600; }
+  pre { background: #f4f4f4; padding: .6rem; white-space: pre-wrap; font-size: .85rem; }
+  input { font: inherit; padding: .4rem; width: 20rem; }
+</style>
+</head>
+<body>
+<h1>Drive sharing test for the <code>drive.file</code> scope</h1>
+<p>Question: can the second person's copy of the app read files that the first person's copy
+created and shared with them, including a file created after the first share, without the Google Picker?</p>
+<p>Nothing here is kept: the last step moves the test folder to the owner's bin.</p>
+
+<h2>Owner (you)</h2>
+<p>Signed in as: <span class="who" id="ownerWho">nobody</span></p>
+<button id="ownerSignIn">Sign in as the owner</button>
+<p><label>Share with (the second person's Google address)<br><input id="reader" type="email" value="pinkgemmasimmons@gmail.com"></label></p>
+<button id="setUp" disabled>Create the test folder and first outbox, and share them</button>
+<button id="addLater" disabled>Later: add a second outbox, share it, and list it in devices.json</button>
+<button id="cleanUp" disabled>Finish: move the test folder to the bin</button>
+
+<h2>Second person</h2>
+<p>Signed in as: <span class="who" id="readerWho">nobody</span></p>
+<button id="readerSignIn">Sign in as the second person</button>
+<button id="check" disabled>Run the read checks</button>
+
+<h2>Results</h2>
+<table><thead><tr><th>When</th><th>Check</th><th>Result</th></tr></thead><tbody id="results"></tbody></table>
+<h2>Log</h2>
+<pre id="log"></pre>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+const CLIENT_ID = '840422606157-jgehf3berpq98g851bgmlinvfja8jieh.apps.googleusercontent.com'
+const SCOPE = 'https://www.googleapis.com/auth/drive.file'
+const API = 'https://www.googleapis.com/drive/v3'
+const UPLOAD = 'https://www.googleapis.com/upload/drive/v3'
+const tokens = { owner: '', reader: '' }
+const ids = JSON.parse(localStorage.getItem('scopeTestIds') || '{}')
+const $ = (id) => document.getElementById(id)
+const log = (t) => { $('log').textContent += t + '\n' }
+const save = () => localStorage.setItem('scopeTestIds', JSON.stringify(ids))
+const result = (when, what, ok, detail) => {
+  const tr = document.createElement('tr')
+  tr.innerHTML = `<td>${when}</td><td>${what}</td><td class="${ok ? 'pass' : 'fail'}">${ok ? 'yes' : 'no'}${detail ? ' — ' + detail : ''}</td>`
+  $('results').append(tr)
+}
+function signIn(role) {
+  return new Promise((resolve) => {
+    google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID, scope: SCOPE, prompt: 'select_account',
+      callback: async (reply) => {
+        if (reply.error) { log(role + ' sign-in failed: ' + reply.error); return }
+        tokens[role] = reply.access_token
+        const me = await call(role, `${API}/about?fields=user(emailAddress)`)
+        $(role + 'Who').textContent = me.user.emailAddress
+        log(role + ' signed in as ' + me.user.emailAddress)
+        resolve()
+      },
+    }).requestAccessToken()
+  })
+}
+async function call(role, url, opts = {}) {
+  const res = await fetch(url, { ...opts, headers: { Authorization: 'Bearer ' + tokens[role], ...(opts.headers || {}) } })
+  const text = await res.text()
+  if (!res.ok) throw new Error(res.status + ' ' + text.slice(0, 200))
+  return text ? JSON.parse(text) : {}
+}
+async function createJson(name, parent, content) {
+  const boundary = 'b' + Math.random().toString(36).slice(2)
+  const meta = { name, parents: [parent], mimeType: 'application/json' }
+  const body = `--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(content)}\r\n--${boundary}--`
+  return (await call('owner', `${UPLOAD}/files?uploadType=multipart&fields=id`, { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + boundary }, body })).id
+}
+async function share(id) {
+  await call('owner', `${API}/files/${id}/permissions?sendNotificationEmail=false`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'user', role: 'reader', emailAddress: $('reader').value.trim() }),
+  })
+}
+async function writeJson(id, content) {
+  await call('owner', `${UPLOAD}/files/${id}?uploadType=media`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(content) })
+}
+$('ownerSignIn').onclick = async () => { await signIn('owner'); $('setUp').disabled = false; $('addLater').disabled = !ids.folder; $('cleanUp').disabled = !ids.folder }
+$('readerSignIn').onclick = async () => { await signIn('reader'); $('check').disabled = !ids.folder }
+$('setUp').onclick = async () => {
+  try {
+    const folder = await call('owner', `${API}/files?fields=id`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Scope test ' + new Date().toISOString(), mimeType: 'application/vnd.google-apps.folder' }) })
+    ids.folder = folder.id
+    ids.outbox1 = await createJson('outbox-1.json', ids.folder, [{ id: 'test-1', note: 'made-up test message' }])
+    ids.devices = await createJson('devices.json', ids.folder, { outboxes: [ids.outbox1] })
+    for (const id of [ids.folder, ids.outbox1, ids.devices]) await share(id)
+    delete ids.outbox2; save()
+    log('Created and shared folder, devices.json and outbox-1.json: ' + JSON.stringify(ids))
+    $('addLater').disabled = false; $('cleanUp').disabled = false; $('check').disabled = !tokens.reader
+  } catch (e) { log('Set-up failed: ' + e.message) }
+}
+$('addLater').onclick = async () => {
+  try {
+    ids.outbox2 = await createJson('outbox-2.json', ids.folder, [{ id: 'test-2', note: 'made-up message, created after the first share' }])
+    await share(ids.outbox2)
+    await writeJson(ids.devices, { outboxes: [ids.outbox1, ids.outbox2] })
+    save(); log('Added and shared outbox-2.json and listed it in devices.json: ' + ids.outbox2)
+  } catch (e) { log('Adding the second outbox failed: ' + e.message) }
+}
+async function attempt(when, what, fn) {
+  try { const detail = await fn(); result(when, what, true, detail); log(`${when}: ${what}: yes ${detail || ''}`) }
+  catch (e) { result(when, what, false, e.message); log(`${when}: ${what}: no ${e.message}`) }
+}
+$('check').onclick = async () => {
+  const when = ids.outbox2 ? 'After the second outbox' : 'After the first share'
+  await attempt(when, 'Read devices.json by its ID', async () => JSON.stringify(await call('reader', `${API}/files/${ids.devices}?alt=media`)))
+  await attempt(when, 'Read outbox-1.json by its ID', async () => JSON.stringify(await call('reader', `${API}/files/${ids.outbox1}?alt=media`)))
+  if (ids.outbox2) {
+    await attempt(when, 'Find outbox-2 from devices.json, then read it', async () => {
+      const dev = await call('reader', `${API}/files/${ids.devices}?alt=media`)
+      const id = dev.outboxes[1]
+      return JSON.stringify(await call('reader', `${API}/files/${id}?alt=media`))
+    })
+  }
+  await attempt(when, 'List the files inside the shared folder', async () => {
+    const q = encodeURIComponent(`'${ids.folder}' in parents and trashed=false`)
+    const r = await call('reader', `${API}/files?q=${q}&fields=files(id,name)`)
+    if (!r.files.length) throw new Error('the list came back empty')
+    return r.files.map((f) => f.name).join(', ')
+  })
+  await attempt(when, 'Find the outboxes under "Shared with me"', async () => {
+    const q = encodeURIComponent(`sharedWithMe and name contains 'outbox' and trashed=false`)
+    const r = await call('reader', `${API}/files?q=${q}&fields=files(id,name)`)
+    if (!r.files.length) throw new Error('the list came back empty')
+    return r.files.map((f) => f.name).join(', ')
+  })
+}
+$('cleanUp').onclick = async () => {
+  try {
+    await call('owner', `${API}/files/${ids.folder}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) })
+    log('Moved the test folder to the owner\'s bin.'); localStorage.removeItem('scopeTestIds')
+  } catch (e) { log('Clean-up failed: ' + e.message) }
+}
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 **File:** `src/App.tsx`
 **Tests:** `tests/App.test.tsx`
-**Depends on:** `src/shared/edition.ts`, `src/shared/router.ts`, `src/shared/storage.ts`, `src/shared/folderStore.ts`, `src/shared/driveStore.ts`, `src/shared/googleAuth.ts`, `src/shared/driveSignIn.ts`, `src/planner/PlannerApp.tsx`, `src/trip/TripApp.tsx`, `src/menu/MenuApp.tsx`, `src/exercise/ExerciseApp.tsx`, `src/home/Launcher.tsx`, `src/home/PrivacyPage.tsx`
+**Depends on:** `src/shared/userSettings.ts`, `src/shared/edition.ts`, `src/shared/router.ts`, `src/shared/storage.ts`, `src/shared/folderStore.ts`, `src/shared/driveStore.ts`, `src/shared/googleAuth.ts`, `src/shared/driveSignIn.ts`, `src/planner/PlannerApp.tsx`, `src/trip/TripApp.tsx`, `src/menu/MenuApp.tsx`, `src/exercise/ExerciseApp.tsx`, `src/home/Launcher.tsx`, `src/home/PrivacyPage.tsx`
 
 ## Purpose
 The shell for every app: reads the web address after `#`, shows the home page, an app, or the privacy page,
@@ -35,7 +35,7 @@ export function App(): JSX.Element
 - **exercise-props**: `ExerciseApp` gets the same `store`, `route`, `canUseFolder`, `onUseBrowser`, `onUseFolder`, `onUseDrive`, `geminiKey`, `onGeminiKey`, `go` and `fetchFn` as `MenuApp`, and nothing else. It keeps its own file, `exercise.json`, in the chosen storage, so it shares the storage choice and the Gemini key with the other apps but never their data.
 - **title**: an effect sets `document.title` to `Planner` for the Planner, `Trip planner` for the Trip planner, `Menu planner` for the Menu planner, `Exercise planner` for the Exercise planner, `Privacy` for the privacy page, and `Apps` otherwise. In the test version (`EDITION.test`) the title starts with `EDITION.label + ' - '`, for example `Test version - Planner`.
 - **store**: the store starts as `driveFor()` when `window.localStorage.getItem(EDITION.prefix + STORAGE_ITEM)` is `'drive'`, otherwise as `browserStore(window.localStorage, EDITION.prefix)`. `onUseBrowser` and `onUseFolder` (once a folder is picked) remove that item and clear the reconnect notice. `onUseBrowser` sets a new `browserStore(window.localStorage, EDITION.prefix)`. `onUseFolder` calls `showDirectoryPicker({ mode: 'readwrite' })` on `window` (typed as `window as unknown as { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }`) and, when it resolves, sets `folderStore(handle)`; a cancelled pick changes nothing. `canUseFolder` is `canPickFolder(window)`.
-- **drive**: `onUseDrive` clears the notice and calls `nav.to(signInUrl(GOOGLE_CLIENT_ID, window.location.origin + window.location.pathname, DRIVE_SCOPE, state))`, where `state` is `window.location.hash`, or `'#/'` when that is `''`. The whole page goes to Google; no pop-up is used.
+- **drive**: `onUseDrive` clears the notice and calls `nav.to(signInUrl(GOOGLE_CLIENT_ID, window.location.origin + window.location.pathname, SIGN_IN_SCOPE, state))`, where `SIGN_IN_SCOPE` (exported) is `DRIVE_SCOPE + ' ' + APPDATA_SCOPE`, where `state` is `window.location.hash`, or `'#/'` when that is `''`. The whole page goes to Google; no pop-up is used.
 - **drive-shown**: `PlannerApp`, `TripApp`, `MenuApp` and `ExerciseApp` get `onUseDrive`, so each Settings page shows `Use Google Drive`.
 - **sign-in-reply**: the first hook in `App` is `useState(takeSignInReply)`, before the address is read. `takeSignInReply` (module level) calls `readSignInReply(window.location.hash, Date.now())`. When it is `'signed-in'` it calls `saveSignIn(window.localStorage, EDITION.prefix, token, expiresAt)` and sets `EDITION.prefix + STORAGE_ITEM` to `'drive'`. For any reply it then calls `window.history.replaceState(null, '', window.location.pathname + window.location.search + reply.state)`, so the address goes back to the page the user was on and the token never stays in the address. It returns the reply, or null.
 - **sign-in-failed**: after a `'failed'` reply the notice starts as `DRIVE_SIGN_IN_FAILED`, and the storage choice is unchanged.
@@ -54,6 +54,7 @@ export function App(): JSX.Element
   `import { folderStore, canPickFolder, type FolderHandleLike } from './shared/folderStore.ts'`,
   `import { driveStore, type FetchLike } from './shared/driveStore.ts'`,
   `import { DRIVE_SCOPE } from './shared/googleAuth.ts'`,
+  `import { APPDATA_SCOPE, settingsStore } from './shared/userSettings.ts'`,
   `import { namedStore, readSignInReply, saveSignIn, savedToken, signInUrl, STORAGE_ITEM, type SignInReply } from './shared/driveSignIn.ts'`,
   `import { PlannerApp } from './planner/PlannerApp.tsx'`,
   `import { TripApp } from './trip/TripApp.tsx'`,
@@ -63,12 +64,29 @@ export function App(): JSX.Element
   `import { PrivacyPage } from './home/PrivacyPage.tsx'`.
   The one window shape is exactly `interface PickerWindow { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }`.
 - **gemini-key**: the key starts as `window.localStorage.getItem(GEMINI_KEY) ?? devGeminiKey()`. `onGeminiKey(key)` stores it under `GEMINI_KEY`, or removes that item when `key` is `''`, and updates the state.
+- **drive-key**: while Drive is the chosen storage and a sign-in is saved, the key also lives in the user's hidden Drive app data, in `SETTINGS_FILE` (exported: `'test-settings.json'` in the test version, `'settings.json'` in the main one), through `settingsStore(fetchFn, getToken, SETTINGS_FILE)` from `driveSettings()` in the Shape. `onGeminiKey` then also saves `{ geminiApiKey: key }`, or `{ geminiApiKey: null }` for `''` so Remove key clears both copies. When `App` starts, it reads the settings once: a key in Drive with none in this browser is stored under `GEMINI_KEY` and shown; a key in this browser with none in Drive is saved to Drive. A failed settings call changes nothing and shows nothing. The developer key from `devGeminiKey()` is never saved to Drive.
 - **dev-key**: `devGeminiKey()` (module level, exported) returns `import.meta.env.VITE_GEMINI_TEST_KEY` when `import.meta.env.DEV` is true and that value is a non-empty string, otherwise `''`. It lets a developer's own key in the git-ignored `.env.local` fill in the key on the local dev server only. It is never written to `localStorage`, and in a production build (`DEV` false) it is always `''`.
 - **props**: `PlannerApp` also gets `appUrl` `window.location.origin + window.location.pathname`, `go` that sets `window.location.hash`, and `fetchFn`, the module-level function in the Shape.
 
 ## Shape
+The whole file, exactly:
 ```tsx
-interface PickerWindow { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }
+import { useState, useEffect, useMemo, useSyncExternalStore } from 'react'
+import type { JSX } from 'react'
+import { EDITION } from './shared/edition.ts'
+import { parseHash } from './shared/router.ts'
+import { browserStore, type TextStore } from './shared/storage.ts'
+import { folderStore, canPickFolder, type FolderHandleLike } from './shared/folderStore.ts'
+import { driveStore, type FetchLike } from './shared/driveStore.ts'
+import { DRIVE_SCOPE } from './shared/googleAuth.ts'
+import { APPDATA_SCOPE, settingsStore } from './shared/userSettings.ts'
+import { namedStore, readSignInReply, saveSignIn, savedToken, signInUrl, STORAGE_ITEM, type SignInReply } from './shared/driveSignIn.ts'
+import { PlannerApp } from './planner/PlannerApp.tsx'
+import { TripApp } from './trip/TripApp.tsx'
+import { MenuApp } from './menu/MenuApp.tsx'
+import { ExerciseApp } from './exercise/ExerciseApp.tsx'
+import { Launcher } from './home/Launcher.tsx'
+import { PrivacyPage } from './home/PrivacyPage.tsx'
 
 /** The developer's own key from `.env.local`, on the local dev server only. */
 export function devGeminiKey(): string {
@@ -94,6 +112,29 @@ function subscribe(onChange: () => void): () => void {
 }
 function readHash(): string {
   return window.location.hash
+}
+
+/** 'apps:gemini-key' in the main version, 'apps-test:gemini-key' in the test version. */
+export const GEMINI_KEY = EDITION.prefix + 'gemini-key'
+/** The user's private settings file in their hidden Drive app data folder; the test version keeps its own. */
+export const SETTINGS_FILE = EDITION.test ? 'test-settings.json' : 'settings.json'
+/** What the Google sign-in asks for: the app's own Drive files, and the hidden app data folder for settings. */
+export const SIGN_IN_SCOPE = DRIVE_SCOPE + ' ' + APPDATA_SCOPE
+/** The Google sign-in client for Google Drive (the Google Cloud project "Apps"). Public by design, not a secret. */
+export const GOOGLE_CLIENT_ID = '840422606157-jgehf3berpq98g851bgmlinvfja8jieh.apps.googleusercontent.com'
+export const DRIVE_RECONNECT = 'Your Google Drive sign-in has run out. Sign in again to keep saving there.'
+export const DRIVE_SIGN_IN_FAILED = 'Google Drive sign-in did not finish, so your data stays where it was.'
+/** Leaving the page for Google's sign-in. An object, so tests can replace `to`. */
+export const nav: { to(url: string): void } = { to: (url) => window.location.assign(url) }
+
+const fetchFn: FetchLike = (url, init) => window.fetch(url, init)
+
+/** The settings file in Drive while a sign-in is saved; null otherwise. It never shows the reconnect notice. */
+function driveSettings() {
+  if (window.localStorage.getItem(EDITION.prefix + STORAGE_ITEM) !== 'drive') return null
+  const token = savedToken(window.localStorage, EDITION.prefix, Date.now())
+  if (token === '') return null
+  return settingsStore(fetchFn, () => Promise.resolve(token), SETTINGS_FILE)
 }
 
 export function App(): JSX.Element {
@@ -127,6 +168,22 @@ export function App(): JSX.Element {
   const [notice, setNotice] = useState(reply?.kind === 'failed' ? DRIVE_SIGN_IN_FAILED : '')
   const leaveDrive = () => { window.localStorage.removeItem(EDITION.prefix + STORAGE_ITEM); setReconnect(false) }
 
+  // After a Drive sign-in, the key follows the user: Drive's copy fills an empty browser, and a browser's key fills an empty Drive.
+  useEffect(() => {
+    const settings = driveSettings()
+    if (settings === null) return
+    settings.get().then((saved) => {
+      const inDrive = typeof saved.geminiApiKey === 'string' ? saved.geminiApiKey : ''
+      const here = window.localStorage.getItem(GEMINI_KEY) ?? ''
+      if (inDrive !== '' && here === '') {
+        window.localStorage.setItem(GEMINI_KEY, inDrive)
+        setGeminiKey(inDrive)
+      } else if (inDrive === '' && here !== '') {
+        return settings.save({ geminiApiKey: here }, new Date())
+      }
+    }).catch(() => undefined)
+  }, [])
+
   useEffect(() => {
     const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'privacy' ? 'Privacy' : 'Apps'
     document.title = EDITION.test ? EDITION.label + ' - ' + name : name
@@ -134,7 +191,7 @@ export function App(): JSX.Element {
 
   const onUseBrowser = () => { setNotice(''); leaveDrive(); setStore(browserStore(window.localStorage, EDITION.prefix)) }
   const onUseFolder = () => {
-    ;(window as unknown as PickerWindow).showDirectoryPicker({ mode: 'readwrite' }).then(
+    ;(window as unknown as { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }).showDirectoryPicker({ mode: 'readwrite' }).then(
       (handle) => { setNotice(''); leaveDrive(); setStore(folderStore(handle)) },
       () => undefined,
     )
@@ -142,20 +199,30 @@ export function App(): JSX.Element {
   const onUseDrive = () => {
     setNotice('')
     const state = window.location.hash === '' ? '#/' : window.location.hash
-    nav.to(signInUrl(GOOGLE_CLIENT_ID, window.location.origin + window.location.pathname, DRIVE_SCOPE, state))
+    nav.to(signInUrl(GOOGLE_CLIENT_ID, window.location.origin + window.location.pathname, SIGN_IN_SCOPE, state))
   }
-  // onGeminiKey as described in the rules; go sets window.location.hash
-  // The return wraps the page: <>{EDITION.test && <p className="edition-banner">Test version. What you save here is kept apart from the main version.</p>}{page}{notice…}</>
+  const onGeminiKey = (key: string) => {
+    if (key === '') {
+      window.localStorage.removeItem(GEMINI_KEY)
+    } else {
+      window.localStorage.setItem(GEMINI_KEY, key)
+    }
+    setGeminiKey(key)
+    driveSettings()?.save({ geminiApiKey: key === '' ? null : key }, new Date()).catch(() => undefined)
+  }
+  const go = (hash: string) => { window.location.hash = hash }
 
   let page: JSX.Element
-  if (route.app === 'planner') page = <PlannerApp store={store} route={route} ... />
-  else if (route.app === 'trip') page = <TripApp store={store} route={route} ... />
-  else if (route.app === 'menu') page = <MenuApp store={store} route={route} ... />
-  else if (route.app === 'exercise') page = <ExerciseApp store={store} route={route} ... />
+  if (route.app === 'planner') page = <PlannerApp store={store} route={route} appUrl={window.location.origin + window.location.pathname} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} />
+  else if (route.app === 'trip') page = <TripApp store={store} route={route} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} />
+  else if (route.app === 'menu') page = <MenuApp store={store} route={route} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} />
+  else if (route.app === 'exercise') page = <ExerciseApp store={store} route={route} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} />
   else if (route.app === 'privacy') page = <PrivacyPage />
   else page = <Launcher />
+
   return (
     <>
+      {EDITION.test && <p className="edition-banner">Test version. What you save here is kept apart from the main version.</p>}
       {reconnect && (
         <div role="alert" className="notice">
           <p>{DRIVE_RECONNECT}</p>
@@ -173,7 +240,6 @@ export function App(): JSX.Element {
   )
 }
 ```
-`fetchFn` is made once at module level, calling fetch only when used: `const fetchFn: FetchLike = (url, init) => window.fetch(url, init)`. No `any` anywhere.
 
 ## Out of scope
 Other apps, service worker registration (the build adds it).
