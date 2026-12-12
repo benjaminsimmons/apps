@@ -42,7 +42,17 @@ export function replacePlanItems(data: ExerciseData, planId: string, inputs: Ite
   ```
 - **check-exercise**: `checkItem` throws `new ExerciseError(NO_EXERCISE)` when `exerciseId` is not a live exercise (unknown, or `deleted: true`). This is checked first.
 - **check-sets**: then it throws `ITEM_SETS` unless `Number.isInteger(input.sets)` and it is from 1 to 20.
-- **check-target**: then, for each measure of the exercise's live type, in the type's order, a target that is `undefined` is left out; any other value must be a finite number above 0 (`typeof v === 'number' && Number.isFinite(v) && v > 0`), or it throws `ITEM_TARGET`. Targets for measures the type does not count are dropped. When the exercise's type is not live, every target is dropped.
+- **check-target**: then, for each measure of the exercise's live type, in the type's order, a target that is `undefined` is left out; any other value must be a finite number above 0 (`typeof v === 'number' && Number.isFinite(v) && v > 0`), or it throws `ITEM_TARGET`. Targets for measures the type does not count are dropped. When the exercise's type is not live, every target is dropped. Exactly:
+  ```ts
+  const type = data.types.find((t) => t.id === exercise.typeId && !t.deleted)
+  const target: Amounts = {}
+  for (const measure of type ? type.measures : []) {
+    const v = input.target[measure]
+    if (v === undefined) continue
+    if (!(typeof v === 'number' && Number.isFinite(v) && v > 0)) throw new ExerciseError(ITEM_TARGET)
+    target[measure] = v
+  }
+  ```
 - **clean**: `checkItem` gives a new `{ day, exerciseId, sets, target }` with the kept targets. Example: an item for the `Weights` type (reps, kilograms) with target `{ kilograms: 5, seconds: 30 }` gives target `{ kilograms: 5 }`.
 - **by-id**: every change finds its plan by id in the full list (`data.plans.map((p) => p.id === planId ? … : p)`). Each function throws `NO_PLAN` for a plan id that is unknown or deleted, checked before anything else.
 - **add**: `addPlanItem` appends `{ id, ...checkItem(data, input) }` to the plan's items and touches the plan with `touch(plan, now)`.

@@ -2,7 +2,7 @@
 
 **File:** `src/exercise/TypesView.tsx`
 **Tests:** `tests/exercise-TypesView.test.tsx`
-**Depends on:** `src/exercise/types.ts`, `src/exercise/library.ts`
+**Depends on:** `src/exercise/types.ts`, `src/exercise/library.ts`, `src/exercise/views.ts`
 
 ## Purpose
 Exercise types are data, not code: each says what a set of that kind of exercise counts (reps, seconds,

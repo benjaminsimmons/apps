@@ -2,7 +2,7 @@
 
 **File:** `src/exercise/ExerciseForm.tsx`
 **Tests:** `tests/exercise-ExerciseForm.test.tsx`
-**Depends on:** `src/exercise/types.ts`, `src/exercise/library.ts`
+**Depends on:** `src/exercise/types.ts`, `src/exercise/library.ts`, `src/exercise/views.ts`
 
 ## Purpose
 The three boxes for one exercise: its name, its type (which says what a set counts) and how to do it. Used both
