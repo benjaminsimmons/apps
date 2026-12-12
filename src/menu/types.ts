@@ -45,8 +45,27 @@ export interface MenuData {
   meals: Meal[]
   /** Holds at most one live week, whose id is `WEEK_ID`. */
   weeks: Week[]
+  /** The household's food preferences: at most one live record, whose id is `PREFS_ID`. Missing in files saved before preferences existed. */
+  prefs?: Prefs[]
 }
 
+/** How involved recipes may be. */
+export type RecipeLevel = 'simple' | 'normal' | 'advanced'
+
+export const RECIPE_LEVELS: RecipeLevel[] = ['simple', 'normal', 'advanced']
+
+export const RECIPE_LEVEL_LABELS: Record<RecipeLevel, string> = {
+  simple: 'Simple: few ingredients and steps', normal: 'Normal: everyday home cooking', advanced: 'Advanced: more ingredients and techniques',
+}
+
+/** What the household eats: foods to avoid, allergies, and how involved recipes may be. Lists are in the order written. */
+export interface Prefs extends Rec {
+  avoid: string[]
+  allergies: string[]
+  level: RecipeLevel
+}
+
+export const PREFS_ID = 'household'
 export const WEEK_ID = 'this-week'
 export const WEEK_SIZE = 7
 
