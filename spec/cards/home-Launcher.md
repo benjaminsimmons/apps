@@ -28,7 +28,7 @@ export function Launcher(): JSX.Element
 - **heading**: a `<main id="main" className="page" tabIndex={-1}>` (so dismissing a notice can hand it the keyboard) with `<h1>` reading `Apps` and a `<p>` reading `Free apps that run in your browser and keep your data where you choose. No account, no adverts, and they work offline.`
 - **cards**: a `<ul className="app-cards">` with one `<li>` per app: an `<h2>` with a link (text the app's name, `href` its href) and a `<p>` with its description.
 - **how**: `<h2>` reading `How these apps work`, then a `<ul>` with exactly these three items: `Your data stays on this device, or in a folder you pick that can sync to your other computers.`, `Add an app to your home screen to use it like any other app, even offline.`, `AI features are optional and use your own Google Gemini key.`
-- **footer**: last inside the `<main>` (not after it), a `<footer>` with a link `Privacy` (`href` `'#/privacy'`), so it sits in the centred page column.
+- **footer**: last inside the `<main>` (not after it), a `<footer>` with a link `Privacy` (`href` `'#/privacy'`), then ` · ` and a link `What changed` (`href` `'#/changes'`, #272 (Apps: a change log page, filtered by app or showing all)), so it sits in the centred page column.
 
 ## Out of scope
 App icons, search.

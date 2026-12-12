@@ -47,6 +47,8 @@ planner-ForAiView.md
 planner-GuideView.md
 planner-HowItWorksView.md
 home-PrivacyPage.md
+shared-changelog.md
+home-ChangeLogPage.md
 planner-PlannerApp.md
 main.md
 trip-types.md
