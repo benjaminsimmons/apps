@@ -34,7 +34,7 @@ describe('ExerciseSettingsView', () => {
   it('gemini', async () => {
     const p = props()
     render(<ExerciseSettingsView {...p} />)
-    expect(screen.getByText(/draft a plan, or change one, from what you write/)).toBeTruthy()
+    expect(screen.getByText(/draft a plan, or change one, write how to do an exercise, or suggest new exercises, from what you write/)).toBeTruthy()
     const input = screen.getByLabelText('Your Gemini key') as HTMLInputElement
     expect(input.type).toBe('password')
     expect(input.id).toBe('exercise-gemini-key')

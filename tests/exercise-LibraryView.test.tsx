@@ -9,7 +9,7 @@ import { sampleData, sampleExercise } from './exercise-fixtures.ts'
 const d = sampleData()
 const props = (extra: Partial<LibraryViewProps> = {}): LibraryViewProps => ({
   exercises: liveExercises(d), types: liveTypes(d), typeName: (id: string): string => d.types.find((t) => t.id === id)?.name ?? '',
-  onAdd: vi.fn((): boolean => true), writeHowTo: null, ...extra,
+  onAdd: vi.fn((): boolean => true), writeHowTo: null, suggest: null, onAddSuggested: vi.fn((): boolean => true), ...extra,
 })
 
 describe('LibraryView', () => {
@@ -51,6 +51,21 @@ describe('LibraryView', () => {
     const link = screen.getByRole('link', { name: 'Exercise types' })
     expect(link.getAttribute('href')).toBe('#/exercise/types')
     expect(link.parentElement?.textContent).toBe('Add an exercise type first, under Exercise types.')
+  })
+  it('suggest', async () => {
+    const bug = { name: 'Dead bug', typeId: 'reps', why: '', howTo: '' }
+    const onAddSuggested = vi.fn((): boolean => true)
+    const { container, unmount } = render(<LibraryView {...props({ suggest: async () => [bug], onAddSuggested })} />)
+    const form = container.querySelector('details.draft-plan')?.previousElementSibling
+    expect(form?.tagName).toBe('FORM')
+    await userEvent.click(screen.getByText('Find exercises with Gemini'))
+    await userEvent.type(screen.getByLabelText('What are you looking for?'), 'core')
+    await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Add Dead bug' }))
+    expect(onAddSuggested).toHaveBeenCalledWith(bug)
+    unmount()
+    render(<LibraryView {...props({ types: [], suggest: async () => [bug] })} />)
+    expect(screen.queryByText('Find exercises with Gemini')).toBeNull()
   })
   it('write-how-to', async () => {
     const writeHowTo = vi.fn(async (): Promise<string> => 'Step one.')
