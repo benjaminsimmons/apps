@@ -1,5 +1,5 @@
 import { live } from '../shared/records.ts'
-import { dayLabel } from '../shared/dates.ts'
+import { dayLabel, dayOfWeek } from '../shared/dates.ts'
 import { WEEKDAYS, WEEKDAY_LABELS } from './types.ts'
 import { setText, setsText, targetText } from './format.ts'
 import { bestSet, history, trendPoints, trendSummary } from './progress.ts'
@@ -65,7 +65,7 @@ export function measuresOf(data: ExerciseData, exerciseId: string): Measure[] {
 }
 
 export function weekdayOf(date: DateString): Weekday {
-  return WEEKDAYS[(new Date(date + 'T00:00:00Z').getUTCDay() + 6) % 7]
+  return WEEKDAYS[(dayOfWeek(date) + 6) % 7]
 }
 
 export function todayItems(data: ExerciseData, today: DateString): TodayItem[] {
