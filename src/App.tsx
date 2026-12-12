@@ -160,7 +160,7 @@ export function App(): JSX.Element {
       {notice !== '' && (
         <div role="status" className="notice">
           <p>{notice}</p>
-          <button type="button" onClick={() => setNotice('')}>Dismiss</button>
+          <button type="button" onClick={() => { setNotice(''); document.getElementById('main')?.focus() }}>Dismiss</button>
         </div>
       )}
       {page}
