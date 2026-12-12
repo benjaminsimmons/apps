@@ -1,5 +1,6 @@
 import { useState, type JSX } from 'react'
-import { CHANGE_APP_LABELS, CHANGE_APPS, releaseDay, releasesFor, type ChangeApp, type Release } from '../shared/changelog.ts'
+import { CHANGE_FILTER_LABELS, CHANGE_FILTERS, LINE_NAMES, LINES, releasesFor, type ChangeFilter, type Release } from '../shared/changelog.ts'
+import { whenText } from '../shared/version.ts'
 
 export interface ChangeLogPageProps {
   /** True in the test version (`EDITION.test`). */
@@ -12,7 +13,7 @@ export const CHANGES_TEST_INTRO = 'What is new in each version, newest first, fo
 export const CHANGES_NONE = 'No changes listed for this app yet.'
 
 export function ChangeLogPage(props: ChangeLogPageProps): JSX.Element {
-  const [app, setApp] = useState<ChangeApp>('all')
+  const [app, setApp] = useState<ChangeFilter>('all')
   const shown = releasesFor(props.releases, props.test, app)
   return (
     <>
@@ -28,9 +29,9 @@ export function ChangeLogPage(props: ChangeLogPageProps): JSX.Element {
           </p>
           <div className="field">
             <label htmlFor="changes-app">Show changes for</label>
-            <select id="changes-app" value={app} onChange={(e) => setApp(e.target.value as ChangeApp)}>
-              {CHANGE_APPS.map((a) => (
-                <option key={a} value={a}>{CHANGE_APP_LABELS[a]}</option>
+            <select id="changes-app" value={app} onChange={(e) => setApp(e.target.value as ChangeFilter)}>
+              {CHANGE_FILTERS.map((a) => (
+                <option key={a} value={a}>{CHANGE_FILTER_LABELS[a]}</option>
               ))}
             </select>
           </div>
@@ -39,12 +40,12 @@ export function ChangeLogPage(props: ChangeLogPageProps): JSX.Element {
           <p className="empty">{CHANGES_NONE}</p>
         ) : (
           shown.map((r) => (
-            <section key={r.edition + '-' + r.version}>
-              <h2>{'Version ' + r.version + ', ' + releaseDay(r.date)}</h2>
-              {props.test && <p className="hint">{r.edition === 'test' ? 'Test version' : 'Main version'}</p>}
+            <section key={r.edition + '-' + r.build}>
+              <h2>{whenText(r.time) + ': ' + LINES.filter((l) => r.versions[l] !== undefined && r.changes.some((c) => c.app === l)).map((l) => LINE_NAMES[l] + ' ' + r.versions[l]).join(', ')}</h2>
+              <p className="hint">{(props.test ? (r.edition === 'test' ? 'Test version · ' : 'Main version · ') : '') + 'Build ' + r.build}</p>
               <ul>
                 {r.changes.map((c, i) => (
-                  <li key={i}>{(app === 'all' && c.app !== 'all' ? CHANGE_APP_LABELS[c.app] + ': ' : '') + c.text}</li>
+                  <li key={i}>{(app === 'all' && c.app !== 'platform' ? LINE_NAMES[c.app] + ': ' : '') + c.text}</li>
                 ))}
               </ul>
             </section>

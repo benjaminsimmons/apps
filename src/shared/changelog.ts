@@ -1,59 +1,127 @@
 import changelog from '../../changelog.json'
 
-export type ChangeApp = 'all' | 'planner' | 'trip' | 'menu' | 'exercise'
+/** A version line: one per app, and `platform` for the shared code every app uses. */
+export type Line = 'planner' | 'trip' | 'menu' | 'exercise' | 'platform'
 
-export const CHANGE_APPS: ChangeApp[] = ['all', 'planner', 'trip', 'menu', 'exercise']
+export const LINES: Line[] = ['planner', 'trip', 'menu', 'exercise', 'platform']
 
-export const CHANGE_APP_LABELS: Record<ChangeApp, string> = {
-  all: 'All apps', planner: 'Planner', trip: 'Trip planner', menu: 'Menu planner', exercise: 'Exercise planner',
+export const LINE_NAMES: Record<Line, string> = {
+  planner: 'Planner', trip: 'Trip planner', menu: 'Menu planner', exercise: 'Exercise planner', platform: 'Platform',
 }
 
-export interface Change { app: ChangeApp; text: string }
-export interface Release { edition: 'test' | 'main'; version: number; date: string; changes: Change[] }
+/** What the What changed page can show: everything, or one line. */
+export type ChangeFilter = 'all' | Line
 
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+export const CHANGE_FILTERS: ChangeFilter[] = ['all', ...LINES]
+
+export const CHANGE_FILTER_LABELS: Record<ChangeFilter, string> = {
+  all: 'All apps', planner: 'Planner', trip: 'Trip planner', menu: 'Menu planner', exercise: 'Exercise planner', platform: 'Platform (all apps)',
+}
+
+export interface Change { app: Line; text: string }
+export interface Release {
+  edition: 'test' | 'main'
+  build: number
+  /** When it was merged, an ISO time with its offset, for example `2026-12-13T09:00:01+10:00`. */
+  time: string
+  /** The new version of each line it changes, written major.minor.patch. */
+  versions: Partial<Record<Line, string>>
+  changes: Change[]
+}
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function isApp(value: unknown): value is ChangeApp {
-  return typeof value === 'string' && (CHANGE_APPS as string[]).includes(value)
+function isLine(value: unknown): value is Line {
+  return typeof value === 'string' && (LINES as string[]).includes(value)
+}
+
+function timeOf(release: Release): number {
+  return new Date(release.time).getTime()
+}
+
+/** The versions one step on from `version`: the next patch, minor and major. */
+export function nextVersions(version: string): string[] {
+  const [major, minor, patch] = version.split('.').map(Number)
+  return [major + '.' + minor + '.' + (patch + 1), major + '.' + (minor + 1) + '.0', major + 1 + '.0.0']
+}
+
+function checkOrder(releases: Release[]): void {
+  const latest: Partial<Record<Line, string>> = {}
+  const given: Record<string, boolean> = {}
+  const oldestFirst = releases.map((r, i) => ({ r, i })).sort((a, b) => timeOf(a.r) - timeOf(b.r))
+  for (const { r, i } of oldestFirst) {
+    for (const line of LINES) {
+      const version = r.versions[line]
+      if (version === undefined) continue
+      const before = latest[line]
+      const ok = before === undefined
+        ? version === '1.0.0'
+        : r.edition === 'test' ? nextVersions(before).includes(version) : given[line + ' ' + version] === true
+      if (!ok) throw new Error('Change log release ' + (i + 1) + ': ' + line + ' ' + version + ' is not the next version')
+      if (r.edition === 'test') given[line + ' ' + version] = true
+      latest[line] = version
+    }
+  }
 }
 
 /** Throws an `Error` naming the first thing wrong. */
 export function parseChangelog(value: unknown): Release[] {
   if (!isObject(value) || !Array.isArray(value.releases)) throw new Error('Change log: releases is missing')
-  return (value.releases as unknown[]).map((entry, i) => {
+  const releases = (value.releases as unknown[]).map((entry, i): Release => {
     const wrong = (what: string) => new Error('Change log release ' + (i + 1) + ': ' + what + ' is wrong')
     if (!isObject(entry)) throw wrong('the release')
     if (entry.edition !== 'test' && entry.edition !== 'main') throw wrong('edition')
-    if (typeof entry.version !== 'number' || !Number.isInteger(entry.version) || entry.version < 1) throw wrong('version')
-    if (typeof entry.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(entry.date)) throw wrong('date')
+    if (typeof entry.build !== 'number' || !Number.isInteger(entry.build) || entry.build < 1) throw wrong('build')
+    if (typeof entry.time !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(entry.time) || Number.isNaN(new Date(entry.time).getTime())) throw wrong('time')
+    if (!isObject(entry.versions) || Object.keys(entry.versions).length === 0) throw wrong('versions')
+    const versions: Partial<Record<Line, string>> = {}
+    for (const [line, version] of Object.entries(entry.versions)) {
+      if (!isLine(line) || typeof version !== 'string' || !/^\d+\.\d+\.\d+$/.test(version)) throw wrong('versions')
+      versions[line] = version
+    }
     if (!Array.isArray(entry.changes) || entry.changes.length === 0) throw wrong('changes')
-    const changes = (entry.changes as unknown[]).map((change) => {
-      if (!isObject(change) || !isApp(change.app)) throw wrong('app')
+    const changes = (entry.changes as unknown[]).map((change): Change => {
+      if (!isObject(change) || !isLine(change.app)) throw wrong('app')
       if (typeof change.text !== 'string' || change.text.trim() === '') throw wrong('text')
       return { app: change.app, text: change.text.trim() }
     })
-    return { edition: entry.edition, version: entry.version, date: entry.date, changes }
+    const changed = new Set(changes.map((c) => c.app))
+    if (changes.some((c) => versions[c.app] === undefined) || Object.keys(versions).some((line) => !changed.has(line as Line))) throw wrong('versions')
+    return { edition: entry.edition, build: entry.build, time: entry.time, versions, changes }
   })
+  checkOrder(releases)
+  return releases
 }
 
-export function releasesFor(releases: Release[], test: boolean, app: ChangeApp): Release[] {
+export function releasesFor(releases: Release[], test: boolean, filter: ChangeFilter): Release[] {
   return releases
     .filter((r) => r.edition === 'main' || test)
-    .map((r) => ({ ...r, changes: app === 'all' ? r.changes : r.changes.filter((c) => c.app === app || c.app === 'all') }))
+    .map((r) => ({ ...r, changes: filter === 'all' ? r.changes : r.changes.filter((c) => c.app === filter || c.app === 'platform') }))
     .filter((r) => r.changes.length > 0)
-    .sort((a, b) => (a.date === b.date ? b.version - a.version : a.date < b.date ? 1 : -1))
+    .sort((a, b) => timeOf(b) - timeOf(a))
 }
 
-/** `2026-12-13` → `Sun 13 Dec 2026`. */
-export function releaseDay(date: string): string {
-  const [year, month, day] = date.split('-').map(Number)
-  const when = new Date(year, month - 1, day)
-  return DAYS[when.getDay()] + ' ' + when.getDate() + ' ' + MONTHS[when.getMonth()] + ' ' + when.getFullYear()
+/** The newest version of each line among the releases this site shows. */
+export function currentVersions(releases: Release[], test: boolean): Partial<Record<Line, string>> {
+  const current: Partial<Record<Line, string>> = {}
+  for (const r of releasesFor(releases, test, 'all')) {
+    for (const line of LINES) {
+      const version = r.versions[line]
+      if (current[line] === undefined && version !== undefined) current[line] = version
+    }
+  }
+  return current
+}
+
+/** What the foot of a page names, for example `['Menu planner 1.1.0', 'Platform 1.5.0']`. */
+export function versionParts(versions: Partial<Record<Line, string>>, app: string): string[] {
+  const parts: string[] = []
+  const line = LINES.find((l) => l === app && l !== 'platform')
+  if (line !== undefined && versions[line] !== undefined) parts.push(LINE_NAMES[line] + ' ' + versions[line])
+  if (versions.platform !== undefined) parts.push('Platform ' + versions.platform)
+  return parts
 }
 
 export const RELEASES: Release[] = parseChangelog(changelog)

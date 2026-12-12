@@ -1,90 +1,94 @@
 {
-  "about": "What changed in each release, newest first, shown on the What changed page (#/changes). Every release to the test version or the main version adds one entry here, in plain words. version is the number on the version line once the release is live; app is planner, trip, menu, exercise, or all for every app and the app list.",
+  "about": "What changed in each release, newest first, shown on the What changed page (#/changes). Every release to the test version or the main version adds one entry, in plain words. versions gives the new version of each line the release changes (planner, trip, menu, exercise, or platform for the shared code every app uses): a test release raises each one by one step (patch for fixes, minor for something new, major when saved data must be converted); a main release carries across numbers already given on the test site. Every line in changes has a version, and every version has a change. build is the number on the version line once the release is live; time is when it was merged.",
   "releases": [
-    { "edition": "test", "version": 525, "date": "2026-12-13", "changes": [
-        { "app": "exercise", "text": "Find exercises with Gemini: describe what you want, such as a gentler alternative to sit-ups, and get up to five exercises in your own types, each with why it fits and how to do it, to check and add. Needs your own Gemini key." }
-      ]
-    },
-    { "edition": "test", "version": 507, "date": "2026-12-13", "changes": [
-        { "app": "all", "text": "A new What changed page lists what is new in each version, newest first. Pick one app or see them all. Find it at the foot of every page and on the app list." }
+    {
+      "edition": "test", "build": 532, "time": "2026-12-13T09:41:04+10:00",
+      "versions": {"platform": "1.5.0"},
+      "changes": [
+        { "app": "platform", "text": "Each app now has its own version number, such as Menu planner 1.1.0, and the shared parts of every app have one too (Platform). They show at the foot of every page with the build number. The What changed page shows the time of each release and the versions it brought, and can show only the Platform changes." }
       ]
     },
     {
-      "edition": "test",
-      "version": 493,
-      "date": "2026-12-13",
+      "edition": "test", "build": 525, "time": "2026-12-13T09:00:01+10:00",
+      "versions": {"exercise": "1.2.0"},
       "changes": [
-        { "app": "all", "text": "The side menu closes when you change page, including with Back. Escape, or tapping outside it, closes it and puts you back on the menu button." },
-        { "app": "all", "text": "On a phone, Tab stays inside the open menu instead of reaching the page behind it, and the menu slides away when it closes." },
+        { "app": "exercise", "text": "Find exercises with Gemini: describe what you want, such as a gentler alternative to sit-ups, and get up to five exercises in your own types, each with why it fits and how to do it, to check and add. Needs your own Gemini key." }
+      ]
+    },
+    {
+      "edition": "test", "build": 507, "time": "2026-12-13T08:41:06+10:00",
+      "versions": {"platform": "1.4.0"},
+      "changes": [
+        { "app": "platform", "text": "A new What changed page lists what is new in each version, newest first. Pick one app or see them all. Find it at the foot of every page and on the app list." }
+      ]
+    },
+    {
+      "edition": "test", "build": 493, "time": "2026-12-13T07:20:24+10:00",
+      "versions": {"planner": "1.0.1", "platform": "1.3.1"},
+      "changes": [
+        { "app": "platform", "text": "The side menu closes when you change page, including with Back. Escape, or tapping outside it, closes it and puts you back on the menu button." },
+        { "app": "platform", "text": "On a phone, Tab stays inside the open menu instead of reaching the page behind it, and the menu slides away when it closes." },
         { "app": "planner", "text": "Task details: the heading lines up with the page heading, and Close and Delete task no longer wrap onto their own lines." },
         { "app": "planner", "text": "Settings: the buttons have even gaps, and the Planning extras tick box is one easy-to-tap row." },
         { "app": "planner", "text": "The search box clears when you leave search with Back." }
       ]
     },
     {
-      "edition": "test",
-      "version": 466,
-      "date": "2026-12-13",
+      "edition": "test", "build": 466, "time": "2026-12-13T04:50:41+10:00",
+      "versions": {"menu": "1.1.0"},
       "changes": [
         { "app": "menu", "text": "Suggest meals with Gemini: describe what you fancy and get meals with their ingredients, shop and aisle, to check and add to your meal list. Needs your own Gemini key." }
       ]
     },
     {
-      "edition": "test",
-      "version": 457,
-      "date": "2026-12-12",
+      "edition": "test", "build": 457, "time": "2026-12-12T21:34:05+10:00",
+      "versions": {"platform": "1.3.0"},
       "changes": [
-        { "app": "all", "text": "The foot of every page shows the version number and when it was deployed." }
+        { "app": "platform", "text": "The foot of every page shows the version number and when it was deployed." }
       ]
     },
     {
-      "edition": "test",
-      "version": 449,
-      "date": "2026-12-12",
+      "edition": "test", "build": 449, "time": "2026-12-12T20:53:59+10:00",
+      "versions": {"exercise": "1.1.0"},
       "changes": [
         { "app": "exercise", "text": "Each exercise has a few lines on how to do it. With your own Gemini key, Write with Gemini drafts them for you to check." }
       ]
     },
     {
-      "edition": "test",
-      "version": 432,
-      "date": "2026-12-12",
+      "edition": "test", "build": 432, "time": "2026-12-12T20:34:32+10:00",
+      "versions": {"platform": "1.2.0"},
       "changes": [
-        { "app": "all", "text": "Your Gemini key is kept in your own Google Drive too, so your other devices have it." }
+        { "app": "platform", "text": "Your Gemini key is kept in your own Google Drive too, so your other devices have it." }
       ]
     },
     {
-      "edition": "test",
-      "version": 421,
-      "date": "2026-12-12",
+      "edition": "test", "build": 421, "time": "2026-12-12T19:08:38+10:00",
+      "versions": {"exercise": "1.0.0"},
       "changes": [
         { "app": "exercise", "text": "New app: plan your week from an exercise library, log what you did, and see your progress. Gemini can draft a plan if you add your own key." }
       ]
     },
     {
-      "edition": "test",
-      "version": 322,
-      "date": "2026-12-12",
+      "edition": "test", "build": 322, "time": "2026-12-12T14:17:45+10:00",
+      "versions": {"menu": "1.0.0"},
       "changes": [
         { "app": "menu", "text": "New app: keep a meal list, plan the week's meals, and get a shopping list by shop and aisle." }
       ]
     },
     {
-      "edition": "test",
-      "version": 262,
-      "date": "2026-12-12",
+      "edition": "test", "build": 262, "time": "2026-12-12T09:09:04+10:00",
+      "versions": {"platform": "1.1.0"},
       "changes": [
-        { "app": "all", "text": "Sign in with Google Drive to keep your data in your own Drive." }
+        { "app": "platform", "text": "Sign in with Google Drive to keep your data in your own Drive." }
       ]
     },
     {
-      "edition": "main",
-      "version": 248,
-      "date": "2026-12-11",
+      "edition": "main", "build": 248, "time": "2026-12-11T17:24:45+10:00",
+      "versions": {"planner": "1.0.0", "trip": "1.0.0", "platform": "1.0.0"},
       "changes": [
         { "app": "planner", "text": "A slim top bar, a side menu, task details beside the list, and light and dark modes that follow your device." },
         { "app": "trip", "text": "New app: plan a trip day by day and keep its bookings together." },
-        { "app": "all", "text": "A test version at /apps/test/ shows what is coming next, with its saved data kept apart." }
+        { "app": "platform", "text": "A test version at /apps/test/ shows what is coming next, with its saved data kept apart." }
       ]
     }
   ]

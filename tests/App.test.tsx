@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { RELEASES, currentVersions, versionParts } from '../src/shared/changelog.ts'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -353,11 +354,14 @@ describe('App', () => {
       const { container } = render(<App />)
       await goTo('#/exercise')
       const line = container.querySelector('p.app-version')
-      expect(line?.textContent).toBe('Version 412 (abc1234), deployed Sat 12 Dec 2026 at 8:40 pm · What changed')
+      const expected = versionParts(currentVersions(RELEASES, false), 'exercise').join(' · ')
+      expect(expected).toMatch(/Platform \d+\.\d+\.\d+$/)
+      expect(line?.textContent).toBe(expected + ' · build 412 (abc1234), deployed Sat 12 Dec 2026 at 8:40 pm · What changed')
       expect(line?.querySelector('a')?.getAttribute('href')).toBe('#/changes')
       expect(container.lastElementChild).toBe(line)
       await goTo('#/')
       expect(container.lastElementChild?.className).toBe('app-version')
+      expect(container.lastElementChild?.textContent).toBe('Platform ' + currentVersions(RELEASES, false).platform + ' · build 412 (abc1234), deployed Sat 12 Dec 2026 at 8:40 pm · What changed')
     } finally {
       vi.unstubAllEnvs()
     }
