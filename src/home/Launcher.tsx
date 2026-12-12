@@ -22,6 +22,11 @@ export const APPS: AppInfo[] = [
     description: 'Your meals and what each one needs, a shopping list sorted by shop and aisle, and a week put in order so food is eaten before its best-before date.',
     href: '#/menu',
   },
+  {
+    name: 'Exercise planner',
+    description: 'A library of exercises, weekly plans built from them, the sets you do each day, and your progress over time. Starts with a gentle bodyweight plan.',
+    href: '#/exercise',
+  },
 ]
 
 export function Launcher(): JSX.Element {
