@@ -1,4 +1,4 @@
-import { isValidDate } from '../planner/dates.ts'
+import { isValidDate } from '../shared/dates.ts'
 import type { SpokenDate } from './phrase.ts'
 import type { DateString } from './types.ts'
 
@@ -43,7 +43,7 @@ export function parseDatesReply(reply: string): SpokenDate[] | null {
       continue
     }
     
-    if (!('item' in entry) || typeof entry.item !== 'string') {
+    if (!('item' in entry) || typeof entry.item !== 'string' || entry.item.trim() === '') {
       continue
     }
     
@@ -52,17 +52,11 @@ export function parseDatesReply(reply: string): SpokenDate[] | null {
     }
     
     const item = entry.item.trim().toLowerCase()
-    if (item === '') {
-      continue
-    }
-    
     const date = entry.date
     
-    if (!isValidDate(date)) {
-      continue
+    if (isValidDate(date)) {
+      result.push({ item, date })
     }
-    
-    result.push({ item, date })
   }
   
   return result.length > 0 ? result : null
