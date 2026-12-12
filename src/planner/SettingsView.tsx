@@ -58,7 +58,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       {props.extras && props.children}
       
       <h2>AI helper (optional)</h2>
-      <p>Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. The key stays in this browser and is sent only to Google.</p>
+      <p>Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive, so your other devices have it too. It is sent only to Google.</p>
       
       <form onSubmit={handleSubmit}>
         <label htmlFor="gemini-key">Your Gemini key</label>
