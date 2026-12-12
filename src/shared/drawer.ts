@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { routeHash, type Route } from './router.ts'
 
+/** From this width the menu is always shown on the left (Tailwind's `md`). */
+export const WIDE = '(min-width: 48rem)'
+
 export interface Drawer {
   open: boolean
   /** The menu button: opens the menu, or closes it when open. */
@@ -33,5 +36,14 @@ export function useDrawer(route: Route, controls: string): Drawer {
     return () => document.removeEventListener('keydown', onKey)
   }, [open, dismiss])
 
-  return { open, toggle: () => setOpen(!open), close: () => setOpen(false), dismiss }
+  useEffect(() => {
+    if (!open || typeof window.matchMedia !== 'function') return
+    const wide = window.matchMedia(WIDE)
+    const onChange = (event: MediaQueryListEvent) => { if (event.matches) setOpen(false) }
+    wide.addEventListener('change', onChange)
+    return () => wide.removeEventListener('change', onChange)
+  }, [open])
+
+  const isWide = () => typeof window.matchMedia === 'function' && window.matchMedia(WIDE).matches
+  return { open, toggle: () => setOpen(!open && !isWide()), close: () => setOpen(false), dismiss }
 }
