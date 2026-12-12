@@ -1,6 +1,6 @@
 import type { DateString, Ingredient, Meal, MenuData } from './types.ts'
 import { AISLE_LABELS } from './types.ts'
-import { live } from '../shared/records.ts'
+import { byName, live } from '../shared/records.ts'
 import { addDays, dayLabel } from '../shared/dates.ts'
 import { ingredientKey } from './match.ts'
 import { mealUseBy } from './order.ts'
@@ -26,7 +26,7 @@ export interface WeekItem {
 }
 
 export function liveMeals(data: MenuData): Meal[] {
-  return live(data.meals).slice().sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+  return live(data.meals).slice().sort(byName)
 }
 
 export function planDays(data: MenuData): PlanDay[] {
