@@ -113,7 +113,9 @@ def main():
         rebuild = (ROOT / target).exists()
         own = [l for l in out.splitlines() if any(l.startswith(t) for t in tests)
                and "Cannot find module" not in l and target not in l
-               and not (rebuild and re.search(r"TS(2305|2345|2322|2339|2353|2554)", l))]
+               and not (rebuild and re.search(r"TS(2305|2345|2322|2339|2353|2554)", l))
+               # Before the file exists, values from it have no type, so callbacks over them read as implicit any.
+               and not (not rebuild and re.search(r"TS70(06|31)", l))]
         if own:
             print("The card's tests have type errors of their own; fix them before running the model:")
             print("\n".join(own))
