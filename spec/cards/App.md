@@ -2,7 +2,7 @@
 
 **File:** `src/App.tsx`
 **Tests:** `tests/App.test.tsx`
-**Depends on:** `src/shared/edition.ts`, `src/shared/router.ts`, `src/shared/storage.ts`, `src/shared/folderStore.ts`, `src/shared/driveStore.ts`, `src/shared/googleAuth.ts`, `src/shared/driveSignIn.ts`, `src/planner/PlannerApp.tsx`, `src/trip/TripApp.tsx`, `src/menu/MenuApp.tsx`, `src/home/Launcher.tsx`, `src/home/PrivacyPage.tsx`
+**Depends on:** `src/shared/edition.ts`, `src/shared/router.ts`, `src/shared/storage.ts`, `src/shared/folderStore.ts`, `src/shared/driveStore.ts`, `src/shared/googleAuth.ts`, `src/shared/driveSignIn.ts`, `src/planner/PlannerApp.tsx`, `src/trip/TripApp.tsx`, `src/menu/MenuApp.tsx`, `src/exercise/ExerciseApp.tsx`, `src/home/Launcher.tsx`, `src/home/PrivacyPage.tsx`
 
 ## Purpose
 The shell for every app: reads the web address after `#`, shows the home page, an app, or the privacy page,
@@ -29,13 +29,14 @@ export function App(): JSX.Element
 
 ## Rules
 - **route**: the address is read with `useSyncExternalStore`, using a module-level `subscribe` function that listens for `hashchange` on `window`, and `() => window.location.hash`; the route is `parseHash(hash)`.
-- **pages**: route app `planner` shows `PlannerApp`; `trip` shows `TripApp`; `menu` shows `MenuApp`; `privacy` shows `PrivacyPage`; anything else shows `Launcher`.
+- **pages**: route app `planner` shows `PlannerApp`; `trip` shows `TripApp`; `menu` shows `MenuApp`; `exercise` shows `ExerciseApp`; `privacy` shows `PrivacyPage`; anything else shows `Launcher`.
 - **trip-props**: `TripApp` gets the same `store`, `route`, `canUseFolder`, `onUseBrowser`, `onUseFolder`, `onUseDrive`, `geminiKey`, `onGeminiKey`, `go` and `fetchFn` as `PlannerApp`. Each app keeps its own file in the chosen storage (`planner.json`, `trip.json`), so they share the storage choice and the Gemini key but never each other's data.
 - **menu-props**: `MenuApp` gets the same `store`, `route`, `canUseFolder`, `onUseBrowser`, `onUseFolder`, `onUseDrive`, `geminiKey`, `onGeminiKey`, `go` and `fetchFn` as `TripApp`, and nothing else (it makes its own listener). It keeps its own file, `menu.json`, in the chosen storage, so it shares the storage choice and the Gemini key with the other apps but never their data.
-- **title**: an effect sets `document.title` to `Planner` for the Planner, `Trip planner` for the Trip planner, `Menu planner` for the Menu planner, `Privacy` for the privacy page, and `Apps` otherwise. In the test version (`EDITION.test`) the title starts with `EDITION.label + ' - '`, for example `Test version - Planner`.
+- **exercise-props**: `ExerciseApp` gets the same `store`, `route`, `canUseFolder`, `onUseBrowser`, `onUseFolder`, `onUseDrive`, `geminiKey`, `onGeminiKey`, `go` and `fetchFn` as `MenuApp`, and nothing else. It keeps its own file, `exercise.json`, in the chosen storage, so it shares the storage choice and the Gemini key with the other apps but never their data.
+- **title**: an effect sets `document.title` to `Planner` for the Planner, `Trip planner` for the Trip planner, `Menu planner` for the Menu planner, `Exercise planner` for the Exercise planner, `Privacy` for the privacy page, and `Apps` otherwise. In the test version (`EDITION.test`) the title starts with `EDITION.label + ' - '`, for example `Test version - Planner`.
 - **store**: the store starts as `driveFor()` when `window.localStorage.getItem(EDITION.prefix + STORAGE_ITEM)` is `'drive'`, otherwise as `browserStore(window.localStorage, EDITION.prefix)`. `onUseBrowser` and `onUseFolder` (once a folder is picked) remove that item and clear the reconnect notice. `onUseBrowser` sets a new `browserStore(window.localStorage, EDITION.prefix)`. `onUseFolder` calls `showDirectoryPicker({ mode: 'readwrite' })` on `window` (typed as `window as unknown as { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }`) and, when it resolves, sets `folderStore(handle)`; a cancelled pick changes nothing. `canUseFolder` is `canPickFolder(window)`.
 - **drive**: `onUseDrive` clears the notice and calls `nav.to(signInUrl(GOOGLE_CLIENT_ID, window.location.origin + window.location.pathname, DRIVE_SCOPE, state))`, where `state` is `window.location.hash`, or `'#/'` when that is `''`. The whole page goes to Google; no pop-up is used.
-- **drive-shown**: `PlannerApp`, `TripApp` and `MenuApp` get `onUseDrive`, so each Settings page shows `Use Google Drive`.
+- **drive-shown**: `PlannerApp`, `TripApp`, `MenuApp` and `ExerciseApp` get `onUseDrive`, so each Settings page shows `Use Google Drive`.
 - **sign-in-reply**: the first hook in `App` is `useState(takeSignInReply)`, before the address is read. `takeSignInReply` (module level) calls `readSignInReply(window.location.hash, Date.now())`. When it is `'signed-in'` it calls `saveSignIn(window.localStorage, EDITION.prefix, token, expiresAt)` and sets `EDITION.prefix + STORAGE_ITEM` to `'drive'`. For any reply it then calls `window.history.replaceState(null, '', window.location.pathname + window.location.search + reply.state)`, so the address goes back to the page the user was on and the token never stays in the address. It returns the reply, or null.
 - **sign-in-failed**: after a `'failed'` reply the notice starts as `DRIVE_SIGN_IN_FAILED`, and the storage choice is unchanged.
 - **drive-store**: `driveFor()` is `namedStore(driveStore(fetchFn, getToken), EDITION.test ? 'test-' : '')`, so the test version keeps its own files in Drive (`test-trip.json`) apart from the main version's (`trip.json`).
@@ -57,6 +58,7 @@ export function App(): JSX.Element
   `import { PlannerApp } from './planner/PlannerApp.tsx'`,
   `import { TripApp } from './trip/TripApp.tsx'`,
   `import { MenuApp } from './menu/MenuApp.tsx'`,
+  `import { ExerciseApp } from './exercise/ExerciseApp.tsx'`,
   `import { Launcher } from './home/Launcher.tsx'`,
   `import { PrivacyPage } from './home/PrivacyPage.tsx'`.
   The one window shape is exactly `interface PickerWindow { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }`.
@@ -126,7 +128,7 @@ export function App(): JSX.Element {
   const leaveDrive = () => { window.localStorage.removeItem(EDITION.prefix + STORAGE_ITEM); setReconnect(false) }
 
   useEffect(() => {
-    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'privacy' ? 'Privacy' : 'Apps'
+    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'privacy' ? 'Privacy' : 'Apps'
     document.title = EDITION.test ? EDITION.label + ' - ' + name : name
   }, [route.app])
 
@@ -149,6 +151,7 @@ export function App(): JSX.Element {
   if (route.app === 'planner') page = <PlannerApp store={store} route={route} ... />
   else if (route.app === 'trip') page = <TripApp store={store} route={route} ... />
   else if (route.app === 'menu') page = <MenuApp store={store} route={route} ... />
+  else if (route.app === 'exercise') page = <ExerciseApp store={store} route={route} ... />
   else if (route.app === 'privacy') page = <PrivacyPage />
   else page = <Launcher />
   return (

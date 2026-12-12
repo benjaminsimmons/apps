@@ -1,7 +1,16 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { ExerciseError, MEASURES, MEASURE_LABELS, MEASURE_UNITS, WEEKDAYS, WEEKDAY_LABELS, emptyExerciseData } from '../src/exercise/types.ts'
 
 describe('exercise types', () => {
+  it('imports', () => {
+    const source = readFileSync(fileURLToPath(new URL('../src/exercise/types.ts', import.meta.url)), 'utf8')
+    const imports = source.split('\n').filter((line) => line.startsWith('import '))
+    expect(imports).toEqual(["import type { Rec } from '../shared/records.ts'", "import type { DateString } from '../shared/dates.ts'"])
+    expect(source).toContain('export type { DateString }')
+    expect(source).not.toMatch(/type DateString\s*=/)
+  })
   it('empty', () => {
     const a = emptyExerciseData()
     expect(a).toEqual({ version: 1, types: [], exercises: [], plans: [], logs: [] })

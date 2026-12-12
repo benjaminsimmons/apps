@@ -29,4 +29,4 @@ export function setsText(sets: Amounts[], measures: Measure[]): string
 - **sets**: `setsText(sets, measures)` is the `setText` of each set, leaving out any that are `''`, joined with `' / '`. Example: `setsText([{ reps: 10 }, { reps: 9 }], ['reps'])` gives `'10 reps / 9 reps'`.
 
 ## Out of scope
-Dates (`dayLabel` from `src/trip/views.ts` writes those), rounding.
+Dates (`dayLabel` from `src/shared/dates.ts` writes those), rounding.

@@ -13,7 +13,7 @@ describe('exercise views', () => {
   it('imports', () => {
     const source = readFileSync(fileURLToPath(new URL('../src/exercise/views.ts', import.meta.url)), 'utf8')
     const froms = [...source.matchAll(/ from '([^']+)'/g)].map((m) => m[1])
-    expect([...new Set(froms)].sort()).toEqual(['../shared/records.ts', '../trip/views.ts', './format.ts', './progress.ts', './types.ts'])
+    expect([...new Set(froms)].sort()).toEqual(['../shared/dates.ts', '../shared/records.ts', './format.ts', './progress.ts', './types.ts'])
   })
   it('lists', () => {
     const d: ExerciseData = { ...sampleData(), exercises: [...sampleData().exercises, sampleExercise('gone', 'Arm circles', 'reps', { deleted: true }), sampleExercise('b', 'bench dip', 'reps')] }

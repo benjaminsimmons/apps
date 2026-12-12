@@ -9,7 +9,7 @@ describe('exercise progress', () => {
   it('imports', () => {
     const source = readFileSync(fileURLToPath(new URL('../src/exercise/progress.ts', import.meta.url)), 'utf8')
     const froms = [...source.matchAll(/ from '([^']+)'/g)].map((m) => m[1])
-    expect([...new Set(froms)].sort()).toEqual(['../shared/records.ts', '../trip/views.ts', './format.ts', './types.ts'])
+    expect([...new Set(froms)].sort()).toEqual(['../shared/dates.ts', '../shared/records.ts', './format.ts', './types.ts'])
   })
   it('best', () => {
     expect(bestSet([{ reps: 10, kilograms: 5 }, { reps: 10, kilograms: 7 }, { reps: 8, kilograms: 9 }], ['reps', 'kilograms'])).toEqual({ reps: 10, kilograms: 7 })

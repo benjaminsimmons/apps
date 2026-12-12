@@ -2,7 +2,7 @@
 
 **File:** `src/exercise/views.ts`
 **Tests:** `tests/exercise-views.test.ts`
-**Depends on:** `src/shared/records.ts`, `src/trip/views.ts`, `src/exercise/types.ts`, `src/exercise/format.ts`, `src/exercise/progress.ts`
+**Depends on:** `src/shared/records.ts`, `src/shared/dates.ts`, `src/exercise/types.ts`, `src/exercise/format.ts`, `src/exercise/progress.ts`
 
 ## Purpose
 What the screens show, worked out from the data: the lists in order, today's exercises with what is already
@@ -70,7 +70,7 @@ export function itemText(data: ExerciseData, input: Pick<PlanItem, 'exerciseId' 
 - **imports**: the file has exactly these value import lines, plus the two `import type` lines of the Interface (trimmed to the types the file uses):
   ```ts
   import { live } from '../shared/records.ts'
-  import { dayLabel } from '../trip/views.ts'
+  import { dayLabel } from '../shared/dates.ts'
   import { WEEKDAYS, WEEKDAY_LABELS } from './types.ts'
   import { setText, setsText, targetText } from './format.ts'
   import { bestSet, history, trendPoints, trendSummary } from './progress.ts'

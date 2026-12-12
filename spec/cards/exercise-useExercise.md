@@ -2,19 +2,20 @@
 
 **File:** `src/exercise/useExercise.ts`
 **Tests:** `tests/exercise-useExercise.test.ts`
-**Depends on:** `src/shared/storage.ts`, `src/planner/dates.ts`, `src/exercise/types.ts`, `src/exercise/transfer.ts`, `src/exercise/persist.ts`
+**Depends on:** `src/shared/storage.ts`, `src/shared/dates.ts`, `src/shared/TopBar.tsx`, `src/exercise/types.ts`, `src/exercise/transfer.ts`, `src/exercise/persist.ts`
 
 ## Purpose
 The React hook that holds the Exercise planner's data: loads it from the chosen storage, applies each change, and
 saves it. Every change goes through one function, `run`, so messages and saving work the same everywhere.
-It works exactly like the Trip planner's `useTrips` and the Menu planner's `useMenu`.
+It works exactly like the Trip planner's `useTrips` and the Menu planner's `useMenu`. The save state's type, `SaveState`,
+is the shared one in `src/shared/TopBar.tsx`, so the top bar and this hook agree on it.
 
 ## Interface
 ```ts
 import type { TextStore } from '../shared/storage.ts'
+import type { SaveState } from '../shared/TopBar.tsx'
 import type { DateString, ExerciseData } from './types.ts'
 
-export type SaveState = 'saved' | 'saving' | 'failed'
 export type Change = (data: ExerciseData, now: Date) => ExerciseData
 
 export interface ExerciseApi {
@@ -38,7 +39,8 @@ export function useExercise(store: TextStore, clock?: () => Date): ExerciseApi
 - **starts-empty**: before loading finishes, `data` is `emptyExerciseData()` and `loaded` is false.
 - **loads**: it calls `loadData(store)`; when that resolves, `data` is the loaded data and `loaded` is true.
 - **load-failed**: when loading rejects, `loaded` becomes true, `message` is `LOAD_FAILED`, and `data` stays empty.
-- **today**: `today` is `todayString(clock())` from `src/planner/dates.ts`.
+- **today**: `today` is `todayString(clock())` from `src/shared/dates.ts`.
+- **save-state-type**: `SaveState` is imported from `src/shared/TopBar.tsx`, exactly as in the Shape; this file never declares or exports its own.
 - **run-ok**: `run(change)` calls `change(current data, clock())`, makes the result the new `data`, clears `message`, sets `saveState` to `'saving'`, saves, returns true, and sets `saveState` to `'saved'` when saving resolves or `'failed'` when it rejects.
 - **run-error**: when `change` throws a `ExerciseError`, `run` returns false, `message` becomes the error's message and `data` is unchanged. Other errors are thrown again. Check with `e instanceof ExerciseError` only.
 - **save-order**: saves run one at a time, in order, each writing the newest data when it starts, exactly as in the Shape.
@@ -51,7 +53,8 @@ export function useExercise(store: TextStore, clock?: () => Date): ExerciseApi
 ```ts
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TextStore } from '../shared/storage.ts'
-import { todayString } from '../planner/dates.ts'
+import type { SaveState } from '../shared/TopBar.tsx'
+import { todayString } from '../shared/dates.ts'
 import { ExerciseError, emptyExerciseData } from './types.ts'
 import type { DateString, ExerciseData } from './types.ts'
 import { mergeData } from './transfer.ts'

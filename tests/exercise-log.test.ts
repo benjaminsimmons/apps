@@ -21,7 +21,7 @@ describe('exercise log', () => {
   it('imports', () => {
     const source = readFileSync(fileURLToPath(new URL('../src/exercise/log.ts', import.meta.url)), 'utf8')
     const froms = [...source.matchAll(/ from '([^']+)'/g)].map((m) => m[1])
-    expect([...new Set(froms)].sort()).toEqual(['../planner/dates.ts', '../shared/records.ts', './library.ts', './types.ts'])
+    expect([...new Set(froms)].sort()).toEqual(['../shared/dates.ts', '../shared/records.ts', './library.ts', './types.ts'])
   })
   it('check-date', () => {
     const d = sampleData()

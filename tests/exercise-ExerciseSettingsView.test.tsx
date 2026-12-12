@@ -19,7 +19,7 @@ describe('ExerciseSettingsView', () => {
     const { container, rerender } = render(<ExerciseSettingsView {...p} />)
     expect(screen.getByRole('heading', { level: 2, name: 'Where your exercise plans are saved' })).toBeTruthy()
     expect(container.querySelector('strong')?.textContent).toBe('This browser')
-    expect(screen.getByText(/^This browser keeps your plans and logged sets on this device only\./)).toBeTruthy()
+    expect(screen.getByText('This browser keeps exercise plans on this device only. A folder on this computer can be inside OneDrive, Dropbox or Google Drive for desktop, so your exercise plans sync to your other computers.')).toBeTruthy()
     expect(container.querySelectorAll('div.choices > button')).toHaveLength(3)
     await userEvent.click(screen.getByRole('button', { name: 'Keep in this browser' }))
     await userEvent.click(screen.getByRole('button', { name: 'Use a folder on this computer' }))

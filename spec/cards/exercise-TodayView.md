@@ -2,7 +2,7 @@
 
 **File:** `src/exercise/TodayView.tsx`
 **Tests:** `tests/exercise-TodayView.test.tsx`
-**Depends on:** `src/trip/views.ts`, `src/exercise/types.ts`, `src/exercise/views.ts`, `src/exercise/log.ts`, `src/exercise/LogForm.tsx`
+**Depends on:** `src/shared/dates.ts`, `src/exercise/types.ts`, `src/exercise/views.ts`, `src/exercise/log.ts`, `src/exercise/LogForm.tsx`
 
 ## Purpose
 The Exercise planner's home page: today's exercises from every plan in use, each with its target and what is
@@ -40,7 +40,7 @@ export function TodayView(props: TodayViewProps): JSX.Element
 ## Shape
 ```tsx
 import { useState, type JSX } from 'react'
-import { dayLabel } from '../trip/views.ts'
+import { dayLabel } from '../shared/dates.ts'
 import type { DateString } from './types.ts'
 import type { TodayItem } from './views.ts'
 import type { LogInput } from './log.ts'

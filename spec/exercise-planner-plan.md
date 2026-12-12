@@ -5,6 +5,10 @@ the replacement text for the shared cards and tests it touches, and the decision
 left a choice open. Every replacement below is written against the versions on branch `menu-planner`, so it
 applies once the Menu planner is merged.
 
+**Applied on branch `exercise-planner`:** the queue lines, and the changes to `App.md`, `home-Launcher.md`,
+`styles.md`, `DESIGN.md` and their tests, merged into the versions that now hold the shared parts. The exercise
+cards were then rewritten to use `src/shared` (dates, `TopBar`, `SettingsView`, `persist`, `SaveState`).
+
 ## Lines to add to `spec/queue.txt`
 
 Insert these 37 lines straight after `menu-MenuApp.md` and before `home-Launcher.md`. The existing lines after

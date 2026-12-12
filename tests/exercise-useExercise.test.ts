@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { TextStore } from '../src/shared/storage.ts'
@@ -46,6 +47,13 @@ describe('useExercise', () => {
   it('today', () => {
     const { result } = renderHook(() => useExercise(memStore(null), clock))
     expect(result.current.today).toBe('2027-01-03')
+  })
+  it('save-state-type', () => {
+    // Read from the project folder: under jsdom, import.meta.url is not a file address.
+    const source = readFileSync('src/exercise/useExercise.ts', 'utf8')
+    expect(source).toContain("import type { SaveState } from '../shared/TopBar.tsx'")
+    expect(source).toContain("import { todayString } from '../shared/dates.ts'")
+    expect(source).not.toMatch(/type SaveState\s*=/)
   })
   it('run-ok', async () => {
     const s = memStore(null)

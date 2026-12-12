@@ -2,7 +2,7 @@
 
 **File:** `src/exercise/progress.ts`
 **Tests:** `tests/exercise-progress.test.ts`
-**Depends on:** `src/shared/records.ts`, `src/trip/views.ts`, `src/exercise/types.ts`, `src/exercise/format.ts`
+**Depends on:** `src/shared/records.ts`, `src/shared/dates.ts`, `src/exercise/types.ts`, `src/exercise/format.ts`
 
 ## Purpose
 Progress over time for one exercise: its best set on each day it was logged, the points of a simple trend line
@@ -37,7 +37,7 @@ export function trendSummary(points: HistoryPoint[], measures: Measure[]): strin
 - **imports**: the file has exactly these value import lines, plus one `import type { … } from './types.ts'` line naming only the types the file uses:
   ```ts
   import { live } from '../shared/records.ts'
-  import { dayLabel } from '../trip/views.ts'
+  import { dayLabel } from '../shared/dates.ts'
   import { amountText } from './format.ts'
   ```
 - **best**: `bestSet(sets, measures)` is null when `sets` or `measures` is empty. Otherwise it is the set with the highest number for `measures[0]` (a missing number counts as 0); on a tie, the one with the higher number for `measures[1]` (missing counts as 0); on a further tie, the earliest. Example: `bestSet([{ reps: 10, kilograms: 5 }, { reps: 10, kilograms: 7 }, { reps: 8, kilograms: 9 }], ['reps', 'kilograms'])` gives `{ reps: 10, kilograms: 7 }`.

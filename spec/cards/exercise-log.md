@@ -2,7 +2,7 @@
 
 **File:** `src/exercise/log.ts`
 **Tests:** `tests/exercise-log.test.ts`
-**Depends on:** `src/shared/records.ts`, `src/planner/dates.ts`, `src/exercise/types.ts`, `src/exercise/library.ts`
+**Depends on:** `src/shared/records.ts`, `src/shared/dates.ts`, `src/exercise/types.ts`, `src/exercise/library.ts`
 
 ## Purpose
 Logging what was done: the sets of one exercise on one day, each set with the numbers its exercise type counts
@@ -32,7 +32,7 @@ export function deleteLog(data: ExerciseData, id: string, now: Date): ExerciseDa
 - **imports**: the file has exactly these value import lines, plus one `import type { … } from './types.ts'` line naming only the types the file uses:
   ```ts
   import { touch } from '../shared/records.ts'
-  import { isValidDate } from '../planner/dates.ts'
+  import { isValidDate } from '../shared/dates.ts'
   import { ExerciseError } from './types.ts'
   import { NO_EXERCISE } from './library.ts'
   ```
