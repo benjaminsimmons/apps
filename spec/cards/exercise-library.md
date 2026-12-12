@@ -45,7 +45,7 @@ export function deleteExercise(data: ExerciseData, id: string, now: Date): Exerc
 ```
 
 ## Rules
-- **imports**: the file imports only from `../shared/records.ts` and `./types.ts`. It has exactly these two value import lines, with `ExerciseError` a value import (it is thrown with `new`), plus one `import type { … } from './types.ts'` line naming only the types the file uses:
+- **imports**: the file imports only from `../shared/records.ts` and `./types.ts`. `ExerciseError` and `MEASURES` are value imports from `./types.ts` (`ExerciseError` is thrown with `new`); types may come on the same line with `type` before each, or on their own `import type` line. For example:
   ```ts
   import { touch } from '../shared/records.ts'
   import { ExerciseError, MEASURES } from './types.ts'

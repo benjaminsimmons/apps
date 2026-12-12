@@ -24,7 +24,9 @@ describe('exercise library', () => {
     const source = readFileSync(fileURLToPath(new URL('../src/exercise/library.ts', import.meta.url)), 'utf8')
     const froms = [...source.matchAll(/ from '([^']+)'/g)].map((m) => m[1])
     expect([...new Set(froms)].sort()).toEqual(['../shared/records.ts', './types.ts'])
-    expect(source).toContain("import { ExerciseError, MEASURES } from './types.ts'")
+    const values = [...source.matchAll(/^import \{([^}]*)\} from '\.\/types\.ts'/gm)].flatMap((m) => m[1].split(',').map((n) => n.trim()))
+    expect(values).toContain('ExerciseError')
+    expect(values).toContain('MEASURES')
   })
   it('blank', () => {
     const a = blankExercise('reps')
