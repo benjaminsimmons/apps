@@ -1,5 +1,5 @@
 import type { JSX } from 'react'
-import { dayLabel } from '../trip/views.ts'
+import { dayLabel } from '../shared/dates.ts'
 import type { PlanDay } from './views.ts'
 
 export interface WeekViewProps {
@@ -15,7 +15,7 @@ export interface WeekViewProps {
 
 export function WeekView(props: WeekViewProps): JSX.Element {
   const { days, hasDates, byHand, onMove, onSort } = props
-
+  
   if (days.length === 0) {
     return (
       <section className="week" aria-labelledby="view-title">
@@ -25,10 +25,11 @@ export function WeekView(props: WeekViewProps): JSX.Element {
       </section>
     )
   }
-
+  
   return (
     <section className="week" aria-labelledby="view-title">
       <h1 id="view-title">This week</h1>
+      
       <p className="subtitle">{byHand ? 'In the order you set.' : 'Meals with the soonest best-before dates come first.'}</p>
       
       {days.length < 7 && (

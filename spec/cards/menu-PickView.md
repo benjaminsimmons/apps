@@ -2,7 +2,7 @@
 
 **File:** `src/menu/PickView.tsx`
 **Tests:** `tests/menu-PickView.test.tsx`
-**Depends on:** `src/trip/views.ts`, `src/menu/types.ts`
+**Depends on:** `src/shared/dates.ts`, `src/menu/types.ts`
 
 ## Purpose
 Picking the week's seven meals by ticking them, not tied to days yet, and starting a new week when the last one is done.
@@ -42,7 +42,7 @@ export function PickView(props: PickViewProps): JSX.Element
 ## Shape
 ```tsx
 import { useState, type FormEvent, type JSX } from 'react'
-import { dayLabel } from '../trip/views.ts'
+import { dayLabel } from '../shared/dates.ts'
 import type { DateString, Meal } from './types.ts'
 
 const [date, setDate] = useState(props.today)

@@ -10,6 +10,10 @@ router.md
 download.md
 askClaude.md
 googleAuth.md
+shared-dates.md
+shared-TopBar.md
+shared-SettingsView.md
+shared-persist.md
 planner-types.md
 planner-dates.md
 planner-lists.md
@@ -97,8 +101,80 @@ menu-MenuSettingsView.md
 menu-MenuGuideView.md
 menu-MenuHowItWorksView.md
 menu-MenuApp.md
+exercise-types.md
+exercise-format.md
+exercise-starter.md
+exercise-library.md
+exercise-plans.md
+exercise-planItems.md
+exercise-templates.md
+exercise-log.md
+exercise-progress.md
+exercise-views.md
+exercise-draft.md
+exercise-transfer.md
+exercise-persist.md
+exercise-useExercise.md
+exercise-actions.md
+exercise-ExerciseTopBar.md
+exercise-ExerciseNav.md
+exercise-LogForm.md
+exercise-TodayView.md
+exercise-PlansView.md
+exercise-PlanItemForm.md
+exercise-PlanEditor.md
+exercise-PlanTools.md
+exercise-DraftPlan.md
+exercise-TemplatesView.md
+exercise-ExerciseForm.md
+exercise-LibraryView.md
+exercise-TrendLine.md
+exercise-ExercisePage.md
+exercise-ExerciseTools.md
+exercise-ProgressView.md
+exercise-TypesView.md
+exercise-ExerciseTransferView.md
+exercise-ExerciseSettingsView.md
+exercise-ExerciseGuideView.md
+exercise-ExerciseHowItWorksView.md
+exercise-ExerciseApp.md
 home-Launcher.md
 styles.md
 edition.md
 driveSignIn.md
 App.md
+
+# Shared app parts (branch shared-app-parts): the four shared cards above, and these changed cards,
+# which the queue rebuilds in place above because their card or tests changed. In build order:
+# planner-types.md
+# planner-dates.md
+# planner-persist.md
+# planner-usePlanner.md
+# planner-TopBar.md
+# trip-types.md
+# trip-trips.md
+# trip-bookings.md
+# trip-views.md
+# trip-persist.md
+# trip-useTrips.md
+# trip-emailRead.md
+# trip-TripTopBar.md
+# trip-TripSettingsView.md
+# menu-types.md
+# menu-week.md
+# menu-phrase.md
+# menu-speechAi.md
+# menu-persist.md
+# menu-useMenu.md
+# menu-views.md
+# menu-MenuTopBar.md
+# menu-PickView.md
+# menu-WeekView.md
+# menu-DatesView.md
+# menu-MenuSettingsView.md
+
+# Exercise planner (branch exercise-planner): the 37 exercise cards above, written to use src/shared
+# (dates, TopBar, SettingsView, persist), then these changed cards, rebuilt in place above for the fourth app:
+# home-Launcher.md
+# styles.md
+# App.md

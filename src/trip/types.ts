@@ -1,7 +1,8 @@
 import type { Rec } from '../shared/records.ts'
+import type { DateString } from '../shared/dates.ts'
 
-/** A day as `YYYY-MM-DD`. */
-export type DateString = string
+/** A calendar day written YYYY-MM-DD, declared once in `src/shared/dates.ts` and passed on here. */
+export type { DateString }
 
 export type BookingType = 'flight' | 'stay' | 'train' | 'car' | 'activity' | 'other'
 

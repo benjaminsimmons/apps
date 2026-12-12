@@ -1,21 +1,115 @@
 {
   "booking": [
-    {"name": "hotel confirmation", "text": "Subject: Your booking is confirmed - Harbourview Hotel Hobart\nBooking reference: HVH-48213\nCheck-in: Friday 19 March 2027 from 2:00 pm\nCheck-out: Monday 22 March 2027 by 10:00 am\nAddress: 12 Salamanca Place, Hobart TAS 7000",
-     "expect": {"type": "stay", "date": "2027-03-19", "time": "14:00", "ref": "HVH-48213", "place_has": "Salamanca"}},
-    {"name": "flight e-ticket", "text": "Qantas e-ticket confirmation\nBooking reference: QF7KZP\nFlight QF1521, Brisbane (BNE) to Hobart (HBA)\nDeparts: Fri 19 Mar 2027, 07:40   Arrives: 11:15",
-     "expect": {"type": "flight", "date": "2027-03-19", "time": "07:40", "ref": "QF7KZP", "place_has": "Brisbane"}},
-    {"name": "train in US date style", "text": "Your Amtrak trip\nReservation number 7C2F91\nTravel date: 04/02/2027\nNew York Penn Station departs 8:15 PM, arrives Boston South Station",
-     "expect": {"type": "train", "date": "2027-04-02", "time": "20:15", "ref": "7C2F91", "place_has": "New York"}},
-    {"name": "car hire forwarded with signature", "text": "---------- Forwarded message ---------\nFrom: bookings@examplecars.test\nYour car is reserved. Confirmation no. EC-552019.\nPick up: Hobart Airport, 19 March 2027 at 12:30.\nReturn: 22 March 2027.\n\nKind regards,\nPat\nSent from my phone",
-     "expect": {"type": "car", "date": "2027-03-19", "time": "12:30", "ref": "EC-552019", "place_has": "Hobart Airport"}},
-    {"name": "activity ticket", "text": "Thanks for booking Bruny Island Cruise! Order #BIC-3307. Date: Sunday 21 March 2027. Check in at Adventure Bay jetty 10.45am.",
-     "expect": {"type": "activity", "date": "2027-03-21", "time": "10:45", "ref": "BIC-3307", "place_has": "Adventure Bay"}},
-    {"name": "no booking in the email", "text": "Hi, just checking you got home safely after the weekend. Talk soon!",
-     "expect": {"nothing": true}}
+    {
+      "name": "hotel confirmation",
+      "text": "Subject: Your booking is confirmed - Harbourview Hotel Hobart\nBooking reference: HVH-48213\nCheck-in: Friday 19 March 2027 from 2:00 pm\nCheck-out: Monday 22 March 2027 by 10:00 am\nAddress: 12 Salamanca Place, Hobart TAS 7000",
+      "expect": {
+        "type": "stay",
+        "date": "2027-03-19",
+        "time": "14:00",
+        "ref": "HVH-48213",
+        "place_has": "Salamanca"
+      }
+    },
+    {
+      "name": "flight e-ticket",
+      "text": "Qantas e-ticket confirmation\nBooking reference: QF7KZP\nFlight QF1521, Brisbane (BNE) to Hobart (HBA)\nDeparts: Fri 19 Mar 2027, 07:40   Arrives: 11:15",
+      "expect": {
+        "type": "flight",
+        "date": "2027-03-19",
+        "time": "07:40",
+        "ref": "QF7KZP",
+        "place_has": "Brisbane"
+      }
+    },
+    {
+      "name": "train in US date style",
+      "text": "Your Amtrak trip\nReservation number 7C2F91\nTravel date: 04/02/2027\nNew York Penn Station departs 8:15 PM, arrives Boston South Station",
+      "expect": {
+        "type": "train",
+        "date": "2027-04-02",
+        "time": "20:15",
+        "ref": "7C2F91",
+        "place_has": "New York"
+      }
+    },
+    {
+      "name": "car hire forwarded with signature",
+      "text": "---------- Forwarded message ---------\nFrom: bookings@examplecars.test\nYour car is reserved. Confirmation no. EC-552019.\nPick up: Hobart Airport, 19 March 2027 at 12:30.\nReturn: 22 March 2027.\n\nKind regards,\nPat\nSent from my phone",
+      "expect": {
+        "type": "car",
+        "date": "2027-03-19",
+        "time": "12:30",
+        "ref": "EC-552019",
+        "place_has": "Hobart Airport"
+      }
+    },
+    {
+      "name": "activity ticket",
+      "text": "Thanks for booking Bruny Island Cruise! Order #BIC-3307. Date: Sunday 21 March 2027. Check in at Adventure Bay jetty 10.45am.",
+      "expect": {
+        "type": "activity",
+        "date": "2027-03-21",
+        "time": "10:45",
+        "ref": "BIC-3307",
+        "place_has": "Adventure Bay"
+      }
+    },
+    {
+      "name": "no booking in the email",
+      "text": "Hi, just checking you got home safely after the weekend. Talk soon!",
+      "expect": {
+        "nothing": true
+      }
+    }
   ],
   "steps": [
-    {"name": "clean the gutters", "text": "Clean the gutters", "expect": {"min": 3, "max": 7}},
-    {"name": "renew passport", "text": "Renew my passport", "expect": {"min": 3, "max": 7}},
-    {"name": "plan a birthday dinner", "text": "Plan a birthday dinner for six", "expect": {"min": 3, "max": 7}}
+    {
+      "name": "clean the gutters",
+      "text": "Clean the gutters",
+      "expect": {
+        "min": 3,
+        "max": 7
+      }
+    },
+    {
+      "name": "renew passport",
+      "text": "Renew my passport",
+      "expect": {
+        "min": 3,
+        "max": 7
+      }
+    },
+    {
+      "name": "plan a birthday dinner",
+      "text": "Plan a birthday dinner for six",
+      "expect": {
+        "min": 3,
+        "max": 7
+      }
+    }
+  ],
+  "draft": [
+    {
+      "name": "gentle three days",
+      "text": "A gentle plan for three days a week, about 20 minutes, nothing on my knees",
+      "expect": {
+        "min_days": 3
+      }
+    },
+    {
+      "name": "walking focus",
+      "text": "I want to walk more and build up strength twice a week",
+      "expect": {
+        "min_days": 2
+      }
+    },
+    {
+      "name": "short and vague",
+      "text": "get fitter",
+      "expect": {
+        "min_days": 1
+      }
+    }
   ]
 }

@@ -4,12 +4,15 @@ import { readFileSync } from 'node:fs'
 import { bookingPrompt, parseBookingReply } from '../../src/trip/emailRead.ts'
 import { parseSteps, stepsPrompt } from '../../src/planner/suggest.ts'
 import type { Task } from '../../src/planner/types.ts'
+import { draftPrompt, parseDraftReply } from '../../src/exercise/draft.ts'
+import { sampleData } from '../../tests/exercise-fixtures.ts'
 
 const [mode, feature] = process.argv.slice(2).filter((a) => a !== '--')
 const input = JSON.parse(readFileSync(0, 'utf8')) as { text: string }
 
 const features: Record<string, { prompt(text: string): string; parse(reply: string): unknown }> = {
   booking: { prompt: (t) => bookingPrompt(t), parse: (r) => parseBookingReply(r) },
+  draft: { prompt: (t) => draftPrompt(t, sampleData(), null), parse: (r) => parseDraftReply(r, sampleData()) },
   steps: { prompt: (t) => stepsPrompt({ title: t, notes: '' } as Task), parse: (r) => parseSteps(r) },
 }
 const f = features[feature]

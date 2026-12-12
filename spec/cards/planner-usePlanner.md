@@ -2,7 +2,7 @@
 
 **File:** `src/planner/usePlanner.ts`
 **Tests:** `tests/planner-usePlanner.test.ts`
-**Depends on:** `src/shared/storage.ts`, `src/planner/types.ts`, `src/planner/lists.ts`, `src/planner/dates.ts`, `src/planner/transfer.ts`, `src/planner/persist.ts`
+**Depends on:** `src/shared/storage.ts`, `src/shared/TopBar.tsx`, `src/planner/types.ts`, `src/planner/lists.ts`, `src/planner/dates.ts`, `src/planner/transfer.ts`, `src/planner/persist.ts`
 
 ## Purpose
 The React hook that holds the Planner's data: loads it from the chosen storage, applies each change, and saves it.
@@ -11,9 +11,9 @@ Every change goes through one function, `run`, so error messages and saving work
 ## Interface
 ```ts
 import type { TextStore } from '../shared/storage.ts'
+import type { SaveState } from '../shared/TopBar.tsx'
 import type { DateString, PlannerData } from './types.ts'
 
-export type SaveState = 'saved' | 'saving' | 'failed'
 export type Change = (data: PlannerData, now: Date) => PlannerData
 
 export interface PlannerApi {
@@ -106,6 +106,8 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
   return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage }
 }
 ```
+
+`SaveState` is imported from `src/shared/TopBar.tsx`, where it is declared once for every app; this file does not declare or export it.
 
 ## Out of scope
 Undo, choosing the storage, debouncing saves.

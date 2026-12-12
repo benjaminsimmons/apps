@@ -51,6 +51,8 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Trip planner user guide' })).toBeTruthy()
     await goTo('#/menu/guide')
     expect(screen.getByRole('heading', { level: 1, name: 'Menu planner user guide' })).toBeTruthy()
+    await goTo('#/exercise/guide')
+    expect(screen.getByRole('heading', { level: 1, name: 'Exercise planner user guide' })).toBeTruthy()
   })
   it('trip-props', async () => {
     window.localStorage.setItem('apps:planner.json', JSON.stringify({ version: 1, lists: [], tasks: [], areas: [], plans: [], settings: { extras: false } }))
@@ -81,6 +83,20 @@ describe('App', () => {
     await waitFor(() => expect(screen.getByText('This browser', { selector: 'strong' })).toBeTruthy())
     expect(screen.getByRole('button', { name: 'Use Google Drive' })).toBeTruthy()
   })
+  it('exercise-props', async () => {
+    window.localStorage.setItem('apps:menu.json', JSON.stringify({ version: 1, meals: [], weeks: [] }))
+    render(<App />)
+    await goTo('#/exercise/plans')
+    await waitFor(() => expect(screen.getByLabelText('New plan')).toBeTruthy())
+    await userEvent.type(screen.getByLabelText('New plan'), 'Gentle mornings')
+    await userEvent.click(screen.getByRole('button', { name: 'Make plan' }))
+    await waitFor(() => expect(window.localStorage.getItem('apps:exercise.json') ?? '').toContain('Gentle mornings'))
+    expect(window.localStorage.getItem('apps:menu.json') ?? '').not.toContain('Gentle mornings')
+    await waitFor(() => expect(window.location.hash).toMatch(/^#\/exercise\/plans\/.+/))
+    await goTo('#/exercise/settings')
+    await waitFor(() => expect(screen.getByText('This browser', { selector: 'strong' })).toBeTruthy())
+    expect(screen.getByRole('button', { name: 'Use Google Drive' })).toBeTruthy()
+  })
   it('title', async () => {
     render(<App />)
     expect(document.title).toBe('Apps')
@@ -92,6 +108,8 @@ describe('App', () => {
     expect(document.title).toBe('Trip planner')
     await goTo('#/menu')
     expect(document.title).toBe('Menu planner')
+    await goTo('#/exercise')
+    expect(document.title).toBe('Exercise planner')
   })
   it('store', async () => {
     render(<App />)

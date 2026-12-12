@@ -1,6 +1,7 @@
 import { AISLES, AISLE_LABELS, type Aisle, type MenuData } from './types.ts'
 import { ingredientKey } from './match.ts'
 import { weekMeals } from './week.ts'
+import { byName } from '../shared/records.ts'
 
 export interface ShoppingItem {
   /** `ingredientKey(name)`. */
@@ -48,7 +49,7 @@ export function shoppingList(data: MenuData): ShopGroup[] {
       aisles: AISLES.filter((a) => aisles.has(a)).map((aisle) => ({
         aisle,
         label: AISLE_LABELS[aisle],
-        items: [...aisles.get(aisle)!.values()].sort((x, y) => x.name.toLowerCase().localeCompare(y.name.toLowerCase())),
+        items: [...aisles.get(aisle)!.values()].sort(byName),
       })),
     }))
 }

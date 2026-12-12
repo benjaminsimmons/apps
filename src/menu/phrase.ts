@@ -1,4 +1,4 @@
-import { addDays, isValidDate } from '../planner/dates.ts'
+import { addDays, dayOfWeek, isValidDate } from '../shared/dates.ts'
 import type { DateString } from './types.ts'
 
 export interface SpokenDate {
@@ -39,14 +39,6 @@ export function trimFillers(words: string[]): string[] {
   return words.slice(start, end)
 }
 
-function weekdayOf(d: DateString): number {
-  return new Date(d + 'T00:00:00Z').getUTCDay()
-}
-
-function isMonth(word: string | undefined): word is string {
-  return word !== undefined && Object.hasOwn(MONTHS, word)
-}
-
 /** The date for a day and month, in the given year or the year rule's; null when it is not a real date. */
 function dated(day: number, month: number, year: number | null, length: number, today: DateString): { date: DateString; length: number } | null {
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -62,7 +54,9 @@ function yearAt(words: string[], at: number): number | null {
   return w !== undefined && /^\d{4}$/.test(w) ? Number(w) : null
 }
 
-const DAY = /^(\d{1,2})(st|nd|rd|th)?$/
+function isMonth(word: string | undefined): word is string {
+  return word !== undefined && Object.hasOwn(MONTHS, word)
+}
 
 export function readDate(words: string[], at: number, today: DateString): { date: DateString; length: number } | null {
   const word = words[at]
@@ -70,12 +64,13 @@ export function readDate(words: string[], at: number, today: DateString): { date
   if (word === 'today') return { date: today, length: 1 }
   if (word === 'tomorrow') return { date: addDays(today, 1), length: 1 }
   const weekday = WEEKDAYS.indexOf(word)
-  if (weekday >= 0) return { date: addDays(today, (weekday - weekdayOf(today) + 7) % 7), length: 1 }
+  if (weekday >= 0) return { date: addDays(today, (weekday - dayOfWeek(today) + 7) % 7), length: 1 }
   const slash = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?$/.exec(word)
   if (slash) {
     const year = slash[3] === undefined ? null : slash[3].length === 2 ? 2000 + Number(slash[3]) : Number(slash[3])
     return dated(Number(slash[1]), Number(slash[2]), year, 1, today)
   }
+  const DAY = /^(\d{1,2})(st|nd|rd|th)?$/
   const day = DAY.exec(word)
   if (day) {
     const next = words[at + 1] === 'of' ? at + 2 : at + 1

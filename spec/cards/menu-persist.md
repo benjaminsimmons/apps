@@ -2,11 +2,13 @@
 
 **File:** `src/menu/persist.ts`
 **Tests:** `tests/menu-persist.test.ts`
-**Depends on:** `src/shared/storage.ts`, `src/menu/types.ts`, `src/menu/transfer.ts`
+**Depends on:** `src/shared/storage.ts`, `src/shared/persist.ts`, `src/menu/types.ts`, `src/menu/transfer.ts`
 
 ## Purpose
 Loads and saves the Menu planner's data in whichever storage the user chose, in its own file. Saving merges with
 what is already there, so changes made on another device are not lost. It works exactly like the Trip planner's.
+The read, merge and unreadable-file steps are the shared `loadFile` and `saveFile` in `src/shared/persist.ts`;
+this file only describes its own data file to them and keeps its exported names.
 
 ## Interface
 ```ts
@@ -29,6 +31,39 @@ export function saveData(store: TextStore, data: MenuData, replaceUnreadable = f
 - **save-merge**: when there is a file that `parseJson` can read, it writes `exportJson(mergeData(data, stored))` and resolves to the merged data.
 - **save-unreadable**: when the file cannot be read as a backup and `replaceUnreadable` is false, `saveData` rejects with `new MenuError(SAVE_BLOCKED)` and writes nothing.
 - **save-replace**: when the file cannot be read as a backup and `replaceUnreadable` is true, `saveData` first writes the unreadable text, unchanged, to `UNREADABLE_FILE` (so nothing is lost), then writes `exportJson(data)` to `DATA_FILE` and resolves to `data`.
+
+## Shape
+The whole file, exactly:
+```ts
+import type { TextStore } from '../shared/storage.ts'
+import { loadFile, saveFile, type DataFile } from '../shared/persist.ts'
+import { emptyMenu, MenuError, type MenuData } from './types.ts'
+import { exportJson, mergeData, parseJson } from './transfer.ts'
+
+export const DATA_FILE = 'menu.json'
+/** Where an unreadable menu file is kept, unchanged, when a restored backup replaces it. */
+export const UNREADABLE_FILE = 'menu.unreadable.json'
+export const SAVE_BLOCKED = 'Your saved meals could not be read, so Menu planner has not saved over them. Restore a backup from Import and export.'
+
+const MENU_FILE: DataFile<MenuData> = {
+  file: DATA_FILE,
+  unreadableFile: UNREADABLE_FILE,
+  empty: emptyMenu,
+  parse: parseJson,
+  serialise: exportJson,
+  merge: mergeData,
+  blocked: () => new MenuError(SAVE_BLOCKED),
+}
+
+export function loadData(store: TextStore): Promise<MenuData> {
+  return loadFile(store, MENU_FILE)
+}
+
+export function saveData(store: TextStore, data: MenuData, replaceUnreadable = false): Promise<MenuData> {
+  return saveFile(store, MENU_FILE, data, replaceUnreadable)
+}
+```
+`MENU_FILE` is not exported.
 
 ## Out of scope
 Choosing the storage, retrying.

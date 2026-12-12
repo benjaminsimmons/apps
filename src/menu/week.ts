@@ -1,5 +1,5 @@
 import { live, touch } from '../shared/records.ts'
-import { isValidDate, todayString } from '../planner/dates.ts'
+import { isValidDate, todayString } from '../shared/dates.ts'
 import { MenuError, WEEK_ID, WEEK_SIZE } from './types.ts'
 import { NO_MEAL } from './meals.ts'
 import { orderByBestBefore } from './order.ts'
@@ -27,7 +27,7 @@ export function weekMeals(data: MenuData): Meal[] {
   
   return week.mealIds
     .map(id => live(data.meals).find(m => m.id === id))
-    .filter((m): m is Meal => m !== undefined)
+    .filter((m): m is Meal => !!m)
 }
 
 export function startWeek(data: MenuData, start: DateString, now: Date): MenuData {
@@ -44,10 +44,12 @@ export function startWeek(data: MenuData, start: DateString, now: Date): MenuDat
     updatedAt: now.toISOString()
   }
   
-  const updatedWeeks = data.weeks.filter(w => w.id !== WEEK_ID)
-  updatedWeeks.push(week)
+  const updatedWeeks = data.weeks.filter(w => w.id !== WEEK_ID).concat(week)
   
-  return { ...data, weeks: updatedWeeks }
+  return {
+    ...data,
+    weeks: updatedWeeks
+  }
 }
 
 export function togglePick(data: MenuData, mealId: string, now: Date): MenuData {
@@ -57,6 +59,7 @@ export function togglePick(data: MenuData, mealId: string, now: Date): MenuData 
   }
   
   const week = currentWeek(data)
+  
   if (!week) {
     const newWeek: Week = {
       id: WEEK_ID,
@@ -67,27 +70,32 @@ export function togglePick(data: MenuData, mealId: string, now: Date): MenuData 
       updatedAt: now.toISOString()
     }
     
-    return { ...data, weeks: [...data.weeks, newWeek] }
+    return {
+      ...data,
+      weeks: [...data.weeks, newWeek]
+    }
   }
   
   const index = week.mealIds.indexOf(mealId)
+  
   if (index !== -1) {
-    const updatedMealIds = [...week.mealIds]
-    updatedMealIds.splice(index, 1)
-    
+    // Remove the meal
+    const updatedMealIds = week.mealIds.filter(id => id !== mealId)
     const updatedWeek = touch({ ...week, mealIds: updatedMealIds }, now)
+    
     return {
       ...data,
       weeks: data.weeks.map(w => w.id === WEEK_ID ? updatedWeek : w)
     }
   } else {
+    // Add the meal
     if (week.mealIds.length >= WEEK_SIZE) {
       throw new MenuError(WEEK_FULL)
     }
     
     const updatedMealIds = [...week.mealIds, mealId]
-    
     const updatedWeek = touch({ ...week, mealIds: updatedMealIds }, now)
+    
     return {
       ...data,
       weeks: data.weeks.map(w => w.id === WEEK_ID ? updatedWeek : w)
@@ -115,6 +123,7 @@ export function moveMeal(data: MenuData, mealId: string, step: -1 | 1, now: Date
   ;[updatedMealIds[index], updatedMealIds[targetIndex]] = [updatedMealIds[targetIndex], updatedMealIds[index]]
   
   const updatedWeek = touch({ ...week, mealIds: updatedMealIds, byHand: true }, now)
+  
   return {
     ...data,
     weeks: data.weeks.map(w => w.id === WEEK_ID ? updatedWeek : w)
@@ -127,13 +136,14 @@ export function recordDates(data: MenuData, entries: DateEntry[], now: Date): Me
     throw new MenuError(NO_WEEK)
   }
   
+  // Validate all dates first
   for (const entry of entries) {
     if (entry.date !== '' && !isValidDate(entry.date)) {
       throw new MenuError(DATE_BAD)
     }
   }
   
-  const newBestBefore: Record<string, DateString> = { ...week.bestBefore }
+  const newBestBefore = { ...week.bestBefore }
   
   for (const entry of entries) {
     if (entry.date === '') {
@@ -143,11 +153,12 @@ export function recordDates(data: MenuData, entries: DateEntry[], now: Date): Me
     }
   }
   
-  const updatedWeek = touch({ ...week, bestBefore: newBestBefore }, now)
+  let updatedWeek = touch({ ...week, bestBefore: newBestBefore }, now)
   
+  // Sort only if byHand is false
   if (!updatedWeek.byHand) {
-    const updatedMealIds = orderByBestBefore(live(data.meals), week.mealIds, newBestBefore)
-    updatedWeek.mealIds = updatedMealIds
+    const mealIds = orderByBestBefore(live(data.meals), week.mealIds, newBestBefore)
+    updatedWeek = touch({ ...updatedWeek, mealIds }, now)
   }
   
   return {
@@ -162,9 +173,9 @@ export function sortWeek(data: MenuData, now: Date): MenuData {
     throw new MenuError(NO_WEEK)
   }
   
-  const updatedMealIds = orderByBestBefore(live(data.meals), week.mealIds, week.bestBefore)
+  const mealIds = orderByBestBefore(live(data.meals), week.mealIds, week.bestBefore)
+  const updatedWeek = touch({ ...week, mealIds, byHand: false }, now)
   
-  const updatedWeek = touch({ ...week, mealIds: updatedMealIds, byHand: false }, now)
   return {
     ...data,
     weeks: data.weeks.map(w => w.id === WEEK_ID ? updatedWeek : w)

@@ -127,6 +127,40 @@ side panel: every page is one column, so it reads the same on a phone in the kit
   line, `Read the dates`; under it what was saved, an amber box for foods it could not match, then
   every food of the week with a date box, on one panel.
 
+## Layout: Exercise planner
+
+The same frame as the Menu planner: top bar, menu (drawer on a phone), and one main column, so it reads the
+same on a phone propped up beside you as on a computer.
+
+- **Top bar**: the menu button (phone only), the name `Exercise planner` as a link to today, the save
+  status, and `All apps`.
+- **Menu** (`nav.sidebar#exercise-nav`): Today, Plans (with the number of plans), Exercises (with the
+  number of exercises) and Progress, then Templates, Exercise types, Import and export, Settings, Guide,
+  How it works and All apps.
+- **Today**: the day (`Mon 4 Jan`), then today's exercises from every plan in use on one white panel with
+  a line between rows. Each row: the exercise's name in bold as a link, its target in small grey text, what
+  is already done in green, and a quiet `Log` button. `Log` opens the sets form under that row: a date, one
+  bordered box per set with a box per thing counted, then `Add a set`, `Remove last set`, `Save sets` and
+  `Cancel`. The amber doctor reminder ends the page.
+- **Plans and a plan's page**: an add box like the Menu planner's, then the plans as rows with a green
+  `In use` tag and how many days a week. A plan's page: the in-use tick, then one small heading per day
+  with its exercises on a panel (name in bold, sets and target in small grey text, a quiet `Remove`), then
+  the add-exercise form, then closed `Plan options` and `Change this plan with Gemini` boxes.
+- **Gemini draft**: a closed box under the plans list. The draft shows on a pale blue panel with each line
+  as `Tuesday: Chair squat: 2 sets of 8 reps`, how many suggestions were left out, and the save and
+  `Discard` buttons; the caution line about mistakes and medical advice is always shown.
+- **Templates**: one white card per template with its name, description, how many exercises and days, and
+  `Use this template`, under the amber doctor reminder.
+- **Exercises and an exercise's page**: an add form, then the exercises as rows with their type on the
+  right. An exercise's page: its type, how to do it as short paragraphs, then Progress (the trend line and
+  its sentence), the sets form, the history on a panel (day in bold, the sets, a quiet `Delete`), and a
+  closed `Change this exercise` box.
+- **Progress**: one white card per exercise logged, with its name as a link, the trend line and the
+  sentence. The trend line is inline SVG in the link blue, with a grey base line and a dot per day; it has
+  no numbers of its own, because the sentence beside it says them.
+- **Exercise types**: the types as rows (name in bold, what it counts in grey, `Delete` or `Used by 2
+  exercises`), then the add form with a tick box per thing it can count.
+
 ## Layout: app list and Privacy
 
 The same top bar, with only the name `Apps` (a link to the app list) on the left. The page below is

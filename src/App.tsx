@@ -10,27 +10,16 @@ import { namedStore, readSignInReply, saveSignIn, savedToken, signInUrl, STORAGE
 import { PlannerApp } from './planner/PlannerApp.tsx'
 import { TripApp } from './trip/TripApp.tsx'
 import { MenuApp } from './menu/MenuApp.tsx'
+import { ExerciseApp } from './exercise/ExerciseApp.tsx'
 import { Launcher } from './home/Launcher.tsx'
 import { PrivacyPage } from './home/PrivacyPage.tsx'
 
-/** The developer's own key from `.env.local`, on the local dev server only; `''` in a production build. */
+/** The developer's own key from `.env.local`, on the local dev server only. */
 export function devGeminiKey(): string {
   if (!import.meta.env.DEV) return ''
   const key: unknown = import.meta.env.VITE_GEMINI_TEST_KEY
   return typeof key === 'string' ? key.trim() : ''
 }
-
-/** Leaving the page for Google's sign-in. An object, so tests can replace `to`. */
-export const nav: { to(url: string): void } = { to: (url) => window.location.assign(url) }
-
-/** 'apps:gemini-key' in the main version, 'apps-test:gemini-key' in the test version. */
-export const GEMINI_KEY = EDITION.prefix + 'gemini-key'
-/** The Google sign-in client for Google Drive (the Google Cloud project "Apps"). Public by design, not a secret. */
-export const GOOGLE_CLIENT_ID = '840422606157-jgehf3berpq98g851bgmlinvfja8jieh.apps.googleusercontent.com'
-export const DRIVE_RECONNECT = 'Your Google Drive sign-in has run out. Sign in again to keep saving there.'
-export const DRIVE_SIGN_IN_FAILED = 'Google Drive sign-in did not finish, so your data stays where it was.'
-
-interface PickerWindow { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }
 
 function takeSignInReply(): SignInReply | null {
   const reply = readSignInReply(window.location.hash, Date.now())
@@ -50,6 +39,15 @@ function subscribe(onChange: () => void): () => void {
 function readHash(): string {
   return window.location.hash
 }
+
+/** 'apps:gemini-key' in the main version, 'apps-test:gemini-key' in the test version. */
+export const GEMINI_KEY = EDITION.prefix + 'gemini-key'
+/** The Google sign-in client for Google Drive (the Google Cloud project "Apps"). Public by design, not a secret. */
+export const GOOGLE_CLIENT_ID = '840422606157-jgehf3berpq98g851bgmlinvfja8jieh.apps.googleusercontent.com'
+export const DRIVE_RECONNECT = 'Your Google Drive sign-in has run out. Sign in again to keep saving there.'
+export const DRIVE_SIGN_IN_FAILED = 'Google Drive sign-in did not finish, so your data stays where it was.'
+/** Leaving the page for Google's sign-in. An object, so tests can replace `to`. */
+export const nav: { to(url: string): void } = { to: (url) => window.location.assign(url) }
 
 const fetchFn: FetchLike = (url, init) => window.fetch(url, init)
 
@@ -85,13 +83,13 @@ export function App(): JSX.Element {
   const leaveDrive = () => { window.localStorage.removeItem(EDITION.prefix + STORAGE_ITEM); setReconnect(false) }
 
   useEffect(() => {
-    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'privacy' ? 'Privacy' : 'Apps'
+    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'privacy' ? 'Privacy' : 'Apps'
     document.title = EDITION.test ? EDITION.label + ' - ' + name : name
   }, [route.app])
 
   const onUseBrowser = () => { setNotice(''); leaveDrive(); setStore(browserStore(window.localStorage, EDITION.prefix)) }
   const onUseFolder = () => {
-    ;(window as unknown as PickerWindow).showDirectoryPicker({ mode: 'readwrite' }).then(
+    ;(window as unknown as { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }).showDirectoryPicker({ mode: 'readwrite' }).then(
       (handle) => { setNotice(''); leaveDrive(); setStore(folderStore(handle)) },
       () => undefined,
     )
@@ -115,14 +113,13 @@ export function App(): JSX.Element {
   if (route.app === 'planner') page = <PlannerApp store={store} route={route} appUrl={window.location.origin + window.location.pathname} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} />
   else if (route.app === 'trip') page = <TripApp store={store} route={route} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} />
   else if (route.app === 'menu') page = <MenuApp store={store} route={route} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} />
+  else if (route.app === 'exercise') page = <ExerciseApp store={store} route={route} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} />
   else if (route.app === 'privacy') page = <PrivacyPage />
   else page = <Launcher />
 
   return (
     <>
-      {EDITION.test && (
-        <p className="edition-banner">Test version. What you save here is kept apart from the main version.</p>
-      )}
+      {EDITION.test && <p className="edition-banner">Test version. What you save here is kept apart from the main version.</p>}
       {reconnect && (
         <div role="alert" className="notice">
           <p>{DRIVE_RECONNECT}</p>

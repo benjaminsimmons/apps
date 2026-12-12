@@ -4,6 +4,10 @@ Scope: `src/menu` compared with `src/trip`, `src/planner` and `src/shared`, on b
 
 ## Must fix
 
+None. The four pieces below moved into `src/shared` on branch `shared-app-parts` (`src/shared/dates.ts`, `TopBar.tsx`, `SettingsView.tsx`, `persist.ts`), built by Qwen from cards; 704 unit and 45 browser tests pass. The Planner's settings page keeps its own file because it has a planning section the others lack; that is listed under Should fix later.
+
+## Done on branch shared-app-parts
+
 **Shared date helpers (one home for isValidDate, todayString, addDays, dayLabel)**
 
 Evidence:
@@ -61,6 +65,9 @@ Proposed change: new `src/shared/persist.ts`.
 - `src/menu/persist.ts`, `src/trip/persist.ts` and `src/planner/persist.ts` each shrink to a spec object and two one-line wrappers that keep the current exported names (`DATA_FILE`, `UNREADABLE_FILE`, `SAVE_BLOCKED`, `loadData`, `saveData`), so tests and hooks do not change. About 30 lines removed per app.
 
 ## Should fix later
+
+**Planner settings page onto the shared page.** It has a planning-extras section in the middle and a different key-box id, so it did not fit the shared page without contortion.
+
 
 **Generic data hook (useMenu, useTrips, usePlanner)**
 

@@ -2,7 +2,7 @@
 
 **File:** `src/menu/speechAi.ts`
 **Tests:** `tests/menu-speechAi.test.ts`
-**Depends on:** `src/planner/dates.ts`, `src/menu/types.ts`, `src/menu/phrase.ts`
+**Depends on:** `src/shared/dates.ts`, `src/menu/types.ts`, `src/menu/phrase.ts`
 
 ## Purpose
 The optional Gemini step, for words the code could not read: the question asked about what was said, and

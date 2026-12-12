@@ -1,7 +1,8 @@
 import type { Rec } from '../shared/records.ts'
+import type { DateString } from '../shared/dates.ts'
 
-/** A day as `YYYY-MM-DD`. */
-export type DateString = string
+/** A calendar day written YYYY-MM-DD, declared once in `src/shared/dates.ts` and passed on here. */
+export type { DateString }
 
 /** Where an ingredient is found in the shop. The list is in walking order: fresh food first, frozen last. */
 export type Aisle = 'veg' | 'bakery' | 'meat' | 'fish' | 'dairy' | 'pantry' | 'frozen' | 'other'

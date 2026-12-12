@@ -1,0 +1,61 @@
+import type { Amounts, Exercise, PlanItem, Template, Weekday } from './types.ts'
+
+/** The `updatedAt` of every record in the templates. Copies are stamped with the time they are made. */
+export const STARTER_STAMP = '2026-12-01T00:00:00.000Z'
+
+const EXERCISES: Exercise[] = [
+  {
+    id: 'wall-push-up', name: 'Wall push-up', typeId: 'starter-reps', updatedAt: STARTER_STAMP,
+    howTo: 'Stand facing a wall, a little more than an arm length away, and put your hands flat on it at shoulder height.\nBend your elbows to bring your chest towards the wall, keeping your body straight from head to heels.\nPush back to the start, breathing out as you push.',
+  },
+  {
+    id: 'chair-squat', name: 'Chair squat', typeId: 'starter-reps', updatedAt: STARTER_STAMP,
+    howTo: 'Stand in front of a sturdy chair with your feet hip-width apart.\nSit back and down slowly until you touch the seat, keeping your knees in line with your toes.\nStand up again, without using your hands if you can.',
+  },
+  {
+    id: 'glute-bridge', name: 'Glute bridge', typeId: 'starter-reps', updatedAt: STARTER_STAMP,
+    howTo: 'Lie on your back with your knees bent and your feet flat on the floor.\nSqueeze your buttocks and lift your hips until your body is straight from shoulders to knees.\nHold for one breath, then lower slowly.',
+  },
+  {
+    id: 'bird-dog', name: 'Bird dog', typeId: 'starter-reps', updatedAt: STARTER_STAMP,
+    howTo: 'Kneel on all fours with your hands under your shoulders and your knees under your hips.\nReach one arm forward and the opposite leg back, keeping your back flat and your hips level.\nCome back slowly and swap sides. One rep is both sides.',
+  },
+  {
+    id: 'calf-raise', name: 'Calf raise', typeId: 'starter-reps', updatedAt: STARTER_STAMP,
+    howTo: 'Stand tall, holding the back of a sturdy chair for balance.\nRise slowly onto the balls of your feet.\nLower your heels slowly back to the floor.',
+  },
+  {
+    id: 'step-up', name: 'Step-up', typeId: 'starter-reps', updatedAt: STARTER_STAMP,
+    howTo: 'Stand facing a low step or the bottom stair, holding a rail or the wall.\nStep up with one foot, bring the other up beside it, then step down the same way.\nLead with the other foot next time. One rep is up and down with each foot leading once.',
+  },
+  {
+    id: 'knee-plank', name: 'Plank on the knees', typeId: 'starter-hold', updatedAt: STARTER_STAMP,
+    howTo: 'Lie face down, then lift yourself onto your forearms and knees, elbows under your shoulders.\nKeep a straight line from your shoulders to your knees, without letting your hips sag.\nHold the position, breathing normally.',
+  },
+]
+
+const ROUTINE: { exerciseId: string; sets: number; target: Amounts }[] = [
+  { exerciseId: 'wall-push-up', sets: 2, target: { reps: 10 } },
+  { exerciseId: 'chair-squat', sets: 2, target: { reps: 10 } },
+  { exerciseId: 'glute-bridge', sets: 2, target: { reps: 10 } },
+  { exerciseId: 'bird-dog', sets: 2, target: { reps: 8 } },
+  { exerciseId: 'calf-raise', sets: 2, target: { reps: 12 } },
+  { exerciseId: 'step-up', sets: 2, target: { reps: 8 } },
+  { exerciseId: 'knee-plank', sets: 2, target: { seconds: 20 } },
+]
+const DAYS: Weekday[] = ['mon', 'wed', 'fri']
+const ITEMS: PlanItem[] = DAYS.flatMap((day) => ROUTINE.map((r) => ({ id: day + '-' + r.exerciseId, day, exerciseId: r.exerciseId, sets: r.sets, target: { ...r.target } })))
+
+export const BODYWEIGHT_OVER_50: Template = {
+  id: 'bodyweight-over-50',
+  name: 'Bodyweight strength, over 50',
+  description: 'Seven gentle exercises using your own body weight, a wall, a sturdy chair and a step, three days a week. Start with one set of each if that is enough.',
+  types: [
+    { id: 'starter-reps', name: 'Counted in reps', measures: ['reps'], updatedAt: STARTER_STAMP },
+    { id: 'starter-hold', name: 'Held for seconds', measures: ['seconds'], updatedAt: STARTER_STAMP },
+  ],
+  exercises: EXERCISES,
+  plan: { name: 'Bodyweight strength, over 50', items: ITEMS },
+}
+
+export const TEMPLATES: Template[] = [BODYWEIGHT_OVER_50]

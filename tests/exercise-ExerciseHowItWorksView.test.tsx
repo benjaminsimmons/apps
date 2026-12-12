@@ -1,0 +1,25 @@
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { EXERCISE_HOW_SECTIONS, ExerciseHowItWorksView } from '../src/exercise/ExerciseHowItWorksView.tsx'
+
+describe('ExerciseHowItWorksView', () => {
+  it('heading', () => {
+    render(<ExerciseHowItWorksView />)
+    expect(screen.getByRole('heading', { level: 1, name: 'How Exercise planner works' }).id).toBe('view-title')
+  })
+  it('content', () => {
+    expect(EXERCISE_HOW_SECTIONS).toEqual(['Where your plans are kept', 'Exercises, types and templates are yours to change', 'How progress is worked out',
+      'What needs the internet', 'The AI helper', 'Backups'])
+    const { container } = render(<ExerciseHowItWorksView />)
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(EXERCISE_HOW_SECTIONS)
+    expect(container.querySelectorAll('section > p')).toHaveLength(9)
+    expect(container.querySelectorAll('section > section')).toHaveLength(6)
+    expect(screen.getByText("Exercise planner keeps its own file, separate from the other apps', so they never mix.")).toBeTruthy()
+    expect(screen.getByText(/^The app checks Gemini's answer\./)).toBeTruthy()
+  })
+  it('plain-words', () => {
+    const { container } = render(<ExerciseHowItWorksView />)
+    for (const word of ['JSON', 'API', 'OAuth', 'localStorage', 'PWA']) expect(container.textContent ?? '').not.toContain(word)
+  })
+})

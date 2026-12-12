@@ -31,6 +31,10 @@ describe('Launcher', () => {
       name: 'Menu planner',
       description: 'Your meals and what each one needs, a shopping list sorted by shop and aisle, and a week put in order so food is eaten before its best-before date.',
       href: '#/menu',
+    }, {
+      name: 'Exercise planner',
+      description: 'A library of exercises, weekly plans built from them, the sets you do each day, and your progress over time. Starts with a gentle bodyweight plan.',
+      href: '#/exercise',
     }])
   })
   it('heading', () => {
@@ -41,7 +45,7 @@ describe('Launcher', () => {
   })
   it('cards', () => {
     const { container } = render(<Launcher />)
-    expect(container.querySelectorAll('ul.app-cards li')).toHaveLength(3)
+    expect(container.querySelectorAll('ul.app-cards li')).toHaveLength(4)
     expect(screen.getByRole('link', { name: 'Planner' }).getAttribute('href')).toBe('#/planner/my-day')
     expect(screen.getByText(APPS[0].description)).toBeTruthy()
   })
