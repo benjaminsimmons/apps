@@ -58,6 +58,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element
 - **current**: the menu's `current` is the page's name, except that a meal's page is `'meals'`.
 
 ## Shape
+The whole file, exactly:
 ```tsx
 import { useEffect, useMemo, useState } from 'react'
 import type { JSX } from 'react'
@@ -79,8 +80,36 @@ import { knownShops, liveMeals, planDays, weekItems } from './views.ts'
 import { exportJson } from './transfer.ts'
 import { useMenu } from './useMenu.ts'
 import { menuActions } from './actions.ts'
-// …and one import line per component: MenuTopBar, MenuNav, WeekView, PickView, MealsView, MealEditor, MealTools,
-// ShoppingView, DatesView, MenuTransferView, MenuSettingsView, MenuGuideView, MenuHowItWorksView, each from './<Name>.tsx'.
+import { MenuTopBar } from './MenuTopBar.tsx'
+import { MenuNav } from './MenuNav.tsx'
+import { WeekView } from './WeekView.tsx'
+import { PickView } from './PickView.tsx'
+import { MealsView } from './MealsView.tsx'
+import { MealEditor } from './MealEditor.tsx'
+import { MealTools } from './MealTools.tsx'
+import { ShoppingView } from './ShoppingView.tsx'
+import { DatesView } from './DatesView.tsx'
+import { MenuTransferView } from './MenuTransferView.tsx'
+import { MenuSettingsView } from './MenuSettingsView.tsx'
+import { MenuGuideView } from './MenuGuideView.tsx'
+import { MenuHowItWorksView } from './MenuHowItWorksView.tsx'
+
+export interface MenuAppProps {
+  store: TextStore
+  route: Route
+  canUseFolder: boolean
+  onUseBrowser: () => void
+  onUseFolder: () => void
+  onUseDrive: (() => void) | null
+  geminiKey: string
+  onGeminiKey: (key: string) => void
+  go: (hash: string) => void
+  fetchFn: FetchLike
+  /** For tests; the hook's own clock when not given. */
+  clock?: () => Date
+  /** For tests; `browserListener(window)` when not given. Null means the browser cannot listen. */
+  listener?: Listener | null
+}
 
 export function MenuApp(props: MenuAppProps): JSX.Element {
   const { store, route, go } = props
@@ -111,6 +140,126 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   // `content` starts as null, so it is always assigned; every page branch below sets it, one branch per page, as in the rules.
   let content: JSX.Element | null = null
 
+  if (!api.loaded) {
+    content = <p role="status">Loading your meals…</p>
+  } else if (page === 'week') {
+    content = (
+      <WeekView 
+        days={planDays(data)} 
+        hasDates={Object.keys(week?.bestBefore ?? {}).length > 0} 
+        byHand={week?.byHand ?? false} 
+        onMove={(id, step) => { actions.moveMeal(id, step) }} 
+        onSort={() => { actions.sortWeek() }} 
+      />
+    )
+  } else if (page === 'pick') {
+    content = (
+      <PickView 
+        meals={liveMeals(data)} 
+        picked={week?.mealIds ?? []} 
+        start={week?.start ?? null} 
+        today={today} 
+        onToggle={(id) => { actions.togglePick(id) }} 
+        onStartWeek={actions.startWeek} 
+      />
+    )
+  } else if (page === 'meals') {
+    content = (
+      <MealsView 
+        meals={liveMeals(data)} 
+        onAdd={(name) => {
+          const id = actions.addMeal(name)
+          if (id !== null) {
+            go(routeHash({ app: 'menu', view: 'meal', id }))
+            return true
+          }
+          return false
+        }} 
+        suggest={suggestMeals} 
+        onAddSuggested={(meal) => { 
+          actions.addSuggestedMeal(meal)
+          return true
+        }} 
+      />
+    )
+  } else if (page === 'meal' && meal !== null) {
+    content = (
+      <MealEditor 
+        key={meal.id} 
+        meal={meal} 
+        shops={knownShops(data)} 
+        onAdd={(input) => { return actions.addIngredient(meal.id, input) }} 
+        onUpdate={(ingredientId, input) => { return actions.updateIngredient(meal.id, ingredientId, input) }} 
+        onDelete={(ingredientId) => { actions.deleteIngredient(meal.id, ingredientId) }} 
+      >
+        <MealTools 
+          key={meal.id} 
+          meal={meal} 
+          onRename={(name) => { 
+            const ok = actions.renameMeal(meal.id, name)
+            if (ok) {
+              // The page will reload with the new name
+            }
+            return ok
+          }} 
+          onDelete={() => { 
+            const ok = actions.deleteMeal(meal.id)
+            if (ok) {
+              go('#/menu/meals')
+            }
+            return ok
+          }} 
+        />
+      </MealEditor>
+    )
+  } else if (page === 'meal' && meal === null) {
+    content = (
+      <section aria-labelledby="view-title">
+        <h1 id="view-title">Meal not found</h1>
+        <p>This meal no longer exists.</p>
+      </section>
+    )
+  } else if (page === 'shopping') {
+    content = <ShoppingView groups={shoppingList(data)} />
+  } else if (page === 'dates') {
+    content = (
+      <DatesView 
+        items={weekItems(data)} 
+        listener={listener} 
+        readWithAi={readWithAi} 
+        today={today} 
+        onRecord={actions.recordDates} 
+      />
+    )
+  } else if (page === 'transfer') {
+    content = (
+      <MenuTransferView 
+        onExport={() => { 
+          const todayStr = today
+          downloadText(document, 'menu-backup-' + todayStr + '.json', exportJson(data), 'application/json')
+        }} 
+        onRestore={actions.restore} 
+        message={api.message} 
+      />
+    )
+  } else if (page === 'settings') {
+    content = (
+      <MenuSettingsView 
+        storeLabel={store.label} 
+        canUseFolder={props.canUseFolder} 
+        onUseBrowser={props.onUseBrowser} 
+        onUseFolder={props.onUseFolder} 
+        onUseDrive={props.onUseDrive} 
+        hasGeminiKey={props.geminiKey !== ''} 
+        onGeminiKey={props.onGeminiKey} 
+      />
+    )
+  } else if (page === 'guide') {
+    content = <MenuGuideView />
+  } else if (page === 'how-it-works') {
+    content = <MenuHowItWorksView />
+  }
+
   return (
     <div className={drawer.open ? 'planner menu-open' : 'planner'}>
       <MenuTopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} />
@@ -120,7 +269,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
         <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
           {api.message !== '' && page !== 'transfer' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
           {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your meals are saved in Settings.</p>}
-          {api.loaded ? content : <p role="status">Loading your meals…</p>}
+          {content}
         </main>
       </div>
     </div>

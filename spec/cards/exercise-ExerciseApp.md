@@ -57,6 +57,7 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element
 - **current**: the menu's `current` is the page's name (`today` for the today page); a plan's page is `'plans'` and an exercise's page is `'library'`. The menu's counts are `livePlans(data).length` and `liveExercises(data).length`.
 
 ## Shape
+The whole file, exactly:
 ```tsx
 import { useEffect, useMemo } from 'react'
 import type { JSX } from 'react'
@@ -77,9 +78,38 @@ import { HOWTO_NOTHING, howToPrompt, parseHowTo } from './howTo.ts'
 import { exportJson } from './transfer.ts'
 import { useExercise } from './useExercise.ts'
 import { exerciseActions } from './actions.ts'
-// …and one import line per component: ExerciseTopBar, ExerciseNav, TodayView, PlansView, PlanEditor, PlanTools, DraftPlan,
-// TemplatesView, LibraryView, ExercisePage, ExerciseTools, ProgressView, TypesView, ExerciseTransferView,
-// ExerciseSettingsView, ExerciseGuideView, ExerciseHowItWorksView, each from './<Name>.tsx'.
+import { ExerciseTopBar } from './ExerciseTopBar.tsx'
+import { ExerciseNav } from './ExerciseNav.tsx'
+import { TodayView } from './TodayView.tsx'
+import { PlansView } from './PlansView.tsx'
+import { PlanEditor } from './PlanEditor.tsx'
+import { PlanTools } from './PlanTools.tsx'
+import { DraftPlan } from './DraftPlan.tsx'
+import { TemplatesView } from './TemplatesView.tsx'
+import { LibraryView } from './LibraryView.tsx'
+import { ExercisePage } from './ExercisePage.tsx'
+import { ExerciseTools } from './ExerciseTools.tsx'
+import { ProgressView } from './ProgressView.tsx'
+import { TypesView } from './TypesView.tsx'
+import { ExerciseTransferView } from './ExerciseTransferView.tsx'
+import { ExerciseSettingsView } from './ExerciseSettingsView.tsx'
+import { ExerciseGuideView } from './ExerciseGuideView.tsx'
+import { ExerciseHowItWorksView } from './ExerciseHowItWorksView.tsx'
+
+export interface ExerciseAppProps {
+  store: TextStore
+  route: Route
+  canUseFolder: boolean
+  onUseBrowser: () => void
+  onUseFolder: () => void
+  onUseDrive: (() => void) | null
+  geminiKey: string
+  onGeminiKey: (key: string) => void
+  go: (hash: string) => void
+  fetchFn: FetchLike
+  /** For tests; the hook's own clock when not given. */
+  clock?: () => Date
+}
 
 export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
   const { store, route, go } = props
@@ -111,6 +141,157 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
 
   // `content` starts as null, so it is always assigned; every page branch below sets it, one branch per page, as in the rules.
   let content: JSX.Element | null = null
+
+  if (page === 'today') {
+    content = <TodayView today={today} items={todayItems(data, today)} planInUse={livePlans(data).some((p) => p.active)} onLog={actions.addLog} />
+  } else if (page === 'plans') {
+    if (plan === null) {
+      if (route.id !== null) {
+        content = (
+          <section aria-labelledby="view-title">
+            <h1 id="view-title">Plan not found</h1>
+            <p>This plan no longer exists.</p>
+          </section>
+        )
+      } else {
+        content = (
+          <PlansView plans={livePlans(data)} onAdd={(name) => {
+            const id = actions.addPlan(name)
+            if (id !== null) {
+              go(planHash(id))
+              return true
+            }
+            return false
+          }}>
+            <DraftPlan 
+              draft={draftWith(null)} 
+              adjusting={false} 
+              describe={(item) => itemText(data, item)} 
+              onSave={(draft) => {
+                const id = actions.saveDraft(draft)
+                if (id !== null) {
+                  go(planHash(id))
+                  return true
+                }
+                return false
+              }} 
+            />
+          </PlansView>
+        )
+      }
+    } else {
+      content = (
+        <>
+          <PlanEditor 
+            key={plan.id} 
+            plan={plan} 
+            days={planDays(data, plan)} 
+            exercises={liveExercises(data)} 
+            measuresFor={(id) => measuresOf(data, id)} 
+            onActive={(active) => actions.setPlanActive(plan.id, active)} 
+            onAdd={(input) => actions.addPlanItem(plan.id, input)} 
+            onRemove={(itemId) => actions.removePlanItem(plan.id, itemId)}
+          >
+            <PlanTools 
+              key={plan.id} 
+              plan={plan} 
+              onRename={(name) => actions.renamePlan(plan.id, name)} 
+              onCopy={() => {
+                const id = actions.copyPlan(plan.id)
+                if (id !== null) {
+                  go(planHash(id))
+                }
+              }} 
+              onDelete={() => {
+                if (actions.deletePlan(plan.id)) {
+                  go('#/exercise/plans')
+                }
+              }} 
+            />
+            <DraftPlan 
+              draft={draftWith(plan)} 
+              adjusting={true} 
+              describe={(item) => itemText(data, item)} 
+              onSave={(draft) => {
+                const ok = actions.adjustPlan(plan.id, draft)
+                if (ok) {
+                  // The plan is already updated by adjustPlan
+                }
+                return ok
+              }} 
+            />
+          </PlanEditor>
+        </>
+      )
+    }
+  } else if (page === 'library') {
+    if (exercise === null) {
+      if (route.id !== null) {
+        content = (
+          <section aria-labelledby="view-title">
+            <h1 id="view-title">Exercise not found</h1>
+            <p>This exercise no longer exists.</p>
+          </section>
+        )
+      } else {
+        content = <LibraryView exercises={liveExercises(data)} types={liveTypes(data)} typeName={typeName} onAdd={actions.addExercise} writeHowTo={writeHowTo} />
+      }
+    } else {
+      const points = history(data, exercise.id)
+      const measures = measuresOf(data, exercise.id)
+      content = (
+        <>
+          <ExercisePage 
+            key={exercise.id} 
+            exercise={exercise} 
+            typeName={typeName(exercise.typeId)} 
+            measures={measures} 
+            points={trendPoints(points.map((p) => p.value))} 
+            summary={trendSummary(points, measures)} 
+            logs={logRows(data, exercise.id)} 
+            today={today} 
+            onLog={actions.addLog} 
+            onDeleteLog={(id) => { actions.deleteLog(id) }} 
+          >
+            <ExerciseTools 
+              key={exercise.id} 
+              exercise={exercise} 
+              types={liveTypes(data)} 
+              onSave={(input) => actions.updateExercise(exercise.id, input)} 
+              onDelete={() => {
+                if (actions.deleteExercise(exercise.id)) {
+                  go('#/exercise/library')
+                }
+              }} 
+              writeHowTo={writeHowTo} 
+            />
+          </ExercisePage>
+        </>
+      )
+    }
+  } else if (page === 'progress') {
+    content = <ProgressView rows={progressRows(data)} />
+  } else if (page === 'templates') {
+    content = <TemplatesView templates={TEMPLATES} onUse={(template) => {
+      const id = actions.applyTemplate(template)
+      if (id !== null) {
+        go(planHash(id))
+      }
+    }} />
+  } else if (page === 'types') {
+    content = <TypesView types={liveTypes(data)} usesOf={(id) => typeUses(data, id)} onAdd={actions.addType} onDelete={(id) => { actions.deleteType(id) }} />
+  } else if (page === 'transfer') {
+    content = <ExerciseTransferView onExport={() => {
+      const todayStr = today
+      downloadText(document, 'exercise-backup-' + todayStr + '.json', exportJson(data), 'application/json')
+    }} onRestore={actions.restore} message={api.message} />
+  } else if (page === 'settings') {
+    content = <ExerciseSettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser} onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} />
+  } else if (page === 'guide') {
+    content = <ExerciseGuideView />
+  } else if (page === 'how-it-works') {
+    content = <ExerciseHowItWorksView />
+  }
 
   return (
     <div className={drawer.open ? 'planner menu-open' : 'planner'}>
