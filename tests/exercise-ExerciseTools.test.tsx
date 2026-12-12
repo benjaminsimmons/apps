@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { ExerciseTools, type ExerciseToolsProps } from '../src/exercise/ExerciseTools.tsx'
@@ -7,7 +7,7 @@ import { liveTypes } from '../src/exercise/views.ts'
 import { sampleData, sampleExercises } from './exercise-fixtures.ts'
 
 const props = (extra: Partial<ExerciseToolsProps> = {}): ExerciseToolsProps => ({
-  exercise: sampleExercises()[0], types: liveTypes(sampleData()), onSave: vi.fn((): boolean => true), onDelete: vi.fn(), ...extra,
+  exercise: sampleExercises()[0], types: liveTypes(sampleData()), onSave: vi.fn((): boolean => true), onDelete: vi.fn(), writeHowTo: null, ...extra,
 })
 
 describe('ExerciseTools', () => {
@@ -52,5 +52,14 @@ describe('ExerciseTools', () => {
     expect([yes.className, yes.getAttribute('type')]).toEqual(['danger', 'button'])
     await userEvent.click(yes)
     expect(p.onDelete).toHaveBeenCalledTimes(1)
+  })
+  it('write-how-to', async () => {
+    const writeHowTo = vi.fn(async (): Promise<string> => 'Step one.')
+    render(<ExerciseTools {...props({ writeHowTo })} />)
+    await userEvent.click(screen.getByText('Change this exercise'))
+    if ((screen.getByLabelText('Name') as HTMLInputElement).value === '') await userEvent.type(screen.getByLabelText('Name'), 'Lunge')
+    await userEvent.click(screen.getByRole('button', { name: 'Write with Gemini' }))
+    expect(writeHowTo).toHaveBeenCalled()
+    await waitFor(() => expect((screen.getByLabelText('How to do it') as HTMLTextAreaElement).value).toBe('Step one.'))
   })
 })

@@ -29,11 +29,14 @@ describe('exercise starter', () => {
     expect(ex.map((e: Exercise) => e.typeId)).toEqual(['starter-reps', 'starter-reps', 'starter-reps', 'starter-reps', 'starter-reps', 'starter-reps', 'starter-hold'])
     for (const e of ex) {
       expect(e.updatedAt, e.id).toBe(STARTER_STAMP)
-      expect(e.howTo.split('\n'), e.id).toHaveLength(3)
+      const lines = e.howTo.split('\n')
+      expect(lines, e.id).toHaveLength(7)
+      expect(lines.slice(3).map((l) => l.split(': ')[0]), e.id).toEqual(['Tip', 'Avoid', 'Easier', 'Harder'])
       expect(e.howTo, e.id).not.toMatch(/^\s|\s$/)
     }
-    expect(ex[1].howTo).toBe('Stand in front of a sturdy chair with your feet hip-width apart.\nSit back and down slowly until you touch the seat, keeping your knees in line with your toes.\nStand up again, without using your hands if you can.')
+    expect(ex[1].howTo).toBe('Stand in front of a sturdy chair with your feet hip-width apart.\nSit back and down slowly until you touch the seat, keeping your knees in line with your toes.\nStand up again, without using your hands if you can.\nTip: Push your weight through your heels and keep your chest lifted.\nAvoid: Letting your knees fall in towards each other.\nEasier: Use your hands on the chair to help you stand.\nHarder: Pause just above the seat for two seconds before you sit.')
     expect(ex[6].howTo.split('\n')[2]).toBe('Hold the position, breathing normally.')
+    expect(ex[6].howTo.split('\n')[5]).toBe('Easier: Do it standing, leaning your forearms on a wall.')
   })
   it('plan', () => {
     const items = BODYWEIGHT_OVER_50.plan.items

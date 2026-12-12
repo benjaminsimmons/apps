@@ -20,6 +20,7 @@ describe('ExerciseGuideView', () => {
     expect(first?.nextElementSibling?.textContent).toMatch(/^Exercise planner keeps your plans and records what you did\. It gives no medical advice,/)
     expect(screen.getByText('Copy a plan to try changes without losing the original.')).toBeTruthy()
     expect(screen.getByText(/^Gemini can only use exercises from your library\./)).toBeTruthy()
+    expect(screen.getByText(/"Write with Gemini" writes them for you to check before you save\./)).toBeTruthy()
   })
   it('list-items', () => {
     const { container } = render(<ExerciseGuideView />)
