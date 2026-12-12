@@ -61,16 +61,47 @@ export function parseSpokenDates(text: string, today: DateString): ParsedPhrase
 - **left-over**: words with no date after them are left over: `eggs, chicken 2nd Jan` gives chicken and `leftOver` `'eggs'`; `cheese sometime soon` gives no items and `leftOver` `'cheese sometime soon'`.
 
 ## Shape
-The imports are exactly `import { addDays, isValidDate } from '../shared/dates.ts'` and `import type { DateString } from './types.ts'`; nothing else is imported.
+The whole file, exactly. It uses the shared `dayOfWeek` (`src/shared/dates.ts`) and `byName` (`src/shared/records.ts`) instead of writing them again:
 ```ts
-const DAY = /^(\d{1,2})(st|nd|rd|th)?$/
+import { addDays, dayOfWeek, isValidDate } from '../shared/dates.ts'
+import type { DateString } from './types.ts'
 
-function weekdayOf(d: DateString): number {
-  return new Date(d + 'T00:00:00Z').getUTCDay()
+export interface SpokenDate {
+  /** What was said before the date, in lower case, for example `mince meat`. */
+  item: string
+  date: DateString
+}
+export interface ParsedPhrase {
+  found: SpokenDate[]
+  /** Words with no date after them, each run of words trimmed and joined with `, `; `''` when none. */
+  leftOver: string
 }
 
-function isMonth(word: string | undefined): word is string {
-  return word !== undefined && Object.hasOwn(MONTHS, word)
+export const MONTHS: Record<string, number> = {
+  jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4, may: 5, jun: 6, june: 6,
+  jul: 7, july: 7, aug: 8, august: 8, sep: 9, sept: 9, september: 9, oct: 10, october: 10, nov: 11, november: 11,
+  dec: 12, december: 12,
+}
+export const WEEKDAYS: string[] = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+/** Dropped from the start of an item. */
+export const LEAD_WORDS: string[] = ['and', 'then', 'also', 'the', 'my']
+/** Dropped from the end of an item. */
+export const TRAIL_WORDS: string[] = ['best', 'before', 'use', 'by', 'on', 'is', 'expires', 'expiry', 'until', 'till', 'date', 'bb']
+
+export function tokens(text: string): string[] {
+  return text.toLowerCase().replace(/[,;!?]/g, ' , ').replace(/\.(\s|$)/g, ' , ').split(/\s+/).filter((t) => t !== '')
+}
+
+export function trimFillers(words: string[]): string[] {
+  let start = 0
+  while (start < words.length && LEAD_WORDS.includes(words[start])) {
+    start++
+  }
+  let end = words.length
+  while (end > start && TRAIL_WORDS.includes(words[end - 1])) {
+    end--
+  }
+  return words.slice(start, end)
 }
 
 /** The date for a day and month, in the given year or the year rule's; null when it is not a real date. */
@@ -88,18 +119,23 @@ function yearAt(words: string[], at: number): number | null {
   return w !== undefined && /^\d{4}$/.test(w) ? Number(w) : null
 }
 
+function isMonth(word: string | undefined): word is string {
+  return word !== undefined && Object.hasOwn(MONTHS, word)
+}
+
 export function readDate(words: string[], at: number, today: DateString): { date: DateString; length: number } | null {
   const word = words[at]
   if (word === undefined) return null
   if (word === 'today') return { date: today, length: 1 }
   if (word === 'tomorrow') return { date: addDays(today, 1), length: 1 }
   const weekday = WEEKDAYS.indexOf(word)
-  if (weekday >= 0) return { date: addDays(today, (weekday - weekdayOf(today) + 7) % 7), length: 1 }
+  if (weekday >= 0) return { date: addDays(today, (weekday - dayOfWeek(today) + 7) % 7), length: 1 }
   const slash = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?$/.exec(word)
   if (slash) {
     const year = slash[3] === undefined ? null : slash[3].length === 2 ? 2000 + Number(slash[3]) : Number(slash[3])
     return dated(Number(slash[1]), Number(slash[2]), year, 1, today)
   }
+  const DAY = /^(\d{1,2})(st|nd|rd|th)?$/
   const day = DAY.exec(word)
   if (day) {
     const next = words[at + 1] === 'of' ? at + 2 : at + 1

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { live, mergeRecords, touch, type Rec } from '../src/shared/records.ts'
+import { byName, live, mergeRecords, touch, type Rec } from '../src/shared/records.ts'
 
 type Note = Rec & { text: string }
 const n = (id: string, updatedAt: string, text: string, deleted?: boolean): Note =>
@@ -42,5 +42,8 @@ describe('records', () => {
   it('live-hides-deleted', () => {
     const rs = [n('a', '2027-01-01T00:00:00.000Z', 'a'), n('b', '2027-01-01T00:00:00.000Z', 'b', true), n('c', '2027-01-01T00:00:00.000Z', 'c')]
     expect(live(rs).map((r: Note) => r.id)).toEqual(['a', 'c'])
+  })
+  it('by-name', () => {
+    expect([{ name: 'b' }, { name: 'A' }, { name: 'c' }].sort(byName).map((x) => x.name)).toEqual(['A', 'b', 'c'])
   })
 })

@@ -46,5 +46,115 @@ export function ingredientFacts(ingredient: Pick<Ingredient, 'amount' | 'shop' |
 - **shops**: `knownShops(data)` gives every shop name that is not `''` among the ingredients of the live meals, each once comparing in lower case (the first spelling met is kept), sorted by lower-case name. It is for the Shop box's suggestions.
 - **facts**: `ingredientFacts(i)` is the amount, the shop (or `Any shop` when it is `''`) and `AISLE_LABELS[i.aisle]`, leaving out a blank amount, joined with ` · `. Example: `{ amount: '500 g', shop: 'ALDI', aisle: 'meat' }` gives `'500 g · ALDI · Meat'`; `{ amount: '', shop: '', aisle: 'veg' }` gives `'Any shop · Fruit and veg'`.
 
+## Shape
+The whole file, exactly. It uses the shared `dayOfWeek` (`src/shared/dates.ts`) and `byName` (`src/shared/records.ts`) instead of writing them again:
+```ts
+import type { DateString, Ingredient, Meal, MenuData } from './types.ts'
+import { AISLE_LABELS } from './types.ts'
+import { byName, live } from '../shared/records.ts'
+import { addDays, dayLabel } from '../shared/dates.ts'
+import { ingredientKey } from './match.ts'
+import { mealUseBy } from './order.ts'
+import { currentWeek, weekMeals } from './week.ts'
+
+export interface PlanDay {
+  date: DateString
+  /** For example `Mon 4 Jan`. */
+  label: string
+  meal: Meal
+  /** The meal's earliest best-before date, or null when none is recorded. */
+  useBy: DateString | null
+  /** True when that date is before the day the meal is eaten. */
+  late: boolean
+}
+
+export interface WeekItem {
+  /** `ingredientKey(name)`. */
+  key: string
+  name: string
+  /** Its best-before date, or `''` when none is recorded. */
+  date: DateString
+}
+
+export function liveMeals(data: MenuData): Meal[] {
+  return live(data.meals).slice().sort(byName)
+}
+
+export function planDays(data: MenuData): PlanDay[] {
+  const week = currentWeek(data)
+  if (!week) return []
+  
+  return weekMeals(data).map((meal, i) => {
+    const date = addDays(week.start, i)
+    const useBy = mealUseBy(meal, week.bestBefore)
+    const late = useBy !== null && useBy < date
+    
+    return {
+      date,
+      label: dayLabel(date),
+      meal,
+      useBy,
+      late
+    }
+  })
+}
+
+export function weekItems(data: MenuData): WeekItem[] {
+  const week = currentWeek(data)
+  if (!week) return []
+  
+  const seenKeys = new Set<string>()
+  const items: WeekItem[] = []
+  
+  for (const meal of weekMeals(data)) {
+    for (const ingredient of meal.ingredients) {
+      const key = ingredientKey(ingredient.name)
+      if (!seenKeys.has(key)) {
+        seenKeys.add(key)
+        items.push({
+          key,
+          name: ingredient.name,
+          date: week.bestBefore[key] ?? ''
+        })
+      }
+    }
+  }
+  
+  return items
+}
+
+export function knownShops(data: MenuData): string[] {
+  const shops = new Set<string>()
+  const seenShops = new Set<string>()
+  
+  for (const meal of liveMeals(data)) {
+    for (const ingredient of meal.ingredients) {
+      if (ingredient.shop !== '') {
+        const lower = ingredient.shop.toLowerCase()
+        if (!seenShops.has(lower)) {
+          seenShops.add(lower)
+          shops.add(ingredient.shop)
+        }
+      }
+    }
+  }
+  
+  return Array.from(shops).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))
+}
+
+export function ingredientFacts(ingredient: Pick<Ingredient, 'amount' | 'shop' | 'aisle'>): string {
+  const parts: string[] = []
+  
+  if (ingredient.amount !== '') {
+    parts.push(ingredient.amount)
+  }
+  
+  parts.push(ingredient.shop || 'Any shop')
+  parts.push(AISLE_LABELS[ingredient.aisle])
+  
+  return parts.join(' · ')
+}
+```
+
 ## Out of scope
 Changing data, the shopping list (`shopping.ts`).

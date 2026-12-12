@@ -18,6 +18,7 @@ export function isValidDate(value: string): boolean
 export function todayString(now?: Date): DateString
 export function addDays(date: DateString, days: number): DateString
 export function dayLabel(date: DateString): string
+export function dayOfWeek(date: DateString): number
 ```
 
 ## Rules
@@ -27,6 +28,7 @@ export function dayLabel(date: DateString): string
 - **add-days**: `addDays('2027-02-27', 2)` is `'2027-03-01'`; `addDays('2027-01-01', -1)` is `'2026-12-31'`. Work in UTC internally (`Date.UTC`) so daylight-saving changes never shift the day.
 - **day-label**: `dayLabel('2027-01-22')` is `'Fri 22 Jan'`: the short weekday (`Sun` to `Sat`), the day of the month without a leading zero, and the short month (`Jan` to `Dec`), from the UTC date. Do not use `toLocaleDateString`.
 - **day-label-invalid**: `dayLabel` throws `new Error('Invalid date format')` for any text `isValidDate` rejects, for example `'2027-02-30'`.
+- **day-of-week**: `dayOfWeek(date)` is the day of the week, `0` for Sunday to `6` for Saturday, worked out in UTC so the time zone never moves it. Example: `dayOfWeek('2027-01-04')` is `1` (a Monday).
 
 ## Shape
 The whole file, exactly:
@@ -67,8 +69,12 @@ export function dayLabel(date: DateString): string {
   const utc = new Date(Date.UTC(year, month - 1, day))
   return `${WEEKDAYS[utc.getUTCDay()]} ${day} ${MONTHS[utc.getUTCMonth()]}`
 }
+
+/** The day of the week of a date: 0 for Sunday to 6 for Saturday. */
+export function dayOfWeek(date: DateString): number {
+  return new Date(date + 'T00:00:00Z').getUTCDay()
+}
 ```
-`WEEKDAYS` and `MONTHS` are not exported.
 
 ## Out of scope
 Times of day, time zones, other date formats, any date library, and the Planner-only helpers

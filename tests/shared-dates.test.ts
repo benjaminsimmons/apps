@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, dayLabel, isValidDate, todayString } from '../src/shared/dates.ts'
+import { addDays, dayLabel, isValidDate, todayString, dayOfWeek } from '../src/shared/dates.ts'
 
 describe('shared dates', () => {
   it('valid-date-format', () => {
@@ -31,5 +31,10 @@ describe('shared dates', () => {
   })
   it('day-label-invalid', () => {
     for (const v of ['2027-02-30', '22 Jan', '']) expect(() => dayLabel(v)).toThrow('Invalid date format')
+  })
+  it('day-of-week', () => {
+    expect(dayOfWeek('2027-01-04')).toBe(1)
+    expect(dayOfWeek('2027-01-03')).toBe(0)
+    expect(dayOfWeek('2027-01-09')).toBe(6)
   })
 })
