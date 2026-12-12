@@ -1,4 +1,4 @@
-import { addDays, isValidDate } from '../shared/dates.ts'
+import { addDays, dayOfWeek, isValidDate } from '../shared/dates.ts'
 import type { DateString } from './types.ts'
 
 export interface SpokenDate {
@@ -39,10 +39,6 @@ export function trimFillers(words: string[]): string[] {
   return words.slice(start, end)
 }
 
-function weekdayOf(d: DateString): number {
-  return new Date(d + 'T00:00:00Z').getUTCDay()
-}
-
 /** The date for a day and month, in the given year or the year rule's; null when it is not a real date. */
 function dated(day: number, month: number, year: number | null, length: number, today: DateString): { date: DateString; length: number } | null {
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -68,7 +64,7 @@ export function readDate(words: string[], at: number, today: DateString): { date
   if (word === 'today') return { date: today, length: 1 }
   if (word === 'tomorrow') return { date: addDays(today, 1), length: 1 }
   const weekday = WEEKDAYS.indexOf(word)
-  if (weekday >= 0) return { date: addDays(today, (weekday - weekdayOf(today) + 7) % 7), length: 1 }
+  if (weekday >= 0) return { date: addDays(today, (weekday - dayOfWeek(today) + 7) % 7), length: 1 }
   const slash = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?$/.exec(word)
   if (slash) {
     const year = slash[3] === undefined ? null : slash[3].length === 2 ? 2000 + Number(slash[3]) : Number(slash[3])
