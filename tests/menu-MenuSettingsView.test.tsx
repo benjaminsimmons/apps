@@ -34,7 +34,7 @@ describe('MenuSettingsView', () => {
   it('gemini', async () => {
     const p = props()
     render(<MenuSettingsView {...p} />)
-    expect(screen.getByText(/read best-before dates it could not make out by itself/)).toBeTruthy()
+    expect(screen.getByText(/suggest meals with their ingredients, and read best-before dates it could not make out by itself/)).toBeTruthy()
     const input = screen.getByLabelText('Your Gemini key') as HTMLInputElement
     expect(input.type).toBe('password')
     expect(input.id).toBe('menu-gemini-key')

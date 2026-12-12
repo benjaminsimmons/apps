@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { MealsView, type MealsViewProps } from '../src/menu/MealsView.tsx'
 import { ing, sampleMeal, sampleMeals } from './menu-fixtures.ts'
 
-const props = (extra: Partial<MealsViewProps> = {}): MealsViewProps => ({ meals: sampleMeals(), onAdd: vi.fn(() => true), ...extra })
+const props = (extra: Partial<MealsViewProps> = {}): MealsViewProps => ({ meals: sampleMeals(), onAdd: vi.fn(() => true), suggest: null, onAddSuggested: vi.fn(() => true), ...extra })
 
 describe('MealsView', () => {
   it('heading', () => {
@@ -26,6 +26,17 @@ describe('MealsView', () => {
     render(<MealsView {...props({ onAdd: vi.fn(() => false) })} />)
     await userEvent.type(screen.getByLabelText('New meal'), 'Tacos{Enter}')
     expect((screen.getByLabelText('New meal') as HTMLInputElement).value).toBe('Tacos')
+  })
+  it('suggest', async () => {
+    const curry = { name: 'Lamb curry', ingredients: [{ name: 'Lamb', amount: '', shop: '', aisle: 'meat' as const }] }
+    const onAddSuggested = vi.fn(() => true)
+    const { container } = render(<MealsView {...props({ suggest: async () => [curry], onAddSuggested })} />)
+    expect(container.querySelector('form.add-meal + details.draft-plan')).toBeTruthy()
+    await userEvent.click(screen.getByText('Suggest meals with Gemini'))
+    await userEvent.type(screen.getByLabelText('What would you like?'), 'curry')
+    await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Add Lamb curry' }))
+    expect(onAddSuggested).toHaveBeenCalledWith(curry)
   })
   it('empty', () => {
     const { container } = render(<MealsView {...props({ meals: [] })} />)

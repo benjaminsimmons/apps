@@ -2,7 +2,7 @@
 
 **File:** `src/menu/actions.ts`
 **Tests:** `tests/menu-actions.test.ts`
-**Depends on:** `src/menu/types.ts`, `src/menu/meals.ts`, `src/menu/week.ts`, `src/menu/transfer.ts`, `src/menu/useMenu.ts`
+**Depends on:** `src/menu/types.ts`, `src/menu/meals.ts`, `src/menu/week.ts`, `src/menu/transfer.ts`, `src/menu/useMenu.ts`, `src/menu/suggest.ts`
 
 ## Purpose
 The Menu planner's actions, each one a call to `run` with a change from the data modules, so the page never
@@ -11,6 +11,7 @@ changes data itself.
 ## Interface
 ```ts
 import type { IngredientInput } from './meals.ts'
+import type { SuggestedMeal } from './suggest.ts'
 import type { Change } from './useMenu.ts'
 import type { DateEntry } from './week.ts'
 
@@ -22,6 +23,8 @@ export interface MenuActions {
   addIngredient(mealId: string, input: IngredientInput): boolean
   updateIngredient(mealId: string, ingredientId: string, input: IngredientInput): boolean
   deleteIngredient(mealId: string, ingredientId: string): boolean
+  /** Adds a meal Gemini suggested, with its ingredients, as one change. */
+  addSuggestedMeal(meal: SuggestedMeal): boolean
   startWeek(start: string): boolean
   togglePick(mealId: string): boolean
   moveMeal(mealId: string, step: -1 | 1): boolean
@@ -48,10 +51,12 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
     recordDates as recordDatesData, sortWeek as sortWeekData, type DateEntry,
   } from './week.ts'
   import { mergeData, parseJson } from './transfer.ts'
+  import { addSuggestedMeal as addSuggestedMealData, type SuggestedMeal } from './suggest.ts'
   import type { Change } from './useMenu.ts'
   ```
 - **add-meal**: `addMeal(name)` makes one id with `makeId()` before calling `run`, runs `(d, now) => addMealData(d, name, now, id)`, and gives the id when `run` returns true, otherwise null.
 - **add-ingredient**: `addIngredient(mealId, input)` makes its id with `makeId()` and runs `(d, now) => addIngredientData(d, mealId, input, now, id)`, returning what `run` returns.
+- **add-suggested**: `addSuggestedMeal(meal)` makes the meal's id with `makeId()`, then one id per ingredient with `makeId()`, in order, all before calling `run`; it runs `(d, now) => addSuggestedMealData(d, meal, now, mealId, ingredientIds)` and returns what `run` returns.
 - **the-rest**: `renameMeal`, `deleteMeal`, `updateIngredient`, `deleteIngredient`, `startWeek`, `togglePick`, `moveMeal`, `recordDates` and `sortWeek` each return what `run` returns, running the data function of the same name (imported as `…Data`) with the same arguments and `now`.
 - **restore**: `restore` is written exactly as in the Shape. `parseJson` throws a `MenuError`, so a bad file shows its message and gives null. It gives the number of meals in the backup that are not deleted when `run` returns true, otherwise null.
 - **restore-wins**: the backup's records, stamped with `now`, are merged first with `mergeData(stamped, d)`, so every meal in the backup comes back as it was, even one deleted or changed here after the backup was taken.

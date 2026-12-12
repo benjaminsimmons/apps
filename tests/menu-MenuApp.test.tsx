@@ -194,6 +194,37 @@ describe('MenuApp', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini to read it' }))
     expect(await screen.findByText('Gemini could not find any dates in that. Try again with one food and its date at a time.')).toBeTruthy()
   })
+  it('suggest-meals', async () => {
+    const asked: string[] = []
+    const reply = (text: string): FetchLike => async (_url, init) => {
+      asked.push(String(init?.body ?? ''))
+      return { ok: true, status: 200, text: async () => '', json: async () => ({ candidates: [{ content: { parts: [{ text }] } }] }) }
+    }
+    const go = vi.fn()
+    const s = memStore(sampleData())
+    const r = render(<MenuApp {...props('#/menu/meals', { go, store: s })} />)
+    await loaded()
+    expect(screen.getByText('To get meal ideas from Gemini, add your own Gemini key in Settings.')).toBeTruthy()
+    r.unmount()
+    const curry = '[{"name":"Lamb curry","ingredients":[{"name":"Lamb","amount":"500 g","shop":"aldi","aisle":"meat"}]}]'
+    const r2 = render(<MenuApp {...props('#/menu/meals', { go, store: s, geminiKey: 'test-key', fetchFn: reply(curry) })} />)
+    await loaded()
+    await userEvent.click(screen.getByText('Suggest meals with Gemini'))
+    await userEvent.type(screen.getByLabelText('What would you like?'), 'curry night')
+    await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Add Lamb curry' }))
+    await waitFor(() => expect(saved(s).meals.at(-1)).toMatchObject({ name: 'Lamb curry', ingredients: [{ name: 'Lamb', amount: '500 g', shop: 'ALDI', aisle: 'meat' }] }))
+    expect(go).not.toHaveBeenCalled()
+    expect(asked[0]).toContain('curry night')
+    expect(asked[0]).toContain('Spaghetti bolognese')
+    r2.unmount()
+    render(<MenuApp {...props('#/menu/meals', { geminiKey: 'k', fetchFn: reply('Sorry, no ideas.') })} />)
+    await loaded()
+    await userEvent.click(screen.getByText('Suggest meals with Gemini'))
+    await userEvent.type(screen.getByLabelText('What would you like?'), 'anything')
+    await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini' }))
+    expect(await screen.findByText('Gemini did not suggest any new meals. Try asking another way.')).toBeTruthy()
+  })
   it('transfer-page', async () => {
     const blobs: Blob[] = []
     Object.assign(URL, { createObjectURL: (b: Blob) => { blobs.push(b); return 'blob:x' }, revokeObjectURL: () => undefined })

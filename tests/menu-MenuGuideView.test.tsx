@@ -11,13 +11,14 @@ describe('MenuGuideView', () => {
   })
   it('content', () => {
     expect(MENU_GUIDE_SECTIONS).toEqual(['Adding meals', 'Picking the week', 'Shopping', 'Best-before dates', 'The week in order',
-      'Reading harder sentences with Gemini', 'Backups and moving to another device'])
+      'Gemini, if you want it', 'Backups and moving to another device'])
     const { container } = render(<MenuGuideView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_GUIDE_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(15)
+    expect(container.querySelectorAll('section > p')).toHaveLength(16)
     expect(screen.getByText('Press "Copy list" to paste the list into a note or a message.')).toBeTruthy()
     expect(screen.getByText(/^After shopping, open "Best-before dates", press "Speak the dates"/)).toBeTruthy()
     expect(screen.getByText(/^Press "Earlier" or "Later" to move a meal yourself\./)).toBeTruthy()
+    expect(screen.getByText(/^With your own Gemini key in Settings, open "Suggest meals with Gemini"/)).toBeTruthy()
   })
   it('list-items', () => {
     const { container } = render(<MenuGuideView />)

@@ -19,7 +19,7 @@ const GUIDE = [
   {
     heading: 'Shopping',
     paragraphs: [
-      'Shopping list" lists everything the picked meals need, sorted by shop, then by aisle within each shop. The same ingredient from two meals is on one line, with both amounts.',
+      '"Shopping list" lists everything the picked meals need, sorted by shop, then by aisle within each shop. The same ingredient from two meals is on one line, with both amounts.',
       'Press "Copy list" to paste the list into a note or a message.'
     ]
   },
@@ -34,14 +34,15 @@ const GUIDE = [
   {
     heading: 'The week in order',
     paragraphs: [
-      'This week" puts the meals on days so the food that goes off soonest is eaten first. A meal whose food would be past its date by its day is marked "Past its best-before by then".',
+      '"This week" puts the meals on days so the food that goes off soonest is eaten first. A meal whose food would be past its date by its day is marked "Past its best-before by then".',
       'Press "Earlier" or "Later" to move a meal yourself. Press "Sort by best-before dates" to put them back in date order.'
     ]
   },
   {
-    heading: 'Reading harder sentences with Gemini',
+    heading: 'Gemini, if you want it',
     paragraphs: [
-      'If the app cannot read what you said, and you have added your own Gemini key in Settings, press "Ask Gemini to read it". Only those words, the date and this week\'s food names are sent to Google.'
+      'With your own Gemini key in Settings, open "Suggest meals with Gemini" on the Meals page, write what you would like, such as "quick dinners with chicken", and press "Ask Gemini". Check each meal and its ingredients, then press "Add" to put it in your meals. You can change it afterwards like any other meal.',
+      'If the app cannot read the best-before dates you said, and you have added your own Gemini key in Settings, press "Ask Gemini to read it". Only those words, the date and this week\'s food names are sent to Google.'
     ]
   },
   {

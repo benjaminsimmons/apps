@@ -9,6 +9,7 @@ import {
   recordDates as recordDatesData, sortWeek as sortWeekData, type DateEntry,
 } from './week.ts'
 import { mergeData, parseJson } from './transfer.ts'
+import { addSuggestedMeal as addSuggestedMealData, type SuggestedMeal } from './suggest.ts'
 import type { Change } from './useMenu.ts'
 
 export interface MenuActions {
@@ -19,6 +20,8 @@ export interface MenuActions {
   addIngredient(mealId: string, input: IngredientInput): boolean
   updateIngredient(mealId: string, ingredientId: string, input: IngredientInput): boolean
   deleteIngredient(mealId: string, ingredientId: string): boolean
+  /** Adds a meal Gemini suggested, with its ingredients, as one change. */
+  addSuggestedMeal(meal: SuggestedMeal): boolean
   startWeek(start: string): boolean
   togglePick(mealId: string): boolean
   moveMeal(mealId: string, step: -1 | 1): boolean
@@ -35,48 +38,57 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
       const ok = run((d, now) => addMealData(d, name, now, id))
       return ok ? id : null
     },
-    
+
     renameMeal(id: string, name: string): boolean {
       return run((d, now) => renameMealData(d, id, name, now))
     },
-    
+
     deleteMeal(id: string): boolean {
       return run((d, now) => deleteMealData(d, id, now))
     },
-    
+
     addIngredient(mealId: string, input: IngredientInput): boolean {
       const id = makeId()
       return run((d, now) => addIngredientData(d, mealId, input, now, id))
     },
-    
+
     updateIngredient(mealId: string, ingredientId: string, input: IngredientInput): boolean {
       return run((d, now) => updateIngredientData(d, mealId, ingredientId, input, now))
     },
-    
+
     deleteIngredient(mealId: string, ingredientId: string): boolean {
       return run((d, now) => deleteIngredientData(d, mealId, ingredientId, now))
     },
-    
+
+    addSuggestedMeal(meal: SuggestedMeal): boolean {
+      const mealId = makeId()
+      const ingredientIds: string[] = []
+      for (let i = 0; i < meal.ingredients.length; i++) {
+        ingredientIds.push(makeId())
+      }
+      return run((d, now) => addSuggestedMealData(d, meal, now, mealId, ingredientIds))
+    },
+
     startWeek(start: string): boolean {
       return run((d, now) => startWeekData(d, start, now))
     },
-    
+
     togglePick(mealId: string): boolean {
       return run((d, now) => togglePickData(d, mealId, now))
     },
-    
+
     moveMeal(mealId: string, step: -1 | 1): boolean {
       return run((d, now) => moveMealData(d, mealId, step, now))
     },
-    
+
     recordDates(entries: DateEntry[]): boolean {
       return run((d, now) => recordDatesData(d, entries, now))
     },
-    
+
     sortWeek(): boolean {
       return run((d, now) => sortWeekData(d, now))
     },
-    
+
     restore(text: string): number | null {
       let count = 0
       const ok = run((d, now) => {
