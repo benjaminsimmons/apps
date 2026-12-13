@@ -4,26 +4,28 @@ const HOW = [
   {
     heading: 'Where your trips are kept',
     paragraphs: [
-      'In this browser on this device, unless you choose a folder in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs your trips to your other computers. There is no Trip planner server and no account.',
+      'In this browser on this device, unless you choose a folder or Google Drive in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs your trips to your other computers. There is no Trip planner server and no account.',
+      'The folder is forgotten when the page reloads, so choose it again in Settings each time you open Trip planner. The choice is for all the apps, not just this one.',
+      'Google Drive asks you to sign in again from time to time. When it does, press "Reconnect Google Drive"; until then your changes are not saved there.',
       'Trip planner keeps its own file, separate from Planner\'s, so the two apps never mix.'
     ]
   },
   {
     heading: 'What needs the internet',
     paragraphs: [
-      'Only opening Trip planner for the first time, and the AI helper. Everything else works offline.'
+      'Only opening Trip planner for the first time, Google Drive if you choose it, and the AI helper. Everything else works offline.'
     ]
   },
   {
     heading: 'Who can see your trips',
     paragraphs: [
-      'Only you, and anyone who can use your device or your synced folder. The people who make Trip planner never see your trips.'
+      'Only you, and anyone who can use your device, your synced folder or your Google account. The people who make Trip planner never see your trips.'
     ]
   },
   {
     heading: 'The AI helper',
     paragraphs: [
-      'It is optional and uses your own Gemini key from Google. Only the email you paste is sent to Google, and only when you press "Read the email". Nothing is saved until you press "Save booking".'
+      'It is optional and uses your own Gemini key from Google. Only the email you paste is sent to Google, and only when you press "Read the email". Nothing is saved until you press "Save booking". The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.'
     ]
   },
   {
