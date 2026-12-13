@@ -55,9 +55,7 @@ export function Launcher(): JSX.Element {
           <li>AI features are optional and use your own Google Gemini key.</li>
         </ul>
         
-        <footer>
-          <a href="#/privacy">Privacy</a> · <a href="#/changes">What changed</a>
-        </footer>
+        <footer><a href="#/privacy">Privacy</a>{' · '}<a href="#/changes">What changed</a>{' · '}<a href="#/install">Install</a></footer>
       </main>
     </>
   )
