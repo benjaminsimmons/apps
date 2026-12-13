@@ -248,9 +248,16 @@ test('Use Google Drive goes to Google sign-in and comes back saving trips to Dri
     const named = /name='([^']+)'/.exec(url.searchParams.get('q') ?? '')
     const cors = { 'access-control-allow-origin': '*' }
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } })
+    if (url.pathname.endsWith('/drive/v3/about')) return route.fulfill({ headers: cors, json: { user: { emailAddress: 'tester@example.com' } } })
     if (named) return route.fulfill({ headers: cors, json: { files: files.has(named[1]) ? [{ id: named[1] }] : [] } })
     if (req.method() === 'POST') return route.fulfill({ headers: cors, json: { id: (req.postDataJSON() as { name: string }).name } })
     const id = decodeURIComponent(url.pathname.split('/').pop() ?? '')
+    if (req.method() === 'PATCH' && !url.pathname.startsWith('/upload/')) {
+      // A rename to the file's clear name: move its contents.
+      const to = (req.postDataJSON() as { name: string }).name
+      files.set(to, files.get(id) ?? ''); files.delete(id)
+      return route.fulfill({ headers: cors, json: { id: to } })
+    }
     if (req.method() === 'PATCH') { files.set(id, req.postData() ?? ''); return route.fulfill({ headers: cors, json: { id } }) }
     return route.fulfill({ headers: cors, body: files.get(id) ?? '' })
   })
@@ -261,7 +268,7 @@ test('Use Google Drive goes to Google sign-in and comes back saving trips to Dri
   expect(signIns).toHaveLength(1)
   expect(signIns[0].searchParams.get('response_type')).toBe('token')
   await expect(page.locator('strong', { hasText: 'Google Drive' })).toBeVisible()
-  await expect.poll(() => files.get('trip.json') ?? '').toContain('Hobart')
+  await expect.poll(() => files.get('tester@example.com-trip-planner.json') ?? '').toContain('Hobart')
   await page.reload()
   await expect(page.getByText('Loading your trips…')).toHaveCount(0)
   await expect(page.locator('strong', { hasText: 'Google Drive' })).toBeVisible()

@@ -155,10 +155,10 @@ test('every guide and information page renders', async ({ page }) => {
 
 test('Planner works offline after the first visit', async ({ page, context }) => {
   await openPlanner(page)
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready
-    if (!navigator.serviceWorker.controller) await new Promise((r) => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }))
-  })
+  // The service worker asks before taking over an open page (the update notice), so it controls the page from the next load.
+  await page.evaluate(async () => { await navigator.serviceWorker.ready })
+  await page.reload()
+  await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true)
   await context.setOffline(true)
   await page.reload()
   await expect(page.getByRole('heading', { level: 1, name: 'My Day' })).toBeVisible()
