@@ -32,11 +32,11 @@ export function driveStore(fetchFn: FetchLike, getToken: () => Promise<string>):
 ## Rules
 - **drive-kind**: `kind` is `'drive'` and `label` is `'Google Drive'`.
 - **drive-auth**: every request has the header `Authorization` set to `'Bearer '` followed by the token from `getToken()`.
-- **drive-find**: to find a file named `name`, it sends a GET to `DRIVE_FILES + '?q=' + encodeURIComponent("name='" + name + "' and trashed=false") + '&fields=files(id)'`. The reply's JSON is `{ files: [{ id: string }] }`; the first file's id is used. An empty `files` array means there is no such file.
+- **drive-find**: to find a file named `name`, it sends a GET to `DRIVE_FILES + '?q=' + encodeURIComponent("name='" + name + "' and 'me' in owners and trashed=false") + '&fields=files(id)'`. Only the user's own files match: a file someone else shared with them, and that they picked for sharing (#282 (Apps: share an app with another person through Google Drive, merged automatically)), has the same name but is never read or written here. The reply's JSON is `{ files: [{ id: string }] }`; the first file's id is used. An empty `files` array means there is no such file.
 - **drive-read**: `read(name)` resolves to `null` when there is no such file. Otherwise it sends a GET to `DRIVE_FILES + '/' + id + '?alt=media'` and resolves to that reply's `text()`.
 - **drive-write-existing**: `write(name, text)` for a file that exists sends a PATCH to `DRIVE_UPLOAD + '/' + id + '?uploadType=media'` with `text` as the body and the header `Content-Type` `'application/json'`.
 - **drive-write-new**: for a file that does not exist, it first sends a POST to `DRIVE_FILES` with the header `Content-Type` `'application/json'` and the body `JSON.stringify({ name, mimeType: 'application/json' })`; the reply's JSON is `{ id: string }`. Then it sends the PATCH above to that id.
 - **drive-errors**: when any reply has `ok` false, the call rejects with an `Error` whose message is `'Google Drive error '` followed by the status. Example: status 403 gives `'Google Drive error 403'`.
 
 ## Out of scope
-Signing in (another file), folders inside Drive, sharing, paging through results.
+Signing in (another file), folders inside Drive, sharing (`src/shared/sharing.ts`), paging through results.

@@ -2,7 +2,7 @@
 
 **File:** `src/trip/useTrips.ts`
 **Tests:** `tests/trip-useTrips.test.ts`
-**Depends on:** `src/shared/storage.ts`, `src/planner/dates.ts`, `src/trip/types.ts`, `src/trip/transfer.ts`, `src/trip/persist.ts`
+**Depends on:** `src/shared/storage.ts`, `src/shared/dates.ts`, `src/shared/TopBar.tsx`, `src/trip/types.ts`, `src/trip/transfer.ts`, `src/trip/persist.ts`
 
 ## Purpose
 The React hook that holds the Trip planner's data: loads it from the chosen storage, applies each change, and
@@ -11,9 +11,9 @@ saves it. Every change goes through one function, `run`, so messages and saving 
 ## Interface
 ```ts
 import type { TextStore } from '../shared/storage.ts'
+import type { SaveState } from '../shared/TopBar.tsx'
 import type { DateString, TripData } from './types.ts'
 
-export type SaveState = 'saved' | 'saving' | 'failed'
 export type Change = (data: TripData, now: Date) => TripData
 
 export interface TripsApi {
@@ -37,7 +37,7 @@ export function useTrips(store: TextStore, clock?: () => Date): TripsApi
 - **starts-empty**: before loading finishes, `data` is `emptyTrips()` and `loaded` is false.
 - **loads**: it calls `loadData(store)`; when that resolves, `data` is the loaded data and `loaded` is true.
 - **load-failed**: when loading rejects, `loaded` becomes true, `message` is `LOAD_FAILED`, and `data` stays empty.
-- **today**: `today` is `todayString(clock())` from `src/planner/dates.ts`.
+- **today**: `today` is `todayString(clock())` from `src/shared/dates.ts`.
 - **run-ok**: `run(change)` calls `change(current data, clock())`, makes the result the new `data`, clears `message`, sets `saveState` to `'saving'`, saves, returns true, and sets `saveState` to `'saved'` when saving resolves or `'failed'` when it rejects.
 - **run-error**: when `change` throws a `TripError`, `run` returns false, `message` becomes the error's message and `data` is unchanged. Other errors are thrown again. Check with `e instanceof TripError` only.
 - **replace-unreadable**: `run(change, true)` saves with `saveData(store, latest.current, true)`, so a restored backup replaces a file that could not be read; every other save passes false. With a queue of saves, the flag belongs to the save it was asked for, exactly as in the Shape.
@@ -110,6 +110,8 @@ export function useTrips(store: TextStore, clock: () => Date = systemClock): Tri
   return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage }
 }
 ```
+
+`SaveState` is imported from `src/shared/TopBar.tsx`, where it is declared once for every app; this file does not declare or export it.
 
 ## Out of scope
 Choosing the storage.

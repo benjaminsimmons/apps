@@ -1,6 +1,6 @@
 import type { Booking, Todo, Trip } from '../src/trip/types.ts'
 import { describe, expect, it } from 'vitest'
-import { countdown, dateRange, dayLabel, daysBetween, itinerary, liveTrips, stillToBook, tripLength, tripTodos } from '../src/trip/views.ts'
+import { countdown, dateRange, daysBetween, itinerary, liveTrips, stillToBook, tripLength, tripTodos } from '../src/trip/views.ts'
 import { sampleBooking, sampleData, sampleTodo, sampleTrip } from './trip-fixtures.ts'
 
 describe('trip views', () => {
@@ -8,11 +8,6 @@ describe('trip views', () => {
     expect(daysBetween('2027-01-10', '2027-01-22')).toBe(12)
     expect(daysBetween('2027-03-27', '2027-03-29')).toBe(2)
     expect(daysBetween('2027-01-22', '2027-01-10')).toBe(-12)
-  })
-  it('day-label', () => {
-    expect(dayLabel('2027-01-22')).toBe('Fri 22 Jan')
-    expect(dayLabel('2027-01-03')).toBe('Sun 3 Jan')
-    expect(dayLabel('2027-12-04')).toBe('Sat 4 Dec')
   })
   it('live-trips', () => {
     const d = sampleData()

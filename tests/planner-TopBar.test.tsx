@@ -30,6 +30,18 @@ describe('TopBar', () => {
     expect(open.getAttribute('aria-expanded')).toBe('true')
     expect(open.querySelector('svg path')?.getAttribute('d')).toBe('M6 6l12 12M18 6L6 18')
   })
+  it('follow-query', async () => {
+    const { rerender } = render(<TopBar {...props({ query: 'number' })} />)
+    const box = screen.getByLabelText('Search tasks') as HTMLInputElement
+    expect(box.value).toBe('number')
+    rerender(<TopBar {...props({ query: '' })} />)
+    expect(box.value).toBe('')
+    await userEvent.type(box, 'milk')
+    rerender(<TopBar {...props({ query: '' })} />)
+    expect(box.value).toBe('milk')
+    rerender(<TopBar {...props({ query: 'bread' })} />)
+    expect(box.value).toBe('bread')
+  })
   it('brand', () => {
     render(<TopBar {...props()} />)
     const brand = screen.getByRole('link', { name: 'Planner' })

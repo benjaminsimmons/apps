@@ -2,7 +2,7 @@
 
 **File:** `src/planner/types.ts`
 **Tests:** none
-**Depends on:** `src/shared/records.ts`
+**Depends on:** `src/shared/records.ts`, `src/shared/dates.ts`
 
 ## Purpose
 The data types for the Planner app. Types only: no values, no functions.
@@ -10,9 +10,10 @@ The data types for the Planner app. Types only: no values, no functions.
 ## Interface
 ```ts
 import type { Rec } from '../shared/records.ts'
+import type { DateString } from '../shared/dates.ts'
 
-/** A calendar day written YYYY-MM-DD, for example '2027-03-04'. */
-export type DateString = string
+/** A calendar day written YYYY-MM-DD, declared once in `src/shared/dates.ts` and passed on here. */
+export type { DateString }
 
 /** How a task comes back after it is completed. */
 export type Repeat = 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yearly'

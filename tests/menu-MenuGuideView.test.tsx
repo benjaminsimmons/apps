@@ -1,0 +1,32 @@
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { MENU_GUIDE_SECTIONS, MenuGuideView } from '../src/menu/MenuGuideView.tsx'
+
+describe('MenuGuideView', () => {
+  it('heading', () => {
+    render(<MenuGuideView />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Menu planner user guide' }).id).toBe('view-title')
+    expect(screen.getByText(/^Menu planner keeps your meals and what each one needs/)).toBeTruthy()
+  })
+  it('content', () => {
+    expect(MENU_GUIDE_SECTIONS).toEqual(['Adding meals', 'Picking the week', 'Shopping', 'Best-before dates', 'The week in order',
+      'Gemini, if you want it', 'Sharing with someone', 'Backups and moving to another device'])
+    const { container } = render(<MenuGuideView />)
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_GUIDE_SECTIONS)
+    expect(container.querySelectorAll('section > p')).toHaveLength(21)
+    expect(screen.getByText('Press "Copy list" to paste the list into a note or a message.')).toBeTruthy()
+    expect(screen.getByText(/^"Shopping list" lists everything the picked meals need/)).toBeTruthy()
+    expect(screen.getByText(/^After shopping, open "Best-before dates", press "Speak the dates"/)).toBeTruthy()
+    expect(screen.getByText(/^Press "Earlier" or "Later" to move a meal yourself\./)).toBeTruthy()
+    expect(screen.getByText(/^With your own Gemini key in Settings, open "Suggest meals with Gemini"/).textContent).toContain('What you write and the names of your meals and shops are sent to Google.')
+    expect(screen.getByText(/^To have the same meals on your phone and your computer, choose "Use Google Drive"/).textContent).toContain('forgotten when the page reloads')
+    expect(screen.getByText(/^From then on each of you sees the other's changes within a minute/).textContent).toContain('Press "Stop sharing" beside their address to end it both ways: they no longer see yours, and theirs no longer come in. If they stop sharing, the app notices within two minutes while it is open, ends it on your side too, and shows a note with OK; their meals already here stay.')
+    expect(screen.getByText(/^The foot of every page shows the app's version/)).toBeTruthy()
+  })
+  it('list-items', () => {
+    const { container } = render(<MenuGuideView />)
+    const tags = new Set(Array.from(container.querySelectorAll('section *')).map((e) => e.tagName))
+    expect([...tags].sort()).toEqual(['H1', 'H2', 'P'])
+  })
+})

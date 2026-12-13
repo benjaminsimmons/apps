@@ -28,6 +28,8 @@ describe('gemini', () => {
     await askGemini(f.fetchFn, ' key1 ', 'Plan my day')
     expect(f.calls).toHaveLength(1)
     expect(f.calls[0].url).toBe(geminiUrl(GEMINI_MODEL))
+    // gemini-2.5-flash is closed to new keys; checked with a real key on 2026-12-12.
+    expect(GEMINI_MODEL).toBe('gemini-3.5-flash-lite')
     expect(f.calls[0].init?.method).toBe('POST')
     expect(f.calls[0].init?.headers?.['Content-Type']).toBe('application/json')
     expect(f.calls[0].init?.headers?.['x-goog-api-key']).toBe('key1')

@@ -1,0 +1,301 @@
+import { readFileSync, writeFileSync } from 'node:fs'
+import { test, expect, type BrowserContext, type Page } from '@playwright/test'
+
+// Browser tests for #258 (Menu planner app). All meals, shops and dates are made up.
+
+async function guardNetwork(context: BrowserContext) {
+  const external: string[] = []
+  await context.route('**/*', (route) => {
+    const url = new URL(route.request().url())
+    if (['localhost', '127.0.0.1'].includes(url.hostname) || url.protocol === 'blob:' || url.protocol === 'data:') return route.continue()
+    external.push(url.href)
+    return route.abort()
+  })
+  return external
+}
+
+let external: string[] = []
+test.beforeEach(async ({ context }) => {
+  external = await guardNetwork(context)
+})
+test.afterEach(() => {
+  expect(external, 'requests that left localhost').toEqual([])
+})
+
+const PHONE = { width: 390, height: 844 }
+const COMPUTER = { width: 1280, height: 800 }
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const inDays = (n: number) => iso(new Date(Date.now() + n * 86_400_000))
+/** A date as it would be said with numbers, day first: `5/1/2027`. Always has the year, so no year guessing is involved. */
+const spoken = (n: number) => {
+  const [y, m, d] = inDays(n).split('-')
+  return `${Number(d)}/${Number(m)}/${y}`
+}
+
+const openMenuApp = async (page: Page, view = '') => {
+  await page.goto(`./#/menu${view === '' ? '' : '/' + view}`)
+  await expect(page.getByText('Loading your meals…')).toHaveCount(0)
+}
+const nav = (page: Page) => page.getByRole('navigation', { name: 'Menu planner' })
+type Item = { name: string; amount?: string; shop?: string; aisle: string }
+const makeMeal = async (page: Page, name: string, items: Item[]) => {
+  await openMenuApp(page, 'meals')
+  await page.getByLabel('New meal').fill(name)
+  await page.getByRole('button', { name: 'Add meal' }).click()
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
+  for (const item of items) {
+    const form = page.locator('form.ingredient-form')
+    await form.getByLabel('Ingredient', { exact: true }).fill(item.name)
+    if (item.amount) await form.getByLabel('Amount').fill(item.amount)
+    if (item.shop) await form.getByLabel('Shop').fill(item.shop)
+    await form.getByLabel('Aisle').selectOption({ label: item.aisle })
+    await form.getByRole('button', { name: 'Add ingredient' }).click()
+    await expect(page.locator('ul.ingredients .name').last()).toHaveText(item.name)
+  }
+}
+const SPAG: Item[] = [{ name: 'Beef mince', amount: '500 g', shop: 'ALDI', aisle: 'Meat' }, { name: 'Spaghetti', amount: '1 packet', shop: 'ALDI', aisle: 'Pantry' }]
+const SALAD: Item[] = [{ name: 'Chicken thighs', amount: '400 g', shop: 'Coles', aisle: 'Meat' }, { name: 'Cos lettuce', amount: '1', shop: 'ALDI', aisle: 'Fruit and veg' }]
+const FISH: Item[] = [{ name: 'Frozen fish fillets', amount: '1 box', shop: 'Coles', aisle: 'Frozen' }]
+const threeMealsPicked = async (page: Page) => {
+  await makeMeal(page, 'Spaghetti bolognese', SPAG)
+  await makeMeal(page, 'Chicken salad', SALAD)
+  await makeMeal(page, 'Fish and chips', FISH)
+  await openMenuApp(page, 'pick')
+  for (const name of ['Spaghetti bolognese', 'Chicken salad', 'Fish and chips']) await page.getByRole('checkbox', { name }).check()
+  await expect(page.locator('p.picked-count')).toHaveText('3 of 7 picked')
+}
+const typeDates = async (page: Page, words: string) => {
+  await page.getByLabel('Foods and their dates').fill(words)
+  await page.getByRole('button', { name: 'Read the dates' }).click()
+}
+const planNames = (page: Page) => page.locator('ol.week-plan .meal-name')
+
+test('the app list links to the Menu planner', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('link', { name: 'Menu planner' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'This week' })).toBeVisible()
+  await expect(page).toHaveTitle('Menu planner')
+})
+
+test('a meal and its ingredients are kept after a reload', async ({ page }) => {
+  await makeMeal(page, 'Spaghetti bolognese', SPAG)
+  await expect(page.locator('ul.ingredients .facts').first()).toHaveText('500 g · ALDI · Meat')
+  await page.reload()
+  await expect(page.locator('ul.ingredients .name')).toHaveText(['Beef mince', 'Spaghetti'])
+  await nav(page).getByRole('link', { name: /Meals/ }).click()
+  await expect(page.locator('ul.meal-list')).toContainText('Spaghetti bolognese')
+  await expect(nav(page).getByRole('link', { name: /Meals/ }).locator('.count')).toHaveText('1')
+})
+
+test('the shopping list is sorted by shop, then grouped by aisle within each shop', async ({ page }) => {
+  await threeMealsPicked(page)
+  await nav(page).getByRole('link', { name: /Shopping list/ }).click()
+  const shops = page.locator('section.shop')
+  await expect(shops.locator('h2')).toHaveText(['ALDI', 'Coles'])
+  await expect(shops.nth(0).locator('h3')).toHaveText(['Fruit and veg', 'Meat', 'Pantry'])
+  await expect(shops.nth(1).locator('h3')).toHaveText(['Meat', 'Frozen'])
+  await expect(shops.nth(1).locator('.shopping-items .name')).toHaveText(['Chicken thighs', 'Frozen fish fillets'])
+})
+
+test('typed best-before dates put the week in order, and the order can be changed by hand and kept', async ({ page }) => {
+  await threeMealsPicked(page)
+  await openMenuApp(page)
+  await expect(planNames(page)).toHaveText(['Spaghetti bolognese', 'Chicken salad', 'Fish and chips'])
+  await openMenuApp(page, 'dates')
+  await typeDates(page, `chicken ${spoken(1)}, lettuce ${spoken(1)}, mince ${spoken(3)}, fish ${spoken(5)}`)
+  await expect(page.getByRole('status')).toContainText('Saved: Chicken thighs')
+  await expect(page.getByLabel('Beef mince')).toHaveValue(inDays(3))
+  await nav(page).getByRole('link', { name: /This week/ }).click()
+  await expect(planNames(page)).toHaveText(['Chicken salad', 'Spaghetti bolognese', 'Fish and chips'])
+  await expect(page.getByText('Meals with the soonest best-before dates come first.')).toBeVisible()
+  await page.getByRole('button', { name: 'Move Fish and chips earlier' }).click()
+  await expect(planNames(page)).toHaveText(['Chicken salad', 'Fish and chips', 'Spaghetti bolognese'])
+  await page.reload()
+  await expect(planNames(page)).toHaveText(['Chicken salad', 'Fish and chips', 'Spaghetti bolognese'])
+  await expect(page.getByText('In the order you set.')).toBeVisible()
+  await page.getByRole('button', { name: 'Sort by best-before dates' }).click()
+  await expect(planNames(page)).toHaveText(['Chicken salad', 'Spaghetti bolognese', 'Fish and chips'])
+})
+
+test('a food the app cannot match is offered with a choice of this week’s food', async ({ page }) => {
+  await threeMealsPicked(page)
+  await openMenuApp(page, 'dates')
+  await typeDates(page, `greens ${spoken(2)}`)
+  const pick = page.locator('div.unmatched select')
+  await pick.selectOption({ label: 'Cos lettuce' })
+  await page.locator('div.unmatched').getByRole('button', { name: 'Save' }).click()
+  await expect(page.locator('div.unmatched')).toHaveCount(0)
+  await expect(page.getByLabel('Cos lettuce')).toHaveValue(inDays(2))
+})
+
+test('speaking the dates fills the box and saves them (fake microphone)', async ({ page }) => {
+  const words = `mince meat ${spoken(2)}, chicken ${spoken(1)}`
+  await page.addInitScript((heard: string) => {
+    class FakeRecognition {
+      lang = ''
+      continuous = true
+      interimResults = true
+      onresult: ((event: { results: { transcript: string }[][] }) => void) | null = null
+      onerror: ((event: { error: string }) => void) | null = null
+      onend: (() => void) | null = null
+      start(): void {
+        setTimeout(() => {
+          this.onresult?.({ results: [[{ transcript: heard }]] })
+          this.onend?.()
+        }, 50)
+      }
+      stop(): void {
+        this.onend?.()
+      }
+    }
+    Object.assign(window, { SpeechRecognition: FakeRecognition, webkitSpeechRecognition: FakeRecognition })
+  }, words)
+  await threeMealsPicked(page)
+  await openMenuApp(page, 'dates')
+  await page.getByRole('button', { name: 'Speak the dates' }).click()
+  await expect(page.getByLabel('Foods and their dates')).toHaveValue(words)
+  await expect(page.getByLabel('Beef mince')).toHaveValue(inDays(2))
+  await expect(page.getByLabel('Chicken thighs')).toHaveValue(inDays(1))
+  await expect(page.getByRole('button', { name: 'Speak the dates' })).toBeVisible()
+})
+
+test('where the browser cannot listen, the page says to type instead', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.assign(window, { SpeechRecognition: undefined, webkitSpeechRecognition: undefined })
+  })
+  await threeMealsPicked(page)
+  await openMenuApp(page, 'dates')
+  await expect(page.getByText(/^This browser cannot listen/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Speak the dates' })).toHaveCount(0)
+})
+
+test('words the app cannot read are read by Gemini (mocked) when a key is saved', async ({ page }) => {
+  const asked: string[] = []
+  await page.route('https://generativelanguage.googleapis.com/**', async (route) => {
+    asked.push(route.request().postData() ?? '')
+    const text = JSON.stringify([{ item: 'the mince', date: inDays(4) }])
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }) })
+  })
+  await threeMealsPicked(page)
+  await openMenuApp(page, 'dates')
+  await typeDates(page, 'the mince is good till the weekend after next')
+  await expect(page.getByText(/add your own Gemini key in Settings/)).toBeVisible()
+  await openMenuApp(page, 'settings')
+  await page.getByLabel('Your Gemini key').fill('made-up-test-key')
+  await page.getByRole('button', { name: 'Save key' }).click()
+  await openMenuApp(page, 'dates')
+  await typeDates(page, 'the mince is good till the weekend after next')
+  await page.getByRole('button', { name: 'Ask Gemini to read it' }).click()
+  await expect(page.getByLabel('Beef mince')).toHaveValue(inDays(4))
+  expect(asked).toHaveLength(1)
+  expect(asked[0]).toContain('the weekend after next')
+})
+
+test('a backup can be downloaded and restored into an empty app, bringing every meal back', async ({ page }) => {
+  await threeMealsPicked(page)
+  await nav(page).getByRole('link', { name: 'Import and export' }).click()
+  const [backup] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download backup' }).click()])
+  expect(backup.suggestedFilename()).toBe(`menu-backup-${iso(new Date())}.json`)
+  const path = await backup.path()
+  expect(JSON.parse(readFileSync(path, 'utf8')).meals).toHaveLength(3)
+  await page.evaluate(() => window.localStorage.clear())
+  await page.reload()
+  await openMenuApp(page, 'meals')
+  await expect(page.getByText('No meals yet. Add your first one above.')).toBeVisible()
+  await openMenuApp(page, 'transfer')
+  await page.getByLabel('Choose a backup file').setInputFiles(path)
+  await page.getByRole('button', { name: 'Restore backup' }).click()
+  await expect(page.getByRole('status')).toHaveText('Backup restored: 3 meals.')
+  await expect(page.getByRole('heading', { level: 1, name: 'Import and export' })).toBeVisible()
+  await openMenuApp(page)
+  await expect(planNames(page)).toHaveText(['Spaghetti bolognese', 'Chicken salad', 'Fish and chips'])
+})
+
+test('when the saved meals cannot be read, restoring a backup replaces them and they stay after a reload', async ({ page }, testInfo) => {
+  await openMenuApp(page)
+  await page.evaluate(() => window.localStorage.setItem('apps:menu.json', 'not a menu file'))
+  await page.reload()
+  await expect(page.getByText('Your saved meals could not be read. Restore a backup from Import and export.')).toBeVisible()
+  const stamp = new Date().toISOString()
+  const backup = {
+    version: 1,
+    meals: [{ id: 'soup', name: 'Pumpkin soup', ingredients: [{ id: 'k1', name: 'Pumpkin', amount: '1', shop: 'ALDI', aisle: 'veg' }], updatedAt: stamp }],
+    weeks: [],
+  }
+  const file = testInfo.outputPath('menu-backup.json')
+  writeFileSync(file, JSON.stringify(backup))
+  await nav(page).getByRole('link', { name: 'Import and export' }).click()
+  await page.getByLabel('Choose a backup file').setInputFiles(file)
+  await page.getByRole('button', { name: 'Restore backup' }).click()
+  await expect(page.getByRole('status')).toHaveText('Backup restored: 1 meal.')
+  await expect(page.locator('.save-state')).toHaveText('Saved')
+  await openMenuApp(page, 'meals')
+  await page.reload()
+  await expect(page.getByText('Loading your meals…')).toHaveCount(0)
+  await expect(page.locator('ul.meal-list')).toContainText('Pumpkin soup')
+  expect(await page.evaluate(() => window.localStorage.getItem('apps:menu.unreadable.json'))).toBe('not a menu file')
+})
+
+test('the guide and how-it-works pages open from the menu', async ({ page }) => {
+  await page.setViewportSize(COMPUTER)
+  await openMenuApp(page)
+  await nav(page).getByRole('link', { name: 'Guide' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Menu planner user guide' })).toBeVisible()
+  await nav(page).getByRole('link', { name: 'How it works' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'How Menu planner works' })).toBeVisible()
+})
+
+test('on a phone the menu is hidden and the week fits the screen', async ({ page }) => {
+  await page.setViewportSize(PHONE)
+  await threeMealsPicked(page)
+  await openMenuApp(page)
+  await expect(nav(page)).toBeHidden()
+  await expect(page.getByRole('heading', { level: 1, name: 'This week' })).toBeInViewport()
+  await expect(page.locator('ol.week-plan li').first()).toBeInViewport()
+  await expect(page.locator('.topbar .brand')).toHaveText('Menu planner')
+  for (const view of ['', 'shopping', 'dates', 'pick']) {
+    await openMenuApp(page, view)
+    const width = await page.evaluate(() => document.documentElement.scrollWidth)
+    expect(width, `no sideways scrolling on ${view || 'the week'}`).toBeLessThanOrEqual(PHONE.width)
+  }
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await expect(nav(page)).toBeVisible()
+  await nav(page).getByRole('link', { name: /Shopping list/ }).click()
+  await expect(nav(page)).toBeHidden()
+})
+
+test('the Menu planner passes the accessibility scan in light and dark, on a computer and a phone', async ({ page }) => {
+  test.setTimeout(180_000) // about 22 scans in two colour schemes
+  const { default: AxeBuilder } = await import('@axe-core/playwright')
+  const check = async (where: string) => {
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+    expect(violations.map((v) => `${where}: ${v.id} (${v.nodes.length}) ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([])
+  }
+  await page.setViewportSize(COMPUTER)
+  await threeMealsPicked(page)
+  await openMenuApp(page, 'dates')
+  await typeDates(page, `chicken ${spoken(-1)}, mince ${spoken(3)}`)
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme })
+    await page.setViewportSize(COMPUTER)
+    for (const view of ['', 'pick', 'meals', 'shopping', 'dates', 'transfer', 'settings', 'guide', 'how-it-works']) {
+      await openMenuApp(page, view)
+      await check(`${scheme} ${view || 'week'}`)
+    }
+    await openMenuApp(page, 'meals')
+    await page.locator('ul.meal-list a', { hasText: 'Spaghetti bolognese' }).click()
+    await page.getByRole('button', { name: 'Change Beef mince' }).click()
+    await page.getByText('Meal options').click()
+    await check(`${scheme} meal page with a change open`)
+    await openMenuApp(page, 'dates')
+    await typeDates(page, `greens ${spoken(2)}`)
+    await check(`${scheme} dates with a food to choose`)
+    await page.setViewportSize(PHONE)
+    await openMenuApp(page)
+    await check(`${scheme} phone`)
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    await expect(nav(page)).toBeVisible()
+    await check(`${scheme} phone with the menu open`)
+    await page.getByRole('button', { name: 'Close menu' }).click()
+  }
+})

@@ -21,14 +21,16 @@ export function TripHowItWorksView(): JSX.Element
 - **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `How Trip planner works`.
 - **content**: the text is exactly this, in `HOW` (an array of `{ heading: string; paragraphs: string[] }`, not exported). The page renders each section as its own `<section key={heading}>` (never a `<div>`) holding an `<h2>` followed by one `<p>` per paragraph, so every paragraph is a direct child of a `<section>`. `TRIP_HOW_SECTIONS` is `HOW.map((s) => s.heading)`.
   Where your trips are kept:
-    - In this browser on this device, unless you choose a folder in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs your trips to your other computers. There is no Trip planner server and no account.
-    - Trip planner keeps its own file, separate from Planner's, so the two apps never mix.
+    - In this browser on this device, unless you choose a folder or Google Drive in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs your trips to your other computers. There is no Trip planner server and no account.
+    - The folder is forgotten when the page reloads, so choose it again in Settings each time you open Trip planner. The choice is for all the apps, not just this one.
+    - Google Drive asks you to sign in again from time to time. When it does, press "Reconnect Google Drive"; until then your changes are not saved there.
+    - Trip planner keeps its own file, separate from the other apps', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-trip-planner.json.
   What needs the internet:
-    - Only opening Trip planner for the first time, and the AI helper. Everything else works offline.
+    - Only opening Trip planner for the first time, Google Drive if you choose it, and the AI helper. Everything else works offline.
   Who can see your trips:
-    - Only you, and anyone who can use your device or your synced folder. The people who make Trip planner never see your trips.
+    - Only you, and anyone who can use your device, your synced folder or your Google account. The people who make Trip planner never see your trips.
   The AI helper:
-    - It is optional and uses your own Gemini key from Google. Only the email you paste is sent to Google, and only when you press "Read the email". Nothing is saved until you press "Save booking".
+    - It is optional and uses your own Gemini key from Google. Only the email you paste is sent to Google, and only when you press "Read the email". Nothing is saved until you press "Save booking". The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.
   Backups:
     - A backup is one file holding every trip, booking and to-do. Restoring it brings every trip in it back as it was, and keeps any trips that are not in it.
   Working with Claude:

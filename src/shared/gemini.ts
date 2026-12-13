@@ -1,6 +1,6 @@
 import type { FetchLike, FetchReply } from './driveStore.ts'
 
-export const GEMINI_MODEL = 'gemini-2.5-flash'
+export const GEMINI_MODEL = 'gemini-3.5-flash-lite'
 export const GEMINI_UNREACHABLE = 'Could not reach Gemini. Check your internet connection and try again.'
 export const GEMINI_BAD_KEY = 'Gemini did not accept your key. Check it in Settings.'
 export const GEMINI_BUSY = 'Gemini is busy, or your free allowance is used up. Try again later.'
@@ -47,11 +47,11 @@ export async function askGemini(fetchFn: FetchLike, apiKey: string, prompt: stri
   if (!response.ok) {
     if ([400, 401, 403].includes(response.status)) {
       throw new Error(GEMINI_BAD_KEY)
-    }
-    if (response.status === 429) {
+    } else if (response.status === 429) {
       throw new Error(GEMINI_BUSY)
+    } else {
+      throw new Error(`Gemini error ${response.status}`)
     }
-    throw new Error(`Gemini error ${response.status}`)
   }
   
   const json = await response.json()

@@ -2,7 +2,7 @@
 
 **File:** `src/trip/bookings.ts`
 **Tests:** `tests/trip-bookings.test.ts`
-**Depends on:** `src/shared/records.ts`, `src/planner/dates.ts`, `src/trip/types.ts`, `src/trip/trips.ts`
+**Depends on:** `src/shared/records.ts`, `src/shared/dates.ts`, `src/trip/types.ts`, `src/trip/trips.ts`
 
 ## Purpose
 Adding, changing and deleting a trip's bookings: flights, stays, trains, cars and activities, each on a day of the
@@ -45,7 +45,7 @@ export function deleteBooking(data: TripData, id: string, now: Date): TripData
   import { TripError } from './types.ts'
   import type { Booking, BookingType, DateString, TripData } from './types.ts'
   import { NO_TRIP } from './trips.ts'
-  import { isValidDate } from '../planner/dates.ts'
+  import { isValidDate } from '../shared/dates.ts'
   ```
   plus whatever the file uses from `../shared/records.ts`.
 - **add**: `addBooking` appends `{ id, tripId, ...tidied input, updatedAt: now.toISOString() }` to `bookings`, with the fields in any order.

@@ -1,41 +1,68 @@
 import type { JSX } from 'react'
 
-export const HOW_SECTIONS: string[] = [
-  'Where your tasks are kept',
-  'What needs the internet',
-  'Who can see your tasks',
-  'Keeping a phone and a computer in step',
-  'Reminders',
-  'The AI helper',
-  'Working with Claude',
+const HOW = [
+  {
+    heading: "Where your tasks are kept",
+    paragraphs: [
+      "In this browser on this device, unless you choose a folder or Google Drive in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs to your other computers. There is no Planner server and no account. In Google Drive, Planner's file is named with your Google address, such as you@gmail.com-planner.json.",
+      "The folder is forgotten when the page reloads, so choose it again in Settings each time you open Planner. The choice is for all the apps, not just Planner.",
+      "Google Drive asks you to sign in again from time to time. When it does, press \"Reconnect Google Drive\"; until then your changes are not saved there."
+    ]
+  },
+  {
+    heading: "What needs the internet",
+    paragraphs: [
+      "Only opening Planner for the first time, Google Drive if you choose it, and the AI helper. Everything else works offline, with no setting up first."
+    ]
+  },
+  {
+    heading: "Who can see your tasks",
+    paragraphs: [
+      "Only you, and anyone who can use your device, your synced folder or your Google account. The people who make Planner never see them."
+    ]
+  },
+  {
+    heading: "Keeping a phone and a computer in step",
+    paragraphs: [
+      "Your phone and your computers can share Google Drive, and two computers can also share a synced folder. When both changed the same task, the most recent change is kept.",
+      "A backup from \"Import and export\" is a spare copy you can restore on any device."
+    ]
+  },
+  {
+    heading: "Reminders",
+    paragraphs: [
+      "Planner makes a calendar file, and your own calendar app shows the alert."
+    ]
+  },
+  {
+    heading: "The AI helper",
+    paragraphs: [
+      "It is optional and uses your own Gemini key from Google. Only the task's name and notes are sent to Google, and only when you press \"Suggest steps with Gemini\".",
+      "The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive."
+    ]
+  },
+  {
+    heading: "Working with Claude",
+    paragraphs: [
+      "Claude can use Planner's screens in your browser when you ask it to. It has no other way in."
+    ]
+  }
 ]
+
+export const HOW_SECTIONS = HOW.map((s) => s.heading)
 
 export function HowItWorksView(): JSX.Element {
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">How Planner works</h1>
-      
-      <h2>Where your tasks are kept</h2>
-      <p>Your tasks are stored right in this browser on this device. If you choose a folder in Settings, they'll sync to your other computers through OneDrive, Dropbox, or Google Drive for desktop.</p>
-      <p>There's no Planner server and no account needed.</p>
-      
-      <h2>What needs the internet</h2>
-      <p>Only opening Planner for the first time and using the AI helper require an internet connection. Everything else works offline, with no setup required.</p>
-      
-      <h2>Who can see your tasks</h2>
-      <p>Only you can see your tasks, and anyone who has access to your device or your synced folder. The people who make Planner never see them.</p>
-      
-      <h2>Keeping a phone and a computer in step</h2>
-      <p>Two computers can share a synced folder. To move tasks to a phone, download a backup and restore it there. When both changed the same task, the most recent change is kept.</p>
-      
-      <h2>Reminders</h2>
-      <p>Planner creates a calendar file that your own calendar app will show as an alert.</p>
-      
-      <h2>The AI helper</h2>
-      <p>The AI helper is optional. It uses your own Gemini key from Google. Only the task's name and notes are sent to Google, only when you press "Suggest steps with Gemini".</p>
-      
-      <h2>Working with Claude</h2>
-      <p>Claude can use Planner's screens in your browser when you ask it to. It has no other way in.</p>
+      {HOW.map((section) => (
+        <div key={section.heading}>
+          <h2>{section.heading}</h2>
+          {section.paragraphs.map((paragraph, i) => (
+            <p key={i}>{paragraph}</p>
+          ))}
+        </div>
+      ))}
     </section>
   )
 }

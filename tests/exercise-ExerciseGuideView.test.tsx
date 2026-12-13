@@ -1,0 +1,33 @@
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { EXERCISE_GUIDE_SECTIONS, ExerciseGuideView } from '../src/exercise/ExerciseGuideView.tsx'
+
+describe('ExerciseGuideView', () => {
+  it('heading', () => {
+    render(<ExerciseGuideView />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Exercise planner user guide' }).id).toBe('view-title')
+    expect(screen.getByText(/^Exercise planner keeps a library of exercises, builds them into weekly plans/)).toBeTruthy()
+  })
+  it('content', () => {
+    expect(EXERCISE_GUIDE_SECTIONS).toEqual(['Before you start', 'Starting from a template', 'Your plans', 'Logging what you did', 'Seeing your progress',
+      'Your own exercises and types', 'Drafting a plan with Gemini', 'Backups and moving to another device'])
+    const { container } = render(<ExerciseGuideView />)
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(EXERCISE_GUIDE_SECTIONS)
+    expect(container.querySelectorAll('section > p')).toHaveLength(20)
+    const first = screen.getByRole('heading', { level: 2, name: 'Before you start' }).nextElementSibling
+    expect(first?.textContent).toBe('Check with your doctor before starting a new exercise routine, especially if you have a heart, joint or balance problem, or have not exercised for a while.')
+    expect(first?.nextElementSibling?.textContent).toMatch(/^Exercise planner keeps your plans and records what you did\. It gives no medical advice,/)
+    expect(screen.getByText(/^To rename an exercise, change its type or how-to, or delete it, open it and choose "Change this exercise"\./)).toBeTruthy()
+    expect(screen.getByText(/^To have the same plans on your phone and your computer, choose "Use Google Drive"/).textContent).toContain('forgotten when the page reloads')
+    expect(screen.getByText(/^The foot of every page shows the app's version/)).toBeTruthy()
+    expect(screen.getByText('Copy a plan to try changes without losing the original.')).toBeTruthy()
+    expect(screen.getByText(/^Gemini can only use exercises from your library\./)).toBeTruthy()
+    expect(screen.getByText(/"Write with Gemini" writes them for you to check before you save, and "Find exercises with Gemini" suggests up to five new ones/)).toBeTruthy()
+  })
+  it('list-items', () => {
+    const { container } = render(<ExerciseGuideView />)
+    const tags = new Set(Array.from(container.querySelectorAll('section *')).map((e) => e.tagName))
+    expect([...tags].sort()).toEqual(['H1', 'H2', 'P'])
+  })
+})

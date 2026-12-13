@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemini in the apps: prompts, tests and costs</title>
+<style>
+:root{--bg:#ffffff;--ink:#1f2328;--muted:#545d68;--grey:#b9c0c8;--grid:#e3e7eb;--accent:#0a63c2;
+--accent-soft:#d7e7f8;--warn:#a3501a;--panel:#f5f7f9;}
+@media (prefers-color-scheme:dark){:root{--bg:#14171a;--ink:#e8ebee;--muted:#aab3bd;--grey:#5b646e;
+--grid:#2c3238;--accent:#5aa9f2;--accent-soft:#1d3550;--warn:#f0a36b;--panel:#1c2024;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:800px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 10px}
+h2{font-size:1.2rem;margin:40px 0 6px}
+h3{font-size:1.02rem;margin:22px 0 4px}
+p.context{color:var(--muted);margin:0 0 8px}
+figure{margin:18px 0 8px}
+figcaption{font-size:1rem;margin:2px 0 0;color:var(--ink)}
+svg{display:block;width:100%;height:auto;color:var(--ink)}
+svg text{fill:currentColor;font-family:inherit}
+.tick{font-size:14px;fill:var(--muted)}
+.lab{font-size:16px}
+.note{font-size:16px;fill:var(--accent)}
+.mute{fill:var(--muted)}
+.bar{fill:var(--grey)}
+.hi{fill:var(--accent)}
+.ref{stroke:var(--muted);stroke-dasharray:4 4;stroke-width:1.5}
+.axis{stroke:var(--muted);stroke-width:1}
+.lead{stroke:var(--accent);stroke-width:1.5;fill:none}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:10px 0}
+th,td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--grid)}
+th{font-weight:600;color:var(--muted)}
+td.num,th.num{text-align:right;white-space:nowrap}
+pre{background:var(--panel);padding:12px;overflow-x:auto;font-size:.86rem;line-height:1.45;white-space:pre-wrap}
+mark{background:var(--accent-soft);color:var(--ink)}
+.approve{border:2px solid var(--accent);padding:4px 16px 12px;margin-top:40px}
+.approve h2{margin-top:14px}
+ol.props>li{margin:0 0 14px}
+.limits{border-top:3px solid var(--muted);margin-top:40px}
+.limits p{margin:6px 0}
+code{font-size:.92em}
+</style>
+</head>
+<body>
+<main>
+<h1>A prompt fix took booking reading from 80% to 100%</h1>
+<p class="context">Each app's real prompt, built by the app's own code, was sent to gemini-3.5-flash-lite on the free tier with your own key, and the app's own parser's result was scored against made-up cases. The booking change has gone into the Trip planner through its card and is rebuilt by Qwen.</p>
+<h2>The booking prompt, before and after</h2>
+<figure><svg viewBox="0 0 760 420" role="img" aria-labelledby="booking-t"><title id="booking-t">Booking-reading score per run: the current prompt against the changed prompt</title>
+<!-- y = 300 - 250 * mean score percent / 100; each bar is one run of six made-up cases; bars start at 0% -->
+<text x="62.0" y="305.0" class="tick" text-anchor="end" >0%</text>
+<text x="62.0" y="180.0" class="tick" text-anchor="end" >50%</text>
+<line x1="70" y1="175.0" x2="740" y2="175.0" stroke="var(--grid)"/>
+<text x="62.0" y="55.0" class="tick" text-anchor="end" >100%</text>
+<line x1="70" y1="50.0" x2="740" y2="50.0" stroke="var(--grid)"/>
+<line x1="70.0" y1="300.0" x2="740.0" y2="300.0" class="axis"/>
+<rect x="100.0" y="100.0" width="107.5" height="200.0" class="bar"/>
+<text x="153.8" y="92.0" class="lab" text-anchor="middle" >80%</text>
+<text x="153.8" y="322.0" class="tick" text-anchor="middle" >current prompt</text>
+<text x="153.8" y="340.0" class="tick" text-anchor="middle" >10:53, 12 Dec</text>
+<rect x="267.5" y="50.0" width="107.5" height="250.0" class="hi"/>
+<text x="321.2" y="42.0" class="note" text-anchor="middle" >100%</text>
+<text x="321.2" y="322.0" class="tick" text-anchor="middle" >new prompt</text>
+<text x="321.2" y="340.0" class="tick" text-anchor="middle" >15:09, 12 Dec</text>
+<rect x="435.0" y="50.0" width="107.5" height="250.0" class="hi"/>
+<text x="488.8" y="42.0" class="note" text-anchor="middle" >100%</text>
+<text x="488.8" y="322.0" class="tick" text-anchor="middle" >new prompt</text>
+<text x="488.8" y="340.0" class="tick" text-anchor="middle" >15:09, 12 Dec</text>
+<rect x="602.5" y="50.0" width="107.5" height="250.0" class="hi"/>
+<text x="656.2" y="42.0" class="note" text-anchor="middle" >100%</text>
+<text x="656.2" y="322.0" class="tick" text-anchor="middle" >new prompt</text>
+<text x="656.2" y="340.0" class="tick" text-anchor="middle" >15:10, 12 Dec</text>
+<text x="70.0" y="384.0" class="lab" text-anchor="start" >“train in US date style”: 80%, date: got &#x27;2027-02-04&#x27;, wanted &#x27;2027-04-02&#x27;</text>
+<text x="70.0" y="406.0" class="lab" text-anchor="start" >“no booking in the email”: 0%, invented a booking</text>
+<path d="M153.8,348.0 L153.8,368.0" class="lead"/>
+</svg><figcaption>The prompt change fixed both misses and held at 100% on 3 runs of the same six made-up emails.</figcaption></figure>
+<h3>The booking prompt as sent now (changed lines highlighted), with the hotel case</h3>
+<pre>Read this booking confirmation email and reply with only a JSON object, no other text.
+<mark>If the email is not a booking confirmation, reply with {} and nothing else.</mark>
+<mark>Use these keys: type (one of flight, stay, train, car, activity, other), title (a short name, for example Flight to Lisbon), date (YYYY-MM-DD; for a stay the check-in date), time (HH:MM in 24-hour time, or empty), place, ref (the booking reference).</mark>
+<mark>A date like 04/02/2027 from a US company (Amtrak, United, Delta, Marriott) is month/day; otherwise day/month.</mark>
+Leave a key out when the email does not say.
+Email:
+Subject: Your booking is confirmed - Harbourview Hotel Hobart
+Booking reference: HVH-48213
+Check-in: Friday 19 March 2027 from 2:00 pm
+Check-out: Monday 22 March 2027 by 10:00 am
+Address: 12 Salamanca Place, Hobart TAS 7000</pre>
+<p>18 calls: 0.68–1.06 seconds each (average 0.81); average 219 prompt and 64 answer tokens.</p>
+<table><tr><th>Case</th><th>Made-up text</th><th>Scored on</th><th class="num">Score</th></tr>
+<tr><td>hotel confirmation</td><td>Subject: Your booking is confirmed - Harbourview Hotel Hobart Booking reference: HVH-48213 Check-in: Friday 1…</td><td>type, date, time, reference, place contains “Salamanca”</td><td class='num'>100%</td></tr>
+<tr><td>flight e-ticket</td><td>Qantas e-ticket confirmation Booking reference: QF7KZP Flight QF1521, Brisbane (BNE) to Hobart (HBA) Departs:…</td><td>type, date, time, reference, place contains “Brisbane”</td><td class='num'>100%</td></tr>
+<tr><td>train in US date style</td><td>Your Amtrak trip Reservation number 7C2F91 Travel date: 04/02/2027 New York Penn Station departs 8:15 PM, arr…</td><td>type, date, time, reference, place contains “New York”</td><td class='num'>100%</td></tr>
+<tr><td>car hire forwarded with signature</td><td>---------- Forwarded message --------- From: bookings@examplecars.test Your car is reserved. Confirmation no.…</td><td>type, date, time, reference, place contains “Hobart Airport”</td><td class='num'>100%</td></tr>
+<tr><td>activity ticket</td><td>Thanks for booking Bruny Island Cruise! Order #BIC-3307. Date: Sunday 21 March 2027. Check in at Adventure Ba…</td><td>type, date, time, reference, place contains “Adventure Bay”</td><td class='num'>100%</td></tr>
+<tr><td>no booking in the email</td><td>Hi, just checking you got home safely after the weekend. Talk soon!</td><td>no booking returned</td><td class='num'>100%</td></tr>
+</table>
+<h2>Cost per call, measured</h2>
+<figure><svg viewBox="0 0 760 238" role="img" aria-labelledby="cost-t"><title id="cost-t">Average prompt and answer tokens per call for each Gemini feature, and the cost of 1,000 calls at paid prices</title>
+<!-- tokens: x = 210 + 260 * tokens / 450; cost: x = 520 + 200 * US cents / 60; cents = 1000 * (prompt*0.30 + answer*2.50) / 1e6 * 100; bars start at 0 -->
+<text x="210.0" y="26.0" class="tick" text-anchor="start" >Tokens per call (average):</text>
+<text x="210.0" y="44.0" class="tick" text-anchor="start" >prompt</text>
+<text x="270.0" y="44.0" class="note" text-anchor="start" >+ answer</text>
+<text x="520.0" y="26.0" class="tick" text-anchor="start" >US cents per 1,000 calls</text>
+<text x="520.0" y="44.0" class="tick" text-anchor="start" >at paid prices</text>
+<text x="200.0" y="71.0" class="lab" text-anchor="end" >Exercise planner</text>
+<rect x="210.0" y="56.0" width="110.4" height="24.0" class="bar"/>
+<rect x="320.4" y="56.0" width="106.7" height="24.0" class="hi"/>
+<text x="433.1" y="73.0" class="tick" text-anchor="start" >191 + 185</text>
+<rect x="520.0" y="56.0" width="173.0" height="24.0" class="bar"/>
+<text x="699.0" y="73.0" class="lab" text-anchor="start" >52¢</text>
+<text x="200.0" y="121.0" class="lab" text-anchor="end" >Trip planner</text>
+<rect x="210.0" y="106.0" width="126.3" height="24.0" class="bar"/>
+<rect x="336.3" y="106.0" width="36.8" height="24.0" class="hi"/>
+<text x="379.2" y="123.0" class="tick" text-anchor="start" >219 + 64</text>
+<rect x="520.0" y="106.0" width="75.0" height="24.0" class="bar"/>
+<text x="601.0" y="123.0" class="lab" text-anchor="start" >23¢</text>
+<text x="200.0" y="171.0" class="lab" text-anchor="end" >Planner</text>
+<rect x="210.0" y="156.0" width="18.5" height="24.0" class="bar"/>
+<rect x="228.5" y="156.0" width="38.9" height="24.0" class="hi"/>
+<text x="273.4" y="173.0" class="tick" text-anchor="start" >32 + 67</text>
+<rect x="520.0" y="156.0" width="59.3" height="24.0" class="bar"/>
+<text x="585.3" y="173.0" class="lab" text-anchor="start" >18¢</text>
+<line x1="210.0" y1="204.0" x2="470.0" y2="204.0" class="axis"/>
+<line x1="520.0" y1="204.0" x2="720.0" y2="204.0" class="axis"/>
+<text x="210.0" y="224.0" class="tick" text-anchor="middle" >0</text>
+<text x="325.6" y="224.0" class="tick" text-anchor="middle" >200</text>
+<text x="441.1" y="224.0" class="tick" text-anchor="middle" >400</text>
+<text x="520.0" y="224.0" class="tick" text-anchor="middle" >0¢</text>
+<text x="620.0" y="224.0" class="tick" text-anchor="middle" >30¢</text>
+<text x="720.0" y="224.0" class="tick" text-anchor="middle" >60¢</text>
+</svg><figcaption>Answers cost about eight times as much per token as prompts, so the plan draft's long answer makes it the dearest, at 52 US cents per 1,000 calls.</figcaption></figure>
+<h2>The other two prompts</h2>
+<h3>Planner: suggest steps for a task</h3>
+<pre>Break this task into 3 to 7 short, practical steps.
+Reply with one step per line and nothing else.
+Task: Clean the gutters</pre>
+<p>3 calls: 0.86–1.03 seconds each (average 0.94); average 32 prompt and 67 answer tokens.</p>
+<table><tr><th>Case</th><th>Made-up text</th><th>Scored on</th><th class="num">Score</th></tr>
+<tr><td>clean the gutters</td><td>Clean the gutters</td><td>3 to 7 steps</td><td class='num'>100%</td></tr>
+<tr><td>renew passport</td><td>Renew my passport</td><td>3 to 7 steps</td><td class='num'>100%</td></tr>
+<tr><td>plan a birthday dinner</td><td>Plan a birthday dinner for six</td><td>3 to 7 steps</td><td class='num'>100%</td></tr>
+</table>
+<h3>Exercise planner: draft a plan</h3>
+<pre>Help someone plan a week of exercise. Reply with only a JSON object, no other text.
+Use this shape: {&quot;name&quot;: a short plan name, &quot;items&quot;: [{&quot;day&quot;: one of mon, tue, wed, thu, fri, sat, sun, &quot;exercise&quot;: an exercise id from the list below, &quot;sets&quot;: a whole number from 1 to 20, &quot;target&quot;: {a measure the exercise counts: a number above 0}}]}.
+Use only these exercises. Each line is the id, the name, and what it counts:
+walk: Brisk walk (kilometres, seconds)
+squat: Chair squat (reps)
+curl: Dumbbell curl (reps, kilograms)
+plank: Plank on the knees (seconds)
+pushup: Wall push-up (reps)
+What they asked for:
+A gentle plan for three days a week, about 20 minutes, nothing on my knees</pre>
+<p>3 calls: 0.87–1.64 seconds each (average 1.25); average 191 prompt and 185 answer tokens.</p>
+<table><tr><th>Case</th><th>Made-up text</th><th>Scored on</th><th class="num">Score</th></tr>
+<tr><td>gentle three days</td><td>A gentle plan for three days a week, about 20 minutes, nothing on my knees</td><td>at least 3 day(s)</td><td class='num'>100%</td></tr>
+<tr><td>walking focus</td><td>I want to walk more and build up strength twice a week</td><td>at least 2 day(s)</td><td class='num'>100%</td></tr>
+<tr><td>short and vague</td><td>get fitter</td><td>at least 1 day(s)</td><td class='num'>100%</td></tr>
+</table>
+<section class="approve">
+<h2>For your approval — nothing here is applied yet</h2>
+<ol class="props">
+<li><b>Run the harness before any prompt change.</b><br>
+Evidence: the booking prompt scored 80% on six cases until the harness showed the two misses; the fix was then checked on 3 runs.
+<br>Expected gain: a prompt change ships with a before and after score, not a guess. A full run of the 12 cases costs well under one US cent at paid prices.</li>
+<li><b>Add a few more real-shaped cases per feature, and score the plan draft's targets.</b><br>
+Evidence: steps and the plan draft have three cases each. In 2 of 3 draft replies Gemini gave each target as a bare number,
+the app's parser kept the items with empty targets, and the case still scored 100% because only the number of days is checked.
+<br>Expected gain: the harness catches what the app would actually save, not only that it parsed.</li>
+<li><b>Read the free-tier limits in AI Studio once Claude in Chrome is connected.</b><br>
+Evidence: the limits for this model are not published per model, and were not read for this page.
+<br>Expected gain: a real answer to whether normal use can hit HTTP 429 (too many requests).</li>
+</ol>
+</section>
+<section class="limits">
+<h2>What this cannot tell you</h2>
+<p><b>Free-tier limits: not known.</b> Google does not publish them per model; they show only in AI Studio for Ben's project, and were not read because Claude in Chrome was not connected.</p>
+<p><b>Prices are not checked on the page itself.</b> US$0.30 per million prompt tokens and US$2.50 per million answer tokens come from a search summary of Google's pricing page. On the free tier there is no charge; the paid tier is needed only if normal use returns HTTP 429. At these sizes 1,000 calls cost cents. Billing stays your decision.</p>
+<p>Answer tokens are what the reply reported as its answer; 18 of 30 calls also recorded thinking tokens, all empty, and the other 12 did not record them.</p>
+<p>All cases are made up and few: 6 booking, 3 steps, 3 draft. Steps and the plan draft were run once each, so their 100% is one run. A 100% here means the scored fields matched, not that the reply was good.</p>
+<p>The harness runs by hand with your own key, never in the tests.</p>
+</section>
+</main>
+</body>
+</html>

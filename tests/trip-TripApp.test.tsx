@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { FetchLike } from '../src/shared/driveStore.ts'
 import { parseHash } from '../src/shared/router.ts'
 import type { TextStore } from '../src/shared/storage.ts'
+import { BAD_IMPORT } from '../src/trip/importFile.ts'
 import { DATA_FILE } from '../src/trip/persist.ts'
 import { exportJson, parseJson } from '../src/trip/transfer.ts'
 import { TripApp, type TripAppProps } from '../src/trip/TripApp.tsx'
@@ -31,6 +32,26 @@ describe('TripApp', () => {
     expect(container.querySelector('div.planner > div.planner-body > nav#trip-menu')).toBeTruthy()
     expect(container.querySelector('div.planner > div.planner-body > main#main.planner-main')).toBeTruthy()
     await loaded()
+  })
+  it('menu-drawer', async () => {
+    const { container, rerender } = render(<TripApp {...props('#/trip')} />)
+    await loaded()
+    const main = (): Element | null => container.querySelector('main#main')
+    expect(main()?.getAttribute('tabindex')).toBe('-1')
+    expect(main()?.hasAttribute('inert')).toBe(false)
+    await userEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+    expect(main()?.hasAttribute('inert')).toBe(true)
+    document.body.focus()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(container.querySelector('div.planner')?.className).toBe('planner')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Open menu' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+    fireEvent.click(container.querySelector('.backdrop') as Element)
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Open menu' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+    rerender(<TripApp {...props('#/trip/guide')} />)
+    expect(container.querySelector('div.planner')?.className).toBe('planner')
+    expect(main()?.hasAttribute('inert')).toBe(false)
   })
   it('menu', async () => {
     const { container } = render(<TripApp {...props('#/trip')} />)
@@ -194,6 +215,13 @@ describe('TripApp', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Import trip' }))
     expect(screen.getByRole('status').textContent).toBe('Trip imported with 1 booking.')
     expect(go).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByLabelText('Paste to import'))
+    await userEvent.paste('not a trip')
+    await userEvent.click(screen.getByRole('button', { name: 'Import trip' }))
+    const alerts = screen.getAllByRole('alert')
+    expect(alerts).toHaveLength(1)
+    expect(alerts[0].textContent).toBe(BAD_IMPORT)
+    expect(screen.getByRole('button', { name: 'Import trip' }).nextElementSibling).toBe(alerts[0])
     click.mockRestore()
   })
   it('settings-page', async () => {

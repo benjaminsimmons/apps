@@ -26,3 +26,7 @@ The design is in the owner's notes (`Computing/_notes/personal-app-platform.md`)
   a "for AI" page listing links and import formats, labelled controls, text beside every chart,
   no hover-only or drag-only controls.
 - **Published only with a user guide and a how-it-works page**, in the same pull request.
+- **Every release keeps the change log and the guides current.** Before any merge into `integration`
+  or `main`: a reviewer agent checks every in-app guide and documentation page against the change, the
+  fixes are built, and the release adds its entry to `changelog.json` (the What changed page). The steps
+  are in the `apps-release` skill (`.claude/skills/apps-release/SKILL.md`).

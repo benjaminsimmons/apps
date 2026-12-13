@@ -7,6 +7,9 @@ describe('Launcher', () => {
   it('footer inside main', () => {
     const { container } = render(<Launcher />)
     expect(container.querySelector('main > footer:last-child > a[href="#/privacy"]')?.textContent).toBe('Privacy')
+    expect(container.querySelector('main > footer:last-child > a[href="#/changes"]')?.textContent).toBe('What changed')
+    expect(container.querySelector('main > footer:last-child > a[href="#/install"]')?.textContent).toBe('Install')
+    expect(container.querySelector('main > footer')?.textContent).toBe('Privacy · What changed · Install')
     expect(container.querySelector('body > div > footer, :scope > footer')).toBeNull()
   })
   it('top-bar', () => {
@@ -27,17 +30,26 @@ describe('Launcher', () => {
       name: 'Trip planner',
       description: 'Every booking for a trip in one place, day by day, with a countdown to when you go and a list of what is still to book.',
       href: '#/trip',
+    }, {
+      name: 'Menu planner',
+      description: 'Your meals and what each one needs, a shopping list sorted by shop and aisle, and a week put in order so food is eaten before its best-before date.',
+      href: '#/menu',
+    }, {
+      name: 'Exercise planner',
+      description: 'A library of exercises, weekly plans built from them, the sets you do each day, and your progress over time. Comes with a gentle bodyweight plan to start from.',
+      href: '#/exercise',
     }])
   })
   it('heading', () => {
     const { container } = render(<Launcher />)
     expect(container.querySelector('main#main.page')).toBeTruthy()
+    expect(container.querySelector('main#main')?.getAttribute('tabindex')).toBe('-1')
     expect(screen.getByRole('heading', { level: 1, name: 'Apps' })).toBeTruthy()
     expect(screen.getByText(/^Free apps that run in your browser/)).toBeTruthy()
   })
   it('cards', () => {
     const { container } = render(<Launcher />)
-    expect(container.querySelectorAll('ul.app-cards li')).toHaveLength(2)
+    expect(container.querySelectorAll('ul.app-cards li')).toHaveLength(4)
     expect(screen.getByRole('link', { name: 'Planner' }).getAttribute('href')).toBe('#/planner/my-day')
     expect(screen.getByText(APPS[0].description)).toBeTruthy()
   })
@@ -46,8 +58,8 @@ describe('Launcher', () => {
     const h = screen.getByRole('heading', { level: 2, name: 'How these apps work' })
     const items = Array.from(h.nextElementSibling?.querySelectorAll('li') ?? []).map((li) => li.textContent)
     expect(items).toEqual([
-      'Your data stays on this device, or in a folder you pick that can sync to your other computers.',
-      'Add an app to your home screen to use it like any other app, even offline.',
+      'Your data stays on this device, in a folder you pick, or in your own Google Drive.',
+      'Each app can be installed on its own, to use like any other app, even offline: press Install at the foot of this page.',
       'AI features are optional and use your own Google Gemini key.',
     ])
   })

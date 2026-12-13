@@ -16,6 +16,7 @@ describe('PrivacyPage', () => {
   it('heading', () => {
     const { container } = render(<PrivacyPage />)
     expect(container.querySelector('main#main.page')).toBeTruthy()
+    expect(container.querySelector('main#main')?.getAttribute('tabindex')).toBe('-1')
     expect(screen.getByRole('heading', { level: 1, name: 'Privacy' }).id).toBe('view-title')
     expect(screen.getByRole('link', { name: 'Back to all apps' }).getAttribute('href')).toBe('#/')
   })
@@ -25,7 +26,9 @@ describe('PrivacyPage', () => {
       'What we collect', 'Where your data is', 'Google', 'Claude', 'Removing your data',
     ])
     const text = container.textContent ?? ''
-    for (const phrase of ['no accounts', 'Google Drive', 'Anthropic']) expect(text).toContain(phrase)
+    for (const phrase of ['no accounts', 'Google Drive', 'Anthropic', 'hidden settings file', "Planner sends the task's name and notes.", 'Trip planner sends the email you paste.',
+      "the names of your meals, shops and this week's food", 'the plan you ask it to change', 'Chrome sends the sound to Google',
+      'planner.json, trip.json, menu.json and exercise.json', '.unreadable.json', 'shares your meals file with them as Viewer', 'Stop sharing', 'you@gmail.com-menu-planner.json', 'sharing.json', 'Remove key', 'Delete hidden app data', 'stops the app reading their file', 'your app takes their access to your file away by itself', 'puts it back in Drive the next time it opens the apps']) expect(text).toContain(phrase)
   })
   it('no-trackers', () => {
     const { container } = render(<PrivacyPage />)

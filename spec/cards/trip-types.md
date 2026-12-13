@@ -2,7 +2,7 @@
 
 **File:** `src/trip/types.ts`
 **Tests:** `tests/trip-types.test.ts`
-**Depends on:** `src/shared/records.ts`
+**Depends on:** `src/shared/records.ts`, `src/shared/dates.ts`
 
 ## Purpose
 The shapes of the Trip planner's saved data: trips, their bookings and their to-dos, kept as three flat lists
@@ -11,9 +11,10 @@ so each record merges on its own across devices.
 ## Interface
 ```ts
 import type { Rec } from '../shared/records.ts'
+import type { DateString } from '../shared/dates.ts'
 
-/** A day as `YYYY-MM-DD`. */
-export type DateString = string
+/** A calendar day written YYYY-MM-DD, declared once in `src/shared/dates.ts` and passed on here. */
+export type { DateString }
 
 export type BookingType = 'flight' | 'stay' | 'train' | 'car' | 'activity' | 'other'
 

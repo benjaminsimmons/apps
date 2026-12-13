@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuse a commit that would put a secret into this public repository.
+exec python3 scripts/check_secrets.py

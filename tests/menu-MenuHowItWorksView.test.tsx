@@ -1,0 +1,27 @@
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { MENU_HOW_SECTIONS, MenuHowItWorksView } from '../src/menu/MenuHowItWorksView.tsx'
+
+describe('MenuHowItWorksView', () => {
+  it('heading', () => {
+    render(<MenuHowItWorksView />)
+    expect(screen.getByRole('heading', { level: 1, name: 'How Menu planner works' }).id).toBe('view-title')
+  })
+  it('content', () => {
+    expect(MENU_HOW_SECTIONS).toEqual(['Where your meals are kept', 'Listening for dates', 'How the week is put in order', 'What needs the internet', 'The AI helper', 'Backups'])
+    const { container } = render(<MenuHowItWorksView />)
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_HOW_SECTIONS)
+    expect(container.querySelectorAll('section > p')).toHaveLength(12)
+    expect(screen.getByText(/^The folder is forgotten when the page reloads/)).toBeTruthy()
+    expect(screen.getByText(/press "Reconnect Google Drive"/)).toBeTruthy()
+    expect(screen.getByText(/To suggest meals, what you write, the names of your meals and your shops are sent, only when you press "Ask Gemini"/)).toBeTruthy()
+    expect(screen.getByText(/^The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive\.$/)).toBeTruthy()
+    expect(screen.getByText(/they have stopped sharing, so the app takes their access to your file away too; Google Drive saying it is too busy does not count\./)).toBeTruthy()
+    expect(screen.getByText("Menu planner keeps its own file, separate from the other apps', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-menu-planner.json.")).toBeTruthy()
+  })
+  it('plain-words', () => {
+    const { container } = render(<MenuHowItWorksView />)
+    for (const word of ['JSON', 'API', 'OAuth', 'localStorage', 'PWA']) expect(container.textContent ?? '').not.toContain(word)
+  })
+})

@@ -2,7 +2,7 @@
 
 **File:** `src/planner/PlannerApp.tsx`
 **Tests:** `tests/planner-PlannerApp.test.tsx`
-**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/driveStore.ts`, `src/shared/gemini.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/shared/records.ts`, `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/views.ts`, `src/planner/transfer.ts`, `src/planner/ics.ts`, `src/planner/suggest.ts`, `src/planner/Sidebar.tsx`, `src/planner/TopBar.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/DetailPanel.tsx`, `src/planner/StepsEditor.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsView.tsx`, `src/planner/AreasEditor.tsx`, `src/planner/SummaryView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`
+**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/driveStore.ts`, `src/shared/gemini.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/shared/records.ts`, `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/views.ts`, `src/planner/transfer.ts`, `src/planner/ics.ts`, `src/planner/suggest.ts`, `src/planner/Sidebar.tsx`, `src/planner/TopBar.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/DetailPanel.tsx`, `src/planner/StepsEditor.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsView.tsx`, `src/planner/AreasEditor.tsx`, `src/planner/SummaryView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`, `src/shared/drawer.ts`
 
 ## Purpose
 The Planner app: the top bar, the menu, the page named in the web address, messages, and the task details panel,
@@ -35,8 +35,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 ```
 
 ## Rules
-- **layout**: a `<div>` whose className is `planner`, plus ` menu-open` while the menu is open. It holds the `TopBar`, then `<div className="planner-body">` holding the `Sidebar`, then (only while the menu is open) `<div className="backdrop" aria-hidden="true">`, then `<main id="main" className="planner-main">`, then the details panel when a task is open.
-- **menu**: the menu starts closed. The top bar's menu button opens it, or closes it when open. It closes when any menu link is clicked (`onPick`), when the backdrop is clicked, when Escape is pressed anywhere inside the planner, and when a search is made.
+- **layout**: a `<div>` whose className is `planner`, plus ` menu-open` while the menu is open. It holds the `TopBar`, then `<div className="planner-body">` holding the `Sidebar`, then (only while the menu is open) `<div className="backdrop" aria-hidden="true">`, then `<main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>`, then the details panel when a task is open.
+- **menu**: the menu's state is `const drawer = useDrawer(route, 'planner-menu')` from `../shared/drawer.ts`, which starts closed, closes on every page change and handles Escape. The top bar's button calls `drawer.toggle`, a menu link (`onPick`) calls `drawer.close`, a search calls `drawer.close()`, and the backdrop calls `drawer.dismiss`. While it is open, `main` has `inert={drawer.open}` and so has the task's `DetailPanel` (`inert={drawer.open}`), so Tab never reaches the page behind the menu. `main` also has `tabIndex={-1}`, so dismissing a notice can hand it the keyboard. No `menuOpen` state or Escape handler of its own.
 - **search**: the top bar's `query` is `route.params.q` (or `''`). The bar has no `key`, so it is not rebuilt by a search and the search box keeps the keyboard focus. Searching goes to `routeHash({ app: 'planner', view: 'search', params: { q: text.trim() } })`. The `search` page is a `TaskView` titled `Search`, with subtitle `Tasks matching "milk".` (the trimmed query in the quotes; `''` when the query is blank), the tasks `searchTasks(data, query)`, list names shown, empty text `No tasks match your search.` (or `Type in the search box to find a task.` when the query is blank), and no add box.
 - **add-repeat**: each add box passes its title and repeat to `actions.addTask`, so a task added with Repeat set to Weekly repeats weekly.
 - **loading**: until `api.loaded` is true, `main` shows only `<p role="status">` reading `Loading your tasks…`.
@@ -57,7 +57,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 ## Shape
 The file starts with exactly these imports; keep every one of them, including the three `import type` lines for the props:
 ```tsx
-import { useState, useEffect, useMemo, type JSX, type KeyboardEvent } from 'react'
+import { useState, useEffect, useMemo, type JSX } from 'react'
 import { usePlanner } from './usePlanner.ts'
 import { plannerActions } from './actions.ts'
 import { routeHash } from '../shared/router.ts'
@@ -85,6 +85,7 @@ import { reminderIcs } from './ics.ts'
 import type { Repeat, Task } from './types.ts'
 import type { TextStore } from '../shared/storage.ts'
 import type { Route } from '../shared/router.ts'
+import { useDrawer } from '../shared/drawer.ts'
 import type { FetchLike } from '../shared/driveStore.ts'
 ```
 Drop an import only if the finished file never uses it (lint fails on unused imports).
@@ -96,7 +97,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
   const [note, setNote] = useState('')
   const [suggesting, setSuggesting] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
+  const drawer = useDrawer(route, 'planner-menu')
   const query = route.params.q ?? ''
   const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search']
   const view = known.includes(route.view) ? route.view : 'my-day'
@@ -121,8 +122,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   }
   const clearMessage = api.clearMessage
   useEffect(() => { setNote(''); clearMessage() }, [view, route.id, clearMessage])
-  const search = (text: string) => { setMenuOpen(false); go(routeHash({ app: 'planner', view: 'search', params: { q: text.trim() } })) }
-  const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape' && menuOpen) setMenuOpen(false) }
+  const search = (text: string) => { drawer.close(); go(routeHash({ app: 'planner', view: 'search', params: { q: text.trim() } })) }
   const rowHandlers = { onToggle: (id: string) => { actions.toggle(id) }, onImportant: (id: string) => { actions.important(id) }, onOpen: open }
   const taskView = (title: string, subtitle: string, tasks: Task[], showList: boolean, emptyText: string,
     onAdd: ((t: string, r: Repeat) => boolean) | null, tools?: JSX.Element) => (
@@ -162,17 +162,17 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     </>
   )
   return (
-    <div className={menuOpen ? 'planner menu-open' : 'planner'} onKeyDown={onKeyDown}>
-      <TopBar menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} saveState={api.saveState} query={query} onSearch={search} />
+    <div className={drawer.open ? 'planner menu-open' : 'planner'}>
+      <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} query={query} onSearch={search} />
       <div className="planner-body">
-      <Sidebar data={data} today={today} current={current} onAddList={actions.addList} onPick={() => setMenuOpen(false)} />
-      {menuOpen && <div className="backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
-      <main id="main" className="planner-main">
+      <Sidebar data={data} today={today} current={current} onAddList={actions.addList} onPick={drawer.close} />
+      {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}
+      <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
         {task === null && messages}
         {api.loaded ? content : <p role="status">Loading your tasks…</p>}
       </main>
       {task !== null && (
-        <DetailPanel key={task.id} task={task} lists={lists} plans={data.plans} extras={data.settings.extras} today={today}
+        <DetailPanel key={task.id} task={task} lists={lists} plans={data.plans} extras={data.settings.extras} today={today} inert={drawer.open}
           onSave={(c) => actions.save(task.id, c)} onMyDay={() => { actions.myDay(task.id) }}
           onDelete={() => { if (actions.remove(task.id)) close() }} onClose={close} onReminderFile={() => {
             const ics = reminderIcs(task, new Date())
@@ -188,7 +188,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   )
 }
 ```
-`askGemini` comes from `../shared/gemini.ts` (`import { askGemini } from '../shared/gemini.ts'`); `KeyboardEvent` is React's (`import { type KeyboardEvent } from 'react'`); `Repeat` comes from `./types.ts`; `searchTasks` from `./views.ts`.
+`askGemini` comes from `../shared/gemini.ts` (`import { askGemini } from '../shared/gemini.ts'`); `Repeat` comes from `./types.ts`; `searchTasks` from `./views.ts`.
 When loading is not finished, the main area shows only the loading line (messages above it may still show).
 
 ## Out of scope

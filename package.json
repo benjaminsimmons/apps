@@ -13,7 +13,9 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "icons": "node scripts/make-icons.mjs",
-    "lighthouse": "node scripts/lighthouse.mjs"
+    "lighthouse": "node scripts/lighthouse.mjs",
+    "prepare": "git config core.hooksPath .githooks",
+    "secrets": "python3 scripts/check_secrets.py --all"
   },
   "dependencies": {
     "react": "^19.3.1",

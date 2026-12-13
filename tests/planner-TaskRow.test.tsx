@@ -16,6 +16,10 @@ describe('TaskRow', () => {
     expect(container.querySelector('li')?.className).toBe('task')
     rerender(<ul><TaskRow {...props({ selected: true, task: sampleTask('t1', 'tasks', { done: true }) })} /></ul>)
     expect(container.querySelector('li')?.className).toBe('task done selected')
+    rerender(<ul><TaskRow {...props({ selected: true })} /></ul>)
+    expect(container.querySelector('li')?.className).toBe('task selected')
+    rerender(<ul><TaskRow {...props({ task: sampleTask('t1', 'tasks', { done: true }) })} /></ul>)
+    expect(container.querySelector('li')?.className).toBe('task done')
   })
   it('tick', async () => {
     const p = props()

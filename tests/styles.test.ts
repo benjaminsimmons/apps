@@ -43,6 +43,9 @@ describe('styles.css', () => {
     expect(source).toContain('color-scheme: light dark')
     expect(css).toContain('prefers-color-scheme: dark')
   })
+  it('inline-links', async () => {
+    expect(block(await built(), 'p a')).toContain('text-decoration-line: underline')
+  })
   it('one selector per rule, no variants in selectors', () => {
     expect(source, 'a selector like .sidebar.md\\:visible matches nothing').not.toMatch(/\.[\w-]+\\:/)
     const apply = (selector: string) => {
@@ -81,6 +84,17 @@ describe('styles.css', () => {
     expect(block(css, '.sidebar')).toContain('position: fixed')
     expect(block(css, '.menu-open .sidebar')).toContain('visibility: visible')
     expect(css).toContain('48rem')
+  })
+  it('fixes', async () => {
+    const css = await built()
+    expect(block(css, '.sidebar')).toMatch(/transition-property: translate, ?visibility/)
+    expect(block(css, '.detail-head')).toContain('justify-content: space-between')
+    expect(block(css, '.detail-head h2')).toMatch(/margin: (0|calc\(var\(--spacing\) \* 0\))/)
+    expect(block(css, '.key-form')).toContain('flex-direction: column')
+    expect(block(css, '.key-form')).toMatch(/gap: calc\(var\(--spacing\) \* 2\)/)
+    expect(block(css, '.page > footer')).toMatch(/margin-top: calc\(var\(--spacing\) \* 6\)/)
+    expect(block(css, 'main:focus')).toMatch(/outline-style: none/)
+    expect(source).toMatch(/\.detail \{\n {4}@apply [^;]*md:p-6/)
   })
   it('topbar', async () => {
     const css = await built()
@@ -123,6 +137,41 @@ describe('styles.css', () => {
     expect(block(css, '.booking .title')).not.toMatch(/text-overflow/)
     expect(block(css, '.trip-head button')).toMatch(/width: 100%/)
   })
+  it('menu', async () => {
+    const css = await built()
+    for (const s of ['.ingredient-form', '.ingredient-form .field', '.ingredients', '.ingredients li', '.ingredients .name', '.facts',
+      '.add-meal', '.add-meal .field', '.add-meal .grow', '.meal-list', '.meal-list li', '.meal-list a', '.meal-list .count',
+      '.pick-list', '.pick-list li', '.pick-list label', '.picked-count', '.week-plan', '.plan-day', '.plan-day.late', '.day-label',
+      '.meal-name', '.use-by', '.late-note', '.moves', '.moves button', '.shop', '.shopping-items', '.shopping-items li',
+      '.shopping-items .name', '.amount', '.for', '.speak', '.speak .field', '.speak textarea', '.hint', '.left-over', '.unmatched',
+      '.unmatched ul', '.unmatched li', '.unmatched label', '.date-items', '.date-items li', '.date-items label', '.date-items input']) {
+      expect(css, s).toContain(s + ' {')
+    }
+    expect(block(css, '.plan-day')).toMatch(/display: grid/)
+    expect(block(css, '.plan-day.late')).toMatch(/--color-amber-50/)
+    expect(block(css, '.moves button')).toMatch(/min-height/)
+    expect(block(css, '.meal-name')).toMatch(/overflow-wrap: break-word/)
+    expect(block(css, '.week-plan')).toMatch(/border-radius/)
+  })
+  it('exercise', async () => {
+    const css = await built()
+    for (const s of ['.today-items', '.today-items li', '.today-row', '.today-name', '.today-target', '.today-done', '.caution',
+      '.log-form', '.log-form .field', '.log-set', '.log-set legend', '.log-buttons', '.add-plan', '.add-plan .field', '.add-plan .grow',
+      '.plan-list', '.plan-list li', '.plan-list a', '.plan-list .count', '.in-use', '.item-form', '.item-form .field', '.plan-week',
+      '.plan-weekday', '.plan-weekday h2', '.plan-items', '.plan-items li', '.plan-items .name', '.plan-items .target', '.draft-plan',
+      '.draft-plan > summary', '.draft-plan[open]', '.draft-result', '.draft-items', '.draft-items li', '.template-list', '.template-list li',
+      '.template-list h2', '.template-facts', '.exercise-form', '.exercise-form .field', '.exercise-list', '.exercise-list li',
+      '.exercise-list a', '.exercise-list .count', '.trend', '.trend-axis', '.trend-line', '.trend-dot', '.trend-summary', '.log-list',
+      '.log-list li', '.log-day', '.log-sets', '.progress-list', '.progress-list li', '.progress-list h2', '.type-list', '.type-list li',
+      '.type-list .name', '.type-list .count', '.type-form', '.type-form .field', '.type-measures', '.type-measures legend']) {
+      expect(css, s).toContain(s + ' {')
+    }
+    expect(block(css, '.plan-items')).toMatch(/border-radius/)
+    expect(block(css, '.caution')).toMatch(/--color-amber-50/)
+    expect(block(css, '.trend-line')).toMatch(/stroke: currentcolor/i)
+    expect(block(css, '.trend')).toMatch(/--color-blue-700/)
+    expect(block(css, '.today-name')).toMatch(/overflow-wrap: break-word/)
+  })
   it('trip-todos', async () => {
     const css = await built()
     expect(block(css, '.todo-items')).toMatch(/border-radius/)
@@ -138,5 +187,10 @@ describe('styles.css', () => {
   it('edition-banner', async () => {
     const css = await built()
     expect(block(css, '.edition-banner')).toMatch(/--color-amber-100/)
+  })
+  it('app-version', async () => {
+    const css = await built()
+    expect(block(css, '.app-version')).toMatch(/--color-gray-500/)
+    expect(block(css, '.app-version')).toMatch(/text-align: center/)
   })
 })

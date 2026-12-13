@@ -1,0 +1,44 @@
+# menu MenuHowItWorksView.tsx
+
+**File:** `src/menu/MenuHowItWorksView.tsx`
+**Tests:** `tests/menu-MenuHowItWorksView.test.tsx`
+**Depends on:** none
+
+## Purpose
+How the Menu planner works behind the screens, in plain words: where meals are kept, what listening sends, how the
+week is put in order, and what the optional AI helper sends.
+
+## Interface
+```ts
+import type { JSX } from 'react'
+
+export const MENU_HOW_SECTIONS: string[]
+
+export function MenuHowItWorksView(): JSX.Element
+```
+
+## Rules
+- **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `How Menu planner works`.
+- **content**: the text is exactly this, in `HOW` (an array of `{ heading: string; paragraphs: string[] }`, not exported). The page renders each section as its own `<section key={heading}>` (never a `<div>`) holding an `<h2>` followed by one `<p>` per paragraph, so every paragraph is a direct child of a `<section>`. `MENU_HOW_SECTIONS` is `HOW.map((s) => s.heading)`.
+  Where your meals are kept:
+    - In this browser on this device, unless you choose a folder or Google Drive in Settings. There is no Menu planner server and no account.
+    - The folder is forgotten when the page reloads, so choose it again in Settings each time you open Menu planner. The choice is for all the apps, not just this one.
+    - Google Drive asks you to sign in again from time to time. When it does, press "Reconnect Google Drive"; until then your changes are not saved there.
+    - Menu planner keeps its own file, separate from the other apps', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-menu-planner.json.
+    - When you share with someone, each of you keeps your own file in your own Google Drive. Each app reads the other person's file, merges any newer changes into yours and saves them, so both files end up the same. A small file in your own Drive, sharing.json, lists who you share with, and anyone who stopped sharing until you press OK on the note about it. If the other person's file cannot be found on two checks a minute apart, they have stopped sharing, so the app takes their access to your file away too; Google Drive saying it is too busy does not count. Nothing is kept anywhere else.
+  Listening for dates:
+    - "Speak the dates" uses your browser's own speech recognition. Some browsers send the sound to their maker, such as Google for Chrome, to turn it into words; the app only receives the words. Where a browser cannot listen, you type instead.
+    - The app reads the dates itself, and matches each food to this week's ingredients by the words they share.
+  How the week is put in order:
+    - Each meal takes the earliest best-before date among its ingredients. Meals are put on days from the earliest date to the latest, and meals with no dates come last. Meals with the same date stay next to each other.
+  What needs the internet:
+    - Only opening Menu planner for the first time, Google Drive if you choose it, listening in browsers that turn speech into words online, and the AI helper. Everything else works offline.
+  The AI helper:
+    - It is optional and uses your own Gemini key from Google. To suggest meals, what you write, the names of your meals and your shops are sent, only when you press "Ask Gemini", and nothing is added until you press "Add". To read dates, only the words you ask it to read, today's date and the names of this week's food are sent, only when you press "Ask Gemini to read it".
+    - The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.
+  Backups:
+    - A backup is one file holding every meal and this week's plan. Restoring it brings every meal in it back as it was, and keeps any meals that are not in it.
+- **plain-words**: the page never uses these words: `JSON`, `API`, `OAuth`, `localStorage`, `PWA`.
+
+## Out of scope
+Links, diagrams.

@@ -1,6 +1,6 @@
 import type { DateString, TripData } from './types.ts'
 import { TripError } from './types.ts'
-import { isValidDate, addDays } from '../planner/dates.ts'
+import { isValidDate, addDays } from '../shared/dates.ts'
 import { touch, live } from '../shared/records.ts'
 
 export const TRIP_NAME_BLANK = 'Give the trip a name.'

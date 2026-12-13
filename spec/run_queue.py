@@ -109,6 +109,13 @@ def main():
             p = SPEC / "cards" / name
             if p.exists():
                 file_of[name] = card_fields(p.read_text())[0]
+        # Everything already passed counts as built, wherever it sits in the queue list.
+        for name in queue:
+            p = SPEC / "cards" / name
+            if p.exists():
+                target, tests, _ = card_fields(p.read_text())
+                if state.get(name, {}).get("result") == "passed" and state[name].get("fingerprint") == fingerprint(p, tests):
+                    built.add(target)
         ran = False
         for name in queue:
             card_path = SPEC / "cards" / name

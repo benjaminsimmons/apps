@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import type { TextStore } from '../shared/storage.ts'
+import type { SaveState } from '../shared/TopBar.tsx'
 import type { DateString, PlannerData } from './types.ts'
 import { emptyData, PlannerError } from './lists.ts'
-import { todayString } from './dates.ts'
 import { loadData, saveData } from './persist.ts'
 import { mergeData } from './transfer.ts'
+import { todayString } from '../shared/dates.ts'
 
-export type SaveState = 'saved' | 'saving' | 'failed'
 export type Change = (data: PlannerData, now: Date) => PlannerData
 
 export interface PlannerApi {
@@ -68,10 +68,10 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
     let next: PlannerData
     try {
       next = change(latest.current, clock())
-    } catch (e: unknown) {
-      if (e instanceof PlannerError) { 
-        setMessage(e.message); 
-        return false 
+    } catch (e) {
+      if (e instanceof PlannerError) {
+        setMessage(e.message)
+        return false
       }
       throw e
     }
@@ -83,7 +83,7 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
   }, [clock, save])
 
   const clearMessage = useCallback(() => setMessage(''), [])
-  
+
   return { 
     data, 
     loaded, 

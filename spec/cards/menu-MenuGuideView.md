@@ -1,0 +1,53 @@
+# menu MenuGuideView.tsx
+
+**File:** `src/menu/MenuGuideView.tsx`
+**Tests:** `tests/menu-MenuGuideView.test.tsx`
+**Depends on:** none
+
+## Purpose
+The Menu planner's user guide, in plain words for someone using it for the first time.
+
+## Interface
+```ts
+import type { JSX } from 'react'
+
+export const MENU_GUIDE_SECTIONS: string[]
+
+export function MenuGuideView(): JSX.Element
+```
+
+## Rules
+- **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Menu planner user guide` and a `<p>` reading `Menu planner keeps your meals and what each one needs, makes the week's shopping list sorted by shop and aisle, and puts the week in order so food is eaten before its best-before date. It is free, needs no account, and works without the internet.`
+- **content**: the text is exactly this, in `GUIDE` (an array of `{ heading: string; paragraphs: string[] }`, not exported). The page renders each section as an `<h2>` followed by one `<p>` per paragraph. `MENU_GUIDE_SECTIONS` is `GUIDE.map((s) => s.heading)`.
+  Adding meals:
+    - Open "Meals" in the menu, type the meal's name, such as "Spaghetti bolognese", and press "Add meal".
+    - On the meal's page, add each ingredient: what it is, how much, the shop you buy it at (such as ALDI or Coles) and its aisle (such as Meat, Fruit and veg or Frozen). Press "Add ingredient" after each one.
+    - To change an ingredient, press "Change" beside it. To rename or delete the meal, open "Meal options" at the bottom.
+  Picking the week:
+    - Open "Pick meals" and tick seven meals. They are not tied to days yet.
+    - When the week is over, open "Start a new week" on the same page, pick its first day and press "Start new week". This clears the picked meals and the dates.
+  Shopping:
+    - "Shopping list" lists everything the picked meals need, sorted by shop, then by aisle within each shop. The same ingredient from two meals is on one line, with both amounts.
+    - Press "Copy list" to paste the list into a note or a message.
+  Best-before dates:
+    - After shopping, open "Best-before dates", press "Speak the dates", open the fridge and read out each food and its date, such as "mince meat 1st Jan, chicken 2nd Jan".
+    - If your browser cannot listen, type the same words into the box and press "Read the dates". Dates can be said as 1st Jan, 1 January, 2/1, today, tomorrow or a day of the week.
+    - Each food is matched to this week's ingredients. If the app is not sure which one you meant, it asks you to choose. You can also set or correct any date by hand in the list at the bottom.
+  The week in order:
+    - "This week" puts the meals on days so the food that goes off soonest is eaten first. A meal whose food would be past its date by its day is marked "Past its best-before by then".
+    - Press "Earlier" or "Later" to move a meal yourself. Press "Sort by best-before dates" to put them back in date order.
+  Gemini, if you want it:
+    - With your own Gemini key in Settings, open "Suggest meals with Gemini" on the Meals page, write what you would like, such as "quick dinners with chicken", and press "Ask Gemini". What you write and the names of your meals and shops are sent to Google. Check each meal and its ingredients, then press "Add" to put it in your meals. You can change it afterwards like any other meal.
+    - If the app cannot read the best-before dates you said, and you have added your own Gemini key in Settings, press "Ask Gemini to read it". Only those words, the date and this week's food names are sent to Google.
+  Sharing with someone:
+    - To plan meals together, save your meals in Google Drive (Settings, "Use Google Drive"), then type the other person's Google address under "Share with someone" in Settings and press "Share". Google emails them a link.
+    - They open the link, sign in to Google Drive in the app with their own account, press "Accept" and choose the one file Google shows them. Their meals are then shared back with you the same way: open the link in Google's email to you and press "Accept" too.
+    - From then on each of you sees the other's changes within a minute while the app is open, and straight away when you press "Sync now". If you both change the same meal, the most recent change wins. They can never change your file in Drive, only their own. Press "Stop sharing" beside their address to end it both ways: they no longer see yours, and theirs no longer come in. If they stop sharing, the app notices within two minutes while it is open, ends it on your side too, and shows a note with OK; their meals already here stay.
+  Backups and moving to another device:
+    - Open "Import and export" and press "Download backup" now and then. To bring your meals back, or to move them to another phone, choose the file under "Restore a backup" and press "Restore backup".
+    - To have the same meals on your phone and your computer, choose "Use Google Drive" in Settings on each and sign in with the same Google account. That choice is for all the apps. If you keep them in a folder on a computer instead, choose the folder again in Settings each time you open Menu planner, because it is forgotten when the page reloads.
+    - The foot of every page shows the app's version and when it was last updated. Press "What changed" there to see what is new, or "Install" for how to put the app on your phone or computer. When a new version is ready, a notice at the top says so: press Reload to start using it.
+- **list-items**: no other elements.
+
+## Out of scope
+Links, pictures.

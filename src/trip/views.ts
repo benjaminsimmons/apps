@@ -1,6 +1,6 @@
 import type { Booking, DateString, Todo, Trip, TripData } from './types.ts'
 import { live } from '../shared/records.ts'
-import { addDays, isValidDate } from '../planner/dates.ts'
+import { addDays, dayLabel } from '../shared/dates.ts'
 
 export interface Day {
   date: DateString
@@ -10,44 +10,18 @@ export interface Day {
 }
 
 export function daysBetween(from: DateString, to: DateString): number {
-  if (!isValidDate(from) || !isValidDate(to)) {
-    throw new Error('Invalid date format')
-  }
-  
-  const fromUTC = Date.UTC(
+  const fromDate = new Date(Date.UTC(
     parseInt(from.substring(0, 4), 10),
     parseInt(from.substring(5, 7), 10) - 1,
     parseInt(from.substring(8, 10), 10)
-  )
-  
-  const toUTC = Date.UTC(
+  ))
+  const toDate = new Date(Date.UTC(
     parseInt(to.substring(0, 4), 10),
     parseInt(to.substring(5, 7), 10) - 1,
     parseInt(to.substring(8, 10), 10)
-  )
-  
-  const diffTime = toUTC - fromUTC
+  ))
+  const diffTime = toDate.getTime() - fromDate.getTime()
   return Math.floor(diffTime / (1000 * 60 * 60 * 24))
-}
-
-export function dayLabel(date: DateString): string {
-  if (!isValidDate(date)) {
-    throw new Error('Invalid date format')
-  }
-  
-  const [year, month, day] = date.split('-').map(Number)
-  const dateObj = new Date(Date.UTC(year, month - 1, day))
-  
-  const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-  
-  const weekday = weekdays[dateObj.getUTCDay()]
-  const monthName = months[dateObj.getUTCMonth()]
-  
-  // Remove leading zero from day
-  const dayWithoutZero = day.toString().replace(/^0+/, '')
-  
-  return `${weekday} ${dayWithoutZero} ${monthName}`
 }
 
 export function liveTrips(data: TripData): Trip[] {
@@ -67,12 +41,13 @@ export function dateRange(trip: Trip): string {
   const startLabel = dayLabel(trip.start)
   const endLabel = dayLabel(trip.end)
   const length = tripLength(trip)
+  const daysText = length === 1 ? '1 day' : `${length} days`
   
-  if (length === 1) {
-    return `${startLabel} ${trip.start.substring(0, 4)} · 1 day`
+  if (trip.start === trip.end) {
+    return `${startLabel} ${new Date(trip.start).getUTCFullYear()} · ${daysText}`
   }
   
-  return `${startLabel} to ${endLabel} ${trip.start.substring(0, 4)} · ${length} days`
+  return `${startLabel} to ${endLabel} ${new Date(trip.start).getUTCFullYear()} · ${daysText}`
 }
 
 export function countdown(trip: Trip, today: DateString): string {
@@ -95,21 +70,19 @@ export function itinerary(data: TripData, trip: Trip): Day[] {
   let currentDate = trip.start
   
   while (currentDate <= trip.end) {
+    const label = dayLabel(currentDate)
     const bookings = live(data.bookings)
       .filter(b => b.tripId === trip.id && b.date === currentDate)
       .sort((a, b) => {
-        // Bookings with no time come first
         if (a.time === '' && b.time !== '') return -1
         if (b.time === '' && a.time !== '') return 1
-        // Then sort by time
         if (a.time !== b.time) return a.time < b.time ? -1 : 1
-        // Finally by title
         return a.title < b.title ? -1 : 1
       })
     
     result.push({
       date: currentDate,
-      label: dayLabel(currentDate),
+      label,
       bookings
     })
     
@@ -123,13 +96,10 @@ export function stillToBook(data: TripData, tripId: string): Booking[] {
   return live(data.bookings)
     .filter(b => b.tripId === tripId && !b.booked)
     .sort((a, b) => {
-      if (a.date !== b.date) {
-        return a.date < b.date ? -1 : 1
-      }
-      if (a.time !== b.time) {
-        return a.time < b.time ? -1 : 1
-      }
-      return 0
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1
+      if (a.time === '' && b.time !== '') return -1
+      if (b.time === '' && a.time !== '') return 1
+      return a.time < b.time ? -1 : 1
     })
 }
 
