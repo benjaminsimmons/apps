@@ -9,9 +9,7 @@ export function PrivacyPage(): JSX.Element {
       <main id="main" className="page" tabIndex={-1}>
         <section aria-labelledby="view-title">
           <h1 id="view-title">Privacy</h1>
-          <p>
-            <a href="#/">Back to all apps</a>
-          </p>
+          <a href="#/">Back to all apps</a>
         </section>
         <section>
           <h2>What we collect</h2>
@@ -23,7 +21,9 @@ export function PrivacyPage(): JSX.Element {
         </section>
         <section>
           <h2>Google</h2>
-          <p>If you use Google Drive or a Gemini key, Google's own privacy terms apply to what is sent to Google.</p>
+          <p>If you use Google Drive, your data and your Gemini key are kept in your own Drive. The key is in a hidden settings file there.</p>
+          <p>If you add a Gemini key, an app sends a request to Google only when you press one of its Gemini buttons. Planner sends the task's name and notes. Trip planner sends the email you paste. Menu planner sends what you write or ask it to read, the names of your meals, shops and this week's food, and today's date. Exercise planner sends what you write, the names of your exercises and exercise types with what each counts, and the plan you ask it to change.</p>
+          <p>Speaking best-before dates in Menu planner uses your browser's own speech recognition. Chrome sends the sound to Google to turn it into words. Google's own privacy terms apply to all of this.</p>
         </section>
         <section>
           <h2>Claude</h2>
@@ -31,7 +31,9 @@ export function PrivacyPage(): JSX.Element {
         </section>
         <section>
           <h2>Removing your data</h2>
-          <p>Clear this site's data in your browser settings, and delete the Planner file from your folder or Drive.</p>
+          <p>Clear this site's data in your browser settings. This removes everything kept in the browser, including your Gemini key there.</p>
+          <p>Delete the apps' files from your folder or Google Drive: planner.json, trip.json, menu.json and exercise.json, and any file whose name ends in .unreadable.json. In Google Drive, the test version's files start with "test-".</p>
+          <p>To remove the Gemini key from your Drive, press "Remove key" in Settings while you use Google Drive. To remove the hidden settings file itself, open Google Drive's settings, choose Manage apps, then beside this app choose Options and Delete hidden app data.</p>
         </section>
       </main>
     </>
