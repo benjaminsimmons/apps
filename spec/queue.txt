@@ -49,6 +49,9 @@ planner-HowItWorksView.md
 home-PrivacyPage.md
 shared-changelog.md
 home-ChangeLogPage.md
+shared-install.md
+shared-pwaUpdate.md
+home-InstallPage.md
 planner-PlannerApp.md
 main.md
 trip-types.md

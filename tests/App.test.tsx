@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { RELEASES, currentVersions, versionParts } from '../src/shared/changelog.ts'
+import { resetUpdates, startUpdates, UPDATE_READY } from '../src/shared/pwaUpdate.ts'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -133,6 +134,27 @@ describe('App', () => {
     expect(document.title).toBe('Menu planner')
     await goTo('#/exercise')
     expect(document.title).toBe('Exercise planner')
+    expect(document.head.querySelector('link[rel="manifest"]')?.getAttribute('href')).toBe('./manifest-exercise.webmanifest')
+    await goTo('#/install')
+    expect(document.title).toBe('Install as an app')
+    expect(screen.getByRole('heading', { level: 1, name: 'Install as an app' })).toBeTruthy()
+    expect(document.head.querySelector('link[rel="manifest"]')?.getAttribute('href')).toBe('./manifest.webmanifest')
+  })
+  it('update', async () => {
+    const update = vi.fn(() => Promise.resolve())
+    let needRefresh: (() => void) | undefined
+    startUpdates((options) => { needRefresh = options.onNeedRefresh; return update })
+    try {
+      render(<App />)
+      expect(screen.queryByText(UPDATE_READY)).toBeNull()
+      act(() => { needRefresh?.() })
+      const notice = screen.getByText(UPDATE_READY).closest('div[role="status"].notice')
+      expect(notice).toBeTruthy()
+      fireEvent.click(within(notice as HTMLElement).getByRole('button', { name: 'Reload' }))
+      expect(update).toHaveBeenCalledWith(true)
+    } finally {
+      resetUpdates()
+    }
   })
   it('store', async () => {
     render(<App />)
@@ -356,12 +378,13 @@ describe('App', () => {
       const line = container.querySelector('p.app-version')
       const expected = versionParts(currentVersions(RELEASES, false), 'exercise').join(' · ')
       expect(expected).toMatch(/Platform \d+\.\d+\.\d+$/)
-      expect(line?.textContent).toBe(expected + ' · build 412 (abc1234), deployed Sat 12 Dec 2026 at 8:40 pm · What changed')
+      expect(line?.textContent).toBe(expected + ' · build 412 (abc1234), deployed Sat 12 Dec 2026 at 8:40 pm · What changed · Install')
+      expect(line?.querySelector('a[href="#/install"]')?.textContent).toBe('Install')
       expect(line?.querySelector('a')?.getAttribute('href')).toBe('#/changes')
       expect(container.lastElementChild).toBe(line)
       await goTo('#/')
       expect(container.lastElementChild?.className).toBe('app-version')
-      expect(container.lastElementChild?.textContent).toBe('Platform ' + currentVersions(RELEASES, false).platform + ' · build 412 (abc1234), deployed Sat 12 Dec 2026 at 8:40 pm · What changed')
+      expect(container.lastElementChild?.textContent).toBe('Platform ' + currentVersions(RELEASES, false).platform + ' · build 412 (abc1234), deployed Sat 12 Dec 2026 at 8:40 pm · What changed · Install')
     } finally {
       vi.unstubAllEnvs()
     }

@@ -5,6 +5,7 @@ playwright-report
 test-results
 *.local
 public/*.png
+public/icons/
 *.tsbuildinfo
 spec/queue.log
 spec/queue_state.json
