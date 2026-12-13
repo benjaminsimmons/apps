@@ -206,3 +206,5 @@ exercise-transfer.md
 menu-transfer.md
 shared-aiPrompt.md
 shared-review.md
+menu-send.md
+exercise-send.md
