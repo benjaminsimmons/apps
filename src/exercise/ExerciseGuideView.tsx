@@ -2,59 +2,62 @@ import type { JSX } from 'react'
 
 const GUIDE = [
   {
-    heading: 'Before you start',
+    heading: "Before you start",
     paragraphs: [
-      'Check with your doctor before starting a new exercise routine, especially if you have a heart, joint or balance problem, or have not exercised for a while.',
-      'Exercise planner keeps your plans and records what you did. It gives no medical advice, and its starter exercises are examples, not a prescription. Stop if anything hurts, and ask a doctor or physiotherapist what suits you.'
+      "Check with your doctor before starting a new exercise routine, especially if you have a heart, joint or balance problem, or have not exercised for a while.",
+      "Exercise planner keeps your plans and records what you did. It gives no medical advice, and its starter exercises are examples, not a prescription. Stop if anything hurts, and ask a doctor or physiotherapist what suits you."
     ]
   },
   {
-    heading: 'Starting from a template',
+    heading: "Starting from a template",
     paragraphs: [
-      'Open "Templates" in the menu and press "Use this template". It copies the template\'s exercises and plan into your own, and opens the new plan.',
-      'Your copy is yours to change. The template stays as it is, so you can copy it again later.'
+      "Open \"Templates\" in the menu and press \"Use this template\". It copies the template's exercises and plan into your own, and opens the new plan.",
+      "Your copy is yours to change. The template stays as it is, so you can copy it again later."
     ]
   },
   {
-    heading: 'Your plans',
+    heading: "Your plans",
     paragraphs: [
-      'A plan is a week of exercises. Open "Plans", type a name and press "Make plan", then add exercises day by day: pick the day, the exercise, how many sets and a target, such as 10 reps or 20 seconds, and press "Add to plan".',
-      'Tick "Use this plan on the Today page" for every plan you are following. To rename, copy or delete a plan, open "Plan options" at the bottom of its page.',
-      'Copy a plan to try changes without losing the original.'
+      "A plan is a week of exercises. Open \"Plans\", type a name and press \"Make plan\", then add exercises day by day: pick the day, the exercise, how many sets and a target, such as 10 reps or 20 seconds, and press \"Add to plan\".",
+      "Tick \"Use this plan on the Today page\" for every plan you are following. To rename, copy or delete a plan, open \"Plan options\" at the bottom of its page.",
+      "Copy a plan to try changes without losing the original."
     ]
   },
   {
-    heading: 'Logging what you did',
+    heading: "Logging what you did",
     paragraphs: [
-      'The "Today" page shows today\'s exercises from every plan in use. Press "Log" beside one, fill in each set and press "Save sets".',
-      'To log another day, open the exercise from "Exercises" and change the date under "Log sets". A wrong entry can be deleted from the exercise\'s history.'
+      "The \"Today\" page shows today's exercises from every plan in use. Press \"Log\" beside one, fill in each set and press \"Save sets\".",
+      "To log another day, open the exercise from \"Exercises\" and change the date under \"Log sets\". A wrong entry can be deleted from the exercise's history."
     ]
   },
   {
-    heading: 'Seeing your progress',
+    heading: "Seeing your progress",
     paragraphs: [
-      'Open "Progress", or an exercise\'s page, to see a line of your best set each day, with the same facts written out beside it.',
-      'The best set is the one with the most of the first thing the exercise counts: the most reps, the longest hold, the most kilograms.'
+      "Open \"Progress\", or an exercise's page, to see a line of your best set each day, with the same facts written out beside it.",
+      "The best set is the one with the most of the first thing the exercise counts: the most reps, the longest hold, the most kilograms."
     ]
   },
   {
-    heading: 'Your own exercises and types',
+    heading: "Your own exercises and types",
     paragraphs: [
-      'Open "Exercises" to add your own, with a few lines on how to do it. With your own Gemini key, "Write with Gemini" writes them for you to check before you save, and "Find exercises with Gemini" suggests up to five new ones from what you describe, such as a gentler alternative to sit-ups, each with why it fits and how to do it; nothing is added until you press "Add" under one. Gemini does not know your health, so ask your doctor or physiotherapist if you are unsure. Each exercise has a type, which says what you count: reps, seconds, kilograms or kilometres.',
-      'Open "Exercise types" to make a type of your own, such as "Weights", counted in reps and kilograms.'
+      "Open \"Exercises\" to add your own, with a few lines on how to do it. With your own Gemini key, \"Write with Gemini\" writes them for you to check before you save, and \"Find exercises with Gemini\" suggests up to five new ones from what you describe, such as a gentler alternative to sit-ups, each with why it fits and how to do it; nothing is added until you press \"Add\" under one. Gemini does not know your health, so ask your doctor or physiotherapist if you are unsure. Each exercise has a type, which says what you count: reps, seconds, kilograms or kilometres.",
+      "Open \"Exercise types\" to make a type of your own, such as \"Weights\", counted in reps and kilograms.",
+      "To rename an exercise, change its type or how-to, or delete it, open it and choose \"Change this exercise\". Deleting an exercise keeps the sets you logged."
     ]
   },
   {
-    heading: 'Drafting a plan with Gemini',
+    heading: "Drafting a plan with Gemini",
     paragraphs: [
-      'If you have added your own Gemini key in Settings, open "Draft a plan with Gemini" on the Plans page, or "Change this plan with Gemini" on a plan\'s page, and write what you would like, such as "three short sessions a week, nothing on the floor".',
-      'Gemini can only use exercises from your library. You see the draft first, and nothing is saved until you press the button under it. Gemini can make mistakes, so check the plan yourself.'
+      "If you have added your own Gemini key in Settings, open \"Draft a plan with Gemini\" on the Plans page, or \"Change this plan with Gemini\" on a plan's page, and write what you would like, such as \"three short sessions a week, nothing on the floor\".",
+      "Gemini can only use exercises from your library. You see the draft first, and nothing is saved until you press the button under it. Gemini can make mistakes, so check the plan yourself."
     ]
   },
   {
-    heading: 'Backups and moving to another device',
+    heading: "Backups and moving to another device",
     paragraphs: [
-      'Open "Import and export" and press "Download backup" now and then. To bring your plans back, or to move them to another phone, choose the file under "Restore a backup" and press "Restore backup".'
+      "Open \"Import and export\" and press \"Download backup\" now and then. To bring your plans back, or to move them to another phone, choose the file under \"Restore a backup\" and press \"Restore backup\".",
+      "To have the same plans on your phone and your computer, choose \"Use Google Drive\" in Settings on each and sign in with the same Google account. That choice is for all the apps. If you keep them in a folder on a computer instead, choose the folder again in Settings each time you open Exercise planner, because it is forgotten when the page reloads.",
+      "The foot of every page shows the app's version and when it was last updated. Press \"What changed\" there to see what is new."
     ]
   }
 ]
@@ -66,6 +69,7 @@ export function ExerciseGuideView(): JSX.Element {
     <section aria-labelledby="view-title">
       <h1 id="view-title">Exercise planner user guide</h1>
       <p>Exercise planner keeps a library of exercises, builds them into weekly plans, records the sets you do, and shows your progress over time. It is free, needs no account, and works without the internet.</p>
+      
       {GUIDE.map((section) => (
         <>
           <h2>{section.heading}</h2>
