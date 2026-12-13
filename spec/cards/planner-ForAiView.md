@@ -26,6 +26,7 @@ export function ForAiView(props: { appUrl: string }): JSX.Element
   `Pay the water bill,Home,2027-03-14,Check the amount first,yes,no`
   `Book a dentist visit,Health,,,no,no`
 - **export-format**: `<h2>` reading `Backups and spreadsheets`, then a `<p>` reading `Download backup saves a JSON file (version 1, with lists, tasks, areas and plans). Download spreadsheet saves a CSV file with these columns: ` + `CSV_HEADER.join(', ')` + `.`. The paragraph ends with a full stop after the last column name, written exactly as `<p>{'Download backup saves a JSON file (version 1, with lists, tasks, areas and plans). Download spreadsheet saves a CSV file with these columns: ' + CSV_HEADER.join(', ') + '.'}</p>`
+- **schemas**: last, `<h2>` reading `File formats`, a `<p>` reading `Each app's backup and import file follows a published JSON Schema. Write files to it and the app restores them:`, then a `<ul>` of four links, each with `target="_blank"` and `rel="noreferrer"`, in this order: `Planner` (`appUrl + 'schemas/planner.schema.json'`), `Trip planner` (`appUrl + 'schemas/trip.schema.json'`), `Menu planner` (`appUrl + 'schemas/menu.schema.json'`), `Exercise planner` (`appUrl + 'schemas/exercise.schema.json'`).
 
 ## Out of scope
 Anything interactive besides the links.

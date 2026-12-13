@@ -195,3 +195,8 @@ App.md
 # home-Launcher.md
 # styles.md
 # App.md
+planner-ForAiView.md
+menu-MenuTransferView.md
+exercise-ExerciseTransferView.md
+trip-TripTransferView.md
+planner-TransferView.md

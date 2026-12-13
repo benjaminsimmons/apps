@@ -1,0 +1,55 @@
+import { readFileSync, existsSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { checkSchema } from './schema-check.ts'
+import { exportJson as exportMenu } from '../src/menu/transfer.ts'
+import { exportJson as exportExercise } from '../src/exercise/transfer.ts'
+import { exportJson as exportTrip } from '../src/trip/transfer.ts'
+import { exportJson as exportPlanner } from '../src/planner/transfer.ts'
+import { emptyData } from '../src/planner/lists.ts'
+import { sampleData, NOW, STAMP } from './exercise-fixtures.ts'
+import type { MenuData } from '../src/menu/types.ts'
+import type { TripData } from '../src/trip/types.ts'
+
+/** The schemas the site serves at /apps/schemas/<app>.schema.json, for AI assistants and other apps. */
+const schema = (app: string) => JSON.parse(readFileSync(`public/schemas/${app}.schema.json`, 'utf8')) as Record<string, unknown>
+
+const menu: MenuData = {
+  version: 1,
+  meals: [{ id: 'm1', name: 'Fish tacos', updatedAt: STAMP, ingredients: [{ id: 'i1', name: 'Fish', amount: '500 g', shop: 'Woolworths', aisle: 'fish' }] }],
+  weeks: [{ id: 'this-week', updatedAt: STAMP, start: '2027-01-04', mealIds: ['m1'], bestBefore: { i1: '2027-01-06' }, byHand: false }],
+  prefs: [{ id: 'household', updatedAt: STAMP, avoid: ['coriander'], allergies: [], level: 'normal' }],
+}
+
+const trip: TripData = {
+  version: 1,
+  trips: [{ id: 't1', name: 'April trip', start: '2027-04-01', end: '2027-04-10', updatedAt: STAMP }],
+  bookings: [{ id: 'b1', tripId: 't1', type: 'stay', title: 'Hotel', date: '2027-04-01', time: '15:00', place: 'Rome', ref: 'ABC1', notes: '', booked: true, updatedAt: STAMP }],
+  todos: [{ id: 'd1', tripId: 't1', title: 'Pack', done: false, updatedAt: STAMP }],
+}
+
+describe('the published import and export schemas', () => {
+  it('schemas-served: each app has a schema in public/schemas, so the site serves it', () => {
+    for (const app of ['planner', 'trip', 'menu', 'exercise']) expect(existsSync(`public/schemas/${app}.schema.json`)).toBe(true)
+  })
+
+  it('menu-export-fits: a fresh Menu planner export fits its schema', () => {
+    expect(checkSchema(schema('menu'), JSON.parse(exportMenu(menu)))).toEqual([])
+  })
+
+  it('exercise-export-fits: a fresh Exercise planner export fits its schema', () => {
+    expect(checkSchema(schema('exercise'), JSON.parse(exportExercise(sampleData())))).toEqual([])
+  })
+
+  it('trip-export-fits: a fresh Trip planner export fits its schema', () => {
+    expect(checkSchema(schema('trip'), JSON.parse(exportTrip(trip)))).toEqual([])
+  })
+
+  it('planner-export-fits: a fresh Planner export fits its schema', () => {
+    expect(checkSchema(schema('planner'), JSON.parse(exportPlanner(emptyData(NOW))))).toEqual([])
+  })
+
+  it('checker-bites: a wrong version and an unknown field are both caught', () => {
+    const bad = { ...JSON.parse(exportMenu(menu)), version: 2, extra: true }
+    expect(checkSchema(schema('menu'), bad)).toEqual(['version: is not 1', '(top): unknown field extra'])
+  })
+})

@@ -29,6 +29,7 @@ export function ExerciseTransferView(props: ExerciseTransferViewProps): JSX.Elem
 - **restore-confirm**: while a file is waiting, a `<div className="confirm">` shows a `<p>` reading `Restore the exercise plans in ` + the file name + `?`, a `type="button"` button `Restore backup` and a `type="button"` button `Cancel` with `className="secondary"`. `Restore backup` calls `onRestore(text)`; when that gives a number `n`, the result reads `Backup restored: 1 exercise.` or `Backup restored: n exercises.` in a `<p role="status">`. Either button closes the confirmation.
 - **restore-failed**: when `onRestore` gives null, the result is `props.message` in a `<p role="alert" className="message">`, read when the page renders (the page sets it during the call); nothing shows while it is `''`.
 - **result-here**: the result sits straight after the confirmation, or after the file input when no confirmation is open, so it is on screen on a phone. Choosing another file clears it.
+- **schema-link**: straight after the backup button(s) and before the `Restore a backup` heading, `<h2>` reading `For AI assistants and other apps`, a `<p>` reading `This app's backup file follows a published format, so an AI assistant or another app can write a file that this app restores. Give it this link:`, and a link reading `The file format (JSON Schema)` with `href` `import.meta.env.BASE_URL + 'schemas/exercise.schema.json'`, `target="_blank"` and `rel="noreferrer"`.
 
 ## Shape
 ```tsx
