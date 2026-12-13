@@ -45,7 +45,7 @@ export function AskAiPanel(props: AskAiPanelProps): JSX.Element
 - **improve**: when `askGemini` is given, a `type="button"` button `Improve my wording with Gemini`. It is disabled while the request box is blank or a Gemini call is running. Pressing it sends `IMPROVE_START + request.trim()` (exported, `'Rewrite this request to an AI so it is clear and specific. Keep its meaning. Reply with only the rewritten request.\n'`) and puts the answer, trimmed, in the request box; the result line reads `Wording improved. Check it before you send it.`
 - **ask**: when `askGemini` is given, a `type="button"` button `Ask Gemini here`, disabled while a Gemini call is running. It sends the prompt and shows the answer in a `<pre className="ai-answer">` under the result line, and the result line reads `Gemini answered.`
 - **working**: while a Gemini call runs, the result line reads `Asking Gemini…`.
-- **failed**: when a Gemini call rejects, the result line reads `Gemini did not answer: ` + the error's message, in `<p role="alert" className="message">`; the request box and any earlier answer are left as they were.
+- **failed**: when a Gemini call rejects, the result line reads `Gemini did not answer: ` + the error's message, in `<p role="alert" className="message">`; the request box and any earlier answer are left as they were. Starting a call never clears the earlier answer (no `setAnswer(null)` when a call starts); only a new answer replaces it.
 - **one-status**: there is one result line, a `<p role="status">` after the buttons (or the alert above when something failed); each new result replaces the last. Nothing shows at first.
 
 ## No effects
