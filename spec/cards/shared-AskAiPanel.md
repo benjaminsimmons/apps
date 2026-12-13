@@ -48,6 +48,33 @@ export function AskAiPanel(props: AskAiPanelProps): JSX.Element
 - **failed**: when a Gemini call rejects, the result line reads `Gemini did not answer: ` + the error's message, in `<p role="alert" className="message">`; the request box and any earlier answer are left as they were. Starting a call never clears the earlier answer (no `setAnswer(null)` when a call starts); only a new answer replaces it.
 - **one-status**: there is one result line, a `<p role="status">` after the buttons (or the alert above when something failed); each new result replaces the last. Nothing shows at first.
 
+## Shape
+The result line is one piece of state, `{ text, failed }`, and every Gemini call goes through one helper:
+```tsx
+const [result, setResult] = useState<{ text: string; failed: boolean } | null>(null)
+const [busy, setBusy] = useState(false)
+const [answer, setAnswer] = useState<string | null>(null)
+
+const callGemini = (text: string, done: (reply: string) => void) => {
+  if (props.askGemini === undefined) return
+  setBusy(true)
+  setResult({ text: 'Asking Gemini…', failed: false })
+  props.askGemini(text).then(
+    (reply) => { setBusy(false); done(reply) },
+    (error: unknown) => { setBusy(false); setResult({ text: 'Gemini did not answer: ' + (error instanceof Error ? error.message : String(error)), failed: true }) },
+  )
+}
+const ask = () => callGemini(prompt, (reply) => { setAnswer(reply); setResult({ text: 'Gemini answered.', failed: false }) })
+const improve = () => callGemini(IMPROVE_START + request.trim(), (reply) => { setRequest(reply.trim()); setResult({ text: 'Wording improved. Check it before you send it.', failed: false }) })
+```
+After the buttons:
+```tsx
+{result !== null && (result.failed
+  ? <p role="alert" className="message">{result.text}</p>
+  : <p role="status">{result.text}</p>)}
+{answer !== null && <pre className="ai-answer">{answer}</pre>}
+```
+
 ## No effects
 Never use `useEffect`. Work the prompt out during render from state (`task`, `request`, the ticked set); set state only in event handlers and in the `.then` and `.catch` of a Gemini call. Lint refuses `setState` inside an effect.
 
