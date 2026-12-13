@@ -2,6 +2,40 @@
   "about": "What changed in each release, newest first, shown on the What changed page (#/changes). Every release to the test version or the main version adds one entry, in plain words. versions gives the new version of each line the release changes (planner, trip, menu, exercise, or platform for the shared code every app uses): a test release raises each one by one step (patch for fixes, minor for something new, major when saved data must be converted); a main release carries across numbers already given on the test site. Every line in changes has a version, and every version has a change. build is the number on the version line once the release is live; time is when it was merged.",
   "releases": [
     {
+      "edition": "main",
+      "build": 619,
+      "time": "2026-12-13T17:15:00+10:00",
+      "versions": {
+        "planner": "1.0.2",
+        "trip": "1.0.1",
+        "menu": "1.3.0",
+        "exercise": "1.2.1",
+        "platform": "1.6.1"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "New app: keep a meal list, plan the week's meals, and get a shopping list sorted by shop and aisle. With your own Gemini key it suggests meals with their ingredients. Share your meals with someone through Google Drive: each of you sees the other's changes, and either of you can stop sharing."
+        },
+        {
+          "app": "exercise",
+          "text": "New app: plan your week from an exercise library, log what you did, and see your progress. With your own Gemini key it can draft a plan, write how to do each exercise, and find exercises that suit you."
+        },
+        {
+          "app": "planner",
+          "text": "Task details and Settings are tidier, search clears when you leave it with Back, and the guide is up to date."
+        },
+        {
+          "app": "trip",
+          "text": "The guide and How it works page are up to date."
+        },
+        {
+          "app": "platform",
+          "text": "Keep your data in your own Google Drive, and your Gemini key follows you to your other devices. Each app installs on its own, with an Install page of steps. When a new version is ready, a notice offers Reload. The foot of every page shows the version, and a What changed page lists what is new. The side menu is easier to use on a phone."
+        }
+      ]
+    },
+    {
       "edition": "test",
       "build": 616,
       "time": "2026-12-13T17:05:00+10:00",
