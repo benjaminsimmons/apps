@@ -17,6 +17,12 @@ import { Launcher } from './home/Launcher.tsx'
 import { PrivacyPage } from './home/PrivacyPage.tsx'
 import { ChangeLogPage } from './home/ChangeLogPage.tsx'
 import { RELEASES, currentVersions, versionParts } from './shared/changelog.ts'
+import { setInstallLinks } from './shared/install.ts'
+import { onUpdateReady, reloadToUpdate, updateReady, UPDATE_READY } from './shared/pwaUpdate.ts'
+import { InstallPage } from './home/InstallPage.tsx'
+import { clearNameStore, sharingApi, sharingDrive, type SharingApi } from './shared/sharing.ts'
+import { browserPickerPage, loadPicker, pickFile } from './shared/picker.ts'
+import { loadData, saveData } from './menu/persist.ts'
 
 /** The developer's own key from `.env.local`, on the local dev server only. */
 export function devGeminiKey(): string {
@@ -58,6 +64,9 @@ export const DRIVE_SIGN_IN_FAILED = 'Google Drive sign-in did not finish, so you
 export const nav: { to(url: string): void } = { to: (url) => window.location.assign(url) }
 
 const fetchFn: FetchLike = (url, init) => window.fetch(url, init)
+/** The browser key for Google's file picker, set at build time; restricted by Google to the Picker and the apps' own sites. */
+const PICKER_KEY: unknown = import.meta.env.VITE_PICKER_KEY
+const DRIVE_PREFIX = EDITION.test ? 'test-' : ''
 
 /** The settings file in Drive while a sign-in is saved; null otherwise. It never shows the reconnect notice. */
 function driveSettings() {
@@ -74,13 +83,14 @@ export function App(): JSX.Element {
   const route = useMemo(() => parseHash(hash), [hash])
   const driveChosen = () => window.localStorage.getItem(EDITION.prefix + STORAGE_ITEM) === 'drive'
   const [reconnect, setReconnect] = useState(() => driveChosen() && savedToken(window.localStorage, EDITION.prefix, Date.now()) === '')
+  const driveToken = (): Promise<string> => {
+    const token = savedToken(window.localStorage, EDITION.prefix, Date.now())
+    if (token !== '') return Promise.resolve(token)
+    setReconnect(true)
+    return Promise.reject(new Error(DRIVE_RECONNECT))
+  }
   const driveFor = (): TextStore => {
-    const drive = namedStore(driveStore(fetchFn, () => {
-      const token = savedToken(window.localStorage, EDITION.prefix, Date.now())
-      if (token !== '') return Promise.resolve(token)
-      setReconnect(true)
-      return Promise.reject(new Error(DRIVE_RECONNECT))
-    }), EDITION.test ? 'test-' : '')
+    const drive = clearNameStore(namedStore(driveStore(fetchFn, driveToken), DRIVE_PREFIX), sharingDrive(fetchFn, driveToken), DRIVE_PREFIX)
     const local = browserStore(window.localStorage, EDITION.prefix)
     return {
       ...drive,
@@ -94,6 +104,23 @@ export function App(): JSX.Element {
     }
   }
   const [store, setStore] = useState<TextStore>(() => (driveChosen() ? driveFor() : browserStore(window.localStorage, EDITION.prefix)))
+  // Sharing the Menu planner through Drive (#282); null unless the meals are saved in Drive. Made again only when the store changes.
+  const menuSharing = useMemo<SharingApi | null>(() => {
+    if (store.kind !== 'drive') return null
+    return sharingApi({
+      drive: sharingDrive(fetchFn, driveToken),
+      store: namedStore(driveStore(fetchFn, driveToken), DRIVE_PREFIX),
+      file: 'menu.json',
+      prefix: DRIVE_PREFIX,
+      app: 'menu',
+      appName: 'Menu planner',
+      base: window.location.origin + window.location.pathname,
+      pick: async (fileId, email) => pickFile(await loadPicker(browserPickerPage(window)), { fileId, email, token: await driveToken(), apiKey: typeof PICKER_KEY === 'string' ? PICKER_KEY : '' }),
+      saveOwn: async () => { await saveData(store, await loadData(store)) },
+    })
+    // driveToken only reads the saved sign-in, so the store alone decides when this is made again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [store])
   const [geminiKey, setGeminiKey] = useState(() => window.localStorage.getItem(GEMINI_KEY) ?? devGeminiKey())
   const [notice, setNotice] = useState(reply?.kind === 'failed' ? DRIVE_SIGN_IN_FAILED : '')
   const leaveDrive = () => { window.localStorage.removeItem(EDITION.prefix + STORAGE_ITEM); setReconnect(false) }
@@ -115,9 +142,13 @@ export function App(): JSX.Element {
   }, [])
 
   useEffect(() => {
-    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'privacy' ? 'Privacy' : route.app === 'changes' ? 'What changed' : 'Apps'
+    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'privacy' ? 'Privacy' : route.app === 'changes' ? 'What changed' : route.app === 'install' ? 'Install as an app' : 'Apps'
     document.title = EDITION.test ? EDITION.label + ' - ' + name : name
+    setInstallLinks(document, route.app, EDITION.test)
   }, [route.app])
+
+  const [updateWaiting, setUpdateWaiting] = useState(updateReady)
+  useEffect(() => onUpdateReady(() => setUpdateWaiting(true)), [])
 
   const onUseBrowser = () => { setNotice(''); leaveDrive(); setStore(browserStore(window.localStorage, EDITION.prefix)) }
   const onUseFolder = () => {
@@ -145,10 +176,11 @@ export function App(): JSX.Element {
   let page: JSX.Element
   if (route.app === 'planner') page = <PlannerApp store={store} route={route} appUrl={window.location.origin + window.location.pathname} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} />
   else if (route.app === 'trip') page = <TripApp store={store} route={route} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} />
-  else if (route.app === 'menu') page = <MenuApp store={store} route={route} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} />
+  else if (route.app === 'menu') page = <MenuApp store={store} route={route} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} sharing={menuSharing} />
   else if (route.app === 'exercise') page = <ExerciseApp store={store} route={route} canUseFolder={canPickFolder(window)} onUseBrowser={onUseBrowser} onUseFolder={onUseFolder} onUseDrive={onUseDrive} geminiKey={geminiKey} onGeminiKey={onGeminiKey} go={go} fetchFn={fetchFn} />
   else if (route.app === 'privacy') page = <PrivacyPage />
   else if (route.app === 'changes') page = <ChangeLogPage test={EDITION.test} releases={RELEASES} />
+  else if (route.app === 'install') page = <InstallPage />
   else page = <Launcher />
 
   return (
@@ -160,6 +192,12 @@ export function App(): JSX.Element {
           <button type="button" onClick={onUseDrive}>Reconnect Google Drive</button>
         </div>
       )}
+      {updateWaiting && (
+        <div role="status" className="notice">
+          <p>{UPDATE_READY}</p>
+          <button type="button" onClick={reloadToUpdate}>Reload</button>
+        </div>
+      )}
       {notice !== '' && (
         <div role="status" className="notice">
           <p>{notice}</p>
@@ -167,7 +205,7 @@ export function App(): JSX.Element {
         </div>
       )}
       {page}
-      <p className="app-version">{appVersion(versionParts(currentVersions(RELEASES, EDITION.test), route.app))} · <a href="#/changes">What changed</a></p>
+      <p className="app-version">{appVersion(versionParts(currentVersions(RELEASES, EDITION.test), route.app))} · <a href="#/changes">What changed</a> · <a href="#/install">Install</a></p>
     </>
   )
 }
