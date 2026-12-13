@@ -18,7 +18,7 @@ describe('ExerciseHowItWorksView', () => {
     expect(screen.getByText(/^The folder is forgotten when the page reloads/)).toBeTruthy()
     expect(screen.getByText(/press "Reconnect Google Drive"/)).toBeTruthy()
     expect(screen.getByText(/in a hidden folder of your own Drive\.$/)).toBeTruthy()
-    expect(screen.getByText("Exercise planner keeps its own file, separate from the other apps', so they never mix.")).toBeTruthy()
+    expect(screen.getByText("Exercise planner keeps its own file, separate from the other apps', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-exercise-planner.json. In Google Drive the file is named with your Google address, such as you@gmail.com-exercise-planner.json.")).toBeTruthy()
     expect(screen.getByText(/^The app checks Gemini's answer\./)).toBeTruthy()
     expect(screen.getByText(/the names of your exercise types with what each counts, and, when you change a plan, that plan's days, sets and targets are sent/)).toBeTruthy()
     expect(screen.getByText(/Suggested exercises must use one of your types and a name you do not already have, and at most five are shown\./)).toBeTruthy()

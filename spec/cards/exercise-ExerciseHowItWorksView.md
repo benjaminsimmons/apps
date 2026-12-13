@@ -24,7 +24,7 @@ export function ExerciseHowItWorksView(): JSX.Element
     - In this browser on this device, unless you choose a folder or Google Drive in Settings. There is no Exercise planner server and no account.
     - The folder is forgotten when the page reloads, so choose it again in Settings each time you open Exercise planner. The choice is for all the apps, not just this one.
     - Google Drive asks you to sign in again from time to time. When it does, press "Reconnect Google Drive"; until then your changes are not saved there.
-    - Exercise planner keeps its own file, separate from the other apps', so they never mix.
+    - Exercise planner keeps its own file, separate from the other apps', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-exercise-planner.json.
   Exercises, types and templates are yours to change:
     - What an exercise counts comes from its type, and a type is something you can add or change yourself, not something built into the app. Templates are ready-made plans the app comes with; using one copies it into your own plans.
     - Deleting an exercise takes it out of your plans but keeps its logged sets, so tidying up never loses your history.

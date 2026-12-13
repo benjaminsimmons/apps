@@ -21,7 +21,7 @@ export function HowItWorksView(): JSX.Element
 - **sections**: `HOW_SECTIONS` is, in order: `Where your tasks are kept`, `What needs the internet`, `Who can see your tasks`, `Keeping a phone and a computer in step`, `Reminders`, `The AI helper`, `Working with Claude`. Each is an `<h2>` followed by its paragraphs.
 - **content**: the text is exactly this, in `HOW` (an array of `{ heading: string; paragraphs: string[] }`, not exported), and the page renders each section as an `<h2>` followed by one `<p>` per paragraph. `HOW_SECTIONS` is `HOW.map((s) => s.heading)`.
   Where your tasks are kept:
-    - In this browser on this device, unless you choose a folder or Google Drive in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs to your other computers. There is no Planner server and no account.
+    - In this browser on this device, unless you choose a folder or Google Drive in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs to your other computers. There is no Planner server and no account. In Google Drive, Planner's file is named with your Google address, such as you@gmail.com-planner.json.
     - The folder is forgotten when the page reloads, so choose it again in Settings each time you open Planner. The choice is for all the apps, not just Planner.
     - Google Drive asks you to sign in again from time to time. When it does, press "Reconnect Google Drive"; until then your changes are not saved there.
   What needs the internet:

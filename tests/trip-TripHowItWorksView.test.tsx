@@ -17,7 +17,7 @@ describe('TripHowItWorksView', () => {
     expect(screen.getByText(/press "Reconnect Google Drive"/)).toBeTruthy()
     expect(screen.getByText(/^Only opening Trip planner for the first time, Google Drive if you choose it/)).toBeTruthy()
     expect(screen.getByText(/in a hidden folder of your own Drive\.$/)).toBeTruthy()
-    expect(screen.getByText('Trip planner keeps its own file, separate from Planner\'s, so the two apps never mix.')).toBeTruthy()
+    expect(screen.getByText('Trip planner keeps its own file, separate from the other apps\', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-trip-planner.json.')).toBeTruthy()
   })
   it('plain-words', () => {
     const { container } = render(<TripHowItWorksView />)

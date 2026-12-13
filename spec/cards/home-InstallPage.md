@@ -38,7 +38,7 @@ export function InstallPage(): JSX.Element {
           <p>
             <a href="#/">Back to all apps</a>
           </p>
-          <p>Installing puts an app on your home screen or in your list of apps, with its own icon. It opens in its own window and works without the internet, except for Google Drive and Gemini.</p>
+          <p>Installing puts an app on your home screen or in your list of apps, with its own icon. It opens in its own window and works without the internet, except for Google Drive, Gemini and, in some browsers, speaking best-before dates.</p>
         </section>
         <section>
           <h2>Each app installs on its own</h2>
@@ -68,7 +68,7 @@ export function InstallPage(): JSX.Element {
         </section>
         <section>
           <h2>Updates</h2>
-          <p>An installed app updates itself. When a new version has downloaded, a notice at the top says so: press Reload to start using it.</p>
+          <p>A new version downloads by itself. When it is ready, a notice at the top of any page says so, in the browser too: press Reload to start using it.</p>
         </section>
       </main>
     </>

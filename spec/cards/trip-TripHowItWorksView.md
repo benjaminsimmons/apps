@@ -24,7 +24,7 @@ export function TripHowItWorksView(): JSX.Element
     - In this browser on this device, unless you choose a folder or Google Drive in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs your trips to your other computers. There is no Trip planner server and no account.
     - The folder is forgotten when the page reloads, so choose it again in Settings each time you open Trip planner. The choice is for all the apps, not just this one.
     - Google Drive asks you to sign in again from time to time. When it does, press "Reconnect Google Drive"; until then your changes are not saved there.
-    - Trip planner keeps its own file, separate from Planner's, so the two apps never mix.
+    - Trip planner keeps its own file, separate from the other apps', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-trip-planner.json.
   What needs the internet:
     - Only opening Trip planner for the first time, Google Drive if you choose it, and the AI helper. Everything else works offline.
   Who can see your trips:

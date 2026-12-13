@@ -37,7 +37,7 @@ describe('GuideView', () => {
           "Open Planner and type a task in the \"Add a task\" box at the top of the page, then press \"Add\" (or Enter on a keyboard). A task added in My Day goes into your \"Tasks\" list and shows in My Day too.",
           "On a phone, the menu is behind the menu button at the top left: tap it to see My Day, your lists and the other pages. On a computer the menu is always on the left.",
           "When a task is done, tap the circle beside it. It moves down to \"Completed\".",
-          "To use Planner like an app, add it to your home screen. On iPhone, tap Share, then Add to Home Screen. On Android, open the browser menu and choose Install app or Add to Home screen.",
+          "To use Planner like an app, press "Install" at the foot of any page for the steps on iPhone, Android and computers.",
           "Each person uses Planner on their own phone or computer, with their own lists. Nobody else sees them.",
           "To find a task, type a word in the \"Search tasks\" box at the top and press Enter.",
           "Summary, in the menu, shows at a glance what is in My Day, what is overdue and how much is left in each list."
@@ -98,7 +98,7 @@ describe('GuideView', () => {
         [
           "Your tasks are kept on this device unless you choose a folder or Google Drive in Settings. That choice is for all the apps. To keep a spare copy, open \"Import and export\" and press \"Download backup\" now and then.",
           "To use Planner on your phone and your computers, choose \"Use Google Drive\" in Settings on each, and sign in with the same Google account. On computers you can instead keep your tasks in a folder that OneDrive, Dropbox or Google Drive for desktop copies: choose \"Use a folder on this computer\" in Settings each time you open Planner, because the folder is forgotten when the page reloads. If you changed the same task in both places, the latest change is kept.",
-          "The foot of every page shows the app's version and when it was last updated. Press \"What changed\" there to see what is new."
+          "The foot of every page shows the app's version and when it was last updated. Press \"What changed\" there to see what is new, or \"Install\" for how to put the app on your phone or computer. When a new version is ready, a notice at the top says so: press Reload to start using it."
         ]
       ],
       [

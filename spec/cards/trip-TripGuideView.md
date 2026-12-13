@@ -39,7 +39,7 @@ export function TripGuideView(): JSX.Element
     - Open "Import and export" and press "Download backup" now and then, to keep a spare copy of every trip.
     - To bring your trips back, or to move them to another phone or computer, choose the backup file under "Restore a backup" and press "Restore backup".
     - To have the same trips on your phone and your computer, choose "Use Google Drive" in Settings on each and sign in with the same Google account. That choice is for all the apps. If you keep them in a folder on a computer instead, choose the folder again in Settings each time you open Trip planner, because it is forgotten when the page reloads.
-    - The foot of every page shows the app's version and when it was last updated. Press "What changed" there to see what is new.
+    - The foot of every page shows the app's version and when it was last updated. Press "What changed" there to see what is new, or "Install" for how to put the app on your phone or computer. When a new version is ready, a notice at the top says so: press Reload to start using it.
   Using Trip planner with Claude:
     - On "Import and export", press "Open Claude", or press "Copy prompt for Claude" and paste it into Claude. Claude reads your booking emails and writes the trip in the import format. Paste its answer into "Paste to import" and press "Import trip".
 - **list-items**: no other elements.

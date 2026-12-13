@@ -16,6 +16,7 @@ describe('MenuGuideView', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_GUIDE_SECTIONS)
     expect(container.querySelectorAll('section > p')).toHaveLength(21)
     expect(screen.getByText('Press "Copy list" to paste the list into a note or a message.')).toBeTruthy()
+    expect(screen.getByText(/^"Shopping list" lists everything the picked meals need/)).toBeTruthy()
     expect(screen.getByText(/^After shopping, open "Best-before dates", press "Speak the dates"/)).toBeTruthy()
     expect(screen.getByText(/^Press "Earlier" or "Later" to move a meal yourself\./)).toBeTruthy()
     expect(screen.getByText(/^With your own Gemini key in Settings, open "Suggest meals with Gemini"/).textContent).toContain('What you write and the names of your meals and shops are sent to Google.')
