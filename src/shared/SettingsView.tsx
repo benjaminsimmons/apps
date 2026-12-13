@@ -38,7 +38,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       <h1 id="view-title">Settings</h1>
       <h2>{'Where your ' + props.things + ' are saved'}</h2>
       <p>Saved in: <strong>{props.storeLabel}</strong></p>
-      <p>{'This browser keeps ' + props.things + ' on this device only. A folder on this computer can be inside OneDrive, Dropbox or Google Drive for desktop, so your ' + props.things + ' sync to your other computers.'}</p>
+      <p>{'This browser keeps ' + props.things + ' on this device only. A folder on this computer can be inside OneDrive, Dropbox or Google Drive for desktop, so your ' + props.things + ' sync to your other computers. The folder is forgotten when the page reloads, so choose it again each time you open the app. Google Drive keeps them in your own Drive, so your phone and your computers share them. This choice is for all the apps.'}</p>
       <div className="choices">
         <button type="button" onClick={props.onUseBrowser}>Keep in this browser</button>
         {props.canUseFolder && <button type="button" onClick={props.onUseFolder}>Use a folder on this computer</button>}
@@ -54,7 +54,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       {status && <p role="status">{status}</p>}
       {props.hasGeminiKey && (
         <>
-          <p>A key is saved in this browser.</p>
+          <p>A key is saved in this browser, and in your Google Drive when you use it.</p>
           <button type="button" className="secondary" onClick={() => props.onGeminiKey('')}>Remove key</button>
         </>
       )}
