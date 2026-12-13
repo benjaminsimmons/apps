@@ -43,19 +43,19 @@ export function SharePanel(props: SharePanelProps): JSX.Element {
     )
   }
 
-  const run = (call: () => Promise<Sharing>, done: string, after?: () => void) => {
+  const run = (call: () => Promise<Sharing>, working: string, done: string, after?: () => void) => {
     setBusy(true)
-    setStatus('')
+    setStatus(working)
     setError('')
     call().then(
       (s) => { setList(s); setStatus(done); after?.(); setBusy(false) },
-      (e: unknown) => { setError(errorText(e)); setBusy(false) },
+      (e: unknown) => { setStatus(''); setError(errorText(e)); setBusy(false) },
     )
   }
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const address = email.trim()
-    run(() => sharing.share(address), 'Shared with ' + address + '. Google has emailed them a link.', () => setEmail(''))
+    run(() => sharing.share(address), 'Sharing with ' + address + '. This takes a few seconds.', 'Shared with ' + address + '. Google has emailed them a link.', () => setEmail(''))
   }
   const sharedWith = list?.sharedWith ?? []
   const partners = list?.partners ?? []
@@ -76,7 +76,7 @@ export function SharePanel(props: SharePanelProps): JSX.Element {
             {sharedWith.map((s) => (
               <li key={s.email}>
                 {s.email}{' '}
-                <button type="button" className="secondary" disabled={busy} aria-label={'Stop sharing with ' + s.email} onClick={() => run(() => sharing.stop(s.email), 'Stopped sharing with ' + s.email + '.')}>Stop sharing</button>
+                <button type="button" className="secondary" disabled={busy} aria-label={'Stop sharing with ' + s.email} onClick={() => run(() => sharing.stop(s.email), 'Stopping sharing with ' + s.email + '. This takes a few seconds.', 'Stopped sharing with ' + s.email + '.')}>Stop sharing</button>
               </li>
             ))}
           </ul>
