@@ -76,6 +76,28 @@ describe('SharePanel', () => {
     expect(screen.queryByRole('heading', { level: 3 })).toBeNull()
   })
 
+  it('panel-form and panel-lists: says the call is running while Drive works, with every button disabled', async () => {
+    const api = fakeApi(BOTH)
+    let finish: (s: Sharing) => void = () => undefined
+    api.stop = vi.fn(() => new Promise<Sharing>((resolve) => { finish = resolve }))
+    render(<SharePanel appName="Menu planner" sharing={api} syncedAt={null} onSyncNow={() => undefined} />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Stop sharing with them@example.com' }))
+    expect(screen.getByRole('status').textContent).toBe('Stopping sharing with them@example.com. This takes a few seconds.')
+    for (const b of screen.getAllByRole('button')) expect((b as HTMLButtonElement).disabled).toBe(true)
+    finish(emptySharing())
+    expect(await screen.findByText('Stopped sharing with them@example.com.')).toBeTruthy()
+    expect(screen.queryByRole('heading', { level: 3 })).toBeNull()
+
+    let shared: (s: Sharing) => void = () => undefined
+    api.share = vi.fn(() => new Promise<Sharing>((resolve) => { shared = resolve }))
+    await userEvent.type(screen.getByLabelText('Their Google address'), 'them@example.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Share' }))
+    expect(screen.getByRole('status').textContent).toBe('Sharing with them@example.com. This takes a few seconds.')
+    expect((screen.getByRole('button', { name: 'Share' }) as HTMLButtonElement).disabled).toBe(true)
+    shared(BOTH)
+    expect(await screen.findByText('Shared with them@example.com. Google has emailed them a link.')).toBeTruthy()
+  })
+
   it('sync-time', () => {
     expect(syncTime(new Date(2026, 11, 13, 9, 5))).toBe('09:05')
     expect(syncTime(new Date(2026, 11, 13, 21, 40))).toBe('21:40')

@@ -45,8 +45,8 @@ export function syncTime(at: Date): string
 ## Rules
 - **panel-no-drive**: with `sharing` null, `SharePanel` is a `<section aria-labelledby="share-title">` holding `<h2 id="share-title">Share with someone</h2>` and the paragraph `Sharing works through Google Drive. Choose Google Drive above, then come back here.`, and nothing else.
 - **panel-intro**: with `sharing`, under the same heading, the paragraph `Type the other person's Google address and press Share. Google emails them a link: they open it, press Accept and choose the file Google shows them. They can see your ` + appName + `, but never change your file. Your changes and theirs are merged, and the most recent change wins.`
-- **panel-form**: a `<form>` with `<label htmlFor="share-email">Their Google address</label>`, an `<input id="share-email" type="email" autoComplete="off">` and a submit button `Share`. Submitting calls `sharing.share(value)` (the default form action is prevented). While a call is running every button in the panel is disabled. On success the input is cleared, the lists show the new sharing, and `<p role="status">` reads `Shared with ` + the address + `. Google has emailed them a link.`; on failure `<p role="alert" className="message">` shows the error's message.
-- **panel-lists**: on first show the panel calls `sharing.load()` once. When `sharedWith` is not empty, `<h3>Shared with</h3>` and a `<ul>` with one `<li>` per sharee: the address, then a button `Stop sharing` with `aria-label` `Stop sharing with ` + address. Pressing it calls `sharing.stop(address)`; on success the lists show the new sharing and the status reads `Stopped sharing with ` + address + `.`. When `partners` is not empty, `<h3>You see changes from</h3>` and a `<ul>` with one `<li>` per partner address.
+- **panel-form**: a `<form>` with `<label htmlFor="share-email">Their Google address</label>`, an `<input id="share-email" type="email" autoComplete="off">` and a submit button `Share`. Submitting calls `sharing.share(value)` (the default form action is prevented). While a call is running every button in the panel is disabled, and `<p role="status">` reads `Sharing with ` + the address + `. This takes a few seconds.` (#305 (Menu planner sharing: the Share panel does not update after Stop sharing): the Drive calls take several seconds, and without this nothing on screen showed they were running). On success the input is cleared, the lists show the new sharing, and `<p role="status">` reads `Shared with ` + the address + `. Google has emailed them a link.`; on failure `<p role="alert" className="message">` shows the error's message.
+- **panel-lists**: on first show the panel calls `sharing.load()` once. When `sharedWith` is not empty, `<h3>Shared with</h3>` and a `<ul>` with one `<li>` per sharee: the address, then a button `Stop sharing` with `aria-label` `Stop sharing with ` + address. Pressing it calls `sharing.stop(address)`; while it runs every button is disabled and the status reads `Stopping sharing with ` + address + `. This takes a few seconds.`; on success the lists show the new sharing and the status reads `Stopped sharing with ` + address + `.`. When `partners` is not empty, `<h3>You see changes from</h3>` and a `<ul>` with one `<li>` per partner address.
 - **panel-sync**: when `partners` or `sharedWith` is not empty, a button `Sync now` that calls `onSyncNow`, and, when `syncedAt` is not null, `<p>Last synced at ` + `syncTime(syncedAt)` + `</p>` after it.
 - **sync-time**: `syncTime(new Date(2026, 11, 13, 9, 5))` is `'09:05'`, in the browser's own time.
 - **accept-page**: `AcceptShareView` is a `<section aria-labelledby="view-title">` with `<h1 id="view-title">Accept a shared ` + appName + `</h1>`.
@@ -102,19 +102,19 @@ export function SharePanel(props: SharePanelProps): JSX.Element {
     )
   }
 
-  const run = (call: () => Promise<Sharing>, done: string, after?: () => void) => {
+  const run = (call: () => Promise<Sharing>, working: string, done: string, after?: () => void) => {
     setBusy(true)
-    setStatus('')
+    setStatus(working)
     setError('')
     call().then(
       (s) => { setList(s); setStatus(done); after?.(); setBusy(false) },
-      (e: unknown) => { setError(errorText(e)); setBusy(false) },
+      (e: unknown) => { setStatus(''); setError(errorText(e)); setBusy(false) },
     )
   }
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const address = email.trim()
-    run(() => sharing.share(address), 'Shared with ' + address + '. Google has emailed them a link.', () => setEmail(''))
+    run(() => sharing.share(address), 'Sharing with ' + address + '. This takes a few seconds.', 'Shared with ' + address + '. Google has emailed them a link.', () => setEmail(''))
   }
   const sharedWith = list?.sharedWith ?? []
   const partners = list?.partners ?? []
@@ -135,7 +135,7 @@ export function SharePanel(props: SharePanelProps): JSX.Element {
             {sharedWith.map((s) => (
               <li key={s.email}>
                 {s.email}{' '}
-                <button type="button" className="secondary" disabled={busy} aria-label={'Stop sharing with ' + s.email} onClick={() => run(() => sharing.stop(s.email), 'Stopped sharing with ' + s.email + '.')}>Stop sharing</button>
+                <button type="button" className="secondary" disabled={busy} aria-label={'Stop sharing with ' + s.email} onClick={() => run(() => sharing.stop(s.email), 'Stopping sharing with ' + s.email + '. This takes a few seconds.', 'Stopped sharing with ' + s.email + '.')}>Stop sharing</button>
               </li>
             ))}
           </ul>
