@@ -25,7 +25,7 @@ export function ForAiView(props: { appUrl: string }): JSX.Element
   `Title,List,Due,Notes,Important,Done`
   `Pay the water bill,Home,2027-03-14,Check the amount first,yes,no`
   `Book a dentist visit,Health,,,no,no`
-- **export-format**: `<h2>` reading `Backups and spreadsheets`, then a `<p>` reading `Download backup saves a JSON file (version 1, with lists, tasks, areas and plans). Download spreadsheet saves a CSV file with these columns: ` + `CSV_HEADER.join(', ')` + `.`
+- **export-format**: `<h2>` reading `Backups and spreadsheets`, then a `<p>` reading `Download backup saves a JSON file (version 1, with lists, tasks, areas and plans). Download spreadsheet saves a CSV file with these columns: ` + `CSV_HEADER.join(', ')` + `.`. The paragraph ends with a full stop after the last column name, written exactly as `<p>{'Download backup saves a JSON file (version 1, with lists, tasks, areas and plans). Download spreadsheet saves a CSV file with these columns: ' + CSV_HEADER.join(', ') + '.'}</p>`
 
 ## Out of scope
 Anything interactive besides the links.
