@@ -95,5 +95,8 @@ never after `Download backup`:
 ```
 `export function TripTransferView` is written as an exported function declaration.
 
+## Hooks
+Every `useState` call is inside `TripTransferView`, at its top; none at the top level of the file.
+
 ## Out of scope
 Reading the backup (the page does that through `onRestore`).

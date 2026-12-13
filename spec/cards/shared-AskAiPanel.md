@@ -48,5 +48,8 @@ export function AskAiPanel(props: AskAiPanelProps): JSX.Element
 - **failed**: when a Gemini call rejects, the result line reads `Gemini did not answer: ` + the error's message, in `<p role="alert" className="message">`; the request box and any earlier answer are left as they were.
 - **one-status**: there is one result line, a `<p role="status">` after the buttons (or the alert above when something failed); each new result replaces the last. Nothing shows at first.
 
+## No effects
+Never use `useEffect`. Work the prompt out during render from state (`task`, `request`, the ticked set); set state only in event handlers and in the `.then` and `.catch` of a Gemini call. Lint refuses `setState` inside an effect.
+
 ## Out of scope
 Gathering the context, calling Gemini (the app passes `askGemini`), importing an answer (review and choose does that).

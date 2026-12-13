@@ -58,12 +58,18 @@ function sorted(value: unknown): unknown {
   return value
 }
 
+function withoutStamp(record: Rec): Record<string, unknown> {
+  const copy: Record<string, unknown> = { ...record }
+  delete copy.updatedAt
+  return copy
+}
+
 export function sameContent(a: Rec, b: Rec): boolean {
-  const { updatedAt: _a, ...restA } = a
-  const { updatedAt: _b, ...restB } = b
-  return JSON.stringify(sorted(restA)) === JSON.stringify(sorted(restB))
+  return JSON.stringify(sorted(withoutStamp(a))) === JSON.stringify(sorted(withoutStamp(b)))
 }
 ```
+
+Write exactly these two helpers; never destructure a field you do not use (no `_`, `_a` or `_b` variables), as lint and the compiler refuse them.
 
 ## Out of scope
 Showing the rows (each app's review screen does that), reading files, records inside records (a plan's items travel with the plan).

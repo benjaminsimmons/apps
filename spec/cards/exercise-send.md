@@ -31,5 +31,19 @@ export function sendName(sent: ExerciseData, from: string): string
 - **send-rest**: `version` is `1` and `logs` is `[]`. Ids not found, and deleted records, are left out.
 - **send-name**: counts the sent plans and exercises: `1 plan`, `2 plans`, `1 exercise`, `3 exercises`, joined with ` and ` when both are above 0 (plans first), then ` from ` + `from.trim()` when that is not empty, then `.json`. Examples: `2 plans and 3 exercises from Ben.json`, `1 exercise.json`. With nothing sent the counts read `Nothing`, so `Nothing from Ben.json` or `Nothing.json`.
 
+## Shape
+```ts
+export function sendName(sent: ExerciseData, from: string): string {
+  const parts: string[] = []
+  const plans = sent.plans.length
+  const exercises = sent.exercises.length
+  if (plans > 0) parts.push(plans === 1 ? '1 plan' : plans + ' plans')
+  if (exercises > 0) parts.push(exercises === 1 ? '1 exercise' : exercises + ' exercises')
+  const counts = parts.length === 0 ? 'Nothing' : parts.join(' and ')
+  const name = from.trim()
+  return counts + (name === '' ? '' : ' from ' + name) + '.json'
+}
+```
+
 ## Out of scope
 Choosing what to send, sending the file, reading a received file (the app's usual `parseJson` does that).

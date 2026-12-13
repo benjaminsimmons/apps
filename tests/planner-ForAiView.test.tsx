@@ -20,7 +20,7 @@ describe('ForAiView', () => {
     ])
     render(<ForAiView appUrl={url} />)
     expect(screen.getByRole('link', { name: 'Summary (plain text)' }).getAttribute('href')).toBe(url + '#/planner/summary')
-    expect(screen.getAllByRole('link')).toHaveLength(9)
+    expect(screen.getAllByRole('link')).toHaveLength(13)
     expect(screen.getByText('To search, open ' + url + '#/planner/search?q= followed by the words.')).toBeTruthy()
   })
   it('adding', () => {
