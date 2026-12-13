@@ -281,7 +281,7 @@ describe('MenuApp', () => {
     const theirs = exportJson({ ...emptyMenu(), meals: [sampleMeal('x1', 'Their curry', [])] })
     const sharing = {
       load: vi.fn(() => Promise.resolve({ partners: [{ email: 'them@example.com', file: 'menu.json', fileId: 'F' }], sharedWith: [] })),
-      share: vi.fn(), accept: vi.fn(), stop: vi.fn(),
+      share: vi.fn(), accept: vi.fn(), stop: vi.fn(), dismiss: vi.fn(),
       others: vi.fn(() => Promise.resolve([theirs])),
     }
     render(<MenuApp {...props('#/menu/settings', { sharing })} />)
@@ -295,7 +295,7 @@ describe('MenuApp', () => {
     const go = vi.fn()
     const sharing = {
       load: vi.fn(() => Promise.resolve({ partners: [], sharedWith: [] })),
-      share: vi.fn(), stop: vi.fn(),
+      share: vi.fn(), stop: vi.fn(), dismiss: vi.fn(),
       accept: vi.fn(() => Promise.resolve({ partners: [], sharedWith: [] })),
       others: vi.fn(() => Promise.resolve([])),
     }
