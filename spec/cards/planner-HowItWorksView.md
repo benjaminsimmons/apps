@@ -18,16 +18,27 @@ export function HowItWorksView(): JSX.Element
 
 ## Rules
 - **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `How Planner works`.
-- **sections**: `HOW_SECTIONS` is, in order: `Where your tasks are kept`, `What needs the internet`, `Who can see your tasks`, `Keeping a phone and a computer in step`, `Reminders`, `The AI helper`, `Working with Claude`. Each is an `<h2>` followed by one or two `<p>`s.
-- **content**: in its own words, each section says at least:
-  Where your tasks are kept: in this browser on this device unless you choose a folder in Settings (a folder inside OneDrive, Dropbox or Google Drive for desktop syncs to your other computers); there is no Planner server and no account.
-  What needs the internet: only opening Planner for the first time and the AI helper; everything else works offline, with no setting up first.
-  Who can see your tasks: only you, and anyone who can use your device or your synced folder; the people who make Planner never see them.
-  Keeping a phone and a computer in step: two computers can share a synced folder; to move tasks to a phone, download a backup and restore it there; when both changed the same task, the most recent change is kept.
-  Reminders: Planner makes a calendar file and your own calendar app shows the alert.
-  The AI helper: optional; it uses your own Gemini key from Google; only the task's name and notes are sent to Google, only when you press `Suggest steps with Gemini`.
-  Working with Claude: Claude can use Planner's screens in your browser when you ask it to; it has no other way in.
-- **no-setup-words**: the page never says `set up your preferences`, and never says Planner saves to Google Drive by itself.
+- **sections**: `HOW_SECTIONS` is, in order: `Where your tasks are kept`, `What needs the internet`, `Who can see your tasks`, `Keeping a phone and a computer in step`, `Reminders`, `The AI helper`, `Working with Claude`. Each is an `<h2>` followed by its paragraphs.
+- **content**: the text is exactly this, in `HOW` (an array of `{ heading: string; paragraphs: string[] }`, not exported), and the page renders each section as an `<h2>` followed by one `<p>` per paragraph. `HOW_SECTIONS` is `HOW.map((s) => s.heading)`.
+  Where your tasks are kept:
+    - In this browser on this device, unless you choose a folder or Google Drive in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs to your other computers. There is no Planner server and no account.
+    - The folder is forgotten when the page reloads, so choose it again in Settings each time you open Planner. The choice is for all the apps, not just Planner.
+    - Google Drive asks you to sign in again from time to time. When it does, press "Reconnect Google Drive"; until then your changes are not saved there.
+  What needs the internet:
+    - Only opening Planner for the first time, Google Drive if you choose it, and the AI helper. Everything else works offline, with no setting up first.
+  Who can see your tasks:
+    - Only you, and anyone who can use your device, your synced folder or your Google account. The people who make Planner never see them.
+  Keeping a phone and a computer in step:
+    - Your phone and your computers can share Google Drive, and two computers can also share a synced folder. When both changed the same task, the most recent change is kept.
+    - A backup from "Import and export" is a spare copy you can restore on any device.
+  Reminders:
+    - Planner makes a calendar file, and your own calendar app shows the alert.
+  The AI helper:
+    - It is optional and uses your own Gemini key from Google. Only the task's name and notes are sent to Google, and only when you press "Suggest steps with Gemini".
+    - The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.
+  Working with Claude:
+    - Claude can use Planner's screens in your browser when you ask it to. It has no other way in.
+- **no-setup-words**: the page never says `set up your preferences`, and never says Planner saves to Google Drive unless you choose it.
 - **plain-words**: the page never uses these words: `JSON`, `API`, `OAuth`, `localStorage`, `PWA`.
 
 ## Out of scope

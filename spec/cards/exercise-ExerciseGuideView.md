@@ -39,11 +39,14 @@ export function ExerciseGuideView(): JSX.Element
   Your own exercises and types:
     - Open "Exercises" to add your own, with a few lines on how to do it. With your own Gemini key, "Write with Gemini" writes them for you to check before you save, and "Find exercises with Gemini" suggests up to five new ones from what you describe, such as a gentler alternative to sit-ups, each with why it fits and how to do it; nothing is added until you press "Add" under one. Gemini does not know your health, so ask your doctor or physiotherapist if you are unsure. Each exercise has a type, which says what you count: reps, seconds, kilograms or kilometres.
     - Open "Exercise types" to make a type of your own, such as "Weights", counted in reps and kilograms.
+    - To rename an exercise, change its type or how-to, or delete it, open it and choose "Change this exercise". Deleting an exercise keeps the sets you logged.
   Drafting a plan with Gemini:
     - If you have added your own Gemini key in Settings, open "Draft a plan with Gemini" on the Plans page, or "Change this plan with Gemini" on a plan's page, and write what you would like, such as "three short sessions a week, nothing on the floor".
     - Gemini can only use exercises from your library. You see the draft first, and nothing is saved until you press the button under it. Gemini can make mistakes, so check the plan yourself.
   Backups and moving to another device:
     - Open "Import and export" and press "Download backup" now and then. To bring your plans back, or to move them to another phone, choose the file under "Restore a backup" and press "Restore backup".
+    - To have the same plans on your phone and your computer, choose "Use Google Drive" in Settings on each and sign in with the same Google account. That choice is for all the apps. If you keep them in a folder on a computer instead, choose the folder again in Settings each time you open Exercise planner, because it is forgotten when the page reloads.
+    - The foot of every page shows the app's version and when it was last updated. Press "What changed" there to see what is new.
 - **list-items**: no other elements.
 
 ## Out of scope
