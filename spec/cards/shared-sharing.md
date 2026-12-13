@@ -214,7 +214,9 @@ export function removePerson(sharing: Sharing, email: string, file: string): Sha
 
 export function endPerson(sharing: Sharing, email: string, file: string): Sharing {
   const removed = removePerson(sharing, email, file)
-  return { partners: removed.partners, sharedWith: removed.sharedWith, ended: [...(endedWithout(sharing, email).ended ?? []), email] }
+  const ended = sharing.ended ?? []
+  const known = ended.some((e) => e.toLowerCase() === email.toLowerCase())
+  return { partners: removed.partners, sharedWith: removed.sharedWith, ended: known ? ended : [...ended, email] }
 }
 
 export function dismissEnded(sharing: Sharing, email: string): Sharing {

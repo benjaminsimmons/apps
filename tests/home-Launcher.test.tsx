@@ -36,7 +36,7 @@ describe('Launcher', () => {
       href: '#/menu',
     }, {
       name: 'Exercise planner',
-      description: 'A library of exercises, weekly plans built from them, the sets you do each day, and your progress over time. Starts with a gentle bodyweight plan.',
+      description: 'A library of exercises, weekly plans built from them, the sets you do each day, and your progress over time. Comes with a gentle bodyweight plan to start from.',
       href: '#/exercise',
     }])
   })
