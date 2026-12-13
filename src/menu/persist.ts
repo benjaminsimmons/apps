@@ -1,5 +1,5 @@
 import type { TextStore } from '../shared/storage.ts'
-import { loadFile, saveFile, type DataFile } from '../shared/persist.ts'
+import { loadFile, mergeShared, saveFile, type DataFile } from '../shared/persist.ts'
 import { emptyMenu, MenuError, type MenuData } from './types.ts'
 import { exportJson, mergeData, parseJson } from './transfer.ts'
 
@@ -24,4 +24,9 @@ export function loadData(store: TextStore): Promise<MenuData> {
 
 export function saveData(store: TextStore, data: MenuData, replaceUnreadable = false): Promise<MenuData> {
   return saveFile(store, MENU_FILE, data, replaceUnreadable)
+}
+
+/** Merges other people's shared copies of the menu file into `data`, skipping any that cannot be read. */
+export function mergeOthers(data: MenuData, texts: string[]): MenuData {
+  return mergeShared(MENU_FILE, data, texts)
 }
