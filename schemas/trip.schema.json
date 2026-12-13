@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trip planner data",
+  "description": "Trip planner: every booking for a trip, day by day, and a list of what is still to book. The same shape is the app's Export file, its backup and restore file, and the file it keeps in Google Drive (<your Google address>-trip-planner.json). On import the app ignores fields it does not know and fills in missing optional ones, but files written to this schema are read exactly as written. Times are UTC ISO 8601; days are YYYY-MM-DD. The app at https://benjaminsimmons.github.io/apps/.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "The file format version; always 1."
+    },
+    "trips": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Trip"
+      }
+    },
+    "bookings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Booking"
+      }
+    },
+    "todos": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Todo"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "trips",
+    "bookings",
+    "todos"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "DateString": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "A calendar day, YYYY-MM-DD."
+    },
+    "Trip": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "name": {
+          "type": "string"
+        },
+        "start": {
+          "$ref": "#/$defs/DateString"
+        },
+        "end": {
+          "$ref": "#/$defs/DateString"
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "name",
+        "start",
+        "end"
+      ],
+      "additionalProperties": false
+    },
+    "Booking": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "tripId": {
+          "type": "string",
+          "description": "The id of the trip it belongs to."
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "flight",
+            "stay",
+            "train",
+            "car",
+            "activity",
+            "other"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "date": {
+          "$ref": "#/$defs/DateString"
+        },
+        "time": {
+          "type": "string",
+          "pattern": "^(\\d{2}:\\d{2})?$",
+          "description": "HH:MM in 24-hour time, or '' when the booking has no time."
+        },
+        "place": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string",
+          "description": "The booking reference."
+        },
+        "notes": {
+          "type": "string"
+        },
+        "booked": {
+          "type": "boolean",
+          "description": "False while it is still to book."
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "tripId",
+        "type",
+        "title",
+        "date",
+        "time",
+        "place",
+        "ref",
+        "notes",
+        "booked"
+      ],
+      "additionalProperties": false
+    },
+    "Todo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "tripId": {
+          "type": "string",
+          "description": "The id of the trip it belongs to."
+        },
+        "title": {
+          "type": "string"
+        },
+        "done": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "tripId",
+        "title",
+        "done"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

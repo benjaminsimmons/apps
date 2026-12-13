@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Planner data",
+  "description": "Planner: to-do lists, My Day, reminders and repeating tasks. The same shape is the app's Export file, its backup and restore file, and the file it keeps in Google Drive (<your Google address>-planner.json). On import the app ignores fields it does not know and fills in missing optional ones, but files written to this schema are read exactly as written. Times are UTC ISO 8601; days are YYYY-MM-DD. The app at https://benjaminsimmons.github.io/apps/.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "The file format version; always 1."
+    },
+    "lists": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PlannerList"
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Task"
+      }
+    },
+    "areas": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Area"
+      },
+      "description": "Groups of lists, such as Home or Work; used only with the planning extras."
+    },
+    "plans": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FocusPlan"
+      },
+      "description": "Focus plans; used only with the planning extras."
+    },
+    "settings": {
+      "$ref": "#/$defs/Settings"
+    }
+  },
+  "required": [
+    "version",
+    "lists",
+    "tasks",
+    "areas",
+    "plans",
+    "settings"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "DateString": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "A calendar day, YYYY-MM-DD."
+    },
+    "PlannerList": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "name": {
+          "type": "string"
+        },
+        "areaId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The id of the area the list belongs to, or null."
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "name",
+        "areaId"
+      ],
+      "additionalProperties": false
+    },
+    "Step": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "done": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "done"
+      ],
+      "additionalProperties": false
+    },
+    "Task": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "listId": {
+          "type": "string",
+          "description": "The id of the list the task is in."
+        },
+        "title": {
+          "type": "string"
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "important": {
+          "type": "boolean"
+        },
+        "myDay": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DateString"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The day the task was added to My Day; it shows in My Day only on that day."
+        },
+        "due": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DateString"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The due day, or null."
+        },
+        "remind": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When to be reminded, YYYY-MM-DDTHH:MM in local time, or null."
+        },
+        "repeat": {
+          "type": "string",
+          "enum": [
+            "none",
+            "daily",
+            "weekdays",
+            "weekly",
+            "monthly",
+            "yearly"
+          ],
+          "description": "How the task comes back after it is completed."
+        },
+        "notes": {
+          "type": "string"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Step"
+          }
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "",
+            "high",
+            "medium",
+            "low"
+          ],
+          "description": "Used only with the planning extras; '' means no priority."
+        },
+        "focusId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The id of the Focus plan the task is part of, or null."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the task was added, ISO 8601."
+        },
+        "completedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When the task was completed, ISO 8601, or null."
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "listId",
+        "title",
+        "done",
+        "important",
+        "myDay",
+        "due",
+        "remind",
+        "repeat",
+        "notes",
+        "steps",
+        "priority",
+        "focusId",
+        "createdAt",
+        "completedAt"
+      ],
+      "additionalProperties": false
+    },
+    "Area": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "name"
+      ],
+      "additionalProperties": false,
+      "description": "A group of lists, such as Home or Work."
+    },
+    "FocusPlan": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "name": {
+          "type": "string"
+        },
+        "goal": {
+          "type": "string"
+        },
+        "start": {
+          "$ref": "#/$defs/DateString"
+        },
+        "end": {
+          "$ref": "#/$defs/DateString"
+        },
+        "finished": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "name",
+        "goal",
+        "start",
+        "end",
+        "finished"
+      ],
+      "additionalProperties": false,
+      "description": "A short plan: a goal, the dates it runs, and the tasks picked for it (tasks point to it with focusId)."
+    },
+    "Settings": {
+      "type": "object",
+      "properties": {
+        "extras": {
+          "type": "boolean",
+          "description": "Shows areas, priorities and Focus plans."
+        }
+      },
+      "required": [
+        "extras"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
