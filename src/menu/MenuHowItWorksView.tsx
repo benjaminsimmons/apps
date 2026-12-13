@@ -7,7 +7,8 @@ const HOW = [
       'In this browser on this device, unless you choose a folder or Google Drive in Settings. There is no Menu planner server and no account.',
       'The folder is forgotten when the page reloads, so choose it again in Settings each time you open Menu planner. The choice is for all the apps, not just this one.',
       'Google Drive asks you to sign in again from time to time. When it does, press "Reconnect Google Drive"; until then your changes are not saved there.',
-      'Menu planner keeps its own file, separate from the other apps\', so they never mix.'
+      'Menu planner keeps its own file, separate from the other apps\', so they never mix.',
+      'When you share with someone, each of you keeps your own file in your own Google Drive. Each app reads the other person\'s file, merges any newer changes into yours and saves them, so both files end up the same. Nothing is kept anywhere else.'
     ]
   },
   {
