@@ -81,9 +81,9 @@ export function removePerson(sharing: Sharing, email: string, file: string): Sha
 
 export function endPerson(sharing: Sharing, email: string, file: string): Sharing {
   const removed = removePerson(sharing, email, file)
-  // Check if email is already in ended list (case-insensitive)
+  // Check if email is already in ended array (case insensitive)
   const alreadyEnded = (sharing.ended ?? []).some(e => e.toLowerCase() === email.toLowerCase())
-  const newEnded = alreadyEnded ? sharing.ended : [...(sharing.ended ?? []), email]
+  const newEnded = alreadyEnded ? (sharing.ended ?? []) : [...(sharing.ended ?? []), email]
   return { partners: removed.partners, sharedWith: removed.sharedWith, ended: newEnded }
 }
 
