@@ -24,7 +24,7 @@ export function PrivacyPage(): JSX.Element {
           <p>If you use Google Drive, your data and your Gemini key are kept in your own Drive. The key is in a hidden settings file there.</p>
           <p>If you add a Gemini key, an app sends a request to Google only when you press one of its Gemini buttons. Planner sends the task's name and notes. Trip planner sends the email you paste. Menu planner sends what you write or ask it to read, the names of your meals, shops and this week's food, and today's date. Exercise planner sends what you write, the names of your exercises and exercise types with what each counts, and the plan you ask it to change.</p>
           <p>Speaking best-before dates in Menu planner uses your browser's own speech recognition. Chrome sends the sound to Google to turn it into words. Google's own privacy terms apply to all of this.</p>
-          <p>If you share Menu planner with someone, Google Drive shares your meals file with them as Viewer, so they can read it but never change it, and Google emails them a link. Accepting opens Google's file picker, which lets their copy of the app read that one file. "Stop sharing" in Settings takes their access away.</p>
+          <p>If you share Menu planner with someone, Google Drive shares your meals file with them as Viewer, so they can read it but never change it, and Google emails them a link. Accepting opens Google's file picker, which lets their copy of the app read that one file. Accepting also shares their meals file back with you as Viewer, and Google emails you. "Stop sharing" in Settings takes their access away.</p>
         </section>
         <section>
           <h2>Claude</h2>
