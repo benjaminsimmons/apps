@@ -19,8 +19,8 @@ $('check').before(pickButton)
 pickButton.onclick = async () => {
   if (!tokens.reader) { log('Sign in as the second person first.'); return }
   await loadPicker()
-  // Second round: the files inside the shared folder, since picking the folder alone gave no access to them.
-  const view = new google.picker.DocsView(google.picker.ViewId.DOCS).setParent(ids.folder)
+  // Open straight on one named file, as the real app would from the file ID in the invite.
+  const view = new google.picker.DocsView(google.picker.ViewId.DOCS).setFileIds(ids.devices)
   new google.picker.PickerBuilder()
     .addView(view)
     .enableFeature(google.picker.Feature.MULTISELECT_ENABLED)
@@ -32,7 +32,7 @@ pickButton.onclick = async () => {
       if (data.action !== google.picker.Action.PICKED) return
       const picked = data.docs.map((d) => d.name + ' (' + d.id + ')').join(', ')
       log('Second person picked: ' + picked)
-      result('Picker', 'Picked files in the shared folder', data.docs.length > 0, picked)
+      result('Picker', 'Opened on devices.json and picked it', data.docs.length === 1 && data.docs[0].id === ids.devices, picked)
     })
     .build()
     .setVisible(true)
