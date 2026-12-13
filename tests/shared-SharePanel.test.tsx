@@ -17,6 +17,7 @@ function fakeApi(start: Sharing = emptySharing()): SharingApi & { calls: string[
     share: vi.fn((email: string) => { calls.push('share ' + email); return !email.startsWith('bad') ? Promise.resolve({ partners: [], sharedWith: [{ email, file: 'menu.json' }] }) : Promise.reject(new Error('Not an address.')) }),
     accept: vi.fn((id: string) => { calls.push('accept ' + id); return Promise.resolve(BOTH) }),
     stop: vi.fn((email: string) => { calls.push('stop ' + email); return Promise.resolve(emptySharing()) }),
+    dismiss: vi.fn((email: string) => { calls.push('dismiss ' + email); return Promise.resolve(emptySharing()) }),
     others: vi.fn(() => Promise.resolve([])),
   }
 }
@@ -71,7 +72,7 @@ describe('SharePanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Sync now' }))
     expect(onSyncNow).toHaveBeenCalledTimes(1)
     await userEvent.click(screen.getByRole('button', { name: 'Stop sharing with them@example.com' }))
-    expect((await screen.findByRole('status')).textContent).toBe('Stopped sharing with them@example.com.')
+    expect((await screen.findByRole('status')).textContent).toBe('Stopped sharing with them@example.com. Their changes no longer come in here either.')
     expect(api.calls).toContain('stop them@example.com')
     expect(screen.queryByRole('heading', { level: 3 })).toBeNull()
   })
@@ -85,7 +86,7 @@ describe('SharePanel', () => {
     expect(screen.getByRole('status').textContent).toBe('Stopping sharing with them@example.com. This takes a few seconds.')
     for (const b of screen.getAllByRole('button')) expect((b as HTMLButtonElement).disabled).toBe(true)
     finish(emptySharing())
-    expect(await screen.findByText('Stopped sharing with them@example.com.')).toBeTruthy()
+    expect(await screen.findByText('Stopped sharing with them@example.com. Their changes no longer come in here either.')).toBeTruthy()
     expect(screen.queryByRole('heading', { level: 3 })).toBeNull()
 
     let shared: (s: Sharing) => void = () => undefined
@@ -96,6 +97,24 @@ describe('SharePanel', () => {
     expect((screen.getByRole('button', { name: 'Share' }) as HTMLButtonElement).disabled).toBe(true)
     shared(BOTH)
     expect(await screen.findByText('Shared with them@example.com. Google has emailed them a link.')).toBeTruthy()
+  })
+
+  it('panel-ended: says who stopped sharing until OK is pressed', async () => {
+    const api = fakeApi({ partners: [], sharedWith: [], ended: [THEM] })
+    const { container } = render(<SharePanel appName="Menu planner" sharing={api} syncedAt={null} onSyncNow={() => undefined} />)
+    expect(await screen.findByText(/them@example.com stopped sharing their Menu planner, so sharing with them has ended\. What came in from them before stays here\./)).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'OK, them@example.com stopped sharing' }))
+    await waitFor(() => expect(api.calls).toContain('dismiss them@example.com'))
+    await waitFor(() => expect(container.textContent).not.toContain('stopped sharing their'))
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('panel-lists: loads again when changes are brought in, since that can end a share', async () => {
+    const api = fakeApi(BOTH)
+    const { rerender } = render(<SharePanel appName="Menu planner" sharing={api} syncedAt={new Date(2026, 11, 13, 9, 5)} onSyncNow={() => undefined} />)
+    await waitFor(() => expect(api.calls).toEqual(['load']))
+    rerender(<SharePanel appName="Menu planner" sharing={api} syncedAt={new Date(2026, 11, 13, 9, 6)} onSyncNow={() => undefined} />)
+    await waitFor(() => expect(api.calls).toEqual(['load', 'load']))
   })
 
   it('sync-time', () => {
