@@ -11,15 +11,16 @@ describe('MenuGuideView', () => {
   })
   it('content', () => {
     expect(MENU_GUIDE_SECTIONS).toEqual(['Adding meals', 'Picking the week', 'Shopping', 'Best-before dates', 'The week in order',
-      'Gemini, if you want it', 'Backups and moving to another device'])
+      'Gemini, if you want it', 'Sharing with someone', 'Backups and moving to another device'])
     const { container } = render(<MenuGuideView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_GUIDE_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(18)
+    expect(container.querySelectorAll('section > p')).toHaveLength(21)
     expect(screen.getByText('Press "Copy list" to paste the list into a note or a message.')).toBeTruthy()
     expect(screen.getByText(/^After shopping, open "Best-before dates", press "Speak the dates"/)).toBeTruthy()
     expect(screen.getByText(/^Press "Earlier" or "Later" to move a meal yourself\./)).toBeTruthy()
     expect(screen.getByText(/^With your own Gemini key in Settings, open "Suggest meals with Gemini"/).textContent).toContain('What you write and the names of your meals and shops are sent to Google.')
     expect(screen.getByText(/^To have the same meals on your phone and your computer, choose "Use Google Drive"/).textContent).toContain('forgotten when the page reloads')
+    expect(screen.getByText(/^From then on each of you sees the other's changes within a minute/).textContent).toContain('Press "Stop sharing" beside their address to end it.')
     expect(screen.getByText(/^The foot of every page shows the app's version/)).toBeTruthy()
   })
   it('list-items', () => {

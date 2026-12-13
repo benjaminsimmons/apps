@@ -28,7 +28,7 @@ describe('PrivacyPage', () => {
     const text = container.textContent ?? ''
     for (const phrase of ['no accounts', 'Google Drive', 'Anthropic', 'hidden settings file', "Planner sends the task's name and notes.", 'Trip planner sends the email you paste.',
       "the names of your meals, shops and this week's food", 'the plan you ask it to change', 'Chrome sends the sound to Google',
-      'planner.json, trip.json, menu.json and exercise.json', '.unreadable.json', 'Remove key', 'Delete hidden app data']) expect(text).toContain(phrase)
+      'planner.json, trip.json, menu.json and exercise.json', '.unreadable.json', 'shares your meals file with them as Viewer', 'Stop sharing', 'you@gmail.com-menu-planner.json', 'sharing.json', 'Remove key', 'Delete hidden app data']) expect(text).toContain(phrase)
   })
   it('no-trackers', () => {
     const { container } = render(<PrivacyPage />)

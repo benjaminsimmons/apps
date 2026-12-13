@@ -25,6 +25,7 @@ export function MenuHowItWorksView(): JSX.Element
     - The folder is forgotten when the page reloads, so choose it again in Settings each time you open Menu planner. The choice is for all the apps, not just this one.
     - Google Drive asks you to sign in again from time to time. When it does, press "Reconnect Google Drive"; until then your changes are not saved there.
     - Menu planner keeps its own file, separate from the other apps', so they never mix.
+    - When you share with someone, each of you keeps your own file in your own Google Drive. Each app reads the other person's file, merges any newer changes into yours and saves them, so both files end up the same. Nothing is kept anywhere else.
   Listening for dates:
     - "Speak the dates" uses your browser's own speech recognition. Some browsers send the sound to their maker, such as Google for Chrome, to turn it into words; the app only receives the words. Where a browser cannot listen, you type instead.
     - The app reads the dates itself, and matches each food to this week's ingredients by the words they share.

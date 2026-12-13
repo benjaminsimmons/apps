@@ -12,7 +12,7 @@ describe('MenuHowItWorksView', () => {
     expect(MENU_HOW_SECTIONS).toEqual(['Where your meals are kept', 'Listening for dates', 'How the week is put in order', 'What needs the internet', 'The AI helper', 'Backups'])
     const { container } = render(<MenuHowItWorksView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_HOW_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(11)
+    expect(container.querySelectorAll('section > p')).toHaveLength(12)
     expect(screen.getByText(/^The folder is forgotten when the page reloads/)).toBeTruthy()
     expect(screen.getByText(/press "Reconnect Google Drive"/)).toBeTruthy()
     expect(screen.getByText(/To suggest meals, what you write, the names of your meals and your shops are sent, only when you press "Ask Gemini"/)).toBeTruthy()

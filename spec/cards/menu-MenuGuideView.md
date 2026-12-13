@@ -39,6 +39,10 @@ export function MenuGuideView(): JSX.Element
   Gemini, if you want it:
     - With your own Gemini key in Settings, open "Suggest meals with Gemini" on the Meals page, write what you would like, such as "quick dinners with chicken", and press "Ask Gemini". What you write and the names of your meals and shops are sent to Google. Check each meal and its ingredients, then press "Add" to put it in your meals. You can change it afterwards like any other meal.
     - If the app cannot read the best-before dates you said, and you have added your own Gemini key in Settings, press "Ask Gemini to read it". Only those words, the date and this week's food names are sent to Google.
+  Sharing with someone:
+    - To plan meals together, save your meals in Google Drive (Settings, "Use Google Drive"), then type the other person's Google address under "Share with someone" in Settings and press "Share". Google emails them a link.
+    - They open the link, sign in to Google Drive in the app with their own account, press "Accept" and choose the one file Google shows them. Their meals are then shared back with you the same way: open the link in Google's email to you and press "Accept" too.
+    - From then on each of you sees the other's changes within a minute while the app is open, and straight away when you press "Sync now". If you both change the same meal, the most recent change wins. They can never change your file in Drive, only their own. Press "Stop sharing" beside their address to end it.
   Backups and moving to another device:
     - Open "Import and export" and press "Download backup" now and then. To bring your meals back, or to move them to another phone, choose the file under "Restore a backup" and press "Restore backup".
     - To have the same meals on your phone and your computer, choose "Use Google Drive" in Settings on each and sign in with the same Google account. That choice is for all the apps. If you keep them in a folder on a computer instead, choose the folder again in Settings each time you open Menu planner, because it is forgotten when the page reloads.
