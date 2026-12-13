@@ -17,7 +17,7 @@ describe('MenuHowItWorksView', () => {
     expect(screen.getByText(/press "Reconnect Google Drive"/)).toBeTruthy()
     expect(screen.getByText(/To suggest meals, what you write, the names of your meals and your shops are sent, only when you press "Ask Gemini"/)).toBeTruthy()
     expect(screen.getByText(/^The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive\.$/)).toBeTruthy()
-    expect(screen.getByText("Menu planner keeps its own file, separate from the other apps', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-menu-planner.json. In Google Drive the file is named with your Google address, such as you@gmail.com-menu-planner.json.")).toBeTruthy()
+    expect(screen.getByText("Menu planner keeps its own file, separate from the other apps', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-menu-planner.json.")).toBeTruthy()
   })
   it('plain-words', () => {
     const { container } = render(<MenuHowItWorksView />)

@@ -37,7 +37,7 @@ describe('GuideView', () => {
           "Open Planner and type a task in the \"Add a task\" box at the top of the page, then press \"Add\" (or Enter on a keyboard). A task added in My Day goes into your \"Tasks\" list and shows in My Day too.",
           "On a phone, the menu is behind the menu button at the top left: tap it to see My Day, your lists and the other pages. On a computer the menu is always on the left.",
           "When a task is done, tap the circle beside it. It moves down to \"Completed\".",
-          "To use Planner like an app, press "Install" at the foot of any page for the steps on iPhone, Android and computers.",
+          "To use Planner like an app, press \"Install\" at the foot of any page for the steps on iPhone, Android and computers.",
           "Each person uses Planner on their own phone or computer, with their own lists. Nobody else sees them.",
           "To find a task, type a word in the \"Search tasks\" box at the top and press Enter.",
           "Summary, in the menu, shows at a glance what is in My Day, what is overdue and how much is left in each list."
