@@ -84,6 +84,7 @@ menu-phrase.md
 menu-speech.md
 menu-speechAi.md
 menu-transfer.md
+menu-prefs.md
 menu-persist.md
 menu-useMenu.md
 menu-views.md
