@@ -41,14 +41,16 @@ const GUIDE = [
   {
     heading: 'Gemini, if you want it',
     paragraphs: [
-      'With your own Gemini key in Settings, open "Suggest meals with Gemini" on the Meals page, write what you would like, such as "quick dinners with chicken", and press "Ask Gemini". Check each meal and its ingredients, then press "Add" to put it in your meals. You can change it afterwards like any other meal.',
+      'With your own Gemini key in Settings, open "Suggest meals with Gemini" on the Meals page, write what you would like, such as "quick dinners with chicken", and press "Ask Gemini". What you write and the names of your meals and shops are sent to Google. Check each meal and its ingredients, then press "Add" to put it in your meals. You can change it afterwards like any other meal.',
       'If the app cannot read the best-before dates you said, and you have added your own Gemini key in Settings, press "Ask Gemini to read it". Only those words, the date and this week\'s food names are sent to Google.'
     ]
   },
   {
     heading: 'Backups and moving to another device',
     paragraphs: [
-      'Open "Import and export" and press "Download backup" now and then. To bring your meals back, or to move them to another phone, choose the file under "Restore a backup" and press "Restore backup".'
+      'Open "Import and export" and press "Download backup" now and then. To bring your meals back, or to move them to another phone, choose the file under "Restore a backup" and press "Restore backup".',
+      'To have the same meals on your phone and your computer, choose "Use Google Drive" in Settings on each and sign in with the same Google account. That choice is for all the apps. If you keep them in a folder on a computer instead, choose the folder again in Settings each time you open Menu planner, because it is forgotten when the page reloads.',
+      'The foot of every page shows the app\'s version and when it was last updated. Press "What changed" there to see what is new.'
     ]
   }
 ]
@@ -60,6 +62,7 @@ export function MenuGuideView(): JSX.Element {
     <section aria-labelledby="view-title">
       <h1 id="view-title">Menu planner user guide</h1>
       <p>Menu planner keeps your meals and what each one needs, makes the week's shopping list sorted by shop and aisle, and puts the week in order so food is eaten before its best-before date. It is free, needs no account, and works without the internet.</p>
+      
       {GUIDE.map((section) => (
         <>
           <h2>{section.heading}</h2>
