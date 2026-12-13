@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { TextStore } from '../src/shared/storage.ts'
 import { MEAL_NAME_BLANK, addMeal } from '../src/menu/meals.ts'
 import { DATA_FILE, UNREADABLE_FILE } from '../src/menu/persist.ts'
 import { exportJson, parseJson } from '../src/menu/transfer.ts'
 import { emptyMenu, type Meal, type MenuData } from '../src/menu/types.ts'
-import { LOAD_FAILED, systemClock, useMenu, type Change } from '../src/menu/useMenu.ts'
+import { LOAD_FAILED, onScreenEveryMinute, systemClock, useMenu, type Change, type Watch } from '../src/menu/useMenu.ts'
 import { sampleData, sampleMeal } from './menu-fixtures.ts'
 
 const NOW = new Date(2027, 0, 3, 9, 30)
@@ -117,5 +117,101 @@ describe('useMenu', () => {
     await waitFor(() => expect(result.current.saveState).toBe('saved'))
     expect(s.files.get(UNREADABLE_FILE)).toBe('junk')
     expect(parseJson(s.files.get(DATA_FILE) ?? '').meals.map((m: Meal) => m.name)).toEqual(['Tacos', 'Soup'])
+  })
+
+  // Sharing (#282 (Apps: share an app with another person through Google Drive, merged automatically)): made-up copies of another person's file.
+  const theirs = (name: string, id: string) => exportJson({ ...emptyMenu(), meals: [sampleMeal(id, name, [])] })
+  function manualWatch(): { watch: Watch; check: () => void; stopped: () => boolean; started: () => number } {
+    let check = () => undefined as void
+    let stopped = false
+    let started = 0
+    return {
+      watch: (c: () => void) => { started += 1; check = c; return () => { stopped = true } },
+      check: () => check(),
+      stopped: () => stopped,
+      started: () => started,
+    }
+  }
+
+  it('others-merge: merges the other copies in after loading, saves, and records the time', async () => {
+    const s = memStore(exportJson({ ...emptyMenu(), meals: [sampleMeal('a', 'Tacos', [])] }))
+    const w = manualWatch()
+    const { result } = renderHook(() => useMenu(s, clock, () => Promise.resolve([theirs('Curry', 'b'), 'not a menu']), w.watch))
+    await waitFor(() => expect(result.current.syncedAt).toEqual(NOW))
+    expect(result.current.data.meals.map((m: Meal) => m.name).sort()).toEqual(['Curry', 'Tacos'])
+    await waitFor(() => expect(parseJson(s.files.get(DATA_FILE) ?? '').meals).toHaveLength(2))
+  })
+
+  it('others-merge: nothing new is not saved, and a failed read changes nothing', async () => {
+    const start = exportJson({ ...emptyMenu(), meals: [sampleMeal('a', 'Tacos', [])] })
+    const s = memStore(start)
+    const writes = vi.spyOn(s, 'write')
+    const { result } = renderHook(() => useMenu(s, clock, () => Promise.resolve([]), manualWatch().watch))
+    await waitFor(() => expect(result.current.syncedAt).toEqual(NOW))
+    expect(writes).not.toHaveBeenCalled()
+    const f = memStore(start)
+    const r2 = renderHook(() => useMenu(f, clock, () => Promise.reject(new Error('offline')), manualWatch().watch)).result
+    await waitFor(() => expect(r2.current.loaded).toBe(true))
+    expect(r2.current.message).toBe('')
+    expect(r2.current.syncedAt).toBeNull()
+  })
+
+  it('others-watch: each check merges again; the watch starts once and stops when the hook goes away', async () => {
+    const s = memStore(null)
+    const w = manualWatch()
+    let copies: string[] = []
+    const { result, unmount, rerender } = renderHook(() => useMenu(s, clock, () => Promise.resolve(copies), w.watch))
+    await waitFor(() => expect(result.current.loaded).toBe(true))
+    copies = [theirs('Curry', 'b')]
+    act(() => w.check())
+    await waitFor(() => expect(result.current.data.meals.map((m: Meal) => m.name)).toEqual(['Curry']))
+    rerender()
+    expect(w.started()).toBe(1)
+    unmount()
+    expect(w.stopped()).toBe(true)
+  })
+
+  it('others-watch: without others there is no watch and no sync time', async () => {
+    const w = manualWatch()
+    const { result } = renderHook(() => useMenu(memStore(null), clock, undefined, w.watch))
+    await waitFor(() => expect(result.current.loaded).toBe(true))
+    expect(w.started()).toBe(0)
+    expect(result.current.syncedAt).toBeNull()
+  })
+
+  it('sync-now: saves what is waiting, then merges the other copies in', async () => {
+    const s = memStore(null)
+    let copies: string[] = []
+    const { result } = renderHook(() => useMenu(s, clock, () => Promise.resolve(copies), manualWatch().watch))
+    await waitFor(() => expect(result.current.loaded).toBe(true))
+    act(() => { result.current.run(tacos) })
+    copies = [theirs('Curry', 'b')]
+    act(() => result.current.syncNow())
+    await waitFor(() => expect(result.current.data.meals.map((m: Meal) => m.name).sort()).toEqual(['Curry', 'Tacos']))
+    await waitFor(() => expect(parseJson(s.files.get(DATA_FILE) ?? '').meals).toHaveLength(2))
+  })
+
+  it('watch-default: checks every minute only while on screen, and when the page comes back', () => {
+    vi.useFakeTimers()
+    try {
+      let state: DocumentVisibilityState = 'visible'
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state })
+      const check = vi.fn()
+      const stop = onScreenEveryMinute(document, window)(check)
+      vi.advanceTimersByTime(60000)
+      expect(check).toHaveBeenCalledTimes(1)
+      state = 'hidden'
+      vi.advanceTimersByTime(60000)
+      expect(check).toHaveBeenCalledTimes(1)
+      state = 'visible'
+      document.dispatchEvent(new Event('visibilitychange'))
+      expect(check).toHaveBeenCalledTimes(2)
+      stop()
+      vi.advanceTimersByTime(120000)
+      document.dispatchEvent(new Event('visibilitychange'))
+      expect(check).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

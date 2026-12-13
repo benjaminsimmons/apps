@@ -14,6 +14,7 @@ import type { JSX } from 'react'
 import type { FetchLike } from '../shared/driveStore.ts'
 import type { Route } from '../shared/router.ts'
 import type { TextStore } from '../shared/storage.ts'
+import type { SharingApi } from '../shared/sharing.ts'
 import type { Listener } from './speech.ts'
 
 export interface MenuAppProps {
@@ -31,6 +32,8 @@ export interface MenuAppProps {
   clock?: () => Date
   /** For tests; `browserListener(window)` when not given. Null means the browser cannot listen. */
   listener?: Listener | null
+  /** Sharing with other people through Google Drive; null or not given when the meals are not saved in Drive. */
+  sharing?: SharingApi | null
 }
 
 export function MenuApp(props: MenuAppProps): JSX.Element
@@ -40,7 +43,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element
 - **layout**: a `<div>` whose className is `planner`, plus ` menu-open` while the menu is open, holding `MenuTopBar`, then `<div className="planner-body">` holding `MenuNav`, the backdrop (only while the menu is open), then `<main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>`, exactly as in the Shape.
 - **menu**: the menu's state is `const drawer = useDrawer(route, 'menu-nav')` from `../shared/drawer.ts`, which starts closed, closes on every page change and handles Escape. The top bar's button calls `drawer.toggle`, a menu link (`onPick`) calls `drawer.close`, and the backdrop calls `drawer.dismiss`. While it is open, `main` has `inert={drawer.open}`, so Tab never reaches the page behind the menu. `main` also has `tabIndex={-1}`, so dismissing a notice can hand it the keyboard. No `menuOpen` state or Escape handler of its own.
 - **loading**: until `api.loaded` is true, `main` shows only `<p role="status">` reading `Loading your meals…`.
-- **pages**: `route.view` picks the page: `pick`, `meals`, `meal` (the live meal whose id is `route.id`), `shopping`, `dates`, `transfer`, `settings`, `guide` or `how-it-works`. Anything else, `''` included, is the week page.
+- **pages**: `route.view` picks the page: `pick`, `meals`, `meal` (the live meal whose id is `route.id`), `shopping`, `dates`, `transfer`, `settings`, `guide`, `how-it-works` or `accept`. Anything else, `''` included, is the week page.
 - **week-page**: `<WeekView days={planDays(data)} hasDates={…} byHand={week?.byHand ?? false} onMove={(id, step) => { actions.moveMeal(id, step) }} onSort={() => { actions.sortWeek() }} />`, where `week` is `currentWeek(data)` and `hasDates` is true when the week has at least one key in `bestBefore`.
 - **pick-page**: `<PickView meals={liveMeals(data)} picked={week?.mealIds ?? []} start={week?.start ?? null} today={today} onToggle={(id) => { actions.togglePick(id) }} onStartWeek={actions.startWeek} />`.
 - **meals-page**: `<MealsView meals={liveMeals(data)} onAdd={…} suggest={suggestMeals} onAddSuggested={actions.addSuggestedMeal} />`; adding calls `actions.addMeal(name)` and, when that gives an id, goes to `routeHash({ app: 'menu', view: 'meal', id })` and returns true; otherwise it returns false. Adding a suggested meal stays on the page.
@@ -52,7 +55,9 @@ export function MenuApp(props: MenuAppProps): JSX.Element
 - **listener**: `listener` is made once, with `useState`, as `props.listener` when it is not `undefined`, otherwise `browserListener(window)`, exactly as in the Shape.
 - **read-with-ai**: `readWithAi` is written exactly as in the Shape, with no `try`/`catch`: with no Gemini key (`''`) it is null; otherwise it asks `askGemini(fetchFn, geminiKey, datesPrompt(text, weekItems(data).map((i) => i.name), today))` and gives `parseDatesReply(answer)`, rejecting with `new Error(DATES_NOTHING)` when that is null. Errors from `askGemini` (such as `GEMINI_BAD_KEY`) pass through unchanged and the dates box shows them.
 - **transfer-page**: `<MenuTransferView onExport={…} onRestore={actions.restore} message={api.message} />`, with `onExport` saving `exportJson(data)` as `'menu-backup-' + today + '.json'` (`application/json`) with `downloadText(document, …)`, where `today` is the one from `useMenu` (never `new Date()` or `toISOString` for the name). It never calls `go`.
-- **settings-page**: `<MenuSettingsView storeLabel={store.label} … hasGeminiKey={geminiKey !== ''} />` with the store and key props passed through.
+- **settings-page**: `<MenuSettingsView storeLabel={store.label} … hasGeminiKey={geminiKey !== ''} />` with the store and key props passed through, then `<SharePanel appName="Menu planner" sharing={sharing} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />` (#282 (Apps: share an app with another person through Google Drive, merged automatically)).
+- **sharing**: `sharing` is `props.sharing ?? null`; the hook is `useMenu(store, props.clock, sharing === null ? undefined : sharing.others)`, so the other person's meals merge in only while sharing through Drive.
+- **accept-page**: the page the invite link opens, `#/menu/accept?file=<id>&from=<address>`: `<AcceptShareView appName="Menu planner" sharing={sharing} fileId={route.params.file ?? ''} from={route.params.from ?? ''} … />`, whose `onAccepted` calls `api.syncNow()` and then goes to `'#/menu/settings'`.
 - **messages**: when `api.message` is not empty and the page is not `transfer` (which shows it under the button pressed), `main` starts with `<p role="alert" className="message">` with it and a `type="button"` button `Dismiss` that calls `api.clearMessage()`. When `api.saveState` is `'failed'`, `<p role="alert" className="message">` reading `Your last change could not be saved. Check where your meals are saved in Settings.`
 - **page-change**: an effect on the page and `route.id` calls `api.clearMessage()`, so a message never follows you to another page.
 - **current**: the menu's `current` is the page's name, except that a meal's page is `'meals'`.
@@ -70,6 +75,8 @@ import { newId } from '../shared/ids.ts'
 import { downloadText } from '../shared/download.ts'
 import { askGemini } from '../shared/gemini.ts'
 import { live } from '../shared/records.ts'
+import type { SharingApi } from '../shared/sharing.ts'
+import { AcceptShareView, SharePanel } from '../shared/SharePanel.tsx'
 import type { SpokenDate } from './phrase.ts'
 import { browserListener, type Listener } from './speech.ts'
 import { DATES_NOTHING, datesPrompt, parseDatesReply } from './speechAi.ts'
@@ -109,16 +116,19 @@ export interface MenuAppProps {
   clock?: () => Date
   /** For tests; `browserListener(window)` when not given. Null means the browser cannot listen. */
   listener?: Listener | null
+  /** Sharing with other people through Google Drive; null or not given when the meals are not saved in Drive. */
+  sharing?: SharingApi | null
 }
 
 export function MenuApp(props: MenuAppProps): JSX.Element {
   const { store, route, go } = props
-  const api = useMenu(store, props.clock)
+  const sharing = props.sharing ?? null
+  const api = useMenu(store, props.clock, sharing === null ? undefined : sharing.others)
   const { data, today } = api
   const actions = useMemo(() => menuActions(api.run, newId), [api.run])
   const drawer = useDrawer(route, 'menu-nav')
   const [listener] = useState<Listener | null>(() => (props.listener !== undefined ? props.listener : browserListener(window)))
-  const known = ['pick', 'meals', 'meal', 'shopping', 'dates', 'transfer', 'settings', 'guide', 'how-it-works']
+  const known = ['pick', 'meals', 'meal', 'shopping', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
   const page = known.includes(route.view) ? route.view : 'week'
   const week = currentWeek(data)
   const meal = page === 'meal' ? live(data.meals).find((m) => m.id === route.id) ?? null : null
@@ -244,14 +254,27 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
     )
   } else if (page === 'settings') {
     content = (
-      <MenuSettingsView 
-        storeLabel={store.label} 
-        canUseFolder={props.canUseFolder} 
-        onUseBrowser={props.onUseBrowser} 
-        onUseFolder={props.onUseFolder} 
-        onUseDrive={props.onUseDrive} 
-        hasGeminiKey={props.geminiKey !== ''} 
-        onGeminiKey={props.onGeminiKey} 
+      <>
+        <MenuSettingsView 
+          storeLabel={store.label} 
+          canUseFolder={props.canUseFolder} 
+          onUseBrowser={props.onUseBrowser} 
+          onUseFolder={props.onUseFolder} 
+          onUseDrive={props.onUseDrive} 
+          hasGeminiKey={props.geminiKey !== ''} 
+          onGeminiKey={props.onGeminiKey} 
+        />
+        <SharePanel appName="Menu planner" sharing={sharing} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />
+      </>
+    )
+  } else if (page === 'accept') {
+    content = (
+      <AcceptShareView 
+        appName="Menu planner" 
+        sharing={sharing} 
+        fileId={route.params.file ?? ''} 
+        from={route.params.from ?? ''} 
+        onAccepted={() => { api.syncNow(); go('#/menu/settings') }} 
       />
     )
   } else if (page === 'guide') {
@@ -276,7 +299,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   )
 }
 ```
-`TextStore`, `Route` and `FetchLike` are used only in `MenuAppProps`. No `any` anywhere.
+`TextStore`, `Route`, `FetchLike` and `SharingApi` are used only in `MenuAppProps`. No `any` anywhere.
 
 ## Out of scope
 Choosing the storage (the app does that), the stylesheet.

@@ -15,6 +15,9 @@ shared-drawer.md
 shared-TopBar.md
 shared-SettingsView.md
 shared-persist.md
+shared-sharing.md
+shared-picker.md
+shared-SharePanel.md
 planner-types.md
 planner-dates.md
 planner-lists.md

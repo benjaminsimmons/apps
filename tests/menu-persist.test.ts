@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { browserStore, type TextStore } from '../src/shared/storage.ts'
-import { DATA_FILE, SAVE_BLOCKED, UNREADABLE_FILE, loadData, saveData } from '../src/menu/persist.ts'
+import { DATA_FILE, SAVE_BLOCKED, UNREADABLE_FILE, loadData, mergeOthers, saveData } from '../src/menu/persist.ts'
 import { BAD_BACKUP, exportJson, parseJson } from '../src/menu/transfer.ts'
 import { MenuError, emptyMenu, type Meal } from '../src/menu/types.ts'
 import { sampleData, sampleMeal } from './menu-fixtures.ts'
@@ -54,5 +54,13 @@ describe('menu persist', () => {
     expect(s.m.get(UNREADABLE_FILE)).toBe('junk')
     expect(parseJson(s.m.get(DATA_FILE) ?? '')).toEqual(d)
     expect(UNREADABLE_FILE).toBe('menu.unreadable.json')
+  })
+
+  it('merge-others: takes in a meal from another person\'s copy and skips an unreadable one', () => {
+    const mine = { ...emptyMenu(), meals: [sampleMeal('a', 'Tacos', [])] }
+    const theirs = { ...emptyMenu(), meals: [sampleMeal('b', 'Curry', [])] }
+    const merged = mergeOthers(mine, ['not a menu', exportJson(theirs)])
+    expect(merged.meals.map((m: Meal) => m.name).sort()).toEqual(['Curry', 'Tacos'])
+    expect(mergeOthers(mine, [])).toBe(mine)
   })
 })
