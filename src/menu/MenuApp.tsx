@@ -8,6 +8,8 @@ import { newId } from '../shared/ids.ts'
 import { downloadText } from '../shared/download.ts'
 import { askGemini } from '../shared/gemini.ts'
 import { live } from '../shared/records.ts'
+import type { SharingApi } from '../shared/sharing.ts'
+import { AcceptShareView, SharePanel } from '../shared/SharePanel.tsx'
 import type { SpokenDate } from './phrase.ts'
 import { browserListener, type Listener } from './speech.ts'
 import { DATES_NOTHING, datesPrompt, parseDatesReply } from './speechAi.ts'
@@ -47,16 +49,19 @@ export interface MenuAppProps {
   clock?: () => Date
   /** For tests; `browserListener(window)` when not given. Null means the browser cannot listen. */
   listener?: Listener | null
+  /** Sharing with other people through Google Drive; null or not given when the meals are not saved in Drive. */
+  sharing?: SharingApi | null
 }
 
 export function MenuApp(props: MenuAppProps): JSX.Element {
   const { store, route, go } = props
-  const api = useMenu(store, props.clock)
+  const sharing = props.sharing ?? null
+  const api = useMenu(store, props.clock, sharing === null ? undefined : sharing.others)
   const { data, today } = api
   const actions = useMemo(() => menuActions(api.run, newId), [api.run])
   const drawer = useDrawer(route, 'menu-nav')
   const [listener] = useState<Listener | null>(() => (props.listener !== undefined ? props.listener : browserListener(window)))
-  const known = ['pick', 'meals', 'meal', 'shopping', 'dates', 'transfer', 'settings', 'guide', 'how-it-works']
+  const known = ['pick', 'meals', 'meal', 'shopping', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
   const page = known.includes(route.view) ? route.view : 'week'
   const week = currentWeek(data)
   const meal = page === 'meal' ? live(data.meals).find((m) => m.id === route.id) ?? null : null
@@ -182,14 +187,27 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
     )
   } else if (page === 'settings') {
     content = (
-      <MenuSettingsView 
-        storeLabel={store.label} 
-        canUseFolder={props.canUseFolder} 
-        onUseBrowser={props.onUseBrowser} 
-        onUseFolder={props.onUseFolder} 
-        onUseDrive={props.onUseDrive} 
-        hasGeminiKey={props.geminiKey !== ''} 
-        onGeminiKey={props.onGeminiKey} 
+      <>
+        <MenuSettingsView 
+          storeLabel={store.label} 
+          canUseFolder={props.canUseFolder} 
+          onUseBrowser={props.onUseBrowser} 
+          onUseFolder={props.onUseFolder} 
+          onUseDrive={props.onUseDrive} 
+          hasGeminiKey={props.geminiKey !== ''} 
+          onGeminiKey={props.onGeminiKey} 
+        />
+        <SharePanel appName="Menu planner" sharing={sharing} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />
+      </>
+    )
+  } else if (page === 'accept') {
+    content = (
+      <AcceptShareView 
+        appName="Menu planner" 
+        sharing={sharing} 
+        fileId={route.params.file ?? ''} 
+        from={route.params.from ?? ''} 
+        onAccepted={() => { api.syncNow(); go('#/menu/settings') }} 
       />
     )
   } else if (page === 'guide') {
