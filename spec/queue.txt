@@ -209,3 +209,4 @@ shared-review.md
 menu-send.md
 exercise-send.md
 shared-AskAiPanel.md
+shared-ReviewChoose.md
