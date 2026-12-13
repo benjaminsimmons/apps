@@ -47,8 +47,8 @@ jobs:
           npm run lint
           npm test
           npm run icons
-          # The Google file picker's browser key: a repository variable, restricted by Google to the Picker API and this site.
-          VITE_PICKER_KEY="${{ vars.PICKER_KEY }}" npx vite build --outDir ../site --emptyOutDir
+          # The Google file picker's browser key: a repository secret (still visible in the built page by design), restricted by Google to the Picker API and this site.
+          VITE_PICKER_KEY="${{ secrets.PICKER_KEY }}" npx vite build --outDir ../site --emptyOutDir
       - name: Check and build the test version
         working-directory: integration
         run: |
@@ -57,7 +57,7 @@ jobs:
           npm run lint
           npm test
           npm run icons
-          VITE_EDITION=test VITE_PICKER_KEY="${{ vars.PICKER_KEY }}" npx vite build --outDir ../site/test --emptyOutDir
+          VITE_EDITION=test VITE_PICKER_KEY="${{ secrets.PICKER_KEY }}" npx vite build --outDir ../site/test --emptyOutDir
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
