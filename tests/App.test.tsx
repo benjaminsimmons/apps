@@ -255,7 +255,7 @@ describe('App', () => {
       render(<App />)
       await goTo('#/planner/settings')
       await waitFor(() => expect(window.localStorage.getItem(GEMINI_KEY)).toBe('made-up-drive-key'))
-      expect(await screen.findByText('A key is saved in this browser.')).toBeTruthy()
+      expect(await screen.findByText('A key is saved in this browser, and in your Google Drive when you use it.')).toBeTruthy()
       expect(SETTINGS_FILE).toBe('settings.json')
       expect(drive.sent.find((s) => s.url.includes('spaces=appDataFolder'))?.url).toContain(encodeURIComponent("name='settings.json'"))
       // Remove key clears Drive's copy too; other settings stay.
@@ -297,7 +297,7 @@ describe('App', () => {
       expect(devGeminiKey()).toBe('made-up-dev-key')
       render(<App />)
       await goTo('#/planner/settings')
-      await waitFor(() => expect(screen.getByText('A key is saved in this browser.')).toBeTruthy())
+      await waitFor(() => expect(screen.getByText('A key is saved in this browser, and in your Google Drive when you use it.')).toBeTruthy())
       expect(window.localStorage.getItem(GEMINI_KEY)).toBeNull()
       vi.stubEnv('DEV', false)
       expect(devGeminiKey()).toBe('')

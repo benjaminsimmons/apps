@@ -4,9 +4,16 @@ Free web apps that run in your browser and keep your data where you choose: on t
 in a folder you pick, or in your own Google Drive. There is no server and no account with us.
 Install them to your phone or computer's home screen, and they work offline.
 
-**First app: Planner.** A simple to-do app for everyday tasks: lists, "My Day", important and
-planned tasks, steps, due dates, reminders through your calendar, and repeating tasks. Extra
-planning features (areas, priorities and Focus plans) can be switched on in settings.
+**The apps:**
+
+- **Planner:** to-do lists, "My Day", reminders through your calendar and repeating tasks, with
+  optional areas, priorities and Focus plans.
+- **Trip planner:** every booking for a trip, day by day, with a countdown and what is still to book.
+- **Menu planner:** meals, a shopping list by shop and aisle, and a week ordered by best-before dates.
+- **Exercise planner:** an exercise library, weekly plans, logged sets and progress.
+
+Where your data is kept is one choice in Settings for all four apps. A folder you pick is
+forgotten when the page reloads, so you choose it again each time you open the apps.
 
 ## Using it
 
@@ -15,25 +22,29 @@ Open the apps' web address, pick an app, and start. Each app has a user guide an
 
 - **Your data** stays on your device or in storage you own. We never see it.
 - **AI is optional.** Some features can use Google's Gemini model with your own free key
-  (from Google AI Studio). The key is kept in your browser and sent only to Google.
+  (from Google AI Studio). The key is kept in your browser and, if you use Google Drive, in a
+  hidden folder of your own Drive. It is sent only to Google.
   Every app works without one.
-- **Works with Claude.** Each app has plain-text pages and "Ask Claude" buttons, so an AI
-  assistant driving your browser can use the app's screens for you.
+- **Works with Claude.** Planner has a plain-text page for AI assistants and "Ask Claude" buttons,
+  and Trip planner can hand Claude a prompt to turn booking emails into a trip, so an assistant
+  driving your browser can use them for you.
 
 ## No warranty
 
-These apps are provided as they are, with no warranty. Keep your own backups with the
-Export button in each app. See [LICENSE](LICENSE).
+These apps are provided as they are, with no warranty. Keep your own backups with
+"Download backup" on each app's "Import and export" page. See [LICENSE](LICENSE).
 
 ## Where it is published
 
 - **Main version:** https://benjaminsimmons.github.io/apps/ (the `main` branch).
 - **Test version:** https://benjaminsimmons.github.io/apps/test/ (the `integration` branch). It says
-  "Test version" at the top, and saves under its own name in the browser, so trying it never
-  changes what the main version has saved.
+  "Test version" at the top, and saves under its own names in the browser and in Google Drive, so
+  trying it never changes what the main version has saved.
 
 New work is merged into `integration` first and tried on the test version. A pull request from
 `integration` into `main` publishes it to the main version. `.github/workflows/pages.yml` builds both.
+Every merge adds an entry to `changelog.json` (the changes in plain words, and the new version of
+each app it touches); the build fails if a version number skips a step.
 
 ## For developers
 
@@ -62,3 +73,8 @@ Your own keys for local testing go in `.env.local`, which git ignores (`*.local`
 the Gemini key on `npm run dev` only: `vite.config.ts` passes it to the dev server, never to a
 build or the tests. Never give it a `VITE_` name: Vite copies every `VITE_` value into the built site. The scanner
 refuses any `.env` file except `.env.example`.
+
+`scripts/save_gemini_key_to_drive.py` saves `GEMINI_TEST_KEY` from `.env.local` into the hidden
+settings file in your Google Drive (the test version's by default, the main version's with
+`--main`), so the apps pick the key up when you sign in with Google Drive. You sign in yourself in
+the browser, and the key is never printed. Its tests are beside it.

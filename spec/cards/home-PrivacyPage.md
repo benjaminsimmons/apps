@@ -17,7 +17,21 @@ export function PrivacyPage(): JSX.Element
 ## Rules
 - **top-bar**: before the `<main>`, a `<header className="topbar">` holding only `<a className="brand" href="#/">` reading `Apps`, the same bar as Planner's (see `spec/design/DESIGN.md`, Layout: app list and Privacy). The component returns the header and the main together in a fragment (`<>…</>`).
 - **heading**: a `<main id="main" className="page" tabIndex={-1}>` (so dismissing a notice can hand it the keyboard) holding a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Privacy`, and a link `Back to all apps` with `href` `'#/'`.
-- **sections**: `<h2>`s, in order, each followed by one or two `<p>`s saying in plain words: `What we collect` (nothing: there are no accounts, no tracking and no advertising); `Where your data is` (in your browser, a folder you choose, or your own Google Drive; we cannot see it); `Google` (if you use Google Drive or a Gemini key, Google's own privacy terms apply to what is sent to Google); `Claude` (if you ask Claude to use the apps, Anthropic's terms apply to what Claude reads); `Removing your data` (clear this site's data in your browser settings, and delete the Planner file from your folder or Drive).
+- **sections**: each `<h2>` sits in its own `<section>`, followed by its `<p>`s. The text is exactly this, in order (one `<p>` per line):
+  What we collect:
+    - We collect nothing. There are no accounts, no tracking, and no advertising.
+  Where your data is:
+    - Your data lives in your browser, in a folder you choose, or in your own Google Drive. We cannot see it.
+  Google:
+    - If you use Google Drive, your data and your Gemini key are kept in your own Drive. The key is in a hidden settings file there.
+    - If you add a Gemini key, an app sends a request to Google only when you press one of its Gemini buttons. Planner sends the task's name and notes. Trip planner sends the email you paste. Menu planner sends what you write or ask it to read, the names of your meals, shops and this week's food, and today's date. Exercise planner sends what you write, the names of your exercises and exercise types with what each counts, and the plan you ask it to change.
+    - Speaking best-before dates in Menu planner uses your browser's own speech recognition. Chrome sends the sound to Google to turn it into words. Google's own privacy terms apply to all of this.
+  Claude:
+    - If you ask Claude to use the apps, Anthropic's terms apply to what Claude reads.
+  Removing your data:
+    - Clear this site's data in your browser settings. This removes everything kept in the browser, including your Gemini key there.
+    - Delete the apps' files from your folder or Google Drive: planner.json, trip.json, menu.json and exercise.json, and any file whose name ends in .unreadable.json. In Google Drive, the test version's files start with "test-".
+    - To remove the Gemini key from your Drive, press "Remove key" in Settings while you use Google Drive. To remove the hidden settings file itself, open Google Drive's settings, choose Manage apps, then beside this app choose Options and Delete hidden app data.
 - **no-trackers**: the page contains no `<img>`, `<script>` or `<iframe>`.
 
 ## Out of scope

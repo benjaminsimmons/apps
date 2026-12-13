@@ -22,7 +22,7 @@ describe('shared SettingsView', () => {
     const { container, rerender } = render(<SettingsView {...p} />)
     expect(screen.getByRole('heading', { level: 2, name: 'Where your widgets are saved' })).toBeTruthy()
     expect(container.querySelector('strong')?.textContent).toBe('This browser')
-    expect(screen.getByText('This browser keeps widgets on this device only. A folder on this computer can be inside OneDrive, Dropbox or Google Drive for desktop, so your widgets sync to your other computers.')).toBeTruthy()
+    expect(screen.getByText('This browser keeps widgets on this device only. A folder on this computer can be inside OneDrive, Dropbox or Google Drive for desktop, so your widgets sync to your other computers. The folder is forgotten when the page reloads, so choose it again each time you open the app. Google Drive keeps them in your own Drive, so your phone and your computers share them. This choice is for all the apps.')).toBeTruthy()
     expect(container.querySelectorAll('div.choices > button')).toHaveLength(3)
     for (const b of Array.from(container.querySelectorAll('div.choices > button'))) expect(b.getAttribute('type')).toBe('button')
     await userEvent.click(screen.getByRole('button', { name: 'Keep in this browser' }))
@@ -58,7 +58,7 @@ describe('shared SettingsView', () => {
   it('remove-key', async () => {
     const p = props({ hasGeminiKey: true })
     const { rerender } = render(<SettingsView {...p} />)
-    expect(screen.getByText('A key is saved in this browser.')).toBeTruthy()
+    expect(screen.getByText('A key is saved in this browser, and in your Google Drive when you use it.')).toBeTruthy()
     const remove = screen.getByRole('button', { name: 'Remove key' })
     expect(remove.className).toBe('secondary')
     expect(remove.getAttribute('type')).toBe('button')

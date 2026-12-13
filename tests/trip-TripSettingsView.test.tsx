@@ -20,6 +20,7 @@ describe('TripSettingsView', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Where your trips are saved' })).toBeTruthy()
     expect(container.querySelector('strong')?.textContent).toBe('This browser')
     expect(screen.getByText(/^This browser keeps trips on this device only\./)).toBeTruthy()
+    expect(screen.getByText(/This choice is for all the apps\.$/)).toBeTruthy()
     expect(container.querySelectorAll('div.choices > button')).toHaveLength(3)
     await userEvent.click(screen.getByRole('button', { name: 'Keep in this browser' }))
     await userEvent.click(screen.getByRole('button', { name: 'Use a folder on this computer' }))
@@ -49,7 +50,7 @@ describe('TripSettingsView', () => {
   it('remove-key', async () => {
     const p = props({ hasGeminiKey: true })
     const { rerender } = render(<TripSettingsView {...p} />)
-    expect(screen.getByText('A key is saved in this browser.')).toBeTruthy()
+    expect(screen.getByText('A key is saved in this browser, and in your Google Drive when you use it.')).toBeTruthy()
     const remove = screen.getByRole('button', { name: 'Remove key' })
     expect(remove.className).toBe('secondary')
     await userEvent.click(remove)
