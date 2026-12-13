@@ -33,6 +33,9 @@ export function ExerciseTransferView(props: ExerciseTransferViewProps): JSX.Elem
       <h2>Back up</h2>
       <p>Download a copy of every exercise, plan and logged set. Keep it somewhere safe, such as your email or a cloud folder.</p>
       <button type="button" onClick={props.onExport}>Download backup</button>
+      <h2>For AI assistants and other apps</h2>
+      <p>This app's backup file follows a published format, so an AI assistant or another app can write a file that this app restores. Give it this link:</p>
+      <p><a href={import.meta.env.BASE_URL + 'schemas/exercise.schema.json'} target="_blank" rel="noreferrer">The file format (JSON Schema)</a></p>
       <h2>Restore a backup</h2>
       <p>Every exercise, plan and logged set in the backup comes back as it was. Anything you have here that is not in the backup is kept.</p>
       <label htmlFor="exercise-restore-file">Choose a backup file</label>
