@@ -1,210 +1,11 @@
-import type { ExerciseData, ExerciseType, Exercise, Plan, LogEntry, Measure, Weekday } from './types.ts'
 import { mergeRecords } from '../shared/records.ts'
-import { MEASURES, WEEKDAYS, ExerciseError } from '../exercise/types.ts'
+import type { ExerciseData, ExerciseType, Exercise, Plan, LogEntry } from './types.ts'
+import { MEASURES, WEEKDAYS, ExerciseError } from './types.ts'
 
 export const BAD_BACKUP = 'This file is not an Exercise planner backup.'
 
 export function exportJson(data: ExerciseData): string {
   return JSON.stringify(data, null, 2)
-}
-
-function isValidMeasure(measure: unknown): measure is Measure {
-  return typeof measure === 'string' && MEASURES.some(m => m === measure)
-}
-
-function isValidWeekday(day: unknown): day is Weekday {
-  return typeof day === 'string' && WEEKDAYS.some(d => d === day)
-}
-
-function isValidAmounts(amounts: unknown): amounts is Record<string, number> {
-  if (amounts === null || Array.isArray(amounts) || typeof amounts !== 'object') {
-    return false
-  }
-  
-  for (const [key, value] of Object.entries(amounts)) {
-    if (!isValidMeasure(key)) {
-      return false
-    }
-    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
-      return false
-    }
-  }
-  
-  return true
-}
-
-function isValidType(type: unknown): type is ExerciseType {
-  if (typeof type !== 'object' || type === null) {
-    return false
-  }
-  
-  const t = type as Record<string, unknown>
-  
-  if (typeof t.id !== 'string' || typeof t.name !== 'string' || !Array.isArray(t.measures)) {
-    return false
-  }
-  
-  if (t.deleted !== undefined && typeof t.deleted !== 'boolean') {
-    return false
-  }
-  
-  if (typeof t.updatedAt !== 'string') {
-    return false
-  }
-  
-  for (const measure of t.measures) {
-    if (!isValidMeasure(measure)) {
-      return false
-    }
-  }
-  
-  return true
-}
-
-function isValidExercise(exercise: unknown): exercise is Exercise {
-  if (typeof exercise !== 'object' || exercise === null) {
-    return false
-  }
-  
-  const e = exercise as Record<string, unknown>
-  
-  if (typeof e.id !== 'string' || typeof e.name !== 'string' || typeof e.typeId !== 'string' || typeof e.howTo !== 'string') {
-    return false
-  }
-  
-  if (e.deleted !== undefined && typeof e.deleted !== 'boolean') {
-    return false
-  }
-  
-  if (typeof e.updatedAt !== 'string') {
-    return false
-  }
-  
-  return true
-}
-
-function isValidPlanItem(item: unknown): item is { id: string; day: string; exerciseId: string; sets: number; target: Record<string, number> } {
-  if (typeof item !== 'object' || item === null) {
-    return false
-  }
-  
-  const i = item as Record<string, unknown>
-  
-  if (typeof i.id !== 'string' || typeof i.exerciseId !== 'string' || typeof i.day !== 'string') {
-    return false
-  }
-  
-  if (!isValidWeekday(i.day)) {
-    return false
-  }
-  
-  if (typeof i.sets !== 'number' || i.sets < 1 || i.sets > 20 || !Number.isInteger(i.sets)) {
-    return false
-  }
-  
-  if (!isValidAmounts(i.target)) {
-    return false
-  }
-  
-  if (i.deleted !== undefined && typeof i.deleted !== 'boolean') {
-    return false
-  }
-  
-  return true
-}
-
-function isValidPlan(plan: unknown): plan is Plan {
-  if (typeof plan !== 'object' || plan === null) {
-    return false
-  }
-  
-  const p = plan as Record<string, unknown>
-  
-  if (typeof p.id !== 'string' || typeof p.name !== 'string' || typeof p.active !== 'boolean' || !Array.isArray(p.items)) {
-    return false
-  }
-  
-  if (p.deleted !== undefined && typeof p.deleted !== 'boolean') {
-    return false
-  }
-  
-  if (typeof p.updatedAt !== 'string') {
-    return false
-  }
-  
-  for (const item of p.items) {
-    if (!isValidPlanItem(item)) {
-      return false
-    }
-  }
-  
-  return true
-}
-
-function isValidLogEntry(log: unknown): log is LogEntry {
-  if (typeof log !== 'object' || log === null) {
-    return false
-  }
-  
-  const l = log as Record<string, unknown>
-  
-  if (typeof l.id !== 'string' || typeof l.date !== 'string' || typeof l.exerciseId !== 'string' || !Array.isArray(l.sets)) {
-    return false
-  }
-  
-  if (l.deleted !== undefined && typeof l.deleted !== 'boolean') {
-    return false
-  }
-  
-  if (typeof l.updatedAt !== 'string') {
-    return false
-  }
-  
-  for (const set of l.sets) {
-    if (!isValidAmounts(set)) {
-      return false
-    }
-  }
-  
-  return true
-}
-
-function isValidData(data: unknown): data is ExerciseData {
-  if (typeof data !== 'object' || data === null) {
-    return false
-  }
-  
-  const d = data as Record<string, unknown>
-  
-  if (d.version !== 1 || !Array.isArray(d.types) || !Array.isArray(d.exercises) || !Array.isArray(d.plans) || !Array.isArray(d.logs)) {
-    return false
-  }
-  
-  for (const type of d.types) {
-    if (!isValidType(type)) {
-      return false
-    }
-  }
-  
-  for (const exercise of d.exercises) {
-    if (!isValidExercise(exercise)) {
-      return false
-    }
-  }
-  
-  for (const plan of d.plans) {
-    if (!isValidPlan(plan)) {
-      return false
-    }
-  }
-  
-  for (const log of d.logs) {
-    if (!isValidLogEntry(log)) {
-      return false
-    }
-  }
-  
-  return true
 }
 
 export function parseJson(text: string): ExerciseData {
@@ -214,17 +15,247 @@ export function parseJson(text: string): ExerciseData {
   } catch {
     throw new ExerciseError(BAD_BACKUP)
   }
-  
-  if (!isValidData(parsed)) {
+
+  if (typeof parsed !== 'object' || parsed === null) {
     throw new ExerciseError(BAD_BACKUP)
+  }
+  
+  const obj = parsed as Record<string, unknown>
+  
+  if (obj.version !== 1) {
+    throw new ExerciseError(BAD_BACKUP)
+  }
+  
+  if (!Array.isArray(obj.types)) {
+    throw new ExerciseError(BAD_BACKUP)
+  }
+  
+  if (!Array.isArray(obj.exercises)) {
+    throw new ExerciseError(BAD_BACKUP)
+  }
+  
+  if (!Array.isArray(obj.plans)) {
+    throw new ExerciseError(BAD_BACKUP)
+  }
+  
+  if (!Array.isArray(obj.logs)) {
+    throw new ExerciseError(BAD_BACKUP)
+  }
+  
+  // Validate types
+  for (const type of obj.types) {
+    if (typeof type !== 'object' || type === null) {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    const t = type as Record<string, unknown>
+    
+    if (typeof t.id !== 'string' || typeof t.updatedAt !== 'string') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (t.deleted !== undefined && typeof t.deleted !== 'boolean') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (typeof t.name !== 'string') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (!Array.isArray(t.measures)) {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    for (const measure of t.measures) {
+      if (typeof measure !== 'string' || !MEASURES.some(m => m === measure)) {
+        throw new ExerciseError(BAD_BACKUP)
+      }
+    }
+  }
+  
+  // Validate exercises
+  for (const exercise of obj.exercises) {
+    if (typeof exercise !== 'object' || exercise === null) {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    const e = exercise as Record<string, unknown>
+    
+    if (typeof e.id !== 'string' || typeof e.updatedAt !== 'string') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (e.deleted !== undefined && typeof e.deleted !== 'boolean') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (typeof e.name !== 'string') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (typeof e.typeId !== 'string') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (typeof e.howTo !== 'string') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (e.equipment !== undefined && typeof e.equipment !== 'string') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (e.muscles !== undefined && (!Array.isArray(e.muscles) || !e.muscles.every(m => typeof m === 'string'))) {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (e.videoUrl !== undefined && typeof e.videoUrl !== 'string') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (e.notes !== undefined && typeof e.notes !== 'string') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+  }
+  
+  // Validate plans
+  for (const plan of obj.plans) {
+    if (typeof plan !== 'object' || plan === null) {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    const p = plan as Record<string, unknown>
+    
+    if (typeof p.id !== 'string' || typeof p.updatedAt !== 'string') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (p.deleted !== undefined && typeof p.deleted !== 'boolean') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (typeof p.name !== 'string') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (typeof p.active !== 'boolean') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (!Array.isArray(p.items)) {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    for (const item of p.items) {
+      if (typeof item !== 'object' || item === null) {
+        throw new ExerciseError(BAD_BACKUP)
+      }
+      
+      const i = item as Record<string, unknown>
+      
+      if (typeof i.id !== 'string') {
+        throw new ExerciseError(BAD_BACKUP)
+      }
+      
+      if (typeof i.exerciseId !== 'string') {
+        throw new ExerciseError(BAD_BACKUP)
+      }
+      
+      if (typeof i.day !== 'string' || !WEEKDAYS.some(d => d === i.day)) {
+        throw new ExerciseError(BAD_BACKUP)
+      }
+      
+      if (typeof i.sets !== 'number' || i.sets < 1 || i.sets > 20 || !Number.isInteger(i.sets)) {
+        throw new ExerciseError(BAD_BACKUP)
+      }
+      
+      if (typeof i.target !== 'object' || i.target === null || Array.isArray(i.target)) {
+        throw new ExerciseError(BAD_BACKUP)
+      }
+      
+      const target = i.target as Record<string, unknown>
+      for (const [key, value] of Object.entries(target)) {
+        if (!MEASURES.some(m => m === key)) {
+          throw new ExerciseError(BAD_BACKUP)
+        }
+        if (typeof value !== 'number') {
+          throw new ExerciseError(BAD_BACKUP)
+        }
+      }
+    }
+    
+    if (p.goal !== undefined && typeof p.goal !== 'string') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (p.start !== undefined && typeof p.start !== 'string') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (p.prompt !== undefined && typeof p.prompt !== 'string') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+  }
+  
+  // Validate logs
+  for (const log of obj.logs) {
+    if (typeof log !== 'object' || log === null) {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    const l = log as Record<string, unknown>
+    
+    if (typeof l.id !== 'string' || typeof l.updatedAt !== 'string') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (l.deleted !== undefined && typeof l.deleted !== 'boolean') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (typeof l.date !== 'string') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (typeof l.exerciseId !== 'string') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (!Array.isArray(l.sets)) {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    for (const set of l.sets) {
+      if (typeof set !== 'object' || set === null || Array.isArray(set)) {
+        throw new ExerciseError(BAD_BACKUP)
+      }
+      
+      const s = set as Record<string, unknown>
+      for (const [key, value] of Object.entries(s)) {
+        if (!MEASURES.some(m => m === key)) {
+          throw new ExerciseError(BAD_BACKUP)
+        }
+        if (typeof value !== 'number') {
+          throw new ExerciseError(BAD_BACKUP)
+        }
+      }
+    }
+    
+    if (l.effort !== undefined && (typeof l.effort !== 'number' || l.effort < 1 || l.effort > 10 || !Number.isInteger(l.effort))) {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (l.notes !== undefined && typeof l.notes !== 'string') {
+      throw new ExerciseError(BAD_BACKUP)
+    }
   }
   
   return {
     version: 1,
-    types: parsed.types as ExerciseType[],
-    exercises: parsed.exercises as Exercise[],
-    plans: parsed.plans as Plan[],
-    logs: parsed.logs as LogEntry[],
+    types: obj.types as ExerciseType[],
+    exercises: obj.exercises as Exercise[],
+    plans: obj.plans as Plan[],
+    logs: obj.logs as LogEntry[]
   }
 }
 
@@ -234,6 +265,6 @@ export function mergeData(mine: ExerciseData, theirs: ExerciseData): ExerciseDat
     types: mergeRecords(mine.types, theirs.types),
     exercises: mergeRecords(mine.exercises, theirs.exercises),
     plans: mergeRecords(mine.plans, theirs.plans),
-    logs: mergeRecords(mine.logs, theirs.logs),
+    logs: mergeRecords(mine.logs, theirs.logs)
   }
 }
