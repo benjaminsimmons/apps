@@ -3,6 +3,25 @@
   "releases": [
     {
       "edition": "test",
+      "build": 616,
+      "time": "2026-12-13T17:05:00+10:00",
+      "versions": {
+        "menu": "1.3.0",
+        "platform": "1.6.1"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "If the other person stops sharing, the app notices within two minutes while it is open, ends sharing on your side too, and shows a note with OK. Their meals already here stay. Stop sharing now says that it ends sharing both ways."
+        },
+        {
+          "app": "platform",
+          "text": "The Privacy page explains how sharing ends, and that Remove key has to be pressed on every device that has your Gemini key. The app list says the Exercise planner comes with a bodyweight plan to start from."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 602,
       "time": "2026-12-13T16:25:00+10:00",
       "versions": {

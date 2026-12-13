@@ -21,7 +21,7 @@ describe('MenuGuideView', () => {
     expect(screen.getByText(/^Press "Earlier" or "Later" to move a meal yourself\./)).toBeTruthy()
     expect(screen.getByText(/^With your own Gemini key in Settings, open "Suggest meals with Gemini"/).textContent).toContain('What you write and the names of your meals and shops are sent to Google.')
     expect(screen.getByText(/^To have the same meals on your phone and your computer, choose "Use Google Drive"/).textContent).toContain('forgotten when the page reloads')
-    expect(screen.getByText(/^From then on each of you sees the other's changes within a minute/).textContent).toContain('Press "Stop sharing" beside their address to end it.')
+    expect(screen.getByText(/^From then on each of you sees the other's changes within a minute/).textContent).toContain('Press "Stop sharing" beside their address to end it both ways: they no longer see yours, and theirs no longer come in. If they stop sharing, the app notices within two minutes while it is open, ends it on your side too, and shows a note with OK; their meals already here stay.')
     expect(screen.getByText(/^The foot of every page shows the app's version/)).toBeTruthy()
   })
   it('list-items', () => {

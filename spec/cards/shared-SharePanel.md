@@ -46,7 +46,8 @@ export function syncTime(at: Date): string
 - **panel-no-drive**: with `sharing` null, `SharePanel` is a `<section aria-labelledby="share-title">` holding `<h2 id="share-title">Share with someone</h2>` and the paragraph `Sharing works through Google Drive. Choose Google Drive above, then come back here.`, and nothing else.
 - **panel-intro**: with `sharing`, under the same heading, the paragraph `Type the other person's Google address and press Share. Google emails them a link: they open it, press Accept and choose the file Google shows them. They can see your ` + appName + `, but never change your file. Your changes and theirs are merged, and the most recent change wins.`
 - **panel-form**: a `<form>` with `<label htmlFor="share-email">Their Google address</label>`, an `<input id="share-email" type="email" autoComplete="off">` and a submit button `Share`. Submitting calls `sharing.share(value)` (the default form action is prevented). While a call is running every button in the panel is disabled, and `<p role="status">` reads `Sharing with ` + the address + `. This takes a few seconds.` (#305 (Menu planner sharing: the Share panel does not update after Stop sharing): the Drive calls take several seconds, and without this nothing on screen showed they were running). On success the input is cleared, the lists show the new sharing, and `<p role="status">` reads `Shared with ` + the address + `. Google has emailed them a link.`; on failure `<p role="alert" className="message">` shows the error's message.
-- **panel-lists**: on first show the panel calls `sharing.load()` once. When `sharedWith` is not empty, `<h3>Shared with</h3>` and a `<ul>` with one `<li>` per sharee: the address, then a button `Stop sharing` with `aria-label` `Stop sharing with ` + address. Pressing it calls `sharing.stop(address)`; while it runs every button is disabled and the status reads `Stopping sharing with ` + address + `. This takes a few seconds.`; on success the lists show the new sharing and the status reads `Stopped sharing with ` + address + `.`. When `partners` is not empty, `<h3>You see changes from</h3>` and a `<ul>` with one `<li>` per partner address.
+- **panel-lists**: on first show the panel calls `sharing.load()` once, and again each time `syncedAt` changes, because the check that brings changes in can also end a share (#308 (Menu planner sharing: end the share on both sides when the other person stops)). When `sharedWith` is not empty, `<h3>Shared with</h3>` and a `<ul>` with one `<li>` per sharee: the address, then a button `Stop sharing` with `aria-label` `Stop sharing with ` + address. Pressing it calls `sharing.stop(address)`; while it runs every button is disabled and the status reads `Stopping sharing with ` + address + `. This takes a few seconds.`; on success the lists show the new sharing and the status reads `Stopped sharing with ` + address + `. Their changes no longer come in here either.`, because stopping ends sharing both ways. When `partners` is not empty, `<h3>You see changes from</h3>` and a `<ul>` with one `<li>` per partner address.
+- **panel-ended**: for each address in the sharing's `ended`, after the intro paragraph, a `<p className="message">` reading address + ` stopped sharing their ` + appName + `, so sharing with them has ended. What came in from them before stays here.` and then a button `OK` with `aria-label` `OK, ` + address + ` stopped sharing`. Pressing it calls `sharing.dismiss(address)`, with every button disabled while it runs, and the lists show the result; no status is shown.
 - **panel-sync**: when `partners` or `sharedWith` is not empty, a button `Sync now` that calls `onSyncNow`, and, when `syncedAt` is not null, `<p>Last synced at ` + `syncTime(syncedAt)` + `</p>` after it.
 - **sync-time**: `syncTime(new Date(2026, 11, 13, 9, 5))` is `'09:05'`, in the browser's own time.
 - **accept-page**: `AcceptShareView` is a `<section aria-labelledby="view-title">` with `<h1 id="view-title">Accept a shared ` + appName + `</h1>`.
@@ -91,7 +92,7 @@ export function SharePanel(props: SharePanelProps): JSX.Element {
     let cancelled = false
     sharing.load().then((s) => { if (!cancelled) setList(s) }, (e: unknown) => { if (!cancelled) setError(errorText(e)) })
     return () => { cancelled = true }
-  }, [sharing])
+  }, [sharing, props.syncedAt])
 
   if (sharing === null) {
     return (
@@ -118,11 +119,18 @@ export function SharePanel(props: SharePanelProps): JSX.Element {
   }
   const sharedWith = list?.sharedWith ?? []
   const partners = list?.partners ?? []
+  const ended = list?.ended ?? []
 
   return (
     <section aria-labelledby="share-title">
       <h2 id="share-title">Share with someone</h2>
       <p>{'Type the other person\'s Google address and press Share. Google emails them a link: they open it, press Accept and choose the file Google shows them. They can see your ' + props.appName + ', but never change your file. Your changes and theirs are merged, and the most recent change wins.'}</p>
+      {ended.map((address) => (
+        <p key={address} className="message">
+          {address + ' stopped sharing their ' + props.appName + ', so sharing with them has ended. What came in from them before stays here.'}{' '}
+          <button type="button" disabled={busy} aria-label={'OK, ' + address + ' stopped sharing'} onClick={() => run(() => sharing.dismiss(address), '', '')}>OK</button>
+        </p>
+      ))}
       <form onSubmit={submit}>
         <label htmlFor="share-email">Their Google address</label>
         <input id="share-email" type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -135,7 +143,7 @@ export function SharePanel(props: SharePanelProps): JSX.Element {
             {sharedWith.map((s) => (
               <li key={s.email}>
                 {s.email}{' '}
-                <button type="button" className="secondary" disabled={busy} aria-label={'Stop sharing with ' + s.email} onClick={() => run(() => sharing.stop(s.email), 'Stopping sharing with ' + s.email + '. This takes a few seconds.', 'Stopped sharing with ' + s.email + '.')}>Stop sharing</button>
+                <button type="button" className="secondary" disabled={busy} aria-label={'Stop sharing with ' + s.email} onClick={() => run(() => sharing.stop(s.email), 'Stopping sharing with ' + s.email + '. This takes a few seconds.', 'Stopped sharing with ' + s.email + '. Their changes no longer come in here either.')}>Stop sharing</button>
               </li>
             ))}
           </ul>

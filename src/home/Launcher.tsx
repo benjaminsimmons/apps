@@ -24,7 +24,7 @@ export const APPS: AppInfo[] = [
   },
   {
     name: 'Exercise planner',
-    description: 'A library of exercises, weekly plans built from them, the sets you do each day, and your progress over time. Starts with a gentle bodyweight plan.',
+    description: 'A library of exercises, weekly plans built from them, the sets you do each day, and your progress over time. Comes with a gentle bodyweight plan to start from.',
     href: '#/exercise',
   },
 ]
@@ -55,7 +55,11 @@ export function Launcher(): JSX.Element {
           <li>AI features are optional and use your own Google Gemini key.</li>
         </ul>
         
-        <footer><a href="#/privacy">Privacy</a>{' · '}<a href="#/changes">What changed</a>{' · '}<a href="#/install">Install</a></footer>
+        <footer>
+          <a href="#/privacy">Privacy</a>{' · '}
+          <a href="#/changes">What changed</a>{' · '}
+          <a href="#/install">Install</a>
+        </footer>
       </main>
     </>
   )

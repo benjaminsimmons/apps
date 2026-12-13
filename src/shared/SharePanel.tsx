@@ -32,7 +32,7 @@ export function SharePanel(props: SharePanelProps): JSX.Element {
     let cancelled = false
     sharing.load().then((s) => { if (!cancelled) setList(s) }, (e: unknown) => { if (!cancelled) setError(errorText(e)) })
     return () => { cancelled = true }
-  }, [sharing])
+  }, [sharing, props.syncedAt])
 
   if (sharing === null) {
     return (
@@ -59,11 +59,18 @@ export function SharePanel(props: SharePanelProps): JSX.Element {
   }
   const sharedWith = list?.sharedWith ?? []
   const partners = list?.partners ?? []
+  const ended = list?.ended ?? []
 
   return (
     <section aria-labelledby="share-title">
       <h2 id="share-title">Share with someone</h2>
       <p>{'Type the other person\'s Google address and press Share. Google emails them a link: they open it, press Accept and choose the file Google shows them. They can see your ' + props.appName + ', but never change your file. Your changes and theirs are merged, and the most recent change wins.'}</p>
+      {ended.map((address) => (
+        <p key={address} className="message">
+          {address + ' stopped sharing their ' + props.appName + ', so sharing with them has ended. What came in from them before stays here.'}{' '}
+          <button type="button" disabled={busy} aria-label={'OK, ' + address + ' stopped sharing'} onClick={() => run(() => sharing.dismiss(address), '', '')}>OK</button>
+        </p>
+      ))}
       <form onSubmit={submit}>
         <label htmlFor="share-email">Their Google address</label>
         <input id="share-email" type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -76,7 +83,7 @@ export function SharePanel(props: SharePanelProps): JSX.Element {
             {sharedWith.map((s) => (
               <li key={s.email}>
                 {s.email}{' '}
-                <button type="button" className="secondary" disabled={busy} aria-label={'Stop sharing with ' + s.email} onClick={() => run(() => sharing.stop(s.email), 'Stopping sharing with ' + s.email + '. This takes a few seconds.', 'Stopped sharing with ' + s.email + '.')}>Stop sharing</button>
+                <button type="button" className="secondary" disabled={busy} aria-label={'Stop sharing with ' + s.email} onClick={() => run(() => sharing.stop(s.email), 'Stopping sharing with ' + s.email + '. This takes a few seconds.', 'Stopped sharing with ' + s.email + '. Their changes no longer come in here either.')}>Stop sharing</button>
               </li>
             ))}
           </ul>

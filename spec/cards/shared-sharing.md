@@ -31,19 +31,24 @@ export const SHARING_FILE = 'sharing.json'
 export const DRIVE_ABOUT = 'https://www.googleapis.com/drive/v3/about'
 export const NOTHING_TO_SHARE = 'There is nothing to share yet. Add something first, then share it.'
 export const NOT_PICKED = 'The shared file was not chosen, so nothing has changed. Press Accept to try again.'
+/** How many checks in a row must find a partner's file gone before sharing with them is ended. */
+export const GONE_AFTER = 2
 export const NOT_AN_EMAIL = 'Type the other person\'s Google address, for example name@gmail.com.'
 
 /** Someone whose copy of an app's file this person picked, so their changes merge in. */
 export interface Partner { email: string; file: string; fileId: string }
 /** Someone this person shared an app's file with. */
 export interface Sharee { email: string; file: string }
-export interface Sharing { partners: Partner[]; sharedWith: Sharee[] }
+/** `ended`: the addresses that stopped sharing with this person, so the app ended sharing with them too; left out when there are none. */
+export interface Sharing { partners: Partner[]; sharedWith: Sharee[]; ended?: string[] }
 
 export function emptySharing(): Sharing
 export function parseSharing(text: string | null): Sharing
 export function addPartner(sharing: Sharing, partner: Partner): Sharing
 export function addSharee(sharing: Sharing, sharee: Sharee): Sharing
 export function removePerson(sharing: Sharing, email: string, file: string): Sharing
+export function endPerson(sharing: Sharing, email: string, file: string): Sharing
+export function dismissEnded(sharing: Sharing, email: string): Sharing
 export function inviteLink(base: string, app: string, fileId: string, from: string): string
 export function inviteMessage(from: string, appName: string, link: string): string
 /** The Drive file name for an app's file: `menu.json` for `a@b.com` is `a@b.com-menu-planner.json`. Other names are unchanged. */
@@ -89,6 +94,8 @@ export interface SharingApi {
   share(email: string): Promise<Sharing>
   accept(fileId: string): Promise<Sharing>
   stop(email: string): Promise<Sharing>
+  /** Forgets the note that this person stopped sharing. */
+  dismiss(email: string): Promise<Sharing>
   /** The text of each picked partner's copy of this app's file that can still be read. */
   others(): Promise<string[]>
 }
@@ -97,9 +104,10 @@ export function sharingApi(deps: SharingDeps): SharingApi
 
 ## Rules
 - **empty**: `emptySharing()` is `{ partners: [], sharedWith: [] }`.
-- **parse**: `parseSharing(null)`, and text that is not JSON or not an object, give `emptySharing()`. Otherwise it keeps only the `partners` entries whose `email`, `file` and `fileId` are all strings, and the `sharedWith` entries whose `email` and `file` are strings, dropping anything else in them; a missing or non-array list is empty.
-- **add-partner**: `addPartner` drops any partner with the same `email` (ignoring case) and `file`, then adds the new one at the end. `addSharee` does the same for `sharedWith`. Neither changes the sharing it is given.
-- **remove**: `removePerson` drops both the partner and the sharee with that `email` (ignoring case) and `file`, and keeps every other entry.
+- **parse**: `parseSharing(null)`, and text that is not JSON or not an object, give `emptySharing()`. Otherwise it keeps only the `partners` entries whose `email`, `file` and `fileId` are all strings, and the `sharedWith` entries whose `email` and `file` are strings, dropping anything else in them; a missing or non-array list is empty. `ended` keeps only its string entries, and is left out when none are left.
+- **add-partner**: `addPartner` drops any partner with the same `email` (ignoring case) and `file`, then adds the new one at the end. `addSharee` does the same for `sharedWith`. Both also drop that address from `ended` (ignoring case), so sharing again clears the note. Neither changes the sharing it is given.
+- **remove**: `removePerson` drops both the partner and the sharee with that `email` (ignoring case) and `file`, and keeps every other entry, and `ended` as it was.
+- **end**: `endPerson(sharing, email, file)` is `removePerson`, with `email` added at the end of `ended` unless it is there already (ignoring case). `dismissEnded(sharing, email)` drops that address from `ended`, ignoring case, and keeps everything else. An `ended` that becomes empty is left out.
 - **invite-link**: `inviteLink('https://x.io/apps/test/', 'menu', 'F1', 'a@b.com')` is `'https://x.io/apps/test/#/menu/accept?file=F1&from=a%40b.com'`: the base, `#/`, the app, `/accept?file=` and the id, then `&from=` and the address, each through `encodeURIComponent`.
 - **invite-message**: `inviteMessage('a@b.com', 'Menu planner', link)` is `'a@b.com is sharing their Menu planner with you. Open this link on your phone or computer, press Accept, and choose the file Google shows you: '` followed by the link.
 - **clear-name**: `clearName('a@b.com', f)` for `planner.json`, `trip.json`, `menu.json` and `exercise.json` is `'a@b.com-planner.json'`, `'a@b.com-trip-planner.json'`, `'a@b.com-menu-planner.json'` and `'a@b.com-exercise-planner.json'`. Any other name, such as `menu.unreadable.json` or `sharing.json`, is returned unchanged, and so is every name when `email` is empty.
@@ -108,7 +116,7 @@ export function sharingApi(deps: SharingDeps): SharingApi
 - **drive-own**: `ownFileId(name)` GETs `DRIVE_FILES + '?q=' + encodeURIComponent("name='" + name + "' and 'me' in owners and trashed=false") + '&fields=files(id)'`, the same search as `driveStore`, and resolves to the first file's id, or null when there is none.
 - **drive-share**: `share(id, email, message)` POSTs to `DRIVE_FILES + '/' + id + '/permissions?sendNotificationEmail=true&emailMessage=' + encodeURIComponent(message)` with the header `Content-Type` `'application/json'` and the body `JSON.stringify({ type: 'user', role: 'reader', emailAddress: email })`. Role `reader` is Drive's Viewer: the other person cannot change the file.
 - **drive-unshare**: `unshare(id, email)` GETs `DRIVE_FILES + '/' + id + '/permissions?fields=permissions(id,emailAddress)'`, then sends a DELETE to `DRIVE_FILES + '/' + id + '/permissions/' + permission id` for each permission whose `emailAddress` matches `email` ignoring case. None matching is not an error.
-- **drive-read**: `readById(id)` GETs `DRIVE_FILES + '/' + id + '?alt=media'` and resolves to the text; a 403 or 404 resolves to null, because the owner stopped sharing or binned the file, and that must not stop the app.
+- **drive-read**: `readById(id)` GETs `DRIVE_FILES + '/' + id + '?alt=media'` and resolves to the text; a 404 resolves to null, because the owner stopped sharing or binned the file. A 403 rejects like any other failed reply: Drive also answers 403 for too many requests, so it does not show that sharing stopped.
 - **drive-owner**: `owner(id)` GETs `DRIVE_FILES + '/' + id + '?fields=owners(emailAddress)'` and resolves to the first owner's `emailAddress`.
 - **drive-rename**: `rename(from, to)` finds the own file called `from` as in **drive-own**; when there is none it resolves to false. Otherwise it sends a PATCH to `DRIVE_FILES + '/' + id` with the header `Content-Type` `'application/json'` and the body `JSON.stringify({ name: to })`, and resolves to true.
 - **clear-store**: `clearNameStore(store, drive, prefix)` has the same `kind` and `label` as `store`. The address comes from `drive.myEmail()`, asked once. `read(name)` reads `clearName(email, name)`; when that gives null and the clear name differs from `name`, it calls `drive.rename(prefix + name, prefix + clearName(email, name))` and, when that resolves to true, reads the clear name again; otherwise it resolves to null. `write(name, text)` writes to `clearName(email, name)`. `store` is the Drive store with the edition's prefix already added, so the names it is given have no prefix.
@@ -116,7 +124,9 @@ export function sharingApi(deps: SharingDeps): SharingApi
 - **api-share**: `share(email)` trims the address; when it has no `@` it rejects with `Error(NOT_AN_EMAIL)` and calls nothing. Otherwise it finds the own file with `ownFileId(prefix + clearName(myEmail(), file))`, and when there is none it rejects with `Error(NOTHING_TO_SHARE)`. It shares that file with the address and the message `inviteMessage(myEmail(), appName, inviteLink(base, app, id, myEmail()))`, then adds the sharee `{ email, file }` and resolves to the new sharing.
 - **api-accept**: `accept(fileId)` calls `pick(fileId, myEmail())`; when that gives false it rejects with `Error(NOT_PICKED)` and writes nothing. Otherwise it adds the partner `{ email: owner(fileId), file, fileId }`. Then, unless that owner is already in `sharedWith` for this file, it calls `saveOwn()`, shares the own file back with the owner, with the invite message and link as in **api-share**, and adds them as a sharee. It resolves to the new sharing.
 - **api-stop**: `stop(email)` takes Viewer access away from that person on the own file (found as in **api-share**), when there is one, with `unshare`, then removes the person with `removePerson` and resolves to the new sharing. Their copy is not touched.
-- **api-others**: `others()` loads the sharing, reads each partner whose `file` is this app's file with `readById`, in order, and resolves to the texts that were not null.
+- **api-others**: `others()` loads the sharing, reads each partner whose `file` is this app's file with `readById`, in order, and resolves to the texts that were not null. A read that rejects is skipped and counts for nothing.
+- **api-gone**: the api counts, per partner file id, the checks in a row whose read gave null; a read that gives text sets the count back to nothing. When the count reaches `GONE_AFTER` (#308 (Menu planner sharing: end the share on both sides when the other person stops)), that person stopped sharing, so the app ends it on this side too: it takes their Viewer access away from the own file (found as in **api-share**) with `unshare`, then writes `endPerson` of the sharing, and forgets the count. When that fails it keeps the count, so the next check tries again, and `others()` still resolves. The counts live only as long as the api.
+- **api-dismiss**: `dismiss(email)` writes `dismissEnded` of the sharing and resolves to it.
 
 ## Shape
 The whole file, exactly:
@@ -128,13 +138,16 @@ export const SHARING_FILE = 'sharing.json'
 export const DRIVE_ABOUT = 'https://www.googleapis.com/drive/v3/about'
 export const NOTHING_TO_SHARE = 'There is nothing to share yet. Add something first, then share it.'
 export const NOT_PICKED = 'The shared file was not chosen, so nothing has changed. Press Accept to try again.'
+/** How many checks in a row must find a partner's file gone before sharing with them is ended. */
+export const GONE_AFTER = 2
 export const NOT_AN_EMAIL = 'Type the other person\'s Google address, for example name@gmail.com.'
 
 /** Someone whose copy of an app's file this person picked, so their changes merge in. */
 export interface Partner { email: string; file: string; fileId: string }
 /** Someone this person shared an app's file with. */
 export interface Sharee { email: string; file: string }
-export interface Sharing { partners: Partner[]; sharedWith: Sharee[] }
+/** `ended`: the addresses that stopped sharing with this person, so the app ended sharing with them too; left out when there are none. */
+export interface Sharing { partners: Partner[]; sharedWith: Sharee[]; ended?: string[] }
 
 export function emptySharing(): Sharing {
   return { partners: [], sharedWith: [] }
@@ -167,7 +180,8 @@ export function parseSharing(text: string | null): Sharing {
   for (const s of listOf(value.sharedWith)) {
     if (typeof s.email === 'string' && typeof s.file === 'string') sharedWith.push({ email: s.email, file: s.file })
   }
-  return { partners, sharedWith }
+  const ended = Array.isArray(value.ended) ? value.ended.filter((e): e is string => typeof e === 'string') : []
+  return ended.length > 0 ? { partners, sharedWith, ended } : { partners, sharedWith }
 }
 
 function samePerson(a: { email: string; file: string }, email: string, file: string): boolean {
@@ -176,19 +190,37 @@ function samePerson(a: { email: string; file: string }, email: string, file: str
 
 export function addPartner(sharing: Sharing, partner: Partner): Sharing {
   const partners = sharing.partners.filter((p) => !samePerson(p, partner.email, partner.file))
-  return { partners: [...partners, partner], sharedWith: sharing.sharedWith }
+  return { partners: [...partners, partner], sharedWith: sharing.sharedWith, ...endedWithout(sharing, partner.email) }
 }
 
 export function addSharee(sharing: Sharing, sharee: Sharee): Sharing {
   const sharedWith = sharing.sharedWith.filter((s) => !samePerson(s, sharee.email, sharee.file))
-  return { partners: sharing.partners, sharedWith: [...sharedWith, sharee] }
+  return { partners: sharing.partners, sharedWith: [...sharedWith, sharee], ...endedWithout(sharing, sharee.email) }
+}
+
+/** `ended` without `email` (none dropped when `email` is ''), as a spread: empty means no `ended` at all. */
+function endedWithout(sharing: Sharing, email: string): Pick<Sharing, 'ended'> {
+  const ended = (sharing.ended ?? []).filter((e) => e.toLowerCase() !== email.toLowerCase())
+  return ended.length > 0 ? { ended } : {}
 }
 
 export function removePerson(sharing: Sharing, email: string, file: string): Sharing {
   return {
     partners: sharing.partners.filter((p) => !samePerson(p, email, file)),
     sharedWith: sharing.sharedWith.filter((s) => !samePerson(s, email, file)),
+    ...endedWithout(sharing, ''),
   }
+}
+
+export function endPerson(sharing: Sharing, email: string, file: string): Sharing {
+  const removed = removePerson(sharing, email, file)
+  const ended = sharing.ended ?? []
+  const known = ended.some((e) => e.toLowerCase() === email.toLowerCase())
+  return { partners: removed.partners, sharedWith: removed.sharedWith, ended: known ? ended : [...ended, email] }
+}
+
+export function dismissEnded(sharing: Sharing, email: string): Sharing {
+  return { partners: sharing.partners, sharedWith: sharing.sharedWith, ...endedWithout(sharing, email) }
 }
 
 export function inviteLink(base: string, app: string, fileId: string, from: string): string {
@@ -262,7 +294,7 @@ export function sharingDrive(fetchFn: FetchLike, getToken: () => Promise<string>
     },
     async readById(fileId) {
       const res = await send(DRIVE_FILES + '/' + fileId + '?alt=media')
-      if (res.status === 403 || res.status === 404) return null
+      if (res.status === 404) return null
       if (!res.ok) throw new Error('Google Drive error ' + res.status)
       return res.text()
     },
@@ -324,6 +356,8 @@ export interface SharingApi {
   share(email: string): Promise<Sharing>
   accept(fileId: string): Promise<Sharing>
   stop(email: string): Promise<Sharing>
+  /** Forgets the note that this person stopped sharing. */
+  dismiss(email: string): Promise<Sharing>
   /** The text of each picked partner's copy of this app's file that can still be read. */
   others(): Promise<string[]>
 }
@@ -339,6 +373,13 @@ export function sharingApi(deps: SharingDeps): SharingApi {
     return next
   }
   const ownId = (me: string) => drive.ownFileId(deps.prefix + clearName(me, file))
+  /** Checks in a row that found each partner's file gone, by file id. */
+  const misses = new Map<string, number>()
+  async function endWith(email: string): Promise<void> {
+    const id = await ownId(await drive.myEmail())
+    if (id !== null) await drive.unshare(id, email)
+    await change((s) => endPerson(s, email, file))
+  }
   async function shareOwn(email: string, me: string): Promise<boolean> {
     const id = await ownId(me)
     if (id === null) return false
@@ -375,12 +416,33 @@ export function sharingApi(deps: SharingDeps): SharingApi {
       if (id !== null) await drive.unshare(id, email)
       return change((s) => removePerson(s, email, file))
     },
+    dismiss(email) {
+      return change((s) => dismissEnded(s, email))
+    },
     async others() {
       const texts: string[] = []
       for (const p of (await load()).partners) {
         if (p.file !== file) continue
-        const text = await drive.readById(p.fileId)
-        if (text !== null) texts.push(text)
+        let text: string | null
+        try {
+          text = await drive.readById(p.fileId)
+        } catch {
+          continue
+        }
+        if (text !== null) {
+          misses.delete(p.fileId)
+          texts.push(text)
+          continue
+        }
+        const missed = (misses.get(p.fileId) ?? 0) + 1
+        misses.set(p.fileId, missed)
+        if (missed < GONE_AFTER) continue
+        try {
+          await endWith(p.email)
+          misses.delete(p.fileId)
+        } catch {
+          // Kept counted, so the next check tries again.
+        }
       }
       return texts
     },

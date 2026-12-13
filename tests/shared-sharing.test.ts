@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { DRIVE_FILES, type FetchLike, type FetchReply } from '../src/shared/driveStore.ts'
 import { browserStore, type TextStore } from '../src/shared/storage.ts'
 import {
-  DRIVE_ABOUT, NOT_AN_EMAIL, NOT_PICKED, NOTHING_TO_SHARE, SHARING_FILE,
+  DRIVE_ABOUT, GONE_AFTER, NOT_AN_EMAIL, NOT_PICKED, NOTHING_TO_SHARE, SHARING_FILE,
   addPartner, addSharee, clearName, clearNameStore, emptySharing, inviteLink, inviteMessage, parseSharing,
-  removePerson, sharingApi, sharingDrive, type SharingDrive,
+  dismissEnded, endPerson, removePerson, sharingApi, sharingDrive, type SharingDrive,
 } from '../src/shared/sharing.ts'
 
 // Made-up people and file ids; no real Google calls.
@@ -84,6 +84,27 @@ describe('sharing records', () => {
     })
   })
 
+  it('parse: keeps the string entries of ended, and leaves ended out when none are left', () => {
+    expect(parseSharing(JSON.stringify({ partners: [], sharedWith: [], ended: [THEM, 3] }))).toEqual({ partners: [], sharedWith: [], ended: [THEM] })
+    expect(Object.keys(parseSharing(JSON.stringify({ partners: [], sharedWith: [], ended: [3] })))).toEqual(['partners', 'sharedWith'])
+  })
+
+  it('end: forgets the person, notes they stopped once, and sharing again or OK clears the note', () => {
+    const both = {
+      partners: [{ email: THEM, file: 'menu.json', fileId: 'F1' }],
+      sharedWith: [{ email: THEM, file: 'menu.json' }],
+    }
+    const ended = endPerson(both, THEM, 'menu.json')
+    expect(ended).toEqual({ partners: [], sharedWith: [], ended: [THEM] })
+    expect(endPerson(ended, 'THEM@example.com', 'menu.json').ended).toEqual([THEM])
+    expect(both).toEqual({ partners: [{ email: THEM, file: 'menu.json', fileId: 'F1' }], sharedWith: [{ email: THEM, file: 'menu.json' }] })
+    expect(removePerson({ ...ended, sharedWith: [{ email: 'b@example.com', file: 'menu.json' }] }, 'b@example.com', 'menu.json').ended).toEqual([THEM])
+    expect(Object.keys(addSharee(ended, { email: 'Them@example.com', file: 'menu.json' }))).toEqual(['partners', 'sharedWith'])
+    expect(Object.keys(addPartner(ended, { email: THEM, file: 'menu.json', fileId: 'F2' }))).toEqual(['partners', 'sharedWith'])
+    expect(addSharee(ended, { email: 'b@example.com', file: 'menu.json' }).ended).toEqual([THEM])
+    expect(dismissEnded(ended, 'THEM@example.com')).toEqual({ partners: [], sharedWith: [] })
+  })
+
   it('invite-link', () => {
     expect(inviteLink('https://x.io/apps/test/', 'menu', 'F1', 'a@b.com')).toBe('https://x.io/apps/test/#/menu/accept?file=F1&from=a%40b.com')
   })
@@ -148,12 +169,12 @@ describe('sharing drive calls', () => {
     const ok = fakeFetch(() => reply(200, '{"a":1}'))
     expect(await sharingDrive(ok.fetchFn, token).readById('F1')).toBe('{"a":1}')
     expect(ok.calls[0].url).toBe(DRIVE_FILES + '/F1?alt=media')
-    for (const status of [403, 404]) {
-      const gone = fakeFetch(() => reply(status, {}))
-      expect(await sharingDrive(gone.fetchFn, token).readById('F1')).toBeNull()
+    const gone = fakeFetch(() => reply(404, {}))
+    expect(await sharingDrive(gone.fetchFn, token).readById('F1')).toBeNull()
+    for (const status of [403, 500]) {
+      const broken = fakeFetch(() => reply(status, {}))
+      await expect(sharingDrive(broken.fetchFn, token).readById('F1')).rejects.toThrow('Google Drive error ' + status)
     }
-    const broken = fakeFetch(() => reply(500, {}))
-    await expect(sharingDrive(broken.fetchFn, token).readById('F1')).rejects.toThrow('Google Drive error 500')
   })
 
   it('drive-owner', async () => {
@@ -328,5 +349,72 @@ describe('sharing an app', () => {
     }))
     const d = fakeDrive({}, { A: 'TEXT A', T: 'TRIP', B: 'TEXT B' })
     expect(await deps(d.drive, s.store).api.others()).toEqual(['TEXT A', 'TEXT B'])
+  })
+
+  const PAIRED = { partners: [{ email: THEM, file: 'menu.json', fileId: 'THEIRS' }], sharedWith: [{ email: THEM, file: 'menu.json' }] }
+  /** A Drive whose reads of THEIRS answer from `answers` in turn: text, 'gone' (null) or 'fail' (rejects). */
+  function readsInTurn(answers: string[]) {
+    const d = fakeDrive({ [OWN]: 'MINE' })
+    d.drive.readById = () => {
+      const next = answers.shift() ?? 'gone'
+      if (next === 'fail') return Promise.reject(new Error('Google Drive error 403'))
+      return Promise.resolve(next === 'gone' ? null : next)
+    }
+    return d
+  }
+
+  it('api-gone: after GONE_AFTER checks in a row find their file gone, ends sharing on this side too', async () => {
+    expect(GONE_AFTER).toBe(2)
+    const s = mem()
+    s.m.set(SHARING_FILE, JSON.stringify(PAIRED))
+    const d = readsInTurn(['gone', 'gone'])
+    const { api } = deps(d.drive, s.store)
+    expect(await api.others()).toEqual([])
+    expect(d.done).toEqual([])
+    expect(JSON.parse(s.m.get(SHARING_FILE) ?? '')).toEqual(PAIRED)
+    expect(await api.others()).toEqual([])
+    expect(d.done).toEqual([`unshare MINE ${THEM}`])
+    expect(JSON.parse(s.m.get(SHARING_FILE) ?? '')).toEqual({ partners: [], sharedWith: [], ended: [THEM] })
+  })
+
+  it('api-gone: a read that works sets the count back, and a failed read counts for nothing', async () => {
+    const s = mem()
+    s.m.set(SHARING_FILE, JSON.stringify(PAIRED))
+    const d = readsInTurn(['gone', 'TEXT', 'gone', 'fail', 'fail', 'gone'])
+    const { api } = deps(d.drive, s.store)
+    expect(await api.others()).toEqual([])
+    expect(await api.others()).toEqual(['TEXT'])
+    expect(await api.others()).toEqual([])
+    expect(await api.others()).toEqual([])
+    expect(await api.others()).toEqual([])
+    expect(d.done).toEqual([])
+    await api.others()
+    expect(d.done).toEqual([`unshare MINE ${THEM}`])
+  })
+
+  it('api-gone: when ending fails, others still resolves and the next check tries again', async () => {
+    const s = mem()
+    s.m.set(SHARING_FILE, JSON.stringify(PAIRED))
+    const d = readsInTurn(['gone', 'gone', 'gone'])
+    let failNext = true
+    const unshare = d.drive.unshare
+    d.drive.unshare = (id, email) => {
+      if (failNext) { failNext = false; return Promise.reject(new Error('Google Drive error 500')) }
+      return unshare(id, email)
+    }
+    const { api } = deps(d.drive, s.store)
+    await api.others()
+    expect(await api.others()).toEqual([])
+    expect(JSON.parse(s.m.get(SHARING_FILE) ?? '')).toEqual(PAIRED)
+    await api.others()
+    expect(d.done).toEqual([`unshare MINE ${THEM}`])
+    expect(JSON.parse(s.m.get(SHARING_FILE) ?? '').ended).toEqual([THEM])
+  })
+
+  it('api-dismiss: forgets the note', async () => {
+    const s = mem()
+    s.m.set(SHARING_FILE, JSON.stringify({ partners: [], sharedWith: [], ended: [THEM] }))
+    expect(await deps(fakeDrive({}).drive, s.store).api.dismiss(THEM)).toEqual(emptySharing())
+    expect(JSON.parse(s.m.get(SHARING_FILE) ?? '')).toEqual(emptySharing())
   })
 })

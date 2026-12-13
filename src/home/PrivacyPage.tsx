@@ -11,30 +11,35 @@ export function PrivacyPage(): JSX.Element {
           <h1 id="view-title">Privacy</h1>
           <a href="#/">Back to all apps</a>
         </section>
+        
         <section>
           <h2>What we collect</h2>
           <p>We collect nothing. There are no accounts, no tracking, and no advertising.</p>
         </section>
+        
         <section>
           <h2>Where your data is</h2>
           <p>Your data lives in your browser, in a folder you choose, or in your own Google Drive. We cannot see it.</p>
         </section>
+        
         <section>
           <h2>Google</h2>
           <p>If you use Google Drive, your data and your Gemini key are kept in your own Drive. The key is in a hidden settings file there.</p>
           <p>If you add a Gemini key, an app sends a request to Google only when you press one of its Gemini buttons. Planner sends the task's name and notes. Trip planner sends the email you paste. Menu planner sends what you write or ask it to read, the names of your meals, shops and this week's food, and today's date. Exercise planner sends what you write, the names of your exercises and exercise types with what each counts, and the plan you ask it to change.</p>
           <p>Speaking best-before dates in Menu planner uses your browser's own speech recognition. Chrome sends the sound to Google to turn it into words. Google's own privacy terms apply to all of this.</p>
-          <p>If you share Menu planner with someone, Google Drive shares your meals file with them as Viewer, so they can read it but never change it, and Google emails them a link. Accepting opens Google's file picker, which lets their copy of the app read that one file. Accepting also shares their meals file back with you as Viewer, and Google emails you. "Stop sharing" in Settings takes their access away.</p>
+          <p>If you share Menu planner with someone, Google Drive shares your meals file with them as Viewer, so they can read it but never change it, and Google emails them a link. Accepting opens Google's file picker, which lets their copy of the app read that one file. Accepting also shares their meals file back with you as Viewer, and Google emails you. "Stop sharing" in Settings takes their access away and stops the app reading their file. If they stop sharing, your app takes their access to your file away by itself.</p>
         </section>
+        
         <section>
           <h2>Claude</h2>
           <p>If you ask Claude to use the apps, Anthropic's terms apply to what Claude reads.</p>
         </section>
+        
         <section>
           <h2>Removing your data</h2>
           <p>Clear this site's data in your browser settings. This removes everything kept in the browser, including your Gemini key there.</p>
           <p>Delete the apps' files from your folder or Google Drive: planner.json, trip.json, menu.json and exercise.json, and any file whose name ends in .unreadable.json. In Google Drive they are named with your address, such as you@gmail.com-menu-planner.json, beside sharing.json, which lists who you share with; the test version's files start with "test-".</p>
-          <p>To remove the Gemini key from your Drive, press "Remove key" in Settings while you use Google Drive. To remove the hidden settings file itself, open Google Drive's settings, choose Manage apps, then beside this app choose Options and Delete hidden app data.</p>
+          <p>To remove the Gemini key from your Drive, press "Remove key" in Settings while you use Google Drive, on every device that has it: a device that still has the key puts it back in Drive the next time it opens the apps. To remove the hidden settings file itself, open Google Drive's settings, choose Manage apps, then beside this app choose Options and Delete hidden app data.</p>
         </section>
       </main>
     </>
