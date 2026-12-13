@@ -57,7 +57,7 @@ const GUIDE = [
     paragraphs: [
       "Open \"Import and export\" and press \"Download backup\" now and then. To bring your plans back, or to move them to another phone, choose the file under \"Restore a backup\" and press \"Restore backup\".",
       "To have the same plans on your phone and your computer, choose \"Use Google Drive\" in Settings on each and sign in with the same Google account. That choice is for all the apps. If you keep them in a folder on a computer instead, choose the folder again in Settings each time you open Exercise planner, because it is forgotten when the page reloads.",
-      "The foot of every page shows the app's version and when it was last updated. Press \"What changed\" there to see what is new."
+      "The foot of every page shows the app's version and when it was last updated. Press \"What changed\" there to see what is new, or \"Install\" for how to put the app on your phone or computer. When a new version is ready, a notice at the top says so: press Reload to start using it."
     ]
   }
 ]
@@ -73,8 +73,8 @@ export function ExerciseGuideView(): JSX.Element {
       {GUIDE.map((section) => (
         <>
           <h2>{section.heading}</h2>
-          {section.paragraphs.map((paragraph, i) => (
-            <p key={i}>{paragraph}</p>
+          {section.paragraphs.map((paragraph, index) => (
+            <p key={index}>{paragraph}</p>
           ))}
         </>
       ))}
