@@ -109,7 +109,24 @@
         },
         "recipe": {
           "type": "string",
-          "description": "Optional method text. The app keeps it as written but does not show it yet."
+          "description": "How to make it, in plain words; lines separated by \\n. May be left out."
+        },
+        "serves": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many people it feeds. May be left out."
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "About how many minutes it takes to make. May be left out."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Short labels such as 'vegetarian' or 'quick'. May be left out."
         }
       },
       "required": [

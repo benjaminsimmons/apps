@@ -52,4 +52,14 @@ describe('the published import and export schemas', () => {
     const bad = { ...JSON.parse(exportMenu(menu)), version: 2, extra: true }
     expect(checkSchema(schema('menu'), bad)).toEqual(['version: is not 1', '(top): unknown field extra'])
   })
+  it('optional-fields-fit: the optional fields each person can show or hide fit the schemas', () => {
+    const withMeal = { ...menu, meals: [{ ...menu.meals[0], recipe: 'Cook the fish.', serves: 4, minutes: 30, tags: ['quick'] }] }
+    expect(checkSchema(schema('menu'), JSON.parse(exportMenu(withMeal)))).toEqual([])
+    const data = sampleData()
+    data.exercises[0] = { ...data.exercises[0], equipment: 'a chair', muscles: ['legs'], videoUrl: 'https://example.test/v', notes: 'Slow.' }
+    data.plans[0] = { ...data.plans[0], goal: 'stronger knees', start: '2027-01-04', prompt: 'Three sessions a week.' }
+    data.logs[0] = { ...data.logs[0], effort: 7, notes: 'Good.' }
+    expect(checkSchema(schema('exercise'), JSON.parse(exportExercise(data)))).toEqual([])
+    expect(checkSchema(schema('exercise'), { ...JSON.parse(exportExercise(data)), logs: [{ ...data.logs[0], effort: 11 }] })).toEqual(['logs[0].effort: above 10'])
+  })
 })

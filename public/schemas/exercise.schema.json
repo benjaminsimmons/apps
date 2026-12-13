@@ -143,6 +143,25 @@
         "howTo": {
           "type": "string",
           "description": "How to do it, in plain words; lines separated by \\n. '' when not written."
+        },
+        "equipment": {
+          "type": "string",
+          "description": "What it needs, such as 'dumbbells' or 'a chair'. May be left out."
+        },
+        "muscles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Muscles worked, in the order written. May be left out."
+        },
+        "videoUrl": {
+          "type": "string",
+          "description": "A link to a video showing how to do it. May be left out."
+        },
+        "notes": {
+          "type": "string",
+          "description": "The person's own notes. May be left out."
         }
       },
       "required": [
@@ -223,6 +242,18 @@
           "items": {
             "$ref": "#/$defs/PlanItem"
           }
+        },
+        "goal": {
+          "type": "string",
+          "description": "What the plan is for. May be left out."
+        },
+        "start": {
+          "$ref": "#/$defs/DateString",
+          "description": "The day the plan starts. May be left out."
+        },
+        "prompt": {
+          "type": "string",
+          "description": "The prompt that built the plan, so it can be edited and run again. Left out when made by hand."
         }
       },
       "required": [
@@ -263,6 +294,16 @@
           },
           "minItems": 1,
           "description": "One entry per set done, in order; at least one."
+        },
+        "effort": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "description": "How hard it felt, 1 (very easy) to 10 (as hard as possible). May be left out."
+        },
+        "notes": {
+          "type": "string",
+          "description": "The person's own notes on the session. May be left out."
         }
       },
       "required": [

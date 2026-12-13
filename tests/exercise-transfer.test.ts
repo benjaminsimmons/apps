@@ -80,4 +80,26 @@ describe('exercise transfer', () => {
     expect(r.types).toEqual(mine.types)
     expect(r.plans).toEqual(mine.plans)
   })
+  it('optional-fields', () => {
+    const data = sampleData()
+    data.exercises[0] = { ...data.exercises[0], equipment: 'a chair', muscles: ['legs', 'bottom'], videoUrl: 'https://example.test/squat', notes: 'Slow down.' }
+    data.plans[0] = { ...data.plans[0], goal: 'stronger knees', start: '2027-01-04', prompt: 'Three short sessions a week.' }
+    data.logs[0] = { ...data.logs[0], effort: 7, notes: 'Felt good.' }
+    expect(parseJson(exportJson(data))).toEqual(data)
+    const withExercise = (extra: Record<string, unknown>) => { const g = good(); (g.exercises as Record<string, unknown>[])[0] = { ...(g.exercises as Record<string, unknown>[])[0], ...extra }; return g }
+    const withPlan = (extra: Record<string, unknown>) => { const g = good(); (g.plans as Record<string, unknown>[])[0] = { ...(g.plans as Record<string, unknown>[])[0], ...extra }; return g }
+    const withLog = (extra: Record<string, unknown>) => { const g = good(); (g.logs as Record<string, unknown>[])[0] = { ...(g.logs as Record<string, unknown>[])[0], ...extra }; return g }
+    bad(withExercise({ equipment: 3 }))
+    bad(withExercise({ muscles: 'legs' }))
+    bad(withExercise({ muscles: [1] }))
+    bad(withExercise({ videoUrl: false }))
+    bad(withExercise({ notes: null }))
+    bad(withPlan({ goal: 1 }))
+    bad(withPlan({ start: 20270104 }))
+    bad(withPlan({ prompt: [] }))
+    bad(withLog({ effort: 0 }))
+    bad(withLog({ effort: 11 }))
+    bad(withLog({ effort: 6.5 }))
+    bad(withLog({ notes: 2 }))
+  })
 })

@@ -76,4 +76,16 @@ describe('menu transfer', () => {
     expect(r.meals.map((m) => m.name)).toEqual(['Spag bol', 'Chicken stir-fry', 'Chicken salad', 'Fish and chips', 'Homemade pizza', 'Tacos'])
     expect(r.weeks).toEqual([sampleWeek({ mealIds: ['new'], updatedAt: NOW.toISOString() })])
   })
+  it('optional-fields', () => {
+    const data = sampleData()
+    data.meals[0] = { ...data.meals[0], recipe: 'Brown the mince.\nAdd the sauce.', serves: 4, minutes: 40, tags: ['family', 'quick'] }
+    expect(parseJson(exportJson(data))).toEqual(data)
+    const withMeal = (extra: Record<string, unknown>) => { const g = good(); (g.meals as Record<string, unknown>[])[0] = { ...(g.meals as Record<string, unknown>[])[0], ...extra }; return g }
+    bad(withMeal({ recipe: 5 }))
+    bad(withMeal({ serves: 0 }))
+    bad(withMeal({ serves: 2.5 }))
+    bad(withMeal({ minutes: '40' }))
+    bad(withMeal({ tags: 'quick' }))
+    bad(withMeal({ tags: [1] }))
+  })
 })

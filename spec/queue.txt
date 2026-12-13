@@ -200,3 +200,7 @@ menu-MenuTransferView.md
 exercise-ExerciseTransferView.md
 trip-TripTransferView.md
 planner-TransferView.md
+exercise-types.md
+menu-types.md
+exercise-transfer.md
+menu-transfer.md
