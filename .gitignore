@@ -12,3 +12,4 @@ spec/queue-status.txt
 spec/failures/
 spec/QUEUE_CLOSED
 lighthouse-report*
+scripts/drive-scope-test/picker-key.js
