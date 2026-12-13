@@ -1,0 +1,332 @@
+import { describe, expect, it } from 'vitest'
+import { DRIVE_FILES, type FetchLike, type FetchReply } from '../src/shared/driveStore.ts'
+import { browserStore, type TextStore } from '../src/shared/storage.ts'
+import {
+  DRIVE_ABOUT, NOT_AN_EMAIL, NOT_PICKED, NOTHING_TO_SHARE, SHARING_FILE,
+  addPartner, addSharee, clearName, clearNameStore, emptySharing, inviteLink, inviteMessage, parseSharing,
+  removePerson, sharingApi, sharingDrive, type SharingDrive,
+} from '../src/shared/sharing.ts'
+
+// Made-up people and file ids; no real Google calls.
+const ME = 'me@example.com'
+const THEM = 'them@example.com'
+
+function reply(status: number, body: unknown): FetchReply {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: () => Promise.resolve(body),
+    text: () => Promise.resolve(typeof body === 'string' ? body : JSON.stringify(body)),
+  }
+}
+
+interface Call { url: string; method: string; headers: Record<string, string>; body?: string }
+
+function fakeFetch(answer: (call: Call) => FetchReply): { calls: Call[]; fetchFn: FetchLike } {
+  const calls: Call[] = []
+  const fetchFn: FetchLike = (url, init) => {
+    const call = { url, method: init?.method ?? 'GET', headers: init?.headers ?? {}, body: init?.body }
+    calls.push(call)
+    return Promise.resolve(answer(call))
+  }
+  return { calls, fetchFn }
+}
+
+function mem(): { m: Map<string, string>; store: TextStore } {
+  const m = new Map<string, string>()
+  return { m, store: browserStore({ getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }, '') }
+}
+
+describe('sharing records', () => {
+  it('empty', () => {
+    expect(emptySharing()).toEqual({ partners: [], sharedWith: [] })
+  })
+
+  it('parse: nothing readable gives empty sharing', () => {
+    expect(parseSharing(null)).toEqual(emptySharing())
+    expect(parseSharing('not json')).toEqual(emptySharing())
+    expect(parseSharing('[1,2]')).toEqual(emptySharing())
+    expect(parseSharing('{"partners":"x"}')).toEqual(emptySharing())
+  })
+
+  it('parse: keeps only well-formed entries and their known fields', () => {
+    const text = JSON.stringify({
+      partners: [{ email: THEM, file: 'menu.json', fileId: 'F1', extra: 1 }, { email: THEM, file: 'menu.json' }, 3],
+      sharedWith: [{ email: THEM, file: 'menu.json', x: true }, { email: 5, file: 'menu.json' }],
+    })
+    expect(parseSharing(text)).toEqual({
+      partners: [{ email: THEM, file: 'menu.json', fileId: 'F1' }],
+      sharedWith: [{ email: THEM, file: 'menu.json' }],
+    })
+  })
+
+  it('add-partner: replaces the same person and file, ignoring case, and does not change the original', () => {
+    const start = { partners: [{ email: 'Them@Example.com', file: 'menu.json', fileId: 'OLD' }, { email: THEM, file: 'trip.json', fileId: 'T' }], sharedWith: [] }
+    const next = addPartner(start, { email: THEM, file: 'menu.json', fileId: 'NEW' })
+    expect(next.partners).toEqual([{ email: THEM, file: 'trip.json', fileId: 'T' }, { email: THEM, file: 'menu.json', fileId: 'NEW' }])
+    expect(start.partners).toHaveLength(2)
+    expect(start.partners[0].fileId).toBe('OLD')
+  })
+
+  it('add-sharee: replaces the same person and file', () => {
+    const next = addSharee({ partners: [], sharedWith: [{ email: 'THEM@example.com', file: 'menu.json' }] }, { email: THEM, file: 'menu.json' })
+    expect(next.sharedWith).toEqual([{ email: THEM, file: 'menu.json' }])
+  })
+
+  it('remove: drops the partner and the sharee for that person and file only', () => {
+    const start = {
+      partners: [{ email: THEM, file: 'menu.json', fileId: 'F' }, { email: THEM, file: 'trip.json', fileId: 'T' }],
+      sharedWith: [{ email: 'Them@example.com', file: 'menu.json' }, { email: 'other@example.com', file: 'menu.json' }],
+    }
+    expect(removePerson(start, THEM, 'menu.json')).toEqual({
+      partners: [{ email: THEM, file: 'trip.json', fileId: 'T' }],
+      sharedWith: [{ email: 'other@example.com', file: 'menu.json' }],
+    })
+  })
+
+  it('invite-link', () => {
+    expect(inviteLink('https://x.io/apps/test/', 'menu', 'F1', 'a@b.com')).toBe('https://x.io/apps/test/#/menu/accept?file=F1&from=a%40b.com')
+  })
+
+  it('invite-message', () => {
+    expect(inviteMessage('a@b.com', 'Menu planner', 'LINK')).toBe('a@b.com is sharing their Menu planner with you. Open this link on your phone or computer, press Accept, and choose the file Google shows you: LINK')
+  })
+
+  it('clear-name', () => {
+    expect(clearName('a@b.com', 'planner.json')).toBe('a@b.com-planner.json')
+    expect(clearName('a@b.com', 'trip.json')).toBe('a@b.com-trip-planner.json')
+    expect(clearName('a@b.com', 'menu.json')).toBe('a@b.com-menu-planner.json')
+    expect(clearName('a@b.com', 'exercise.json')).toBe('a@b.com-exercise-planner.json')
+    expect(clearName('a@b.com', 'menu.unreadable.json')).toBe('menu.unreadable.json')
+    expect(clearName('a@b.com', 'sharing.json')).toBe('sharing.json')
+    expect(clearName('', 'menu.json')).toBe('menu.json')
+  })
+})
+
+describe('sharing drive calls', () => {
+  const token = () => Promise.resolve('TOKEN')
+
+  it('drive-auth and drive-me', async () => {
+    const f = fakeFetch(() => reply(200, { user: { emailAddress: ME } }))
+    expect(await sharingDrive(f.fetchFn, token).myEmail()).toBe(ME)
+    expect(f.calls[0].url).toBe(DRIVE_ABOUT + '?fields=user(emailAddress)')
+    expect(f.calls[0].headers.Authorization).toBe('Bearer TOKEN')
+  })
+
+  it('drive-auth: a failed reply rejects with the status', async () => {
+    const f = fakeFetch(() => reply(500, {}))
+    await expect(sharingDrive(f.fetchFn, token).myEmail()).rejects.toThrow('Google Drive error 500')
+  })
+
+  it('drive-own: searches the person\'s own files only', async () => {
+    const f = fakeFetch(() => reply(200, { files: [{ id: 'F1' }, { id: 'F2' }] }))
+    expect(await sharingDrive(f.fetchFn, token).ownFileId('menu.json')).toBe('F1')
+    expect(f.calls[0].url).toBe(DRIVE_FILES + '?q=' + encodeURIComponent("name='menu.json' and 'me' in owners and trashed=false") + '&fields=files(id)')
+    const none = fakeFetch(() => reply(200, { files: [] }))
+    expect(await sharingDrive(none.fetchFn, token).ownFileId('menu.json')).toBeNull()
+  })
+
+  it('drive-share: Viewer access, with Drive\'s email carrying the message', async () => {
+    const f = fakeFetch(() => reply(200, {}))
+    await sharingDrive(f.fetchFn, token).share('F1', THEM, 'Hello & welcome')
+    expect(f.calls[0].url).toBe(DRIVE_FILES + '/F1/permissions?sendNotificationEmail=true&emailMessage=' + encodeURIComponent('Hello & welcome'))
+    expect(f.calls[0].method).toBe('POST')
+    expect(f.calls[0].headers['Content-Type']).toBe('application/json')
+    expect(JSON.parse(f.calls[0].body ?? '')).toEqual({ type: 'user', role: 'reader', emailAddress: THEM })
+  })
+
+  it('drive-unshare: deletes only that person\'s permissions, ignoring case', async () => {
+    const f = fakeFetch((c) => c.method === 'GET'
+      ? reply(200, { permissions: [{ id: 'P0', emailAddress: ME }, { id: 'P1', emailAddress: 'Them@Example.com' }] })
+      : reply(204, ''))
+    await sharingDrive(f.fetchFn, token).unshare('F1', THEM)
+    expect(f.calls[0].url).toBe(DRIVE_FILES + '/F1/permissions?fields=permissions(id,emailAddress)')
+    expect(f.calls.slice(1).map((c) => c.method + ' ' + c.url)).toEqual(['DELETE ' + DRIVE_FILES + '/F1/permissions/P1'])
+  })
+
+  it('drive-read: text, or null when access has gone', async () => {
+    const ok = fakeFetch(() => reply(200, '{"a":1}'))
+    expect(await sharingDrive(ok.fetchFn, token).readById('F1')).toBe('{"a":1}')
+    expect(ok.calls[0].url).toBe(DRIVE_FILES + '/F1?alt=media')
+    for (const status of [403, 404]) {
+      const gone = fakeFetch(() => reply(status, {}))
+      expect(await sharingDrive(gone.fetchFn, token).readById('F1')).toBeNull()
+    }
+    const broken = fakeFetch(() => reply(500, {}))
+    await expect(sharingDrive(broken.fetchFn, token).readById('F1')).rejects.toThrow('Google Drive error 500')
+  })
+
+  it('drive-owner', async () => {
+    const f = fakeFetch(() => reply(200, { owners: [{ emailAddress: THEM }] }))
+    expect(await sharingDrive(f.fetchFn, token).owner('F1')).toBe(THEM)
+    expect(f.calls[0].url).toBe(DRIVE_FILES + '/F1?fields=owners(emailAddress)')
+  })
+
+  it('drive-rename: renames the own file, or says there was none', async () => {
+    const f = fakeFetch((c) => c.method === 'GET' ? reply(200, { files: [{ id: 'F1' }] }) : reply(200, {}))
+    expect(await sharingDrive(f.fetchFn, token).rename('menu.json', 'me@example.com-menu-planner.json')).toBe(true)
+    expect(f.calls[1].method).toBe('PATCH')
+    expect(f.calls[1].url).toBe(DRIVE_FILES + '/F1')
+    expect(JSON.parse(f.calls[1].body ?? '')).toEqual({ name: 'me@example.com-menu-planner.json' })
+    const none = fakeFetch(() => reply(200, { files: [] }))
+    expect(await sharingDrive(none.fetchFn, token).rename('menu.json', 'x')).toBe(false)
+    expect(none.calls).toHaveLength(1)
+  })
+})
+
+/** A fake of the Drive calls, recording what was done. */
+function fakeDrive(own: Record<string, string>, files: Record<string, string> = {}, owners: Record<string, string> = {}) {
+  const done: string[] = []
+  let emailAsked = 0
+  const drive: SharingDrive = {
+    myEmail: () => { emailAsked += 1; return Promise.resolve(ME) },
+    ownFileId: (name) => Promise.resolve(own[name] ?? null),
+    share: (id, email, message) => { done.push(`share ${id} ${email} ${message}`); return Promise.resolve() },
+    unshare: (id, email) => { done.push(`unshare ${id} ${email}`); return Promise.resolve() },
+    readById: (id) => Promise.resolve(files[id] ?? null),
+    owner: (id) => Promise.resolve(owners[id] ?? ''),
+    rename: (from, to) => {
+      done.push(`rename ${from} ${to}`)
+      return Promise.resolve(from in own)
+    },
+  }
+  return { drive, done, emailAsked: () => emailAsked }
+}
+
+describe('clear names in Drive', () => {
+  it('clear-store: reads and writes the clear name, asking the address once', async () => {
+    const s = mem()
+    const d = fakeDrive({})
+    const store = clearNameStore(s.store, d.drive, 'test-')
+    await store.write('menu.json', 'M')
+    expect(s.m.get('me@example.com-menu-planner.json')).toBe('M')
+    expect(await store.read('menu.json')).toBe('M')
+    expect(d.emailAsked()).toBe(1)
+    expect(d.done).toEqual([])
+  })
+
+  it('clear-store: renames a file saved under the old name, then reads it', async () => {
+    const s = mem()
+    const d = fakeDrive({ 'test-menu.json': 'OLD' })
+    // The rename happens in Drive; the fake store is filled as Drive would show it afterwards.
+    d.drive.rename = (from, to) => { d.done.push(`rename ${from} ${to}`); s.m.set('me@example.com-menu-planner.json', 'KEPT'); return Promise.resolve(true) }
+    const store = clearNameStore(s.store, d.drive, 'test-')
+    expect(await store.read('menu.json')).toBe('KEPT')
+    expect(d.done).toEqual(['rename test-menu.json test-me@example.com-menu-planner.json'])
+  })
+
+  it('clear-store: no file under either name reads as null', async () => {
+    const s = mem()
+    const d = fakeDrive({})
+    expect(await clearNameStore(s.store, d.drive, '').read('menu.json')).toBeNull()
+  })
+
+  it('clear-store: other names pass straight through, with no rename', async () => {
+    const s = mem()
+    s.m.set('sharing.json', 'S')
+    const d = fakeDrive({})
+    const store = clearNameStore(s.store, d.drive, '')
+    expect(await store.read('sharing.json')).toBe('S')
+    expect(await store.read('menu.unreadable.json')).toBeNull()
+    expect(d.done).toEqual([])
+    expect(store.kind).toBe(s.store.kind)
+    expect(store.label).toBe(s.store.label)
+  })
+})
+
+describe('sharing an app', () => {
+  const OWN = 'test-me@example.com-menu-planner.json'
+  function deps(d: SharingDrive, store: TextStore, picked = true) {
+    const log: string[] = []
+    return {
+      log,
+      api: sharingApi({
+        drive: d, store, file: 'menu.json', prefix: 'test-', app: 'menu', appName: 'Menu planner', base: 'https://x.io/apps/test/',
+        pick: (id, email) => { log.push(`pick ${id} ${email}`); return Promise.resolve(picked) },
+        saveOwn: () => { log.push('saveOwn'); return Promise.resolve() },
+      }),
+    }
+  }
+  const invite = (id: string) => inviteMessage(ME, 'Menu planner', inviteLink('https://x.io/apps/test/', 'menu', id, ME))
+
+  it('api-load: nothing saved yet is empty sharing', async () => {
+    const s = mem()
+    expect(await deps(fakeDrive({}).drive, s.store).api.load()).toEqual(emptySharing())
+  })
+
+  it('api-share: shares the own file by its clear name and records the person', async () => {
+    const s = mem()
+    const d = fakeDrive({ [OWN]: 'MINE' })
+    const next = await deps(d.drive, s.store).api.share('  them@example.com ')
+    expect(d.done).toEqual([`share MINE ${THEM} ${invite('MINE')}`])
+    expect(next.sharedWith).toEqual([{ email: THEM, file: 'menu.json' }])
+    expect(JSON.parse(s.m.get(SHARING_FILE) ?? '')).toEqual(next)
+  })
+
+  it('api-share: an address without @ is refused before anything is called', async () => {
+    const s = mem()
+    const d = fakeDrive({ [OWN]: 'MINE' })
+    await expect(deps(d.drive, s.store).api.share('them')).rejects.toThrow(NOT_AN_EMAIL)
+    expect(d.done).toEqual([])
+    expect(d.emailAsked()).toBe(0)
+  })
+
+  it('api-share: nothing saved yet cannot be shared', async () => {
+    const s = mem()
+    const d = fakeDrive({})
+    await expect(deps(d.drive, s.store).api.share(THEM)).rejects.toThrow(NOTHING_TO_SHARE)
+    expect(s.m.has(SHARING_FILE)).toBe(false)
+  })
+
+  it('api-accept: picks the file as this person, records the owner, and shares back once', async () => {
+    const s = mem()
+    const d = fakeDrive({ [OWN]: 'MINE' }, {}, { THEIRS: THEM })
+    const { api, log } = deps(d.drive, s.store)
+    const next = await api.accept('THEIRS')
+    expect(log).toEqual([`pick THEIRS ${ME}`, 'saveOwn'])
+    expect(d.done).toEqual([`share MINE ${THEM} ${invite('MINE')}`])
+    expect(next).toEqual({ partners: [{ email: THEM, file: 'menu.json', fileId: 'THEIRS' }], sharedWith: [{ email: THEM, file: 'menu.json' }] })
+  })
+
+  it('api-accept: when already shared with the owner, does not share again', async () => {
+    const s = mem()
+    s.m.set(SHARING_FILE, JSON.stringify({ partners: [], sharedWith: [{ email: THEM, file: 'menu.json' }] }))
+    const d = fakeDrive({ [OWN]: 'MINE' }, {}, { THEIRS: THEM })
+    const { api, log } = deps(d.drive, s.store)
+    const next = await api.accept('THEIRS')
+    expect(log).toEqual([`pick THEIRS ${ME}`])
+    expect(d.done).toEqual([])
+    expect(next.partners).toEqual([{ email: THEM, file: 'menu.json', fileId: 'THEIRS' }])
+  })
+
+  it('api-accept: not picked changes nothing', async () => {
+    const s = mem()
+    const d = fakeDrive({ [OWN]: 'MINE' }, {}, { THEIRS: THEM })
+    await expect(deps(d.drive, s.store, false).api.accept('THEIRS')).rejects.toThrow(NOT_PICKED)
+    expect(d.done).toEqual([])
+    expect(s.m.has(SHARING_FILE)).toBe(false)
+  })
+
+  it('api-stop: takes access away and forgets the person', async () => {
+    const s = mem()
+    s.m.set(SHARING_FILE, JSON.stringify({ partners: [{ email: THEM, file: 'menu.json', fileId: 'THEIRS' }], sharedWith: [{ email: THEM, file: 'menu.json' }] }))
+    const d = fakeDrive({ [OWN]: 'MINE' })
+    expect(await deps(d.drive, s.store).api.stop(THEM)).toEqual(emptySharing())
+    expect(d.done).toEqual([`unshare MINE ${THEM}`])
+  })
+
+  it('api-others: reads each picked copy of this app\'s file, skipping ones that are gone', async () => {
+    const s = mem()
+    s.m.set(SHARING_FILE, JSON.stringify({
+      partners: [
+        { email: THEM, file: 'menu.json', fileId: 'A' },
+        { email: THEM, file: 'trip.json', fileId: 'T' },
+        { email: 'gone@example.com', file: 'menu.json', fileId: 'GONE' },
+        { email: 'b@example.com', file: 'menu.json', fileId: 'B' },
+      ],
+      sharedWith: [],
+    }))
+    const d = fakeDrive({}, { A: 'TEXT A', T: 'TRIP', B: 'TEXT B' })
+    expect(await deps(d.drive, s.store).api.others()).toEqual(['TEXT A', 'TEXT B'])
+  })
+})

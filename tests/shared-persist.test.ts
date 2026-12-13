@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { browserStore, type TextStore } from '../src/shared/storage.ts'
-import { loadFile, saveFile, type DataFile } from '../src/shared/persist.ts'
+import { loadFile, mergeShared, saveFile, type DataFile } from '../src/shared/persist.ts'
 
 /** Made-up data for the tests: a list of fruit names. */
 interface Basket { fruit: string[] }
@@ -87,5 +87,19 @@ describe('shared persist', () => {
     await expect(saveFile(failing, BASKET, { fruit: ['plum'] }, true)).rejects.toThrow('The sample disk is full.')
     expect(s.m.has('basket.unreadable.json')).toBe(false)
     expect(s.m.get('basket.json')).toBe('{"fruit":["apple"]}')
+  })
+
+  it('merge-shared: merges each shared copy in, in order', () => {
+    const merged = mergeShared(BASKET, { fruit: ['apple'] }, ['{"fruit":["pear"]}', '{"fruit":["plum","apple"]}'])
+    expect(merged).toEqual({ fruit: ['apple', 'pear', 'plum'] })
+  })
+
+  it('merge-shared: skips a copy that cannot be read', () => {
+    expect(mergeShared(BASKET, { fruit: ['apple'] }, ['not json', '{"oops":1}', '{"fruit":["fig"]}'])).toEqual({ fruit: ['apple', 'fig'] })
+  })
+
+  it('merge-shared: with no copies, returns the data unchanged', () => {
+    const data = { fruit: ['apple'] }
+    expect(mergeShared(BASKET, data, [])).toBe(data)
   })
 })

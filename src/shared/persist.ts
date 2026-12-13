@@ -41,3 +41,18 @@ export async function saveFile<T>(store: TextStore, spec: DataFile<T>, data: T, 
   await store.write(spec.file, spec.serialise(merged))
   return merged
 }
+
+/** Merges the text of other people's shared copies of the file into `data`; a copy that cannot be read is skipped. */
+export function mergeShared<T>(spec: DataFile<T>, data: T, texts: string[]): T {
+  let merged = data
+  for (const text of texts) {
+    let theirs: T
+    try {
+      theirs = spec.parse(text)
+    } catch {
+      continue
+    }
+    merged = spec.merge(merged, theirs)
+  }
+  return merged
+}

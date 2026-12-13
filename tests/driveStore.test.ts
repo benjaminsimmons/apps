@@ -60,7 +60,7 @@ describe('driveStore', () => {
   it('drive-find', async () => {
     const d = fakeDrive({ 'a.json': 'x' })
     await driveStore(d.fetchFn, token).read('a.json')
-    expect(d.calls[0].url).toBe(DRIVE_FILES + '?q=' + encodeURIComponent("name='a.json' and trashed=false") + '&fields=files(id)')
+    expect(d.calls[0].url).toBe(DRIVE_FILES + '?q=' + encodeURIComponent("name='a.json' and 'me' in owners and trashed=false") + '&fields=files(id)')
     expect(d.calls[0].method).toBe('GET')
   })
   it('drive-read', async () => {

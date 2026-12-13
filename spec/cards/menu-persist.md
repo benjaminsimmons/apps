@@ -22,6 +22,8 @@ export const SAVE_BLOCKED = 'Your saved meals could not be read, so Menu planner
 
 export function loadData(store: TextStore): Promise<MenuData>
 export function saveData(store: TextStore, data: MenuData, replaceUnreadable = false): Promise<MenuData>
+/** Merges other people's shared copies of the menu file into `data`, skipping any that cannot be read. */
+export function mergeOthers(data: MenuData, texts: string[]): MenuData
 ```
 
 ## Rules
@@ -32,11 +34,13 @@ export function saveData(store: TextStore, data: MenuData, replaceUnreadable = f
 - **save-unreadable**: when the file cannot be read as a backup and `replaceUnreadable` is false, `saveData` rejects with `new MenuError(SAVE_BLOCKED)` and writes nothing.
 - **save-replace**: when the file cannot be read as a backup and `replaceUnreadable` is true, `saveData` first writes the unreadable text, unchanged, to `UNREADABLE_FILE` (so nothing is lost), then writes `exportJson(data)` to `DATA_FILE` and resolves to `data`.
 
+- **merge-others**: `mergeOthers(data, texts)` is `mergeShared(MENU_FILE, data, texts)` from `src/shared/persist.ts`: each text read with `parseJson` and merged in with `mergeData`, skipping any that cannot be read (#282 (Apps: share an app with another person through Google Drive, merged automatically)).
+
 ## Shape
 The whole file, exactly:
 ```ts
 import type { TextStore } from '../shared/storage.ts'
-import { loadFile, saveFile, type DataFile } from '../shared/persist.ts'
+import { loadFile, mergeShared, saveFile, type DataFile } from '../shared/persist.ts'
 import { emptyMenu, MenuError, type MenuData } from './types.ts'
 import { exportJson, mergeData, parseJson } from './transfer.ts'
 
@@ -61,6 +65,11 @@ export function loadData(store: TextStore): Promise<MenuData> {
 
 export function saveData(store: TextStore, data: MenuData, replaceUnreadable = false): Promise<MenuData> {
   return saveFile(store, MENU_FILE, data, replaceUnreadable)
+}
+
+/** Merges other people's shared copies of the menu file into `data`, skipping any that cannot be read. */
+export function mergeOthers(data: MenuData, texts: string[]): MenuData {
+  return mergeShared(MENU_FILE, data, texts)
 }
 ```
 `MENU_FILE` is not exported.

@@ -269,6 +269,45 @@ describe('MenuApp', () => {
     expect(go).not.toHaveBeenCalled()
     click.mockRestore()
   })
+  it('sharing: without Drive, Settings says sharing needs Drive', async () => {
+    render(<MenuApp {...props('#/menu/settings')} />)
+    await loaded()
+    expect(screen.getByRole('heading', { level: 2, name: 'Share with someone' })).toBeTruthy()
+    expect(screen.getByText('Sharing works through Google Drive. Choose Google Drive above, then come back here.')).toBeTruthy()
+  })
+
+  it('sharing: merges the other person\'s meals in and offers Sync now', async () => {
+    // Made-up copy of another person's file; no real Google calls.
+    const theirs = exportJson({ ...emptyMenu(), meals: [sampleMeal('x1', 'Their curry', [])] })
+    const sharing = {
+      load: vi.fn(() => Promise.resolve({ partners: [{ email: 'them@example.com', file: 'menu.json', fileId: 'F' }], sharedWith: [] })),
+      share: vi.fn(), accept: vi.fn(), stop: vi.fn(),
+      others: vi.fn(() => Promise.resolve([theirs])),
+    }
+    render(<MenuApp {...props('#/menu/settings', { sharing })} />)
+    await loaded()
+    expect(await screen.findByRole('button', { name: 'Sync now' })).toBeTruthy()
+    await waitFor(() => expect(screen.getByText(/^Last synced at /)).toBeTruthy())
+    expect(sharing.others).toHaveBeenCalled()
+  })
+
+  it('accept-page: the invite link opens Accept, which goes to Settings afterwards', async () => {
+    const go = vi.fn()
+    const sharing = {
+      load: vi.fn(() => Promise.resolve({ partners: [], sharedWith: [] })),
+      share: vi.fn(), stop: vi.fn(),
+      accept: vi.fn(() => Promise.resolve({ partners: [], sharedWith: [] })),
+      others: vi.fn(() => Promise.resolve([])),
+    }
+    render(<MenuApp {...props('#/menu/accept?file=F1&from=them%40example.com', { sharing, go })} />)
+    await loaded()
+    expect(h1()).toBe('Accept a shared Menu planner')
+    expect(screen.getByText(/^them@example.com is sharing their Menu planner with you/)).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Accept' }))
+    expect(sharing.accept).toHaveBeenCalledWith('F1')
+    await waitFor(() => expect(go).toHaveBeenCalledWith('#/menu/settings'))
+  })
+
   it('settings-page', async () => {
     const onGeminiKey = vi.fn()
     render(<MenuApp {...props('#/menu/settings', { onGeminiKey })} />)

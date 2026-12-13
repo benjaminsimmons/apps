@@ -1,11 +1,38 @@
-import type { MenuData } from './types.ts'
-import { MenuError } from './types.ts'
+import { AISLES, MenuError, RECIPE_LEVELS, type Meal, type MenuData, type Prefs, type Week } from './types.ts'
 import { mergeRecords } from '../shared/records.ts'
 
 export const BAD_BACKUP = 'This file is not a Menu planner backup.'
 
 export function exportJson(data: MenuData): string {
   return JSON.stringify(data, null, 2)
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isStrings(value: unknown): boolean {
+  return Array.isArray(value) && value.every((v) => typeof v === 'string')
+}
+
+function isRecord(r: Record<string, unknown>): boolean {
+  return typeof r.id === 'string' && typeof r.updatedAt === 'string' && (r.deleted === undefined || typeof r.deleted === 'boolean')
+}
+
+function isMeal(value: unknown): boolean {
+  if (!isObject(value) || !isRecord(value) || typeof value.name !== 'string' || !Array.isArray(value.ingredients)) return false
+  return value.ingredients.every((i: unknown) => isObject(i) && typeof i.id === 'string' && typeof i.name === 'string'
+    && typeof i.amount === 'string' && typeof i.shop === 'string' && AISLES.some((a) => a === i.aisle))
+}
+
+function isWeek(value: unknown): boolean {
+  if (!isObject(value) || !isRecord(value) || typeof value.start !== 'string' || !isStrings(value.mealIds)) return false
+  const bestBefore = value.bestBefore
+  return isObject(bestBefore) && Object.values(bestBefore).every((d) => typeof d === 'string') && typeof value.byHand === 'boolean'
+}
+
+function isPrefs(value: unknown): boolean {
+  return isObject(value) && isRecord(value) && isStrings(value.avoid) && isStrings(value.allergies) && RECIPE_LEVELS.some((l) => l === value.level)
 }
 
 export function parseJson(text: string): MenuData {
@@ -15,153 +42,18 @@ export function parseJson(text: string): MenuData {
   } catch {
     throw new MenuError(BAD_BACKUP)
   }
-  
-  if (typeof parsed !== 'object' || parsed === null) {
-    throw new MenuError(BAD_BACKUP)
+  if (!isObject(parsed) || parsed.version !== 1 || !Array.isArray(parsed.meals) || !Array.isArray(parsed.weeks)) throw new MenuError(BAD_BACKUP)
+  if (!parsed.meals.every(isMeal) || !parsed.weeks.every(isWeek)) throw new MenuError(BAD_BACKUP)
+  const data: MenuData = { version: 1, meals: parsed.meals as Meal[], weeks: parsed.weeks as Week[] }
+  if (parsed.prefs !== undefined) {
+    if (!Array.isArray(parsed.prefs) || !parsed.prefs.every(isPrefs)) throw new MenuError(BAD_BACKUP)
+    data.prefs = parsed.prefs as Prefs[]
   }
-  
-  const obj = parsed as Record<string, unknown>
-  
-  if (obj.version !== 1) {
-    throw new MenuError(BAD_BACKUP)
-  }
-  
-  if (!Array.isArray(obj.meals)) {
-    throw new MenuError(BAD_BACKUP)
-  }
-  
-  if (!Array.isArray(obj.weeks)) {
-    throw new MenuError(BAD_BACKUP)
-  }
-  
-  // Validate meals
-  for (const meal of obj.meals) {
-    if (typeof meal !== 'object' || meal === null) {
-      throw new MenuError(BAD_BACKUP)
-    }
-    
-    const m = meal as Record<string, unknown>
-    
-    if (typeof m.id !== 'string') {
-      throw new MenuError(BAD_BACKUP)
-    }
-    
-    if (typeof m.name !== 'string') {
-      throw new MenuError(BAD_BACKUP)
-    }
-    
-    if (typeof m.updatedAt !== 'string') {
-      throw new MenuError(BAD_BACKUP)
-    }
-    
-    if (m.deleted !== undefined && typeof m.deleted !== 'boolean') {
-      throw new MenuError(BAD_BACKUP)
-    }
-    
-    if (!Array.isArray(m.ingredients)) {
-      throw new MenuError(BAD_BACKUP)
-    }
-    
-    for (const ingredient of m.ingredients) {
-      if (typeof ingredient !== 'object' || ingredient === null) {
-        throw new MenuError(BAD_BACKUP)
-      }
-      
-      const i = ingredient as Record<string, unknown>
-      
-      if (typeof i.id !== 'string') {
-        throw new MenuError(BAD_BACKUP)
-      }
-      
-      if (typeof i.name !== 'string') {
-        throw new MenuError(BAD_BACKUP)
-      }
-      
-      if (typeof i.amount !== 'string') {
-        throw new MenuError(BAD_BACKUP)
-      }
-      
-      if (typeof i.shop !== 'string') {
-        throw new MenuError(BAD_BACKUP)
-      }
-      
-      if (typeof i.aisle !== 'string') {
-        throw new MenuError(BAD_BACKUP)
-      }
-      
-      // Check that aisle is valid
-      const isValidAisle = ['veg', 'bakery', 'meat', 'fish', 'dairy', 'pantry', 'frozen', 'other'].some(a => a === i.aisle)
-      if (!isValidAisle) {
-        throw new MenuError(BAD_BACKUP)
-      }
-    }
-  }
-  
-  // Validate weeks
-  for (const week of obj.weeks) {
-    if (typeof week !== 'object' || week === null) {
-      throw new MenuError(BAD_BACKUP)
-    }
-    
-    const w = week as Record<string, unknown>
-    
-    if (typeof w.id !== 'string') {
-      throw new MenuError(BAD_BACKUP)
-    }
-    
-    if (typeof w.start !== 'string') {
-      throw new MenuError(BAD_BACKUP)
-    }
-    
-    if (typeof w.updatedAt !== 'string') {
-      throw new MenuError(BAD_BACKUP)
-    }
-    
-    if (w.deleted !== undefined && typeof w.deleted !== 'boolean') {
-      throw new MenuError(BAD_BACKUP)
-    }
-    
-    if (!Array.isArray(w.mealIds)) {
-      throw new MenuError(BAD_BACKUP)
-    }
-    
-    for (const id of w.mealIds) {
-      if (typeof id !== 'string') {
-        throw new MenuError(BAD_BACKUP)
-      }
-    }
-    
-    if (w.bestBefore === null || Array.isArray(w.bestBefore)) {
-      throw new MenuError(BAD_BACKUP)
-    }
-    
-    if (typeof w.bestBefore !== 'object') {
-      throw new MenuError(BAD_BACKUP)
-    }
-    
-    const bestBefore = w.bestBefore as Record<string, unknown>
-    for (const key in bestBefore) {
-      if (typeof bestBefore[key] !== 'string') {
-        throw new MenuError(BAD_BACKUP)
-      }
-    }
-    
-    if (typeof w.byHand !== 'boolean') {
-      throw new MenuError(BAD_BACKUP)
-    }
-  }
-  
-  return {
-    version: 1,
-    meals: obj.meals as MenuData['meals'],
-    weeks: obj.weeks as MenuData['weeks']
-  }
+  return data
 }
 
 export function mergeData(mine: MenuData, theirs: MenuData): MenuData {
-  return {
-    version: 1,
-    meals: mergeRecords(mine.meals, theirs.meals),
-    weeks: mergeRecords(mine.weeks, theirs.weeks)
-  }
+  const merged: MenuData = { version: 1, meals: mergeRecords(mine.meals, theirs.meals), weeks: mergeRecords(mine.weeks, theirs.weeks) }
+  if (mine.prefs !== undefined || theirs.prefs !== undefined) merged.prefs = mergeRecords(mine.prefs ?? [], theirs.prefs ?? [])
+  return merged
 }

@@ -15,6 +15,9 @@ shared-drawer.md
 shared-TopBar.md
 shared-SettingsView.md
 shared-persist.md
+shared-sharing.md
+shared-picker.md
+shared-SharePanel.md
 planner-types.md
 planner-dates.md
 planner-lists.md
@@ -49,6 +52,9 @@ planner-HowItWorksView.md
 home-PrivacyPage.md
 shared-changelog.md
 home-ChangeLogPage.md
+shared-install.md
+shared-pwaUpdate.md
+home-InstallPage.md
 planner-PlannerApp.md
 main.md
 trip-types.md
@@ -84,6 +90,7 @@ menu-phrase.md
 menu-speech.md
 menu-speechAi.md
 menu-transfer.md
+menu-prefs.md
 menu-persist.md
 menu-useMenu.md
 menu-views.md

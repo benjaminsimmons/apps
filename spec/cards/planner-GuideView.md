@@ -25,8 +25,10 @@ export function GuideView(): JSX.Element
     - Open Planner and type a task in the "Add a task" box at the top of the page, then press "Add" (or Enter on a keyboard). A task added in My Day goes into your "Tasks" list and shows in My Day too.
     - On a phone, the menu is behind the menu button at the top left: tap it to see My Day, your lists and the other pages. On a computer the menu is always on the left.
     - When a task is done, tap the circle beside it. It moves down to "Completed".
-    - To use Planner like an app, add it to your home screen. On iPhone, tap Share, then Add to Home Screen. On Android, open the browser menu and choose Install app or Add to Home screen.
+    - To use Planner like an app, press "Install" at the foot of any page for the steps on iPhone, Android and computers.
     - Each person uses Planner on their own phone or computer, with their own lists. Nobody else sees them.
+    - To find a task, type a word in the "Search tasks" box at the top and press Enter.
+    - Summary, in the menu, shows at a glance what is in My Day, what is overdue and how much is left in each list.
   My Day:
     - My Day is a short list of what you plan to do today. Tap a task's name to open its details, then press "Add to My Day".
     - Each morning My Day starts empty again. Yesterday's tasks do not disappear: they stay in their lists.
@@ -37,8 +39,9 @@ export function GuideView(): JSX.Element
     - To make a list, type its name in the "New list" box in the menu and press "Add list". The number beside a list is how many tasks are still to do.
     - To rename or delete a list, open it and tap "List options" under its name. Deleting a list deletes its tasks too.
   Steps, due dates and notes:
-    - Tap a task's name to open its details. There you can change its name, move it to another list, and add a due date or notes. Press "Save changes" when you have finished.
+    - Tap a task's name to open its details. There you can change its name, move it to another list, and add a due date or notes. Your changes are saved when you press "Save changes" or "Close". To delete a task, open it, press "Delete task", then "Yes, delete this task".
     - Steps break a task into smaller parts. Type a step in the "Add a step" box and press "Add step". Steps are saved straight away; they do not need "Save changes".
+    - With your own Gemini key in Settings, press "Suggest steps with Gemini" in a task's details to have steps written for you. Only the task's name and notes are sent to Google. Delete any step you do not want.
   Reminders:
     - Planner cannot ring or alert you by itself. Your own calendar does that.
     - To get an alert: open the task, choose a time under "Reminder", press "Save changes", then press "Download reminder". Open the file that downloads and choose to add it to your calendar. Your calendar will alert you at that time.
@@ -49,8 +52,9 @@ export function GuideView(): JSX.Element
     - Planner cannot open Microsoft To Do itself. The simplest way is to copy your tasks from Microsoft To Do, then in Planner open "Import and export" from the menu, paste them into the "Tasks to import" box, one task per line, and press the "Import" button.
     - If you use Claude with the Claude in Chrome extension, you can instead press "Ask Claude to import from Microsoft To Do" on the same page, and Claude will do the copying for you.
   Backups and other devices:
-    - Your tasks are kept on this device. To keep a spare copy, open "Import and export" and press "Download backup" now and then.
-    - To use Planner on two computers, keep your tasks in a folder that OneDrive, Dropbox or Google Drive for desktop copies between your computers: choose "Use a folder on this computer" in Settings on each. To move your tasks to a phone, download a backup from Import and export and restore it on the phone. If you changed the same task in both places, the latest change is kept.
+    - Your tasks are kept on this device unless you choose a folder or Google Drive in Settings. That choice is for all the apps. To keep a spare copy, open "Import and export" and press "Download backup" now and then.
+    - To use Planner on your phone and your computers, choose "Use Google Drive" in Settings on each, and sign in with the same Google account. On computers you can instead keep your tasks in a folder that OneDrive, Dropbox or Google Drive for desktop copies: choose "Use a folder on this computer" in Settings each time you open Planner, because the folder is forgotten when the page reloads. If you changed the same task in both places, the latest change is kept.
+    - The foot of every page shows the app's version and when it was last updated. Press "What changed" there to see what is new, or "Install" for how to put the app on your phone or computer. When a new version is ready, a notice at the top says so: press Reload to start using it.
   Planning extras:
     - For bigger plans, open Settings and tick "Show areas, priorities and Focus plans".
     - Areas group your lists, such as Home and Work: make them in Settings, and choose each list's area there too. A priority (High, Medium or Low) can be set in a task's details.

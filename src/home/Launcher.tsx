@@ -41,7 +41,7 @@ export function Launcher(): JSX.Element {
         
         <ul className="app-cards">
           {APPS.map((app) => (
-            <li key={app.name}>
+            <li key={app.href}>
               <h2><a href={app.href}>{app.name}</a></h2>
               <p>{app.description}</p>
             </li>
@@ -50,14 +50,12 @@ export function Launcher(): JSX.Element {
         
         <h2>How these apps work</h2>
         <ul>
-          <li>Your data stays on this device, or in a folder you pick that can sync to your other computers.</li>
-          <li>Add an app to your home screen to use it like any other app, even offline.</li>
+          <li>Your data stays on this device, in a folder you pick, or in your own Google Drive.</li>
+          <li>Each app can be installed on its own, to use like any other app, even offline: press Install at the foot of this page.</li>
           <li>AI features are optional and use your own Google Gemini key.</li>
         </ul>
         
-        <footer>
-          <a href="#/privacy">Privacy</a> · <a href="#/changes">What changed</a>
-        </footer>
+        <footer><a href="#/privacy">Privacy</a>{' · '}<a href="#/changes">What changed</a>{' · '}<a href="#/install">Install</a></footer>
       </main>
     </>
   )

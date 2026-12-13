@@ -15,16 +15,19 @@ describe('ForAiView', () => {
     expect(PAGES).toEqual([
       { view: 'my-day', name: 'My Day' }, { view: 'important', name: 'Important' }, { view: 'planned', name: 'Planned' },
       { view: 'summary', name: 'Summary (plain text)' }, { view: 'transfer', name: 'Import and export' }, { view: 'settings', name: 'Settings' },
-      { view: 'guide', name: 'User guide' },
+      { view: 'guide', name: 'Guide' }, { view: 'how-it-works', name: 'How it works' },
+      { view: 'focus', name: 'Focus plans (when planning extras are on)' },
     ])
     render(<ForAiView appUrl={url} />)
     expect(screen.getByRole('link', { name: 'Summary (plain text)' }).getAttribute('href')).toBe(url + '#/planner/summary')
-    expect(screen.getAllByRole('link')).toHaveLength(7)
+    expect(screen.getAllByRole('link')).toHaveLength(9)
+    expect(screen.getByText('To search, open ' + url + '#/planner/search?q= followed by the words.')).toBeTruthy()
   })
   it('adding', () => {
     render(<ForAiView appUrl={url} />)
     expect(screen.getByRole('heading', { level: 2, name: 'Adding tasks' })).toBeTruthy()
     expect(screen.getByText(/^Open Import and export, paste the tasks into the "Tasks to import" box/)).toBeTruthy()
+    expect(screen.getByText(/on My Day, Important, Planned or any list and press Enter; choose Repeat beside it first for a repeating task\.$/)).toBeTruthy()
   })
   it('paste-format', () => {
     const { container } = render(<ForAiView appUrl={url} />)
