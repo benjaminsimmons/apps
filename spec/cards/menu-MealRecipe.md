@@ -23,7 +23,7 @@ export function MealRecipe(props: MealRecipeProps): JSX.Element
 
 ## Rules
 - **section**: a `<section className="recipe" aria-labelledby="recipe-title">` starting with `<h2 id="recipe-title">Recipe</h2>`.
-- **read**: while not editing, a recipe shows in `<div className="recipe-text">` with the text as it is (line breaks kept by the stylesheet),
+- **read**: while not editing, a recipe shows in `<div className="recipe-text">` with `style={{ whiteSpace: 'pre-wrap' }}` so the line breaks show (the stylesheet has no recipe rules),
   followed by `<button type="button">Change recipe</button>`. With no recipe, `<p className="empty">No recipe yet.</p>` and `<button type="button">Add a recipe</button>`.
 - **edit**: either button switches to a `<form>` holding `<label htmlFor="recipe-input">Recipe</label>`, `<textarea id="recipe-input" rows={12}>` starting from the recipe (or `''`),
   `<button type="submit">Save recipe</button>` and `<button type="button">Cancel</button>`. Saving calls `onSave` with the text; when it returns true the section goes back to reading,

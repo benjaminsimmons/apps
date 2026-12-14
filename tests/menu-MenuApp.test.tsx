@@ -370,7 +370,7 @@ describe('MenuApp', () => {
     const recipe = screen.getByRole('heading', { level: 2, name: 'Recipe' }).closest('section')
     expect(recipe?.nextElementSibling?.matches('details.list-tools')).toBe(true)
     await userEvent.click(screen.getByRole('button', { name: 'Add a recipe' }))
-    await userEvent.type(screen.getByLabelText('Recipe'), 'Heat the oven.')
+    await userEvent.type(screen.getByLabelText('Recipe', { selector: '#recipe-input' }), 'Heat the oven.')
     await userEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
     await waitFor(() => expect(saved(s).meals.find((m) => m.id === 'pizza')?.recipe).toBe('Heat the oven.'))
     expect(document.querySelector('.recipe-text')?.textContent).toBe('Heat the oven.')
