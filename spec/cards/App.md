@@ -59,7 +59,7 @@ export function App(): JSX.Element
   `import { EDITION } from './shared/edition.ts'`,
   `import { parseHash } from './shared/router.ts'`,
   `import { browserStore, type TextStore } from './shared/storage.ts'`,
-  `import { folderStore, canPickFolder } from './shared/folderStore.ts'`,
+  `import { folderStore, canPickFolder } from './shared/folderStore.ts'` (exactly these two names: `FolderHandleLike` is not imported, because the picker is typed with `SavedFolderHandle`),
   `import { FOLDER_REOPEN, reopenFolder, saveFolder, savedFolderStore, type SavedFolderHandle } from './shared/savedFolder.ts'` (copy this line word for word: `FOLDER_REOPEN` is used in the folder notice and must be imported here, never left out or declared again),
   `import { driveStore, type FetchLike } from './shared/driveStore.ts'`,
   `import { DRIVE_SCOPE } from './shared/googleAuth.ts'`,
