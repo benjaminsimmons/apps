@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PlannerError } from '../src/planner/lists.ts'
 import { MAX_NOTES, MAX_TITLE, addTask, checkTitle, completeTask, deleteTask, editTask, moveTask } from '../src/planner/tasks.ts'
+import type { Task } from '../src/planner/types.ts'
 import { T0, T1, sampleData, sampleTask } from './planner-fixtures.ts'
 
 describe('planner tasks', () => {
@@ -94,12 +95,12 @@ describe('planner tasks', () => {
       sampleTask('d', 'tasks', { done: true }),
     ])
     const r = moveTask(d, 'c', 'up', T1)
-    expect(r.tasks.map((t) => t.id)).toEqual(['a', 'b', 'x', 'c', 'd'])
-    expect(r.tasks.map((t) => t.rank)).toEqual([1, 3, undefined, 2, undefined])
-    expect(r.tasks.map((t) => t.updatedAt === T1.toISOString())).toEqual([true, true, false, true, false])
+    expect(r.tasks.map((t: Task) => t.id)).toEqual(['a', 'b', 'x', 'c', 'd'])
+    expect(r.tasks.map((t: Task) => t.rank)).toEqual([1, 3, undefined, 2, undefined])
+    expect(r.tasks.map((t: Task) => t.updatedAt === T1.toISOString())).toEqual([true, true, false, true, false])
     const s = moveTask(r, 'a', 'down', T0)
-    expect(s.tasks.map((t) => t.rank)).toEqual([2, 3, undefined, 1, undefined])
-    expect(s.tasks.map((t) => t.updatedAt === T0.toISOString())).toEqual([true, false, false, true, false])
+    expect(s.tasks.map((t: Task) => t.rank)).toEqual([2, 3, undefined, 1, undefined])
+    expect(s.tasks.map((t: Task) => t.updatedAt === T0.toISOString())).toEqual([true, false, false, true, false])
     expect(moveTask(s, 'c', 'up', T1)).toBe(s)
     expect(moveTask(s, 'b', 'down', T1)).toBe(s)
     expect(moveTask(s, 'd', 'up', T1)).toBe(s)

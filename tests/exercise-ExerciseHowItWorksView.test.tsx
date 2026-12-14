@@ -13,7 +13,7 @@ describe('ExerciseHowItWorksView', () => {
       'What needs the internet', 'The AI helper', 'Backups'])
     const { container } = render(<ExerciseHowItWorksView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(EXERCISE_HOW_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(11)
+    expect(container.querySelectorAll('section > p')).toHaveLength(12)
     expect(container.querySelectorAll('section > section')).toHaveLength(6)
     expect(screen.getByText(/^The folder is remembered, so you choose it once/)).toBeTruthy()
     expect(screen.getByText(/press "Reconnect Google Drive"/)).toBeTruthy()
