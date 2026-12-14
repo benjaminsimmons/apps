@@ -60,8 +60,8 @@ export function HowItWorksView(): JSX.Element {
       {HOW.map((section) => (
         <div key={section.heading}>
           <h2>{section.heading}</h2>
-          {section.paragraphs.map((p, i) => (
-            <p key={i}>{p}</p>
+          {section.paragraphs.map((paragraph, i) => (
+            <p key={i}>{paragraph}</p>
           ))}
         </div>
       ))}
