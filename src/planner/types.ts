@@ -42,6 +42,8 @@ export interface Task extends Rec {
   createdAt: string
   /** ISO time the task was completed, or null. */
   completedAt: string | null
+  /** Its place among the open tasks of its list, 1 first; left out until the task is moved. */
+  rank?: number
 }
 
 /** A group of lists, such as Home or Work. */
