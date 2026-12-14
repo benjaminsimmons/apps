@@ -2,7 +2,7 @@
 
 **File:** `src/App.tsx`
 **Tests:** `tests/App.test.tsx`
-**Depends on:** `src/shared/version.ts`, `src/shared/changelog.ts`, `src/home/ChangeLogPage.tsx`, `src/shared/userSettings.ts`, `src/shared/edition.ts`, `src/shared/router.ts`, `src/shared/storage.ts`, `src/shared/folderStore.ts`, `src/shared/driveStore.ts`, `src/shared/googleAuth.ts`, `src/shared/driveSignIn.ts`, `src/planner/PlannerApp.tsx`, `src/trip/TripApp.tsx`, `src/menu/MenuApp.tsx`, `src/exercise/ExerciseApp.tsx`, `src/home/Launcher.tsx`, `src/home/PrivacyPage.tsx`
+**Depends on:** `src/shared/version.ts`, `src/shared/changelog.ts`, `src/home/ChangeLogPage.tsx`, `src/shared/userSettings.ts`, `src/shared/edition.ts`, `src/shared/router.ts`, `src/shared/storage.ts`, `src/shared/folderStore.ts`, `src/shared/savedFolder.ts`, `src/shared/driveStore.ts`, `src/shared/googleAuth.ts`, `src/shared/driveSignIn.ts`, `src/planner/PlannerApp.tsx`, `src/trip/TripApp.tsx`, `src/menu/MenuApp.tsx`, `src/exercise/ExerciseApp.tsx`, `src/home/Launcher.tsx`, `src/home/PrivacyPage.tsx`
 
 ## Purpose
 The shell for every app: reads the web address after `#`, shows the home page, an app, or the privacy page,
@@ -42,6 +42,11 @@ export function App(): JSX.Element
 - **drive-store**: `driveFor()` is `clearNameStore(namedStore(driveStore(fetchFn, driveToken), DRIVE_PREFIX), sharingDrive(fetchFn, driveToken), DRIVE_PREFIX)`, where `DRIVE_PREFIX` is `'test-'` in the test version and `''` otherwise, so the test version keeps its own files in Drive apart from the main version's, and each app's file has a clear name such as `test-a@b.com-trip-planner.json` (see `src/shared/sharing.ts`).
 - **menu-sharing**: while the store is Drive, `MenuApp` gets `sharing={menuSharing}`, a `sharingApi` for `menu.json` (app `menu`, name `Menu planner`), made with `useMemo` on the store only. Its `pick` loads Google's picker with `loadPicker(browserPickerPage(window))` and calls `pickFile` with the saved token and the build's `VITE_PICKER_KEY`; its `saveOwn` saves the loaded meals once with `saveData(store, await loadData(store))`. Otherwise `sharing` is null (#282 (Apps: share an app with another person through Google Drive, merged automatically)).
 - **drive-first-move**: the Drive store's `read(name)` falls back to this browser's copy when Drive has no such file: when the Drive read gives `null`, it reads `browserStore(window.localStorage, EDITION.prefix).read(name)`, and if that is not `null` it writes that text to Drive under the same name before returning it. So the first sign-in copies what was kept in this browser into Drive. When Drive has the file, Drive's copy is used and the browser copy is left alone. `getToken` gives `savedToken(window.localStorage, EDITION.prefix, Date.now())` when it is not `''`; otherwise it shows the reconnect notice and rejects with `new Error(DRIVE_RECONNECT)`.
+- **folder-kept**: the folder choice survives a reload (#291 (Apps: the chosen folder is forgotten when the page reloads)). `FOLDER_DB` (module level, not exported) is `EDITION.prefix + 'folder'`.
+  When a folder is picked, `onUseFolder` saves the handle with `saveFolder(window.indexedDB, FOLDER_DB, handle)` (a failure is ignored) and sets `EDITION.prefix + STORAGE_ITEM` to `'folder'`.
+  When that item is `'folder'` at the start and `canPickFolder(window)` is true, the store starts as `savedFolderStore(window.indexedDB, FOLDER_DB, () => setFolderAsk(true))`.
+  While `folderAsk` is true the page shows, straight after the reconnect notice, `<div role="alert" className="notice">` with `<p>` reading `FOLDER_REOPEN` and `<button type="button">Open the folder</button>`:
+  it calls `reopenFolder(window.indexedDB, FOLDER_DB)`; a store sets `folderAsk` false and becomes the store; null calls `onUseFolder()` so the person can choose it again. `onUseBrowser` and a picked folder set `folderAsk` false.
 - **reconnect**: while the reconnect notice is on (from the start when Drive is the chosen storage and `savedToken(...)` is `''`, or once `getToken` finds no token), the page shows `<div role="alert" className="notice">` with `<p>` reading `DRIVE_RECONNECT` and `<button type="button">Reconnect Google Drive</button>` that calls `onUseDrive`.
 - **notice**: any other notice shows in a `<div role="status" className="notice">` holding a `<p>` with the text and a `<button type="button">Dismiss</button>` that clears it and then moves the keyboard to the page's `main` with `document.getElementById('main')?.focus()`, so it is not lost when the button goes.
 - **update**: `updateWaiting` starts as `updateReady()`, and an effect run once sets it true through `onUpdateReady` (returning its stop function). While it is true, straight after the reconnect notice, the page shows `<div role="status" className="notice">` with `<p>` reading `UPDATE_READY` and `<button type="button">Reload</button>` that calls `reloadToUpdate`.
@@ -54,7 +59,8 @@ export function App(): JSX.Element
   `import { EDITION } from './shared/edition.ts'`,
   `import { parseHash } from './shared/router.ts'`,
   `import { browserStore, type TextStore } from './shared/storage.ts'`,
-  `import { folderStore, canPickFolder, type FolderHandleLike } from './shared/folderStore.ts'`,
+  `import { folderStore, canPickFolder } from './shared/folderStore.ts'`,
+  `import { FOLDER_REOPEN, reopenFolder, saveFolder, savedFolderStore, type SavedFolderHandle } from './shared/savedFolder.ts'`,
   `import { driveStore, type FetchLike } from './shared/driveStore.ts'`,
   `import { DRIVE_SCOPE } from './shared/googleAuth.ts'`,
   `import { APPDATA_SCOPE, settingsStore } from './shared/userSettings.ts'`,
@@ -139,6 +145,7 @@ export const SETTINGS_FILE = EDITION.test ? 'test-settings.json' : 'settings.jso
 export const SIGN_IN_SCOPE = DRIVE_SCOPE + ' ' + APPDATA_SCOPE
 /** The Google sign-in client for Google Drive (the Google Cloud project "Apps"). Public by design, not a secret. */
 export const GOOGLE_CLIENT_ID = '840422606157-jgehf3berpq98g851bgmlinvfja8jieh.apps.googleusercontent.com'
+const FOLDER_DB = EDITION.prefix + 'folder'
 export const DRIVE_RECONNECT = 'Your Google Drive sign-in has run out. Sign in again to keep saving there.'
 export const DRIVE_SIGN_IN_FAILED = 'Google Drive sign-in did not finish, so your data stays where it was.'
 /** Leaving the page for Google's sign-in. An object, so tests can replace `to`. */
@@ -184,7 +191,9 @@ export function App(): JSX.Element {
       },
     }
   }
-  const [store, setStore] = useState<TextStore>(() => (driveChosen() ? driveFor() : browserStore(window.localStorage, EDITION.prefix)))
+  const [folderAsk, setFolderAsk] = useState(false)
+  const folderChosen = () => window.localStorage.getItem(EDITION.prefix + STORAGE_ITEM) === 'folder' && canPickFolder(window)
+  const [store, setStore] = useState<TextStore>(() => (driveChosen() ? driveFor() : folderChosen() ? savedFolderStore(window.indexedDB, FOLDER_DB, () => setFolderAsk(true)) : browserStore(window.localStorage, EDITION.prefix)))
   // Sharing the Menu planner through Drive (#282); null unless the meals are saved in Drive. Made again only when the store changes.
   const menuSharing = useMemo<SharingApi | null>(() => {
     if (store.kind !== 'drive') return null
@@ -231,12 +240,24 @@ export function App(): JSX.Element {
   const [updateWaiting, setUpdateWaiting] = useState(updateReady)
   useEffect(() => onUpdateReady(() => setUpdateWaiting(true)), [])
 
-  const onUseBrowser = () => { setNotice(''); leaveDrive(); setStore(browserStore(window.localStorage, EDITION.prefix)) }
+  const onUseBrowser = () => { setNotice(''); leaveDrive(); setFolderAsk(false); setStore(browserStore(window.localStorage, EDITION.prefix)) }
   const onUseFolder = () => {
-    ;(window as unknown as { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }).showDirectoryPicker({ mode: 'readwrite' }).then(
-      (handle) => { setNotice(''); leaveDrive(); setStore(folderStore(handle)) },
+    ;(window as unknown as { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<SavedFolderHandle> }).showDirectoryPicker({ mode: 'readwrite' }).then(
+      (handle) => {
+        setNotice(''); leaveDrive(); setFolderAsk(false)
+        window.localStorage.setItem(EDITION.prefix + STORAGE_ITEM, 'folder')
+        saveFolder(window.indexedDB, FOLDER_DB, handle).catch(() => undefined)
+        setStore(folderStore(handle))
+      },
       () => undefined,
     )
+  }
+  const onOpenFolder = () => {
+    reopenFolder(window.indexedDB, FOLDER_DB).then((reopened) => {
+      if (reopened === null) { onUseFolder(); return }
+      setFolderAsk(false)
+      setStore(reopened)
+    }, () => onUseFolder())
   }
   const onUseDrive = () => {
     setNotice('')
@@ -271,6 +292,12 @@ export function App(): JSX.Element {
         <div role="alert" className="notice">
           <p>{DRIVE_RECONNECT}</p>
           <button type="button" onClick={onUseDrive}>Reconnect Google Drive</button>
+        </div>
+      )}
+      {folderAsk && (
+        <div role="alert" className="notice">
+          <p>{FOLDER_REOPEN}</p>
+          <button type="button" onClick={onOpenFolder}>Open the folder</button>
         </div>
       )}
       {updateWaiting && (

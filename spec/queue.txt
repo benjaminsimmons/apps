@@ -216,3 +216,5 @@ exercise-ExerciseTransferView.md
 menu-MenuTransferView.md
 exercise-ExerciseApp.md
 menu-MenuApp.md
+shared-savedFolder.md
+App.md
