@@ -27,6 +27,7 @@ import { PickView } from './PickView.tsx'
 import { MealsView } from './MealsView.tsx'
 import { MealEditor } from './MealEditor.tsx'
 import { MealTools } from './MealTools.tsx'
+import { MealRecipe } from './MealRecipe.tsx'
 import { ShoppingView } from './ShoppingView.tsx'
 import { DatesView } from './DatesView.tsx'
 import { MenuTransferView } from './MenuTransferView.tsx'
@@ -137,6 +138,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
         onUpdate={(ingredientId, input) => { return actions.updateIngredient(meal.id, ingredientId, input) }} 
         onDelete={(ingredientId) => { actions.deleteIngredient(meal.id, ingredientId) }} 
       >
+        <MealRecipe key={meal.id + '-recipe'} recipe={meal.recipe} onSave={(text) => actions.setRecipe(meal.id, text)} />
         <MealTools 
           key={meal.id} 
           meal={meal} 
