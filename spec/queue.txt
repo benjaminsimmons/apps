@@ -243,3 +243,5 @@ planner-transfer.md
 planner-DetailPanel.md
 planner-usePlanner.md
 planner-GuideView.md
+planner-ForAiView.md
+planner-HowItWorksView.md

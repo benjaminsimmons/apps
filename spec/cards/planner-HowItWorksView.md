@@ -30,6 +30,7 @@ export function HowItWorksView(): JSX.Element
     - Only you, and anyone who can use your device, your synced folder or your Google account. The people who make Planner never see them.
   Keeping a phone and a computer in step:
     - Your phone and your computers can share Google Drive, and two computers can also share a synced folder. When both changed the same task, the most recent change is kept.
+    - While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading.
     - A backup from "Import and export" is a spare copy you can restore on any device.
   Reminders:
     - Planner makes a calendar file, and your own calendar app shows the alert.
@@ -38,6 +39,7 @@ export function HowItWorksView(): JSX.Element
     - The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.
   Working with Claude:
     - Claude can use Planner's screens in your browser when you ask it to. It has no other way in.
+    - Anything Claude adds to a task that Planner does not use is kept.
 - **no-setup-words**: the page never says `set up your preferences`, and never says Planner saves to Google Drive unless you choose it.
 - **plain-words**: the page never uses these words: `JSON`, `API`, `OAuth`, `localStorage`, `PWA`.
 
