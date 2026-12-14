@@ -56,7 +56,8 @@ const GUIDE = [
     heading: "Backups and moving to another device",
     paragraphs: [
       "Open \"Import and export\" and press \"Download backup\" now and then. To bring your plans back, or to move them to another phone, choose the file under \"Restore a backup\" and press \"Restore backup\".",
-      "To have the same plans on your phone and your computer, choose \"Use Google Drive\" in Settings on each and sign in with the same Google account. That choice is for all the apps. If you keep them in a folder on a computer instead, choose the folder again in Settings each time you open Exercise planner, because it is forgotten when the page reloads.",
+      "At the top of \"Import and export\", \"Ask an AI\" helps another AI work with your plans. Write what you want and tick what it may see (your plans, exercises and the last four weeks of logs), then press \"Copy prompt\" to paste it into any AI, or \"Open in Claude\". With your own Gemini key you can also press \"Ask Gemini here\". Nothing is sent until you press one of these. Under \"For AI assistants and other apps\" is a link to the file format, which an AI or another app can use to write a file this app restores.",
+      "To have the same plans on your phone and your computer, choose \"Use Google Drive\" in Settings on each and sign in with the same Google account. That choice is for all the apps. If you keep them in a folder on a computer instead, choose the folder once in Settings. It is remembered; if the browser needs your OK again, press Open the folder in the notice at the top.",
       "The foot of every page shows the app's version and when it was last updated. Press \"What changed\" there to see what is new, or \"Install\" for how to put the app on your phone or computer. When a new version is ready, a notice at the top says so: press Reload to start using it."
     ]
   }
@@ -69,12 +70,11 @@ export function ExerciseGuideView(): JSX.Element {
     <section aria-labelledby="view-title">
       <h1 id="view-title">Exercise planner user guide</h1>
       <p>Exercise planner keeps a library of exercises, builds them into weekly plans, records the sets you do, and shows your progress over time. It is free, needs no account, and works without the internet.</p>
-      
       {GUIDE.map((section) => (
         <>
           <h2>{section.heading}</h2>
-          {section.paragraphs.map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
+          {section.paragraphs.map((paragraph, i) => (
+            <p key={i}>{paragraph}</p>
           ))}
         </>
       ))}
