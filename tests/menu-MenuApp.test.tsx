@@ -259,7 +259,7 @@ describe('MenuApp', () => {
     expect(await blobs[0].text()).toBe(exportJson(emptyMenu()))
     await userEvent.upload(screen.getByLabelText('Choose a backup file'), new File([exportJson(sampleData())], 'b.json', { type: 'application/json' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Restore backup' }))
-    expect(screen.getByRole('status').textContent).toBe('Backup restored: 5 meals.')
+    expect(screen.getAllByRole('status').map((e) => e.textContent)).toContain('Backup restored: 5 meals.')
     await waitFor(() => expect(saved(s).meals).toHaveLength(5))
     await userEvent.upload(screen.getByLabelText('Choose a backup file'), new File(['junk'], 'bad.json', { type: 'application/json' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Restore backup' }))

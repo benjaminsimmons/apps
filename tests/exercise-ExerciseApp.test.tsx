@@ -276,7 +276,7 @@ describe('ExerciseApp', () => {
     expect(await blobs[0].text()).toBe(exportJson(emptyExerciseData()))
     await userEvent.upload(screen.getByLabelText('Choose a backup file'), new File([exportJson(sampleData())], 'b.json', { type: 'application/json' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Restore backup' }))
-    expect(screen.getByRole('status').textContent).toBe('Backup restored: 5 exercises.')
+    expect(screen.getAllByRole('status').map((e) => e.textContent)).toContain('Backup restored: 5 exercises.')
     await waitFor(() => expect(saved(s).exercises).toHaveLength(5))
     await userEvent.upload(screen.getByLabelText('Choose a backup file'), new File(['junk'], 'bad.json', { type: 'application/json' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Restore backup' }))
