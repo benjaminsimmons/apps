@@ -26,7 +26,7 @@ const garlic = { name: 'Garlic', amount: '1 bulb', shop: 'ALDI', aisle: 'veg' as
 describe('menu actions', () => {
   it('imports', () => {
     const source = readFileSync(fileURLToPath(new URL('../src/menu/actions.ts', import.meta.url)), 'utf8')
-    for (const name of ['addMeal', 'renameMeal', 'deleteMeal', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'startWeek', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek', 'addSuggestedMeal']) {
+    for (const name of ['addMeal', 'renameMeal', 'setRecipe', 'deleteMeal', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'startWeek', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek', 'addSuggestedMeal']) {
       expect(source, name).toContain(name + ' as ' + name + 'Data')
     }
     const froms = [...source.matchAll(/ from '([^']+)'/g)].map((m) => m[1])
@@ -105,5 +105,13 @@ describe('menu actions', () => {
     expect(a.renameMeal('pizza', 'Pizza night')).toBe(true)
     expect(flags).toEqual([true, undefined])
     expect(data.meals).toHaveLength(5)
+  })
+  it('set-recipe', () => {
+    const h = harness()
+    const setRecipe = (h.a as unknown as { setRecipe(id: string, text: string): boolean }).setRecipe
+    expect(setRecipe('pizza', 'Bake it.')).toBe(true)
+    expect(meal(h.data(), 'pizza')?.recipe).toBe('Bake it.')
+    expect(setRecipe('gone', 'x')).toBe(false)
+    expect(h.message()).toBe('That meal no longer exists.')
   })
 })

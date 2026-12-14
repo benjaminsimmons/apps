@@ -231,3 +231,9 @@ planner-TaskRow.md
 planner-TaskView.md
 styles.md
 planner-GuideView.md
+menu-meals.md
+menu-actions.md
+menu-MealRecipe.md
+menu-MenuApp.md
+styles.md
+menu-MenuGuideView.md

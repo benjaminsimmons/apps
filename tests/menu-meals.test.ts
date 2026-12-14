@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  INGREDIENT_BLANK, MEAL_NAME_BLANK, MEAL_NAME_LONG, MEAL_NAME_TAKEN, NO_INGREDIENT, NO_MEAL,
+  INGREDIENT_BLANK, MEAL_NAME_BLANK, MEAL_NAME_LONG, MEAL_NAME_TAKEN, NO_INGREDIENT, NO_MEAL, RECIPE_LONG, setRecipe,
   addIngredient, addMeal, blankIngredient, deleteIngredient, deleteMeal, renameMeal, updateIngredient,
 } from '../src/menu/meals.ts'
 import { MenuError, type Meal, type MenuData } from '../src/menu/types.ts'
@@ -102,5 +102,17 @@ describe('menu meals', () => {
     expect(meal(r, 'spag')?.ingredients.map((i) => i.id)).toEqual(['s1', 's3'])
     expect(meal(r, 'spag')?.updatedAt).toBe(NOW.toISOString())
     fails(() => deleteIngredient(sampleData(), 'spag', 'c1', NOW), NO_INGREDIENT)
+  })
+  it('recipe', () => {
+    const d = sampleData()
+    const r = setRecipe(d, 'pizza', '\n  Heat the oven.\nTop the bases.  \n\n', NOW)
+    const pizza = r.meals.find((m) => m.id === 'pizza')
+    expect(pizza?.recipe).toBe('Heat the oven.\nTop the bases.')
+    expect(pizza?.updatedAt).toBe(NOW.toISOString())
+    expect(r.meals.filter((m) => m.id !== 'pizza')).toEqual(d.meals.filter((m) => m.id !== 'pizza'))
+    const cleared = setRecipe(r, 'pizza', '   ', NOW).meals.find((m) => m.id === 'pizza')
+    expect(cleared !== undefined && 'recipe' in cleared).toBe(false)
+    fails(() => setRecipe(d, 'pizza', 'x'.repeat(10001), NOW), RECIPE_LONG)
+    fails(() => setRecipe(d, 'gone', 'x', NOW), NO_MEAL)
   })
 })

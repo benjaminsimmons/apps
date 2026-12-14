@@ -23,6 +23,7 @@ export function MenuGuideView(): JSX.Element
     - Open "Meals" in the menu, type the meal's name, such as "Spaghetti bolognese", and press "Add meal".
     - On the meal's page, add each ingredient: what it is, how much, the shop you buy it at (such as ALDI or Coles) and its aisle (such as Meat, Fruit and veg or Frozen). Press "Add ingredient" after each one.
     - To change an ingredient, press "Change" beside it. To rename or delete the meal, open "Meal options" at the bottom.
+    - Under the ingredients, "Recipe" shows how to make the meal. Press "Add a recipe" or "Change recipe" to type or paste it in, then "Save recipe".
   Picking the week:
     - Open "Pick meals" and tick seven meals. They are not tied to days yet.
     - When the week is over, open "Start a new week" on the same page, pick its first day and press "Start new week". This clears the picked meals and the dates.
