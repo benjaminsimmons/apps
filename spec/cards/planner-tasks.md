@@ -95,6 +95,47 @@ export function moveTask(data: PlannerData, taskId: string, direction: 'up' | 'd
 }
 ```
 Every other function stays exactly as it was before `moveTask` was added.
+`completeTask` is written exactly like this:
+```ts
+export function completeTask(data: PlannerData, taskId: string, newId: string, now: Date): PlannerData {
+  const task = findLive(data, taskId)
+  if (!task) return data
+  
+  const today = todayString(now)
+  const isCompleting = !task.done
+  const updated = {
+    ...task,
+    done: isCompleting,
+    completedAt: isCompleting ? now.toISOString() : null,
+    updatedAt: now.toISOString(),
+  }
+  
+  let result = replaceTask(data, updated)
+  
+  if (isCompleting && task.repeat !== 'none') {
+    const due = task.due ? nextDate(task.due, task.repeat) : nextDate(today, task.repeat)
+    const remind = task.remind ? 
+      `${nextDate(task.remind.substring(0, 10), task.repeat)}T${task.remind.substring(11, 16)}` : null
+    
+    const newTask: Task = {
+      ...task,
+      id: newId,
+      done: false,
+      completedAt: null,
+      myDay: null,
+      steps: task.steps.map(s => ({ ...s, done: false })),
+      due,
+      remind,
+      createdAt: now.toISOString(),
+      updatedAt: now.toISOString(),
+    }
+    
+    result = { ...result, tasks: [...result.tasks, newTask] }
+  }
+  
+  return result
+}
+```
 `addTask` checks `listId` with `checkChanges(data, { listId })` first, builds the new task, then applies
 `checkChanges(data, extra ?? {})` over it. `editTask` is `findLive`, `checkChanges`, then `replaceTask` with
 `{ ...task, ...checked, updatedAt }`. `completeTask` uses `findLive` and `replaceTask`, then appends the copy for a repeat.
