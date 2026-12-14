@@ -13,7 +13,8 @@ export const PAGES = [
   { view: 'focus', name: 'Focus plans (when planning extras are on)' },
 ]
 
-export function ForAiView({ appUrl }: { appUrl: string }): JSX.Element {
+export function ForAiView(props: { appUrl: string }): JSX.Element {
+  const { appUrl } = props
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">Planner: notes for AI assistants</h1>
