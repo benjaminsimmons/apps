@@ -262,7 +262,9 @@ describe('PlannerApp', () => {
     expect(keys).toEqual(['test-key', 'test-key'])
   })
   it('list-move', async () => {
-    const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk' }), sampleTask('b', 'shop', { title: 'Buy eggs' })])))
+    // Older than the real clock the page uses, so the move is the newer copy when it is saved.
+    const OLD = '2020-01-01T00:00:00.000Z'
+    const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk', updatedAt: OLD }), sampleTask('b', 'shop', { title: 'Buy eggs', updatedAt: OLD })])))
     render(<PlannerApp {...props('#/planner/list/shop', { store })} />)
     await loaded()
     await userEvent.click(screen.getByRole('button', { name: 'Move up: Buy eggs' }))
