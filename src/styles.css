@@ -35,6 +35,9 @@
   summary {
     @apply cursor-pointer list-none before:mr-2 before:inline-block before:content-['▸'];
   }
+  details[open] > summary {
+    @apply before:content-['▾'];
+  }
   a, button, input, select, textarea, summary {
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-400;
   }
@@ -58,9 +61,6 @@
   }
   th, td {
     @apply border-b border-gray-200 px-2 py-2 text-left dark:border-gray-800;
-  }
-  details[open] > summary {
-    @apply before:content-['▾'];
   }
 }
 
@@ -191,6 +191,21 @@
   .task .star {
     @apply col-start-3 row-span-2 row-start-1 min-w-11 bg-transparent p-0 text-xl font-normal text-amber-700 hover:bg-gray-100 dark:bg-transparent dark:text-amber-400 dark:hover:bg-gray-800;
   }
+  .reorder-toggle {
+    @apply ml-auto rounded-full border border-gray-300 bg-transparent px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100 aria-pressed:border-blue-700 aria-pressed:bg-blue-700 aria-pressed:text-white dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-800;
+  }
+  .task .reorder {
+    @apply col-start-3 row-span-2 row-start-1 flex flex-col;
+  }
+  .task .reorder .move, .task .reorder .move-gap {
+    @apply flex h-[22px] w-11 items-center justify-center rounded bg-transparent p-0 text-gray-400 hover:bg-gray-100 hover:text-gray-800 focus-visible:text-gray-800 dark:bg-transparent dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-100;
+  }
+  .task.moved {
+    @apply bg-blue-50 transition-colors duration-700 dark:bg-blue-950;
+  }
+  .task button:disabled, .task input:disabled {
+    @apply cursor-default opacity-60 hover:no-underline;
+  }
   .task.done .title {
     @apply text-gray-600 line-through dark:text-gray-400;
   }
@@ -314,7 +329,7 @@
   .notice p {
     @apply m-0 flex-1 text-sm;
   }
-  /* Trip planner */
+  /* The Trip planner */
   .trip-head {
     @apply flex flex-wrap items-center gap-3;
   }
@@ -402,7 +417,7 @@
   .confirm p {
     @apply m-0 w-full;
   }
-  /* Menu planner */
+  /* The Menu planner */
   .ingredient-form {
     @apply mt-2 flex flex-col gap-3 md:max-w-md;
   }
@@ -538,7 +553,7 @@
   .date-items input {
     @apply w-auto;
   }
-  /* Exercise planner */
+  /* The Exercise planner */
   .today-items {
     @apply m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
   }
