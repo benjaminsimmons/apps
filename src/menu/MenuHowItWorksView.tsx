@@ -5,7 +5,7 @@ const HOW = [
     heading: 'Where your meals are kept',
     paragraphs: [
       'In this browser on this device, unless you choose a folder or Google Drive in Settings. There is no Menu planner server and no account.',
-      'The folder is forgotten when the page reloads, so choose it again in Settings each time you open Menu planner. The choice is for all the apps, not just this one.',
+      'The folder is remembered, so you choose it once. If the browser needs your OK to open it again, a notice at the top says so: press Open the folder. The choice is for all the apps, not just this one.',
       'Google Drive asks you to sign in again from time to time. When it does, press "Reconnect Google Drive"; until then your changes are not saved there.',
       'Menu planner keeps its own file, separate from the other apps\', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-menu-planner.json.',
       'When you share with someone, each of you keeps your own file in your own Google Drive. Each app reads the other person\'s file, merges any newer changes into yours and saves them, so both files end up the same. A small file in your own Drive, sharing.json, lists who you share with, and anyone who stopped sharing until you press OK on the note about it. If the other person\'s file cannot be found on two checks a minute apart, they have stopped sharing, so the app takes their access to your file away too; Google Drive saying it is too busy does not count. Nothing is kept anywhere else.'
@@ -34,6 +34,7 @@ const HOW = [
     heading: 'The AI helper',
     paragraphs: [
       'It is optional and uses your own Gemini key from Google. To suggest meals, what you write, the names of your meals and your shops are sent, only when you press "Ask Gemini", and nothing is added until you press "Add". To read dates, only the words you ask it to read, today\'s date and the names of this week\'s food are sent, only when you press "Ask Gemini to read it".',
+      'The "Ask an AI" panel on Import and export asks Gemini only when you press "Ask Gemini here" or "Improve my wording with Gemini", sending what you wrote and the parts you left ticked (your food preferences, meals and this week). "Copy prompt" sends nothing; "Open in Claude" puts the prompt in a claude.ai address, so it reaches Claude when that page opens.',
       'The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.'
     ]
   },
