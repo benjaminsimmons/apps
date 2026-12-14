@@ -24,7 +24,7 @@ export function exportCsv(data: PlannerData): string
 ## Rules
 - **export-json**: `exportJson(data)` is `JSON.stringify(data, null, 2)`.
 - **parse-json**: `parseJson` returns the parsed data when it is an object with `version` equal to 1 and `lists`, `tasks`, `areas` and `plans` all arrays, and `settings` an object. When `settings.extras` is not a boolean it becomes `false`.
-- **parse-json-records**: `parseJson` checks every record, so a hand-edited backup can never break the screens. A record is kept only when it is an object whose `id` and `updatedAt` are strings, and: a list or area also has a string `name`; a task also has strings `listId` and `title`; a plan also has strings `name`, `start` and `end`. Other records are left out. Fields of a kept record that are missing or of the wrong type get their defaults, exactly as in the Shape: a task's `done` and `important` false; `myDay`, `due`, `remind`, `focusId` and `completedAt` null; `repeat` `'none'` (unless one of the six repeats); `notes` `''`; `priority` `''` (unless high, medium or low); `createdAt` its `updatedAt`; `rank` kept only when it is a finite number, otherwise left out (no key); `steps` only the entries that are objects with string `id` and `title`, each `done` true only when it was true. A list's `areaId` is null unless a string; a plan's `goal` is `''` unless a string and `finished` is true only when it was true. `deleted` is kept only when it is a boolean.
+- **parse-json-records**: `parseJson` checks every record, so a hand-edited backup can never break the screens. A record is kept only when it is an object whose `id` and `updatedAt` are strings, and: a list or area also has a string `name`; a task also has strings `listId` and `title`; a plan also has strings `name`, `start` and `end`. Other records are left out. Fields of a kept record that are missing or of the wrong type get their defaults, exactly as in the Shape: a task's `done` and `important` false; `myDay`, `due`, `remind`, `focusId` and `completedAt` null; `repeat` `'none'` (unless one of the six repeats); `notes` `''`; `priority` `''` (unless high, medium or low); `createdAt` its `updatedAt`; `rank` kept only when it is a finite number and `doneWhen` only when it is text that is not blank, otherwise left out (no key); every other field of a kept record that the app does not know is kept as it is, so other apps and Claude can add their own (#329 (Planner: a Done when field on tasks, and keep fields it does not know)); `steps` only the entries that are objects with string `id` and `title`, each `done` true only when it was true. A list's `areaId` is null unless a string; a plan's `goal` is `''` unless a string and `finished` is true only when it was true. `deleted` is kept only when it is a boolean.
 - **parse-json-bad**: text that is not JSON, or JSON of another shape, throws `PlannerError('This file is not a Planner backup.')` (from `lists.ts`).
 - **restore-data**: `restoreData(mine, backup, now)` gives every list, task, area and plan in `backup` `updatedAt: now.toISOString()` (keeping all its other fields, including `deleted`), then returns `{ ...mergeData(stamped, mine), settings: mine.settings }` (the stamped backup first, so it wins even when the times are equal). So everything in the backup comes back as it was, even when it was changed or deleted here after the backup, records made after the backup are kept, and the settings here are kept.
 - **merge**: `mergeData` merges `lists`, `tasks`, `areas` and `plans` each with `mergeRecords(mine.x, theirs.x)`, keeps `mine.settings`, and has `version: 1`.
@@ -41,16 +41,20 @@ const has = (v: unknown, keys: string[]): v is Raw => isRaw(v) && ['id', 'update
 const REPEATS: Repeat[] = ['none', 'daily', 'weekdays', 'weekly', 'monthly', 'yearly']
 const PRIORITIES: Priority[] = ['', 'high', 'medium', 'low']
 
+/** A record's common fields, plus any fields the app does not know, kept as they are. */
+type Rec = { id: string; updatedAt: string; deleted?: boolean; [key: string]: unknown }
 function base(r: Raw): Rec {
-  const rec: Rec = { id: r.id as string, updatedAt: r.updatedAt as string }
-  if (typeof r.deleted === 'boolean') rec.deleted = r.deleted
+  // Fields the app does not know are kept as they are, so other apps and Claude can add their own.
+  const { deleted, ...rest } = r
+  const rec: Rec = { ...rest, id: r.id as string, updatedAt: r.updatedAt as string }
+  if (typeof deleted === 'boolean') rec.deleted = deleted
   return rec
 }
 function cleanStep(s: unknown): Step[] {
   return isRaw(s) && typeof s.id === 'string' && typeof s.title === 'string' ? [{ id: s.id, title: s.title, done: s.done === true }] : []
 }
 function cleanTask(r: Raw): Task {
-  return {
+  const task: Task = {
     ...base(r), listId: r.listId as string, title: r.title as string,
     done: r.done === true, important: r.important === true,
     myDay: textOrNull(r.myDay), due: textOrNull(r.due), remind: textOrNull(r.remind),
@@ -58,10 +62,14 @@ function cleanTask(r: Raw): Task {
     steps: Array.isArray(r.steps) ? r.steps.flatMap(cleanStep) : [],
     priority: PRIORITIES.find((x) => x === r.priority) ?? '', focusId: textOrNull(r.focusId),
     createdAt: text(r.createdAt, r.updatedAt as string), completedAt: textOrNull(r.completedAt),
-    ...(typeof r.rank === 'number' && Number.isFinite(r.rank) ? { rank: r.rank } : {}),
   }
+  if (typeof r.rank === 'number' && Number.isFinite(r.rank)) task.rank = r.rank
+  else delete task.rank
+  if (typeof r.doneWhen === 'string' && r.doneWhen.trim() !== '') task.doneWhen = r.doneWhen
+  else delete task.doneWhen
+  return task
 }
-// cleanList, cleanArea and cleanPlan follow the same pattern.
+// cleanList, cleanArea and cleanPlan follow the same pattern: each starts from `...base(r)` (typed `Rec`, never `Record<string, unknown>`), so id and updatedAt are typed.
 
 const NOT_BACKUP = 'This file is not a Planner backup.'
 function readObject(text: string): Raw {

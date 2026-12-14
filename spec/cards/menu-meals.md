@@ -26,11 +26,13 @@ export const MEAL_NAME_TAKEN = 'There is already a meal with that name.'
 export const NO_MEAL = 'That meal no longer exists.'
 export const INGREDIENT_BLANK = 'Write what the ingredient is.'
 export const NO_INGREDIENT = 'That ingredient is no longer in the meal.'
+export const RECIPE_LONG = 'Keep the recipe under 10,000 characters.'
 
 export function blankIngredient(): IngredientInput
 export function addMeal(data: MenuData, name: string, now: Date, id: string): MenuData
 export function renameMeal(data: MenuData, id: string, name: string, now: Date): MenuData
 export function deleteMeal(data: MenuData, id: string, now: Date): MenuData
+export function setRecipe(data: MenuData, id: string, recipe: string, now: Date): MenuData
 export function addIngredient(data: MenuData, mealId: string, input: IngredientInput, now: Date, id: string): MenuData
 export function updateIngredient(data: MenuData, mealId: string, ingredientId: string, input: IngredientInput, now: Date): MenuData
 export function deleteIngredient(data: MenuData, mealId: string, ingredientId: string, now: Date): MenuData
@@ -52,6 +54,10 @@ export function deleteIngredient(data: MenuData, mealId: string, ingredientId: s
 - **add-ingredient**: `addIngredient` appends `{ id, name, amount, shop, aisle }` (the trimmed input) to the meal's `ingredients` and touches the meal.
 - **update-ingredient**: `updateIngredient` replaces the name, amount, shop and aisle of the ingredient with that id, keeping its id and its place in the list, and touches the meal. An ingredient id not in the meal throws `MenuError(NO_INGREDIENT)`, checked before the name.
 - **delete-ingredient**: `deleteIngredient` removes the ingredient with that id from the meal's list and touches the meal. An ingredient id not in the meal throws `MenuError(NO_INGREDIENT)`.
+
+- **recipe**: `setRecipe` saves a meal's recipe (#275 (Menu planner: a recipe for each meal, typed in or written by Gemini)). A missing or deleted meal throws `MenuError(NO_MEAL)`. The text is trimmed of spaces and blank lines at both ends;
+  over 10,000 characters throws `MenuError(RECIPE_LONG)`. Blank text removes the `recipe` key from the meal (never `recipe: ''`); otherwise the meal gets `recipe` set to it.
+  Either way the meal's `updatedAt` becomes `now.toISOString()`, and no other meal changes. Line breaks inside the recipe are kept.
 
 ## Out of scope
 The week (`week.ts`), sorting and display (`views.ts`).

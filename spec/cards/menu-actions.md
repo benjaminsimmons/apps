@@ -19,6 +19,7 @@ export interface MenuActions {
   /** Gives the new meal's id, or null when a check failed. */
   addMeal(name: string): string | null
   renameMeal(id: string, name: string): boolean
+  setRecipe(id: string, recipe: string): boolean
   deleteMeal(id: string): boolean
   addIngredient(mealId: string, input: IngredientInput): boolean
   updateIngredient(mealId: string, ingredientId: string, input: IngredientInput): boolean
@@ -42,7 +43,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
   ```ts
   import type { MenuData } from './types.ts'
   import {
-    addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData,
+    addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData,
     addIngredient as addIngredientData, updateIngredient as updateIngredientData, deleteIngredient as deleteIngredientData,
     type IngredientInput,
   } from './meals.ts'
@@ -57,7 +58,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
 - **add-meal**: `addMeal(name)` makes one id with `makeId()` before calling `run`, runs `(d, now) => addMealData(d, name, now, id)`, and gives the id when `run` returns true, otherwise null.
 - **add-ingredient**: `addIngredient(mealId, input)` makes its id with `makeId()` and runs `(d, now) => addIngredientData(d, mealId, input, now, id)`, returning what `run` returns.
 - **add-suggested**: `addSuggestedMeal(meal)` makes the meal's id with `makeId()`, then one id per ingredient with `makeId()`, in order, all before calling `run`; it runs `(d, now) => addSuggestedMealData(d, meal, now, mealId, ingredientIds)` and returns what `run` returns.
-- **the-rest**: `renameMeal`, `deleteMeal`, `updateIngredient`, `deleteIngredient`, `startWeek`, `togglePick`, `moveMeal`, `recordDates` and `sortWeek` each return what `run` returns, running the data function of the same name (imported as `…Data`) with the same arguments and `now`.
+- **the-rest**: `renameMeal`, `setRecipe`, `deleteMeal`, `updateIngredient`, `deleteIngredient`, `startWeek`, `togglePick`, `moveMeal`, `recordDates` and `sortWeek` each return what `run` returns, running the data function of the same name (imported as `…Data`) with the same arguments and `now`.
 - **restore**: `restore` is written exactly as in the Shape. `parseJson` throws a `MenuError`, so a bad file shows its message and gives null. It gives the number of meals in the backup that are not deleted when `run` returns true, otherwise null.
 - **restore-wins**: the backup's records, stamped with `now`, are merged first with `mergeData(stamped, d)`, so every meal in the backup comes back as it was, even one deleted or changed here after the backup was taken.
 - **restore-replaces**: `restore` runs with `run(change, true)`, so it can replace a menu file that could not be read; every other action calls `run` with the change alone.

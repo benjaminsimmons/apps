@@ -21,6 +21,8 @@ const PATHS: Record<string, string[]> = {
   apps: ['M4 4h6v6h-6z', 'M14 4h6v6h-6z', 'M4 14h6v6h-6z', 'M14 14h6v6h-6z'],
   search: ['M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0', 'M20 20l-3.5-3.5'],
   repeat: ['M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3'],
+  'chevron-up': ['M6 15l6-6 6 6'],
+  'chevron-down': ['M6 9l6 6 6-6'],
   plane: ['M2 16l20-6-20-6 3 6-3 6z', 'M5 10h9'],
   bed: ['M3 18V6M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6', 'M5 11a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'],
   train: ['M6 3h12v13H6z', 'M6 10h12M9 19l-2 3M15 19l2 3M9 13h.01M15 13h.01'],

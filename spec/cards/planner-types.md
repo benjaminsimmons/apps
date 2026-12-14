@@ -55,6 +55,8 @@ export interface Task extends Rec {
   completedAt: string | null
   /** Its place among the open tasks of its list, 1 first; left out until the task is moved. */
   rank?: number
+  /** The check that says the task is finished, such as "tests pass"; left out when there is none. */
+  doneWhen?: string
 }
 
 /** A group of lists, such as Home or Work. */

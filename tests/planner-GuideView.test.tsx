@@ -61,7 +61,8 @@ describe('GuideView', () => {
         "Lists",
         [
           "To make a list, type its name in the \"New list\" box in the menu and press \"Add list\". The number beside a list is how many tasks are still to do.",
-          "To rename or delete a list, open it and tap \"List options\" under its name. Deleting a list deletes its tasks too."
+          "To rename or delete a list, open it and tap \"List options\" under its name. Deleting a list deletes its tasks too.",
+          "To put a list in your own order, open it and tap \"Reorder\", move tasks with the small up and down arrows, then tap \"Done\". The order is kept."
         ]
       ],
       [
@@ -97,7 +98,7 @@ describe('GuideView', () => {
         "Backups and other devices",
         [
           "Your tasks are kept on this device unless you choose a folder or Google Drive in Settings. That choice is for all the apps. To keep a spare copy, open \"Import and export\" and press \"Download backup\" now and then.",
-          "To use Planner on your phone and your computers, choose \"Use Google Drive\" in Settings on each, and sign in with the same Google account. On computers you can instead keep your tasks in a folder that OneDrive, Dropbox or Google Drive for desktop copies: choose \"Use a folder on this computer\" in Settings once. Planner remembers it; if the browser needs your OK again, press Open the folder in the notice at the top. If you changed the same task in both places, the latest change is kept.",
+          "To use Planner on your phone and your computers, choose \"Use Google Drive\" in Settings on each, and sign in with the same Google account. On computers you can instead keep your tasks in a folder that OneDrive, Dropbox or Google Drive for desktop copies: choose \"Use a folder\" in Settings once. Planner remembers it; if the browser needs your OK again, press Open the folder in the notice at the top. If you changed the same task in both places, the latest change is kept.",
           "The foot of every page shows the app's version and when it was last updated. Press \"What changed\" there to see what is new, or \"Install\" for how to put the app on your phone or computer. When a new version is ready, a notice at the top says so: press Reload to start using it."
         ]
       ],
@@ -113,7 +114,9 @@ describe('GuideView', () => {
         "Using Planner with Claude",
         [
           "This is optional: you do not need it to use Planner. Claude is an AI assistant, and Claude in Chrome is an extension for the Chrome browser that lets Claude use web pages for you.",
-          "With it, you can ask Claude to add tasks it finds in your email. The \"For AI assistants\" page in the menu tells Claude how. Claude only does what you ask, using the same buttons you use."
+          "With it, you can ask Claude to add tasks it finds in your email. The \"For AI assistants\" page in the menu tells Claude how. Claude only does what you ask, using the same buttons you use.",
+          "When Claude or another app changes your saved file, Planner shows the change within a minute, or as soon as you come back to the page.",
+          "A task can say when it is finished, in \"Done when\" in its details, such as \"the tests pass\". Anything Claude adds to a task that Planner does not use is kept as it is."
         ]
       ]
     ]

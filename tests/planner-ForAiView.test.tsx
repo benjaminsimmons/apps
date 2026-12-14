@@ -40,6 +40,12 @@ describe('ForAiView', () => {
     render(<ForAiView appUrl={url} />)
     expect(screen.getByText(/^Download backup saves a JSON file/).textContent).toContain(CSV_HEADER.join(', ') + '.')
   })
+  it('file-fields', () => {
+    render(<ForAiView appUrl={url} />)
+    const h = screen.getByRole('heading', { level: 2, name: 'Order, Done when and your own fields' })
+    expect(h.nextElementSibling?.textContent).toBe("A task in the backup file can also have rank, a number that sets its place in its list (lower comes first; set on a list page with Reorder, the up and down arrows, then Done), and doneWhen, the \"Done when\" text in task details. Fields Planner does not know are kept as they are when it saves, so you can add your own. When the saved file changes, Planner shows the change within a minute, or as soon as the person comes back to the page; no reload is needed.")
+    expect(h.nextElementSibling?.nextElementSibling?.textContent).toBe('File formats')
+  })
   it('schemas', () => {
     render(<ForAiView appUrl={url} />)
     expect(screen.getByRole('heading', { level: 2, name: 'File formats' })).toBeTruthy()

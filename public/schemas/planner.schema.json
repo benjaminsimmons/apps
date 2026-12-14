@@ -237,6 +237,10 @@
         "rank": {
           "type": "number",
           "description": "Its place among the open tasks of its list, 1 first; left out until the task is moved."
+        },
+        "doneWhen": {
+          "type": "string",
+          "description": "The check that says the task is finished, such as \"tests pass\"; left out when there is none."
         }
       },
       "required": [

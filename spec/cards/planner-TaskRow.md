@@ -20,7 +20,11 @@ export interface TaskRowProps {
   onToggle: (taskId: string) => void
   onImportant: (taskId: string) => void
   onOpen: (taskId: string) => void
-  /** Moves the task one place; null or left out hides that button. */
+  /** True while the list is being put in order: the star gives way to the move buttons. */
+  reordering?: boolean
+  /** True for the task just moved, so it is briefly tinted. */
+  moved?: boolean
+  /** Moves the task one place; null or left out leaves an empty slot. */
   onMoveUp?: (() => void) | null
   onMoveDown?: (() => void) | null
 }
@@ -33,7 +37,11 @@ export function TaskRow(props: TaskRowProps): JSX.Element
 - **tick**: first an `<input type="checkbox">` with `checked` equal to `task.done`, `aria-label` set to `'Complete: '` + the title, and `onChange` calling `onToggle(task.id)`. It has an `aria-label` instead of a visible label, because the title next to it is a button.
 - **title**: then a `<button type="button" className="title">` showing the title; clicking it calls `onOpen(task.id)`.
 - **facts**: then, only when there is at least one fact, a `<span className="meta">` holding the facts in this order, separated by `' · '`: `listName` when it is not null; `My Day` when `task.myDay` equals `today`; the due date as `formatDue(task.due, today)`, inside a `<span>` whose className is `due`, or `due overdue` when `isOverdue(task.due, today)` is true and the task is not done; the steps as `'1 of 3 steps'` (done steps of all steps) when there are steps; `Repeats` when `task.repeat` is not `'none'`, as `<span className="repeat"><Icon name="repeat" />Repeats</span>` (the icon first, then the word); `Reminder` when `task.remind` is not null.
-- **move**: when `onMoveUp` is given and not null, a `<button type="button" className="move" aria-label={'Move up: ' + task.title}>↑</button>` that calls it; then the same for `onMoveDown` with `'Move down: '` and `↓`. They come after the facts and before the star (#327 (Planner: reorder tasks by hand and keep the order)).
+- **reorder**: when `reordering` is true (#327 (Planner: reorder tasks by hand and keep the order)): the tick is `disabled` and the title button is `disabled`; in place of the star comes
+  `<span className="reorder">` holding, in order, the up slot and the down slot. A slot with a handler is
+  `<button type="button" className="move" aria-label={'Move up: ' + task.title} onClick={onMoveUp}><Icon name="chevron-up" /></button>`
+  (`'Move down: '` and `chevron-down` for the down slot); a slot without one is `<span className="move-gap" />`, so the two always line up.
+  `moved` adds ` moved` to the row's className, after ` selected`. When `reordering` is not true there are no move buttons, whatever handlers are given.
 - **star**: last a `<button type="button" className="star">` with `aria-pressed` equal to `task.important`, `aria-label` set to `'Important: '` + the title, showing `★` when important and `☆` when not; clicking it calls `onImportant(task.id)`.
 
 ## Shape

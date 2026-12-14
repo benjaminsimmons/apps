@@ -1,84 +1,47 @@
-import type { PlannerData, PlannerList, Task, Area, FocusPlan, Repeat, Priority } from './types.ts'
-import { mergeRecords, live } from '../shared/records.ts'
+import type { PlannerData, PlannerList, Task, Area, FocusPlan } from './types.ts'
+import { mergeRecords, touch, live } from '../shared/records.ts'
 import { toCsv } from '../shared/csv.ts'
 import { PlannerError } from './lists.ts'
 
-export const CSV_HEADER = [
-  'Title', 'List', 'Done', 'Due', 'Important', 'My Day', 'Repeat', 'Notes', 'Steps', 'Priority', 'Focus plan', 'Created', 'Completed'
-]
+export const CSV_HEADER = ['Title', 'List', 'Done', 'Due', 'Important', 'My Day', 'Repeat', 'Notes', 'Steps', 'Priority', 'Focus plan', 'Created', 'Completed']
 
-function isRaw(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v)
-}
+type Raw = Record<string, unknown>
+const isRaw = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v)
+const text = (v: unknown, otherwise: string): string => (typeof v === 'string' ? v : otherwise)
+const textOrNull = (v: unknown): string | null => (typeof v === 'string' ? v : null)
+const has = (v: unknown, keys: string[]): v is Raw => isRaw(v) && ['id', 'updatedAt', ...keys].every((k) => typeof v[k] === 'string')
+const REPEATS: ('none' | 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yearly')[] = ['none', 'daily', 'weekdays', 'weekly', 'monthly', 'yearly']
+const PRIORITIES: ('' | 'high' | 'medium' | 'low')[] = ['', 'high', 'medium', 'low']
 
-function text(v: unknown, otherwise: string): string {
-  return typeof v === 'string' ? v : otherwise
-}
-
-function textOrNull(v: unknown): string | null {
-  return typeof v === 'string' ? v : null
-}
-
-function has(r: unknown, keys: string[]): r is Record<string, unknown> {
-  return isRaw(r) && ['id', 'updatedAt', ...keys].every((k) => typeof r[k] === 'string')
-}
-
-const REPEATS: Repeat[] = ['none', 'daily', 'weekdays', 'weekly', 'monthly', 'yearly']
-const PRIORITIES: Priority[] = ['', 'high', 'medium', 'low']
-
-function base(r: Record<string, unknown>): { id: string; updatedAt: string; deleted?: boolean } {
-  const rec: { id: string; updatedAt: string; deleted?: boolean } = { 
-    id: r.id as string, 
-    updatedAt: r.updatedAt as string 
-  }
-  if (typeof r.deleted === 'boolean') rec.deleted = r.deleted
+/** A record's common fields, plus any fields the app does not know, kept as they are. */
+type Rec = { id: string; updatedAt: string; deleted?: boolean; [key: string]: unknown }
+function base(r: Raw): Rec {
+  // Fields the app does not know are kept as they are, so other apps and Claude can add their own.
+  const { deleted, ...rest } = r
+  const rec: Rec = { ...rest, id: r.id as string, updatedAt: r.updatedAt as string }
+  if (typeof deleted === 'boolean') rec.deleted = deleted
   return rec
 }
 
-function cleanStep(s: unknown): { id: string; title: string; done: boolean }[] {
-  return isRaw(s) && typeof s.id === 'string' && typeof s.title === 'string' 
-    ? [{ id: s.id, title: s.title, done: s.done === true }] 
-    : []
-}
-
-function cleanTask(r: Record<string, unknown>): Task {
-  return {
-    ...base(r), 
-    listId: r.listId as string, 
-    title: r.title as string,
-    done: r.done === true, 
-    important: r.important === true,
-    myDay: textOrNull(r.myDay), 
-    due: textOrNull(r.due), 
-    remind: textOrNull(r.remind),
-    repeat: REPEATS.find((x) => x === r.repeat) ?? 'none', 
-    notes: text(r.notes, ''),
-    steps: Array.isArray(r.steps) ? r.steps.flatMap(cleanStep) : [],
-    priority: PRIORITIES.find((x) => x === r.priority) ?? '', 
-    focusId: textOrNull(r.focusId),
-    createdAt: text(r.createdAt, r.updatedAt as string), 
-    completedAt: textOrNull(r.completedAt),
-    ...(typeof r.rank === 'number' && Number.isFinite(r.rank) ? { rank: r.rank } : {}),
-  }
-}
-
-function cleanList(r: Record<string, unknown>): PlannerList {
-  return {
+function cleanList(r: Raw): PlannerList {
+  const list: PlannerList = {
     ...base(r),
     name: r.name as string,
     areaId: typeof r.areaId === 'string' ? r.areaId : null,
   }
+  return list
 }
 
-function cleanArea(r: Record<string, unknown>): Area {
-  return {
+function cleanArea(r: Raw): Area {
+  const area: Area = {
     ...base(r),
     name: r.name as string,
   }
+  return area
 }
 
-function cleanPlan(r: Record<string, unknown>): FocusPlan {
-  return {
+function cleanPlan(r: Raw): FocusPlan {
+  const plan: FocusPlan = {
     ...base(r),
     name: r.name as string,
     goal: text(r.goal, ''),
@@ -86,11 +49,32 @@ function cleanPlan(r: Record<string, unknown>): FocusPlan {
     end: r.end as string,
     finished: r.finished === true,
   }
+  return plan
+}
+
+function cleanStep(s: unknown): { id: string; title: string; done: boolean }[] {
+  return isRaw(s) && typeof s.id === 'string' && typeof s.title === 'string' ? [{ id: s.id, title: s.title, done: s.done === true }] : []
+}
+
+function cleanTask(r: Raw): Task {
+  const task: Task = {
+    ...base(r), listId: r.listId as string, title: r.title as string,
+    done: r.done === true, important: r.important === true,
+    myDay: textOrNull(r.myDay), due: textOrNull(r.due), remind: textOrNull(r.remind),
+    repeat: REPEATS.find((x) => x === r.repeat) ?? 'none', notes: text(r.notes, ''),
+    steps: Array.isArray(r.steps) ? r.steps.flatMap(cleanStep) : [],
+    priority: PRIORITIES.find((x) => x === r.priority) ?? '', focusId: textOrNull(r.focusId),
+    createdAt: text(r.createdAt, r.updatedAt as string), completedAt: textOrNull(r.completedAt),
+  }
+  if (typeof r.rank === 'number' && Number.isFinite(r.rank)) task.rank = r.rank
+  else delete task.rank
+  if (typeof r.doneWhen === 'string' && r.doneWhen.trim() !== '') task.doneWhen = r.doneWhen
+  else delete task.doneWhen
+  return task
 }
 
 const NOT_BACKUP = 'This file is not a Planner backup.'
-
-function readObject(text: string): Record<string, unknown> {
+function readObject(text: string): Raw {
   try {
     const value: unknown = JSON.parse(text)
     if (isRaw(value)) return value
@@ -100,17 +84,11 @@ function readObject(text: string): Record<string, unknown> {
   throw new PlannerError(NOT_BACKUP)
 }
 
-export function exportJson(data: PlannerData): string {
-  return JSON.stringify(data, null, 2)
-}
-
 export function parseJson(text: string): PlannerData {
   const raw = readObject(text)
-  const { lists, tasks, areas, plans, settings } = raw
-  
+  const { lists, tasks, areas, plans, settings } = raw   // consts, so the checks below narrow them
   if (raw.version !== 1 || !Array.isArray(lists) || !Array.isArray(tasks) || !Array.isArray(areas)
     || !Array.isArray(plans) || !isRaw(settings)) throw new PlannerError(NOT_BACKUP)
-    
   return {
     version: 1,
     lists: lists.filter((r) => has(r, ['name'])).map(cleanList),
@@ -121,6 +99,10 @@ export function parseJson(text: string): PlannerData {
   }
 }
 
+export function exportJson(data: PlannerData): string {
+  return JSON.stringify(data, null, 2)
+}
+
 export function mergeData(mine: PlannerData, theirs: PlannerData): PlannerData {
   return {
     version: 1,
@@ -128,48 +110,36 @@ export function mergeData(mine: PlannerData, theirs: PlannerData): PlannerData {
     tasks: mergeRecords(mine.tasks, theirs.tasks),
     areas: mergeRecords(mine.areas, theirs.areas),
     plans: mergeRecords(mine.plans, theirs.plans),
-    settings: mine.settings,
+    settings: mine.settings
   }
 }
 
 export function restoreData(mine: PlannerData, backup: PlannerData, now: Date): PlannerData {
   const stamped = {
     ...backup,
-    lists: backup.lists.map(l => ({ ...l, updatedAt: now.toISOString() })),
-    tasks: backup.tasks.map(t => ({ ...t, updatedAt: now.toISOString() })),
-    areas: backup.areas.map(a => ({ ...a, updatedAt: now.toISOString() })),
-    plans: backup.plans.map(p => ({ ...p, updatedAt: now.toISOString() })),
+    lists: backup.lists.map(l => touch({ ...l }, now)),
+    tasks: backup.tasks.map(t => touch({ ...t }, now)),
+    areas: backup.areas.map(a => touch({ ...a }, now)),
+    plans: backup.plans.map(p => touch({ ...p }, now))
   }
   
   return {
     ...mergeData(stamped, mine),
-    settings: mine.settings,
+    settings: mine.settings
   }
 }
 
 export function exportCsv(data: PlannerData): string {
   const liveTasks = live(data.tasks)
-  const liveLists = live(data.lists)
-  const livePlans = live(data.plans)
-  
-  const listMap = new Map(liveLists.map(list => [list.id, list]))
-  const planMap = new Map(livePlans.map(plan => [plan.id, plan]))
-  
-  const rows: string[][] = []
-  
-  for (const task of liveTasks) {
-    const list = listMap.get(task.listId)
-    if (!list) continue
+  const taskRows = liveTasks.map(task => {
+    const list = data.lists.find(l => l.id === task.listId && !l.deleted)
+    const plan = data.plans.find(p => p.id === task.focusId)
     
-    const plan = task.focusId ? planMap.get(task.focusId) : null
+    const steps = task.steps.map(step => (step.done ? '[x]' : '[ ]') + ' ' + step.title).join('; ')
     
-    const steps = task.steps.map(step => 
-      `${step.done ? '[x]' : '[ ]'} ${step.title}`
-    ).join('; ')
-    
-    rows.push([
+    return [
       task.title,
-      list.name,
+      list ? list.name : '',
       task.done ? 'yes' : 'no',
       task.due || '',
       task.important ? 'yes' : 'no',
@@ -178,11 +148,11 @@ export function exportCsv(data: PlannerData): string {
       task.notes,
       steps,
       task.priority,
-      plan?.name || '',
+      plan ? plan.name : '',
       task.createdAt,
-      task.completedAt || '',
-    ])
-  }
+      task.completedAt || ''
+    ]
+  })
   
-  return toCsv(CSV_HEADER, rows)
+  return toCsv(CSV_HEADER, taskRows)
 }

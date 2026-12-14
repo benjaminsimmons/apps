@@ -100,4 +100,17 @@ describe('planner transfer', () => {
     expect(back.tasks[0].rank).toBe(2)
     expect('rank' in back.tasks[1]).toBe(false)
   })
+  it('parse-json-keeps-unknown', () => {
+    const d = sampleData([sampleTask('a', 'tasks', { doneWhen: 'Tests pass' })])
+    const raw = JSON.parse(exportJson(d)) as { tasks: Record<string, unknown>[]; lists: Record<string, unknown>[] }
+    raw.tasks[0].jiraKey = 'GBI-2643'
+    raw.lists[0].worktree = 'C:/dev/reports/GBI-2643-claude-config'
+    raw.tasks[0].deleted = 'no'
+    const back = parseJson(JSON.stringify(raw))
+    expect(back.tasks[0].doneWhen).toBe('Tests pass')
+    expect((back.tasks[0] as unknown as Record<string, unknown>).jiraKey).toBe('GBI-2643')
+    expect((back.lists[0] as unknown as Record<string, unknown>).worktree).toBe('C:/dev/reports/GBI-2643-claude-config')
+    expect('deleted' in back.tasks[0]).toBe(false)
+    expect(exportJson(back)).toContain('"jiraKey": "GBI-2643"')
+  })
 })

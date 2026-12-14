@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from 'react'
 import type { DateString, FocusPlan, PlannerList, Task } from './types.ts'
 import type { TaskChanges } from './tasks.ts'
-import type { Priority, Repeat } from './types.ts'
 
 export interface DetailPanelProps {
   task: Task
@@ -24,13 +23,14 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   const [listId, setListId] = useState(props.task.listId)
   const [due, setDue] = useState(props.task.due ?? '')
   const [remind, setRemind] = useState(props.task.remind ?? '')
-  const [repeat, setRepeat] = useState(props.task.repeat)
+  const [repeat, setRepeat] = useState<Task['repeat']>(props.task.repeat)
   const [notes, setNotes] = useState(props.task.notes)
-  const [priority, setPriority] = useState(props.task.priority)
-  const [focusId, setFocusId] = useState(props.task.focusId ?? '')
+  const [doneWhen, setDoneWhen] = useState(props.task.doneWhen ?? '')
+  const [priority, setPriority] = useState<Task['priority']>(props.task.priority)
+  const [focusId, setFocusId] = useState<Task['focusId']>(props.task.focusId)
   const [confirming, setConfirming] = useState(false)
   const [saved, setSaved] = useState(false)
-  
+
   const changes = (): TaskChanges => {
     const c: TaskChanges = { 
       title, 
@@ -38,32 +38,32 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
       due: due === '' ? null : due, 
       remind: remind === '' ? null : remind, 
       repeat, 
-      notes 
+      notes, 
+      doneWhen 
     }
     if (props.extras) { 
       c.priority = priority; 
-      c.focusId = focusId === '' ? null : focusId 
+      c.focusId = focusId 
     }
     return c
   }
-  
-  // `start` is worked out once, from the task, exactly as `changes()` would give it before any edit:
+
   const [start] = useState(() => JSON.stringify(changes()))
-  const savedJson = useRef(start)   // what the task holds now, as JSON
-  const finished = useRef(false)    // true once Close, Escape or a delete has run
+  const savedJson = useRef(start)
+  const finished = useRef(false)
   const saveOnLeave = useRef(() => {})
-  
+
   useEffect(() => {
     saveOnLeave.current = () => {
       const c = changes()
-      if (!finished.current && JSON.stringify(c) !== savedJson.current && c.title?.trim() !== '') {
+      if (!finished.current && JSON.stringify(c) !== savedJson.current && (c.title ?? '').trim() !== '') {
         props.onSave(c)
       }
     }
   })
-  
+
   useEffect(() => () => saveOnLeave.current(), [])
-  
+
   const close = () => {
     const c = changes()
     if (JSON.stringify(c) === savedJson.current) { 
@@ -77,11 +77,11 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
       props.onClose() 
     }
   }
-  
+
   const onKeyDown = (event: KeyboardEvent) => { 
     if (event.key === 'Escape') close() 
   }
-  
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     const c = changes()
@@ -92,9 +92,9 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
       setTimeout(() => setSaved(false), 2000)
     }
   }
-  
+
   const inMyDay = props.task.myDay === props.today
-  
+
   return (
     <aside 
       className="detail" 
@@ -132,7 +132,10 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
             <button 
               type="button" 
               className="danger" 
-              onClick={() => { finished.current = true; props.onDelete() }}
+              onClick={() => { 
+                finished.current = true; 
+                props.onDelete() 
+              }}
             >
               Yes, delete this task
             </button>
@@ -195,7 +198,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
         <select 
           id="detail-repeat" 
           value={repeat} 
-          onChange={(e) => { setRepeat(e.target.value as Repeat); setSaved(false) }}
+          onChange={(e) => { setRepeat(e.target.value as Task['repeat']); setSaved(false) }}
         >
           <option value="none">Does not repeat</option>
           <option value="daily">Every day</option>
@@ -212,13 +215,21 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
           onChange={(e) => { setNotes(e.target.value); setSaved(false) }} 
         />
         
+        <label htmlFor="detail-done-when">Done when</label>
+        <input 
+          id="detail-done-when" 
+          type="text" 
+          value={doneWhen} 
+          onChange={(e) => { setDoneWhen(e.target.value); setSaved(false) }} 
+        />
+        
         {props.extras && (
           <>
             <label htmlFor="detail-priority">Priority</label>
             <select 
               id="detail-priority" 
-              value={priority} 
-              onChange={(e) => { setPriority(e.target.value as Priority); setSaved(false) }}
+              value={priority ?? ''} 
+              onChange={(e) => { setPriority(e.target.value as Task['priority'] || ''); setSaved(false) }}
             >
               <option value="">No priority</option>
               <option value="high">High</option>
@@ -229,8 +240,8 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
             <label htmlFor="detail-focus">Focus plan</label>
             <select 
               id="detail-focus" 
-              value={focusId} 
-              onChange={(e) => { setFocusId(e.target.value); setSaved(false) }}
+              value={focusId ?? ''} 
+              onChange={(e) => { setFocusId(e.target.value || null); setSaved(false) }}
             >
               <option value="">Not in a Focus plan</option>
               {props.plans

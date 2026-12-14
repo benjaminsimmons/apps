@@ -2,7 +2,7 @@ import type { FolderHandleLike } from './folderStore.ts'
 import type { TextStore } from './storage.ts'
 import { folderStore } from './folderStore.ts'
 
-export const FOLDER_REOPEN = 'Your data is in a folder on this computer. The browser needs your OK to open it again.'
+export const FOLDER_REOPEN = 'Your data is in a folder you chose. The browser needs your OK to open it again.'
 
 export interface SavedFolderHandle extends FolderHandleLike {
   queryPermission(options: { mode: 'readwrite' }): Promise<string>
@@ -47,7 +47,7 @@ export function savedFolderStore(idb: IDBFactory, dbName: string, onBlocked: () 
   
   return {
     kind: 'folder',
-    label: 'Folder on this computer',
+    label: 'A folder you chose',
     async read(name) {
       const handle = await getHandle()
       if (handle === null) {

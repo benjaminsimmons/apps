@@ -267,6 +267,7 @@ describe('PlannerApp', () => {
     const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk', updatedAt: OLD }), sampleTask('b', 'shop', { title: 'Buy eggs', updatedAt: OLD })])))
     render(<PlannerApp {...props('#/planner/list/shop', { store })} />)
     await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Reorder' }))
     await userEvent.click(screen.getByRole('button', { name: 'Move up: Buy eggs' }))
     const rows = within(screen.getByRole('list', { name: 'Tasks to do' })).getAllByRole('listitem')
     expect(rows.map((r) => r.querySelector('.title')?.textContent)).toEqual(['Buy eggs', 'Buy milk'])

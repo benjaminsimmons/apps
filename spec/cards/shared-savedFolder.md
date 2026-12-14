@@ -14,7 +14,7 @@ on the next visit the browser may need the person's OK again, which only a butto
 import type { FolderHandleLike } from './folderStore.ts'
 import type { TextStore } from './storage.ts'
 
-export const FOLDER_REOPEN = 'Your data is in a folder on this computer. The browser needs your OK to open it again.'
+export const FOLDER_REOPEN = 'Your data is in a folder you chose. The browser needs your OK to open it again.'
 
 export interface SavedFolderHandle extends FolderHandleLike {
   queryPermission(options: { mode: 'readwrite' }): Promise<string>
@@ -32,7 +32,7 @@ export function reopenFolder(idb: IDBFactory, dbName: string): Promise<TextStore
   `saveFolder` puts it there, replacing any earlier one; `loadFolder` gives it back, or null when none is kept.
 - **saved-store**: `savedFolderStore` loads the handle once, when it is made. Each `read` and `write` waits for it, then:
   when there is no handle, or `queryPermission({ mode: 'readwrite' })` is not `'granted'`, it calls `onBlocked()` and rejects with
-  `new Error(FOLDER_REOPEN)`; otherwise it does the same as `folderStore(handle)`. Its `kind` is `'folder'` and its `label` is `'Folder on this computer'`.
+  `new Error(FOLDER_REOPEN)`; otherwise it does the same as `folderStore(handle)`. Its `kind` is `'folder'` and its `label` is `'A folder you chose'`.
 - **reopen**: `reopenFolder` loads the handle; with none it gives null. Otherwise it calls `requestPermission({ mode: 'readwrite' })`
   and gives `folderStore(handle)` when that is `'granted'`, or null.
 
