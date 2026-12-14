@@ -25,6 +25,7 @@ const HOW = [
     heading: "Keeping a phone and a computer in step",
     paragraphs: [
       "Your phone and your computers can share Google Drive, and two computers can also share a synced folder. When both changed the same task, the most recent change is kept.",
+      "While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading.",
       "A backup from \"Import and export\" is a spare copy you can restore on any device."
     ]
   },
@@ -44,7 +45,8 @@ const HOW = [
   {
     heading: "Working with Claude",
     paragraphs: [
-      "Claude can use Planner's screens in your browser when you ask it to. It has no other way in."
+      "Claude can use Planner's screens in your browser when you ask it to. It has no other way in.",
+      "Anything Claude adds to a task that Planner does not use is kept."
     ]
   }
 ]
@@ -58,8 +60,8 @@ export function HowItWorksView(): JSX.Element {
       {HOW.map((section) => (
         <div key={section.heading}>
           <h2>{section.heading}</h2>
-          {section.paragraphs.map((paragraph, i) => (
-            <p key={i}>{paragraph}</p>
+          {section.paragraphs.map((p, i) => (
+            <p key={i}>{p}</p>
           ))}
         </div>
       ))}
