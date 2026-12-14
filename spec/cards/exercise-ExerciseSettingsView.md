@@ -30,7 +30,7 @@ export function ExerciseSettingsView(props: ExerciseSettingsViewProps): JSX.Elem
 
 ## Rules
 - **heading**: it renders the shared `SettingsView` and nothing else, exactly as in the Shape: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Settings`.
-- **storage**: `<h2>` reading `Where your exercise plans are saved`; `Saved in: ` with `storeLabel` in `<strong>`; the sentence `This browser keeps exercise plans on this device only. …`; and the `div.choices` buttons `Keep in this browser`, `Use a folder on this computer` (only when `canUseFolder`) and `Use Google Drive` (only when `onUseDrive` is not null).
+- **storage**: `<h2>` reading `Where your exercise plans are saved`; `Saved in: ` with `storeLabel` in `<strong>`; the sentence `This browser keeps exercise plans on this device only. …`; and the `div.choices` buttons `Keep in this browser`, `Use a folder` (only when `canUseFolder`) and `Use Google Drive` (only when `onUseDrive` is not null).
 - **gemini**: the AI-helper paragraph reads exactly `AI_HELP` in the Shape; the key box has id `exercise-gemini-key`; saving an empty box shows `Paste your key into the box first.`, saving a key calls `onGeminiKey` with it trimmed and shows `Key saved.`.
 - **remove-key**: when `hasGeminiKey` is true, the `Remove key` button with `className="secondary"` calls `onGeminiKey('')`.
 

@@ -31,7 +31,7 @@
         },
         {
           "app": "platform",
-          "text": "A folder on this computer is remembered when the page reloads; if the browser needs your OK again, a notice offers Open the folder."
+          "text": "The folder you choose is remembered when the page reloads; if the browser needs your OK again, a notice offers Open the folder."
         }
       ]
     },

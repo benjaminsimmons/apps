@@ -166,7 +166,7 @@ describe('App', () => {
     await waitFor(() => expect(window.localStorage.getItem('apps:planner.json') ?? '').toContain('Water plants'))
     await goTo('#/planner/settings')
     expect(screen.getByText('This browser', { selector: 'strong' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Use a folder on this computer' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Use a folder' })).toBeNull()
   })
   it('drive', async () => {
     const to = vi.spyOn(nav, 'to').mockImplementation(() => undefined)
@@ -247,7 +247,7 @@ describe('App', () => {
     try {
       render(<App />)
       await goTo('#/planner/settings')
-      await userEvent.click(await screen.findByRole('button', { name: 'Use a folder on this computer' }))
+      await userEvent.click(await screen.findByRole('button', { name: 'Use a folder' }))
       await waitFor(() => expect(window.localStorage.getItem('apps:' + STORAGE_ITEM)).toBe('folder'))
       await goTo('#/planner/my-day')
       await userEvent.type(await screen.findByLabelText('Add a task'), 'Water plants{Enter}')

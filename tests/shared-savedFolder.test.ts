@@ -20,7 +20,7 @@ describe('savedFolder', () => {
     const blocked = vi.fn()
     const store = savedFolderStore(idb, 'apps:folder', blocked)
     expect(store.kind).toBe('folder')
-    expect(store.label).toBe('Folder on this computer')
+    expect(store.label).toBe('A folder you chose')
     expect(await store.read('planner.json')).toBe('{"a":1}')
     expect(await store.read('trip.json')).toBeNull()
     await store.write('trip.json', 'x')
