@@ -42,7 +42,7 @@ const GUIDE = [
     paragraphs: [
       "Open \"Import and export\" and press \"Download backup\" now and then, to keep a spare copy of every trip.",
       "To bring your trips back, or to move them to another phone or computer, choose the backup file under \"Restore a backup\" and press \"Restore backup\".",
-      "To have the same trips on your phone and your computer, choose \"Use Google Drive\" in Settings on each and sign in with the same Google account. That choice is for all the apps. If you keep them in a folder on a computer instead, choose the folder once in Settings. It is remembered; if the browser needs your OK again, press Open the folder in the notice at the top.",
+      "To have the same trips on your phone and your computer, choose \"Use Google Drive\" in Settings on each and sign in with the same Google account. That choice is for all the apps. If you keep them in a folder instead, choose the folder once in Settings. It is remembered; if the browser needs your OK again, press Open the folder in the notice at the top.",
       "The foot of every page shows the app's version and when it was last updated. Press \"What changed\" there to see what is new, or \"Install\" for how to put the app on your phone or computer. When a new version is ready, a notice at the top says so: press Reload to start using it."
     ]
   },
@@ -61,12 +61,11 @@ export function TripGuideView(): JSX.Element {
     <section aria-labelledby="view-title">
       <h1 id="view-title">Trip planner user guide</h1>
       <p>Trip planner keeps every booking for a trip in one place, day by day, with a countdown to when you go. It is free, needs no account, and works without the internet.</p>
-      
       {GUIDE.map((section) => (
         <>
           <h2>{section.heading}</h2>
-          {section.paragraphs.map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
+          {section.paragraphs.map((paragraph, i) => (
+            <p key={i}>{paragraph}</p>
           ))}
         </>
       ))}
