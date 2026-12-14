@@ -33,13 +33,18 @@ export function MealRecipe(props: MealRecipeProps): JSX.Element {
       <section className="recipe" aria-labelledby="recipe-title">
         <h2 id="recipe-title">Recipe</h2>
         {props.recipe ? (
-          <div className="recipe-text" style={{ whiteSpace: 'pre-wrap' }}>{props.recipe}</div>
+          <>
+            <div className="recipe-text" style={{ whiteSpace: 'pre-wrap' }}>
+              {props.recipe}
+            </div>
+            <button type="button" onClick={start}>Change recipe</button>
+          </>
         ) : (
-          <p className="empty">No recipe yet.</p>
+          <>
+            <p className="empty">No recipe yet.</p>
+            <button type="button" onClick={start}>Add a recipe</button>
+          </>
         )}
-        <button type="button" onClick={start}>
-          {props.recipe ? 'Change recipe' : 'Add a recipe'}
-        </button>
       </section>
     )
   }
