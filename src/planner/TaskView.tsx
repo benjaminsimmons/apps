@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useState } from 'react'
 import type { JSX, ReactNode } from 'react'
 import type { DateString, PlannerList, Repeat, Task } from './types.ts'
 import { splitDone } from './views.ts'
@@ -19,71 +19,65 @@ export interface TaskViewProps {
   onImportant: (taskId: string) => void
   onOpen: (taskId: string) => void
   tools?: ReactNode
-  /** Only a list's page passes this; it shows Move up and Move down on each task still to do. */
+  /** Only a list's page passes this; it adds the Reorder button. */
   onMove?: (taskId: string, direction: 'up' | 'down') => void
 }
 
 export function TaskView(props: TaskViewProps): JSX.Element {
-  const { 
-    title, 
-    subtitle, 
-    tasks, 
-    lists, 
-    showList, 
-    today, 
-    selectedId, 
-    emptyText, 
-    onAdd, 
-    onToggle, 
-    onImportant, 
+  const {
+    title,
+    subtitle,
+    tasks,
+    lists,
+    showList,
+    today,
+    selectedId,
+    emptyText,
+    onAdd,
+    onToggle,
+    onImportant,
     onOpen,
     tools,
     onMove
   } = props
-  
-  const { open, done } = useMemo(() => splitDone(tasks), [tasks])
-  
-  const listMap = useMemo(() => {
-    const map = new Map<string, string>()
-    for (const list of lists) {
-      map.set(list.id, list.name)
-    }
-    return map
-  }, [lists])
-  
+
+  const [reordering, setReordering] = useState(false)
+  const [movedId, setMovedId] = useState<string | null>(null)
+
+  const { open, done } = splitDone(tasks)
+
+  const listMap = new Map(lists.map(list => [list.id, list.name]))
+
   const row = (task: Task) => {
     const listName = showList ? listMap.get(task.listId) ?? null : null
     const selected = task.id === selectedId
     
-    return (
-      <TaskRow
-        key={task.id}
-        task={task}
-        listName={listName}
-        today={today}
-        selected={selected}
-        onToggle={onToggle}
-        onImportant={onImportant}
-        onOpen={onOpen}
-      />
-    )
-  }
-  
-  const rowWithMove = (task: Task, index: number) => {
-    const listName = showList ? listMap.get(task.listId) ?? null : null
-    const selected = task.id === selectedId
-    
-    let onMoveUp: (() => void) | null = null
-    let onMoveDown: (() => void) | null = null
-    
-    if (onMove) {
-      if (index > 0) {
-        onMoveUp = () => onMove(task.id, 'up')
-      }
+    if (reordering && onMove) {
+      const isFirst = open.indexOf(task) === 0
+      const isLast = open.indexOf(task) === open.length - 1
       
-      if (index < open.length - 1) {
-        onMoveDown = () => onMove(task.id, 'down')
-      }
+      return (
+        <TaskRow
+          key={task.id}
+          task={task}
+          listName={listName}
+          today={today}
+          selected={selected}
+          onToggle={onToggle}
+          onImportant={onImportant}
+          onOpen={onOpen}
+          reordering={true}
+          moved={task.id === movedId}
+          onMoveUp={isFirst ? null : () => {
+            onMove(task.id, 'up')
+            setMovedId(task.id)
+          }}
+          onMoveDown={isLast ? null : () => {
+            onMove(task.id, 'down')
+            setMovedId(task.id)
+          }}
+        />
+      )
     }
     
     return (
@@ -96,21 +90,29 @@ export function TaskView(props: TaskViewProps): JSX.Element {
         onToggle={onToggle}
         onImportant={onImportant}
         onOpen={onOpen}
-        onMoveUp={onMoveUp}
-        onMoveDown={onMoveDown}
       />
     )
   }
-  
+
   return (
     <section className="task-view" aria-labelledby="view-title">
       <h1 id="view-title">{title}</h1>
       {tools}
+      {onMove !== undefined && (
+        <button 
+          type="button" 
+          className="reorder-toggle" 
+          aria-pressed={reordering}
+          onClick={() => { setReordering(!reordering); setMovedId(null) }}
+        >
+          {reordering ? 'Done' : 'Reorder'}
+        </button>
+      )}
       {subtitle !== '' && <p className="subtitle">{subtitle}</p>}
-      {onAdd !== null && <AddTask onAdd={onAdd} />}
+      {onAdd !== null && !reordering && <AddTask onAdd={onAdd} />}
       {open.length === 0 && <p className="empty">{emptyText}</p>}
-      <ul className="tasks" aria-label="Tasks to do">{open.map(onMove ? rowWithMove : row)}</ul>
-      {done.length > 0 && (
+      <ul className="tasks" aria-label="Tasks to do">{open.map(row)}</ul>
+      {done.length > 0 && !reordering && (
         <details className="completed">
           <summary>Completed ({done.length})</summary>
           <ul className="tasks" aria-label="Completed tasks">{done.map(row)}</ul>
