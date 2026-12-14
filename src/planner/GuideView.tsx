@@ -31,7 +31,8 @@ const GUIDE = [
     heading: "Lists",
     paragraphs: [
       "To make a list, type its name in the \"New list\" box in the menu and press \"Add list\". The number beside a list is how many tasks are still to do.",
-      "To rename or delete a list, open it and tap \"List options\" under its name. Deleting a list deletes its tasks too."
+      "To rename or delete a list, open it and tap \"List options\" under its name. Deleting a list deletes its tasks too.",
+      "To put a list in your own order, open it and tap \"Reorder\", move tasks with the small up and down arrows, then tap \"Done\". The order is kept."
     ]
   },
   {
