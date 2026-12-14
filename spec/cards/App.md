@@ -60,7 +60,7 @@ export function App(): JSX.Element
   `import { parseHash } from './shared/router.ts'`,
   `import { browserStore, type TextStore } from './shared/storage.ts'`,
   `import { folderStore, canPickFolder } from './shared/folderStore.ts'`,
-  `import { FOLDER_REOPEN, reopenFolder, saveFolder, savedFolderStore, type SavedFolderHandle } from './shared/savedFolder.ts'`,
+  `import { FOLDER_REOPEN, reopenFolder, saveFolder, savedFolderStore, type SavedFolderHandle } from './shared/savedFolder.ts'` (copy this line word for word: `FOLDER_REOPEN` is used in the folder notice and must be imported here, never left out or declared again),
   `import { driveStore, type FetchLike } from './shared/driveStore.ts'`,
   `import { DRIVE_SCOPE } from './shared/googleAuth.ts'`,
   `import { APPDATA_SCOPE, settingsStore } from './shared/userSettings.ts'`,
