@@ -27,6 +27,8 @@ export interface TaskViewProps {
   onImportant: (taskId: string) => void
   onOpen: (taskId: string) => void
   tools?: ReactNode
+  /** Only a list's page passes this; it shows Move up and Move down on each task still to do. */
+  onMove?: (taskId: string, direction: 'up' | 'down') => void
 }
 
 export function TaskView(props: TaskViewProps): JSX.Element
@@ -37,6 +39,7 @@ export function TaskView(props: TaskViewProps): JSX.Element
 - **add**: then `<AddTask onAdd={onAdd} />` only when `onAdd` is not null. The title and the repeat chosen in the add box both reach `onAdd`.
 - **open-tasks**: the tasks not done (from `splitDone(tasks)`) in a `<ul className="tasks" aria-label="Tasks to do">` of `TaskRow`s. When there are none, a `<p className="empty">` with `emptyText` comes before the list.
 - **row-props**: each `TaskRow` gets `key={task.id}`, the task, `today`, `selected` true when the task's id is `selectedId`, the three handlers, and `listName`: the name of the list in `lists` with the task's `listId` when `showList` is true, otherwise null.
+- **move**: when `onMove` is given, each open row gets `onMoveUp` (calling `onMove(task.id, 'up')`) except the first, and `onMoveDown` (calling `onMove(task.id, 'down')`) except the last; the others get null. Completed rows and pages without `onMove` get neither (#327 (Planner: reorder tasks by hand and keep the order)).
 - **completed**: when there are done tasks, a `<details className="completed">` follows, with `<summary>` reading `'Completed (' + count + ')'` and a `<ul className="tasks" aria-label="Completed tasks">` of their `TaskRow`s, latest completed first.
 
 ## Shape

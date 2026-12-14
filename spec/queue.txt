@@ -218,3 +218,11 @@ exercise-ExerciseApp.md
 menu-MenuApp.md
 shared-savedFolder.md
 App.md
+planner-types.md
+planner-transfer.md
+planner-views.md
+planner-tasks.md
+planner-actions.md
+planner-TaskRow.md
+planner-TaskView.md
+planner-PlannerApp.md

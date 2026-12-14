@@ -39,6 +39,7 @@ export interface Actions {
   extras(on: boolean): boolean
   importRows(rows: PasteRow[]): boolean
   restore(backupText: string): boolean
+  move(taskId: string, direction: 'up' | 'down'): boolean
 }
 
 export function plannerActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string): Actions
@@ -46,10 +47,10 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
 
 ## Rules
 - **types**: every method's parameter types are exactly as in the Interface: `save(taskId: string, changes: TaskChanges)` takes `TaskChanges` imported from `./tasks.ts`, never `Record` or `Partial<Record<…>>`, because the page passes the task details' `TaskChanges` straight through.
-- **all-actions**: the returned object has every one of the 21 methods in the Interface, in the same order: `addTask`, `toggle`, `important`, `myDay`, `remove`, `save`, `addStep`, `toggleStep`, `deleteStep`, `addSteps`, `addList`, `renameList`, `deleteList`, `addArea`, `deleteArea`, `listArea`, `addPlan`, `finishPlan`, `extras`, `importRows`, `restore`. Keep the `Actions` interface exactly as shown; do not drop a method, even one only the extras use (`addArea` and `deleteArea` are used by the Settings page).
+- **all-actions**: the returned object has every one of the 22 methods in the Interface, in the same order: `addTask`, `toggle`, `important`, `myDay`, `remove`, `save`, `addStep`, `toggleStep`, `deleteStep`, `addSteps`, `addList`, `renameList`, `deleteList`, `addArea`, `deleteArea`, `listArea`, `addPlan`, `finishPlan`, `extras`, `importRows`, `restore`, `move`. Keep the `Actions` interface exactly as shown; do not drop a method, even one only the extras use (`addArea` and `deleteArea` are used by the Settings page).
 - **one-run**: every action calls `run` exactly once, with a change function, and returns what `run` returns. Ids for new records come from `newId()`, called inside the change function.
 - **add-task**: `addTask` adds to `listId` when the view is `'list'` and `listId` is not null; otherwise to the first live list (`liveLists(data)[0].id`). In `'my-day'` the task gets `{ myDay: todayString(now) }`; in `'important'` `{ important: true }`; in `'planned'` `{ due: todayString(now) }`; in `'list'` nothing extra. When `repeat` is given and is not `'none'`, the task also gets `{ repeat }` (example: `addTask('list', 'shop', 'Bins', 'weekly')` adds a weekly task to `shop`); left out or `'none'`, it adds nothing for repeat.
-- **task-actions**: `toggle` is `completeTask(d, taskId, newId(), now)`; `important` flips the task's `important` with `editTask`; `myDay` sets `myDay` to `todayString(now)`, or to null when it already is today; `remove` is `deleteTask`; `save` is `editTask(d, taskId, changes, now)`. When the task is not found, `important` and `myDay` return the data unchanged.
+- **task-actions**: `toggle` is `completeTask(d, taskId, newId(), now)`; `important` flips the task's `important` with `editTask`; `myDay` sets `myDay` to `todayString(now)`, or to null when it already is today; `remove` is `deleteTask`; `save` is `editTask(d, taskId, changes, now)`; `move` is `moveTask(d, taskId, direction, now)`. When the task is not found, `important` and `myDay` return the data unchanged.
 - **step-actions**: `addStep`, `toggleStep` and `deleteStep` call the functions of the same name in `steps.ts`; `addSteps` adds each title in order with `addStep`, in one change.
 - **list-actions**: `addList(d, name, newId(), now)`, `renameList`, `deleteList`, and `listArea` (which is `setListArea`).
 - **extras-actions**: `addArea(d, name, newId(), now)`, `deleteArea`, `addPlan(d, name, goal, start, end, newId(), now)`, `finishPlan`, and `extras` (which is `setExtras(d, on)`).

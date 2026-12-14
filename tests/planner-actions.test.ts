@@ -143,4 +143,10 @@ describe('planner actions', () => {
     expect(a.restore('nonsense')).toBe(false)
     expect(h.message).toBe('This file is not a Planner backup.')
   })
+  it('move', () => {
+    const { h, a } = harness(sampleData([sampleTask('a', 'tasks'), sampleTask('b', 'tasks')]))
+    const move = (a as unknown as { move(id: string, d: 'up' | 'down'): boolean }).move
+    expect(move('b', 'up')).toBe(true)
+    expect(h.data.tasks.map((t) => t.rank)).toEqual([2, 1])
+  })
 })

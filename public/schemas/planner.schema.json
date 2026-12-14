@@ -233,6 +233,10 @@
             }
           ],
           "description": "When the task was completed, ISO 8601, or null."
+        },
+        "rank": {
+          "type": "number",
+          "description": "Its place among the open tasks of its list, 1 first; left out until the task is moved."
         }
       },
       "required": [

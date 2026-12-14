@@ -2,7 +2,7 @@
 
 **File:** `src/planner/tasks.ts`
 **Tests:** `tests/planner-tasks.test.ts`
-**Depends on:** `src/planner/types.ts`, `src/planner/lists.ts`, `src/planner/dates.ts`
+**Depends on:** `src/planner/views.ts`, `src/planner/types.ts`, `src/planner/lists.ts`, `src/planner/dates.ts`
 
 ## Purpose
 Every change a user can make to a task, as pure functions that return new data. Deleting marks the task
@@ -33,6 +33,7 @@ export function addTask(data: PlannerData, listId: string, title: string, id: st
 export function editTask(data: PlannerData, taskId: string, changes: TaskChanges, now: Date): PlannerData
 export function completeTask(data: PlannerData, taskId: string, newId: string, now: Date): PlannerData
 export function deleteTask(data: PlannerData, taskId: string, now: Date): PlannerData
+export function moveTask(data: PlannerData, taskId: string, direction: 'up' | 'down', now: Date): PlannerData
 ```
 
 ## Rules
@@ -45,6 +46,11 @@ export function deleteTask(data: PlannerData, taskId: string, now: Date): Planne
 - **complete-repeat**: completing (not un-completing) a task whose `repeat` is not `'none'` also appends a new task: a copy of it with `id: newId`, `done: false`, `completedAt: null`, `myDay: null`, every step with `done: false`, `createdAt` and `updatedAt` `now.toISOString()`, and `due` set to `nextDate(task.due ?? todayString(now), task.repeat)`. Today is always `todayString(now)` (the local date, from `./dates.ts`), never `now.toISOString()`, which gives the UTC date and is a day behind in the early morning east of London. When the task had a reminder, the new reminder is `nextDate` of the reminder's date (its first 10 characters, same repeat) followed by the same time. `newId` is not used otherwise.
 - **delete-task**: sets `deleted: true` and `updatedAt`.
 - **never-mutates**: no function changes its input.
+
+- **move**: `moveTask` moves an open task one place up or down among the open tasks of its list (#327 (Planner: reorder tasks by hand and keep the order)).
+  The order is `splitDone(listTasks(data, task.listId)).open`. A missing, deleted or done task, or a move past either end, returns the same data object.
+  Otherwise the task swaps places with its neighbour, and then every open task of that list gets `rank` equal to its new place (1 first);
+  only a task whose `rank` changes gets `updatedAt: now.toISOString()`. No other task changes, and `data.tasks` keeps its order.
 
 ## Shape
 Keep the file under about 120 lines: one checking function shared by adding and editing, and each export short.

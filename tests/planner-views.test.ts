@@ -51,4 +51,10 @@ describe('planner views', () => {
   it('overdue', () => {
     expect(ids(overdueTasks(data(), '2027-03-02'))).toEqual(['b', 'f'])
   })
+  it('list-tasks by rank', () => {
+    const d = sampleData([
+      sampleTask('p', 'tasks'), sampleTask('q', 'tasks', { rank: 2 }), sampleTask('r', 'tasks', { rank: 1 }), sampleTask('s', 'tasks'),
+    ])
+    expect(listTasks(d, 'tasks').map((t) => t.id)).toEqual(['r', 'q', 'p', 's'])
+  })
 })
