@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import type { JSX, ReactNode } from 'react'
 import type { DateString, PlannerList, Repeat, Task } from './types.ts'
 import { splitDone } from './views.ts'
@@ -18,6 +19,8 @@ export interface TaskViewProps {
   onImportant: (taskId: string) => void
   onOpen: (taskId: string) => void
   tools?: ReactNode
+  /** Only a list's page passes this; it shows Move up and Move down on each task still to do. */
+  onMove?: (taskId: string, direction: 'up' | 'down') => void
 }
 
 export function TaskView(props: TaskViewProps): JSX.Element {
@@ -34,25 +37,67 @@ export function TaskView(props: TaskViewProps): JSX.Element {
     onToggle, 
     onImportant, 
     onOpen,
-    tools
+    tools,
+    onMove
   } = props
   
-  const { open, done } = splitDone(tasks)
+  const { open, done } = useMemo(() => splitDone(tasks), [tasks])
   
-  const listMap = new Map(lists.map(list => [list.id, list.name]))
+  const listMap = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const list of lists) {
+      map.set(list.id, list.name)
+    }
+    return map
+  }, [lists])
   
   const row = (task: Task) => {
-    const listName = showList ? listMap.get(task.listId) || null : null
+    const listName = showList ? listMap.get(task.listId) ?? null : null
+    const selected = task.id === selectedId
+    
     return (
       <TaskRow
         key={task.id}
         task={task}
         listName={listName}
         today={today}
-        selected={task.id === selectedId}
+        selected={selected}
         onToggle={onToggle}
         onImportant={onImportant}
         onOpen={onOpen}
+      />
+    )
+  }
+  
+  const rowWithMove = (task: Task, index: number) => {
+    const listName = showList ? listMap.get(task.listId) ?? null : null
+    const selected = task.id === selectedId
+    
+    let onMoveUp: (() => void) | null = null
+    let onMoveDown: (() => void) | null = null
+    
+    if (onMove) {
+      if (index > 0) {
+        onMoveUp = () => onMove(task.id, 'up')
+      }
+      
+      if (index < open.length - 1) {
+        onMoveDown = () => onMove(task.id, 'down')
+      }
+    }
+    
+    return (
+      <TaskRow
+        key={task.id}
+        task={task}
+        listName={listName}
+        today={today}
+        selected={selected}
+        onToggle={onToggle}
+        onImportant={onImportant}
+        onOpen={onOpen}
+        onMoveUp={onMoveUp}
+        onMoveDown={onMoveDown}
       />
     )
   }
@@ -64,7 +109,7 @@ export function TaskView(props: TaskViewProps): JSX.Element {
       {subtitle !== '' && <p className="subtitle">{subtitle}</p>}
       {onAdd !== null && <AddTask onAdd={onAdd} />}
       {open.length === 0 && <p className="empty">{emptyText}</p>}
-      <ul className="tasks" aria-label="Tasks to do">{open.map(row)}</ul>
+      <ul className="tasks" aria-label="Tasks to do">{open.map(onMove ? rowWithMove : row)}</ul>
       {done.length > 0 && (
         <details className="completed">
           <summary>Completed ({done.length})</summary>

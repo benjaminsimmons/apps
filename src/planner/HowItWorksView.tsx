@@ -5,7 +5,7 @@ const HOW = [
     heading: "Where your tasks are kept",
     paragraphs: [
       "In this browser on this device, unless you choose a folder or Google Drive in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs to your other computers. There is no Planner server and no account. In Google Drive, Planner's file is named with your Google address, such as you@gmail.com-planner.json.",
-      "The folder is forgotten when the page reloads, so choose it again in Settings each time you open Planner. The choice is for all the apps, not just Planner.",
+      "The folder is remembered, so you choose it once. If the browser needs your OK to open it again, a notice at the top says so: press Open the folder. The choice is for all the apps, not just Planner.",
       "Google Drive asks you to sign in again from time to time. When it does, press \"Reconnect Google Drive\"; until then your changes are not saved there."
     ]
   },

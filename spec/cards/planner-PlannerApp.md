@@ -42,12 +42,13 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **loading**: until `api.loaded` is true, `main` shows only `<p role="status">` reading `Loading your tasks…`.
 - **pages**: the page is `route.view`, or `my-day` when it is empty or unknown. `my-day`, `important`, `planned` and `list` use `TaskView`; the others use the view of that name. Titles, subtitles and empty texts are exactly as in the Shape.
 - **keep-everything**: change only what these rules change; every page in the Shape stays, including the `list` page's `ListTools`. `actions.save` takes the `TaskChanges` the details panel gives.
+- **list-move**: only a `list` page passes `onMove` to its `TaskView`, calling `actions.move(id, direction)`, so a list's tasks can be put in order (#327 (Planner: reorder tasks by hand and keep the order)).
 - **list-options**: a `list` page passes `<ListTools key={list.id} list={list} onRename={…} onDelete={…} />` as the `tools` of its `TaskView`, exactly as in the Shape, so `List options` shows under the list's name. Renaming calls `actions.renameList`; deleting calls `actions.deleteList` and, when that returns true, goes to My Day.
 - **areas-in-settings**: the `settings` page passes `<AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={…} onListArea={…} />` as the children of `SettingsView`, exactly as in the Shape, so with the extras on, Settings shows `Areas`.
 - **missing-list**: a `list` page whose id is not a live list shows `<h1 id="view-title">` reading `List not found` and a `<p>` reading `This list no longer exists.`
 - **messages**: when `api.message` is not empty, `main` starts with `<p role="alert" className="message">` showing it and a `type="button"` button `Dismiss` that calls `api.clearMessage()`. When `api.saveState` is `'failed'`, a `<p role="alert" className="message">` reading `Your last change could not be saved. Check where your tasks are saved in Settings.` A `note` (from Gemini) shows in `<p role="status" className="message">` with the note and a `type="button"` button `Dismiss` that clears it.
 - **messages-in-panel**: while a task is open, the three message paragraphs of **messages** (the message with Dismiss, the save failure, the note with Dismiss) are not in `main`; they are the first children of the `DetailPanel`, before `StepsEditor`, so a Gemini error shows beside the steps and is not hidden behind the panel on a phone. Build them once as `const messages = (<>…</>)`, then write `{task === null && messages}` in `main` and `{messages}` inside the `DetailPanel`.
-- **page-change**: an effect on `view` and `route.id` clears the `note` and calls `api.clearMessage()`, so a message never follows you to another page.
+- **page-change**: an effect on `view` and `route.id` calls `api.clearMessage()`, so a message never follows you to another page. It never calls a state setter (the lint rule against setting state in an effect).
 - **first-visit**: My Day's empty text is `Nothing here yet. Add a task, or open a task and choose Add to My Day. New here? The Guide in the menu shows how Planner works.`
 - **important-subtitle**: the Important page's subtitle is `Tasks you starred, from every list.`
 - **open-task**: opening a task calls `go(routeHash({ app: 'planner', view, id: route.id, params: { task: taskId } }))`; on the `search` page the params also keep `q`: `{ q: query, task: taskId }`. The open task is the live task whose id is `route.params.task`; closing calls `go` with the same route and no params (on the `search` page, `{ q: query }`).
@@ -121,13 +122,13 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     }
   }
   const clearMessage = api.clearMessage
-  useEffect(() => { setNote(''); clearMessage() }, [view, route.id, clearMessage])
+  useEffect(() => { clearMessage() }, [view, route.id, clearMessage])
   const search = (text: string) => { drawer.close(); go(routeHash({ app: 'planner', view: 'search', params: { q: text.trim() } })) }
   const rowHandlers = { onToggle: (id: string) => { actions.toggle(id) }, onImportant: (id: string) => { actions.important(id) }, onOpen: open }
   const taskView = (title: string, subtitle: string, tasks: Task[], showList: boolean, emptyText: string,
-    onAdd: ((t: string, r: Repeat) => boolean) | null, tools?: JSX.Element) => (
+    onAdd: ((t: string, r: Repeat) => boolean) | null, tools?: JSX.Element, onMove?: (id: string, d: 'up' | 'down') => void) => (
     <TaskView title={title} subtitle={subtitle} tasks={tasks} lists={lists} showList={showList} today={today}
-      selectedId={taskId} emptyText={emptyText} onAdd={onAdd} tools={tools} {...rowHandlers} />
+      selectedId={taskId} emptyText={emptyText} onAdd={onAdd} tools={tools} onMove={onMove} {...rowHandlers} />
   )
 
   let content: JSX.Element
@@ -137,7 +138,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     ? <section aria-labelledby="view-title"><h1 id="view-title">List not found</h1><p>This list no longer exists.</p></section>
     : taskView(list.name, '', listTasks(data, list.id), false, 'No tasks in this list yet.', (t, r) => actions.addTask('list', list.id, t, r),
         <ListTools key={list.id} list={list} onRename={(n) => actions.renameList(list.id, n)}
-          onDelete={() => { if (actions.deleteList(list.id)) go(routeHash({ app: 'planner', view: 'my-day' })) }} />)
+          onDelete={() => { if (actions.deleteList(list.id)) go(routeHash({ app: 'planner', view: 'my-day' })) }} />,
+        (id, d) => { actions.move(id, d) })
   else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} {...rowHandlers} />
   else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={...} onExportCsv={...} onRestore={actions.restore} onImport={actions.importRows} />
   else if (view === 'summary') content = <SummaryView data={data} today={today} />

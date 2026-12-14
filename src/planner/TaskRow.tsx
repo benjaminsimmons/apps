@@ -1,4 +1,5 @@
-import { Fragment, type JSX } from 'react'
+import { Fragment } from 'react'
+import type { JSX } from 'react'
 import type { DateString, Task } from './types.ts'
 import { formatDue, isOverdue } from './dates.ts'
 import { Icon } from '../shared/Icon.tsx'
@@ -11,10 +12,13 @@ export interface TaskRowProps {
   onToggle: (taskId: string) => void
   onImportant: (taskId: string) => void
   onOpen: (taskId: string) => void
+  /** Moves the task one place; null or left out hides that button. */
+  onMoveUp?: (() => void) | null
+  onMoveDown?: (() => void) | null
 }
 
 export function TaskRow(props: TaskRowProps): JSX.Element {
-  const { task, listName, today, selected, onToggle, onImportant, onOpen } = props
+  const { task, listName, today, selected, onToggle, onImportant, onOpen, onMoveUp, onMoveDown } = props
   
   const className = [
     'task',
@@ -79,8 +83,28 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
           ))}
         </span>
       )}
-      <button
-        type="button"
+      {onMoveUp !== undefined && onMoveUp !== null && (
+        <button 
+          type="button" 
+          className="move" 
+          aria-label={`Move up: ${task.title}`}
+          onClick={onMoveUp}
+        >
+          ↑
+        </button>
+      )}
+      {onMoveDown !== undefined && onMoveDown !== null && (
+        <button 
+          type="button" 
+          className="move" 
+          aria-label={`Move down: ${task.title}`}
+          onClick={onMoveDown}
+        >
+          ↓
+        </button>
+      )}
+      <button 
+        type="button" 
         className="star"
         aria-pressed={task.important}
         aria-label={`Important: ${task.title}`}

@@ -5,6 +5,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { App, devGeminiKey, DRIVE_RECONNECT, DRIVE_SIGN_IN_FAILED, GEMINI_KEY, GOOGLE_CLIENT_ID, nav, SETTINGS_FILE, SIGN_IN_SCOPE } from '../src/App.tsx'
+import { FOLDER_REOPEN } from '../src/shared/savedFolder.ts'
+import { fakeFolder, fakeIdb } from './fake-idb.ts'
 import { GOOGLE_SIGN_IN, SIGN_IN_ITEM, STORAGE_ITEM, saveSignIn } from '../src/shared/driveSignIn.ts'
 
 // A made-up Google Drive: it lists files by name and records which token and names were asked for. No real Google calls.
@@ -236,6 +238,40 @@ describe('App', () => {
     await waitFor(() => expect(asked.some((a) => a.url.includes('upload') || a.url.endsWith('/files'))).toBe(true))
     expect(window.localStorage.getItem('apps:trip.json')).toBe(kept)
     vi.unstubAllGlobals()
+  })
+  it('folder-kept', async () => {
+    const files: Record<string, string> = {}
+    const folder = fakeFolder('OneDrive', files)
+    vi.stubGlobal('indexedDB', fakeIdb())
+    vi.stubGlobal('showDirectoryPicker', async () => folder)
+    try {
+      render(<App />)
+      await goTo('#/planner/settings')
+      await userEvent.click(await screen.findByRole('button', { name: 'Use a folder on this computer' }))
+      await waitFor(() => expect(window.localStorage.getItem('apps:' + STORAGE_ITEM)).toBe('folder'))
+      await goTo('#/planner/my-day')
+      await userEvent.type(await screen.findByLabelText('Add a task'), 'Water plants{Enter}')
+      await waitFor(() => expect(files['planner.json'] ?? '').toContain('Water plants'))
+      cleanup()
+      render(<App />)
+      await goTo('#/planner/my-day')
+      expect(await screen.findByText('Water plants')).toBeTruthy()
+      expect(screen.queryByText(FOLDER_REOPEN)).toBeNull()
+      cleanup()
+      folder.permission = 'prompt'
+      render(<App />)
+      await goTo('#/planner/my-day')
+      const alert = await screen.findByText(FOLDER_REOPEN)
+      expect(alert.closest('[role="alert"]')?.className).toBe('notice')
+      expect(window.localStorage.getItem('apps:planner.json')).toBeNull()
+      folder.permission = 'granted'
+      await userEvent.click(screen.getByRole('button', { name: 'Open the folder' }))
+      expect(await screen.findByText('Water plants')).toBeTruthy()
+      expect(folder.asked).toBe(1)
+      await waitFor(() => expect(screen.queryByText(FOLDER_REOPEN)).toBeNull())
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
   it('reconnect', async () => {
     const asked = fakeDrive()

@@ -60,4 +60,17 @@ describe('TaskView', () => {
     const done = screen.getByRole('list', { name: 'Completed tasks' })
     expect(Array.from(done.querySelectorAll('.title')).map((b) => b.textContent)).toEqual(['Newer', 'Old'])
   })
+  it('move', async () => {
+    const onMove = vi.fn()
+    const three = [sampleTask('a', 'tasks', { title: 'One' }), sampleTask('b', 'tasks', { title: 'Two' }), sampleTask('c', 'tasks', { title: 'Three' }), tasks[1]]
+    const { rerender } = render(<TaskView {...props({ tasks: three, onMove })} />)
+    expect(screen.queryByRole('button', { name: 'Move up: One' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Move down: Three' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Move .*: Old$/ })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Move up: Two' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Move down: One' }))
+    expect(onMove.mock.calls).toEqual([['b', 'up'], ['a', 'down']])
+    rerender(<TaskView {...props({ tasks: three })} />)
+    expect(screen.queryAllByRole('button', { name: /^Move/ })).toHaveLength(0)
+  })
 })

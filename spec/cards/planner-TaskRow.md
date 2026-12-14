@@ -20,6 +20,9 @@ export interface TaskRowProps {
   onToggle: (taskId: string) => void
   onImportant: (taskId: string) => void
   onOpen: (taskId: string) => void
+  /** Moves the task one place; null or left out hides that button. */
+  onMoveUp?: (() => void) | null
+  onMoveDown?: (() => void) | null
 }
 
 export function TaskRow(props: TaskRowProps): JSX.Element
@@ -30,6 +33,7 @@ export function TaskRow(props: TaskRowProps): JSX.Element
 - **tick**: first an `<input type="checkbox">` with `checked` equal to `task.done`, `aria-label` set to `'Complete: '` + the title, and `onChange` calling `onToggle(task.id)`. It has an `aria-label` instead of a visible label, because the title next to it is a button.
 - **title**: then a `<button type="button" className="title">` showing the title; clicking it calls `onOpen(task.id)`.
 - **facts**: then, only when there is at least one fact, a `<span className="meta">` holding the facts in this order, separated by `' · '`: `listName` when it is not null; `My Day` when `task.myDay` equals `today`; the due date as `formatDue(task.due, today)`, inside a `<span>` whose className is `due`, or `due overdue` when `isOverdue(task.due, today)` is true and the task is not done; the steps as `'1 of 3 steps'` (done steps of all steps) when there are steps; `Repeats` when `task.repeat` is not `'none'`, as `<span className="repeat"><Icon name="repeat" />Repeats</span>` (the icon first, then the word); `Reminder` when `task.remind` is not null.
+- **move**: when `onMoveUp` is given and not null, a `<button type="button" className="move" aria-label={'Move up: ' + task.title}>↑</button>` that calls it; then the same for `onMoveDown` with `'Move down: '` and `↓`. They come after the facts and before the star (#327 (Planner: reorder tasks by hand and keep the order)).
 - **star**: last a `<button type="button" className="star">` with `aria-pressed` equal to `task.important`, `aria-label` set to `'Important: '` + the title, showing `★` when important and `☆` when not; clicking it calls `onImportant(task.id)`.
 
 ## Shape
@@ -52,4 +56,4 @@ if (task.repeat !== 'none') facts.push(<span key="repeat" className="repeat"><Ic
 `aria-pressed` takes the boolean itself: `aria-pressed={task.important}`, not a string.
 
 ## Out of scope
-Editing, dragging, the details panel.
+Editing, dragging (moving is by the buttons), the details panel.

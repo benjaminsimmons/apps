@@ -22,7 +22,7 @@ export function HowItWorksView(): JSX.Element
 - **content**: the text is exactly this, in `HOW` (an array of `{ heading: string; paragraphs: string[] }`, not exported), and the page renders each section as an `<h2>` followed by one `<p>` per paragraph. `HOW_SECTIONS` is `HOW.map((s) => s.heading)`.
   Where your tasks are kept:
     - In this browser on this device, unless you choose a folder or Google Drive in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs to your other computers. There is no Planner server and no account. In Google Drive, Planner's file is named with your Google address, such as you@gmail.com-planner.json.
-    - The folder is forgotten when the page reloads, so choose it again in Settings each time you open Planner. The choice is for all the apps, not just Planner.
+    - The folder is remembered, so you choose it once. If the browser needs your OK to open it again, a notice at the top says so: press Open the folder. The choice is for all the apps, not just Planner.
     - Google Drive asks you to sign in again from time to time. When it does, press "Reconnect Google Drive"; until then your changes are not saved there.
   What needs the internet:
     - Only opening Planner for the first time, Google Drive if you choose it, and the AI helper. Everything else works offline, with no setting up first.

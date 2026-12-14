@@ -21,6 +21,10 @@ function isRecord(r: Record<string, unknown>): boolean {
 
 function isMeal(value: unknown): boolean {
   if (!isObject(value) || !isRecord(value) || typeof value.name !== 'string' || !Array.isArray(value.ingredients)) return false
+  if (value.recipe !== undefined && typeof value.recipe !== 'string') return false
+  if (value.serves !== undefined && (typeof value.serves !== 'number' || value.serves < 1 || !Number.isInteger(value.serves))) return false
+  if (value.minutes !== undefined && (typeof value.minutes !== 'number' || value.minutes < 1 || !Number.isInteger(value.minutes))) return false
+  if (value.tags !== undefined && (!Array.isArray(value.tags) || !value.tags.every((t) => typeof t === 'string'))) return false
   return value.ingredients.every((i: unknown) => isObject(i) && typeof i.id === 'string' && typeof i.name === 'string'
     && typeof i.amount === 'string' && typeof i.shop === 'string' && AISLES.some((a) => a === i.aisle))
 }

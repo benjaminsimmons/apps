@@ -1,11 +1,10 @@
-import { PlannerError } from './lists.ts'
 import type { DateString, PlannerData, Priority, Repeat, Task } from './types.ts'
+import { PlannerError } from './lists.ts'
 import { isValidDate, nextDate, todayString } from './dates.ts'
+import { listTasks, splitDone } from './views.ts'
 
 export const MAX_TITLE = 200
 export const MAX_NOTES = 5000
-
-const REMIND = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/
 
 export interface TaskChanges {
   title?: string
@@ -19,6 +18,8 @@ export interface TaskChanges {
   focusId?: string | null
   myDay?: DateString | null
 }
+
+const REMIND = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/
 
 export function checkTitle(title: string): string {
   const trimmed = title.trim()
@@ -44,17 +45,21 @@ function checkChanges(data: PlannerData, changes: TaskChanges): TaskChanges {
       throw new PlannerError('Choose a real date and time for the reminder.')
     }
     const datePart = match[1]
-    const hour = parseInt(match[2], 10)
-    const minute = parseInt(match[3], 10)
-    if (!isValidDate(datePart) || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+    if (!isValidDate(datePart)) {
+      throw new PlannerError('Choose a real date and time for the reminder.')
+    }
+    const hours = parseInt(match[2], 10)
+    const minutes = parseInt(match[3], 10)
+    if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
       throw new PlannerError('Choose a real date and time for the reminder.')
     }
   }
   if (changes.notes !== undefined && changes.notes.length > MAX_NOTES) {
     throw new PlannerError('Notes can be at most 5,000 characters.')
   }
-  if (changes.myDay !== undefined && changes.myDay !== null && !isValidDate(changes.myDay))
+  if (changes.myDay !== undefined && changes.myDay !== null && !isValidDate(changes.myDay)) {
     throw new PlannerError('Choose a real date for the due date.')
+  }
   return out
 }
 
@@ -88,8 +93,7 @@ export function addTask(data: PlannerData, listId: string, title: string, id: st
     completedAt: null,
   }
   
-  const checkedExtra = checkChanges(data, extra ?? {})
-  const task = { ...baseTask, ...checkedExtra }
+  const task = { ...baseTask, ...checkChanges(data, extra ?? {}) }
   
   return { ...data, tasks: [...data.tasks, task] }
 }
@@ -150,4 +154,19 @@ export function deleteTask(data: PlannerData, taskId: string, now: Date): Planne
   const updated = { ...task, deleted: true, updatedAt: now.toISOString() }
   
   return replaceTask(data, updated)
+}
+
+export function moveTask(data: PlannerData, taskId: string, direction: 'up' | 'down', now: Date): PlannerData {
+  const task = findLive(data, taskId)
+  if (task === null || task.done) return data
+  const order = splitDone(listTasks(data, task.listId)).open.map((t) => t.id)
+  const at = order.indexOf(taskId)
+  const to = direction === 'up' ? at - 1 : at + 1
+  if (at < 0 || to < 0 || to >= order.length) return data
+  ;[order[at], order[to]] = [order[to], order[at]]
+  const stamp = now.toISOString()
+  return { ...data, tasks: data.tasks.map((t) => {
+    const place = order.indexOf(t.id) + 1
+    return place === 0 || t.rank === place ? t : { ...t, rank: place, updatedAt: stamp }
+  }) }
 }

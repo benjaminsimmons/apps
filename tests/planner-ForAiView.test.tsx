@@ -20,7 +20,7 @@ describe('ForAiView', () => {
     ])
     render(<ForAiView appUrl={url} />)
     expect(screen.getByRole('link', { name: 'Summary (plain text)' }).getAttribute('href')).toBe(url + '#/planner/summary')
-    expect(screen.getAllByRole('link')).toHaveLength(9)
+    expect(screen.getAllByRole('link')).toHaveLength(13)
     expect(screen.getByText('To search, open ' + url + '#/planner/search?q= followed by the words.')).toBeTruthy()
   })
   it('adding', () => {
@@ -39,5 +39,14 @@ describe('ForAiView', () => {
   it('export-format', () => {
     render(<ForAiView appUrl={url} />)
     expect(screen.getByText(/^Download backup saves a JSON file/).textContent).toContain(CSV_HEADER.join(', ') + '.')
+  })
+  it('schemas', () => {
+    render(<ForAiView appUrl={url} />)
+    expect(screen.getByRole('heading', { level: 2, name: 'File formats' })).toBeTruthy()
+    for (const [name, app] of [['Planner', 'planner'], ['Trip planner', 'trip'], ['Menu planner', 'menu'], ['Exercise planner', 'exercise']]) {
+      const link = screen.getByRole('link', { name })
+      expect(link.getAttribute('href')).toBe(url + 'schemas/' + app + '.schema.json')
+      expect(link.getAttribute('rel')).toBe('noreferrer')
+    }
   })
 })

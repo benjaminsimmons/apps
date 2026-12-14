@@ -93,4 +93,11 @@ describe('planner transfer', () => {
       ['Task b', 'Tasks', 'no', '', 'no', '', '', '', '', '', '', '2027-03-01T00:00:00.000Z', ''],
     ])
   })
+  it('parse-json-rank', () => {
+    const d = sampleData([sampleTask('a', 'tasks', { rank: 2 }), sampleTask('b', 'tasks')])
+    const text = exportJson(d).replace('"id": "b",', '"id": "b",\n      "rank": "first",')
+    const back = parseJson(text)
+    expect(back.tasks[0].rank).toBe(2)
+    expect('rank' in back.tasks[1]).toBe(false)
+  })
 })

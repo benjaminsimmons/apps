@@ -3,7 +3,6 @@ import { claudeUrl } from '../shared/askClaude.ts'
 import { IMPORT_EXAMPLE } from './importFile.ts'
 
 export const IMPORT_EMPTY = 'Paste a trip into the box first.'
-
 const COPY_FAILED = 'Copying did not work. Use Open Claude instead.'
 
 export const CLAUDE_PROMPT = [
@@ -53,22 +52,18 @@ export function TripTransferView(props: TripTransferViewProps): JSX.Element {
     event.target.value = ''
   }
 
-  function restore(): void {
+  function confirmRestore(): void {
     if (waiting === null) return
     const count = props.onRestore(waiting.text)
-    if (count === null) {
-      setResult({ at: 'restore', text: null, failed: true })
-    } else {
-      setResult({ 
-        at: 'restore', 
-        text: count === 1 ? 'Backup restored: 1 trip.' : `Backup restored: ${count} trips.`, 
-        failed: false 
-      })
-    }
     setWaiting(null)
+    setResult({
+      at: 'restore',
+      text: count === 1 ? 'Backup restored: 1 trip.' : `Backup restored: ${count} trips.`,
+      failed: count === null
+    })
   }
 
-  function cancel(): void {
+  function cancelRestore(): void {
     setWaiting(null)
   }
 
@@ -81,17 +76,18 @@ export function TripTransferView(props: TripTransferViewProps): JSX.Element {
       return
     }
     
-    const result = props.onImport(text)
-    if (result === null) {
+    const resultData = props.onImport(text)
+    if (resultData === null) {
       setResult({ at: 'import', text: null, failed: true })
-    } else {
-      box.value = ''
-      setResult({ 
-        at: 'import', 
-        text: result.count === 1 ? 'Trip imported with 1 booking.' : `Trip imported with ${result.count} bookings.`, 
-        failed: false 
-      })
+      return
     }
+    
+    box.value = ''
+    setResult({
+      at: 'import',
+      text: resultData.count === 1 ? 'Trip imported with 1 booking.' : `Trip imported with ${resultData.count} bookings.`,
+      failed: false
+    })
   }
 
   function copyPrompt(): void {
@@ -108,6 +104,10 @@ export function TripTransferView(props: TripTransferViewProps): JSX.Element {
       <p>Download a copy of every trip, with its bookings and to-dos. Keep it somewhere safe, such as your email or a cloud folder.</p>
       <button type="button" onClick={props.onExport}>Download backup</button>
       
+      <h2>For AI assistants and other apps</h2>
+      <p>This app's backup file follows a published format, so an AI assistant or another app can write a file that this app restores. Give it this link:</p>
+      <a href={import.meta.env.BASE_URL + 'schemas/trip.schema.json'} target="_blank" rel="noreferrer">The file format (JSON Schema)</a>
+      
       <h2>Restore a backup</h2>
       <p>Every trip in the backup comes back as it was. Trips you have here that are not in the backup are kept.</p>
       <label htmlFor="trip-restore-file">Choose a backup file</label>
@@ -116,8 +116,8 @@ export function TripTransferView(props: TripTransferViewProps): JSX.Element {
       {waiting !== null && (
         <div className="confirm">
           <p>Restore the trips in {waiting.name}?</p>
-          <button type="button" onClick={restore}>Restore backup</button>
-          <button type="button" onClick={cancel} className="secondary">Cancel</button>
+          <button type="button" onClick={confirmRestore}>Restore backup</button>
+          <button type="button" onClick={cancelRestore} className="secondary">Cancel</button>
         </div>
       )}
       

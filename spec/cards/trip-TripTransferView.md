@@ -41,6 +41,7 @@ export function TripTransferView(props: TripTransferViewProps): JSX.Element
 - **result-here**: the result line sits straight after what was pressed, so it is on screen on a phone: for restore, straight after the restore `<input>` (and the confirmation, when open); for import, straight after the `Import trip` button; for copy, straight after the `Open Claude` link. Nothing shows under `<h1>`.
 - **one-status**: the page has one result line, shared by restore, import and copy: each new result replaces the last, and moves to where it was pressed.
 - **failed**: a failed restore or import shows `props.message` (the page's reason, such as the import format error) on the result line in `<p role="alert" className="message">`, read at render time, since the page sets it during the call; when `props.message` is `''` nothing shows. Success and copy results are `<p role="status">`.
+- **schema-link**: straight after the backup button(s) and before the `Restore a backup` heading, `<h2>` reading `For AI assistants and other apps`, a `<p>` reading `This app's backup file follows a published format, so an AI assistant or another app can write a file that this app restores. Give it this link:`, and a link reading `The file format (JSON Schema)` with `href` `import.meta.env.BASE_URL + 'schemas/trip.schema.json'`, `target="_blank"` and `rel="noreferrer"`.
 
 ## Shape
 ```tsx
@@ -93,6 +94,9 @@ never after `Download backup`:
 {line('restore')}
 ```
 `export function TripTransferView` is written as an exported function declaration.
+
+## Hooks
+Every `useState` call is inside `TripTransferView`, at its top; none at the top level of the file.
 
 ## Out of scope
 Reading the backup (the page does that through `onRestore`).

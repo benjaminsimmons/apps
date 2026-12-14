@@ -39,6 +39,14 @@ export interface Ingredient {
 export interface Meal extends Rec {
   name: string
   ingredients: Ingredient[]
+  /** How to make it, in plain words; lines are separated by `\n`. Left out when not written. Files written outside the app already use this field. */
+  recipe?: string
+  /** How many people it feeds, a whole number from 1. Left out when not given. */
+  serves?: number
+  /** About how many minutes it takes to make, a whole number from 1. Left out when not given. */
+  minutes?: number
+  /** Short labels such as `vegetarian` or `quick`, in the order written. Left out when not given. */
+  tags?: string[]
 }
 
 export interface Week extends Rec {

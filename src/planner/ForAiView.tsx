@@ -15,7 +15,6 @@ export const PAGES: { view: string; name: string }[] = [
 
 export function ForAiView(props: { appUrl: string }): JSX.Element {
   const { appUrl } = props
-  
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">Planner: notes for AI assistants</h1>
@@ -44,6 +43,15 @@ Book a dentist visit,Health,,,no,no`}
       
       <h2>Backups and spreadsheets</h2>
       <p>{'Download backup saves a JSON file (version 1, with lists, tasks, areas and plans). Download spreadsheet saves a CSV file with these columns: ' + CSV_HEADER.join(', ') + '.'}</p>
+      
+      <h2>File formats</h2>
+      <p>Each app's backup and import file follows a published JSON Schema. Write files to it and the app restores them:</p>
+      <ul>
+        <li><a href={appUrl + 'schemas/planner.schema.json'} target="_blank" rel="noreferrer">Planner</a></li>
+        <li><a href={appUrl + 'schemas/trip.schema.json'} target="_blank" rel="noreferrer">Trip planner</a></li>
+        <li><a href={appUrl + 'schemas/menu.schema.json'} target="_blank" rel="noreferrer">Menu planner</a></li>
+        <li><a href={appUrl + 'schemas/exercise.schema.json'} target="_blank" rel="noreferrer">Exercise planner</a></li>
+      </ul>
     </section>
   )
 }

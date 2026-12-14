@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Menu planner data",
+  "description": "Menu planner: meals and their ingredients, the week's meals in eating order, and best-before dates. The same shape is the app's Export file, its backup and restore file, and the file it keeps in Google Drive (<your Google address>-menu-planner.json). On import the app ignores fields it does not know and fills in missing optional ones, but files written to this schema are read exactly as written. Times are UTC ISO 8601; days are YYYY-MM-DD. The app at https://benjaminsimmons.github.io/apps/.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "The file format version; always 1."
+    },
+    "meals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Meal"
+      }
+    },
+    "weeks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Week"
+      },
+      "description": "At most one live week, whose id is 'this-week'."
+    },
+    "prefs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Prefs"
+      },
+      "description": "The household's food preferences: at most one live record, whose id is 'household'. May be left out."
+    }
+  },
+  "required": [
+    "version",
+    "meals",
+    "weeks"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "DateString": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "A calendar day, YYYY-MM-DD."
+    },
+    "Ingredient": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "string",
+          "description": "Free text, for example '500 g' or '2 tins'; '' when not given."
+        },
+        "shop": {
+          "type": "string",
+          "description": "The shop it is bought at, for example 'ALDI'; '' when any shop will do."
+        },
+        "aisle": {
+          "type": "string",
+          "enum": [
+            "veg",
+            "bakery",
+            "meat",
+            "fish",
+            "dairy",
+            "pantry",
+            "frozen",
+            "other"
+          ],
+          "description": "Where it is found in the shop, in walking order: fresh food first, frozen last."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "amount",
+        "shop",
+        "aisle"
+      ],
+      "additionalProperties": false
+    },
+    "Meal": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "name": {
+          "type": "string"
+        },
+        "ingredients": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Ingredient"
+          }
+        },
+        "recipe": {
+          "type": "string",
+          "description": "How to make it, in plain words; lines separated by \\n. May be left out."
+        },
+        "serves": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many people it feeds. May be left out."
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "About how many minutes it takes to make. May be left out."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Short labels such as 'vegetarian' or 'quick'. May be left out."
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "name",
+        "ingredients"
+      ],
+      "additionalProperties": false
+    },
+    "Week": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "start": {
+          "$ref": "#/$defs/DateString",
+          "description": "The day the first meal is eaten."
+        },
+        "mealIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 7,
+          "description": "The picked meals' ids in eating order: the first is eaten on start, the next the day after."
+        },
+        "bestBefore": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/DateString"
+          },
+          "description": "Best-before dates, keyed by the ingredient name reduced to its key words: lower case, punctuation made spaces, small common words left out and plurals made singular (the app's ingredientKey)."
+        },
+        "byHand": {
+          "type": "boolean",
+          "description": "True once the order was changed by hand; recording dates then leaves the order alone."
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "start",
+        "mealIds",
+        "bestBefore",
+        "byHand"
+      ],
+      "additionalProperties": false
+    },
+    "Prefs": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "avoid": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Foods to avoid, in the order written."
+        },
+        "allergies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Allergies, in the order written."
+        },
+        "level": {
+          "type": "string",
+          "enum": [
+            "simple",
+            "normal",
+            "advanced"
+          ],
+          "description": "How involved recipes may be."
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "avoid",
+        "allergies",
+        "level"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

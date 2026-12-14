@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { TextStore } from '../src/shared/storage.ts'
 import type { FetchLike } from '../src/shared/driveStore.ts'
 import { parseHash } from '../src/shared/router.ts'
 import { DATA_FILE } from '../src/planner/persist.ts'
-import { exportJson } from '../src/planner/transfer.ts'
+import { exportJson, parseJson } from '../src/planner/transfer.ts'
 import { PlannerApp, type PlannerAppProps } from '../src/planner/PlannerApp.tsx'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 
@@ -260,5 +260,20 @@ describe('PlannerApp', () => {
     await waitFor(() => expect(screen.getByLabelText('Check fridge')).toBeTruthy())
     expect(screen.queryByText(bad)).toBeNull()
     expect(keys).toEqual(['test-key', 'test-key'])
+  })
+  it('list-move', async () => {
+    // Older than the real clock the page uses, so the move is the newer copy when it is saved.
+    const OLD = '2020-01-01T00:00:00.000Z'
+    const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk', updatedAt: OLD }), sampleTask('b', 'shop', { title: 'Buy eggs', updatedAt: OLD })])))
+    render(<PlannerApp {...props('#/planner/list/shop', { store })} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Move up: Buy eggs' }))
+    const rows = within(screen.getByRole('list', { name: 'Tasks to do' })).getAllByRole('listitem')
+    expect(rows.map((r) => r.querySelector('.title')?.textContent)).toEqual(['Buy eggs', 'Buy milk'])
+    await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').tasks.map((t) => t.rank)).toEqual([2, 1]))
+    cleanup()
+    render(<PlannerApp {...props('#/planner/my-day', { store })} />)
+    await loaded()
+    expect(screen.queryAllByRole('button', { name: /^Move/ })).toHaveLength(0)
   })
 })

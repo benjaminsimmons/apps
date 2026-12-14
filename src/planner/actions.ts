@@ -2,14 +2,14 @@ import type { DateString, Repeat } from './types.ts'
 import type { Change } from './usePlanner.ts'
 import type { TaskChanges } from './tasks.ts'
 import type { PasteRow } from './paste.ts'
-import { addTask, editTask, completeTask, deleteTask } from './tasks.ts'
-import { addStep, toggleStep, deleteStep } from './steps.ts'
-import { addList, renameList, deleteList, setListArea } from './lists.ts'
+import { addTask, completeTask, deleteTask, editTask, moveTask } from './tasks.ts'
+import { addList, deleteList, renameList, setListArea } from './lists.ts'
+import { addStep, deleteStep, toggleStep } from './steps.ts'
 import { setExtras, addArea, deleteArea, addPlan, finishPlan } from './focus.ts'
 import { applyPaste } from './paste.ts'
 import { restoreData, parseJson } from './transfer.ts'
 import { liveLists } from './views.ts'
-import { todayString } from './dates.ts'
+import { todayString } from '../shared/dates.ts'
 
 export type View = 'my-day' | 'important' | 'planned' | 'list'
 
@@ -35,6 +35,7 @@ export interface Actions {
   extras(on: boolean): boolean
   importRows(rows: PasteRow[]): boolean
   restore(backupText: string): boolean
+  move(taskId: string, direction: 'up' | 'down'): boolean
 }
 
 export function plannerActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string): Actions {
@@ -76,8 +77,7 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
         const task = data.tasks.find(t => t.id === taskId && !t.deleted)
         if (!task) return data
         const today = todayString(now)
-        const myDay = task.myDay === today ? null : today
-        return editTask(data, taskId, { myDay }, now)
+        return editTask(data, taskId, { myDay: task.myDay === today ? null : today }, now)
       })
     },
 
@@ -153,6 +153,10 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
 
     restore(backupText) {
       return run((data, now) => restoreData(data, parseJson(backupText), now), true)
+    },
+
+    move(taskId, direction) {
+      return run((data, now) => moveTask(data, taskId, direction, now))
     },
   }
 }

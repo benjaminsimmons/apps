@@ -33,6 +33,8 @@ import { MenuTransferView } from './MenuTransferView.tsx'
 import { MenuSettingsView } from './MenuSettingsView.tsx'
 import { MenuGuideView } from './MenuGuideView.tsx'
 import { MenuHowItWorksView } from './MenuHowItWorksView.tsx'
+import { AskAiPanel } from '../shared/AskAiPanel.tsx'
+import { menuContext } from './aiContext.ts'
 
 export interface MenuAppProps {
   store: TextStore
@@ -183,6 +185,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
         }} 
         onRestore={actions.restore} 
         message={api.message} 
+        aiPanel={<AskAiPanel appName="Menu planner" schemaUrl={new URL('schemas/menu.schema.json', document.baseURI).href} task="change-data" context={menuContext(data)} askGemini={props.geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, props.geminiKey, prompt)} />}
       />
     )
   } else if (page === 'settings') {

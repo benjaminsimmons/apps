@@ -40,14 +40,20 @@ export function TransferView(props: TransferViewProps): JSX.Element {
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">Import and export</h1>
-
+      
       <section aria-labelledby="backup-title">
         <h2 id="backup-title">Back up</h2>
         <p>Download a copy of all your lists and tasks. Keep it somewhere safe: you can restore it, or merge it with Planner on another device.</p>
         <button type="button" onClick={props.onExportJson}>Download backup</button>
         <button type="button" onClick={props.onExportCsv}>Download spreadsheet (CSV)</button>
       </section>
-
+      
+      <section aria-labelledby="schema-title">
+        <h2 id="schema-title">For AI assistants and other apps</h2>
+        <p>This app's backup file follows a published format, so an AI assistant or another app can write a file that this app restores. Give it this link:</p>
+        <p><a href={import.meta.env.BASE_URL + 'schemas/planner.schema.json'} target="_blank" rel="noreferrer">The file format (JSON Schema)</a></p>
+      </section>
+      
       <section aria-labelledby="restore-title">
         <h2 id="restore-title">Restore a backup</h2>
         <p>Everything in the backup comes back as it was when you made it, including tasks you have deleted since. Tasks you added after the backup are kept.</p>
@@ -60,31 +66,15 @@ export function TransferView(props: TransferViewProps): JSX.Element {
         />
         {restoreStatus && <p role="status">{restoreStatus}</p>}
       </section>
-
+      
       <PasteImport defaultList={props.defaultList} onImport={props.onImport} />
-
+      
       <section aria-labelledby="claude-title">
         <h2 id="claude-title">Ask Claude to bring tasks in</h2>
         <p>Claude can read places this app cannot, such as Microsoft To Do or your email, and paste what it finds into the box above. Use Claude with Claude in Chrome turned on.</p>
         <ul className="ask-claude">
-          <li>
-            <a 
-              href={claudeUrl(importPrompt(TODO_TASK, props.appUrl + '#/planner/transfer', props.appUrl + '#/planner/for-ai'))}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Ask Claude to import from Microsoft To Do
-            </a>
-          </li>
-          <li>
-            <a 
-              href={claudeUrl(importPrompt(EMAIL_TASK, props.appUrl + '#/planner/transfer', props.appUrl + '#/planner/for-ai'))}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Ask Claude to find tasks in my email
-            </a>
-          </li>
+          <li><a href={claudeUrl(importPrompt(TODO_TASK, props.appUrl + '#/planner/transfer', props.appUrl + '#/planner/for-ai'))} target="_blank" rel="noreferrer">Ask Claude to import from Microsoft To Do</a></li>
+          <li><a href={claudeUrl(importPrompt(EMAIL_TASK, props.appUrl + '#/planner/transfer', props.appUrl + '#/planner/for-ai'))} target="_blank" rel="noreferrer">Ask Claude to find tasks in my email</a></li>
         </ul>
       </section>
     </section>

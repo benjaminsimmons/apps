@@ -5,7 +5,7 @@ const HOW = [
     heading: 'Where your plans are kept',
     paragraphs: [
       'In this browser on this device, unless you choose a folder or Google Drive in Settings. There is no Exercise planner server and no account.',
-      'The folder is forgotten when the page reloads, so choose it again in Settings each time you open Exercise planner. The choice is for all the apps, not just this one.',
+      'The folder is remembered, so you choose it once. If the browser needs your OK to open it again, a notice at the top says so: press Open the folder. The choice is for all the apps, not just this one.',
       'Google Drive asks you to sign in again from time to time. When it does, press "Reconnect Google Drive"; until then your changes are not saved there.',
       'Exercise planner keeps its own file, separate from the other apps\', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-exercise-planner.json.'
     ]
@@ -33,6 +33,7 @@ const HOW = [
     heading: 'The AI helper',
     paragraphs: [
       'It is optional and uses your own Gemini key from Google. Only what you write, the names of your exercises, the names of your exercise types with what each counts, and, when you change a plan, that plan\'s days, sets and targets are sent, and only when you press "Ask Gemini" or "Write with Gemini". The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.',
+      'The "Ask an AI" panel on Import and export asks Gemini only when you press "Ask Gemini here" or "Improve my wording with Gemini", sending what you wrote and the parts you left ticked (your plans, exercises and the last four weeks of logs). "Copy prompt" sends nothing; "Open in Claude" puts the prompt in a claude.ai address, so it reaches Claude when that page opens.',
       'The app checks Gemini\'s answer. In a plan draft, anything that names an exercise you do not have, or a day or number that does not make sense, is left out, and you are told how many. Suggested exercises must use one of your types and a name you do not already have, and at most five are shown. Nothing is saved until you press the button under the draft or under the suggestion.'
     ]
   },

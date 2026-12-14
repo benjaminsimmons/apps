@@ -195,3 +195,34 @@ App.md
 # home-Launcher.md
 # styles.md
 # App.md
+planner-ForAiView.md
+menu-MenuTransferView.md
+exercise-ExerciseTransferView.md
+trip-TripTransferView.md
+planner-TransferView.md
+exercise-types.md
+menu-types.md
+exercise-transfer.md
+menu-transfer.md
+shared-aiPrompt.md
+shared-review.md
+menu-send.md
+exercise-send.md
+shared-AskAiPanel.md
+shared-ReviewChoose.md
+exercise-aiContext.md
+menu-aiContext.md
+exercise-ExerciseTransferView.md
+menu-MenuTransferView.md
+exercise-ExerciseApp.md
+menu-MenuApp.md
+shared-savedFolder.md
+App.md
+planner-types.md
+planner-transfer.md
+planner-views.md
+planner-tasks.md
+planner-actions.md
+planner-TaskRow.md
+planner-TaskView.md
+planner-PlannerApp.md
