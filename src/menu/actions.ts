@@ -1,6 +1,6 @@
 import type { MenuData } from './types.ts'
 import {
-  addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData,
+  addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData,
   addIngredient as addIngredientData, updateIngredient as updateIngredientData, deleteIngredient as deleteIngredientData,
   type IngredientInput,
 } from './meals.ts'
@@ -16,6 +16,7 @@ export interface MenuActions {
   /** Gives the new meal's id, or null when a check failed. */
   addMeal(name: string): string | null
   renameMeal(id: string, name: string): boolean
+  setRecipe(id: string, recipe: string): boolean
   deleteMeal(id: string): boolean
   addIngredient(mealId: string, input: IngredientInput): boolean
   updateIngredient(mealId: string, ingredientId: string, input: IngredientInput): boolean
@@ -33,34 +34,38 @@ export interface MenuActions {
 
 export function menuActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, makeId: () => string): MenuActions {
   return {
-    addMeal(name: string): string | null {
+    addMeal(name) {
       const id = makeId()
       const ok = run((d, now) => addMealData(d, name, now, id))
       return ok ? id : null
     },
-
-    renameMeal(id: string, name: string): boolean {
+    
+    renameMeal(id, name) {
       return run((d, now) => renameMealData(d, id, name, now))
     },
-
-    deleteMeal(id: string): boolean {
+    
+    setRecipe(id, recipe) {
+      return run((d, now) => setRecipeData(d, id, recipe, now))
+    },
+    
+    deleteMeal(id) {
       return run((d, now) => deleteMealData(d, id, now))
     },
-
-    addIngredient(mealId: string, input: IngredientInput): boolean {
+    
+    addIngredient(mealId, input) {
       const id = makeId()
       return run((d, now) => addIngredientData(d, mealId, input, now, id))
     },
-
-    updateIngredient(mealId: string, ingredientId: string, input: IngredientInput): boolean {
+    
+    updateIngredient(mealId, ingredientId, input) {
       return run((d, now) => updateIngredientData(d, mealId, ingredientId, input, now))
     },
-
-    deleteIngredient(mealId: string, ingredientId: string): boolean {
+    
+    deleteIngredient(mealId, ingredientId) {
       return run((d, now) => deleteIngredientData(d, mealId, ingredientId, now))
     },
-
-    addSuggestedMeal(meal: SuggestedMeal): boolean {
+    
+    addSuggestedMeal(meal) {
       const mealId = makeId()
       const ingredientIds: string[] = []
       for (let i = 0; i < meal.ingredients.length; i++) {
@@ -68,28 +73,28 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
       }
       return run((d, now) => addSuggestedMealData(d, meal, now, mealId, ingredientIds))
     },
-
-    startWeek(start: string): boolean {
+    
+    startWeek(start) {
       return run((d, now) => startWeekData(d, start, now))
     },
-
-    togglePick(mealId: string): boolean {
+    
+    togglePick(mealId) {
       return run((d, now) => togglePickData(d, mealId, now))
     },
-
-    moveMeal(mealId: string, step: -1 | 1): boolean {
+    
+    moveMeal(mealId, step) {
       return run((d, now) => moveMealData(d, mealId, step, now))
     },
-
-    recordDates(entries: DateEntry[]): boolean {
+    
+    recordDates(entries) {
       return run((d, now) => recordDatesData(d, entries, now))
     },
-
-    sortWeek(): boolean {
+    
+    sortWeek() {
       return run((d, now) => sortWeekData(d, now))
     },
-
-    restore(text: string): number | null {
+    
+    restore(text) {
       let count = 0
       const ok = run((d, now) => {
         const backup = parseJson(text)
