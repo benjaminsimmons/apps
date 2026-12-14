@@ -77,6 +77,24 @@ function replaceTask(data: PlannerData, task: Task): PlannerData {
   return { ...data, tasks: data.tasks.map((t) => (t.id === task.id ? task : t)) }
 }
 ```
+`moveTask` is written exactly like this:
+```ts
+export function moveTask(data: PlannerData, taskId: string, direction: 'up' | 'down', now: Date): PlannerData {
+  const task = findLive(data, taskId)
+  if (task === null || task.done) return data
+  const order = splitDone(listTasks(data, task.listId)).open.map((t) => t.id)
+  const at = order.indexOf(taskId)
+  const to = direction === 'up' ? at - 1 : at + 1
+  if (at < 0 || to < 0 || to >= order.length) return data
+  ;[order[at], order[to]] = [order[to], order[at]]
+  const stamp = now.toISOString()
+  return { ...data, tasks: data.tasks.map((t) => {
+    const place = order.indexOf(t.id) + 1
+    return place === 0 || t.rank === place ? t : { ...t, rank: place, updatedAt: stamp }
+  }) }
+}
+```
+Every other function stays exactly as it was before `moveTask` was added.
 `addTask` checks `listId` with `checkChanges(data, { listId })` first, builds the new task, then applies
 `checkChanges(data, extra ?? {})` over it. `editTask` is `findLive`, `checkChanges`, then `replaceTask` with
 `{ ...task, ...checked, updatedAt }`. `completeTask` uses `findLive` and `replaceTask`, then appends the copy for a repeat.
