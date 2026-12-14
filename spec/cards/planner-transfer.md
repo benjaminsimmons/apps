@@ -41,6 +41,8 @@ const has = (v: unknown, keys: string[]): v is Raw => isRaw(v) && ['id', 'update
 const REPEATS: Repeat[] = ['none', 'daily', 'weekdays', 'weekly', 'monthly', 'yearly']
 const PRIORITIES: Priority[] = ['', 'high', 'medium', 'low']
 
+/** A record's common fields, plus any fields the app does not know, kept as they are. */
+type Rec = { id: string; updatedAt: string; deleted?: boolean; [key: string]: unknown }
 function base(r: Raw): Rec {
   // Fields the app does not know are kept as they are, so other apps and Claude can add their own.
   const { deleted, ...rest } = r
@@ -67,7 +69,7 @@ function cleanTask(r: Raw): Task {
   else delete task.doneWhen
   return task
 }
-// cleanList, cleanArea and cleanPlan follow the same pattern.
+// cleanList, cleanArea and cleanPlan follow the same pattern: each starts from `...base(r)` (typed `Rec`, never `Record<string, unknown>`), so id and updatedAt are typed.
 
 const NOT_BACKUP = 'This file is not a Planner backup.'
 function readObject(text: string): Raw {

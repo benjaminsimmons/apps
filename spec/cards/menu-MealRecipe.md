@@ -2,7 +2,7 @@
 
 **File:** `src/menu/MealRecipe.tsx`
 **Tests:** `tests/menu-MealRecipe.test.tsx`
-**Depends on:** (none)
+**Depends on:** none
 
 ## Purpose
 The recipe on a meal's page: read it, and type or paste it in (#275 (Menu planner: a recipe for each meal, typed in or written by Gemini)).
