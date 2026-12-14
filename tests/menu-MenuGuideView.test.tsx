@@ -20,7 +20,7 @@ describe('MenuGuideView', () => {
     expect(screen.getByText(/^After shopping, open "Best-before dates", press "Speak the dates"/)).toBeTruthy()
     expect(screen.getByText(/^Press "Earlier" or "Later" to move a meal yourself\./)).toBeTruthy()
     expect(screen.getByText(/^With your own Gemini key in Settings, open "Suggest meals with Gemini"/).textContent).toContain('What you write and the names of your meals and shops are sent to Google.')
-    expect(screen.getByText(/^To have the same meals on your phone and your computer, choose "Use Google Drive"/).textContent).toContain('forgotten when the page reloads')
+    expect(screen.getByText(/^To have the same meals on your phone and your computer, choose "Use Google Drive"/).textContent).toContain('press Open the folder')
     expect(screen.getByText(/^From then on each of you sees the other's changes within a minute/).textContent).toContain('Press "Stop sharing" beside their address to end it both ways: they no longer see yours, and theirs no longer come in. If they stop sharing, the app notices within two minutes while it is open, ends it on your side too, and shows a note with OK; their meals already here stay.')
     expect(screen.getByText(/^The foot of every page shows the app's version/)).toBeTruthy()
   })
@@ -28,5 +28,9 @@ describe('MenuGuideView', () => {
     const { container } = render(<MenuGuideView />)
     const tags = new Set(Array.from(container.querySelectorAll('section *')).map((e) => e.tagName))
     expect([...tags].sort()).toEqual(['H1', 'H2', 'P'])
+  })
+  it('ask-ai', () => {
+    render(<MenuGuideView />)
+    expect(screen.getByText(/^At the top of "Import and export", "Ask an AI" helps another AI work with your meals\./)).toBeTruthy()
   })
 })

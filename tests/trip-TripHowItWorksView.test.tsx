@@ -13,7 +13,7 @@ describe('TripHowItWorksView', () => {
     const { container } = render(<TripHowItWorksView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(TRIP_HOW_SECTIONS)
     expect(container.querySelectorAll('section > p')).toHaveLength(9)
-    expect(screen.getByText(/^The folder is forgotten when the page reloads/)).toBeTruthy()
+    expect(screen.getByText(/^The folder is remembered, so you choose it once/)).toBeTruthy()
     expect(screen.getByText(/press "Reconnect Google Drive"/)).toBeTruthy()
     expect(screen.getByText(/^Only opening Trip planner for the first time, Google Drive if you choose it/)).toBeTruthy()
     expect(screen.getByText(/in a hidden folder of your own Drive\.$/)).toBeTruthy()

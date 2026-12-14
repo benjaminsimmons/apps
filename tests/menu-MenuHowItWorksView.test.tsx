@@ -13,7 +13,7 @@ describe('MenuHowItWorksView', () => {
     const { container } = render(<MenuHowItWorksView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_HOW_SECTIONS)
     expect(container.querySelectorAll('section > p')).toHaveLength(12)
-    expect(screen.getByText(/^The folder is forgotten when the page reloads/)).toBeTruthy()
+    expect(screen.getByText(/^The folder is remembered, so you choose it once/)).toBeTruthy()
     expect(screen.getByText(/press "Reconnect Google Drive"/)).toBeTruthy()
     expect(screen.getByText(/To suggest meals, what you write, the names of your meals and your shops are sent, only when you press "Ask Gemini"/)).toBeTruthy()
     expect(screen.getByText(/^The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive\.$/)).toBeTruthy()
@@ -23,5 +23,9 @@ describe('MenuHowItWorksView', () => {
   it('plain-words', () => {
     const { container } = render(<MenuHowItWorksView />)
     for (const word of ['JSON', 'API', 'OAuth', 'localStorage', 'PWA']) expect(container.textContent ?? '').not.toContain(word)
+  })
+  it('ask-ai', () => {
+    render(<MenuHowItWorksView />)
+    expect(screen.getByText(/^The "Ask an AI" panel on Import and export asks Gemini only when you press/)).toBeTruthy()
   })
 })

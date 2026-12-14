@@ -19,7 +19,7 @@ describe('ExerciseGuideView', () => {
     expect(first?.textContent).toBe('Check with your doctor before starting a new exercise routine, especially if you have a heart, joint or balance problem, or have not exercised for a while.')
     expect(first?.nextElementSibling?.textContent).toMatch(/^Exercise planner keeps your plans and records what you did\. It gives no medical advice,/)
     expect(screen.getByText(/^To rename an exercise, change its type or how-to, or delete it, open it and choose "Change this exercise"\./)).toBeTruthy()
-    expect(screen.getByText(/^To have the same plans on your phone and your computer, choose "Use Google Drive"/).textContent).toContain('forgotten when the page reloads')
+    expect(screen.getByText(/^To have the same plans on your phone and your computer, choose "Use Google Drive"/).textContent).toContain('press Open the folder')
     expect(screen.getByText(/^The foot of every page shows the app's version/)).toBeTruthy()
     expect(screen.getByText('Copy a plan to try changes without losing the original.')).toBeTruthy()
     expect(screen.getByText(/^Gemini can only use exercises from your library\./)).toBeTruthy()
@@ -29,5 +29,9 @@ describe('ExerciseGuideView', () => {
     const { container } = render(<ExerciseGuideView />)
     const tags = new Set(Array.from(container.querySelectorAll('section *')).map((e) => e.tagName))
     expect([...tags].sort()).toEqual(['H1', 'H2', 'P'])
+  })
+  it('ask-ai', () => {
+    render(<ExerciseGuideView />)
+    expect(screen.getByText(/^At the top of "Import and export", "Ask an AI" helps another AI work with your plans\./)).toBeTruthy()
   })
 })
