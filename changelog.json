@@ -3,6 +3,38 @@
   "releases": [
     {
       "edition": "test",
+      "build": 743,
+      "time": "2026-12-15T02:31:00+10:00",
+      "versions": {
+        "planner": "1.2.0",
+        "menu": "1.5.0",
+        "platform": "1.7.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Put a list in your own order with Reorder: small up and down arrows appear beside each task, and Done puts the list back to normal. The arrows no longer show all the time."
+        },
+        {
+          "app": "planner",
+          "text": "A task can say when it is finished, in \"Done when\" in its details."
+        },
+        {
+          "app": "planner",
+          "text": "Changes made to your saved file by Claude or another device show within a minute, or when you come back to the page, without reloading. Anything another app adds to a task is kept."
+        },
+        {
+          "app": "menu",
+          "text": "Each meal's page shows its recipe, and you can add or change it there."
+        },
+        {
+          "app": "platform",
+          "text": "Storage wording says \"a folder\" rather than \"a folder on this computer\", since the apps work on any device."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 689,
       "time": "2026-12-14T19:35:00+10:00",
       "versions": {
