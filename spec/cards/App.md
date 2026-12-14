@@ -241,6 +241,7 @@ export function App(): JSX.Element {
   useEffect(() => onUpdateReady(() => setUpdateWaiting(true)), [])
 
   const onUseBrowser = () => { setNotice(''); leaveDrive(); setFolderAsk(false); setStore(browserStore(window.localStorage, EDITION.prefix)) }
+  // onUseFolder: copy it exactly, with the picker typed as returning Promise<SavedFolderHandle>, so `handle` is typed.
   const onUseFolder = () => {
     ;(window as unknown as { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<SavedFolderHandle> }).showDirectoryPicker({ mode: 'readwrite' }).then(
       (handle) => {
