@@ -237,3 +237,9 @@ menu-MealRecipe.md
 menu-MenuApp.md
 styles.md
 menu-MenuGuideView.md
+planner-types.md
+planner-tasks.md
+planner-transfer.md
+planner-DetailPanel.md
+planner-usePlanner.md
+planner-GuideView.md

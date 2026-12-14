@@ -14,6 +14,7 @@ import type { DateString, PlannerData, Priority, Repeat } from './types.ts'
 
 export const MAX_TITLE = 200
 export const MAX_NOTES = 5000
+export const MAX_DONE_WHEN = 500
 
 export interface TaskChanges {
   title?: string
@@ -26,6 +27,7 @@ export interface TaskChanges {
   priority?: Priority
   focusId?: string | null
   myDay?: DateString | null
+  doneWhen?: string
 }
 
 export function checkTitle(title: string): string
@@ -47,6 +49,7 @@ export function moveTask(data: PlannerData, taskId: string, direction: 'up' | 'd
 - **delete-task**: sets `deleted: true` and `updatedAt`.
 - **never-mutates**: no function changes its input.
 
+- **done-when**: a `doneWhen` change is trimmed; longer than `MAX_DONE_WHEN` throws `PlannerError('Keep "Done when" under 500 characters.')`. In `editTask`, a blank `doneWhen` removes the key from the task (never `doneWhen: ''`); otherwise the task gets the trimmed text (#329 (Planner: a Done when field on tasks, and keep fields it does not know)). Write it as: `const next: Task = { ...task, ...checked, updatedAt }` then `if (next.doneWhen === '') delete next.doneWhen`.
 - **move**: `moveTask` moves an open task one place up or down among the open tasks of its list (#327 (Planner: reorder tasks by hand and keep the order)).
   The order is `splitDone(listTasks(data, task.listId)).open`. A missing, deleted or done task, or a move past either end, returns the same data object.
   Otherwise the task swaps places with its neighbour, and then every open task of that list gets `rank` equal to its new place (1 first);

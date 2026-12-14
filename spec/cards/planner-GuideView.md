@@ -63,6 +63,8 @@ export function GuideView(): JSX.Element
   Using Planner with Claude:
     - This is optional: you do not need it to use Planner. Claude is an AI assistant, and Claude in Chrome is an extension for the Chrome browser that lets Claude use web pages for you.
     - With it, you can ask Claude to add tasks it finds in your email. The "For AI assistants" page in the menu tells Claude how. Claude only does what you ask, using the same buttons you use.
+    - When Claude or another app changes your saved file, Planner shows the change within a minute, or as soon as you come back to the page.
+    - A task can say when it is finished, in "Done when" in its details, such as "the tests pass". Anything Claude adds to a task that Planner does not use is kept as it is.
 - **plain-words**: the page never uses these words: `JSON`, `CSV`, `API`, `OAuth`, `localStorage`, `PWA`, `sync`.
 
 ## Out of scope

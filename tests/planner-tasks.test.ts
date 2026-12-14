@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { PlannerError } from '../src/planner/lists.ts'
-import { MAX_NOTES, MAX_TITLE, addTask, checkTitle, completeTask, deleteTask, editTask, moveTask } from '../src/planner/tasks.ts'
+import { MAX_DONE_WHEN, MAX_NOTES, MAX_TITLE, addTask, checkTitle, completeTask, deleteTask, editTask, moveTask } from '../src/planner/tasks.ts'
 import type { Task } from '../src/planner/types.ts'
 import { T0, T1, sampleData, sampleTask } from './planner-fixtures.ts'
 
@@ -106,5 +106,14 @@ describe('planner tasks', () => {
     expect(moveTask(s, 'b', 'down', T1)).toBe(s)
     expect(moveTask(s, 'd', 'up', T1)).toBe(s)
     expect(moveTask(s, 'gone', 'up', T1)).toBe(s)
+  })
+  it('done-when', () => {
+    const d = sampleData([sampleTask('a', 'tasks')])
+    const r = editTask(d, 'a', { doneWhen: '  npm test passes ' }, T1)
+    expect(r.tasks[0].doneWhen).toBe('npm test passes')
+    const cleared = editTask(r, 'a', { doneWhen: '  ' }, T1)
+    expect('doneWhen' in cleared.tasks[0]).toBe(false)
+    expect(MAX_DONE_WHEN).toBe(500)
+    expect(() => editTask(d, 'a', { doneWhen: 'x'.repeat(501) }, T1)).toThrow('Keep "Done when" under 500 characters.')
   })
 })

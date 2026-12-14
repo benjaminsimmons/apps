@@ -69,6 +69,7 @@ describe('DetailPanel', () => {
     expect(value('Reminder')).toBe('')
     expect(value('Repeat')).toBe('none')
     expect(value('Notes')).toBe('Full cream')
+    expect(value('Done when')).toBe('')
     const repeat = screen.getByLabelText('Repeat') as HTMLSelectElement
     expect(Array.from(repeat.options).map((o) => [o.value, o.textContent])).toEqual([
       ['none', 'Does not repeat'], ['daily', 'Every day'], ['weekdays', 'Every weekday'], ['weekly', 'Every week'], ['monthly', 'Every month'], ['yearly', 'Every year'],
@@ -92,14 +93,14 @@ describe('DetailPanel', () => {
     await userEvent.clear(screen.getByLabelText('Due date'))
     await userEvent.selectOptions(screen.getByLabelText('Repeat'), 'weekly')
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
-    expect(p.onSave).toHaveBeenCalledWith({ title: 'Buy bread', listId: 'tasks', due: null, remind: null, repeat: 'weekly', notes: 'Full cream' })
+    expect(p.onSave).toHaveBeenCalledWith({ title: 'Buy bread', listId: 'tasks', due: null, remind: null, repeat: 'weekly', notes: 'Full cream', doneWhen: '' })
     unmount()
     const q = props({ extras: true })
     render(<DetailPanel {...q} />)
     await userEvent.selectOptions(screen.getByLabelText('Priority'), 'high')
     await userEvent.selectOptions(screen.getByLabelText('Focus plan'), 'p1')
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
-    expect(q.onSave).toHaveBeenCalledWith({ title: 'Buy milk', listId: 'shop', due: '2027-03-04', remind: null, repeat: 'none', notes: 'Full cream', priority: 'high', focusId: 'p1' })
+    expect(q.onSave).toHaveBeenCalledWith({ title: 'Buy milk', listId: 'shop', due: '2027-03-04', remind: null, repeat: 'none', notes: 'Full cream', doneWhen: '', priority: 'high', focusId: 'p1' })
   })
   it('children', () => {
     render(<DetailPanel {...props()}><p>Steps go here</p></DetailPanel>)
@@ -175,5 +176,12 @@ describe('DetailPanel', () => {
     await userEvent.clear(screen.getByLabelText('Title'))
     fourth.unmount()
     expect(blank.onSave).not.toHaveBeenCalled()
+  })
+  it('done-when', async () => {
+    const p = props()
+    render(<DetailPanel {...p} />)
+    await userEvent.type(screen.getByLabelText('Done when'), 'Tests pass')
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(p.onSave).toHaveBeenLastCalledWith(expect.objectContaining({ doneWhen: 'Tests pass' }))
   })
 })
