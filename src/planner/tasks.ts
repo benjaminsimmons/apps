@@ -5,6 +5,9 @@ import { listTasks, splitDone } from './views.ts'
 
 export const MAX_TITLE = 200
 export const MAX_NOTES = 5000
+export const MAX_DONE_WHEN = 500
+
+const REMIND = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/
 
 export interface TaskChanges {
   title?: string
@@ -17,9 +20,8 @@ export interface TaskChanges {
   priority?: Priority
   focusId?: string | null
   myDay?: DateString | null
+  doneWhen?: string
 }
-
-const REMIND = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/
 
 export function checkTitle(title: string): string {
   const trimmed = title.trim()
@@ -40,7 +42,7 @@ function checkChanges(data: PlannerData, changes: TaskChanges): TaskChanges {
   if (changes.due !== undefined && changes.due !== null && !isValidDate(changes.due))
     throw new PlannerError('Choose a real date for the due date.')
   if (changes.remind !== undefined && changes.remind !== null) {
-    const match = REMIND.exec(changes.remind)
+    const match = changes.remind.match(REMIND)
     if (!match) {
       throw new PlannerError('Choose a real date and time for the reminder.')
     }
@@ -60,6 +62,13 @@ function checkChanges(data: PlannerData, changes: TaskChanges): TaskChanges {
   if (changes.myDay !== undefined && changes.myDay !== null && !isValidDate(changes.myDay)) {
     throw new PlannerError('Choose a real date for the due date.')
   }
+  if (changes.doneWhen !== undefined) {
+    const trimmed = changes.doneWhen.trim()
+    if (trimmed.length > MAX_DONE_WHEN) {
+      throw new PlannerError('Keep "Done when" under 500 characters.')
+    }
+    out.doneWhen = trimmed
+  }
   return out
 }
 
@@ -74,7 +83,9 @@ function replaceTask(data: PlannerData, task: Task): PlannerData {
 export function addTask(data: PlannerData, listId: string, title: string, id: string, now: Date, extra?: TaskChanges): PlannerData {
   checkChanges(data, { listId })
   const checkedTitle = checkTitle(title)
-  const baseTask: Task = {
+  const checkedExtra = extra ? checkChanges(data, extra) : {}
+  
+  const newTask: Task = {
     id,
     listId,
     title: checkedTitle,
@@ -91,11 +102,14 @@ export function addTask(data: PlannerData, listId: string, title: string, id: st
     createdAt: now.toISOString(),
     updatedAt: now.toISOString(),
     completedAt: null,
+    ...checkedExtra,
   }
   
-  const task = { ...baseTask, ...checkChanges(data, extra ?? {}) }
+  if (checkedExtra.doneWhen === '') {
+    delete newTask.doneWhen
+  }
   
-  return { ...data, tasks: [...data.tasks, task] }
+  return { ...data, tasks: [...data.tasks, newTask] }
 }
 
 export function editTask(data: PlannerData, taskId: string, changes: TaskChanges, now: Date): PlannerData {
@@ -103,9 +117,12 @@ export function editTask(data: PlannerData, taskId: string, changes: TaskChanges
   if (!task) return data
   
   const checked = checkChanges(data, changes)
-  const updated = { ...task, ...checked, updatedAt: now.toISOString() }
+  const updatedAt = now.toISOString()
   
-  return replaceTask(data, updated)
+  const next: Task = { ...task, ...checked, updatedAt }
+  if (next.doneWhen === '') delete next.doneWhen
+  
+  return replaceTask(data, next)
 }
 
 export function completeTask(data: PlannerData, taskId: string, newId: string, now: Date): PlannerData {
@@ -152,7 +169,6 @@ export function deleteTask(data: PlannerData, taskId: string, now: Date): Planne
   if (!task) return data
   
   const updated = { ...task, deleted: true, updatedAt: now.toISOString() }
-  
   return replaceTask(data, updated)
 }
 
