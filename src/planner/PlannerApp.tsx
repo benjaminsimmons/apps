@@ -28,6 +28,7 @@ import type { TextStore } from '../shared/storage.ts'
 import type { Route } from '../shared/router.ts'
 import { useDrawer } from '../shared/drawer.ts'
 import type { FetchLike } from '../shared/driveStore.ts'
+import { live } from '../shared/records.ts'
 
 export interface PlannerAppProps {
   store: TextStore
@@ -58,7 +59,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const lists = liveLists(data)
   const list = view === 'list' ? lists.find((l) => l.id === route.id) ?? null : null
   const taskId = route.params.task ?? null
-  const task = data.tasks.find((t) => t.id === taskId && !t.deleted) ?? null
+  const task = live(data.tasks).find((t) => t.id === taskId) ?? null
   const current = view === 'list' ? 'list:' + (route.id ?? '') : view
   const open = (id: string) => go(routeHash({ app: 'planner', view, id: route.id, params: view === 'search' ? { q: query, task: id } : { task: id } }))
   const close = () => go(routeHash({ app: 'planner', view, id: route.id, params: view === 'search' ? { q: query } : {} }))
@@ -75,15 +76,13 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     }
   }
   const clearMessage = api.clearMessage
-  useEffect(() => { 
-    clearMessage() 
-  }, [view, route.id, clearMessage])
+  useEffect(() => { clearMessage() }, [view, route.id, clearMessage])
   const search = (text: string) => { drawer.close(); go(routeHash({ app: 'planner', view: 'search', params: { q: text.trim() } })) }
   const rowHandlers = { onToggle: (id: string) => { actions.toggle(id) }, onImportant: (id: string) => { actions.important(id) }, onOpen: open }
   const taskView = (title: string, subtitle: string, tasks: Task[], showList: boolean, emptyText: string,
-    onAdd: ((t: string, r: Repeat) => boolean) | null, tools?: JSX.Element) => (
+    onAdd: ((t: string, r: Repeat) => boolean) | null, tools?: JSX.Element, onMove?: (id: string, d: 'up' | 'down') => void) => (
     <TaskView title={title} subtitle={subtitle} tasks={tasks} lists={lists} showList={showList} today={today}
-      selectedId={taskId} emptyText={emptyText} onAdd={onAdd} tools={tools} {...rowHandlers} />
+      selectedId={taskId} emptyText={emptyText} onAdd={onAdd} tools={tools} onMove={onMove} {...rowHandlers} />
   )
 
   let content: JSX.Element
@@ -93,12 +92,10 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     ? <section aria-labelledby="view-title"><h1 id="view-title">List not found</h1><p>This list no longer exists.</p></section>
     : taskView(list.name, '', listTasks(data, list.id), false, 'No tasks in this list yet.', (t, r) => actions.addTask('list', list.id, t, r),
         <ListTools key={list.id} list={list} onRename={(n) => actions.renameList(list.id, n)}
-          onDelete={() => { if (actions.deleteList(list.id)) go(routeHash({ app: 'planner', view: 'my-day' })) }} />)
+          onDelete={() => { if (actions.deleteList(list.id)) go(routeHash({ app: 'planner', view: 'my-day' })) }} />,
+        (id, d) => { actions.move(id, d) })
   else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} {...rowHandlers} />
-  else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} 
-      onExportJson={() => downloadText(document, 'planner-backup-' + today + '.json', exportJson(data), 'application/json')}
-      onExportCsv={() => downloadText(document, 'planner-tasks-' + today + '.csv', exportCsv(data), 'text/csv')} 
-      onRestore={actions.restore} onImport={actions.importRows} />
+  else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={() => downloadText(document, 'planner-backup-' + today + '.json', exportJson(data), 'application/json')} onExportCsv={() => downloadText(document, 'planner-tasks-' + today + '.csv', exportCsv(data), 'text/csv')} onRestore={actions.restore} onImport={actions.importRows} />
   else if (view === 'summary') content = <SummaryView data={data} today={today} />
   else if (view === 'settings') content = <SettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
       onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} extras={data.settings.extras} onExtras={(on) => { actions.extras(on) }}
