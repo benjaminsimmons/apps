@@ -3,7 +3,8 @@ import type { JSX } from 'react'
 import { EDITION } from './shared/edition.ts'
 import { parseHash } from './shared/router.ts'
 import { browserStore, type TextStore } from './shared/storage.ts'
-import { folderStore, canPickFolder, type FolderHandleLike } from './shared/folderStore.ts'
+import { folderStore, canPickFolder } from './shared/folderStore.ts'
+import { FOLDER_REOPEN, reopenFolder, saveFolder, savedFolderStore, type SavedFolderHandle } from './shared/savedFolder.ts'
 import { driveStore, type FetchLike } from './shared/driveStore.ts'
 import { DRIVE_SCOPE } from './shared/googleAuth.ts'
 import { APPDATA_SCOPE, settingsStore } from './shared/userSettings.ts'
@@ -23,7 +24,6 @@ import { InstallPage } from './home/InstallPage.tsx'
 import { clearNameStore, sharingApi, sharingDrive, type SharingApi } from './shared/sharing.ts'
 import { browserPickerPage, loadPicker, pickFile } from './shared/picker.ts'
 import { loadData, saveData } from './menu/persist.ts'
-import { FOLDER_REOPEN, reopenFolder, saveFolder, savedFolderStore, type SavedFolderHandle } from './shared/savedFolder.ts'
 
 /** The developer's own key from `.env.local`, on the local dev server only. */
 export function devGeminiKey(): string {
@@ -155,8 +155,9 @@ export function App(): JSX.Element {
   useEffect(() => onUpdateReady(() => setUpdateWaiting(true)), [])
 
   const onUseBrowser = () => { setNotice(''); leaveDrive(); setFolderAsk(false); setStore(browserStore(window.localStorage, EDITION.prefix)) }
+  // onUseFolder: copy it exactly, with the picker typed as returning Promise<SavedFolderHandle>, so `handle` is typed.
   const onUseFolder = () => {
-    ;(window as unknown as { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FolderHandleLike> }).showDirectoryPicker({ mode: 'readwrite' }).then(
+    ;(window as unknown as { showDirectoryPicker(options: { mode: 'readwrite' }): Promise<SavedFolderHandle> }).showDirectoryPicker({ mode: 'readwrite' }).then(
       (handle) => {
         setNotice(''); leaveDrive(); setFolderAsk(false)
         window.localStorage.setItem(EDITION.prefix + STORAGE_ITEM, 'folder')
