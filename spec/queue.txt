@@ -226,3 +226,7 @@ planner-actions.md
 planner-TaskRow.md
 planner-TaskView.md
 planner-PlannerApp.md
+shared-Icon.md
+planner-TaskRow.md
+planner-TaskView.md
+styles.md

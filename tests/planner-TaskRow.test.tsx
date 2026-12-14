@@ -66,16 +66,23 @@ describe('TaskRow', () => {
     expect(screen.getByRole('button', { name: 'Important: Pay rent' }).getAttribute('aria-pressed')).toBe('true')
     expect(screen.getByRole('button', { name: 'Important: Pay rent' }).textContent).toBe('★')
   })
-  it('move', async () => {
+  it('reorder', async () => {
     const up = vi.fn()
-    const { rerender } = render(<ul><TaskRow {...props({ onMoveUp: up, onMoveDown: null })} /></ul>)
-    const button = screen.getByRole('button', { name: 'Move up: ' + props().task.title })
-    expect(button.className).toBe('move')
-    expect(screen.queryByRole('button', { name: /^Move down/ })).toBeNull()
-    expect(button.nextElementSibling?.className).toBe('star')
+    const title = props().task.title
+    const { container, rerender } = render(<ul><TaskRow {...props({ reordering: true, moved: true, onMoveUp: up, onMoveDown: null })} /></ul>)
+    expect(container.querySelector('li')?.className).toBe('task moved')
+    expect(screen.queryByRole('button', { name: /^Important/ })).toBeNull()
+    const slots = container.querySelector('.reorder')?.children ?? []
+    expect(Array.from(slots).map((e) => e.className)).toEqual(['move', 'move-gap'])
+    const button = screen.getByRole('button', { name: 'Move up: ' + title })
+    expect(button.querySelector('svg')).toBeTruthy()
+    expect((screen.getByRole('checkbox') as HTMLInputElement).disabled).toBe(true)
+    expect((screen.getByRole('button', { name: title }) as HTMLButtonElement).disabled).toBe(true)
     await userEvent.click(button)
     expect(up).toHaveBeenCalledTimes(1)
-    rerender(<ul><TaskRow {...props()} /></ul>)
+    rerender(<ul><TaskRow {...props({ onMoveUp: up, onMoveDown: up })} /></ul>)
     expect(screen.queryByRole('button', { name: /^Move/ })).toBeNull()
+    expect(screen.getByRole('button', { name: /^Important/ })).toBeTruthy()
   })
+
 })

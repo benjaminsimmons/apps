@@ -27,7 +27,7 @@ export interface TaskViewProps {
   onImportant: (taskId: string) => void
   onOpen: (taskId: string) => void
   tools?: ReactNode
-  /** Only a list's page passes this; it shows Move up and Move down on each task still to do. */
+  /** Only a list's page passes this; it adds the Reorder button. */
   onMove?: (taskId: string, direction: 'up' | 'down') => void
 }
 
@@ -39,19 +39,28 @@ export function TaskView(props: TaskViewProps): JSX.Element
 - **add**: then `<AddTask onAdd={onAdd} />` only when `onAdd` is not null. The title and the repeat chosen in the add box both reach `onAdd`.
 - **open-tasks**: the tasks not done (from `splitDone(tasks)`) in a `<ul className="tasks" aria-label="Tasks to do">` of `TaskRow`s. When there are none, a `<p className="empty">` with `emptyText` comes before the list.
 - **row-props**: each `TaskRow` gets `key={task.id}`, the task, `today`, `selected` true when the task's id is `selectedId`, the three handlers, and `listName`: the name of the list in `lists` with the task's `listId` when `showList` is true, otherwise null.
-- **move**: when `onMove` is given, each open row gets `onMoveUp` (calling `onMove(task.id, 'up')`) except the first, and `onMoveDown` (calling `onMove(task.id, 'down')`) except the last; the others get null. Completed rows and pages without `onMove` get neither (#327 (Planner: reorder tasks by hand and keep the order)).
+- **reorder**: when `onMove` is given, a `<button type="button" className="reorder-toggle" aria-pressed={reordering}>` follows `tools`, reading `Reorder`,
+  or `Done` while reordering; it flips `reordering` (state, starting false; never saved) and clears `movedId` (#327 (Planner: reorder tasks by hand and keep the order)).
+  While reordering, each open row gets `reordering`, `moved` when its id is `movedId`, `onMoveUp` (calling `onMove(task.id, 'up')` and setting
+  `movedId` to it) except the first row, and `onMoveDown` likewise except the last; the add box and the completed tasks are not shown.
+  Otherwise rows get none of these. Pages without `onMove` have no Reorder button.
 - **completed**: when there are done tasks, a `<details className="completed">` follows, with `<summary>` reading `'Completed (' + count + ')'` and a `<ul className="tasks" aria-label="Completed tasks">` of their `TaskRow`s, latest completed first.
 
 ## Shape
+`reordering` and `movedId` are `useState(false)` and `useState<string | null>(null)`.
 ```tsx
 <section className="task-view" aria-labelledby="view-title">
   <h1 id="view-title">{title}</h1>
   {tools}
+  {onMove !== undefined && (
+    <button type="button" className="reorder-toggle" aria-pressed={reordering}
+      onClick={() => { setReordering(!reordering); setMovedId(null) }}>{reordering ? 'Done' : 'Reorder'}</button>
+  )}
   {subtitle !== '' && <p className="subtitle">{subtitle}</p>}
-  {onAdd !== null && <AddTask onAdd={onAdd} />}
+  {onAdd !== null && !reordering && <AddTask onAdd={onAdd} />}
   {open.length === 0 && <p className="empty">{emptyText}</p>}
   <ul className="tasks" aria-label="Tasks to do">{open.map(row)}</ul>
-  {done.length > 0 && (
+  {done.length > 0 && !reordering && (
     <details className="completed">
       <summary>Completed ({done.length})</summary>
       <ul className="tasks" aria-label="Completed tasks">{done.map(row)}</ul>
