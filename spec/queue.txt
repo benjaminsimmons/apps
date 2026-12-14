@@ -245,3 +245,4 @@ planner-usePlanner.md
 planner-GuideView.md
 planner-ForAiView.md
 planner-HowItWorksView.md
+styles.md

@@ -193,4 +193,9 @@ describe('styles.css', () => {
     expect(block(css, '.app-version')).toMatch(/--color-gray-500/)
     expect(block(css, '.app-version')).toMatch(/text-align: center/)
   })
+  it('reorder-height', async () => {
+    const css = await built()
+    expect(block(css, '.task .reorder .move, .task .reorder .move-gap')).toMatch(/min-height: 0/)
+    expect(block(css, '.task.moved')).not.toMatch(/transition/)
+  })
 })
