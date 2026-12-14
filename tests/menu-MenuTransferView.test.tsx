@@ -85,4 +85,8 @@ describe('MenuTransferView', () => {
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
     expect(headings.indexOf('For AI assistants and other apps')).toBe(headings.indexOf('Restore a backup') - 1)
   })
+  it('ai-panel', () => {
+    render(<MenuTransferView {...props({ aiPanel: <p>The panel</p> })} />)
+    expect(screen.getByRole('heading', { level: 1 }).nextElementSibling?.textContent).toBe('The panel')
+  })
 })

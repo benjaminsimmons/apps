@@ -356,4 +356,11 @@ describe('MenuApp', () => {
     await loaded()
     expect(document.querySelector('[aria-current="page"] .name')?.textContent).toBe('Settings')
   })
+  it('ai-panel', async () => {
+    render(<MenuApp {...props('#/menu/transfer', { store: memStore(emptyMenu()) })} />)
+    await loaded()
+    expect(screen.getByRole('heading', { level: 2, name: 'Ask an AI' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1 }).nextElementSibling?.querySelector('#ask-ai-title')).toBeTruthy()
+    expect(screen.getByText((_, el) => el?.tagName === 'PRE' && (el.textContent ?? '').includes('schemas/menu.schema.json'))).toBeTruthy()
+  })
 })

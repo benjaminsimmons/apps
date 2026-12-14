@@ -380,4 +380,11 @@ describe('ExerciseApp', () => {
     expect(screen.queryByRole('button', { name: 'Write with Gemini' })).toBeNull()
     expect(screen.getByText('With your own Gemini key in Settings, Gemini can write this for you.')).toBeTruthy()
   })
+  it('ai-panel', async () => {
+    render(<ExerciseApp {...props('#/exercise/transfer', { store: memStore(emptyExerciseData()) })} />)
+    await loaded()
+    expect(screen.getByRole('heading', { level: 2, name: 'Ask an AI' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1 }).nextElementSibling?.querySelector('#ask-ai-title')).toBeTruthy()
+    expect(screen.getByText((_, el) => el?.tagName === 'PRE' && (el.textContent ?? '').includes('schemas/exercise.schema.json'))).toBeTruthy()
+  })
 })
