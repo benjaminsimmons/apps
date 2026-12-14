@@ -38,6 +38,7 @@ export function GuideView(): JSX.Element
   Lists:
     - To make a list, type its name in the "New list" box in the menu and press "Add list". The number beside a list is how many tasks are still to do.
     - To rename or delete a list, open it and tap "List options" under its name. Deleting a list deletes its tasks too.
+    - To put a list in your own order, open it and tap "Reorder", move tasks with the small up and down arrows, then tap "Done". The order is kept.
   Steps, due dates and notes:
     - Tap a task's name to open its details. There you can change its name, move it to another list, and add a due date or notes. Your changes are saved when you press "Save changes" or "Close". To delete a task, open it, press "Delete task", then "Yes, delete this task".
     - Steps break a task into smaller parts. Type a step in the "Add a step" box and press "Add step". Steps are saved straight away; they do not need "Save changes".

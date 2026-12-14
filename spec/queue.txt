@@ -230,3 +230,4 @@ shared-Icon.md
 planner-TaskRow.md
 planner-TaskView.md
 styles.md
+planner-GuideView.md
