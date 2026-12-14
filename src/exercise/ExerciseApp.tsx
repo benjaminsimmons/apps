@@ -35,6 +35,8 @@ import { ExerciseTransferView } from './ExerciseTransferView.tsx'
 import { ExerciseSettingsView } from './ExerciseSettingsView.tsx'
 import { ExerciseGuideView } from './ExerciseGuideView.tsx'
 import { ExerciseHowItWorksView } from './ExerciseHowItWorksView.tsx'
+import { exerciseContext } from './aiContext.ts'
+import { AskAiPanel } from '../shared/AskAiPanel.tsx'
 
 export interface ExerciseAppProps {
   store: TextStore
@@ -230,7 +232,7 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
     content = <ExerciseTransferView onExport={() => {
       const todayStr = today
       downloadText(document, 'exercise-backup-' + todayStr + '.json', exportJson(data), 'application/json')
-    }} onRestore={actions.restore} message={api.message} />
+    }} onRestore={actions.restore} message={api.message} aiPanel={<AskAiPanel appName="Exercise planner" schemaUrl={new URL('schemas/exercise.schema.json', document.baseURI).href} task="change-data" context={exerciseContext(data, today)} askGemini={props.geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, props.geminiKey, prompt)} />} />
   } else if (page === 'settings') {
     content = <ExerciseSettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser} onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} />
   } else if (page === 'guide') {
