@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from 'react'
 import type { DateString, FocusPlan, PlannerList, Task } from './types.ts'
 import type { TaskChanges } from './tasks.ts'
-import { SIZES } from './estimates.ts'
-import { formatTokens } from './estimates.ts'
+import { SIZES, formatTokens } from './estimates.ts'
 
 export interface DetailPanelProps {
   task: Task
@@ -18,6 +17,10 @@ export interface DetailPanelProps {
   children?: ReactNode
   /** True while the phone menu is open over the page, so Tab cannot reach the panel behind it. */
   inert?: boolean
+  /** True while the panel is opened large in the middle of the screen. */
+  expanded?: boolean
+  /** Flips expanded; the button shows only when this is given. */
+  onExpand?: () => void
 }
 
 export function DetailPanel(props: DetailPanelProps): JSX.Element {
@@ -106,13 +109,14 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   
   return (
     <aside 
-      className="detail" 
+      className={props.expanded ? 'detail expanded' : 'detail'} 
       aria-labelledby="detail-title" 
       inert={props.inert === true} 
       onKeyDown={onKeyDown}
     >
       <div className="detail-head">
         <h2 id="detail-title">Task details</h2>
+        {props.onExpand && <button type="button" className="secondary expand" aria-pressed={props.expanded === true} onClick={props.onExpand}>{props.expanded ? 'Shrink' : 'Expand'}</button>}
         <button type="button" className="secondary" onClick={close}>Close</button>
       </div>
       
