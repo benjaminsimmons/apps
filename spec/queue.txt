@@ -319,3 +319,4 @@ planner-TaskView.md
 planner-PlannerApp.md
 planner-ForAiView.md
 planner-GuideView.md
+styles-planner.md
