@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 916,
+      "time": "2026-12-17T08:45:11+10:00",
+      "versions": {
+        "planner": "1.5.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "The page for AI assistants now offers Claude's tool and skill for this version of Planner, with the steps to let Claude work in your lists."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 906,
       "time": "2026-12-17T07:31:31+10:00",
       "versions": {
