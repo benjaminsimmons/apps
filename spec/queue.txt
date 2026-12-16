@@ -274,3 +274,5 @@ planner-HowItWorksView.md
 planner-SettingsView.md
 home-PrivacyPage.md
 planner-ForAiView.md
+styles-planner.md
+styles.md
