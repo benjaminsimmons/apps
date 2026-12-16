@@ -35,6 +35,18 @@ These rules written out in full, then every other rule above in the same form, i
   .task.drop-target {
     @apply bg-blue-50 outline-2 -outline-offset-2 outline-blue-500 dark:bg-blue-950;
   }
+  .task .reorder .move {
+    @apply flex h-[22px] min-h-0 w-11 items-center justify-center rounded bg-transparent p-0 text-gray-400 hover:bg-gray-100 hover:text-gray-800 focus-visible:text-gray-800 dark:bg-transparent dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-100;
+  }
+  .task .reorder .move-gap {
+    @apply flex h-[22px] min-h-0 w-11 items-center justify-center rounded bg-transparent p-0 text-gray-400 hover:bg-gray-100 hover:text-gray-800 focus-visible:text-gray-800 dark:bg-transparent dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-100;
+  }
+  .task button:disabled {
+    @apply cursor-default opacity-60 hover:no-underline;
+  }
+  .task input:disabled {
+    @apply cursor-default opacity-60 hover:no-underline;
+  }
   .planner-body:has(> .detail) {
     @apply lg:grid-cols-[var(--list-width,16rem)_minmax(0,1fr)_22rem];
   }
