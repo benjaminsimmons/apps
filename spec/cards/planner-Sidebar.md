@@ -42,6 +42,22 @@ export function Sidebar(props: SidebarProps): JSX.Element
 - **more-links**: last a `<ul className="more">` with links, in this order: `Focus plans` (view `focus`, only when `data.settings.extras` is true), `Import and export` (`transfer`), `Summary` (`summary`), `Settings` (`settings`), `Guide` (`guide`), `How it works` (`how-it-works`), `For AI assistants` (`for-ai`), and `All apps` with `href` `'#/'`.
 
 ## Shape
+The imports are exactly:
+```tsx
+import { useState, type JSX } from 'react'
+import { routeHash } from '../shared/router.ts'
+import { liveLists, myDayTasks, importantTasks, plannedTasks, openCount, listTasks } from './views.ts'
+import { runningPlans, daysLeft, planProgress } from './focus.ts'
+import type { DateString, PlannerData } from './types.ts'
+import { Icon, type IconName } from '../shared/Icon.tsx'
+```
+A list's area name is worked out only when extras are on, never otherwise:
+```tsx
+const areaOf = (areaId: string | null): string | undefined => {
+  if (!props.data.settings.extras || areaId === null) return undefined
+  return props.data.areas.find((a) => a.id === areaId && !a.deleted)?.name
+}
+```
 ```tsx
 const item = (key: string, href: string, icon: IconName, name: string, isCurrent: boolean, count: number, area?: string) => (
   <li key={key}>
