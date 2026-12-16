@@ -1,7 +1,7 @@
 import type { JSX } from 'react'
 import { CSV_HEADER } from './transfer.ts'
 
-export const PAGES = [
+export const PAGES: { view: string; name: string }[] = [
   { view: 'my-day', name: 'My Day' },
   { view: 'important', name: 'Important' },
   { view: 'planned', name: 'Planned' },
@@ -19,7 +19,7 @@ export function ForAiView(props: { appUrl: string }): JSX.Element {
     <section aria-labelledby="view-title">
       <h1 id="view-title">Planner: notes for AI assistants</h1>
       <p>This page tells an AI assistant how to use Planner through its screens, on behalf of the person using it. Use only the screens. Do not change settings unless the person asks.</p>
-      
+
       <h2>Pages</h2>
       <ul>
         {PAGES.map((page) => (
@@ -29,10 +29,10 @@ export function ForAiView(props: { appUrl: string }): JSX.Element {
         ))}
       </ul>
       <p>To search, open {appUrl + '#/planner/search?q='} followed by the words.</p>
-      
+
       <h2>Adding tasks</h2>
-      <p>Open Import and export, paste the tasks into the "Tasks to import" box, check the preview, and press the Import button. To add one task, type it in the "Add a task" box on My Day, Important, Planned or any list and press Enter; choose Repeat beside it first for a repeating task.</p>
-      
+      <p>Open Import and export, paste the tasks into the "Tasks to import" box, check the preview, and press the Import button. To add one task, type it in the "Add a task" box on My Day, Important, Planned or any list and press Enter; choose Repeat beside it first for a repeating task. To give a task a size or token amounts on screen, the person must first tick "Show areas, priorities and Focus plans" in Settings; then Size, Tokens (estimate) and Tokens (actual) appear in the task's details. Tokens can be typed as 200k or 1.5M.</p>
+
       <h2>Paste format</h2>
       <p>Either one task per line, or rows with a header row. Columns, in any order: Title, List, Due, Notes, Important, Done. Dates are YYYY-MM-DD or DD/MM/YYYY. Important and Done take yes or no. A list that does not exist yet is created.</p>
       <pre>
@@ -40,13 +40,19 @@ export function ForAiView(props: { appUrl: string }): JSX.Element {
 Pay the water bill,Home,2027-03-14,Check the amount first,yes,no
 Book a dentist visit,Health,,,no,no`}
       </pre>
-      
+
       <h2>Backups and spreadsheets</h2>
       <p>{'Download backup saves a JSON file (version 1, with lists, tasks, areas and plans). Download spreadsheet saves a CSV file with these columns: ' + CSV_HEADER.join(', ') + '.'}</p>
-      
-      <h2>Order, Done when and your own fields</h2>
-      <p>A task in the backup file can also have rank, a number that sets its place in its list (lower comes first; set on a list page with Reorder, the up and down arrows, then Done), and doneWhen, the "Done when" text in task details. Fields Planner does not know are kept as they are when it saves, so you can add your own. When the saved file changes, Planner shows the change within a minute, or as soon as the person comes back to the page; no reload is needed.</p>
-      
+
+      <h2>Order, Done when, size and tokens</h2>
+      <p>A task in the backup file can also have rank, a number that sets its place in its list (lower comes first; set on a list page with Reorder, the up and down arrows, then Done); doneWhen, the "Done when" text in task details; estimate, its size, which is H (more than four hours), M (one to four hours) or L (under an hour); tokenEstimate, the AI tokens it is expected to use; and tokensActual, the AI tokens it really used. Both token fields are whole numbers of 0 or more, such as 200000. Leave out any of these a task does not have.</p>
+
+      <h2>List order and Focus plan lists</h2>
+      <p>A list can have rank too, a number that sets its place in the menu (lower comes first; lists without one come after). Planner has no button to reorder lists, so set rank in the file. A Focus plan can have listId, the id of the list it is the plan for; the Focus page shows that list's name. Which tasks are in a plan is still set by each task's focusId.</p>
+
+      <h2>Your own fields and changes to the file</h2>
+      <p>Fields Planner does not know are kept as they are when it saves, so you can add your own. When the saved file changes, Planner shows the change within a minute, or as soon as the person comes back to the page; no reload is needed. To see it at once, press Refresh at the top of the page: it says Updated, Up to date or Could not read the file.</p>
+
       <h2>File formats</h2>
       <p>Each app's backup and import file follows a published JSON Schema. Write files to it and the app restores them:</p>
       <ul>
