@@ -265,3 +265,6 @@ planner-ListResizer.md
 styles.md
 planner-suggest.md
 planner-StepsEditor.md
+styles-trip-menu.md
+styles-exercise.md
+styles.md
