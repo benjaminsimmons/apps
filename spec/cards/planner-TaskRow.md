@@ -2,7 +2,7 @@
 
 **File:** `src/planner/TaskRow.tsx`
 **Tests:** `tests/planner-TaskRow.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/dates.ts`, `src/planner/estimates.ts`, `src/shared/Icon.tsx`
+**Depends on:** `src/planner/types.ts`, `src/planner/dates.ts`, `src/planner/estimates.ts`, `src/shared/Icon.tsx`, `src/planner/useDragOrder.ts`
 
 ## Purpose
 One task in a list: a round tick box, the title (which opens the task's details), a line of small facts, and a star for Important.
@@ -11,6 +11,7 @@ One task in a list: a round tick box, the title (which opens the task's details)
 ```ts
 import type { JSX } from 'react'
 import type { DateString, Task } from './types.ts'
+import type { DragRowProps } from './useDragOrder.ts'
 
 export interface TaskRowProps {
   task: Task
@@ -27,6 +28,10 @@ export interface TaskRowProps {
   /** Moves the task one place; null or left out leaves an empty slot. */
   onMoveUp?: (() => void) | null
   onMoveDown?: (() => void) | null
+  /** While reordering, the drag handlers, spread onto the row's <li>. */
+  dragProps?: DragRowProps
+  /** True while a dragged task is over this row. */
+  dropTarget?: boolean
 }
 
 export function TaskRow(props: TaskRowProps): JSX.Element
@@ -41,7 +46,7 @@ export function TaskRow(props: TaskRowProps): JSX.Element
   `<span className="reorder">` holding, in order, the up slot and the down slot. A slot with a handler is
   `<button type="button" className="move" aria-label={'Move up: ' + task.title} onClick={onMoveUp}><Icon name="chevron-up" /></button>`
   (`'Move down: '` and `chevron-down` for the down slot); a slot without one is `<span className="move-gap" />`, so the two always line up.
-  `moved` adds ` moved` to the row's className, after ` selected`. When `reordering` is not true there are no move buttons, whatever handlers are given.
+  `moved` adds ` moved` to the row's className, after ` selected`, and `dropTarget` adds ` drop-target` after that. `dragProps`, when given, is spread onto the `<li>` (`<li className={className} {...dragProps}>`), so the row can be dragged (#341 (Planner: drag tasks into order, keeping the arrows)). When `reordering` is not true there are no move buttons, whatever handlers are given.
 - **star**: last a `<button type="button" className="star">` with `aria-pressed` equal to `task.important`, `aria-label` set to `'Important: '` + the title, showing `★` when important and `☆` when not; clicking it calls `onImportant(task.id)`.
 
 ## Shape

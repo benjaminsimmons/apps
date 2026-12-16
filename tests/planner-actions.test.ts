@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { PlannerError } from '../src/planner/lists.ts'
 import { plannerActions } from '../src/planner/actions.ts'
 import { exportJson } from '../src/planner/transfer.ts'
-import type { PlannerData, Repeat } from '../src/planner/types.ts'
+import type { PlannerData, Repeat, Task } from '../src/planner/types.ts'
 import type { View } from '../src/planner/actions.ts'
 import type { Change } from '../src/planner/usePlanner.ts'
 import type { TaskChanges } from '../src/planner/tasks.ts'
@@ -148,5 +148,10 @@ describe('planner actions', () => {
     const move = (a as unknown as { move(id: string, d: 'up' | 'down'): boolean }).move
     expect(move('b', 'up')).toBe(true)
     expect(h.data.tasks.map((t) => t.rank)).toEqual([2, 1])
+  })
+  it('order', () => {
+    const { h, a } = harness(sampleData([sampleTask('a', 'tasks'), sampleTask('b', 'tasks'), sampleTask('c', 'tasks')]))
+    expect(a.order('tasks', ['c', 'a', 'b'])).toBe(true)
+    expect(h.data.tasks.map((t: Task) => t.rank)).toEqual([2, 3, 1])
   })
 })

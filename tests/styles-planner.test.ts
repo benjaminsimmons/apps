@@ -35,6 +35,12 @@ describe('styles-planner.css', () => {
     expect(block(css, '.task .reorder .move-gap')).toMatch(/min-height: 0/)
     expect(block(css, '.task.moved')).not.toMatch(/transition/)
   })
+  it('drag', async () => {
+    const css = await built()
+    expect(block(css, '.task[draggable="true"]')).toMatch(/cursor: grab/)
+    expect(block(css, '.task.drop-target')).toMatch(/--color-blue-50/)
+    expect(block(css, '.task.drop-target')).toMatch(/outline-width: 2px/)
+  })
   it('task screen rules', async () => {
     const css = await built()
     for (const s of ['.add-task', '.tasks', '.task', '.task .title', '.task .reorder', '.task.done .title', '.completed', '.detail',

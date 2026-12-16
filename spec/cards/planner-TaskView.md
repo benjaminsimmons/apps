@@ -2,7 +2,7 @@
 
 **File:** `src/planner/TaskView.tsx`
 **Tests:** `tests/planner-TaskView.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/estimates.ts`, `src/planner/AddTask.tsx`, `src/planner/TaskRow.tsx`
+**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/estimates.ts`, `src/planner/AddTask.tsx`, `src/planner/TaskRow.tsx`, `src/planner/useDragOrder.ts`
 
 ## Purpose
 The main area of a task screen (My Day, Important, Planned or one list): a heading, the "Add a task" box,
@@ -29,6 +29,8 @@ export interface TaskViewProps {
   tools?: ReactNode
   /** Only a list's page passes this; it adds the Reorder button. */
   onMove?: (taskId: string, direction: 'up' | 'down') => void
+  /** Saves a new order for the open tasks after a drag; given with onMove on a list page. */
+  onOrder?: (ids: string[]) => void
 }
 
 export function TaskView(props: TaskViewProps): JSX.Element
@@ -45,6 +47,10 @@ export function TaskView(props: TaskViewProps): JSX.Element
   While reordering, each open row gets `reordering`, `moved` when its id is `movedId`, `onMoveUp` (calling `onMove(task.id, 'up')` and setting
   `movedId` to it) except the first row, and `onMoveDown` likewise except the last; the add box and the completed tasks are not shown.
   Otherwise rows get none of these. Pages without `onMove` have no Reorder button.
+- **drag**: the view always calls `const drag = useDragOrder(open.map((t) => t.id), (ids) => { onOrder?.(ids) })` (a hook, so never
+  inside a condition). While reordering and when `onOrder` is given, each open row also gets `dragProps={drag.rowProps(task.id)}` and
+  `dropTarget={drag.over === task.id && drag.dragging !== task.id}`, so a task can be dragged onto another to take its place; the arrows stay
+  (#341 (Planner: drag tasks into order, keeping the arrows)). Without `onOrder`, or when not reordering, rows get neither.
 - **completed**: when there are done tasks, a `<details className="completed">` follows, with `<summary>` reading `'Completed (' + count + ')'` and a `<ul className="tasks" aria-label="Completed tasks">` of their `TaskRow`s, latest completed first.
 
 ## Shape

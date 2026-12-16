@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { TaskView, type TaskViewProps } from '../src/planner/TaskView.tsx'
@@ -93,5 +93,25 @@ describe('TaskView', () => {
     ]
     rerender(<TaskView {...props({ tasks: sized })} />)
     expect(container.querySelector('p.totals')?.textContent).toBe('Open work: 1 H · 1 L · 350k tokens')
+  })
+  it('drag', async () => {
+    const onOrder = vi.fn()
+    const data = sampleData([sampleTask('a', 'tasks', { title: 'Alpha' }), sampleTask('b', 'tasks', { title: 'Beta' }), sampleTask('c', 'tasks', { title: 'Gamma' })])
+    const { container } = render(<TaskView {...props({ tasks: data.tasks, onMove: vi.fn(), onOrder })} />)
+    expect(container.querySelector('li[draggable]')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Reorder' }))
+    const rows = Array.from(container.querySelectorAll('ul.tasks > li')) as HTMLElement[]
+    expect(rows.every((r) => r.getAttribute('draggable') === 'true')).toBe(true)
+    fireEvent.dragStart(rows[0])
+    fireEvent.dragOver(rows[2])
+    expect(rows[2].className).toContain('drop-target')
+    fireEvent.drop(rows[2])
+    expect(onOrder).toHaveBeenCalledWith(['b', 'c', 'a'])
+  })
+  it('drag-needs-order', async () => {
+    const data = sampleData([sampleTask('a', 'tasks'), sampleTask('b', 'tasks')])
+    const { container } = render(<TaskView {...props({ tasks: data.tasks, onMove: vi.fn() })} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Reorder' }))
+    expect(container.querySelector('li[draggable]')).toBeNull()
   })
 })

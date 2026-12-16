@@ -308,4 +308,19 @@ describe('PlannerApp', () => {
     await loaded()
     expect(screen.queryAllByRole('button', { name: /^Move/ })).toHaveLength(0)
   })
+  it('list-drag', async () => {
+    const OLD = '2020-01-01T00:00:00.000Z'
+    const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk', updatedAt: OLD }),
+      sampleTask('b', 'shop', { title: 'Buy eggs', updatedAt: OLD }), sampleTask('c', 'shop', { title: 'Buy bread', updatedAt: OLD })])))
+    render(<PlannerApp {...props('#/planner/list/shop', { store })} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Reorder' }))
+    const rows = within(screen.getByRole('list', { name: 'Tasks to do' })).getAllByRole('listitem')
+    fireEvent.dragStart(rows[0])
+    fireEvent.dragOver(rows[2])
+    fireEvent.drop(rows[2])
+    const after = within(screen.getByRole('list', { name: 'Tasks to do' })).getAllByRole('listitem')
+    expect(after.map((r) => r.querySelector('.title')?.textContent)).toEqual(['Buy eggs', 'Buy bread', 'Buy milk'])
+    await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').tasks.map((t) => t.rank)).toEqual([3, 1, 2]))
+  })
 })
