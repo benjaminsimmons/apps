@@ -127,7 +127,7 @@ describe('PlannerApp', () => {
   })
   it('loading', async () => {
     render(<PlannerApp {...props('#/planner/my-day')} />)
-    expect(screen.getByRole('status').textContent).toBe('Loading your tasks…')
+    expect(document.querySelector('main [role="status"]')?.textContent).toBe('Loading your tasks…')
     await loaded()
   })
   it('pages', async () => {
