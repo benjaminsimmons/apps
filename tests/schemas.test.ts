@@ -63,6 +63,18 @@ describe('the published import and export schemas', () => {
     expect(checkSchema(schema('exercise'), JSON.parse(exportExercise(data)))).toEqual([])
     expect(checkSchema(schema('exercise'), { ...JSON.parse(exportExercise(data)), logs: [{ ...data.logs[0], effort: 11 }] })).toEqual(['logs[0].effort: above 10'])
   })
+  it('planner-own-fields-fit: lists, tasks, areas and plans accept fields Claude or another app adds; the top level does not', () => {
+    const base = JSON.parse(exportPlanner(emptyData(NOW)))
+    const task = {
+      id: 't1', updatedAt: STAMP, listId: base.lists[0].id, title: 'Tidy', done: false, important: false, myDay: null, due: null,
+      remind: null, repeat: 'none', notes: '', steps: [], priority: '', focusId: null, createdAt: STAMP, completedAt: null, claudeNote: 'mine',
+    }
+    const area = { id: 'a1', updatedAt: STAMP, name: 'Home', colour: 'green' }
+    const plan = { id: 'f1', updatedAt: STAMP, name: 'Sprint', goal: '', start: '2027-01-04', end: '2027-01-15', finished: false, owner: 'Claude' }
+    const data = { ...base, lists: [{ ...base.lists[0], source: 'claude' }], tasks: [task], areas: [area], plans: [plan] }
+    expect(checkSchema(schema('planner'), data)).toEqual([])
+    expect(checkSchema(schema('planner'), { ...data, extra: true })).toEqual(['(top): unknown field extra'])
+  })
   it('planner-optional-fields-fit: list rank, task size and tokens, and a Focus plan list fit the Planner schema', () => {
     const base = emptyData(NOW)
     const list = { ...base.lists[0], rank: 2 }
