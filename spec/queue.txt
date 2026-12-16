@@ -268,3 +268,8 @@ planner-StepsEditor.md
 styles-trip-menu.md
 styles-exercise.md
 styles.md
+planner-ForAiView.md
+planner-GuideView.md
+planner-HowItWorksView.md
+planner-SettingsView.md
+home-PrivacyPage.md

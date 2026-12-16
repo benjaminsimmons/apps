@@ -9,6 +9,7 @@ import { emptyData } from '../src/planner/lists.ts'
 import { sampleData, NOW, STAMP } from './exercise-fixtures.ts'
 import type { MenuData } from '../src/menu/types.ts'
 import type { TripData } from '../src/trip/types.ts'
+import type { PlannerData, Task } from '../src/planner/types.ts'
 
 /** The schemas the site serves at /apps/schemas/<app>.schema.json, for AI assistants and other apps. */
 const schema = (app: string) => JSON.parse(readFileSync(`public/schemas/${app}.schema.json`, 'utf8')) as Record<string, unknown>
@@ -61,5 +62,21 @@ describe('the published import and export schemas', () => {
     data.logs[0] = { ...data.logs[0], effort: 7, notes: 'Good.' }
     expect(checkSchema(schema('exercise'), JSON.parse(exportExercise(data)))).toEqual([])
     expect(checkSchema(schema('exercise'), { ...JSON.parse(exportExercise(data)), logs: [{ ...data.logs[0], effort: 11 }] })).toEqual(['logs[0].effort: above 10'])
+  })
+  it('planner-optional-fields-fit: list rank, task size and tokens, and a Focus plan list fit the Planner schema', () => {
+    const base = emptyData(NOW)
+    const list = { ...base.lists[0], rank: 2 }
+    const task: Task = {
+      id: 't1', updatedAt: STAMP, listId: list.id, title: 'Write the tests', done: false, important: false, myDay: null, due: null,
+      remind: null, repeat: 'none', notes: '', steps: [], priority: '', focusId: 'f1', createdAt: STAMP, completedAt: null,
+      rank: 1, doneWhen: 'the tests pass', estimate: 'M', tokenEstimate: 200000, tokensActual: 0,
+    }
+    const plan = { id: 'f1', updatedAt: STAMP, name: 'Sprint', goal: 'Ship it', start: '2027-01-04', end: '2027-01-15', finished: false, listId: list.id }
+    const data: PlannerData = { ...base, lists: [list, ...base.lists.slice(1)], tasks: [task], plans: [plan, { ...plan, id: 'f2', listId: null }] }
+    expect(checkSchema(schema('planner'), JSON.parse(exportPlanner(data)))).toEqual([])
+    const bad = { ...JSON.parse(exportPlanner(data)), tasks: [{ ...task, estimate: 'XL', tokenEstimate: 1.5, tokensActual: -1 }] }
+    expect(checkSchema(schema('planner'), bad)).toEqual([
+      'tasks[0].estimate: "XL" is not one of H, M, L', 'tasks[0].tokenEstimate: is number, not integer', 'tasks[0].tokensActual: below 0',
+    ])
   })
 })

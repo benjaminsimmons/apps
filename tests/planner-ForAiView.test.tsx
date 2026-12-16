@@ -27,7 +27,7 @@ describe('ForAiView', () => {
     render(<ForAiView appUrl={url} />)
     expect(screen.getByRole('heading', { level: 2, name: 'Adding tasks' })).toBeTruthy()
     expect(screen.getByText(/^Open Import and export, paste the tasks into the "Tasks to import" box/)).toBeTruthy()
-    expect(screen.getByText(/on My Day, Important, Planned or any list and press Enter; choose Repeat beside it first for a repeating task\.$/)).toBeTruthy()
+    expect(screen.getByText(/on My Day, Important, Planned or any list and press Enter; choose Repeat beside it first for a repeating task\. To give a task a size or token amounts on screen, the person must first tick "Show areas, priorities and Focus plans" in Settings; then Size, Tokens \(estimate\) and Tokens \(actual\) appear in the task's details\. Tokens can be typed as 200k or 1\.5M\.$/)).toBeTruthy()
   })
   it('paste-format', () => {
     const { container } = render(<ForAiView appUrl={url} />)
@@ -42,9 +42,20 @@ describe('ForAiView', () => {
   })
   it('file-fields', () => {
     render(<ForAiView appUrl={url} />)
-    const h = screen.getByRole('heading', { level: 2, name: 'Order, Done when and your own fields' })
-    expect(h.nextElementSibling?.textContent).toBe("A task in the backup file can also have rank, a number that sets its place in its list (lower comes first; set on a list page with Reorder, the up and down arrows, then Done), and doneWhen, the \"Done when\" text in task details. Fields Planner does not know are kept as they are when it saves, so you can add your own. When the saved file changes, Planner shows the change within a minute, or as soon as the person comes back to the page; no reload is needed.")
-    expect(h.nextElementSibling?.nextElementSibling?.textContent).toBe('File formats')
+    const blocks: [string, string][] = [
+      ['Order, Done when, size and tokens', "A task in the backup file can also have rank, a number that sets its place in its list (lower comes first; set on a list page with Reorder, the up and down arrows, then Done); doneWhen, the \"Done when\" text in task details; estimate, its size, which is H (more than four hours), M (one to four hours) or L (under an hour); tokenEstimate, the AI tokens it is expected to use; and tokensActual, the AI tokens it really used. Both token fields are whole numbers of 0 or more, such as 200000. Leave out any of these a task does not have."],
+      ['List order and Focus plan lists', "A list can have rank too, a number that sets its place in the menu (lower comes first; lists without one come after). Planner has no button to reorder lists, so set rank in the file. A Focus plan can have listId, the id of the list it is the plan for; the Focus page shows that list's name. Which tasks are in a plan is still set by each task's focusId."],
+      ['Your own fields and changes to the file', 'Fields Planner does not know are kept as they are when it saves, so you can add your own. When the saved file changes, Planner shows the change within a minute, or as soon as the person comes back to the page; no reload is needed. To see it at once, press Refresh at the top of the page: it says Updated, Up to date or Could not read the file.'],
+    ]
+    let el: Element | null | undefined = screen.getByRole('heading', { level: 2, name: blocks[0][0] })
+    for (const [heading, text] of blocks) {
+      expect(el?.tagName, heading).toBe('H2')
+      expect(el?.textContent).toBe(heading)
+      expect(el?.nextElementSibling?.tagName, heading).toBe('P')
+      expect(el?.nextElementSibling?.textContent, heading).toBe(text)
+      el = el?.nextElementSibling?.nextElementSibling
+    }
+    expect(el?.textContent).toBe('File formats')
   })
   it('schemas', () => {
     render(<ForAiView appUrl={url} />)

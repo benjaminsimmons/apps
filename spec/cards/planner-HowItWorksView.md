@@ -30,12 +30,12 @@ export function HowItWorksView(): JSX.Element
     - Only you, and anyone who can use your device, your synced folder or your Google account. The people who make Planner never see them.
   Keeping a phone and a computer in step:
     - Your phone and your computers can share Google Drive, and two computers can also share a synced folder. When both changed the same task, the most recent change is kept.
-    - While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading.
+    - While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading. Press Refresh at the top to look straight away.
     - A backup from "Import and export" is a spare copy you can restore on any device.
   Reminders:
     - Planner makes a calendar file, and your own calendar app shows the alert.
   The AI helper:
-    - It is optional and uses your own Gemini key from Google. Only the task's name and notes are sent to Google, and only when you press "Suggest steps with Gemini".
+    - It is optional and uses your own Gemini key from Google. Only when you press "Suggest steps with Gemini" does Planner send Google that task: its name, list, notes, "Done when", due date, priority, Focus plan, size and steps. If you tick "Use the whole list", the names and steps of the other tasks still to do in that list are sent too.
     - The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.
   Working with Claude:
     - Claude can use Planner's screens in your browser when you ask it to. It has no other way in.
