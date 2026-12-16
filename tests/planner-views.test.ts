@@ -22,6 +22,10 @@ const data = () => {
 describe('planner views', () => {
   it('live-lists', () => {
     expect(ids(liveLists(data()))).toEqual(['tasks', 'shop'])
+    const d = data()
+    const extra = (id: string, rank?: number) => ({ id, name: id, areaId: null, updatedAt: '2027-01-01T00:00:00.000Z', ...(rank === undefined ? {} : { rank }) })
+    d.lists = [extra('a'), extra('b', 2), extra('c', 1), extra('d'), extra('e', 2)]
+    expect(ids(liveLists(d))).toEqual(['c', 'b', 'e', 'a', 'd'])
   })
   it('list-tasks', () => {
     expect(ids(listTasks(data(), 'tasks'))).toEqual(['a', 'c', 'f', 'g'])

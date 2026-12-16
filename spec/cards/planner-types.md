@@ -33,6 +33,8 @@ export interface PlannerList extends Rec {
   name: string
   /** The area the list belongs to, or null. */
   areaId: string | null
+  /** Its place among the live lists, 1 first; left out until the lists are put in order. */
+  rank?: number
 }
 
 export interface Task extends Rec {
