@@ -253,3 +253,8 @@ planner-SummaryView.md
 planner-usePlanner.md
 planner-TopBar.md
 planner-PlannerApp.md
+planner-estimates.md
+planner-tasks.md
+planner-TaskRow.md
+planner-DetailPanel.md
+planner-TaskView.md
