@@ -104,8 +104,14 @@ describe('styles.css', () => {
   it('body-grid', async () => {
     const css = await built()
     expect(css).toContain('.planner-body:has(> .detail)')
-    expect(css).toMatch(/grid-template-columns: 16rem minmax\(0, ?1fr\) 22rem/)
+    expect(css).toMatch(/grid-template-columns: var\(--list-width, ?16rem\) minmax\(0, ?1fr\) 22rem/)
     expect(css).toContain('64rem')
+  })
+  it('list-resizer', async () => {
+    const css = await built()
+    expect(block(css, '.list-resizer')).toContain('position: absolute')
+    expect(block(css, '.list-resizer')).toMatch(/left: var\(--list-width, ?16rem\)/)
+    expect(block(css, '.list-resizer')).toContain('cursor: col-resize')
   })
   it('tap-size', async () => {
     const css = await built()

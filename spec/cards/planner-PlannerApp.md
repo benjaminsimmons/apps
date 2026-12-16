@@ -2,7 +2,7 @@
 
 **File:** `src/planner/PlannerApp.tsx`
 **Tests:** `tests/planner-PlannerApp.test.tsx`
-**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/driveStore.ts`, `src/shared/gemini.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/shared/records.ts`, `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/views.ts`, `src/planner/transfer.ts`, `src/planner/ics.ts`, `src/planner/suggest.ts`, `src/planner/Sidebar.tsx`, `src/planner/TopBar.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/DetailPanel.tsx`, `src/planner/StepsEditor.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsView.tsx`, `src/planner/AreasEditor.tsx`, `src/planner/SummaryView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`, `src/shared/drawer.ts`
+**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/driveStore.ts`, `src/shared/gemini.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/shared/records.ts`, `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/views.ts`, `src/planner/transfer.ts`, `src/planner/ics.ts`, `src/planner/suggest.ts`, `src/planner/Sidebar.tsx`, `src/planner/ListResizer.tsx`, `src/planner/TopBar.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/DetailPanel.tsx`, `src/planner/StepsEditor.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsView.tsx`, `src/planner/AreasEditor.tsx`, `src/planner/SummaryView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`, `src/shared/drawer.ts`
 
 ## Purpose
 The Planner app: the top bar, the menu, the page named in the web address, messages, and the task details panel,
@@ -35,7 +35,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 ```
 
 ## Rules
-- **layout**: a `<div>` whose className is `planner`, plus ` menu-open` while the menu is open. It holds the `TopBar`, then `<div className="planner-body">` holding the `Sidebar`, then (only while the menu is open) `<div className="backdrop" aria-hidden="true">`, then `<main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>`, then the details panel when a task is open.
+- **layout**: a `<div>` whose className is `planner`, plus ` menu-open` while the menu is open. It holds the `TopBar`, then `<div className="planner-body">` holding the `Sidebar`, then `<ListResizer width={listWidth} onChange={setListWidth} />` (from `ListResizer.tsx`, with `const [listWidth, setListWidth] = useListWidth()`; #340 (Planner: a resizable list panel, so full list names show)), then (only while the menu is open) `<div className="backdrop" aria-hidden="true">`, then `<main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>`, then the details panel when a task is open.
+- **list-width**: the outer `planner` div has `style={{ '--list-width': listWidth + 'px' } as CSSProperties}`, so the stylesheet can size the list panel from it.
 - **menu**: the menu's state is `const drawer = useDrawer(route, 'planner-menu')` from `../shared/drawer.ts`, which starts closed, closes on every page change and handles Escape. The top bar's button calls `drawer.toggle`, a menu link (`onPick`) calls `drawer.close`, a search calls `drawer.close()`, and the backdrop calls `drawer.dismiss`. While it is open, `main` has `inert={drawer.open}` and so has the task's `DetailPanel` (`inert={drawer.open}`), so Tab never reaches the page behind the menu. `main` also has `tabIndex={-1}`, so dismissing a notice can hand it the keyboard. No `menuOpen` state or Escape handler of its own.
 - **search**: the top bar's `query` is `route.params.q` (or `''`). The bar has no `key`, so it is not rebuilt by a search and the search box keeps the keyboard focus. Searching goes to `routeHash({ app: 'planner', view: 'search', params: { q: text.trim() } })`. The `search` page is a `TaskView` titled `Search`, with subtitle `Tasks matching "milk".` (the trimmed query in the quotes; `''` when the query is blank), the tasks `searchTasks(data, query)`, list names shown, empty text `No tasks match your search.` (or `Type in the search box to find a task.` when the query is blank), and no add box.
 - **add-repeat**: each add box passes its title and repeat to `actions.addTask`, so a task added with Repeat set to Weekly repeats weekly.
@@ -58,7 +59,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 ## Shape
 The file starts with exactly these imports; keep every one of them, including the three `import type` lines for the props:
 ```tsx
-import { useState, useEffect, useMemo, type JSX } from 'react'
+import { useState, useEffect, useMemo, type CSSProperties, type JSX } from 'react'
 import { usePlanner } from './usePlanner.ts'
 import { plannerActions } from './actions.ts'
 import { routeHash } from '../shared/router.ts'
@@ -164,10 +165,11 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     </>
   )
   return (
-    <div className={drawer.open ? 'planner menu-open' : 'planner'}>
+    <div className={drawer.open ? 'planner menu-open' : 'planner'} style={{ '--list-width': listWidth + 'px' } as CSSProperties}>
       <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} query={query} onSearch={search} onRefresh={api.refresh} />
       <div className="planner-body">
       <Sidebar data={data} today={today} current={current} onAddList={actions.addList} onPick={drawer.close} />
+      <ListResizer width={listWidth} onChange={setListWidth} />
       {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}
       <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
         {task === null && messages}

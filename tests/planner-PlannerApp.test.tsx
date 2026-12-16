@@ -28,7 +28,19 @@ describe('PlannerApp', () => {
     expect(container.querySelector('div.planner > header.topbar')).toBeTruthy()
     expect(container.querySelector('div.planner > div.planner-body > nav.sidebar')).toBeTruthy()
     expect(container.querySelector('div.planner > div.planner-body > main#main.planner-main')).toBeTruthy()
+    expect(container.querySelector('div.planner > div.planner-body > nav.sidebar + div.list-resizer')).toBeTruthy()
     expect(container.querySelector('.backdrop')).toBeNull()
+    await loaded()
+  })
+  it('list-width', async () => {
+    localStorage.setItem('planner-list-width', '320')
+    const { container } = render(<PlannerApp {...props('#/planner/my-day')} />)
+    const outer = container.querySelector('div.planner') as HTMLElement
+    expect(outer.style.getPropertyValue('--list-width')).toBe('320px')
+    fireEvent.keyDown(screen.getByRole('separator', { name: 'Resize the list panel' }), { key: 'ArrowRight' })
+    expect(outer.style.getPropertyValue('--list-width')).toBe('336px')
+    expect(localStorage.getItem('planner-list-width')).toBe('336')
+    localStorage.removeItem('planner-list-width')
     await loaded()
   })
   it('menu-drawer', async () => {
