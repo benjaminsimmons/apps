@@ -276,3 +276,5 @@ home-PrivacyPage.md
 planner-ForAiView.md
 styles-planner.md
 styles.md
+styles-planner.md
+styles.md
