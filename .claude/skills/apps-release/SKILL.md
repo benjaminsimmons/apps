@@ -80,7 +80,12 @@ Run `npx vitest run tests/shared-changelog.test.ts` after editing.
 4. Push, pull request, merge (test version: as the plan approved; main version: only on Ben's word).
 5. **After it is live**, open the site and check that the version line shows the build number and versions in the entry.
    If it does not (something landed in between), correct the entry in the next release.
-6. **After every merge into `integration`, email Ben** once the test site has published: what the release
+6. **Attach Claude's edit tool to the release**, so the tool always matches the app version it shipped with.
+   On the merged commit (`git checkout origin/<base>` in a clean worktree), run `npm run edit-tool`, then
+   `gh release create <edition>-build-<build> dist-tools/planner-edit.mjs --target <merge commit> --title "<edition> build <build>"
+   --notes "<the change log lines>"`, adding `--prerelease` for a test release. The file runs on plain Node:
+   `node planner-edit.mjs show|prepare|write ...` (see the top of `scripts/planner_edit.ts`).
+7. **After every merge into `integration`, email Ben** once the test site has published: what the release
    brings (the change log lines), the version number, and the test site link. Pre-approved, no need to ask.
    Ben's rule, 2026-12-13.
 

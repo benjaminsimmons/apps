@@ -1,6 +1,7 @@
 import { mkdtempSync, readFileSync, writeFileSync, existsSync, readdirSync, statSync, utimesSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
 import { prepare, prepareFiles, runCalls, summary, writeClaudeCopy, writeFiles, type Call } from '../scripts/planner_edit.ts'
 import { emptyData } from '../src/planner/lists.ts'
@@ -175,4 +176,13 @@ describe('scripts/planner_edit.ts, which lets Claude change the Planner file thr
       expect(kept[0]).toContain('09-00-02')
     })
   })
+
+  it('one-file: npm run edit-tool makes one file that runs on plain Node, with no repository beside it', () => {
+    const out = join(mkdtempSync(join(tmpdir(), 'planner-edit-')), 'planner-edit.mjs')
+    execFileSync('npx', ['rolldown', 'scripts/planner_edit.ts', '--platform', 'node', '--format', 'esm', '--file', out], { stdio: 'pipe' })
+    const yours = tempFile(exportJson(runCalls(start(), [{ call: 'addTask', args: ['list', null, 'Packed'] }], NOW, newId)), 'planner.json')
+    const run = spawnSync(process.execPath, [out, 'show', yours], { cwd: tmpdir(), encoding: 'utf8' })
+    expect(run.status).toBe(0)
+    expect(JSON.parse(run.stdout).lists[0].tasks.map((x: { title: string }) => x.title)).toEqual(['Packed'])
+  }, 30000)
 })
