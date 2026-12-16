@@ -273,3 +273,4 @@ planner-GuideView.md
 planner-HowItWorksView.md
 planner-SettingsView.md
 home-PrivacyPage.md
+planner-ForAiView.md
