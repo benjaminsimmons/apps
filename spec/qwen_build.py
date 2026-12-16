@@ -109,10 +109,11 @@ def main():
         # When the file already exists, a test's call or assignment mismatch (TS2345, TS2322, TS2339, TS2554)
         # may be the file's fault, as when a test pins a method's parameter type, and so may a new prop the file
         # does not take yet (TS2353) or a name it does not export yet (TS2305); the model then sees it in check().
+        # TS2551 and TS2561 are TS2339 and TS2353 when the compiler also suggests a similar name.
         rebuild = (ROOT / target).exists()
         own = [l for l in out.splitlines() if any(l.startswith(t) for t in tests)
                and "Cannot find module" not in l and target not in l
-               and not (rebuild and re.search(r"TS(2305|2345|2322|2339|2353|2554)", l))
+               and not (rebuild and re.search(r"TS(2305|2345|2322|2339|2353|2551|2554|2561)", l))
                # Before the file exists, values from it have no type, so callbacks over them read as implicit any.
                and not (not rebuild and re.search(r"TS70(06|31)", l))]
         if own:
