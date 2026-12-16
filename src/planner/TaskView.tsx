@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { JSX, ReactNode } from 'react'
 import type { DateString, PlannerList, Repeat, Task } from './types.ts'
 import { splitDone } from './views.ts'
+import { workTotal } from './estimates.ts'
 import { AddTask } from './AddTask.tsx'
 import { TaskRow } from './TaskRow.tsx'
 
@@ -45,11 +46,11 @@ export function TaskView(props: TaskViewProps): JSX.Element {
   const [movedId, setMovedId] = useState<string | null>(null)
 
   const { open, done } = splitDone(tasks)
-
+  
   const listMap = new Map(lists.map(list => [list.id, list.name]))
-
+  
   const row = (task: Task) => {
-    const listName = showList ? listMap.get(task.listId) ?? null : null
+    const listName = showList ? listMap.get(task.listId) || null : null
     const selected = task.id === selectedId
     
     if (reordering && onMove) {
@@ -94,6 +95,8 @@ export function TaskView(props: TaskViewProps): JSX.Element {
     )
   }
 
+  const work = workTotal(open)
+  
   return (
     <section className="task-view" aria-labelledby="view-title">
       <h1 id="view-title">{title}</h1>
@@ -109,9 +112,16 @@ export function TaskView(props: TaskViewProps): JSX.Element {
         </button>
       )}
       {subtitle !== '' && <p className="subtitle">{subtitle}</p>}
+      
       {onAdd !== null && !reordering && <AddTask onAdd={onAdd} />}
+      
+      {work && (
+        <p className="totals">Open work: {work}</p>
+      )}
+      
       {open.length === 0 && <p className="empty">{emptyText}</p>}
       <ul className="tasks" aria-label="Tasks to do">{open.map(row)}</ul>
+      
       {done.length > 0 && !reordering && (
         <details className="completed">
           <summary>Completed ({done.length})</summary>
