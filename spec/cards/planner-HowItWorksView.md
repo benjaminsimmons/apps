@@ -28,6 +28,7 @@ export function HowItWorksView(): JSX.Element
     - Only opening Planner for the first time, Google Drive if you choose it, and the AI helper. Everything else works offline, with no setting up first.
   Who can see your tasks:
     - Only you, and anyone who can use your device, your synced folder or your Google account. The people who make Planner never see them.
+    - If you press "Let Claude edit" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. To stop it, delete that file.
   Keeping a phone and a computer in step:
     - Your phone and your computers can share Google Drive, and two computers can also share a synced folder. When both changed the same task, the most recent change is kept.
     - While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading. Press Refresh at the top to look straight away.

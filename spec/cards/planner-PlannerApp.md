@@ -2,7 +2,7 @@
 
 **File:** `src/planner/PlannerApp.tsx`
 **Tests:** `tests/planner-PlannerApp.test.tsx`
-**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/driveStore.ts`, `src/shared/gemini.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/shared/records.ts`, `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/views.ts`, `src/planner/transfer.ts`, `src/planner/ics.ts`, `src/planner/suggest.ts`, `src/planner/Sidebar.tsx`, `src/planner/ListResizer.tsx`, `src/planner/TopBar.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/DetailPanel.tsx`, `src/planner/StepsEditor.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsView.tsx`, `src/planner/AreasEditor.tsx`, `src/planner/SummaryView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`, `src/shared/drawer.ts`
+**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/driveStore.ts`, `src/shared/gemini.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/shared/records.ts`, `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/views.ts`, `src/planner/transfer.ts`, `src/planner/ics.ts`, `src/planner/suggest.ts`, `src/planner/Sidebar.tsx`, `src/planner/ListResizer.tsx`, `src/planner/TopBar.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/DetailPanel.tsx`, `src/planner/StepsEditor.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsView.tsx`, `src/planner/ClaudeCopy.tsx`, `src/planner/AreasEditor.tsx`, `src/planner/SummaryView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`, `src/shared/drawer.ts`
 
 ## Purpose
 The Planner app: the top bar, the menu, the page named in the web address, messages, and the task details panel,
@@ -49,6 +49,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **important-order**: the Important page passes only `onOrder`, calling `actions.orderImportant(ids)`, so starred tasks can be dragged into their own order (#343 (Planner: drag starred tasks into their own order in Important)).
 - **list-move**: only a `list` page passes `onMove` to its `TaskView`, calling `actions.move(id, direction)`, so a list's tasks can be put in order (#327 (Planner: reorder tasks by hand and keep the order)), and `onOrder`, calling `actions.order(list.id, ids)`, so they can be dragged into order too (#341 (Planner: drag tasks into order, keeping the arrows)).
 - **list-options**: a `list` page passes `<ListTools key={list.id} list={list} onRename={…} onDelete={…} />` as the `tools` of its `TaskView`, exactly as in the Shape, so `List options` shows under the list's name. Renaming calls `actions.renameList`; deleting calls `actions.deleteList` and, when that returns true, goes to My Day.
+- **claude-in-settings**: the `settings` page passes `claude={<ClaudeCopy store={store} data={data} />}` to `SettingsView`, exactly as in the Shape; `ClaudeCopy` hides itself when tasks are kept in this browser (#361 (Planner: merge Claude's own copy of the file, in a folder or in Drive)).
 - **areas-in-settings**: the `settings` page passes `<AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={…} onListArea={…} />` as the children of `SettingsView`, exactly as in the Shape, so with the extras on, Settings shows `Areas`.
 - **missing-list**: a `list` page whose id is not a live list shows `<h1 id="view-title">` reading `List not found` and a `<p>` reading `This list no longer exists.`
 - **messages**: when `api.message` is not empty, `main` starts with `<p role="alert" className="message">` showing it and a `type="button"` button `Dismiss` that calls `api.clearMessage()`. When `api.saveState` is `'failed'`, a `<p role="alert" className="message">` reading `Your last change could not be saved. Check where your tasks are saved in Settings.` A `note` (from Gemini) shows in `<p role="status" className="message">` with the note and a `type="button"` button `Dismiss` that clears it.
@@ -84,6 +85,7 @@ import { StepsEditor } from './StepsEditor.tsx'
 import { FocusView } from './FocusView.tsx'
 import { TransferView } from './TransferView.tsx'
 import { SettingsView } from './SettingsView.tsx'
+import { ClaudeCopy } from './ClaudeCopy.tsx'
 import { AreasEditor } from './AreasEditor.tsx'
 import { SummaryView } from './SummaryView.tsx'
 import { GuideView } from './GuideView.tsx'
@@ -154,7 +156,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   else if (view === 'summary') content = <SummaryView data={data} today={today} />
   else if (view === 'settings') content = <SettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
       onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} extras={data.settings.extras} onExtras={(on) => { actions.extras(on) }}
-      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey}>
+      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={<ClaudeCopy store={store} data={data} />}>
       <AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={(id) => { actions.deleteArea(id) }} onListArea={(l, a) => { actions.listArea(l, a) }} />
     </SettingsView>
   else if (view === 'search') content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', searchTasks(data, query), true,

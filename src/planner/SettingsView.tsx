@@ -12,6 +12,8 @@ export interface SettingsViewProps {
   onExtras: (on: boolean) => void
   hasGeminiKey: boolean
   onGeminiKey: (key: string) => void
+  /** Claude's own copy section (`ClaudeCopy.tsx`), shown straight after where tasks are saved. */
+  claude?: ReactNode
   children?: ReactNode
 }
 
@@ -44,6 +46,8 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
         {props.canUseFolder && <button type="button" onClick={props.onUseFolder}>Use a folder</button>}
         {props.onUseDrive !== null && <button type="button" onClick={props.onUseDrive}>Use Google Drive</button>}
       </div>
+      
+      {props.claude}
       
       <h2>Planning extras</h2>
       <div className="check">

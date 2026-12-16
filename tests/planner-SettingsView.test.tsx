@@ -81,4 +81,12 @@ describe('SettingsView', () => {
     rerender(<SettingsView {...props()} />)
     expect(screen.queryByRole('button', { name: 'Remove key' })).toBeNull()
   })
+  it('claude: the Claude section sits after the storage buttons and before Planning extras', () => {
+    const { container } = render(<SettingsView {...props()} claude={<p id="claude-slot">Claude here</p>} />)
+    const all = [...container.querySelectorAll('div.choices, #claude-slot, h2')]
+    const at = (el: Element | null) => all.indexOf(el as Element)
+    const extras = screen.getByRole('heading', { level: 2, name: 'Planning extras' })
+    expect(at(container.querySelector('div.choices'))).toBeLessThan(at(container.querySelector('#claude-slot')))
+    expect(at(container.querySelector('#claude-slot'))).toBeLessThan(at(extras))
+  })
 })

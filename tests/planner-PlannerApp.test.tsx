@@ -159,6 +159,16 @@ describe('PlannerApp', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Yes, delete this list' }))
     expect(go).toHaveBeenCalledWith('#/planner/my-day')
   })
+  it('claude-in-settings', async () => {
+    const folder = { ...memStore(exportJson(sampleData())), kind: 'folder' as const, label: 'Folder: tasks' }
+    render(<PlannerApp {...props('#/planner/settings', { store: folder })} />)
+    await loaded()
+    expect(await screen.findByRole('button', { name: 'Let Claude edit' })).toBeTruthy()
+    cleanup()
+    render(<PlannerApp {...props('#/planner/settings')} />)
+    await loaded()
+    expect(screen.queryByRole('heading', { level: 2, name: 'Claude\'s own copy' })).toBeNull()
+  })
   it('areas-in-settings', async () => {
     render(<PlannerApp {...props('#/planner/settings')} />)
     await loaded()

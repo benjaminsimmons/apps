@@ -115,6 +115,7 @@ describe('sharing records', () => {
 
   it('clear-name', () => {
     expect(clearName('a@b.com', 'planner.json')).toBe('a@b.com-planner.json')
+    expect(clearName('a@b.com', 'planner-claude.json')).toBe('a@b.com-planner-claude.json')
     expect(clearName('a@b.com', 'trip.json')).toBe('a@b.com-trip-planner.json')
     expect(clearName('a@b.com', 'menu.json')).toBe('a@b.com-menu-planner.json')
     expect(clearName('a@b.com', 'exercise.json')).toBe('a@b.com-exercise-planner.json')

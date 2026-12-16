@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { browserStore, type TextStore } from '../src/shared/storage.ts'
 import type { PlannerData } from '../src/planner/types.ts'
-import { DATA_FILE, SAVE_BLOCKED, UNREADABLE_FILE, loadData, saveData } from '../src/planner/persist.ts'
+import { CLAUDE_FILE, DATA_FILE, SAVE_BLOCKED, UNREADABLE_FILE, hasClaudeCopy, loadData, saveData, startClaudeCopy } from '../src/planner/persist.ts'
 import { emptyData } from '../src/planner/lists.ts'
 import { exportJson, parseJson } from '../src/planner/transfer.ts'
 import { T0, T1, sampleData, sampleTask } from './planner-fixtures.ts'
@@ -22,6 +22,48 @@ describe('planner persist', () => {
     expect(await loadData(s.store, T1)).toEqual(d)
     s.m.set(DATA_FILE, 'junk')
     await expect(loadData(s.store, T1)).rejects.toThrow('This file is not a Planner backup.')
+  })
+  it('load-claude', async () => {
+    expect(CLAUDE_FILE).toBe('planner-claude.json')
+    const s = mem()
+    const mine = sampleTask('a', 'tasks', { title: 'Mine', updatedAt: T0.toISOString() })
+    s.m.set(DATA_FILE, exportJson(sampleData([mine])))
+    s.m.set(CLAUDE_FILE, exportJson(sampleData([
+      sampleTask('a', 'tasks', { title: 'Claude renamed it', updatedAt: T1.toISOString() }),
+      sampleTask('c', 'tasks', { title: 'Claude added this' }),
+    ])))
+    const loaded = await loadData(s.store, T1)
+    expect(loaded.tasks.map(t => t.title).sort()).toEqual(['Claude added this', 'Claude renamed it'])
+    s.m.set(CLAUDE_FILE, 'junk')
+    expect((await loadData(s.store, T1)).tasks.map(t => t.title)).toEqual(['Mine'])
+    s.m.set(DATA_FILE, 'junk')
+    s.m.set(CLAUDE_FILE, exportJson(sampleData()))
+    await expect(loadData(s.store, T1)).rejects.toThrow('This file is not a Planner backup.')
+  })
+  it('load-claude-read-fails', async () => {
+    const d = sampleData([sampleTask('a', 'tasks')])
+    const store: TextStore = {
+      kind: 'drive', label: 'Drive',
+      async read(name) { if (name === CLAUDE_FILE) throw new Error('offline'); return exportJson(d) },
+      async write() { /* not used */ },
+    }
+    expect(await loadData(store, T1)).toEqual(d)
+    expect(await hasClaudeCopy(store)).toBe(false)
+  })
+  it('has-claude', async () => {
+    const s = mem()
+    expect(await hasClaudeCopy(s.store)).toBe(false)
+    s.m.set(CLAUDE_FILE, exportJson(sampleData()))
+    expect(await hasClaudeCopy(s.store)).toBe(true)
+  })
+  it('start-claude', async () => {
+    const s = mem()
+    const d = sampleData([sampleTask('a', 'tasks')])
+    await startClaudeCopy(s.store, d)
+    expect(s.m.get(CLAUDE_FILE)).toBe(exportJson(d))
+    await startClaudeCopy(s.store, sampleData())
+    expect(s.m.get(CLAUDE_FILE)).toBe(exportJson(d))
+    expect(s.m.has(DATA_FILE)).toBe(false)
   })
   it('save-new', async () => {
     const s = mem()

@@ -3,6 +3,25 @@
   "releases": [
     {
       "edition": "test",
+      "build": 898,
+      "time": "2026-12-17T06:50:00+10:00",
+      "versions": {
+        "planner": "1.4.0",
+        "platform": "1.7.3"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Claude can work in your lists at the same time as you. Press Let Claude edit in Settings: Claude keeps its own copy beside your file, never changes yours, and its changes show within a minute or when you press Refresh."
+        },
+        {
+          "app": "platform",
+          "text": "In Google Drive, Claude's copy of Planner is named with your Google address, like Planner's own file."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 887,
       "time": "2026-12-17T02:36:44+10:00",
       "versions": {
