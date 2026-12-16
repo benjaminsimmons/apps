@@ -54,6 +54,13 @@ export function TaskView(props: TaskViewProps): JSX.Element
 - **completed**: when there are done tasks, a `<details className="completed">` follows, with `<summary>` reading `'Completed (' + count + ')'` and a `<ul className="tasks" aria-label="Completed tasks">` of their `TaskRow`s, latest completed first.
 
 ## Shape
+The drag props on each open row are conditional, exactly so:
+```tsx
+const canDrag = reordering && onOrder !== undefined
+// on each open TaskRow:
+dragProps={canDrag ? drag.rowProps(task.id) : undefined}
+dropTarget={canDrag && drag.over === task.id && drag.dragging !== task.id}
+```
 `reordering` and `movedId` are `useState(false)` and `useState<string | null>(null)`.
 ```tsx
 <section className="task-view" aria-labelledby="view-title">
