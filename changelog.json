@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 906,
+      "time": "2026-12-17T07:31:31+10:00",
+      "versions": {
+        "planner": "1.4.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "The published Planner file format now accepts fields that Claude and other apps add, so a file carrying them still checks as valid."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 898,
       "time": "2026-12-17T06:50:00+10:00",
       "versions": {
