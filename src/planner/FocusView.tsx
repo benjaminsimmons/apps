@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import type { JSX } from 'react'
 import type { DateString, PlannerData } from './types.ts'
-import { currentPlan, planProgress } from './focus.ts'
-import { formatDue, addDays } from './dates.ts'
+import { openPlans, planProgress } from './focus.ts'
+import { workTotal } from './estimates.ts'
+import { formatDue } from './dates.ts'
 import { TaskRow } from './TaskRow.tsx'
 
 export interface FocusViewProps {
@@ -21,9 +22,11 @@ export function FocusView(props: FocusViewProps): JSX.Element {
   const [name, setName] = useState('')
   const [goal, setGoal] = useState('')
   const [start, setStart] = useState(today)
-  const [end, setEnd] = useState(addDays(today, 13))
-  
-  const plan = currentPlan(data, today)
+  const [end, setEnd] = useState(() => {
+    const [year, month, day] = today.split('-').map(Number)
+    const next = new Date(year, month - 1, day + 13)
+    return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`
+  })
   
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -33,47 +36,56 @@ export function FocusView(props: FocusViewProps): JSX.Element {
     }
   }
   
-  const finishedPlans = data.plans.filter(p => p.finished && !p.deleted)
+  const openPlansList = openPlans(data)
   
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">Focus plans</h1>
       <p>A Focus plan is a short burst of work: choose a goal and an end date, then add tasks to it from each task's details.</p>
       
-      {plan ? (
-        <article className="plan" aria-labelledby="current-plan">
-          <h2 id="current-plan">{plan.name}</h2>
-          {plan.goal && <p>{plan.goal}</p>}
-          <p>Ends {formatDue(plan.end, today)}</p>
-          {(() => {
-            const progress = planProgress(data, plan.id)
-            return <p>{progress.done} of {progress.total} done</p>
-          })()}
+      {openPlansList.length > 0 ? (
+        openPlansList.map(plan => {
+          const progress = planProgress(data, plan.id)
+          const planTasks = data.tasks.filter(task => task.focusId === plan.id)
+          const livePlanTasks = planTasks.filter(task => !task.deleted)
+          const workLeft = workTotal(livePlanTasks.filter(task => !task.done))
           
-          <ul className="tasks">
-            {data.tasks
-              .filter(task => task.focusId === plan.id && !task.deleted)
-              .map(task => (
-                <TaskRow
-                  key={task.id}
-                  task={task}
-                  listName={null}
-                  today={today}
-                  selected={false}
-                  onToggle={onToggle}
-                  onImportant={onImportant}
-                  onOpen={onOpen}
-                />
-              ))}
-          </ul>
+          const listName = plan.listId 
+            ? data.lists.find(list => list.id === plan.listId)?.name
+            : null
           
-          <button 
-            type="button" 
-            onClick={() => onFinish(plan.id)}
-          >
-            Finish this plan
-          </button>
-        </article>
+          return (
+            <article key={plan.id} className="plan" aria-labelledby={'plan-' + plan.id}>
+              <h2 id={'plan-' + plan.id}>{plan.name}</h2>
+              {listName && <p>List: {listName}</p>}
+              {plan.goal && <p>{plan.goal}</p>}
+              <p>Ends {formatDue(plan.end, today)}</p>
+              <p>{progress.done} of {progress.total} done</p>
+              {workLeft && <p className="totals">Work left: {workLeft}</p>}
+              <ul className="tasks">
+                {livePlanTasks.map(task => (
+                  <TaskRow
+                    key={task.id}
+                    task={task}
+                    listName={null}
+                    today={today}
+                    selected={false}
+                    onToggle={onToggle}
+                    onImportant={onImportant}
+                    onOpen={onOpen}
+                  />
+                ))}
+              </ul>
+              <button
+                type="button"
+                aria-label={`Finish ${plan.name}`}
+                onClick={() => onFinish(plan.id)}
+              >
+                Finish this plan
+              </button>
+            </article>
+          )
+        })
       ) : (
         <p className="empty">No Focus plan yet. Start one below.</p>
       )}
@@ -89,7 +101,6 @@ export function FocusView(props: FocusViewProps): JSX.Element {
             onChange={(e) => setName(e.target.value)}
           />
         </p>
-        
         <p>
           <label htmlFor="plan-goal">Goal</label>
           <input
@@ -99,7 +110,6 @@ export function FocusView(props: FocusViewProps): JSX.Element {
             onChange={(e) => setGoal(e.target.value)}
           />
         </p>
-        
         <p>
           <label htmlFor="plan-start">Start</label>
           <input
@@ -109,7 +119,6 @@ export function FocusView(props: FocusViewProps): JSX.Element {
             onChange={(e) => setStart(e.target.value)}
           />
         </p>
-        
         <p>
           <label htmlFor="plan-end">End</label>
           <input
@@ -119,22 +128,25 @@ export function FocusView(props: FocusViewProps): JSX.Element {
             onChange={(e) => setEnd(e.target.value)}
           />
         </p>
-        
-        <button type="submit">Start plan</button>
+        <p>
+          <button type="submit">Start plan</button>
+        </p>
       </form>
       
-      {finishedPlans.length > 0 && (
+      {data.plans.some(plan => plan.finished) && (
         <>
           <h2>Finished plans</h2>
           <ul>
-            {finishedPlans.map(plan => {
-              const progress = planProgress(data, plan.id)
-              return (
-                <li key={plan.id}>
-                  {plan.name}: {progress.done} of {progress.total} done
-                </li>
-              )
-            })}
+            {data.plans
+              .filter(plan => plan.finished)
+              .map(plan => {
+                const progress = planProgress(data, plan.id)
+                return (
+                  <li key={plan.id}>
+                    {plan.name}: {progress.done} of {progress.total} done
+                  </li>
+                )
+              })}
           </ul>
         </>
       )}
