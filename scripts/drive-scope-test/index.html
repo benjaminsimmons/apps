@@ -36,6 +36,16 @@ created and shared with them, including a file created after the first share, wi
 <button id="readerSignIn">Sign in as the second person</button>
 <button id="check" disabled>Run the read checks</button>
 
+<h2>Claude edits a file Planner made (17 December)</h2>
+<p>Question: if this app (Planner's sign-in) makes a file, and Claude then edits it in place on the Mac
+through Google Drive for desktop, can the app still read it? Sign in as the owner first.</p>
+<p><strong>Result, 17 December 2026: yes.</strong> Claude rewrote the file in place on the Mac; Drive showed the change
+about 6 seconds later with the same file ID, and this app read Claude's text both by ID and by name.
+So Claude's own Planner copy must be made by the app first, then only ever edited in place.</p>
+<button id="makeAsApp" disabled>Make a file as Planner</button>
+<button id="readAsApp" disabled>Read it as Planner</button>
+<button id="binAsApp" disabled>Bin the file</button>
+
 <h2>Results</h2>
 <table><thead><tr><th>When</th><th>Check</th><th>Result</th></tr></thead><tbody id="results"></tbody></table>
 <h2>Log</h2>
@@ -148,6 +158,37 @@ $('cleanUp').onclick = async () => {
     await call('owner', `${API}/files/${ids.folder}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) })
     log('Moved the test folder to the owner\'s bin.'); localStorage.removeItem('scopeTestIds')
   } catch (e) { log('Clean-up failed: ' + e.message) }
+}
+
+// The Claude edit test: a file made with this app's sign-in, edited in place on the Mac by Claude, read again here.
+const claudeTestName = 'claude-edit-test.json'
+const showClaudeButtons = () => { $('makeAsApp').disabled = !tokens.owner; $('readAsApp').disabled = !(tokens.owner && ids.claudeTest); $('binAsApp').disabled = $('readAsApp').disabled }
+setInterval(showClaudeButtons, 1000)   // the owner's sign-in finishes in a Google pop-up, so check for it
+$('makeAsApp').onclick = async () => {
+  try {
+    const boundary = 'b' + Math.random().toString(36).slice(2)
+    const meta = { name: claudeTestName, mimeType: 'application/json' }
+    const content = { madeBy: 'Planner sign-in', at: new Date().toISOString() }
+    const body = `--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(content)}\r\n--${boundary}--`
+    ids.claudeTest = (await call('owner', `${UPLOAD}/files?uploadType=multipart&fields=id`, { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + boundary }, body })).id
+    save(); showClaudeButtons()
+    log('Made ' + claudeTestName + ' as Planner: ' + ids.claudeTest + '. Now Claude edits it on the Mac.')
+  } catch (e) { log('Making the file failed: ' + e.message) }
+}
+$('readAsApp').onclick = async () => {
+  await attempt('After Claude edits it on the Mac', 'Read it by its ID', async () => JSON.stringify(await call('owner', `${API}/files/${ids.claudeTest}?alt=media`)))
+  await attempt('After Claude edits it on the Mac', 'Find it by name, as Planner does', async () => {
+    const q = encodeURIComponent(`name='${claudeTestName}' and 'me' in owners and trashed=false`)
+    const r = await call('owner', `${API}/files?q=${q}&fields=files(id,modifiedTime)`)
+    if (!r.files.length) throw new Error('not found by name')
+    return r.files.map((f) => f.id + ' modified ' + f.modifiedTime).join(', ')
+  })
+}
+$('binAsApp').onclick = async () => {
+  try {
+    await call('owner', `${API}/files/${ids.claudeTest}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) })
+    log('Binned ' + claudeTestName + '.'); delete ids.claudeTest; save(); showClaudeButtons()
+  } catch (e) { log('Binning failed: ' + e.message) }
 }
 </script>
 <script src="picker-key.js"></script>
