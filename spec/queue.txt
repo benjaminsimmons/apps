@@ -320,3 +320,9 @@ planner-PlannerApp.md
 planner-ForAiView.md
 planner-GuideView.md
 styles-planner.md
+planner-PanelResizer.md
+planner-ListResizer.md
+planner-DetailPanel.md
+planner-PlannerApp.md
+styles-planner.md
+planner-GuideView.md
