@@ -35,7 +35,7 @@ export function HowItWorksView(): JSX.Element
   Reminders:
     - Planner makes a calendar file, and your own calendar app shows the alert.
   The AI helper:
-    - It is optional and uses your own Gemini key from Google. Only when you press "Suggest steps with Gemini" does Planner send Google that task: its name, list, notes, "Done when", due date, priority, Focus plan, size and steps. If you tick "Use the whole list", the names and steps of the other tasks still to do in that list are sent too.
+    - It is optional and uses your own Gemini key from Google. Only when you press "Suggest steps with Gemini" does Planner send Google that task: its name, list, notes, "Done when", due date, priority, Focus plan and its goal, size and steps. If you tick "Use the whole list", the names and steps of the other tasks still to do in that list are sent too.
     - The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.
   Working with Claude:
     - Claude can use Planner's screens in your browser when you ask it to. It has no other way in.
