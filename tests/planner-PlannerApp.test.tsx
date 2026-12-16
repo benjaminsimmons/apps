@@ -323,4 +323,17 @@ describe('PlannerApp', () => {
     expect(after.map((r) => r.querySelector('.title')?.textContent)).toEqual(['Buy eggs', 'Buy bread', 'Buy milk'])
     await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').tasks.map((t) => t.rank)).toEqual([3, 1, 2]))
   })
+  it('menu-list-drag', async () => {
+    const store = memStore(exportJson(sampleData()))
+    const { container } = render(<PlannerApp {...props('#/planner/my-day', { store })} />)
+    await loaded()
+    const rows = Array.from(container.querySelectorAll('nav.sidebar ul.lists > li')) as HTMLElement[]
+    expect(rows.map((r) => r.querySelector('.name')?.textContent)).toEqual(['Tasks', 'Shopping'])
+    fireEvent.dragStart(rows[1])
+    fireEvent.dragOver(rows[0])
+    fireEvent.drop(rows[0])
+    const after = Array.from(container.querySelectorAll('nav.sidebar ul.lists > li'))
+    expect(after.map((r) => r.querySelector('.name')?.textContent)).toEqual(['Shopping', 'Tasks'])
+    await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').lists.map((l) => [l.id, l.rank])).toEqual([['tasks', 2], ['shop', 1]]))
+  })
 })

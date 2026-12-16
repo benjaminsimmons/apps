@@ -154,4 +154,9 @@ describe('planner actions', () => {
     expect(a.order('tasks', ['c', 'a', 'b'])).toBe(true)
     expect(h.data.tasks.map((t: Task) => t.rank)).toEqual([2, 3, 1])
   })
+  it('orderLists', () => {
+    const { h, a } = harness(sampleData())
+    expect(a.orderLists(['shop', 'tasks'])).toBe(true)
+    expect(h.data.lists.map((l) => [l.id, l.rank])).toEqual([['tasks', 2], ['shop', 1]])
+  })
 })

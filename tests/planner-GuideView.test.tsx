@@ -60,7 +60,7 @@ describe('GuideView', () => {
       [
         "Lists",
         [
-          "To make a list, type its name in the \"New list\" box in the menu and press \"Add list\". The number beside a list is how many tasks are still to do. Lists show in the order they were made, unless Claude has put them in an order for you.",
+          "To make a list, type its name in the \"New list\" box in the menu and press \"Add list\". The number beside a list is how many tasks are still to do. Lists show in the order they were made: to change it, drag a list up or down in the menu and drop it on the one whose place it should take.",
           "To rename or delete a list, open it and tap \"List options\" under its name. Deleting a list deletes its tasks too.",
           "To put a list in your own order, open it and tap \"Reorder\", then drag a task onto the one whose place it should take, or move it with the small up and down arrows, then tap \"Done\". The order is kept."
         ]

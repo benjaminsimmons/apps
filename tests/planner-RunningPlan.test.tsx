@@ -1,0 +1,46 @@
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { RunningPlan } from '../src/planner/RunningPlan.tsx'
+import type { PlannerData } from '../src/planner/types.ts'
+import { sampleData, sampleTask } from './planner-fixtures.ts'
+
+const at = '2027-03-01T00:00:00.000Z'
+const withPlans = (extras: boolean, count = 2): PlannerData => {
+  const d = sampleData([sampleTask('p', 'tasks', { focusId: 'p1', done: true }), sampleTask('q', 'tasks', { focusId: 'p1' })])
+  d.settings = { ...d.settings, extras }
+  d.plans = [
+    { id: 'p1', name: 'Probiotic sprint', goal: '', start: '2027-03-01', end: '2027-03-14', finished: false, updatedAt: at },
+    { id: 'p2', name: 'Config sprint', goal: '', start: '2027-03-02', end: '2027-03-03', finished: false, updatedAt: at },
+  ].slice(0, count)
+  return d
+}
+
+describe('RunningPlan', () => {
+  it('none', () => {
+    const { container } = render(<RunningPlan data={withPlans(false)} today="2027-03-02" />)
+    expect(container.innerHTML).toBe('')
+    const later = render(<RunningPlan data={withPlans(true)} today="2026-01-01" />)
+    expect(later.container.innerHTML).toBe('')
+  })
+  it('running-plan', async () => {
+    localStorage.clear()
+    const onPick = vi.fn()
+    const { container } = render(<RunningPlan data={withPlans(true)} today="2027-03-02" onPick={onPick} />)
+    const box = container.firstElementChild as HTMLElement
+    expect(box.className).toBe('running-plan')
+    expect(box.querySelector('a.plan-link')?.getAttribute('href')).toBe('#/planner/focus')
+    expect(box.querySelector('.plan-facts')?.textContent).toBe('12 days left · 1 of 2 tasks done')
+    await userEvent.selectOptions(screen.getByLabelText('Show running plan'), 'p2')
+    expect(box.querySelector('.name')?.textContent).toBe('Config sprint')
+    expect(localStorage.getItem('planner-running-plan')).toBe('p2')
+    await userEvent.click(box.querySelector('a.plan-link') as HTMLElement)
+    expect(onPick).toHaveBeenCalled()
+    localStorage.clear()
+  })
+  it('one plan has no picker', () => {
+    render(<RunningPlan data={withPlans(true, 1)} today="2027-03-02" />)
+    expect(screen.queryByLabelText('Show running plan')).toBeNull()
+  })
+})
