@@ -41,14 +41,10 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       
       <div className="choices">
         <button type="button" onClick={props.onUseBrowser}>Keep in this browser</button>
-        {props.canUseFolder && (
-          <button type="button" onClick={props.onUseFolder}>Use a folder</button>
-        )}
-        {props.onUseDrive !== null && (
-          <button type="button" onClick={props.onUseDrive}>Use Google Drive</button>
-        )}
+        {props.canUseFolder && <button type="button" onClick={props.onUseFolder}>Use a folder</button>}
+        {props.onUseDrive !== null && <button type="button" onClick={props.onUseDrive}>Use Google Drive</button>}
       </div>
-
+      
       <h2>Planning extras</h2>
       <div className="check">
         <input 
@@ -59,10 +55,11 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
         />
         <label htmlFor="extras">Show areas, priorities and Focus plans</label>
       </div>
+      <p>This also shows a task's size and token boxes in its details, and the Focus plan that is running at the top of the menu.</p>
       {props.extras && props.children}
-
+      
       <h2>AI helper (optional)</h2>
-      <p>Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive, so your other devices have it too. It is sent only to Google.</p>
+      <p>Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task, using everything in the task, and the rest of its list if you choose. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive, so your other devices have it too. It is sent only to Google.</p>
       
       <form className="key-form" onSubmit={handleSubmit}>
         <label htmlFor="gemini-key">Your Gemini key</label>
@@ -76,7 +73,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
         <button type="submit">Save key</button>
         {status}
       </form>
-
+      
       {props.hasGeminiKey && (
         <>
           <p>A key is saved in this browser, and in your Google Drive when you use it.</p>
