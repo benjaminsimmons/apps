@@ -5,12 +5,12 @@ const GUIDE = [
     heading: "Getting started",
     paragraphs: [
       "Open Planner and type a task in the \"Add a task\" box at the top of the page, then press \"Add\" (or Enter on a keyboard). A task added in My Day goes into your \"Tasks\" list and shows in My Day too.",
-      "On a phone, the menu is behind the menu button at the top left: tap it to see My Day, your lists and the other pages. On a computer the menu is always on the left.",
+      "On a phone, the menu is behind the menu button at the top left: tap it to see My Day, your lists and the other pages. On a computer the menu is always on the left. If a list's name is cut short, drag the menu's right edge to make it wider, or click the edge and use the left and right arrow keys; Home puts it back to its usual width.",
       "When a task is done, tap the circle beside it. It moves down to \"Completed\".",
       "To use Planner like an app, press \"Install\" at the foot of any page for the steps on iPhone, Android and computers.",
       "Each person uses Planner on their own phone or computer, with their own lists. Nobody else sees them.",
       "To find a task, type a word in the \"Search tasks\" box at the top and press Enter.",
-      "Summary, in the menu, shows at a glance what is in My Day, what is overdue and how much is left in each list."
+      "Summary, in the menu, shows at a glance what is in My Day, what is overdue and how much is left in each list. With planning extras on, it also lists every Focus plan that is not finished."
     ]
   },
   {
@@ -30,7 +30,7 @@ const GUIDE = [
   {
     heading: "Lists",
     paragraphs: [
-      "To make a list, type its name in the \"New list\" box in the menu and press \"Add list\". The number beside a list is how many tasks are still to do.",
+      "To make a list, type its name in the \"New list\" box in the menu and press \"Add list\". The number beside a list is how many tasks are still to do. Lists show in the order they were made, unless Claude has put them in an order for you.",
       "To rename or delete a list, open it and tap \"List options\" under its name. Deleting a list deletes its tasks too.",
       "To put a list in your own order, open it and tap \"Reorder\", move tasks with the small up and down arrows, then tap \"Done\". The order is kept."
     ]
@@ -40,7 +40,7 @@ const GUIDE = [
     paragraphs: [
       "Tap a task's name to open its details. There you can change its name, move it to another list, and add a due date or notes. Your changes are saved when you press \"Save changes\" or \"Close\". To delete a task, open it, press \"Delete task\", then \"Yes, delete this task\".",
       "Steps break a task into smaller parts. Type a step in the \"Add a step\" box and press \"Add step\". Steps are saved straight away; they do not need \"Save changes\".",
-      "With your own Gemini key in Settings, press \"Suggest steps with Gemini\" in a task's details to have steps written for you. Only the task's name and notes are sent to Google. Delete any step you do not want."
+      "With your own Gemini key in Settings, press \"Suggest steps with Gemini\" in a task's details to have steps written for you. If the task already has steps, Gemini adds new ones rather than repeating them. Google is sent the task's name, its list, notes, \"Done when\", due date, priority, Focus plan, size and steps. Tick \"Use the whole list\" first to send the names and steps of the other tasks still to do in that list too, so the steps fit with them. Delete any step you do not want."
     ]
   },
   {
@@ -76,8 +76,9 @@ const GUIDE = [
     heading: "Planning extras",
     paragraphs: [
       "For bigger plans, open Settings and tick \"Show areas, priorities and Focus plans\".",
-      "Areas group your lists, such as Home and Work: make them in Settings, and choose each list's area there too. A priority (High, Medium or Low) can be set in a task's details.",
-      "A Focus plan is a goal with an end date, and the tasks for it. Start one from \"Focus plans\" in the menu, then add a task to it by choosing the plan under \"Focus plan\" in the task's details."
+      "Areas group your lists, such as Home and Work: make them in Settings, and choose each list's area there too. In a task's details you can set a priority (High, Medium or Low) and a size: H for more than four hours, M for one to four hours, L for under an hour.",
+      "A Focus plan is a goal with an end date, and the tasks for it. Start one from \"Focus plans\" in the menu, then add a task to it by choosing the plan under \"Focus plan\" in the task's details. The Focus plans page shows every plan you have not finished, each with what is done and the work left. A plan that has started shows at the top of the menu with its days left; if several have started, choose which one to show there.",
+      "If you use Claude for work, a task's details also have \"Tokens (estimate)\" and \"Tokens (actual)\", for how much of Claude's work the task should take and did take. Type them as 200k or 1.5M. Each list then ends with \"Open work\", the sizes and tokens of the tasks still to do, and each Focus plan with \"Work left\"."
     ]
   },
   {
@@ -85,7 +86,7 @@ const GUIDE = [
     paragraphs: [
       "This is optional: you do not need it to use Planner. Claude is an AI assistant, and Claude in Chrome is an extension for the Chrome browser that lets Claude use web pages for you.",
       "With it, you can ask Claude to add tasks it finds in your email. The \"For AI assistants\" page in the menu tells Claude how. Claude only does what you ask, using the same buttons you use.",
-      "When Claude or another app changes your saved file, Planner shows the change within a minute, or as soon as you come back to the page.",
+      "When Claude or another app changes your saved file, Planner shows the change within a minute, or as soon as you come back to the page. To see it straight away, press \"Refresh\" at the top: it says \"Updated\" when there was a change, \"Up to date\" when there was none, or \"Could not read the file\".",
       "A task can say when it is finished, in \"Done when\" in its details, such as \"the tests pass\". Anything Claude adds to a task that Planner does not use is kept as it is."
     ]
   }
