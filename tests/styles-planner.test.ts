@@ -24,6 +24,7 @@ describe('styles-planner.css', () => {
     const at = source.indexOf('\n  .detail {')
     const rule = at < 0 ? '' : source.slice(at, source.indexOf('}', at))
     for (const u of ['fixed', 'max-w-md', 'lg:sticky', 'lg:max-w-none', 'lg:shadow-none']) expect(rule, u).toContain(u)
+    expect(source).toMatch(/\.detail \{\n {4}@apply [^;]*md:p-6/)
   })
   it('detail-column', async () => {
     expect(block(await built(), '.planner-body:has(> .detail)')).toContain('22rem')

@@ -86,7 +86,6 @@ describe('styles.css', () => {
     expect(block(css, '.key-form')).toMatch(/gap: calc\(var\(--spacing\) \* 2\)/)
     expect(block(css, '.page > footer')).toMatch(/margin-top: calc\(var\(--spacing\) \* 6\)/)
     expect(block(css, 'main:focus')).toMatch(/outline-style: none/)
-    expect(source).toMatch(/\.detail \{\n {4}@apply [^;]*md:p-6/)
   })
   it('topbar', async () => {
     const css = await built()
