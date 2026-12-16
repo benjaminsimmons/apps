@@ -32,5 +32,16 @@ export function ForAiView(props: { appUrl: string }): JSX.Element
   `<h2>` reading `Your own fields and changes to the file`, then a `<p>` reading `Fields Planner does not know are kept as they are when it saves, so you can add your own. When the saved file changes, Planner shows the change within a minute, or as soon as the person comes back to the page; no reload is needed. To see it at once, press Refresh at the top of the page: it says Updated, Up to date or Could not read the file.`
 - **schemas**: last, `<h2>` reading `File formats`, a `<p>` reading `Each app's backup and import file follows a published JSON Schema. Write files to it and the app restores them:`, then a `<ul>` of four links, each with `target="_blank"` and `rel="noreferrer"`, in this order: `Planner` (`appUrl + 'schemas/planner.schema.json'`), `Trip planner` (`appUrl + 'schemas/trip.schema.json'`), `Menu planner` (`appUrl + 'schemas/menu.schema.json'`), `Exercise planner` (`appUrl + 'schemas/exercise.schema.json'`).
 
+## Shape
+The paste example keeps its line breaks only as one template string inside the `<pre>`, exactly:
+```tsx
+      <pre>
+        {`Title,List,Due,Notes,Important,Done
+Pay the water bill,Home,2027-03-14,Check the amount first,yes,no
+Book a dentist visit,Health,,,no,no`}
+      </pre>
+```
+Plain text lines inside `<pre>` lose their breaks in JSX, so never write them without the `{`...`}` around them.
+
 ## Out of scope
 Anything interactive besides the links.
