@@ -16,7 +16,9 @@ State is in spec/queue_state.json; a readable summary is rewritten to spec/queue
 The last line of spec/queue-status.txt is IDLE when there is nothing to build, so a watcher can wait for it.
 """
 
-import hashlib, json, os, pathlib, re, subprocess, sys, time, urllib.request
+import hashlib, json, os, pathlib, subprocess, sys, time, urllib.request
+
+from build_helpers import card_fields
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPEC = ROOT / "spec"
@@ -45,12 +47,6 @@ def ensure_ollama():
         if ollama_up():
             return
         time.sleep(1)
-
-
-def card_fields(text):
-    field = lambda name: (re.search(rf"^\*\*{name}:\*\*\s*(.+)$", text, re.M) or [None, ""])[1].strip()
-    paths = lambda s: [p.strip(" `") for p in s.split(",") if p.strip(" `") and p.strip() != "none"]
-    return field("File").strip("`"), paths(field("Tests")), paths(field("Depends on"))
 
 
 def fingerprint(card_path, tests):
