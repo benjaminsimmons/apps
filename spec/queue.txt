@@ -261,3 +261,5 @@ planner-TaskView.md
 planner-Sidebar.md
 planner-views.md
 planner-lists.md
+planner-ListResizer.md
+styles.md
