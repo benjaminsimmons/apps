@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, type JSX } from 'react'
+import { useState, useEffect, useMemo, type CSSProperties, type JSX } from 'react'
 import { usePlanner } from './usePlanner.ts'
 import { plannerActions } from './actions.ts'
 import { routeHash } from '../shared/router.ts'
@@ -10,6 +10,7 @@ import { askGemini } from '../shared/gemini.ts'
 import { stepsPrompt, parseSteps } from './suggest.ts'
 import { TopBar } from './TopBar.tsx'
 import { Sidebar } from './Sidebar.tsx'
+import { ListResizer, useListWidth } from './ListResizer.tsx'
 import { TaskView } from './TaskView.tsx'
 import { ListTools } from './ListTools.tsx'
 import { DetailPanel } from './DetailPanel.tsx'
@@ -28,7 +29,6 @@ import type { TextStore } from '../shared/storage.ts'
 import type { Route } from '../shared/router.ts'
 import { useDrawer } from '../shared/drawer.ts'
 import type { FetchLike } from '../shared/driveStore.ts'
-import { live } from '../shared/records.ts'
 
 export interface PlannerAppProps {
   store: TextStore
@@ -52,6 +52,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
   const [note, setNote] = useState('')
   const [suggesting, setSuggesting] = useState(false)
+  const [listWidth, setListWidth] = useListWidth()
   const drawer = useDrawer(route, 'planner-menu')
   const query = route.params.q ?? ''
   const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search']
@@ -59,14 +60,14 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const lists = liveLists(data)
   const list = view === 'list' ? lists.find((l) => l.id === route.id) ?? null : null
   const taskId = route.params.task ?? null
-  const task = live(data.tasks).find((t) => t.id === taskId) ?? null
+  const task = data.tasks.find((t) => t.id === taskId && !t.deleted) ?? null
   const current = view === 'list' ? 'list:' + (route.id ?? '') : view
   const open = (id: string) => go(routeHash({ app: 'planner', view, id: route.id, params: view === 'search' ? { q: query, task: id } : { task: id } }))
   const close = () => go(routeHash({ app: 'planner', view, id: route.id, params: view === 'search' ? { q: query } : {} }))
-  const suggest = async (task: Task) => {
+  const suggest = async (task: Task, wholeList: boolean) => {
     setSuggesting(true)
     try {
-      const answer = await askGemini(props.fetchFn, props.geminiKey, stepsPrompt(task))
+      const answer = await askGemini(props.fetchFn, props.geminiKey, stepsPrompt(task, data, wholeList))
       setNote('')
       actions.addSteps(task.id, parseSteps(answer))
     } catch (e) {
@@ -118,10 +119,11 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     </>
   )
   return (
-    <div className={drawer.open ? 'planner menu-open' : 'planner'}>
-      <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} query={query} onSearch={search} />
+    <div className={drawer.open ? 'planner menu-open' : 'planner'} style={{ '--list-width': listWidth + 'px' } as CSSProperties}>
+      <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} query={query} onSearch={search} onRefresh={api.refresh} />
       <div className="planner-body">
       <Sidebar data={data} today={today} current={current} onAddList={actions.addList} onPick={drawer.close} />
+      <ListResizer width={listWidth} onChange={setListWidth} />
       {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}
       <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
         {task === null && messages}
@@ -136,7 +138,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
           }}>
           {messages}
           <StepsEditor task={task} onAdd={(t) => actions.addStep(task.id, t)} onToggle={(s) => { actions.toggleStep(task.id, s) }}
-            onDelete={(s) => { actions.deleteStep(task.id, s) }} onSuggest={props.geminiKey === '' ? null : () => suggest(task)} suggesting={suggesting} />
+            onDelete={(s) => { actions.deleteStep(task.id, s) }} onSuggest={props.geminiKey === '' ? null : (wholeList) => suggest(task, wholeList)} suggesting={suggesting} />
         </DetailPanel>
       )}
       </div>
