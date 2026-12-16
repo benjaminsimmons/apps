@@ -1,7 +1,8 @@
-import { useState, type JSX } from 'react'
+import { type JSX } from 'react'
 import { routeHash } from '../shared/router.ts'
 import { liveLists, myDayTasks, importantTasks, plannedTasks, openCount, listTasks } from './views.ts'
-import { runningPlans, daysLeft, planProgress } from './focus.ts'
+import { useDragOrder } from './useDragOrder.ts'
+import { RunningPlan } from './RunningPlan.tsx'
 import type { DateString, PlannerData } from './types.ts'
 import { Icon, type IconName } from '../shared/Icon.tsx'
 
@@ -13,21 +14,21 @@ export interface SidebarProps {
   onAddList: (name: string) => boolean
   /** Called when any link in the menu is clicked, so the phone drawer can close. */
   onPick?: () => void
+  /** Saves a new order for the lists after one is dragged. */
+  onOrderLists?: (ids: string[]) => void
+  /** Moves a task dragged from a list page onto a list in the menu. */
+  onDropTask?: (taskId: string, listId: string) => void
 }
 
 export function Sidebar(props: SidebarProps): JSX.Element {
-  const [runningPlanId, setRunningPlanId] = useState<string>(() => 
-    localStorage.getItem('planner-running-plan') || 
-    (runningPlans(props.data, props.today).length > 0 ? runningPlans(props.data, props.today)[0].id : '')
-  )
-
   const areaOf = (areaId: string | null): string | undefined => {
     if (!props.data.settings.extras || areaId === null) return undefined
     return props.data.areas.find((a) => a.id === areaId && !a.deleted)?.name
   }
 
-  const item = (key: string, href: string, icon: IconName, name: string, isCurrent: boolean, count: number, area?: string) => (
-    <li key={key}>
+  const item = (key: string, href: string, icon: IconName, name: string, isCurrent: boolean, count: number, area?: string,
+    drag?: { draggable: true; onDragStart: (e: React.DragEvent) => void; onDragOver: (e: React.DragEvent) => void; onDrop: (e: React.DragEvent) => void; onDragEnd: () => void }, dropTarget?: boolean) => (
+    <li key={key} className={dropTarget ? 'drop-target' : undefined} {...drag}>
       <a href={href} aria-current={isCurrent ? 'page' : undefined} onClick={() => { if (props.onPick) props.onPick() }}>
         <Icon name={icon} />
         <span className="name">{name}</span>
@@ -37,45 +38,12 @@ export function Sidebar(props: SidebarProps): JSX.Element {
     </li>
   )
 
-  const runningPlansList = runningPlans(props.data, props.today)
-  const currentRunningPlan = runningPlansList.find(p => p.id === runningPlanId) || runningPlansList[0]
+  const drag = useDragOrder(liveLists(props.data).map((l) => l.id), (ids) => { props.onOrderLists?.(ids) })
 
   return (
     <nav id="planner-menu" className="sidebar" aria-label="Planner">
-      {props.data.settings.extras && runningPlansList.length > 0 && currentRunningPlan && (
-        <div className="running-plan">
-          <a 
-            href={routeHash({ app: 'planner', view: 'focus' })} 
-            className="plan-link"
-            onClick={() => { if (props.onPick) props.onPick() }}
-          >
-            <Icon name="target" />
-            <span className="name">{currentRunningPlan.name}</span>
-            <span className="plan-facts">
-              {daysLeft(currentRunningPlan, props.today) + ' · ' + planProgress(props.data, currentRunningPlan.id).done + ' of ' + planProgress(props.data, currentRunningPlan.id).total + ' tasks done'}
-            </span>
-          </a>
-          {runningPlansList.length > 1 && (
-            <>
-              <label htmlFor="running-plan" className="sr-only">Show running plan</label>
-              <select 
-                id="running-plan"
-                value={currentRunningPlan.id}
-                onChange={(e) => {
-                  const newId = e.target.value
-                  setRunningPlanId(newId)
-                  localStorage.setItem('planner-running-plan', newId)
-                }}
-              >
-                {runningPlansList.map(plan => (
-                  <option key={plan.id} value={plan.id}>{plan.name}</option>
-                ))}
-              </select>
-            </>
-          )}
-        </div>
-      )}
-
+      <RunningPlan data={props.data} today={props.today} onPick={props.onPick} />
+      
       <ul className="views">
         {item(
           'my-day',
@@ -102,20 +70,44 @@ export function Sidebar(props: SidebarProps): JSX.Element {
           plannedTasks(props.data).length
         )}
       </ul>
-
+      
       <h2>Lists</h2>
       <ul className="lists">
-        {liveLists(props.data).map(list => 
-          item(
-            list.id,
-            routeHash({ app: 'planner', view: 'list', id: list.id }),
+        {liveLists(props.data).map((list) => {
+          const listId = list.id
+          const isCurrent = props.current === 'list:' + listId
+          const count = openCount(listTasks(props.data, listId))
+          const area = areaOf(list.areaId)
+          const dragProps = props.onOrderLists ? drag.rowProps(listId) : undefined
+          const dropTarget = props.onOrderLists !== undefined && drag.over === listId && drag.dragging !== listId
+          
+          // Create a custom onDrop handler that checks for task drops and calls onDropTask
+          const rowProps = dragProps ? {
+            ...dragProps,
+            onDrop: (e: React.DragEvent) => {
+              e.preventDefault()
+              // Check if this is a task drop
+              const taskId = e.dataTransfer?.getData('application/x-planner-task')
+              if (taskId && props.onDropTask) {
+                props.onDropTask(taskId, listId)
+              }
+              // Always call the original drag handler to clear highlight
+              dragProps.onDrop(e)
+            }
+          } : undefined
+          
+          return item(
+            listId,
+            routeHash({ app: 'planner', view: 'list', id: listId }),
             'list',
             list.name,
-            props.current === 'list:' + list.id,
-            openCount(listTasks(props.data, list.id)),
-            areaOf(list.areaId)
+            isCurrent,
+            count,
+            area,
+            rowProps,
+            dropTarget
           )
-        )}
+        })}
       </ul>
 
       <form className="new-list" onSubmit={(e) => {
