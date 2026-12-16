@@ -29,6 +29,12 @@ describe('styles-planner.css', () => {
   it('detail-column', async () => {
     expect(block(await built(), '.planner-body:has(> .detail)')).toMatch(/grid-template-columns: var\(--list-width, ?16rem\) minmax\(0, ?1fr\) 22rem/)
   })
+  it('reorder-height', async () => {
+    const css = await built()
+    expect(block(css, '.task .reorder .move')).toMatch(/min-height: 0/)
+    expect(block(css, '.task .reorder .move-gap')).toMatch(/min-height: 0/)
+    expect(block(css, '.task.moved')).not.toMatch(/transition/)
+  })
   it('task screen rules', async () => {
     const css = await built()
     for (const s of ['.add-task', '.tasks', '.task', '.task .title', '.task .reorder', '.task.done .title', '.completed', '.detail',
