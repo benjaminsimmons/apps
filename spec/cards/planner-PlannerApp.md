@@ -71,6 +71,7 @@ import { askGemini } from '../shared/gemini.ts'
 import { stepsPrompt, parseSteps } from './suggest.ts'
 import { TopBar } from './TopBar.tsx'
 import { Sidebar } from './Sidebar.tsx'
+import { ListResizer, useListWidth } from './ListResizer.tsx'
 import { TaskView } from './TaskView.tsx'
 import { ListTools } from './ListTools.tsx'
 import { DetailPanel } from './DetailPanel.tsx'
@@ -99,6 +100,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
   const [note, setNote] = useState('')
   const [suggesting, setSuggesting] = useState(false)
+  const [listWidth, setListWidth] = useListWidth()
   const drawer = useDrawer(route, 'planner-menu')
   const query = route.params.q ?? ''
   const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search']
