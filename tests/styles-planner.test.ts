@@ -41,6 +41,8 @@ describe('styles-planner.css', () => {
     expect(block(css, '.task.drop-target')).toMatch(/--color-blue-50/)
     expect(block(css, '.task.drop-target')).toMatch(/outline-width: 2px/)
     expect(block(css, '.sidebar li.drop-target')).toMatch(/outline-width: 2px/)
+    expect(block(css, '.steps li.drop-target')).toMatch(/outline-width: 2px/)
+    expect(block(css, '.steps li button.move')).toMatch(/min-width/)
   })
   it('task screen rules', async () => {
     const css = await built()

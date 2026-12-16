@@ -189,7 +189,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
           }}>
           {messages}
           <StepsEditor task={task} onAdd={(t) => actions.addStep(task.id, t)} onToggle={(s) => { actions.toggleStep(task.id, s) }}
-            onDelete={(s) => { actions.deleteStep(task.id, s) }} onSuggest={props.geminiKey === '' ? null : (wholeList) => suggest(task, wholeList)} suggesting={suggesting} />
+            onDelete={(s) => { actions.deleteStep(task.id, s) }} onMove={(s, d) => { actions.moveStep(task.id, s, d) }}
+            onOrder={(ids) => { actions.orderSteps(task.id, ids) }} onSuggest={props.geminiKey === '' ? null : (wholeList) => suggest(task, wholeList)} suggesting={suggesting} />
         </DetailPanel>
       )}
       </div>

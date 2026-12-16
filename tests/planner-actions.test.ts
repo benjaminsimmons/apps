@@ -159,4 +159,11 @@ describe('planner actions', () => {
     expect(a.orderLists(['shop', 'tasks'])).toBe(true)
     expect(h.data.lists.map((l) => [l.id, l.rank])).toEqual([['tasks', 2], ['shop', 1]])
   })
+  it('step order', () => {
+    const { h, a } = harness(sampleData([sampleTask('a', 'tasks', { steps: [{ id: 's1', title: 'Pack', done: false }, { id: 's2', title: 'Go', done: false }] })]))
+    expect(a.moveStep('a', 's2', 'up')).toBe(true)
+    expect(h.data.tasks[0].steps.map((s) => s.id)).toEqual(['s2', 's1'])
+    expect(a.orderSteps('a', ['s1', 's2'])).toBe(true)
+    expect(h.data.tasks[0].steps.map((s) => s.id)).toEqual(['s1', 's2'])
+  })
 })
