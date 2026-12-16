@@ -104,6 +104,7 @@ export interface PlannerData {
 
 ## Rules
 - **types-only**: the file contains exactly the declarations above, with their comments, and nothing else.
+- **task-fields**: `Task` has every optional field above, `importantRank` included (#343 (Planner: drag starred tasks into their own order in Important)); `tests/planner-types.test.ts` fails to compile without one.
 
 ## Out of scope
 Functions, constants, classes and default exports.
