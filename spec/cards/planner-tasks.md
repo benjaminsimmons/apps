@@ -145,9 +145,22 @@ export function completeTask(data: PlannerData, taskId: string, newId: string, n
   return result
 }
 ```
+`checkChanges` turns token text into a number (or null) with `parseTokens`, so after it the token fields are numbers or null.
+Both `addTask` and `editTask` build the new task with this one helper, written exactly like this:
+```ts
+type Loose = Omit<Task, 'estimate' | 'tokenEstimate' | 'tokensActual'> &
+  { estimate?: Size | null; tokenEstimate?: number | string | null; tokensActual?: number | string | null }
+
+function withChanges(task: Task, checked: TaskChanges, updatedAt: string): Task {
+  const next: Loose = { ...task, ...checked, updatedAt }
+  if (next.doneWhen === '') delete next.doneWhen
+  for (const k of ['estimate', 'tokenEstimate', 'tokensActual'] as const) if (next[k] === null) delete next[k]
+  return next as Task
+}
+```
 `addTask` checks `listId` with `checkChanges(data, { listId })` first, builds the new task, then applies
 `checkChanges(data, extra ?? {})` over it. `editTask` is `findLive`, `checkChanges`, then `replaceTask` with
-`{ ...task, ...checked, updatedAt }`. `completeTask` uses `findLive` and `replaceTask`, then appends the copy for a repeat.
+`withChanges(task, checked, updatedAt)`. `completeTask` uses `findLive` and `replaceTask`, then appends the copy for a repeat.
 
 ## Out of scope
 Steps (another file), lists, sorting.
