@@ -24,6 +24,8 @@ export interface PlannerApi {
   saveState: SaveState
   run(change: Change, replaceUnreadable?: boolean): boolean
   clearMessage(): void
+  /** Reads the file again now, after any save in progress, and says what happened. */
+  refresh(): Promise<string>
 }
 
 /** How often the file is read again while the page is open: once a minute. */
@@ -48,6 +50,7 @@ export function usePlanner(store: TextStore, clock?: () => Date): PlannerApi
   and every `REFRESH_MS` (`window.setInterval`). A read is skipped while any save is still running or the page is hidden. The data read is merged with
   `mergeData(latest.current, stored)`; when that differs from the current data (compare `exportJson` of both) it becomes `data`. A refresh never saves,
   never changes `message` or `saveState`, and ignores a file that cannot be read. The listeners and the timer are removed when `store` changes or the page closes.
+- **refresh-now**: `refresh()` waits for the save queue (`queue.current`) to finish, then reads the file with `loadData(store, clock())` and merges it with `mergeData(latest.current, stored)`, exactly as in the Shape. When the merged data differs from the current data (compare `exportJson`), it becomes `data` and the promise resolves to `Updated`; otherwise it resolves to `Up to date`. When the file cannot be read it resolves to `Could not read the file` and nothing changes. It never saves and never changes `message` or `saveState` (#333 (Planner: a Refresh button that rereads the saved file now)).
 - **clear-message**: `clearMessage()` sets `message` to `''`.
 - **store-switch**: when `store` changes after the first load, it loads from the new store, sets `data` to `mergeData(current data, loaded data)` and saves that to the new store, so nothing is lost when switching.
 - **default-clock**: `clock` defaults to `systemClock`, which returns `new Date()`. The default must be the module-level `systemClock` function itself (never a new arrow function on each render), so the effect does not run again on every render.
@@ -134,8 +137,19 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
     return true
   }, [clock, save])
 
+  const refresh = useCallback((): Promise<string> =>
+    queue.current
+      .then(() => loadData(store, clock()))
+      .then((stored) => {
+        const next = mergeData(latest.current, stored)
+        if (exportJson(next) === exportJson(latest.current)) return 'Up to date'
+        latest.current = next
+        setData(next)
+        return 'Updated'
+      }, () => 'Could not read the file'), [store, clock])
+
   const clearMessage = useCallback(() => setMessage(''), [])
-  return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage }
+  return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage, refresh }
 }
 ```
 
