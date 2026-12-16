@@ -28,7 +28,7 @@ export function overdueTasks(data: PlannerData, today: DateString): Task[]
 - **live-lists**: `liveLists` returns the live lists sorted by `rank` (smallest first); lists with no `rank` come after the ranked ones; lists with the same rank, or none, keep their order in the file (#337 (Planner: a stored list order that Claude can set and the open app picks up)).
 - **list-tasks**: the live tasks whose `listId` is `listId`, sorted by `rank` (smallest first); tasks with no `rank` come after the ranked ones; tasks with the same rank, or none, keep their order (#327 (Planner: reorder tasks by hand and keep the order)). Tasks of a deleted list are never shown by any function here.
 - **my-day**: the live tasks whose `myDay` equals `today`, done or not, in order.
-- **important**: the live tasks with `important: true` that are not done, in order.
+- **important**: the live tasks with `important: true` that are not done, sorted by `importantRank` (smallest first); tasks without one come after, in file order (#343 (Planner: drag starred tasks into their own order in Important)).
 - **planned**: the live tasks with a `due` date that are not done, sorted by `due` (earliest first); tasks with the same due date keep their order.
 - **search**: the live tasks whose title or notes contain `query`, ignoring case and the spaces around `query`. A blank query gives `[]`.
 - **split-done**: `open` is the tasks not done, in order; `done` is the done tasks, latest `completedAt` first.

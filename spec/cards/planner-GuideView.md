@@ -33,7 +33,7 @@ export function GuideView(): JSX.Element
     - My Day is a short list of what you plan to do today. Tap a task's name to open its details, then press "Add to My Day".
     - Each morning My Day starts empty again. Yesterday's tasks do not disappear: they stay in their lists.
   Important and Planned:
-    - Tap the star (☆) at the right of a task to mark it important. Tasks you star appear under "Important" in the menu.
+    - Tap the star (☆) at the right of a task to mark it important. Tasks you star appear under "Important" in the menu. To put them in your own order there, tap "Reorder" and drag them; their order in their own lists does not change.
     - "Planned" shows every task that has a due date, soonest first.
   Lists:
     - To make a list, type its name in the "New list" box in the menu and press "Add list". The number beside a list is how many tasks are still to do. Lists show in the order they were made: to change it, drag a list up or down in the menu and drop it on the one whose place it should take.

@@ -53,7 +53,7 @@ describe('GuideView', () => {
       [
         "Important and Planned",
         [
-          "Tap the star (☆) at the right of a task to mark it important. Tasks you star appear under \"Important\" in the menu.",
+          "Tap the star (☆) at the right of a task to mark it important. Tasks you star appear under \"Important\" in the menu. To put them in your own order there, tap \"Reorder\" and drag them; their order in their own lists does not change.",
           "\"Planned\" shows every task that has a due date, soonest first."
         ]
       ],

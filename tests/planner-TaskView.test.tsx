@@ -114,4 +114,11 @@ describe('TaskView', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Reorder' }))
     expect(container.querySelector('li[draggable]')).toBeNull()
   })
+  it('drag-without-arrows', async () => {
+    const data = sampleData([sampleTask('a', 'tasks'), sampleTask('b', 'tasks')])
+    const { container } = render(<TaskView {...props({ tasks: data.tasks, onOrder: vi.fn() })} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Reorder' }))
+    expect(container.querySelectorAll('li[draggable="true"]').length).toBe(2)
+    expect(screen.queryAllByRole('button', { name: /^Move/ })).toHaveLength(0)
+  })
 })

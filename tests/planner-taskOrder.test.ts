@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { orderTasks } from '../src/planner/taskOrder.ts'
+import { orderImportant, orderTasks } from '../src/planner/taskOrder.ts'
 import type { Task } from '../src/planner/types.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 
@@ -36,5 +36,11 @@ describe('orderTasks', () => {
     const out = orderTasks(before, 'tasks', ['b', 'a', 'c'], now)
     expect(before).toEqual(copy)
     expect(out).not.toBe(before)
+  })
+  it('important', () => {
+    const d = sampleData([sampleTask('a', 'tasks', { important: true, rank: 1 }), sampleTask('b', 'shop', { important: true }), sampleTask('c', 'tasks')])
+    const out = orderImportant(d, ['b', 'a'], now)
+    expect(out.tasks.map((t: Task) => [t.id, t.importantRank, t.rank])).toEqual([['a', 2, 1], ['b', 1, undefined], ['c', undefined, undefined]])
+    expect(() => orderImportant(d, ['a'], now)).toThrow('Name each important task once.')
   })
 })

@@ -264,6 +264,10 @@
           "type": "integer",
           "minimum": 0,
           "description": "The AI tokens the task really used, filled in when it is finished; left out until then."
+        },
+        "importantRank": {
+          "type": "number",
+          "description": "The task's place in Important (lower comes first), separate from its place in its own list."
         }
       },
       "required": [

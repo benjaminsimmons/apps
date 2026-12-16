@@ -67,6 +67,8 @@ export interface Task extends Rec {
   tokenEstimate?: number
   /** The AI tokens the task really used, filled in when it is finished; left out until then. */
   tokensActual?: number
+  /** The task's place in Important, 1 first; separate from its place in its own list. */
+  importantRank?: number
 }
 
 /** A group of lists, such as Home or Work. */

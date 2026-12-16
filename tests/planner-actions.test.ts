@@ -166,4 +166,9 @@ describe('planner actions', () => {
     expect(a.orderSteps('a', ['s1', 's2'])).toBe(true)
     expect(h.data.tasks[0].steps.map((s) => s.id)).toEqual(['s1', 's2'])
   })
+  it('orderImportant', () => {
+    const { h, a } = harness(sampleData([sampleTask('a', 'tasks', { important: true }), sampleTask('b', 'tasks', { important: true })]))
+    expect(a.orderImportant(['b', 'a'])).toBe(true)
+    expect(h.data.tasks.map((t: Task) => t.importantRank)).toEqual([2, 1])
+  })
 })

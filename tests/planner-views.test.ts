@@ -61,4 +61,9 @@ describe('planner views', () => {
     ])
     expect(listTasks(d, 'tasks').map((t) => t.id)).toEqual(['r', 'q', 'p', 's'])
   })
+  it('important order', () => {
+    const d = sampleData([sampleTask('a', 'tasks', { important: true }), sampleTask('b', 'tasks', { important: true, importantRank: 2 }),
+      sampleTask('c', 'shop', { important: true, importantRank: 1 })])
+    expect(importantTasks(d).map((t: Task) => t.id)).toEqual(['c', 'b', 'a'])
+  })
 })

@@ -37,4 +37,8 @@ describe('order', () => {
     expect(order).toEqual(['a', 'b', 'c'])
     expect(items[0]).toEqual(item('a', 3))
   })
+  it('rerank-field', () => {
+    const out = rerank([item('a', 5), item('b')], ['b', 'a'], 'now', 'importantRank')
+    expect(out.map((i: Ranked) => [i.id, i.rank, i.importantRank])).toEqual([['a', 5, 2], ['b', undefined, 1]])
+  })
 })
