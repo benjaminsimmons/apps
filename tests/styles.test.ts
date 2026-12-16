@@ -1,22 +1,8 @@
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { compile } from '@tailwindcss/node'
 import { describe, expect, it } from 'vitest'
+import { block, buildCss, readStyles } from './styles-helpers.ts'
 
-const srcDir = fileURLToPath(new URL('../src', import.meta.url))
-const source = readFileSync(fileURLToPath(new URL('../src/styles.css', import.meta.url)), 'utf8')
-
-// Compiles the stylesheet the way the Vite plugin does; an unknown utility in an @apply throws here.
-async function built(): Promise<string> {
-  const compiler = await compile(source, { base: srcDir, onDependency: () => undefined })
-  return compiler.build(['sr-only'])
-}
-// The declarations of the first rule whose selector is exactly `selector`.
-function block(css: string, selector: string): string {
-  const at = css.indexOf(selector + ' {')
-  if (at < 0) return ''
-  return css.slice(at, css.indexOf('}', at))
-}
+const source = readStyles('styles.css')
+const built = () => buildCss(source, ['sr-only'])
 
 describe('styles.css', () => {
   it('import', () => {

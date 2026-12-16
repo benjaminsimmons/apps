@@ -91,7 +91,7 @@ keep the two identical; the rule is what the tests check.
 
 - Build in dependency order: types, then pure logic, then the hook, then components, then the page.
   A card's dependency files must already exist and pass, because the runner sends them with it.
-- One card per file; files up to about 150 lines. Larger features become several cards with `Depends on`.
+- One card per file; files up to about 150 lines, each with one job; code needed twice goes into one file that both import (the `apps-architecture` skill). Larger features become several cards with `Depends on`.
 - The 18 cards in this build ran from 17 to 78 lines. The store (54 lines) passed first time; the
   state hook (78) passed first time once it had a Shape. Every repeated failure traced to a cause in the table below.
 

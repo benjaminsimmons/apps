@@ -1,22 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { compile } from '@tailwindcss/node'
 import { describe, expect, it } from 'vitest'
+import { block, buildCss, readStyles } from './styles-helpers.ts'
 
-const srcDir = fileURLToPath(new URL('../src', import.meta.url))
-const path = fileURLToPath(new URL('../src/styles-exercise.css', import.meta.url))
-const source = existsSync(path) ? readFileSync(path, 'utf8') : ''
-
-// Compiles this part of the stylesheet with Tailwind on its own; an unknown utility in an @apply throws here.
-async function built(): Promise<string> {
-  const compiler = await compile('@import "tailwindcss";\n' + source, { base: srcDir, onDependency: () => undefined })
-  return compiler.build([])
-}
-function block(css: string, selector: string): string {
-  const at = css.indexOf(selector + ' {')
-  if (at < 0) return ''
-  return css.slice(at, css.indexOf('}', at))
-}
+const source = readStyles('styles-exercise.css')
+const built = () => buildCss('@import "tailwindcss";\n' + source)
 
 describe('styles-exercise.css', () => {
   it('layer', () => {
