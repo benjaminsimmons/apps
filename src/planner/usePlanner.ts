@@ -3,9 +3,9 @@ import type { TextStore } from '../shared/storage.ts'
 import type { SaveState } from '../shared/TopBar.tsx'
 import type { DateString, PlannerData } from './types.ts'
 import { emptyData, PlannerError } from './lists.ts'
-import { todayString } from './dates.ts'
 import { loadData, saveData } from './persist.ts'
-import { exportJson, mergeData } from './transfer.ts'
+import { mergeData, exportJson } from './transfer.ts'
+import { todayString } from '../shared/dates.ts'
 
 export type Change = (data: PlannerData, now: Date) => PlannerData
 
@@ -17,6 +17,8 @@ export interface PlannerApi {
   saveState: SaveState
   run(change: Change, replaceUnreadable?: boolean): boolean
   clearMessage(): void
+  /** Reads the file again now, after any save in progress, and says what happened. */
+  refresh(): Promise<string>
 }
 
 /** How often the file is read again while the page is open: once a minute. */
@@ -107,6 +109,17 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
     return true
   }, [clock, save])
 
+  const refresh = useCallback((): Promise<string> =>
+    queue.current
+      .then(() => loadData(store, clock()))
+      .then((stored) => {
+        const next = mergeData(latest.current, stored)
+        if (exportJson(next) === exportJson(latest.current)) return 'Up to date'
+        latest.current = next
+        setData(next)
+        return 'Updated'
+      }, () => 'Could not read the file'), [store, clock])
+
   const clearMessage = useCallback(() => setMessage(''), [])
-  return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage }
+  return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage, refresh }
 }
