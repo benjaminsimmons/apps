@@ -2,7 +2,7 @@ import type { JSX } from 'react'
 
 const HOW = [
   {
-    heading: "Where your tasks are kept",
+    heading: 'Where your tasks are kept',
     paragraphs: [
       "In this browser on this device, unless you choose a folder or Google Drive in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs to your other computers. There is no Planner server and no account. In Google Drive, Planner's file is named with your Google address, such as you@gmail.com-planner.json.",
       "The folder is remembered, so you choose it once. If the browser needs your OK to open it again, a notice at the top says so: press Open the folder. The choice is for all the apps, not just Planner.",
@@ -10,40 +10,40 @@ const HOW = [
     ]
   },
   {
-    heading: "What needs the internet",
+    heading: 'What needs the internet',
     paragraphs: [
       "Only opening Planner for the first time, Google Drive if you choose it, and the AI helper. Everything else works offline, with no setting up first."
     ]
   },
   {
-    heading: "Who can see your tasks",
+    heading: 'Who can see your tasks',
     paragraphs: [
       "Only you, and anyone who can use your device, your synced folder or your Google account. The people who make Planner never see them."
     ]
   },
   {
-    heading: "Keeping a phone and a computer in step",
+    heading: 'Keeping a phone and a computer in step',
     paragraphs: [
       "Your phone and your computers can share Google Drive, and two computers can also share a synced folder. When both changed the same task, the most recent change is kept.",
-      "While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading.",
+      "While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading. Press Refresh at the top to look straight away.",
       "A backup from \"Import and export\" is a spare copy you can restore on any device."
     ]
   },
   {
-    heading: "Reminders",
+    heading: 'Reminders',
     paragraphs: [
       "Planner makes a calendar file, and your own calendar app shows the alert."
     ]
   },
   {
-    heading: "The AI helper",
+    heading: 'The AI helper',
     paragraphs: [
-      "It is optional and uses your own Gemini key from Google. Only the task's name and notes are sent to Google, and only when you press \"Suggest steps with Gemini\".",
+      "It is optional and uses your own Gemini key from Google. Only when you press \"Suggest steps with Gemini\" does Planner send Google that task: its name, list, notes, \"Done when\", due date, priority, Focus plan, size and steps. If you tick \"Use the whole list\", the names and steps of the other tasks still to do in that list are sent too.",
       "The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive."
     ]
   },
   {
-    heading: "Working with Claude",
+    heading: 'Working with Claude',
     paragraphs: [
       "Claude can use Planner's screens in your browser when you ask it to. It has no other way in.",
       "Anything Claude adds to a task that Planner does not use is kept."
