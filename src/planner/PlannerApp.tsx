@@ -29,6 +29,7 @@ import type { TextStore } from '../shared/storage.ts'
 import type { Route } from '../shared/router.ts'
 import { useDrawer } from '../shared/drawer.ts'
 import type { FetchLike } from '../shared/driveStore.ts'
+import { live } from '../shared/records.ts'
 
 export interface PlannerAppProps {
   store: TextStore
@@ -60,7 +61,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const lists = liveLists(data)
   const list = view === 'list' ? lists.find((l) => l.id === route.id) ?? null : null
   const taskId = route.params.task ?? null
-  const task = data.tasks.find((t) => t.id === taskId && !t.deleted) ?? null
+  const task = live(data.tasks).find((t) => t.id === taskId) ?? null
   const current = view === 'list' ? 'list:' + (route.id ?? '') : view
   const open = (id: string) => go(routeHash({ app: 'planner', view, id: route.id, params: view === 'search' ? { q: query, task: id } : { task: id } }))
   const close = () => go(routeHash({ app: 'planner', view, id: route.id, params: view === 'search' ? { q: query } : {} }))
