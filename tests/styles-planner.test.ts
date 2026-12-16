@@ -27,7 +27,7 @@ describe('styles-planner.css', () => {
     expect(source).toMatch(/\.detail \{\n {4}@apply [^;]*md:p-6/)
   })
   it('detail-column', async () => {
-    expect(block(await built(), '.planner-body:has(> .detail)')).toContain('22rem')
+    expect(block(await built(), '.planner-body:has(> .detail)')).toMatch(/grid-template-columns: var\(--list-width, ?16rem\) minmax\(0, ?1fr\) 22rem/)
   })
   it('task screen rules', async () => {
     const css = await built()

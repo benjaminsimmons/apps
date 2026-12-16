@@ -94,8 +94,8 @@ describe('styles.css', () => {
   })
   it('body-grid', async () => {
     const css = await built()
-    expect(css).toContain('.planner-body:has(> .detail)')
-    expect(css).toMatch(/grid-template-columns: var\(--list-width, ?16rem\) minmax\(0, ?1fr\) 22rem/)
+    expect(source, 'the details panel column is in styles-planner.css').not.toContain(':has(> .detail)')
+    expect(css).toMatch(/grid-template-columns: var\(--list-width, ?16rem\) minmax\(0, ?1fr\)/)
     expect(css).toContain('64rem')
   })
   it('list-resizer', async () => {

@@ -29,7 +29,7 @@ These rules written out in full, then every other rule above in the same form, i
 ```css
 @layer components {
   .planner-body:has(> .detail) {
-    @apply lg:grid-cols-[16rem_minmax(0,1fr)_22rem];
+    @apply lg:grid-cols-[var(--list-width,16rem)_minmax(0,1fr)_22rem];
   }
   .detail {
     @apply fixed top-14 right-0 bottom-0 z-20 w-full max-w-md overflow-y-auto border-l border-gray-200 bg-white p-4 shadow-xl md:p-6 lg:sticky lg:top-14 lg:z-auto lg:h-[calc(100vh-3.5rem)] lg:max-w-none lg:self-start lg:shadow-none dark:border-gray-800 dark:bg-gray-900;
