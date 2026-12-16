@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest'
+import { block, buildCss, readStyles } from './styles-helpers.ts'
+
+const source = readStyles('styles-planner.css')
+const built = () => buildCss('@import "tailwindcss";\n' + source)
+
+describe('styles-planner.css', () => {
+  it('layer', () => {
+    const lines = source.trim().split('\n')
+    expect(lines[0]).toBe('@layer components {')
+    expect(lines[lines.length - 1]).toBe('}')
+    expect(source).not.toMatch(/@import|@layer base|@config|@plugin/)
+  })
+  it('utilities-only', async () => {
+    await expect(built()).resolves.toContain('.task')
+    expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(/)
+    expect(source, 'a selector like .detail.lg\\:sticky matches nothing').not.toMatch(/\.[\w-]+\\:/)
+  })
+  it('detail', () => {
+    const at = source.indexOf('\n  .detail {')
+    const rule = at < 0 ? '' : source.slice(at, source.indexOf('}', at))
+    for (const u of ['fixed', 'max-w-md', 'lg:sticky', 'lg:max-w-none', 'lg:shadow-none']) expect(rule, u).toContain(u)
+  })
+  it('detail-column', async () => {
+    expect(block(await built(), '.planner-body:has(> .detail)')).toContain('22rem')
+  })
+  it('task screen rules', async () => {
+    const css = await built()
+    for (const s of ['.add-task', '.tasks', '.task', '.task .title', '.task .reorder', '.task.done .title', '.completed', '.detail',
+      '.detail-head', '.steps ul', '.steps li', '.steps li label', '.todo-items', '.todo-items li', '.todo-items label.done']) {
+      expect(css, s).toContain(s + ' {')
+    }
+  })
+})

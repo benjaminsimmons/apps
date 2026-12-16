@@ -2,7 +2,7 @@
 
 **File:** `src/styles.css`
 **Tests:** `tests/styles.test.ts`
-**Depends on:** `src/styles-trip-menu.css`, `src/styles-exercise.css`, `src/planner/PlannerApp.tsx`, `src/planner/TopBar.tsx`, `src/planner/Sidebar.tsx`, `src/planner/AddTask.tsx`, `src/planner/TaskRow.tsx`, `src/planner/TaskView.tsx`, `src/planner/DetailPanel.tsx`, `src/home/Launcher.tsx`
+**Depends on:** `src/styles-trip-menu.css`, `src/styles-exercise.css`, `src/styles-planner.css`, `src/planner/PlannerApp.tsx`, `src/planner/TopBar.tsx`, `src/planner/Sidebar.tsx`, `src/planner/AddTask.tsx`, `src/planner/TaskRow.tsx`, `src/planner/TaskView.tsx`, `src/planner/DetailPanel.tsx`, `src/home/Launcher.tsx`
 
 ## Purpose
 The look of the apps, written with Tailwind 4 (see `spec/design/DESIGN.md`): a slim top bar, a menu that is a drawer on a
@@ -15,7 +15,7 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports than the th
 
 ## Rules
 - **import**: the first line is exactly `@import "tailwindcss";`. Then `@layer base { … }` for elements, then `@layer components { … }` for the apps' class names. Plain CSS (not `@apply`) is used only for `color-scheme` on `html`.
-- **split**: the Trip and Menu planners' rules are in `src/styles-trip-menu.css` and the Exercise planner's in `src/styles-exercise.css`, each with its own card; this file pulls them in with `@import "./styles-trip-menu.css";` and `@import "./styles-exercise.css";` on the two lines straight after the first, and has none of their rules itself.
+- **split**: the Trip and Menu planners' rules are in `src/styles-trip-menu.css` and the Exercise planner's in `src/styles-exercise.css`, and the Planner's task screen (the add box, task rows, reordering, task states, Completed, the details panel, steps and to-dos) in `src/styles-planner.css`, each with its own card; this file pulls them in with `@import "./styles-trip-menu.css";`, `@import "./styles-exercise.css";` and `@import "./styles-planner.css";` on the three lines straight after the first, and has none of their rules itself.
 - **utilities-only**: every `@apply` uses only Tailwind 4 utilities and variants (`md:` is 48rem and wider, `lg:` 64rem and wider, `dark:` follows the device's dark mode, `hover:`, `focus-visible:`, `checked:`, `first:`, `motion-reduce:`, `placeholder:`). Colours come only from Tailwind's palette: no hex, `rgb()` or `hsl()` colours anywhere in the file.
 - **base-page**: `html` gets plain CSS `color-scheme: light dark;` and `@apply bg-gray-50 font-sans text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100;`. `body` is `m-0 min-h-screen text-base leading-normal`.
 - **base-text**: `h1` is `mt-0 mb-1 text-2xl font-semibold tracking-tight`; `h2` is `mt-6 mb-2 text-lg font-semibold`; `h3` is `mt-4 mb-2 font-semibold`; `p` is `my-2`; `a` is `text-blue-700 underline-offset-2 hover:underline dark:text-blue-400`; `main ul:not([class])` is `list-disc pl-6` and `main ol:not([class])` is `list-decimal pl-6`; `summary` is `cursor-pointer`.
@@ -30,20 +30,13 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports than the th
 - **search**: `.search` is `relative flex min-w-0 flex-1 items-center md:max-w-md`; `.search .icon` is `pointer-events-none absolute left-3 size-4 text-gray-600 dark:text-gray-400`; `.search input` is `min-h-10 rounded-full border-transparent bg-gray-100 pl-9 dark:border-transparent dark:bg-gray-800`.
 - **save-state**: `.save-state` is `ml-auto hidden text-sm text-gray-600 md:block dark:text-gray-400` (computer only).
 - **all-apps**: `.all-apps` is `inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800`.
-- **body-grid**: `.planner-body` is `relative md:grid md:grid-cols-[var(--list-width,16rem)_minmax(0,1fr)]`; `.planner-body:has(> .detail)` is `lg:grid-cols-[var(--list-width,16rem)_minmax(0,1fr)_22rem]`, so the details panel becomes a third column beside the list on a wide screen.
+- **body-grid**: `.planner-body` is `relative md:grid md:grid-cols-[var(--list-width,16rem)_minmax(0,1fr)]` (the third column for the details panel is in `src/styles-planner.css`).
 - **list-resizer**: `.list-resizer` is `absolute top-0 bottom-0 left-[var(--list-width,16rem)] z-10 hidden w-2 -translate-x-1 cursor-col-resize touch-none hover:bg-blue-200 focus-visible:bg-blue-300 md:block dark:hover:bg-blue-900`, one `@apply` line in one rule, so the handle sits on the list panel's right edge on a computer and is hidden on a phone (#340 (Planner: a resizable list panel, so full list names show)).
 - **drawer**: `.sidebar` is `invisible fixed top-14 bottom-0 left-0 z-40 w-72 max-w-[85vw] -translate-x-full overflow-y-auto border-r border-gray-200 bg-white p-2 shadow-xl transition-[translate,visibility] duration-200 motion-reduce:transition-none dark:border-gray-800 dark:bg-gray-900` and, from `md:`, `md:visible md:sticky md:top-14 md:z-auto md:h-[calc(100vh-3.5rem)] md:w-auto md:max-w-none md:translate-x-0 md:self-start md:shadow-none`. `.menu-open .sidebar` is `visible translate-x-0`.
 - **backdrop**: `.backdrop` is `fixed inset-x-0 top-14 bottom-0 z-30 bg-black/40 md:hidden`. Stacking on a phone, lowest to highest: details panel `z-20`, top bar and backdrop `z-30`, menu drawer `z-40`, so the menu opens on top of an open task.
 - **menu-items**: `.sidebar ul` is `m-0 list-none p-0`; `.sidebar a` is `flex min-h-11 items-center gap-3 rounded-lg px-3 text-gray-900 no-underline hover:bg-gray-100 hover:no-underline dark:text-gray-100 dark:hover:bg-gray-800`; `.sidebar a[aria-current="page"]` is `bg-blue-50 font-semibold text-blue-800 dark:bg-blue-950 dark:text-blue-200`; `.sidebar .name` is `min-w-0 flex-1 truncate`; `.sidebar .area` is `text-xs text-gray-600 dark:text-gray-400`; `.sidebar .count` is `ml-auto text-sm font-normal text-gray-600 dark:text-gray-400`; `.sidebar h2` is `mt-4 mb-1 px-3 text-sm font-semibold text-gray-600 dark:text-gray-400`; `.sidebar .more` is `mt-2 border-t border-gray-200 pt-2 dark:border-gray-800`.
 - **new-list**: `.new-list` is `mt-2 flex flex-col gap-2 px-3`; `.new-list button` is `bg-gray-100 text-gray-900 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700`.
 - **main**: `.planner-main` is `mx-auto w-full max-w-3xl p-4 md:p-6`; `.page` is `mx-auto max-w-3xl p-4 md:p-6`; `.subtitle` is `mt-0 mb-3 text-sm text-gray-600 dark:text-gray-400`; `.empty` is `text-gray-600 dark:text-gray-400`.
-- **add-box**: `.add-task` is `mb-4 flex items-end gap-2`; `.add-task .field` is `flex flex-col`; `.add-task .grow` is `min-w-0 flex-1`; `.add-task label` is `text-xs`; `.add-task select` is `w-auto`.
-- **task-list**: `.tasks` is `m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900`; `.tasks:empty` is `hidden`.
-- **task-row**: (the round tick is `size-6`, see **tap-size**) `.task` is `grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 border-t border-gray-200 px-3 py-1 first:border-t-0 dark:border-gray-800`. `.task > input[type="checkbox"]` is `col-start-1 row-span-2 row-start-1 size-6 cursor-pointer appearance-none rounded-full border-2 border-gray-500 checked:border-blue-700 checked:bg-blue-700 dark:border-gray-400 dark:checked:border-blue-500 dark:checked:bg-blue-500`. `.task .title` is `col-start-2 row-start-1 min-h-9 justify-start bg-transparent px-0 py-1 text-left font-normal text-gray-900 hover:bg-transparent hover:underline dark:bg-transparent dark:text-gray-100 dark:hover:bg-transparent`. `.task .meta` is `col-start-2 row-start-2 flex flex-wrap items-center gap-x-1 pb-1 text-xs text-gray-600 dark:text-gray-400`. `.task .star` is `col-start-3 row-span-2 row-start-1 min-w-11 bg-transparent p-0 text-xl font-normal text-amber-700 hover:bg-gray-100 dark:bg-transparent dark:text-amber-400 dark:hover:bg-gray-800`.
-- **reorder**: Planner's quiet reorder controls (#327 (Planner: reorder tasks by hand and keep the order)). `.reorder-toggle` is `ml-auto rounded-full border border-gray-300 bg-transparent px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100 aria-pressed:border-blue-700 aria-pressed:bg-blue-700 aria-pressed:text-white dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-800`. `.task .reorder` is `col-start-3 row-span-2 row-start-1 flex flex-col`. `.task .reorder .move` and `.task .reorder .move-gap` are `flex h-[22px] min-h-0 w-11 items-center justify-center rounded bg-transparent p-0 text-gray-400 hover:bg-gray-100 hover:text-gray-800 focus-visible:text-gray-800 dark:bg-transparent dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-100`. `.task.moved` is `bg-blue-50 dark:bg-blue-950` (no transition, so the tint shows at once). The general `button` rule's `min-h-11` must not apply to `.move`: hence `min-h-0`, so the pair is 44 pixels in all. `.task button:disabled` and `.task input:disabled` are `cursor-default opacity-60 hover:no-underline`.
-- **task-states**: `.task.done .title` is `text-gray-600 line-through dark:text-gray-400`; `.task.selected` is `bg-blue-50 dark:bg-blue-950`; `.repeat` is `inline-flex items-center gap-1`; `.repeat .icon` is `size-3.5`; `.due.overdue` is `font-semibold text-red-700 dark:text-red-400`.
-- **completed**: `.completed` is `mt-4`; `.completed > summary` is `flex min-h-11 items-center font-semibold text-gray-700 dark:text-gray-300`; `.completed .tasks` is `mt-2`.
-- **detail**: `.detail` is `fixed top-14 right-0 bottom-0 z-20 w-full max-w-md overflow-y-auto border-l border-gray-200 bg-white p-4 shadow-xl md:p-6 dark:border-gray-800 dark:bg-gray-900` and, from `lg:`, `lg:sticky lg:top-14 lg:z-auto lg:h-[calc(100vh-3.5rem)] lg:max-w-none lg:self-start lg:shadow-none`. `.detail-buttons` is `flex flex-wrap gap-2`; `.detail-form` is `mt-4 flex flex-col gap-3`. `.detail-head` is `flex items-center justify-between gap-2` and `.detail-head h2` is `m-0`, so the heading lines up with the page's `h1`; `.detail-buttons p` is `m-0 w-full`.
 - **fixes**: `.key-form` is `flex flex-col items-start gap-2`; `.page > footer` is `mt-6`; `main:focus` is `outline-none` (the page is focused only by code, after a notice is dismissed). The drawer's transition is `transition-[translate,visibility]`, so it slides out as well as in.
 - **edition-banner**: `.edition-banner` is `m-0 bg-amber-100 px-3 py-1 text-center text-sm font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100` (the test version's line at the top of every page).
 - **app-version**: `.app-version` is `m-0 px-3 py-4 text-center text-xs text-gray-500 dark:text-gray-400` (the version line at the foot of every page).
@@ -54,13 +47,13 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports than the th
 
 - **tap-size**: every checkbox is at least 24 by 24 pixels: the base `input[type="checkbox"]` is `size-6 shrink-0 accent-blue-700`, and the task row's round tick is `size-6` too.
 - **summary-arrow**: every `<summary>` shows an arrow: base `summary` is `cursor-pointer list-none before:mr-2 before:inline-block before:content-['▸']`, and `details[open] > summary` is `before:content-['▾']`.
-- **check-rows**: steps and to-dos sit on one row each: `.steps ul` is `m-0 list-none p-0`; `.todo-items` is `m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900` (a panel, like the bookings); `.steps li` is `flex min-h-11 items-center gap-3`; `.todo-items li` is `flex min-h-11 items-center gap-3 border-t border-gray-200 px-3 first:border-t-0 dark:border-gray-800`; `.todo-items li button` (the to-do's Delete) is the same quiet button as `.steps li button`; their `label` is `m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100`; `.steps li button` is `min-w-11 bg-transparent px-2 text-gray-600 hover:bg-gray-100 dark:bg-transparent dark:text-gray-400 dark:hover:bg-gray-800`; `.todo-items label.done` is `text-gray-600 line-through dark:text-gray-400`.
 
 ## Shape
 ```css
 @import "tailwindcss";
 @import "./styles-trip-menu.css";
 @import "./styles-exercise.css";
+@import "./styles-planner.css";
 
 @layer base {
   html {
@@ -153,22 +146,7 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports than the th
     @apply visible translate-x-0;
   }
   .planner-body {
-    @apply md:grid md:grid-cols-[16rem_minmax(0,1fr)];
-  }
-  .planner-body:has(> .detail) {
-    @apply lg:grid-cols-[16rem_minmax(0,1fr)_22rem];
-  }
-  .detail {
-    @apply fixed top-14 right-0 bottom-0 z-20 w-full max-w-md overflow-y-auto border-l border-gray-200 bg-white p-4 shadow-xl md:p-6 lg:sticky lg:top-14 lg:z-auto lg:h-[calc(100vh-3.5rem)] lg:max-w-none lg:self-start lg:shadow-none dark:border-gray-800 dark:bg-gray-900;
-  }
-  .detail-head {
-    @apply flex items-center justify-between gap-2;
-  }
-  .detail-head h2 {
-    @apply m-0;
-  }
-  .detail-buttons p {
-    @apply m-0 w-full;
+    @apply relative md:grid md:grid-cols-[var(--list-width,16rem)_minmax(0,1fr)];
   }
   .key-form {
     @apply flex flex-col items-start gap-2;
@@ -183,33 +161,6 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports than the th
   /* (in @layer base:) input[type="checkbox"] { @apply size-6 shrink-0 accent-blue-700; }
      summary { @apply cursor-pointer list-none before:mr-2 before:inline-block before:content-['▸']; }
      details[open] > summary { @apply before:content-['▾']; } */
-  .steps ul {
-    @apply m-0 list-none p-0;
-  }
-  .steps li {
-    @apply flex min-h-11 items-center gap-3;
-  }
-  .steps li label {
-    @apply m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100;
-  }
-  .steps li button {
-    @apply min-w-11 bg-transparent px-2 text-gray-600 hover:bg-gray-100 dark:bg-transparent dark:text-gray-400 dark:hover:bg-gray-800;
-  }
-  .todo-items {
-    @apply m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
-  }
-  .todo-items li {
-    @apply flex min-h-11 items-center gap-3 border-t border-gray-200 px-3 first:border-t-0 dark:border-gray-800;
-  }
-  .todo-items li button {
-    @apply min-w-11 bg-transparent px-2 text-gray-600 hover:bg-gray-100 dark:bg-transparent dark:text-gray-400 dark:hover:bg-gray-800;
-  }
-  .todo-items label {
-    @apply m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100;
-  }
-  .todo-items label.done {
-    @apply text-gray-600 line-through dark:text-gray-400;
-  }
   .edition-banner {
     @apply m-0 bg-amber-100 px-3 py-1 text-center text-sm font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100;
   }

@@ -13,7 +13,8 @@ describe('styles.css', () => {
   })
   it('split', () => {
     const lines = source.split('\n')
-    expect(lines.slice(1, 3).map((l) => l.trim())).toEqual(['@import "./styles-trip-menu.css";', '@import "./styles-exercise.css";'])
+    expect(lines.slice(1, 4).map((l) => l.trim())).toEqual(['@import "./styles-trip-menu.css";', '@import "./styles-exercise.css";', '@import "./styles-planner.css";'])
+    expect(source).not.toContain('.detail {')
     expect(source).not.toContain('.trip-head')
     expect(source).not.toContain('.today-items')
   })
@@ -45,7 +46,6 @@ describe('styles.css', () => {
       return at < 0 ? '' : source.slice(at, source.indexOf('}', at))
     }
     for (const u of ['invisible', 'fixed', '-translate-x-full', 'md:visible', 'md:sticky', 'md:translate-x-0', 'md:w-auto']) expect(apply('.sidebar'), u).toContain(u)
-    for (const u of ['fixed', 'max-w-md', 'lg:sticky', 'lg:max-w-none', 'lg:shadow-none']) expect(apply('.detail'), u).toContain(u)
   })
   it('stacking and the bar name', async () => {
     const css = await built()
