@@ -1,6 +1,7 @@
 import { Fragment } from 'react'
 import type { JSX } from 'react'
 import type { DateString, Task } from './types.ts'
+import type { DragRowProps } from './useDragOrder.ts'
 import { formatDue, isOverdue } from './dates.ts'
 import { taskTokens } from './estimates.ts'
 import { Icon } from '../shared/Icon.tsx'
@@ -20,16 +21,21 @@ export interface TaskRowProps {
   /** Moves the task one place; null or left out leaves an empty slot. */
   onMoveUp?: (() => void) | null
   onMoveDown?: (() => void) | null
+  /** While reordering, the drag handlers, spread onto the row's <li>. */
+  dragProps?: DragRowProps
+  /** True while a dragged task is over this row. */
+  dropTarget?: boolean
 }
 
 export function TaskRow(props: TaskRowProps): JSX.Element {
-  const { task, listName, today, selected, onToggle, onImportant, onOpen, reordering, moved, onMoveUp, onMoveDown } = props
+  const { task, listName, today, selected, onToggle, onImportant, onOpen, reordering, moved, onMoveUp, onMoveDown, dragProps, dropTarget } = props
   
   const className = [
     'task',
     task.done ? 'done' : '',
     selected ? 'selected' : '',
     moved ? 'moved' : '',
+    dropTarget ? 'drop-target' : '',
   ].filter(Boolean).join(' ')
   
   const overdue = isOverdue(task.due, today)
@@ -75,7 +81,7 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
   }
   
   return (
-    <li className={className}>
+    <li className={className} {...dragProps}>
       {reordering ? (
         <>
           <input
