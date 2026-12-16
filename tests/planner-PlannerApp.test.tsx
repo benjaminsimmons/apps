@@ -356,7 +356,7 @@ describe('PlannerApp', () => {
   it('detail-width', async () => {
     localStorage.clear()
     const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk' })])))
-    const { container } = render(<PlannerApp {...props('#/planner/list/shop/a', { store })} />)
+    const { container } = render(<PlannerApp {...props('#/planner/list/shop?task=a', { store })} />)
     await loaded()
     const grip = screen.getByRole('separator', { name: 'Resize the details panel' })
     expect(grip.nextElementSibling?.tagName).toBe('ASIDE')
