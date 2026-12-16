@@ -24,7 +24,7 @@ const GUIDE = [
     heading: "Important and Planned",
     paragraphs: [
       "Tap the star (☆) at the right of a task to mark it important. Tasks you star appear under \"Important\" in the menu. To put them in your own order there, tap \"Reorder\" and drag them; their order in their own lists does not change.",
-      "\"Planned\" shows every task that has a due date, soonest first."
+      "\"Planned\" shows every task still to do that has a due date, soonest first."
     ]
   },
   {
@@ -40,7 +40,7 @@ const GUIDE = [
     paragraphs: [
       "Tap a task's name to open its details. There you can change its name, move it to another list, and add a due date or notes. Your changes are saved when you press \"Save changes\" or \"Close\". To delete a task, open it, press \"Delete task\", then \"Yes, delete this task\".",
       "Steps break a task into smaller parts. Type a step in the \"Add a step\" box and press \"Add step\". Steps are saved straight away; they do not need \"Save changes\".",
-      "With your own Gemini key in Settings, press \"Suggest steps with Gemini\" in a task's details to have steps written for you. If the task already has steps, Gemini adds new ones rather than repeating them. Google is sent the task's name, its list, notes, \"Done when\", due date, priority, Focus plan, size and steps. Tick \"Use the whole list\" first to send the names and steps of the other tasks still to do in that list too, so the steps fit with them. Delete any step you do not want. To change the order of the steps, drag one onto another, or use its up and down arrows."
+      "With your own Gemini key in Settings, press \"Suggest steps with Gemini\" in a task's details to have steps written for you. If the task already has steps, Gemini adds new ones rather than repeating them. Google is sent the task's name, its list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. Tick \"Use the whole list\" first to send the names and steps of the other tasks still to do in that list too, so the steps fit with them. Delete any step you do not want. To change the order of the steps, drag one onto another, or use its up and down arrows."
     ]
   },
   {
@@ -78,7 +78,7 @@ const GUIDE = [
       "For bigger plans, open Settings and tick \"Show areas, priorities and Focus plans\".",
       "Areas group your lists, such as Home and Work: make them in Settings, and choose each list's area there too. In a task's details you can set a priority (High, Medium or Low) and a size: H for more than four hours, M for one to four hours, L for under an hour.",
       "A Focus plan is a goal with an end date, and the tasks for it. Start one from \"Focus plans\" in the menu, then add a task to it by choosing the plan under \"Focus plan\" in the task's details. The Focus plans page shows every plan you have not finished, each with what is done and the work left. A plan that has started shows at the top of the menu with its days left; if several have started, choose which one to show there.",
-      "If you use Claude for work, a task's details also have \"Tokens (estimate)\" and \"Tokens (actual)\", for how much of Claude's work the task should take and did take. Type them as 200k or 1.5M. Each list then ends with \"Open work\", the sizes and tokens of the tasks still to do, and each Focus plan with \"Work left\"."
+      "If you use Claude for work, a task's details also have \"Tokens (estimate)\" and \"Tokens (actual)\", for how much of Claude's work the task should take and did take. Type them as 200k or 1.5M. Each task page then shows \"Open work\" just under the \"Add a task\" box: the sizes and tokens of the tasks still to do. Each Focus plan shows \"Work left\"."
     ]
   },
   {
