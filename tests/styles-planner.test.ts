@@ -11,6 +11,10 @@ describe('styles-planner.css', () => {
     expect(lines[lines.length - 1]).toBe('}')
     expect(source).not.toMatch(/@import|@layer base|@config|@plugin/)
   })
+  it('one-selector', () => {
+    expect(source, 'selectors joined with a comma').not.toMatch(/,\s*\n\s*[.\w][^{}\n]*\{/)
+    expect(source, 'selectors joined with a comma').not.toMatch(/^\s*[^@\s][^{}\n]*,[^{}\n]*\{/m)
+  })
   it('utilities-only', async () => {
     await expect(built()).resolves.toContain('.task')
     expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(/)
