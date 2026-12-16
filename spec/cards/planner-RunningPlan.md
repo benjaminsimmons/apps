@@ -37,7 +37,14 @@ import { runningPlans, daysLeft, planProgress } from './focus.ts'
 import type { DateString, PlannerData } from './types.ts'
 import { Icon } from '../shared/Icon.tsx'
 ```
-Call `useState` before any early `return null`, so the hooks run in the same order every time.
+The start of the component, exactly so (the hook comes before the early return, and the shown plan follows the picked state):
+```tsx
+const [picked, setPicked] = useState(() => localStorage.getItem('planner-running-plan') ?? '')
+const running = props.data.settings.extras ? runningPlans(props.data, props.today) : []
+if (running.length === 0) return null
+const plan = running.find((p) => p.id === picked) ?? running[0]
+```
+The picker's change handler is `(e) => { setPicked(e.target.value); localStorage.setItem('planner-running-plan', e.target.value) }`.
 
 ## Out of scope
 The rest of the side panel (`Sidebar.tsx`); starting and finishing plans (`FocusView.tsx`).
