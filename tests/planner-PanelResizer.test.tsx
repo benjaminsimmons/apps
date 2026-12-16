@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, renderHook, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { PanelResizer, clampTo, useStoredWidth } from '../src/planner/PanelResizer.tsx'
 
@@ -35,7 +35,7 @@ describe('PanelResizer', () => {
     fireEvent.keyDown(right.el, { key: 'Home' })
     fireEvent.keyDown(right.el, { key: 'a' })
     expect(right.onChange.mock.calls).toEqual([[316], [256]])
-    right.el.remove()
+    cleanup()
     const left = handle('left')
     fireEvent.keyDown(left.el, { key: 'ArrowLeft' })
     fireEvent.keyDown(left.el, { key: 'ArrowRight' })

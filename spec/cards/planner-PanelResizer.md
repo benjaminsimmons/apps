@@ -47,6 +47,27 @@ export function PanelResizer(props: PanelResizerProps): JSX.Element
 
 ## Shape
 Imports from React: `import { useState, type JSX, type KeyboardEvent, type PointerEvent } from 'react'`.
+The key and drag handlers, exactly so (a left-edge handle widens the panel when moved left):
+```tsx
+const sign = props.edge === 'left' ? -1 : 1
+const key = (event: KeyboardEvent<HTMLDivElement>) => {
+  let next: number | null = null
+  if (event.key === 'ArrowRight') next = clampTo(props.width + 16 * sign, props.limits)
+  if (event.key === 'ArrowLeft') next = clampTo(props.width - 16 * sign, props.limits)
+  if (event.key === 'Home') next = props.limits.dflt
+  if (next === null) return
+  event.preventDefault()
+  props.onChange(next)
+}
+const down = (event: PointerEvent<HTMLDivElement>) => {
+  const startX = event.clientX
+  const startWidth = props.width
+  const move = (e: globalThis.PointerEvent) => props.onChange(clampTo(startWidth + sign * (e.clientX - startX), props.limits))
+  const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
+  window.addEventListener('pointermove', move)
+  window.addEventListener('pointerup', up)
+}
+```
 
 ## Out of scope
 Where the handle sits (the stylesheet), which panels have one (`ListResizer.tsx`, `PlannerApp.tsx`).
