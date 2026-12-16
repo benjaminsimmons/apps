@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Planner data",
-  "description": "Planner: to-do lists, My Day, reminders and repeating tasks. The same shape is the app's Export file, its backup and restore file, and the file it keeps in Google Drive (<your Google address>-planner.json). On import the app ignores fields it does not know and fills in missing optional ones, but files written to this schema are read exactly as written. Times are UTC ISO 8601; days are YYYY-MM-DD. The app at https://benjaminsimmons.github.io/apps/.",
+  "description": "Planner: to-do lists, My Day, reminders and repeating tasks. The same shape is the app's Export file, its backup and restore file, and the file it keeps in Google Drive (<your Google address>-planner.json). Lists, tasks, areas and plans may carry fields of your own: the app keeps them as they are when it saves. On import the app fills in missing optional fields, and files written to this schema are read exactly as written. Times are UTC ISO 8601; days are YYYY-MM-DD. The app at https://benjaminsimmons.github.io/apps/.",
   "type": "object",
   "properties": {
     "version": {
@@ -93,8 +93,7 @@
         "updatedAt",
         "name",
         "areaId"
-      ],
-      "additionalProperties": false
+      ]
     },
     "Step": {
       "type": "object",
@@ -287,8 +286,7 @@
         "focusId",
         "createdAt",
         "completedAt"
-      ],
-      "additionalProperties": false
+      ]
     },
     "Area": {
       "type": "object",
@@ -315,7 +313,6 @@
         "updatedAt",
         "name"
       ],
-      "additionalProperties": false,
       "description": "A group of lists, such as Home or Work."
     },
     "FocusPlan": {
@@ -370,7 +367,6 @@
         "end",
         "finished"
       ],
-      "additionalProperties": false,
       "description": "A short plan: a goal, the dates it runs, and the tasks picked for it (tasks point to it with focusId)."
     },
     "Settings": {
