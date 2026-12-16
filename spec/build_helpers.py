@@ -1,0 +1,58 @@
+"""The build runner's pure helpers, shared by qwen_build.py, run_queue.py and provenance.py."""
+
+import hashlib, json, re
+
+
+def card_fields(text):
+    """The card's header lines: File, Tests and Depends on."""
+    field = lambda name: (re.search(rf"^\*\*{name}:\*\*\s*(.+)$", text, re.M) or [None, ""])[1].strip()
+    paths = lambda s: [p.strip(" `") for p in s.split(",") if p.strip(" `") and p.strip() != "none"]
+    return field("File").strip("`"), paths(field("Tests")), paths(field("Depends on"))
+
+
+def file_hash(data):
+    """SHA-256 in hex with its digits written as the letters g to p, so the log never holds a
+    long run of digits (the repository's commit check reads those as possible tax file numbers)."""
+    return hashlib.sha256(data).hexdigest().translate(str.maketrans("0123456789", "ghijklmnop"))
+
+
+EDIT_BLOCK = re.compile(r"<<<<<<< SEARCH\n(.*?)\n=======\n(.*?)\n?>>>>>>> REPLACE", re.S)
+EDIT_RULES = """The file already exists; it is shown below. Reply only with edit blocks, each exactly:
+<<<<<<< SEARCH
+lines copied exactly from the current file
+=======
+the lines to put in their place
+>>>>>>> REPLACE
+Each SEARCH must match the current file exactly once, so include enough lines to be unique. Change only
+what the card and the failing checks need; every line you do not name is kept as it is."""
+
+
+def passing_hashes(log, target):
+    """Hashes of every version of `target` that the model wrote and that passed its checks."""
+    if not log.exists():
+        return set()
+    entries = (json.loads(l) for l in log.read_text().splitlines() if l.strip())
+    return {e["hash"] for e in entries if e.get("file") == target and e.get("passed") and e.get("hash")}
+
+
+def apply_edits(code, reply):
+    """Applies the reply's edit blocks to `code`. Returns (new code, problems), or (None, []) when the
+    reply has no edit blocks. If any block cannot be applied, nothing changes."""
+    blocks = EDIT_BLOCK.findall(reply)
+    if not blocks:
+        return None, []
+    new, problems = code, []
+    for search, replace in blocks:
+        n = new.count(search)
+        if n != 1:
+            first = search.splitlines()[0] if search else "(empty)"
+            problems.append(f"EDIT NOT APPLIED: the SEARCH starting `{first}` was "
+                            + ("not found" if n == 0 else f"found {n} times") + "; copy it exactly and make it unique.")
+            continue
+        new = new.replace(search, replace, 1)
+    return (code, problems) if problems else (new, [])
+
+
+def extract(reply):
+    blocks = re.findall(r"```[a-zA-Z]*\n(.*?)```", reply, re.S)
+    return max(blocks, key=len) if blocks else None

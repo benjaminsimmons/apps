@@ -15,6 +15,8 @@ The design is in the owner's notes (`Computing/_notes/personal-app-platform.md`)
 - **Small, decoupled files, no copies.** One job per file, under about 150 lines, pure logic apart from
   screens, and code needed twice moved into one file and imported. Read the `apps-architecture` skill
   (`.claude/skills/apps-architecture/SKILL.md`) before writing or changing a card.
+- **Plan each feature's guide and help wording with its cards**, in the same brief and queue (the `apps-release`
+  skill, "Plan the guides with the features").
 
 ## Rules for every app
 
