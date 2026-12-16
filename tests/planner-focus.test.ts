@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { MAX_GOAL, addArea, addPlan, currentPlan, deleteArea, finishPlan, openPlans, planProgress, setExtras } from '../src/planner/focus.ts'
 import { T1, sampleData, sampleTask } from './planner-fixtures.ts'
+import type { FocusPlan } from '../src/planner/types.ts'
 
 const iso = T1.toISOString()
 const withPlan = () => {
@@ -62,7 +63,7 @@ describe('planner focus', () => {
     d = addPlan(d, 'D', '', '2027-02-01', '2027-03-09', 'd', T1)
     d = finishPlan(d, 'd', T1)
     d = { ...d, plans: [...d.plans, { id: 'e', name: 'E', goal: '', start: '2027-01-01', end: '2027-01-02', finished: false, deleted: true, updatedAt: iso }] }
-    expect(openPlans(d).map((p) => p.id)).toEqual(['b', 'c', 'a'])
+    expect(openPlans(d).map((p: FocusPlan) => p.id)).toEqual(['b', 'c', 'a'])
     expect(openPlans(sampleData())).toEqual([])
   })
   it('progress', () => {
