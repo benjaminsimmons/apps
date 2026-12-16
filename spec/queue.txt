@@ -310,3 +310,12 @@ planner-actions.md
 planner-PlannerApp.md
 styles-planner.md
 planner-GuideView.md
+planner-types.md
+planner-views.md
+planner-order.md
+planner-taskOrder.md
+planner-actions.md
+planner-TaskView.md
+planner-PlannerApp.md
+planner-ForAiView.md
+planner-GuideView.md
