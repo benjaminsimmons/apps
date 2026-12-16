@@ -1,7 +1,7 @@
 # planner types.ts
 
 **File:** `src/planner/types.ts`
-**Tests:** none
+**Tests:** `tests/planner-types.test.ts`
 **Depends on:** `src/shared/records.ts`, `src/shared/dates.ts`
 
 ## Purpose
