@@ -330,3 +330,11 @@ planner-GuideView.md
 planner-HowItWorksView.md
 planner-ForAiView.md
 planner-SummaryView.md
+shared-sharing.md
+planner-persist.md
+planner-ClaudeCopy.md
+planner-SettingsView.md
+planner-PlannerApp.md
+planner-GuideView.md
+planner-HowItWorksView.md
+planner-ForAiView.md
