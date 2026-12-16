@@ -74,6 +74,9 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports than the th
 }
 
 @layer components {
+  .planner-main {
+    @apply mx-auto w-full max-w-3xl p-4 md:p-6;
+  }
   .icon {
     @apply size-5 shrink-0;
   }
