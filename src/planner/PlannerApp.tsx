@@ -19,6 +19,7 @@ import { StepsEditor } from './StepsEditor.tsx'
 import { FocusView } from './FocusView.tsx'
 import { TransferView } from './TransferView.tsx'
 import { SettingsView } from './SettingsView.tsx'
+import { ClaudeCopy } from './ClaudeCopy.tsx'
 import { AreasEditor } from './AreasEditor.tsx'
 import { SummaryView } from './SummaryView.tsx'
 import { GuideView } from './GuideView.tsx'
@@ -104,7 +105,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   else if (view === 'summary') content = <SummaryView data={data} today={today} />
   else if (view === 'settings') content = <SettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
       onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} extras={data.settings.extras} onExtras={(on) => { actions.extras(on) }}
-      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey}>
+      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={<ClaudeCopy store={store} data={data} />}>
       <AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={(id) => { actions.deleteArea(id) }} onListArea={(l, a) => { actions.listArea(l, a) }} />
     </SettingsView>
   else if (view === 'search') content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', searchTasks(data, query), true,
