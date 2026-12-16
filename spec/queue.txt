@@ -326,3 +326,7 @@ planner-DetailPanel.md
 planner-PlannerApp.md
 styles-planner.md
 planner-GuideView.md
+planner-GuideView.md
+planner-HowItWorksView.md
+planner-ForAiView.md
+planner-SummaryView.md
