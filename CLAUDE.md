@@ -12,6 +12,8 @@ The design is in the owner's notes (`Computing/_notes/personal-app-platform.md`)
   `spec/run_queue.py` detached, which builds cards in order and commits each file that passes.
   Watch `spec/queue-status.txt` (its last line is `IDLE` when nothing is left).
 - **A failing card is fixed in the card or its tests**, never in the model's code.
+- **Plan each feature's guide and help wording with its cards**, in the same brief and queue (the `apps-release`
+  skill, "Plan the guides with the features").
 
 ## Rules for every app
 

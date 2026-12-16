@@ -35,6 +35,18 @@ update every guide in the app).
 3. **For a main release**, the review covers everything merged into `integration` since the last
    main release, not only the last branch.
 
+## Plan the guides with the features, not after them
+
+A goal brief or sprint plan for app features lists, under each feature, the in-app wording it changes:
+the app's guide (`*GuideView.md`), How it works (`*HowItWorksView.md`), the page for Claude
+(`planner-ForAiView.md`), Settings help, the Privacy page, and the published file format
+(`public/schemas/*.schema.json`) when the saved data gains a field. Those card and test changes are
+written with the feature's own cards and queued with them, so the release's guides review above is a
+check that finds little, not a second round of work.
+Why: on 2026-12-16 the guides review found 16 out-of-date sentences across five cards, and a file format
+that rejected the new fields, only after all eight features were built (#355 (Apps goal briefs: plan the
+guide and help page changes with each feature)).
+
 ## The change log and version numbers
 
 The entries live in `changelog.json` at the top of the repository and show on the What changed page
