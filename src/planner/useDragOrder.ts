@@ -20,7 +20,7 @@ export interface DragOrder {
 }
 
 /** `order` is the ids as shown; `onOrder` gets the new order after a drop that changes it. */
-export function useDragOrder(order: string[], onOrder: (ids: string[]) => void): DragOrder {
+export function useDragOrder(order: string[], onOrder: (ids: string[]) => void, kind?: string): DragOrder {
   const [dragging, setDragging] = useState<string | null>(null)
   const [over, setOver] = useState<string | null>(null)
 
@@ -31,6 +31,9 @@ export function useDragOrder(order: string[], onOrder: (ids: string[]) => void):
       if (e.dataTransfer) {
         e.dataTransfer.effectAllowed = 'move'
         e.dataTransfer.setData('text/plain', id)
+        if (kind) {
+          e.dataTransfer.setData(`application/x-planner-${kind}`, id)
+        }
       }
     },
     onDragOver(e: DragEvent) {
