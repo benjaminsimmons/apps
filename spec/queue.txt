@@ -304,3 +304,9 @@ planner-TaskView.md
 planner-Sidebar.md
 planner-PlannerApp.md
 planner-GuideView.md
+planner-steps.md
+planner-StepsEditor.md
+planner-actions.md
+planner-PlannerApp.md
+styles-planner.md
+planner-GuideView.md
