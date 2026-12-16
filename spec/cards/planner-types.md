@@ -71,6 +71,8 @@ export interface FocusPlan extends Rec {
   start: DateString
   end: DateString
   finished: boolean
+  /** The list this plan is the sprint for, when Claude's planner command set one. Optional. */
+  listId?: string | null
 }
 
 export interface Settings {

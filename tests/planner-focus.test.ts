@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_GOAL, addArea, addPlan, currentPlan, deleteArea, finishPlan, planProgress, setExtras } from '../src/planner/focus.ts'
+import { MAX_GOAL, addArea, addPlan, currentPlan, deleteArea, finishPlan, openPlans, planProgress, setExtras } from '../src/planner/focus.ts'
 import { T1, sampleData, sampleTask } from './planner-fixtures.ts'
 
 const iso = T1.toISOString()
@@ -54,6 +54,16 @@ describe('planner focus', () => {
     expect(currentPlan(d, '2027-03-05')?.id).toBe('p1')
     expect(currentPlan(finishPlan(d, 'p1', T1), '2027-03-05')?.id).toBe('p2')
     expect(currentPlan(sampleData(), '2027-03-05')).toBeNull()
+  })
+  it('open-plans', () => {
+    let d = addPlan(sampleData(), 'A', '', '2027-03-05', '2027-03-09', 'a', T1)
+    d = addPlan(d, 'B', '', '2027-03-01', '2027-03-09', 'b', T1)
+    d = addPlan(d, 'C', '', '2027-03-01', '2027-03-09', 'c', T1)
+    d = addPlan(d, 'D', '', '2027-02-01', '2027-03-09', 'd', T1)
+    d = finishPlan(d, 'd', T1)
+    d = { ...d, plans: [...d.plans, { id: 'e', name: 'E', goal: '', start: '2027-01-01', end: '2027-01-02', finished: false, deleted: true, updatedAt: iso }] }
+    expect(openPlans(d).map((p) => p.id)).toEqual(['b', 'c', 'a'])
+    expect(openPlans(sampleData())).toEqual([])
   })
   it('progress', () => {
     expect(planProgress(withPlan(), 'p1')).toEqual({ done: 1, total: 2 })

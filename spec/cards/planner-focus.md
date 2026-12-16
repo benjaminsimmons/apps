@@ -21,6 +21,7 @@ export function deleteArea(data: PlannerData, areaId: string, now: Date): Planne
 export function addPlan(data: PlannerData, name: string, goal: string, start: DateString, end: DateString, id: string, now: Date): PlannerData
 export function finishPlan(data: PlannerData, planId: string, now: Date): PlannerData
 export function currentPlan(data: PlannerData, today: DateString): FocusPlan | null
+export function openPlans(data: PlannerData): FocusPlan[]
 export function planProgress(data: PlannerData, planId: string): { done: number; total: number }
 ```
 
@@ -31,6 +32,7 @@ export function planProgress(data: PlannerData, planId: string): { done: number;
 - **add-plan**: checks the name with `checkName(name, 'Focus plan', names of live plans)`. The goal is trimmed; longer than `MAX_GOAL` throws `PlannerError('Goals can be at most 300 characters.')`. `start` and `end` must both pass `isValidDate`, or it throws `PlannerError('Choose real start and end dates.')`; `end` before `start` throws `PlannerError('The end date must be on or after the start date.')`. It appends `{ id, name, goal, start, end, finished: false, updatedAt }` to `plans`. Checks run in that order.
 - **finish-plan**: sets the plan's `finished: true` with `updatedAt`, and sets `focusId: null` (with `updatedAt`) on its live tasks that are not done, so they go back to being ordinary tasks. Done tasks keep their `focusId`, and so do tasks marked `deleted: true`: return those task objects unchanged. Example: in a plan with an open task, a done task and a deleted open task, only the open task's `focusId` becomes null. A missing plan id returns the same data object.
 - **current-plan**: the first live plan that is not finished and whose `start` is on or before `today`, or else the first live plan not finished, or null.
+- **open-plans**: `openPlans` returns every live plan that is not finished, sorted by `start` (earliest first); plans with the same `start` keep their order in the file. Example: plans starting `2027-03-05`, `2027-03-01`, `2027-03-01` (in that file order, ids a, b, c) return b, c, a. Finished or deleted plans are left out; none returns `[]`.
 - **progress**: counts the plan's live tasks: `total` is all of them, `done` the done ones.
 - **never-mutates**: no function changes its input.
 

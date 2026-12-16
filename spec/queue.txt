@@ -246,3 +246,7 @@ planner-GuideView.md
 planner-ForAiView.md
 planner-HowItWorksView.md
 styles.md
+planner-types.md
+planner-focus.md
+planner-FocusView.md
+planner-SummaryView.md
