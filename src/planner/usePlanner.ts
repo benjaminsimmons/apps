@@ -3,9 +3,9 @@ import type { TextStore } from '../shared/storage.ts'
 import type { SaveState } from '../shared/TopBar.tsx'
 import type { DateString, PlannerData } from './types.ts'
 import { emptyData, PlannerError } from './lists.ts'
+import { todayString } from './dates.ts'
 import { loadData, saveData } from './persist.ts'
-import { mergeData, exportJson } from './transfer.ts'
-import { todayString } from '../shared/dates.ts'
+import { exportJson, mergeData } from './transfer.ts'
 
 export type Change = (data: PlannerData, now: Date) => PlannerData
 
