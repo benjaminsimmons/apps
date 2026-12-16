@@ -29,6 +29,10 @@ export interface DetailPanelProps {
   children?: ReactNode
   /** True while the phone menu is open over the page, so Tab cannot reach the panel behind it. */
   inert?: boolean
+  /** True while the panel is opened large in the middle of the screen. */
+  expanded?: boolean
+  /** Flips expanded; the button shows only when this is given. */
+  onExpand?: () => void
 }
 
 export function DetailPanel(props: DetailPanelProps): JSX.Element
@@ -45,6 +49,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element
 - **children**: `children` (the steps) come after the form.
 - **saved-note**: after `Save changes` when `onSave` returns true, a `<p role="status">` at the end of the form reads `Changes saved.`; it goes again when any field changes.
 - **close-saves**: `Close` never loses edits. When any field differs from the task (compare `JSON.stringify(changes())` with `JSON.stringify(start)` as in the Shape), `Close` first calls `onSave(changes())` and calls `onClose` only when that returns true (when it returns false the panel stays open and the page shows why). With nothing changed it just calls `onClose`.
+- **expand**: when `onExpand` is given, the `detail-head` holds, before Close, `<button type="button" className="secondary expand" aria-pressed={props.expanded === true} onClick={props.onExpand}>` reading `Expand`, or `Shrink` while expanded; while `expanded` the `<aside>`'s className is `detail expanded` (#345 (Planner: a roomier Task details panel)).
 - **escape**: pressing Escape anywhere inside the `<aside>` does what `Close` does. Do this with React's `onKeyDown={onKeyDown}` prop on the `<aside>` itself, exactly as in the Shape; never with `useEffect`, `document.querySelector` or `addEventListener`.
 - **leave-saves**: leaving the panel any other way never loses edits either. When the panel goes away (another task is opened, another page is picked, a search is made), if any field differs from what was last saved and the title is not blank, it calls `onSave(changes())` once, as it goes. It does not do this after `Close` or `Escape` already saved or closed, after a delete, or when nothing changed. Built exactly as in the Shape: a `savedJson` ref, a `finished` ref and a `saveOnLeave` ref kept current by an effect with no dependency list, called from the cleanup of an effect with `[]`.
 - **delete-confirm**: `Delete task` does not delete at once. It is replaced by a `<p>` reading `Delete this task? This cannot be undone.`, a `type="button"` button `Yes, delete this task` with `className="danger"` that calls `onDelete`, and a `type="button"` button `Keep it` with `className="secondary"` that brings `Delete task` back.
@@ -79,9 +84,11 @@ const close = () => {
 // On submit, when onSave(changes()) returns true: savedJson.current = JSON.stringify(changes()) and setSaved(true).
 // `Yes, delete this task`: onClick={() => { finished.current = true; props.onDelete() }}
 const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close() }
-// <aside className="detail" aria-labelledby="detail-title" inert={props.inert === true} onKeyDown={onKeyDown}>
+// <aside className={props.expanded ? 'detail expanded' : 'detail'} aria-labelledby="detail-title" inert={props.inert === true} onKeyDown={onKeyDown}>
 <div className="detail-head">
   <h2 id="detail-title">Task details</h2>
+  {props.onExpand && <button type="button" className="secondary expand" aria-pressed={props.expanded === true}
+    onClick={props.onExpand}>{props.expanded ? 'Shrink' : 'Expand'}</button>}
   <button type="button" className="secondary" onClick={close}>Close</button>
 </div>
 <div className="detail-buttons">

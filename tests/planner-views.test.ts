@@ -3,6 +3,7 @@ import {
   importantTasks, listTasks, liveLists, myDayTasks, openCount, overdueTasks, plannedTasks, searchTasks, splitDone,
 } from '../src/planner/views.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
+import type { Task } from '../src/planner/types.ts'
 
 const ids = (ts: { id: string }[]) => ts.map((t) => t.id)
 const data = () => {

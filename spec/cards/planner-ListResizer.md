@@ -2,7 +2,7 @@
 
 **File:** `src/planner/ListResizer.tsx`
 **Tests:** `tests/planner-ListResizer.test.tsx`
-**Depends on:** none
+**Depends on:** `src/planner/PanelResizer.tsx`
 
 ## Purpose
 The handle on the right edge of the list panel, which makes the panel wider or narrower so long list names show
@@ -37,17 +37,19 @@ export function ListResizer(props: ListResizerProps): JSX.Element
 - **drag**: on `pointerdown` it remembers the pointer's `clientX` and the `width`, and adds `pointermove` and `pointerup` listeners to `window`; each `pointermove` calls `onChange(clampWidth(start width + event.clientX - start clientX))`, and `pointerup` removes both listeners. Example: width 256, pointer down at 300 and moved to 350 calls `onChange(306)`.
 
 ## Shape
+This file is a thin wrapper over `PanelResizer.tsx`, never a copy of its code (#345 (Planner: a roomier Task details panel)):
 ```tsx
-const down = (event: PointerEvent<HTMLDivElement>) => {
-  const startX = event.clientX
-  const startWidth = props.width
-  const move = (e: globalThis.PointerEvent) => props.onChange(clampWidth(startWidth + e.clientX - startX))
-  const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
-  window.addEventListener('pointermove', move)
-  window.addEventListener('pointerup', up)
+import type { JSX } from 'react'
+import { PanelResizer, clampTo, useStoredWidth, type WidthLimits } from './PanelResizer.tsx'
+
+const LIMITS: WidthLimits = { min: MIN_LIST_WIDTH, max: MAX_LIST_WIDTH, dflt: DEFAULT_LIST_WIDTH }
+export function clampWidth(width: number): number { return clampTo(width, LIMITS) }
+export function useListWidth(): [number, (width: number) => void] { return useStoredWidth(LIST_WIDTH_KEY, LIMITS) }
+export function ListResizer(props: ListResizerProps): JSX.Element {
+  return <PanelResizer width={props.width} onChange={props.onChange} limits={LIMITS} className="list-resizer" label="Resize the list panel" edge="right" />
 }
 ```
-Imports from React: `import { useState, type JSX, type KeyboardEvent, type PointerEvent } from 'react'`.
+The constants and `ListResizerProps` are declared above these, as in the Interface.
 
 ## Out of scope
 Showing or hiding the panel, the stylesheet (which places the handle and hides it on a phone).

@@ -36,7 +36,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 
 ## Rules
 - **layout**: a `<div>` whose className is `planner`, plus ` menu-open` while the menu is open. It holds the `TopBar`, then `<div className="planner-body">` holding the `Sidebar`, then `<ListResizer width={listWidth} onChange={setListWidth} />` (from `ListResizer.tsx`, with `const [listWidth, setListWidth] = useListWidth()`; #340 (Planner: a resizable list panel, so full list names show)), then (only while the menu is open) `<div className="backdrop" aria-hidden="true">`, then `<main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>`, then the details panel when a task is open.
-- **list-width**: the outer `planner` div has `style={{ '--list-width': listWidth + 'px' } as CSSProperties}`, so the stylesheet can size the list panel from it.
+- **detail-width**: while a task is open, a `<PanelResizer className="detail-resizer" label="Resize the details panel" edge="left" limits={DETAIL_LIMITS} width={detailWidth} onChange={setDetailWidth} />` comes just before the `DetailPanel`, where `const DETAIL_LIMITS = { min: 288, max: 720, dflt: 352 }` and `const [detailWidth, setDetailWidth] = useStoredWidth('planner-detail-width', DETAIL_LIMITS)`; the outer div's style also sets `'--detail-width': detailWidth + 'px'`. The DetailPanel gets `expanded={expanded}` and `onExpand={() => setExpanded(!expanded)}`, with `const [expanded, setExpanded] = useState(false)` (#345 (Planner: a roomier Task details panel)).
+- **list-width**: the outer `planner` div has `style={{ '--list-width': listWidth + 'px', '--detail-width': detailWidth + 'px' } as CSSProperties}`, so the stylesheet can size the list panel from it.
 - **menu**: the menu's state is `const drawer = useDrawer(route, 'planner-menu')` from `../shared/drawer.ts`, which starts closed, closes on every page change and handles Escape. The top bar's button calls `drawer.toggle`, a menu link (`onPick`) calls `drawer.close`, a search calls `drawer.close()`, and the backdrop calls `drawer.dismiss`. While it is open, `main` has `inert={drawer.open}` and so has the task's `DetailPanel` (`inert={drawer.open}`), so Tab never reaches the page behind the menu. `main` also has `tabIndex={-1}`, so dismissing a notice can hand it the keyboard. No `menuOpen` state or Escape handler of its own.
 - **search**: the top bar's `query` is `route.params.q` (or `''`). The bar has no `key`, so it is not rebuilt by a search and the search box keeps the keyboard focus. Searching goes to `routeHash({ app: 'planner', view: 'search', params: { q: text.trim() } })`. The `search` page is a `TaskView` titled `Search`, with subtitle `Tasks matching "milk".` (the trimmed query in the quotes; `''` when the query is blank), the tasks `searchTasks(data, query)`, list names shown, empty text `No tasks match your search.` (or `Type in the search box to find a task.` when the query is blank), and no add box.
 - **add-repeat**: each add box passes its title and repeat to `actions.addTask`, so a task added with Repeat set to Weekly repeats weekly.
@@ -75,6 +76,7 @@ import { stepsPrompt, parseSteps } from './suggest.ts'
 import { TopBar } from './TopBar.tsx'
 import { Sidebar } from './Sidebar.tsx'
 import { ListResizer, useListWidth } from './ListResizer.tsx'
+import { PanelResizer, useStoredWidth } from './PanelResizer.tsx'
 import { TaskView } from './TaskView.tsx'
 import { ListTools } from './ListTools.tsx'
 import { DetailPanel } from './DetailPanel.tsx'

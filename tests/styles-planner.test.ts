@@ -27,7 +27,7 @@ describe('styles-planner.css', () => {
     expect(source).toMatch(/\.detail \{\n {4}@apply [^;]*md:p-6/)
   })
   it('detail-column', async () => {
-    expect(block(await built(), '.planner-body:has(> .detail)')).toMatch(/grid-template-columns: var\(--list-width, ?16rem\) minmax\(0, ?1fr\) 22rem/)
+    expect(block(await built(), '.planner-body:has(> .detail)')).toMatch(/grid-template-columns: var\(--list-width, ?16rem\) minmax\(0, ?1fr\) var\(--detail-width, ?22rem\)/)
   })
   it('reorder-height', async () => {
     const css = await built()
@@ -49,6 +49,11 @@ describe('styles-planner.css', () => {
     expect(block(css, '.topbar .refresh')).toMatch(/border-radius/)
     expect(block(css, '.topbar .refresh-note')).toMatch(/font-size/)
     expect(block(css, '.totals')).toMatch(/--color-gray-600/)
+  })
+  it('detail-size', async () => {
+    const css = await built()
+    expect(block(css, '.detail-resizer')).toMatch(/cursor: col-resize/)
+    expect(css).toContain('.detail.expanded')
   })
   it('task screen rules', async () => {
     const css = await built()
