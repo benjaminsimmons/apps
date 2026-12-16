@@ -184,19 +184,21 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
         {task === null && messages}
         {api.loaded ? content : <p role="status">Loading your tasks…</p>}
       </main>
-      {task !== null && (
+      {task !== null && (<>
+        <PanelResizer className="detail-resizer" label="Resize the details panel" edge="left" limits={DETAIL_LIMITS}
+          width={detailWidth} onChange={setDetailWidth} />
         <DetailPanel key={task.id} task={task} lists={lists} plans={data.plans} extras={data.settings.extras} today={today} inert={drawer.open}
           onSave={(c) => actions.save(task.id, c)} onMyDay={() => { actions.myDay(task.id) }}
           onDelete={() => { if (actions.remove(task.id)) close() }} onClose={close} onReminderFile={() => {
             const ics = reminderIcs(task, new Date())
             if (ics) downloadText(document, 'planner-reminder.ics', ics, 'text/calendar')
-          }}>
+          }} expanded={expanded} onExpand={() => { setExpanded(!expanded) }}>
           {messages}
           <StepsEditor task={task} onAdd={(t) => actions.addStep(task.id, t)} onToggle={(s) => { actions.toggleStep(task.id, s) }}
             onDelete={(s) => { actions.deleteStep(task.id, s) }} onMove={(s, d) => { actions.moveStep(task.id, s, d) }}
             onOrder={(ids) => { actions.orderSteps(task.id, ids) }} onSuggest={props.geminiKey === '' ? null : (wholeList) => suggest(task, wholeList)} suggesting={suggesting} />
         </DetailPanel>
-      )}
+      </>)}
       </div>
     </div>
   )

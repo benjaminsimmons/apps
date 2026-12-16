@@ -324,7 +324,9 @@ describe('PlannerApp', () => {
     await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').tasks.map((t) => t.rank)).toEqual([3, 1, 2]))
   })
   it('menu-list-drag', async () => {
-    const store = memStore(exportJson(sampleData()))
+    const old = sampleData()
+    old.lists = old.lists.map((l) => ({ ...l, updatedAt: '2020-01-01T00:00:00.000Z' }))
+    const store = memStore(exportJson(old))
     const { container } = render(<PlannerApp {...props('#/planner/my-day', { store })} />)
     await loaded()
     const rows = Array.from(container.querySelectorAll('nav.sidebar ul.lists > li')) as HTMLElement[]
