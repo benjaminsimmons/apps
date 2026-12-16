@@ -2,7 +2,7 @@ import type { JSX } from 'react'
 import type { DateString, PlannerData } from './types.ts'
 import { myDayTasks, overdueTasks, liveLists, listTasks } from './views.ts'
 import { formatDue } from './dates.ts'
-import { currentPlan, planProgress } from './focus.ts'
+import { openPlans, planProgress } from './focus.ts'
 
 export function SummaryView(props: { data: PlannerData; today: DateString }): JSX.Element {
   const { data, today } = props
@@ -10,9 +10,6 @@ export function SummaryView(props: { data: PlannerData; today: DateString }): JS
   const myDay = myDayTasks(data, today)
   const overdue = overdueTasks(data, today)
   const lists = liveLists(data)
-  
-  const plan = data.settings.extras ? currentPlan(data, today) : null
-  const planProgressData = plan ? planProgress(data, plan.id) : null
   
   return (
     <section aria-labelledby="view-title">
@@ -51,22 +48,26 @@ export function SummaryView(props: { data: PlannerData; today: DateString }): JS
       
       <h2>Lists</h2>
       <ul>
-        {lists.map(list => {
-          const tasks = listTasks(data, list.id)
-          return (
-            <li key={list.id}>
-              {list.name}: {tasks.filter(t => !t.done).length} to do
-            </li>
-          )
-        })}
+        {lists.map(list => (
+          <li key={list.id}>
+            {list.name}: {listTasks(data, list.id).filter(t => !t.done).length} to do
+          </li>
+        ))}
       </ul>
       
-      {plan && planProgressData && (
+      {data.settings.extras && openPlans(data).length > 0 && (
         <>
-          <h2>Focus plan</h2>
-          <p>
-            {plan.name}: {planProgressData.done} of {planProgressData.total} done, ends {formatDue(plan.end, today)}.
-          </p>
+          <h2>Focus plans</h2>
+          <ul>
+            {openPlans(data).map((plan) => {
+              const progress = planProgress(data, plan.id)
+              return (
+                <li key={plan.id}>
+                  {plan.name}: {progress.done} of {progress.total} done, ends {formatDue(plan.end, today)}.
+                </li>
+              )
+            })}
+          </ul>
         </>
       )}
     </section>
