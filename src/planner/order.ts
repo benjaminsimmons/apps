@@ -1,5 +1,5 @@
 /** Anything kept in order by a stored rank. */
-export interface Ranked { id: string; rank?: number; updatedAt: string }
+export interface Ranked { id: string; rank?: number; importantRank?: number; updatedAt: string }
 
 /** The order after `dragged` is dropped on `target`: it takes the target's place. */
 export function dropOn(order: string[], dragged: string, target: string): string[] {
@@ -12,11 +12,11 @@ export function dropOn(order: string[], dragged: string, target: string): string
 }
 
 /** `items` with rank 1, 2, 3… in the order of `order`; only items whose rank changes get `updatedAt` = `stamp`. */
-export function rerank<T extends Ranked>(items: T[], order: string[], stamp: string): T[] {
+export function rerank<T extends Ranked>(items: T[], order: string[], stamp: string, field: 'rank' | 'importantRank' = 'rank'): T[] {
   return items.map((item) => {
     const newRank = order.indexOf(item.id) + 1
     if (newRank === 0) return item
-    if (item.rank === newRank) return item
-    return { ...item, rank: newRank, updatedAt: stamp }
+    if (item[field] === newRank) return item
+    return { ...item, [field]: newRank, updatedAt: stamp }
   })
 }
