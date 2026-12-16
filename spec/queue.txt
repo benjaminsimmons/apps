@@ -259,3 +259,5 @@ planner-TaskRow.md
 planner-DetailPanel.md
 planner-TaskView.md
 planner-Sidebar.md
+planner-views.md
+planner-lists.md
