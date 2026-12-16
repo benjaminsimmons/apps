@@ -20,7 +20,7 @@ describe('ForAiView', () => {
     ])
     render(<ForAiView appUrl={url} />)
     expect(screen.getByRole('link', { name: 'Summary (plain text)' }).getAttribute('href')).toBe(url + '#/planner/summary')
-    expect(screen.getAllByRole('link')).toHaveLength(13)
+    expect(screen.getAllByRole('link')).toHaveLength(15)
     expect(screen.getByText('To search, open ' + url + '#/planner/search?q= followed by the words.')).toBeTruthy()
   })
   it('adding', () => {
@@ -55,7 +55,30 @@ describe('ForAiView', () => {
       expect(el?.nextElementSibling?.textContent, heading).toBe(text)
       el = el?.nextElementSibling?.nextElementSibling
     }
-    expect(el?.textContent).toBe('File formats')
+    expect(el?.textContent).toBe("Claude's tool and skill")
+  })
+  it('claude-tools', () => {
+    render(<ForAiView appUrl={url} />)
+    const heading = screen.getByRole('heading', { level: 2, name: "Claude's tool and skill" })
+    expect(heading.nextElementSibling?.textContent).toBe("Claude can change Planner for the person through its own copy, with Planner's own code. This tool and skill match this version of Planner.")
+    const tool = screen.getByRole('link', { name: 'Download the tool (planner-edit.mjs)' })
+    const skill = screen.getByRole('link', { name: 'Download the skill (SKILL.md)' })
+    expect(tool.getAttribute('href')).toBe(url + 'claude/planner-edit.mjs')
+    expect(skill.getAttribute('href')).toBe(url + 'claude/SKILL.md')
+    for (const link of [tool, skill]) {
+      expect(link.hasAttribute('download')).toBe(true)
+      expect(link.hasAttribute('target')).toBe(false)
+    }
+    const steps = [...(heading.parentElement?.querySelectorAll('ol li') ?? [])].map(li => li.textContent)
+    expect(steps).toEqual([
+      "In Planner's Settings, press Let Claude edit.",
+      'Saving to a folder: give Claude that folder.',
+      "Saving to Google Drive: install Google Drive for desktop, so Claude can rewrite its copy in place, and connect Claude's Google Drive connector, so it reads the latest version of the person's file.",
+      "Put the skill in Claude's skills folder (for Claude Code, ~/.claude/skills/planner-edit/SKILL.md), and the tool where Claude can run it with Node 22 or later.",
+    ])
+    const order = [...document.querySelectorAll('h2')].map(h => h.textContent)
+    expect(order.indexOf("Claude's tool and skill")).toBe(order.indexOf('File formats') - 1)
+    expect(order.indexOf("Claude's tool and skill")).toBe(order.indexOf('Your own fields and changes to the file') + 1)
   })
   it('schemas', () => {
     render(<ForAiView appUrl={url} />)

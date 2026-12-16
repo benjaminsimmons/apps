@@ -53,6 +53,19 @@ Book a dentist visit,Health,,,no,no`}
       <h2>Your own fields and changes to the file</h2>
       <p>Fields Planner does not know are kept as they are when it saves, so you can add your own. When the saved file changes, Planner shows the change within a minute, or as soon as the person comes back to the page; no reload is needed. To see it at once, press Refresh at the top of the page: it says Updated, Up to date or Could not read the file. If the person pressed Let Claude edit in Settings, work in your own copy instead: the file planner-claude.json beside theirs (in Google Drive it is named with their address, ending -planner-claude.json). Read their file but never write it. Save the whole data, with your changes, to your copy, rewriting that file in place rather than deleting or replacing it, because Planner can only read a file it made. Planner merges your copy in, the most recent change winning.</p>
 
+      <h2>Claude's tool and skill</h2>
+      <p>Claude can change Planner for the person through its own copy, with Planner's own code. This tool and skill match this version of Planner.</p>
+      <ul>
+        <li><a href={appUrl + 'claude/planner-edit.mjs'} download>Download the tool (planner-edit.mjs)</a></li>
+        <li><a href={appUrl + 'claude/SKILL.md'} download>Download the skill (SKILL.md)</a></li>
+      </ul>
+      <ol>
+        <li>In Planner's Settings, press Let Claude edit.</li>
+        <li>Saving to a folder: give Claude that folder.</li>
+        <li>Saving to Google Drive: install Google Drive for desktop, so Claude can rewrite its copy in place, and connect Claude's Google Drive connector, so it reads the latest version of the person's file.</li>
+        <li>Put the skill in Claude's skills folder (for Claude Code, ~/.claude/skills/planner-edit/SKILL.md), and the tool where Claude can run it with Node 22 or later.</li>
+      </ol>
+
       <h2>File formats</h2>
       <p>Each app's backup and import file follows a published JSON Schema. Write files to it and the app restores them:</p>
       <ul>

@@ -1,0 +1,73 @@
+---
+name: planner-edit
+description: >-
+  Change a person's Planner (the to-do app) for them while they keep using it: add, edit, finish,
+  move or order tasks, lists, areas and Focus plans. Works through Claude's own copy of their file,
+  planner-claude.json, with Planner's own code, so Planner merges the change in and nothing of theirs
+  is written over. Use when the person asks Claude to work in their Planner. Triggers: "add to my
+  planner", "update my planner", "tick it off in Planner", "plan this in Planner", "move the task".
+---
+
+# Change Planner through Claude's own copy
+
+Planner keeps the person's lists in one file. Claude never writes that file. Claude writes its own
+copy beside it, `planner-claude.json`, and Planner merges that copy in on load, about once a minute,
+and when the person presses Refresh, the newest change to each task winning.
+
+## Before the first change
+
+- The person presses **Let Claude edit** in Planner's Settings. Planner makes Claude's copy. Never
+  make, delete, rename or replace that file yourself: in Google Drive, Planner can only see a file it
+  made. If it is missing, ask the person to press Let Claude edit.
+- Get the tool, `planner-edit.mjs`, from the page for AI assistants in Planner (it matches the
+  person's version of Planner), and run it with Node 22 or later.
+
+## Where the files are
+
+| Planner saves to | The person's file | Claude's copy | Read the person's file | Write Claude's copy |
+|---|---|---|---|---|
+| A folder | `planner.json` | `planner-claude.json` | from the folder | in the folder |
+| Google Drive | `<their address>-planner.json` (`test-` in front on the test version) | the same name ending `-planner-claude.json` | through Claude's Google Drive connector, so it is the latest version | in the Google Drive for desktop folder on this computer |
+
+In Google Drive the connector cannot change a file it did not make, so the write always goes
+through Google Drive for desktop, which uploads it within about a minute.
+
+## Making a change
+
+1. **Read the person's file**: in Drive, download it with the connector and note its
+   `modifiedTime` from the file's details. In a folder, read it there.
+2. **Write the calls** (below) to `calls.json` in a scratch folder.
+3. **Prepare**: `node planner-edit.mjs prepare <their file> <Claude's copy> calls.json draft.json`,
+   adding `--yours-time <modifiedTime>` in Drive. Check the draft with `node planner-edit.mjs show draft.json`.
+4. **Write**: `node planner-edit.mjs write draft.json <Claude's copy> --backup-dir <scratch folder>/backups`,
+   adding `--yours-time <the modifiedTime now>` in Drive (look it up again). If the person's file
+   changed since step 1, the tool refuses: start again at step 1. It keeps the last ten backups of
+   Claude's copy.
+5. Tell the person to press **Refresh** in Planner if it is open.
+
+## Calls
+
+A call is `{"call": "<action>", "args": [...]}`; they run in order, and if one fails nothing is
+written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact title>"}`,
+`{"area": "Work"}`, `{"plan": "<name>"}`. A task's title must be unique among its open tasks.
+
+| Do | Call |
+|---|---|
+| Add a list | `addList`, `["<name>"]` |
+| Add a task | `addTask`, `["list", {"list": "<list>"}, "<title>"]` |
+| Notes, priority (high, medium, low), size (H, M, L), due date | `save`, `[{"task": "<title>"}, {"notes": "...", "priority": "high", "estimate": "M", "due": "2027-01-31"}]` |
+| Move to another list | `save`, `[{"task": "<title>"}, {"listId": {"list": "<list>"}}]` |
+| Finish, or unfinish | `toggle`, `[{"task": "<title>"}]` |
+| Star | `important`, `[{"task": "<title>"}]` |
+| Steps | `addSteps`, `[{"task": "<title>"}, ["first step", "second step"]]` |
+| Order a list | `order`, `[{"list": "<list>"}, [{"task": "<title>"}, ...]]`, naming every open task in the list once |
+| A Focus plan, and a task in it | `addPlan`, `["<name>", "<goal>", "<start>", "<end>"]`; then `save`, `[{"task": "<title>"}, {"focusId": {"plan": "<name>"}}]` |
+
+`node planner-edit.mjs show <their file> <Claude's copy>` lists the areas, lists, open tasks and plans.
+
+## Rules
+
+- Never write the person's file, and never delete or replace Claude's copy.
+- Change only what the person asked for. Never delete a list or an area, or restore a backup,
+  unless they ask for exactly that.
+- Finished tasks are ticked, not deleted.
