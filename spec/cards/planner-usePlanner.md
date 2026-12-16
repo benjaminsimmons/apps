@@ -56,6 +56,17 @@ export function usePlanner(store: TextStore, clock?: () => Date): PlannerApi
 - **default-clock**: `clock` defaults to `systemClock`, which returns `new Date()`. The default must be the module-level `systemClock` function itself (never a new arrow function on each render), so the effect does not run again on every render.
 
 ## Shape
+The imports are exactly:
+```ts
+import { useState, useEffect, useRef, useCallback } from 'react'
+import type { TextStore } from '../shared/storage.ts'
+import type { SaveState } from '../shared/TopBar.tsx'
+import type { DateString, PlannerData } from './types.ts'
+import { emptyData, PlannerError } from './lists.ts'
+import { todayString } from './dates.ts'
+import { loadData, saveData } from './persist.ts'
+import { exportJson, mergeData } from './transfer.ts'
+```
 ```ts
 export function usePlanner(store: TextStore, clock: () => Date = systemClock): PlannerApi {
   const [data, setData] = useState<PlannerData>(() => emptyData(clock()))
