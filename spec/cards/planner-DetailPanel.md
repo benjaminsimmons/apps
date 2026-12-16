@@ -2,7 +2,7 @@
 
 **File:** `src/planner/DetailPanel.tsx`
 **Tests:** `tests/planner-DetailPanel.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/tasks.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/tasks.ts`, `src/planner/estimates.ts`
 
 ## Purpose
 The panel that opens beside the list when a task is picked, as in Microsoft To Do: add it to My Day, set a due date,
@@ -40,8 +40,8 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element
   Example: `<button type="button" className="secondary" onClick={props.onMyDay}>{inMyDay ? 'Remove from My Day' : 'Add to My Day'}</button>`.
 - **fields**: then a `<form className="detail-form">` with these fields, each with a visible `<label htmlFor>`, each starting from the task's value (null shows as `''`), with no `required` attribute:
   `Title` (`<input id="detail-title-input" type="text">`), `List` (`<select id="detail-list">`, one `<option value={list.id}>` per list in `lists`, showing its name), `Due date` (`<input id="detail-due" type="date">`), `Reminder` (`<input id="detail-remind" type="datetime-local">`), `Repeat` (`<select id="detail-repeat">` with options `none` `Does not repeat`, `daily` `Every day`, `weekdays` `Every weekday`, `weekly` `Every week`, `monthly` `Every month`, `yearly` `Every year`), `Notes` (`<textarea id="detail-notes">`), then `Done when` (`<input id="detail-done-when" type="text">`, from `task.doneWhen ?? ''`) (#329 (Planner: a Done when field on tasks, and keep fields it does not know)).
-- **extras-fields**: only when `extras` is true, after Notes: `Priority` (`<select id="detail-priority">`: `''` `No priority`, `high` `High`, `medium` `Medium`, `low` `Low`) and `Focus plan` (`<select id="detail-focus">`: `''` `Not in a Focus plan`, then one option per plan in `plans` that is not finished and not deleted, showing its name).
-- **save**: the form ends with `<button type="submit">` reading `Save changes`. Submitting calls `preventDefault()` and `onSave` with `{ title, listId, due, remind, repeat, notes, doneWhen }` from the fields, where an empty due date or reminder becomes null; when `extras` is true it also includes `priority` and `focusId` (an empty Focus plan becomes null).
+- **extras-fields**: only when `extras` is true, after Notes: `Priority` (`<select id="detail-priority">`: `''` `No priority`, `high` `High`, `medium` `Medium`, `low` `Low`) and `Focus plan` (`<select id="detail-focus">`: `''` `Not in a Focus plan`, then one option per plan in `plans` that is not finished and not deleted, showing its name), then `Size` (`<select id="detail-estimate">`: `''` `Not sized`, then one option per entry of `SIZES` from `estimates.ts`, `value={size}` showing its `label`; starting from `task.estimate ?? ''`), `Tokens (estimate)` (`<input id="detail-tokens" type="text" inputMode="decimal">`, starting from `formatTokens(task.tokenEstimate)` when the task has one, else `''`) and `Tokens (actual)` (`<input id="detail-tokens-actual" type="text" inputMode="decimal">`, the same from `task.tokensActual`).
+- **save**: the form ends with `<button type="submit">` reading `Save changes`. Submitting calls `preventDefault()` and `onSave` with `{ title, listId, due, remind, repeat, notes, doneWhen }` from the fields, where an empty due date or reminder becomes null; when `extras` is true it also includes `priority`, `focusId` (an empty Focus plan becomes null), `estimate` (empty becomes null), and `tokenEstimate` and `tokensActual` as the text typed (the text is read when it is saved, so a mistake shows as the page's message).
 - **children**: `children` (the steps) come after the form.
 - **saved-note**: after `Save changes` when `onSave` returns true, a `<p role="status">` at the end of the form reads `Changes saved.`; it goes again when any field changes.
 - **close-saves**: `Close` never loses edits. When any field differs from the task (compare `JSON.stringify(changes())` with `JSON.stringify(start)` as in the Shape), `Close` first calls `onSave(changes())` and calls `onClose` only when that returns true (when it returns false the panel stays open and the page shows why). With nothing changed it just calls `onClose`.
@@ -53,7 +53,10 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element
 ```tsx
 const changes = (): TaskChanges => {
   const c: TaskChanges = { title, listId, due: due === '' ? null : due, remind: remind === '' ? null : remind, repeat, notes, doneWhen }
-  if (props.extras) { c.priority = priority; c.focusId = focusId === '' ? null : focusId }
+  if (props.extras) {
+    c.priority = priority; c.focusId = focusId === '' ? null : focusId
+    c.estimate = estimate === '' ? null : estimate; c.tokenEstimate = tokens; c.tokensActual = tokensActual
+  }
   return c
 }
 // `start` is worked out once, from the task, exactly as `changes()` would give it before any edit:
@@ -95,6 +98,7 @@ const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close(
 )}
 </div>
 ```
+The three estimate fields are field states like the others: `const [estimate, setEstimate] = useState<Size | ''>(task.estimate ?? '')`, `const [tokens, setTokens] = useState(task.tokenEstimate !== undefined ? formatTokens(task.tokenEstimate) : '')` and `const [tokensActual, setTokensActual]` the same from `task.tokensActual`; each `onChange` also sets `saved` back to false.
 `useState` reads `changes()` only on the first render, because the function form runs once; `changes` is declared before it, after the field states.
 Imports from React: `import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from 'react'`. A saved note uses `const [saved, setSaved] = useState(false)`, set to true when `onSave` returns true on submit and back to false in every field's `onChange`.
 

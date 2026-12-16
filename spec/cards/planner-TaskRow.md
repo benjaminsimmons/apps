@@ -2,7 +2,7 @@
 
 **File:** `src/planner/TaskRow.tsx`
 **Tests:** `tests/planner-TaskRow.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/dates.ts`, `src/shared/Icon.tsx`
+**Depends on:** `src/planner/types.ts`, `src/planner/dates.ts`, `src/planner/estimates.ts`, `src/shared/Icon.tsx`
 
 ## Purpose
 One task in a list: a round tick box, the title (which opens the task's details), a line of small facts, and a star for Important.
@@ -36,7 +36,7 @@ export function TaskRow(props: TaskRowProps): JSX.Element
 - **row**: an `<li>` whose `className` is `task`, plus ` done` when the task is done, plus ` selected` when `selected` is true. Example: `'task done selected'`. Build it as `['task', task.done ? 'done' : '', selected ? 'selected' : ''].filter(Boolean).join(' ')`, so there is never a double space (`'task selected'`, not `'task  selected'`).
 - **tick**: first an `<input type="checkbox">` with `checked` equal to `task.done`, `aria-label` set to `'Complete: '` + the title, and `onChange` calling `onToggle(task.id)`. It has an `aria-label` instead of a visible label, because the title next to it is a button.
 - **title**: then a `<button type="button" className="title">` showing the title; clicking it calls `onOpen(task.id)`.
-- **facts**: then, only when there is at least one fact, a `<span className="meta">` holding the facts in this order, separated by `' · '`: `listName` when it is not null; `My Day` when `task.myDay` equals `today`; the due date as `formatDue(task.due, today)`, inside a `<span>` whose className is `due`, or `due overdue` when `isOverdue(task.due, today)` is true and the task is not done; the steps as `'1 of 3 steps'` (done steps of all steps) when there are steps; `Repeats` when `task.repeat` is not `'none'`, as `<span className="repeat"><Icon name="repeat" />Repeats</span>` (the icon first, then the word); `Reminder` when `task.remind` is not null.
+- **facts**: then, only when there is at least one fact, a `<span className="meta">` holding the facts in this order, separated by `' · '`: `listName` when it is not null; `My Day` when `task.myDay` equals `today`; the due date as `formatDue(task.due, today)`, inside a `<span>` whose className is `due`, or `due overdue` when `isOverdue(task.due, today)` is true and the task is not done; the steps as `'1 of 3 steps'` (done steps of all steps) when there are steps; `Repeats` when `task.repeat` is not `'none'`, as `<span className="repeat"><Icon name="repeat" />Repeats</span>` (the icon first, then the word); `Reminder` when `task.remind` is not null; `'Size ' + task.estimate` when the task has an `estimate`; and `taskTokens(task)` (from `estimates.ts`) when that is not empty.
 - **reorder**: when `reordering` is true (#327 (Planner: reorder tasks by hand and keep the order)): the tick is `disabled` and the title button is `disabled`; in place of the star comes
   `<span className="reorder">` holding, in order, the up slot and the down slot. A slot with a handler is
   `<button type="button" className="move" aria-label={'Move up: ' + task.title} onClick={onMoveUp}><Icon name="chevron-up" /></button>`
@@ -54,7 +54,7 @@ if (task.myDay === today) facts.push(<span key="myday">My Day</span>)
 if (task.due !== null) facts.push(<span key="due" className={overdue ? 'due overdue' : 'due'}>{formatDue(task.due, today)}</span>)
 // ... steps the same way
 if (task.repeat !== 'none') facts.push(<span key="repeat" className="repeat"><Icon name="repeat" />Repeats</span>)
-// ... Reminder the same way
+// ... Reminder the same way, then the size, then taskTokens(task)
 {facts.length > 0 && (
   <span className="meta">
     {facts.map((f, i) => (<Fragment key={i}>{i > 0 && ' · '}{f}</Fragment>))}

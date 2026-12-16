@@ -20,6 +20,8 @@ export type Repeat = 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yea
 
 /** Used only when the planning extras are switched on. '' means no priority. */
 export type Priority = '' | 'high' | 'medium' | 'low'
+/** A task's size: H more than four hours, M one to four hours, L under an hour. */
+export type Size = 'H' | 'M' | 'L'
 
 export interface Step {
   id: string
@@ -57,6 +59,12 @@ export interface Task extends Rec {
   rank?: number
   /** The check that says the task is finished, such as "tests pass"; left out when there is none. */
   doneWhen?: string
+  /** How big the task is: H more than four hours, M one to four, L under an hour; left out when not sized. */
+  estimate?: Size
+  /** The AI tokens the task is expected to use; left out when not estimated. */
+  tokenEstimate?: number
+  /** The AI tokens the task really used, filled in when it is finished; left out until then. */
+  tokensActual?: number
 }
 
 /** A group of lists, such as Home or Work. */

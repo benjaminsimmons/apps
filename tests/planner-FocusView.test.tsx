@@ -8,7 +8,7 @@ import { sampleData, sampleTask } from './planner-fixtures.ts'
 const at = '2027-03-01T00:00:00.000Z'
 const data = () => {
   const d = sampleData([
-    sampleTask('a', 'tasks', { title: 'Clear garage', focusId: 'p1' }),
+    sampleTask('a', 'tasks', { title: 'Clear garage', focusId: 'p1', estimate: 'M', tokenEstimate: 20000 }),
     sampleTask('b', 'tasks', { title: 'Sort shed', focusId: 'p1', done: true }),
     sampleTask('c', 'tasks', { title: 'Old job', focusId: 'p0', done: true }),
   ])
@@ -36,6 +36,7 @@ describe('FocusView', () => {
     expect(screen.getByText('Clear the garage')).toBeTruthy()
     expect(screen.getByText('Ends Tomorrow')).toBeTruthy()
     expect(screen.getByText('1 of 2 done')).toBeTruthy()
+    expect(container.querySelector('article.plan p.totals')?.textContent).toBe('Work left: 1 M · 20k tokens')
     expect(container.querySelectorAll('article.plan li.task')).toHaveLength(2)
     await userEvent.click(screen.getByRole('button', { name: 'Finish Spring clean' }))
     expect(p.onFinish).toHaveBeenCalledWith('p1')

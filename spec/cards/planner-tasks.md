@@ -2,7 +2,7 @@
 
 **File:** `src/planner/tasks.ts`
 **Tests:** `tests/planner-tasks.test.ts`
-**Depends on:** `src/planner/views.ts`, `src/planner/types.ts`, `src/planner/lists.ts`, `src/planner/dates.ts`
+**Depends on:** `src/planner/views.ts`, `src/planner/types.ts`, `src/planner/lists.ts`, `src/planner/dates.ts`, `src/planner/estimates.ts`
 
 ## Purpose
 Every change a user can make to a task, as pure functions that return new data. Deleting marks the task
@@ -10,7 +10,7 @@ Every change a user can make to a task, as pure functions that return new data. 
 
 ## Interface
 ```ts
-import type { DateString, PlannerData, Priority, Repeat } from './types.ts'
+import type { DateString, PlannerData, Priority, Repeat, Size } from './types.ts'
 
 export const MAX_TITLE = 200
 export const MAX_NOTES = 5000
@@ -28,6 +28,11 @@ export interface TaskChanges {
   focusId?: string | null
   myDay?: DateString | null
   doneWhen?: string
+  /** null removes the size. */
+  estimate?: Size | null
+  /** A number, or text such as `200k` read with `parseTokens`; null or blank text removes it. */
+  tokenEstimate?: number | string | null
+  tokensActual?: number | string | null
 }
 
 export function checkTitle(title: string): string
@@ -50,6 +55,7 @@ export function moveTask(data: PlannerData, taskId: string, direction: 'up' | 'd
 - **never-mutates**: no function changes its input.
 
 - **done-when**: a `doneWhen` change is trimmed; longer than `MAX_DONE_WHEN` throws `PlannerError('Keep "Done when" under 500 characters.')`. In `editTask`, a blank `doneWhen` removes the key from the task (never `doneWhen: ''`); otherwise the task gets the trimmed text (#329 (Planner: a Done when field on tasks, and keep fields it does not know)). Write it as: `const next: Task = { ...task, ...checked, updatedAt }` then `if (next.doneWhen === '') delete next.doneWhen`.
+- **estimates**: an `estimate` that is not null must be `'H'`, `'M'` or `'L'`, or throws `PlannerError('Choose a size of H, M or L.')` (#334 (Planner: show and edit the task size estimate (H, M, L))). A `tokenEstimate` or `tokensActual` that is text is read with `parseTokens` from `estimates.ts` (blank text becomes null); a number must be a whole number of 0 or more, or throws `PlannerError('Write tokens as a number, such as 200k or 1.5M.')` (#335 (Planner: token estimate and tokens actually used on tasks)). In `editTask` (and `addTask`'s extra), when any of the three ends up null the key is removed from the task, the same way as a blank `doneWhen`: `for (const k of ['estimate', 'tokenEstimate', 'tokensActual'] as const) if (next[k] === null) delete next[k]` after building `next`. These checks run after the `doneWhen` check.
 - **move**: `moveTask` moves an open task one place up or down among the open tasks of its list (#327 (Planner: reorder tasks by hand and keep the order)).
   The order is `splitDone(listTasks(data, task.listId)).open`. A missing, deleted or done task, or a move past either end, returns the same data object.
   Otherwise the task swaps places with its neighbour, and then every open task of that list gets `rank` equal to its new place (1 first);

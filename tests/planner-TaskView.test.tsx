@@ -83,4 +83,15 @@ describe('TaskView', () => {
     expect(screen.queryByRole('button', { name: 'Reorder' })).toBeNull()
   })
 
+  it('totals', () => {
+    const { container, rerender } = render(<TaskView {...props()} />)
+    expect(container.querySelector('.totals')).toBeNull()
+    const sized = [
+      sampleTask('a', 'shop', { title: 'Milk', estimate: 'H', tokenEstimate: 350000 }),
+      sampleTask('d', 'shop', { title: 'Eggs', estimate: 'L' }),
+      sampleTask('e', 'shop', { title: 'Done big', estimate: 'H', done: true, completedAt: '2027-03-01T00:00:00.000Z' }),
+    ]
+    rerender(<TaskView {...props({ tasks: sized })} />)
+    expect(container.querySelector('p.totals')?.textContent).toBe('Open work: 1 H · 1 L · 350k tokens')
+  })
 })

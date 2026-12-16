@@ -53,6 +53,8 @@ describe('TaskRow', () => {
     expect(repeat?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
     rerender(<ul><TaskRow {...props({ task: { ...task, done: true } })} /></ul>)
     expect(container.querySelector('.due')?.className).toBe('due')
+    rerender(<ul><TaskRow {...props({ task: { ...task, estimate: 'M', tokenEstimate: 200000, tokensActual: 180000 } })} /></ul>)
+    expect(container.querySelector('.meta')?.textContent).toBe('My Day · Yesterday · 1 of 3 steps · Repeats · Reminder · Size M · 180k of 200k tokens')
   })
   it('star', async () => {
     const p = props()

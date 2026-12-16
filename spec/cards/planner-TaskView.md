@@ -2,7 +2,7 @@
 
 **File:** `src/planner/TaskView.tsx`
 **Tests:** `tests/planner-TaskView.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/AddTask.tsx`, `src/planner/TaskRow.tsx`
+**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/estimates.ts`, `src/planner/AddTask.tsx`, `src/planner/TaskRow.tsx`
 
 ## Purpose
 The main area of a task screen (My Day, Important, Planned or one list): a heading, the "Add a task" box,
@@ -36,6 +36,7 @@ export function TaskView(props: TaskViewProps): JSX.Element
 
 ## Rules
 - **heading**: a `<section className="task-view" aria-labelledby="view-title">` starting with `<h1 id="view-title">` showing `title`, then `tools` when given, then a `<p className="subtitle">` with `subtitle` only when it is not empty.
+- **totals**: then, when `workTotal` (from `estimates.ts`) of the tasks not done is not empty, a `<p className="totals">` reading `'Open work: ' + workTotal(open tasks)`. Example: `Open work: 2 H · 1 L · 350k tokens`.
 - **add**: then `<AddTask onAdd={onAdd} />` only when `onAdd` is not null. The title and the repeat chosen in the add box both reach `onAdd`.
 - **open-tasks**: the tasks not done (from `splitDone(tasks)`) in a `<ul className="tasks" aria-label="Tasks to do">` of `TaskRow`s. When there are none, a `<p className="empty">` with `emptyText` comes before the list.
 - **row-props**: each `TaskRow` gets `key={task.id}`, the task, `today`, `selected` true when the task's id is `selectedId`, the three handlers, and `listName`: the name of the list in `lists` with the task's `listId` when `showList` is true, otherwise null.

@@ -83,6 +83,19 @@ describe('DetailPanel', () => {
     expect(Array.from(prio.options).map((o) => o.textContent)).toEqual(['No priority', 'High', 'Medium', 'Low'])
     const focus = screen.getByLabelText('Focus plan') as HTMLSelectElement
     expect(Array.from(focus.options).map((o) => o.textContent)).toEqual(['Not in a Focus plan', 'Spring clean'])
+    const size = screen.getByLabelText('Size') as HTMLSelectElement
+    expect(Array.from(size.options).map((o) => o.textContent)).toEqual(['Not sized', 'H: more than four hours', 'M: one to four hours', 'L: under an hour'])
+    expect(Array.from(size.options).map((o) => o.value)).toEqual(['', 'H', 'M', 'L'])
+    expect(value('Tokens (estimate)')).toBe('')
+    expect(screen.getByLabelText('Tokens (actual)').getAttribute('type')).toBe('text')
+  })
+  it('extras-fields-start', () => {
+    render(<DetailPanel {...props({ extras: true, task: sampleTask('t', 'shop', { title: 'Buy milk', estimate: 'H', tokenEstimate: 1500000, tokensActual: 200000 }) })} />)
+    expect(value('Size')).toBe('H')
+    expect(value('Tokens (estimate)')).toBe('1.5M')
+    expect(value('Tokens (actual)')).toBe('200k')
+    render(<DetailPanel {...props()} />)
+    expect(screen.queryAllByLabelText('Size')).toHaveLength(1)
   })
   it('save', async () => {
     const p = props()
@@ -99,8 +112,10 @@ describe('DetailPanel', () => {
     render(<DetailPanel {...q} />)
     await userEvent.selectOptions(screen.getByLabelText('Priority'), 'high')
     await userEvent.selectOptions(screen.getByLabelText('Focus plan'), 'p1')
+    await userEvent.selectOptions(screen.getByLabelText('Size'), 'L')
+    await userEvent.type(screen.getByLabelText('Tokens (estimate)'), '200k')
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
-    expect(q.onSave).toHaveBeenCalledWith({ title: 'Buy milk', listId: 'shop', due: '2027-03-04', remind: null, repeat: 'none', notes: 'Full cream', doneWhen: '', priority: 'high', focusId: 'p1' })
+    expect(q.onSave).toHaveBeenCalledWith({ title: 'Buy milk', listId: 'shop', due: '2027-03-04', remind: null, repeat: 'none', notes: 'Full cream', doneWhen: '', priority: 'high', focusId: 'p1', estimate: 'L', tokenEstimate: '200k', tokensActual: '' })
   })
   it('children', () => {
     render(<DetailPanel {...props()}><p>Steps go here</p></DetailPanel>)
