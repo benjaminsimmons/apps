@@ -291,3 +291,4 @@ planner-TaskView.md
 planner-PlannerApp.md
 styles-planner.md
 planner-GuideView.md
+styles-planner.md
