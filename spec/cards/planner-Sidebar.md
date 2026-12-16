@@ -2,7 +2,7 @@
 
 **File:** `src/planner/Sidebar.tsx`
 **Tests:** `tests/planner-Sidebar.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/shared/router.ts`, `src/shared/records.ts`, `src/shared/Icon.tsx`
+**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/shared/router.ts`, `src/shared/records.ts`, `src/shared/Icon.tsx`, `src/planner/RunningPlan.tsx`, `src/planner/useDragOrder.ts`
 
 ## Purpose
 The side column, as in Microsoft To Do: My Day, Important and Planned, then the person's own lists with how many
@@ -24,6 +24,10 @@ export interface SidebarProps {
   onAddList: (name: string) => boolean
   /** Called when any link in the menu is clicked, so the phone drawer can close. */
   onPick?: () => void
+  /** Saves a new order for the lists after one is dragged. */
+  onOrderLists?: (ids: string[]) => void
+  /** Moves a task dragged from a list page onto a list in the menu. */
+  onDropTask?: (taskId: string, listId: string) => void
 }
 
 export function Sidebar(props: SidebarProps): JSX.Element
@@ -34,16 +38,37 @@ export function Sidebar(props: SidebarProps): JSX.Element
 - **link-shape**: every link in the menu holds, in order: an `<Icon>` (from `Icon.tsx`), then `<span className="name">` with the name, then the area and count spans where the rules below say. Icons: My Day `sun`, Important `star`, Planned `calendar`, each list `list`, Focus plans `target`, Import and export `swap`, Summary `chart`, Settings `settings`, Guide `book`, How it works `info`, For AI assistants `sparkle`, All apps `apps`. The icon is hidden from screen readers, so a link's name stays its text (example: My Day with one task reads `My Day1`).
 - **list-items**: every link in the three lists sits in its own `<li>`; a `<ul>` holds only `<li>` elements, never a bare `<a>` (screen readers and the accessibility check need this). Every `<li>` holds exactly one link and nothing else: the `<h2>` reading `Lists` sits between `</ul>` of `views` and `<ul className="lists">`, outside both lists, never in an `<li>`.
 - **pick**: clicking any link calls `onPick()` when it is given; the link still goes to its address (no `preventDefault`).
-- **smart-lists**: first a `<ul className="views">` with links to My Day, Important and Planned. Their `href`s are `routeHash({ app: 'planner', view: 'my-day' })`, `'important'` and `'planned'`. Each link's text is the name, followed by `<span className="count">` with a number only when the number is above 0: My Day counts `openCount(myDayTasks(data, today))`, Important counts `importantTasks(data).length`, Planned counts `plannedTasks(data).length`.
+- **running-plan**: first, `<RunningPlan data={props.data} today={props.today} onPick={props.onPick} />` (from `RunningPlan.tsx`), which shows the running Focus plan, or nothing (#336 (Planner: the running Focus plan at the top of the side panel)).
+- **smart-lists**: then a `<ul className="views">` with links to My Day, Important and Planned. Their `href`s are `routeHash({ app: 'planner', view: 'my-day' })`, `'important'` and `'planned'`. Each link's text is the name, followed by `<span className="count">` with a number only when the number is above 0: My Day counts `openCount(myDayTasks(data, today))`, Important counts `importantTasks(data).length`, Planned counts `plannedTasks(data).length`.
 - **lists**: then `<h2>` reading `Lists` and a `<ul className="lists">` with one link per live list (`liveLists(data)`), `href` `routeHash({ app: 'planner', view: 'list', id: list.id })`, showing the list's name, then, when `data.settings.extras` is true and the list's `areaId` is the id of a live area, `<span className="area">` with that area's name, then the count span for `openCount(listTasks(data, list.id))` when above 0.
+- **drag-lists**: when `onOrderLists` is given, each list's `<li>` can be dragged onto another to take its place (#339 (Planner: drag lists into order)): the nav calls `const drag = useDragOrder(liveLists(props.data).map((l) => l.id), (ids) => { props.onOrderLists?.(ids) })` once, unconditionally, and each list's `<li>` gets `{...drag.rowProps(list.id)}` and `className="drop-target"` while `drag.over === list.id && drag.dragging !== list.id`. Without `onOrderLists` the list `<li>`s have no `draggable` and no class. The views and more links are never draggable.
 - **current**: the link for the page named by `current` has `aria-current="page"`; no other link has `aria-current`. A list's link is current when `current` is `'list:' + list.id`.
+- **drop-task**: a list's `<li>` also takes a task dragged from a list page (#338 (Planner: drag a task onto another list to move it)): its `onDrop` first reads `e.dataTransfer?.getData('application/x-planner-task')`, and when that is not empty and `onDropTask` is given calls `onDropTask(taskId, list.id)`; then it always calls `drag.rowProps(list.id).onDrop(e)`, which clears the highlight. Write it as `{...rowProps, onDrop: (e) => { … } }` on that `<li>`.
 - **new-list**: then a `<form className="new-list">` with a visible `<label htmlFor="new-list">` reading `New list`, `<input id="new-list" type="text" autoComplete="off">` and `<button type="submit">` reading `Add list`. Submitting calls `preventDefault()` and `onAddList(text)`; the input is emptied only when that returns true.
 - **more-links**: last a `<ul className="more">` with links, in this order: `Focus plans` (view `focus`, only when `data.settings.extras` is true), `Import and export` (`transfer`), `Summary` (`summary`), `Settings` (`settings`), `Guide` (`guide`), `How it works` (`how-it-works`), `For AI assistants` (`for-ai`), and `All apps` with `href` `'#/'`.
 
 ## Shape
+The imports are exactly:
 ```tsx
-const item = (key: string, href: string, icon: IconName, name: string, isCurrent: boolean, count: number, area?: string) => (
-  <li key={key}>
+import { useState, type JSX } from 'react'
+import { routeHash } from '../shared/router.ts'
+import { liveLists, myDayTasks, importantTasks, plannedTasks, openCount, listTasks } from './views.ts'
+import { RunningPlan } from './RunningPlan.tsx'
+import { useDragOrder, type DragRowProps } from './useDragOrder.ts'
+import type { DateString, PlannerData } from './types.ts'
+import { Icon, type IconName } from '../shared/Icon.tsx'
+```
+A list's area name is worked out only when extras are on, never otherwise:
+```tsx
+const areaOf = (areaId: string | null): string | undefined => {
+  if (!props.data.settings.extras || areaId === null) return undefined
+  return props.data.areas.find((a) => a.id === areaId && !a.deleted)?.name
+}
+```
+```tsx
+const item = (key: string, href: string, icon: IconName, name: string, isCurrent: boolean, count: number, area?: string,
+  drag?: DragRowProps, dropTarget?: boolean) => (
+  <li key={key} className={dropTarget ? 'drop-target' : undefined} {...drag}>
     <a href={href} aria-current={isCurrent ? 'page' : undefined} onClick={() => { if (props.onPick) props.onPick() }}>
       <Icon name={icon} />
       <span className="name">{name}</span>
@@ -57,7 +82,8 @@ The middle of the nav is exactly:
 ```tsx
 <ul className="views">{/* three item(...) calls */}</ul>
 <h2>Lists</h2>
-<ul className="lists">{liveLists(props.data).map((list) => item(list.id, …))}</ul>
+<ul className="lists">{liveLists(props.data).map((list) => item(list.id, …, areaOf(list.areaId),
+  props.onOrderLists ? drag.rowProps(list.id) : undefined, props.onOrderLists !== undefined && drag.over === list.id && drag.dragging !== list.id))}</ul>
 ```
 `item` returns the whole `<li>`, so each `<ul>` holds only `<li>` elements (call it directly inside the `<ul>`, never wrap it in another `<li>`).
 Links in `more` pass a count of 0, so they show no count.

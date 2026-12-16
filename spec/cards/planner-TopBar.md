@@ -6,7 +6,7 @@
 
 ## Purpose
 The slim bar along the top of Planner (see `spec/design/DESIGN.md`, Top bar): the menu button that opens the menu on
-a phone, the app's name, a search box, whether changes are saved, and a link back to all apps.
+a phone, the app's name, a search box, a Refresh button, whether changes are saved, and a link back to all apps.
 The stylesheet hides the menu button on a computer and the name and save status on a phone.
 The bar itself is the shared `TopBar` in `src/shared/TopBar.tsx`; this file gives it the Planner's name, link and
 menu id, and puts the search box in the shared bar's slot.
@@ -23,6 +23,8 @@ export interface TopBarProps {
   /** The search being shown, or '' when none. The box starts with this text. */
   query: string
   onSearch: (query: string) => void
+  /** Reads the saved file again now; resolves to a short note such as `Updated`. */
+  onRefresh: () => Promise<string>
 }
 
 export function TopBar(props: TopBarProps): JSX.Element
@@ -33,6 +35,8 @@ export function TopBar(props: TopBarProps): JSX.Element
 - **menu-button**: first a `<button type="button" className="menu-button">` with `aria-controls="planner-menu"`, `aria-expanded` equal to `menuOpen`, and `aria-label` `Open menu` when the menu is closed or `Close menu` when it is open. It shows `<Icon name="menu" />`, or `<Icon name="close" />` when open. Clicking it calls `onMenu()`.
 - **brand**: then `<a className="brand" href="#/planner/my-day">` reading `Planner`.
 - **search**: then `<form role="search" className="search">` holding `<label htmlFor="search" className="sr-only">` reading `Search tasks`, `<Icon name="search" />`, and `<input id="search" type="search" autoComplete="off" placeholder="Search tasks">` whose starting text is `query`. Submitting calls `event.preventDefault()` and then `onSearch` with the box's text exactly as typed. No `required` attribute.
+- **refresh**: then `<button type="button" className="refresh">` reading `Refresh`. Clicking it disables the button and empties the note, calls `onRefresh()`, and when that resolves enables the button again and shows the text it resolved to in the note; the note is emptied 4 seconds later (`window.setTimeout`, 4000).
+- **refresh-note**: then `<span className="refresh-note" role="status">` holding the note, empty when there is none.
 - **save-state**: then `<span className="save-state">` reading `Saved` when `saveState` is `'saved'`, `Saving…` when `'saving'`, and `Not saved` when `'failed'`. It has no `role`.
 - **all-apps**: last `<a className="all-apps" href="#/" aria-label="All apps">` showing `<Icon name="apps" />`.
 
@@ -50,16 +54,29 @@ export interface TopBarProps {
   /** The search being shown, or '' when none. The box starts with this text. */
   query: string
   onSearch: (query: string) => void
+  /** Reads the saved file again now; resolves to a short note such as `Updated`. */
+  onRefresh: () => Promise<string>
 }
 
 export function TopBar(props: TopBarProps): JSX.Element {
   const [text, setText] = useState(props.query)
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
   const [seen, setSeen] = useState(props.query)
   if (props.query !== seen) {
     setSeen(props.query)
     setText(props.query)
   }
   const submit = (event: FormEvent) => { event.preventDefault(); props.onSearch(text) }
+  const refresh = () => {
+    setBusy(true)
+    setNote('')
+    props.onRefresh().then((said) => {
+      setBusy(false)
+      setNote(said)
+      window.setTimeout(() => setNote(''), 4000)
+    })
+  }
   return (
     <SharedTopBar menuOpen={props.menuOpen} onMenu={props.onMenu} saveState={props.saveState}
       brand="Planner" brandHref="#/planner/my-day" controls="planner-menu">
@@ -68,6 +85,8 @@ export function TopBar(props: TopBarProps): JSX.Element {
         <Icon name="search" />
         <input id="search" type="search" autoComplete="off" placeholder="Search tasks" value={text} onChange={(e) => setText(e.target.value)} />
       </form>
+      <button type="button" className="refresh" onClick={refresh} disabled={busy}>Refresh</button>
+      <span className="refresh-note" role="status">{note}</span>
     </SharedTopBar>
   )
 }

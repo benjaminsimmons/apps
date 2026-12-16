@@ -5,8 +5,8 @@
 **Depends on:** `src/planner/transfer.ts`
 
 ## Purpose
-A plain page for AI assistants (such as Claude in Chrome) that use Planner through its screens on a person's behalf:
-where each page is, how to add tasks, and the import and export formats.
+A plain page for AI assistants (such as Claude in Chrome) that use Planner through its screens on a person's behalf,
+or that write its saved file: where each page is, how to add tasks, the import and export formats, and the fields the file can hold.
 
 ## Interface
 ```ts
@@ -20,14 +20,28 @@ export function ForAiView(props: { appUrl: string }): JSX.Element
 ## Rules
 - **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Planner: notes for AI assistants` and a `<p>` reading `This page tells an AI assistant how to use Planner through its screens, on behalf of the person using it. Use only the screens. Do not change settings unless the person asks.`
 - **pages**: `PAGES` is, in order: `my-day` `My Day`, `important` `Important`, `planned` `Planned`, `summary` `Summary (plain text)`, `transfer` `Import and export`, `settings` `Settings`, `guide` `Guide`, `how-it-works` `How it works`, `focus` `Focus plans (when planning extras are on)`. Under `<h2>` reading `Pages`, a `<ul>` with one link per page, its text the name and its `href` `appUrl + '#/planner/' + view`. After the list, a `<p>` reading `To search, open ` + `appUrl + '#/planner/search?q='` + ` followed by the words.`
-- **adding**: `<h2>` reading `Adding tasks`, then a `<p>` reading `Open Import and export, paste the tasks into the "Tasks to import" box, check the preview, and press the Import button. To add one task, type it in the "Add a task" box on My Day, Important, Planned or any list and press Enter; choose Repeat beside it first for a repeating task.`
+- **adding**: `<h2>` reading `Adding tasks`, then a `<p>` reading `Open Import and export, paste the tasks into the "Tasks to import" box, check the preview, and press the Import button. To add one task, type it in the "Add a task" box on My Day, Important, Planned or any list and press Enter; choose Repeat beside it first for a repeating task. To give a task a size or token amounts on screen, the person must first tick "Show areas, priorities and Focus plans" in Settings; then Size, Tokens (estimate) and Tokens (actual) appear in the task's details. Tokens can be typed as 200k or 1.5M.`
 - **paste-format**: `<h2>` reading `Paste format`, a `<p>` reading `Either one task per line, or rows with a header row. Columns, in any order: Title, List, Due, Notes, Important, Done. Dates are YYYY-MM-DD or DD/MM/YYYY. Important and Done take yes or no. A list that does not exist yet is created.`, then a `<pre>` with exactly these three lines:
   `Title,List,Due,Notes,Important,Done`
   `Pay the water bill,Home,2027-03-14,Check the amount first,yes,no`
   `Book a dentist visit,Health,,,no,no`
 - **export-format**: `<h2>` reading `Backups and spreadsheets`, then a `<p>` reading `Download backup saves a JSON file (version 1, with lists, tasks, areas and plans). Download spreadsheet saves a CSV file with these columns: ` + `CSV_HEADER.join(', ')` + `.`. The paragraph ends with a full stop after the last column name, written exactly as `<p>{'Download backup saves a JSON file (version 1, with lists, tasks, areas and plans). Download spreadsheet saves a CSV file with these columns: ' + CSV_HEADER.join(', ') + '.'}</p>`
-- **file-fields**: before File formats, `<h2>` reading `Order, Done when and your own fields`, then a `<p>` reading `A task in the backup file can also have rank, a number that sets its place in its list (lower comes first; set on a list page with Reorder, the up and down arrows, then Done), and doneWhen, the "Done when" text in task details. Fields Planner does not know are kept as they are when it saves, so you can add your own. When the saved file changes, Planner shows the change within a minute, or as soon as the person comes back to the page; no reload is needed.`
+- **file-fields**: before File formats, three headings, each followed by one `<p>`, in this order:
+  `<h2>` reading `Order, Done when, size and tokens`, then a `<p>` reading `A task in the backup file can also have rank, a number that sets its place in its list (lower comes first; set on a list page with Reorder, by dragging a task onto another or with the up and down arrows, then Done); doneWhen, the "Done when" text in task details; estimate, its size, which is H (more than four hours), M (one to four hours) or L (under an hour); tokenEstimate, the AI tokens it is expected to use; and tokensActual, the AI tokens it really used; and importantRank, its place in Important (set there with Reorder and dragging), which is separate from its place in its own list. Both token fields are whole numbers of 0 or more, such as 200000. Leave out any of these a task does not have.`
+  `<h2>` reading `List order and Focus plan lists`, then a `<p>` reading `A list can have rank too, a number that sets its place in the menu (lower comes first; lists without one come after). The person can also drag lists into order in the menu, which sets the same rank. A Focus plan can have listId, the id of the list it is the plan for; the Focus page shows that list's name. Which tasks are in a plan is still set by each task's focusId.`
+  `<h2>` reading `Your own fields and changes to the file`, then a `<p>` reading `Fields Planner does not know are kept as they are when it saves, so you can add your own. When the saved file changes, Planner shows the change within a minute, or as soon as the person comes back to the page; no reload is needed. To see it at once, press Refresh at the top of the page: it says Updated, Up to date or Could not read the file.`
 - **schemas**: last, `<h2>` reading `File formats`, a `<p>` reading `Each app's backup and import file follows a published JSON Schema. Write files to it and the app restores them:`, then a `<ul>` of four links, each with `target="_blank"` and `rel="noreferrer"`, in this order: `Planner` (`appUrl + 'schemas/planner.schema.json'`), `Trip planner` (`appUrl + 'schemas/trip.schema.json'`), `Menu planner` (`appUrl + 'schemas/menu.schema.json'`), `Exercise planner` (`appUrl + 'schemas/exercise.schema.json'`).
+
+## Shape
+The paste example keeps its line breaks only as one template string inside the `<pre>`, exactly:
+```tsx
+      <pre>
+        {`Title,List,Due,Notes,Important,Done
+Pay the water bill,Home,2027-03-14,Check the amount first,yes,no
+Book a dentist visit,Health,,,no,no`}
+      </pre>
+```
+Plain text lines inside `<pre>` lose their breaks in JSX, so never write them without the `{`...`}` around them.
 
 ## Out of scope
 Anything interactive besides the links.

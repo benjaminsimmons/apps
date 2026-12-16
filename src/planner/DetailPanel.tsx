@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from 'react'
 import type { DateString, FocusPlan, PlannerList, Task } from './types.ts'
 import type { TaskChanges } from './tasks.ts'
+import { SIZES, formatTokens } from './estimates.ts'
 
 export interface DetailPanelProps {
   task: Task
@@ -16,6 +17,10 @@ export interface DetailPanelProps {
   children?: ReactNode
   /** True while the phone menu is open over the page, so Tab cannot reach the panel behind it. */
   inert?: boolean
+  /** True while the panel is opened large in the middle of the screen. */
+  expanded?: boolean
+  /** Flips expanded; the button shows only when this is given. */
+  onExpand?: () => void
 }
 
 export function DetailPanel(props: DetailPanelProps): JSX.Element {
@@ -23,14 +28,19 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   const [listId, setListId] = useState(props.task.listId)
   const [due, setDue] = useState(props.task.due ?? '')
   const [remind, setRemind] = useState(props.task.remind ?? '')
-  const [repeat, setRepeat] = useState<Task['repeat']>(props.task.repeat)
+  const [repeat, setRepeat] = useState(props.task.repeat)
   const [notes, setNotes] = useState(props.task.notes)
   const [doneWhen, setDoneWhen] = useState(props.task.doneWhen ?? '')
-  const [priority, setPriority] = useState<Task['priority']>(props.task.priority)
-  const [focusId, setFocusId] = useState<Task['focusId']>(props.task.focusId)
+  
+  const [priority, setPriority] = useState(props.task.priority)
+  const [focusId, setFocusId] = useState(props.task.focusId ?? '')
+  const [estimate, setEstimate] = useState<'' | 'H' | 'M' | 'L'>(props.task.estimate ?? '')
+  const [tokens, setTokens] = useState(props.task.tokenEstimate !== undefined ? formatTokens(props.task.tokenEstimate) : '')
+  const [tokensActual, setTokensActual] = useState(props.task.tokensActual !== undefined ? formatTokens(props.task.tokensActual) : '')
+  
   const [confirming, setConfirming] = useState(false)
   const [saved, setSaved] = useState(false)
-
+  
   const changes = (): TaskChanges => {
     const c: TaskChanges = { 
       title, 
@@ -41,47 +51,50 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
       notes, 
       doneWhen 
     }
-    if (props.extras) { 
-      c.priority = priority; 
-      c.focusId = focusId 
+    if (props.extras) {
+      c.priority = priority
+      c.focusId = focusId === '' ? null : focusId
+      c.estimate = estimate === '' ? null : estimate
+      c.tokenEstimate = tokens
+      c.tokensActual = tokensActual
     }
     return c
   }
-
+  
   const [start] = useState(() => JSON.stringify(changes()))
   const savedJson = useRef(start)
   const finished = useRef(false)
   const saveOnLeave = useRef(() => {})
-
+  
   useEffect(() => {
     saveOnLeave.current = () => {
       const c = changes()
-      if (!finished.current && JSON.stringify(c) !== savedJson.current && (c.title ?? '').trim() !== '') {
+      if (!finished.current && JSON.stringify(c) !== savedJson.current && c.title?.trim() !== '') {
         props.onSave(c)
       }
     }
   })
-
+  
   useEffect(() => () => saveOnLeave.current(), [])
-
+  
   const close = () => {
     const c = changes()
     if (JSON.stringify(c) === savedJson.current) { 
-      finished.current = true; 
-      props.onClose(); 
+      finished.current = true
+      props.onClose()
       return 
     }
     if (props.onSave(c)) { 
-      savedJson.current = JSON.stringify(c); 
-      finished.current = true; 
+      savedJson.current = JSON.stringify(c)
+      finished.current = true
       props.onClose() 
     }
   }
-
+  
   const onKeyDown = (event: KeyboardEvent) => { 
     if (event.key === 'Escape') close() 
   }
-
+  
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     const c = changes()
@@ -89,21 +102,21 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
     if (success) {
       savedJson.current = JSON.stringify(c)
       setSaved(true)
-      setTimeout(() => setSaved(false), 2000)
     }
   }
-
+  
   const inMyDay = props.task.myDay === props.today
-
+  
   return (
     <aside 
-      className="detail" 
+      className={props.expanded ? 'detail expanded' : 'detail'} 
       aria-labelledby="detail-title" 
       inert={props.inert === true} 
       onKeyDown={onKeyDown}
     >
       <div className="detail-head">
         <h2 id="detail-title">Task details</h2>
+        {props.onExpand && <button type="button" className="secondary expand" aria-pressed={props.expanded === true} onClick={props.onExpand}>{props.expanded ? 'Shrink' : 'Expand'}</button>}
         <button type="button" className="secondary" onClick={close}>Close</button>
       </div>
       
@@ -133,7 +146,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
               type="button" 
               className="danger" 
               onClick={() => { 
-                finished.current = true; 
+                finished.current = true
                 props.onDelete() 
               }}
             >
@@ -173,7 +186,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
           value={listId} 
           onChange={(e) => { setListId(e.target.value); setSaved(false) }}
         >
-          {props.lists.map(list => (
+          {props.lists.map((list) => (
             <option key={list.id} value={list.id}>{list.name}</option>
           ))}
         </select>
@@ -198,7 +211,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
         <select 
           id="detail-repeat" 
           value={repeat} 
-          onChange={(e) => { setRepeat(e.target.value as Task['repeat']); setSaved(false) }}
+          onChange={(e) => { setRepeat(e.target.value as 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yearly'); setSaved(false) }}
         >
           <option value="none">Does not repeat</option>
           <option value="daily">Every day</option>
@@ -228,8 +241,8 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
             <label htmlFor="detail-priority">Priority</label>
             <select 
               id="detail-priority" 
-              value={priority ?? ''} 
-              onChange={(e) => { setPriority(e.target.value as Task['priority'] || ''); setSaved(false) }}
+              value={priority} 
+              onChange={(e) => { setPriority(e.target.value as '' | 'high' | 'medium' | 'low'); setSaved(false) }}
             >
               <option value="">No priority</option>
               <option value="high">High</option>
@@ -240,8 +253,8 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
             <label htmlFor="detail-focus">Focus plan</label>
             <select 
               id="detail-focus" 
-              value={focusId ?? ''} 
-              onChange={(e) => { setFocusId(e.target.value || null); setSaved(false) }}
+              value={focusId} 
+              onChange={(e) => { setFocusId(e.target.value); setSaved(false) }}
             >
               <option value="">Not in a Focus plan</option>
               {props.plans
@@ -250,6 +263,36 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
                   <option key={plan.id} value={plan.id}>{plan.name}</option>
                 ))}
             </select>
+            
+            <label htmlFor="detail-estimate">Size</label>
+            <select 
+              id="detail-estimate" 
+              value={estimate} 
+              onChange={(e) => { setEstimate(e.target.value as '' | 'H' | 'M' | 'L'); setSaved(false) }}
+            >
+              <option value="">Not sized</option>
+              {SIZES.map(size => (
+                <option key={size.size} value={size.size}>{size.label}</option>
+              ))}
+            </select>
+            
+            <label htmlFor="detail-tokens">Tokens (estimate)</label>
+            <input 
+              id="detail-tokens" 
+              type="text" 
+              inputMode="decimal"
+              value={tokens} 
+              onChange={(e) => { setTokens(e.target.value); setSaved(false) }} 
+            />
+            
+            <label htmlFor="detail-tokens-actual">Tokens (actual)</label>
+            <input 
+              id="detail-tokens-actual" 
+              type="text" 
+              inputMode="decimal"
+              value={tokensActual} 
+              onChange={(e) => { setTokensActual(e.target.value); setSaved(false) }} 
+            />
           </>
         )}
         

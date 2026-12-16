@@ -45,11 +45,13 @@ describe('SummaryView', () => {
   })
   it('focus', () => {
     const { unmount } = render(<SummaryView data={data()} today="2027-03-02" />)
-    expect(screen.queryByRole('heading', { name: 'Focus plan' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Focus plans' })).toBeNull()
     unmount()
     const d = data()
     d.settings = { extras: true }
+    d.plans.push({ id: 'p2', name: 'Shop run', goal: '', start: '2027-03-01', end: '2027-03-04', finished: false, updatedAt: '2027-03-01T00:00:00.000Z' })
+    d.plans.push({ id: 'p3', name: 'Done one', goal: '', start: '2027-02-01', end: '2027-02-04', finished: true, updatedAt: '2027-03-01T00:00:00.000Z' })
     render(<SummaryView data={d} today="2027-03-02" />)
-    expect(items('Focus plan')).toEqual(['Week: 0 of 1 done, ends 7 Mar 2027.'])
+    expect(items('Focus plans')).toEqual(['Week: 0 of 1 done, ends 7 Mar 2027.', 'Shop run: 0 of 0 done, ends 4 Mar 2027.'])
   })
 })

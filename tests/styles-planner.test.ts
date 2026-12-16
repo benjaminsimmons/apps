@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest'
+import { block, buildCss, readStyles } from './styles-helpers.ts'
+
+const source = readStyles('styles-planner.css')
+const built = () => buildCss('@import "tailwindcss";\n' + source)
+
+describe('styles-planner.css', () => {
+  it('layer', () => {
+    const lines = source.trim().split('\n')
+    expect(lines[0]).toBe('@layer components {')
+    expect(lines[lines.length - 1]).toBe('}')
+    expect(source).not.toMatch(/@import|@layer base|@config|@plugin/)
+  })
+  it('one-selector', () => {
+    expect(source, 'selectors joined with a comma').not.toMatch(/,\s*\n\s*[.\w][^{}\n]*\{/)
+    expect(source, 'selectors joined with a comma').not.toMatch(/^\s*[^@\s][^{}\n]*,[^{}\n]*\{/m)
+  })
+  it('utilities-only', async () => {
+    await expect(built()).resolves.toContain('.task')
+    expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(/)
+    expect(source, 'a selector like .detail.lg\\:sticky matches nothing').not.toMatch(/\.[\w-]+\\:/)
+  })
+  it('detail', () => {
+    const at = source.indexOf('\n  .detail {')
+    const rule = at < 0 ? '' : source.slice(at, source.indexOf('}', at))
+    for (const u of ['fixed', 'max-w-md', 'lg:sticky', 'lg:max-w-none', 'lg:shadow-none']) expect(rule, u).toContain(u)
+    expect(source).toMatch(/\.detail \{\n {4}@apply [^;]*md:p-6/)
+  })
+  it('detail-column', async () => {
+    expect(block(await built(), '.planner-body:has(> .detail)')).toMatch(/grid-template-columns: var\(--list-width, ?16rem\) minmax\(0, ?1fr\) var\(--detail-width, ?22rem\)/)
+  })
+  it('reorder-height', async () => {
+    const css = await built()
+    expect(block(css, '.task .reorder .move')).toMatch(/min-height: 0/)
+    expect(block(css, '.task .reorder .move-gap')).toMatch(/min-height: 0/)
+    expect(block(css, '.task.moved')).not.toMatch(/transition/)
+  })
+  it('drag', async () => {
+    const css = await built()
+    expect(block(css, '.task[draggable="true"]')).toMatch(/cursor: grab/)
+    expect(block(css, '.task.drop-target')).toMatch(/--color-blue-50/)
+    expect(block(css, '.task.drop-target')).toMatch(/outline-width: 2px/)
+    expect(block(css, '.sidebar li.drop-target')).toMatch(/outline-width: 2px/)
+    expect(block(css, '.steps li.drop-target')).toMatch(/outline-width: 2px/)
+    expect(block(css, '.steps li button.move')).toMatch(/min-width/)
+  })
+  it('refresh-and-totals', async () => {
+    const css = await built()
+    expect(block(css, '.topbar .refresh')).toMatch(/border-radius/)
+    expect(block(css, '.topbar .refresh-note')).toMatch(/font-size/)
+    expect(block(css, '.totals')).toMatch(/--color-gray-600/)
+  })
+  it('detail-size', async () => {
+    const css = await built()
+    expect(block(css, '.detail-resizer')).toMatch(/cursor: col-resize/)
+    expect(css).toContain('.detail.expanded')
+  })
+  it('task screen rules', async () => {
+    const css = await built()
+    for (const s of ['.add-task', '.tasks', '.task', '.task .title', '.task .reorder', '.task.done .title', '.completed', '.detail',
+      '.detail-head', '.steps ul', '.steps li', '.steps li label', '.todo-items', '.todo-items li', '.todo-items label.done']) {
+      expect(css, s).toContain(s + ' {')
+    }
+  })
+})

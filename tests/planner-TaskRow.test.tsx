@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { TaskRow, type TaskRowProps } from '../src/planner/TaskRow.tsx'
@@ -53,6 +53,8 @@ describe('TaskRow', () => {
     expect(repeat?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
     rerender(<ul><TaskRow {...props({ task: { ...task, done: true } })} /></ul>)
     expect(container.querySelector('.due')?.className).toBe('due')
+    rerender(<ul><TaskRow {...props({ task: { ...task, estimate: 'M', tokenEstimate: 200000, tokensActual: 180000 } })} /></ul>)
+    expect(container.querySelector('.meta')?.textContent).toBe('My Day · Yesterday · 1 of 3 steps · Repeats · Reminder · Size M · 180k of 200k tokens')
   })
   it('star', async () => {
     const p = props()
@@ -85,4 +87,14 @@ describe('TaskRow', () => {
     expect(screen.getByRole('button', { name: /^Important/ })).toBeTruthy()
   })
 
+  it('drag', () => {
+    const onDragStart = vi.fn()
+    const dragProps = { draggable: true as const, onDragStart, onDragOver: vi.fn(), onDrop: vi.fn(), onDragEnd: vi.fn() }
+    const { container } = render(<ul><TaskRow {...props({ reordering: true, dragProps, dropTarget: true })} /></ul>)
+    const li = container.querySelector('li') as HTMLElement
+    expect(li.className).toBe('task drop-target')
+    expect(li.getAttribute('draggable')).toBe('true')
+    fireEvent.dragStart(li)
+    expect(onDragStart).toHaveBeenCalledTimes(1)
+  })
 })

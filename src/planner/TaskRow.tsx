@@ -1,7 +1,9 @@
 import { Fragment } from 'react'
 import type { JSX } from 'react'
 import type { DateString, Task } from './types.ts'
+import type { DragRowProps } from './useDragOrder.ts'
 import { formatDue, isOverdue } from './dates.ts'
+import { taskTokens } from './estimates.ts'
 import { Icon } from '../shared/Icon.tsx'
 
 export interface TaskRowProps {
@@ -19,16 +21,21 @@ export interface TaskRowProps {
   /** Moves the task one place; null or left out leaves an empty slot. */
   onMoveUp?: (() => void) | null
   onMoveDown?: (() => void) | null
+  /** While reordering, the drag handlers, spread onto the row's <li>. */
+  dragProps?: DragRowProps
+  /** True while a dragged task is over this row. */
+  dropTarget?: boolean
 }
 
 export function TaskRow(props: TaskRowProps): JSX.Element {
-  const { task, listName, today, selected, onToggle, onImportant, onOpen, reordering, moved, onMoveUp, onMoveDown } = props
+  const { task, listName, today, selected, onToggle, onImportant, onOpen, reordering, moved, onMoveUp, onMoveDown, dragProps, dropTarget } = props
   
   const className = [
     'task',
     task.done ? 'done' : '',
     selected ? 'selected' : '',
-    moved ? 'moved' : ''
+    moved ? 'moved' : '',
+    dropTarget ? 'drop-target' : '',
   ].filter(Boolean).join(' ')
   
   const overdue = isOverdue(task.due, today)
@@ -44,11 +51,13 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
       {formatDue(task.due, today)}
     </span>
   )
+  
   if (task.steps.length > 0) {
     const done = task.steps.filter(s => s.done).length
     const total = task.steps.length
     facts.push(<span key="steps">{done} of {total} steps</span>)
   }
+  
   if (task.repeat !== 'none') {
     facts.push(
       <span key="repeat" className="repeat">
@@ -57,34 +66,44 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
       </span>
     )
   }
+  
   if (task.remind !== null) {
     facts.push(<span key="reminder">Reminder</span>)
   }
   
+  if (task.estimate !== undefined) {
+    facts.push(<span key="size">Size {task.estimate}</span>)
+  }
+  
+  const tokens = taskTokens(task)
+  if (tokens) {
+    facts.push(<span key="tokens">{tokens}</span>)
+  }
+  
   return (
-    <li className={className}>
+    <li className={className} {...dragProps}>
       {reordering ? (
         <>
-          <input 
-            type="checkbox" 
+          <input
+            type="checkbox"
             checked={task.done}
-            aria-label={`Complete: ${task.title}`}
-            onChange={() => onToggle(task.id)}
             disabled
+            aria-label={`Complete: ${task.title}`}
+            onChange={() => {}}
           />
-          <button 
-            type="button" 
+          <button
+            type="button"
             className="title"
             disabled
-            onClick={() => onOpen(task.id)}
+            onClick={() => {}}
           >
             {task.title}
           </button>
           <span className="reorder">
             {onMoveUp ? (
-              <button 
-                type="button" 
-                className="move" 
+              <button
+                type="button"
+                className="move"
                 aria-label={`Move up: ${task.title}`}
                 onClick={onMoveUp}
               >
@@ -94,9 +113,9 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
               <span className="move-gap" />
             )}
             {onMoveDown ? (
-              <button 
-                type="button" 
-                className="move" 
+              <button
+                type="button"
+                className="move"
                 aria-label={`Move down: ${task.title}`}
                 onClick={onMoveDown}
               >
@@ -109,14 +128,14 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
         </>
       ) : (
         <>
-          <input 
-            type="checkbox" 
+          <input
+            type="checkbox"
             checked={task.done}
             aria-label={`Complete: ${task.title}`}
             onChange={() => onToggle(task.id)}
           />
-          <button 
-            type="button" 
+          <button
+            type="button"
             className="title"
             onClick={() => onOpen(task.id)}
           >
@@ -137,8 +156,8 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
       )}
       
       {!reordering && (
-        <button 
-          type="button" 
+        <button
+          type="button"
           className="star"
           aria-pressed={task.important}
           aria-label={`Important: ${task.title}`}

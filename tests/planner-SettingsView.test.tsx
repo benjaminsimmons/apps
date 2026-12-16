@@ -45,6 +45,8 @@ describe('SettingsView', () => {
     expect(row?.tagName).toBe('DIV')
     expect(row?.className).toBe('check')
     expect(Array.from(row?.children ?? []).map((e) => e.tagName)).toEqual(['INPUT', 'LABEL'])
+    expect(row?.nextElementSibling?.tagName).toBe('P')
+    expect(row?.nextElementSibling?.textContent).toBe("This also shows a task's size and token boxes in its details, and the Focus plan that is running at the top of the menu.")
     rerender(<SettingsView {...props({ extras: true })}><p>Areas editor</p></SettingsView>)
     expect(screen.getByText('Areas editor')).toBeTruthy()
   })
@@ -57,6 +59,7 @@ describe('SettingsView', () => {
     const p = props()
     render(<SettingsView {...p} />)
     expect(screen.getByText(/^Optional, and safe to ignore/).textContent).toContain('aistudio.google.com')
+    expect(screen.getByText(/^Optional, and safe to ignore/).textContent).toContain('A Gemini key lets Planner suggest the steps for a task, using everything in the task, and the rest of its list if you choose. To get a free key')
     const input = screen.getByLabelText('Your Gemini key') as HTMLInputElement
     expect(input.type).toBe('password')
     await userEvent.click(screen.getByRole('button', { name: 'Save key' }))

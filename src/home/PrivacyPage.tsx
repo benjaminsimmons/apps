@@ -9,34 +9,31 @@ export function PrivacyPage(): JSX.Element {
       <main id="main" className="page" tabIndex={-1}>
         <section aria-labelledby="view-title">
           <h1 id="view-title">Privacy</h1>
-          <a href="#/">Back to all apps</a>
+          <p>
+            <a href="#/">Back to all apps</a>
+          </p>
         </section>
-        
         <section>
           <h2>What we collect</h2>
           <p>We collect nothing. There are no accounts, no tracking, and no advertising.</p>
         </section>
-        
         <section>
           <h2>Where your data is</h2>
           <p>Your data lives in your browser, in a folder you choose, or in your own Google Drive. We cannot see it.</p>
         </section>
-        
         <section>
           <h2>Google</h2>
           <p>If you use Google Drive, your data and your Gemini key are kept in your own Drive. The key is in a hidden settings file there.</p>
-          <p>If you add a Gemini key, an app sends a request to Google only when you press one of its Gemini buttons. Planner sends the task's name and notes. Trip planner sends the email you paste. Menu planner sends what you write or ask it to read, the names of your meals, shops and this week's food, and today's date. Exercise planner sends what you write, the names of your exercises and exercise types with what each counts, and the plan you ask it to change.</p>
+          <p>If you add a Gemini key, an app sends a request to Google only when you press one of its Gemini buttons. Planner sends the task you ask about: its name, list, notes, "Done when", due date, priority, Focus plan and its goal, size and steps, and, if you tick "Use the whole list", the names and steps of the other tasks still to do in that list. Trip planner sends the email you paste. Menu planner sends what you write or ask it to read, the names of your meals, shops and this week's food, and today's date. Exercise planner sends what you write, the names of your exercises and exercise types with what each counts, and the plan you ask it to change.</p>
           <p>In Menu planner and Exercise planner, the "Ask an AI" panel on Import and export sends a request to Google only when you press "Ask Gemini here" or "Improve my wording with Gemini". It sends what you wrote and the parts you left ticked: in Menu planner your food preferences, meals and this week, in Exercise planner your plans, exercises and the last four weeks of logs.</p>
           <p>Speaking best-before dates in Menu planner uses your browser's own speech recognition. Chrome sends the sound to Google to turn it into words. Google's own privacy terms apply to all of this.</p>
           <p>If you share Menu planner with someone, Google Drive shares your meals file with them as Viewer, so they can read it but never change it, and Google emails them a link. Accepting opens Google's file picker, which lets their copy of the app read that one file. Accepting also shares their meals file back with you as Viewer, and Google emails you. "Stop sharing" in Settings takes their access away and stops the app reading their file. If they stop sharing, your app takes their access to your file away by itself.</p>
         </section>
-        
         <section>
           <h2>Claude</h2>
           <p>If you ask Claude to use the apps, Anthropic's terms apply to what Claude reads.</p>
           <p>"Open in Claude" in the "Ask an AI" panel opens claude.ai with your request and the parts you left ticked written into the web address, so they reach Claude when that page opens. "Copy prompt" only copies it to your clipboard.</p>
         </section>
-        
         <section>
           <h2>Removing your data</h2>
           <p>Clear this site's data in your browser settings. This removes everything kept in the browser, including your Gemini key there.</p>

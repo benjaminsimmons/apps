@@ -2,7 +2,7 @@
 
 **File:** `src/planner/lists.ts`
 **Tests:** `tests/planner-lists.test.ts`
-**Depends on:** `src/planner/types.ts`, `src/shared/records.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/shared/records.ts`
 
 ## Purpose
 Starting data, and every change a user can make to their lists, as pure functions that return new data.
@@ -23,6 +23,8 @@ export function addList(data: PlannerData, name: string, id: string, now: Date):
 export function renameList(data: PlannerData, listId: string, name: string, now: Date): PlannerData
 export function deleteList(data: PlannerData, listId: string, now: Date): PlannerData
 export function setListArea(data: PlannerData, listId: string, areaId: string | null, now: Date): PlannerData
+export function orderLists(data: PlannerData, listIds: string[], now: Date): PlannerData
+export function moveList(data: PlannerData, listId: string, direction: 'up' | 'down', now: Date): PlannerData
 ```
 
 ## Rules
@@ -34,6 +36,8 @@ export function setListArea(data: PlannerData, listId: string, areaId: string | 
 - **add-list**: `addList` checks the name with kind `'list'` against the names of lists not deleted, and adds `{ id, name, areaId: null, updatedAt }` at the end of `lists`.
 - **rename-list**: checks the name with kind `'list'` against the other lists not deleted (so a change of case alone is allowed) and changes only the name.
 - **delete-list**: marks the list and every task in it `deleted: true`. Deleting the only list not deleted throws `PlannerError('Keep at least one list.')`.
+- **order-lists**: `orderLists` puts the live lists in a new order, which is saved on each list as `rank`, so a reorder made by Claude or on another device is an ordinary change that merging picks up (#337 (Planner: a stored list order that Claude can set and the open app picks up)). The lists named in `listIds` come first, in that order, then every other live list in its current order (`liveLists` from `views.ts`); every live list then gets `rank` equal to its place (1 first), and only a list whose `rank` changes gets `updatedAt: now.toISOString()`. An id that is not a live list throws `PlannerError('That list no longer exists.')`; an id named twice throws `PlannerError('Name each list once.')`. Deleted lists are left unchanged. Example: live lists A, B, C and `orderLists(d, ['C'], now)` give C 1, A 2, B 3.
+- **move-list**: `moveList` moves a live list one place up or down in `liveLists` order, by calling `orderLists` with the swapped order. A missing or deleted list, or a move past either end, returns the same data object.
 - **list-area**: `setListArea` sets the list's `areaId`.
 
 ## Out of scope

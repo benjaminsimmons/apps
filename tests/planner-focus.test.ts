@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_GOAL, addArea, addPlan, currentPlan, deleteArea, finishPlan, planProgress, setExtras } from '../src/planner/focus.ts'
+import { MAX_GOAL, addArea, addPlan, currentPlan, deleteArea, daysLeft, finishPlan, openPlans, planProgress, runningPlans, setExtras } from '../src/planner/focus.ts'
 import { T1, sampleData, sampleTask } from './planner-fixtures.ts'
+import type { FocusPlan } from '../src/planner/types.ts'
 
 const iso = T1.toISOString()
 const withPlan = () => {
@@ -54,6 +55,31 @@ describe('planner focus', () => {
     expect(currentPlan(d, '2027-03-05')?.id).toBe('p1')
     expect(currentPlan(finishPlan(d, 'p1', T1), '2027-03-05')?.id).toBe('p2')
     expect(currentPlan(sampleData(), '2027-03-05')).toBeNull()
+  })
+  it('open-plans', () => {
+    let d = addPlan(sampleData(), 'A', '', '2027-03-05', '2027-03-09', 'a', T1)
+    d = addPlan(d, 'B', '', '2027-03-01', '2027-03-09', 'b', T1)
+    d = addPlan(d, 'C', '', '2027-03-01', '2027-03-09', 'c', T1)
+    d = addPlan(d, 'D', '', '2027-02-01', '2027-03-09', 'd', T1)
+    d = finishPlan(d, 'd', T1)
+    d = { ...d, plans: [...d.plans, { id: 'e', name: 'E', goal: '', start: '2027-01-01', end: '2027-01-02', finished: false, deleted: true, updatedAt: iso }] }
+    expect(openPlans(d).map((p: FocusPlan) => p.id)).toEqual(['b', 'c', 'a'])
+    expect(openPlans(sampleData())).toEqual([])
+  })
+  it('running-plans', () => {
+    let d = addPlan(sampleData(), 'Now', '', '2027-03-01', '2027-03-09', 'a', T1)
+    d = addPlan(d, 'Later', '', '2027-04-01', '2027-04-09', 'b', T1)
+    d = addPlan(d, 'Today', '', '2027-03-02', '2027-03-09', 'c', T1)
+    expect(runningPlans(d, '2027-03-02').map((p: FocusPlan) => p.id)).toEqual(['a', 'c'])
+    expect(runningPlans(d, '2027-02-01')).toEqual([])
+  })
+  it('days-left', () => {
+    const plan = withPlan().plans[0]
+    expect(daysLeft(plan, '2027-03-02')).toBe('12 days left')
+    expect(daysLeft(plan, '2027-03-13')).toBe('1 day left')
+    expect(daysLeft(plan, '2027-03-14')).toBe('Ends today')
+    expect(daysLeft(plan, '2027-03-15')).toBe('Past its end date')
+    expect(daysLeft({ ...plan, end: '2027-04-01' }, '2027-03-25')).toBe('7 days left')
   })
   it('progress', () => {
     expect(planProgress(withPlan(), 'p1')).toEqual({ done: 1, total: 2 })

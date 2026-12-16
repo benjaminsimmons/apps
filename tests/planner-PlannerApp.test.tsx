@@ -28,7 +28,19 @@ describe('PlannerApp', () => {
     expect(container.querySelector('div.planner > header.topbar')).toBeTruthy()
     expect(container.querySelector('div.planner > div.planner-body > nav.sidebar')).toBeTruthy()
     expect(container.querySelector('div.planner > div.planner-body > main#main.planner-main')).toBeTruthy()
+    expect(container.querySelector('div.planner > div.planner-body > nav.sidebar + div.list-resizer')).toBeTruthy()
     expect(container.querySelector('.backdrop')).toBeNull()
+    await loaded()
+  })
+  it('list-width', async () => {
+    localStorage.setItem('planner-list-width', '320')
+    const { container } = render(<PlannerApp {...props('#/planner/my-day')} />)
+    const outer = container.querySelector('div.planner') as HTMLElement
+    expect(outer.style.getPropertyValue('--list-width')).toBe('320px')
+    fireEvent.keyDown(screen.getByRole('separator', { name: 'Resize the list panel' }), { key: 'ArrowRight' })
+    expect(outer.style.getPropertyValue('--list-width')).toBe('336px')
+    expect(localStorage.getItem('planner-list-width')).toBe('336')
+    localStorage.removeItem('planner-list-width')
     await loaded()
   })
   it('menu-drawer', async () => {
@@ -115,7 +127,7 @@ describe('PlannerApp', () => {
   })
   it('loading', async () => {
     render(<PlannerApp {...props('#/planner/my-day')} />)
-    expect(screen.getByRole('status').textContent).toBe('Loading your tasks…')
+    expect(document.querySelector('main [role="status"]')?.textContent).toBe('Loading your tasks…')
     await loaded()
   })
   it('pages', async () => {
@@ -238,6 +250,25 @@ describe('PlannerApp', () => {
     await waitFor(() => expect(screen.getByLabelText('Check fridge')).toBeTruthy())
     expect(screen.getByLabelText('Go to shop')).toBeTruthy()
   })
+  it('suggest-whole-list', async () => {
+    const bodies: string[] = []
+    const fetchFn: FetchLike = async (_url, init) => {
+      bodies.push(String(init?.body ?? ''))
+      return { ok: true, status: 200, text: async () => '', json: async () => ({ candidates: [{ content: { parts: [{ text: '1. Check fridge' }] } }] }) }
+    }
+    const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk' }), sampleTask('b', 'shop', { title: 'Buy bread' })])))
+    render(<PlannerApp {...props('#/planner/list/shop?task=a', { geminiKey: 'test-key', fetchFn, store })} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Suggest steps with Gemini' }))
+    await waitFor(() => expect(bodies).toHaveLength(1))
+    expect(bodies[0]).toContain('List: Shopping')
+    expect(bodies[0]).not.toContain('Other tasks in this list')
+    await userEvent.click(screen.getByLabelText('Use the whole list'))
+    await userEvent.click(screen.getByRole('button', { name: 'Suggest steps with Gemini' }))
+    await waitFor(() => expect(bodies).toHaveLength(2))
+    expect(bodies[1]).toContain('Other tasks in this list:')
+    expect(bodies[1]).toContain('- Buy bread')
+  })
   it('suggest errors', async () => {
     const keys: string[] = []
     let calls = 0
@@ -276,5 +307,64 @@ describe('PlannerApp', () => {
     render(<PlannerApp {...props('#/planner/my-day', { store })} />)
     await loaded()
     expect(screen.queryAllByRole('button', { name: /^Move/ })).toHaveLength(0)
+  })
+  it('list-drag', async () => {
+    const OLD = '2020-01-01T00:00:00.000Z'
+    const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk', updatedAt: OLD }),
+      sampleTask('b', 'shop', { title: 'Buy eggs', updatedAt: OLD }), sampleTask('c', 'shop', { title: 'Buy bread', updatedAt: OLD })])))
+    render(<PlannerApp {...props('#/planner/list/shop', { store })} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Reorder' }))
+    const rows = within(screen.getByRole('list', { name: 'Tasks to do' })).getAllByRole('listitem')
+    fireEvent.dragStart(rows[0])
+    fireEvent.dragOver(rows[2])
+    fireEvent.drop(rows[2])
+    const after = within(screen.getByRole('list', { name: 'Tasks to do' })).getAllByRole('listitem')
+    expect(after.map((r) => r.querySelector('.title')?.textContent)).toEqual(['Buy eggs', 'Buy bread', 'Buy milk'])
+    await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').tasks.map((t) => t.rank)).toEqual([3, 1, 2]))
+  })
+  it('menu-list-drag', async () => {
+    const old = sampleData()
+    old.lists = old.lists.map((l) => ({ ...l, updatedAt: '2020-01-01T00:00:00.000Z' }))
+    const store = memStore(exportJson(old))
+    const { container } = render(<PlannerApp {...props('#/planner/my-day', { store })} />)
+    await loaded()
+    const rows = Array.from(container.querySelectorAll('nav.sidebar ul.lists > li')) as HTMLElement[]
+    expect(rows.map((r) => r.querySelector('.name')?.textContent)).toEqual(['Tasks', 'Shopping'])
+    fireEvent.dragStart(rows[1])
+    fireEvent.dragOver(rows[0])
+    fireEvent.drop(rows[0])
+    const after = Array.from(container.querySelectorAll('nav.sidebar ul.lists > li'))
+    expect(after.map((r) => r.querySelector('.name')?.textContent)).toEqual(['Shopping', 'Tasks'])
+    await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').lists.map((l) => [l.id, l.rank])).toEqual([['tasks', 2], ['shop', 1]]))
+  })
+  it('drop-task', async () => {
+    const OLD = '2020-01-01T00:00:00.000Z'
+    const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk', updatedAt: OLD })])))
+    const { container } = render(<PlannerApp {...props('#/planner/list/shop', { store })} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Reorder' }))
+    const row = within(screen.getByRole('list', { name: 'Tasks to do' })).getAllByRole('listitem')[0]
+    const types: Record<string, string> = {}
+    const dataTransfer = { setData: (t: string, v: string) => { types[t] = v }, getData: (t: string) => types[t] ?? '', effectAllowed: '' }
+    fireEvent.dragStart(row, { dataTransfer })
+    const target = container.querySelector('nav.sidebar ul.lists > li a[href="#/planner/list/tasks"]')?.closest('li') as HTMLElement
+    fireEvent.dragOver(target, { dataTransfer })
+    fireEvent.drop(target, { dataTransfer })
+    await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').tasks[0].listId).toBe('tasks'))
+  })
+  it('detail-width', async () => {
+    localStorage.clear()
+    const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk' })])))
+    const { container } = render(<PlannerApp {...props('#/planner/list/shop?task=a', { store })} />)
+    await loaded()
+    const grip = screen.getByRole('separator', { name: 'Resize the details panel' })
+    expect(grip.nextElementSibling?.tagName).toBe('ASIDE')
+    fireEvent.keyDown(grip, { key: 'ArrowLeft' })
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue('--detail-width')).toBe('368px')
+    expect(localStorage.getItem('planner-detail-width')).toBe('368')
+    await userEvent.click(screen.getByRole('button', { name: 'Expand' }))
+    expect(container.querySelector('aside')?.className).toBe('detail expanded')
+    localStorage.clear()
   })
 })

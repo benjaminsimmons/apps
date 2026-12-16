@@ -3,13 +3,14 @@ import type { Change } from './usePlanner.ts'
 import type { TaskChanges } from './tasks.ts'
 import type { PasteRow } from './paste.ts'
 import { addTask, completeTask, deleteTask, editTask, moveTask } from './tasks.ts'
-import { addList, deleteList, renameList, setListArea } from './lists.ts'
-import { addStep, deleteStep, toggleStep } from './steps.ts'
+import { addList, deleteList, renameList, setListArea, orderLists } from './lists.ts'
+import { addStep, deleteStep, toggleStep, moveStep, orderSteps } from './steps.ts'
 import { setExtras, addArea, deleteArea, addPlan, finishPlan } from './focus.ts'
 import { applyPaste } from './paste.ts'
 import { restoreData, parseJson } from './transfer.ts'
 import { liveLists } from './views.ts'
 import { todayString } from '../shared/dates.ts'
+import { orderTasks, orderImportant } from './taskOrder.ts'
 
 export type View = 'my-day' | 'important' | 'planned' | 'list'
 
@@ -36,6 +37,13 @@ export interface Actions {
   importRows(rows: PasteRow[]): boolean
   restore(backupText: string): boolean
   move(taskId: string, direction: 'up' | 'down'): boolean
+  /** Saves a new order for a list's open tasks, as a drag leaves it. */
+  order(listId: string, ids: string[]): boolean
+  /** Saves a new order for the lists, as a drag in the side panel leaves it. */
+  orderLists(ids: string[]): boolean
+  moveStep(taskId: string, stepId: string, direction: 'up' | 'down'): boolean
+  orderSteps(taskId: string, ids: string[]): boolean
+  orderImportant(ids: string[]): boolean
 }
 
 export function plannerActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string): Actions {
@@ -157,6 +165,26 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
 
     move(taskId, direction) {
       return run((data, now) => moveTask(data, taskId, direction, now))
+    },
+
+    order(listId, ids) {
+      return run((data, now) => orderTasks(data, listId, ids, now))
+    },
+
+    orderLists(ids) {
+      return run((data, now) => orderLists(data, ids, now))
+    },
+
+    moveStep(taskId, stepId, direction) {
+      return run((data, now) => moveStep(data, taskId, stepId, direction, now))
+    },
+
+    orderSteps(taskId, ids) {
+      return run((data, now) => orderSteps(data, taskId, ids, now))
+    },
+
+    orderImportant(ids) {
+      return run((data, now) => orderImportant(data, ids, now))
     },
   }
 }

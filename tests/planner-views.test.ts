@@ -3,6 +3,7 @@ import {
   importantTasks, listTasks, liveLists, myDayTasks, openCount, overdueTasks, plannedTasks, searchTasks, splitDone,
 } from '../src/planner/views.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
+import type { Task } from '../src/planner/types.ts'
 
 const ids = (ts: { id: string }[]) => ts.map((t) => t.id)
 const data = () => {
@@ -22,6 +23,10 @@ const data = () => {
 describe('planner views', () => {
   it('live-lists', () => {
     expect(ids(liveLists(data()))).toEqual(['tasks', 'shop'])
+    const d = data()
+    const extra = (id: string, rank?: number) => ({ id, name: id, areaId: null, updatedAt: '2027-01-01T00:00:00.000Z', ...(rank === undefined ? {} : { rank }) })
+    d.lists = [extra('a'), extra('b', 2), extra('c', 1), extra('d'), extra('e', 2)]
+    expect(ids(liveLists(d))).toEqual(['c', 'b', 'e', 'a', 'd'])
   })
   it('list-tasks', () => {
     expect(ids(listTasks(data(), 'tasks'))).toEqual(['a', 'c', 'f', 'g'])
@@ -56,5 +61,10 @@ describe('planner views', () => {
       sampleTask('p', 'tasks'), sampleTask('q', 'tasks', { rank: 2 }), sampleTask('r', 'tasks', { rank: 1 }), sampleTask('s', 'tasks'),
     ])
     expect(listTasks(d, 'tasks').map((t) => t.id)).toEqual(['r', 'q', 'p', 's'])
+  })
+  it('important order', () => {
+    const d = sampleData([sampleTask('a', 'tasks', { important: true }), sampleTask('b', 'tasks', { important: true, importantRank: 2 }),
+      sampleTask('c', 'shop', { important: true, importantRank: 1 })])
+    expect(importantTasks(d).map((t: Task) => t.id)).toEqual(['c', 'b', 'a'])
   })
 })

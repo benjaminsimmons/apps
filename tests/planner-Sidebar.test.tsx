@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { Sidebar, type SidebarProps } from '../src/planner/Sidebar.tsx'
@@ -119,5 +119,72 @@ describe('Sidebar', () => {
     d.settings = { extras: true }
     rerender(<Sidebar {...props({ data: d })} />)
     expect(names()[0]).toEqual(['Focus plans', '#/planner/focus'])
+  })
+  it('running-plan', async () => {
+    localStorage.clear()
+    const at = '2027-03-01T00:00:00.000Z'
+    const withPlans = (extras: boolean) => {
+      const d = data()
+      d.settings = { ...d.settings, extras }
+      d.tasks.push(sampleTask('p', 'tasks', { focusId: 'p1', done: true }), sampleTask('q', 'tasks', { focusId: 'p1' }))
+      d.plans = [
+        { id: 'p1', name: 'Probiotic sprint', goal: '', start: '2027-03-01', end: '2027-03-14', finished: false, updatedAt: at },
+        { id: 'p2', name: 'Config sprint', goal: '', start: '2027-03-02', end: '2027-03-03', finished: false, updatedAt: at },
+        { id: 'p3', name: 'Next month', goal: '', start: '2027-04-01', end: '2027-04-14', finished: false, updatedAt: at },
+      ]
+      return d
+    }
+    const { container, unmount } = render(<Sidebar {...props({ data: withPlans(false) })} />)
+    expect(container.querySelector('.running-plan')).toBeNull()
+    unmount()
+    const onPick = vi.fn()
+    const view = render(<Sidebar {...props({ data: withPlans(true), onPick })} />)
+    const box = view.container.querySelector('nav > div.running-plan')
+    expect(view.container.querySelector('nav')?.firstElementChild).toBe(box)
+    const a = box?.querySelector('a.plan-link')
+    expect(a?.getAttribute('href')).toBe('#/planner/focus')
+    expect(a?.querySelector('.name')?.textContent).toBe('Probiotic sprint')
+    expect(a?.querySelector('.plan-facts')?.textContent).toBe('12 days left · 1 of 2 tasks done')
+    const pick = screen.getByLabelText('Show running plan') as HTMLSelectElement
+    expect(Array.from(pick.options).map((o) => o.textContent)).toEqual(['Probiotic sprint', 'Config sprint'])
+    await userEvent.selectOptions(pick, 'p2')
+    expect(box?.querySelector('.name')?.textContent).toBe('Config sprint')
+    expect(box?.querySelector('.plan-facts')?.textContent).toBe('1 day left · 0 of 0 tasks done')
+    expect(localStorage.getItem('planner-running-plan')).toBe('p2')
+    await userEvent.click(box?.querySelector('a.plan-link') as HTMLElement)
+    expect(onPick).toHaveBeenCalled()
+    view.unmount()
+    render(<Sidebar {...props({ data: withPlans(true) })} />)
+    expect(document.querySelector('.running-plan .name')?.textContent).toBe('Config sprint')
+    localStorage.clear()
+  })
+  it('drag-lists', () => {
+    const { container, unmount } = render(<Sidebar {...props()} />)
+    expect(container.querySelector('li[draggable]')).toBeNull()
+    unmount()
+    const onOrderLists = vi.fn()
+    const view = render(<Sidebar {...props({ onOrderLists })} />)
+    const rows = Array.from(view.container.querySelectorAll('ul.lists > li')) as HTMLElement[]
+    expect(rows.length).toBeGreaterThan(1)
+    expect(rows.every((r) => r.getAttribute('draggable') === 'true')).toBe(true)
+    expect(view.container.querySelector('ul.views li[draggable]')).toBeNull()
+    fireEvent.dragStart(rows[0])
+    fireEvent.dragOver(rows[1])
+    expect(rows[1].className).toBe('drop-target')
+    fireEvent.drop(rows[1])
+    expect(onOrderLists).toHaveBeenCalledWith(['shop', 'tasks'])
+  })
+  it('drop-task', () => {
+    const onDropTask = vi.fn()
+    const onOrderLists = vi.fn()
+    const { container } = render(<Sidebar {...props({ onDropTask, onOrderLists })} />)
+    const rows = Array.from(container.querySelectorAll('ul.lists > li')) as HTMLElement[]
+    fireEvent.dragOver(rows[1])
+    expect(rows[1].className).toBe('drop-target')
+    const getData = (type: string) => (type === 'application/x-planner-task' ? 'a' : '')
+    fireEvent.drop(rows[1], { dataTransfer: { getData } })
+    expect(onDropTask).toHaveBeenCalledWith('a', 'shop')
+    expect(onOrderLists).not.toHaveBeenCalled()
+    expect(rows[1].className).toBe('')
   })
 })

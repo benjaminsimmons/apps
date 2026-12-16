@@ -4,7 +4,9 @@ Reads spec/runs.jsonl (written by spec/qwen_build.py) and fails if any file unde
 model-written version, or differs from the latest one. Run: python3 spec/provenance.py
 """
 
-import hashlib, json, pathlib, sys
+import json, pathlib, sys
+
+from build_helpers import file_hash
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 latest = {}
@@ -17,7 +19,7 @@ bad = 0
 files = sorted(p for p in (ROOT / "src").rglob("*") if p.is_file())
 for p in files:
     rel = p.relative_to(ROOT).as_posix()
-    actual = hashlib.sha256(p.read_bytes()).hexdigest().translate(str.maketrans("0123456789", "ghijklmnop"))
+    actual = file_hash(p.read_bytes())
     if rel not in latest:
         print(f"NOT WRITTEN BY THE MODEL  {rel}")
         bad += 1

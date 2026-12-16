@@ -18,10 +18,10 @@ export function SummaryView(props: { data: PlannerData; today: DateString }): JS
 
 ## Rules
 - **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Summary` and a `<p>` reading `'Today is ' + today + '.'`
-- **my-day**: `<h2>` reading `My Day`, then a `<ul>` with one `<li>` per task in `myDayTasks(data, today)` that is not done, reading the title, plus `' (due ' + formatDue(due, today) + ')'` when it has a due date. When there are none, a `<p>` reading `Nothing in My Day.` instead.
+- **my-day**: `<h2>` reading `My Day`, then a `<ul>` with one `<li>` per task in `myDayTasks(data, today)`, done ones included, reading the title, plus `' (due ' + formatDue(due, today) + ')'` when it has a due date. When there are none, a `<p>` reading `Nothing in My Day.` instead.
 - **overdue**: `<h2>` reading `Overdue`, then a `<ul>` with one `<li>` per task in `overdueTasks(data, today)` reading `title + ', due ' + formatDue(due, today) + ', in ' + the list's name`. When there are none, a `<p>` reading `Nothing overdue.` instead.
 - **lists**: `<h2>` reading `Lists`, then a `<ul>` with one `<li>` per live list reading `name + ': ' + openCount(listTasks(data, list.id)) + ' to do'`.
-- **focus**: only when `data.settings.extras` is true and `currentPlan(data, today)` is not null: `<h2>` reading `Focus plan` and a `<p>` reading `name + ': ' + done + ' of ' + total + ' done, ends ' + formatDue(end, today) + '.'`
+- **focus**: only when `data.settings.extras` is true and `openPlans(data)` is not empty: `<h2>` reading `Focus plans`, then a `<ul>` with one `<li>` per plan in `openPlans(data)`, in that order, reading `name + ': ' + done + ' of ' + total + ' done, ends ' + formatDue(end, today) + '.'` (from `planProgress`).
 
 ## Out of scope
 Links, buttons, charts.

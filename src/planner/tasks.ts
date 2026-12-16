@@ -1,13 +1,12 @@
-import type { DateString, PlannerData, Priority, Repeat, Task } from './types.ts'
+import type { DateString, PlannerData, Priority, Repeat, Size, Task } from './types.ts'
 import { PlannerError } from './lists.ts'
-import { isValidDate, nextDate, todayString } from './dates.ts'
+import { isValidDate, todayString, nextDate } from './dates.ts'
+import { parseTokens } from './estimates.ts'
 import { listTasks, splitDone } from './views.ts'
 
 export const MAX_TITLE = 200
 export const MAX_NOTES = 5000
 export const MAX_DONE_WHEN = 500
-
-const REMIND = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/
 
 export interface TaskChanges {
   title?: string
@@ -21,11 +20,18 @@ export interface TaskChanges {
   focusId?: string | null
   myDay?: DateString | null
   doneWhen?: string
+  /** null removes the size. */
+  estimate?: Size | null
+  /** A number, or text such as `200k` read with `parseTokens`; null or blank text removes it. */
+  tokenEstimate?: number | string | null
+  tokensActual?: number | string | null
 }
+
+const REMIND = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/
 
 export function checkTitle(title: string): string {
   const trimmed = title.trim()
-  if (!trimmed) {
+  if (trimmed === '') {
     throw new PlannerError('Write what the task is.')
   }
   if (trimmed.length > MAX_TITLE) {
@@ -50,9 +56,9 @@ function checkChanges(data: PlannerData, changes: TaskChanges): TaskChanges {
     if (!isValidDate(datePart)) {
       throw new PlannerError('Choose a real date and time for the reminder.')
     }
-    const hours = parseInt(match[2], 10)
-    const minutes = parseInt(match[3], 10)
-    if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+    const hour = parseInt(match[2], 10)
+    const minute = parseInt(match[3], 10)
+    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
       throw new PlannerError('Choose a real date and time for the reminder.')
     }
   }
@@ -69,6 +75,27 @@ function checkChanges(data: PlannerData, changes: TaskChanges): TaskChanges {
     }
     out.doneWhen = trimmed
   }
+  if (changes.estimate !== undefined && changes.estimate !== null && !['H', 'M', 'L'].includes(changes.estimate)) {
+    throw new PlannerError('Choose a size of H, M or L.')
+  }
+  if (changes.tokenEstimate !== undefined) {
+    if (typeof changes.tokenEstimate === 'string') {
+      out.tokenEstimate = changes.tokenEstimate.trim() === '' ? null : parseTokens(changes.tokenEstimate)
+    } else if (typeof changes.tokenEstimate === 'number') {
+      if (changes.tokenEstimate < 0 || !Number.isInteger(changes.tokenEstimate)) {
+        throw new PlannerError('Write tokens as a number, such as 200k or 1.5M.')
+      }
+    }
+  }
+  if (changes.tokensActual !== undefined) {
+    if (typeof changes.tokensActual === 'string') {
+      out.tokensActual = changes.tokensActual.trim() === '' ? null : parseTokens(changes.tokensActual)
+    } else if (typeof changes.tokensActual === 'number') {
+      if (changes.tokensActual < 0 || !Number.isInteger(changes.tokensActual)) {
+        throw new PlannerError('Write tokens as a number, such as 200k or 1.5M.')
+      }
+    }
+  }
   return out
 }
 
@@ -80,12 +107,20 @@ function replaceTask(data: PlannerData, task: Task): PlannerData {
   return { ...data, tasks: data.tasks.map((t) => (t.id === task.id ? task : t)) }
 }
 
+type Loose = Omit<Task, 'estimate' | 'tokenEstimate' | 'tokensActual'> &
+  { estimate?: Size | null; tokenEstimate?: number | string | null; tokensActual?: number | string | null }
+
+function withChanges(task: Task, checked: TaskChanges, updatedAt: string): Task {
+  const next: Loose = { ...task, ...checked, updatedAt }
+  if (next.doneWhen === '') delete next.doneWhen
+  for (const k of ['estimate', 'tokenEstimate', 'tokensActual'] as const) if (next[k] === null) delete next[k]
+  return next as Task
+}
+
 export function addTask(data: PlannerData, listId: string, title: string, id: string, now: Date, extra?: TaskChanges): PlannerData {
   checkChanges(data, { listId })
   const checkedTitle = checkTitle(title)
-  const checkedExtra = extra ? checkChanges(data, extra) : {}
-  
-  const newTask: Task = {
+  const task: Task = {
     id,
     listId,
     title: checkedTitle,
@@ -102,14 +137,14 @@ export function addTask(data: PlannerData, listId: string, title: string, id: st
     createdAt: now.toISOString(),
     updatedAt: now.toISOString(),
     completedAt: null,
-    ...checkedExtra,
   }
   
-  if (checkedExtra.doneWhen === '') {
-    delete newTask.doneWhen
+  if (extra) {
+    const checked = checkChanges(data, extra)
+    Object.assign(task, checked)
   }
   
-  return { ...data, tasks: [...data.tasks, newTask] }
+  return { ...data, tasks: [...data.tasks, task] }
 }
 
 export function editTask(data: PlannerData, taskId: string, changes: TaskChanges, now: Date): PlannerData {
@@ -118,11 +153,9 @@ export function editTask(data: PlannerData, taskId: string, changes: TaskChanges
   
   const checked = checkChanges(data, changes)
   const updatedAt = now.toISOString()
+  const updated = withChanges(task, checked, updatedAt)
   
-  const next: Task = { ...task, ...checked, updatedAt }
-  if (next.doneWhen === '') delete next.doneWhen
-  
-  return replaceTask(data, next)
+  return replaceTask(data, updated)
 }
 
 export function completeTask(data: PlannerData, taskId: string, newId: string, now: Date): PlannerData {
@@ -151,7 +184,7 @@ export function completeTask(data: PlannerData, taskId: string, newId: string, n
       done: false,
       completedAt: null,
       myDay: null,
-      steps: task.steps.map(s => ({ ...s, done: false })),
+      steps: task.steps.map((s: { id: string; title: string; done: boolean }) => ({ ...s, done: false })),
       due,
       remind,
       createdAt: now.toISOString(),
@@ -168,7 +201,12 @@ export function deleteTask(data: PlannerData, taskId: string, now: Date): Planne
   const task = findLive(data, taskId)
   if (!task) return data
   
-  const updated = { ...task, deleted: true, updatedAt: now.toISOString() }
+  const updated = {
+    ...task,
+    deleted: true,
+    updatedAt: now.toISOString(),
+  }
+  
   return replaceTask(data, updated)
 }
 

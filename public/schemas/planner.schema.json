@@ -82,6 +82,10 @@
             }
           ],
           "description": "The id of the area the list belongs to, or null."
+        },
+        "rank": {
+          "type": "number",
+          "description": "Its place among the live lists in the menu, 1 first; lists without one come after. Left out until the lists are put in order."
         }
       },
       "required": [
@@ -241,6 +245,29 @@
         "doneWhen": {
           "type": "string",
           "description": "The check that says the task is finished, such as \"tests pass\"; left out when there is none."
+        },
+        "estimate": {
+          "type": "string",
+          "enum": [
+            "H",
+            "M",
+            "L"
+          ],
+          "description": "How big the task is: H more than four hours, M one to four hours, L under an hour; left out when not sized."
+        },
+        "tokenEstimate": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The AI tokens the task is expected to use, such as 200000; left out when not estimated."
+        },
+        "tokensActual": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The AI tokens the task really used, filled in when it is finished; left out until then."
+        },
+        "importantRank": {
+          "type": "number",
+          "description": "The task's place in Important (lower comes first), separate from its place in its own list."
         }
       },
       "required": [
@@ -321,6 +348,17 @@
         },
         "finished": {
           "type": "boolean"
+        },
+        "listId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The id of the list this plan is for, or null; shown only. Which tasks are in the plan is still set by each task's focusId."
         }
       },
       "required": [
