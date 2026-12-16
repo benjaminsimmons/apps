@@ -250,6 +250,25 @@ describe('PlannerApp', () => {
     await waitFor(() => expect(screen.getByLabelText('Check fridge')).toBeTruthy())
     expect(screen.getByLabelText('Go to shop')).toBeTruthy()
   })
+  it('suggest-whole-list', async () => {
+    const bodies: string[] = []
+    const fetchFn: FetchLike = async (_url, init) => {
+      bodies.push(String(init?.body ?? ''))
+      return { ok: true, status: 200, text: async () => '', json: async () => ({ candidates: [{ content: { parts: [{ text: '1. Check fridge' }] } }] }) }
+    }
+    const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk' }), sampleTask('b', 'shop', { title: 'Buy bread' })])))
+    render(<PlannerApp {...props('#/planner/list/shop?task=a', { geminiKey: 'test-key', fetchFn, store })} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Suggest steps with Gemini' }))
+    await waitFor(() => expect(bodies).toHaveLength(1))
+    expect(bodies[0]).toContain('List: Shopping')
+    expect(bodies[0]).not.toContain('Other tasks in this list')
+    await userEvent.click(screen.getByLabelText('Use the whole list'))
+    await userEvent.click(screen.getByRole('button', { name: 'Suggest steps with Gemini' }))
+    await waitFor(() => expect(bodies).toHaveLength(2))
+    expect(bodies[1]).toContain('Other tasks in this list:')
+    expect(bodies[1]).toContain('- Buy bread')
+  })
   it('suggest errors', async () => {
     const keys: string[] = []
     let calls = 0
