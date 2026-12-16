@@ -82,9 +82,11 @@ Run `npx vitest run tests/shared-changelog.test.ts` after editing.
    If it does not (something landed in between), correct the entry in the next release.
 6. **Attach Claude's edit tool to the release**, so the tool always matches the app version it shipped with.
    On the merged commit (`git checkout origin/<base>` in a clean worktree), run `npm run edit-tool`, then
-   `gh release create <edition>-build-<build> dist-tools/planner-edit.mjs --target <merge commit> --title "<edition> build <build>"
+   `gh release create <edition>-build-<build> dist-tools/planner-edit.mjs public/claude/SKILL.md --target <merge commit> --title "<edition> build <build>"
    --notes "<the change log lines>"`, adding `--prerelease` for a test release. The file runs on plain Node:
    `node planner-edit.mjs show|prepare|write ...` (see the top of `scripts/planner_edit.ts`).
+   The site serves the same two files at `claude/planner-edit.mjs` (built by `vite.config.ts`) and
+   `claude/SKILL.md`, linked from the page for AI assistants; after the release, check both download.
 7. **After every merge into `integration`, email Ben** once the test site has published: what the release
    brings (the change log lines), the version number, and the test site link. Pre-approved, no need to ask.
    Ben's rule, 2026-12-13.
