@@ -15,7 +15,8 @@
     "icons": "node scripts/make-icons.mjs",
     "lighthouse": "node scripts/lighthouse.mjs",
     "prepare": "git config core.hooksPath .githooks",
-    "secrets": "python3 scripts/check_secrets.py --all"
+    "secrets": "python3 scripts/check_secrets.py --all",
+    "edit-tool": "rolldown scripts/planner_edit.ts --platform node --format esm --file dist-tools/planner-edit.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

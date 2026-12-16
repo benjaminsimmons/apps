@@ -1,8 +1,9 @@
-import { mkdtempSync, readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync, existsSync, readdirSync, statSync, utimesSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
-import { prepare, runCalls, summary, writeClaudeCopy, type Call } from '../scripts/planner_edit.ts'
+import { prepare, prepareFiles, runCalls, summary, writeClaudeCopy, writeFiles, type Call } from '../scripts/planner_edit.ts'
 import { emptyData } from '../src/planner/lists.ts'
 import { exportJson, parseJson } from '../src/planner/transfer.ts'
 import { setExtras } from '../src/planner/focus.ts'
@@ -112,4 +113,76 @@ describe('scripts/planner_edit.ts, which lets Claude change the Planner file thr
     expect(planner?.tasks.map(t => t.title)).toEqual(['First'])
     expect(s.areas.map(a => a.name)).toEqual(['Apps'])
   })
+
+  describe('the change check and backups, so a write is safe without relying on Claude', () => {
+    const setUp = () => {
+      const dir = mkdtempSync(join(tmpdir(), 'planner-edit-'))
+      const yours = join(dir, 'planner.json')
+      const claude = join(dir, 'planner-claude.json')
+      const calls = join(dir, 'calls.json')
+      const draft = join(dir, 'draft.json')
+      writeFileSync(yours, exportJson(start()))
+      writeFileSync(claude, exportJson(start()))
+      writeFileSync(calls, JSON.stringify([{ call: 'addTask', args: ['list', null, 'New'] }]))
+      utimesSync(yours, NOW, NOW)
+      return { dir, yours, claude, calls, draft, backups: join(dir, 'backups') }
+    }
+
+    it('folder-unchanged: in folder mode, write goes ahead when your file has not changed since prepare', () => {
+      const f = setUp()
+      prepareFiles(f.yours, f.claude, f.calls, f.draft, {})
+      writeFiles(f.draft, f.claude, { backupDir: f.backups })
+      expect(parseJson(readFileSync(f.claude, 'utf8')).tasks.map(t => t.title)).toEqual(['New'])
+    })
+
+    it('folder-changed: in folder mode, write refuses when your file changed after prepare, and Claude\'s copy is untouched', () => {
+      const f = setUp()
+      prepareFiles(f.yours, f.claude, f.calls, f.draft, {})
+      utimesSync(f.yours, LATER, LATER)
+      const before = readFileSync(f.claude, 'utf8')
+      expect(() => writeFiles(f.draft, f.claude, { backupDir: f.backups })).toThrow(/changed since prepare/)
+      expect(readFileSync(f.claude, 'utf8')).toBe(before)
+    })
+
+    it('drive-times: in Drive mode the times come from the Drive connector; a different time, or none, refuses', () => {
+      const f = setUp()
+      prepareFiles(f.yours, f.claude, f.calls, f.draft, { yoursTime: '2026-12-16T22:04:09.209Z' })
+      expect(() => writeFiles(f.draft, f.claude, { backupDir: f.backups, yoursTime: '2026-12-16T22:10:00.000Z' })).toThrow(/changed since prepare/)
+      expect(() => writeFiles(f.draft, f.claude, { backupDir: f.backups })).toThrow(/--yours-time/)
+      writeFiles(f.draft, f.claude, { backupDir: f.backups, yoursTime: '2026-12-16T22:04:09.209Z' })
+      expect(parseJson(readFileSync(f.claude, 'utf8')).tasks.map(t => t.title)).toEqual(['New'])
+    })
+
+    it('no-check: a draft without the record prepare makes is refused', () => {
+      const f = setUp()
+      writeFileSync(f.draft, exportJson(start()))
+      expect(() => writeFiles(f.draft, f.claude, { backupDir: f.backups })).toThrow(/prepare/)
+    })
+
+    it('backup-kept: each write first saves Claude\'s previous copy, and only the newest ten backups are kept', () => {
+      const f = setUp()
+      const first = readFileSync(f.claude, 'utf8')
+      for (let i = 0; i < 12; i++) {
+        prepareFiles(f.yours, f.claude, f.calls, f.draft, {})
+        writeFiles(f.draft, f.claude, { backupDir: f.backups, now: new Date(NOW.getTime() + i * 1000) })
+        if (i === 0) {
+          const [only] = readdirSync(f.backups)
+          expect(readFileSync(join(f.backups, only), 'utf8')).toBe(first)
+        }
+      }
+      const kept = readdirSync(f.backups).sort()
+      expect(kept).toHaveLength(10)
+      expect(kept.every(n => n.startsWith('planner-claude-') && n.endsWith('.json'))).toBe(true)
+      expect(kept[0]).toContain('09-00-02')
+    })
+  })
+
+  it('one-file: npm run edit-tool makes one file that runs on plain Node, with no repository beside it', () => {
+    const out = join(mkdtempSync(join(tmpdir(), 'planner-edit-')), 'planner-edit.mjs')
+    execFileSync('npx', ['rolldown', 'scripts/planner_edit.ts', '--platform', 'node', '--format', 'esm', '--file', out], { stdio: 'pipe' })
+    const yours = tempFile(exportJson(runCalls(start(), [{ call: 'addTask', args: ['list', null, 'Packed'] }], NOW, newId)), 'planner.json')
+    const run = spawnSync(process.execPath, [out, 'show', yours], { cwd: tmpdir(), encoding: 'utf8' })
+    expect(run.status).toBe(0)
+    expect(JSON.parse(run.stdout).lists[0].tasks.map((x: { title: string }) => x.title)).toEqual(['Packed'])
+  }, 30000)
 })
