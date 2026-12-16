@@ -5,7 +5,7 @@ const GUIDE = [
     heading: "Getting started",
     paragraphs: [
       "Open Planner and type a task in the \"Add a task\" box at the top of the page, then press \"Add\" (or Enter on a keyboard). A task added in My Day goes into your \"Tasks\" list and shows in My Day too.",
-      "On a phone, the menu is behind the menu button at the top left: tap it to see My Day, your lists and the other pages. On a computer the menu is always on the left. If a list's name is cut short, drag the menu's right edge to make it wider, or click the edge and use the left and right arrow keys; Home puts it back to its usual width.",
+      "On a phone, the menu is behind the menu button at the top left: tap it to see My Day, your lists and the other pages. On a computer the menu is always on the left. If a list's name is cut short, drag the menu's right edge to make it wider, or click the edge and use the left and right arrow keys; Home puts it back to its usual width. A task's details can be made wider the same way, by dragging their left edge, or opened large in the middle of the screen with \"Expand\".",
       "When a task is done, tap the circle beside it. It moves down to \"Completed\".",
       "To use Planner like an app, press \"Install\" at the foot of any page for the steps on iPhone, Android and computers.",
       "Each person uses Planner on their own phone or computer, with their own lists. Nobody else sees them.",
@@ -23,16 +23,16 @@ const GUIDE = [
   {
     heading: "Important and Planned",
     paragraphs: [
-      "Tap the star (☆) at the right of a task to mark it important. Tasks you star appear under \"Important\" in the menu.",
+      "Tap the star (☆) at the right of a task to mark it important. Tasks you star appear under \"Important\" in the menu. To put them in your own order there, tap \"Reorder\" and drag them; their order in their own lists does not change.",
       "\"Planned\" shows every task that has a due date, soonest first."
     ]
   },
   {
     heading: "Lists",
     paragraphs: [
-      "To make a list, type its name in the \"New list\" box in the menu and press \"Add list\". The number beside a list is how many tasks are still to do. Lists show in the order they were made, unless Claude has put them in an order for you.",
+      "To make a list, type its name in the \"New list\" box in the menu and press \"Add list\". The number beside a list is how many tasks are still to do. Lists show in the order they were made: to change it, drag a list up or down in the menu and drop it on the one whose place it should take.",
       "To rename or delete a list, open it and tap \"List options\" under its name. Deleting a list deletes its tasks too.",
-      "To put a list in your own order, open it and tap \"Reorder\", then drag a task onto the one whose place it should take, or move it with the small up and down arrows, then tap \"Done\". The order is kept."
+      "To put a list in your own order, open it and tap \"Reorder\", then drag a task onto the one whose place it should take, or move it with the small up and down arrows, then tap \"Done\". The order is kept. While reordering you can also drag a task onto a list in the menu to move it to that list."
     ]
   },
   {
@@ -40,7 +40,7 @@ const GUIDE = [
     paragraphs: [
       "Tap a task's name to open its details. There you can change its name, move it to another list, and add a due date or notes. Your changes are saved when you press \"Save changes\" or \"Close\". To delete a task, open it, press \"Delete task\", then \"Yes, delete this task\".",
       "Steps break a task into smaller parts. Type a step in the \"Add a step\" box and press \"Add step\". Steps are saved straight away; they do not need \"Save changes\".",
-      "With your own Gemini key in Settings, press \"Suggest steps with Gemini\" in a task's details to have steps written for you. If the task already has steps, Gemini adds new ones rather than repeating them. Google is sent the task's name, its list, notes, \"Done when\", due date, priority, Focus plan, size and steps. Tick \"Use the whole list\" first to send the names and steps of the other tasks still to do in that list too, so the steps fit with them. Delete any step you do not want."
+      "With your own Gemini key in Settings, press \"Suggest steps with Gemini\" in a task's details to have steps written for you. If the task already has steps, Gemini adds new ones rather than repeating them. Google is sent the task's name, its list, notes, \"Done when\", due date, priority, Focus plan, size and steps. Tick \"Use the whole list\" first to send the names and steps of the other tasks still to do in that list too, so the steps fit with them. Delete any step you do not want. To change the order of the steps, drag one onto another, or use its up and down arrows."
     ]
   },
   {
