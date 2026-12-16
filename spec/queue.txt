@@ -282,3 +282,12 @@ styles-planner.md
 styles.md
 styles-planner.md
 styles.md
+planner-order.md
+planner-taskOrder.md
+planner-useDragOrder.md
+planner-actions.md
+planner-TaskRow.md
+planner-TaskView.md
+planner-PlannerApp.md
+styles-planner.md
+planner-GuideView.md
