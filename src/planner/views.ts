@@ -34,7 +34,15 @@ export function myDayTasks(data: PlannerData, today: DateString): Task[] {
 
 export function importantTasks(data: PlannerData): Task[] {
   const tasks = shownTasks(data)
-  return tasks.filter(task => task.important && !task.done)
+  return tasks
+    .filter(task => task.important && !task.done)
+    .slice()
+    .sort((a, b) => {
+      if (a.importantRank === undefined && b.importantRank === undefined) return 0
+      if (a.importantRank === undefined) return 1
+      if (b.importantRank === undefined) return -1
+      return a.importantRank - b.importantRank
+    })
 }
 
 export function plannedTasks(data: PlannerData): Task[] {
