@@ -3,6 +3,69 @@
   "releases": [
     {
       "edition": "test",
+      "build": 887,
+      "time": "2026-12-17T02:36:44+10:00",
+      "versions": {
+        "planner": "1.3.0",
+        "platform": "1.7.2"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "While reordering a list, drag a task onto another to take its place. The up and down arrows still work."
+        },
+        {
+          "app": "planner",
+          "text": "Drag lists into your own order in the menu."
+        },
+        {
+          "app": "planner",
+          "text": "While reordering, drag a task onto a list in the menu to move it to that list."
+        },
+        {
+          "app": "planner",
+          "text": "Change the order of a task's steps by dragging them, or with their up and down arrows."
+        },
+        {
+          "app": "planner",
+          "text": "Starred tasks can be put in their own order in Important, without changing their order in their lists."
+        },
+        {
+          "app": "planner",
+          "text": "Task details can be made wider by dragging their left edge, or opened large in the middle of the screen with Expand."
+        },
+        {
+          "app": "planner",
+          "text": "The menu can be made wider by dragging its edge, so long list names show in full."
+        },
+        {
+          "app": "planner",
+          "text": "Every open Focus plan shows, and the plan running now shows at the top of the menu, with a choice when more than one is running."
+        },
+        {
+          "app": "planner",
+          "text": "A Refresh button reads your saved file again straight away."
+        },
+        {
+          "app": "planner",
+          "text": "A task can have a size (H, M or L) and, for work done with Claude, the tokens it should take and did take; each task page totals the open work."
+        },
+        {
+          "app": "planner",
+          "text": "Claude can set the order of your lists in the saved file."
+        },
+        {
+          "app": "planner",
+          "text": "Suggest steps with Gemini looks at the whole task, and can look at the rest of the list too."
+        },
+        {
+          "app": "platform",
+          "text": "The Privacy page says exactly which parts of a task Planner sends to Gemini."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 743,
       "time": "2026-12-15T02:31:00+10:00",
       "versions": {
