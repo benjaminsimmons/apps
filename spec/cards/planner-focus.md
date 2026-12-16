@@ -22,6 +22,8 @@ export function addPlan(data: PlannerData, name: string, goal: string, start: Da
 export function finishPlan(data: PlannerData, planId: string, now: Date): PlannerData
 export function currentPlan(data: PlannerData, today: DateString): FocusPlan | null
 export function openPlans(data: PlannerData): FocusPlan[]
+export function runningPlans(data: PlannerData, today: DateString): FocusPlan[]
+export function daysLeft(plan: FocusPlan, today: DateString): string
 export function planProgress(data: PlannerData, planId: string): { done: number; total: number }
 ```
 
@@ -33,6 +35,8 @@ export function planProgress(data: PlannerData, planId: string): { done: number;
 - **finish-plan**: sets the plan's `finished: true` with `updatedAt`, and sets `focusId: null` (with `updatedAt`) on its live tasks that are not done, so they go back to being ordinary tasks. Done tasks keep their `focusId`, and so do tasks marked `deleted: true`: return those task objects unchanged. Example: in a plan with an open task, a done task and a deleted open task, only the open task's `focusId` becomes null. A missing plan id returns the same data object.
 - **current-plan**: the first live plan that is not finished and whose `start` is on or before `today`, or else the first live plan not finished, or null.
 - **open-plans**: `openPlans` returns every live plan that is not finished, sorted by `start` (earliest first); plans with the same `start` keep their order in the file. Example: plans starting `2027-03-05`, `2027-03-01`, `2027-03-01` (in that file order, ids a, b, c) return b, c, a. Finished or deleted plans are left out; none returns `[]`.
+- **running-plans**: `runningPlans` is `openPlans(data)` keeping only the plans whose `start` is on or before `today` (#336 (Planner: the running Focus plan at the top of the side panel)).
+- **days-left**: `daysLeft` counts whole days from `today` to `plan.end`, as `Math.round((Date.UTC(ey, em - 1, ed) - Date.UTC(ty, tm - 1, td)) / 86_400_000)` from the two dates' year, month and day: below 0 gives `Past its end date`, 0 gives `Ends today`, 1 gives `1 day left`, and any other number `n + ' days left'`. Example: today `2027-03-02` and end `2027-03-14` give `12 days left`.
 - **progress**: counts the plan's live tasks: `total` is all of them, `done` the done ones.
 - **never-mutates**: no function changes its input.
 
