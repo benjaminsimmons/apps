@@ -250,3 +250,6 @@ planner-types.md
 planner-focus.md
 planner-FocusView.md
 planner-SummaryView.md
+planner-usePlanner.md
+planner-TopBar.md
+planner-PlannerApp.md
