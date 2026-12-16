@@ -10,6 +10,7 @@ import { applyPaste } from './paste.ts'
 import { restoreData, parseJson } from './transfer.ts'
 import { liveLists } from './views.ts'
 import { todayString } from '../shared/dates.ts'
+import { orderTasks } from './taskOrder.ts'
 
 export type View = 'my-day' | 'important' | 'planned' | 'list'
 
@@ -36,6 +37,8 @@ export interface Actions {
   importRows(rows: PasteRow[]): boolean
   restore(backupText: string): boolean
   move(taskId: string, direction: 'up' | 'down'): boolean
+  /** Saves a new order for a list's open tasks, as a drag leaves it. */
+  order(listId: string, ids: string[]): boolean
 }
 
 export function plannerActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string): Actions {
@@ -157,6 +160,10 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
 
     move(taskId, direction) {
       return run((data, now) => moveTask(data, taskId, direction, now))
+    },
+
+    order(listId, ids) {
+      return run((data, now) => orderTasks(data, listId, ids, now))
     },
   }
 }
