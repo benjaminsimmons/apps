@@ -83,3 +83,9 @@ Run `npx vitest run tests/shared-changelog.test.ts` after editing.
 6. **After every merge into `integration`, email Ben** once the test site has published: what the release
    brings (the change log lines), the version number, and the test site link. Pre-approved, no need to ask.
    Ben's rule, 2026-12-13.
+
+## Learnings
+
+- 2026-12-16, sprint "Apps 2026-12-13": the guides review ran after all eight features were built and
+  found 16 out-of-date sentences, plus a published file format that rejected the new fields. Fixing
+  them took a second round of cards and Qwen builds. Hence "Plan the guides with the features" above.
