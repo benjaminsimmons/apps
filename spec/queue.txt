@@ -292,3 +292,10 @@ planner-PlannerApp.md
 styles-planner.md
 planner-GuideView.md
 styles-planner.md
+planner-RunningPlan.md
+planner-Sidebar.md
+planner-actions.md
+planner-PlannerApp.md
+styles-planner.md
+planner-GuideView.md
+planner-ForAiView.md
