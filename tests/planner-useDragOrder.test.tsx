@@ -3,8 +3,8 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { useDragOrder } from '../src/planner/useDragOrder.ts'
 
-function Rows({ order, onOrder }: { order: string[]; onOrder: (ids: string[]) => void }) {
-  const drag = useDragOrder(order, onOrder)
+function Rows({ order, onOrder, kind }: { order: string[]; onOrder: (ids: string[]) => void; kind?: string }) {
+  const drag = useDragOrder(order, onOrder, kind)
   return (
     <ul>
       {order.map((id) => <li key={id} data-testid={id} {...drag.rowProps(id)}>{id}</li>)}
@@ -52,5 +52,12 @@ describe('useDragOrder', () => {
     fireEvent.dragOver(screen.getByTestId('b'))
     fireEvent.dragEnd(screen.getByTestId('a'))
     expect(state()).toBe('- -')
+  })
+  it('kind', () => {
+    const setData = vi.fn()
+    render(<Rows order={['a', 'b']} onOrder={() => undefined} kind="task" />)
+    fireEvent.dragStart(screen.getByTestId('a'), { dataTransfer: { setData, effectAllowed: '' } })
+    expect(setData).toHaveBeenCalledWith('text/plain', 'a')
+    expect(setData).toHaveBeenCalledWith('application/x-planner-task', 'a')
   })
 })

@@ -47,7 +47,7 @@ export function TaskView(props: TaskViewProps): JSX.Element
   While reordering, each open row gets `reordering`, `moved` when its id is `movedId`, `onMoveUp` (calling `onMove(task.id, 'up')` and setting
   `movedId` to it) except the first row, and `onMoveDown` likewise except the last; the add box and the completed tasks are not shown.
   Otherwise rows get none of these. Pages without `onMove` have no Reorder button.
-- **drag**: the view always calls `const drag = useDragOrder(open.map((t) => t.id), (ids) => { onOrder?.(ids) })` (a hook, so never
+- **drag**: the view always calls `const drag = useDragOrder(open.map((t) => t.id), (ids) => { onOrder?.(ids) }, 'task')` (a hook, so never
   inside a condition). While reordering and when `onOrder` is given, each open row also gets `dragProps={drag.rowProps(task.id)}` and
   `dropTarget={drag.over === task.id && drag.dragging !== task.id}`, so a task can be dragged onto another to take its place; the arrows stay
   (#341 (Planner: drag tasks into order, keeping the arrows)). Without `onOrder`, or when not reordering, rows get neither.

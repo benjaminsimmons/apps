@@ -31,12 +31,13 @@ export interface DragOrder {
 }
 
 /** `order` is the ids as shown; `onOrder` gets the new order after a drop that changes it. */
-export function useDragOrder(order: string[], onOrder: (ids: string[]) => void): DragOrder
+export function useDragOrder(order: string[], onOrder: (ids: string[]) => void, kind?: string): DragOrder
 ```
 
 ## Rules
 - **start**: `onDragStart` sets `dragging` to the row's id, and when the event has a `dataTransfer` sets
-  `effectAllowed = 'move'` and `setData('text/plain', id)` (jsdom has no `dataTransfer`, so check it first).
+  `effectAllowed = 'move'` and `setData('text/plain', id)`, and, when `kind` is given, also `setData('application/x-planner-' + kind, id)`,
+  so another part of the page can tell what was dropped on it (#338 (Planner: drag a task onto another list to move it)). jsdom has no `dataTransfer`, so check it first.
 - **over**: `onDragOver` calls `e.preventDefault()` (without it the browser refuses the drop) and sets `over` to the row's id.
 - **drop**: `onDrop` calls `e.preventDefault()`; when something is being dragged and the new order from
   `dropOn(order, dragging, id)` differs from `order`, it calls `onOrder` with it once; then `dragging` and `over` go back to null.

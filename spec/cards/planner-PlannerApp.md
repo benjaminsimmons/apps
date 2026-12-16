@@ -44,6 +44,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **pages**: the page is `route.view`, or `my-day` when it is empty or unknown. `my-day`, `important`, `planned` and `list` use `TaskView`; the others use the view of that name. Titles, subtitles and empty texts are exactly as in the Shape.
 - **keep-everything**: change only what these rules change; every page in the Shape stays, including the `list` page's `ListTools`. `actions.save` takes the `TaskChanges` the details panel gives.
 - **list-drag**: the `Sidebar` gets `onOrderLists`, calling `actions.orderLists(ids)`, so lists can be dragged into order in the menu (#339 (Planner: drag lists into order)).
+- **drop-task**: the `Sidebar` gets `onDropTask`, calling `actions.save(taskId, { listId })`, so a task dragged onto a list in the menu moves there (#338 (Planner: drag a task onto another list to move it)).
 - **list-move**: only a `list` page passes `onMove` to its `TaskView`, calling `actions.move(id, direction)`, so a list's tasks can be put in order (#327 (Planner: reorder tasks by hand and keep the order)), and `onOrder`, calling `actions.order(list.id, ids)`, so they can be dragged into order too (#341 (Planner: drag tasks into order, keeping the arrows)).
 - **list-options**: a `list` page passes `<ListTools key={list.id} list={list} onRename={…} onDelete={…} />` as the `tools` of its `TaskView`, exactly as in the Shape, so `List options` shows under the list's name. Renaming calls `actions.renameList`; deleting calls `actions.deleteList` and, when that returns true, goes to My Day.
 - **areas-in-settings**: the `settings` page passes `<AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={…} onListArea={…} />` as the children of `SettingsView`, exactly as in the Shape, so with the extras on, Settings shows `Areas`.
@@ -172,7 +173,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} query={query} onSearch={search} onRefresh={api.refresh} />
       <div className="planner-body">
       <Sidebar data={data} today={today} current={current} onAddList={actions.addList} onPick={drawer.close}
-        onOrderLists={(ids) => { actions.orderLists(ids) }} />
+        onOrderLists={(ids) => { actions.orderLists(ids) }} onDropTask={(taskId, listId) => { actions.save(taskId, { listId }) }} />
       <ListResizer width={listWidth} onChange={setListWidth} />
       {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}
       <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>

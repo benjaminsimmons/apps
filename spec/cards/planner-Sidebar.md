@@ -26,6 +26,8 @@ export interface SidebarProps {
   onPick?: () => void
   /** Saves a new order for the lists after one is dragged. */
   onOrderLists?: (ids: string[]) => void
+  /** Moves a task dragged from a list page onto a list in the menu. */
+  onDropTask?: (taskId: string, listId: string) => void
 }
 
 export function Sidebar(props: SidebarProps): JSX.Element
@@ -41,6 +43,7 @@ export function Sidebar(props: SidebarProps): JSX.Element
 - **lists**: then `<h2>` reading `Lists` and a `<ul className="lists">` with one link per live list (`liveLists(data)`), `href` `routeHash({ app: 'planner', view: 'list', id: list.id })`, showing the list's name, then, when `data.settings.extras` is true and the list's `areaId` is the id of a live area, `<span className="area">` with that area's name, then the count span for `openCount(listTasks(data, list.id))` when above 0.
 - **drag-lists**: when `onOrderLists` is given, each list's `<li>` can be dragged onto another to take its place (#339 (Planner: drag lists into order)): the nav calls `const drag = useDragOrder(liveLists(props.data).map((l) => l.id), (ids) => { props.onOrderLists?.(ids) })` once, unconditionally, and each list's `<li>` gets `{...drag.rowProps(list.id)}` and `className="drop-target"` while `drag.over === list.id && drag.dragging !== list.id`. Without `onOrderLists` the list `<li>`s have no `draggable` and no class. The views and more links are never draggable.
 - **current**: the link for the page named by `current` has `aria-current="page"`; no other link has `aria-current`. A list's link is current when `current` is `'list:' + list.id`.
+- **drop-task**: a list's `<li>` also takes a task dragged from a list page (#338 (Planner: drag a task onto another list to move it)): its `onDrop` first reads `e.dataTransfer?.getData('application/x-planner-task')`, and when that is not empty and `onDropTask` is given calls `onDropTask(taskId, list.id)`; then it always calls `drag.rowProps(list.id).onDrop(e)`, which clears the highlight. Write it as `{...rowProps, onDrop: (e) => { … } }` on that `<li>`.
 - **new-list**: then a `<form className="new-list">` with a visible `<label htmlFor="new-list">` reading `New list`, `<input id="new-list" type="text" autoComplete="off">` and `<button type="submit">` reading `Add list`. Submitting calls `preventDefault()` and `onAddList(text)`; the input is emptied only when that returns true.
 - **more-links**: last a `<ul className="more">` with links, in this order: `Focus plans` (view `focus`, only when `data.settings.extras` is true), `Import and export` (`transfer`), `Summary` (`summary`), `Settings` (`settings`), `Guide` (`guide`), `How it works` (`how-it-works`), `For AI assistants` (`for-ai`), and `All apps` with `href` `'#/'`.
 

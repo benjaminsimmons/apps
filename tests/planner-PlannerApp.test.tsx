@@ -336,4 +336,19 @@ describe('PlannerApp', () => {
     expect(after.map((r) => r.querySelector('.name')?.textContent)).toEqual(['Shopping', 'Tasks'])
     await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').lists.map((l) => [l.id, l.rank])).toEqual([['tasks', 2], ['shop', 1]]))
   })
+  it('drop-task', async () => {
+    const OLD = '2020-01-01T00:00:00.000Z'
+    const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk', updatedAt: OLD })])))
+    const { container } = render(<PlannerApp {...props('#/planner/list/shop', { store })} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Reorder' }))
+    const row = within(screen.getByRole('list', { name: 'Tasks to do' })).getAllByRole('listitem')[0]
+    const types: Record<string, string> = {}
+    const dataTransfer = { setData: (t: string, v: string) => { types[t] = v }, getData: (t: string) => types[t] ?? '', effectAllowed: '' }
+    fireEvent.dragStart(row, { dataTransfer })
+    const target = container.querySelector('nav.sidebar ul.lists > li a[href="#/planner/list/tasks"]')?.closest('li') as HTMLElement
+    fireEvent.dragOver(target, { dataTransfer })
+    fireEvent.drop(target, { dataTransfer })
+    await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').tasks[0].listId).toBe('tasks'))
+  })
 })

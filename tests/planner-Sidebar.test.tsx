@@ -174,4 +174,17 @@ describe('Sidebar', () => {
     fireEvent.drop(rows[1])
     expect(onOrderLists).toHaveBeenCalledWith(['shop', 'tasks'])
   })
+  it('drop-task', () => {
+    const onDropTask = vi.fn()
+    const onOrderLists = vi.fn()
+    const { container } = render(<Sidebar {...props({ onDropTask, onOrderLists })} />)
+    const rows = Array.from(container.querySelectorAll('ul.lists > li')) as HTMLElement[]
+    fireEvent.dragOver(rows[1])
+    expect(rows[1].className).toBe('drop-target')
+    const getData = (type: string) => (type === 'application/x-planner-task' ? 'a' : '')
+    fireEvent.drop(rows[1], { dataTransfer: { getData } })
+    expect(onDropTask).toHaveBeenCalledWith('a', 'shop')
+    expect(onOrderLists).not.toHaveBeenCalled()
+    expect(rows[1].className).toBe('')
+  })
 })
