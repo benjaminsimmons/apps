@@ -55,7 +55,7 @@ describe('ForAiView', () => {
       expect(el?.nextElementSibling?.textContent, heading).toBe(text)
       el = el?.nextElementSibling?.nextElementSibling
     }
-    expect(el?.textContent).toBe('File formats')
+    expect(el?.textContent).toBe("Claude's tool and skill")
   })
   it('claude-tools', () => {
     render(<ForAiView appUrl={url} />)
