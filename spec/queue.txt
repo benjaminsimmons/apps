@@ -263,3 +263,5 @@ planner-views.md
 planner-lists.md
 planner-ListResizer.md
 styles.md
+planner-suggest.md
+planner-StepsEditor.md
