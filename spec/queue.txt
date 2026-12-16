@@ -299,3 +299,8 @@ planner-PlannerApp.md
 styles-planner.md
 planner-GuideView.md
 planner-ForAiView.md
+planner-useDragOrder.md
+planner-TaskView.md
+planner-Sidebar.md
+planner-PlannerApp.md
+planner-GuideView.md
