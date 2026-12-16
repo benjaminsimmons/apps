@@ -22,6 +22,7 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
 - **detail**: `.detail` is `fixed top-14 right-0 bottom-0 z-20 w-full max-w-md overflow-y-auto border-l border-gray-200 bg-white p-4 shadow-xl md:p-6 dark:border-gray-800 dark:bg-gray-900` and, from `lg:`, `lg:sticky lg:top-14 lg:z-auto lg:h-[calc(100vh-3.5rem)] lg:max-w-none lg:self-start lg:shadow-none`. `.detail-buttons` is `flex flex-wrap gap-2`; `.detail-form` is `mt-4 flex flex-col gap-3`. `.detail-head` is `flex items-center justify-between gap-2` and `.detail-head h2` is `m-0`, so the heading lines up with the page's `h1`; `.detail-buttons p` is `m-0 w-full`.
 - **check-rows**: steps and to-dos sit on one row each: `.steps ul` is `m-0 list-none p-0`; `.todo-items` is `m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900` (a panel, like the bookings); `.steps li` is `flex min-h-11 items-center gap-3`; `.todo-items li` is `flex min-h-11 items-center gap-3 border-t border-gray-200 px-3 first:border-t-0 dark:border-gray-800`; `.todo-items li button` (the to-do's Delete) is the same quiet button as `.steps li button`; their `label` is `m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100`; `.steps li button` is `min-w-11 bg-transparent px-2 text-gray-600 hover:bg-gray-100 dark:bg-transparent dark:text-gray-400 dark:hover:bg-gray-800`; `.todo-items label.done` is `text-gray-600 line-through dark:text-gray-400`.
 - **drag**: while reordering, rows can be dragged (#341 (Planner: drag tasks into order, keeping the arrows)): `.task[draggable="true"]` is `cursor-grab active:cursor-grabbing`; `.task.drop-target` is `bg-blue-50 outline-2 -outline-offset-2 outline-blue-500 dark:bg-blue-950`; and in the menu (#339 (Planner: drag lists into order)) `.sidebar li.drop-target` is `rounded-lg outline-2 -outline-offset-2 outline-blue-500`; for steps (#344 (Planner: reorder a task's steps)) `.steps li.drop-target` is `rounded-lg outline-2 -outline-offset-2 outline-blue-500` and `.steps li button.move` is `min-w-8 px-1 text-sm`.
+- **refresh-and-totals**: (#351 (Planner: styles for the Refresh button and the work totals lines)) `.topbar .refresh` is `min-h-9 rounded-full border border-gray-300 bg-transparent px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-60 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800`; `.topbar .refresh-note` is `text-sm text-gray-600 dark:text-gray-400`; `.totals` is `mt-3 mb-0 text-sm text-gray-600 dark:text-gray-400`.
 - **one-selector**: every rule has exactly one selector. Never join selectors with a comma, even when two rules have the same utilities: write each one out in its own block, as the Shape does.
 - **utilities-only**: every `@apply` uses only Tailwind 4 utilities, and there are no colour codes (`#…`, `rgb(`, `hsl(`).
 
@@ -34,6 +35,15 @@ These rules written out in full, then every other rule above in the same form, i
   }
   .task.drop-target {
     @apply bg-blue-50 outline-2 -outline-offset-2 outline-blue-500 dark:bg-blue-950;
+  }
+  .topbar .refresh {
+    @apply min-h-9 rounded-full border border-gray-300 bg-transparent px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-60 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800;
+  }
+  .topbar .refresh-note {
+    @apply text-sm text-gray-600 dark:text-gray-400;
+  }
+  .totals {
+    @apply mt-3 mb-0 text-sm text-gray-600 dark:text-gray-400;
   }
   .sidebar li.drop-target {
     @apply rounded-lg outline-2 -outline-offset-2 outline-blue-500;

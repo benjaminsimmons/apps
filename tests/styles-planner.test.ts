@@ -44,6 +44,12 @@ describe('styles-planner.css', () => {
     expect(block(css, '.steps li.drop-target')).toMatch(/outline-width: 2px/)
     expect(block(css, '.steps li button.move')).toMatch(/min-width/)
   })
+  it('refresh-and-totals', async () => {
+    const css = await built()
+    expect(block(css, '.topbar .refresh')).toMatch(/border-radius/)
+    expect(block(css, '.topbar .refresh-note')).toMatch(/font-size/)
+    expect(block(css, '.totals')).toMatch(/--color-gray-600/)
+  })
   it('task screen rules', async () => {
     const css = await built()
     for (const s of ['.add-task', '.tasks', '.task', '.task .title', '.task .reorder', '.task.done .title', '.completed', '.detail',
