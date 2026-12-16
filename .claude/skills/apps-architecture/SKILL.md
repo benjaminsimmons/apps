@@ -44,3 +44,10 @@ is a sign it is too big; split it along the lines above, with its tests split th
 
 `spec/STANDARD.md` (the card method), `spec/BUILDER.md` (what is sent with every card),
 the `apps-release` skill (before any merge).
+
+## Learnings
+
+- 2026-12-16, sprint "Apps 2026-12-13": the 760-line stylesheet card failed nine tries across two runs,
+  each dropping old rules; split into four parts, three built first time. A card whose example code
+  (its Shape) contradicts its own Rules fails over and over too: the stylesheet Shape still showed the
+  old fixed menu width after the rule changed. Change the Shape with the Rule, every time.
