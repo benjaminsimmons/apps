@@ -1,55 +1,38 @@
 /**
- * Lets Claude change a Planner file through the app's own code, while the app may have it open.
+ * Lets Claude change Planner through the app's own code, while the person works in it too.
  *
- *   node --experimental-strip-types scripts/planner_edit.ts show  <file>
- *   node --experimental-strip-types scripts/planner_edit.ts apply <file> <calls.json>
+ * Claude never writes the person's file. It reads that file (in Drive mode, downloaded through
+ * the Drive connector, so it is the version in Drive; in folder mode, straight from the folder),
+ * merges in its own copy, `planner-claude.json`, makes its changes, and writes the result into its
+ * own copy, in place. Planner merges that copy in, newest change winning
+ * (#361 (Planner: merge Claude's own copy of the file, in a folder or in Drive)).
+ *
+ *   node --experimental-strip-types scripts/planner_edit.ts show    <your file> [<Claude's copy>]
+ *   node --experimental-strip-types scripts/planner_edit.ts prepare <your file> <Claude's copy> <calls.json> <draft>
+ *   node --experimental-strip-types scripts/planner_edit.ts write   <draft> <Claude's copy>
+ *
+ * Between prepare and write, Claude checks that the person's file has not changed since it was
+ * read; if it has, it reads it again and prepares again.
  *
  * A call names an action from src/planner/actions.ts and its arguments, for example
  *   { "call": "save", "args": [{ "task": "Fix the queue" }, { "priority": "high" }] }
  * Any argument (or field inside one) written as { "list" | "task" | "area" | "plan": "<name>" }
  * is replaced by that record's id, looked up when the call runs, so a list added by one call
- * can be used by the next. Every call must succeed or nothing is written. The save is the app's
- * own: it rereads the file and merges by record, newest updatedAt winning, so changes made in
- * the open app meanwhile are kept.
+ * can be used by the next. Every call must succeed or no draft is written.
  */
-import { readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { basename } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
-import type { TextStore } from '../src/shared/storage.ts'
 import type { PlannerData } from '../src/planner/types.ts'
 import { plannerActions } from '../src/planner/actions.ts'
-import { DATA_FILE, loadData, saveData } from '../src/planner/persist.ts'
+import { exportJson, mergeData, parseJson } from '../src/planner/transfer.ts'
 import { liveLists, listTasks } from '../src/planner/views.ts'
+import { CLAUDE_FILE } from '../src/planner/persist.ts'
 
 export interface Call {
   call: string
   args: unknown[]
-}
-
-/** A TextStore over one file: Planner's data file is `path`; it is written whole, then renamed over. */
-export function fileStore(path: string): TextStore {
-  const check = (name: string) => {
-    if (name !== DATA_FILE) throw new Error(`planner_edit writes only the data file, not ${name}`)
-  }
-  return {
-    kind: 'drive',
-    label: path,
-    async read(name) {
-      check(name)
-      try {
-        return readFileSync(path, 'utf8')
-      } catch (e) {
-        if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null
-        throw e
-      }
-    },
-    async write(name, text) {
-      check(name)
-      const temp = `${path}.${process.pid}.tmp`
-      writeFileSync(temp, text)
-      renameSync(temp, path)
-    },
-  }
 }
 
 const REF_KINDS = ['list', 'task', 'area', 'plan'] as const
@@ -104,7 +87,7 @@ export function runCalls(data: PlannerData, calls: Call[], now: Date, newId: () 
     try {
       args = resolve(current, c.args ?? []) as unknown[]
     } catch (e) {
-      throw new Error(`${where}: ${(e as Error).message}`)
+      throw new Error(`${where}: ${(e as Error).message}`, { cause: e })
     }
     const ok = (action as (...a: unknown[]) => boolean).apply(actions, args)
     if (!ok) throw new Error(`${where}: ${failure instanceof Error ? failure.message : String(failure)}`)
@@ -112,10 +95,23 @@ export function runCalls(data: PlannerData, calls: Call[], now: Date, newId: () 
   return current
 }
 
-/** Loads the file, runs the calls, and saves the way the app does (reread, merge, write). */
-export async function applyCalls(store: TextStore, calls: Call[], now: Date = new Date(), newId: () => string = randomUUID): Promise<PlannerData> {
-  const data = await loadData(store, now)
-  return saveData(store, runCalls(data, calls, now, newId))
+/** The person's data with Claude's copy merged in, newest record winning, as Planner merges it. */
+export function merged(yoursText: string, claudeText: string | null): PlannerData {
+  const yours = parseJson(yoursText)
+  return claudeText === null ? yours : mergeData(parseJson(claudeText), yours)
+}
+
+/** The text of Claude's next copy: both files merged, then the calls run. Writes nothing. */
+export function prepare(yoursText: string, claudeText: string | null, calls: Call[], now: Date = new Date(), newId: () => string = randomUUID): string {
+  return exportJson(runCalls(merged(yoursText, claudeText), calls, now, newId))
+}
+
+/** Rewrites Claude's copy in place, so the file keeps its identity in Drive. Refuses any other file. */
+export function writeClaudeCopy(path: string, text: string): void {
+  if (!basename(path).endsWith(CLAUDE_FILE)) throw new Error(`only Claude's copy (a file ending ${CLAUDE_FILE}) may be written, not ${basename(path)}`)
+  if (!existsSync(path)) throw new Error(`${path} does not exist: press Let Claude edit in Planner's Settings first, so Planner makes it`)
+  parseJson(text)   // never write a draft Planner could not read
+  writeFileSync(path, text)   // truncates and rewrites the same file; never deletes or renames it
 }
 
 /** What Claude reads: areas, lists with their open tasks in the app's order, and plans. */
@@ -135,21 +131,31 @@ export function summary(data: PlannerData) {
   }
 }
 
+const readOrNull = (path: string | undefined): string | null => (path !== undefined && existsSync(path) ? readFileSync(path, 'utf8') : null)
 
-async function main(argv: string[]): Promise<void> {
-  const [command, file, callsFile] = argv
-  if (command === 'show' && file) {
-    console.log(JSON.stringify(summary(await loadData(fileStore(file), new Date())), null, 2))
-  } else if (command === 'apply' && file && callsFile) {
-    const calls = JSON.parse(readFileSync(callsFile, 'utf8')) as Call[]
-    const saved = await applyCalls(fileStore(file), calls)
-    console.log(`applied ${calls.length} calls; ${saved.tasks.filter(t => !t.deleted).length} tasks in the file`)
+function main(argv: string[]): void {
+  const [command, a, b, c, d] = argv
+  if (command === 'show' && a) {
+    console.log(JSON.stringify(summary(merged(readFileSync(a, 'utf8'), readOrNull(b))), null, 2))
+  } else if (command === 'prepare' && a && b && c && d) {
+    const calls = JSON.parse(readFileSync(c, 'utf8')) as Call[]
+    const draft = prepare(readFileSync(a, 'utf8'), readOrNull(b), calls)
+    writeFileSync(d, draft)
+    console.log(`prepared ${calls.length} calls into ${d}; check your file has not changed, then write`)
+  } else if (command === 'write' && a && b) {
+    writeClaudeCopy(b, readFileSync(a, 'utf8'))
+    console.log(`wrote Claude's copy: ${b}`)
   } else {
-    console.error('usage: planner_edit.ts show <file> | apply <file> <calls.json>')
+    console.error('usage: planner_edit.ts show <your file> [<Claude copy>] | prepare <your file> <Claude copy> <calls.json> <draft> | write <draft> <Claude copy>')
     process.exitCode = 2
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main(process.argv.slice(2)).catch((e: Error) => { console.error(e.message); process.exitCode = 1 })
+  try {
+    main(process.argv.slice(2))
+  } catch (e) {
+    console.error((e as Error).message)
+    process.exitCode = 1
+  }
 }

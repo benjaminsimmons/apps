@@ -1,20 +1,19 @@
-import { mkdtempSync, readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { applyCalls, fileStore, runCalls, summary, type Call } from '../scripts/planner_edit.ts'
+import { prepare, runCalls, summary, writeClaudeCopy, type Call } from '../scripts/planner_edit.ts'
 import { emptyData } from '../src/planner/lists.ts'
 import { exportJson, parseJson } from '../src/planner/transfer.ts'
 import { setExtras } from '../src/planner/focus.ts'
-import type { TextStore } from '../src/shared/storage.ts'
 
 const NOW = new Date('2027-01-04T09:00:00Z')
 const LATER = new Date('2027-01-04T09:05:00Z')
 let counter = 0
 const newId = () => `id-${++counter}`
 
-function tempFile(text: string): string {
-  const path = join(mkdtempSync(join(tmpdir(), 'planner-edit-')), 'test-planner.json')
+function tempFile(text: string, name: string): string {
+  const path = join(mkdtempSync(join(tmpdir(), 'planner-edit-')), name)
   writeFileSync(path, text)
   return path
 }
@@ -51,46 +50,51 @@ describe('scripts/planner_edit.ts, which lets Claude change the Planner file thr
     expect(() => runCalls(start(), [{ call: 'nope', args: [] }], NOW, newId)).toThrow(/no action "nope"/)
   })
 
-  it('keeps-their-changes: a change saved in the open app between the read and the write survives', async () => {
-    const mine = start()
-    let text: string | null = exportJson(mine)
-    let reads = 0
-    const store: TextStore = {
-      kind: 'drive', label: 'test',
-      async read() {
-        reads += 1
-        if (reads === 2) {   // Ben adds a task in the app while Claude works
-          text = exportJson(runCalls(parseJson(text ?? ''), [{ call: 'addTask', args: ['list', null, 'Ben added this'] }], LATER, () => 'ben-1'))
-        }
-        return text
-      },
-      async write(_name, t) { text = t },
-    }
-    await applyCalls(store, [{ call: 'addTask', args: ['list', null, 'Claude added this'] }], NOW, newId)
-    const titles = parseJson(text ?? '').tasks.map(t => t.title).sort()
-    expect(titles).toEqual(['Ben added this', 'Claude added this'])
+  it('prepare-merges-yours: your newer change and Claude\'s own work both reach the draft', () => {
+    const base = runCalls(start(), [{ call: 'addTask', args: ['list', null, 'Shared task'] }], NOW, newId)
+    const claudeText = exportJson(runCalls(base, [{ call: 'addTask', args: ['list', null, 'Claude added this'] }], NOW, newId))
+    const yoursText = exportJson(runCalls(base, [{ call: 'save', args: [{ task: 'Shared task' }, { notes: 'edited on the iPhone' }] }], LATER, newId))
+    const draft = parseJson(prepare(yoursText, claudeText, [{ call: 'addTask', args: ['list', null, 'And this'] }], LATER, newId))
+    expect(draft.tasks.map(t => t.title).sort()).toEqual(['And this', 'Claude added this', 'Shared task'])
+    expect(draft.tasks.find(t => t.title === 'Shared task')?.notes).toBe('edited on the iPhone')
   })
 
-  it('keeps-own-fields: fields Planner does not know stay in the file after a save', async () => {
+  it('prepare-first-time: with no copy of Claude\'s yet, the draft starts from your file', () => {
+    const yoursText = exportJson(runCalls(start(), [{ call: 'addTask', args: ['list', null, 'Yours'] }], NOW, newId))
+    const draft = parseJson(prepare(yoursText, null, [], NOW, newId))
+    expect(draft.tasks.map(t => t.title)).toEqual(['Yours'])
+  })
+
+  it('keeps-own-fields: fields Planner does not know survive the draft', () => {
     const raw = JSON.parse(exportJson(runCalls(start(), [{ call: 'addTask', args: ['list', null, 'Mine'] }], NOW, newId)))
     raw.tasks[0].sheetNumber = 341
-    const path = tempFile(JSON.stringify(raw))
-    await applyCalls(fileStore(path), [{ call: 'save', args: [{ task: 'Mine' }, { notes: 'edited' }] }], LATER, newId)
-    const task = JSON.parse(readFileSync(path, 'utf8')).tasks[0]
-    expect(task).toMatchObject({ sheetNumber: 341, notes: 'edited' })
+    const draft = JSON.parse(prepare(JSON.stringify(raw), null, [{ call: 'save', args: [{ task: 'Mine' }, { notes: 'edited' }] }], LATER, newId))
+    expect(draft.tasks[0]).toMatchObject({ sheetNumber: 341, notes: 'edited' })
   })
 
-  it('unreadable-not-written: a file Planner cannot read is left exactly as it was', async () => {
-    const path = tempFile('{ not json')
-    await expect(applyCalls(fileStore(path), [{ call: 'addTask', args: ['list', null, 'x'] }], NOW, newId)).rejects.toThrow()
-    expect(readFileSync(path, 'utf8')).toBe('{ not json')
+  it('unreadable-yours: a file of yours that Planner cannot read stops the run', () => {
+    expect(() => prepare('{ not json', null, [], NOW, newId)).toThrow()
   })
 
-  it('whole-file-write: the file is written beside itself and renamed, so no temporary file is left', async () => {
-    const path = tempFile(exportJson(start()))
-    await applyCalls(fileStore(path), [{ call: 'addTask', args: ['list', null, 'x'] }], NOW, newId)
-    expect(existsSync(path)).toBe(true)
-    expect(readdirSync(join(path, '..'))).toEqual(['test-planner.json'])
+  it('write-in-place: the draft replaces the text of Claude\'s file without replacing the file itself', () => {
+    const path = tempFile(exportJson(start()), 'test-a@b.com-planner-claude.json')
+    const before = statSync(path).ino
+    const draft = exportJson(runCalls(start(), [{ call: 'addTask', args: ['list', null, 'x'] }], NOW, newId))
+    writeClaudeCopy(path, draft)
+    expect(readFileSync(path, 'utf8')).toBe(draft)
+    expect(statSync(path).ino).toBe(before)
+    expect(readdirSync(dirname(path))).toEqual(['test-a@b.com-planner-claude.json'])
+  })
+
+  it('write-only-claude: writing to any file but Claude\'s copy is refused, and the file is untouched', () => {
+    for (const name of ['test-a@b.com-planner.json', 'planner.json', 'notes.json']) {
+      const path = tempFile('original', name)
+      expect(() => writeClaudeCopy(path, 'new')).toThrow(/only Claude's copy/)
+      expect(readFileSync(path, 'utf8')).toBe('original')
+    }
+    const missing = join(mkdtempSync(join(tmpdir(), 'planner-edit-')), 'planner-claude.json')
+    expect(() => writeClaudeCopy(missing, 'new')).toThrow(/Let Claude edit/)
+    expect(existsSync(missing)).toBe(false)
   })
 
   it('show-summary: the summary names areas, lists with their open tasks in order, and plans, without deleted records', () => {
