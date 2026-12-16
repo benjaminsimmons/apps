@@ -8,11 +8,14 @@
  * (#361 (Planner: merge Claude's own copy of the file, in a folder or in Drive)).
  *
  *   node --experimental-strip-types scripts/planner_edit.ts show    <your file> [<Claude's copy>]
- *   node --experimental-strip-types scripts/planner_edit.ts prepare <your file> <Claude's copy> <calls.json> <draft>
- *   node --experimental-strip-types scripts/planner_edit.ts write   <draft> <Claude's copy>
+ *   node --experimental-strip-types scripts/planner_edit.ts prepare <your file> <Claude's copy> <calls.json> <draft> [--yours-time <time>]
+ *   node --experimental-strip-types scripts/planner_edit.ts write   <draft> <Claude's copy> [--yours-time <time>] [--backup-dir <folder>]
  *
- * Between prepare and write, Claude checks that the person's file has not changed since it was
- * read; if it has, it reads it again and prepares again.
+ * prepare records when the person's file last changed, beside the draft (<draft>.check.json); write
+ * refuses if it has changed since, so the person's newer work is never written over. In folder mode
+ * the time is the file's own; in Drive mode the downloaded copy's time means nothing, so Claude
+ * passes the file's modifiedTime from the Drive connector with --yours-time, at both steps.
+ * Before writing, write saves Claude's previous copy in the backup folder and keeps the newest ten.
  *
  * A call names an action from src/planner/actions.ts and its arguments, for example
  *   { "call": "save", "args": [{ "task": "Fix the queue" }, { "priority": "high" }] }
@@ -20,8 +23,9 @@
  * is replaced by that record's id, looked up when the call runs, so a list added by one call
  * can be used by the next. Every call must succeed or no draft is written.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { basename } from 'node:path'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { basename, join, resolve as resolvePath } from 'node:path'
+import { tmpdir } from 'node:os'
 import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import type { PlannerData } from '../src/planner/types.ts'
@@ -131,22 +135,68 @@ export function summary(data: PlannerData) {
   }
 }
 
+/** How many backups of Claude's copy write keeps. */
+export const KEEP_BACKUPS = 10
+const BACKUP = /^planner-claude-.+\.json$/
+
+interface Check { yours: string, time: string, drive: boolean }
+const checkPath = (draft: string) => `${draft}.check.json`
+
+/** Saves Claude's current copy in `dir` (made if missing), then keeps only the newest KEEP_BACKUPS. */
+export function backupClaudeCopy(path: string, dir: string, now: Date = new Date()): string {
+  mkdirSync(dir, { recursive: true })
+  const to = join(dir, `planner-claude-${now.toISOString().replaceAll(':', '-')}.json`)
+  copyFileSync(path, to)
+  const all = readdirSync(dir).filter(n => BACKUP.test(n)).sort()
+  for (const old of all.slice(0, Math.max(0, all.length - KEEP_BACKUPS))) rmSync(join(dir, old))
+  return to
+}
+
+/** prepare, on files: writes the draft, and beside it when the person's file last changed. */
+export function prepareFiles(yours: string, claude: string, callsPath: string, draft: string, opts: { yoursTime?: string, now?: Date }): number {
+  const calls = JSON.parse(readFileSync(callsPath, 'utf8')) as Call[]
+  writeFileSync(draft, prepare(readFileSync(yours, 'utf8'), readOrNull(claude), calls, opts.now))
+  const check: Check = opts.yoursTime !== undefined
+    ? { yours: resolvePath(yours), time: opts.yoursTime, drive: true }
+    : { yours: resolvePath(yours), time: statSync(yours).mtime.toISOString(), drive: false }
+  writeFileSync(checkPath(draft), JSON.stringify(check))
+  return calls.length
+}
+
+/** write, on files: refuses if the person's file changed since prepare, backs up Claude's copy, then writes it in place. */
+export function writeFiles(draft: string, claude: string, opts: { yoursTime?: string, backupDir?: string, now?: Date }): void {
+  if (!existsSync(checkPath(draft))) throw new Error(`${draft} has no record from prepare: run prepare first`)
+  const check = JSON.parse(readFileSync(checkPath(draft), 'utf8')) as Check
+  if (check.drive && opts.yoursTime === undefined) throw new Error('this draft was prepared in Drive mode: pass --yours-time with the file\'s modifiedTime from the Drive connector')
+  const now = opts.yoursTime ?? statSync(check.yours).mtime.toISOString()
+  if (now !== check.time) throw new Error(`your file has changed since prepare (${check.time}, now ${now}): read it again and prepare again`)
+  const text = readFileSync(draft, 'utf8')
+  parseJson(text)
+  if (existsSync(claude) && basename(claude).endsWith(CLAUDE_FILE)) backupClaudeCopy(claude, opts.backupDir ?? join(tmpdir(), 'planner-claude-backups'), opts.now)
+  writeClaudeCopy(claude, text)
+}
+
+function option(argv: string[], name: string): string | undefined {
+  const i = argv.indexOf(name)
+  return i >= 0 ? argv[i + 1] : undefined
+}
+
 const readOrNull = (path: string | undefined): string | null => (path !== undefined && existsSync(path) ? readFileSync(path, 'utf8') : null)
 
 function main(argv: string[]): void {
-  const [command, a, b, c, d] = argv
+  const yoursTime = option(argv, '--yours-time')
+  const backupDir = option(argv, '--backup-dir')
+  const [command, a, b, c, d] = argv.filter((v, i) => !v.startsWith('--') && !argv[i - 1]?.startsWith('--'))
   if (command === 'show' && a) {
     console.log(JSON.stringify(summary(merged(readFileSync(a, 'utf8'), readOrNull(b))), null, 2))
   } else if (command === 'prepare' && a && b && c && d) {
-    const calls = JSON.parse(readFileSync(c, 'utf8')) as Call[]
-    const draft = prepare(readFileSync(a, 'utf8'), readOrNull(b), calls)
-    writeFileSync(d, draft)
-    console.log(`prepared ${calls.length} calls into ${d}; check your file has not changed, then write`)
+    const n = prepareFiles(a, b, c, d, { yoursTime })
+    console.log(`prepared ${n} calls into ${d}`)
   } else if (command === 'write' && a && b) {
-    writeClaudeCopy(b, readFileSync(a, 'utf8'))
+    writeFiles(a, b, { yoursTime, backupDir })
     console.log(`wrote Claude's copy: ${b}`)
   } else {
-    console.error('usage: planner_edit.ts show <your file> [<Claude copy>] | prepare <your file> <Claude copy> <calls.json> <draft> | write <draft> <Claude copy>')
+    console.error('usage: planner_edit.ts show <your file> [<Claude copy>] | prepare <your file> <Claude copy> <calls.json> <draft> [--yours-time <time>] | write <draft> <Claude copy> [--yours-time <time>] [--backup-dir <folder>]')
     process.exitCode = 2
   }
 }
