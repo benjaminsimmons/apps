@@ -44,7 +44,7 @@ const running = props.data.settings.extras ? runningPlans(props.data, props.toda
 if (running.length === 0) return null
 const plan = running.find((p) => p.id === picked) ?? running[0]
 ```
-The picker's change handler is `(e) => { setPicked(e.target.value); localStorage.setItem('planner-running-plan', e.target.value) }`.
+The plan link's click handler takes no parameter: `onClick={() => { props.onPick?.() }}`. The picker's change handler is `(e) => { setPicked(e.target.value); localStorage.setItem('planner-running-plan', e.target.value) }`.
 
 ## Out of scope
 The rest of the side panel (`Sidebar.tsx`); starting and finishing plans (`FocusView.tsx`).

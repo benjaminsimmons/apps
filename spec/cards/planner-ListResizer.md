@@ -35,6 +35,7 @@ export function ListResizer(props: ListResizerProps): JSX.Element
 - **handle**: `ListResizer` renders one `<div className="list-resizer" role="separator" aria-orientation="vertical" aria-label="Resize the list panel" tabIndex={0}>` with `aria-valuemin={MIN_LIST_WIDTH}`, `aria-valuemax={MAX_LIST_WIDTH}` and `aria-valuenow={width}`. It has no children.
 - **keys**: on `keydown`, `ArrowRight` calls `onChange(clampWidth(width + 16))`, `ArrowLeft` calls `onChange(clampWidth(width - 16))`, and `Home` calls `onChange(DEFAULT_LIST_WIDTH)`; each of these calls `preventDefault()`. Other keys do nothing.
 - **drag**: on `pointerdown` it remembers the pointer's `clientX` and the `width`, and adds `pointermove` and `pointerup` listeners to `window`; each `pointermove` calls `onChange(clampWidth(start width + event.clientX - start clientX))`, and `pointerup` removes both listeners. Example: width 256, pointer down at 300 and moved to 350 calls `onChange(306)`.
+- **wrapper**: the file imports from `./PanelResizer.tsx` and has no event listener code of its own; a test reads the source to check.
 
 ## Shape
 This file is a thin wrapper over `PanelResizer.tsx`, never a copy of its code (#345 (Planner: a roomier Task details panel)):

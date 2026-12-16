@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_LIST_WIDTH, LIST_WIDTH_KEY, ListResizer, MAX_LIST_WIDTH, MIN_LIST_WIDTH, clampWidth, useListWidth } from '../src/planner/ListResizer.tsx'
@@ -53,5 +55,10 @@ describe('ListResizer', () => {
     fireEvent.pointerUp(window)
     fireEvent.pointerMove(window, { clientX: 320 })
     expect(onChange.mock.calls).toEqual([[306], [480]])
+  })
+  it('wrapper', () => {
+    const source = readFileSync(fileURLToPath(new URL('../src/planner/ListResizer.tsx', import.meta.url)), 'utf8')
+    expect(source).toContain("from './PanelResizer.tsx'")
+    expect(source).not.toContain('addEventListener')
   })
 })
