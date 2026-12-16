@@ -1,4 +1,4 @@
-import type { DateString, PlannerData, Task } from './types.ts'
+import type { DateString, PlannerData, PlannerList, Task } from './types.ts'
 import { live } from '../shared/records.ts'
 
 function shownTasks(data: PlannerData): Task[] {
@@ -6,66 +6,60 @@ function shownTasks(data: PlannerData): Task[] {
   return live(data.tasks).filter(task => liveLists.has(task.listId))
 }
 
-export function liveLists(data: PlannerData): PlannerData['lists'] {
-  return live(data.lists)
-}
-
-export function listTasks(data: PlannerData, listId: string): Task[] {
-  const tasks = shownTasks(data).filter(task => task.listId === listId)
-  
-  return tasks.sort((a, b) => {
-    // Tasks with no rank come after ranked ones
+export function liveLists(data: PlannerData): PlannerList[] {
+  const liveLists = live(data.lists)
+  return liveLists.slice().sort((a, b) => {
     if (a.rank === undefined && b.rank === undefined) return 0
     if (a.rank === undefined) return 1
     if (b.rank === undefined) return -1
-    
-    // Sort by rank, then by original order for tasks with same rank
-    if (a.rank !== b.rank) {
-      return a.rank - b.rank
-    }
-    
-    // If ranks are equal, maintain original order
-    return 0
+    return a.rank - b.rank
+  })
+}
+
+export function listTasks(data: PlannerData, listId: string): Task[] {
+  const tasks = shownTasks(data)
+  const listTasks = tasks.filter(task => task.listId === listId)
+  return listTasks.slice().sort((a, b) => {
+    if (a.rank === undefined && b.rank === undefined) return 0
+    if (a.rank === undefined) return 1
+    if (b.rank === undefined) return -1
+    return a.rank - b.rank
   })
 }
 
 export function myDayTasks(data: PlannerData, today: DateString): Task[] {
-  return shownTasks(data).filter(task => task.myDay === today)
+  const tasks = shownTasks(data)
+  return tasks.filter(task => task.myDay === today)
 }
 
 export function importantTasks(data: PlannerData): Task[] {
-  return shownTasks(data).filter(task => task.important && !task.done)
+  const tasks = shownTasks(data)
+  return tasks.filter(task => task.important && !task.done)
 }
 
 export function plannedTasks(data: PlannerData): Task[] {
-  return shownTasks(data)
+  const tasks = shownTasks(data)
+  return tasks
     .filter(task => task.due !== null && !task.done)
+    .slice()
     .sort((a, b) => {
       if (a.due === null) return 1
       if (b.due === null) return -1
-      if (a.due !== b.due) {
-        return a.due < b.due ? -1 : 1
-      }
-      return 0
+      return a.due.localeCompare(b.due)
     })
 }
 
 export function searchTasks(data: PlannerData, query: string): Task[] {
   const trimmedQuery = query.trim()
-  if (!trimmedQuery) return []
+  if (trimmedQuery === '') return []
   
+  const tasks = shownTasks(data)
   const lowerQuery = trimmedQuery.toLowerCase()
   
-  return shownTasks(data).filter(task => {
-    const lowerTitle = task.title.toLowerCase()
-    const lowerNotes = task.notes.toLowerCase()
-    
-    // Check if the query appears in title or notes
-    return (
-      lowerTitle.includes(lowerQuery) ||
-      lowerNotes.includes(lowerQuery)
-    )
-  })
+  return tasks.filter(task => 
+    task.title.toLowerCase().includes(lowerQuery) || 
+    task.notes.toLowerCase().includes(lowerQuery)
+  )
 }
 
 export function splitDone(tasks: Task[]): { open: Task[]; done: Task[] } {
@@ -80,7 +74,6 @@ export function splitDone(tasks: Task[]): { open: Task[]; done: Task[] } {
     }
   }
   
-  // Sort done tasks by completedAt, latest first
   done.sort((a, b) => {
     if (a.completedAt === null) return 1
     if (b.completedAt === null) return -1
@@ -95,11 +88,13 @@ export function openCount(tasks: Task[]): number {
 }
 
 export function overdueTasks(data: PlannerData, today: DateString): Task[] {
-  return shownTasks(data)
+  const tasks = shownTasks(data)
+  return tasks
     .filter(task => task.due !== null && !task.done && task.due < today)
+    .slice()
     .sort((a, b) => {
       if (a.due === null) return 1
       if (b.due === null) return -1
-      return a.due < b.due ? -1 : 1
+      return a.due.localeCompare(b.due)
     })
 }
