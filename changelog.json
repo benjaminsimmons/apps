@@ -3,6 +3,28 @@
   "releases": [
     {
       "edition": "test",
+      "build": 993,
+      "time": "2026-12-18T07:55:16+10:00",
+      "versions": {
+        "menu": "1.7.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Edit the shopping list: press \"Have it\" beside anything already at home and it moves to \"Already at home\", and \"Put back\" returns it. Add things no meal needs, such as milk, with their shop and aisle; things added before are suggested as you type. Each week starts with a fresh list."
+        },
+        {
+          "app": "menu",
+          "text": "Extra items: a page in the menu to add, rename, change the shop or aisle of, or delete the things you add to the shopping list."
+        },
+        {
+          "app": "menu",
+          "text": "Change meals in bulk: with your Gemini key, say what should change across your meals, such as \"make every meal dairy free\". Gemini is sent your meals with their ingredients and recipes, this week and your food preferences, and lists each change for you to tick (deletions start unticked). The ticked ones are made together, and one Undo puts them all back."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 976,
       "time": "2026-12-18T06:55:19+10:00",
       "versions": {
