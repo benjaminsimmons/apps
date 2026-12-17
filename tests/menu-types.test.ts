@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AISLES, AISLE_LABELS, MenuError, PREFS_ID, RECIPE_LEVELS, RECIPE_LEVEL_LABELS, WEEK_ID, WEEK_SIZE, emptyMenu } from '../src/menu/types.ts'
+import { AISLES, AISLE_LABELS, MenuError, PREFS_ID, RECIPE_LEVELS, RECIPE_LEVEL_LABELS, WEEK_ID, WEEK_SIZE, emptyMenu, type Extra, type MenuData } from '../src/menu/types.ts'
 
 describe('menu types', () => {
   it('empty', () => {
@@ -27,5 +27,12 @@ describe('menu types', () => {
     expect(AISLE_LABELS.frozen).toBe('Frozen')
     expect(WEEK_ID).toBe('this-week')
     expect(WEEK_SIZE).toBe(7)
+  })
+  it('extras', () => {
+    const extra: Extra = { id: 'e1', updatedAt: '2027-01-01T00:00:00.000Z', name: 'Milk', shop: 'ALDI', aisle: 'dairy' }
+    const data: MenuData = { ...emptyMenu(), extras: [extra] }
+    data.weeks.push({ id: 'this-week', start: '2027-01-04', mealIds: [], bestBefore: {}, byHand: false, updatedAt: extra.updatedAt, have: ['milk'], extras: ['e1'] })
+    expect(data.extras?.[0].name).toBe('Milk')
+    expect('extras' in emptyMenu()).toBe(false)
   })
 })

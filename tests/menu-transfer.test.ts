@@ -88,4 +88,18 @@ describe('menu transfer', () => {
     bad(withMeal({ tags: 'quick' }))
     bad(withMeal({ tags: [1] }))
   })
+  it('extras', () => {
+    const milk = { id: 'e1', updatedAt: '2027-01-01T00:00:00.000Z', name: 'Milk', shop: 'ALDI', aisle: 'dairy' as const }
+    expect('extras' in parseJson(exportJson(sampleData()))).toBe(false)
+    const d = { ...sampleData(), extras: [milk], weeks: [sampleWeek({ have: ['rice'], extras: ['e1'] })] }
+    expect(parseJson(exportJson(d))).toEqual(d)
+    for (const wrong of [{ aisle: 'garden' }, { name: 3 }, { shop: null }, { id: 7 }]) bad({ ...good(), extras: [{ ...milk, ...wrong }] })
+    bad({ ...good(), extras: 'milk' })
+    bad({ ...good(), weeks: [{ ...sampleWeek(), have: 'rice' }] })
+    bad({ ...good(), weeks: [{ ...sampleWeek(), extras: [1] }] })
+    const later = { ...milk, updatedAt: NOW.toISOString(), name: 'Oat milk' }
+    expect(mergeData({ ...sampleData(), extras: [milk] }, { ...sampleData(), extras: [later] }).extras).toEqual([later])
+    expect(mergeData(sampleData(), { ...sampleData(), extras: [later] }).extras).toEqual([later])
+    expect('extras' in mergeData(sampleData(), sampleData())).toBe(false)
+  })
 })

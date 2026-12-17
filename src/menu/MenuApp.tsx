@@ -15,7 +15,7 @@ import { browserListener, type Listener } from './speech.ts'
 import { DATES_NOTHING, datesPrompt, parseDatesReply } from './speechAi.ts'
 import { SUGGEST_NOTHING, parseSuggestReply, suggestPrompt, type SuggestedMeal } from './suggest.ts'
 import { currentWeek } from './week.ts'
-import { shoppingList } from './shopping.ts'
+import { haveList, shoppingList } from './shopping.ts'
 import { knownShops, liveMeals, planDays, weekItems } from './views.ts'
 import { exportJson } from './transfer.ts'
 import { useMenu } from './useMenu.ts'
@@ -39,6 +39,10 @@ import { menuContext } from './aiContext.ts'
 import { clashes, currentPrefs } from './prefs.ts'
 import { RECIPE_NOTHING, parseRecipeReply, recipePrompt } from './recipe.ts'
 import { FoodPrefs } from './FoodPrefs.tsx'
+import { liveExtras } from './extras.ts'
+import type { MenuBulkUndo } from './bulk.ts'
+import { ExtrasView } from './ExtrasView.tsx'
+import { BulkView } from './BulkView.tsx'
 
 export interface MenuAppProps {
   store: TextStore
@@ -66,8 +70,9 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   const { data, today } = api
   const actions = useMemo(() => menuActions(api.run, newId), [api.run])
   const drawer = useDrawer(route, 'menu-nav')
+  const [bulkUndo, setBulkUndo] = useState<MenuBulkUndo | null>(null)
   const [listener] = useState<Listener | null>(() => (props.listener !== undefined ? props.listener : browserListener(window)))
-  const known = ['pick', 'meals', 'meal', 'shopping', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
+  const known = ['pick', 'meals', 'meal', 'shopping', 'extras', 'bulk', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
   const page = known.includes(route.view) ? route.view : 'week'
   const week = currentWeek(data)
   const meal = page === 'meal' ? live(data.meals).find((m) => m.id === route.id) ?? null : null
@@ -179,7 +184,47 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
       </section>
     )
   } else if (page === 'shopping') {
-    content = <ShoppingView groups={shoppingList(data)} />
+    content = (
+      <ShoppingView
+        groups={shoppingList(data)}
+        have={haveList(data)}
+        extras={liveExtras(data)}
+        shops={knownShops(data)}
+        onHave={(key) => { actions.toggleHave(key) }}
+        onAddExtra={actions.addExtraToWeek}
+        onRemoveExtra={(id) => { actions.removeExtraFromWeek(id) }}
+      />
+    )
+  } else if (page === 'extras') {
+    content = (
+      <ExtrasView
+        extras={liveExtras(data)}
+        shops={knownShops(data)}
+        onAdd={actions.addExtra}
+        onUpdate={actions.updateExtra}
+        onDelete={(id) => { actions.deleteExtra(id) }}
+      />
+    )
+  } else if (page === 'bulk') {
+    content = (
+      <BulkView
+        data={data}
+        hasGeminiKey={props.geminiKey !== ''}
+        ask={(prompt) => askGemini(props.fetchFn, props.geminiKey, prompt)}
+        onApply={(list) => {
+          const undo = actions.applyBulk(list)
+          if (undo === null) return false
+          setBulkUndo(undo)
+          return true
+        }}
+        onUndo={() => {
+          if (bulkUndo === null || !actions.undoBulk(bulkUndo)) return false
+          setBulkUndo(null)
+          return true
+        }}
+        canUndo={bulkUndo !== null}
+      />
+    )
   } else if (page === 'dates') {
     content = (
       <DatesView 

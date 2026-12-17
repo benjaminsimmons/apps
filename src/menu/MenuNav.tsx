@@ -28,10 +28,12 @@ export function MenuNav(props: MenuNavProps): JSX.Element {
         {item('week', '#/menu', 'sun', 'This week')}
         {item('pick', '#/menu/pick', 'target', 'Pick meals', props.picked + '/7')}
         {item('shopping', '#/menu/shopping', 'list', 'Shopping list')}
+        {item('extras', '#/menu/extras', 'plus', 'Extra items')}
         {item('dates', '#/menu/dates', 'calendar', 'Best-before dates')}
         {item('meals', '#/menu/meals', 'star', 'Meals', String(props.meals))}
       </ul>
       <ul className="more">
+        {item('bulk', '#/menu/bulk', 'wand', 'Change meals in bulk')}
         {item('transfer', '#/menu/transfer', 'swap', 'Import and export')}
         {item('settings', '#/menu/settings', 'settings', 'Settings')}
         {item('guide', '#/menu/guide', 'book', 'Guide')}

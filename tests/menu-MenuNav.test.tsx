@@ -16,15 +16,15 @@ describe('MenuNav', () => {
   it('views', () => {
     const { container } = render(<MenuNav {...props()} />)
     const links = Array.from(container.querySelectorAll('ul.views a'))
-    expect(links.map((a) => a.querySelector('.name')?.textContent)).toEqual(['This week', 'Pick meals', 'Shopping list', 'Best-before dates', 'Meals'])
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['#/menu', '#/menu/pick', '#/menu/shopping', '#/menu/dates', '#/menu/meals'])
-    expect(links.map((a) => a.querySelector('.count')?.textContent ?? null)).toEqual([null, '4/7', null, null, '5'])
+    expect(links.map((a) => a.querySelector('.name')?.textContent)).toEqual(['This week', 'Pick meals', 'Shopping list', 'Extra items', 'Best-before dates', 'Meals'])
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['#/menu', '#/menu/pick', '#/menu/shopping', '#/menu/extras', '#/menu/dates', '#/menu/meals'])
+    expect(links.map((a) => a.querySelector('.count')?.textContent ?? null)).toEqual([null, '4/7', null, null, null, '5'])
   })
   it('more-links', () => {
     const { container } = render(<MenuNav {...props()} />)
     const links = Array.from(container.querySelectorAll('ul.more a'))
-    expect(links.map((a) => a.textContent)).toEqual(['Import and export', 'Settings', 'Guide', 'How it works', 'All apps'])
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['#/menu/transfer', '#/menu/settings', '#/menu/guide', '#/menu/how-it-works', '#/'])
+    expect(links.map((a) => a.textContent)).toEqual(['Change meals in bulk', 'Import and export', 'Settings', 'Guide', 'How it works', 'All apps'])
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['#/menu/bulk', '#/menu/transfer', '#/menu/settings', '#/menu/guide', '#/menu/how-it-works', '#/'])
   })
   it('link-shape', () => {
     const { container } = render(<MenuNav {...props()} />)

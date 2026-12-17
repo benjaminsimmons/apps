@@ -2,7 +2,7 @@
 
 **File:** `src/menu/MenuApp.tsx`
 **Tests:** `tests/menu-MenuApp.test.tsx`
-**Depends on:** `src/shared/AskAiPanel.tsx`, `src/menu/aiContext.ts`, `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/ids.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/shared/driveStore.ts`, `src/menu/types.ts`, `src/menu/week.ts`, `src/menu/shopping.ts`, `src/menu/views.ts`, `src/menu/transfer.ts`, `src/menu/speech.ts`, `src/menu/speechAi.ts`, `src/menu/phrase.ts`, `src/menu/useMenu.ts`, `src/menu/actions.ts`, `src/menu/MenuTopBar.tsx`, `src/menu/MenuNav.tsx`, `src/menu/WeekView.tsx`, `src/menu/PickView.tsx`, `src/menu/MealsView.tsx`, `src/menu/MealEditor.tsx`, `src/menu/MealTools.tsx`, `src/menu/MealRecipe.tsx`, `src/menu/ShoppingView.tsx`, `src/menu/DatesView.tsx`, `src/menu/MenuTransferView.tsx`, `src/menu/MenuSettingsView.tsx`, `src/menu/MenuGuideView.tsx`, `src/menu/MenuHowItWorksView.tsx`, `src/menu/suggest.ts`, `src/shared/drawer.ts`, `src/menu/prefs.ts`, `src/menu/recipe.ts`, `src/menu/FoodPrefs.tsx`
+**Depends on:** `src/shared/AskAiPanel.tsx`, `src/menu/aiContext.ts`, `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/ids.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/shared/driveStore.ts`, `src/menu/types.ts`, `src/menu/week.ts`, `src/menu/shopping.ts`, `src/menu/views.ts`, `src/menu/transfer.ts`, `src/menu/speech.ts`, `src/menu/speechAi.ts`, `src/menu/phrase.ts`, `src/menu/useMenu.ts`, `src/menu/actions.ts`, `src/menu/MenuTopBar.tsx`, `src/menu/MenuNav.tsx`, `src/menu/WeekView.tsx`, `src/menu/PickView.tsx`, `src/menu/MealsView.tsx`, `src/menu/MealEditor.tsx`, `src/menu/MealTools.tsx`, `src/menu/MealRecipe.tsx`, `src/menu/ShoppingView.tsx`, `src/menu/DatesView.tsx`, `src/menu/MenuTransferView.tsx`, `src/menu/MenuSettingsView.tsx`, `src/menu/MenuGuideView.tsx`, `src/menu/MenuHowItWorksView.tsx`, `src/menu/suggest.ts`, `src/shared/drawer.ts`, `src/menu/prefs.ts`, `src/menu/recipe.ts`, `src/menu/FoodPrefs.tsx`, `src/menu/extras.ts`, `src/menu/bulk.ts`, `src/menu/ExtrasView.tsx`, `src/menu/BulkView.tsx`
 
 ## Purpose
 The Menu planner's page: the top bar, the side menu, and the page the address names. It works like the Trip
@@ -43,7 +43,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element
 - **layout**: a `<div>` whose className is `planner`, plus ` menu-open` while the menu is open, holding `MenuTopBar`, then `<div className="planner-body">` holding `MenuNav`, the backdrop (only while the menu is open), then `<main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>`, exactly as in the Shape.
 - **menu**: the menu's state is `const drawer = useDrawer(route, 'menu-nav')` from `../shared/drawer.ts`, which starts closed, closes on every page change and handles Escape. The top bar's button calls `drawer.toggle`, a menu link (`onPick`) calls `drawer.close`, and the backdrop calls `drawer.dismiss`. While it is open, `main` has `inert={drawer.open}`, so Tab never reaches the page behind the menu. `main` also has `tabIndex={-1}`, so dismissing a notice can hand it the keyboard. No `menuOpen` state or Escape handler of its own.
 - **loading**: until `api.loaded` is true, `main` shows only `<p role="status">` reading `Loading your meals…`.
-- **pages**: `route.view` picks the page: `pick`, `meals`, `meal` (the live meal whose id is `route.id`), `shopping`, `dates`, `transfer`, `settings`, `guide`, `how-it-works` or `accept`. Anything else, `''` included, is the week page.
+- **pages**: `route.view` picks the page: `pick`, `meals`, `meal` (the live meal whose id is `route.id`), `shopping`, `extras`, `bulk`, `dates`, `transfer`, `settings`, `guide`, `how-it-works` or `accept`. Anything else, `''` included, is the week page.
 - **week-page**: `<WeekView days={planDays(data)} hasDates={…} byHand={week?.byHand ?? false} onMove={(id, step) => { actions.moveMeal(id, step) }} onSort={() => { actions.sortWeek() }} />`, where `week` is `currentWeek(data)` and `hasDates` is true when the week has at least one key in `bestBefore`.
 - **pick-page**: `<PickView meals={liveMeals(data)} picked={week?.mealIds ?? []} start={week?.start ?? null} today={today} onToggle={(id) => { actions.togglePick(id) }} onStartWeek={actions.startWeek} />`.
 - **meals-page**: `<MealsView meals={liveMeals(data)} onAdd={…} suggest={suggestMeals} clashes={(m) => clashes(m, prefs)} onAddSuggested={actions.addSuggestedMeal} />`; adding calls `actions.addMeal(name)` and, when that gives an id, goes to `routeHash({ app: 'menu', view: 'meal', id })` and returns true; otherwise it returns false. Adding a suggested meal stays on the page.
@@ -54,7 +54,9 @@ export function MenuApp(props: MenuAppProps): JSX.Element
 - **prefs**: `prefs` is `currentPrefs(data)` from `./prefs.ts`, worked out once per render and used for the clash marks, the recipe prompt and the settings form.
 - **write-recipe**: `writeRecipe` is written exactly as in the Shape, with no `try`/`catch`: null with no Gemini key or no meal; otherwise it asks `askGemini(fetchFn, geminiKey, recipePrompt(meal, prefs))` and gives `parseRecipeReply(answer)`, rejecting with `new Error(RECIPE_NOTHING)` when that is null.
 - **missing-meal**: a `meal` page whose id is not a live meal shows `<h1 id="view-title">` reading `Meal not found` and a `<p>` reading `This meal no longer exists.`, inside `<section aria-labelledby="view-title">`.
-- **shopping-page**: `<ShoppingView groups={shoppingList(data)} />`.
+- **shopping-page**: `<ShoppingView groups={shoppingList(data)} have={haveList(data)} extras={liveExtras(data)} shops={knownShops(data)} onHave={…} onAddExtra={actions.addExtraToWeek} onRemoveExtra={…} />`, where `onHave` calls `actions.toggleHave(key)` and `onRemoveExtra` calls `actions.removeExtraFromWeek(id)` ("Menu planner: edit the shopping list (remove what we have, add extra items)").
+- **extras-page**: `<ExtrasView extras={liveExtras(data)} shops={knownShops(data)} onAdd={actions.addExtra} onUpdate={actions.updateExtra} onDelete={…} />`, where `onDelete` calls `actions.deleteExtra(id)`.
+- **bulk-page**: `<BulkView data={data} hasGeminiKey={props.geminiKey !== ''} ask={…} onApply={…} onUndo={…} canUndo={bulkUndo !== null} />`, written exactly as in the Shape: `bulkUndo` is `useState<MenuBulkUndo | null>(null)`, `onApply` keeps what `actions.applyBulk` gives and returns false when it gives null, and `onUndo` calls `actions.undoBulk(bulkUndo)` and clears it.
 - **dates-page**: `<DatesView items={weekItems(data)} listener={listener} readWithAi={readWithAi} today={today} onRecord={actions.recordDates} />`.
 - **listener**: `listener` is made once, with `useState`, as `props.listener` when it is not `undefined`, otherwise `browserListener(window)`, exactly as in the Shape.
 - **read-with-ai**: `readWithAi` is written exactly as in the Shape, with no `try`/`catch`: with no Gemini key (`''`) it is null; otherwise it asks `askGemini(fetchFn, geminiKey, datesPrompt(text, weekItems(data).map((i) => i.name), today))` and gives `parseDatesReply(answer)`, rejecting with `new Error(DATES_NOTHING)` when that is null. Errors from `askGemini` (such as `GEMINI_BAD_KEY`) pass through unchanged and the dates box shows them.
@@ -87,7 +89,7 @@ import { browserListener, type Listener } from './speech.ts'
 import { DATES_NOTHING, datesPrompt, parseDatesReply } from './speechAi.ts'
 import { SUGGEST_NOTHING, parseSuggestReply, suggestPrompt, type SuggestedMeal } from './suggest.ts'
 import { currentWeek } from './week.ts'
-import { shoppingList } from './shopping.ts'
+import { haveList, shoppingList } from './shopping.ts'
 import { knownShops, liveMeals, planDays, weekItems } from './views.ts'
 import { exportJson } from './transfer.ts'
 import { useMenu } from './useMenu.ts'
@@ -111,6 +113,10 @@ import { menuContext } from './aiContext.ts'
 import { clashes, currentPrefs } from './prefs.ts'
 import { RECIPE_NOTHING, parseRecipeReply, recipePrompt } from './recipe.ts'
 import { FoodPrefs } from './FoodPrefs.tsx'
+import { liveExtras } from './extras.ts'
+import type { MenuBulkUndo } from './bulk.ts'
+import { ExtrasView } from './ExtrasView.tsx'
+import { BulkView } from './BulkView.tsx'
 
 export interface MenuAppProps {
   store: TextStore
@@ -138,8 +144,9 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   const { data, today } = api
   const actions = useMemo(() => menuActions(api.run, newId), [api.run])
   const drawer = useDrawer(route, 'menu-nav')
+  const [bulkUndo, setBulkUndo] = useState<MenuBulkUndo | null>(null)
   const [listener] = useState<Listener | null>(() => (props.listener !== undefined ? props.listener : browserListener(window)))
-  const known = ['pick', 'meals', 'meal', 'shopping', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
+  const known = ['pick', 'meals', 'meal', 'shopping', 'extras', 'bulk', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
   const page = known.includes(route.view) ? route.view : 'week'
   const week = currentWeek(data)
   const meal = page === 'meal' ? live(data.meals).find((m) => m.id === route.id) ?? null : null
@@ -251,7 +258,47 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
       </section>
     )
   } else if (page === 'shopping') {
-    content = <ShoppingView groups={shoppingList(data)} />
+    content = (
+      <ShoppingView
+        groups={shoppingList(data)}
+        have={haveList(data)}
+        extras={liveExtras(data)}
+        shops={knownShops(data)}
+        onHave={(key) => { actions.toggleHave(key) }}
+        onAddExtra={actions.addExtraToWeek}
+        onRemoveExtra={(id) => { actions.removeExtraFromWeek(id) }}
+      />
+    )
+  } else if (page === 'extras') {
+    content = (
+      <ExtrasView
+        extras={liveExtras(data)}
+        shops={knownShops(data)}
+        onAdd={actions.addExtra}
+        onUpdate={actions.updateExtra}
+        onDelete={(id) => { actions.deleteExtra(id) }}
+      />
+    )
+  } else if (page === 'bulk') {
+    content = (
+      <BulkView
+        data={data}
+        hasGeminiKey={props.geminiKey !== ''}
+        ask={(prompt) => askGemini(props.fetchFn, props.geminiKey, prompt)}
+        onApply={(list) => {
+          const undo = actions.applyBulk(list)
+          if (undo === null) return false
+          setBulkUndo(undo)
+          return true
+        }}
+        onUndo={() => {
+          if (bulkUndo === null || !actions.undoBulk(bulkUndo)) return false
+          setBulkUndo(null)
+          return true
+        }}
+        canUndo={bulkUndo !== null}
+      />
+    )
   } else if (page === 'dates') {
     content = (
       <DatesView 

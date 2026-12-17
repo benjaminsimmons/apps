@@ -46,6 +46,18 @@ export interface Week extends Rec {
   bestBefore: Record<string, DateString>
   /** True once the order was changed by hand; recording dates then leaves the order alone. */
   byHand: boolean
+  /** Shopping list items already at home, by `ingredientKey(name)`; they leave this week's list. Left out when none. */
+  have?: string[]
+  /** The ids of the extra items on this week's list, in the order added. Left out when none. */
+  extras?: string[]
+}
+
+/** Something bought that is not in any meal, such as milk or toilet paper, kept so it is quick to add to a week's list. */
+export interface Extra extends Rec {
+  name: string
+  /** The shop it is bought at; `''` when any shop will do. */
+  shop: string
+  aisle: Aisle
 }
 
 export interface MenuData {
@@ -55,6 +67,8 @@ export interface MenuData {
   weeks: Week[]
   /** The household's food preferences: at most one live record, whose id is `PREFS_ID`. Missing in files saved before preferences existed. */
   prefs?: Prefs[]
+  /** The saved extra items. Missing in files saved before extra items existed. */
+  extras?: Extra[]
 }
 
 /** How involved recipes may be. */

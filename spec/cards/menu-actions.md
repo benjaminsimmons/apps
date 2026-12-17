@@ -2,7 +2,7 @@
 
 **File:** `src/menu/actions.ts`
 **Tests:** `tests/menu-actions.test.ts`
-**Depends on:** `src/menu/types.ts`, `src/menu/meals.ts`, `src/menu/prefs.ts`, `src/menu/week.ts`, `src/menu/transfer.ts`, `src/menu/useMenu.ts`, `src/menu/suggest.ts`
+**Depends on:** `src/menu/types.ts`, `src/menu/meals.ts`, `src/menu/prefs.ts`, `src/menu/extras.ts`, `src/menu/bulk.ts`, `src/menu/week.ts`, `src/menu/transfer.ts`, `src/menu/useMenu.ts`, `src/menu/suggest.ts`
 
 ## Purpose
 The Menu planner's actions, each one a call to `run` with a change from the data modules, so the page never
@@ -12,6 +12,8 @@ changes data itself.
 ```ts
 import type { IngredientInput } from './meals.ts'
 import type { PrefsInput } from './prefs.ts'
+import type { ExtraInput } from './extras.ts'
+import type { MenuBulkAction, MenuBulkUndo } from './bulk.ts'
 import type { SuggestedMeal } from './suggest.ts'
 import type { Change } from './useMenu.ts'
 import type { DateEntry } from './week.ts'
@@ -34,6 +36,16 @@ export interface MenuActions {
   sortWeek(): boolean
   /** Saves the household's food preferences. */
   setPrefs(input: PrefsInput): boolean
+  addExtra(input: ExtraInput): boolean
+  updateExtra(id: string, input: ExtraInput): boolean
+  deleteExtra(id: string): boolean
+  /** Puts an item on this week's shopping list, saving it as an extra item first when it is new. */
+  addExtraToWeek(input: ExtraInput): boolean
+  removeExtraFromWeek(extraId: string): boolean
+  toggleHave(key: string): boolean
+  /** Makes the ticked bulk changes as one change; gives what Undo needs, or null when it failed. */
+  applyBulk(list: MenuBulkAction[]): MenuBulkUndo | null
+  undoBulk(undo: MenuBulkUndo): boolean
   /** Merges a backup file in. Gives the number of live meals in the backup, or null when it is not a backup. */
   restore(text: string): number | null
 }
@@ -56,13 +68,21 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
   } from './week.ts'
   import { mergeData, parseJson } from './transfer.ts'
   import { setPrefs as setPrefsData, type PrefsInput } from './prefs.ts'
+  import {
+    addExtra as addExtraData, updateExtra as updateExtraData, deleteExtra as deleteExtraData,
+    addExtraToWeek as addExtraToWeekData, removeExtraFromWeek as removeExtraFromWeekData, toggleHave as toggleHaveData,
+    type ExtraInput,
+  } from './extras.ts'
+  import { applyBulk as applyBulkData, undoBulk as undoBulkData, type MenuBulkAction, type MenuBulkUndo } from './bulk.ts'
   import { addSuggestedMeal as addSuggestedMealData, type SuggestedMeal } from './suggest.ts'
   import type { Change } from './useMenu.ts'
   ```
 - **add-meal**: `addMeal(name)` makes one id with `makeId()` before calling `run`, runs `(d, now) => addMealData(d, name, now, id)`, and gives the id when `run` returns true, otherwise null.
 - **add-ingredient**: `addIngredient(mealId, input)` makes its id with `makeId()` and runs `(d, now) => addIngredientData(d, mealId, input, now, id)`, returning what `run` returns.
 - **add-suggested**: `addSuggestedMeal(meal)` makes the meal's id with `makeId()`, then one id per ingredient with `makeId()`, in order, all before calling `run`; it runs `(d, now) => addSuggestedMealData(d, meal, now, mealId, ingredientIds)` and returns what `run` returns.
-- **the-rest**: `renameMeal`, `setRecipe`, `deleteMeal`, `updateIngredient`, `deleteIngredient`, `startWeek`, `togglePick`, `moveMeal`, `recordDates`, `sortWeek` and `setPrefs` each return what `run` returns, running the data function of the same name (imported as `…Data`) with the same arguments and `now`.
+- **extras**: `addExtra(input)` and `addExtraToWeek(input)` each make one id with `makeId()` before calling `run`, and run `(d, now) => addExtraData(d, input, now, id)` and `(d, now) => addExtraToWeekData(d, input, now, id)`, returning what `run` returns.
+- **bulk**: `applyBulk` and `undoBulk` are written exactly as in the Shape: `applyBulk` passes `makeId` to `applyBulkData`, and gives `{ before, after }` when `run` returns true, otherwise null.
+- **the-rest**: `renameMeal`, `setRecipe`, `deleteMeal`, `updateIngredient`, `deleteIngredient`, `startWeek`, `togglePick`, `moveMeal`, `recordDates`, `sortWeek`, `setPrefs`, `updateExtra`, `deleteExtra`, `removeExtraFromWeek` and `toggleHave` each return what `run` returns, running the data function of the same name (imported as `…Data`) with the same arguments and `now`.
 - **restore**: `restore` is written exactly as in the Shape. `parseJson` throws a `MenuError`, so a bad file shows its message and gives null. It gives the number of meals in the backup that are not deleted when `run` returns true, otherwise null.
 - **restore-wins**: the backup's records, stamped with `now`, are merged first with `mergeData(stamped, d)`, so every meal in the backup comes back as it was, even one deleted or changed here after the backup was taken.
 - **restore-replaces**: `restore` runs with `run(change, true)`, so it can replace a menu file that could not be read; every other action calls `run` with the change alone.
@@ -85,6 +105,21 @@ restore(text) {
     return mergeData(stamped, d)
   }, true)   // true: a restore may replace a menu file that could not be read
   return ok ? count : null
+},
+```
+and
+```ts
+applyBulk(list) {
+  let undo: MenuBulkUndo | null = null
+  const ok = run((d, now) => {
+    const after = applyBulkData(d, list, makeId, now)
+    undo = { before: d, after }
+    return after
+  })
+  return ok ? undo : null
+},
+undoBulk(undo) {
+  return run((d, now) => undoBulkData(undo, d, now))
 },
 ```
 Never wrap `run` in `try`: the change throws, and `run` catches it and shows the message.

@@ -26,11 +26,11 @@ const garlic = { name: 'Garlic', amount: '1 bulb', shop: 'ALDI', aisle: 'veg' as
 describe('menu actions', () => {
   it('imports', () => {
     const source = readFileSync(fileURLToPath(new URL('../src/menu/actions.ts', import.meta.url)), 'utf8')
-    for (const name of ['addMeal', 'renameMeal', 'setRecipe', 'deleteMeal', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'startWeek', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek', 'addSuggestedMeal', 'setPrefs']) {
+    for (const name of ['addMeal', 'renameMeal', 'setRecipe', 'deleteMeal', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'startWeek', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek', 'addSuggestedMeal', 'setPrefs', 'addExtra', 'updateExtra', 'deleteExtra', 'addExtraToWeek', 'removeExtraFromWeek', 'toggleHave', 'applyBulk', 'undoBulk']) {
       expect(source, name).toContain(name + ' as ' + name + 'Data')
     }
     const froms = [...source.matchAll(/ from '([^']+)'/g)].map((m) => m[1])
-    expect([...new Set(froms)].sort()).toEqual(['./meals.ts', './prefs.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './week.ts'])
+    expect([...new Set(froms)].sort()).toEqual(['./bulk.ts', './extras.ts', './meals.ts', './prefs.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './week.ts'])
     const h = harness()
     expect(h.a.togglePick('pizza')).toBe(true)
     expect(h.data().weeks[0].mealIds).toContain('pizza')
@@ -118,5 +118,34 @@ describe('menu actions', () => {
     const h = harness()
     expect(h.a.setPrefs({ avoid: ['onion'], allergies: ['peanuts'], level: 'simple' })).toBe(true)
     expect(h.data().prefs).toEqual([{ id: 'household', updatedAt: NOW.toISOString(), avoid: ['onion'], allergies: ['peanuts'], level: 'simple' }])
+  })
+  it('extras', () => {
+    const h = harness()
+    expect(h.a.addExtra({ name: 'Milk', shop: 'ALDI', aisle: 'dairy' })).toBe(true)
+    expect(h.data().extras?.[0]).toMatchObject({ id: 'id1', name: 'Milk' })
+    expect(h.a.addExtraToWeek({ name: 'Bread', shop: '', aisle: 'bakery' })).toBe(true)
+    expect(h.data().extras?.[1].id).toBe('id2')
+    expect(h.data().weeks[0].extras).toEqual(['id2'])
+    expect(h.a.updateExtra('id1', { name: 'Oat milk', shop: '', aisle: 'dairy' })).toBe(true)
+    expect(h.a.removeExtraFromWeek('id2')).toBe(true)
+    expect(h.data().weeks[0].extras).toEqual([])
+    expect(h.a.toggleHave('rice')).toBe(true)
+    expect(h.data().weeks[0].have).toEqual(['rice'])
+    expect(h.a.deleteExtra('id1')).toBe(true)
+    expect(h.a.deleteExtra('id1')).toBe(false)
+    expect(h.message()).toBe('That item no longer exists.')
+  })
+  it('bulk', () => {
+    const h = harness()
+    const undo = h.a.applyBulk([{ kind: 'addMeal', name: 'Soup', ingredients: [] }, { kind: 'renameMeal', meal: 'spag', name: 'Spag bol' }])
+    expect(undo).not.toBeNull()
+    expect(h.data().meals.find((m) => m.id === 'id1')?.name).toBe('Soup')
+    expect(undo?.after).toBe(h.data())
+    expect(undo?.before.meals.find((m: Meal) => m.id === 'spag')?.name).toBe('Spaghetti bolognese')
+    if (undo !== null) expect(h.a.undoBulk(undo)).toBe(true)
+    expect(h.data().meals.find((m) => m.id === 'spag')?.name).toBe('Spaghetti bolognese')
+    expect(h.data().meals.find((m) => m.id === 'id1')?.deleted).toBe(true)
+    expect(h.a.applyBulk([{ kind: 'renameMeal', meal: 'spag', name: 'Chicken salad' }])).toBeNull()
+    expect(h.message()).toBe('There is already a meal with that name.')
   })
 })

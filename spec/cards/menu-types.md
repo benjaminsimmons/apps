@@ -58,6 +58,18 @@ export interface Week extends Rec {
   bestBefore: Record<string, DateString>
   /** True once the order was changed by hand; recording dates then leaves the order alone. */
   byHand: boolean
+  /** Shopping list items already at home, by `ingredientKey(name)`; they leave this week's list. Left out when none. */
+  have?: string[]
+  /** The ids of the extra items on this week's list, in the order added. Left out when none. */
+  extras?: string[]
+}
+
+/** Something bought that is not in any meal, such as milk or toilet paper, kept so it is quick to add to a week's list. */
+export interface Extra extends Rec {
+  name: string
+  /** The shop it is bought at; `''` when any shop will do. */
+  shop: string
+  aisle: Aisle
 }
 
 export interface MenuData {
@@ -67,6 +79,8 @@ export interface MenuData {
   weeks: Week[]
   /** The household's food preferences: at most one live record, whose id is `PREFS_ID`. Missing in files saved before preferences existed. */
   prefs?: Prefs[]
+  /** The saved extra items. Missing in files saved before extra items existed. */
+  extras?: Extra[]
 }
 
 /** How involved recipes may be. */
@@ -99,7 +113,7 @@ export function emptyMenu(): MenuData
 - **empty**: `emptyMenu()` gives `{ version: 1, meals: [], weeks: [] }`, a new object each call.
 - **error**: `MenuError` extends `Error`; `new MenuError('x').message` is `'x'` and it is `instanceof Error`.
 - **aisles**: `AISLES`, `AISLE_LABELS`, `WEEK_ID` and `WEEK_SIZE` are exactly as in the Interface.
-- **prefs**: `RECIPE_LEVELS`, `RECIPE_LEVEL_LABELS` and `PREFS_ID` are exactly as in the Interface; `emptyMenu()` has no `prefs` (#274 (Menu planner: food preferences, allergies and recipe level, passed to Gemini)).
+- **prefs**: `RECIPE_LEVELS`, `RECIPE_LEVEL_LABELS` and `PREFS_ID` are exactly as in the Interface; `emptyMenu()` has no `prefs` and no `extras` (#274 (Menu planner: food preferences, allergies and recipe level, passed to Gemini)).
 
 ## Out of scope
 Any logic beyond `emptyMenu`.

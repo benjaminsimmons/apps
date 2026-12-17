@@ -12,7 +12,7 @@ describe('MenuHowItWorksView', () => {
     expect(MENU_HOW_SECTIONS).toEqual(['Where your meals are kept', 'Listening for dates', 'How the week is put in order', 'Food preferences', 'What needs the internet', 'The AI helper', 'Backups'])
     const { container } = render(<MenuHowItWorksView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_HOW_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(14)
+    expect(container.querySelectorAll('section > p')).toHaveLength(15)
     expect(screen.getByText(/^The folder is remembered, so you choose it once/)).toBeTruthy()
     expect(screen.getByText(/press "Reconnect Google Drive"/)).toBeTruthy()
     expect(screen.getByText(/To suggest meals, what you write, the names of your meals and your shops, and your food preferences are sent, only when you press "Ask Gemini"/)).toBeTruthy()
@@ -32,5 +32,9 @@ describe('MenuHowItWorksView', () => {
     render(<MenuHowItWorksView />)
     expect(screen.getByText(/^Your food preferences are kept with your meals\./).textContent).toContain('always check the ingredients yourself for allergies.')
     expect(screen.getByText(/To write a recipe, the meal's name, its ingredients, how many it serves, how long it takes and your food preferences are sent, only when you press "Write with Gemini"/)).toBeTruthy()
+  })
+  it('bulk', () => {
+    render(<MenuHowItWorksView />)
+    expect(screen.getByText(/^"Change meals in bulk" sends your request, your food preferences/).textContent).toContain('nothing changes until you press "Make these changes".')
   })
 })

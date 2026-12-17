@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ANY_SHOP, shoppingList, shoppingText, type ShopGroup } from '../src/menu/shopping.ts'
+import { ANY_SHOP, haveList, shoppingList, shoppingText, type ShopGroup, type ShoppingItem } from '../src/menu/shopping.ts'
 import { emptyMenu, type MenuData } from '../src/menu/types.ts'
 import { ing, sampleData, sampleMeal, sampleWeek } from './menu-fixtures.ts'
 
@@ -59,5 +59,31 @@ describe('menu shopping', () => {
       '  Meat: Chicken thighs 600 g + 400 g',
       '  Frozen: Frozen fish fillets 1 box, Oven chips 1 bag',
     ].join('\n'))
+  })
+  it('extras', () => {
+    const d: MenuData = { ...sampleData(), extras: [
+      { id: 'e1', updatedAt: '2027-01-01T00:00:00.000Z', name: 'Milk', shop: 'aldi', aisle: 'dairy' },
+      { id: 'e2', updatedAt: '2027-01-01T00:00:00.000Z', name: 'Toilet paper', shop: '', aisle: 'other' },
+      { id: 'e3', updatedAt: '2027-01-01T00:00:00.000Z', name: 'Gone', shop: '', aisle: 'other', deleted: true },
+      { id: 'e4', updatedAt: '2027-01-01T00:00:00.000Z', name: 'Rice', shop: 'ALDI', aisle: 'pantry' },
+    ], weeks: [sampleWeek({ extras: ['e2', 'e1', 'e3', 'e4'] })] }
+    const groups = shoppingList(d)
+    expect(names(groups)).toEqual([
+      ['ALDI', 'Fruit and veg: Broccoli, Cherry tomatoes, Cos lettuce', 'Meat: Beef mince', 'Dairy and eggs: Milk', 'Pantry: Rice, Spaghetti, Tinned tomatoes'],
+      ['Coles', 'Meat: Chicken thighs', 'Frozen: Frozen fish fillets, Oven chips'],
+      [ANY_SHOP, 'Other: Toilet paper'],
+    ])
+    const items = groups.flatMap((g) => g.aisles.flatMap((a) => a.items))
+    expect(items.find((i) => i.name === 'Milk')).toEqual({ key: 'milk', name: 'Milk', amounts: [], meals: [], extraId: 'e1' })
+    expect(items.find((i) => i.name === 'Rice')).toEqual({ key: 'rice', name: 'Rice', amounts: [], meals: ['Chicken stir-fry'], extraId: 'e4' })
+    expect('extraId' in (items.find((i) => i.name === 'Broccoli') ?? {})).toBe(false)
+  })
+  it('have', () => {
+    const d: MenuData = { ...sampleData(), weeks: [sampleWeek({ have: ['rice', 'chicken thigh', 'beef mince'] })] }
+    const left = names(shoppingList(d))
+    expect(left[0]).toEqual(['ALDI', 'Fruit and veg: Broccoli, Cherry tomatoes, Cos lettuce', 'Pantry: Spaghetti, Tinned tomatoes'])
+    expect(haveList(d).map((i: ShoppingItem) => i.name)).toEqual(['Beef mince', 'Chicken thighs', 'Rice'])
+    expect(haveList(d).find((i: ShoppingItem) => i.name === 'Chicken thighs')?.amounts).toEqual(['600 g', '400 g'])
+    expect(haveList(sampleData())).toEqual([])
   })
 })
