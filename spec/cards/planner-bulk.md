@@ -93,8 +93,25 @@ const text = (v: unknown): string | null => (typeof v === 'string' && v.trim() ?
 //     for (const st of t.steps) d = addStep(d, a.into, st.title, newId(), now)
 //   }
 
-// undoBulk, a record that was in `before`: its `before` copy only, never spread over the current one
-//   const back = { ...b, updatedAt: stamp }
+// describeBulk, mergeLists (n = live tasks in `from`, done ones included)
+//   n === 0 ? `Merge the empty list "${from}" into "${into}"`
+//           : `Merge the list "${from}" into "${into}", moving its ${n} task${n === 1 ? '' : 's'}`
+
+// undoBulk: run this helper on the lists and on the tasks, with stamp = now.toISOString()
+function putBack<T extends { id: string; updatedAt: string; deleted?: boolean }>(before: T[], after: T[], current: T[], stamp: string): T[] {
+  const was = new Map(before.map((r) => [r.id, r]))
+  const out = [...current]
+  for (const a of after) {
+    const b = was.get(a.id)
+    if (b && JSON.stringify(b) === JSON.stringify(a)) continue
+    const back: T = b ? { ...b, updatedAt: stamp } : { ...(current.find((r) => r.id === a.id) ?? a), deleted: true, updatedAt: stamp }
+    const i = out.findIndex((r) => r.id === a.id)
+    if (i >= 0) out[i] = back
+    else out.push(back)
+  }
+  return out
+}
+//   return { ...current, lists: putBack(undo.before.lists, undo.after.lists, current.lists, stamp), tasks: putBack(undo.before.tasks, undo.after.tasks, current.tasks, stamp) }
 ```
 ```ts
 export function bulkPrompt(request: string, data: PlannerData, today: DateString): string {
