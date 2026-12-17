@@ -27,6 +27,13 @@
         "$ref": "#/$defs/Prefs"
       },
       "description": "The household's food preferences: at most one live record, whose id is 'household'. May be left out."
+    },
+    "extras": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Extra"
+      },
+      "description": "The saved extra items: things bought that are not in any meal, such as milk, kept so they are quick to add to a week's shopping list. May be left out."
     }
   },
   "required": [
@@ -175,6 +182,20 @@
         "byHand": {
           "type": "boolean",
           "description": "True once the order was changed by hand; recording dates then leaves the order alone."
+        },
+        "have": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Shopping list items already at home, by ingredient key (the name in lower case, without a plural ending); they leave this week's list. May be left out."
+        },
+        "extras": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The ids of the extra items on this week's shopping list, in the order added. May be left out."
         }
       },
       "required": [
@@ -233,6 +254,54 @@
         "avoid",
         "allergies",
         "level"
+      ],
+      "additionalProperties": false
+    },
+    "Extra": {
+      "type": "object",
+      "description": "An extra item, such as milk or toilet paper.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "name": {
+          "type": "string"
+        },
+        "shop": {
+          "type": "string",
+          "description": "The shop it is bought at; empty when any shop will do."
+        },
+        "aisle": {
+          "type": "string",
+          "enum": [
+            "veg",
+            "bakery",
+            "meat",
+            "fish",
+            "dairy",
+            "pantry",
+            "frozen",
+            "other"
+          ],
+          "description": "Where it is found in the shop, in walking order: fresh food first, frozen last."
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "name",
+        "shop",
+        "aisle"
       ],
       "additionalProperties": false
     }

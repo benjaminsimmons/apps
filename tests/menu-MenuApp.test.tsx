@@ -80,7 +80,7 @@ describe('MenuApp', () => {
   })
   it('pages', async () => {
     for (const [hash, title] of [['#/menu', 'This week'], ['#/menu/somewhere', 'This week'], ['#/menu/pick', 'Pick meals'], ['#/menu/meals', 'Meals'],
-      ['#/menu/meal/spag', 'Spaghetti bolognese'], ['#/menu/shopping', 'Shopping list'], ['#/menu/dates', 'Best-before dates'],
+      ['#/menu/meal/spag', 'Spaghetti bolognese'], ['#/menu/shopping', 'Shopping list'], ['#/menu/extras', 'Extra items'], ['#/menu/bulk', 'Change meals in bulk'], ['#/menu/dates', 'Best-before dates'],
       ['#/menu/transfer', 'Import and export'], ['#/menu/settings', 'Settings'], ['#/menu/guide', 'Menu planner user guide'],
       ['#/menu/how-it-works', 'How Menu planner works']]) {
       const r = render(<MenuApp {...props(hash)} />)
@@ -415,5 +415,60 @@ describe('MenuApp', () => {
     const { container } = render(<MenuApp {...props('#/menu/meals', { store: s })} />)
     await loaded()
     expect([...container.querySelectorAll('.meal-list .clash')].map((e) => e.textContent)).toEqual(['Clashes with: cheese'])
+  })
+  it('shopping-edit', async () => {
+    const s = memStore(sampleData())
+    const { container } = render(<MenuApp {...props('#/menu/shopping', { store: s })} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Have Rice' }))
+    await waitFor(() => expect(saved(s).weeks[0].have).toEqual(['rice']))
+    expect([...container.querySelectorAll('section.have .name')].map((e) => e.textContent)).toEqual(['Rice'])
+    await userEvent.type(screen.getByLabelText('Add an item'), 'Milk')
+    await userEvent.type(screen.getByLabelText('Shop'), 'ALDI')
+    await userEvent.selectOptions(screen.getByLabelText('Aisle'), 'dairy')
+    await userEvent.click(screen.getByRole('button', { name: 'Add to list' }))
+    await waitFor(() => expect(saved(s).extras?.[0]).toMatchObject({ name: 'Milk', shop: 'ALDI', aisle: 'dairy' }))
+    const milk = saved(s).extras?.[0].id ?? ''
+    expect(saved(s).weeks[0].extras).toEqual([milk])
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Milk' }))
+    await waitFor(() => expect(saved(s).weeks[0].extras).toEqual([]))
+    await userEvent.click(screen.getByRole('button', { name: 'Put back Rice' }))
+    await waitFor(() => expect(saved(s).weeks[0].have).toEqual([]))
+  })
+  it('extras-page', async () => {
+    const s = memStore({ ...sampleData(), extras: [{ id: 'e1', updatedAt: '2020-01-01T00:00:00.000Z', name: 'Milk', shop: 'ALDI', aisle: 'dairy' }] })
+    render(<MenuApp {...props('#/menu/extras', { store: s })} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Change Milk' }))
+    const name = screen.getByLabelText('Item', { selector: '#edit-extra-name' })
+    await userEvent.clear(name)
+    await userEvent.type(name, 'Oat milk')
+    await userEvent.click(screen.getByRole('button', { name: 'Save item' }))
+    await waitFor(() => expect(saved(s).extras?.[0].name).toBe('Oat milk'))
+    await userEvent.type(screen.getByLabelText('Item', { selector: '#new-extra-name' }), 'Bread')
+    await userEvent.click(screen.getByRole('button', { name: 'Add item' }))
+    await waitFor(() => expect(saved(s).extras?.map((x) => x.name)).toEqual(['Oat milk', 'Bread']))
+    await userEvent.click(screen.getByRole('button', { name: 'Delete Bread' }))
+    await waitFor(() => expect(saved(s).extras?.[1].deleted).toBe(true))
+  })
+  it('bulk-page', async () => {
+    const asked: string[] = []
+    const answer = JSON.stringify([{ kind: 'renameMeal', meal: 'spag', name: 'Veggie bolognese' }])
+    const fetchFn: FetchLike = async (_url, init) => {
+      asked.push(String(init?.body ?? ''))
+      return { ok: true, status: 200, text: async () => '', json: async () => ({ candidates: [{ content: { parts: [{ text: answer }] } }] }) }
+    }
+    const old = sampleData()
+    old.meals = old.meals.map((m) => ({ ...m, updatedAt: '2020-01-01T00:00:00.000Z' }))
+    const s = memStore(old)
+    render(<MenuApp {...props('#/menu/bulk', { store: s, geminiKey: 'test-key', fetchFn })} />)
+    await loaded()
+    await userEvent.type(screen.getByLabelText('What should change?'), 'no meat')
+    await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Make these changes' }))
+    await waitFor(() => expect(saved(s).meals.find((m) => m.id === 'spag')?.name).toBe('Veggie bolognese'))
+    expect(asked[0]).toContain('no meat')
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    await waitFor(() => expect(saved(s).meals.find((m) => m.id === 'spag')?.name).toBe('Spaghetti bolognese'))
   })
 })
