@@ -344,3 +344,5 @@ planner-layouts.md
 planner-bulk.md
 planner-LayoutsEditor.md
 planner-BulkView.md
+menu-recipe.md
+menu-FoodPrefs.md

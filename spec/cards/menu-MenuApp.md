@@ -2,7 +2,7 @@
 
 **File:** `src/menu/MenuApp.tsx`
 **Tests:** `tests/menu-MenuApp.test.tsx`
-**Depends on:** `src/shared/AskAiPanel.tsx`, `src/menu/aiContext.ts`, `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/ids.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/shared/driveStore.ts`, `src/menu/types.ts`, `src/menu/week.ts`, `src/menu/shopping.ts`, `src/menu/views.ts`, `src/menu/transfer.ts`, `src/menu/speech.ts`, `src/menu/speechAi.ts`, `src/menu/phrase.ts`, `src/menu/useMenu.ts`, `src/menu/actions.ts`, `src/menu/MenuTopBar.tsx`, `src/menu/MenuNav.tsx`, `src/menu/WeekView.tsx`, `src/menu/PickView.tsx`, `src/menu/MealsView.tsx`, `src/menu/MealEditor.tsx`, `src/menu/MealTools.tsx`, `src/menu/MealRecipe.tsx`, `src/menu/ShoppingView.tsx`, `src/menu/DatesView.tsx`, `src/menu/MenuTransferView.tsx`, `src/menu/MenuSettingsView.tsx`, `src/menu/MenuGuideView.tsx`, `src/menu/MenuHowItWorksView.tsx`, `src/menu/suggest.ts`, `src/shared/drawer.ts`
+**Depends on:** `src/shared/AskAiPanel.tsx`, `src/menu/aiContext.ts`, `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/ids.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/shared/driveStore.ts`, `src/menu/types.ts`, `src/menu/week.ts`, `src/menu/shopping.ts`, `src/menu/views.ts`, `src/menu/transfer.ts`, `src/menu/speech.ts`, `src/menu/speechAi.ts`, `src/menu/phrase.ts`, `src/menu/useMenu.ts`, `src/menu/actions.ts`, `src/menu/MenuTopBar.tsx`, `src/menu/MenuNav.tsx`, `src/menu/WeekView.tsx`, `src/menu/PickView.tsx`, `src/menu/MealsView.tsx`, `src/menu/MealEditor.tsx`, `src/menu/MealTools.tsx`, `src/menu/MealRecipe.tsx`, `src/menu/ShoppingView.tsx`, `src/menu/DatesView.tsx`, `src/menu/MenuTransferView.tsx`, `src/menu/MenuSettingsView.tsx`, `src/menu/MenuGuideView.tsx`, `src/menu/MenuHowItWorksView.tsx`, `src/menu/suggest.ts`, `src/shared/drawer.ts`, `src/menu/prefs.ts`, `src/menu/recipe.ts`, `src/menu/FoodPrefs.tsx`
 
 ## Purpose
 The Menu planner's page: the top bar, the side menu, and the page the address names. It works like the Trip
@@ -46,9 +46,13 @@ export function MenuApp(props: MenuAppProps): JSX.Element
 - **pages**: `route.view` picks the page: `pick`, `meals`, `meal` (the live meal whose id is `route.id`), `shopping`, `dates`, `transfer`, `settings`, `guide`, `how-it-works` or `accept`. Anything else, `''` included, is the week page.
 - **week-page**: `<WeekView days={planDays(data)} hasDates={…} byHand={week?.byHand ?? false} onMove={(id, step) => { actions.moveMeal(id, step) }} onSort={() => { actions.sortWeek() }} />`, where `week` is `currentWeek(data)` and `hasDates` is true when the week has at least one key in `bestBefore`.
 - **pick-page**: `<PickView meals={liveMeals(data)} picked={week?.mealIds ?? []} start={week?.start ?? null} today={today} onToggle={(id) => { actions.togglePick(id) }} onStartWeek={actions.startWeek} />`.
-- **meals-page**: `<MealsView meals={liveMeals(data)} onAdd={…} suggest={suggestMeals} onAddSuggested={actions.addSuggestedMeal} />`; adding calls `actions.addMeal(name)` and, when that gives an id, goes to `routeHash({ app: 'menu', view: 'meal', id })` and returns true; otherwise it returns false. Adding a suggested meal stays on the page.
+- **meals-page**: `<MealsView meals={liveMeals(data)} onAdd={…} suggest={suggestMeals} clashes={(m) => clashes(m, prefs)} onAddSuggested={actions.addSuggestedMeal} />`; adding calls `actions.addMeal(name)` and, when that gives an id, goes to `routeHash({ app: 'menu', view: 'meal', id })` and returns true; otherwise it returns false. Adding a suggested meal stays on the page.
 - **suggest-meals**: `suggestMeals` is written exactly as in the Shape, with no `try`/`catch`: with no Gemini key it is null; otherwise it asks `askGemini(fetchFn, geminiKey, suggestPrompt(text, data))` and gives `parseSuggestReply(answer, data)`, rejecting with `new Error(SUGGEST_NOTHING)` when that is null.
-- **meal-page**: for a live meal, `<MealEditor key={meal.id} meal={meal} shops={knownShops(data)} …>` with `onAdd` calling `actions.addIngredient(meal.id, input)`, `onUpdate` calling `actions.updateIngredient(meal.id, ingredientId, input)` and `onDelete` calling `actions.deleteIngredient(meal.id, ingredientId)`, holding first `<MealRecipe key={meal.id} recipe={meal.recipe} onSave={(text) => actions.setRecipe(meal.id, text)} />` (#275 (Menu planner: a recipe for each meal, typed in or written by Gemini)) and then `<MealTools key={meal.id} meal={meal} … />` whose rename calls `actions.renameMeal(meal.id, name)` and whose delete calls `actions.deleteMeal(meal.id)` and, when that returns true, goes to `'#/menu/meals'`.
+- **meal-page**: for a live meal, `<MealEditor key={meal.id} meal={meal} shops={knownShops(data)} …>` with `onAdd` calling `actions.addIngredient(meal.id, input)`, `onUpdate` calling `actions.updateIngredient(meal.id, ingredientId, input)` and `onDelete` calling `actions.deleteIngredient(meal.id, ingredientId)`,
+  `clashes={clashes(meal, prefs)}`, and `top` holding `<MealRecipe key={meal.id + '-recipe'} recipe={meal.recipe} onSave={(text) => actions.setRecipe(meal.id, text)} write={writeRecipe} />`, so the recipe shows above the ingredients ("Make recipes display at top of meal").
+  Its only child is `<MealTools key={meal.id} meal={meal} … />` whose rename calls `actions.renameMeal(meal.id, name)` and whose delete calls `actions.deleteMeal(meal.id)` and, when that returns true, goes to `'#/menu/meals'`.
+- **prefs**: `prefs` is `currentPrefs(data)` from `./prefs.ts`, worked out once per render and used for the clash marks, the recipe prompt and the settings form.
+- **write-recipe**: `writeRecipe` is written exactly as in the Shape, with no `try`/`catch`: null with no Gemini key or no meal; otherwise it asks `askGemini(fetchFn, geminiKey, recipePrompt(meal, prefs))` and gives `parseRecipeReply(answer)`, rejecting with `new Error(RECIPE_NOTHING)` when that is null.
 - **missing-meal**: a `meal` page whose id is not a live meal shows `<h1 id="view-title">` reading `Meal not found` and a `<p>` reading `This meal no longer exists.`, inside `<section aria-labelledby="view-title">`.
 - **shopping-page**: `<ShoppingView groups={shoppingList(data)} />`.
 - **dates-page**: `<DatesView items={weekItems(data)} listener={listener} readWithAi={readWithAi} today={today} onRecord={actions.recordDates} />`.
@@ -56,7 +60,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element
 - **read-with-ai**: `readWithAi` is written exactly as in the Shape, with no `try`/`catch`: with no Gemini key (`''`) it is null; otherwise it asks `askGemini(fetchFn, geminiKey, datesPrompt(text, weekItems(data).map((i) => i.name), today))` and gives `parseDatesReply(answer)`, rejecting with `new Error(DATES_NOTHING)` when that is null. Errors from `askGemini` (such as `GEMINI_BAD_KEY`) pass through unchanged and the dates box shows them.
 - **transfer-page**: `<MenuTransferView onExport={…} onRestore={actions.restore} message={api.message} />`, with `onExport` saving `exportJson(data)` as `'menu-backup-' + today + '.json'` (`application/json`) with `downloadText(document, …)`, where `today` is the one from `useMenu` (never `new Date()` or `toISOString` for the name). It never calls `go`.
 - **ai-panel**: the transfer page passes `aiPanel={<AskAiPanel appName="Menu planner" schemaUrl={new URL('schemas/menu.schema.json', document.baseURI).href} task="change-data" context={menuContext(data)} askGemini={props.geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, props.geminiKey, prompt)} />}` to `MenuTransferView` (#321 (Apps: write and improve prompts for other AI, with the app's own context)). Import `AskAiPanel` from `'../shared/AskAiPanel.tsx'` and `menuContext` from `'./aiContext.ts'`.
-- **settings-page**: `<MenuSettingsView storeLabel={store.label} … hasGeminiKey={geminiKey !== ''} />` with the store and key props passed through, then `<SharePanel appName="Menu planner" sharing={sharing} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />` (#282 (Apps: share an app with another person through Google Drive, merged automatically)).
+- **settings-page**: `<MenuSettingsView storeLabel={store.label} … hasGeminiKey={geminiKey !== ''} />` with the store and key props passed through, then `<FoodPrefs prefs={prefs} onSave={actions.setPrefs} />`, then `<SharePanel appName="Menu planner" sharing={sharing} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />` (#282 (Apps: share an app with another person through Google Drive, merged automatically)).
 - **sharing**: `sharing` is `props.sharing ?? null`; the hook is `useMenu(store, props.clock, sharing === null ? undefined : sharing.others)`, so the other person's meals merge in only while sharing through Drive.
 - **accept-page**: the page the invite link opens, `#/menu/accept?file=<id>&from=<address>`: `<AcceptShareView appName="Menu planner" sharing={sharing} fileId={route.params.file ?? ''} from={route.params.from ?? ''} … />`, whose `onAccepted` calls `api.syncNow()` and then goes to `'#/menu/settings'`.
 - **messages**: when `api.message` is not empty and the page is not `transfer` (which shows it under the button pressed), `main` starts with `<p role="alert" className="message">` with it and a `type="button"` button `Dismiss` that calls `api.clearMessage()`. When `api.saveState` is `'failed'`, `<p role="alert" className="message">` reading `Your last change could not be saved. Check where your meals are saved in Settings.`
@@ -102,6 +106,11 @@ import { MenuTransferView } from './MenuTransferView.tsx'
 import { MenuSettingsView } from './MenuSettingsView.tsx'
 import { MenuGuideView } from './MenuGuideView.tsx'
 import { MenuHowItWorksView } from './MenuHowItWorksView.tsx'
+import { AskAiPanel } from '../shared/AskAiPanel.tsx'
+import { menuContext } from './aiContext.ts'
+import { clashes, currentPrefs } from './prefs.ts'
+import { RECIPE_NOTHING, parseRecipeReply, recipePrompt } from './recipe.ts'
+import { FoodPrefs } from './FoodPrefs.tsx'
 
 export interface MenuAppProps {
   store: TextStore
@@ -148,6 +157,13 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
     if (found === null) throw new Error(SUGGEST_NOTHING)
     return found
   }
+  const prefs = currentPrefs(data)
+  const writeRecipe = props.geminiKey === '' || meal === null ? null : async (): Promise<string> => {
+    const answer = await askGemini(props.fetchFn, props.geminiKey, recipePrompt(meal, prefs))
+    const text = parseRecipeReply(answer)
+    if (text === null) throw new Error(RECIPE_NOTHING)
+    return text
+  }
 
   // `content` starts as null, so it is always assigned; every page branch below sets it, one branch per page, as in the rules.
   let content: JSX.Element | null = null
@@ -188,6 +204,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
           return false
         }} 
         suggest={suggestMeals} 
+        clashes={(m) => clashes(m, prefs)}
         onAddSuggested={(meal) => { 
           actions.addSuggestedMeal(meal)
           return true
@@ -203,8 +220,9 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
         onAdd={(input) => { return actions.addIngredient(meal.id, input) }} 
         onUpdate={(ingredientId, input) => { return actions.updateIngredient(meal.id, ingredientId, input) }} 
         onDelete={(ingredientId) => { actions.deleteIngredient(meal.id, ingredientId) }} 
+        clashes={clashes(meal, prefs)}
+        top={<MealRecipe key={meal.id + '-recipe'} recipe={meal.recipe} onSave={(text) => actions.setRecipe(meal.id, text)} write={writeRecipe} />}
       >
-        <MealRecipe key={meal.id + '-recipe'} recipe={meal.recipe} onSave={(text) => actions.setRecipe(meal.id, text)} />
         <MealTools 
           key={meal.id} 
           meal={meal} 
@@ -253,6 +271,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
         }} 
         onRestore={actions.restore} 
         message={api.message} 
+        aiPanel={<AskAiPanel appName="Menu planner" schemaUrl={new URL('schemas/menu.schema.json', document.baseURI).href} task="change-data" context={menuContext(data)} askGemini={props.geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, props.geminiKey, prompt)} />}
       />
     )
   } else if (page === 'settings') {
@@ -267,6 +286,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
           hasGeminiKey={props.geminiKey !== ''} 
           onGeminiKey={props.onGeminiKey} 
         />
+        <FoodPrefs prefs={prefs} onSave={actions.setPrefs} />
         <SharePanel appName="Menu planner" sharing={sharing} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />
       </>
     )

@@ -2,7 +2,7 @@
 
 **File:** `src/menu/suggest.ts`
 **Tests:** `tests/menu-suggest.test.ts`
-**Depends on:** `src/menu/types.ts`, `src/menu/meals.ts`, `src/menu/views.ts`
+**Depends on:** `src/menu/types.ts`, `src/menu/meals.ts`, `src/menu/views.ts`, `src/menu/prefs.ts`
 
 ## Purpose
 What the Menu planner asks Gemini when someone wants meal ideas, how the reply becomes meals with their
@@ -31,7 +31,7 @@ export function addSuggestedMeal(data: MenuData, meal: SuggestedMeal, now: Date,
 ```
 
 ## Rules
-- **prompt**: `suggestPrompt` gives the lines in the Shape joined with `'\n'`: what to reply with, the JSON shape (with the aisles from `AISLES`), what to leave out, the shops from `knownShops(data)` (or, with none, to leave `shop` as `""`), the names of the live meals from `liveMeals(data)` so Gemini suggests different ones (or that there are none yet), then `What they asked for:` and the trimmed text.
+- **prompt**: `suggestPrompt` gives the lines in the Shape joined with `'\n'`: what to reply with, the JSON shape (with the aisles from `AISLES`), what to leave out, the shops from `knownShops(data)` (or, with none, to leave `shop` as `""`), the names of the live meals from `liveMeals(data)` so Gemini suggests different ones (or that there are none yet), then the household's food preferences as `prefsLines(currentPrefs(data))` from `./prefs.ts` (allergies, foods they don't eat, and the recipe level), then `What they asked for:` and the trimmed text.
 - **parse**: `parseSuggestReply` reads the JSON array between the first `[` and the last `]`; when there is none, or it does not parse, or it is not an array, it gives null.
 - **meals**: each entry that is an object with a `name` string, trimmed and cut to 100 characters, not empty, and not the name of a live meal or of an earlier suggestion (ignoring case), becomes a meal, up to `SUGGEST_MAX_MEALS`. An entry left with no usable ingredient is skipped.
 - **ingredients**: each item of its `ingredients` array that is an object with a non-empty trimmed `name` (cut to 100 characters) is kept, up to `SUGGEST_MAX_INGREDIENTS`: `amount` is the trimmed string cut to 40 characters, or `''`; `shop` is the known shop with the same name ignoring case, written as the known shop is, otherwise `''`; `aisle` is the value when it is one of `AISLES`, otherwise `'other'`.
@@ -44,6 +44,7 @@ The whole file, exactly:
 import { AISLES, type MenuData } from './types.ts'
 import { addIngredient, addMeal, type IngredientInput } from './meals.ts'
 import { knownShops, liveMeals } from './views.ts'
+import { currentPrefs, prefsLines } from './prefs.ts'
 
 export interface SuggestedMeal {
   name: string
@@ -63,6 +64,7 @@ export function suggestPrompt(text: string, data: MenuData): string {
     'List what needs buying for the meal, and leave out salt, pepper, oil and water.',
     shops.length > 0 ? 'For "shop", use one of these shops, or "" when any shop will do: ' + shops.join(', ') + '.' : 'Leave "shop" as "".',
     meals.length > 0 ? 'They already have these meals, so suggest different ones: ' + meals.join(', ') + '.' : 'They have no meals saved yet.',
+    ...prefsLines(currentPrefs(data)),
     'What they asked for:',
     text.trim(),
   ].join('\n')

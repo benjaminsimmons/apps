@@ -26,11 +26,11 @@ const garlic = { name: 'Garlic', amount: '1 bulb', shop: 'ALDI', aisle: 'veg' as
 describe('menu actions', () => {
   it('imports', () => {
     const source = readFileSync(fileURLToPath(new URL('../src/menu/actions.ts', import.meta.url)), 'utf8')
-    for (const name of ['addMeal', 'renameMeal', 'setRecipe', 'deleteMeal', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'startWeek', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek', 'addSuggestedMeal']) {
+    for (const name of ['addMeal', 'renameMeal', 'setRecipe', 'deleteMeal', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'startWeek', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek', 'addSuggestedMeal', 'setPrefs']) {
       expect(source, name).toContain(name + ' as ' + name + 'Data')
     }
     const froms = [...source.matchAll(/ from '([^']+)'/g)].map((m) => m[1])
-    expect([...new Set(froms)].sort()).toEqual(['./meals.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './week.ts'])
+    expect([...new Set(froms)].sort()).toEqual(['./meals.ts', './prefs.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './week.ts'])
     const h = harness()
     expect(h.a.togglePick('pizza')).toBe(true)
     expect(h.data().weeks[0].mealIds).toContain('pizza')
@@ -113,5 +113,10 @@ describe('menu actions', () => {
     expect(meal(h.data(), 'pizza')?.recipe).toBe('Bake it.')
     expect(setRecipe('gone', 'x')).toBe(false)
     expect(h.message()).toBe('That meal no longer exists.')
+  })
+  it('set-prefs', () => {
+    const h = harness()
+    expect(h.a.setPrefs({ avoid: ['onion'], allergies: ['peanuts'], level: 'simple' })).toBe(true)
+    expect(h.data().prefs).toEqual([{ id: 'household', updatedAt: NOW.toISOString(), avoid: ['onion'], allergies: ['peanuts'], level: 'simple' }])
   })
 })
