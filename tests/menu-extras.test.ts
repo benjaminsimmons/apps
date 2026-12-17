@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EXTRA_NAME, EXTRA_NAME_MAX, EXTRA_TAKEN, NO_EXTRA, NO_WEEK, addExtra, addExtraToWeek, deleteExtra, liveExtras, removeExtraFromWeek, toggleHave, updateExtra } from '../src/menu/extras.ts'
 import { startWeek } from '../src/menu/week.ts'
-import { MenuError, type MenuData } from '../src/menu/types.ts'
+import { MenuError, type Extra, type MenuData } from '../src/menu/types.ts'
 import { NOW, sampleData } from './menu-fixtures.ts'
 
 const AT = NOW.toISOString()
@@ -17,7 +17,7 @@ describe('menu extras', () => {
     let d = addExtra(sampleData(), milk, NOW, 'e1')
     d = addExtra(d, { name: 'Bread', shop: '', aisle: 'bakery' }, NOW, 'e2')
     expect(d.extras?.[0]).toEqual({ id: 'e1', updatedAt: AT, name: 'Milk', shop: 'ALDI', aisle: 'dairy' })
-    expect(liveExtras(d).map((e) => e.name)).toEqual(['Bread', 'Milk'])
+    expect(liveExtras(d).map((e: Extra) => e.name)).toEqual(['Bread', 'Milk'])
     expect('extras' in sampleData()).toBe(false)
   })
   it('clean and names', () => {
@@ -34,7 +34,7 @@ describe('menu extras', () => {
     throwsMsg(() => updateExtra(d, 'e1', { name: 'eggs', shop: '', aisle: 'dairy' }, NOW), EXTRA_TAKEN)
     d = deleteExtra(d, 'e2', NOW)
     expect(d.extras?.[1]).toMatchObject({ id: 'e2', deleted: true, updatedAt: AT })
-    expect(liveExtras(d).map((e) => e.id)).toEqual(['e1'])
+    expect(liveExtras(d).map((e: Extra) => e.id)).toEqual(['e1'])
     throwsMsg(() => deleteExtra(d, 'e2', NOW), NO_EXTRA)
     throwsMsg(() => updateExtra(d, 'gone', milk, NOW), NO_EXTRA)
   })

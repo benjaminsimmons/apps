@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ANY_SHOP, haveList, shoppingList, shoppingText, type ShopGroup } from '../src/menu/shopping.ts'
+import { ANY_SHOP, haveList, shoppingList, shoppingText, type ShopGroup, type ShoppingItem } from '../src/menu/shopping.ts'
 import { emptyMenu, type MenuData } from '../src/menu/types.ts'
 import { ing, sampleData, sampleMeal, sampleWeek } from './menu-fixtures.ts'
 
@@ -82,8 +82,8 @@ describe('menu shopping', () => {
     const d: MenuData = { ...sampleData(), weeks: [sampleWeek({ have: ['rice', 'chicken thigh', 'beef mince'] })] }
     const left = names(shoppingList(d))
     expect(left[0]).toEqual(['ALDI', 'Fruit and veg: Broccoli, Cherry tomatoes, Cos lettuce', 'Pantry: Spaghetti, Tinned tomatoes'])
-    expect(haveList(d).map((i) => i.name)).toEqual(['Beef mince', 'Chicken thighs', 'Rice'])
-    expect(haveList(d).find((i) => i.name === 'Chicken thighs')?.amounts).toEqual(['600 g', '400 g'])
+    expect(haveList(d).map((i: ShoppingItem) => i.name)).toEqual(['Beef mince', 'Chicken thighs', 'Rice'])
+    expect(haveList(d).find((i: ShoppingItem) => i.name === 'Chicken thighs')?.amounts).toEqual(['600 g', '400 g'])
     expect(haveList(sampleData())).toEqual([])
   })
 })

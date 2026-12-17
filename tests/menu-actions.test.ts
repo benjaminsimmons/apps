@@ -141,7 +141,7 @@ describe('menu actions', () => {
     expect(undo).not.toBeNull()
     expect(h.data().meals.find((m) => m.id === 'id1')?.name).toBe('Soup')
     expect(undo?.after).toBe(h.data())
-    expect(undo?.before.meals.find((m) => m.id === 'spag')?.name).toBe('Spaghetti bolognese')
+    expect(undo?.before.meals.find((m: Meal) => m.id === 'spag')?.name).toBe('Spaghetti bolognese')
     if (undo !== null) expect(h.a.undoBulk(undo)).toBe(true)
     expect(h.data().meals.find((m) => m.id === 'spag')?.name).toBe('Spaghetti bolognese')
     expect(h.data().meals.find((m) => m.id === 'id1')?.deleted).toBe(true)
