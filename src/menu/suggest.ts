@@ -1,6 +1,7 @@
 import { AISLES, type MenuData } from './types.ts'
 import { addIngredient, addMeal, type IngredientInput } from './meals.ts'
 import { knownShops, liveMeals } from './views.ts'
+import { currentPrefs, prefsLines } from './prefs.ts'
 
 export interface SuggestedMeal {
   name: string
@@ -20,6 +21,7 @@ export function suggestPrompt(text: string, data: MenuData): string {
     'List what needs buying for the meal, and leave out salt, pepper, oil and water.',
     shops.length > 0 ? 'For "shop", use one of these shops, or "" when any shop will do: ' + shops.join(', ') + '.' : 'Leave "shop" as "".',
     meals.length > 0 ? 'They already have these meals, so suggest different ones: ' + meals.join(', ') + '.' : 'They have no meals saved yet.',
+    ...prefsLines(currentPrefs(data)),
     'What they asked for:',
     text.trim(),
   ].join('\n')
