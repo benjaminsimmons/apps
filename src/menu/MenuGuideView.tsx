@@ -21,7 +21,9 @@ const GUIDE = [
     heading: 'Shopping',
     paragraphs: [
       '"Shopping list" lists everything the picked meals need, sorted by shop, then by aisle within each shop. The same ingredient from two meals is on one line, with both amounts.',
-      'Press "Copy list" to paste the list into a note or a message.'
+      'Press "Copy list" to paste the list into a note or a message.',
+      'Press "Have it" beside anything already at home: it moves to "Already at home" at the bottom, and "Put back" returns it. To add something no meal needs, such as milk or toilet paper, type it under "Add an item", choose its shop and aisle, and press "Add to list". Things you have added before are suggested as you type, with their shop and aisle. "Remove" takes one off this week\'s list. A new week starts with a fresh list.',
+      '"Extra items" in the menu keeps the things you add this way. There you can add, rename, change the shop or aisle of, or delete each one.'
     ]
   },
   {
@@ -44,7 +46,8 @@ const GUIDE = [
     paragraphs: [
       'With your own Gemini key in Settings, open "Suggest meals with Gemini" on the Meals page, write what you would like, such as "quick dinners with chicken", and press "Ask Gemini". What you write, the names of your meals and shops, and your food preferences are sent to Google. Check each meal and its ingredients, then press "Add" to put it in your meals. You can change it afterwards like any other meal.',
       'Under "Food preferences" in Settings, write the foods you don\'t eat and any allergies, with a comma between each, and choose how simple recipes should be, then press "Save preferences". Gemini is told these when it suggests meals or writes a recipe, and a meal that clashes with them is marked "Clashes with" on the Meals page and on its own page.',
-      'If the app cannot read the best-before dates you said, and you have added your own Gemini key in Settings, press "Ask Gemini to read it". Only those words, the date and this week\'s food names are sent to Google.'
+      'If the app cannot read the best-before dates you said, and you have added your own Gemini key in Settings, press "Ask Gemini to read it". Only those words, the date and this week\'s food names are sent to Google.',
+      '"Change meals in bulk" in the menu takes a change across all your meals in plain words, such as "make every meal dairy free". Gemini suggests the changes, each with a tick box; deletions start unticked. Press "Make these changes" to make the ticked ones, and "Undo" to put them all back. Your request, food preferences, this week\'s meals and every meal with its ingredients and recipe are sent to Google.'
     ]
   },
   {
