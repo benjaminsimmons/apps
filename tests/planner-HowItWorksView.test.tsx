@@ -20,6 +20,7 @@ describe('HowItWorksView', () => {
     const { container } = render(<HowItWorksView />)
     const text = container.textContent ?? ''
     for (const phrase of ['If you press "Let Claude edit" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude\'s changes. Claude only reads your file. Planner merges Claude\'s copy into yours, the most recent change winning. To stop it, delete that file.', 'Google Drive for desktop', 'backup', 'Settings', 'offline', 'most recent', 'calendar', 'Gemini', 'Suggest steps with Gemini', 'Claude', 'Reconnect Google Drive', 'press Open the folder', 'your Google account', 'hidden folder of your own Drive', 'looks at the saved file again every minute', 'Planner does not use is kept', 'shows without reloading. Press Refresh at the top to look straight away.',
+    "On the \"Change in bulk\" page, only when you press \"Ask Gemini\" does Planner send Google your request, the names of your lists, and each task's name, list, due date, whether it is done or starred, and when it was done. Gemini only suggests: nothing changes until you tick the changes and press \"Make these changes\", and one Undo reverses them.",
     'Only when you press "Suggest steps with Gemini" does Planner send Google that task: its name, list, notes, "Done when", due date, priority, Focus plan and its goal, size and steps. If you tick "Use the whole list", the names and steps of the other tasks still to do in that list are sent too.'])
       expect(text).toContain(phrase)
   })

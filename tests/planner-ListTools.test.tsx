@@ -11,7 +11,7 @@ describe('ListTools', () => {
     const { container } = render(<ListTools list={list} onRename={() => true} onDelete={() => undefined} />)
     expect(container.querySelector('details.list-tools summary')?.textContent).toBe('List options')
   })
-  it('layout', async () => {
+  it('rows', async () => {
     const { container } = render(<ListTools list={list} onRename={() => true} onDelete={() => undefined} />)
     const form = container.querySelector('details.list-tools > form.list-rename')
     expect(form?.querySelector(':scope > div.field.grow > label[for="list-name"] + input#list-name')).not.toBeNull()
@@ -47,5 +47,27 @@ describe('ListTools', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Delete list' }))
     await userEvent.click(screen.getByRole('button', { name: 'Yes, delete this list' }))
     expect(onDelete).toHaveBeenCalled()
+  })
+  it('layout', async () => {
+    const onLayout = vi.fn()
+    const layouts = [{ id: 'dated', name: 'Dated work', fields: [] }, { id: 'check', name: 'Checklist', fields: [] }]
+    const { container, rerender } = render(<ListTools list={{ ...list, layoutId: 'check' }} onRename={() => true} onDelete={() => undefined} layouts={layouts} onLayout={onLayout} />)
+    const select = screen.getByLabelText('Task layout') as HTMLSelectElement
+    expect(select.id).toBe('list-layout')
+    expect(select.value).toBe('check')
+    expect(Array.from(select.options).map((o) => [o.value, o.textContent])).toEqual([['', 'All fields'], ['dated', 'Dated work'], ['check', 'Checklist']])
+    expect(container.querySelector('details.list-tools > form.list-rename ~ div.field > select#list-layout')).not.toBeNull()
+    expect(container.querySelector('details.list-tools > div.field ~ div.list-delete')).not.toBeNull()
+    await userEvent.selectOptions(select, '')
+    expect(onLayout).toHaveBeenLastCalledWith(null)
+    await userEvent.selectOptions(select, 'dated')
+    expect(onLayout).toHaveBeenLastCalledWith('dated')
+    rerender(<ListTools list={{ ...list, layoutId: 'gone' }} onRename={() => true} onDelete={() => undefined} layouts={layouts} onLayout={onLayout} />)
+    expect((screen.getByLabelText('Task layout') as HTMLSelectElement).value).toBe('')
+    rerender(<ListTools list={list} onRename={() => true} onDelete={() => undefined} layouts={[]} onLayout={onLayout} />)
+    expect(screen.queryByLabelText('Task layout')).toBeNull()
+    expect(container.querySelector('p.hint')?.textContent).toBe("Make task layouts in Settings to choose which fields this list's tasks show.")
+    rerender(<ListTools list={list} onRename={() => true} onDelete={() => undefined} />)
+    expect(container.querySelector('p.hint')).toBeNull()
   })
 })

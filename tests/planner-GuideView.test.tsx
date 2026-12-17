@@ -22,7 +22,7 @@ describe('GuideView', () => {
   })
   it('sections', () => {
     expect(GUIDE_SECTIONS).toEqual([
-      'Getting started', 'My Day', 'Important and Planned', 'Lists', 'Steps, due dates and notes', 'Reminders',
+      'Getting started', 'My Day', 'Important and Planned', 'Lists', 'Steps, due dates and notes', 'Task layouts', 'Change in bulk', 'Reminders',
       'Repeating tasks', 'Moving from Microsoft To Do', 'Backups and other devices', 'Planning extras', 'Using Planner with Claude',
     ])
     render(<GuideView />)
@@ -71,6 +71,22 @@ describe('GuideView', () => {
           "Tap a task's name to open its details. There you can change its name, move it to another list, and add a due date or notes. Your changes are saved when you press \"Save changes\" or \"Close\". To delete a task, open it, press \"Delete task\", then \"Yes, delete this task\".",
           "Steps break a task into smaller parts. Type a step in the \"Add a step\" box and press \"Add step\". Steps are saved straight away; they do not need \"Save changes\".",
           "With your own Gemini key in Settings, press \"Suggest steps with Gemini\" in a task's details to have steps written for you. If the task already has steps, Gemini adds new ones rather than repeating them. Google is sent the task's name, its list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. Tick \"Use the whole list\" first to send the names and steps of the other tasks still to do in that list too, so the steps fit with them. Delete any step you do not want. To change the order of the steps, drag one onto another, or use its up and down arrows."
+        ]
+      ],
+      [
+        "Task layouts",
+        [
+          "Some lists need dates and reminders and others do not. In Settings, under \"Task layouts\", make a layout, such as \"Checklist\", and tick the fields it shows, such as Notes and Steps.",
+          "To use a layout for a list, open the list, open \"List options\" and choose it under \"Task layout\". Its tasks then open with only those fields. To see another layout for one task, change \"Layout\" at the top of its details.",
+          "Hiding a field never loses what is in it: switch to \"All fields\" and it is still there."
+        ]
+      ],
+      [
+        "Change in bulk",
+        [
+          "With your own Gemini key in Settings, open \"Change in bulk\" in the menu and say what should change across your lists, such as \"merge the Old list into Home\" or \"delete every done task older than a month\", then press \"Ask Gemini\".",
+          "Gemini only suggests. Planner lists each change in plain words with a tick box. Deletions start unticked, so nothing is deleted unless you tick it. Untick anything you do not want, then press \"Make these changes\".",
+          "Changed your mind? Press \"Undo\" straight after, and everything that bulk change did is put back. Google is sent your request, your list names, and each task's name, list, due date and whether it is done or starred, but not notes or steps."
         ]
       ],
       [

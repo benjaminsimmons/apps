@@ -112,7 +112,7 @@ describe('Sidebar', () => {
     const { container, rerender } = render(<Sidebar {...props()} />)
     const names = () => Array.from(container.querySelectorAll('ul.more a')).map((a) => [a.textContent, a.getAttribute('href')])
     expect(names()).toEqual([
-      ['Import and export', '#/planner/transfer'], ['Summary', '#/planner/summary'], ['Settings', '#/planner/settings'],
+      ['Import and export', '#/planner/transfer'], ['Summary', '#/planner/summary'], ['Change in bulk', '#/planner/bulk'], ['Settings', '#/planner/settings'],
       ['Guide', '#/planner/guide'], ['How it works', '#/planner/how-it-works'], ['For AI assistants', '#/planner/for-ai'], ['All apps', '#/'],
     ])
     const d = data()

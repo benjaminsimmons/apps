@@ -35,6 +35,8 @@ export interface PlannerList extends Rec {
   areaId: string | null
   /** Its place among the live lists, 1 first; left out until the lists are put in order. */
   rank?: number
+  /** The task layout this list's tasks open with, or null; left out until one is picked. */
+  layoutId?: string | null
 }
 
 export interface Task extends Rec {
@@ -87,9 +89,21 @@ export interface FocusPlan extends Rec {
   listId?: string | null
 }
 
+/** A field Task details can show or hide. */
+export type LayoutField = 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'priority' | 'focus' | 'size' | 'tokens' | 'steps'
+
+/** A named set of the fields Task details shows, such as "Checklist" with Notes and Steps. */
+export interface TaskLayout {
+  id: string
+  name: string
+  fields: LayoutField[]
+}
+
 export interface Settings {
   /** Shows areas, priorities and Focus plans. */
   extras: boolean
+  /** The task layouts, in the order they were made; left out until one is made. */
+  layouts?: TaskLayout[]
 }
 
 export interface PlannerData {

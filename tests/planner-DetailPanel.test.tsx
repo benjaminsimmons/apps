@@ -208,4 +208,38 @@ describe('DetailPanel', () => {
     rerender(<DetailPanel {...props()} />)
     expect(screen.queryByRole('button', { name: 'Expand' })).toBeNull()
   })
+  it('layout-switch', async () => {
+    const layouts = [{ id: 'dated', name: 'Dated work', fields: ['due' as const, 'remind' as const] }, { id: 'check', name: 'Checklist', fields: ['notes' as const, 'steps' as const] }]
+    const { container } = render(<DetailPanel {...props({ layouts, layoutId: 'dated' })}><p>Steps here</p></DetailPanel>)
+    const select = screen.getByLabelText('Layout') as HTMLSelectElement
+    expect(select.id).toBe('detail-layout')
+    expect(select.value).toBe('dated')
+    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['All fields', 'Dated work', 'Checklist'])
+    expect(container.querySelector('aside.detail > div.detail-buttons + div.field.detail-layout + form.detail-form')).not.toBeNull()
+    await userEvent.selectOptions(select, 'check')
+    expect(screen.getByLabelText('Notes')).toBeTruthy()
+    expect(screen.queryByLabelText('Due date')).toBeNull()
+    expect(screen.getByText('Steps here')).toBeTruthy()
+  })
+  it('layout-start', () => {
+    const layouts = [{ id: 'dated', name: 'Dated work', fields: ['due' as const] }]
+    render(<DetailPanel {...props({ layouts, layoutId: 'gone' })} />)
+    expect((screen.getByLabelText('Layout') as HTMLSelectElement).value).toBe('')
+    expect(screen.getByLabelText('Notes')).toBeTruthy()
+  })
+  it('no-layouts', () => {
+    render(<DetailPanel {...props({ layouts: [] })} />)
+    expect(screen.queryByLabelText('Layout')).toBeNull()
+  })
+  it('shown-fields', async () => {
+    const layouts = [{ id: 'dated', name: 'Dated work', fields: ['due' as const, 'size' as const] }]
+    const p = props({ layouts, layoutId: 'dated', extras: true, task: sampleTask('t', 'shop', { title: 'Buy milk', due: '2027-03-04', notes: 'Full cream', doneWhen: 'Bought', priority: 'high' }) })
+    render(<DetailPanel {...p}><p>Steps here</p></DetailPanel>)
+    const labels = Array.from(document.querySelectorAll('form.detail-form label')).map((l) => l.textContent)
+    expect(labels).toEqual(['Title', 'Due date', 'Size'])
+    expect(screen.queryByText('Steps here')).toBeNull()
+    await userEvent.clear(screen.getByLabelText('Due date'))
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(p.onSave).toHaveBeenCalledWith(expect.objectContaining({ title: 'Buy milk', due: null, notes: 'Full cream', doneWhen: 'Bought', priority: 'high', listId: 'shop' }))
+  })
 })

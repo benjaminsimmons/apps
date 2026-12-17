@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest'
+import {
+  ALL_FIELDS, LAYOUT_FIELDS, addLayout, deleteLayout, editLayout, layouts, listLayout, setListLayout, shownFields,
+} from '../src/planner/layouts.ts'
+import { sampleData, T1 } from './planner-fixtures.ts'
+
+const withLayouts = () => {
+  const d = sampleData()
+  d.settings = { extras: true, layouts: [
+    { id: 'dated', name: 'Dated work', fields: ['due', 'remind', 'repeat'] },
+    { id: 'check', name: 'Checklist', fields: ['notes', 'steps'] },
+  ] }
+  d.lists[1] = { ...d.lists[1], layoutId: 'check' }
+  return d
+}
+
+describe('planner layouts', () => {
+  it('fields', () => {
+    expect(LAYOUT_FIELDS.map((f) => [f.field, f.label, f.extras])).toEqual([
+      ['list', 'List', false], ['due', 'Due date', false], ['remind', 'Reminder', false], ['repeat', 'Repeat', false],
+      ['notes', 'Notes', false], ['doneWhen', 'Done when', false], ['priority', 'Priority', true], ['focus', 'Focus plan', true],
+      ['size', 'Size', true], ['tokens', 'Tokens', true], ['steps', 'Steps', false],
+    ])
+    expect(ALL_FIELDS).toEqual(LAYOUT_FIELDS.map((f) => f.field))
+  })
+  it('layouts', () => {
+    expect(layouts(sampleData())).toEqual([])
+    expect(layouts(withLayouts()).map((l) => l.id)).toEqual(['dated', 'check'])
+  })
+  it('add-layout', () => {
+    const d = sampleData()
+    const e = addLayout(d, '  Dated work ', 'n1')
+    expect(e.settings).toEqual({ extras: false, layouts: [{ id: 'n1', name: 'Dated work', fields: ALL_FIELDS }] })
+    expect(e.settings.layouts?.[0].fields).not.toBe(ALL_FIELDS)
+    expect(() => addLayout(e, 'dated WORK', 'n2')).toThrow('You already have a layout called "Dated work".')
+    expect(() => addLayout(e, '  ', 'n2')).toThrow('Give the layout a name.')
+    expect(d.settings).toEqual({ extras: false })
+  })
+  it('edit-layout', () => {
+    const d = withLayouts()
+    const e = editLayout(d, 'dated', { fields: ['steps', 'due', 'nonsense' as never, 'due', 'list'] })
+    expect(layouts(e)[0]).toEqual({ id: 'dated', name: 'Dated work', fields: ['list', 'due', 'steps'] })
+    expect(layouts(editLayout(d, 'dated', { name: 'DATED work' }))[0].name).toBe('DATED work')
+    expect(() => editLayout(d, 'dated', { name: 'checklist' })).toThrow('You already have a layout called "Checklist".')
+    expect(editLayout(d, 'nope', { name: 'X' })).toBe(d)
+    expect(layouts(d)[0].fields).toEqual(['due', 'remind', 'repeat'])
+  })
+  it('delete-layout', () => {
+    const d = withLayouts()
+    const e = deleteLayout(d, 'check', T1)
+    expect(layouts(e).map((l) => l.id)).toEqual(['dated'])
+    expect(e.lists[1]).toMatchObject({ layoutId: null, updatedAt: T1.toISOString() })
+    expect(e.lists[0]).toBe(d.lists[0])
+    expect(deleteLayout(d, 'nope', T1)).toBe(d)
+  })
+  it('list-layout', () => {
+    const d = withLayouts()
+    const e = setListLayout(d, 'tasks', 'dated', T1)
+    expect(e.lists[0]).toMatchObject({ layoutId: 'dated', updatedAt: T1.toISOString() })
+    expect(setListLayout(e, 'tasks', null, T1).lists[0].layoutId).toBeNull()
+    expect(setListLayout(d, 'tasks', 'gone', T1)).toBe(d)
+    expect(setListLayout(d, 'nope', 'dated', T1)).toBe(d)
+  })
+  it('pick', () => {
+    const d = withLayouts()
+    expect(listLayout(d, 'shop')?.name).toBe('Checklist')
+    expect(listLayout(d, 'tasks')).toBeNull()
+    expect(listLayout(d, 'nope')).toBeNull()
+    d.lists[0] = { ...d.lists[0], layoutId: 'gone' }
+    expect(listLayout(d, 'tasks')).toBeNull()
+  })
+  it('shown', () => {
+    expect(shownFields(null)).toEqual(ALL_FIELDS)
+    expect(shownFields(layouts(withLayouts())[1])).toEqual(['notes', 'steps'])
+  })
+})
