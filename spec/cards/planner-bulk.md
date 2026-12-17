@@ -70,6 +70,32 @@ import { liveLists } from './views.ts'
 import { isValidDate } from '../shared/dates.ts'
 import { live } from '../shared/records.ts'
 ```
+Four parts Qwen got wrong before, written out exactly. Copy them line for line:
+```ts
+// parseBulk: the checks every kind uses
+const listIds = new Set(liveLists(data).map((l) => l.id))
+const isList = (id: unknown): id is string => typeof id === 'string' && listIds.has(id)
+const isTask = (id: unknown): id is string =>
+  typeof id === 'string' && live(data.tasks).some((t) => t.id === id && listIds.has(t.listId))
+const text = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null)
+// addTask: never write a `due: undefined` key
+//   const a: BulkAction = { kind: 'addTask', list, title }; if (typeof e.due === 'string' && isValidDate(e.due)) a.due = e.due
+// orderLists: every live list exactly once
+//   Array.isArray(e.lists) && e.lists.length === listIds.size && new Set(e.lists).size === listIds.size && e.lists.every(isList)
+
+// describeBulk, editTask
+//   return `Change "${title}": ` + parts.join(', ')
+
+// applyBulk, mergeTasks: every call returns new data, so always reassign d
+//   for (const id of a.tasks) {
+//     const t = d.tasks.find((x) => x.id === id)!
+//     d = addStep(d, a.into, t.title, newId(), now)
+//     for (const st of t.steps) d = addStep(d, a.into, st.title, newId(), now)
+//   }
+
+// undoBulk, a record that was in `before`: its `before` copy only, never spread over the current one
+//   const back = { ...b, updatedAt: stamp }
+```
 ```ts
 export function bulkPrompt(request: string, data: PlannerData, today: DateString): string {
   const lists = liveLists(data)
