@@ -9,6 +9,7 @@ import {
   recordDates as recordDatesData, sortWeek as sortWeekData, type DateEntry,
 } from './week.ts'
 import { mergeData, parseJson } from './transfer.ts'
+import { setPrefs as setPrefsData, type PrefsInput } from './prefs.ts'
 import { addSuggestedMeal as addSuggestedMealData, type SuggestedMeal } from './suggest.ts'
 import type { Change } from './useMenu.ts'
 
@@ -28,6 +29,8 @@ export interface MenuActions {
   moveMeal(mealId: string, step: -1 | 1): boolean
   recordDates(entries: DateEntry[]): boolean
   sortWeek(): boolean
+  /** Saves the household's food preferences. */
+  setPrefs(input: PrefsInput): boolean
   /** Merges a backup file in. Gives the number of live meals in the backup, or null when it is not a backup. */
   restore(text: string): number | null
 }
@@ -92,6 +95,10 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
     
     sortWeek() {
       return run((d, now) => sortWeekData(d, now))
+    },
+    
+    setPrefs(input) {
+      return run((d, now) => setPrefsData(d, input, now))
     },
     
     restore(text) {
