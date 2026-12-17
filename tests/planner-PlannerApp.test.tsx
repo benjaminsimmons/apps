@@ -221,6 +221,25 @@ describe('PlannerApp', () => {
     await userEvent.type(screen.getByLabelText('Add a task'), 'Walk the dog{Enter}')
     expect(todo.getByRole('button', { name: 'Walk the dog' })).toBeTruthy()
   })
+  it('layouts', async () => {
+    const data = sampleData([sampleTask('a', 'shop', { title: 'Buy milk', due: '2099-01-01', notes: 'Full cream' })])
+    data.settings = { extras: false, layouts: [{ id: 'check', name: 'Checklist', fields: ['notes', 'steps'] }] }
+    data.lists[1] = { ...data.lists[1], layoutId: 'check' }
+    const store = memStore(exportJson(data))
+    const { unmount } = render(<PlannerApp {...props('#/planner/list/shop?task=a', { store })} />)
+    await loaded()
+    expect((screen.getByLabelText('Layout') as HTMLSelectElement).value).toBe('check')
+    expect(screen.queryByLabelText('Due date')).toBeNull()
+    expect((screen.getByLabelText('Task layout') as HTMLSelectElement).value).toBe('check')
+    await userEvent.selectOptions(screen.getByLabelText('Task layout'), '')
+    await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').lists[1].layoutId).toBeNull())
+    unmount()
+    render(<PlannerApp {...props('#/planner/settings', { store })} />)
+    await loaded()
+    expect(screen.getByRole('heading', { level: 2, name: 'Task layouts' })).toBeTruthy()
+    await userEvent.type(screen.getByLabelText('New layout'), 'Dated work{Enter}')
+    await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').settings.layouts?.map((l) => l.name)).toEqual(['Checklist', 'Dated work']))
+  })
   it('important-subtitle', async () => {
     render(<PlannerApp {...props('#/planner/important')} />)
     await loaded()
