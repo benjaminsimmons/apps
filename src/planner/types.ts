@@ -24,6 +24,8 @@ export interface PlannerList extends Rec {
   areaId: string | null
   /** Its place among the live lists, 1 first; left out until the lists are put in order. */
   rank?: number
+  /** The task layout this list's tasks open with, or null; left out until one is picked. */
+  layoutId?: string | null
 }
 
 export interface Task extends Rec {
@@ -31,7 +33,7 @@ export interface Task extends Rec {
   title: string
   done: boolean
   important: boolean
-  /** The day the task was added to My Day; it shows in My Day only on that day. */
+  /** The day the task was once added to My Day by hand. My Day now shows the tasks due today, so the screens ignore it; kept so older files and Claude's copy still load. */
   myDay: DateString | null
   due: DateString | null
   /** When to be reminded, written YYYY-MM-DDTHH:MM in local time, or null. */
@@ -79,6 +81,18 @@ export interface FocusPlan extends Rec {
 export interface Settings {
   /** Shows areas, priorities and Focus plans. */
   extras: boolean
+  /** The task layouts, in the order they were made; left out until one is made. */
+  layouts?: TaskLayout[]
+}
+
+/** A field Task details can show or hide. */
+export type LayoutField = 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'priority' | 'focus' | 'size' | 'tokens' | 'steps'
+
+/** A named set of the fields Task details shows, such as "Checklist" with Notes and Steps. */
+export interface TaskLayout {
+  id: string
+  name: string
+  fields: LayoutField[]
 }
 
 export interface PlannerData {
