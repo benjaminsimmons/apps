@@ -2,7 +2,16 @@ import { useState } from 'react'
 import type { JSX } from 'react'
 import type { PlannerList } from './types.ts'
 
-export function ListTools(props: { list: PlannerList; onRename: (name: string) => boolean; onDelete: () => void }): JSX.Element {
+export interface ListToolsProps {
+  list: PlannerList & { layoutId?: string }
+  onRename: (name: string) => boolean
+  onDelete: () => void
+  /** The task layouts to choose from; the layout picker shows only when this is given. */
+  layouts?: { id: string; name: string }[]
+  onLayout?: (layoutId: string | null) => void
+}
+
+export function ListTools(props: ListToolsProps): JSX.Element {
   const [name, setName] = useState(props.list.name)
   const [confirming, setConfirming] = useState(false)
   const [renamed, setRenamed] = useState(false)
@@ -31,6 +40,29 @@ export function ListTools(props: { list: PlannerList; onRename: (name: string) =
         <button type="submit">Rename</button>
       </form>
       {renamed && <p role="status">List renamed.</p>}
+      {props.layouts !== undefined && (
+        <>
+          {props.layouts.length === 0 ? (
+            <p className="hint">Make task layouts in Settings to choose which fields this list's tasks show.</p>
+          ) : (
+            <div className="field">
+              <label htmlFor="list-layout">Task layout</label>
+              <select
+                id="list-layout"
+                value={props.list.layoutId ?? ''}
+                onChange={(e) => props.onLayout?.(e.target.value || null)}
+              >
+                <option value="">All fields</option>
+                {props.layouts.map((layout) => (
+                  <option key={layout.id} value={layout.id}>
+                    {layout.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </>
+      )}
       <div className="list-delete">
         {confirming ? (
           <>
