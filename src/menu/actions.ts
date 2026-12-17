@@ -10,6 +10,12 @@ import {
 } from './week.ts'
 import { mergeData, parseJson } from './transfer.ts'
 import { setPrefs as setPrefsData, type PrefsInput } from './prefs.ts'
+import {
+  addExtra as addExtraData, updateExtra as updateExtraData, deleteExtra as deleteExtraData,
+  addExtraToWeek as addExtraToWeekData, removeExtraFromWeek as removeExtraFromWeekData, toggleHave as toggleHaveData,
+  type ExtraInput,
+} from './extras.ts'
+import { applyBulk as applyBulkData, undoBulk as undoBulkData, type MenuBulkAction, type MenuBulkUndo } from './bulk.ts'
 import { addSuggestedMeal as addSuggestedMealData, type SuggestedMeal } from './suggest.ts'
 import type { Change } from './useMenu.ts'
 
@@ -31,6 +37,16 @@ export interface MenuActions {
   sortWeek(): boolean
   /** Saves the household's food preferences. */
   setPrefs(input: PrefsInput): boolean
+  addExtra(input: ExtraInput): boolean
+  updateExtra(id: string, input: ExtraInput): boolean
+  deleteExtra(id: string): boolean
+  /** Puts an item on this week's shopping list, saving it as an extra item first when it is new. */
+  addExtraToWeek(input: ExtraInput): boolean
+  removeExtraFromWeek(extraId: string): boolean
+  toggleHave(key: string): boolean
+  /** Makes the ticked bulk changes as one change; gives what Undo needs, or null when it failed. */
+  applyBulk(list: MenuBulkAction[]): MenuBulkUndo | null
+  undoBulk(undo: MenuBulkUndo): boolean
   /** Merges a backup file in. Gives the number of live meals in the backup, or null when it is not a backup. */
   restore(text: string): number | null
 }
@@ -99,6 +115,46 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
     
     setPrefs(input) {
       return run((d, now) => setPrefsData(d, input, now))
+    },
+    
+    addExtra(input) {
+      const id = makeId()
+      return run((d, now) => addExtraData(d, input, now, id))
+    },
+    
+    updateExtra(id, input) {
+      return run((d, now) => updateExtraData(d, id, input, now))
+    },
+    
+    deleteExtra(id) {
+      return run((d, now) => deleteExtraData(d, id, now))
+    },
+    
+    addExtraToWeek(input) {
+      const id = makeId()
+      return run((d, now) => addExtraToWeekData(d, input, now, id))
+    },
+    
+    removeExtraFromWeek(extraId) {
+      return run((d, now) => removeExtraFromWeekData(d, extraId, now))
+    },
+    
+    toggleHave(key) {
+      return run((d, now) => toggleHaveData(d, key, now))
+    },
+    
+    applyBulk(list) {
+      let undo: MenuBulkUndo | null = null
+      const ok = run((d, now) => {
+        const after = applyBulkData(d, list, makeId, now)
+        undo = { before: d, after }
+        return after
+      })
+      return ok ? undo : null
+    },
+    
+    undoBulk(undo) {
+      return run((d, now) => undoBulkData(undo, d, now))
     },
     
     restore(text) {
