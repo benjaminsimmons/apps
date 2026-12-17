@@ -1,4 +1,4 @@
-import { AISLES, MenuError, RECIPE_LEVELS, type Meal, type MenuData, type Prefs, type Week } from './types.ts'
+import { AISLES, MenuError, RECIPE_LEVELS, type Extra, type Meal, type MenuData, type Prefs, type Week } from './types.ts'
 import { mergeRecords } from '../shared/records.ts'
 
 export const BAD_BACKUP = 'This file is not a Menu planner backup.'
@@ -32,7 +32,13 @@ function isMeal(value: unknown): boolean {
 function isWeek(value: unknown): boolean {
   if (!isObject(value) || !isRecord(value) || typeof value.start !== 'string' || !isStrings(value.mealIds)) return false
   const bestBefore = value.bestBefore
+  if (value.have !== undefined && !isStrings(value.have)) return false
+  if (value.extras !== undefined && !isStrings(value.extras)) return false
   return isObject(bestBefore) && Object.values(bestBefore).every((d) => typeof d === 'string') && typeof value.byHand === 'boolean'
+}
+
+function isExtra(value: unknown): boolean {
+  return isObject(value) && isRecord(value) && typeof value.name === 'string' && typeof value.shop === 'string' && AISLES.some((a) => a === value.aisle)
 }
 
 function isPrefs(value: unknown): boolean {
@@ -53,11 +59,16 @@ export function parseJson(text: string): MenuData {
     if (!Array.isArray(parsed.prefs) || !parsed.prefs.every(isPrefs)) throw new MenuError(BAD_BACKUP)
     data.prefs = parsed.prefs as Prefs[]
   }
+  if (parsed.extras !== undefined) {
+    if (!Array.isArray(parsed.extras) || !parsed.extras.every(isExtra)) throw new MenuError(BAD_BACKUP)
+    data.extras = parsed.extras as Extra[]
+  }
   return data
 }
 
 export function mergeData(mine: MenuData, theirs: MenuData): MenuData {
   const merged: MenuData = { version: 1, meals: mergeRecords(mine.meals, theirs.meals), weeks: mergeRecords(mine.weeks, theirs.weeks) }
   if (mine.prefs !== undefined || theirs.prefs !== undefined) merged.prefs = mergeRecords(mine.prefs ?? [], theirs.prefs ?? [])
+  if (mine.extras !== undefined || theirs.extras !== undefined) merged.extras = mergeRecords(mine.extras ?? [], theirs.extras ?? [])
   return merged
 }
