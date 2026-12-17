@@ -224,6 +224,8 @@ describe('PlannerApp', () => {
   it('layouts', async () => {
     const data = sampleData([sampleTask('a', 'shop', { title: 'Buy milk', due: '2099-01-01', notes: 'Full cream' })])
     data.settings = { extras: false, layouts: [{ id: 'check', name: 'Checklist', fields: ['notes', 'steps'] }] }
+    // Older than the real clock the page uses, so each change is the newer copy when it is saved.
+    data.lists = data.lists.map((l) => ({ ...l, updatedAt: '2020-01-01T00:00:00.000Z' }))
     data.lists[1] = { ...data.lists[1], layoutId: 'check' }
     const store = memStore(exportJson(data))
     const { unmount } = render(<PlannerApp {...props('#/planner/list/shop?task=a', { store })} />)
@@ -241,7 +243,10 @@ describe('PlannerApp', () => {
     await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').settings.layouts?.map((l) => l.name)).toEqual(['Checklist', 'Dated work']))
   })
   it('bulk', async () => {
-    const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk' }), sampleTask('b', 'shop', { title: 'Bread' })])))
+    const OLD = '2020-01-01T00:00:00.000Z'
+    const start = sampleData([sampleTask('a', 'shop', { title: 'Buy milk', updatedAt: OLD }), sampleTask('b', 'shop', { title: 'Bread', updatedAt: OLD })])
+    start.lists = start.lists.map((l) => ({ ...l, updatedAt: OLD }))
+    const store = memStore(exportJson(start))
     const answer = { candidates: [{ content: { parts: [{ text: JSON.stringify([{ kind: 'renameList', list: 'shop', name: 'Groceries' }, { kind: 'deleteTask', task: 'b' }]) }] } }] }
     const fetchFn: FetchLike = async () => ({ ok: true, status: 200, text: async () => '', json: async () => answer })
     render(<PlannerApp {...props('#/planner/bulk', { store, geminiKey: 'k', fetchFn })} />)
