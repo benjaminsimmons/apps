@@ -13,7 +13,7 @@ import type { JSX } from 'react'
 import type { PlannerList, TaskLayout } from './types.ts'
 
 export interface ListToolsProps {
-  list: PlannerList
+  list: PlannerList  // exactly this type: never narrow it with `& { layoutId?: string }`, since `layoutId` is `string | null` in types.ts
   onRename: (name: string) => boolean
   onDelete: () => void
   /** The task layouts to choose from; the layout picker shows only when this is given. */
