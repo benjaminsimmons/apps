@@ -7,7 +7,7 @@ const GUIDE = [
       'Open "Meals" in the menu, type the meal\'s name, such as "Spaghetti bolognese", and press "Add meal".',
       'On the meal\'s page, add each ingredient: what it is, how much, the shop you buy it at (such as ALDI or Coles) and its aisle (such as Meat, Fruit and veg or Frozen). Press "Add ingredient" after each one.',
       'To change an ingredient, press "Change" beside it. To rename or delete the meal, open "Meal options" at the bottom.',
-      'Under the ingredients, "Recipe" shows how to make the meal. Press "Add a recipe" or "Change recipe" to type or paste it in, then "Save recipe".'
+      'At the top of the meal\'s page, "Recipe" shows how to make the meal. Press "Add a recipe" or "Change recipe" to type or paste it in, then "Save recipe". With your own Gemini key in Settings, press "Write with Gemini" in the recipe box to have it written from the meal, its ingredients and your food preferences; check it, change anything you like, then press "Save recipe".'
     ]
   },
   {
@@ -42,7 +42,8 @@ const GUIDE = [
   {
     heading: 'Gemini, if you want it',
     paragraphs: [
-      'With your own Gemini key in Settings, open "Suggest meals with Gemini" on the Meals page, write what you would like, such as "quick dinners with chicken", and press "Ask Gemini". What you write and the names of your meals and shops are sent to Google. Check each meal and its ingredients, then press "Add" to put it in your meals. You can change it afterwards like any other meal.',
+      'With your own Gemini key in Settings, open "Suggest meals with Gemini" on the Meals page, write what you would like, such as "quick dinners with chicken", and press "Ask Gemini". What you write, the names of your meals and shops, and your food preferences are sent to Google. Check each meal and its ingredients, then press "Add" to put it in your meals. You can change it afterwards like any other meal.',
+      'Under "Food preferences" in Settings, write the foods you don\'t eat and any allergies, with a comma between each, and choose how simple recipes should be, then press "Save preferences". Gemini is told these when it suggests meals or writes a recipe, and a meal that clashes with them is marked "Clashes with" on the Meals page and on its own page.',
       'If the app cannot read the best-before dates you said, and you have added your own Gemini key in Settings, press "Ask Gemini to read it". Only those words, the date and this week\'s food names are sent to Google.'
     ]
   },
