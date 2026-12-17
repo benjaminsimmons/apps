@@ -22,6 +22,7 @@ describe('planner layouts', () => {
       ['size', 'Size', true], ['tokens', 'Tokens', true], ['steps', 'Steps', false],
     ])
     expect(ALL_FIELDS).toEqual(LAYOUT_FIELDS.map((f) => f.field))
+    expect(new Set(ALL_FIELDS).size).toBe(ALL_FIELDS.length)
   })
   it('layouts', () => {
     expect(layouts(sampleData())).toEqual([])
