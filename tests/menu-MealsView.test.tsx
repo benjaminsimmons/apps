@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { MealsView, type MealsViewProps } from '../src/menu/MealsView.tsx'
 import { ing, sampleMeal, sampleMeals } from './menu-fixtures.ts'
+import type { Meal } from '../src/menu/types.ts'
 
 const props = (extra: Partial<MealsViewProps> = {}): MealsViewProps => ({ meals: sampleMeals(), onAdd: vi.fn(() => true), suggest: null, onAddSuggested: vi.fn(() => true), ...extra })
 
@@ -54,7 +55,7 @@ describe('MealsView', () => {
   })
   it('clash', () => {
     const meals = sampleMeals()
-    const { container, rerender } = render(<MealsView {...props({ meals, clashes: (m) => (m.id === meals[0].id ? ['onion', 'garlic'] : []) })} />)
+    const { container, rerender } = render(<MealsView {...props({ meals, clashes: (m: Meal) => (m.id === meals[0].id ? ['onion', 'garlic'] : []) })} />)
     const marks = container.querySelectorAll('ul.meal-list .clash')
     expect(marks).toHaveLength(1)
     expect(marks[0].textContent).toBe('Clashes with: onion, garlic')
