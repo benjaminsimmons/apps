@@ -19,7 +19,7 @@ export function GuideView(): JSX.Element
 
 ## Rules
 - **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Planner user guide` and a `<p>` reading `Planner keeps your to-do lists on your phone or computer. It is free, needs no account, and works without the internet.`
-- **sections**: `GUIDE_SECTIONS` is, in order: `Getting started`, `My Day`, `Important and Planned`, `Lists`, `Steps, due dates and notes`, `Task layouts`, `Reminders`, `Repeating tasks`, `Moving from Microsoft To Do`, `Backups and other devices`, `Planning extras`, `Using Planner with Claude`. Each is an `<h2>` followed by its paragraphs.
+- **sections**: `GUIDE_SECTIONS` is, in order: `Getting started`, `My Day`, `Important and Planned`, `Lists`, `Steps, due dates and notes`, `Task layouts`, `Change in bulk`, `Reminders`, `Repeating tasks`, `Moving from Microsoft To Do`, `Backups and other devices`, `Planning extras`, `Using Planner with Claude`. Each is an `<h2>` followed by its paragraphs.
 - **content**: the text is exactly this, in `GUIDE` (an array of `{ heading: string; paragraphs: string[] }`, not exported), and the page renders each section as an `<h2>` followed by one `<p>` per paragraph. `GUIDE_SECTIONS` is `GUIDE.map((s) => s.heading)`.
   Getting started:
     - Open Planner and type a task in the "Add a task" box at the top of the page, then press "Add" (or Enter on a keyboard). A task added in My Day goes into your "Tasks" list, due today, so it shows in My Day too.
@@ -47,6 +47,10 @@ export function GuideView(): JSX.Element
     - Some lists need dates and reminders and others do not. In Settings, under "Task layouts", make a layout, such as "Checklist", and tick the fields it shows, such as Notes and Steps.
     - To use a layout for a list, open the list, open "List options" and choose it under "Task layout". Its tasks then open with only those fields. To see another layout for one task, change "Layout" at the top of its details.
     - Hiding a field never loses what is in it: switch to "All fields" and it is still there.
+  Change in bulk:
+    - With your own Gemini key in Settings, open "Change in bulk" in the menu and say what should change across your lists, such as "merge the Old list into Home" or "delete every done task older than a month", then press "Ask Gemini".
+    - Gemini only suggests. Planner lists each change in plain words with a tick box. Deletions start unticked, so nothing is deleted unless you tick it. Untick anything you do not want, then press "Make these changes".
+    - Changed your mind? Press "Undo" straight after, and everything that bulk change did is put back. Google is sent your request, your list names, and each task's name, list, due date and whether it is done or starred, but not notes or steps.
   Reminders:
     - Planner cannot ring or alert you by itself. Your own calendar does that.
     - To get an alert: open the task, choose a time under "Reminder", press "Save changes", then press "Download reminder". Open the file that downloads and choose to add it to your calendar. Your calendar will alert you at that time.

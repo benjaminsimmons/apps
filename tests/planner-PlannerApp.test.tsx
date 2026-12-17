@@ -240,6 +240,23 @@ describe('PlannerApp', () => {
     await userEvent.type(screen.getByLabelText('New layout'), 'Dated work{Enter}')
     await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').settings.layouts?.map((l) => l.name)).toEqual(['Checklist', 'Dated work']))
   })
+  it('bulk', async () => {
+    const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk' }), sampleTask('b', 'shop', { title: 'Bread' })])))
+    const answer = { candidates: [{ content: { parts: [{ text: JSON.stringify([{ kind: 'renameList', list: 'shop', name: 'Groceries' }, { kind: 'deleteTask', task: 'b' }]) }] } }] }
+    const fetchFn: FetchLike = async () => ({ ok: true, status: 200, text: async () => '', json: async () => answer })
+    render(<PlannerApp {...props('#/planner/bulk', { store, geminiKey: 'k', fetchFn })} />)
+    await loaded()
+    expect(screen.getByRole('heading', { level: 1, name: 'Change in bulk' })).toBeTruthy()
+    await userEvent.type(screen.getByLabelText('What should change?'), 'call it groceries')
+    await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Make these changes' }))
+    const saved = () => parseJson(store.files.get(DATA_FILE) ?? '')
+    await waitFor(() => expect(saved().lists[1].name).toBe('Groceries'))
+    expect(saved().tasks[1].deleted).toBeUndefined()
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    await waitFor(() => expect(saved().lists[1].name).toBe('Shopping'))
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
+  })
   it('important-subtitle', async () => {
     render(<PlannerApp {...props('#/planner/important')} />)
     await loaded()

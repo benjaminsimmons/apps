@@ -127,6 +127,23 @@ describe('planner actions', () => {
     expect(h.message).toBe('Give the layout a name.')
     expect(h.calls).toBe(5)
   })
+  it('bulk-actions', () => {
+    const { h, a } = harness(sampleData([sampleTask('m', 'shop', { title: 'Milk' })]))
+    const kept: { before: PlannerData; after: PlannerData }[] = []
+    expect(a.bulk([{ kind: 'deleteTask', task: 'm' }, { kind: 'addList', name: 'Garden' }], (u) => kept.push(u))).toBe(true)
+    expect(h.calls).toBe(1)
+    expect(h.data.tasks[0].deleted).toBe(true)
+    expect(h.data.lists[2]).toMatchObject({ id: 'id1', name: 'Garden' })
+    expect(kept).toHaveLength(1)
+    expect(kept[0].before.tasks[0].deleted).toBeUndefined()
+    expect(kept[0].after).toBe(h.data)
+    expect(a.bulk([{ kind: 'addList', name: 'garden' }], (u) => kept.push(u))).toBe(false)
+    expect(h.message).toBe('You already have a list called "Garden".')
+    expect(kept).toHaveLength(1)
+    expect(a.undoBulk(kept[0])).toBe(true)
+    expect(h.data.tasks[0].deleted).toBeUndefined()
+    expect(h.data.lists[2].deleted).toBe(true)
+  })
   it('extras-actions', () => {
     const { h, a } = harness(sampleData())
     a.extras(true)
