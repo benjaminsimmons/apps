@@ -1,7 +1,8 @@
-import type { PlannerData, PlannerList, Task, Area, FocusPlan } from './types.ts'
+import type { PlannerData, PlannerList, Task, Area, FocusPlan, Settings, LayoutField } from './types.ts'
 import { mergeRecords, touch, live } from '../shared/records.ts'
 import { toCsv } from '../shared/csv.ts'
 import { PlannerError } from './lists.ts'
+import { ALL_FIELDS } from './layouts.ts'
 
 export const CSV_HEADER = ['Title', 'List', 'Done', 'Due', 'Important', 'My Day', 'Repeat', 'Notes', 'Steps', 'Priority', 'Focus plan', 'Created', 'Completed']
 
@@ -73,6 +74,17 @@ function cleanTask(r: Raw): Task {
   return task
 }
 
+const isField = (f: unknown): f is LayoutField => typeof f === 'string' && (ALL_FIELDS as string[]).includes(f)
+function cleanSettings(s: Raw): Settings {
+  const settings: Settings = { extras: s.extras === true }
+  if (Array.isArray(s.layouts)) {
+    settings.layouts = s.layouts
+      .filter((l): l is Raw => isRaw(l) && typeof l.id === 'string' && typeof l.name === 'string')
+      .map((l) => ({ id: l.id as string, name: l.name as string, fields: Array.isArray(l.fields) ? l.fields.filter(isField) : [] }))
+  }
+  return settings
+}
+
 const NOT_BACKUP = 'This file is not a Planner backup.'
 function readObject(text: string): Raw {
   try {
@@ -95,7 +107,7 @@ export function parseJson(text: string): PlannerData {
     tasks: tasks.filter((r) => has(r, ['listId', 'title'])).map(cleanTask),
     areas: areas.filter((r) => has(r, ['name'])).map(cleanArea),
     plans: plans.filter((r) => has(r, ['name', 'start', 'end'])).map(cleanPlan),
-    settings: { extras: settings.extras === true },
+    settings: cleanSettings(settings),   // extras, plus layouts when the file has them
   }
 }
 

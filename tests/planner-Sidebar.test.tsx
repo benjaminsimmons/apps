@@ -7,9 +7,9 @@ import { sampleData, sampleTask } from './planner-fixtures.ts'
 
 const data = () => {
   const d = sampleData([
-    sampleTask('a', 'shop', { myDay: '2027-03-02', important: true, due: '2027-03-05' }),
+    sampleTask('a', 'shop', { important: true, due: '2027-03-02' }),
     sampleTask('b', 'shop'),
-    sampleTask('c', 'tasks', { myDay: '2027-03-02', done: true }),
+    sampleTask('c', 'tasks', { due: '2027-03-02', done: true }),
   ])
   d.areas = [{ id: 'h', name: 'Home', updatedAt: '2027-01-01T00:00:00.000Z' }]
   d.lists[1] = { ...d.lists[1], areaId: 'h' }
@@ -112,7 +112,7 @@ describe('Sidebar', () => {
     const { container, rerender } = render(<Sidebar {...props()} />)
     const names = () => Array.from(container.querySelectorAll('ul.more a')).map((a) => [a.textContent, a.getAttribute('href')])
     expect(names()).toEqual([
-      ['Import and export', '#/planner/transfer'], ['Summary', '#/planner/summary'], ['Settings', '#/planner/settings'],
+      ['Import and export', '#/planner/transfer'], ['Summary', '#/planner/summary'], ['Change in bulk', '#/planner/bulk'], ['Settings', '#/planner/settings'],
       ['Guide', '#/planner/guide'], ['How it works', '#/planner/how-it-works'], ['For AI assistants', '#/planner/for-ai'], ['All apps', '#/'],
     ])
     const d = data()

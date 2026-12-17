@@ -1,7 +1,8 @@
-import type { DateString, Repeat } from './types.ts'
+import type { DateString, LayoutField, Repeat } from './types.ts'
 import type { Change } from './usePlanner.ts'
 import type { TaskChanges } from './tasks.ts'
 import type { PasteRow } from './paste.ts'
+import type { BulkAction, BulkUndo } from './bulk.ts'
 import { addTask, completeTask, deleteTask, editTask, moveTask } from './tasks.ts'
 import { addList, deleteList, renameList, setListArea, orderLists } from './lists.ts'
 import { addStep, deleteStep, toggleStep, moveStep, orderSteps } from './steps.ts'
@@ -11,6 +12,8 @@ import { restoreData, parseJson } from './transfer.ts'
 import { liveLists } from './views.ts'
 import { todayString } from '../shared/dates.ts'
 import { orderTasks, orderImportant } from './taskOrder.ts'
+import { addLayout, editLayout, deleteLayout, setListLayout } from './layouts.ts'
+import { applyBulk, undoBulk } from './bulk.ts'
 
 export type View = 'my-day' | 'important' | 'planned' | 'list'
 
@@ -44,6 +47,13 @@ export interface Actions {
   moveStep(taskId: string, stepId: string, direction: 'up' | 'down'): boolean
   orderSteps(taskId: string, ids: string[]): boolean
   orderImportant(ids: string[]): boolean
+  addLayout(name: string): boolean
+  editLayout(layoutId: string, changes: { name?: string; fields?: LayoutField[] }): boolean
+  deleteLayout(layoutId: string): boolean
+  setListLayout(listId: string, layoutId: string | null): boolean
+  /** Makes the approved bulk changes as one change, and gives `keep` what is needed to undo it. */
+  bulk(actions: BulkAction[], keep: (undo: BulkUndo) => void): boolean
+  undoBulk(undo: BulkUndo): boolean
 }
 
 export function plannerActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string): Actions {
@@ -54,7 +64,7 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
         const extra: TaskChanges = {}
         switch (view) {
           case 'my-day':
-            extra.myDay = todayString(now)
+            extra.due = todayString(now)
             break
           case 'important':
             extra.important = true
@@ -185,6 +195,34 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
 
     orderImportant(ids) {
       return run((data, now) => orderImportant(data, ids, now))
+    },
+
+    addLayout(name) {
+      return run((data) => addLayout(data, name, newId()))
+    },
+
+    editLayout(layoutId, changes) {
+      return run((data) => editLayout(data, layoutId, changes))
+    },
+
+    deleteLayout(layoutId) {
+      return run((data, now) => deleteLayout(data, layoutId, now))
+    },
+
+    setListLayout(listId, layoutId) {
+      return run((data, now) => setListLayout(data, listId, layoutId, now))
+    },
+
+    bulk(actions, keep) {
+      return run((data, now) => {
+        const after = applyBulk(data, actions, newId, now)
+        keep({ before: data, after })
+        return after
+      })
+    },
+
+    undoBulk(undo) {
+      return run((data, now) => undoBulk(undo, data, now))
     },
   }
 }

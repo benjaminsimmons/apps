@@ -2,17 +2,17 @@
 
 **File:** `src/planner/DetailPanel.tsx`
 **Tests:** `tests/planner-DetailPanel.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/tasks.ts`, `src/planner/estimates.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/tasks.ts`, `src/planner/estimates.ts`, `src/planner/layouts.ts`
 
 ## Purpose
-The panel that opens beside the list when a task is picked, as in Microsoft To Do: add it to My Day, set a due date,
+The panel that opens beside the list when a task is picked, as in Microsoft To Do: set a due date (a task due today shows in My Day),
 a reminder and a repeat, move it to another list, write notes, and (with the planning extras) set a priority and a Focus plan.
 The parent gives it `key={task.id}`, so its fields start again from the task each time another task is opened.
 
 ## Interface
 ```ts
 import type { JSX, ReactNode } from 'react'
-import type { DateString, FocusPlan, PlannerList, Task } from './types.ts'
+import type { FocusPlan, PlannerList, Task, TaskLayout } from './types.ts'
 import type { TaskChanges } from './tasks.ts'
 
 export interface DetailPanelProps {
@@ -20,9 +20,7 @@ export interface DetailPanelProps {
   lists: PlannerList[]
   plans: FocusPlan[]
   extras: boolean
-  today: DateString
   onSave: (changes: TaskChanges) => boolean
-  onMyDay: () => void
   onDelete: () => void
   onClose: () => void
   onReminderFile: () => void
@@ -33,6 +31,10 @@ export interface DetailPanelProps {
   expanded?: boolean
   /** Flips expanded; the button shows only when this is given. */
   onExpand?: () => void
+  /** The task layouts; the Layout switcher shows only when there is at least one. */
+  layouts?: TaskLayout[]
+  /** The layout of the task's list, which the panel opens with; null or left out shows all fields. */
+  layoutId?: string | null
 }
 
 export function DetailPanel(props: DetailPanelProps): JSX.Element
@@ -40,13 +42,14 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element
 
 ## Rules
 - **panel**: an `<aside className="detail" aria-labelledby="detail-title" inert={props.inert === true}>` starting with `<div className="detail-head">` holding `<h2 id="detail-title">` reading `Task details` and the `Close` button (`type="button"`, `className="secondary"`, calling `close`), so Close sits quietly beside the heading.
-- **buttons**: then a `<div className="detail-buttons">` holding, all `type="button"`: `Add to My Day` (or `Remove from My Day` when `task.myDay` equals `today`) with `className="secondary"` calling `onMyDay`; `Download reminder` with `className="secondary"` calling `onReminderFile`, only when `task.remind` is not null; then `Delete task` with `className="danger"` (or the delete confirmation). `Close` is not in this row; it is in the head, above.
-  Example: `<button type="button" className="secondary" onClick={props.onMyDay}>{inMyDay ? 'Remove from My Day' : 'Add to My Day'}</button>`.
+- **buttons**: then a `<div className="detail-buttons">` holding, all `type="button"`: `Download reminder` with `className="secondary"` calling `onReminderFile`, only when `task.remind` is not null; then `Delete task` with `className="danger"` (or the delete confirmation). `Close` is not in this row; it is in the head, above. There is no My Day button: My Day shows the tasks due today, so a task joins it by its due date (Planner: My Day shows every task due today, as a filter).
+- **layout-switch**: when `layouts` has at least one layout, then (after the buttons, before the form) a `<div className="field detail-layout">` with a visible `<label htmlFor="detail-layout">` reading `Layout` and a `<select id="detail-layout">` with the option `''` reading `All fields`, then one `<option value={layout.id}>` per layout showing its name. It starts from `layoutId` when that names one of `layouts`, else `''`. Changing it changes at once which fields the panel shows; it saves nothing, and the list keeps its own layout (Planner: named task screen layouts you can switch).
+- **shown-fields**: the panel shows the fields in `shownFields(chosen)` (from `layouts.ts`), where `chosen` is the picked layout or null for `All fields`. `Title` always shows. Each other field shows only when its key is in that list: `List` `list`, `Due date` `due`, `Reminder` `remind`, `Repeat` `repeat`, `Notes` `notes`, `Done when` `doneWhen`, `Priority` `priority`, `Focus plan` `focus`, `Size` `size`, and both `Tokens (estimate)` and `Tokens (actual)` `tokens`; the extras fields still need `extras` too. `children` (the steps) show only when `steps` is in the list. A hidden field keeps its value: its state still starts from the task and `changes()` still includes it, exactly as when it shows, so saving never clears it.
 - **fields**: then a `<form className="detail-form">` with these fields, each with a visible `<label htmlFor>`, each starting from the task's value (null shows as `''`), with no `required` attribute:
   `Title` (`<input id="detail-title-input" type="text">`), `List` (`<select id="detail-list">`, one `<option value={list.id}>` per list in `lists`, showing its name), `Due date` (`<input id="detail-due" type="date">`), `Reminder` (`<input id="detail-remind" type="datetime-local">`), `Repeat` (`<select id="detail-repeat">` with options `none` `Does not repeat`, `daily` `Every day`, `weekdays` `Every weekday`, `weekly` `Every week`, `monthly` `Every month`, `yearly` `Every year`), `Notes` (`<textarea id="detail-notes">`), then `Done when` (`<input id="detail-done-when" type="text">`, from `task.doneWhen ?? ''`) (#329 (Planner: a Done when field on tasks, and keep fields it does not know)).
 - **extras-fields**: only when `extras` is true, after Notes: `Priority` (`<select id="detail-priority">`: `''` `No priority`, `high` `High`, `medium` `Medium`, `low` `Low`) and `Focus plan` (`<select id="detail-focus">`: `''` `Not in a Focus plan`, then one option per plan in `plans` that is not finished and not deleted, showing its name), then `Size` (`<select id="detail-estimate">`: `''` `Not sized`, then one option per entry of `SIZES` from `estimates.ts`, `value={size}` showing its `label`; starting from `task.estimate ?? ''`), `Tokens (estimate)` (`<input id="detail-tokens" type="text" inputMode="decimal">`, starting from `formatTokens(task.tokenEstimate)` when the task has one, else `''`) and `Tokens (actual)` (`<input id="detail-tokens-actual" type="text" inputMode="decimal">`, the same from `task.tokensActual`).
 - **save**: the form ends with `<button type="submit">` reading `Save changes`. Submitting calls `preventDefault()` and `onSave` with `{ title, listId, due, remind, repeat, notes, doneWhen }` from the fields, where an empty due date or reminder becomes null; when `extras` is true it also includes `priority`, `focusId` (an empty Focus plan becomes null), `estimate` (empty becomes null), and `tokenEstimate` and `tokensActual` as the text typed (the text is read when it is saved, so a mistake shows as the page's message).
-- **children**: `children` (the steps) come after the form.
+- **children**: `children` (the steps) come after the form, written exactly `{show('steps') && props.children}`, where `show(field)` is true when `field` is in `shownFields(chosen)`. Never render `props.children` on its own.
 - **saved-note**: after `Save changes` when `onSave` returns true, a `<p role="status">` at the end of the form reads `Changes saved.`; it goes again when any field changes.
 - **close-saves**: `Close` never loses edits. When any field differs from the task (compare `JSON.stringify(changes())` with `JSON.stringify(start)` as in the Shape), `Close` first calls `onSave(changes())` and calls `onClose` only when that returns true (when it returns false the panel stays open and the page shows why). With nothing changed it just calls `onClose`.
 - **expand**: when `onExpand` is given, the `detail-head` holds, before Close, `<button type="button" className="secondary expand" aria-pressed={props.expanded === true} onClick={props.onExpand}>` reading `Expand`, or `Shrink` while expanded; while `expanded` the `<aside>`'s className is `detail expanded` (#345 (Planner: a roomier Task details panel)).
@@ -92,7 +95,6 @@ const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close(
   <button type="button" className="secondary" onClick={close}>Close</button>
 </div>
 <div className="detail-buttons">
-<button type="button" className="secondary" onClick={props.onMyDay}>{inMyDay ? 'Remove from My Day' : 'Add to My Day'}</button>
 {props.task.remind !== null && <button type="button" className="secondary" onClick={props.onReminderFile}>Download reminder</button>}
 {confirming ? (
   <>

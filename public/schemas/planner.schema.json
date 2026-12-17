@@ -86,6 +86,13 @@
         "rank": {
           "type": "number",
           "description": "Its place among the live lists in the menu, 1 first; lists without one come after. Left out until the lists are put in order."
+        },
+        "layoutId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The task layout (an id in settings.layouts) this list's tasks open with, or null; may be left out."
         }
       },
       "required": [
@@ -375,12 +382,61 @@
         "extras": {
           "type": "boolean",
           "description": "Shows areas, priorities and Focus plans."
+        },
+        "layouts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TaskLayout"
+          },
+          "description": "Task layouts; may be left out."
         }
       },
       "required": [
         "extras"
       ],
       "additionalProperties": false
+    },
+    "LayoutField": {
+      "enum": [
+        "list",
+        "due",
+        "remind",
+        "repeat",
+        "notes",
+        "doneWhen",
+        "priority",
+        "focus",
+        "size",
+        "tokens",
+        "steps"
+      ],
+      "description": "A field Task details can show or hide."
+    },
+    "TaskLayout": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "The layout's name, such as Checklist."
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LayoutField"
+          },
+          "description": "The fields Task details shows with this layout; hidden fields keep their values."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "fields"
+      ],
+      "additionalProperties": false,
+      "description": "A named set of the fields Task details shows."
     }
   }
 }

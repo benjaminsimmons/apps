@@ -19,10 +19,10 @@ export function GuideView(): JSX.Element
 
 ## Rules
 - **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Planner user guide` and a `<p>` reading `Planner keeps your to-do lists on your phone or computer. It is free, needs no account, and works without the internet.`
-- **sections**: `GUIDE_SECTIONS` is, in order: `Getting started`, `My Day`, `Important and Planned`, `Lists`, `Steps, due dates and notes`, `Reminders`, `Repeating tasks`, `Moving from Microsoft To Do`, `Backups and other devices`, `Planning extras`, `Using Planner with Claude`. Each is an `<h2>` followed by its paragraphs.
+- **sections**: `GUIDE_SECTIONS` is, in order: `Getting started`, `My Day`, `Important and Planned`, `Lists`, `Steps, due dates and notes`, `Task layouts`, `Change in bulk`, `Reminders`, `Repeating tasks`, `Moving from Microsoft To Do`, `Backups and other devices`, `Planning extras`, `Using Planner with Claude`. Each is an `<h2>` followed by its paragraphs.
 - **content**: the text is exactly this, in `GUIDE` (an array of `{ heading: string; paragraphs: string[] }`, not exported), and the page renders each section as an `<h2>` followed by one `<p>` per paragraph. `GUIDE_SECTIONS` is `GUIDE.map((s) => s.heading)`.
   Getting started:
-    - Open Planner and type a task in the "Add a task" box at the top of the page, then press "Add" (or Enter on a keyboard). A task added in My Day goes into your "Tasks" list and shows in My Day too.
+    - Open Planner and type a task in the "Add a task" box at the top of the page, then press "Add" (or Enter on a keyboard). A task added in My Day goes into your "Tasks" list, due today, so it shows in My Day too.
     - On a phone, the menu is behind the menu button at the top left: tap it to see My Day, your lists and the other pages. On a computer the menu is always on the left. If a list's name is cut short, drag the menu's right edge to make it wider, or click the edge and use the left and right arrow keys; Home puts it back to its usual width. A task's details can be made wider the same way, by dragging their left edge, or opened large in the middle of the screen with "Expand".
     - When a task is done, tap the circle beside it. It moves down to "Completed".
     - To use Planner like an app, press "Install" at the foot of any page for the steps on iPhone, Android and computers.
@@ -30,8 +30,8 @@ export function GuideView(): JSX.Element
     - To find a task, type a word in the "Search tasks" box at the top and press Enter.
     - Summary, in the menu, shows at a glance what is in My Day, what is overdue and how much is left in each list. With planning extras on, it also lists every Focus plan that is not finished.
   My Day:
-    - My Day is a short list of what you plan to do today. Tap a task's name to open its details, then press "Add to My Day".
-    - Each morning My Day starts empty again. Yesterday's tasks do not disappear: they stay in their lists.
+    - My Day shows every task due today, from all your lists. To put a task in My Day, open it and set its due date to today.
+    - Tomorrow, My Day shows tomorrow's tasks. A task you did not finish stays in its list and shows as overdue there and in Summary.
   Important and Planned:
     - Tap the star (☆) at the right of a task to mark it important. Tasks you star appear under "Important" in the menu. To put them in your own order there, tap "Reorder" and drag them; their order in their own lists does not change.
     - "Planned" shows every task still to do that has a due date, soonest first.
@@ -43,12 +43,20 @@ export function GuideView(): JSX.Element
     - Tap a task's name to open its details. There you can change its name, move it to another list, and add a due date or notes. Your changes are saved when you press "Save changes" or "Close". To delete a task, open it, press "Delete task", then "Yes, delete this task".
     - Steps break a task into smaller parts. Type a step in the "Add a step" box and press "Add step". Steps are saved straight away; they do not need "Save changes".
     - With your own Gemini key in Settings, press "Suggest steps with Gemini" in a task's details to have steps written for you. If the task already has steps, Gemini adds new ones rather than repeating them. Google is sent the task's name, its list, notes, "Done when", due date, priority, Focus plan and its goal, size and steps. Tick "Use the whole list" first to send the names and steps of the other tasks still to do in that list too, so the steps fit with them. Delete any step you do not want. To change the order of the steps, drag one onto another, or use its up and down arrows.
+  Task layouts:
+    - Some lists need dates and reminders and others do not. In Settings, under "Task layouts", make a layout, such as "Checklist", and tick the fields it shows, such as Notes and Steps.
+    - To use a layout for a list, open the list, open "List options" and choose it under "Task layout". Its tasks then open with only those fields. To see another layout for one task, change "Layout" at the top of its details.
+    - Hiding a field never loses what is in it: switch to "All fields" and it is still there.
+  Change in bulk:
+    - With your own Gemini key in Settings, open "Change in bulk" in the menu and say what should change across your lists, such as "merge the Old list into Home" or "delete every done task older than a month", then press "Ask Gemini".
+    - Gemini only suggests. Planner lists each change in plain words with a tick box. Deletions start unticked, so nothing is deleted unless you tick it. Untick anything you do not want, then press "Make these changes".
+    - Changed your mind? Press "Undo" straight after, and everything that bulk change did is put back. Google is sent your request, your list names, and each task's name, list, due date and whether it is done or starred, but not notes or steps.
   Reminders:
     - Planner cannot ring or alert you by itself. Your own calendar does that.
     - To get an alert: open the task, choose a time under "Reminder", press "Save changes", then press "Download reminder". Open the file that downloads and choose to add it to your calendar. Your calendar will alert you at that time.
   Repeating tasks:
     - To make a task come back, choose how often under "Repeat" beside the "Add a task" box as you add it. For a task you already have, open it, choose how often under "Repeat" (for example Every week), and press "Save changes".
-    - When you tick it off, the next one appears straight away in its list, with its next due date. It is not in My Day until you add it there.
+    - When you tick it off, the next one appears straight away in its list, with its next due date. It shows in My Day on the day it is due.
   Moving from Microsoft To Do:
     - Planner cannot open Microsoft To Do itself. The simplest way is to copy your tasks from Microsoft To Do, then in Planner open "Import and export" from the menu, paste them into the "Tasks to import" box, one task per line, and press the "Import" button.
     - If you use Claude with the Claude in Chrome extension, you can instead press "Ask Claude to import from Microsoft To Do" on the same page, and Claude will do the copying for you.

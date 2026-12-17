@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from 'react'
-import type { DateString, FocusPlan, PlannerList, Task } from './types.ts'
+import type { FocusPlan, PlannerList, Task, TaskLayout } from './types.ts'
 import type { TaskChanges } from './tasks.ts'
 import { SIZES, formatTokens } from './estimates.ts'
+import { shownFields } from './layouts.ts'
 
 export interface DetailPanelProps {
   task: Task
   lists: PlannerList[]
   plans: FocusPlan[]
   extras: boolean
-  today: DateString
   onSave: (changes: TaskChanges) => boolean
-  onMyDay: () => void
   onDelete: () => void
   onClose: () => void
   onReminderFile: () => void
@@ -21,6 +20,10 @@ export interface DetailPanelProps {
   expanded?: boolean
   /** Flips expanded; the button shows only when this is given. */
   onExpand?: () => void
+  /** The task layouts; the Layout switcher shows only when there is at least one. */
+  layouts?: TaskLayout[]
+  /** The layout of the task's list, which the panel opens with; null or left out shows all fields. */
+  layoutId?: string | null
 }
 
 export function DetailPanel(props: DetailPanelProps): JSX.Element {
@@ -40,6 +43,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   
   const [confirming, setConfirming] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [layout, setLayout] = useState<string | null>(props.layoutId ?? null)
   
   const changes = (): TaskChanges => {
     const c: TaskChanges = { 
@@ -105,7 +109,13 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
     }
   }
   
-  const inMyDay = props.task.myDay === props.today
+  const shown = shownFields(props.layouts?.find(l => l.id === layout) ?? null)
+  
+  // Always show title field regardless of layout
+  const shouldShowField = (field: string) => {
+    if (field === 'title') return true;
+    return shown.includes(field as keyof typeof shownFields);
+  }
   
   return (
     <aside 
@@ -121,14 +131,6 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
       </div>
       
       <div className="detail-buttons">
-        <button 
-          type="button" 
-          className="secondary" 
-          onClick={props.onMyDay}
-        >
-          {inMyDay ? 'Remove from My Day' : 'Add to My Day'}
-        </button>
-        
         {props.task.remind !== null && (
           <button 
             type="button" 
@@ -171,72 +173,116 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
         )}
       </div>
       
+      {props.layouts && props.layouts.length > 0 && (
+        <div className="field detail-layout">
+          <label htmlFor="detail-layout">Layout</label>
+          <select 
+            id="detail-layout" 
+            value={layout ?? ''}
+            onChange={(e) => setLayout(e.target.value || null)}
+          >
+            <option value="">All fields</option>
+            {props.layouts.map((l) => (
+              <option key={l.id} value={l.id}>{l.name}</option>
+            ))}
+          </select>
+        </div>
+      )}
+      
       <form className="detail-form" onSubmit={handleSubmit}>
-        <label htmlFor="detail-title-input">Title</label>
-        <input 
-          id="detail-title-input" 
-          type="text" 
-          value={title} 
-          onChange={(e) => { setTitle(e.target.value); setSaved(false) }} 
-        />
+        {shouldShowField('title') && (
+          <>
+            <label htmlFor="detail-title-input">Title</label>
+            <input 
+              id="detail-title-input" 
+              type="text" 
+              value={title} 
+              onChange={(e) => { setTitle(e.target.value); setSaved(false) }} 
+            />
+          </>
+        )}
         
-        <label htmlFor="detail-list">List</label>
-        <select 
-          id="detail-list" 
-          value={listId} 
-          onChange={(e) => { setListId(e.target.value); setSaved(false) }}
-        >
-          {props.lists.map((list) => (
-            <option key={list.id} value={list.id}>{list.name}</option>
-          ))}
-        </select>
+        {shouldShowField('list') && (
+          <>
+            <label htmlFor="detail-list">List</label>
+            <select 
+              id="detail-list" 
+              value={listId} 
+              onChange={(e) => { setListId(e.target.value); setSaved(false) }}
+            >
+              {props.lists.map((list) => (
+                <option key={list.id} value={list.id}>{list.name}</option>
+              ))}
+            </select>
+          </>
+        )}
         
-        <label htmlFor="detail-due">Due date</label>
-        <input 
-          id="detail-due" 
-          type="date" 
-          value={due} 
-          onChange={(e) => { setDue(e.target.value); setSaved(false) }} 
-        />
+        {shouldShowField('due') && (
+          <>
+            <label htmlFor="detail-due">Due date</label>
+            <input 
+              id="detail-due" 
+              type="date" 
+              value={due} 
+              onChange={(e) => { setDue(e.target.value); setSaved(false) }} 
+            />
+          </>
+        )}
         
-        <label htmlFor="detail-remind">Reminder</label>
-        <input 
-          id="detail-remind" 
-          type="datetime-local" 
-          value={remind} 
-          onChange={(e) => { setRemind(e.target.value); setSaved(false) }} 
-        />
+        {shouldShowField('remind') && (
+          <>
+            <label htmlFor="detail-remind">Reminder</label>
+            <input 
+              id="detail-remind" 
+              type="datetime-local" 
+              value={remind} 
+              onChange={(e) => { setRemind(e.target.value); setSaved(false) }} 
+            />
+          </>
+        )}
         
-        <label htmlFor="detail-repeat">Repeat</label>
-        <select 
-          id="detail-repeat" 
-          value={repeat} 
-          onChange={(e) => { setRepeat(e.target.value as 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yearly'); setSaved(false) }}
-        >
-          <option value="none">Does not repeat</option>
-          <option value="daily">Every day</option>
-          <option value="weekdays">Every weekday</option>
-          <option value="weekly">Every week</option>
-          <option value="monthly">Every month</option>
-          <option value="yearly">Every year</option>
-        </select>
+        {shouldShowField('repeat') && (
+          <>
+            <label htmlFor="detail-repeat">Repeat</label>
+            <select 
+              id="detail-repeat" 
+              value={repeat} 
+              onChange={(e) => { setRepeat(e.target.value as 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yearly'); setSaved(false) }}
+            >
+              <option value="none">Does not repeat</option>
+              <option value="daily">Every day</option>
+              <option value="weekdays">Every weekday</option>
+              <option value="weekly">Every week</option>
+              <option value="monthly">Every month</option>
+              <option value="yearly">Every year</option>
+            </select>
+          </>
+        )}
         
-        <label htmlFor="detail-notes">Notes</label>
-        <textarea 
-          id="detail-notes" 
-          value={notes} 
-          onChange={(e) => { setNotes(e.target.value); setSaved(false) }} 
-        />
+        {shouldShowField('notes') && (
+          <>
+            <label htmlFor="detail-notes">Notes</label>
+            <textarea 
+              id="detail-notes" 
+              value={notes} 
+              onChange={(e) => { setNotes(e.target.value); setSaved(false) }} 
+            />
+          </>
+        )}
         
-        <label htmlFor="detail-done-when">Done when</label>
-        <input 
-          id="detail-done-when" 
-          type="text" 
-          value={doneWhen} 
-          onChange={(e) => { setDoneWhen(e.target.value); setSaved(false) }} 
-        />
+        {shouldShowField('doneWhen') && (
+          <>
+            <label htmlFor="detail-done-when">Done when</label>
+            <input 
+              id="detail-done-when" 
+              type="text" 
+              value={doneWhen} 
+              onChange={(e) => { setDoneWhen(e.target.value); setSaved(false) }} 
+            />
+          </>
+        )}
         
-        {props.extras && (
+        {props.extras && shouldShowField('priority') && (
           <>
             <label htmlFor="detail-priority">Priority</label>
             <select 
@@ -249,7 +295,11 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
               <option value="medium">Medium</option>
               <option value="low">Low</option>
             </select>
-            
+          </>
+        )}
+        
+        {props.extras && shouldShowField('focus') && (
+          <>
             <label htmlFor="detail-focus">Focus plan</label>
             <select 
               id="detail-focus" 
@@ -263,7 +313,11 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
                   <option key={plan.id} value={plan.id}>{plan.name}</option>
                 ))}
             </select>
-            
+          </>
+        )}
+        
+        {props.extras && shouldShowField('size') && (
+          <>
             <label htmlFor="detail-estimate">Size</label>
             <select 
               id="detail-estimate" 
@@ -275,7 +329,11 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
                 <option key={size.size} value={size.size}>{size.label}</option>
               ))}
             </select>
-            
+          </>
+        )}
+        
+        {props.extras && shouldShowField('tokens') && (
+          <>
             <label htmlFor="detail-tokens">Tokens (estimate)</label>
             <input 
               id="detail-tokens" 
@@ -303,7 +361,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
         )}
       </form>
       
-      {props.children}
+      {props.children && shouldShowField('steps') ? props.children : null}
     </aside>
   )
 }

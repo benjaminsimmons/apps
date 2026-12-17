@@ -15,6 +15,25 @@ describe('planner transfer', () => {
     const odd = { ...d, settings: {} }
     expect(parseJson(JSON.stringify(odd)).settings.extras).toBe(false)
   })
+  it('parse-layouts', () => {
+    const d = sampleData()
+    expect(parseJson(exportJson(d)).settings).toEqual({ extras: false })
+    const raw = JSON.parse(exportJson(d))
+    raw.settings = { extras: true, layouts: [
+      { id: 'a', name: 'Checklist', fields: ['notes', 'nonsense', 'steps', 7] },
+      { id: 'b', name: 'No fields' },
+      { id: 3, name: 'Number id', fields: [] }, 'bad', null,
+    ] }
+    expect(parseJson(JSON.stringify(raw)).settings).toEqual({ extras: true, layouts: [
+      { id: 'a', name: 'Checklist', fields: ['notes', 'steps'] },
+      { id: 'b', name: 'No fields', fields: [] },
+    ] })
+    raw.settings.layouts = 'odd'
+    expect(parseJson(JSON.stringify(raw)).settings).toEqual({ extras: true })
+    const withList = sampleData()
+    withList.lists[0] = { ...withList.lists[0], layoutId: 'a' }
+    expect(parseJson(exportJson(withList)).lists[0].layoutId).toBe('a')
+  })
   it('parse-json-records', () => {
     const d = sampleData([sampleTask('a', 'tasks', { steps: [{ id: 's1', title: 'Step one', done: true }] })])
     const raw = JSON.parse(exportJson(d))

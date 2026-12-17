@@ -2,7 +2,7 @@
 
 **File:** `src/planner/transfer.ts`
 **Tests:** `tests/planner-transfer.test.ts`
-**Depends on:** `src/planner/types.ts`, `src/planner/lists.ts`, `src/shared/records.ts`, `src/shared/csv.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/lists.ts`, `src/planner/layouts.ts`, `src/shared/records.ts`, `src/shared/csv.ts`
 
 ## Purpose
 Backups and spreadsheets: the whole Planner as a JSON file (to restore, or to merge with a copy from another device),
@@ -24,6 +24,7 @@ export function exportCsv(data: PlannerData): string
 ## Rules
 - **export-json**: `exportJson(data)` is `JSON.stringify(data, null, 2)`.
 - **parse-json**: `parseJson` returns the parsed data when it is an object with `version` equal to 1 and `lists`, `tasks`, `areas` and `plans` all arrays, and `settings` an object. When `settings.extras` is not a boolean it becomes `false`.
+- **parse-layouts**: when `settings.layouts` is an array, the settings also get `layouts`: each entry that is an object with a string `id` and a string `name`, as `{ id, name, fields }`, where `fields` keeps only the entries of its `fields` array that are in `ALL_FIELDS` (imported from `./layouts.ts`), in the order written; a missing or odd `fields` becomes `[]`. Other entries are dropped. When `settings.layouts` is not an array, `layouts` is left out (Planner: named task screen layouts you can switch).
 - **parse-json-records**: `parseJson` checks every record, so a hand-edited backup can never break the screens. A record is kept only when it is an object whose `id` and `updatedAt` are strings, and: a list or area also has a string `name`; a task also has strings `listId` and `title`; a plan also has strings `name`, `start` and `end`. Other records are left out. Fields of a kept record that are missing or of the wrong type get their defaults, exactly as in the Shape: a task's `done` and `important` false; `myDay`, `due`, `remind`, `focusId` and `completedAt` null; `repeat` `'none'` (unless one of the six repeats); `notes` `''`; `priority` `''` (unless high, medium or low); `createdAt` its `updatedAt`; `rank` kept only when it is a finite number and `doneWhen` only when it is text that is not blank, otherwise left out (no key); every other field of a kept record that the app does not know is kept as it is, so other apps and Claude can add their own (#329 (Planner: a Done when field on tasks, and keep fields it does not know)); `steps` only the entries that are objects with string `id` and `title`, each `done` true only when it was true. A list's `areaId` is null unless a string; a plan's `goal` is `''` unless a string and `finished` is true only when it was true. `deleted` is kept only when it is a boolean.
 - **parse-json-bad**: text that is not JSON, or JSON of another shape, throws `PlannerError('This file is not a Planner backup.')` (from `lists.ts`).
 - **restore-data**: `restoreData(mine, backup, now)` gives every list, task, area and plan in `backup` `updatedAt: now.toISOString()` (keeping all its other fields, including `deleted`), then returns `{ ...mergeData(stamped, mine), settings: mine.settings }` (the stamped backup first, so it wins even when the times are equal). So everything in the backup comes back as it was, even when it was changed or deleted here after the backup, records made after the backup are kept, and the settings here are kept.
@@ -32,6 +33,19 @@ export function exportCsv(data: PlannerData): string
 - **csv-rows**: `exportCsv` is `toCsv(CSV_HEADER, rows)` with one row per live task (not `deleted: true`) whose list is live, in order: the title; the list's name; `'yes'` or `'no'`; the due date or `''`; `'yes'` or `'no'`; the My Day date or `''`; the repeat, or `''` for `'none'`; the notes; the steps, each written `[x] ` (done) or `[ ] ` (not done) before its title, joined with `'; '`; the priority; the Focus plan's name or `''`; `createdAt`; `completedAt` or `''`.
 
 ## Shape
+The settings are read exactly like this, copied line for line: keep the `isField` helper and filter the fields with `.filter(isField)`; never write `ALL_FIELDS.includes(f)` with a plain string, which does not type-check (with `import type { LayoutField, Settings } from './types.ts'` and `import { ALL_FIELDS } from './layouts.ts'`):
+```ts
+const isField = (f: unknown): f is LayoutField => typeof f === 'string' && (ALL_FIELDS as string[]).includes(f)
+function cleanSettings(s: Raw): Settings {
+  const settings: Settings = { extras: s.extras === true }
+  if (Array.isArray(s.layouts)) {
+    settings.layouts = s.layouts
+      .filter((l): l is Raw => isRaw(l) && typeof l.id === 'string' && typeof l.name === 'string')
+      .map((l) => ({ id: l.id as string, name: l.name as string, fields: Array.isArray(l.fields) ? l.fields.filter(isField) : [] }))
+  }
+  return settings
+}
+```
 ```ts
 type Raw = Record<string, unknown>
 const isRaw = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -93,7 +107,7 @@ export function parseJson(text: string): PlannerData {
     tasks: tasks.filter((r) => has(r, ['listId', 'title'])).map(cleanTask),
     areas: areas.filter((r) => has(r, ['name'])).map(cleanArea),
     plans: plans.filter((r) => has(r, ['name', 'start', 'end'])).map(cleanPlan),
-    settings: { extras: settings.extras === true },
+    settings: cleanSettings(settings),   // extras, plus layouts when the file has them
   }
 }
 ```

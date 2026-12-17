@@ -4,7 +4,7 @@ const GUIDE = [
   {
     heading: "Getting started",
     paragraphs: [
-      "Open Planner and type a task in the \"Add a task\" box at the top of the page, then press \"Add\" (or Enter on a keyboard). A task added in My Day goes into your \"Tasks\" list and shows in My Day too.",
+      "Open Planner and type a task in the \"Add a task\" box at the top of the page, then press \"Add\" (or Enter on a keyboard). A task added in My Day goes into your \"Tasks\" list, due today, so it shows in My Day too.",
       "On a phone, the menu is behind the menu button at the top left: tap it to see My Day, your lists and the other pages. On a computer the menu is always on the left. If a list's name is cut short, drag the menu's right edge to make it wider, or click the edge and use the left and right arrow keys; Home puts it back to its usual width. A task's details can be made wider the same way, by dragging their left edge, or opened large in the middle of the screen with \"Expand\".",
       "When a task is done, tap the circle beside it. It moves down to \"Completed\".",
       "To use Planner like an app, press \"Install\" at the foot of any page for the steps on iPhone, Android and computers.",
@@ -16,8 +16,8 @@ const GUIDE = [
   {
     heading: "My Day",
     paragraphs: [
-      "My Day is a short list of what you plan to do today. Tap a task's name to open its details, then press \"Add to My Day\".",
-      "Each morning My Day starts empty again. Yesterday's tasks do not disappear: they stay in their lists."
+      "My Day shows every task due today, from all your lists. To put a task in My Day, open it and set its due date to today.",
+      "Tomorrow, My Day shows tomorrow's tasks. A task you did not finish stays in its list and shows as overdue there and in Summary."
     ]
   },
   {
@@ -44,6 +44,22 @@ const GUIDE = [
     ]
   },
   {
+    heading: "Task layouts",
+    paragraphs: [
+      "Some lists need dates and reminders and others do not. In Settings, under \"Task layouts\", make a layout, such as \"Checklist\", and tick the fields it shows, such as Notes and Steps.",
+      "To use a layout for a list, open the list, open \"List options\" and choose it under \"Task layout\". Its tasks then open with only those fields. To see another layout for one task, change \"Layout\" at the top of its details.",
+      "Hiding a field never loses what is in it: switch to \"All fields\" and it is still there."
+    ]
+  },
+  {
+    heading: "Change in bulk",
+    paragraphs: [
+      "With your own Gemini key in Settings, open \"Change in bulk\" in the menu and say what should change across your lists, such as \"merge the Old list into Home\" or \"delete every done task older than a month\", then press \"Ask Gemini\".",
+      "Gemini only suggests. Planner lists each change in plain words with a tick box. Deletions start unticked, so nothing is deleted unless you tick it. Untick anything you do not want, then press \"Make these changes\".",
+      "Changed your mind? Press \"Undo\" straight after, and everything that bulk change did is put back. Google is sent your request, your list names, and each task's name, list, due date and whether it is done or starred, but not notes or steps."
+    ]
+  },
+  {
     heading: "Reminders",
     paragraphs: [
       "Planner cannot ring or alert you by itself. Your own calendar does that.",
@@ -54,7 +70,7 @@ const GUIDE = [
     heading: "Repeating tasks",
     paragraphs: [
       "To make a task come back, choose how often under \"Repeat\" beside the \"Add a task\" box as you add it. For a task you already have, open it, choose how often under \"Repeat\" (for example Every week), and press \"Save changes\".",
-      "When you tick it off, the next one appears straight away in its list, with its next due date. It is not in My Day until you add it there."
+      "When you tick it off, the next one appears straight away in its list, with its next due date. It shows in My Day on the day it is due."
     ]
   },
   {

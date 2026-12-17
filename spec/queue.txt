@@ -340,3 +340,7 @@ planner-HowItWorksView.md
 planner-ForAiView.md
 planner-ForAiView.md
 planner-ForAiView.md
+planner-layouts.md
+planner-bulk.md
+planner-LayoutsEditor.md
+planner-BulkView.md

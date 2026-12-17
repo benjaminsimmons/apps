@@ -8,6 +8,7 @@ import { parseHash } from '../src/shared/router.ts'
 import { DATA_FILE } from '../src/planner/persist.ts'
 import { exportJson, parseJson } from '../src/planner/transfer.ts'
 import { PlannerApp, type PlannerAppProps } from '../src/planner/PlannerApp.tsx'
+import { todayString } from '../src/shared/dates.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 
 function memStore(text: string | null): TextStore & { files: Map<string, string> } {
@@ -203,6 +204,63 @@ describe('PlannerApp', () => {
     render(<PlannerApp {...props('#/planner/my-day', { store: memStore(null) })} />)
     await loaded()
     expect(screen.getByText(/New here\? The Guide in the menu shows how Planner works\.$/)).toBeTruthy()
+    expect(screen.getByText("Nothing due today. Add a task here, or give a task today's due date. New here? The Guide in the menu shows how Planner works.")).toBeTruthy()
+    expect(screen.getByText('Tasks due today.')).toBeTruthy()
+  })
+  it('my-day-filter', async () => {
+    const today = todayString()
+    const data = sampleData([
+      sampleTask('a', 'shop', { title: 'Due today', due: today }),
+      sampleTask('b', 'shop', { title: 'Picked by hand', myDay: today }),
+      sampleTask('c', 'tasks', { title: 'Due later', due: '2099-01-01' }),
+    ])
+    render(<PlannerApp {...props('#/planner/my-day', { store: memStore(exportJson(data)) })} />)
+    await loaded()
+    const todo = within(screen.getByRole('list', { name: 'Tasks to do' }))
+    expect(todo.getAllByRole('button', { name: /^(Due today|Picked by hand|Due later)$/ }).map((b) => b.textContent)).toEqual(['Due today'])
+    await userEvent.type(screen.getByLabelText('Add a task'), 'Walk the dog{Enter}')
+    expect(todo.getByRole('button', { name: 'Walk the dog' })).toBeTruthy()
+  })
+  it('layouts', async () => {
+    const data = sampleData([sampleTask('a', 'shop', { title: 'Buy milk', due: '2099-01-01', notes: 'Full cream' })])
+    data.settings = { extras: false, layouts: [{ id: 'check', name: 'Checklist', fields: ['notes', 'steps'] }] }
+    // Older than the real clock the page uses, so each change is the newer copy when it is saved.
+    data.lists = data.lists.map((l) => ({ ...l, updatedAt: '2020-01-01T00:00:00.000Z' }))
+    data.lists[1] = { ...data.lists[1], layoutId: 'check' }
+    const store = memStore(exportJson(data))
+    const { unmount } = render(<PlannerApp {...props('#/planner/list/shop?task=a', { store })} />)
+    await loaded()
+    expect((screen.getByLabelText('Layout') as HTMLSelectElement).value).toBe('check')
+    expect(screen.queryByLabelText('Due date')).toBeNull()
+    expect((screen.getByLabelText('Task layout') as HTMLSelectElement).value).toBe('check')
+    await userEvent.selectOptions(screen.getByLabelText('Task layout'), '')
+    await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').lists[1].layoutId).toBeNull())
+    unmount()
+    render(<PlannerApp {...props('#/planner/settings', { store })} />)
+    await loaded()
+    expect(screen.getByRole('heading', { level: 2, name: 'Task layouts' })).toBeTruthy()
+    await userEvent.type(screen.getByLabelText('New layout'), 'Dated work{Enter}')
+    await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').settings.layouts?.map((l) => l.name)).toEqual(['Checklist', 'Dated work']))
+  })
+  it('bulk', async () => {
+    const OLD = '2020-01-01T00:00:00.000Z'
+    const start = sampleData([sampleTask('a', 'shop', { title: 'Buy milk', updatedAt: OLD }), sampleTask('b', 'shop', { title: 'Bread', updatedAt: OLD })])
+    start.lists = start.lists.map((l) => ({ ...l, updatedAt: OLD }))
+    const store = memStore(exportJson(start))
+    const answer = { candidates: [{ content: { parts: [{ text: JSON.stringify([{ kind: 'renameList', list: 'shop', name: 'Groceries' }, { kind: 'deleteTask', task: 'b' }]) }] } }] }
+    const fetchFn: FetchLike = async () => ({ ok: true, status: 200, text: async () => '', json: async () => answer })
+    render(<PlannerApp {...props('#/planner/bulk', { store, geminiKey: 'k', fetchFn })} />)
+    await loaded()
+    expect(screen.getByRole('heading', { level: 1, name: 'Change in bulk' })).toBeTruthy()
+    await userEvent.type(screen.getByLabelText('What should change?'), 'call it groceries')
+    await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Make these changes' }))
+    const saved = () => parseJson(store.files.get(DATA_FILE) ?? '')
+    await waitFor(() => expect(saved().lists[1].name).toBe('Groceries'))
+    expect(saved().tasks[1].deleted).toBeUndefined()
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    await waitFor(() => expect(saved().lists[1].name).toBe('Shopping'))
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
   })
   it('important-subtitle', async () => {
     render(<PlannerApp {...props('#/planner/important')} />)

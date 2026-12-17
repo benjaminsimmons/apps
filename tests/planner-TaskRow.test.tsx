@@ -45,7 +45,7 @@ describe('TaskRow', () => {
       steps: [{ id: 'a', title: 'a', done: true }, { id: 'b', title: 'b', done: false }, { id: 'c', title: 'c', done: false }],
     })
     rerender(<ul><TaskRow {...props({ task, listName: 'Home' })} /></ul>)
-    expect(container.querySelector('.meta')?.textContent).toBe('Home · My Day · Yesterday · 1 of 3 steps · Repeats · Reminder')
+    expect(container.querySelector('.meta')?.textContent).toBe('Home · Yesterday · 1 of 3 steps · Repeats · Reminder')
     expect(container.querySelector('.due')?.className).toBe('due overdue')
     const repeat = container.querySelector('.meta > span.repeat')
     expect(repeat?.textContent).toBe('Repeats')
@@ -54,7 +54,7 @@ describe('TaskRow', () => {
     rerender(<ul><TaskRow {...props({ task: { ...task, done: true } })} /></ul>)
     expect(container.querySelector('.due')?.className).toBe('due')
     rerender(<ul><TaskRow {...props({ task: { ...task, estimate: 'M', tokenEstimate: 200000, tokensActual: 180000 } })} /></ul>)
-    expect(container.querySelector('.meta')?.textContent).toBe('My Day · Yesterday · 1 of 3 steps · Repeats · Reminder · Size M · 180k of 200k tokens')
+    expect(container.querySelector('.meta')?.textContent).toBe('Yesterday · 1 of 3 steps · Repeats · Reminder · Size M · 180k of 200k tokens')
   })
   it('star', async () => {
     const p = props()

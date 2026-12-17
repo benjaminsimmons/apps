@@ -6,8 +6,9 @@ import { sampleData, sampleTask } from './planner-fixtures.ts'
 
 const data = () => {
   const d = sampleData([
-    sampleTask('a', 'tasks', { title: 'Run', myDay: '2027-03-02', due: '2027-03-03' }),
-    sampleTask('b', 'shop', { title: 'Milk', myDay: '2027-03-02' }),
+    sampleTask('a', 'tasks', { title: 'Run', due: '2027-03-02' }),
+    sampleTask('b', 'shop', { title: 'Milk', due: '2027-03-02', done: true }),
+    sampleTask('x', 'shop', { title: 'Picked by hand', myDay: '2027-03-02', due: '2027-03-03' }),
     sampleTask('c', 'shop', { title: 'Bread', due: '2027-02-27', focusId: 'p1' }),
   ])
   d.plans = [{ id: 'p1', name: 'Week', goal: '', start: '2027-03-01', end: '2027-03-07', finished: false, updatedAt: '2027-03-01T00:00:00.000Z' }]
@@ -27,7 +28,7 @@ describe('SummaryView', () => {
   })
   it('my-day', () => {
     const { unmount } = render(<SummaryView data={data()} today="2027-03-02" />)
-    expect(items('My Day')).toEqual(['Run (due Tomorrow)', 'Milk'])
+    expect(items('My Day')).toEqual(['Run', 'Milk'])
     unmount()
     render(<SummaryView data={sampleData()} today="2027-03-02" />)
     expect(items('My Day')).toEqual(['Nothing in My Day.'])

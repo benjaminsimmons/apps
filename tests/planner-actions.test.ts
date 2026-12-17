@@ -47,7 +47,7 @@ describe('planner actions', () => {
     a.addTask('list', null, 'Loose')
     expect(h.data.tasks.map((t) => [t.title, t.listId, t.myDay, t.important, t.due])).toEqual([
       ['Milk', 'shop', null, false, null],
-      ['Run', 'tasks', '2027-03-02', false, null],
+      ['Run', 'tasks', null, false, '2027-03-02'],
       ['Tax', 'tasks', null, true, null],
       ['Bins', 'tasks', null, false, '2027-03-02'],
       ['Loose', 'tasks', null, false, null],
@@ -60,7 +60,7 @@ describe('planner actions', () => {
     expect(addTask('list', 'shop', 'Bins', 'weekly')).toBe(true)
     addTask('my-day', null, 'Walk', 'none')
     addTask('list', 'shop', 'Milk')
-    expect(h.data.tasks.map((t) => [t.title, t.listId, t.repeat, t.myDay])).toEqual([
+    expect(h.data.tasks.map((t) => [t.title, t.listId, t.repeat, t.due])).toEqual([
       ['Bins', 'shop', 'weekly', null],
       ['Walk', 'tasks', 'none', '2027-03-02'],
       ['Milk', 'shop', 'none', null],
@@ -110,6 +110,38 @@ describe('planner actions', () => {
     a.listArea('id1', 'area')
     expect(h.data.lists[2]).toMatchObject({ name: 'House', areaId: 'area' })
     a.deleteList('id1')
+    expect(h.data.lists[2].deleted).toBe(true)
+  })
+  it('layout-actions', () => {
+    const { h, a } = harness(sampleData())
+    expect(a.addLayout('Checklist')).toBe(true)
+    expect(h.data.settings.layouts?.[0]).toMatchObject({ id: 'id1', name: 'Checklist' })
+    a.editLayout('id1', { fields: ['steps', 'notes'] })
+    expect(h.data.settings.layouts?.[0].fields).toEqual(['notes', 'steps'])
+    a.setListLayout('shop', 'id1')
+    expect(h.data.lists[1].layoutId).toBe('id1')
+    a.deleteLayout('id1')
+    expect(h.data.settings.layouts).toEqual([])
+    expect(h.data.lists[1].layoutId).toBeNull()
+    expect(a.addLayout(' ')).toBe(false)
+    expect(h.message).toBe('Give the layout a name.')
+    expect(h.calls).toBe(5)
+  })
+  it('bulk-actions', () => {
+    const { h, a } = harness(sampleData([sampleTask('m', 'shop', { title: 'Milk' })]))
+    const kept: { before: PlannerData; after: PlannerData }[] = []
+    expect(a.bulk([{ kind: 'deleteTask', task: 'm' }, { kind: 'addList', name: 'Garden' }], (u: { before: PlannerData; after: PlannerData }) => kept.push(u))).toBe(true)
+    expect(h.calls).toBe(1)
+    expect(h.data.tasks[0].deleted).toBe(true)
+    expect(h.data.lists[2]).toMatchObject({ id: 'id1', name: 'Garden' })
+    expect(kept).toHaveLength(1)
+    expect(kept[0].before.tasks[0].deleted).toBeUndefined()
+    expect(kept[0].after).toBe(h.data)
+    expect(a.bulk([{ kind: 'addList', name: 'garden' }], (u: { before: PlannerData; after: PlannerData }) => kept.push(u))).toBe(false)
+    expect(h.message).toBe('You already have a list called "Garden".')
+    expect(kept).toHaveLength(1)
+    expect(a.undoBulk(kept[0])).toBe(true)
+    expect(h.data.tasks[0].deleted).toBeUndefined()
     expect(h.data.lists[2].deleted).toBe(true)
   })
   it('extras-actions', () => {

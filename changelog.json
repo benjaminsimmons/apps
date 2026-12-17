@@ -3,6 +3,28 @@
   "releases": [
     {
       "edition": "test",
+      "build": 961,
+      "time": "2026-12-17T17:39:20+10:00",
+      "versions": {
+        "planner": "1.6.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "My Day now shows every task due today, from all your lists. To put a task in My Day, give it today's due date; a task added in My Day is due today."
+        },
+        {
+          "app": "planner",
+          "text": "Task layouts: in Settings, make layouts that show only the fields you need, then pick one for each list in List options. Task details has a Layout switcher, and hidden fields keep their values."
+        },
+        {
+          "app": "planner",
+          "text": "Change in bulk: with your Gemini key, say what should change across your lists. Planner lists each change for you to tick (deletions start unticked), makes the ticked ones together, and one Undo puts them all back."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 916,
       "time": "2026-12-17T08:45:11+10:00",
       "versions": {

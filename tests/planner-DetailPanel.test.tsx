@@ -11,7 +11,7 @@ const plans = [
 ]
 const props = (extra: Partial<DetailPanelProps> = {}): DetailPanelProps => ({
   task: sampleTask('t', 'shop', { title: 'Buy milk', due: '2027-03-04', notes: 'Full cream' }), lists: sampleData().lists, plans,
-  extras: false, today: '2027-03-02', onSave: vi.fn(() => true), onMyDay: vi.fn(), onDelete: vi.fn(), onClose: vi.fn(), onReminderFile: vi.fn(), ...extra,
+  extras: false, onSave: vi.fn(() => true), onDelete: vi.fn(), onClose: vi.fn(), onReminderFile: vi.fn(), ...extra,
 })
 const value = (label: string) => (screen.getByLabelText(label) as HTMLInputElement).value
 
@@ -24,7 +24,8 @@ describe('DetailPanel', () => {
     expect(Array.from(head?.children ?? []).map((e) => e.textContent)).toEqual(['Task details', 'Close'])
     expect(head?.querySelector('button')?.className).toBe('secondary')
     const row = container.querySelector('aside.detail > div.detail-buttons')
-    expect(Array.from(row?.children ?? []).map((e) => e.textContent)).toEqual(['Add to My Day', 'Delete task'])
+    expect(Array.from(row?.children ?? []).map((e) => e.textContent)).toEqual(['Delete task'])
+    expect(screen.queryByRole('button', { name: /My Day/ })).toBeNull()
     expect(screen.getAllByRole('button', { name: 'Close' })).toHaveLength(1)
     expect(container.querySelector('aside.detail')?.hasAttribute('inert')).toBe(false)
   })
@@ -35,8 +36,6 @@ describe('DetailPanel', () => {
   it('buttons', async () => {
     const p = props()
     const { rerender } = render(<DetailPanel {...p} />)
-    await userEvent.click(screen.getByRole('button', { name: 'Add to My Day' }))
-    expect(p.onMyDay).toHaveBeenCalled()
     expect(screen.queryByRole('button', { name: 'Download reminder' })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Delete task' }))
     await userEvent.click(screen.getByRole('button', { name: 'Yes, delete this task' }))
@@ -45,7 +44,7 @@ describe('DetailPanel', () => {
     expect(p.onClose).toHaveBeenCalled()
     expect(p.onSave).not.toHaveBeenCalled()
     rerender(<DetailPanel {...p} task={sampleTask('t', 'shop', { myDay: '2027-03-02', remind: '2027-03-04T09:00' })} />)
-    expect(screen.getByRole('button', { name: 'Remove from My Day' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /My Day/ })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Download reminder' }))
     expect(p.onReminderFile).toHaveBeenCalled()
   })
@@ -53,12 +52,10 @@ describe('DetailPanel', () => {
     const p = props()
     const { rerender } = render(<DetailPanel {...p} />)
     const cls = (name: string) => screen.getByRole('button', { name }).className
-    expect(cls('Add to My Day')).toBe('secondary')
     expect(cls('Delete task')).toBe('danger')
     expect(cls('Close')).toBe('secondary')
     expect(cls('Save changes')).toBe('')
-    rerender(<DetailPanel {...p} task={sampleTask('t', 'shop', { myDay: '2027-03-02', remind: '2027-03-04T09:00' })} />)
-    expect(cls('Remove from My Day')).toBe('secondary')
+    rerender(<DetailPanel {...p} task={sampleTask('t', 'shop', { remind: '2027-03-04T09:00' })} />)
     expect(cls('Download reminder')).toBe('secondary')
   })
   it('fields', () => {
@@ -210,5 +207,39 @@ describe('DetailPanel', () => {
     expect(container.querySelector('aside')?.className).toBe('detail expanded')
     rerender(<DetailPanel {...props()} />)
     expect(screen.queryByRole('button', { name: 'Expand' })).toBeNull()
+  })
+  it('layout-switch', async () => {
+    const layouts = [{ id: 'dated', name: 'Dated work', fields: ['due' as const, 'remind' as const] }, { id: 'check', name: 'Checklist', fields: ['notes' as const, 'steps' as const] }]
+    const { container } = render(<DetailPanel {...props({ layouts, layoutId: 'dated' })}><p>Steps here</p></DetailPanel>)
+    const select = screen.getByLabelText('Layout') as HTMLSelectElement
+    expect(select.id).toBe('detail-layout')
+    expect(select.value).toBe('dated')
+    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['All fields', 'Dated work', 'Checklist'])
+    expect(container.querySelector('aside.detail > div.detail-buttons + div.field.detail-layout + form.detail-form')).not.toBeNull()
+    await userEvent.selectOptions(select, 'check')
+    expect(screen.getByLabelText('Notes')).toBeTruthy()
+    expect(screen.queryByLabelText('Due date')).toBeNull()
+    expect(screen.getByText('Steps here')).toBeTruthy()
+  })
+  it('layout-start', () => {
+    const layouts = [{ id: 'dated', name: 'Dated work', fields: ['due' as const] }]
+    render(<DetailPanel {...props({ layouts, layoutId: 'gone' })} />)
+    expect((screen.getByLabelText('Layout') as HTMLSelectElement).value).toBe('')
+    expect(screen.getByLabelText('Notes')).toBeTruthy()
+  })
+  it('no-layouts', () => {
+    render(<DetailPanel {...props({ layouts: [] })} />)
+    expect(screen.queryByLabelText('Layout')).toBeNull()
+  })
+  it('shown-fields', async () => {
+    const layouts = [{ id: 'dated', name: 'Dated work', fields: ['due' as const, 'size' as const] }]
+    const p = props({ layouts, layoutId: 'dated', extras: true, task: sampleTask('t', 'shop', { title: 'Buy milk', due: '2027-03-04', notes: 'Full cream', doneWhen: 'Bought', priority: 'high' }) })
+    render(<DetailPanel {...p}><p>Steps here</p></DetailPanel>)
+    const labels = Array.from(document.querySelectorAll('form.detail-form label')).map((l) => l.textContent)
+    expect(labels).toEqual(['Title', 'Due date', 'Size'])
+    expect(screen.queryByText('Steps here')).toBeNull()
+    await userEvent.clear(screen.getByLabelText('Due date'))
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(p.onSave).toHaveBeenCalledWith(expect.objectContaining({ title: 'Buy milk', due: null, notes: 'Full cream', doneWhen: 'Bought', priority: 'high', listId: 'shop' }))
   })
 })

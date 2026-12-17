@@ -21,6 +21,8 @@ import { TransferView } from './TransferView.tsx'
 import { SettingsView } from './SettingsView.tsx'
 import { ClaudeCopy } from './ClaudeCopy.tsx'
 import { AreasEditor } from './AreasEditor.tsx'
+import { LayoutsEditor } from './LayoutsEditor.tsx'
+import { BulkView } from './BulkView.tsx'
 import { SummaryView } from './SummaryView.tsx'
 import { GuideView } from './GuideView.tsx'
 import { HowItWorksView } from './HowItWorksView.tsx'
@@ -31,7 +33,9 @@ import type { TextStore } from '../shared/storage.ts'
 import type { Route } from '../shared/router.ts'
 import { useDrawer } from '../shared/drawer.ts'
 import type { FetchLike } from '../shared/driveStore.ts'
+import type { BulkUndo } from './bulk.ts'
 import { live } from '../shared/records.ts'
+import { layouts, listLayout } from './layouts.ts'
 
 export interface PlannerAppProps {
   store: TextStore
@@ -55,11 +59,12 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
   const [note, setNote] = useState('')
   const [suggesting, setSuggesting] = useState(false)
+  const [bulkUndo, setBulkUndo] = useState<BulkUndo | null>(null)
   const [listWidth, setListWidth] = useListWidth()
   const [detailWidth, setDetailWidth] = useStoredWidth('planner-detail-width', { min: 288, max: 720, dflt: 352 })
   const drawer = useDrawer(route, 'planner-menu')
   const query = route.params.q ?? ''
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search']
+  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'bulk']
   const view = known.includes(route.view) ? route.view : 'my-day'
   const lists = liveLists(data)
   const list = view === 'list' ? lists.find((l) => l.id === route.id) ?? null : null
@@ -97,15 +102,18 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   else if (view === 'list') content = list === null
     ? <section aria-labelledby="view-title"><h1 id="view-title">List not found</h1><p>This list no longer exists.</p></section>
     : taskView(list.name, '', listTasks(data, list.id), false, 'No tasks in this list yet.', (t, r) => actions.addTask('list', list.id, t, r),
-        <ListTools key={list.id} list={list} onRename={(n) => actions.renameList(list.id, n)}
-          onDelete={() => { if (actions.deleteList(list.id)) go(routeHash({ app: 'planner', view: 'my-day' })) }} />,
+        <ListTools key={list.id} list={{...list, layoutId: list.layoutId ?? undefined}} onRename={(n) => actions.renameList(list.id, n)}
+          onDelete={() => { if (actions.deleteList(list.id)) go(routeHash({ app: 'planner', view: 'my-day' })) }}
+          layouts={layouts(data)} onLayout={(id) => { actions.setListLayout(list.id, id) }} />,
         (id, d) => { actions.move(id, d) }, (ids) => { actions.order(list.id, ids) })
   else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} {...rowHandlers} />
   else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={() => downloadText(document, 'planner-backup-' + today + '.json', exportJson(data), 'application/json')} onExportCsv={() => downloadText(document, 'planner-tasks-' + today + '.csv', exportCsv(data), 'text/csv')} onRestore={actions.restore} onImport={actions.importRows} />
   else if (view === 'summary') content = <SummaryView data={data} today={today} />
   else if (view === 'settings') content = <SettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
       onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} extras={data.settings.extras} onExtras={(on) => { actions.extras(on) }}
-      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={<ClaudeCopy store={store} data={data} />}>
+      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={<ClaudeCopy store={store} data={data} />}
+      layouts={<LayoutsEditor layouts={layouts(data)} extras={data.settings.extras} onAdd={actions.addLayout}
+        onEdit={actions.editLayout} onDelete={(id) => { actions.deleteLayout(id) }} />}>
       <AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={(id) => { actions.deleteArea(id) }} onListArea={(l, a) => { actions.listArea(l, a) }} />
     </SettingsView>
   else if (view === 'search') content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', searchTasks(data, query), true,
@@ -113,8 +121,12 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   else if (view === 'guide') content = <GuideView />
   else if (view === 'how-it-works') content = <HowItWorksView />
   else if (view === 'for-ai') content = <ForAiView appUrl={props.appUrl} />
-  else content = taskView('My Day', 'Tasks you picked for today.', myDayTasks(data, today), true,
-    'Nothing here yet. Add a task, or open a task and choose Add to My Day. New here? The Guide in the menu shows how Planner works.', (t, r) => actions.addTask('my-day', null, t, r))
+  else if (view === 'bulk') content = <BulkView data={data} today={today} hasGeminiKey={props.geminiKey !== ''}
+    ask={(prompt) => askGemini(props.fetchFn, props.geminiKey, prompt)} onApply={(items) => actions.bulk(items, setBulkUndo)}
+    onUndo={() => { if (bulkUndo === null || !actions.undoBulk(bulkUndo)) return false; setBulkUndo(null); return true }}
+    canUndo={bulkUndo !== null} />
+  else content = taskView('My Day', 'Tasks due today.', myDayTasks(data, today), true,
+    'Nothing due today. Add a task here, or give a task today\'s due date. New here? The Guide in the menu shows how Planner works.', (t, r) => actions.addTask('my-day', null, t, r))
 
   const messages = (
     <>
@@ -140,12 +152,13 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       {task !== null && (
         <>
           <PanelResizer className="detail-resizer" label="Resize the details panel" edge="left" limits={DETAIL_LIMITS} width={detailWidth} onChange={setDetailWidth} />
-          <DetailPanel key={task.id} task={task} lists={lists} plans={data.plans} extras={data.settings.extras} today={today} inert={drawer.open}
-            onSave={(c) => actions.save(task.id, c)} onMyDay={() => { actions.myDay(task.id) }}
+          <DetailPanel key={task.id} task={task} lists={lists} plans={data.plans} extras={data.settings.extras} inert={drawer.open}
+            layouts={layouts(data)} layoutId={listLayout(data, task.listId)?.id ?? null}
+            onSave={(c) => actions.save(task.id, c)}
             onDelete={() => { if (actions.remove(task.id)) close() }} onClose={close} onReminderFile={() => {
               const ics = reminderIcs(task, new Date())
               if (ics) downloadText(document, 'planner-reminder.ics', ics, 'text/calendar')
-            }} expanded={expanded} onExpand={() => setExpanded(!expanded)}>
+            }} expanded={expanded} onExpand={() => { setExpanded(!expanded) }}>
             {messages}
             <StepsEditor task={task} onAdd={(t) => actions.addStep(task.id, t)} onToggle={(s) => { actions.toggleStep(task.id, s) }}
               onDelete={(s) => { actions.deleteStep(task.id, s) }} onMove={(s, d) => { actions.moveStep(task.id, s, d) }}

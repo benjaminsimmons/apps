@@ -42,7 +42,6 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
   
   const facts: JSX.Element[] = []
   if (listName !== null) facts.push(<span key="list">{listName}</span>)
-  if (task.myDay === today) facts.push(<span key="myday">My Day</span>)
   if (task.due !== null) facts.push(
     <span 
       key="due" 

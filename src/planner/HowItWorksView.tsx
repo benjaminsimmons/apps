@@ -40,6 +40,7 @@ const HOW = [
     heading: 'The AI helper',
     paragraphs: [
       "It is optional and uses your own Gemini key from Google. Only when you press \"Suggest steps with Gemini\" does Planner send Google that task: its name, list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. If you tick \"Use the whole list\", the names and steps of the other tasks still to do in that list are sent too.",
+      "On the \"Change in bulk\" page, only when you press \"Ask Gemini\" does Planner send Google your request, the names of your lists, and each task's name, list, due date, whether it is done or starred, and when it was done. Gemini only suggests: nothing changes until you tick the changes and press \"Make these changes\", and one Undo reverses them.",
       "The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive."
     ]
   },
