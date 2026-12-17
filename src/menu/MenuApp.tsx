@@ -36,6 +36,9 @@ import { MenuGuideView } from './MenuGuideView.tsx'
 import { MenuHowItWorksView } from './MenuHowItWorksView.tsx'
 import { AskAiPanel } from '../shared/AskAiPanel.tsx'
 import { menuContext } from './aiContext.ts'
+import { clashes, currentPrefs } from './prefs.ts'
+import { RECIPE_NOTHING, parseRecipeReply, recipePrompt } from './recipe.ts'
+import { FoodPrefs } from './FoodPrefs.tsx'
 
 export interface MenuAppProps {
   store: TextStore
@@ -82,6 +85,13 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
     if (found === null) throw new Error(SUGGEST_NOTHING)
     return found
   }
+  const prefs = currentPrefs(data)
+  const writeRecipe = props.geminiKey === '' || meal === null ? null : async (): Promise<string> => {
+    const answer = await askGemini(props.fetchFn, props.geminiKey, recipePrompt(meal, prefs))
+    const text = parseRecipeReply(answer)
+    if (text === null) throw new Error(RECIPE_NOTHING)
+    return text
+  }
 
   // `content` starts as null, so it is always assigned; every page branch below sets it, one branch per page, as in the rules.
   let content: JSX.Element | null = null
@@ -122,6 +132,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
           return false
         }} 
         suggest={suggestMeals} 
+        clashes={(m) => clashes(m, prefs)}
         onAddSuggested={(meal) => { 
           actions.addSuggestedMeal(meal)
           return true
@@ -137,8 +148,9 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
         onAdd={(input) => { return actions.addIngredient(meal.id, input) }} 
         onUpdate={(ingredientId, input) => { return actions.updateIngredient(meal.id, ingredientId, input) }} 
         onDelete={(ingredientId) => { actions.deleteIngredient(meal.id, ingredientId) }} 
+        clashes={clashes(meal, prefs)}
+        top={<MealRecipe key={meal.id + '-recipe'} recipe={meal.recipe} onSave={(text) => actions.setRecipe(meal.id, text)} write={writeRecipe} />}
       >
-        <MealRecipe key={meal.id + '-recipe'} recipe={meal.recipe} onSave={(text) => actions.setRecipe(meal.id, text)} />
         <MealTools 
           key={meal.id} 
           meal={meal} 
@@ -202,6 +214,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
           hasGeminiKey={props.geminiKey !== ''} 
           onGeminiKey={props.onGeminiKey} 
         />
+        <FoodPrefs prefs={prefs} onSave={actions.setPrefs} />
         <SharePanel appName="Menu planner" sharing={sharing} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />
       </>
     )
