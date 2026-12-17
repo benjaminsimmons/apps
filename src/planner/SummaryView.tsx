@@ -22,7 +22,6 @@ export function SummaryView(props: { data: PlannerData; today: DateString }): JS
           {myDay.map(task => (
             <li key={task.id}>
               {task.title}
-              {task.due && ` (due ${formatDue(task.due, today)})`}
             </li>
           ))}
         </ul>
