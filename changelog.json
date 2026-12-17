@@ -3,6 +3,28 @@
   "releases": [
     {
       "edition": "test",
+      "build": 976,
+      "time": "2026-12-18T06:55:19+10:00",
+      "versions": {
+        "menu": "1.6.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "A meal's recipe now shows at the top of its page, above the ingredients."
+        },
+        {
+          "app": "menu",
+          "text": "Food preferences: in Settings, write the foods you don't eat, any allergies and how simple recipes should be. Gemini is told them when it suggests meals or writes a recipe, and meals that clash with them are marked."
+        },
+        {
+          "app": "menu",
+          "text": "Write with Gemini: with your Gemini key, the recipe box can have Gemini write the recipe from the meal, its ingredients and your food preferences. Check and change it, then save."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 961,
       "time": "2026-12-17T17:39:20+10:00",
       "versions": {
