@@ -72,7 +72,7 @@ import { live } from '../shared/records.ts'
 ```
 Four parts Qwen got wrong before, written out exactly. Copy them line for line:
 ```ts
-// parseBulk: the checks every kind uses
+// parseBulk: the checks every kind uses. These lines go INSIDE parseBulk, as its first lines after reading the JSON, because they use its `data` argument
 const listIds = new Set(liveLists(data).map((l) => l.id))
 const isList = (id: unknown): id is string => typeof id === 'string' && listIds.has(id)
 const isTask = (id: unknown): id is string =>
