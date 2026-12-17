@@ -1,8 +1,8 @@
 import { type JSX } from 'react'
 import { routeHash } from '../shared/router.ts'
 import { liveLists, myDayTasks, importantTasks, plannedTasks, openCount, listTasks } from './views.ts'
-import { useDragOrder } from './useDragOrder.ts'
 import { RunningPlan } from './RunningPlan.tsx'
+import { useDragOrder, type DragRowProps } from './useDragOrder.ts'
 import type { DateString, PlannerData } from './types.ts'
 import { Icon, type IconName } from '../shared/Icon.tsx'
 
@@ -27,7 +27,7 @@ export function Sidebar(props: SidebarProps): JSX.Element {
   }
 
   const item = (key: string, href: string, icon: IconName, name: string, isCurrent: boolean, count: number, area?: string,
-    drag?: { draggable: true; onDragStart: (e: React.DragEvent) => void; onDragOver: (e: React.DragEvent) => void; onDrop: (e: React.DragEvent) => void; onDragEnd: () => void }, dropTarget?: boolean) => (
+    drag?: DragRowProps, dropTarget?: boolean) => (
     <li key={key} className={dropTarget ? 'drop-target' : undefined} {...drag}>
       <a href={href} aria-current={isCurrent ? 'page' : undefined} onClick={() => { if (props.onPick) props.onPick() }}>
         <Icon name={icon} />
@@ -145,6 +145,14 @@ export function Sidebar(props: SidebarProps): JSX.Element {
           'chart',
           'Summary',
           props.current === 'summary',
+          0
+        )}
+        {item(
+          'bulk',
+          routeHash({ app: 'planner', view: 'bulk' }),
+          'wand',
+          'Change in bulk',
+          props.current === 'bulk',
           0
         )}
         {item(
