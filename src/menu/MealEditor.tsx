@@ -13,6 +13,10 @@ export interface MealEditorProps {
   /** True when the ingredient was saved. */
   onUpdate: (ingredientId: string, input: IngredientInput) => boolean
   onDelete: (ingredientId: string) => void
+  /** Shown above the ingredients: the page passes the recipe here. */
+  top?: ReactNode
+  /** The food preferences this meal clashes with, from `clashes` in `./prefs.ts`; none when not given. */
+  clashes?: string[]
   children?: ReactNode
 }
 
@@ -56,6 +60,12 @@ export function MealEditor(props: MealEditorProps): JSX.Element {
       <p className="subtitle">
         <a href="#/menu/meals">All meals</a>
       </p>
+      
+      {props.clashes !== undefined && props.clashes.length > 0 && (
+        <p className="clash" role="note">{'Clashes with your food preferences: ' + props.clashes.join(', ') + '.'}</p>
+      )}
+      
+      {props.top}
       
       <h2>Ingredients</h2>
       {props.meal.ingredients.length === 0 ? (
