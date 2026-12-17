@@ -60,6 +60,16 @@ export function undoBulk(undo: BulkUndo, current: PlannerData, now: Date): Plann
 - **never-mutates**: no function changes its input.
 
 ## Shape
+Every function is plain and synchronous. Import only with these static imports at the top, never `await import(...)`:
+```ts
+import type { DateString, PlannerData, PlannerList, Task } from './types.ts'
+import { PlannerError, addList, deleteList, orderLists, renameList } from './lists.ts'
+import { addTask, deleteTask, editTask, type TaskChanges } from './tasks.ts'
+import { addStep } from './steps.ts'
+import { liveLists } from './views.ts'
+import { isValidDate } from '../shared/dates.ts'
+import { live } from '../shared/records.ts'
+```
 ```ts
 export function bulkPrompt(request: string, data: PlannerData, today: DateString): string {
   const lists = liveLists(data)
