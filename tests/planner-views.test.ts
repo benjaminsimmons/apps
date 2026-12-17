@@ -33,7 +33,15 @@ describe('planner views', () => {
     expect(listTasks(data(), 'old')).toEqual([])
   })
   it('my-day', () => {
-    expect(ids(myDayTasks(data(), '2027-03-02'))).toEqual(['a', 'c'])
+    const d = sampleData([
+      sampleTask('a', 'tasks', { due: '2027-03-02' }),
+      sampleTask('b', 'shop', { myDay: '2027-03-02', due: '2027-03-03' }),
+      sampleTask('c', 'tasks', { due: '2027-03-02', done: true }),
+      sampleTask('d', 'tasks', { due: '2027-03-02', deleted: true }),
+      sampleTask('e', 'tasks', { due: '2027-03-01' }),
+      sampleTask('f', 'shop', { myDay: '2027-03-02' }),
+    ])
+    expect(ids(myDayTasks(d, '2027-03-02'))).toEqual(['a', 'c'])
   })
   it('important', () => {
     expect(ids(importantTasks(data()))).toEqual(['a'])

@@ -5,7 +5,7 @@
 **Depends on:** `src/planner/types.ts`, `src/planner/tasks.ts`, `src/planner/estimates.ts`
 
 ## Purpose
-The panel that opens beside the list when a task is picked, as in Microsoft To Do: add it to My Day, set a due date,
+The panel that opens beside the list when a task is picked, as in Microsoft To Do: set a due date (a task due today shows in My Day),
 a reminder and a repeat, move it to another list, write notes, and (with the planning extras) set a priority and a Focus plan.
 The parent gives it `key={task.id}`, so its fields start again from the task each time another task is opened.
 
@@ -20,9 +20,7 @@ export interface DetailPanelProps {
   lists: PlannerList[]
   plans: FocusPlan[]
   extras: boolean
-  today: DateString
   onSave: (changes: TaskChanges) => boolean
-  onMyDay: () => void
   onDelete: () => void
   onClose: () => void
   onReminderFile: () => void
@@ -40,8 +38,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element
 
 ## Rules
 - **panel**: an `<aside className="detail" aria-labelledby="detail-title" inert={props.inert === true}>` starting with `<div className="detail-head">` holding `<h2 id="detail-title">` reading `Task details` and the `Close` button (`type="button"`, `className="secondary"`, calling `close`), so Close sits quietly beside the heading.
-- **buttons**: then a `<div className="detail-buttons">` holding, all `type="button"`: `Add to My Day` (or `Remove from My Day` when `task.myDay` equals `today`) with `className="secondary"` calling `onMyDay`; `Download reminder` with `className="secondary"` calling `onReminderFile`, only when `task.remind` is not null; then `Delete task` with `className="danger"` (or the delete confirmation). `Close` is not in this row; it is in the head, above.
-  Example: `<button type="button" className="secondary" onClick={props.onMyDay}>{inMyDay ? 'Remove from My Day' : 'Add to My Day'}</button>`.
+- **buttons**: then a `<div className="detail-buttons">` holding, all `type="button"`: `Download reminder` with `className="secondary"` calling `onReminderFile`, only when `task.remind` is not null; then `Delete task` with `className="danger"` (or the delete confirmation). `Close` is not in this row; it is in the head, above. There is no My Day button: My Day shows the tasks due today, so a task joins it by its due date (Planner: My Day shows every task due today, as a filter).
 - **fields**: then a `<form className="detail-form">` with these fields, each with a visible `<label htmlFor>`, each starting from the task's value (null shows as `''`), with no `required` attribute:
   `Title` (`<input id="detail-title-input" type="text">`), `List` (`<select id="detail-list">`, one `<option value={list.id}>` per list in `lists`, showing its name), `Due date` (`<input id="detail-due" type="date">`), `Reminder` (`<input id="detail-remind" type="datetime-local">`), `Repeat` (`<select id="detail-repeat">` with options `none` `Does not repeat`, `daily` `Every day`, `weekdays` `Every weekday`, `weekly` `Every week`, `monthly` `Every month`, `yearly` `Every year`), `Notes` (`<textarea id="detail-notes">`), then `Done when` (`<input id="detail-done-when" type="text">`, from `task.doneWhen ?? ''`) (#329 (Planner: a Done when field on tasks, and keep fields it does not know)).
 - **extras-fields**: only when `extras` is true, after Notes: `Priority` (`<select id="detail-priority">`: `''` `No priority`, `high` `High`, `medium` `Medium`, `low` `Low`) and `Focus plan` (`<select id="detail-focus">`: `''` `Not in a Focus plan`, then one option per plan in `plans` that is not finished and not deleted, showing its name), then `Size` (`<select id="detail-estimate">`: `''` `Not sized`, then one option per entry of `SIZES` from `estimates.ts`, `value={size}` showing its `label`; starting from `task.estimate ?? ''`), `Tokens (estimate)` (`<input id="detail-tokens" type="text" inputMode="decimal">`, starting from `formatTokens(task.tokenEstimate)` when the task has one, else `''`) and `Tokens (actual)` (`<input id="detail-tokens-actual" type="text" inputMode="decimal">`, the same from `task.tokensActual`).
@@ -92,7 +89,6 @@ const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close(
   <button type="button" className="secondary" onClick={close}>Close</button>
 </div>
 <div className="detail-buttons">
-<button type="button" className="secondary" onClick={props.onMyDay}>{inMyDay ? 'Remove from My Day' : 'Add to My Day'}</button>
 {props.task.remind !== null && <button type="button" className="secondary" onClick={props.onReminderFile}>Download reminder</button>}
 {confirming ? (
   <>

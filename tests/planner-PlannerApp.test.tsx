@@ -8,6 +8,7 @@ import { parseHash } from '../src/shared/router.ts'
 import { DATA_FILE } from '../src/planner/persist.ts'
 import { exportJson, parseJson } from '../src/planner/transfer.ts'
 import { PlannerApp, type PlannerAppProps } from '../src/planner/PlannerApp.tsx'
+import { todayString } from '../src/shared/dates.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 
 function memStore(text: string | null): TextStore & { files: Map<string, string> } {
@@ -203,6 +204,22 @@ describe('PlannerApp', () => {
     render(<PlannerApp {...props('#/planner/my-day', { store: memStore(null) })} />)
     await loaded()
     expect(screen.getByText(/New here\? The Guide in the menu shows how Planner works\.$/)).toBeTruthy()
+    expect(screen.getByText("Nothing due today. Add a task here, or give a task today's due date. New here? The Guide in the menu shows how Planner works.")).toBeTruthy()
+    expect(screen.getByText('Tasks due today.')).toBeTruthy()
+  })
+  it('my-day-filter', async () => {
+    const today = todayString()
+    const data = sampleData([
+      sampleTask('a', 'shop', { title: 'Due today', due: today }),
+      sampleTask('b', 'shop', { title: 'Picked by hand', myDay: today }),
+      sampleTask('c', 'tasks', { title: 'Due later', due: '2099-01-01' }),
+    ])
+    render(<PlannerApp {...props('#/planner/my-day', { store: memStore(exportJson(data)) })} />)
+    await loaded()
+    const todo = within(screen.getByRole('list', { name: 'Tasks to do' }))
+    expect(todo.getAllByRole('button', { name: /^(Due today|Picked by hand|Due later)$/ }).map((b) => b.textContent)).toEqual(['Due today'])
+    await userEvent.type(screen.getByLabelText('Add a task'), 'Walk the dog{Enter}')
+    expect(todo.getByRole('button', { name: 'Walk the dog' })).toBeTruthy()
   })
   it('important-subtitle', async () => {
     render(<PlannerApp {...props('#/planner/important')} />)

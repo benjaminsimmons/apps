@@ -34,7 +34,7 @@ describe('GuideView', () => {
       [
         "Getting started",
         [
-          "Open Planner and type a task in the \"Add a task\" box at the top of the page, then press \"Add\" (or Enter on a keyboard). A task added in My Day goes into your \"Tasks\" list and shows in My Day too.",
+          "Open Planner and type a task in the \"Add a task\" box at the top of the page, then press \"Add\" (or Enter on a keyboard). A task added in My Day goes into your \"Tasks\" list, due today, so it shows in My Day too.",
           "On a phone, the menu is behind the menu button at the top left: tap it to see My Day, your lists and the other pages. On a computer the menu is always on the left. If a list's name is cut short, drag the menu's right edge to make it wider, or click the edge and use the left and right arrow keys; Home puts it back to its usual width. A task's details can be made wider the same way, by dragging their left edge, or opened large in the middle of the screen with \"Expand\".",
           "When a task is done, tap the circle beside it. It moves down to \"Completed\".",
           "To use Planner like an app, press \"Install\" at the foot of any page for the steps on iPhone, Android and computers.",
@@ -46,8 +46,8 @@ describe('GuideView', () => {
       [
         "My Day",
         [
-          "My Day is a short list of what you plan to do today. Tap a task's name to open its details, then press \"Add to My Day\".",
-          "Each morning My Day starts empty again. Yesterday's tasks do not disappear: they stay in their lists."
+          "My Day shows every task due today, from all your lists. To put a task in My Day, open it and set its due date to today.",
+          "Tomorrow, My Day shows tomorrow's tasks. A task you did not finish stays in its list and shows as overdue there and in Summary."
         ]
       ],
       [
@@ -84,7 +84,7 @@ describe('GuideView', () => {
         "Repeating tasks",
         [
           "To make a task come back, choose how often under \"Repeat\" beside the \"Add a task\" box as you add it. For a task you already have, open it, choose how often under \"Repeat\" (for example Every week), and press \"Save changes\".",
-          "When you tick it off, the next one appears straight away in its list, with its next due date. It is not in My Day until you add it there."
+          "When you tick it off, the next one appears straight away in its list, with its next due date. It shows in My Day on the day it is due."
         ]
       ],
       [

@@ -42,7 +42,7 @@ export interface Task extends Rec {
   title: string
   done: boolean
   important: boolean
-  /** The day the task was added to My Day; it shows in My Day only on that day. */
+  /** The day the task was once added to My Day by hand. My Day now shows the tasks due today, so the screens ignore it; kept so older files and Claude's copy still load. */
   myDay: DateString | null
   due: DateString | null
   /** When to be reminded, written YYYY-MM-DDTHH:MM in local time, or null. */

@@ -47,7 +47,7 @@ describe('planner actions', () => {
     a.addTask('list', null, 'Loose')
     expect(h.data.tasks.map((t) => [t.title, t.listId, t.myDay, t.important, t.due])).toEqual([
       ['Milk', 'shop', null, false, null],
-      ['Run', 'tasks', '2027-03-02', false, null],
+      ['Run', 'tasks', null, false, '2027-03-02'],
       ['Tax', 'tasks', null, true, null],
       ['Bins', 'tasks', null, false, '2027-03-02'],
       ['Loose', 'tasks', null, false, null],

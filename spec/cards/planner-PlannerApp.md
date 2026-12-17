@@ -55,7 +55,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **messages**: when `api.message` is not empty, `main` starts with `<p role="alert" className="message">` showing it and a `type="button"` button `Dismiss` that calls `api.clearMessage()`. When `api.saveState` is `'failed'`, a `<p role="alert" className="message">` reading `Your last change could not be saved. Check where your tasks are saved in Settings.` A `note` (from Gemini) shows in `<p role="status" className="message">` with the note and a `type="button"` button `Dismiss` that clears it.
 - **messages-in-panel**: while a task is open, the three message paragraphs of **messages** (the message with Dismiss, the save failure, the note with Dismiss) are not in `main`; they are the first children of the `DetailPanel`, before `StepsEditor`, so a Gemini error shows beside the steps and is not hidden behind the panel on a phone. Build them once as `const messages = (<>…</>)`, then write `{task === null && messages}` in `main` and `{messages}` inside the `DetailPanel`.
 - **page-change**: an effect on `view` and `route.id` calls `api.clearMessage()`, so a message never follows you to another page. It never calls a state setter (the lint rule against setting state in an effect).
-- **first-visit**: My Day's empty text is `Nothing here yet. Add a task, or open a task and choose Add to My Day. New here? The Guide in the menu shows how Planner works.`
+- **first-visit**: My Day's subtitle is `Tasks due today.` and its empty text is `Nothing due today. Add a task here, or give a task today's due date. New here? The Guide in the menu shows how Planner works.` (Planner: My Day shows every task due today, as a filter)
 - **important-subtitle**: the Important page's subtitle is `Tasks you starred, from every list.`
 - **open-task**: opening a task calls `go(routeHash({ app: 'planner', view, id: route.id, params: { task: taskId } }))`; on the `search` page the params also keep `q`: `{ q: query, task: taskId }`. The open task is the live task whose id is `route.params.task`; closing calls `go` with the same route and no params (on the `search` page, `{ q: query }`).
 - **downloads**: `Download backup` saves `exportJson(data)` as `'planner-backup-' + today + '.json'` (`application/json`); `Download spreadsheet (CSV)` saves `exportCsv(data)` as `'planner-tasks-' + today + '.csv'` (`text/csv`); `Download reminder` saves `reminderIcs(task, new Date())` as `'planner-reminder.ics'` (`text/calendar`). All use `downloadText(document, …)`.
@@ -164,8 +164,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   else if (view === 'guide') content = <GuideView />
   else if (view === 'how-it-works') content = <HowItWorksView />
   else if (view === 'for-ai') content = <ForAiView appUrl={props.appUrl} />
-  else content = taskView('My Day', 'Tasks you picked for today.', myDayTasks(data, today), true,
-    'Nothing here yet. Add a task, or open a task and choose Add to My Day. New here? The Guide in the menu shows how Planner works.', (t, r) => actions.addTask('my-day', null, t, r))
+  else content = taskView('My Day', 'Tasks due today.', myDayTasks(data, today), true,
+    'Nothing due today. Add a task here, or give a task today\'s due date. New here? The Guide in the menu shows how Planner works.', (t, r) => actions.addTask('my-day', null, t, r))
 
   const messages = (
     <>
@@ -189,8 +189,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       {task !== null && (<>
         <PanelResizer className="detail-resizer" label="Resize the details panel" edge="left" limits={DETAIL_LIMITS}
           width={detailWidth} onChange={setDetailWidth} />
-        <DetailPanel key={task.id} task={task} lists={lists} plans={data.plans} extras={data.settings.extras} today={today} inert={drawer.open}
-          onSave={(c) => actions.save(task.id, c)} onMyDay={() => { actions.myDay(task.id) }}
+        <DetailPanel key={task.id} task={task} lists={lists} plans={data.plans} extras={data.settings.extras} inert={drawer.open}
+          onSave={(c) => actions.save(task.id, c)}
           onDelete={() => { if (actions.remove(task.id)) close() }} onClose={close} onReminderFile={() => {
             const ics = reminderIcs(task, new Date())
             if (ics) downloadText(document, 'planner-reminder.ics', ics, 'text/calendar')

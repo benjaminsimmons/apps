@@ -7,9 +7,9 @@ import { sampleData, sampleTask } from './planner-fixtures.ts'
 
 const data = () => {
   const d = sampleData([
-    sampleTask('a', 'shop', { myDay: '2027-03-02', important: true, due: '2027-03-05' }),
+    sampleTask('a', 'shop', { important: true, due: '2027-03-02' }),
     sampleTask('b', 'shop'),
-    sampleTask('c', 'tasks', { myDay: '2027-03-02', done: true }),
+    sampleTask('c', 'tasks', { due: '2027-03-02', done: true }),
   ])
   d.areas = [{ id: 'h', name: 'Home', updatedAt: '2027-01-01T00:00:00.000Z' }]
   d.lists[1] = { ...d.lists[1], areaId: 'h' }
