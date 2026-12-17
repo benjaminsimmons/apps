@@ -1,5 +1,5 @@
-import type { JSX, ReactNode } from 'react'
 import { useState } from 'react'
+import type { JSX, ReactNode } from 'react'
 
 export interface SettingsViewProps {
   storeLabel: string
@@ -14,25 +14,14 @@ export interface SettingsViewProps {
   onGeminiKey: (key: string) => void
   /** Claude's own copy section (`ClaudeCopy.tsx`), shown straight after where tasks are saved. */
   claude?: ReactNode
+  /** The task layouts section (`LayoutsEditor.tsx`), shown whether the extras are on or not. */
+  layouts?: ReactNode
   children?: ReactNode
 }
 
 export function SettingsView(props: SettingsViewProps): JSX.Element {
-  const [geminiKey, setGeminiKey] = useState('')
   const [status, setStatus] = useState<ReactNode>(null)
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    const trimmed = geminiKey.trim()
-    if (trimmed) {
-      props.onGeminiKey(trimmed)
-      setGeminiKey('')
-      setStatus(<p role="status">Key saved.</p>)
-    } else {
-      setStatus(<p role="status">Paste your key into the box first.</p>)
-    }
-  }
-
+  
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">Settings</h1>
@@ -62,17 +51,28 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       <p>This also shows a task's size and token boxes in its details, and the Focus plan that is running at the top of the menu.</p>
       {props.extras && props.children}
       
+      {props.layouts}
+      
       <h2>AI helper (optional)</h2>
       <p>Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task, using everything in the task, and the rest of its list if you choose. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive, so your other devices have it too. It is sent only to Google.</p>
       
-      <form className="key-form" onSubmit={handleSubmit}>
+      <form className="key-form" onSubmit={(e) => {
+        e.preventDefault()
+        const input = e.currentTarget.querySelector('input') as HTMLInputElement
+        const trimmed = input.value.trim()
+        if (trimmed) {
+          props.onGeminiKey(trimmed)
+          input.value = ''
+          setStatus(<p role="status">Key saved.</p>)
+        } else {
+          setStatus(<p role="status">Paste your key into the box first.</p>)
+        }
+      }}>
         <label htmlFor="gemini-key">Your Gemini key</label>
         <input 
           id="gemini-key" 
           type="password" 
           autoComplete="off"
-          value={geminiKey}
-          onChange={(e) => setGeminiKey(e.target.value)}
         />
         <button type="submit">Save key</button>
         {status}
