@@ -9,13 +9,13 @@ describe('MenuHowItWorksView', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'How Menu planner works' }).id).toBe('view-title')
   })
   it('content', () => {
-    expect(MENU_HOW_SECTIONS).toEqual(['Where your meals are kept', 'Listening for dates', 'How the week is put in order', 'What needs the internet', 'The AI helper', 'Backups'])
+    expect(MENU_HOW_SECTIONS).toEqual(['Where your meals are kept', 'Listening for dates', 'How the week is put in order', 'Food preferences', 'What needs the internet', 'The AI helper', 'Backups'])
     const { container } = render(<MenuHowItWorksView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_HOW_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(13)
+    expect(container.querySelectorAll('section > p')).toHaveLength(14)
     expect(screen.getByText(/^The folder is remembered, so you choose it once/)).toBeTruthy()
     expect(screen.getByText(/press "Reconnect Google Drive"/)).toBeTruthy()
-    expect(screen.getByText(/To suggest meals, what you write, the names of your meals and your shops are sent, only when you press "Ask Gemini"/)).toBeTruthy()
+    expect(screen.getByText(/To suggest meals, what you write, the names of your meals and your shops, and your food preferences are sent, only when you press "Ask Gemini"/)).toBeTruthy()
     expect(screen.getByText(/^The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive\.$/)).toBeTruthy()
     expect(screen.getByText(/they have stopped sharing, so the app takes their access to your file away too; Google Drive saying it is too busy does not count\./)).toBeTruthy()
     expect(screen.getByText("Menu planner keeps its own file, separate from the other apps', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-menu-planner.json.")).toBeTruthy()
@@ -27,5 +27,10 @@ describe('MenuHowItWorksView', () => {
   it('ask-ai', () => {
     render(<MenuHowItWorksView />)
     expect(screen.getByText(/^The "Ask an AI" panel on Import and export asks Gemini only when you press/)).toBeTruthy()
+  })
+  it('food-prefs', () => {
+    render(<MenuHowItWorksView />)
+    expect(screen.getByText(/^Your food preferences are kept with your meals\./).textContent).toContain('always check the ingredients yourself for allergies.')
+    expect(screen.getByText(/To write a recipe, the meal's name, its ingredients, how many it serves, how long it takes and your food preferences are sent, only when you press "Write with Gemini"/)).toBeTruthy()
   })
 })

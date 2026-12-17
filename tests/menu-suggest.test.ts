@@ -3,6 +3,7 @@ import { emptyMenu } from '../src/menu/types.ts'
 import { MEAL_NAME_TAKEN } from '../src/menu/meals.ts'
 import { addSuggestedMeal, parseSuggestReply, SUGGEST_MAX_INGREDIENTS, SUGGEST_MAX_MEALS, suggestPrompt, type SuggestedMeal } from '../src/menu/suggest.ts'
 import { sampleData } from './menu-fixtures.ts'
+import { setPrefs } from '../src/menu/prefs.ts'
 
 const NOW = new Date('2027-01-04T09:00:00.000Z')
 const reply = (meals: unknown): string => 'Here you go:\n```json\n' + JSON.stringify(meals) + '\n```'
@@ -16,7 +17,7 @@ describe('suggest', () => {
     expect(lines[2]).toBe('List what needs buying for the meal, and leave out salt, pepper, oil and water.')
     expect(lines[3]).toBe('For "shop", use one of these shops, or "" when any shop will do: ALDI, Coles.')
     expect(lines[4]).toBe('They already have these meals, so suggest different ones: Chicken salad, Chicken stir-fry, Fish and chips, Homemade pizza, Spaghetti bolognese.')
-    expect(lines.slice(5)).toEqual(['What they asked for:', 'quick dinners'])
+    expect(lines.slice(5)).toEqual(['Recipes should be everyday home cooking.', 'What they asked for:', 'quick dinners'])
     const empty = suggestPrompt('soup', emptyMenu()).split('\n')
     expect(empty[3]).toBe('Leave "shop" as "".')
     expect(empty[4]).toBe('They have no meals saved yet.')
@@ -76,5 +77,16 @@ describe('suggest', () => {
     ])
     expect(added?.updatedAt).toBe(NOW.toISOString())
     expect(() => addSuggestedMeal(sampleData(), { ...meal, name: 'Chicken salad' }, NOW, 'x', ['i1', 'i2'])).toThrow(MEAL_NAME_TAKEN)
+  })
+  it('prefs', () => {
+    const data = setPrefs(sampleData(), { avoid: ['onion'], allergies: ['peanuts'], level: 'simple' }, NOW)
+    const lines = suggestPrompt('soup', data).split('\n')
+    expect(lines.slice(5)).toEqual([
+      'Allergies in the household: peanuts. Never include these, or anything made from them.',
+      'They do not eat: onion. Leave these out.',
+      'Keep recipes simple: few ingredients and few steps.',
+      'What they asked for:',
+      'soup',
+    ])
   })
 })

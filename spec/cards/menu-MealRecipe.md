@@ -5,7 +5,8 @@
 **Depends on:** none
 
 ## Purpose
-The recipe on a meal's page: read it, and type or paste it in (#275 (Menu planner: a recipe for each meal, typed in or written by Gemini)).
+The recipe on a meal's page: read it, type or paste it in, or have Gemini write it into the box to check before saving
+("Menu planner: a recipe for each meal, typed in or written by Gemini" and "Change recipe should have button for Gemini to fill recipe").
 
 ## Interface
 ```ts
@@ -16,6 +17,8 @@ export interface MealRecipeProps {
   recipe: string | undefined
   /** True when the recipe was saved. */
   onSave: (recipe: string) => boolean
+  /** Asks Gemini to write the recipe and gives its text; null or not given when there is no Gemini key. */
+  write?: (() => Promise<string>) | null
 }
 
 export function MealRecipe(props: MealRecipeProps): JSX.Element
@@ -28,13 +31,37 @@ export function MealRecipe(props: MealRecipeProps): JSX.Element
 - **edit**: either button switches to a `<form>` holding `<label htmlFor="recipe-input">Recipe</label>`, `<textarea id="recipe-input" rows={12}>` starting from the recipe (or `''`),
   `<button type="submit">Save recipe</button>` and `<button type="button">Cancel</button>`. Saving calls `onSave` with the text; when it returns true the section goes back to reading,
   otherwise it stays in the form. Cancel goes back to reading without saving.
+- **write**: when `write` is given and not null, the form also holds `<button type="button" className="secondary">Write with Gemini</button>`, right after the textarea; with no `write`, there is no such button.
+  Clicking it calls `write()` once. While it runs the button is disabled and reads `Writing…`. When it gives text, that text replaces what is in the box; nothing is saved until `Save recipe`.
+  When it fails, `<p role="alert">` inside the form shows the error's message; a new click clears it first.
 
 ## Shape
 ```tsx
 const [editing, setEditing] = useState(false)
 const [text, setText] = useState('')
-const start = () => { setText(props.recipe ?? ''); setEditing(true) }
+const [busy, setBusy] = useState(false)
+const [error, setError] = useState('')
+const start = () => { setText(props.recipe ?? ''); setError(''); setEditing(true) }
+const ask = async (write: () => Promise<string>) => {
+  setError('')
+  setBusy(true)
+  try {
+    setText(await write())
+  } catch (e) {
+    setError(e instanceof Error ? e.message : String(e))
+  }
+  setBusy(false)
+}
+```
+and, right after the textarea, inside the form:
+```tsx
+{props.write != null && (
+  <button type="button" className="secondary" disabled={busy} onClick={() => { const w = props.write; if (w != null) void ask(w) }}>
+    {busy ? 'Writing…' : 'Write with Gemini'}
+  </button>
+)}
+{error !== '' && <p role="alert">{error}</p>}
 ```
 
 ## Out of scope
-Gemini writing the recipe, and showing it anywhere but the meal's page.
+The prompt and the check on Gemini's reply (`./recipe.ts`, used by the page), and showing the recipe anywhere but the meal's page.

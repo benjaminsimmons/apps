@@ -31,10 +31,12 @@ export function MenuHowItWorksView(): JSX.Element
     - The app reads the dates itself, and matches each food to this week's ingredients by the words they share.
   How the week is put in order:
     - Each meal takes the earliest best-before date among its ingredients. Meals are put on days from the earliest date to the latest, and meals with no dates come last. Meals with the same date stay next to each other.
+  Food preferences:
+    - Your food preferences are kept with your meals. The app itself checks each meal's name and ingredients against them, including related foods, such as cheese for lactose free or prawns for shellfish, and marks a meal that clashes. It may miss a food it does not know, so always check the ingredients yourself for allergies.
   What needs the internet:
     - Only opening Menu planner for the first time, Google Drive if you choose it, listening in browsers that turn speech into words online, and the AI helper. Everything else works offline.
   The AI helper:
-    - It is optional and uses your own Gemini key from Google. To suggest meals, what you write, the names of your meals and your shops are sent, only when you press "Ask Gemini", and nothing is added until you press "Add". To read dates, only the words you ask it to read, today's date and the names of this week's food are sent, only when you press "Ask Gemini to read it".
+    - It is optional and uses your own Gemini key from Google. To suggest meals, what you write, the names of your meals and your shops, and your food preferences are sent, only when you press "Ask Gemini", and nothing is added until you press "Add". To write a recipe, the meal's name, its ingredients, how many it serves, how long it takes and your food preferences are sent, only when you press "Write with Gemini", and nothing is saved until you press "Save recipe". To read dates, only the words you ask it to read, today's date and the names of this week's food are sent, only when you press "Ask Gemini to read it".
     - The "Ask an AI" panel on Import and export asks Gemini only when you press "Ask Gemini here" or "Improve my wording with Gemini", sending what you wrote and the parts you left ticked (your food preferences, meals and this week). "Copy prompt" sends nothing; "Open in Claude" puts the prompt in a claude.ai address, so it reaches Claude when that page opens.
     - The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.
   Backups:

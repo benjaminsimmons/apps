@@ -22,6 +22,8 @@ export interface MealsViewProps {
   suggest: ((text: string) => Promise<SuggestedMeal[]>) | null
   /** True when the suggested meal was added. */
   onAddSuggested: (meal: SuggestedMeal) => boolean
+  /** The food preferences a meal clashes with (`clashes` in `./prefs.ts`); none are shown when not given. */
+  clashes?: (meal: Meal) => string[]
 }
 
 export function MealsView(props: MealsViewProps): JSX.Element
@@ -33,6 +35,7 @@ export function MealsView(props: MealsViewProps): JSX.Element
 - **suggest**: right after the form, `<SuggestMeals suggest={props.suggest} onAdd={props.onAddSuggested} />`.
 - **empty**: with no meals, a `<p className="empty">` reading `No meals yet. Add your first one above.`
 - **list**: otherwise a `<ul className="meal-list">` with one `<li>` per meal, in the order given, holding one link to `'#/menu/meal/' + encodeURIComponent(meal.id)` with `<span className="name">` with the meal's name and `<span className="count">` reading `1 ingredient` or `n ingredients` (`0 ingredients` for none).
+- **clash**: after the count, inside the link, when `props.clashes` is given and gives any entries for the meal, `<span className="clash">` reading `'Clashes with: ' + list.join(', ')`; nothing otherwise.
 
 ## Shape
 ```tsx
@@ -54,6 +57,7 @@ export function MealsView(props: MealsViewProps): JSX.Element
           <a href={'#/menu/meal/' + encodeURIComponent(m.id)}>
             <span className="name">{m.name}</span>
             <span className="count">{m.ingredients.length === 1 ? '1 ingredient' : m.ingredients.length + ' ingredients'}</span>
+            {clashText(m) !== '' && <span className="clash">{clashText(m)}</span>}
           </a>
         </li>
       ))}
@@ -61,8 +65,9 @@ export function MealsView(props: MealsViewProps): JSX.Element
   )}
 </section>
 ```
-with `const [name, setName] = useState('')`, `const submit = (event: FormEvent) => { event.preventDefault(); if (props.onAdd(name)) setName('') }`
-and `import { useState, type FormEvent, type JSX } from 'react'`, `import { SuggestMeals } from './SuggestMeals.tsx'`, `import type { SuggestedMeal } from './suggest.ts'`.
+with `const clashText = (m: Meal): string => { const list = props.clashes === undefined ? [] : props.clashes(m); return list.length === 0 ? '' : 'Clashes with: ' + list.join(', ') }` inside the function,
+`const [name, setName] = useState('')`, `const submit = (event: FormEvent) => { event.preventDefault(); if (props.onAdd(name)) setName('') }`
+and `import { useState, type FormEvent, type JSX } from 'react'`, `import { SuggestMeals } from './SuggestMeals.tsx'`, `import type { Meal } from './types.ts'`, `import type { SuggestedMeal } from './suggest.ts'`.
 
 ## Out of scope
 Opening the new meal (the page does that), sorting.
