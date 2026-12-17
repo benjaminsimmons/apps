@@ -33,6 +33,19 @@ export function exportCsv(data: PlannerData): string
 - **csv-rows**: `exportCsv` is `toCsv(CSV_HEADER, rows)` with one row per live task (not `deleted: true`) whose list is live, in order: the title; the list's name; `'yes'` or `'no'`; the due date or `''`; `'yes'` or `'no'`; the My Day date or `''`; the repeat, or `''` for `'none'`; the notes; the steps, each written `[x] ` (done) or `[ ] ` (not done) before its title, joined with `'; '`; the priority; the Focus plan's name or `''`; `createdAt`; `completedAt` or `''`.
 
 ## Shape
+The settings are read exactly like this (with `import type { LayoutField, Settings } from './types.ts'` and `import { ALL_FIELDS } from './layouts.ts'`):
+```ts
+const isField = (f: unknown): f is LayoutField => typeof f === 'string' && (ALL_FIELDS as string[]).includes(f)
+function cleanSettings(s: Raw): Settings {
+  const settings: Settings = { extras: s.extras === true }
+  if (Array.isArray(s.layouts)) {
+    settings.layouts = s.layouts
+      .filter((l): l is Raw => isRaw(l) && typeof l.id === 'string' && typeof l.name === 'string')
+      .map((l) => ({ id: l.id as string, name: l.name as string, fields: Array.isArray(l.fields) ? l.fields.filter(isField) : [] }))
+  }
+  return settings
+}
+```
 ```ts
 type Raw = Record<string, unknown>
 const isRaw = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v)
