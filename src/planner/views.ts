@@ -29,7 +29,7 @@ export function listTasks(data: PlannerData, listId: string): Task[] {
 
 export function myDayTasks(data: PlannerData, today: DateString): Task[] {
   const tasks = shownTasks(data)
-  return tasks.filter(task => task.myDay === today)
+  return tasks.filter(task => task.due === today)
 }
 
 export function importantTasks(data: PlannerData): Task[] {
