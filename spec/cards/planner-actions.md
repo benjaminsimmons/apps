@@ -83,6 +83,7 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
       },
   ```
   Leave `addLayout`, `editLayout`, `bulk` and every other method exactly as they are.
+  Those two layout methods take no time, so their arrows have only `data`, exactly `return run((data) => addLayout(data, name, newId()))` and `return run((data) => editLayout(data, layoutId, changes))`. Writing `(data, now) =>` there is a type error (`now` is never read) and a lint error.
 - **extras-actions**: `addArea(d, name, newId(), now)`, `deleteArea`, `addPlan(d, name, goal, start, end, newId(), now)`, `finishPlan`, `extras` (which is `setExtras(d, on)`), `moveButtons` (which is `setMoveButtons(d, on)`) and `areaArchived` (which is `setAreaArchived(d, areaId, on, now)`). Both are imported from `./focus.ts` with `setExtras`.
 - **import-actions**: `importRows` is `applyPaste(d, rows, newId, now)`; `restore` is `restoreData(d, parseJson(backupText), now)` (from `transfer.ts`), so everything in the backup comes back as it was, and a file that is not a backup shows the message `'This file is not a Planner backup.'`. `restore` alone calls `run(change, true)`, so a restored backup may replace a saved file that could not be read; every other action calls `run(change)` with one argument.
 
