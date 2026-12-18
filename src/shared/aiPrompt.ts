@@ -25,6 +25,8 @@ export interface PromptInput {
   request: string
   /** The full address of the app's JSON Schema. */
   schemaUrl: string
+  /** The schema itself, when the app has read it; Gemini in the app cannot open the address. Left out or blank for Copy and Open in Claude. */
+  schemaText?: string
   context: ContextPart[]
 }
 
@@ -37,7 +39,7 @@ const OPENING: Record<AiTask, (appName: string) => string> = {
 
 const REPLY: Record<AiTask, string> = {
   'import-file': 'Reply with only a JSON object that fits that schema, with no other text.',
-  'change-data': 'Reply with only a JSON object that fits that schema, with no other text.',
+  'change-data': 'Reply with only a JSON object that fits that schema, with no other text. Include every record you change or add, each with every field the schema requires; records you leave out stay as they are.',
   'review-progress': 'Reply in plain words: what went well, what to change, and one thing to do next.',
   'build-screen': 'Build it as one self-contained HTML page that opens a file in that format, chosen by me, and changes nothing in it.',
 }
@@ -46,7 +48,10 @@ export function buildPrompt(input: PromptInput): string {
   const lines: string[] = [OPENING[input.task](input.appName)]
   const request = input.request.trim()
   if (request !== '') lines.push('What I asked for:', request)
-  lines.push('The file format is the JSON Schema at ' + input.schemaUrl + '.', REPLY[input.task])
+  lines.push('The file format is the JSON Schema at ' + input.schemaUrl + '.')
+  const schema = (input.schemaText ?? '').trim()
+  if (schema !== '') lines.push('This is that schema:', schema)
+  lines.push(REPLY[input.task])
   for (const part of input.context) {
     const text = part.text.trim()
     if (text !== '') lines.push('--- ' + part.label + ' ---', text)

@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1048,
+      "time": "2026-12-18T17:03:06+10:00",
+      "versions": {
+        "platform": "1.8.2"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Ask an AI: every prompt now includes the app's file format itself, not just its web address, for Gemini, Copy prompt and Open in Claude alike. Change my data also asks for every field each record needs. So Gemini's files can be read and applied, in Trip planner too."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1039,
       "time": "2026-12-18T16:13:31+10:00",
       "versions": {

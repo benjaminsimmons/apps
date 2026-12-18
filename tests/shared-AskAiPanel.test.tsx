@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { APPLY_FAILED, AskAiPanel, IMPROVE_START, type AskAiPanelProps } from '../src/shared/AskAiPanel.tsx'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { APPLY_FAILED, AskAiPanel, IMPROVE_START, loadSchema, type AskAiPanelProps } from '../src/shared/AskAiPanel.tsx'
 import { NOT_A_FILE, NOT_A_PAGE, boxedPage } from '../src/shared/aiAnswer.ts'
 import type { SavedPage } from '../src/shared/savedPages.ts'
 import { buildPrompt } from '../src/shared/aiPrompt.ts'
@@ -15,6 +15,9 @@ const props = (extra: Partial<AskAiPanelProps> = {}): AskAiPanelProps => ({
 })
 const prompt = (): string => screen.getByText((_, el) => el?.tagName === 'PRE').textContent ?? ''
 afterEach(() => { Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }) })
+
+// No schema can be read unless a test says so, so Gemini gets the address alone.
+beforeEach(() => { vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('no network in tests')))) })
 
 describe('AskAiPanel', () => {
   it('heading, task, request and context', () => {
@@ -78,7 +81,7 @@ describe('AskAiPanel', () => {
     const askGemini = vi.fn(() => new Promise<string>((resolve) => { finish = resolve }))
     const { container } = render(<AskAiPanel {...props({ askGemini })} />)
     await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini here' }))
-    expect(askGemini).toHaveBeenCalledWith(prompt())
+    await waitFor(() => expect(askGemini).toHaveBeenCalledWith(prompt()))
     expect(screen.getByRole('status').textContent).toBe('Asking Gemini…')
     expect((screen.getByRole('button', { name: 'Ask Gemini here' }) as HTMLButtonElement).disabled).toBe(true)
     finish('{"plans":[]}')
@@ -251,5 +254,26 @@ describe('AskAiPanel', () => {
     expect(screen.getByText(HINT).className).toBe('hint')
     await userEvent.click(screen.getByRole('radio', { name: 'Make a file to import' }))
     expect(screen.queryByText(HINT)).toBeNull()
+  })
+  it('schema-for-every-ai: the preview, Copy, Open in Claude and Ask Gemini here all carry the schema itself', async () => {
+    const fetchSchema = vi.fn(async (url: string) => ({ url, ok: true, text: async () => '{\n  "title": "Exercise planner"\n}' }))
+    vi.stubGlobal('fetch', fetchSchema)
+    const askGemini = vi.fn(async (sent: string) => (sent === '' ? '' : 'Not a file'))
+    render(<AskAiPanel {...props({ askGemini })} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini here' }))
+    const withSchema = buildPrompt({ appName: 'Exercise planner', task: 'change-data', request: '', schemaUrl: URL, context: props().context, schemaText: '{"title":"Exercise planner"}' })
+    await waitFor(() => expect(askGemini).toHaveBeenCalledWith(withSchema))
+    expect(fetchSchema).toHaveBeenCalledWith(URL)
+    expect(withSchema).toContain('This is that schema:\n{"title":"Exercise planner"}')
+    await waitFor(() => expect(prompt()).toBe(withSchema))
+    expect(screen.getByRole('link', { name: 'Open in Claude' }).getAttribute('href')).toBe(claudeUrl(withSchema))
+  })
+  it('load-schema: blank when the schema cannot be read', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, text: async () => 'Not found' })))
+    expect(await loadSchema(URL)).toBe('')
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, text: async () => 'not json' })))
+    expect(await loadSchema(URL)).toBe('')
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, text: async () => '{ "a": [1, 2] }' })))
+    expect(await loadSchema(URL)).toBe('{"a":[1,2]}')
   })
 })
