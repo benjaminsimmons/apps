@@ -1,10 +1,29 @@
 import type { BookingInput } from './bookings.ts'
 import type { Change } from './useTrips.ts'
-import type { TripData } from './types.ts'
+import { TripError, type TripData } from './types.ts'
 import { parseJson, mergeData } from './transfer.ts'
 import { importTrip as importTripFile } from './importFile.ts'
 import { addTrip, updateTrip, deleteTrip, addTodo, toggleTodo, deleteTodo } from './trips.ts'
 import { addBooking, updateBooking, deleteBooking } from './bookings.ts'
+import type { Rec } from '../shared/records.ts'
+import { addPage as addPageData, renamePage as renamePageData, deletePage as deletePageData, type SavedPage } from '../shared/savedPages.ts'
+import { changedCount, putBack } from '../shared/answerUndo.ts'
+
+/** Runs a change to the saved pages, turning its error into one the app shows. */
+function pagesChange(change: () => SavedPage[]): SavedPage[] {
+  try {
+    return change()
+  } catch (e) {
+    throw new TripError(e instanceof Error ? e.message : String(e))
+  }
+}
+
+const stampAll = <T extends Rec>(list: T[], at: string): T[] => list.map((r) => ({ ...r, updatedAt: at }))
+
+export interface TripAnswerUndo {
+  before: TripData
+  after: TripData
+}
 
 export interface TripActions {
   /** Gives the new trip's id, or null when a check failed. */
@@ -22,6 +41,14 @@ export interface TripActions {
   restore(text: string): number | null
   /** Brings in a trip from the import format. Gives the trip's id and the number of bookings, or null. */
   importTrip(text: string): { tripId: string; count: number } | null
+  /** Applies a file Gemini wrote, as `restore` does. Gives how many records changed and what Undo needs, or null when it is not a Trip planner file. */
+  applyAnswer(text: string): { count: number; undo: TripAnswerUndo } | null
+  /** Puts back what the applied file changed and deletes what it added. */
+  undoAnswer(undo: TripAnswerUndo): boolean
+  /** Keeps a web page Gemini built, under a name. */
+  savePage(name: string, html: string): boolean
+  renamePage(id: string, name: string): boolean
+  deletePage(id: string): boolean
 }
 
 export function tripActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, makeId: () => string): TripActions {
@@ -96,6 +123,51 @@ export function tripActions(run: (change: Change, replaceUnreadable?: boolean) =
         return r.data
       })
       return ok ? { tripId, count } : null
+    },
+    
+    applyAnswer(text: string): { count: number; undo: TripAnswerUndo } | null {
+      let result: { count: number; undo: TripAnswerUndo } | null = null
+      const ok = run((d, now) => {
+        const file = parseJson(text)
+        const at = now.toISOString()
+        const stamped: TripData = {
+          version: 1,
+          trips: stampAll(file.trips, at),
+          bookings: stampAll(file.bookings, at),
+          todos: stampAll(file.todos, at),
+        }
+        const after = mergeData(stamped, d)
+        const count = changedCount(d.trips, after.trips) + changedCount(d.bookings, after.bookings) + changedCount(d.todos, after.todos)
+        result = { count, undo: { before: d, after } }
+        return after
+      })
+      return ok ? result : null
+    },
+    
+    undoAnswer(undo: TripAnswerUndo): boolean {
+      return run((d, now) => {
+        const at = now.toISOString()
+        const { before, after } = undo
+        return {
+          ...d,
+          trips: putBack(before.trips, after.trips, d.trips, at),
+          bookings: putBack(before.bookings, after.bookings, d.bookings, at),
+          todos: putBack(before.todos, after.todos, d.todos, at),
+        }
+      })
+    },
+    
+    savePage(name: string, html: string): boolean {
+      const id = makeId()
+      return run((d, now) => ({ ...d, pages: pagesChange(() => addPageData(d.pages, name, html, now, id)) }))
+    },
+    
+    renamePage(id: string, name: string): boolean {
+      return run((d, now) => ({ ...d, pages: pagesChange(() => renamePageData(d.pages, id, name, now)) }))
+    },
+    
+    deletePage(id: string): boolean {
+      return run((d, now) => ({ ...d, pages: pagesChange(() => deletePageData(d.pages, id, now)) }))
     }
   }
 }
