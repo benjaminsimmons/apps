@@ -67,7 +67,7 @@ export function AskAiPanel(props: AskAiPanelProps): JSX.Element
 - **ask**: when `askGemini` is given, a `type="button"` button `Ask Gemini here`, disabled while a Gemini call is running. It sends the prompt, and the reply is read with `readAnswer(task, reply, isFile)` from `./aiAnswer.ts`, where `task` is the task picked when it was sent.
   An `unreadable` answer puts its message in the result line as a failure. When it has `text`, that text becomes a `words` answer, so only `Open Gemini's answer` shows and what Gemini said is never lost ("Apps: Ask an AI keeps Gemini's answer when Change my data gets back words, not a file"); without `text` no answer buttons show. Any other answer replaces the earlier one, and the result line reads `Gemini answered.`
 - **unreadable-opens**: in `ask`, the `unreadable` branch is exactly the three lines in the Shape: its first line is `setAnswer(read.text === undefined ? null : { kind: 'words', text: read.text })`. Never `setAnswer(read)` (an `unreadable` answer shows no button) and never `setAnswer(null)` alone.
-- **schema-for-gemini**: `Ask Gemini here` first reads the schema with `loadSchema(props.schemaUrl)`, then sends `buildPrompt({ ...the same input as the preview, schemaText })`, so Gemini gets the format itself ("Apps: Ask an AI gives Gemini the file format itself, not only its web address"). The preview, `Copy prompt` and `Open in Claude` keep the prompt without it. `Improve my wording with Gemini` sends no schema. `loadSchema(url)` is exported and written exactly as in the Shape: `fetch(url)`, then the text made compact with `JSON.stringify(JSON.parse(text))`; it gives `''` when the fetch fails, the answer is not ok, or the text is not JSON, so the prompt then has the address alone.
+- **schema-for-every-ai**: the panel reads the schema once when it opens, with the `useEffect` in the Shape, and keeps it as `schemaText`; the preview, `Copy prompt` and `Open in Claude` all use `buildPrompt({ ...input, schemaText })`, so every AI gets the format itself ("Apps: Ask an AI gives Gemini the file format itself, not only its web address"; Ben, 2026-12-18: supply the schema for all AI). `Ask Gemini here` reads it again with `loadSchema(props.schemaUrl)` before sending, so it never goes without it. `Improve my wording with Gemini` sends no schema. `loadSchema(url)` is exported and written exactly as in the Shape: `fetch(url)`, then the text made compact with `JSON.stringify(JSON.parse(text))`; it gives `''` when the fetch fails, the answer is not ok, or the text is not JSON, so the prompt then has the address alone.
 - **no-data-ticked**: when the picked task is `change-data`, `props.context` is not empty and none of its boxes is ticked, `<p className="hint">` reading `Gemini can only change what it can see. Tick at least one box under What it may see.` follows the `What it may see` fieldset. Otherwise there is no such line.
 - **no-raw-answer**: Gemini's reply is never put on the page as text: no `<pre>` holds it, and there is no `ai-answer` class.
 - **file**: for a `file` answer, a `type="button"` button `Download Gemini's file` saves the text with `downloadText(document, answerFileName(appName, today), text, 'application/json')`.
@@ -92,7 +92,7 @@ export function AskAiPanel(props: AskAiPanelProps): JSX.Element
 ## Shape
 The whole file, exactly:
 ```tsx
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent, JSX } from 'react'
 import { AI_TASKS, AI_TASK_LABELS, buildPrompt, type AiTask } from './aiPrompt.ts'
 import { claudeUrl } from './askClaude.ts'
@@ -173,6 +173,12 @@ export function AskAiPanel(props: AskAiPanelProps): JSX.Element {
   const [applied, setApplied] = useState<'no' | 'yes' | 'undone'>('no')
   const [naming, setNaming] = useState<string | null>(null)
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
+  const [schemaText, setSchemaText] = useState('')
+  useEffect(() => {
+    let live = true
+    void loadSchema(props.schemaUrl).then((text) => { if (live) setSchemaText(text) })
+    return () => { live = false }
+  }, [props.schemaUrl])
 
   const input = {
     appName: props.appName,
@@ -181,7 +187,7 @@ export function AskAiPanel(props: AskAiPanelProps): JSX.Element {
     schemaUrl: props.schemaUrl,
     context: props.context.filter((part) => context[part.label]),
   }
-  const prompt = buildPrompt(input)
+  const prompt = buildPrompt({ ...input, schemaText })
 
   const callGemini = (text: string | Promise<string>, done: (reply: string) => void) => {
     const send = props.askGemini

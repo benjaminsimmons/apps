@@ -255,7 +255,7 @@ describe('AskAiPanel', () => {
     await userEvent.click(screen.getByRole('radio', { name: 'Make a file to import' }))
     expect(screen.queryByText(HINT)).toBeNull()
   })
-  it('schema-for-gemini: Ask Gemini here sends the schema itself; the preview and Copy do not', async () => {
+  it('schema-for-every-ai: the preview, Copy, Open in Claude and Ask Gemini here all carry the schema itself', async () => {
     const fetchSchema = vi.fn(async (_url: string) => ({ ok: true, text: async () => '{\n  "title": "Exercise planner"\n}' }))
     vi.stubGlobal('fetch', fetchSchema)
     const askGemini = vi.fn(async (_prompt: string) => 'Not a file')
@@ -265,7 +265,8 @@ describe('AskAiPanel', () => {
     await waitFor(() => expect(askGemini).toHaveBeenCalledWith(withSchema))
     expect(fetchSchema).toHaveBeenCalledWith(URL)
     expect(withSchema).toContain('This is that schema:\n{"title":"Exercise planner"}')
-    expect(prompt()).not.toContain('This is that schema:')
+    await waitFor(() => expect(prompt()).toBe(withSchema))
+    expect(screen.getByRole('link', { name: 'Open in Claude' }).getAttribute('href')).toBe(claudeUrl(withSchema))
   })
   it('load-schema: blank when the schema cannot be read', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, text: async () => 'Not found' })))
