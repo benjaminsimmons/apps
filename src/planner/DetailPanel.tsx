@@ -3,6 +3,7 @@ import type { FocusPlan, PlannerList, Task, TaskLayout } from './types.ts'
 import type { TaskChanges } from './tasks.ts'
 import { SIZES, formatTokens } from './estimates.ts'
 import { shownFields } from './layouts.ts'
+import type { LayoutField } from './types.ts'
 
 export interface DetailPanelProps {
   task: Task
@@ -16,10 +17,6 @@ export interface DetailPanelProps {
   children?: ReactNode
   /** True while the phone menu is open over the page, so Tab cannot reach the panel behind it. */
   inert?: boolean
-  /** True while the panel is opened large in the middle of the screen. */
-  expanded?: boolean
-  /** Flips expanded; the button shows only when this is given. */
-  onExpand?: () => void
   /** The task layouts; the Layout switcher shows only when there is at least one. */
   layouts?: TaskLayout[]
   /** The layout of the task's list, which the panel opens with; null or left out shows all fields. */
@@ -44,6 +41,10 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   const [confirming, setConfirming] = useState(false)
   const [saved, setSaved] = useState(false)
   const [layout, setLayout] = useState<string | null>(props.layoutId ?? null)
+  const [notesFull, setNotesFull] = useState(false)
+  
+  // Helper to check if a field should be shown
+  const show = (field: LayoutField) => shown.includes(field)
   
   const changes = (): TaskChanges => {
     const c: TaskChanges = { 
@@ -64,6 +65,10 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
     }
     return c
   }
+  
+  // Determine the layout to use for showing fields
+  const layoutToUse = props.layouts?.find(l => l.id === layout) ?? null
+  const shown = shownFields(layoutToUse)
   
   const [start] = useState(() => JSON.stringify(changes()))
   const savedJson = useRef(start)
@@ -109,68 +114,63 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
     }
   }
   
-  const shown = shownFields(props.layouts?.find(l => l.id === layout) ?? null)
-  
-  // Always show title field regardless of layout
-  const shouldShowField = (field: string) => {
-    if (field === 'title') return true;
-    return shown.includes(field as keyof typeof shownFields);
-  }
-  
   return (
     <aside 
-      className={props.expanded ? 'detail expanded' : 'detail'} 
+      className="detail" 
+      role="dialog" 
+      aria-modal="true" 
       aria-labelledby="detail-title" 
       inert={props.inert === true} 
       onKeyDown={onKeyDown}
     >
-      <div className="detail-head">
-        <h2 id="detail-title">Task details</h2>
-        {props.onExpand && <button type="button" className="secondary expand" aria-pressed={props.expanded === true} onClick={props.onExpand}>{props.expanded ? 'Shrink' : 'Expand'}</button>}
-        <button type="button" className="secondary" onClick={close}>Close</button>
-      </div>
-      
-      <div className="detail-buttons">
-        {props.task.remind !== null && (
-          <button 
-            type="button" 
-            className="secondary" 
-            onClick={props.onReminderFile}
-          >
-            Download reminder
-          </button>
-        )}
+      <div className="detail-top">
+        <div className="detail-head">
+          <h2 id="detail-title">Task details</h2>
+          <button type="button" className="secondary" onClick={close}>Close</button>
+        </div>
         
-        {confirming ? (
-          <>
-            <p>Delete this task? This cannot be undone.</p>
-            <button 
-              type="button" 
-              className="danger" 
-              onClick={() => { 
-                finished.current = true
-                props.onDelete() 
-              }}
-            >
-              Yes, delete this task
-            </button>
+        <div className="detail-buttons">
+          {props.task.remind !== null && (
             <button 
               type="button" 
               className="secondary" 
-              onClick={() => setConfirming(false)}
+              onClick={props.onReminderFile}
             >
-              Keep it
+              Download reminder
             </button>
-          </>
-        ) : (
-          <button 
-            type="button" 
-            className="danger" 
-            onClick={() => setConfirming(true)}
-          >
-            Delete task
-          </button>
-        )}
+          )}
+          
+          {confirming ? (
+            <>
+              <p>Delete this task? This cannot be undone.</p>
+              <button 
+                type="button" 
+                className="danger" 
+                onClick={() => { 
+                  finished.current = true
+                  props.onDelete() 
+                }}
+              >
+                Yes, delete this task
+              </button>
+              <button 
+                type="button" 
+                className="secondary" 
+                onClick={() => setConfirming(false)}
+              >
+                Keep it
+              </button>
+            </>
+          ) : (
+            <button 
+              type="button" 
+              className="danger" 
+              onClick={() => setConfirming(true)}
+            >
+              Delete task
+            </button>
+          )}
+        </div>
       </div>
       
       {props.layouts && props.layouts.length > 0 && (
@@ -190,19 +190,16 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
       )}
       
       <form className="detail-form" onSubmit={handleSubmit}>
-        {shouldShowField('title') && (
-          <>
-            <label htmlFor="detail-title-input">Title</label>
-            <input 
-              id="detail-title-input" 
-              type="text" 
-              value={title} 
-              onChange={(e) => { setTitle(e.target.value); setSaved(false) }} 
-            />
-          </>
-        )}
+        {/* Title always shows */}
+        <label htmlFor="detail-title-input">Title</label>
+        <input 
+          id="detail-title-input" 
+          type="text" 
+          value={title} 
+          onChange={(e) => { setTitle(e.target.value); setSaved(false) }} 
+        />
         
-        {shouldShowField('list') && (
+        {show('list') && (
           <>
             <label htmlFor="detail-list">List</label>
             <select 
@@ -217,7 +214,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
           </>
         )}
         
-        {shouldShowField('due') && (
+        {show('due') && (
           <>
             <label htmlFor="detail-due">Due date</label>
             <input 
@@ -229,7 +226,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
           </>
         )}
         
-        {shouldShowField('remind') && (
+        {show('remind') && (
           <>
             <label htmlFor="detail-remind">Reminder</label>
             <input 
@@ -241,7 +238,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
           </>
         )}
         
-        {shouldShowField('repeat') && (
+        {show('repeat') && (
           <>
             <label htmlFor="detail-repeat">Repeat</label>
             <select 
@@ -259,18 +256,21 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
           </>
         )}
         
-        {shouldShowField('notes') && (
+        {show('notes') && (
           <>
             <label htmlFor="detail-notes">Notes</label>
             <textarea 
               id="detail-notes" 
+              className="notes-box" 
+              rows={Math.min(20, Math.max(3, notes.split('\n').length + 1))}
               value={notes} 
               onChange={(e) => { setNotes(e.target.value); setSaved(false) }} 
             />
+            <button type="button" className="secondary notes-open" onClick={() => setNotesFull(true)}>Open notes full screen</button>
           </>
         )}
         
-        {shouldShowField('doneWhen') && (
+        {show('doneWhen') && (
           <>
             <label htmlFor="detail-done-when">Done when</label>
             <input 
@@ -282,7 +282,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
           </>
         )}
         
-        {props.extras && shouldShowField('priority') && (
+        {props.extras && show('priority') && (
           <>
             <label htmlFor="detail-priority">Priority</label>
             <select 
@@ -298,7 +298,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
           </>
         )}
         
-        {props.extras && shouldShowField('focus') && (
+        {props.extras && show('focus') && (
           <>
             <label htmlFor="detail-focus">Focus plan</label>
             <select 
@@ -316,7 +316,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
           </>
         )}
         
-        {props.extras && shouldShowField('size') && (
+        {props.extras && show('size') && (
           <>
             <label htmlFor="detail-estimate">Size</label>
             <select 
@@ -332,7 +332,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
           </>
         )}
         
-        {props.extras && shouldShowField('tokens') && (
+        {props.extras && show('tokens') && (
           <>
             <label htmlFor="detail-tokens">Tokens (estimate)</label>
             <input 
@@ -361,7 +361,15 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
         )}
       </form>
       
-      {props.children && shouldShowField('steps') ? props.children : null}
+      {show('steps') && props.children}
+      
+      {notesFull && (
+        <div className="notes-full" role="dialog" aria-label="Notes"
+          onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setNotesFull(false) } }}>
+          <textarea aria-label="Notes, full screen" autoFocus value={notes} onChange={(e) => { setNotes(e.target.value); setSaved(false) }} />
+          <button type="button" className="notes-done" onClick={() => setNotesFull(false)}>Done</button>
+        </div>
+      )}
     </aside>
   )
 }
