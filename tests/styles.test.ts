@@ -36,6 +36,14 @@ describe('styles.css', () => {
     expect(source).toContain('color-scheme: light dark')
     expect(css).toContain('prefers-color-scheme: dark')
   })
+  it('tick-box-rows', async () => {
+    const css = await built()
+    for (const selector of ['label:has(> input[type="checkbox"])', 'label:has(> input[type="radio"])', 'div:has(> input[type="checkbox"] + label)']) {
+      expect(block(css, selector), selector).toContain('display: flex')
+      expect(block(css, selector), selector).toContain('align-items: center')
+    }
+    expect(block(css, 'input[type="checkbox"] + label')).toContain('margin-bottom')
+  })
   it('inline-links', async () => {
     expect(block(await built(), 'p a')).toContain('text-decoration-line: underline')
   })

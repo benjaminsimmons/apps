@@ -51,6 +51,7 @@ export function moveTask(data: PlannerData, taskId: string, direction: 'up' | 'd
 - **edit-checks**: a title is checked with `checkTitle`. A due date or My Day date that is not null must pass `isValidDate`, or throws `PlannerError('Choose a real date for the due date.')`. A reminder that is not null must be exactly `YYYY-MM-DDTHH:MM` with a real date (`isValidDate` on the first 10 characters), hours 00 to 23 and minutes 00 to 59, or throws `PlannerError('Choose a real date and time for the reminder.')`. Notes longer than `MAX_NOTES` throw `PlannerError('Notes can be at most 5,000 characters.')`. Checks run in the order of the fields in `TaskChanges`.
 - **complete**: `completeTask` on a task that is not done sets `done: true` and `completedAt: now.toISOString()`. On a done task it sets `done: false` and `completedAt: null`. Either way `updatedAt` becomes `now.toISOString()`. A missing or deleted id returns the same data object.
 - **complete-repeat**: completing (not un-completing) a task whose `repeat` is not `'none'` also appends a new task: a copy of it with `id: newId`, `done: false`, `completedAt: null`, `myDay: null`, every step with `done: false`, `createdAt` and `updatedAt` `now.toISOString()`, and `due` set to `nextDate(task.due ?? todayString(now), task.repeat)`. Today is always `todayString(now)` (the local date, from `./dates.ts`), never `now.toISOString()`, which gives the UTC date and is a day behind in the early morning east of London. When the task had a reminder, the new reminder is `nextDate` of the reminder's date (its first 10 characters, same repeat) followed by the same time. `newId` is not used otherwise.
+- **unflag-clears-rank**: a task that is not important keeps no `importantRank`: `withChanges` deletes it whenever the result's `important` is false, so unstarring a task, or any edit to an unstarred one, drops its old place in the Important order ("Remove importance order when unflagging it as important"). A starred task keeps its `importantRank`.
 - **delete-task**: sets `deleted: true` and `updatedAt`.
 - **never-mutates**: no function changes its input.
 
@@ -154,6 +155,7 @@ type Loose = Omit<Task, 'estimate' | 'tokenEstimate' | 'tokensActual'> &
 function withChanges(task: Task, checked: TaskChanges, updatedAt: string): Task {
   const next: Loose = { ...task, ...checked, updatedAt }
   if (next.doneWhen === '') delete next.doneWhen
+  if (next.important === false) delete next.importantRank
   for (const k of ['estimate', 'tokenEstimate', 'tokensActual'] as const) if (next[k] === null) delete next[k]
   return next as Task
 }
