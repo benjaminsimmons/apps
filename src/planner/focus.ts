@@ -2,6 +2,7 @@ import type { DateString, FocusPlan, PlannerData } from './types.ts'
 import { checkName } from './lists.ts'
 import { isValidDate } from './dates.ts'
 import { live } from '../shared/records.ts'
+import { PlannerError } from './lists.ts'
 
 export const MAX_GOAL = 300
 
@@ -12,6 +13,41 @@ export function setExtras(data: PlannerData, on: boolean): PlannerData {
       ...data.settings,
       extras: on,
     },
+  }
+}
+
+export function setMoveButtons(data: PlannerData, on: boolean): PlannerData {
+  return {
+    ...data,
+    settings: {
+      ...data.settings,
+      moveButtons: on,
+    },
+  }
+}
+
+export function setAreaArchived(data: PlannerData, areaId: string, on: boolean, now: Date): PlannerData {
+  const areaIndex = data.areas.findIndex(a => a.id === areaId)
+  if (areaIndex === -1) return data
+  
+  const updatedAreas = [...data.areas]
+  if (on) {
+    updatedAreas[areaIndex] = {
+      ...updatedAreas[areaIndex],
+      archived: true,
+      updatedAt: now.toISOString(),
+    }
+  } else {
+    // Remove the archived key
+    const area = { ...updatedAreas[areaIndex] }
+    delete area.archived
+    area.updatedAt = now.toISOString()
+    updatedAreas[areaIndex] = area
+  }
+  
+  return {
+    ...data,
+    areas: updatedAreas,
   }
 }
 
@@ -66,15 +102,15 @@ export function addPlan(data: PlannerData, name: string, goal: string, start: Da
   
   const trimmedGoal = goal.trim()
   if (trimmedGoal.length > MAX_GOAL) {
-    throw new Error('Goals can be at most 300 characters.')
+    throw new PlannerError('Goals can be at most 300 characters.')
   }
   
   if (!isValidDate(start) || !isValidDate(end)) {
-    throw new Error('Choose real start and end dates.')
+    throw new PlannerError('Choose real start and end dates.')
   }
   
   if (end < start) {
-    throw new Error('The end date must be on or after the start date.')
+    throw new PlannerError('The end date must be on or after the start date.')
   }
   
   const newPlan: FocusPlan = {
