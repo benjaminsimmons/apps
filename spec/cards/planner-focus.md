@@ -31,6 +31,7 @@ export function planProgress(data: PlannerData, planId: string): { done: number;
 
 ## Rules
 - **extras**: `setExtras` returns new data with `settings.extras` set to `on`.
+- **new-functions-place**: `setMoveButtons` and `setAreaArchived` are new: add them straight after `setExtras` as two whole new functions, and leave every other function as it is. They need the `moveButtons` and `archived` fields from `types.ts`.
 - **move-buttons**: `setMoveButtons` returns new data with `settings.moveButtons` set to `on` ("Remove order arrows from steps as they are now sortable").
 - **area-archived**: `setAreaArchived` sets `archived: true` on the live area when `on`, and deletes its `archived` key when not, with `updatedAt: now.toISOString()` ("Allow lists to be grouped for example I may want to have a group called archive where I put this in so they're off the screen but I can restore them into an active group"). A missing or deleted area id returns the same data object.
 - **add-area**: checks the name with `checkName(name, 'area', names of live areas)` from `lists.ts` and appends `{ id, name, updatedAt: now.toISOString() }` to `areas`.
