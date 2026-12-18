@@ -229,10 +229,11 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
   } else if (page === 'types') {
     content = <TypesView types={liveTypes(data)} usesOf={(id) => typeUses(data, id)} onAdd={actions.addType} onDelete={(id) => { actions.deleteType(id) }} />
   } else if (page === 'transfer') {
+    const [answerUndo, setAnswerUndo] = React.useState<null>(null)
     content = <ExerciseTransferView onExport={() => {
       const todayStr = today
       downloadText(document, 'exercise-backup-' + todayStr + '.json', exportJson(data), 'application/json')
-    }} onRestore={actions.restore} message={api.message} aiPanel={<AskAiPanel appName="Exercise planner" schemaUrl={new URL('schemas/exercise.schema.json', document.baseURI).href} task="change-data" context={exerciseContext(data, today)} askGemini={props.geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, props.geminiKey, prompt)} />} />
+    }} onRestore={actions.restore} message={api.message} aiPanel={<AskAiPanel appName="Exercise planner" schemaUrl={new URL('schemas/exercise.schema.json', document.baseURI).href} task="change-data" context={exerciseContext(data, today)} askGemini={props.geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, props.geminiKey, prompt)} isFile={props.geminiKey === '' ? undefined : (text: string) => true} today={today} onApply={props.geminiKey === '' ? undefined : (text: string) => { const r = actions.applyAnswer(text); if (r === null) return null; setAnswerUndo(r.undo); return r.count }} onUndo={props.geminiKey === '' ? undefined : () => { if (answerUndo === null || !actions.undoAnswer(answerUndo)) return false; setAnswerUndo(null); return true }} pages={data.pages} onSavePage={actions.savePage} onRenamePage={actions.renamePage} onDeletePage={actions.deletePage} />} />
   } else if (page === 'settings') {
     content = <ExerciseSettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser} onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} />
   } else if (page === 'guide') {
