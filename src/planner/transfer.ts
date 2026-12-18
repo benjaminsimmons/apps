@@ -77,6 +77,7 @@ function cleanTask(r: Raw): Task {
 const isField = (f: unknown): f is LayoutField => typeof f === 'string' && (ALL_FIELDS as string[]).includes(f)
 function cleanSettings(s: Raw): Settings {
   const settings: Settings = { extras: s.extras === true }
+  if (s.moveButtons === true) settings.moveButtons = true
   if (Array.isArray(s.layouts)) {
     settings.layouts = s.layouts
       .filter((l): l is Raw => isRaw(l) && typeof l.id === 'string' && typeof l.name === 'string')
