@@ -1,4 +1,4 @@
-import type { ExerciseData, Template } from './types.ts'
+import { ExerciseError, type ExerciseData, type Template } from './types.ts'
 import {
   addType as addTypeData, deleteType as deleteTypeData, addExercise as addExerciseData,
   updateExercise as updateExerciseData, deleteExercise as deleteExerciseData,
@@ -17,6 +17,26 @@ import { addLog as addLogData, deleteLog as deleteLogData, type LogInput } from 
 import type { PlanDraft } from './draft.ts'
 import { mergeData, parseJson } from './transfer.ts'
 import type { Change } from './useExercise.ts'
+import type { Rec } from '../shared/records.ts'
+import { addPage as addPageData, renamePage as renamePageData, deletePage as deletePageData, type SavedPage } from '../shared/savedPages.ts'
+import { changedCount, putBack } from '../shared/answerUndo.ts'
+
+/** Runs a change to the saved pages, turning its error into one the app shows. */
+function pagesChange(change: () => SavedPage[]): SavedPage[] {
+  try {
+    return change()
+  } catch (e) {
+    throw new ExerciseError(e instanceof Error ? e.message : String(e))
+  }
+}
+
+const stampAll = <T extends Rec>(list: T[], at: string): T[] => list.map((r) => ({ ...r, updatedAt: at }))
+
+/** What Undo needs after Gemini's changes were applied: the data just before and just after. */
+export interface ExerciseAnswerUndo {
+  before: ExerciseData
+  after: ExerciseData
+}
 
 export interface ExerciseActions {
   addType(input: TypeInput): boolean
@@ -43,6 +63,14 @@ export interface ExerciseActions {
   deleteLog(id: string): boolean
   /** Merges a backup file in. Gives the number of live exercises in the backup, or null when it is not a backup. */
   restore(text: string): number | null
+  /** Applies a file Gemini wrote, as `restore` does. Gives how many records changed and what Undo needs, or null when it is not an Exercise planner file. */
+  applyAnswer(text: string): { count: number; undo: ExerciseAnswerUndo } | null
+  /** Puts back what the applied file changed and deletes what it added. */
+  undoAnswer(undo: ExerciseAnswerUndo): boolean
+  /** Keeps a web page Gemini built, under a name. */
+  savePage(name: string, html: string): boolean
+  renamePage(id: string, name: string): boolean
+  deletePage(id: string): boolean
 }
 
 export function exerciseActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, makeId: () => string): ExerciseActions {
@@ -151,6 +179,57 @@ export function exerciseActions(run: (change: Change, replaceUnreadable?: boolea
         return mergeData(stamped, d)
       }, true)   // true: a restore may replace an exercise file that could not be read
       return ok ? count : null
+    },
+    
+    /** Applies a file Gemini wrote, as `restore` does. Gives how many records changed and what Undo needs, or null when it is not an Exercise planner file. */
+    applyAnswer(text: string): { count: number; undo: ExerciseAnswerUndo } | null {
+      let result: { count: number; undo: ExerciseAnswerUndo } | null = null
+      const ok = run((d, now) => {
+        const file = parseJson(text)
+        const at = now.toISOString()
+        const stamped: ExerciseData = {
+          version: 1,
+          types: stampAll(file.types, at),
+          exercises: stampAll(file.exercises, at),
+          plans: stampAll(file.plans, at),
+          logs: stampAll(file.logs, at),
+        }
+        const after = mergeData(stamped, d)
+        const count = changedCount(d.types, after.types) + changedCount(d.exercises, after.exercises)
+          + changedCount(d.plans, after.plans) + changedCount(d.logs, after.logs)
+        result = { count, undo: { before: d, after } }
+        return after
+      })
+      return ok ? result : null
+    },
+    
+    /** Puts back what the applied file changed and deletes what it added. */
+    undoAnswer(undo: ExerciseAnswerUndo): boolean {
+      return run((d, now) => {
+        const at = now.toISOString()
+        const { before, after } = undo
+        return {
+          ...d,
+          types: putBack(before.types, after.types, d.types, at),
+          exercises: putBack(before.exercises, after.exercises, d.exercises, at),
+          plans: putBack(before.plans, after.plans, d.plans, at),
+          logs: putBack(before.logs, after.logs, d.logs, at),
+        }
+      })
+    },
+    
+    /** Keeps a web page Gemini built, under a name. */
+    savePage(name: string, html: string): boolean {
+      const id = makeId()
+      return run((d, now) => ({ ...d, pages: pagesChange(() => addPageData(d.pages, name, html, now, id)) }))
+    },
+    
+    renamePage(id: string, name: string): boolean {
+      return run((d, now) => ({ ...d, pages: pagesChange(() => renamePageData(d.pages, id, name, now)) }))
+    },
+    
+    deletePage(id: string): boolean {
+      return run((d, now) => ({ ...d, pages: pagesChange(() => deletePageData(d.pages, id, now)) }))
     },
   }
 }
