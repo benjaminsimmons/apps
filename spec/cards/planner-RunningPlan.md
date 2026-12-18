@@ -26,6 +26,16 @@ export function RunningPlan(props: RunningPlanProps): JSX.Element | null
 
 ## Rules
 - **running-plan**: only when `data.settings.extras` is true and `runningPlans(data, today)` (from `focus.ts`) is not empty, a `<div className="running-plan">` (#336 (Planner: the running Focus plan at the top of the side panel)). The plan shown is the running plan whose id is saved in `localStorage` under `planner-running-plan`, or else the first running plan. The div holds `<a className="plan-link" href={routeHash({ app: 'planner', view: 'focus' })}>` (clicking it calls `props.onPick()` when given) with `<Icon name="target" />`, `<span className="name">` with the plan's name and `<span className="plan-facts">` reading `daysLeft(plan, today) + ' · ' + done + ' of ' + total + ' tasks done'` (from `planProgress`). When more than one plan is running, the div then holds `<label htmlFor="running-plan" className="sr-only">` reading `Show running plan` and `<select id="running-plan">` with one `<option value={plan.id}>` per running plan showing its name, set to the plan shown; choosing one shows it and saves its id under `planner-running-plan`. Read the saved id once with `useState(() => localStorage.getItem('planner-running-plan'))`.
+- **pick-opens-plan**: choosing a plan in the select also opens the Focus plans page with that plan at the top ("Changing focus plan drop down should display that focus plan"). The `onChange` handler is exactly:
+  ```tsx
+  onChange={(e) => {
+    setPicked(e.target.value)
+    localStorage.setItem('planner-running-plan', e.target.value)
+    window.dispatchEvent(new Event('planner-running-plan'))
+    window.location.hash = routeHash({ app: 'planner', view: 'focus' })
+    props.onPick?.()
+  }}
+  ```
 - **none**: otherwise it returns `null`.
 
 ## Shape

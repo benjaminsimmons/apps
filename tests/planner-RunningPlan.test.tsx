@@ -18,6 +18,18 @@ const withPlans = (extras: boolean, count = 2): PlannerData => {
 }
 
 describe('RunningPlan', () => {
+  it('pick-opens-plan', async () => {
+    localStorage.clear()
+    window.location.hash = ''
+    const heard = vi.fn()
+    window.addEventListener('planner-running-plan', heard)
+    render(<RunningPlan data={withPlans(true)} today="2027-03-02" />)
+    await userEvent.selectOptions(screen.getByLabelText('Show running plan'), 'p2')
+    expect(heard).toHaveBeenCalledTimes(1)
+    expect(window.location.hash).toBe('#/planner/focus')
+    window.removeEventListener('planner-running-plan', heard)
+    localStorage.clear()
+  })
   it('none', () => {
     const { container } = render(<RunningPlan data={withPlans(false)} today="2027-03-02" />)
     expect(container.innerHTML).toBe('')
@@ -35,6 +47,8 @@ describe('RunningPlan', () => {
     await userEvent.selectOptions(screen.getByLabelText('Show running plan'), 'p2')
     expect(box.querySelector('.name')?.textContent).toBe('Config sprint')
     expect(localStorage.getItem('planner-running-plan')).toBe('p2')
+    expect(window.location.hash).toBe('#/planner/focus')
+    expect(onPick).toHaveBeenCalledTimes(1)
     await userEvent.click(box.querySelector('a.plan-link') as HTMLElement)
     expect(onPick).toHaveBeenCalled()
     localStorage.clear()

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { FocusView, type FocusViewProps } from '../src/planner/FocusView.tsx'
@@ -53,6 +53,21 @@ describe('FocusView', () => {
     expect(screen.getByText('0 of 1 done')).toBeTruthy()
     rerender(<FocusView {...props({ data: sampleData() })} />)
     expect(container.querySelector('.empty')?.textContent).toBe('No Focus plan yet. Start one below.')
+  })
+  it('picked-first', () => {
+    localStorage.clear()
+    const d = data()
+    d.plans.push({ id: 'p2', name: 'Summer', goal: '', start: '2027-03-02', end: '2027-03-09', finished: false, updatedAt: at })
+    localStorage.setItem('planner-running-plan', 'p2')
+    const { container } = render(<FocusView {...props({ data: d })} />)
+    const names = () => Array.from(container.querySelectorAll('article.plan h2')).map((h) => h.textContent)
+    expect(names()).toEqual(['Summer', 'Spring clean'])
+    act(() => {
+      localStorage.setItem('planner-running-plan', 'p1')
+      window.dispatchEvent(new Event('planner-running-plan'))
+    })
+    expect(names()).toEqual(['Spring clean', 'Summer'])
+    localStorage.clear()
   })
   it('new-plan', async () => {
     const p = props()

@@ -363,10 +363,11 @@ describe('PlannerApp', () => {
   it('list-move', async () => {
     // Older than the real clock the page uses, so the move is the newer copy when it is saved.
     const OLD = '2020-01-01T00:00:00.000Z'
-    const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk', updatedAt: OLD }), sampleTask('b', 'shop', { title: 'Buy eggs', updatedAt: OLD })])))
+    const start = sampleData([sampleTask('a', 'shop', { title: 'Buy milk', updatedAt: OLD }), sampleTask('b', 'shop', { title: 'Buy eggs', updatedAt: OLD })])
+    const store = memStore(exportJson({ ...start, settings: { ...start.settings, moveButtons: true } }))
     render(<PlannerApp {...props('#/planner/list/shop', { store })} />)
     await loaded()
-    await userEvent.click(screen.getByRole('button', { name: 'Reorder' }))
+    expect(screen.queryByRole('button', { name: 'Reorder' })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Move up: Buy eggs' }))
     const rows = within(screen.getByRole('list', { name: 'Tasks to do' })).getAllByRole('listitem')
     expect(rows.map((r) => r.querySelector('.title')?.textContent)).toEqual(['Buy eggs', 'Buy milk'])
@@ -376,13 +377,31 @@ describe('PlannerApp', () => {
     await loaded()
     expect(screen.queryAllByRole('button', { name: /^Move/ })).toHaveLength(0)
   })
+  it('move-buttons-setting', async () => {
+    const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk', steps: [
+      { id: 's1', title: 'Find bag', done: false }, { id: 's2', title: 'Walk', done: false }] }), sampleTask('b', 'shop', { title: 'Buy eggs' })])))
+    render(<PlannerApp {...props('#/planner/list/shop?task=a', { store })} />)
+    await loaded()
+    expect(screen.queryAllByRole('button', { name: /^Move (up|down)/ })).toHaveLength(0)
+    cleanup()
+    render(<PlannerApp {...props('#/planner/settings', { store })} />)
+    await loaded()
+    const box = screen.getByLabelText('Show move up and down buttons') as HTMLInputElement
+    expect(box.checked).toBe(false)
+    await userEvent.click(box)
+    await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').settings.moveButtons).toBe(true))
+    cleanup()
+    render(<PlannerApp {...props('#/planner/list/shop?task=a', { store })} />)
+    await loaded()
+    expect(screen.getByRole('button', { name: 'Move up: Buy eggs' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Move down: Find bag' })).toBeTruthy()
+  })
   it('list-drag', async () => {
     const OLD = '2020-01-01T00:00:00.000Z'
     const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk', updatedAt: OLD }),
       sampleTask('b', 'shop', { title: 'Buy eggs', updatedAt: OLD }), sampleTask('c', 'shop', { title: 'Buy bread', updatedAt: OLD })])))
     render(<PlannerApp {...props('#/planner/list/shop', { store })} />)
     await loaded()
-    await userEvent.click(screen.getByRole('button', { name: 'Reorder' }))
     const rows = within(screen.getByRole('list', { name: 'Tasks to do' })).getAllByRole('listitem')
     fireEvent.dragStart(rows[0])
     fireEvent.dragOver(rows[2])
@@ -411,7 +430,6 @@ describe('PlannerApp', () => {
     const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk', updatedAt: OLD })])))
     const { container } = render(<PlannerApp {...props('#/planner/list/shop', { store })} />)
     await loaded()
-    await userEvent.click(screen.getByRole('button', { name: 'Reorder' }))
     const row = within(screen.getByRole('list', { name: 'Tasks to do' })).getAllByRole('listitem')[0]
     const types: Record<string, string> = {}
     const dataTransfer = { setData: (t: string, v: string) => { types[t] = v }, getData: (t: string) => types[t] ?? '', effectAllowed: '' }

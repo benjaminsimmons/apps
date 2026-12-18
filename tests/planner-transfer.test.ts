@@ -15,6 +15,13 @@ describe('planner transfer', () => {
     const odd = { ...d, settings: {} }
     expect(parseJson(JSON.stringify(odd)).settings.extras).toBe(false)
   })
+  it('parse-move-buttons', () => {
+    const d = sampleData()
+    expect(parseJson(exportJson({ ...d, settings: { ...d.settings, moveButtons: true } })).settings.moveButtons).toBe(true)
+    const raw = JSON.parse(exportJson(d)) as { settings: Record<string, unknown> }
+    raw.settings.moveButtons = 'yes'
+    expect('moveButtons' in parseJson(JSON.stringify(raw)).settings).toBe(false)
+  })
   it('parse-layouts', () => {
     const d = sampleData()
     expect(parseJson(exportJson(d)).settings).toEqual({ extras: false })

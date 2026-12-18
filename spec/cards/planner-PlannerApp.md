@@ -48,6 +48,10 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **drop-task**: the `Sidebar` gets `onDropTask`, calling `actions.save(taskId, { listId })`, so a task dragged onto a list in the menu moves there (#338 (Planner: drag a task onto another list to move it)).
 - **important-order**: the Important page passes only `onOrder`, calling `actions.orderImportant(ids)`, so starred tasks can be dragged into their own order (#343 (Planner: drag starred tasks into their own order in Important)).
 - **list-move**: only a `list` page passes `onMove` to its `TaskView`, calling `actions.move(id, direction)`, so a list's tasks can be put in order (#327 (Planner: reorder tasks by hand and keep the order)), and `onOrder`, calling `actions.order(list.id, ids)`, so they can be dragged into order too (#341 (Planner: drag tasks into order, keeping the arrows)).
+- **move-buttons-setting**: the move buttons are off until ticked in Settings ("Remove order arrows from steps as they are now sortable"). Make exactly three edits to today's file, and change nothing else for this rule:
+  in the `TaskView` call of the shared page helper, add `moveButtons={data.settings.moveButtons === true}` after `onOrder={onOrder}`;
+  in the `SettingsView` call, add `moveButtons={data.settings.moveButtons === true} onMoveButtons={(on) => { actions.moveButtons(on) }}` after the `onExtras` prop;
+  in the `StepsEditor` call, replace `onMove={(s, d) => { actions.moveStep(task.id, s, d) }}` with `onMove={data.settings.moveButtons === true ? (s, d) => { actions.moveStep(task.id, s, d) } : undefined}`.
 - **list-options**: a `list` page passes `<ListTools key={list.id} list={list} onRename={…} onDelete={…} />` as the `tools` of its `TaskView`, exactly as in the Shape, so `List options` shows under the list's name. Renaming calls `actions.renameList`; deleting calls `actions.deleteList` and, when that returns true, goes to My Day.
 - **claude-in-settings**: the `settings` page passes `claude={<ClaudeCopy store={store} data={data} />}` to `SettingsView`, exactly as in the Shape; `ClaudeCopy` hides itself when tasks are kept in this browser (#361 (Planner: merge Claude's own copy of the file, in a folder or in Drive)).
 - **layouts**: a list page's `ListTools` gets `layouts={layouts(data)}` and `onLayout` calling `actions.setListLayout(list.id, id)`; `SettingsView` gets `layouts={<LayoutsEditor … />}` wired to `actions.addLayout`, `actions.editLayout` and `actions.deleteLayout`; `DetailPanel` gets `layouts={layouts(data)}` and `layoutId={listLayout(data, task.listId)?.id ?? null}`, so a task opens with its list's layout. All exactly as in the Shape (Planner: named task screen layouts you can switch).
@@ -145,7 +149,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const taskView = (title: string, subtitle: string, tasks: Task[], showList: boolean, emptyText: string,
     onAdd: ((t: string, r: Repeat) => boolean) | null, tools?: JSX.Element, onMove?: (id: string, d: 'up' | 'down') => void, onOrder?: (ids: string[]) => void) => (
     <TaskView title={title} subtitle={subtitle} tasks={tasks} lists={lists} showList={showList} today={today}
-      selectedId={taskId} emptyText={emptyText} onAdd={onAdd} tools={tools} onMove={onMove} onOrder={onOrder} {...rowHandlers} />
+      selectedId={taskId} emptyText={emptyText} onAdd={onAdd} tools={tools} onMove={onMove} onOrder={onOrder} moveButtons={data.settings.moveButtons === true} {...rowHandlers} />
   )
 
   let content: JSX.Element
@@ -164,6 +168,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   else if (view === 'summary') content = <SummaryView data={data} today={today} />
   else if (view === 'settings') content = <SettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
       onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} extras={data.settings.extras} onExtras={(on) => { actions.extras(on) }}
+      moveButtons={data.settings.moveButtons === true} onMoveButtons={(on) => { actions.moveButtons(on) }}
       hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={<ClaudeCopy store={store} data={data} />}
       layouts={<LayoutsEditor layouts={layouts(data)} extras={data.settings.extras} onAdd={actions.addLayout}
         onEdit={actions.editLayout} onDelete={(id) => { actions.deleteLayout(id) }} />}>
@@ -212,7 +217,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
           }} expanded={expanded} onExpand={() => { setExpanded(!expanded) }}>
           {messages}
           <StepsEditor task={task} onAdd={(t) => actions.addStep(task.id, t)} onToggle={(s) => { actions.toggleStep(task.id, s) }}
-            onDelete={(s) => { actions.deleteStep(task.id, s) }} onMove={(s, d) => { actions.moveStep(task.id, s, d) }}
+            onDelete={(s) => { actions.deleteStep(task.id, s) }} onMove={data.settings.moveButtons === true ? (s, d) => { actions.moveStep(task.id, s, d) } : undefined}
             onOrder={(ids) => { actions.orderSteps(task.id, ids) }} onSuggest={props.geminiKey === '' ? null : (wholeList) => suggest(task, wholeList)} suggesting={suggesting} />
         </DetailPanel>
       </>)}
