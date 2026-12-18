@@ -341,3 +341,53 @@ test('the Trip planner passes the accessibility scan in light and dark, on a com
     await check(`${scheme} phone with the menu open`)
   }
 })
+
+test('Ask an AI (Gemini mocked): a changed file is applied and undone, and a built page opens boxed in, is saved and reopens', async ({ page }) => {
+  const replies: string[] = []
+  await page.route('https://generativelanguage.googleapis.com/**', async (route) => {
+    const text = replies.shift() ?? ''
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }) })
+  })
+  await openTrip(page, 'settings')
+  await page.getByLabel('Your Gemini key').fill('made-up-test-key')
+  await page.getByRole('button', { name: 'Save key' }).click()
+  await makeTrip(page, 'Lisbon long weekend', inDays(20), inDays(23))
+  const stored = async () => JSON.parse(await page.evaluate(() => window.localStorage.getItem('apps:trip.json') ?? '{}')) as { trips: { id: string; name: string; updatedAt: string; deleted?: boolean }[]; todos: { title: string; deleted?: boolean }[]; pages?: { name: string }[] }
+  const mine = await stored()
+  const trip = mine.trips[0]
+  const file = { ...mine, trips: [{ ...trip, name: 'Lisbon and Sintra' }], todos: [...mine.todos, { id: 'gemini-todo', tripId: trip.id, title: 'Buy a rail pass', done: false, updatedAt: trip.updatedAt }] }
+  replies.push('```json\n' + JSON.stringify(file) + '\n```')
+  await openTrip(page, 'transfer')
+  await page.getByRole('button', { name: 'Ask Gemini here' }).click()
+  await page.getByRole('button', { name: "Apply Gemini's changes" }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Applied' })).toHaveText("Applied Gemini's changes: 2 items changed.")
+  await expect.poll(async () => (await stored()).trips.map((t) => t.name)).toEqual(['Lisbon and Sintra'])
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'undone' })).toHaveText("Gemini's changes were undone.")
+  await expect.poll(async () => (await stored()).trips.map((t) => t.name)).toEqual(['Lisbon long weekend'])
+  await expect.poll(async () => (await stored()).todos.filter((t) => t.deleted !== true).map((t) => t.title)).toEqual([])
+
+  const html = '<!DOCTYPE html><html><body><h1>My trip countdown</h1><p id="net">waiting</p><script>'
+    + 'fetch("https://example.test/steal").then(function () { document.getElementById("net").textContent = "reached" }, function () { document.getElementById("net").textContent = "blocked" })'
+    + '</script></body></html>'
+  replies.push('```html\n' + html + '\n```')
+  await page.getByRole('radio', { name: 'Build a screen of my own' }).check()
+  await page.getByLabel('What do you want?').fill('A countdown to my trip')
+  await page.getByRole('button', { name: 'Ask Gemini here' }).click()
+  const [tab] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: "Open Gemini's page" }).click()])
+  const boxed = tab.frameLocator('iframe')
+  await expect(boxed.getByRole('heading', { name: 'My trip countdown' })).toBeVisible()
+  await expect(boxed.locator('#net')).toHaveText('blocked')
+  expect(await tab.locator('iframe').getAttribute('sandbox')).not.toContain('allow-same-origin')
+  await tab.close()
+  await page.getByRole('button', { name: 'Save this page' }).click()
+  await expect(page.getByLabel('Page name')).toHaveValue('A countdown to my trip')
+  await page.getByRole('button', { name: 'Save page' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Page saved' })).toHaveText('Page saved.')
+  await expect.poll(async () => (await stored()).pages?.map((p) => p.name)).toEqual(['A countdown to my trip'])
+  await page.reload()
+  await expect(page.getByText('Loading your trips…')).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 3, name: 'Saved pages' })).toBeVisible()
+  const [again] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: 'Open A countdown to my trip' }).click()])
+  await expect(again.frameLocator('iframe').getByRole('heading', { name: 'My trip countdown' })).toBeVisible()
+})
