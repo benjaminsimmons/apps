@@ -132,6 +132,8 @@ describe('AskAiPanel', () => {
     expect(screen.queryByRole('button', { name: "Download Gemini's file" })).toBeNull()
     expect(screen.queryByRole('button', { name: "Apply Gemini's changes" })).toBeNull()
     expect(open).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: "Open Gemini's answer" }))
+    expect(open).toHaveBeenCalledTimes(1)
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
   })
@@ -174,6 +176,7 @@ describe('AskAiPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini here' }))
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(NOT_A_PAGE))
     expect(screen.queryByRole('button', { name: "Open Gemini's page" })).toBeNull()
+    expect(screen.getByRole('button', { name: "Open Gemini's answer" })).toBeTruthy()
     vi.unstubAllGlobals()
   })
 
@@ -237,5 +240,16 @@ describe('AskAiPanel', () => {
   it('saved: no list without onSavePage', () => {
     render(<AskAiPanel {...props({ pages: [] })} />)
     expect(screen.queryByRole('heading', { name: 'Saved pages' })).toBeNull()
+  })
+  it('no-data-ticked', async () => {
+    const HINT = 'Gemini can only change what it can see. Tick at least one box under What it may see.'
+    render(<AskAiPanel {...props()} />)
+    expect(screen.queryByText(HINT)).toBeNull()
+    await userEvent.click(screen.getByRole('checkbox', { name: 'My plan' }))
+    expect(screen.queryByText(HINT)).toBeNull()
+    await userEvent.click(screen.getByRole('checkbox', { name: 'My logs' }))
+    expect(screen.getByText(HINT).className).toBe('hint')
+    await userEvent.click(screen.getByRole('radio', { name: 'Make a file to import' }))
+    expect(screen.queryByText(HINT)).toBeNull()
   })
 })

@@ -17,10 +17,10 @@ export type AiAnswer =
   | { kind: 'file'; text: string }
   | { kind: 'page'; html: string }
   | { kind: 'words'; text: string }
-  | { kind: 'unreadable'; message: string }
+  | { kind: 'unreadable'; message: string; text?: string }
 
-export const NOT_A_FILE = "Gemini's answer was not a file the app can read. Try asking again."
-export const NOT_A_PAGE = "Gemini's answer was not a web page the app can open. Try asking again."
+export const NOT_A_FILE = "Gemini's answer was not a file the app can read. Open it to see what Gemini said, or try asking again."
+export const NOT_A_PAGE = "Gemini's answer was not a web page the app can open. Open it to see what Gemini said, or try asking again."
 export const EMPTY_ANSWER = 'Gemini gave an empty answer. Try asking again.'
 /** The largest web page, in characters, the panel opens or saves. */
 export const PAGE_MAX = 200000
@@ -41,9 +41,9 @@ export function boxedPage(html: string): string
 ## Rules
 - **fences**: `stripFences` drops every line whose trimmed start is three backticks, joins the rest with `'\n'` and trims.
 - **can-parse**: `canParse(parse)` gives a function that is true when `parse(text)` returns and false when it throws.
-- **file**: for `import-file` and `change-data`, the text is `stripFences(reply)`: `{ kind: 'file', text }` when `isFile(text)`, otherwise `{ kind: 'unreadable', message: NOT_A_FILE }`.
+- **file**: for `import-file` and `change-data`, the text is `stripFences(reply)`: `{ kind: 'file', text }` when `isFile(text)`, otherwise `{ kind: 'unreadable', message: NOT_A_FILE, text }`, or `{ kind: 'unreadable', message: NOT_A_FILE }` with no `text` when the text is `''`, so what Gemini said can still be opened.
 - **page**: for `build-screen`, the html is `stripFences(reply)`. It is a whole page when, ignoring case, it starts with `<!doctype html` or `<html` and contains `</html>`,
-  and it is at most `PAGE_MAX` characters long: then `{ kind: 'page', html }`, otherwise `{ kind: 'unreadable', message: NOT_A_PAGE }`.
+  and it is at most `PAGE_MAX` characters long: then `{ kind: 'page', html }`, otherwise `{ kind: 'unreadable', message: NOT_A_PAGE, text: html }`, with no `text` when the html is `''`.
 - **words**: for `review-progress`, `{ kind: 'words', text: reply.trim() }`, or `{ kind: 'unreadable', message: EMPTY_ANSWER }` when that is `''`.
 - **file-name**: `answerFileName` is the first word of `appName` (split on spaces) in lower case, `-gemini-`, `today`, `.json`.
 - **policy**: `PAGE_POLICY` is exactly as in the Shape. It has `default-src 'none'`, so the page cannot reach the network.
@@ -60,10 +60,10 @@ export type AiAnswer =
   | { kind: 'file'; text: string }
   | { kind: 'page'; html: string }
   | { kind: 'words'; text: string }
-  | { kind: 'unreadable'; message: string }
+  | { kind: 'unreadable'; message: string; text?: string }
 
-export const NOT_A_FILE = "Gemini's answer was not a file the app can read. Try asking again."
-export const NOT_A_PAGE = "Gemini's answer was not a web page the app can open. Try asking again."
+export const NOT_A_FILE = "Gemini's answer was not a file the app can read. Open it to see what Gemini said, or try asking again."
+export const NOT_A_PAGE = "Gemini's answer was not a web page the app can open. Open it to see what Gemini said, or try asking again."
 export const EMPTY_ANSWER = 'Gemini gave an empty answer. Try asking again.'
 /** The largest web page, in characters, the panel opens or saves. */
 export const PAGE_MAX = 200000
@@ -96,9 +96,11 @@ export function readAnswer(task: AiTask, reply: string, isFile: (text: string) =
   if (task === 'build-screen') {
     const lower = text.toLowerCase()
     const whole = (lower.startsWith('<!doctype html') || lower.startsWith('<html')) && lower.includes('</html>')
-    return whole && text.length <= PAGE_MAX ? { kind: 'page', html: text } : { kind: 'unreadable', message: NOT_A_PAGE }
+    if (whole && text.length <= PAGE_MAX) return { kind: 'page', html: text }
+    return text === '' ? { kind: 'unreadable', message: NOT_A_PAGE } : { kind: 'unreadable', message: NOT_A_PAGE, text }
   }
-  return isFile(text) ? { kind: 'file', text } : { kind: 'unreadable', message: NOT_A_FILE }
+  if (isFile(text)) return { kind: 'file', text }
+  return text === '' ? { kind: 'unreadable', message: NOT_A_FILE } : { kind: 'unreadable', message: NOT_A_FILE, text }
 }
 
 /** `menu-gemini-2027-01-03.json` for `Menu planner`: the app name's first word in lower case. */
