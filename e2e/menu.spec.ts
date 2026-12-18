@@ -201,7 +201,7 @@ test('Ask an AI (Gemini mocked): a changed file is applied and undone, and a bui
   await openMenuApp(page, 'settings')
   await page.getByLabel('Your Gemini key').fill('made-up-test-key')
   await page.getByRole('button', { name: 'Save key' }).click()
-  const stored = async () => JSON.parse(await page.evaluate(() => window.localStorage.getItem('apps:menu.json') ?? '{}')) as { meals: { id: string; name: string; deleted?: boolean }[]; pages?: { name: string }[] }
+  const stored = async () => JSON.parse(await page.evaluate(() => window.localStorage.getItem('apps:menu.json') ?? '{}')) as { meals: { id: string; name: string; updatedAt: string; deleted?: boolean }[]; pages?: { name: string }[] }
   const mine = await stored()
   const file = { ...mine, meals: [...mine.meals.map((m) => ({ ...m, name: 'Spag bol' })), { id: 'gemini-soup', name: 'Leek soup', ingredients: [], updatedAt: mine.meals[0].updatedAt }] }
   replies.push('```json\n' + JSON.stringify(file) + '\n```')
