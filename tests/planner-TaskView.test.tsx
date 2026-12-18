@@ -60,27 +60,19 @@ describe('TaskView', () => {
     const done = screen.getByRole('list', { name: 'Completed tasks' })
     expect(Array.from(done.querySelectorAll('.title')).map((b) => b.textContent)).toEqual(['Newer', 'Old'])
   })
-  it('reorder', async () => {
+  it('move-buttons', async () => {
     const onMove = vi.fn()
     const three = [sampleTask('a', 'tasks', { title: 'One' }), sampleTask('b', 'tasks', { title: 'Two' }), sampleTask('c', 'tasks', { title: 'Three' }), tasks[1]]
     const { container, rerender } = render(<TaskView {...props({ tasks: three, onMove })} />)
+    expect(screen.queryByRole('button', { name: 'Reorder' })).toBeNull()
     expect(screen.queryAllByRole('button', { name: /^Move/ })).toHaveLength(0)
-    const toggle = screen.getByRole('button', { name: 'Reorder' })
-    expect(toggle.className).toBe('reorder-toggle')
-    await userEvent.click(toggle)
-    expect(screen.getByRole('button', { name: 'Done' }).getAttribute('aria-pressed')).toBe('true')
-    expect(screen.queryByLabelText('Add a task')).toBeNull()
-    expect(container.querySelector('details.completed')).toBeNull()
+    rerender(<TaskView {...props({ tasks: three, onMove, moveButtons: true })} />)
+    expect(screen.getByLabelText('Add a task')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Move up: One' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Move down: Three' })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Move up: Two' }))
     expect(onMove.mock.calls).toEqual([['b', 'up']])
     expect(container.querySelector('li.moved .title')?.textContent).toBe('Two')
-    await userEvent.click(screen.getByRole('button', { name: 'Done' }))
-    expect(screen.queryAllByRole('button', { name: /^Move/ })).toHaveLength(0)
-    expect(container.querySelector('li.moved')).toBeNull()
-    rerender(<TaskView {...props({ tasks: three })} />)
-    expect(screen.queryByRole('button', { name: 'Reorder' })).toBeNull()
   })
 
   it('totals', () => {
@@ -94,31 +86,22 @@ describe('TaskView', () => {
     rerender(<TaskView {...props({ tasks: sized })} />)
     expect(container.querySelector('p.totals')?.textContent).toBe('Open work: 1 H · 1 L · 350k tokens')
   })
-  it('drag', async () => {
+  it('drag', () => {
     const onOrder = vi.fn()
     const data = sampleData([sampleTask('a', 'tasks', { title: 'Alpha' }), sampleTask('b', 'tasks', { title: 'Beta' }), sampleTask('c', 'tasks', { title: 'Gamma' })])
     const { container } = render(<TaskView {...props({ tasks: data.tasks, onMove: vi.fn(), onOrder })} />)
-    expect(container.querySelector('li[draggable]')).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: 'Reorder' }))
     const rows = Array.from(container.querySelectorAll('ul.tasks > li')) as HTMLElement[]
     expect(rows.every((r) => r.getAttribute('draggable') === 'true')).toBe(true)
+    expect(screen.queryAllByRole('button', { name: /^Move/ })).toHaveLength(0)
     fireEvent.dragStart(rows[0])
     fireEvent.dragOver(rows[2])
     expect(rows[2].className).toContain('drop-target')
     fireEvent.drop(rows[2])
     expect(onOrder).toHaveBeenCalledWith(['b', 'c', 'a'])
   })
-  it('drag-needs-order', async () => {
+  it('drag-needs-order', () => {
     const data = sampleData([sampleTask('a', 'tasks'), sampleTask('b', 'tasks')])
     const { container } = render(<TaskView {...props({ tasks: data.tasks, onMove: vi.fn() })} />)
-    await userEvent.click(screen.getByRole('button', { name: 'Reorder' }))
     expect(container.querySelector('li[draggable]')).toBeNull()
-  })
-  it('drag-without-arrows', async () => {
-    const data = sampleData([sampleTask('a', 'tasks'), sampleTask('b', 'tasks')])
-    const { container } = render(<TaskView {...props({ tasks: data.tasks, onOrder: vi.fn() })} />)
-    await userEvent.click(screen.getByRole('button', { name: 'Reorder' }))
-    expect(container.querySelectorAll('li[draggable="true"]').length).toBe(2)
-    expect(screen.queryAllByRole('button', { name: /^Move/ })).toHaveLength(0)
   })
 })
