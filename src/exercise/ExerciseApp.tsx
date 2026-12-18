@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { JSX } from 'react'
 import type { FetchLike } from '../shared/driveStore.ts'
 import { routeHash, type Route } from '../shared/router.ts'
@@ -15,9 +15,9 @@ import { itemText, liveExercises, livePlans, liveTypes, logRows, measuresOf, pla
 import { DRAFT_NOTHING, draftPrompt, parseDraftReply, type PlanDraft } from './draft.ts'
 import { HOWTO_NOTHING, howToPrompt, parseHowTo } from './howTo.ts'
 import { SUGGEST_NOTHING, parseSuggestReply, suggestPrompt, type SuggestedExercise } from './suggest.ts'
-import { exportJson } from './transfer.ts'
+import { exportJson, parseJson } from './transfer.ts'
 import { useExercise } from './useExercise.ts'
-import { exerciseActions } from './actions.ts'
+import { exerciseActions, type ExerciseAnswerUndo } from './actions.ts'
 import { ExerciseTopBar } from './ExerciseTopBar.tsx'
 import { ExerciseNav } from './ExerciseNav.tsx'
 import { TodayView } from './TodayView.tsx'
@@ -37,6 +37,7 @@ import { ExerciseGuideView } from './ExerciseGuideView.tsx'
 import { ExerciseHowItWorksView } from './ExerciseHowItWorksView.tsx'
 import { exerciseContext } from './aiContext.ts'
 import { AskAiPanel } from '../shared/AskAiPanel.tsx'
+import { canParse } from '../shared/aiAnswer.ts'
 
 export interface ExerciseAppProps {
   store: TextStore
@@ -58,6 +59,7 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
   const api = useExercise(store, props.clock)
   const { data, today } = api
   const actions = useMemo(() => exerciseActions(api.run, newId), [api.run])
+  const [answerUndo, setAnswerUndo] = useState<ExerciseAnswerUndo | null>(null)
   const drawer = useDrawer(route, 'exercise-nav')
   const known = ['plans', 'library', 'progress', 'templates', 'types', 'transfer', 'settings', 'guide', 'how-it-works']
   const page = known.includes(route.view) ? route.view : 'today'
@@ -232,7 +234,7 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
     content = <ExerciseTransferView onExport={() => {
       const todayStr = today
       downloadText(document, 'exercise-backup-' + todayStr + '.json', exportJson(data), 'application/json')
-    }} onRestore={actions.restore} message={api.message} aiPanel={<AskAiPanel appName="Exercise planner" schemaUrl={new URL('schemas/exercise.schema.json', document.baseURI).href} task="change-data" context={exerciseContext(data, today)} askGemini={props.geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, props.geminiKey, prompt)} />} />
+    }} onRestore={actions.restore} message={api.message} aiPanel={<AskAiPanel appName="Exercise planner" schemaUrl={new URL('schemas/exercise.schema.json', document.baseURI).href} task="change-data" context={exerciseContext(data, today)} askGemini={props.geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, props.geminiKey, prompt)} isFile={canParse(parseJson)} today={today} onApply={props.geminiKey === '' ? undefined : (text: string) => { const r = actions.applyAnswer(text); if (r === null) return null; setAnswerUndo(r.undo); return r.count }} onUndo={props.geminiKey === '' ? undefined : () => { if (answerUndo === null || !actions.undoAnswer(answerUndo)) return false; setAnswerUndo(null); return true }} pages={data.pages} onSavePage={actions.savePage} onRenamePage={actions.renamePage} onDeletePage={actions.deletePage} />} />
   } else if (page === 'settings') {
     content = <ExerciseSettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser} onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} />
   } else if (page === 'guide') {

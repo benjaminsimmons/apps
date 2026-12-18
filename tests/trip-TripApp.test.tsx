@@ -18,6 +18,8 @@ function memStore(data: TripData | null): TextStore & { files: Map<string, strin
   return { kind: 'browser', label: 'This browser', files, read: async (n: string) => files.get(n) ?? null, write: async (n: string, t: string) => void files.set(n, t) }
 }
 const noFetch: FetchLike = async () => { throw new Error('no network in tests') }
+const gemini = (text: string): FetchLike => async () => ({ ok: true, status: 200, text: async () => '', json: async () => ({ candidates: [{ content: { parts: [{ text }] } }] }) })
+const saved = (s: { files: Map<string, string> }): TripData => parseJson(s.files.get(DATA_FILE) ?? '')
 const props = (hash: string, extra: Partial<TripAppProps> = {}): TripAppProps => ({
   store: memStore(sampleData()), route: parseHash(hash), canUseFolder: false, onUseBrowser: vi.fn(), onUseFolder: vi.fn(),
   onUseDrive: null, geminiKey: '', onGeminiKey: vi.fn(), go: vi.fn(), fetchFn: noFetch, clock: () => new Date(2027, 0, 10, 9, 0), ...extra,
@@ -208,12 +210,12 @@ describe('TripApp', () => {
     expect(await blobs[0].text()).toBe(exportJson(emptyTrips()))
     await userEvent.upload(screen.getByLabelText('Choose a backup file'), new File([exportJson(sampleData())], 'b.json', { type: 'application/json' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Restore backup' }))
-    expect(screen.getByRole('status').textContent).toBe('Backup restored: 2 trips.')
+    expect(screen.getAllByRole('status').map((e) => e.textContent)).toContain('Backup restored: 2 trips.')
     await waitFor(() => expect(parseJson(s.files.get(DATA_FILE) ?? '').trips).toHaveLength(2))
     await userEvent.click(screen.getByLabelText('Paste to import'))
     await userEvent.paste(JSON.stringify({ trip: { name: 'Porto', start: '2027-05-01', end: '2027-05-03' }, bookings: [{ title: 'Train', date: '2027-05-01' }] }))
     await userEvent.click(screen.getByRole('button', { name: 'Import trip' }))
-    expect(screen.getByRole('status').textContent).toBe('Trip imported with 1 booking.')
+    expect(screen.getAllByRole('status').map((e) => e.textContent)).toContain('Trip imported with 1 booking.')
     expect(go).not.toHaveBeenCalled()
     await userEvent.click(screen.getByLabelText('Paste to import'))
     await userEvent.paste('not a trip')
@@ -263,5 +265,27 @@ describe('TripApp', () => {
     render(<TripApp {...props('#/trip/settings')} />)
     await loaded()
     expect(document.querySelector('[aria-current="page"] .name')?.textContent).toBe('Settings')
+  })
+  it('ai-panel', async () => {
+    render(<TripApp {...props('#/trip/transfer', { store: memStore(emptyTrips()) })} />)
+    await loaded()
+    expect(screen.getByRole('heading', { level: 2, name: 'Ask an AI' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1 }).nextElementSibling?.querySelector('#ask-ai-title')).toBeTruthy()
+    expect(screen.getByText((_, el) => el?.tagName === 'PRE' && (el.textContent ?? '').includes('schemas/trip.schema.json'))).toBeTruthy()
+    expect(screen.getByRole('checkbox', { name: 'My trips' })).toBeTruthy()
+  })
+  it('ai-answers', async () => {
+    const s = memStore(sampleData())
+    const file = sampleData()
+    file.todos.push({ id: 'gemini-todo', tripId: 'lis', title: 'Buy a rail pass', done: false, updatedAt: '2027-01-01T00:00:00.000Z' })
+    render(<TripApp {...props('#/trip/transfer', { store: s, geminiKey: 'k', fetchFn: gemini('```json\n' + exportJson(file) + '\n```') })} />)
+    await loaded()
+    expect(screen.getByRole('heading', { level: 3, name: 'Saved pages' })).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini here' }))
+    await userEvent.click(await screen.findByRole('button', { name: "Apply Gemini's changes" }))
+    await waitFor(() => expect(saved(s).todos.filter((t) => t.deleted !== true).map((t) => t.title)).toContain('Buy a rail pass'))
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(screen.getAllByRole('status').map((e) => e.textContent)).toContain("Gemini's changes were undone.")
+    await waitFor(() => expect(saved(s).todos.filter((t) => t.deleted !== true).map((t) => t.title)).not.toContain('Buy a rail pass'))
   })
 })

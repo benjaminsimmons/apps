@@ -26,14 +26,17 @@ describe('aiAnswer', () => {
   it('file', () => {
     expect(readAnswer('change-data', '```json\n{"version": 1}\n```', isObject)).toEqual({ kind: 'file', text: '{"version": 1}' })
     expect(readAnswer('import-file', '{"version": 1}', isObject)).toEqual({ kind: 'file', text: '{"version": 1}' })
-    expect(readAnswer('change-data', 'Here are your changes: ...', isObject)).toEqual({ kind: 'unreadable', message: NOT_A_FILE })
-    expect(NOT_A_FILE).toBe("Gemini's answer was not a file the app can read. Try asking again.")
+    expect(readAnswer('change-data', 'Here are your changes: ...', isObject)).toEqual({ kind: 'unreadable', message: NOT_A_FILE, text: 'Here are your changes: ...' })
+    expect(readAnswer('change-data', '```\n```', isObject)).toEqual({ kind: 'unreadable', message: NOT_A_FILE })
+    expect(NOT_A_FILE).toBe("Gemini's answer was not a file the app can read. Open it to see what Gemini said, or try asking again.")
   })
   it('page', () => {
     expect(readAnswer('build-screen', '```html\n' + PAGE + '\n```', isObject)).toEqual({ kind: 'page', html: PAGE })
     expect(readAnswer('build-screen', '<HTML><body></body></HTML>', isObject)).toEqual({ kind: 'page', html: '<HTML><body></body></HTML>' })
-    expect(readAnswer('build-screen', '<p>only a piece</p>', isObject)).toEqual({ kind: 'unreadable', message: NOT_A_PAGE })
-    expect(readAnswer('build-screen', '<!doctype html><body>no end', isObject)).toEqual({ kind: 'unreadable', message: NOT_A_PAGE })
+    expect(readAnswer('build-screen', '<p>only a piece</p>', isObject)).toEqual({ kind: 'unreadable', message: NOT_A_PAGE, text: '<p>only a piece</p>' })
+    expect(readAnswer('build-screen', '<!doctype html><body>no end', isObject)).toEqual({ kind: 'unreadable', message: NOT_A_PAGE, text: '<!doctype html><body>no end' })
+    expect(readAnswer('build-screen', '', isObject)).toEqual({ kind: 'unreadable', message: NOT_A_PAGE })
+    expect(NOT_A_PAGE).toBe("Gemini's answer was not a web page the app can open. Open it to see what Gemini said, or try asking again.")
     const big = '<html>' + 'x'.repeat(PAGE_MAX) + '</html>'
     expect(readAnswer('build-screen', big, isObject).kind).toBe('unreadable')
     const fits = '<html>' + 'x'.repeat(PAGE_MAX - 13) + '</html>'

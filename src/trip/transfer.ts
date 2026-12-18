@@ -1,6 +1,8 @@
 import type { TripData } from './types.ts'
 import { BOOKING_TYPES, TripError } from './types.ts'
 import { mergeRecords } from '../shared/records.ts'
+import type { SavedPage } from '../shared/savedPages.ts'
+import { isSavedPage } from '../shared/savedPages.ts'
 
 export const BAD_BACKUP = 'This file is not a Trip planner backup.'
 
@@ -20,26 +22,25 @@ export function parseJson(text: string): TripData {
     throw new TripError(BAD_BACKUP)
   }
 
-  const { version, trips, bookings, todos } = obj as Record<string, unknown>
-
-  if (version !== 1) {
+  const o = obj as Record<string, unknown>
+  if (o.version !== 1) {
     throw new TripError(BAD_BACKUP)
   }
 
-  if (!Array.isArray(trips)) {
+  if (!Array.isArray(o.trips)) {
     throw new TripError(BAD_BACKUP)
   }
 
-  if (!Array.isArray(bookings)) {
+  if (!Array.isArray(o.bookings)) {
     throw new TripError(BAD_BACKUP)
   }
 
-  if (!Array.isArray(todos)) {
+  if (!Array.isArray(o.todos)) {
     throw new TripError(BAD_BACKUP)
   }
 
   // Validate trips
-  for (const trip of trips) {
+  for (const trip of o.trips) {
     if (typeof trip !== 'object' || trip === null) {
       throw new TripError(BAD_BACKUP)
     }
@@ -65,7 +66,7 @@ export function parseJson(text: string): TripData {
   }
 
   // Validate bookings
-  for (const booking of bookings) {
+  for (const booking of o.bookings) {
     if (typeof booking !== 'object' || booking === null) {
       throw new TripError(BAD_BACKUP)
     }
@@ -109,7 +110,7 @@ export function parseJson(text: string): TripData {
   }
 
   // Validate todos
-  for (const todo of todos) {
+  for (const todo of o.todos) {
     if (typeof todo !== 'object' || todo === null) {
       throw new TripError(BAD_BACKUP)
     }
@@ -134,19 +135,39 @@ export function parseJson(text: string): TripData {
     }
   }
 
-  return {
+  const data: TripData = {
     version: 1,
-    trips: trips as TripData['trips'],
-    bookings: bookings as TripData['bookings'],
-    todos: todos as TripData['todos'],
+    trips: o.trips as TripData['trips'],
+    bookings: o.bookings as TripData['bookings'],
+    todos: o.todos as TripData['todos'],
   }
+
+  if (o.pages !== undefined) {
+    if (!Array.isArray(o.pages)) {
+      throw new TripError(BAD_BACKUP)
+    }
+    for (const page of o.pages) {
+      if (!isSavedPage(page)) {
+        throw new TripError(BAD_BACKUP)
+      }
+    }
+    data.pages = o.pages as SavedPage[]
+  }
+
+  return data
 }
 
 export function mergeData(mine: TripData, theirs: TripData): TripData {
-  return {
+  const result: TripData = {
     version: 1,
     trips: mergeRecords(mine.trips, theirs.trips),
     bookings: mergeRecords(mine.bookings, theirs.bookings),
     todos: mergeRecords(mine.todos, theirs.todos),
   }
+
+  if (mine.pages !== undefined || theirs.pages !== undefined) {
+    result.pages = mergeRecords(mine.pages ?? [], theirs.pages ?? [])
+  }
+
+  return result
 }

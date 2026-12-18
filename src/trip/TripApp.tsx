@@ -1,8 +1,8 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { JSX } from 'react'
 import { liveTrips } from './views.ts'
 import { useTrips } from './useTrips.ts'
-import { tripActions } from './actions.ts'
+import { tripActions, type TripAnswerUndo } from './actions.ts'
 import { newId } from '../shared/ids.ts'
 import { routeHash } from '../shared/router.ts'
 import { useDrawer } from '../shared/drawer.ts'
@@ -20,7 +20,10 @@ import { TodoList } from './TodoList.tsx'
 import { TripTools } from './TripTools.tsx'
 import { askGemini } from '../shared/gemini.ts'
 import { bookingPrompt, parseBookingReply, NOTHING_FOUND } from './emailRead.ts'
-import { exportJson } from './transfer.ts'
+import { exportJson, parseJson } from './transfer.ts'
+import { AskAiPanel } from '../shared/AskAiPanel.tsx'
+import { canParse } from '../shared/aiAnswer.ts'
+import { tripContext } from './aiContext.ts'
 import { live } from '../shared/records.ts'
 import { downloadText } from '../shared/download.ts'
 import { tripTodos } from './views.ts'
@@ -48,6 +51,7 @@ export function TripApp(props: TripAppProps): JSX.Element {
   const api = useTrips(store, props.clock)
   const { data, today } = api
   const actions = useMemo(() => tripActions(api.run, newId), [api.run])
+  const [answerUndo, setAnswerUndo] = useState<TripAnswerUndo | null>(null)
   const drawer = useDrawer(route, 'trip-menu')
   const trips = liveTrips(data)
   const known = ['trip', 'new', 'transfer', 'settings', 'guide', 'how-it-works']
@@ -143,6 +147,7 @@ export function TripApp(props: TripAppProps): JSX.Element {
         onRestore={(text) => actions.restore(text)}
         onImport={(text) => actions.importTrip(text)}
         message={api.message}
+        aiPanel={<AskAiPanel appName="Trip planner" schemaUrl={new URL('schemas/trip.schema.json', document.baseURI).href} task="change-data" context={tripContext(data)} askGemini={props.geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, props.geminiKey, prompt)} isFile={canParse(parseJson)} today={today} onApply={(text: string) => { const r = actions.applyAnswer(text); if (r === null) return null; setAnswerUndo(r.undo); return r.count }} onUndo={() => { if (answerUndo === null || !actions.undoAnswer(answerUndo)) return false; setAnswerUndo(null); return true }} pages={data.pages} onSavePage={actions.savePage} onRenamePage={actions.renamePage} onDeletePage={actions.deletePage} />}
       />
     )
   } else if (page === 'settings') {

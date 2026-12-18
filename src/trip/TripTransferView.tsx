@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type JSX } from 'react'
+import { useState, type ChangeEvent, type JSX, type ReactNode } from 'react'
 import { claudeUrl } from '../shared/askClaude.ts'
 import { IMPORT_EXAMPLE } from './importFile.ts'
 
@@ -20,6 +20,8 @@ export interface TripTransferViewProps {
   onImport: (text: string) => { tripId: string; count: number } | null
   /** Why the last restore or import failed (the page's message), or '' when nothing failed. */
   message: string
+  /** The "Ask an AI" panel, shown first on the page when given. */
+  aiPanel?: ReactNode
 }
 
 type Spot = 'restore' | 'import' | 'copy'
@@ -99,6 +101,7 @@ export function TripTransferView(props: TripTransferViewProps): JSX.Element {
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">Import and export</h1>
+      {props.aiPanel}
       
       <h2>Back up</h2>
       <p>Download a copy of every trip, with its bookings and to-dos. Keep it somewhere safe, such as your email or a cloud folder.</p>

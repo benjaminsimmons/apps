@@ -89,7 +89,7 @@ export function AskAiPanel(props: AskAiPanelProps): JSX.Element {
     callGemini(prompt, (reply) => {
       const read = readAnswer(sent, reply, props.isFile ?? isJsonObject)
       if (read.kind === 'unreadable') {
-        setAnswer(null)
+        setAnswer(read.text === undefined ? null : { kind: 'words', text: read.text })
         setResult({ text: read.message, failed: true })
         return
       }
@@ -168,6 +168,9 @@ export function AskAiPanel(props: AskAiPanelProps): JSX.Element {
             </label>
           ))}
         </fieldset>
+      )}
+      {task === 'change-data' && props.context.length > 0 && props.context.every((part) => !context[part.label]) && (
+        <p className="hint">Gemini can only change what it can see. Tick at least one box under What it may see.</p>
       )}
 
       <details>

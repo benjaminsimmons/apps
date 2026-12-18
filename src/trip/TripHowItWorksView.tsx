@@ -25,7 +25,8 @@ const HOW = [
   {
     heading: 'The AI helper',
     paragraphs: [
-      'It is optional and uses your own Gemini key from Google. Only the email you paste is sent to Google, and only when you press "Read the email". Nothing is saved until you press "Save booking". The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.'
+      'It is optional and uses your own Gemini key from Google. Only the email you paste is sent to Google, and only when you press "Read the email". Nothing is saved until you press "Save booking". The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.',
+      '"Ask an AI" sends Gemini only the parts you tick under "What it may see", and only when you press a Gemini button. A screen Gemini builds opens in its own tab inside a sealed box: it cannot reach the internet or read your data, though it can open a file you choose. Saved pages are kept in your data file with everything else. "Undo" puts back what "Apply Gemini\'s changes" changed and removes what it added.'
     ]
   },
   {
