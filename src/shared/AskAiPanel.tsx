@@ -4,6 +4,7 @@ import { AI_TASKS, AI_TASK_LABELS, buildPrompt, type AiTask } from './aiPrompt.t
 import { claudeUrl } from './askClaude.ts'
 import { answerFileName, boxedPage, canParse, readAnswer, type AiAnswer } from './aiAnswer.ts'
 import { livePages, pageName, type SavedPage } from './savedPages.ts'
+import { answerChanges, pickAnswer } from './answerPick.ts'
 import { downloadText } from './download.ts'
 import { todayString } from './dates.ts'
 
@@ -28,6 +29,8 @@ export interface AskAiPanelProps {
   today?: string
   /** Applies a file Gemini wrote; gives how many items changed, or null when it could not. Without it, there is no Apply button. */
   onApply?: (text: string) => number | null
+  /** The app's data now, to list what Gemini's file changes so the person picks which to apply. Without it, Apply applies the whole file. */
+  current?: unknown
   /** Puts back what the last applied file changed; true when it worked. */
   onUndo?: () => boolean
   /** The kept web pages, deleted ones included. */
@@ -83,6 +86,7 @@ export function AskAiPanel(props: AskAiPanelProps): JSX.Element {
     void loadSchema(props.schemaUrl).then((text) => { if (live) setSchemaText(text) })
     return () => { live = false }
   }, [props.schemaUrl])
+  const [picked, setPicked] = useState<string[]>([])
 
   const input = {
     appName: props.appName,
@@ -114,6 +118,7 @@ export function AskAiPanel(props: AskAiPanelProps): JSX.Element {
         return
       }
       setAnswer(read)
+      if (read.kind === 'file') setPicked(answerChanges(props.current, read.text).map((change) => change.key))
       setApplied('no')
       setNaming(null)
       setResult({ text: 'Gemini answered.', failed: false })
@@ -228,13 +233,30 @@ export function AskAiPanel(props: AskAiPanelProps): JSX.Element {
         ? <p role="alert" className="message">{result.text}</p>
         : <p role="status">{result?.text ?? ''}</p>}
 
+      {answer?.kind === 'file' && props.onApply !== undefined && props.current !== undefined && applied === 'no' && (
+        <fieldset className="ai-changes">
+          <legend>Gemini's changes</legend>
+          {answerChanges(props.current, answer.text).length === 0 && <p className="hint">Gemini's file changes nothing.</p>}
+          {answerChanges(props.current, answer.text).map((change) => (
+            <label key={change.key}>
+              <input
+                type="checkbox"
+                checked={picked.includes(change.key)}
+                onChange={(event) => setPicked(event.target.checked ? [...picked, change.key] : picked.filter((key) => key !== change.key))}
+              />
+              {' ' + change.label + (change.isNew ? ' (new)' : ' (changed)')}
+            </label>
+          ))}
+        </fieldset>
+      )}
+
       {answer?.kind === 'file' && (
         <div className="choices">
           <button type="button" onClick={() => downloadText(document, answerFileName(props.appName, props.today ?? todayString()), answer.text, 'application/json')}>
             Download Gemini's file
           </button>
           {props.onApply !== undefined && applied === 'no' && (
-            <button type="button" onClick={() => apply(answer.text)}>Apply Gemini's changes</button>
+            <button type="button" disabled={props.current !== undefined && picked.length === 0} onClick={() => apply(props.current === undefined ? answer.text : pickAnswer(answer.text, picked))}>Apply Gemini's changes</button>
           )}
           {props.onUndo !== undefined && applied === 'yes' && (
             <button type="button" className="secondary" onClick={undo}>Undo</button>
