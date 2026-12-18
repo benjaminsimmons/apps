@@ -3,6 +3,30 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1039,
+      "time": "2026-12-18T16:13:31+10:00",
+      "versions": {
+        "platform": "1.8.1",
+        "exercise": "1.4.1",
+        "trip": "1.2.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Ask an AI: when Gemini's answer is not a file or page the app can read, \"Open Gemini's answer\" still shows what it said. \"Change my data\" says when no box under \"What it may see\" is ticked, since Gemini can only change what it can see."
+        },
+        {
+          "app": "exercise",
+          "text": "Ask an AI now has \"Apply Gemini's changes\" with Undo and \"Saved pages\", as build 1019 said; that build had left them out."
+        },
+        {
+          "app": "trip",
+          "text": "Ask an AI on Import and export: tell Gemini about your trips, bookings and to-dos, then download its file or apply its changes with one Undo. A screen it builds opens boxed in, with no internet, and \"Save this page\" keeps it under \"Saved pages\"; saved pages travel in the backup."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1019,
       "time": "2026-12-18T13:34:09+10:00",
       "versions": {
