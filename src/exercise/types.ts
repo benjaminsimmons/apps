@@ -1,5 +1,6 @@
 import type { Rec } from '../shared/records.ts'
 import type { DateString } from '../shared/dates.ts'
+import type { SavedPage } from '../shared/savedPages.ts'
 
 /** A calendar day written YYYY-MM-DD, declared once in `src/shared/dates.ts` and passed on here. */
 export type { DateString }
@@ -90,6 +91,8 @@ export interface ExerciseData {
   exercises: Exercise[]
   plans: Plan[]
   logs: LogEntry[]
+  /** Web pages Gemini built that were kept, from `../shared/savedPages.ts`. Missing in files saved before pages could be kept. */
+  pages?: SavedPage[]
 }
 
 /** A ready-made plan a user can copy: the types and exercises it needs, and the plan itself. */
