@@ -63,6 +63,12 @@ describe('the published import and export schemas', () => {
     expect(checkSchema(schema('exercise'), JSON.parse(exportExercise(data)))).toEqual([])
     expect(checkSchema(schema('exercise'), { ...JSON.parse(exportExercise(data)), logs: [{ ...data.logs[0], effort: 11 }] })).toEqual(['logs[0].effort: above 10'])
   })
+  it('saved-pages-fit: kept Gemini pages fit the Menu planner and Exercise planner schemas', () => {
+    const page = { id: 'pg1', updatedAt: STAMP, name: 'My chart', html: '<html></html>', savedOn: '2027-01-03' }
+    expect(checkSchema(schema('menu'), { ...JSON.parse(exportMenu(menu)), pages: [page, { ...page, id: 'pg2', deleted: true }] })).toEqual([])
+    expect(checkSchema(schema('exercise'), { ...JSON.parse(exportExercise(sampleData())), pages: [page] })).toEqual([])
+    expect(checkSchema(schema('menu'), { ...JSON.parse(exportMenu(menu)), pages: [{ ...page, html: 3 }] })).not.toEqual([])
+  })
   it('planner-own-fields-fit: lists, tasks, areas and plans accept fields Claude or another app adds; the top level does not', () => {
     const base = JSON.parse(exportPlanner(emptyData(NOW)))
     const task = {

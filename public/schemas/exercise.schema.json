@@ -31,6 +31,13 @@
       "items": {
         "$ref": "#/$defs/LogEntry"
       }
+    },
+    "pages": {
+      "description": "Web pages Gemini built that were kept from the Ask an AI panel. Left out in files saved before pages could be kept.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SavedPage"
+      }
     }
   },
   "required": [
@@ -312,6 +319,41 @@
         "date",
         "exerciseId",
         "sets"
+      ],
+      "additionalProperties": false
+    },
+    "SavedPage": {
+      "type": "object",
+      "description": "A kept web page. Opened boxed in, with no network.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO 8601 time of the last change."
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "html": {
+          "type": "string",
+          "description": "The whole web page, at most 200000 characters.",
+          "maxLength": 200000
+        },
+        "savedOn": {
+          "$ref": "#/$defs/DateString"
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "name",
+        "html",
+        "savedOn"
       ],
       "additionalProperties": false
     }

@@ -26,11 +26,12 @@ const garlic = { name: 'Garlic', amount: '1 bulb', shop: 'ALDI', aisle: 'veg' as
 describe('menu actions', () => {
   it('imports', () => {
     const source = readFileSync(fileURLToPath(new URL('../src/menu/actions.ts', import.meta.url)), 'utf8')
-    for (const name of ['addMeal', 'renameMeal', 'setRecipe', 'deleteMeal', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'startWeek', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek', 'addSuggestedMeal', 'setPrefs', 'addExtra', 'updateExtra', 'deleteExtra', 'addExtraToWeek', 'removeExtraFromWeek', 'toggleHave', 'applyBulk', 'undoBulk']) {
+    for (const name of ['addMeal', 'renameMeal', 'setRecipe', 'deleteMeal', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'startWeek', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek', 'addSuggestedMeal', 'setPrefs', 'addExtra', 'updateExtra', 'deleteExtra', 'addExtraToWeek', 'removeExtraFromWeek', 'toggleHave', 'applyBulk', 'undoBulk', 'renamePage', 'deletePage']) {
       expect(source, name).toContain(name + ' as ' + name + 'Data')
     }
     const froms = [...source.matchAll(/ from '([^']+)'/g)].map((m) => m[1])
-    expect([...new Set(froms)].sort()).toEqual(['./bulk.ts', './extras.ts', './meals.ts', './prefs.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './week.ts'])
+    expect([...new Set(froms)].sort()).toEqual(['../shared/answerUndo.ts', '../shared/records.ts', '../shared/savedPages.ts', './bulk.ts', './extras.ts', './meals.ts', './prefs.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './week.ts'])
+    expect(source).toContain('addPage as addPageData')
     const h = harness()
     expect(h.a.togglePick('pizza')).toBe(true)
     expect(h.data().weeks[0].mealIds).toContain('pizza')
@@ -147,5 +148,55 @@ describe('menu actions', () => {
     expect(h.data().meals.find((m) => m.id === 'id1')?.deleted).toBe(true)
     expect(h.a.applyBulk([{ kind: 'renameMeal', meal: 'spag', name: 'Chicken salad' }])).toBeNull()
     expect(h.message()).toBe('There is already a meal with that name.')
+  })
+  it('apply-answer', () => {
+    const start = sampleData()
+    const h = harness(start)
+    const file = sampleData()
+    file.meals = file.meals.map((m: Meal) => (m.id === 'spag' ? { ...m, name: 'Spag bol' } : m))
+    file.meals.push(sampleMeal('soup', 'Leek soup', []))
+    file.extras = [{ id: 'e1', updatedAt: '2026-01-01T00:00:00.000Z', name: 'Milk', shop: '', aisle: 'dairy' }]
+    file.prefs = [{ id: 'household', updatedAt: '2026-01-01T00:00:00.000Z', avoid: ['onion'], allergies: [], level: 'simple' }]
+    const applied = h.a.applyAnswer(exportJson(file))
+    expect(applied?.count).toBe(4)
+    expect(applied?.undo.before).toBe(start)
+    expect(applied?.undo.after).toBe(h.data())
+    expect(meal(h.data(), 'spag')?.name).toBe('Spag bol')
+    expect(meal(h.data(), 'soup')?.name).toBe('Leek soup')
+    expect(h.data().extras?.map((e: { name: string }) => e.name)).toEqual(['Milk'])
+    expect(h.data().prefs?.[0].avoid).toEqual(['onion'])
+    if (applied === null) throw new Error('not applied')
+    expect(h.a.undoAnswer(applied.undo)).toBe(true)
+    expect(meal(h.data(), 'spag')?.name).toBe('Spaghetti bolognese')
+    expect(meal(h.data(), 'soup')?.deleted).toBe(true)
+    expect(h.data().extras?.[0].deleted).toBe(true)
+    expect(h.data().prefs?.[0].deleted).toBe(true)
+    expect(h.data().meals.filter((m: Meal) => m.deleted !== true)).toHaveLength(start.meals.filter((m: Meal) => m.deleted !== true).length)
+    expect(h.a.applyAnswer('{"meals": "lots"}')).toBeNull()
+    expect(h.message()).toBe('This file is not a Menu planner backup.')
+  })
+  it('apply-answer: pages are never touched', () => {
+    const page = { id: 'pg1', updatedAt: NOW.toISOString(), name: 'Mine', html: '<html></html>', savedOn: '2027-01-03' }
+    const h = harness({ ...sampleData(), pages: [page] })
+    const applied = h.a.applyAnswer(exportJson(sampleData()))
+    expect(applied?.count).toBe(0)
+    expect(h.data().pages).toEqual([page])
+    if (applied !== null) h.a.undoAnswer(applied.undo)
+    expect(h.data().pages).toEqual([page])
+  })
+  it('pages', () => {
+    const h = harness()
+    const html = '<!DOCTYPE html><html><body>Hi</body></html>'
+    expect(h.a.savePage('  My chart ', html)).toBe(true)
+    expect(h.data().pages).toEqual([{ id: 'id1', updatedAt: NOW.toISOString(), name: 'My chart', html, savedOn: '2027-01-03' }])
+    expect(h.a.renamePage('id1', 'Week chart')).toBe(true)
+    expect(h.data().pages?.[0].name).toBe('Week chart')
+    expect(h.a.renamePage('id1', '  ')).toBe(false)
+    expect(h.message()).toBe('Give the page a name.')
+    expect(h.a.savePage('', html)).toBe(false)
+    expect(h.a.deletePage('id1')).toBe(true)
+    expect(h.data().pages?.[0].deleted).toBe(true)
+    expect(h.a.deletePage('id1')).toBe(false)
+    expect(h.message()).toBe('That page no longer exists.')
   })
 })
