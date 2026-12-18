@@ -276,4 +276,32 @@ describe('AskAiPanel', () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, text: async () => '{ "a": [1, 2] }' })))
     expect(await loadSchema(URL)).toBe('{"a":[1,2]}')
   })
+  it('pick-changes: each change gets a tick box, and only the ticked ones are applied', async () => {
+    const current = { version: 1, trips: [{ id: 't1', name: 'Hobart' }], todos: [] }
+    const file = { version: 1, trips: [{ id: 't1', name: 'Hobart' }, { id: 't2', name: 'Perth' }], todos: [{ id: 'd1', title: 'Pack' }] }
+    const askGemini = vi.fn(async (sent: string) => (sent === '' ? '' : JSON.stringify(file)))
+    const onApply = vi.fn((text: string): number | null => (text === '' ? null : 1))
+    render(<AskAiPanel {...props({ askGemini, onApply, current })} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini here' }))
+    const perth = await screen.findByRole('checkbox', { name: 'Trips: Perth (new)' })
+    const pack = screen.getByRole('checkbox', { name: 'To-dos: Pack (new)' })
+    expect(screen.getByRole('group', { name: "Gemini's changes" })).toBeTruthy()
+    expect(screen.queryByRole('checkbox', { name: /Hobart/ })).toBeNull()
+    expect((perth as HTMLInputElement).checked && (pack as HTMLInputElement).checked).toBe(true)
+    await userEvent.click(perth)
+    await userEvent.click(pack)
+    expect((screen.getByRole('button', { name: "Apply Gemini's changes" }) as HTMLButtonElement).disabled).toBe(true)
+    await userEvent.click(pack)
+    await userEvent.click(screen.getByRole('button', { name: "Apply Gemini's changes" }))
+    expect(JSON.parse(onApply.mock.calls[0][0])).toEqual({ version: 1, trips: [], todos: [{ id: 'd1', title: 'Pack' }] })
+    expect(screen.queryByRole('group', { name: "Gemini's changes" })).toBeNull()
+  })
+  it('pick-changes: a file that changes nothing says so', async () => {
+    const current = { version: 1, trips: [{ id: 't1', name: 'Hobart' }] }
+    const askGemini = vi.fn(async (sent: string) => (sent === '' ? '' : JSON.stringify(current)))
+    render(<AskAiPanel {...props({ askGemini, onApply: () => 0, current })} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini here' }))
+    expect(await screen.findByText("Gemini's file changes nothing.")).toBeTruthy()
+    expect((screen.getByRole('button', { name: "Apply Gemini's changes" }) as HTMLButtonElement).disabled).toBe(true)
+  })
 })

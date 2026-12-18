@@ -352,5 +352,6 @@ menu-ExtrasView.md
 menu-bulk.md
 menu-BulkView.md
 shared-aiAnswer.md
+shared-answerPick.md
 shared-savedPages.md
 shared-answerUndo.md
