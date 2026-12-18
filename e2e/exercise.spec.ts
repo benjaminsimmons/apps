@@ -111,6 +111,7 @@ test('a type and an exercise of your own can be made and logged', async ({ page 
   await page.getByRole('button', { name: 'Add type' }).click()
   await expect(page.locator('ul.type-list .name')).toHaveText(['Balance'])
   await nav(page).getByRole('link', { name: /Exercises/ }).click()
+  await expect(page.getByRole('button', { name: 'Add exercise' })).toBeVisible()
   await page.getByLabel('Name').fill('One-leg stand')
   await page.getByLabel('Type').selectOption({ label: 'Balance' })
   await page.getByLabel('How to do it').fill('Hold the back of a chair.\nLift one foot a little.')
