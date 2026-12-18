@@ -6,7 +6,7 @@ import type { BulkAction, BulkUndo } from './bulk.ts'
 import { addTask, completeTask, deleteTask, editTask, moveTask } from './tasks.ts'
 import { addList, deleteList, renameList, setListArea, orderLists } from './lists.ts'
 import { addStep, deleteStep, toggleStep, moveStep, orderSteps } from './steps.ts'
-import { setExtras, addArea, deleteArea, addPlan, finishPlan } from './focus.ts'
+import { setExtras, setMoveButtons, setAreaArchived, addArea, deleteArea, addPlan, finishPlan } from './focus.ts'
 import { applyPaste } from './paste.ts'
 import { restoreData, parseJson } from './transfer.ts'
 import { liveLists } from './views.ts'
@@ -37,6 +37,8 @@ export interface Actions {
   addPlan(name: string, goal: string, start: DateString, end: DateString): boolean
   finishPlan(planId: string): boolean
   extras(on: boolean): boolean
+  moveButtons(on: boolean): boolean
+  areaArchived(areaId: string, on: boolean): boolean
   importRows(rows: PasteRow[]): boolean
   restore(backupText: string): boolean
   move(taskId: string, direction: 'up' | 'down'): boolean
@@ -163,6 +165,14 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
 
     extras(on) {
       return run((data) => setExtras(data, on))
+    },
+
+    moveButtons(on) {
+      return run((data) => setMoveButtons(data, on))
+    },
+
+    areaArchived(areaId, on) {
+      return run((data, now) => setAreaArchived(data, areaId, on, now))
     },
 
     importRows(rows) {
