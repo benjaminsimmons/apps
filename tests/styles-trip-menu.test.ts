@@ -44,5 +44,7 @@ describe('styles-trip-menu.css', () => {
     expect(block(css, '.moves button')).toMatch(/min-height/)
     expect(block(css, '.meal-name')).toMatch(/overflow-wrap: break-word/)
     expect(block(css, '.week-plan')).toMatch(/border-radius/)
+    expect(block(css, '.ingredients .name'), 'on a phone the name takes the whole row').toMatch(/flex-basis: 100%/)
+    expect(block(css, '.ingredients .name'), 'words are never broken in the middle').not.toMatch(/overflow-wrap: break-word|word-break: break-all/)
   })
 })

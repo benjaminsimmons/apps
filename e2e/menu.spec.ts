@@ -264,6 +264,22 @@ test('on a phone the menu is hidden and the week fits the screen', async ({ page
   await expect(nav(page)).toBeHidden()
 })
 
+test('on an iPhone each ingredient name takes its whole row and is not broken mid-word', async ({ page }) => {
+  await page.setViewportSize(PHONE)
+  await makeMeal(page, 'Chicken salad', SALAD)
+  const rows = page.locator('ul.ingredients li')
+  await expect(rows).toHaveCount(2)
+  for (let i = 0; i < 2; i++) {
+    const row = await rows.nth(i).boundingBox()
+    const name = await rows.nth(i).locator('.name').boundingBox()
+    if (row === null || name === null) throw new Error('ingredient row is not on the page')
+    expect(name.width, 'name box as wide as its row, less the padding').toBeGreaterThanOrEqual(row.width - 26)
+  }
+  const chicken = rows.locator('.name', { hasText: 'Chicken thighs' })
+  const lines = await chicken.evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))
+  expect(lines, '"Chicken thighs" fits on one line').toBeLessThan(1.5)
+})
+
 test('the Menu planner passes the accessibility scan in light and dark, on a computer and a phone', async ({ page }) => {
   test.setTimeout(180_000) // about 22 scans in two colour schemes
   const { default: AxeBuilder } = await import('@axe-core/playwright')
