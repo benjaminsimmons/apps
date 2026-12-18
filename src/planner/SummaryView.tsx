@@ -1,6 +1,6 @@
 import type { JSX } from 'react'
 import type { DateString, PlannerData } from './types.ts'
-import { myDayTasks, overdueTasks, liveLists, listTasks } from './views.ts'
+import { myDayTasks, overdueTasks, activeLists, listTasks } from './views.ts'
 import { formatDue } from './dates.ts'
 import { openPlans, planProgress } from './focus.ts'
 
@@ -9,7 +9,7 @@ export function SummaryView(props: { data: PlannerData; today: DateString }): JS
   
   const myDay = myDayTasks(data, today)
   const overdue = overdueTasks(data, today)
-  const lists = liveLists(data)
+  const lists = activeLists(data)
   
   return (
     <section aria-labelledby="view-title">
