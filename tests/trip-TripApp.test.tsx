@@ -282,6 +282,8 @@ describe('TripApp', () => {
     await loaded()
     expect(screen.getByRole('heading', { level: 3, name: 'Saved pages' })).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini here' }))
+    expect(await screen.findByRole('checkbox', { name: 'To-dos: Buy a rail pass (new)' })).toBeTruthy()
+    expect(screen.getAllByRole('checkbox', { name: /\((new|changed)\)$/ })).toHaveLength(1)
     await userEvent.click(await screen.findByRole('button', { name: "Apply Gemini's changes" }))
     await waitFor(() => expect(saved(s).todos.filter((t) => t.deleted !== true).map((t) => t.title)).toContain('Buy a rail pass'))
     await userEvent.click(screen.getByRole('button', { name: 'Undo' }))

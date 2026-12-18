@@ -2,7 +2,7 @@
 
 **File:** `src/shared/AskAiPanel.tsx`
 **Tests:** `tests/shared-AskAiPanel.test.tsx`
-**Depends on:** `src/shared/aiPrompt.ts`, `src/shared/askClaude.ts`, `src/shared/aiAnswer.ts`, `src/shared/savedPages.ts`, `src/shared/download.ts`, `src/shared/dates.ts`
+**Depends on:** `src/shared/aiPrompt.ts`, `src/shared/askClaude.ts`, `src/shared/aiAnswer.ts`, `src/shared/savedPages.ts`, `src/shared/answerPick.ts`, `src/shared/download.ts`, `src/shared/dates.ts`
 
 ## Purpose
 The "Ask an AI" panel each app shows: the person picks a task, types what they want, ticks what context to share,
@@ -39,6 +39,8 @@ export interface AskAiPanelProps {
   today?: string
   /** Applies a file Gemini wrote; gives how many items changed, or null when it could not. Without it, there is no Apply button. */
   onApply?: (text: string) => number | null
+  /** The app's data now, to list what Gemini's file changes so the person picks which to apply. Without it, Apply applies the whole file. */
+  current?: unknown
   /** Puts back what the last applied file changed; true when it worked. */
   onUndo?: () => boolean
   /** The kept web pages, deleted ones included. */
@@ -76,6 +78,7 @@ export function AskAiPanel(props: AskAiPanelProps): JSX.Element
   When `onApply` is given, a `type="button"` button `Apply Gemini's changes` calls `onApply(text)` once: a number `n` makes the result line read `Applied Gemini's changes: n item changed.` (`items` when `n` is not 1)
   and the button gives way to a `type="button"` button `Undo` (when `onUndo` is given); null makes the result line read `APPLY_FAILED` as a failure. `Undo` calls `onUndo()`; when it gives true the result line reads `Gemini's changes were undone.`
   and neither button shows again until a new answer. A new answer shows `Apply Gemini's changes` again.
+- **pick-changes**: when `current` and `onApply` are given, a `file` answer shows, after the result line and before the file's buttons, `<fieldset className="ai-changes">` with `<legend>` `Gemini's changes` and one tick box per entry of `answerChanges(props.current, answer.text)`, labelled with its label and ` (new)` or ` (changed)`, all ticked when the answer arrives ("Apps: Ask an AI shows each of Gemini's changes so you pick which to apply"). With no entries it holds `<p className="hint">Gemini's file changes nothing.</p>`. `Apply Gemini's changes` then calls `onApply(pickAnswer(text, picked))`, the ticked keys only, and is disabled while none is ticked. The tick boxes go once applied. Without `current`, Apply sends the whole text as before. The `picked` state is the one `useState<string[]>([])` straight after the `useEffect`, set in `ask` only by the one line `if (read.kind === 'file') setPicked(...)` after `setAnswer(read)`, exactly as in the Shape.
 - **page**: for a `page` answer, a `type="button"` button `Open Gemini's page` opens `boxedPage(html)` (type `text/html`) in a new tab. When `onSavePage` is given, a `type="button"` button `Save this page`
   shows a small form: `<label htmlFor="ask-ai-page-name">Page name</label>`, `<input id="ask-ai-page-name">` filled with `pageName(request)` from `./savedPages.ts`, a submit button `Save page` and a `type="button"` button `Cancel`.
   Saving calls `onSavePage(name, html)`; when that gives true the form closes and the result line reads `Page saved.`
@@ -100,6 +103,7 @@ import { AI_TASKS, AI_TASK_LABELS, buildPrompt, type AiTask } from './aiPrompt.t
 import { claudeUrl } from './askClaude.ts'
 import { answerFileName, boxedPage, canParse, readAnswer, type AiAnswer } from './aiAnswer.ts'
 import { livePages, pageName, type SavedPage } from './savedPages.ts'
+import { answerChanges, pickAnswer } from './answerPick.ts'
 import { downloadText } from './download.ts'
 import { todayString } from './dates.ts'
 
@@ -124,6 +128,8 @@ export interface AskAiPanelProps {
   today?: string
   /** Applies a file Gemini wrote; gives how many items changed, or null when it could not. Without it, there is no Apply button. */
   onApply?: (text: string) => number | null
+  /** The app's data now, to list what Gemini's file changes so the person picks which to apply. Without it, Apply applies the whole file. */
+  current?: unknown
   /** Puts back what the last applied file changed; true when it worked. */
   onUndo?: () => boolean
   /** The kept web pages, deleted ones included. */
@@ -179,6 +185,7 @@ export function AskAiPanel(props: AskAiPanelProps): JSX.Element {
     void loadSchema(props.schemaUrl).then((text) => { if (live) setSchemaText(text) })
     return () => { live = false }
   }, [props.schemaUrl])
+  const [picked, setPicked] = useState<string[]>([])
 
   const input = {
     appName: props.appName,
@@ -210,6 +217,7 @@ export function AskAiPanel(props: AskAiPanelProps): JSX.Element {
         return
       }
       setAnswer(read)
+      if (read.kind === 'file') setPicked(answerChanges(props.current, read.text).map((change) => change.key))
       setApplied('no')
       setNaming(null)
       setResult({ text: 'Gemini answered.', failed: false })
@@ -324,13 +332,30 @@ export function AskAiPanel(props: AskAiPanelProps): JSX.Element {
         ? <p role="alert" className="message">{result.text}</p>
         : <p role="status">{result?.text ?? ''}</p>}
 
+      {answer?.kind === 'file' && props.onApply !== undefined && props.current !== undefined && applied === 'no' && (
+        <fieldset className="ai-changes">
+          <legend>Gemini's changes</legend>
+          {answerChanges(props.current, answer.text).length === 0 && <p className="hint">Gemini's file changes nothing.</p>}
+          {answerChanges(props.current, answer.text).map((change) => (
+            <label key={change.key}>
+              <input
+                type="checkbox"
+                checked={picked.includes(change.key)}
+                onChange={(event) => setPicked(event.target.checked ? [...picked, change.key] : picked.filter((key) => key !== change.key))}
+              />
+              {' ' + change.label + (change.isNew ? ' (new)' : ' (changed)')}
+            </label>
+          ))}
+        </fieldset>
+      )}
+
       {answer?.kind === 'file' && (
         <div className="choices">
           <button type="button" onClick={() => downloadText(document, answerFileName(props.appName, props.today ?? todayString()), answer.text, 'application/json')}>
             Download Gemini's file
           </button>
           {props.onApply !== undefined && applied === 'no' && (
-            <button type="button" onClick={() => apply(answer.text)}>Apply Gemini's changes</button>
+            <button type="button" disabled={props.current !== undefined && picked.length === 0} onClick={() => apply(props.current === undefined ? answer.text : pickAnswer(answer.text, picked))}>Apply Gemini's changes</button>
           )}
           {props.onUndo !== undefined && applied === 'yes' && (
             <button type="button" className="secondary" onClick={undo}>Undo</button>

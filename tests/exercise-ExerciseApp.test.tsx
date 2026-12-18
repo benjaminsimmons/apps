@@ -395,6 +395,8 @@ describe('ExerciseApp', () => {
     await loaded()
     expect(screen.getByRole('heading', { level: 3, name: 'Saved pages' })).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini here' }))
+    expect(await screen.findByRole('checkbox', { name: 'Exercises: Gemini lunge (new)' })).toBeTruthy()
+    expect(screen.getAllByRole('checkbox', { name: /\((new|changed)\)$/ })).toHaveLength(1)
     await userEvent.click(await screen.findByRole('button', { name: "Apply Gemini's changes" }))
     await waitFor(() => expect(saved(s).exercises.filter((e) => !e.deleted).map((e) => e.name)).toContain('Gemini lunge'))
     await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
