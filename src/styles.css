@@ -53,6 +53,18 @@
   input[type="checkbox"] {
     @apply size-6 shrink-0 accent-blue-700;
   }
+  label:has(> input[type="checkbox"]) {
+    @apply flex items-center gap-2;
+  }
+  label:has(> input[type="radio"]) {
+    @apply flex items-center gap-2;
+  }
+  div:has(> input[type="checkbox"] + label) {
+    @apply flex items-center gap-2;
+  }
+  input[type="checkbox"] + label {
+    @apply mb-0;
+  }
   button {
     @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border-0 bg-blue-700 px-4 font-semibold text-white hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-700;
   }
