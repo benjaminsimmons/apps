@@ -14,7 +14,7 @@ describe('ExerciseGuideView', () => {
       'Your own exercises and types', 'Drafting a plan with Gemini', 'Backups and moving to another device'])
     const { container } = render(<ExerciseGuideView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(EXERCISE_GUIDE_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(21)
+    expect(container.querySelectorAll('section > p')).toHaveLength(22)
     const first = screen.getByRole('heading', { level: 2, name: 'Before you start' }).nextElementSibling
     expect(first?.textContent).toBe('Check with your doctor before starting a new exercise routine, especially if you have a heart, joint or balance problem, or have not exercised for a while.')
     expect(first?.nextElementSibling?.textContent).toMatch(/^Exercise planner keeps your plans and records what you did\. It gives no medical advice,/)
@@ -33,5 +33,9 @@ describe('ExerciseGuideView', () => {
   it('ask-ai', () => {
     render(<ExerciseGuideView />)
     expect(screen.getByText(/^At the top of "Import and export", "Ask an AI" helps another AI work with your plans\./)).toBeTruthy()
+  })
+  it('answers', () => {
+    render(<ExerciseGuideView />)
+    expect(screen.getByText(/^When Gemini answers in "Ask an AI", its answer opens rather than filling the page\./).textContent).toContain('"Save this page" keeps it under "Saved pages"')
   })
 })

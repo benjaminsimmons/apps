@@ -2,7 +2,7 @@
 
 **File:** `src/exercise/ExerciseApp.tsx`
 **Tests:** `tests/exercise-ExerciseApp.test.tsx`
-**Depends on:** `src/shared/AskAiPanel.tsx`, `src/exercise/aiContext.ts`, `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/ids.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/shared/driveStore.ts`, `src/shared/records.ts`, `src/exercise/types.ts`, `src/exercise/starter.ts`, `src/exercise/progress.ts`, `src/exercise/views.ts`, `src/exercise/draft.ts`, `src/exercise/howTo.ts`, `src/exercise/transfer.ts`, `src/exercise/useExercise.ts`, `src/exercise/actions.ts`, `src/exercise/ExerciseTopBar.tsx`, `src/exercise/ExerciseNav.tsx`, `src/exercise/TodayView.tsx`, `src/exercise/PlansView.tsx`, `src/exercise/PlanEditor.tsx`, `src/exercise/PlanTools.tsx`, `src/exercise/DraftPlan.tsx`, `src/exercise/TemplatesView.tsx`, `src/exercise/LibraryView.tsx`, `src/exercise/ExercisePage.tsx`, `src/exercise/ExerciseTools.tsx`, `src/exercise/ProgressView.tsx`, `src/exercise/TypesView.tsx`, `src/exercise/ExerciseTransferView.tsx`, `src/exercise/ExerciseSettingsView.tsx`, `src/exercise/ExerciseGuideView.tsx`, `src/exercise/ExerciseHowItWorksView.tsx`, `src/exercise/persist.ts`, `src/shared/drawer.ts`, `src/exercise/suggest.ts`
+**Depends on:** `src/shared/AskAiPanel.tsx`, `src/shared/aiAnswer.ts`, `src/exercise/aiContext.ts`, `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/ids.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/shared/driveStore.ts`, `src/shared/records.ts`, `src/exercise/types.ts`, `src/exercise/starter.ts`, `src/exercise/progress.ts`, `src/exercise/views.ts`, `src/exercise/draft.ts`, `src/exercise/howTo.ts`, `src/exercise/transfer.ts`, `src/exercise/useExercise.ts`, `src/exercise/actions.ts`, `src/exercise/ExerciseTopBar.tsx`, `src/exercise/ExerciseNav.tsx`, `src/exercise/TodayView.tsx`, `src/exercise/PlansView.tsx`, `src/exercise/PlanEditor.tsx`, `src/exercise/PlanTools.tsx`, `src/exercise/DraftPlan.tsx`, `src/exercise/TemplatesView.tsx`, `src/exercise/LibraryView.tsx`, `src/exercise/ExercisePage.tsx`, `src/exercise/ExerciseTools.tsx`, `src/exercise/ProgressView.tsx`, `src/exercise/TypesView.tsx`, `src/exercise/ExerciseTransferView.tsx`, `src/exercise/ExerciseSettingsView.tsx`, `src/exercise/ExerciseGuideView.tsx`, `src/exercise/ExerciseHowItWorksView.tsx`, `src/exercise/persist.ts`, `src/shared/drawer.ts`, `src/exercise/suggest.ts`
 
 ## Purpose
 The Exercise planner's page: the top bar, the side menu, and the page the address names. It works like the Menu
@@ -51,7 +51,7 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element
 - **types-page**: `<TypesView types={liveTypes(data)} usesOf={(id) => typeUses(data, id)} onAdd={actions.addType} onDelete={(id) => { actions.deleteType(id) }} />`.
 - **draft**: `draftWith` is written exactly as in the Shape, with no `try`/`catch`: with no Gemini key (`''`) it gives null; otherwise a function that asks `askGemini(fetchFn, geminiKey, draftPrompt(text, data, base))` and gives `parseDraftReply(answer, data)`, rejecting with `new Error(DRAFT_NOTHING)` when that is null. Errors from `askGemini` (such as `GEMINI_BAD_KEY`) pass through unchanged and the draft box shows them.
 - **transfer-page**: `<ExerciseTransferView onExport={…} onRestore={actions.restore} message={api.message} />`, with `onExport` saving `exportJson(data)` as `'exercise-backup-' + today + '.json'` (`application/json`) with `downloadText(document, …)`, where `today` is the one from `useExercise` (never `new Date()` or `toISOString` for the name). It never calls `go`.
-- **ai-panel**: the transfer page passes `aiPanel={<AskAiPanel appName="Exercise planner" schemaUrl={new URL('schemas/exercise.schema.json', document.baseURI).href} task="change-data" context={exerciseContext(data, today)} askGemini={props.geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, props.geminiKey, prompt)} />}` to `ExerciseTransferView` (#321 (Apps: write and improve prompts for other AI, with the app's own context)). Import `AskAiPanel` from `'../shared/AskAiPanel.tsx'` and `exerciseContext` from `'./aiContext.ts'`.
+- **ai-panel**: the transfer page passes `aiPanel={<AskAiPanel appName="Exercise planner" schemaUrl={new URL('schemas/exercise.schema.json', document.baseURI).href} task="change-data" context={exerciseContext(data, today)} askGemini={props.geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, props.geminiKey, prompt)} />}` to `ExerciseTransferView` (#321 (Apps: write and improve prompts for other AI, with the app's own context)). It also passes `isFile={canParse(parseJson)}` (`canParse` from `'../shared/aiAnswer.ts'`), `today={today}`, `pages={data.pages}`, `onSavePage={actions.savePage}`, `onRenamePage={actions.renamePage}` and `onDeletePage={actions.deletePage}`, and `onApply` and `onUndo` written exactly as in the Shape: `answerUndo` is `useState<ExerciseAnswerUndo | null>(null)`, `onApply` keeps the `undo` that `actions.applyAnswer` gives and returns its `count`, or null when it gives null, and `onUndo` calls `actions.undoAnswer(answerUndo)` and clears it ("Apps: the Ask an AI panel opens Gemini's answer in a new page, as a file or a checked web page, not as text on the page"). Import `AskAiPanel` from `'../shared/AskAiPanel.tsx'` and `exerciseContext` from `'./aiContext.ts'`.
 - **how-to**: `writeHowTo` is written exactly as in the Shape, with no `try`/`catch`: with no Gemini key it gives null; otherwise a function that finds the type in `live(data.types)` by id and asks `askGemini(fetchFn, geminiKey, howToPrompt(name, type name or `''`, type measures or `[]`))`, giving `parseHowTo(answer)` and rejecting with `new Error(HOWTO_NOTHING)` when that is `''`. Errors from `askGemini` pass through unchanged and the form shows them. It is passed to `LibraryView` and `ExerciseTools` (#263 (Exercise planner: how-to descriptions, filled in by Gemini)).
 - **settings-page**: `<ExerciseSettingsView storeLabel={store.label} … hasGeminiKey={geminiKey !== ''} />` with the store and key props passed through.
 - **messages**: when `api.message` is not empty and the page is not `transfer` (which shows it under the button pressed), `main` starts with `<p role="alert" className="message">` with it and a `type="button"` button `Dismiss` that calls `api.clearMessage()`. When `api.saveState` is `'failed'`, `<p role="alert" className="message">` reading `Your last change could not be saved. Check where your exercise plans are saved in Settings.`
@@ -61,7 +61,7 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element
 ## Shape
 The whole file, exactly:
 ```tsx
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { JSX } from 'react'
 import type { FetchLike } from '../shared/driveStore.ts'
 import { routeHash, type Route } from '../shared/router.ts'
@@ -78,9 +78,9 @@ import { itemText, liveExercises, livePlans, liveTypes, logRows, measuresOf, pla
 import { DRAFT_NOTHING, draftPrompt, parseDraftReply, type PlanDraft } from './draft.ts'
 import { HOWTO_NOTHING, howToPrompt, parseHowTo } from './howTo.ts'
 import { SUGGEST_NOTHING, parseSuggestReply, suggestPrompt, type SuggestedExercise } from './suggest.ts'
-import { exportJson } from './transfer.ts'
+import { exportJson, parseJson } from './transfer.ts'
 import { useExercise } from './useExercise.ts'
-import { exerciseActions } from './actions.ts'
+import { exerciseActions, type ExerciseAnswerUndo } from './actions.ts'
 import { ExerciseTopBar } from './ExerciseTopBar.tsx'
 import { ExerciseNav } from './ExerciseNav.tsx'
 import { TodayView } from './TodayView.tsx'
@@ -98,6 +98,9 @@ import { ExerciseTransferView } from './ExerciseTransferView.tsx'
 import { ExerciseSettingsView } from './ExerciseSettingsView.tsx'
 import { ExerciseGuideView } from './ExerciseGuideView.tsx'
 import { ExerciseHowItWorksView } from './ExerciseHowItWorksView.tsx'
+import { exerciseContext } from './aiContext.ts'
+import { AskAiPanel } from '../shared/AskAiPanel.tsx'
+import { canParse } from '../shared/aiAnswer.ts'
 
 export interface ExerciseAppProps {
   store: TextStore
@@ -119,6 +122,7 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
   const api = useExercise(store, props.clock)
   const { data, today } = api
   const actions = useMemo(() => exerciseActions(api.run, newId), [api.run])
+  const [answerUndo, setAnswerUndo] = useState<ExerciseAnswerUndo | null>(null)
   const drawer = useDrawer(route, 'exercise-nav')
   const known = ['plans', 'library', 'progress', 'templates', 'types', 'transfer', 'settings', 'guide', 'how-it-works']
   const page = known.includes(route.view) ? route.view : 'today'
@@ -293,7 +297,7 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
     content = <ExerciseTransferView onExport={() => {
       const todayStr = today
       downloadText(document, 'exercise-backup-' + todayStr + '.json', exportJson(data), 'application/json')
-    }} onRestore={actions.restore} message={api.message} />
+    }} onRestore={actions.restore} message={api.message} aiPanel={<AskAiPanel appName="Exercise planner" schemaUrl={new URL('schemas/exercise.schema.json', document.baseURI).href} task="change-data" context={exerciseContext(data, today)} askGemini={props.geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, props.geminiKey, prompt)} isFile={canParse(parseJson)} today={today} onApply={(text: string) => { const r = actions.applyAnswer(text); if (r === null) return null; setAnswerUndo(r.undo); return r.count }} onUndo={() => { if (answerUndo === null || !actions.undoAnswer(answerUndo)) return false; setAnswerUndo(null); return true }} pages={data.pages} onSavePage={actions.savePage} onRenamePage={actions.renamePage} onDeletePage={actions.deletePage} />} />
   } else if (page === 'settings') {
     content = <ExerciseSettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser} onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} />
   } else if (page === 'guide') {

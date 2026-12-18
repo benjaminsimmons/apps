@@ -14,7 +14,7 @@ describe('MenuGuideView', () => {
       'Gemini, if you want it', 'Sharing with someone', 'Backups and moving to another device'])
     const { container } = render(<MenuGuideView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_GUIDE_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(27)
+    expect(container.querySelectorAll('section > p')).toHaveLength(28)
     expect(screen.getByText('Press "Copy list" to paste the list into a note or a message.')).toBeTruthy()
     expect(screen.getByText(/^"Shopping list" lists everything the picked meals need/)).toBeTruthy()
     expect(screen.getByText(/^After shopping, open "Best-before dates", press "Speak the dates"/)).toBeTruthy()
@@ -36,6 +36,7 @@ describe('MenuGuideView', () => {
   it('recipe', () => {
     render(<MenuGuideView />)
     expect(screen.getByText(/^At the top of the meal's page, "Recipe" shows how to make the meal\./).textContent).toContain('press "Write with Gemini" in the recipe box')
+    expect(screen.getByText(/^At the top of the meal's page, "Recipe" shows how to make the meal\./).textContent).toContain('are listed under "Add these ingredients", all ticked')
     expect(screen.getByText(/^Under "Food preferences" in Settings, write the foods you don't eat/).textContent).toContain('marked "Clashes with" on the Meals page and on its own page.')
   })
   it('shopping-edit and bulk', () => {
@@ -43,5 +44,9 @@ describe('MenuGuideView', () => {
     expect(screen.getByText(/^Press "Have it" beside anything already at home/)).toBeTruthy()
     expect(screen.getByText(/^"Extra items" in the menu keeps the things you add this way\./)).toBeTruthy()
     expect(screen.getByText(/^"Change meals in bulk" in the menu takes a change across all your meals/).textContent).toContain('and "Undo" to put them all back.')
+  })
+  it('answers', () => {
+    render(<MenuGuideView />)
+    expect(screen.getByText(/^When Gemini answers in "Ask an AI", its answer opens rather than filling the page\./).textContent).toContain('"Save this page" keeps it under "Saved pages"')
   })
 })
