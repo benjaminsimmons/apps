@@ -256,9 +256,9 @@ describe('AskAiPanel', () => {
     expect(screen.queryByText(HINT)).toBeNull()
   })
   it('schema-for-every-ai: the preview, Copy, Open in Claude and Ask Gemini here all carry the schema itself', async () => {
-    const fetchSchema = vi.fn(async (_url: string) => ({ ok: true, text: async () => '{\n  "title": "Exercise planner"\n}' }))
+    const fetchSchema = vi.fn(async (url: string) => ({ url, ok: true, text: async () => '{\n  "title": "Exercise planner"\n}' }))
     vi.stubGlobal('fetch', fetchSchema)
-    const askGemini = vi.fn(async (_prompt: string) => 'Not a file')
+    const askGemini = vi.fn(async (sent: string) => (sent === '' ? '' : 'Not a file'))
     render(<AskAiPanel {...props({ askGemini })} />)
     await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini here' }))
     const withSchema = buildPrompt({ appName: 'Exercise planner', task: 'change-data', request: '', schemaUrl: URL, context: props().context, schemaText: '{"title":"Exercise planner"}' })
