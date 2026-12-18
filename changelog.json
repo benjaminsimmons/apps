@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1058,
+      "time": "2026-12-18T19:22:59+10:00",
+      "versions": {
+        "platform": "1.9.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Ask an AI: when Gemini sends back a changed file, each record it changes or adds is listed under \"Gemini's changes\" with a tick box. Untick any you don't want, and \"Apply Gemini's changes\" applies only the ticked ones. In Trip, Menu and Exercise planner."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1048,
       "time": "2026-12-18T17:03:06+10:00",
       "versions": {
