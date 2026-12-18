@@ -350,3 +350,6 @@ menu-extras.md
 menu-ExtrasView.md
 menu-bulk.md
 menu-BulkView.md
+shared-aiAnswer.md
+shared-savedPages.md
+shared-answerUndo.md

@@ -2,7 +2,7 @@
 
 **File:** `src/menu/actions.ts`
 **Tests:** `tests/menu-actions.test.ts`
-**Depends on:** `src/menu/types.ts`, `src/menu/meals.ts`, `src/menu/prefs.ts`, `src/menu/extras.ts`, `src/menu/bulk.ts`, `src/menu/week.ts`, `src/menu/transfer.ts`, `src/menu/useMenu.ts`, `src/menu/suggest.ts`
+**Depends on:** `src/menu/types.ts`, `src/menu/meals.ts`, `src/menu/prefs.ts`, `src/menu/extras.ts`, `src/menu/bulk.ts`, `src/menu/week.ts`, `src/menu/transfer.ts`, `src/menu/useMenu.ts`, `src/menu/suggest.ts`, `src/shared/savedPages.ts`, `src/shared/answerUndo.ts`, `src/shared/records.ts`
 
 ## Purpose
 The Menu planner's actions, each one a call to `run` with a change from the data modules, so the page never
@@ -17,6 +17,13 @@ import type { MenuBulkAction, MenuBulkUndo } from './bulk.ts'
 import type { SuggestedMeal } from './suggest.ts'
 import type { Change } from './useMenu.ts'
 import type { DateEntry } from './week.ts'
+import type { MenuData } from './types.ts'
+
+/** What Undo needs after Gemini's changes were applied: the data just before and just after. */
+export interface MenuAnswerUndo {
+  before: MenuData
+  after: MenuData
+}
 
 export interface MenuActions {
   /** Gives the new meal's id, or null when a check failed. */
@@ -48,6 +55,14 @@ export interface MenuActions {
   undoBulk(undo: MenuBulkUndo): boolean
   /** Merges a backup file in. Gives the number of live meals in the backup, or null when it is not a backup. */
   restore(text: string): number | null
+  /** Applies a file Gemini wrote, as `restore` does, with its food preferences and extra items too. Gives how many records changed and what Undo needs, or null when it is not a Menu planner file. */
+  applyAnswer(text: string): { count: number; undo: MenuAnswerUndo } | null
+  /** Puts back what the applied file changed and deletes what it added. */
+  undoAnswer(undo: MenuAnswerUndo): boolean
+  /** Keeps a web page Gemini built, under a name. */
+  savePage(name: string, html: string): boolean
+  renamePage(id: string, name: string): boolean
+  deletePage(id: string): boolean
 }
 
 export function menuActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, makeId: () => string): MenuActions
@@ -56,7 +71,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
 ## Rules
 - **imports**: the file's imports are exactly these lines and no others; the data functions are imported under new names ending `Data`, so they never clash with the action names:
   ```ts
-  import type { MenuData } from './types.ts'
+  import { MenuError, type MenuData } from './types.ts'
   import {
     addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData,
     addIngredient as addIngredientData, updateIngredient as updateIngredientData, deleteIngredient as deleteIngredientData,
@@ -76,6 +91,9 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
   import { applyBulk as applyBulkData, undoBulk as undoBulkData, type MenuBulkAction, type MenuBulkUndo } from './bulk.ts'
   import { addSuggestedMeal as addSuggestedMealData, type SuggestedMeal } from './suggest.ts'
   import type { Change } from './useMenu.ts'
+  import type { Rec } from '../shared/records.ts'
+  import { addPage as addPageData, renamePage as renamePageData, deletePage as deletePageData, type SavedPage } from '../shared/savedPages.ts'
+  import { changedCount, putBack } from '../shared/answerUndo.ts'
   ```
 - **add-meal**: `addMeal(name)` makes one id with `makeId()` before calling `run`, runs `(d, now) => addMealData(d, name, now, id)`, and gives the id when `run` returns true, otherwise null.
 - **add-ingredient**: `addIngredient(mealId, input)` makes its id with `makeId()` and runs `(d, now) => addIngredientData(d, mealId, input, now, id)`, returning what `run` returns.
@@ -85,6 +103,8 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
 - **the-rest**: `renameMeal`, `setRecipe`, `deleteMeal`, `updateIngredient`, `deleteIngredient`, `startWeek`, `togglePick`, `moveMeal`, `recordDates`, `sortWeek`, `setPrefs`, `updateExtra`, `deleteExtra`, `removeExtraFromWeek` and `toggleHave` each return what `run` returns, running the data function of the same name (imported as `…Data`) with the same arguments and `now`.
 - **restore**: `restore` is written exactly as in the Shape. `parseJson` throws a `MenuError`, so a bad file shows its message and gives null. It gives the number of meals in the backup that are not deleted when `run` returns true, otherwise null.
 - **restore-wins**: the backup's records, stamped with `now`, are merged first with `mergeData(stamped, d)`, so every meal in the backup comes back as it was, even one deleted or changed here after the backup was taken.
+- **apply-answer**: `applyAnswer` and `undoAnswer` are written exactly as in the Shape. Like `restore`, Gemini's file wins: its meals and weeks, and its `prefs` and `extras` when it has them, are stamped with `now` and merged first. `count` is the sum of `changedCount(before, after)` over meals, weeks, prefs and extras. `undoAnswer` runs `putBack` on each of those lists, so what changed goes back and what was added is deleted; prefs and extras only when the applied data had them. Saved pages are never touched.
+- **pages**: `savePage`, `renamePage` and `deletePage` are written exactly as in the Shape: each sets `pages` to the result of the data function from `../shared/savedPages.ts`, run inside `pagesChange`, which rethrows its error as a `MenuError` so `run` shows the message and gives false. `savePage` makes the page's id with `makeId()` before calling `run`.
 - **restore-replaces**: `restore` runs with `run(change, true)`, so it can replace a menu file that could not be read; every other action calls `run` with the change alone.
 
 ## Shape
@@ -122,7 +142,58 @@ undoBulk(undo) {
   return run((d, now) => undoBulkData(undo, d, now))
 },
 ```
-Never wrap `run` in `try`: the change throws, and `run` catches it and shows the message.
+and
+```ts
+applyAnswer(text) {
+  let result: { count: number; undo: MenuAnswerUndo } | null = null
+  const ok = run((d, now) => {
+    const file = parseJson(text)
+    const at = now.toISOString()
+    const stamped: MenuData = { version: 1, meals: stampAll(file.meals, at), weeks: stampAll(file.weeks, at) }
+    if (file.prefs !== undefined) stamped.prefs = stampAll(file.prefs, at)
+    if (file.extras !== undefined) stamped.extras = stampAll(file.extras, at)
+    const after = mergeData(stamped, d)
+    const count = changedCount(d.meals, after.meals) + changedCount(d.weeks, after.weeks)
+      + changedCount(d.prefs ?? [], after.prefs ?? []) + changedCount(d.extras ?? [], after.extras ?? [])
+    result = { count, undo: { before: d, after } }
+    return after
+  })
+  return ok ? result : null
+},
+undoAnswer(undo) {
+  return run((d, now) => {
+    const at = now.toISOString()
+    const { before, after } = undo
+    const back: MenuData = { ...d, meals: putBack(before.meals, after.meals, d.meals, at), weeks: putBack(before.weeks, after.weeks, d.weeks, at) }
+    if (after.prefs !== undefined) back.prefs = putBack(before.prefs ?? [], after.prefs, d.prefs ?? [], at)
+    if (after.extras !== undefined) back.extras = putBack(before.extras ?? [], after.extras, d.extras ?? [], at)
+    return back
+  })
+},
+savePage(name, html) {
+  const id = makeId()
+  return run((d, now) => ({ ...d, pages: pagesChange(() => addPageData(d.pages, name, html, now, id)) }))
+},
+renamePage(id, name) {
+  return run((d, now) => ({ ...d, pages: pagesChange(() => renamePageData(d.pages, id, name, now)) }))
+},
+deletePage(id) {
+  return run((d, now) => ({ ...d, pages: pagesChange(() => deletePageData(d.pages, id, now)) }))
+},
+```
+with, above `export function menuActions`:
+```ts
+/** Runs a change to the saved pages, turning its error into one the app shows. */
+function pagesChange(change: () => SavedPage[]): SavedPage[] {
+  try {
+    return change()
+  } catch (e) {
+    throw new MenuError(e instanceof Error ? e.message : String(e))
+  }
+}
+const stampAll = <T extends Rec>(list: T[], at: string): T[] => list.map((r) => ({ ...r, updatedAt: at }))
+```
+Never wrap `run` in `try`: the change throws, and `run` catches it and shows the message. Only `pagesChange` catches, to rethrow as a `MenuError`.
 
 ## Out of scope
-Showing messages (the hook does that).
+Showing messages (the hook does that), the Apply and Undo buttons and the saved pages list (`../shared/AskAiPanel.tsx`).

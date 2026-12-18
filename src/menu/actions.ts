@@ -1,4 +1,4 @@
-import type { MenuData } from './types.ts'
+import { MenuError, type MenuData } from './types.ts'
 import {
   addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData,
   addIngredient as addIngredientData, updateIngredient as updateIngredientData, deleteIngredient as deleteIngredientData,
@@ -18,6 +18,14 @@ import {
 import { applyBulk as applyBulkData, undoBulk as undoBulkData, type MenuBulkAction, type MenuBulkUndo } from './bulk.ts'
 import { addSuggestedMeal as addSuggestedMealData, type SuggestedMeal } from './suggest.ts'
 import type { Change } from './useMenu.ts'
+import type { Rec } from '../shared/records.ts'
+import { addPage as addPageData, renamePage as renamePageData, deletePage as deletePageData, type SavedPage } from '../shared/savedPages.ts'
+import { changedCount, putBack } from '../shared/answerUndo.ts'
+
+export interface MenuAnswerUndo {
+  before: MenuData
+  after: MenuData
+}
 
 export interface MenuActions {
   /** Gives the new meal's id, or null when a check failed. */
@@ -49,9 +57,27 @@ export interface MenuActions {
   undoBulk(undo: MenuBulkUndo): boolean
   /** Merges a backup file in. Gives the number of live meals in the backup, or null when it is not a backup. */
   restore(text: string): number | null
+  /** Applies a file Gemini wrote, as `restore` does, with its food preferences and extra items too. Gives how many records changed and what Undo needs, or null when it is not a Menu planner file. */
+  applyAnswer(text: string): { count: number; undo: MenuAnswerUndo } | null
+  /** Puts back what the applied file changed and deletes what it added. */
+  undoAnswer(undo: MenuAnswerUndo): boolean
+  /** Keeps a web page Gemini built, under a name. */
+  savePage(name: string, html: string): boolean
+  renamePage(id: string, name: string): boolean
+  deletePage(id: string): boolean
 }
 
 export function menuActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, makeId: () => string): MenuActions {
+  /** Runs a change to the saved pages, turning its error into one the app shows. */
+  function pagesChange(change: () => SavedPage[]): SavedPage[] {
+    try {
+      return change()
+    } catch (e) {
+      throw new MenuError(e instanceof Error ? e.message : String(e))
+    }
+  }
+  const stampAll = <T extends Rec>(list: T[], at: string): T[] => list.map((r) => ({ ...r, updatedAt: at }))
+
   return {
     addMeal(name) {
       const id = makeId()
@@ -173,6 +199,47 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
         return mergeData(stamped, d)
       }, true)   // true: a restore may replace a menu file that could not be read
       return ok ? count : null
+    },
+    
+    applyAnswer(text) {
+      let result: { count: number; undo: MenuAnswerUndo } | null = null
+      const ok = run((d, now) => {
+        const file = parseJson(text)
+        const at = now.toISOString()
+        const stamped: MenuData = { version: 1, meals: stampAll(file.meals, at), weeks: stampAll(file.weeks, at) }
+        if (file.prefs !== undefined) stamped.prefs = stampAll(file.prefs, at)
+        if (file.extras !== undefined) stamped.extras = stampAll(file.extras, at)
+        const after = mergeData(stamped, d)
+        const count = changedCount(d.meals, after.meals) + changedCount(d.weeks, after.weeks)
+          + changedCount(d.prefs ?? [], after.prefs ?? []) + changedCount(d.extras ?? [], after.extras ?? [])
+        result = { count, undo: { before: d, after } }
+        return after
+      })
+      return ok ? result : null
+    },
+    
+    undoAnswer(undo) {
+      return run((d, now) => {
+        const at = now.toISOString()
+        const { before, after } = undo
+        const back: MenuData = { ...d, meals: putBack(before.meals, after.meals, d.meals, at), weeks: putBack(before.weeks, after.weeks, d.weeks, at) }
+        if (after.prefs !== undefined) back.prefs = putBack(before.prefs ?? [], after.prefs, d.prefs ?? [], at)
+        if (after.extras !== undefined) back.extras = putBack(before.extras ?? [], after.extras, d.extras ?? [], at)
+        return back
+      })
+    },
+    
+    savePage(name, html) {
+      const id = makeId()
+      return run((d, now) => ({ ...d, pages: pagesChange(() => addPageData(d.pages, name, html, now, id)) }))
+    },
+    
+    renamePage(id, name) {
+      return run((d, now) => ({ ...d, pages: pagesChange(() => renamePageData(d.pages, id, name, now)) }))
+    },
+    
+    deletePage(id) {
+      return run((d, now) => ({ ...d, pages: pagesChange(() => deletePageData(d.pages, id, now)) }))
     },
   }
 }

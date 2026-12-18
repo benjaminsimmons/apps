@@ -84,6 +84,9 @@
   .confirm {
     @apply mt-2 flex flex-wrap items-center gap-2;
   }
+  .confirm p {
+    @apply m-0 w-full;
+  }
   .app-cards {
     @apply m-0 grid list-none gap-4 p-0 md:grid-cols-2;
   }
@@ -93,9 +96,7 @@
   .app-cards h2 {
     @apply mt-0;
   }
-  .confirm p {
-    @apply m-0 w-full;
-  }
+
   .ingredient-form {
     @apply mt-2 flex flex-col gap-3 md:max-w-md;
   }
@@ -109,7 +110,7 @@
     @apply flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-gray-200 px-3 py-2 first:border-t-0 dark:border-gray-800;
   }
   .ingredients .name {
-    @apply min-w-0 flex-1 font-semibold break-words;
+    @apply basis-full font-semibold break-normal md:min-w-0 md:flex-1 md:basis-auto;
   }
   .facts {
     @apply text-sm text-gray-600 dark:text-gray-400;

@@ -35,4 +35,9 @@ describe('menu types', () => {
     expect(data.extras?.[0].name).toBe('Milk')
     expect('extras' in emptyMenu()).toBe(false)
   })
+  it('pages', () => {
+    const data: MenuData = { ...emptyMenu(), pages: [{ id: 'pg1', updatedAt: '2027-01-01T00:00:00.000Z', name: 'My chart', html: '<html></html>', savedOn: '2027-01-01' }] }
+    expect(data.pages?.[0].name).toBe('My chart')
+    expect('pages' in emptyMenu()).toBe(false)
+  })
 })

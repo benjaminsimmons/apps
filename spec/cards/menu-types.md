@@ -2,7 +2,7 @@
 
 **File:** `src/menu/types.ts`
 **Tests:** `tests/menu-types.test.ts`
-**Depends on:** `src/shared/records.ts`, `src/shared/dates.ts`
+**Depends on:** `src/shared/records.ts`, `src/shared/dates.ts`, `src/shared/savedPages.ts`
 
 ## Purpose
 The shapes of the Menu planner's saved data: the meals, each with its ingredients, and this week's plan,
@@ -12,6 +12,7 @@ kept as two flat lists so each record merges on its own across devices.
 ```ts
 import type { Rec } from '../shared/records.ts'
 import type { DateString } from '../shared/dates.ts'
+import type { SavedPage } from '../shared/savedPages.ts'
 
 /** A calendar day written YYYY-MM-DD, declared once in `src/shared/dates.ts` and passed on here. */
 export type { DateString }
@@ -81,6 +82,8 @@ export interface MenuData {
   prefs?: Prefs[]
   /** The saved extra items. Missing in files saved before extra items existed. */
   extras?: Extra[]
+  /** Web pages Gemini built that were kept, from `../shared/savedPages.ts`. Missing in files saved before pages could be kept. */
+  pages?: SavedPage[]
 }
 
 /** How involved recipes may be. */
@@ -113,7 +116,7 @@ export function emptyMenu(): MenuData
 - **empty**: `emptyMenu()` gives `{ version: 1, meals: [], weeks: [] }`, a new object each call.
 - **error**: `MenuError` extends `Error`; `new MenuError('x').message` is `'x'` and it is `instanceof Error`.
 - **aisles**: `AISLES`, `AISLE_LABELS`, `WEEK_ID` and `WEEK_SIZE` are exactly as in the Interface.
-- **prefs**: `RECIPE_LEVELS`, `RECIPE_LEVEL_LABELS` and `PREFS_ID` are exactly as in the Interface; `emptyMenu()` has no `prefs` and no `extras` (#274 (Menu planner: food preferences, allergies and recipe level, passed to Gemini)).
+- **prefs**: `RECIPE_LEVELS`, `RECIPE_LEVEL_LABELS` and `PREFS_ID` are exactly as in the Interface; `emptyMenu()` has no `prefs`, no `extras` and no `pages` (#274 (Menu planner: food preferences, allergies and recipe level, passed to Gemini)).
 
 ## Out of scope
 Any logic beyond `emptyMenu`.

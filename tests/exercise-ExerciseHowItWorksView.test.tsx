@@ -13,7 +13,7 @@ describe('ExerciseHowItWorksView', () => {
       'What needs the internet', 'The AI helper', 'Backups'])
     const { container } = render(<ExerciseHowItWorksView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(EXERCISE_HOW_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(12)
+    expect(container.querySelectorAll('section > p')).toHaveLength(13)
     expect(container.querySelectorAll('section > section')).toHaveLength(6)
     expect(screen.getByText(/^The folder is remembered, so you choose it once/)).toBeTruthy()
     expect(screen.getByText(/press "Reconnect Google Drive"/)).toBeTruthy()
@@ -30,5 +30,9 @@ describe('ExerciseHowItWorksView', () => {
   it('ask-ai', () => {
     render(<ExerciseHowItWorksView />)
     expect(screen.getByText(/^The "Ask an AI" panel on Import and export asks Gemini only when you press/)).toBeTruthy()
+  })
+  it('answers', () => {
+    render(<ExerciseHowItWorksView />)
+    expect(screen.getByText(/^A screen Gemini builds opens in its own tab inside a sealed box: it cannot reach the internet or read your data/)).toBeTruthy()
   })
 })

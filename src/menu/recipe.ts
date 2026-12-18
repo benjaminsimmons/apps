@@ -1,25 +1,68 @@
-import type { Meal } from './types.ts'
+import { AISLES, type Aisle, type Meal } from './types.ts'
 import { prefsLines, type PrefsInput } from './prefs.ts'
+import type { IngredientInput } from './meals.ts'
 
 export const RECIPE_NOTHING = 'Gemini did not write a recipe. Try again.'
 /** The longest recipe a meal can save (`setRecipe` in `./meals.ts` refuses longer). */
 export const RECIPE_MAX = 10000
 
+/** What Gemini wrote: the method for the recipe box, and the ingredients it uses (shop always `''`). */
+export interface RecipeReply {
+  method: string
+  ingredients: IngredientInput[]
+}
+
 export function recipePrompt(meal: Meal, prefs: PrefsInput): string {
   const items = meal.ingredients.map((i) => (i.amount === '' ? i.name : i.name + ' (' + i.amount + ')'))
   const lines = [
-    'Write a recipe for a household to cook at home. Reply with only the recipe as plain text, with no title and no markdown.',
+    'Write a recipe for a household to cook at home. Reply with only JSON, with no markdown, laid out like this:',
+    '{"ingredients": [{"name": "Chicken thighs", "amount": "500 g", "aisle": "meat"}], "method": ["1. Heat the oven to 200 degrees, 10 minutes."]}',
+    'Each aisle is one of: ' + AISLES.join(', ') + '.',
     'The meal: ' + meal.name,
     items.length > 0 ? 'Its ingredients: ' + items.join(', ') + '.' : 'No ingredients are listed yet, so choose them.',
   ]
   if (meal.serves !== undefined) lines.push('It serves ' + meal.serves + '.')
   if (meal.minutes !== undefined) lines.push('It should take about ' + meal.minutes + ' minutes.')
-  lines.push('List the ingredients with their amounts first, one per line, then the method as numbered steps, one per line, with timings.')
+  lines.push('List every ingredient the recipe uses, with its amount. Write the method as numbered steps, one per list entry, with timings.')
   return [...lines, ...prefsLines(prefs)].join('\n')
 }
 
-export function parseRecipeReply(reply: string): string | null {
-  const text = reply.split('\n').filter((line) => !line.trim().startsWith('```')).join('\n').trim()
-  if (text === '' || text.length > RECIPE_MAX) return null
-  return text
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+
+export function parseRecipeReply(reply: string): RecipeReply | null {
+  const text = reply.split('\n').filter((line) => !line.trim().startsWith('```')).join('\n')
+  let value: unknown
+  try {
+    value = JSON.parse(text)
+  } catch {
+    return null
+  }
+  if (!isObject(value)) return null
+  const raw = value.method
+  let method: string
+  if (typeof raw === 'string') method = raw
+  else if (Array.isArray(raw) && raw.every((s) => typeof s === 'string')) method = raw.join('\n')
+  else return null
+  method = method.trim()
+  if (method === '' || method.length > RECIPE_MAX) return null
+  const ingredients: IngredientInput[] = []
+  const list: unknown[] = Array.isArray(value.ingredients) ? value.ingredients : []
+  for (const item of list) {
+    if (!isObject(item) || typeof item.name !== 'string' || item.name.trim() === '') continue
+    const aisle = AISLES.includes(item.aisle as Aisle) ? (item.aisle as Aisle) : 'other'
+    ingredients.push({ name: item.name.trim(), amount: typeof item.amount === 'string' ? item.amount.trim() : '', shop: '', aisle })
+  }
+  return { method, ingredients }
+}
+
+export function missingIngredients(meal: Meal, found: IngredientInput[]): IngredientInput[] {
+  const seen = new Set(meal.ingredients.map((i) => i.name.trim().toLowerCase()))
+  const out: IngredientInput[] = []
+  for (const item of found) {
+    const key = item.name.trim().toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(item)
+  }
+  return out
 }

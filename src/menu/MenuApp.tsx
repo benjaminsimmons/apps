@@ -17,9 +17,9 @@ import { SUGGEST_NOTHING, parseSuggestReply, suggestPrompt, type SuggestedMeal }
 import { currentWeek } from './week.ts'
 import { haveList, shoppingList } from './shopping.ts'
 import { knownShops, liveMeals, planDays, weekItems } from './views.ts'
-import { exportJson } from './transfer.ts'
+import { exportJson, parseJson } from './transfer.ts'
 import { useMenu } from './useMenu.ts'
-import { menuActions } from './actions.ts'
+import { menuActions, type MenuAnswerUndo } from './actions.ts'
 import { MenuTopBar } from './MenuTopBar.tsx'
 import { MenuNav } from './MenuNav.tsx'
 import { WeekView } from './WeekView.tsx'
@@ -35,9 +35,10 @@ import { MenuSettingsView } from './MenuSettingsView.tsx'
 import { MenuGuideView } from './MenuGuideView.tsx'
 import { MenuHowItWorksView } from './MenuHowItWorksView.tsx'
 import { AskAiPanel } from '../shared/AskAiPanel.tsx'
+import { canParse } from '../shared/aiAnswer.ts'
 import { menuContext } from './aiContext.ts'
 import { clashes, currentPrefs } from './prefs.ts'
-import { RECIPE_NOTHING, parseRecipeReply, recipePrompt } from './recipe.ts'
+import { RECIPE_NOTHING, missingIngredients, parseRecipeReply, recipePrompt, type RecipeReply } from './recipe.ts'
 import { FoodPrefs } from './FoodPrefs.tsx'
 import { liveExtras } from './extras.ts'
 import type { MenuBulkUndo } from './bulk.ts'
@@ -71,6 +72,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   const actions = useMemo(() => menuActions(api.run, newId), [api.run])
   const drawer = useDrawer(route, 'menu-nav')
   const [bulkUndo, setBulkUndo] = useState<MenuBulkUndo | null>(null)
+  const [answerUndo, setAnswerUndo] = useState<MenuAnswerUndo | null>(null)
   const [listener] = useState<Listener | null>(() => (props.listener !== undefined ? props.listener : browserListener(window)))
   const known = ['pick', 'meals', 'meal', 'shopping', 'extras', 'bulk', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
   const page = known.includes(route.view) ? route.view : 'week'
@@ -91,11 +93,11 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
     return found
   }
   const prefs = currentPrefs(data)
-  const writeRecipe = props.geminiKey === '' || meal === null ? null : async (): Promise<string> => {
+  const writeRecipe = props.geminiKey === '' || meal === null ? null : async (): Promise<RecipeReply> => {
     const answer = await askGemini(props.fetchFn, props.geminiKey, recipePrompt(meal, prefs))
-    const text = parseRecipeReply(answer)
-    if (text === null) throw new Error(RECIPE_NOTHING)
-    return text
+    const found = parseRecipeReply(answer)
+    if (found === null) throw new Error(RECIPE_NOTHING)
+    return { method: found.method, ingredients: missingIngredients(meal, found.ingredients) }
   }
 
   // `content` starts as null, so it is always assigned; every page branch below sets it, one branch per page, as in the rules.
@@ -154,7 +156,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
         onUpdate={(ingredientId, input) => { return actions.updateIngredient(meal.id, ingredientId, input) }} 
         onDelete={(ingredientId) => { actions.deleteIngredient(meal.id, ingredientId) }} 
         clashes={clashes(meal, prefs)}
-        top={<MealRecipe key={meal.id + '-recipe'} recipe={meal.recipe} onSave={(text) => actions.setRecipe(meal.id, text)} write={writeRecipe} />}
+        top={<MealRecipe key={meal.id + '-recipe'} recipe={meal.recipe} onSave={(text) => actions.setRecipe(meal.id, text)} write={writeRecipe} onAddIngredients={(items) => { for (const item of items) actions.addIngredient(meal.id, item) }} />}
       >
         <MealTools 
           key={meal.id} 
@@ -244,7 +246,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
         }} 
         onRestore={actions.restore} 
         message={api.message} 
-        aiPanel={<AskAiPanel appName="Menu planner" schemaUrl={new URL('schemas/menu.schema.json', document.baseURI).href} task="change-data" context={menuContext(data)} askGemini={props.geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, props.geminiKey, prompt)} />}
+        aiPanel={<AskAiPanel appName="Menu planner" schemaUrl={new URL('schemas/menu.schema.json', document.baseURI).href} task="change-data" context={menuContext(data)} askGemini={props.geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, props.geminiKey, prompt)} isFile={canParse(parseJson)} today={today} onApply={(text: string) => { const r = actions.applyAnswer(text); if (r === null) return null; setAnswerUndo(r.undo); return r.count }} onUndo={() => { if (answerUndo === null || !actions.undoAnswer(answerUndo)) return false; setAnswerUndo(null); return true }} pages={data.pages} onSavePage={actions.savePage} onRenamePage={actions.renamePage} onDeletePage={actions.deletePage} />}
       />
     )
   } else if (page === 'settings') {

@@ -1,6 +1,8 @@
 import { mergeRecords } from '../shared/records.ts'
 import type { ExerciseData, ExerciseType, Exercise, Plan, LogEntry } from './types.ts'
 import { MEASURES, WEEKDAYS, ExerciseError } from './types.ts'
+import type { SavedPage } from '../shared/savedPages.ts'
+import { isSavedPage } from '../shared/savedPages.ts'
 
 export const BAD_BACKUP = 'This file is not an Exercise planner backup.'
 
@@ -41,7 +43,7 @@ export function parseJson(text: string): ExerciseData {
   if (!Array.isArray(obj.logs)) {
     throw new ExerciseError(BAD_BACKUP)
   }
-  
+
   // Validate types
   for (const type of obj.types) {
     if (typeof type !== 'object' || type === null) {
@@ -249,22 +251,47 @@ export function parseJson(text: string): ExerciseData {
       throw new ExerciseError(BAD_BACKUP)
     }
   }
+
+  // Validate pages if present
+  if (obj.pages !== undefined) {
+    if (!Array.isArray(obj.pages)) {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    for (const page of obj.pages) {
+      if (!isSavedPage(page)) {
+        throw new ExerciseError(BAD_BACKUP)
+      }
+    }
+  }
   
-  return {
+  const data: ExerciseData = {
     version: 1,
     types: obj.types as ExerciseType[],
     exercises: obj.exercises as Exercise[],
     plans: obj.plans as Plan[],
     logs: obj.logs as LogEntry[]
   }
+
+  if (obj.pages !== undefined) {
+    data.pages = obj.pages as SavedPage[]
+  }
+  
+  return data
 }
 
 export function mergeData(mine: ExerciseData, theirs: ExerciseData): ExerciseData {
-  return {
+  const result: ExerciseData = {
     version: 1,
     types: mergeRecords(mine.types, theirs.types),
     exercises: mergeRecords(mine.exercises, theirs.exercises),
     plans: mergeRecords(mine.plans, theirs.plans),
     logs: mergeRecords(mine.logs, theirs.logs)
   }
+
+  if (mine.pages !== undefined || theirs.pages !== undefined) {
+    result.pages = mergeRecords(mine.pages ?? [], theirs.pages ?? [])
+  }
+  
+  return result
 }

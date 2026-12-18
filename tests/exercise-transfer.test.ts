@@ -102,4 +102,16 @@ describe('exercise transfer', () => {
     bad(withLog({ effort: 6.5 }))
     bad(withLog({ notes: 2 }))
   })
+  it('pages', () => {
+    const page = { id: 'pg1', updatedAt: '2027-01-01T00:00:00.000Z', name: 'My chart', html: '<html></html>', savedOn: '2027-01-01' }
+    expect('pages' in parseJson(exportJson(sampleData()))).toBe(false)
+    const d = { ...sampleData(), pages: [page, { ...page, id: 'pg2', deleted: true }] }
+    expect(parseJson(exportJson(d))).toEqual(d)
+    for (const wrong of [{ html: 3 }, { name: null }, { savedOn: 1 }, { deleted: 'yes' }]) bad({ ...good(), pages: [{ ...page, ...wrong }] })
+    bad({ ...good(), pages: 'my chart' })
+    const later = { ...page, updatedAt: NOW.toISOString(), name: 'Renamed' }
+    expect(mergeData({ ...sampleData(), pages: [page] }, { ...sampleData(), pages: [later] }).pages).toEqual([later])
+    expect(mergeData(sampleData(), { ...sampleData(), pages: [page] }).pages).toEqual([page])
+    expect('pages' in mergeData(sampleData(), sampleData())).toBe(false)
+  })
 })
