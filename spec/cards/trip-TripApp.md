@@ -2,7 +2,7 @@
 
 **File:** `src/trip/TripApp.tsx`
 **Tests:** `tests/trip-TripApp.test.tsx`
-**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/records.ts`, `src/shared/ids.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/shared/driveStore.ts`, `src/trip/types.ts`, `src/trip/bookings.ts`, `src/trip/views.ts`, `src/trip/transfer.ts`, `src/trip/emailRead.ts`, `src/trip/useTrips.ts`, `src/trip/actions.ts`, `src/trip/TripTopBar.tsx`, `src/trip/TripMenu.tsx`, `src/trip/TripForm.tsx`, `src/trip/TripTools.tsx`, `src/trip/TodoList.tsx`, `src/trip/TripView.tsx`, `src/trip/BookingForm.tsx`, `src/trip/TripTransferView.tsx`, `src/trip/TripSettingsView.tsx`, `src/trip/TripGuideView.tsx`, `src/trip/TripHowItWorksView.tsx`, `src/shared/drawer.ts`
+**Depends on:** `src/shared/AskAiPanel.tsx`, `src/shared/aiAnswer.ts`, `src/trip/aiContext.ts`, `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/records.ts`, `src/shared/ids.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/shared/driveStore.ts`, `src/trip/types.ts`, `src/trip/bookings.ts`, `src/trip/views.ts`, `src/trip/transfer.ts`, `src/trip/emailRead.ts`, `src/trip/useTrips.ts`, `src/trip/actions.ts`, `src/trip/TripTopBar.tsx`, `src/trip/TripMenu.tsx`, `src/trip/TripForm.tsx`, `src/trip/TripTools.tsx`, `src/trip/TodoList.tsx`, `src/trip/TripView.tsx`, `src/trip/BookingForm.tsx`, `src/trip/TripTransferView.tsx`, `src/trip/TripSettingsView.tsx`, `src/trip/TripGuideView.tsx`, `src/trip/TripHowItWorksView.tsx`, `src/shared/drawer.ts`
 
 ## Purpose
 The Trip planner's page: the top bar, the side menu, the page the address names, and the booking form beside it.
@@ -46,6 +46,7 @@ export function TripApp(props: TripAppProps): JSX.Element
 - **read-email-plain**: `readEmail` is written exactly as in the Shape, with no `try`/`catch`: errors from `askGemini` (such as `GEMINI_BAD_KEY`) pass through unchanged, and the booking form shows them.
 - **read-email**: with a Gemini key, `readEmail(email)` asks `askGemini(fetchFn, geminiKey, bookingPrompt(email))` and gives `parseBookingReply(answer)`, rejecting with `new Error(NOTHING_FOUND)` when that is null. With no key (`''`) it is null.
 - **transfer-page**: `TripTransferView` with `onExport` saving `exportJson(data)` as `'trip-backup-' + today + '.json'` (`application/json`), where `today` is the one from `useTrips` (the local day from the clock prop); never `new Date()` or `toISOString` for the name, which gives the wrong day early in the morning or late at night with `downloadText(document, …)`, `onRestore={actions.restore}`, `onImport={actions.importTrip}` and `message={api.message}`. Neither calls `go`: the page stays on Import and export, so its status line (`Backup restored: …` or `Trip imported with …`) is seen; the trips are in the menu.
+- **ai-panel**: the transfer page passes `aiPanel={<AskAiPanel appName="Trip planner" schemaUrl={new URL('schemas/trip.schema.json', document.baseURI).href} task="change-data" context={tripContext(data)} askGemini={props.geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, props.geminiKey, prompt)} isFile={canParse(parseJson)} today={today} onApply={(text: string) => { const r = actions.applyAnswer(text); if (r === null) return null; setAnswerUndo(r.undo); return r.count }} onUndo={() => { if (answerUndo === null || !actions.undoAnswer(answerUndo)) return false; setAnswerUndo(null); return true }} pages={data.pages} onSavePage={actions.savePage} onRenamePage={actions.renamePage} onDeletePage={actions.deletePage} />}` to `TripTransferView` ("Apps: the Ask an AI panel in every app, adding Planner and Trip planner"). `answerUndo` is one line near the top of `TripApp`, straight after `const actions = useMemo(...)`: `const [answerUndo, setAnswerUndo] = useState<TripAnswerUndo | null>(null)`, never inside a page's branch, an `if` or a callback, and never `React.useState`. Import `AskAiPanel` from `'../shared/AskAiPanel.tsx'`, `canParse` from `'../shared/aiAnswer.ts'`, `tripContext` from `'./aiContext.ts'`, `parseJson` with `exportJson` from `'./transfer.ts'`, and `type TripAnswerUndo` with `tripActions` from `'./actions.ts'`.
 - **settings-page**: `TripSettingsView` with `storeLabel={store.label}` and the store and key props passed through, `hasGeminiKey={geminiKey !== ''}`.
 - **messages**: when `api.message` is not empty, the booking form is not open and the page is not `transfer` (which shows it under the button that failed), `main` starts with `<p role="alert" className="message">` with it and a `type="button"` button `Dismiss` that calls `api.clearMessage()`. When `api.saveState` is `'failed'`, `<p role="alert" className="message">` reading `Your last change could not be saved. Check where your trips are saved in Settings.`
 - **page-change**: an effect on the page and the shown trip's id calls `api.clearMessage()`, so a message never follows you to another page.
@@ -54,11 +55,11 @@ export function TripApp(props: TripAppProps): JSX.Element
 ## Shape
 The whole file, exactly:
 ```tsx
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { JSX } from 'react'
 import { liveTrips } from './views.ts'
 import { useTrips } from './useTrips.ts'
-import { tripActions } from './actions.ts'
+import { tripActions, type TripAnswerUndo } from './actions.ts'
 import { newId } from '../shared/ids.ts'
 import { routeHash } from '../shared/router.ts'
 import { useDrawer } from '../shared/drawer.ts'
@@ -76,7 +77,10 @@ import { TodoList } from './TodoList.tsx'
 import { TripTools } from './TripTools.tsx'
 import { askGemini } from '../shared/gemini.ts'
 import { bookingPrompt, parseBookingReply, NOTHING_FOUND } from './emailRead.ts'
-import { exportJson } from './transfer.ts'
+import { exportJson, parseJson } from './transfer.ts'
+import { AskAiPanel } from '../shared/AskAiPanel.tsx'
+import { canParse } from '../shared/aiAnswer.ts'
+import { tripContext } from './aiContext.ts'
 import { live } from '../shared/records.ts'
 import { downloadText } from '../shared/download.ts'
 import { tripTodos } from './views.ts'
@@ -104,6 +108,7 @@ export function TripApp(props: TripAppProps): JSX.Element {
   const api = useTrips(store, props.clock)
   const { data, today } = api
   const actions = useMemo(() => tripActions(api.run, newId), [api.run])
+  const [answerUndo, setAnswerUndo] = useState<TripAnswerUndo | null>(null)
   const drawer = useDrawer(route, 'trip-menu')
   const trips = liveTrips(data)
   const known = ['trip', 'new', 'transfer', 'settings', 'guide', 'how-it-works']
@@ -199,6 +204,7 @@ export function TripApp(props: TripAppProps): JSX.Element {
         onRestore={(text) => actions.restore(text)}
         onImport={(text) => actions.importTrip(text)}
         message={api.message}
+        aiPanel={<AskAiPanel appName="Trip planner" schemaUrl={new URL('schemas/trip.schema.json', document.baseURI).href} task="change-data" context={tripContext(data)} askGemini={props.geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, props.geminiKey, prompt)} isFile={canParse(parseJson)} today={today} onApply={(text: string) => { const r = actions.applyAnswer(text); if (r === null) return null; setAnswerUndo(r.undo); return r.count }} onUndo={() => { if (answerUndo === null || !actions.undoAnswer(answerUndo)) return false; setAnswerUndo(null); return true }} pages={data.pages} onSavePage={actions.savePage} onRenamePage={actions.renamePage} onDeletePage={actions.deletePage} />}
       />
     )
   } else if (page === 'settings') {
@@ -254,7 +260,7 @@ export function TripApp(props: TripAppProps): JSX.Element {
   )
 }
 ```
-React's hooks come from `import { useEffect, useMemo } from 'react'` (no `useState`: the menu's state is in `useDrawer`); `live` comes from `../shared/records.ts`; `newId` from `../shared/ids.ts`; `Trip` from `./types.ts`; `BookingInput` from `./bookings.ts`.
+React's hooks come from `import { useEffect, useMemo, useState } from 'react'` (the menu's state is in `useDrawer`; the one `useState` is `answerUndo`); `live` comes from `../shared/records.ts`; `newId` from `../shared/ids.ts`; `Trip` from `./types.ts`; `BookingInput` from `./bookings.ts`.
 
 `useDrawer` comes from `../shared/drawer.ts` (`import { useDrawer } from '../shared/drawer.ts'`).
 

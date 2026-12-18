@@ -14,7 +14,7 @@ describe('TripGuideView', () => {
       'Filling in a booking from an email', 'Backups and moving to another device', 'Using Trip planner with Claude'])
     const { container } = render(<TripGuideView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(TRIP_GUIDE_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(17)
+    expect(container.querySelectorAll('section > p')).toHaveLength(18)
     expect(screen.getByText('Tap a booking to change it or delete it.')).toBeTruthy()
     expect(screen.getByText(/^On "Import and export", press "Open Claude", or press "Copy prompt for Claude" and paste it into Claude\./)).toBeTruthy()
     expect(screen.getByText(/^To have the same trips on your phone and your computer, choose "Use Google Drive"/).textContent).toContain('press Open the folder')
@@ -25,5 +25,9 @@ describe('TripGuideView', () => {
     const { container } = render(<TripGuideView />)
     const tags = new Set(Array.from(container.querySelectorAll('section *')).map((e) => e.tagName))
     expect([...tags].sort()).toEqual(['H1', 'H2', 'P'])
+  })
+  it('answers', () => {
+    render(<TripGuideView />)
+    expect(screen.getByText(/^"Ask an AI", at the top of "Import and export", writes a request about your trips for any AI\./).textContent).toContain('"Save this page" keeps it under "Saved pages"')
   })
 })
