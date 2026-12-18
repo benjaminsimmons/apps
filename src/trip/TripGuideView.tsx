@@ -34,7 +34,8 @@ const GUIDE = [
     heading: "Filling in a booking from an email",
     paragraphs: [
       "With your own Gemini key from Google, open \"Fill in from an email\" at the top of the booking form, paste the booking confirmation email, and press \"Read the email\". The form is filled in for you. Check each box, then press \"Save booking\".",
-      "To add a key, open Settings. Without a key, type the details into the form yourself."
+      "To add a key, open Settings. Without a key, type the details into the form yourself.",
+      "\"Ask an AI\", at the top of \"Import and export\", writes a request about your trips for any AI. With your Gemini key, press \"Ask Gemini here\": its answer opens rather than filling the page. A file it wrote can be saved with \"Download Gemini's file\", or put straight in with \"Apply Gemini's changes\"; press \"Undo\" to put back what it changed. A screen it built opens in a new tab with \"Open Gemini's page\", and \"Save this page\" keeps it under \"Saved pages\", where you can open, rename or delete it."
     ]
   },
   {
