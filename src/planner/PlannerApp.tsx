@@ -11,7 +11,6 @@ import { stepsPrompt, parseSteps } from './suggest.ts'
 import { TopBar } from './TopBar.tsx'
 import { Sidebar } from './Sidebar.tsx'
 import { ListResizer, useListWidth } from './ListResizer.tsx'
-import { PanelResizer, useStoredWidth } from './PanelResizer.tsx'
 import { TaskView } from './TaskView.tsx'
 import { ListTools } from './ListTools.tsx'
 import { DetailPanel } from './DetailPanel.tsx'
@@ -61,7 +60,6 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const [suggesting, setSuggesting] = useState(false)
   const [bulkUndo, setBulkUndo] = useState<BulkUndo | null>(null)
   const [listWidth, setListWidth] = useListWidth()
-  const [detailWidth, setDetailWidth] = useStoredWidth('planner-detail-width', { min: 288, max: 720, dflt: 352 })
   const drawer = useDrawer(route, 'planner-menu')
   const query = route.params.q ?? ''
   const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'bulk']
@@ -92,7 +90,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const taskView = (title: string, subtitle: string, tasks: Task[], showList: boolean, emptyText: string,
     onAdd: ((t: string, r: Repeat) => boolean) | null, tools?: JSX.Element, onMove?: (id: string, d: 'up' | 'down') => void, onOrder?: (ids: string[]) => void) => (
     <TaskView title={title} subtitle={subtitle} tasks={tasks} lists={lists} showList={showList} today={today}
-      selectedId={taskId} emptyText={emptyText} onAdd={onAdd} tools={tools} onMove={onMove} onOrder={onOrder} {...rowHandlers} />
+      selectedId={taskId} emptyText={emptyText} onAdd={onAdd} tools={tools} onMove={onMove} onOrder={onOrder} moveButtons={data.settings.moveButtons === true} {...rowHandlers} />
   )
 
   let content: JSX.Element
@@ -111,10 +109,12 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   else if (view === 'summary') content = <SummaryView data={data} today={today} />
   else if (view === 'settings') content = <SettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
       onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} extras={data.settings.extras} onExtras={(on) => { actions.extras(on) }}
+      moveButtons={data.settings.moveButtons === true} onMoveButtons={(on) => { actions.moveButtons(on) }}
       hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={<ClaudeCopy store={store} data={data} />}
       layouts={<LayoutsEditor layouts={layouts(data)} extras={data.settings.extras} onAdd={actions.addLayout}
         onEdit={actions.editLayout} onDelete={(id) => { actions.deleteLayout(id) }} />}>
-      <AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={(id) => { actions.deleteArea(id) }} onListArea={(l, a) => { actions.listArea(l, a) }} />
+      <AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={(id) => { actions.deleteArea(id) }} onListArea={(l, a) => { actions.listArea(l, a) }}
+        onArchiveArea={(id, on) => { actions.areaArchived(id, on) }} />
     </SettingsView>
   else if (view === 'search') content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', searchTasks(data, query), true,
     query.trim() === '' ? 'Type in the search box to find a task.' : 'No tasks match your search.', null)
@@ -135,10 +135,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       {note !== '' && <p role="status" className="message">{note} <button type="button" onClick={() => setNote('')}>Dismiss</button></p>}
     </>
   )
-  const [expanded, setExpanded] = useState(false)
-  const DETAIL_LIMITS = { min: 288, max: 720, dflt: 352 }
   return (
-    <div className={drawer.open ? 'planner menu-open' : 'planner'} style={{ '--list-width': listWidth + 'px', '--detail-width': detailWidth + 'px' } as CSSProperties}>
+    <div className={drawer.open ? 'planner menu-open' : 'planner'} style={{ '--list-width': listWidth + 'px' } as CSSProperties}>
       <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} query={query} onSearch={search} onRefresh={api.refresh} />
       <div className="planner-body">
       <Sidebar data={data} today={today} current={current} onAddList={actions.addList} onPick={drawer.close}
@@ -151,17 +149,16 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       </main>
       {task !== null && (
         <>
-          <PanelResizer className="detail-resizer" label="Resize the details panel" edge="left" limits={DETAIL_LIMITS} width={detailWidth} onChange={setDetailWidth} />
           <DetailPanel key={task.id} task={task} lists={lists} plans={data.plans} extras={data.settings.extras} inert={drawer.open}
             layouts={layouts(data)} layoutId={listLayout(data, task.listId)?.id ?? null}
             onSave={(c) => actions.save(task.id, c)}
             onDelete={() => { if (actions.remove(task.id)) close() }} onClose={close} onReminderFile={() => {
               const ics = reminderIcs(task, new Date())
               if (ics) downloadText(document, 'planner-reminder.ics', ics, 'text/calendar')
-            }} expanded={expanded} onExpand={() => { setExpanded(!expanded) }}>
+            }}>
             {messages}
             <StepsEditor task={task} onAdd={(t) => actions.addStep(task.id, t)} onToggle={(s) => { actions.toggleStep(task.id, s) }}
-              onDelete={(s) => { actions.deleteStep(task.id, s) }} onMove={(s, d) => { actions.moveStep(task.id, s, d) }}
+              onDelete={(s) => { actions.deleteStep(task.id, s) }} onMove={data.settings.moveButtons === true ? (s, d) => { actions.moveStep(task.id, s, d) } : undefined}
               onOrder={(ids) => { actions.orderSteps(task.id, ids) }} onSuggest={props.geminiKey === '' ? null : (wholeList) => suggest(task, wholeList)} suggesting={suggesting} />
           </DetailPanel>
         </>
