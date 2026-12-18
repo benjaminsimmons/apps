@@ -54,6 +54,13 @@ describe('FocusView', () => {
     rerender(<FocusView {...props({ data: sampleData() })} />)
     expect(container.querySelector('.empty')?.textContent).toBe('No Focus plan yet. Start one below.')
   })
+  it('archived-hidden', () => {
+    const d = data()
+    d.areas = [{ id: 'gone', name: 'Archive', archived: true, updatedAt: at }]
+    d.lists = d.lists.map((l) => l.id === 'tasks' ? { ...l, areaId: 'gone' } : l)
+    render(<FocusView {...props({ data: d })} />)
+    expect(screen.queryByText('Clear garage')).toBeNull()
+  })
   it('picked-first', () => {
     localStorage.clear()
     const d = data()

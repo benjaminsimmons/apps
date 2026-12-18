@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  importantTasks, listTasks, liveLists, myDayTasks, openCount, overdueTasks, plannedTasks, searchTasks, splitDone,
+  activeLists, activeTasks, archivedListIds, importantTasks, listTasks, liveLists, myDayTasks, openCount, overdueTasks, plannedTasks, searchTasks, splitDone,
 } from '../src/planner/views.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 import type { Task } from '../src/planner/types.ts'
@@ -21,6 +21,23 @@ const data = () => {
 }
 
 describe('planner views', () => {
+  it('archived-lists', () => {
+    const d = data()
+    d.settings = { ...d.settings, extras: true }
+    d.areas = [{ id: 'gone', name: 'Archive', archived: true, updatedAt: '2027-01-01T00:00:00.000Z' }, { id: 'home', name: 'Home', updatedAt: '2027-01-01T00:00:00.000Z' }]
+    d.lists = d.lists.map((l) => l.id === 'shop' ? { ...l, areaId: 'gone' } : l.id === 'tasks' ? { ...l, areaId: 'home' } : l)
+    expect([...archivedListIds(d)]).toEqual(['shop'])
+    expect(ids(activeLists(d))).toEqual(['tasks'])
+    expect(ids(activeTasks(d))).not.toContain('b')
+    expect(ids(myDayTasks(d, '2027-03-01'))).toEqual(['c', 'f'])
+    expect(ids(searchTasks(d, 'milk'))).toEqual(['f'])
+    expect(ids(overdueTasks(d, '2027-03-02'))).not.toContain('b')
+    expect(ids(plannedTasks(d))).not.toContain('b')
+    expect(ids(listTasks(d, 'shop'))).toEqual(['b'])
+    expect(archivedListIds({ ...d, settings: { ...d.settings, extras: false } }).size).toBe(0)
+    d.areas[0] = { ...d.areas[0], archived: false }
+    expect(archivedListIds(d).size).toBe(0)
+  })
   it('live-lists', () => {
     expect(ids(liveLists(data()))).toEqual(['tasks', 'shop'])
     const d = data()

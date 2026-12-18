@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { PlannerList, Settings, Task, TaskLayout } from '../src/planner/types.ts'
+import type { Area, PlannerList, Settings, Task, TaskLayout } from '../src/planner/types.ts'
 import { sampleTask } from './planner-fixtures.ts'
 
 // The type checker is the real test here: a field missing from Task fails to compile.
@@ -7,6 +7,11 @@ describe('planner types', () => {
   it('task-fields', () => {
     const t: Task = sampleTask('a', 'tasks', { estimate: 'M', tokenEstimate: 10, tokensActual: 12, importantRank: 2 })
     expect([t.estimate, t.tokenEstimate, t.tokensActual, t.importantRank]).toEqual(['M', 10, 12, 2])
+  })
+  it('move-buttons-and-archived', () => {
+    const settings: Settings = { extras: true, moveButtons: true }
+    const area: Area = { id: 'old', name: 'Old', updatedAt: '2027-01-01T00:00:00.000Z', archived: true }
+    expect([settings.moveButtons, area.archived]).toEqual([true, true])
   })
   it('layout-fields', () => {
     const layout: TaskLayout = { id: 'c', name: 'Checklist', fields: ['notes', 'steps'] }

@@ -36,8 +36,14 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 
 ## Rules
 - **layout**: a `<div>` whose className is `planner`, plus ` menu-open` while the menu is open. It holds the `TopBar`, then `<div className="planner-body">` holding the `Sidebar`, then `<ListResizer width={listWidth} onChange={setListWidth} />` (from `ListResizer.tsx`, with `const [listWidth, setListWidth] = useListWidth()`; #340 (Planner: a resizable list panel, so full list names show)), then (only while the menu is open) `<div className="backdrop" aria-hidden="true">`, then `<main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>`, then the details panel when a task is open.
-- **detail-width**: while a task is open, a `<PanelResizer className="detail-resizer" label="Resize the details panel" edge="left" limits={DETAIL_LIMITS} width={detailWidth} onChange={setDetailWidth} />` comes just before the `DetailPanel`, where `const DETAIL_LIMITS = { min: 288, max: 720, dflt: 352 }` and `const [detailWidth, setDetailWidth] = useStoredWidth('planner-detail-width', DETAIL_LIMITS)`; the outer div's style also sets `'--detail-width': detailWidth + 'px'`. The DetailPanel gets `expanded={expanded}` and `onExpand={() => setExpanded(!expanded)}`, with `const [expanded, setExpanded] = useState(false)` (#345 (Planner: a roomier Task details panel)).
-- **list-width**: the outer `planner` div has `style={{ '--list-width': listWidth + 'px', '--detail-width': detailWidth + 'px' } as CSSProperties}`, so the stylesheet can size the list panel from it.
+- **pop-up-details**: the Task details are a pop-up with no width handle and no Expand button ("Collapse and shrink tasks doesn't work well. Mayne just pop up a task form that isn't docked"). Make exactly these edits to today's file, and change nothing else for this rule:
+  delete the line `import { PanelResizer, useStoredWidth } from './PanelResizer.tsx'`;
+  delete the line `const [detailWidth, setDetailWidth] = useStoredWidth('planner-detail-width', { min: 288, max: 720, dflt: 352 })`;
+  delete the two lines `const [expanded, setExpanded] = useState(false)` and `const DETAIL_LIMITS = { min: 288, max: 720, dflt: 352 }`;
+  in the outer div's style, delete `, '--detail-width': detailWidth + 'px'` so it reads `style={{ '--list-width': listWidth + 'px' } as CSSProperties}`;
+  delete the line `<PanelResizer className="detail-resizer" … onChange={setDetailWidth} />` before `<DetailPanel`;
+  in the `DetailPanel` call, delete ` expanded={expanded} onExpand={() => { setExpanded(!expanded) }}`, so `onReminderFile`'s closing `}}` is followed straight by `>`.
+- **list-width**: the outer `planner` div has `style={{ '--list-width': listWidth + 'px' } as CSSProperties}`, so the stylesheet can size the list panel from it.
 - **menu**: the menu's state is `const drawer = useDrawer(route, 'planner-menu')` from `../shared/drawer.ts`, which starts closed, closes on every page change and handles Escape. The top bar's button calls `drawer.toggle`, a menu link (`onPick`) calls `drawer.close`, a search calls `drawer.close()`, and the backdrop calls `drawer.dismiss`. While it is open, `main` has `inert={drawer.open}` and so has the task's `DetailPanel` (`inert={drawer.open}`), so Tab never reaches the page behind the menu. `main` also has `tabIndex={-1}`, so dismissing a notice can hand it the keyboard. No `menuOpen` state or Escape handler of its own.
 - **search**: the top bar's `query` is `route.params.q` (or `''`). The bar has no `key`, so it is not rebuilt by a search and the search box keeps the keyboard focus. Searching goes to `routeHash({ app: 'planner', view: 'search', params: { q: text.trim() } })`. The `search` page is a `TaskView` titled `Search`, with subtitle `Tasks matching "milk".` (the trimmed query in the quotes; `''` when the query is blank), the tasks `searchTasks(data, query)`, list names shown, empty text `No tasks match your search.` (or `Type in the search box to find a task.` when the query is blank), and no add box.
 - **add-repeat**: each add box passes its title and repeat to `actions.addTask`, so a task added with Repeat set to Weekly repeats weekly.
@@ -52,6 +58,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
   in the `TaskView` call of the shared page helper, add `moveButtons={data.settings.moveButtons === true}` after `onOrder={onOrder}`;
   in the `SettingsView` call, add `moveButtons={data.settings.moveButtons === true} onMoveButtons={(on) => { actions.moveButtons(on) }}` after the `onExtras` prop;
   in the `StepsEditor` call, replace `onMove={(s, d) => { actions.moveStep(task.id, s, d) }}` with `onMove={data.settings.moveButtons === true ? (s, d) => { actions.moveStep(task.id, s, d) } : undefined}`.
+- **archive-areas**: the `AreasEditor` call gets `onArchiveArea={(id, on) => { actions.areaArchived(id, on) }}` after `onListArea`; make exactly that one edit to it ("Allow lists to be grouped for example I may want to have a group called archive where I put this in so they're off the screen but I can restore them into an active group").
 - **list-options**: a `list` page passes `<ListTools key={list.id} list={list} onRename={…} onDelete={…} />` as the `tools` of its `TaskView`, exactly as in the Shape, so `List options` shows under the list's name. Renaming calls `actions.renameList`; deleting calls `actions.deleteList` and, when that returns true, goes to My Day.
 - **claude-in-settings**: the `settings` page passes `claude={<ClaudeCopy store={store} data={data} />}` to `SettingsView`, exactly as in the Shape; `ClaudeCopy` hides itself when tasks are kept in this browser (#361 (Planner: merge Claude's own copy of the file, in a folder or in Drive)).
 - **layouts**: a list page's `ListTools` gets `layouts={layouts(data)}` and `onLayout` calling `actions.setListLayout(list.id, id)`; `SettingsView` gets `layouts={<LayoutsEditor … />}` wired to `actions.addLayout`, `actions.editLayout` and `actions.deleteLayout`; `DetailPanel` gets `layouts={layouts(data)}` and `layoutId={listLayout(data, task.listId)?.id ?? null}`, so a task opens with its list's layout. All exactly as in the Shape (Planner: named task screen layouts you can switch).
@@ -83,7 +90,6 @@ import { stepsPrompt, parseSteps } from './suggest.ts'
 import { TopBar } from './TopBar.tsx'
 import { Sidebar } from './Sidebar.tsx'
 import { ListResizer, useListWidth } from './ListResizer.tsx'
-import { PanelResizer, useStoredWidth } from './PanelResizer.tsx'
 import { TaskView } from './TaskView.tsx'
 import { ListTools } from './ListTools.tsx'
 import { DetailPanel } from './DetailPanel.tsx'
@@ -172,7 +178,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={<ClaudeCopy store={store} data={data} />}
       layouts={<LayoutsEditor layouts={layouts(data)} extras={data.settings.extras} onAdd={actions.addLayout}
         onEdit={actions.editLayout} onDelete={(id) => { actions.deleteLayout(id) }} />}>
-      <AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={(id) => { actions.deleteArea(id) }} onListArea={(l, a) => { actions.listArea(l, a) }} />
+      <AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={(id) => { actions.deleteArea(id) }} onListArea={(l, a) => { actions.listArea(l, a) }}
+        onArchiveArea={(id, on) => { actions.areaArchived(id, on) }} />
     </SettingsView>
   else if (view === 'search') content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', searchTasks(data, query), true,
     query.trim() === '' ? 'Type in the search box to find a task.' : 'No tasks match your search.', null)
@@ -206,15 +213,13 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
         {api.loaded ? content : <p role="status">Loading your tasks…</p>}
       </main>
       {task !== null && (<>
-        <PanelResizer className="detail-resizer" label="Resize the details panel" edge="left" limits={DETAIL_LIMITS}
-          width={detailWidth} onChange={setDetailWidth} />
         <DetailPanel key={task.id} task={task} lists={lists} plans={data.plans} extras={data.settings.extras} inert={drawer.open}
           layouts={layouts(data)} layoutId={listLayout(data, task.listId)?.id ?? null}
           onSave={(c) => actions.save(task.id, c)}
           onDelete={() => { if (actions.remove(task.id)) close() }} onClose={close} onReminderFile={() => {
             const ics = reminderIcs(task, new Date())
             if (ics) downloadText(document, 'planner-reminder.ics', ics, 'text/calendar')
-          }} expanded={expanded} onExpand={() => { setExpanded(!expanded) }}>
+          }}>
           {messages}
           <StepsEditor task={task} onAdd={(t) => actions.addStep(task.id, t)} onToggle={(s) => { actions.toggleStep(task.id, s) }}
             onDelete={(s) => { actions.deleteStep(task.id, s) }} onMove={data.settings.moveButtons === true ? (s, d) => { actions.moveStep(task.id, s, d) } : undefined}

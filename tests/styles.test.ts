@@ -59,7 +59,7 @@ describe('styles.css', () => {
     const css = await built()
     expect(block(css, '.sidebar')).toMatch(/z-index: 40/)
     expect(block(css, '.backdrop')).toMatch(/z-index: 30/)
-    expect(block(css, '.detail')).toMatch(/z-index: 20/)
+    expect(block(css, '.detail')).toMatch(/z-index: 50/)
     expect(css).toContain('.topbar .brand {')
     expect(block(css, '.topbar .brand')).toMatch(/font-weight/)
   })
@@ -104,7 +104,6 @@ describe('styles.css', () => {
     const css = await built()
     expect(source, 'the details panel column is in styles-planner.css').not.toContain(':has(> .detail)')
     expect(css).toMatch(/grid-template-columns: var\(--list-width, ?16rem\) minmax\(0, ?1fr\)/)
-    expect(css).toContain('64rem')
   })
   it('list-resizer', async () => {
     const css = await built()

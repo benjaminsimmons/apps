@@ -40,7 +40,8 @@ export function Sidebar(props: SidebarProps): JSX.Element
 - **pick**: clicking any link calls `onPick()` when it is given; the link still goes to its address (no `preventDefault`).
 - **running-plan**: first, `<RunningPlan data={props.data} today={props.today} onPick={props.onPick} />` (from `RunningPlan.tsx`), which shows the running Focus plan, or nothing (#336 (Planner: the running Focus plan at the top of the side panel)).
 - **smart-lists**: then a `<ul className="views">` with links to My Day, Important and Planned. Their `href`s are `routeHash({ app: 'planner', view: 'my-day' })`, `'important'` and `'planned'`. Each link's text is the name, followed by `<span className="count">` with a number only when the number is above 0: My Day counts `openCount(myDayTasks(data, today))`, Important counts `importantTasks(data).length`, Planned counts `plannedTasks(data).length`.
-- **lists**: then `<h2>` reading `Lists` and a `<ul className="lists">` with one link per live list (`liveLists(data)`), `href` `routeHash({ app: 'planner', view: 'list', id: list.id })`, showing the list's name, then, when `data.settings.extras` is true and the list's `areaId` is the id of a live area, `<span className="area">` with that area's name, then the count span for `openCount(listTasks(data, list.id))` when above 0.
+- **lists**: then `<h2>` reading `Lists` and a `<ul className="lists">` with one link per live list (`liveLists(data)`) that is not in an area, `href` `routeHash({ app: 'planner', view: 'list', id: list.id })`, showing the list's name, then the count span for `openCount(listTasks(data, list.id))` when above 0. There is no area span any more: the area's heading says it.
+- **area-groups**: when `data.settings.extras` is true, lists whose `areaId` is a live area sit under that area instead ("Allow lists to be grouped for example I may want to have a group called archive where I put this in so they're off the screen but I can restore them into an active group"): for each live area that is not archived and has lists, in the order of `data.areas`, a `<section className="area-group" aria-labelledby={'group-' + area.id}>` holding `<h3 id={'group-' + area.id}>` with the area's name and its own `<ul className="lists">` of its lists, in `liveLists` order. Then, when any archived area has lists, `<details className="archive">` with `<summary>` reading `Archive` and the same sections for the archived areas; it starts folded. When the extras are off, every live list is in the one `<ul className="lists">`, as before.
 - **drag-lists**: when `onOrderLists` is given, each list's `<li>` can be dragged onto another to take its place (#339 (Planner: drag lists into order)): the nav calls `const drag = useDragOrder(liveLists(props.data).map((l) => l.id), (ids) => { props.onOrderLists?.(ids) })` once, unconditionally, and each list's `<li>` gets `{...drag.rowProps(list.id)}` and `className="drop-target"` while `drag.over === list.id && drag.dragging !== list.id`. Without `onOrderLists` the list `<li>`s have no `draggable` and no class. The views and more links are never draggable.
 - **current**: the link for the page named by `current` has `aria-current="page"`; no other link has `aria-current`. A list's link is current when `current` is `'list:' + list.id`.
 - **drop-task**: a list's `<li>` also takes a task dragged from a list page (#338 (Planner: drag a task onto another list to move it)): its `onDrop` first reads `e.dataTransfer?.getData('application/x-planner-task')`, and when that is not empty and `onDropTask` is given calls `onDropTask(taskId, list.id)`; then it always calls `drag.rowProps(list.id).onDrop(e)`, which clears the highlight. Write it as `{...rowProps, onDrop: (e) => { … } }` on that `<li>`.
@@ -58,12 +59,33 @@ import { useDragOrder, type DragRowProps } from './useDragOrder.ts'
 import type { DateString, PlannerData } from './types.ts'
 import { Icon, type IconName } from '../shared/Icon.tsx'
 ```
-A list's area name is worked out only when extras are on, never otherwise:
+The lists part is exactly this, with `listItem(list)` holding today's per-list code (the count, the drag props and the drop handler that reads `application/x-planner-task`) and returning `item(...)` with `undefined` for the area; there is no `areaOf` any more. Add `import { live } from '../shared/records.ts'` and `Area` and `PlannerList` to the `import type` from `./types.ts`:
 ```tsx
-const areaOf = (areaId: string | null): string | undefined => {
-  if (!props.data.settings.extras || areaId === null) return undefined
-  return props.data.areas.find((a) => a.id === areaId && !a.deleted)?.name
+const extras = props.data.settings.extras
+const lists = liveLists(props.data)
+const areas = live(props.data.areas)
+const inArea = (list: PlannerList) => extras && list.areaId != null && areas.some((a) => a.id === list.areaId)
+const group = (area: Area) => {
+  const members = lists.filter((l) => l.areaId === area.id)
+  if (members.length === 0) return null
+  return (
+    <section key={area.id} className="area-group" aria-labelledby={'group-' + area.id}>
+      <h3 id={'group-' + area.id}>{area.name}</h3>
+      <ul className="lists">{members.map(listItem)}</ul>
+    </section>
+  )
 }
+const archived = extras ? areas.filter((a) => a.archived === true && lists.some((l) => l.areaId === a.id)) : []
+// in the nav, after the views list:
+<h2>Lists</h2>
+<ul className="lists">{lists.filter((l) => !inArea(l)).map(listItem)}</ul>
+{extras && areas.filter((a) => a.archived !== true).map(group)}
+{archived.length > 0 && (
+  <details className="archive">
+    <summary>Archive</summary>
+    {archived.map(group)}
+  </details>
+)}
 ```
 ```tsx
 const item = (key: string, href: string, icon: IconName, name: string, isCurrent: boolean, count: number, area?: string,
@@ -81,12 +103,10 @@ const item = (key: string, href: string, icon: IconName, name: string, isCurrent
 The middle of the nav is exactly:
 ```tsx
 <ul className="views">{/* three item(...) calls */}</ul>
-<h2>Lists</h2>
-<ul className="lists">{liveLists(props.data).map((list) => item(list.id, …, areaOf(list.areaId),
-  props.onOrderLists ? drag.rowProps(list.id) : undefined, props.onOrderLists !== undefined && drag.over === list.id && drag.dragging !== list.id))}</ul>
+{/* the lists part above */}
 ```
 `item` returns the whole `<li>`, so each `<ul>` holds only `<li>` elements (call it directly inside the `<ul>`, never wrap it in another `<li>`).
 Links in `more` pass a count of 0, so they show no count.
 
 ## Out of scope
-Grouping lists under area headings, reordering, collapsing the sidebar.
+Collapsing the sidebar.

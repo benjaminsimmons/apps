@@ -20,14 +20,29 @@ describe('styles-planner.css', () => {
     expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(/)
     expect(source, 'a selector like .detail.lg\\:sticky matches nothing').not.toMatch(/\.[\w-]+\\:/)
   })
-  it('detail', () => {
+  it('detail', async () => {
     const at = source.indexOf('\n  .detail {')
     const rule = at < 0 ? '' : source.slice(at, source.indexOf('}', at))
-    for (const u of ['fixed', 'max-w-md', 'lg:sticky', 'lg:max-w-none', 'lg:shadow-none']) expect(rule, u).toContain(u)
-    expect(source).toMatch(/\.detail \{\n {4}@apply [^;]*md:p-6/)
+    for (const u of ['fixed', 'inset-0', 'z-50', 'md:w-[min(48rem,calc(100vw-2rem))]', 'md:mx-auto']) expect(rule, u).toContain(u)
+    expect(rule).not.toContain('lg:sticky')
+    expect(rule).not.toContain('translate')
+    const css = await built()
+    expect(block(css, '.detail-top')).toMatch(/position: sticky/)
+    expect(block(css, '.detail-form > *')).toMatch(/max-width: 100%/)
+    expect(css).not.toContain('.detail-resizer')
+    expect(css).not.toContain('.detail.expanded')
+    expect(css).not.toContain('.planner-body:has(> .detail)')
   })
-  it('detail-column', async () => {
-    expect(block(await built(), '.planner-body:has(> .detail)')).toMatch(/grid-template-columns: var\(--list-width, ?16rem\) minmax\(0, ?1fr\) var\(--detail-width, ?22rem\)/)
+  it('notes', async () => {
+    const css = await built()
+    expect(block(css, '.notes-box')).toMatch(/field-sizing: content/)
+    expect(block(css, '.notes-box')).toMatch(/max-height: 30rem/)
+    expect(block(css, '.notes-full')).toMatch(/position: fixed/)
+  })
+  it('area-groups', async () => {
+    const css = await built()
+    expect(block(css, '.sidebar h3')).toMatch(/text-transform: uppercase/)
+    expect(block(css, '.sidebar .archive > summary')).toMatch(/cursor: pointer/)
   })
   it('reorder-height', async () => {
     const css = await built()
@@ -49,11 +64,6 @@ describe('styles-planner.css', () => {
     expect(block(css, '.topbar .refresh')).toMatch(/border-radius/)
     expect(block(css, '.topbar .refresh-note')).toMatch(/font-size/)
     expect(block(css, '.totals')).toMatch(/--color-gray-600/)
-  })
-  it('detail-size', async () => {
-    const css = await built()
-    expect(block(css, '.detail-resizer')).toMatch(/cursor: col-resize/)
-    expect(css).toContain('.detail.expanded')
   })
   it('task screen rules', async () => {
     const css = await built()
