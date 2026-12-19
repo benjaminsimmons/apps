@@ -89,4 +89,11 @@ describe('ListTools', () => {
     expect(onArea).toHaveBeenLastCalledWith(null)
     expect(screen.getByRole('status').textContent).toBe('Moved out of any area.')
   })
+  it('moved-message-stays', async () => {
+    const areas = [{ id: 'w', name: 'Work', updatedAt: '2027-03-01T00:00:00.000Z' }]
+    const { rerender } = render(<ListTools list={list} onRename={() => true} onDelete={() => undefined} areas={areas} onArea={() => undefined} />)
+    await userEvent.selectOptions(screen.getByLabelText('Move to area'), 'w')
+    rerender(<ListTools list={{ ...list, areaId: 'w' }} onRename={() => true} onDelete={() => undefined} areas={areas} onArea={() => undefined} />)
+    expect(screen.getByRole('status').textContent).toBe('Moved to Work.')
+  })
 })
