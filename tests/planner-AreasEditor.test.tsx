@@ -111,4 +111,11 @@ describe('AreasEditor', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Move down: Home' }))
     expect(p.onOrderAreas).toHaveBeenCalledWith(['w', 'h'])
   })
+  it('list-area-rows', () => {
+    const { container } = render(<AreasEditor {...props()} />)
+    const label = container.querySelector('label[for="area-shop"]') as HTMLLabelElement
+    expect(label.textContent).toBe('Shopping')
+    expect(label.querySelector('select')).toBeNull()
+    expect(screen.getByLabelText('Shopping', { exact: true }).tagName).toBe('SELECT')
+  })
 })
