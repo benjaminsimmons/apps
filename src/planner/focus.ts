@@ -319,3 +319,29 @@ export function planProgress(data: PlannerData, planId: string): { done: number;
   
   return { done, total }
 }
+
+export function setPlanDates(data: PlannerData, planId: string, start: DateString, end: DateString, now: Date): PlannerData {
+  const planIndex = data.plans.findIndex(p => p.id === planId)
+  if (planIndex === -1) return data
+  
+  if (!isValidDate(start) || !isValidDate(end)) {
+    throw new PlannerError('Choose real start and end dates.')
+  }
+  
+  if (end < start) {
+    throw new PlannerError('The end date must be on or after the start date.')
+  }
+  
+  const updatedPlans = [...data.plans]
+  updatedPlans[planIndex] = {
+    ...updatedPlans[planIndex],
+    start,
+    end,
+    updatedAt: now.toISOString(),
+  }
+  
+  return {
+    ...data,
+    plans: updatedPlans,
+  }
+}
