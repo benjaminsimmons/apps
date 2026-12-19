@@ -1,4 +1,5 @@
 import type { Task } from './types.ts'
+import { isRepeatRule } from './dates.ts'
 
 export function icsText(value: string): string {
   return value
@@ -6,6 +7,46 @@ export function icsText(value: string): string {
     .replace(/;/g, '\\;')
     .replace(/,/g, '\\,')
     .replace(/\n/g, '\\n')
+}
+
+function repeatRule(task: Task): string {
+  if (task.repeat === 'none') return ''
+  
+  switch (task.repeat) {
+    case 'daily':
+      return 'FREQ=DAILY'
+    case 'weekdays': {
+      return 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR'
+    }
+    case 'weekly':
+      return 'FREQ=WEEKLY'
+    case 'monthly':
+      return 'FREQ=MONTHLY'
+    case 'yearly':
+      return 'FREQ=YEARLY'
+    case 'custom': {
+      if (!task.repeatRule || !isRepeatRule(task.repeatRule)) return ''
+      
+      const rule = task.repeatRule
+      let freq = ''
+      switch (rule.unit) {
+        case 'days': freq = 'DAILY'; break
+        case 'weeks': freq = 'WEEKLY'; break
+        case 'months': freq = 'MONTHLY'; break
+        case 'years': freq = 'YEARLY'; break
+      }
+      
+      let rrule = `FREQ=${freq};INTERVAL=${rule.every}`
+      
+      if (rule.unit === 'weeks' && rule.days && rule.days.length > 0) {
+        const weekdays = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU']
+        const days = [...rule.days].sort((a, b) => a - b).map(d => weekdays[d - 1]).join(',')
+        rrule += `;BYDAY=${days}`
+      }
+      
+      return rrule
+    }
+  }
 }
 
 export function reminderIcs(task: Task, now: Date): string | null {
@@ -30,25 +71,8 @@ export function reminderIcs(task: Task, now: Date): string | null {
     'DURATION:PT15M',
   ]
 
-  if (task.repeat !== 'none') {
-    let rule = ''
-    switch (task.repeat) {
-      case 'daily':
-        rule = 'FREQ=DAILY'
-        break
-      case 'weekdays':
-        rule = 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR'
-        break
-      case 'weekly':
-        rule = 'FREQ=WEEKLY'
-        break
-      case 'monthly':
-        rule = 'FREQ=MONTHLY'
-        break
-      case 'yearly':
-        rule = 'FREQ=YEARLY'
-        break
-    }
+  const rule = repeatRule(task)
+  if (rule) {
     lines.push(`RRULE:${rule}`)
   }
 
