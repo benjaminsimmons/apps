@@ -6,7 +6,7 @@ import type { BulkAction, BulkUndo } from './bulk.ts'
 import { addTask, completeTask, deleteTask, editTask, moveTask } from './tasks.ts'
 import { addList, deleteList, renameList, setListArea, orderLists } from './lists.ts'
 import { addStep, deleteStep, toggleStep, moveStep, orderSteps } from './steps.ts'
-import { setExtras, setMoveButtons, setAreaArchived, addArea, deleteArea, addPlan, finishPlan } from './focus.ts'
+import { setExtras, setMoveButtons, setAreaArchived, addArea, deleteArea, renameArea, orderAreas, addPlan, finishPlan, setPlanDates } from './focus.ts'
 import { applyPaste } from './paste.ts'
 import { restoreData, parseJson } from './transfer.ts'
 import { liveLists } from './views.ts'
@@ -33,9 +33,12 @@ export interface Actions {
   deleteList(listId: string): boolean
   addArea(name: string): boolean
   deleteArea(areaId: string): boolean
+  renameArea(areaId: string, name: string): boolean
+  orderAreas(ids: string[]): boolean
   listArea(listId: string, areaId: string | null): boolean
   addPlan(name: string, goal: string, start: DateString, end: DateString): boolean
   finishPlan(planId: string): boolean
+  planDates(planId: string, start: DateString, end: DateString): boolean
   extras(on: boolean): boolean
   moveButtons(on: boolean): boolean
   areaArchived(areaId: string, on: boolean): boolean
@@ -151,6 +154,14 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
       return run((data, now) => deleteArea(data, areaId, now))
     },
 
+    renameArea(areaId, name) {
+      return run((data, now) => renameArea(data, areaId, name, now))
+    },
+
+    orderAreas(ids) {
+      return run((data, now) => orderAreas(data, ids, now))
+    },
+
     listArea(listId, areaId) {
       return run((data, now) => setListArea(data, listId, areaId, now))
     },
@@ -161,6 +172,10 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
 
     finishPlan(planId) {
       return run((data, now) => finishPlan(data, planId, now))
+    },
+
+    planDates(planId, start, end) {
+      return run((data, now) => setPlanDates(data, planId, start, end, now))
     },
 
     extras(on) {

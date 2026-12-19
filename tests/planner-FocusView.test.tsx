@@ -96,4 +96,21 @@ describe('FocusView', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Finished plans' })).toBeTruthy()
     expect(screen.getByText('January: 1 of 1 done')).toBeTruthy()
   })
+  it('plan-dates', async () => {
+    const { unmount } = render(<FocusView {...props()} />)
+    expect(screen.queryByText('Change dates')).toBeNull()
+    unmount()
+    const onPlanDates = vi.fn(() => true)
+    const { container } = render(<FocusView {...props({ onPlanDates })} />)
+    const box = container.querySelector('article.plan details.plan-dates') as HTMLDetailsElement
+    expect(box.querySelector('summary')?.textContent).toBe('Change dates')
+    const start = screen.getByLabelText('New start') as HTMLInputElement
+    const end = screen.getByLabelText('New end') as HTMLInputElement
+    expect([start.type, start.id, start.value, end.value]).toEqual(['date', 'plan-start-p1', '2027-03-01', '2027-03-03'])
+    await userEvent.clear(end)
+    await userEvent.type(end, '2027-03-21')
+    await userEvent.click(screen.getByRole('button', { name: 'Save dates: Spring clean' }))
+    expect(onPlanDates).toHaveBeenCalledWith('p1', '2027-03-01', '2027-03-21')
+    expect(screen.getByRole('status').textContent).toBe('Dates saved.')
+  })
 })

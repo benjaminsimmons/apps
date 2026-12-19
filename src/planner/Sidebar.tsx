@@ -6,6 +6,7 @@ import { useDragOrder, type DragRowProps } from './useDragOrder.ts'
 import type { DateString, PlannerData, Area, PlannerList } from './types.ts'
 import { Icon, type IconName } from '../shared/Icon.tsx'
 import { live } from '../shared/records.ts'
+import { liveAreas } from './focus.ts'
 
 export interface SidebarProps {
   data: PlannerData
@@ -123,7 +124,7 @@ export function Sidebar(props: SidebarProps): JSX.Element {
       
       <h2>Lists</h2>
       <ul className="lists">{lists.filter((l) => !inArea(l)).map(listItem)}</ul>
-      {extras && areas.filter((a) => a.archived !== true).map(group)}
+      {extras && liveAreas(props.data).filter((a) => a.archived !== true).map(group)}
       {archived.length > 0 && (
         <details className="archive">
           <summary>Archive</summary>

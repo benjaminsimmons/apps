@@ -317,6 +317,10 @@
         "archived": {
           "type": "boolean",
           "description": "True when the area is archived: its lists fold away and their tasks show only on their own list's page; may be left out."
+        },
+        "rank": {
+          "type": "number",
+          "description": "Its place among the live areas in the menu and in Settings, 1 first; areas without one come after. Left out until the areas are put in order."
         }
       },
       "required": [

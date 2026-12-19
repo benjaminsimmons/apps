@@ -70,4 +70,30 @@ describe('ListTools', () => {
     rerender(<ListTools list={list} onRename={() => true} onDelete={() => undefined} />)
     expect(container.querySelector('p.hint')).toBeNull()
   })
+  it('move-to-area', async () => {
+    const { unmount } = render(<ListTools list={list} onRename={() => true} onDelete={() => undefined} areas={[]} />)
+    expect(screen.queryByLabelText('Move to area')).toBeNull()
+    unmount()
+    const onArea = vi.fn()
+    const areas = [{ id: 'w', name: 'Work', updatedAt: '2027-03-01T00:00:00.000Z' }, { id: 'h', name: 'Home', updatedAt: '2027-03-01T00:00:00.000Z' }]
+    const { container } = render(<ListTools list={{ ...list, areaId: 'h' }} onRename={() => true} onDelete={() => undefined} areas={areas} onArea={onArea} />)
+    const select = screen.getByLabelText('Move to area') as HTMLSelectElement
+    expect(select.id).toBe('list-area')
+    expect(select.value).toBe('h')
+    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['No area', 'Work', 'Home'])
+    expect(container.querySelector('details.list-tools > div.field + div.list-delete')).not.toBeNull()
+    await userEvent.selectOptions(select, 'w')
+    expect(onArea).toHaveBeenCalledWith('w')
+    expect(screen.getByRole('status').textContent).toBe('Moved to Work.')
+    await userEvent.selectOptions(select, '')
+    expect(onArea).toHaveBeenLastCalledWith(null)
+    expect(screen.getByRole('status').textContent).toBe('Moved out of any area.')
+  })
+  it('moved-message-stays', async () => {
+    const areas = [{ id: 'w', name: 'Work', updatedAt: '2027-03-01T00:00:00.000Z' }]
+    const { rerender } = render(<ListTools list={list} onRename={() => true} onDelete={() => undefined} areas={areas} onArea={() => undefined} />)
+    await userEvent.selectOptions(screen.getByLabelText('Move to area'), 'w')
+    rerender(<ListTools list={{ ...list, areaId: 'w' }} onRename={() => true} onDelete={() => undefined} areas={areas} onArea={() => undefined} />)
+    expect(screen.getByRole('status').textContent).toBe('Moved to Work.')
+  })
 })

@@ -2,6 +2,8 @@ import { useState } from 'react'
 import type { JSX } from 'react'
 import type { PlannerData } from './types.ts'
 import { liveLists } from './views.ts'
+import { liveAreas } from './focus.ts'
+import { useDragOrder } from './useDragOrder.ts'
 
 export interface AreasEditorProps {
   data: PlannerData
@@ -10,10 +12,17 @@ export interface AreasEditorProps {
   onListArea: (listId: string, areaId: string | null) => void
   /** Archives an area (`on` true) or brings it back (`on` false). */
   onArchiveArea: (areaId: string, on: boolean) => void
+  /** Renames an area; true when the new name was saved. */
+  onRenameArea: (areaId: string, name: string) => boolean
+  /** Saves a new order for the areas, every live area's id once. */
+  onOrderAreas: (ids: string[]) => void
+  /** True when the setting "Show move up and down buttons" is on. */
+  moveButtons?: boolean
 }
 
 export function AreasEditor(props: AreasEditorProps): JSX.Element {
   const [newAreaName, setNewAreaName] = useState('')
+  const [renameStatus, setRenameStatus] = useState(false)
   
   const handleAddArea = (e: React.FormEvent) => {
     e.preventDefault()
@@ -22,7 +31,8 @@ export function AreasEditor(props: AreasEditorProps): JSX.Element {
     }
   }
   
-  const liveAreas = props.data.areas.filter(area => !area.deleted)
+  const ids = liveAreas(props.data).map((area) => area.id)
+  const dragOrder = useDragOrder(ids, props.onOrderAreas, 'area')
   
   return (
     <section aria-labelledby="areas-title">
@@ -30,9 +40,39 @@ export function AreasEditor(props: AreasEditorProps): JSX.Element {
       <p>Group your lists, for example Home and Work. Tick Archived to fold an area's lists away at the bottom of the menu; their tasks then show only on their own list's page.</p>
       
       <ul className="areas">
-        {liveAreas.map(area => (
-          <li key={area.id}>
-            {area.name}
+        {liveAreas(props.data).map((area) => (
+          <li 
+            key={`${area.id}:${area.name}`}
+            {...dragOrder.rowProps(area.id)}
+            className={dragOrder.over === area.id && dragOrder.dragging !== area.id ? 'drop-target' : ''}
+          >
+            <form 
+              className="area-rename"
+              onSubmit={(e) => {
+                e.preventDefault()
+                const formData = new FormData(e.target as HTMLFormElement)
+                const newName = formData.get('name') as string
+                if (props.onRenameArea(area.id, newName)) {
+                  setRenameStatus(true)
+                }
+              }}
+            >
+              <input
+                type="text"
+                name="name"
+                autoComplete="off"
+                defaultValue={area.name}
+                aria-label={'Area name: ' + area.name}
+              />
+              <button 
+                type="submit" 
+                className="secondary" 
+                aria-label={'Rename area: ' + area.name}
+              >
+                Rename
+              </button>
+            </form>
+            
             <label className="archived">
               <input
                 type="checkbox"
@@ -42,6 +82,7 @@ export function AreasEditor(props: AreasEditorProps): JSX.Element {
               />
               Archived
             </label>
+            
             <button
               type="button"
               aria-label={`Delete area: ${area.name}`}
@@ -49,9 +90,46 @@ export function AreasEditor(props: AreasEditorProps): JSX.Element {
             >
               Delete
             </button>
+            
+            {props.moveButtons && (
+              <>
+                {ids.indexOf(area.id) > 0 && (
+                  <button
+                    type="button"
+                    aria-label={'Move up: ' + area.name}
+                    onClick={() => {
+                      const newOrder = [...ids]
+                      const index = newOrder.indexOf(area.id)
+                      ;[newOrder[index], newOrder[index - 1]] = [newOrder[index - 1], newOrder[index]]
+                      props.onOrderAreas(newOrder)
+                    }}
+                  >
+                    ↑
+                  </button>
+                )}
+                {ids.indexOf(area.id) < ids.length - 1 && (
+                  <button
+                    type="button"
+                    aria-label={'Move down: ' + area.name}
+                    onClick={() => {
+                      const newOrder = [...ids]
+                      const index = newOrder.indexOf(area.id)
+                      ;[newOrder[index], newOrder[index + 1]] = [newOrder[index + 1], newOrder[index]]
+                      props.onOrderAreas(newOrder)
+                    }}
+                  >
+                    ↓
+                  </button>
+                )}
+              </>
+            )}
           </li>
         ))}
       </ul>
+      
+      {renameStatus && (
+        <p role="status">Area renamed.</p>
+      )}
       
       <form onSubmit={handleAddArea}>
         <label htmlFor="new-area">New area</label>
@@ -66,7 +144,7 @@ export function AreasEditor(props: AreasEditorProps): JSX.Element {
       </form>
       
       <h3>Which area each list is in</h3>
-      {liveLists(props.data).map(list => (
+      {liveLists(props.data).map((list) => (
         <div key={list.id}>
           <label htmlFor={'area-' + list.id}>{list.name}</label>
           <select
@@ -75,7 +153,7 @@ export function AreasEditor(props: AreasEditorProps): JSX.Element {
             onChange={(e) => props.onListArea(list.id, e.target.value || null)}
           >
             <option value="">No area</option>
-            {liveAreas.map(area => (
+            {liveAreas(props.data).map((area) => (
               <option key={area.id} value={area.id}>
                 {area.name}
               </option>

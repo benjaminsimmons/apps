@@ -13,6 +13,10 @@ describe('planner types', () => {
     const area: Area = { id: 'old', name: 'Old', updatedAt: '2027-01-01T00:00:00.000Z', archived: true }
     expect([settings.moveButtons, area.archived]).toEqual([true, true])
   })
+  it('area-rank', () => {
+    const area: Area = { id: 'w', name: 'Work', updatedAt: '2027-01-01T00:00:00.000Z', rank: 2 }
+    expect(area.rank).toBe(2)
+  })
   it('layout-fields', () => {
     const layout: TaskLayout = { id: 'c', name: 'Checklist', fields: ['notes', 'steps'] }
     const settings: Settings = { extras: false, layouts: [layout] }

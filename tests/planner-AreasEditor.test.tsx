@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { AreasEditor, type AreasEditorProps } from '../src/planner/AreasEditor.tsx'
@@ -15,7 +15,7 @@ const data = () => {
   return d
 }
 const props = (extra: Partial<AreasEditorProps> = {}): AreasEditorProps => ({
-  data: data(), onAddArea: vi.fn(() => true), onDeleteArea: vi.fn(), onListArea: vi.fn(), onArchiveArea: vi.fn(), ...extra,
+  data: data(), onAddArea: vi.fn(() => true), onDeleteArea: vi.fn(), onListArea: vi.fn(), onArchiveArea: vi.fn(), onRenameArea: vi.fn(() => true), onOrderAreas: vi.fn(), ...extra,
 })
 
 describe('AreasEditor', () => {
@@ -65,5 +65,57 @@ describe('AreasEditor', () => {
     expect(p.onListArea).toHaveBeenCalledWith('tasks', 'h')
     await userEvent.selectOptions(shop, '')
     expect(p.onListArea).toHaveBeenCalledWith('shop', null)
+  })
+  it('rename-area', async () => {
+    const p = props()
+    render(<AreasEditor {...p} />)
+    const box = screen.getByLabelText('Area name: Home') as HTMLInputElement
+    expect(box.value).toBe('Home')
+    await userEvent.clear(box)
+    await userEvent.type(box, 'House')
+    await userEvent.click(screen.getByRole('button', { name: 'Rename area: Home' }))
+    expect(p.onRenameArea).toHaveBeenCalledWith('h', 'House')
+    expect(screen.getByRole('status').textContent).toBe('Area renamed.')
+  })
+  it('area-order', () => {
+    const d = data()
+    d.areas = [{ id: 'h', name: 'Home', updatedAt: '2027-01-01T00:00:00.000Z', rank: 2 }, { id: 'w', name: 'Work', updatedAt: '2027-01-01T00:00:00.000Z', rank: 1 }]
+    const { container } = render(<AreasEditor {...props({ data: d })} />)
+    expect(Array.from(container.querySelectorAll('ul.areas li input[type="text"]')).map((i) => (i as HTMLInputElement).value)).toEqual(['Work', 'Home'])
+    const select = container.querySelector('select') as HTMLSelectElement
+    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['No area', 'Work', 'Home'])
+  })
+  it('drag-areas', () => {
+    const d = data()
+    d.areas = [{ id: 'h', name: 'Home', updatedAt: '2027-01-01T00:00:00.000Z' }, { id: 'w', name: 'Work', updatedAt: '2027-01-01T00:00:00.000Z' }]
+    const p = props({ data: d })
+    const { container } = render(<AreasEditor {...p} />)
+    const rows = Array.from(container.querySelectorAll('ul.areas > li')) as HTMLElement[]
+    expect(rows.every((r) => r.getAttribute('draggable') === 'true')).toBe(true)
+    fireEvent.dragStart(rows[1])
+    fireEvent.dragOver(rows[0])
+    expect(rows[0].className).toBe('drop-target')
+    fireEvent.drop(rows[0])
+    expect(p.onOrderAreas).toHaveBeenCalledWith(['w', 'h'])
+  })
+  it('move-area-buttons', async () => {
+    const d = data()
+    d.areas = [{ id: 'h', name: 'Home', updatedAt: '2027-01-01T00:00:00.000Z' }, { id: 'w', name: 'Work', updatedAt: '2027-01-01T00:00:00.000Z' }]
+    const { unmount } = render(<AreasEditor {...props({ data: d })} />)
+    expect(screen.queryByRole('button', { name: /^Move/ })).toBeNull()
+    unmount()
+    const p = props({ data: d, moveButtons: true })
+    render(<AreasEditor {...p} />)
+    expect(screen.queryByRole('button', { name: 'Move up: Home' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Move down: Work' })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Move down: Home' }))
+    expect(p.onOrderAreas).toHaveBeenCalledWith(['w', 'h'])
+  })
+  it('list-area-rows', () => {
+    const { container } = render(<AreasEditor {...props()} />)
+    const label = container.querySelector('label[for="area-shop"]') as HTMLLabelElement
+    expect(label.textContent).toBe('Shopping')
+    expect(label.querySelector('select')).toBeNull()
+    expect(screen.getByLabelText('Shopping', { exact: true }).tagName).toBe('SELECT')
   })
 })

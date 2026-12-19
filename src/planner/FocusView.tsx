@@ -11,13 +11,15 @@ export interface FocusViewProps {
   today: DateString
   onAddPlan: (name: string, goal: string, start: DateString, end: DateString) => boolean
   onFinish: (planId: string) => void
+  /** Saves new start and end dates for a plan; true when they were saved. The date form shows only when this is given. */
+  onPlanDates?: (planId: string, start: DateString, end: DateString) => boolean
   onToggle: (taskId: string) => void
   onImportant: (taskId: string) => void
   onOpen: (taskId: string) => void
 }
 
 export function FocusView(props: FocusViewProps): JSX.Element {
-  const { data, today, onAddPlan, onFinish, onToggle, onImportant, onOpen } = props
+  const { data, today, onAddPlan, onFinish, onPlanDates, onToggle, onImportant, onOpen } = props
   
   const [name, setName] = useState('')
   const [goal, setGoal] = useState('')
@@ -34,6 +36,8 @@ export function FocusView(props: FocusViewProps): JSX.Element {
     window.addEventListener('planner-running-plan', follow)
     return () => { window.removeEventListener('planner-running-plan', follow) }
   }, [])
+  
+  const [savedDates, setSavedDates] = useState<Record<string, boolean>>({})
   
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -76,6 +80,47 @@ export function FocusView(props: FocusViewProps): JSX.Element {
               <p>Ends {formatDue(plan.end, today)}</p>
               <p>{progress.done} of {progress.total} done</p>
               {workLeft && <p className="totals">Work left: {workLeft}</p>}
+              
+              {onPlanDates && (
+                <details className="plan-dates">
+                  <summary>Change dates</summary>
+                  <form onSubmit={(e) => {
+                    e.preventDefault()
+                    const formData = new FormData(e.target as HTMLFormElement)
+                    const startVal = formData.get('start') as string
+                    const endVal = formData.get('end') as string
+                    if (onPlanDates(plan.id, startVal, endVal)) {
+                      setSavedDates(prev => ({ ...prev, [plan.id]: true }))
+                    }
+                  }}>
+                    <p>
+                      <label htmlFor={'plan-start-' + plan.id}>New start</label>
+                      <input
+                        type="date"
+                        id={'plan-start-' + plan.id}
+                        name="start"
+                        defaultValue={plan.start}
+                      />
+                    </p>
+                    <p>
+                      <label htmlFor={'plan-end-' + plan.id}>New end</label>
+                      <input
+                        type="date"
+                        id={'plan-end-' + plan.id}
+                        name="end"
+                        defaultValue={plan.end}
+                      />
+                    </p>
+                    <p>
+                      <button type="submit" aria-label={`Save dates: ${plan.name}`}>Save dates</button>
+                    </p>
+                    {savedDates[plan.id] && (
+                      <p role="status">Dates saved.</p>
+                    )}
+                  </form>
+                </details>
+              )}
+              
               <ul className="tasks">
                 {livePlanTasks.map(task => (
                   <TaskRow
