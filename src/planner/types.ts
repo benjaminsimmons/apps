@@ -67,6 +67,8 @@ export interface Area extends Rec {
   name: string
   /** True when the area is archived: its lists fold away at the bottom of the side panel and their tasks show only on their own list's page. Left out when not archived. */
   archived?: boolean
+  /** Its place among the live areas in the menu and in Settings, 1 first; areas without one come after. Left out until the areas are put in order ("Areas for grouping lists should be sortable"). */
+  rank?: number
 }
 
 /** A short plan: a goal, the dates it runs, and the tasks picked for it. */
