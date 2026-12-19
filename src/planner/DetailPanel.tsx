@@ -3,7 +3,9 @@ import type { FocusPlan, PlannerList, Task, TaskLayout } from './types.ts'
 import type { TaskChanges } from './tasks.ts'
 import { SIZES, formatTokens } from './estimates.ts'
 import { shownFields } from './layouts.ts'
-import type { LayoutField } from './types.ts'
+import { RepeatFields } from './RepeatFields.tsx'
+import { TitleBox } from './TitleBox.tsx'
+import type { LayoutField, RepeatRule } from './types.ts'
 
 export interface DetailPanelProps {
   task: Task
@@ -29,6 +31,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   const [due, setDue] = useState(props.task.due ?? '')
   const [remind, setRemind] = useState(props.task.remind ?? '')
   const [repeat, setRepeat] = useState(props.task.repeat)
+  const [rule, setRule] = useState<RepeatRule>(props.task.repeatRule ?? { every: 1, unit: 'weeks', days: [] })
   const [notes, setNotes] = useState(props.task.notes)
   const [doneWhen, setDoneWhen] = useState(props.task.doneWhen ?? '')
   
@@ -56,6 +59,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
       notes, 
       doneWhen 
     }
+    if (repeat === 'custom') c.repeatRule = rule
     if (props.extras) {
       c.priority = priority
       c.focusId = focusId === '' ? null : focusId
@@ -192,11 +196,10 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
       <form className="detail-form" onSubmit={handleSubmit}>
         {/* Title always shows */}
         <label htmlFor="detail-title-input">Title</label>
-        <input 
+        <TitleBox 
           id="detail-title-input" 
-          type="text" 
           value={title} 
-          onChange={(e) => { setTitle(e.target.value); setSaved(false) }} 
+          onChange={(v) => { setTitle(v); setSaved(false) }} 
         />
         
         {show('list') && (
@@ -252,7 +255,15 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
               <option value="weekly">Every week</option>
               <option value="monthly">Every month</option>
               <option value="yearly">Every year</option>
+              <option value="custom">Custom</option>
             </select>
+            
+            {repeat === 'custom' && (
+              <RepeatFields 
+                rule={rule} 
+                onChange={(r) => { setRule(r); setSaved(false) }} 
+              />
+            )}
           </>
         )}
         
