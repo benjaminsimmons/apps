@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { JSX } from 'react'
-import type { Area, PlannerList, TaskLayout } from './types.ts'
+import type { Area, ListSort, PlannerList, TaskLayout } from './types.ts'
+import { LIST_SORTS } from './taskSort.ts'
 
 export interface ListToolsProps {
   list: PlannerList
@@ -12,12 +13,17 @@ export interface ListToolsProps {
   /** The areas to move the list to, in order; the area picker shows only when this is given and not empty. */
   areas?: Area[]
   onArea?: (areaId: string | null) => void
+  /** Saves how the list is sorted, null for the user's own order; Sort by shows only when this is given. */
+  onSort?: (sort: ListSort | null) => void
+  /** Opens the page for selecting several tasks; its button shows only when this is given. */
+  onSelect?: () => void
 }
 
 export function ListTools(props: ListToolsProps): JSX.Element {
   const [name, setName] = useState(props.list.name)
   const [confirming, setConfirming] = useState(false)
   const [renamed, setRenamed] = useState(false)
+  const [savedName, setSavedName] = useState(props.list.name)
   const [moved, setMoved] = useState<string | null>(null)
 
   const rename = (e: React.FormEvent) => {
@@ -25,6 +31,7 @@ export function ListTools(props: ListToolsProps): JSX.Element {
     if (props.onRename(name.trim())) {
       setName(name.trim())
       setRenamed(true)
+      setSavedName(name.trim())
     }
   }
 
@@ -53,8 +60,18 @@ export function ListTools(props: ListToolsProps): JSX.Element {
           />
         </div>
         <button type="submit">Rename</button>
+        {name !== savedName && <button type="button" className="secondary" onClick={() => setName(savedName)}>Cancel changes</button>}
       </form>
       {renamed && <p role="status">List renamed.</p>}
+      {props.onSort !== undefined && (
+        <div className="field">
+          <label htmlFor="list-sort">Sort by</label>
+          <select id="list-sort" value={props.list.sort ?? ''} onChange={(e) => props.onSort?.((e.target.value || null) as ListSort | null)}>
+            <option value="">My order</option>
+            {LIST_SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </div>
+      )}
       {props.layouts !== undefined && (
         <>
           {props.layouts.length === 0 ? (
@@ -96,6 +113,7 @@ export function ListTools(props: ListToolsProps): JSX.Element {
           {moved !== null && <p role="status">{moved}</p>}
         </div>
       )}
+      {props.onSelect !== undefined && <button type="button" className="secondary select-open" onClick={props.onSelect}>Select tasks</button>}
       <div className="list-delete">
         {confirming ? (
           <>
