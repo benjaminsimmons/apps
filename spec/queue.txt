@@ -32,6 +32,8 @@ planner-persist.md
 planner-suggest.md
 planner-usePlanner.md
 planner-actions.md
+planner-TitleBox.md
+planner-RepeatFields.md
 planner-AddTask.md
 planner-TaskRow.md
 planner-TaskView.md
