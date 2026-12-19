@@ -2,7 +2,7 @@ import { Fragment } from 'react'
 import type { JSX } from 'react'
 import type { DateString, Task } from './types.ts'
 import type { DragRowProps } from './useDragOrder.ts'
-import { formatDue, isOverdue } from './dates.ts'
+import { formatDue, isOverdue, repeatText } from './dates.ts'
 import { taskTokens } from './estimates.ts'
 import { Icon } from '../shared/Icon.tsx'
 
@@ -56,10 +56,14 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
   }
   
   if (task.repeat !== 'none') {
+    let repeatTextValue = 'Repeats'
+    if (task.repeat === 'custom' && task.repeatRule) {
+      repeatTextValue = repeatText(task.repeatRule)
+    }
     facts.push(
       <span key="repeat" className="repeat">
         <Icon name="repeat" />
-        Repeats
+        {repeatTextValue}
       </span>
     )
   }
