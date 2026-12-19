@@ -5,6 +5,7 @@ import { SIZES, formatTokens } from './estimates.ts'
 import { shownFields } from './layouts.ts'
 import { RepeatFields } from './RepeatFields.tsx'
 import { TitleBox } from './TitleBox.tsx'
+import { ClearDate } from './ClearDate.tsx'
 import type { LayoutField, RepeatRule } from './types.ts'
 
 export interface DetailPanelProps {
@@ -15,7 +16,8 @@ export interface DetailPanelProps {
   onSave: (changes: TaskChanges) => boolean
   onDelete: () => void
   onClose: () => void
-  onReminderFile: () => void
+  /** Makes the calendar file from the fields as they are now; they are already saved. */
+  onReminderFile: (changes: TaskChanges) => void
   children?: ReactNode
   /** True while the phone menu is open over the page, so Tab cannot reach the panel behind it. */
   inert?: boolean
@@ -74,17 +76,15 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   const layoutToUse = props.layouts?.find(l => l.id === layout) ?? null
   const shown = shownFields(layoutToUse)
   
-  const [start] = useState(() => JSON.stringify(changes()))
-  const savedJson = useRef(start)
+  const [savedJson, setSavedJson] = useState(() => JSON.stringify(changes()))
+  const changed = JSON.stringify(changes()) !== savedJson
   const finished = useRef(false)
   const saveOnLeave = useRef(() => {})
   
   useEffect(() => {
     saveOnLeave.current = () => {
       const c = changes()
-      if (!finished.current && JSON.stringify(c) !== savedJson.current && c.title?.trim() !== '') {
-        props.onSave(c)
-      }
+      if (!finished.current && JSON.stringify(c) !== savedJson && c.title?.trim() !== '') props.onSave(c)
     }
   })
   
@@ -92,16 +92,25 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   
   const close = () => {
     const c = changes()
-    if (JSON.stringify(c) === savedJson.current) { 
+    if (!changed || props.onSave(c)) {
       finished.current = true
       props.onClose()
-      return 
     }
-    if (props.onSave(c)) { 
-      savedJson.current = JSON.stringify(c)
-      finished.current = true
-      props.onClose() 
+  }
+  
+  const cancel = () => {
+    finished.current = true
+    props.onClose()
+  }
+  
+  const downloadReminder = () => {
+    const c = changes()
+    if (changed) {
+      if (!props.onSave(c)) return
+      setSavedJson(JSON.stringify(c))
+      setSaved(true)
     }
+    props.onReminderFile(c)
   }
   
   const onKeyDown = (event: KeyboardEvent) => { 
@@ -110,12 +119,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    const c = changes()
-    const success = props.onSave(c)
-    if (success) {
-      savedJson.current = JSON.stringify(c)
-      setSaved(true)
-    }
+    close()
   }
   
   return (
@@ -130,15 +134,18 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
       <div className="detail-top">
         <div className="detail-head">
           <h2 id="detail-title">Task details</h2>
-          <button type="button" className="secondary" onClick={close}>Close</button>
+          <div className="head-buttons">
+            {changed && <button type="button" className="secondary" onClick={cancel}>Cancel changes</button>}
+            <button type="button" className="secondary" onClick={close}>Close</button>
+          </div>
         </div>
         
         <div className="detail-buttons">
-          {props.task.remind !== null && (
+          {remind !== '' && (
             <button 
               type="button" 
               className="secondary" 
-              onClick={props.onReminderFile}
+              onClick={downloadReminder}
             >
               Download reminder
             </button>
@@ -150,10 +157,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
               <button 
                 type="button" 
                 className="danger" 
-                onClick={() => { 
-                  finished.current = true
-                  props.onDelete() 
-                }}
+                onClick={() => { finished.current = true; props.onDelete() }}
               >
                 Yes, delete this task
               </button>
@@ -220,24 +224,30 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
         {show('due') && (
           <>
             <label htmlFor="detail-due">Due date</label>
-            <input 
-              id="detail-due" 
-              type="date" 
-              value={due} 
-              onChange={(e) => { setDue(e.target.value); setSaved(false) }} 
-            />
+            <span className="date-box">
+              <input 
+                id="detail-due" 
+                type="date" 
+                value={due} 
+                onChange={(e) => { setDue(e.target.value); setSaved(false) }} 
+              />
+              <ClearDate box="detail-due" what="due date" />
+            </span>
           </>
         )}
         
         {show('remind') && (
           <>
             <label htmlFor="detail-remind">Reminder</label>
-            <input 
-              id="detail-remind" 
-              type="datetime-local" 
-              value={remind} 
-              onChange={(e) => { setRemind(e.target.value); setSaved(false) }} 
-            />
+            <span className="date-box">
+              <input 
+                id="detail-remind" 
+                type="datetime-local" 
+                value={remind} 
+                onChange={(e) => { setRemind(e.target.value); setSaved(false) }} 
+              />
+              <ClearDate box="detail-remind" what="reminder" />
+            </span>
           </>
         )}
         
@@ -364,8 +374,6 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
             />
           </>
         )}
-        
-        <button type="submit">Save changes</button>
         
         {saved && (
           <p role="status">Changes saved.</p>
