@@ -5,7 +5,16 @@ import type { DateString } from '../shared/dates.ts'
 export type { DateString }
 
 /** How a task comes back after it is completed. */
-export type Repeat = 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yearly'
+export type Repeat = 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yearly' | 'custom'
+
+/** A custom repeat: every so many days, weeks, months or years, and for weeks the days it falls on. */
+export interface RepeatRule {
+  /** A whole number, 1 to 99. */
+  every: number
+  unit: 'days' | 'weeks' | 'months' | 'years'
+  /** For weeks only: the weekdays, 1 Monday to 7 Sunday, in order. Left out or empty means the date's own weekday. */
+  days?: number[]
+}
 
 /** Used only when the planning extras are switched on. '' means no priority. */
 export type Priority = '' | 'high' | 'medium' | 'low'
@@ -39,6 +48,8 @@ export interface Task extends Rec {
   /** When to be reminded, written YYYY-MM-DDTHH:MM in local time, or null. */
   remind: string | null
   repeat: Repeat
+  /** How a `custom` repeat comes back; left out for every other repeat. */
+  repeatRule?: RepeatRule
   notes: string
   steps: Step[]
   priority: Priority
@@ -82,15 +93,6 @@ export interface FocusPlan extends Rec {
   listId?: string | null
 }
 
-export interface Settings {
-  /** Shows areas, priorities and Focus plans. */
-  extras: boolean
-  /** Shows Move up and Move down buttons on list tasks and steps, for anyone who cannot drag; left out (off) until switched on. */
-  moveButtons?: boolean
-  /** The task layouts, in the order they were made; left out until one is made. */
-  layouts?: TaskLayout[]
-}
-
 /** A field Task details can show or hide. */
 export type LayoutField = 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'priority' | 'focus' | 'size' | 'tokens' | 'steps'
 
@@ -99,6 +101,15 @@ export interface TaskLayout {
   id: string
   name: string
   fields: LayoutField[]
+}
+
+export interface Settings {
+  /** Shows areas, priorities and Focus plans. */
+  extras: boolean
+  /** Shows Move up and Move down buttons on list tasks and steps, for anyone who cannot drag; left out (off) until switched on. */
+  moveButtons?: boolean
+  /** The task layouts, in the order they were made; left out until one is made. */
+  layouts?: TaskLayout[]
 }
 
 export interface PlannerData {
