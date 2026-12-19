@@ -416,6 +416,19 @@ describe('PlannerApp', () => {
     await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').areas.find((a) => a.id === 'h')?.name).toBe('House'))
     expect(screen.queryByRole('button', { name: 'Move down: House' })).toBeNull()
   })
+  it('plan-dates', async () => {
+    const d = sampleData()
+    d.settings = { extras: true }
+    d.plans = [{ id: 'p1', name: 'Spring clean', goal: '', start: '2027-03-01', end: '2027-03-03', finished: false, updatedAt: '2020-01-01T00:00:00.000Z' }]
+    const store = memStore(exportJson(d))
+    render(<PlannerApp {...props('#/planner/focus', { store })} />)
+    await loaded()
+    const end = screen.getByLabelText('New end')
+    await userEvent.clear(end)
+    await userEvent.type(end, '2027-03-21')
+    await userEvent.click(screen.getByRole('button', { name: 'Save dates: Spring clean' }))
+    await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').plans[0].end).toBe('2027-03-21'))
+  })
   it('list-drag', async () => {
     const OLD = '2020-01-01T00:00:00.000Z'
     const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk', updatedAt: OLD }),

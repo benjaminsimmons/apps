@@ -39,6 +39,7 @@ export interface Actions {
   listArea(listId: string, areaId: string | null): boolean
   addPlan(name: string, goal: string, start: DateString, end: DateString): boolean
   finishPlan(planId: string): boolean
+  planDates(planId: string, start: DateString, end: DateString): boolean
   extras(on: boolean): boolean
   moveButtons(on: boolean): boolean
   areaArchived(areaId: string, on: boolean): boolean
@@ -66,7 +67,7 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
 
 ## Rules
 - **types**: every method's parameter types are exactly as in the Interface: `save(taskId: string, changes: TaskChanges)` takes `TaskChanges` imported from `./tasks.ts`, never `Record` or `Partial<Record<…>>`, because the page passes the task details' `TaskChanges` straight through.
-- **all-actions**: the returned object has every one of the 37 methods in the Interface, in the same order: `addTask`, `toggle`, `important`, `myDay`, `remove`, `save`, `addStep`, `toggleStep`, `deleteStep`, `addSteps`, `addList`, `renameList`, `deleteList`, `addArea`, `deleteArea`, `renameArea`, `orderAreas`, `listArea`, `addPlan`, `finishPlan`, `extras`, `moveButtons`, `areaArchived`, `importRows`, `restore`, `move`, `order`, `orderLists`, `moveStep`, `orderSteps`, `orderImportant`, `addLayout`, `editLayout`, `deleteLayout`, `setListLayout`, `bulk`, `undoBulk`. Keep the `Actions` interface exactly as shown; do not drop a method, even one only the extras use (`addArea` and `deleteArea` are used by the Settings page).
+- **all-actions**: the returned object has every one of the 38 methods in the Interface, in the same order: `addTask`, `toggle`, `important`, `myDay`, `remove`, `save`, `addStep`, `toggleStep`, `deleteStep`, `addSteps`, `addList`, `renameList`, `deleteList`, `addArea`, `deleteArea`, `renameArea`, `orderAreas`, `listArea`, `addPlan`, `finishPlan`, `planDates`, `extras`, `moveButtons`, `areaArchived`, `importRows`, `restore`, `move`, `order`, `orderLists`, `moveStep`, `orderSteps`, `orderImportant`, `addLayout`, `editLayout`, `deleteLayout`, `setListLayout`, `bulk`, `undoBulk`. Keep the `Actions` interface exactly as shown; do not drop a method, even one only the extras use (`addArea` and `deleteArea` are used by the Settings page).
 - **one-run**: every action calls `run` exactly once, with a change function, and returns what `run` returns. Ids for new records come from `newId()`, called inside the change function.
 - **add-task**: `addTask` adds to `listId` when the view is `'list'` and `listId` is not null; otherwise to the first live list (`liveLists(data)[0].id`). In `'my-day'` the task gets `{ due: todayString(now) }`, so it shows in My Day, which is the tasks due today (Planner: My Day shows every task due today, as a filter); in `'important'` `{ important: true }`; in `'planned'` `{ due: todayString(now) }`; in `'list'` nothing extra. When `repeat` is given and is not `'none'`, the task also gets `{ repeat }` (example: `addTask('list', 'shop', 'Bins', 'weekly')` adds a weekly task to `shop`); left out or `'none'`, it adds nothing for repeat.
 - **task-actions**: `toggle` is `completeTask(d, taskId, newId(), now)`; `important` flips the task's `important` with `editTask`; `myDay` sets `myDay` to `todayString(now)`, or to null when it already is today; `remove` is `deleteTask`; `save` is `editTask(d, taskId, changes, now)`; `move` is `moveTask(d, taskId, direction, now)`; `order` is `orderTasks(d, listId, ids, now)`, imported with `import { orderTasks } from './taskOrder.ts'` (#341 (Planner: drag tasks into order, keeping the arrows)); `orderLists` is `orderLists(d, ids, now)` from `lists.ts` (#339 (Planner: drag lists into order)); `moveStep` is `moveStep(d, taskId, stepId, direction, now)` and `orderSteps` is `orderSteps(d, taskId, ids, now)`, both from `steps.ts` (#344 (Planner: reorder a task's steps)); `orderImportant` is `orderImportant(d, ids, now)` from `taskOrder.ts` (#343 (Planner: drag starred tasks into their own order in Important)). When the task is not found, `important` and `myDay` return the data unchanged.
@@ -74,14 +75,10 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
 - **list-actions**: `addList(d, name, newId(), now)`, `renameList`, `deleteList`, and `listArea` (which is `setListArea`).
 - **layout-actions**: `addLayout` is `addLayout(d, name, newId())`, `editLayout` is `editLayout(d, layoutId, changes)`, `deleteLayout` is `deleteLayout(d, layoutId, now)` and `setListLayout` is `setListLayout(d, listId, layoutId, now)`, all from `layouts.ts` (Planner: named task screen layouts you can switch).
 - **bulk-actions**: `bulk` runs one change: `const after = applyBulk(d, actions, newId, now)` (from `bulk.ts`), then `keep({ before: d, after })`, then returns `after`; when `applyBulk` throws, `keep` is not called and nothing changes. `undoBulk` is `undoBulk(undo, d, now)` (Planner: bulk changes by asking Gemini, approved before they run).
-- **new-actions-edits**: `renameArea` and `orderAreas` are new ("Areas Should be editable names", "Areas for grouping lists should be sortable"). Make exactly three edits to today's file and change nothing else: add `renameArea, orderAreas` to the import from `./focus.ts`; add the two lines `renameArea(areaId: string, name: string): boolean` and `orderAreas(ids: string[]): boolean` to the `Actions` interface after `deleteArea(areaId: string): boolean`; and after the `deleteArea(areaId) { ... },` method add exactly
+- **new-actions-edits**: `planDates` is new ("Allow focus plan dates to be edited"). Make exactly three edits to today's file and change nothing else: add `setPlanDates` to the import from `./focus.ts`; add the line `planDates(planId: string, start: DateString, end: DateString): boolean` to the `Actions` interface after `finishPlan(planId: string): boolean`; and after the `finishPlan(planId) { ... },` method add exactly
   ```ts
-      renameArea(areaId, name) {
-        return run((data, now) => renameArea(data, areaId, name, now))
-      },
-
-      orderAreas(ids) {
-        return run((data, now) => orderAreas(data, ids, now))
+      planDates(planId, start, end) {
+        return run((data, now) => setPlanDates(data, planId, start, end, now))
       },
   ```
   Leave every other method exactly as it is: in particular `addLayout` stays `return run((data) => addLayout(data, name, newId()))` and `editLayout` stays `return run((data) => editLayout(data, layoutId, changes))`, with no `now`.

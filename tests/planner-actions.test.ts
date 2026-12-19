@@ -167,6 +167,8 @@ describe('planner actions', () => {
     expect(h.data.areas[0].deleted).toBe(true)
     a.addPlan('Week', 'Tidy up', '2027-03-01', '2027-03-07')
     expect(h.data.plans[0]).toMatchObject({ id: 'id3', name: 'Week', goal: 'Tidy up' })
+    expect(a.planDates('id3', '2027-03-02', '2027-03-09')).toBe(true)
+    expect(h.data.plans[0]).toMatchObject({ start: '2027-03-02', end: '2027-03-09' })
     a.finishPlan('id3')
     expect(h.data.plans[0].finished).toBe(true)
   })

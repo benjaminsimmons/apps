@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_GOAL, addArea, addPlan, currentPlan, deleteArea, daysLeft, finishPlan, liveAreas, openPlans, orderAreas, planProgress, renameArea, runningPlans, setAreaArchived, setExtras, setMoveButtons } from '../src/planner/focus.ts'
+import { MAX_GOAL, addArea, addPlan, currentPlan, setPlanDates, deleteArea, daysLeft, finishPlan, liveAreas, openPlans, orderAreas, planProgress, renameArea, runningPlans, setAreaArchived, setExtras, setMoveButtons } from '../src/planner/focus.ts'
 import { T0, T1, sampleData, sampleTask } from './planner-fixtures.ts'
 import type { Area, FocusPlan } from '../src/planner/types.ts'
 
@@ -70,6 +70,15 @@ describe('planner focus', () => {
     d.areas[2] = { ...d.areas[2], deleted: true }
     expect(liveAreas(d).map((a: Area) => a.id)).toEqual(['w', 'h'])
     expect(liveAreas(d)).not.toBe(d.areas)
+  })
+  it('plan-dates', () => {
+    const d = withPlan()
+    const r = setPlanDates(d, 'p1', '2027-03-05', '2027-03-20', T1)
+    expect(r.plans[0]).toMatchObject({ start: '2027-03-05', end: '2027-03-20', updatedAt: iso })
+    expect(r.tasks).toBe(d.tasks)
+    expect(() => setPlanDates(d, 'p1', '2027-02-30', '2027-03-20', T1)).toThrow('Choose real start and end dates.')
+    expect(() => setPlanDates(d, 'p1', '2027-03-20', '2027-03-05', T1)).toThrow('The end date must be on or after the start date.')
+    expect(setPlanDates(d, 'zzz', '2027-03-05', '2027-03-20', T1)).toBe(d)
   })
   it('add-plan', () => {
     const d = withPlan()

@@ -18,6 +18,8 @@ export interface FocusViewProps {
   today: DateString
   onAddPlan: (name: string, goal: string, start: DateString, end: DateString) => boolean
   onFinish: (planId: string) => void
+  /** Saves new start and end dates for a plan; true when they were saved. The date form shows only when this is given. */
+  onPlanDates?: (planId: string, start: DateString, end: DateString) => boolean
   onToggle: (taskId: string) => void
   onImportant: (taskId: string) => void
   onOpen: (taskId: string) => void
@@ -41,6 +43,7 @@ export function FocusView(props: FocusViewProps): JSX.Element
   const openPlansList = [...open.filter((p) => p.id === firstId), ...open.filter((p) => p.id !== firstId)]
   ```
   (`useState` and `useEffect` come from `react`.)
+- **plan-dates** ("Allow focus plan dates to be edited"): only when `onPlanDates` is given, each open plan's `<article>` has, straight after the `'Ends ' + …` paragraph, a `<details className="plan-dates">` with `<summary>` reading `Change dates`, holding a `<form>` with a visible `<label htmlFor={'plan-start-' + plan.id}>` reading `New start` and `<input type="date" id={'plan-start-' + plan.id}>` starting at the plan's `start`, a visible `<label htmlFor={'plan-end-' + plan.id}>` reading `New end` and `<input type="date" id={'plan-end-' + plan.id}>` starting at its `end`, and `<button type="submit" aria-label={'Save dates: ' + plan.name}>` showing `Save dates`. Submitting calls `preventDefault()` and `onPlanDates(plan.id, start, end)`; when that returns true a `<p role="status">` reading `Dates saved.` shows in the form.
 - **archived-hidden**: a plan's task list leaves out tasks in an archived list ("Allow lists to be grouped for example I may want to have a group called archive where I put this in so they're off the screen but I can restore them into an active group"): the view computes `const archived = archivedListIds(data)` once (from `views.ts`) and each plan's tasks are `data.tasks.filter(task => task.focusId === plan.id && !archived.has(task.listId))`.
 - **new-plan**: `<h2>` reading `Start a Focus plan`, then a `<form>` with visible labels and inputs: `Name` (`id="plan-name"`, type text), `Goal` (`id="plan-goal"`, type text), `Start` (`id="plan-start"`, type date, starting at `today`), `End` (`id="plan-end"`, type date, starting at `addDays(today, 13)`); every field can be changed (each has its own state and `onChange`, and none is `readOnly`), and `<button type="submit">` reading `Start plan`. Submitting calls `preventDefault()` and `onAddPlan(name, goal, start, end)`; when that returns true, Name and Goal are emptied.
 - **earlier**: when there are live finished plans, `<h2>` reading `Finished plans` and a `<ul>` with one `<li>` per plan reading `name + ': ' + done + ' of ' + total + ' done'`.
