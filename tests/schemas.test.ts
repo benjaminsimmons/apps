@@ -6,6 +6,7 @@ import { exportJson as exportExercise } from '../src/exercise/transfer.ts'
 import { exportJson as exportTrip } from '../src/trip/transfer.ts'
 import { exportJson as exportPlanner } from '../src/planner/transfer.ts'
 import { emptyData } from '../src/planner/lists.ts'
+import { addTask } from '../src/planner/tasks.ts'
 import { sampleData, NOW, STAMP } from './exercise-fixtures.ts'
 import type { MenuData } from '../src/menu/types.ts'
 import type { TripData } from '../src/trip/types.ts'
@@ -47,6 +48,16 @@ describe('the published import and export schemas', () => {
 
   it('planner-export-fits: a fresh Planner export fits its schema', () => {
     expect(checkSchema(schema('planner'), JSON.parse(exportPlanner(emptyData(NOW))))).toEqual([])
+  })
+
+  it('planner-custom-repeat-fits: a custom repeat fits the Planner schema, and a wrong one does not', () => {
+    const withRule = (repeatRule: unknown) => {
+      const data = JSON.parse(exportPlanner(addTask(emptyData(NOW), 'tasks', 'Bins', 't1', NOW))) as { tasks: Record<string, unknown>[] }
+      Object.assign(data.tasks[0], { repeat: 'custom', repeatRule })
+      return checkSchema(schema('planner'), data)
+    }
+    expect(withRule({ every: 2, unit: 'weeks', days: [1, 3] })).toEqual([])
+    expect(withRule({ every: 2, unit: 'hours' })).not.toEqual([])
   })
 
   it('checker-bites: a wrong version and an unknown field are both caught', () => {

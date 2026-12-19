@@ -139,4 +139,14 @@ describe('planner transfer', () => {
     expect('deleted' in back.tasks[0]).toBe(false)
     expect(exportJson(back)).toContain('"jiraKey": "GBI-2643"')
   })
+  it('custom-repeat', () => {
+    const repeatRule = { every: 2, unit: 'weeks' as const, days: [1, 3] }
+    const d = sampleData([sampleTask('a', 'shop', { title: 'Bins', repeat: 'custom', repeatRule })])
+    expect(parseJson(exportJson(d))).toEqual(d)
+    expect(parseCsv(exportCsv(d))[1][6]).toBe('Every 2 weeks on Mon, Wed')
+    const bad = parseJson(exportJson(sampleData([sampleTask('a', 'shop', { repeat: 'custom', repeatRule: { every: 0, unit: 'weeks' } })]))).tasks[0]
+    expect([bad.repeat, 'repeatRule' in bad]).toEqual(['none', false])
+    const stray = parseJson(exportJson(sampleData([sampleTask('a', 'shop', { repeat: 'weekly', repeatRule })]))).tasks[0]
+    expect([stray.repeat, 'repeatRule' in stray]).toEqual(['weekly', false])
+  })
 })

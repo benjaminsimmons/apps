@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { JSX } from 'react'
 import type { Repeat } from './types.ts'
+import { TitleBox } from './TitleBox.tsx'
 
 export function AddTask(props: { onAdd: (title: string, repeat: Repeat) => boolean }): JSX.Element {
   const [title, setTitle] = useState('')
@@ -19,13 +20,7 @@ export function AddTask(props: { onAdd: (title: string, repeat: Repeat) => boole
     <form className="add-task" onSubmit={submit}>
       <div className="field grow">
         <label htmlFor="add-task">Add a task</label>
-        <input
-          id="add-task"
-          type="text"
-          autoComplete="off"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
+        <TitleBox id="add-task" value={title} onChange={setTitle} />
       </div>
       <div className="field">
         <label htmlFor="add-repeat">Repeat</label>

@@ -3,6 +3,7 @@ import { mergeRecords, touch, live } from '../shared/records.ts'
 import { toCsv } from '../shared/csv.ts'
 import { PlannerError } from './lists.ts'
 import { ALL_FIELDS } from './layouts.ts'
+import { isRepeatRule, repeatText } from './dates.ts'
 
 export const CSV_HEADER = ['Title', 'List', 'Done', 'Due', 'Important', 'My Day', 'Repeat', 'Notes', 'Steps', 'Priority', 'Focus plan', 'Created', 'Completed']
 
@@ -67,6 +68,8 @@ function cleanTask(r: Raw): Task {
     priority: PRIORITIES.find((x) => x === r.priority) ?? '', focusId: textOrNull(r.focusId),
     createdAt: text(r.createdAt, r.updatedAt as string), completedAt: textOrNull(r.completedAt),
   }
+  if (r.repeat === 'custom' && isRepeatRule(r.repeatRule)) { task.repeat = 'custom'; task.repeatRule = r.repeatRule }
+  else delete task.repeatRule
   if (typeof r.rank === 'number' && Number.isFinite(r.rank)) task.rank = r.rank
   else delete task.rank
   if (typeof r.doneWhen === 'string' && r.doneWhen.trim() !== '') task.doneWhen = r.doneWhen
@@ -150,6 +153,11 @@ export function exportCsv(data: PlannerData): string {
     
     const steps = task.steps.map(step => (step.done ? '[x]' : '[ ]') + ' ' + step.title).join('; ')
     
+    let repeat = task.repeat === 'none' ? '' : task.repeat
+    if (task.repeat === 'custom' && task.repeatRule) {
+      repeat = repeatText(task.repeatRule)
+    }
+    
     return [
       task.title,
       list ? list.name : '',
@@ -157,7 +165,7 @@ export function exportCsv(data: PlannerData): string {
       task.due || '',
       task.important ? 'yes' : 'no',
       task.myDay || '',
-      task.repeat === 'none' ? '' : task.repeat,
+      repeat,
       task.notes,
       steps,
       task.priority,

@@ -3,6 +3,28 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1126,
+      "time": "2026-12-20T07:36:35+10:00",
+      "versions": {
+        "planner": "1.9.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A task can repeat on your own schedule: open it, choose \"Custom\" under Repeat, then a number and Days, Weeks, Months or Years. For Weeks, tick the days, such as every 2 weeks on Monday, Wednesday and Friday."
+        },
+        {
+          "app": "planner",
+          "text": "Before you set a custom repeat, press Refresh on each device you use Planner on until it shows this version: an older version reads a custom repeat as one that does not repeat."
+        },
+        {
+          "app": "planner",
+          "text": "Long task titles wrap, and the \"Add a task\" and Title boxes grow taller to fit them. Enter still adds or saves."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1110,
       "time": "2026-12-19T13:29:05+10:00",
       "versions": {

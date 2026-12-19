@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Area, PlannerList, Settings, Task, TaskLayout } from '../src/planner/types.ts'
+import type { Area, PlannerList, RepeatRule, Settings, Task, TaskLayout } from '../src/planner/types.ts'
 import { sampleTask } from './planner-fixtures.ts'
 
 // The type checker is the real test here: a field missing from Task fails to compile.
@@ -22,5 +22,10 @@ describe('planner types', () => {
     const settings: Settings = { extras: false, layouts: [layout] }
     const list: PlannerList = { id: 'l', name: 'Home', areaId: null, updatedAt: '2027-03-01T00:00:00.000Z', layoutId: 'c' }
     expect([settings.layouts?.[0].fields, list.layoutId]).toEqual([['notes', 'steps'], 'c'])
+  })
+  it('repeat-rule', () => {
+    const rule: RepeatRule = { every: 2, unit: 'weeks', days: [1, 3] }
+    const t: Task = sampleTask('a', 'tasks', { repeat: 'custom', repeatRule: rule })
+    expect([t.repeat, t.repeatRule?.every]).toEqual(['custom', 2])
   })
 })

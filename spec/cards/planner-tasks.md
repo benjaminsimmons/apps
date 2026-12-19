@@ -10,7 +10,7 @@ Every change a user can make to a task, as pure functions that return new data. 
 
 ## Interface
 ```ts
-import type { DateString, PlannerData, Priority, Repeat, Size } from './types.ts'
+import type { DateString, PlannerData, Priority, Repeat, RepeatRule, Size } from './types.ts'
 
 export const MAX_TITLE = 200
 export const MAX_NOTES = 5000
@@ -22,6 +22,8 @@ export interface TaskChanges {
   due?: DateString | null
   remind?: string | null
   repeat?: Repeat
+  /** Goes with `repeat: 'custom'`. */
+  repeatRule?: RepeatRule
   notes?: string
   important?: boolean
   priority?: Priority
@@ -51,6 +53,7 @@ export function moveTask(data: PlannerData, taskId: string, direction: 'up' | 'd
 - **edit-checks**: a title is checked with `checkTitle`. A due date or My Day date that is not null must pass `isValidDate`, or throws `PlannerError('Choose a real date for the due date.')`. A reminder that is not null must be exactly `YYYY-MM-DDTHH:MM` with a real date (`isValidDate` on the first 10 characters), hours 00 to 23 and minutes 00 to 59, or throws `PlannerError('Choose a real date and time for the reminder.')`. Notes longer than `MAX_NOTES` throw `PlannerError('Notes can be at most 5,000 characters.')`. Checks run in the order of the fields in `TaskChanges`.
 - **complete**: `completeTask` on a task that is not done sets `done: true` and `completedAt: now.toISOString()`. On a done task it sets `done: false` and `completedAt: null`. Either way `updatedAt` becomes `now.toISOString()`. A missing or deleted id returns the same data object.
 - **complete-repeat**: completing (not un-completing) a task whose `repeat` is not `'none'` also appends a new task: a copy of it with `id: newId`, `done: false`, `completedAt: null`, `myDay: null`, every step with `done: false`, `createdAt` and `updatedAt` `now.toISOString()`, and `due` set to `nextDate(task.due ?? todayString(now), task.repeat)`. Today is always `todayString(now)` (the local date, from `./dates.ts`), never `now.toISOString()`, which gives the UTC date and is a day behind in the early morning east of London. When the task had a reminder, the new reminder is `nextDate` of the reminder's date (its first 10 characters, same repeat) followed by the same time. `newId` is not used otherwise.
+- **custom-repeat** ("Add a custom repeat schedule eg  every x days. Or every mon wed fri"): in `checkChanges`, when `changes.repeat` is `'custom'` or `changes.repeatRule` is not undefined, `isRepeatRule(changes.repeatRule)` (from `./dates.ts`) must be true, or it throws `PlannerError('Choose how often the task repeats: a number from 1 to 99.')`. `withChanges` deletes `repeatRule` when the result's `repeat` is not `'custom'`. Every `nextDate` call in `completeTask` passes `task.repeatRule` as its third value, so the copy comes back on the custom date and keeps the rule.
 - **unflag-clears-rank**: a task that is not important keeps no `importantRank`: `withChanges` deletes it whenever the result's `important` is false, so unstarring a task, or any edit to an unstarred one, drops its old place in the Important order ("Remove importance order when unflagging it as important"). A starred task keeps its `importantRank`.
 - **delete-task**: sets `deleted: true` and `updatedAt`.
 - **never-mutates**: no function changes its input.
@@ -75,6 +78,8 @@ function checkChanges(data: PlannerData, changes: TaskChanges): TaskChanges {
     throw new PlannerError('That list no longer exists.')
   if (changes.due !== undefined && changes.due !== null && !isValidDate(changes.due))
     throw new PlannerError('Choose a real date for the due date.')
+  if ((changes.repeat === 'custom' || changes.repeatRule !== undefined) && !isRepeatRule(changes.repeatRule))
+    throw new PlannerError('Choose how often the task repeats: a number from 1 to 99.')
   // ... the reminder check with REMIND, the notes length, then myDay like due
   return out
 }
@@ -123,9 +128,9 @@ export function completeTask(data: PlannerData, taskId: string, newId: string, n
   let result = replaceTask(data, updated)
   
   if (isCompleting && task.repeat !== 'none') {
-    const due = task.due ? nextDate(task.due, task.repeat) : nextDate(today, task.repeat)
+    const due = task.due ? nextDate(task.due, task.repeat, task.repeatRule) : nextDate(today, task.repeat, task.repeatRule)
     const remind = task.remind ? 
-      `${nextDate(task.remind.substring(0, 10), task.repeat)}T${task.remind.substring(11, 16)}` : null
+      `${nextDate(task.remind.substring(0, 10), task.repeat, task.repeatRule)}T${task.remind.substring(11, 16)}` : null
     
     const newTask: Task = {
       ...task,
@@ -156,6 +161,7 @@ function withChanges(task: Task, checked: TaskChanges, updatedAt: string): Task 
   const next: Loose = { ...task, ...checked, updatedAt }
   if (next.doneWhen === '') delete next.doneWhen
   if (next.important === false) delete next.importantRank
+  if (next.repeat !== 'custom') delete next.repeatRule
   for (const k of ['estimate', 'tokenEstimate', 'tokensActual'] as const) if (next[k] === null) delete next[k]
   return next as Task
 }

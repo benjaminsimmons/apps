@@ -1,4 +1,4 @@
-import type { DateString, Repeat } from './types.ts'
+import type { DateString, Repeat, RepeatRule } from './types.ts'
 import { addDays, dayOfWeek } from '../shared/dates.ts'
 
 export { addDays, isValidDate, todayString } from '../shared/dates.ts'
@@ -22,7 +22,45 @@ export function formatDue(due: DateString, today: DateString): string {
   return `${day} ${months[month - 1]} ${year}`
 }
 
-export function nextDate(date: DateString, repeat: Repeat): DateString {
+/** True when `v` is a custom repeat the app can use. */
+export function isRepeatRule(v: unknown): v is RepeatRule {
+  if (typeof v !== 'object' || v === null) return false
+  const { every, unit, days } = v as Record<string, unknown>
+  if (typeof every !== 'number' || !Number.isInteger(every) || every < 1 || every > 99) return false
+  if (unit !== 'days' && unit !== 'weeks' && unit !== 'months' && unit !== 'years') return false
+  return days === undefined || (Array.isArray(days) && days.every((d) => Number.isInteger(d) && d >= 1 && d <= 7))
+}
+
+/** A custom repeat in words, such as "Every 2 weeks on Mon, Wed, Fri". */
+export function repeatText(rule: RepeatRule): string {
+  const often = rule.every === 1 ? 'Every ' + rule.unit.slice(0, -1) : `Every ${rule.every} ${rule.unit}`
+  if (rule.unit !== 'weeks' || !rule.days || rule.days.length === 0) return often
+  const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+  return often + ' on ' + [...rule.days].sort((a, b) => a - b).map((d) => names[d - 1]).join(', ')
+}
+
+function addMonths(date: DateString, count: number): DateString {
+  const [year, month, day] = date.split('-').map(Number)
+  const months = year * 12 + (month - 1) + count
+  const y = Math.floor(months / 12)
+  const m = (months % 12) + 1
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate()
+  return `${y}-${String(m).padStart(2, '0')}-${String(Math.min(day, last)).padStart(2, '0')}`
+}
+
+function nextCustom(date: DateString, rule: RepeatRule): DateString {
+  if (rule.unit === 'days') return addDays(date, rule.every)
+  if (rule.unit === 'months') return addMonths(date, rule.every)
+  if (rule.unit === 'years') return addMonths(date, rule.every * 12)
+  const days = [...(rule.days ?? [])].sort((a, b) => a - b)
+  if (days.length === 0) return addDays(date, rule.every * 7)
+  const today = dayOfWeek(date) === 0 ? 7 : dayOfWeek(date)
+  const later = days.find((d) => d > today)
+  if (later !== undefined) return addDays(date, later - today)
+  return addDays(date, 1 - today + rule.every * 7 + days[0] - 1)
+}
+
+export function nextDate(date: DateString, repeat: Repeat, rule?: RepeatRule): DateString {
   switch (repeat) {
     case 'daily':
       return addDays(date, 1)
@@ -55,5 +93,7 @@ export function nextDate(date: DateString, repeat: Repeat): DateString {
     }
     case 'none':
       return date
+    case 'custom':
+      return rule ? nextCustom(date, rule) : date
   }
 }

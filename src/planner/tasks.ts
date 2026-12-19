@@ -1,6 +1,6 @@
-import type { DateString, PlannerData, Priority, Repeat, Size, Task } from './types.ts'
+import type { DateString, PlannerData, Priority, Repeat, RepeatRule, Size, Task } from './types.ts'
 import { PlannerError } from './lists.ts'
-import { isValidDate, todayString, nextDate } from './dates.ts'
+import { isValidDate, todayString, nextDate, isRepeatRule } from './dates.ts'
 import { parseTokens } from './estimates.ts'
 import { listTasks, splitDone } from './views.ts'
 
@@ -14,6 +14,8 @@ export interface TaskChanges {
   due?: DateString | null
   remind?: string | null
   repeat?: Repeat
+  /** Goes with `repeat: 'custom'`. */
+  repeatRule?: RepeatRule
   notes?: string
   important?: boolean
   priority?: Priority
@@ -47,6 +49,8 @@ function checkChanges(data: PlannerData, changes: TaskChanges): TaskChanges {
     throw new PlannerError('That list no longer exists.')
   if (changes.due !== undefined && changes.due !== null && !isValidDate(changes.due))
     throw new PlannerError('Choose a real date for the due date.')
+  if ((changes.repeat === 'custom' || changes.repeatRule !== undefined) && !isRepeatRule(changes.repeatRule))
+    throw new PlannerError('Choose how often the task repeats: a number from 1 to 99.')
   if (changes.remind !== undefined && changes.remind !== null) {
     const match = changes.remind.match(REMIND)
     if (!match) {
@@ -114,6 +118,7 @@ function withChanges(task: Task, checked: TaskChanges, updatedAt: string): Task 
   const next: Loose = { ...task, ...checked, updatedAt }
   if (next.doneWhen === '') delete next.doneWhen
   if (next.important === false) delete next.importantRank
+  if (next.repeat !== 'custom') delete next.repeatRule
   for (const k of ['estimate', 'tokenEstimate', 'tokensActual'] as const) if (next[k] === null) delete next[k]
   return next as Task
 }
@@ -175,9 +180,9 @@ export function completeTask(data: PlannerData, taskId: string, newId: string, n
   let result = replaceTask(data, updated)
   
   if (isCompleting && task.repeat !== 'none') {
-    const due = task.due ? nextDate(task.due, task.repeat) : nextDate(today, task.repeat)
+    const due = task.due ? nextDate(task.due, task.repeat, task.repeatRule) : nextDate(today, task.repeat, task.repeatRule)
     const remind = task.remind ? 
-      `${nextDate(task.remind.substring(0, 10), task.repeat)}T${task.remind.substring(11, 16)}` : null
+      `${nextDate(task.remind.substring(0, 10), task.repeat, task.repeatRule)}T${task.remind.substring(11, 16)}` : null
     
     const newTask: Task = {
       ...task,

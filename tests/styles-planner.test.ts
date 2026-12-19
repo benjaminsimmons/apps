@@ -77,4 +77,16 @@ describe('styles-planner.css', () => {
       expect(css, s).toContain(s + ' {')
     }
   })
+  it('title-box', async () => {
+    const css = await built()
+    expect(block(css, '.title-box')).toMatch(/field-sizing: content/)
+    expect(block(css, '.title-box')).toMatch(/resize: none/)
+    expect(block(css, '.title-box')).not.toMatch(/max-height/)
+  })
+  it('repeat-custom', async () => {
+    const css = await built()
+    expect(block(css, '.repeat-custom')).toMatch(/flex-direction: column/)
+    expect(block(css, '.repeat-every')).toMatch(/display: flex/)
+    expect(block(css, '.repeat-days')).toMatch(/flex-wrap: wrap/)
+  })
 })
