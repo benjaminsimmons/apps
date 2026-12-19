@@ -243,7 +243,7 @@ const saveOnLeave = useRef(() => {})
 useEffect(() => {
   saveOnLeave.current = () => {
     const c = changes()
-    if (!finished.current && JSON.stringify(c) !== savedJson && c.title.trim() !== '') props.onSave(c)
+    if (!finished.current && JSON.stringify(c) !== savedJson && c.title?.trim() !== '') props.onSave(c)
   }
 })
 useEffect(() => () => saveOnLeave.current(), [])
