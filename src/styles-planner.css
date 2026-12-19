@@ -179,4 +179,22 @@
   .areas label.archived {
     @apply mb-0 text-sm font-normal;
   }
+  .title-box {
+    @apply field-sizing-content w-full resize-none overflow-hidden;
+  }
+  .repeat-custom {
+    @apply flex flex-col gap-2;
+  }
+  .repeat-every {
+    @apply flex items-center gap-2;
+  }
+  .repeat-every input {
+    @apply w-20;
+  }
+  .repeat-every select {
+    @apply w-auto;
+  }
+  .repeat-days {
+    @apply flex flex-wrap gap-x-4 gap-y-1;
+  }
 }
