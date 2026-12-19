@@ -3,6 +3,32 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1110,
+      "time": "2026-12-19T13:29:05+10:00",
+      "versions": {
+        "planner": "1.8.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Areas can be renamed in Settings: change the name in its box and press Rename."
+        },
+        {
+          "app": "planner",
+          "text": "Areas can be put in order: drag them in Settings, or use the move up and down buttons when \"Show move up and down buttons\" is on. The menu shows area groups in that order."
+        },
+        {
+          "app": "planner",
+          "text": "A list can be moved to another area from its List options, with \"Move to area\"."
+        },
+        {
+          "app": "planner",
+          "text": "A Focus plan's start and end dates can be changed: open \"Change dates\" on the Focus plans page."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1090,
       "time": "2026-12-19T10:09:15+10:00",
       "versions": {
