@@ -18,7 +18,7 @@ export function ListTools(props: ListToolsProps): JSX.Element {
   const [name, setName] = useState(props.list.name)
   const [confirming, setConfirming] = useState(false)
   const [renamed, setRenamed] = useState(false)
-  const [selectedAreaId, setSelectedAreaId] = useState(props.list.areaId)
+  const [moved, setMoved] = useState<string | null>(null)
 
   const rename = (e: React.FormEvent) => {
     e.preventDefault()
@@ -35,7 +35,8 @@ export function ListTools(props: ListToolsProps): JSX.Element {
   const handleAreaChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value
     props.onArea?.(value || null)
-    setSelectedAreaId(value || null)
+    const areaName = props.areas?.find(a => a.id === value)?.name
+    setMoved(areaName ? `Moved to ${areaName}.` : 'Moved out of any area.')
   }
 
   return (
@@ -82,7 +83,7 @@ export function ListTools(props: ListToolsProps): JSX.Element {
           <label htmlFor="list-area">Move to area</label>
           <select
             id="list-area"
-            value={selectedAreaId ?? ''}
+            value={props.list.areaId ?? ''}
             onChange={handleAreaChange}
           >
             <option value="">No area</option>
@@ -92,12 +93,8 @@ export function ListTools(props: ListToolsProps): JSX.Element {
               </option>
             ))}
           </select>
+          {moved !== null && <p role="status">{moved}</p>}
         </div>
-      )}
-      {selectedAreaId !== props.list.areaId && props.areas && (
-        <p role="status">
-          {selectedAreaId ? `Moved to ${props.areas.find(a => a.id === selectedAreaId)?.name}.` : 'Moved out of any area.'}
-        </p>
       )}
       <div className="list-delete">
         {confirming ? (
