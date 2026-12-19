@@ -28,4 +28,9 @@ describe('planner types', () => {
     const t: Task = sampleTask('a', 'tasks', { repeat: 'custom', repeatRule: rule })
     expect([t.repeat, t.repeatRule?.every]).toEqual(['custom', 2])
   })
+  it('list-sort', () => {
+    const list: PlannerList = { id: 'l', name: 'Home', areaId: null, updatedAt: '2027-03-01T00:00:00.000Z', sort: 'due' }
+    const own: PlannerList = { ...list, sort: null }
+    expect([list.sort, own.sort]).toEqual(['due', null])
+  })
 })

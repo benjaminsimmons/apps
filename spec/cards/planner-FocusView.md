@@ -47,6 +47,52 @@ export function FocusView(props: FocusViewProps): JSX.Element
 - **archived-hidden**: a plan's task list leaves out tasks in an archived list ("Allow lists to be grouped for example I may want to have a group called archive where I put this in so they're off the screen but I can restore them into an active group"): the view computes `const archived = archivedListIds(data)` once (from `views.ts`) and each plan's tasks are `data.tasks.filter(task => task.focusId === plan.id && !archived.has(task.listId))`.
 - **new-plan**: `<h2>` reading `Start a Focus plan`, then a `<form>` with visible labels and inputs: `Name` (`id="plan-name"`, type text), `Goal` (`id="plan-goal"`, type text), `Start` (`id="plan-start"`, type date, starting at `today`), `End` (`id="plan-end"`, type date, starting at `addDays(today, 13)`); every field can be changed (each has its own state and `onChange`, and none is `readOnly`), and `<button type="submit">` reading `Start plan`. Submitting calls `preventDefault()` and `onAddPlan(name, goal, start, end)`; when that returns true, Name and Goal are emptied.
 - **earlier**: when there are live finished plans, `<h2>` reading `Finished plans` and a `<ul>` with one `<li>` per plan reading `name + ': ' + done + ' of ' + total + ' done'`.
+- **cancel-dates** ("Are save changes buttons required or does close save anyway"): Changed dates can be put back with Cancel changes (a reset button). Make exactly these 4 edits to the current file and change nothing else in it. The edits that other rules name are already in the file.
+  Replace exactly
+  ```tsx
+  const [savedDates, setSavedDates] = useState<Record<string, boolean>>({})
+  ```
+  with exactly
+  ```tsx
+  const [savedDates, setSavedDates] = useState<Record<string, boolean>>({})
+  const [changedDates, setChangedDates] = useState<Record<string, boolean>>({})
+  ```
+  Then replace exactly
+  ```tsx
+                  <form onSubmit={(e) => {
+                    e.preventDefault()
+                    const formData
+  ```
+  with exactly
+  ```tsx
+                  <form onChange={(e) => {
+                    const now = new FormData(e.currentTarget)
+                    setChangedDates(prev => ({ ...prev, [plan.id]: now.get('start') !== plan.start || now.get('end') !== plan.end }))
+                    setSavedDates(prev => ({ ...prev, [plan.id]: false }))
+                  }} onReset={() => { setChangedDates(prev => ({ ...prev, [plan.id]: false })) }} onSubmit={(e) => {
+                    e.preventDefault()
+                    const formData
+  ```
+  Then replace exactly
+  ```tsx
+                      setSavedDates(prev => ({ ...prev, [plan.id]: true }))
+  ```
+  with exactly
+  ```tsx
+                      setSavedDates(prev => ({ ...prev, [plan.id]: true }))
+                      setChangedDates(prev => ({ ...prev, [plan.id]: false }))
+  ```
+  Then replace exactly
+  ```tsx
+>Save dates</button>
+  ```
+  with exactly
+  ```tsx
+>Save dates</button>
+                      {changedDates[plan.id] && (
+                        <button type="reset" className="secondary" aria-label={`Cancel changes: ${plan.name}`}>Cancel changes</button>
+                      )}
+  ```
 
 ## Out of scope
 Charts, editing a plan.

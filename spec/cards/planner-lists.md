@@ -23,6 +23,12 @@ export function addList(data: PlannerData, name: string, id: string, now: Date):
 export function renameList(data: PlannerData, listId: string, name: string, now: Date): PlannerData
 export function deleteList(data: PlannerData, listId: string, now: Date): PlannerData
 export function setListArea(data: PlannerData, listId: string, areaId: string | null, now: Date): PlannerData
+export function setListSort(data: PlannerData, listId: string, sort: ListSort | null, now: Date): PlannerData
+export function setListSort(data: PlannerData, listId: string, sort: ListSort | null, now: Date): PlannerData {
+  if (!live(data.lists).some((l) => l.id === listId)) return data
+  return { ...data, lists: data.lists.map((l) => (l.id === listId ? { ...l, sort, updatedAt: now.toISOString() } : l)) }
+}
+
 export function orderLists(data: PlannerData, listIds: string[], now: Date): PlannerData
 export function moveList(data: PlannerData, listId: string, direction: 'up' | 'down', now: Date): PlannerData
 ```
@@ -39,6 +45,28 @@ export function moveList(data: PlannerData, listId: string, direction: 'up' | 'd
 - **order-lists**: `orderLists` puts the live lists in a new order, which is saved on each list as `rank`, so a reorder made by Claude or on another device is an ordinary change that merging picks up (#337 (Planner: a stored list order that Claude can set and the open app picks up)). The lists named in `listIds` come first, in that order, then every other live list in its current order (`liveLists` from `views.ts`); every live list then gets `rank` equal to its place (1 first), and only a list whose `rank` changes gets `updatedAt: now.toISOString()`. An id that is not a live list throws `PlannerError('That list no longer exists.')`; an id named twice throws `PlannerError('Name each list once.')`. Deleted lists are left unchanged. Example: live lists A, B, C and `orderLists(d, ['C'], now)` give C 1, A 2, B 3.
 - **move-list**: `moveList` moves a live list one place up or down in `liveLists` order, by calling `orderLists` with the swapped order. A missing or deleted list, or a move past either end, returns the same data object.
 - **list-area**: `setListArea` sets the list's `areaId`.
+- **list-sort** ("Planner: sort a list by due date, importance, title or date added"): `setListSort` saves how a list is sorted; a missing or deleted list returns the same data object. Make exactly these 2 edits to the current file and change nothing else in it. The edits that other rules name are already in the file.
+  Replace exactly
+  ```tsx
+import type { PlannerData, PlannerList } from './types.ts'
+  ```
+  with exactly
+  ```tsx
+import type { ListSort, PlannerData, PlannerList } from './types.ts'
+  ```
+  Then replace exactly
+  ```tsx
+export function orderLists(
+  ```
+  with exactly
+  ```tsx
+export function setListSort(data: PlannerData, listId: string, sort: ListSort | null, now: Date): PlannerData {
+  if (!live(data.lists).some((l) => l.id === listId)) return data
+  return { ...data, lists: data.lists.map((l) => (l.id === listId ? { ...l, sort, updatedAt: now.toISOString() } : l)) }
+}
+
+export function orderLists(
+  ```
 
 ## Out of scope
 Tasks (another file), ordering lists, ids (they are passed in).

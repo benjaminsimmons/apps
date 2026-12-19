@@ -103,4 +103,12 @@ describe('TaskRow', () => {
     expect(fact?.textContent).toBe('Every 2 weeks on Mon, Sat, Sun')
     expect(fact?.firstElementChild?.tagName.toLowerCase()).toBe('svg')
   })
+  it('plan-name', () => {
+    const { container, rerender } = render(<ul><TaskRow {...props({ planName: 'Spring clean' })} /></ul>)
+    expect(container.querySelector('.meta > .plan-name')?.textContent).toBe('Spring clean')
+    rerender(<ul><TaskRow {...props({ planName: 'Spring clean', listName: 'Home' })} /></ul>)
+    expect(container.querySelector('.meta')?.lastElementChild?.className).toBe('plan-name')
+    rerender(<ul><TaskRow {...props({ planName: null })} /></ul>)
+    expect(container.querySelector('.meta')).toBeNull()
+  })
 })

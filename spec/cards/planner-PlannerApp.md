@@ -2,7 +2,7 @@
 
 **File:** `src/planner/PlannerApp.tsx`
 **Tests:** `tests/planner-PlannerApp.test.tsx`
-**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/driveStore.ts`, `src/shared/gemini.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/shared/records.ts`, `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/views.ts`, `src/planner/transfer.ts`, `src/planner/ics.ts`, `src/planner/suggest.ts`, `src/planner/Sidebar.tsx`, `src/planner/ListResizer.tsx`, `src/planner/TopBar.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/DetailPanel.tsx`, `src/planner/StepsEditor.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsView.tsx`, `src/planner/ClaudeCopy.tsx`, `src/planner/AreasEditor.tsx`, `src/planner/SummaryView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`, `src/shared/drawer.ts`, `src/planner/layouts.ts`, `src/planner/LayoutsEditor.tsx`, `src/planner/bulk.ts`, `src/planner/BulkView.tsx`
+**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/driveStore.ts`, `src/shared/gemini.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/shared/records.ts`, `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/views.ts`, `src/planner/transfer.ts`, `src/planner/ics.ts`, `src/planner/suggest.ts`, `src/planner/Sidebar.tsx`, `src/planner/ListResizer.tsx`, `src/planner/TopBar.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/DetailPanel.tsx`, `src/planner/StepsEditor.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsView.tsx`, `src/planner/ClaudeCopy.tsx`, `src/planner/AreasEditor.tsx`, `src/planner/SummaryView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`, `src/shared/drawer.ts`, `src/planner/layouts.ts`, `src/planner/LayoutsEditor.tsx`, `src/planner/bulk.ts`, `src/planner/BulkView.tsx`, `src/planner/taskSort.ts`, `src/planner/SelectTasks.tsx`, `src/planner/MyDayPicker.tsx`, `src/planner/PlannedTools.tsx`
 
 ## Purpose
 The Planner app: the top bar, the menu, the page named in the web address, messages, and the task details panel,
@@ -75,6 +75,115 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **open-task**: opening a task calls `go(routeHash({ app: 'planner', view, id: route.id, params: { task: taskId } }))`; on the `search` page the params also keep `q`: `{ q: query, task: taskId }`. The open task is the live task whose id is `route.params.task`; closing calls `go` with the same route and no params (on the `search` page, `{ q: query }`).
 - **downloads**: `Download backup` saves `exportJson(data)` as `'planner-backup-' + today + '.json'` (`application/json`); `Download spreadsheet (CSV)` saves `exportCsv(data)` as `'planner-tasks-' + today + '.csv'` (`text/csv`); `Download reminder` saves `reminderIcs(task, new Date())` as `'planner-reminder.ics'` (`text/calendar`). All use `downloadText(document, …)`.
 - **suggest**: when `geminiKey` is not empty, `StepsEditor` gets `onSuggest`, which, given `wholeList`, asks `askGemini(fetchFn, geminiKey, stepsPrompt(task, data, wholeList))`, then adds `parseSteps(answer)` with `actions.addSteps` and clears the `note`; on failure the error's message becomes the `note` (example: a key Google refuses shows `Gemini did not accept your key. Check it in Settings.`). Use `askGemini` from `gemini.ts`; never call `fetchFn` directly here, since `askGemini` already trims the key and checks the reply. When the key is empty, `onSuggest` is null.
+- **find-and-sort-edits** ("Planner: sort a list by due date, importance, title or date added"): The list page sorts and can open the select page, the Planned page filters and groups, and My Day can pick tasks. Make exactly these 11 edits to the current file and change nothing else in it. The edits that other rules name are already in the file.
+  Replace exactly
+  ```tsx
+import { liveAreas } from './focus.ts'
+  ```
+  with exactly
+  ```tsx
+import { liveAreas } from './focus.ts'
+import { groupTasks, showPlanned, sortTasks, type TaskGroup } from './taskSort.ts'
+  ```
+  Then replace exactly
+  ```tsx
+import { ListTools } from './ListTools.tsx'
+  ```
+  with exactly
+  ```tsx
+import { ListTools } from './ListTools.tsx'
+import { SelectTasks } from './SelectTasks.tsx'
+import { MyDayPicker } from './MyDayPicker.tsx'
+import { PlannedTools, usePlannedChoice } from './PlannedTools.tsx'
+  ```
+  Then replace exactly
+  ```tsx
+  const [listWidth, setListWidth] = useListWidth()
+  ```
+  with exactly
+  ```tsx
+  const [listWidth, setListWidth] = useListWidth()
+  const [planned, setPlanned] = usePlannedChoice()
+  ```
+  Then replace exactly
+  ```tsx
+onOrder?: (ids: string[]) => void) => (
+  ```
+  with exactly
+  ```tsx
+onOrder?: (ids: string[]) => void, groups?: TaskGroup[]) => (
+  ```
+  Then replace exactly
+  ```tsx
+moveButtons={data.settings.moveButtons === true} {...rowHandlers} />
+  )
+  ```
+  with exactly
+  ```tsx
+moveButtons={data.settings.moveButtons === true}
+      plans={data.settings.extras ? data.plans : undefined} groups={groups} {...rowHandlers} />
+  )
+  const extras = data.settings.extras
+  const plannedShown = showPlanned(plannedTasks(data), planned.show, today)
+  const plannedGroups = planned.by === 'none' || (planned.by === 'plan' && !extras) ? undefined : groupTasks(plannedShown, planned.by, lists, data.plans)
+  ```
+  Then replace exactly
+  ```tsx
+'Tasks with a due date, soonest first.', plannedTasks(data), true, 'Tasks with a due date appear here.', (t, r) => actions.addTask('planned', null, t, r))
+  ```
+  with exactly
+  ```tsx
+'Tasks with a due date, soonest first.', plannedShown, true, planned.show === 'all' ? 'Tasks with a due date appear here.' : 'No tasks here. Choose All planned to see the rest.', (t, r) => actions.addTask('planned', null, t, r),
+    <PlannedTools choice={planned} onChoice={setPlanned} today={today} extras={extras} />, undefined, undefined, plannedGroups)
+  ```
+  Then replace exactly
+  ```tsx
+    : taskView(list.name, '', listTasks(data, list.id), false,
+  ```
+  with exactly
+  ```tsx
+    : route.params.select === '1' ? <SelectTasks key={list.id} list={list} tasks={sortTasks(listTasks(data, list.id), list.sort).filter((t) => !t.done)} lists={lists}
+        onComplete={actions.completeTasks} onMove={actions.moveTasks} onDelete={actions.deleteTasks}
+        onDone={() => go(routeHash({ app: 'planner', view: 'list', id: list.id }))} />
+    : taskView(list.name, '', sortTasks(listTasks(data, list.id), list.sort), false,
+  ```
+  Then replace exactly
+  ```tsx
+onArea={(a) => { actions.listArea(list.id, a) }} />,
+  ```
+  with exactly
+  ```tsx
+onArea={(a) => { actions.listArea(list.id, a) }}
+          onSort={(s) => { actions.listSort(list.id, s) }} onSelect={() => go(routeHash({ app: 'planner', view: 'list', id: list.id, params: { select: '1' } }))} />,
+  ```
+  Then replace exactly
+  ```tsx
+        (id, d) => { actions.move(id, d) }, (ids) => { actions.order(list.id, ids) })
+  ```
+  with exactly
+  ```tsx
+        list.sort ? undefined : (id, d) => { actions.move(id, d) }, list.sort ? undefined : (ids) => { actions.order(list.id, ids) })
+  ```
+  Then replace exactly
+  ```tsx
+(t, r) => actions.addTask('my-day', null, t, r))
+  ```
+  with exactly
+  ```tsx
+(t, r) => actions.addTask('my-day', null, t, r),
+    <MyDayPicker data={data} today={today} onAdd={(id) => actions.save(id, { due: today })} />)
+  ```
+  Then replace exactly
+  ```tsx
+if (actions.remove(task.id)) close() }} onClose={close} onReminderFile={() => {
+              const ics = reminderIcs(task, new Date())
+  ```
+  with exactly
+  ```tsx
+if (actions.remove(task.id)) close() }} onClose={() => { clearMessage(); close() }} onReminderFile={(c) => {
+              const ics = reminderIcs({ ...task, title: (c.title ?? task.title).trim(), notes: c.notes ?? task.notes, due: c.due ?? null, remind: c.remind ?? null,
+                repeat: c.repeat ?? task.repeat, repeatRule: c.repeatRule }, new Date())
+  ```
 
 ## Shape
 The file starts with exactly these imports; keep every one of them, including the three `import type` lines for the props:
@@ -88,6 +197,7 @@ import { downloadText } from '../shared/download.ts'
 import { newId } from '../shared/ids.ts'
 import { liveLists, myDayTasks, importantTasks, plannedTasks, listTasks, searchTasks } from './views.ts'
 import { liveAreas } from './focus.ts'
+import { groupTasks, showPlanned, sortTasks, type TaskGroup } from './taskSort.ts'
 import { askGemini } from '../shared/gemini.ts'
 import { stepsPrompt, parseSteps } from './suggest.ts'
 import { TopBar } from './TopBar.tsx'
@@ -95,6 +205,9 @@ import { Sidebar } from './Sidebar.tsx'
 import { ListResizer, useListWidth } from './ListResizer.tsx'
 import { TaskView } from './TaskView.tsx'
 import { ListTools } from './ListTools.tsx'
+import { SelectTasks } from './SelectTasks.tsx'
+import { MyDayPicker } from './MyDayPicker.tsx'
+import { PlannedTools, usePlannedChoice } from './PlannedTools.tsx'
 import { DetailPanel } from './DetailPanel.tsx'
 import { StepsEditor } from './StepsEditor.tsx'
 import { FocusView } from './FocusView.tsx'
@@ -128,6 +241,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const [suggesting, setSuggesting] = useState(false)
   const [bulkUndo, setBulkUndo] = useState<BulkUndo | null>(null)
   const [listWidth, setListWidth] = useListWidth()
+  const [planned, setPlanned] = usePlannedChoice()
   const drawer = useDrawer(route, 'planner-menu')
   const query = route.params.q ?? ''
   const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'bulk']
@@ -156,23 +270,32 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const search = (text: string) => { drawer.close(); go(routeHash({ app: 'planner', view: 'search', params: { q: text.trim() } })) }
   const rowHandlers = { onToggle: (id: string) => { actions.toggle(id) }, onImportant: (id: string) => { actions.important(id) }, onOpen: open }
   const taskView = (title: string, subtitle: string, tasks: Task[], showList: boolean, emptyText: string,
-    onAdd: ((t: string, r: Repeat) => boolean) | null, tools?: JSX.Element, onMove?: (id: string, d: 'up' | 'down') => void, onOrder?: (ids: string[]) => void) => (
+    onAdd: ((t: string, r: Repeat) => boolean) | null, tools?: JSX.Element, onMove?: (id: string, d: 'up' | 'down') => void, onOrder?: (ids: string[]) => void, groups?: TaskGroup[]) => (
     <TaskView title={title} subtitle={subtitle} tasks={tasks} lists={lists} showList={showList} today={today}
-      selectedId={taskId} emptyText={emptyText} onAdd={onAdd} tools={tools} onMove={onMove} onOrder={onOrder} moveButtons={data.settings.moveButtons === true} {...rowHandlers} />
+      selectedId={taskId} emptyText={emptyText} onAdd={onAdd} tools={tools} onMove={onMove} onOrder={onOrder} moveButtons={data.settings.moveButtons === true}
+      plans={data.settings.extras ? data.plans : undefined} groups={groups} {...rowHandlers} />
   )
+  const extras = data.settings.extras
+  const plannedShown = showPlanned(plannedTasks(data), planned.show, today)
+  const plannedGroups = planned.by === 'none' || (planned.by === 'plan' && !extras) ? undefined : groupTasks(plannedShown, planned.by, lists, data.plans)
 
   let content: JSX.Element
   if (view === 'important') content = taskView('Important', 'Tasks you starred, from every list.', importantTasks(data), true, 'Tasks you star appear here.', (t, r) => actions.addTask('important', null, t, r),
     undefined, undefined, (ids) => { actions.orderImportant(ids) })
-  else if (view === 'planned') content = taskView('Planned', 'Tasks with a due date, soonest first.', plannedTasks(data), true, 'Tasks with a due date appear here.', (t, r) => actions.addTask('planned', null, t, r))
+  else if (view === 'planned') content = taskView('Planned', 'Tasks with a due date, soonest first.', plannedShown, true, planned.show === 'all' ? 'Tasks with a due date appear here.' : 'No tasks here. Choose All planned to see the rest.', (t, r) => actions.addTask('planned', null, t, r),
+    <PlannedTools choice={planned} onChoice={setPlanned} today={today} extras={extras} />, undefined, undefined, plannedGroups)
   else if (view === 'list') content = list === null
     ? <section aria-labelledby="view-title"><h1 id="view-title">List not found</h1><p>This list no longer exists.</p></section>
-    : taskView(list.name, '', listTasks(data, list.id), false, 'No tasks in this list yet.', (t, r) => actions.addTask('list', list.id, t, r),
+    : route.params.select === '1' ? <SelectTasks key={list.id} list={list} tasks={sortTasks(listTasks(data, list.id), list.sort).filter((t) => !t.done)} lists={lists}
+        onComplete={actions.completeTasks} onMove={actions.moveTasks} onDelete={actions.deleteTasks}
+        onDone={() => go(routeHash({ app: 'planner', view: 'list', id: list.id }))} />
+    : taskView(list.name, '', sortTasks(listTasks(data, list.id), list.sort), false, 'No tasks in this list yet.', (t, r) => actions.addTask('list', list.id, t, r),
         <ListTools key={list.id} list={list} onRename={(n) => actions.renameList(list.id, n)}
           onDelete={() => { if (actions.deleteList(list.id)) go(routeHash({ app: 'planner', view: 'my-day' })) }}
           layouts={layouts(data)} onLayout={(id) => { actions.setListLayout(list.id, id) }}
-          areas={data.settings.extras ? liveAreas(data) : undefined} onArea={(a) => { actions.listArea(list.id, a) }} />,
-        (id, d) => { actions.move(id, d) }, (ids) => { actions.order(list.id, ids) })
+          areas={data.settings.extras ? liveAreas(data) : undefined} onArea={(a) => { actions.listArea(list.id, a) }}
+          onSort={(s) => { actions.listSort(list.id, s) }} onSelect={() => go(routeHash({ app: 'planner', view: 'list', id: list.id, params: { select: '1' } }))} />,
+        list.sort ? undefined : (id, d) => { actions.move(id, d) }, list.sort ? undefined : (ids) => { actions.order(list.id, ids) })
   else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} {...rowHandlers} />
   else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={...} onExportCsv={...} onRestore={actions.restore} onImport={actions.importRows} />
   else if (view === 'summary') content = <SummaryView data={data} today={today} />
@@ -196,7 +319,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     onUndo={() => { if (bulkUndo === null || !actions.undoBulk(bulkUndo)) return false; setBulkUndo(null); return true }}
     canUndo={bulkUndo !== null} />
   else content = taskView('My Day', 'Tasks due today.', myDayTasks(data, today), true,
-    'Nothing due today. Add a task here, or give a task today\'s due date. New here? The Guide in the menu shows how Planner works.', (t, r) => actions.addTask('my-day', null, t, r))
+    'Nothing due today. Add a task here, or give a task today\'s due date. New here? The Guide in the menu shows how Planner works.', (t, r) => actions.addTask('my-day', null, t, r),
+    <MyDayPicker data={data} today={today} onAdd={(id) => actions.save(id, { due: today })} />)
 
   const messages = (
     <>

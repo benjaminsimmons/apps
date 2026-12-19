@@ -89,4 +89,20 @@ describe('styles-planner.css', () => {
     expect(block(css, '.repeat-every')).toMatch(/display: flex/)
     expect(block(css, '.repeat-days')).toMatch(/flex-wrap: wrap/)
   })
+  it('areas-rows', async () => {
+    const css = await built()
+    expect(block(css, '.areas li')).toMatch(/flex-wrap: wrap/)
+    expect(block(css, '.areas li button')).toMatch(/min-height: calc\(var\(--spacing\) \* 9\)/)
+    expect(block(css, '.area-rename')).toMatch(/display: contents/)
+  })
+  it('find-and-sort', async () => {
+    const css = await built()
+    expect(block(css, '.meta .plan-name')).toMatch(/margin-left: auto/)
+    expect(block(css, '.select-actions')).toMatch(/position: sticky/)
+    expect(block(css, '.pick-row')).toMatch(/display: flex/)
+    expect(block(css, '.day-picker .tasks')).toMatch(/overflow-y: auto/)
+    for (const name of ['.running-plan .plan-link', '.running-plan .plan-facts', '.head-buttons', '.planned-tools', '.planned-tools .field', '.task-group h2', '.pick-row label', '.pick-title', '.pick-facts', '.pick-row button', '.select-open', '.select-tools', '.select-actions p', '.select-move', '.select-move select', '.area-rename input']) {
+      expect(source, name).toContain('\n  ' + name + ' {')
+    }
+  })
 })

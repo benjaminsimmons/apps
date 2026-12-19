@@ -28,6 +28,87 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
 - **refresh-and-totals**: (#351 (Planner: styles for the Refresh button and the work totals lines)) `.topbar .refresh` is `min-h-9 rounded-full border border-gray-300 bg-transparent px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-60 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800`; `.topbar .refresh-note` is `text-sm text-gray-600 dark:text-gray-400`; `.totals` is `mt-3 mb-0 text-sm text-gray-600 dark:text-gray-400`.
 - **one-selector**: every rule has exactly one selector. Never join selectors with a comma, even when two rules have the same utilities: write each one out in its own block, as the Shape does.
 - **utilities-only**: every `@apply` uses only Tailwind 4 utilities, and there are no colour codes (`#…`, `rgb(`, `hsl(`).
+- **find-and-sort** ("Setting page has buttons too big for rename and delete of areas and inconsistent colour"): Add these rules straight before `.areas label.archived`; every other rule stays as it is. Make exactly this edit to the current file and change nothing else in it. The edits that other rules name are already in the file.
+  Replace exactly
+  ```css
+  .areas label.archived {
+  ```
+  with exactly
+  ```css
+  .areas li {
+    @apply flex flex-wrap items-center gap-2 border-t border-gray-200 py-2 first:border-t-0 dark:border-gray-800;
+  }
+  .areas li button {
+    @apply min-h-9 px-3 text-sm;
+  }
+  .area-rename {
+    @apply contents;
+  }
+  .area-rename input {
+    @apply min-w-0 flex-1 basis-full sm:basis-0;
+  }
+  .running-plan .plan-link {
+    @apply flex-wrap;
+  }
+  .running-plan .plan-facts {
+    @apply w-full pl-8 text-xs text-gray-600 dark:text-gray-400;
+  }
+  .head-buttons {
+    @apply flex flex-wrap justify-end gap-2;
+  }
+  .meta .plan-name {
+    @apply ml-auto max-w-full truncate text-right font-medium;
+  }
+  .planned-tools {
+    @apply mb-4 flex flex-wrap items-end gap-3;
+  }
+  .planned-tools .field {
+    @apply min-w-0 flex-1 basis-40;
+  }
+  .task-group h2 {
+    @apply mt-4 mb-2 text-base;
+  }
+  .day-picker {
+    @apply mb-4 rounded-xl border border-gray-200 p-3 dark:border-gray-800;
+  }
+  .day-picker .tasks {
+    @apply max-h-[50vh] overflow-y-auto;
+  }
+  .pick-row {
+    @apply flex min-h-11 items-center gap-3 border-t border-gray-200 px-3 py-1 first:border-t-0 dark:border-gray-800;
+  }
+  .pick-row label {
+    @apply m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100;
+  }
+  .pick-title {
+    @apply min-w-0 flex-1;
+  }
+  .pick-facts {
+    @apply block text-xs text-gray-600 dark:text-gray-400;
+  }
+  .pick-row button {
+    @apply min-h-9 shrink-0 px-3 text-sm;
+  }
+  .select-open {
+    @apply mt-3;
+  }
+  .select-tools {
+    @apply mb-3 flex flex-wrap gap-2;
+  }
+  .select-actions {
+    @apply sticky bottom-0 mt-3 flex flex-wrap items-center gap-2 border-t border-gray-200 bg-white py-3 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .select-actions p {
+    @apply m-0 w-full;
+  }
+  .select-move {
+    @apply flex items-center gap-2;
+  }
+  .select-move select {
+    @apply w-auto max-w-48;
+  }
+  .areas label.archived {
+  ```
 
 ## Shape
 These rules written out in full, then every other rule above in the same form, in the order of the Rules:

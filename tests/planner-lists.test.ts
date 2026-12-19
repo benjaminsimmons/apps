@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_NAME, PlannerError, addList, checkName, deleteList, emptyData, moveList, orderLists, renameList, setListArea } from '../src/planner/lists.ts'
+import { MAX_NAME, PlannerError, addList, checkName, deleteList, emptyData, moveList, orderLists, renameList, setListArea, setListSort } from '../src/planner/lists.ts'
 import type { PlannerData, PlannerList, Task } from '../src/planner/types.ts'
 
 const t0 = new Date('2027-01-01T00:00:00.000Z')
@@ -103,5 +103,12 @@ describe('planner lists', () => {
     expect(moveList(d, 'tasks', 'up', t1)).toBe(d)
     expect(moveList(d, 'c', 'down', t1)).toBe(d)
     expect(moveList(d, 'zzz', 'down', t1)).toBe(d)
+  })
+  it('list-sort', () => {
+    const d = emptyData(t0)
+    const sorted = setListSort(d, 'tasks', 'importance', t1)
+    expect([sorted.lists[0].sort, sorted.lists[0].updatedAt]).toEqual(['importance', t1.toISOString()])
+    expect(setListSort(sorted, 'tasks', null, t1).lists[0].sort).toBeNull()
+    expect(setListSort(d, 'nope', 'due', t1)).toBe(d)
   })
 })

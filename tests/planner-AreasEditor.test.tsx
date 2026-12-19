@@ -118,4 +118,21 @@ describe('AreasEditor', () => {
     expect(label.querySelector('select')).toBeNull()
     expect(screen.getByLabelText('Shopping', { exact: true }).tagName).toBe('SELECT')
   })
+  it('cancel-changes', async () => {
+    render(<AreasEditor {...props({ onRenameArea: vi.fn(() => false) })} />)
+    const box = screen.getByLabelText('Area name: Home') as HTMLInputElement
+    expect(screen.queryByRole('button', { name: 'Cancel changes: Home' })).toBeNull()
+    await userEvent.clear(box)
+    await userEvent.click(screen.getByRole('button', { name: 'Rename area: Home' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel changes: Home' }))
+    expect(box.value).toBe('Home')
+    expect(screen.queryByRole('button', { name: 'Cancel changes: Home' })).toBeNull()
+  })
+  it('button-colours', () => {
+    const d = data()
+    d.areas.push({ id: 'w', name: 'Work', updatedAt: '2027-01-01T00:00:00.000Z' })
+    render(<AreasEditor {...props({ data: d, moveButtons: true })} />)
+    const cls = (name: string) => screen.getByRole('button', { name }).className
+    expect([cls('Rename area: Home'), cls('Delete area: Home'), cls('Move down: Home'), cls('Move up: Work')]).toEqual(['secondary', 'danger', 'secondary', 'secondary'])
+  })
 })

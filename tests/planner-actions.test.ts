@@ -218,4 +218,24 @@ describe('planner actions', () => {
     expect(a.orderImportant(['b', 'a'])).toBe(true)
     expect(h.data.tasks.map((t: Task) => t.importantRank)).toEqual([2, 1])
   })
+  it('list-sort', () => {
+    const { h, a } = harness(sampleData())
+    expect(a.listSort('shop', 'title')).toBe(true)
+    expect(h.data.lists[1].sort).toBe('title')
+  })
+  it('many-tasks', () => {
+    const { h, a } = harness(sampleData([
+      sampleTask('a', 'tasks', { repeat: 'daily', due: '2027-03-02' }), sampleTask('b', 'tasks', { done: true }), sampleTask('c', 'tasks'), sampleTask('d', 'tasks'),
+    ]))
+    expect(a.completeTasks(['a', 'b', 'c'])).toBe(true)
+    expect(h.calls).toBe(1)
+    expect(h.data.tasks.map((t) => [t.id, t.done, t.due])).toEqual([
+      ['a', true, '2027-03-02'], ['b', true, null], ['c', true, null], ['d', false, null], ['id1', false, '2027-03-03'],
+    ])
+    expect(a.moveTasks(['id1', 'd'], 'shop')).toBe(true)
+    expect(h.data.tasks.filter((t) => t.listId === 'shop').map((t) => t.id)).toEqual(['d', 'id1'])
+    expect(a.deleteTasks(['d', 'id1'])).toBe(true)
+    expect(h.data.tasks.filter((t) => t.deleted).map((t) => t.id)).toEqual(['d', 'id1'])
+    expect(h.calls).toBe(3)
+  })
 })

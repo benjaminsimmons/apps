@@ -24,7 +24,7 @@ describe('RunningPlan', () => {
     const heard = vi.fn()
     window.addEventListener('planner-running-plan', heard)
     render(<RunningPlan data={withPlans(true)} today="2027-03-02" />)
-    await userEvent.selectOptions(screen.getByLabelText('Show running plan'), 'p2')
+    await userEvent.selectOptions(screen.getByLabelText('Focus plan to show'), 'p2')
     expect(heard).toHaveBeenCalledTimes(1)
     expect(window.location.hash).toBe('#/planner/focus')
     window.removeEventListener('planner-running-plan', heard)
@@ -33,8 +33,8 @@ describe('RunningPlan', () => {
   it('none', () => {
     const { container } = render(<RunningPlan data={withPlans(false)} today="2027-03-02" />)
     expect(container.innerHTML).toBe('')
-    const later = render(<RunningPlan data={withPlans(true)} today="2026-01-01" />)
-    expect(later.container.innerHTML).toBe('')
+    const noPlans = render(<RunningPlan data={withPlans(true, 0)} today="2027-03-02" />)
+    expect(noPlans.container.innerHTML).toBe('')
   })
   it('running-plan', async () => {
     localStorage.clear()
@@ -44,7 +44,7 @@ describe('RunningPlan', () => {
     expect(box.className).toBe('running-plan')
     expect(box.querySelector('a.plan-link')?.getAttribute('href')).toBe('#/planner/focus')
     expect(box.querySelector('.plan-facts')?.textContent).toBe('12 days left · 1 of 2 tasks done')
-    await userEvent.selectOptions(screen.getByLabelText('Show running plan'), 'p2')
+    await userEvent.selectOptions(screen.getByLabelText('Focus plan to show'), 'p2')
     expect(box.querySelector('.name')?.textContent).toBe('Config sprint')
     expect(localStorage.getItem('planner-running-plan')).toBe('p2')
     expect(window.location.hash).toBe('#/planner/focus')
@@ -53,8 +53,12 @@ describe('RunningPlan', () => {
     expect(onPick).toHaveBeenCalled()
     localStorage.clear()
   })
-  it('one plan has no picker', () => {
-    render(<RunningPlan data={withPlans(true, 1)} today="2027-03-02" />)
-    expect(screen.queryByLabelText('Show running plan')).toBeNull()
+  it('always-picks', () => {
+    localStorage.clear()
+    const { container } = render(<RunningPlan data={withPlans(true, 1)} today="2027-02-27" />)
+    const pick = screen.getByLabelText('Focus plan to show') as HTMLSelectElement
+    expect([pick.id, pick.value]).toEqual(['running-plan', 'p1'])
+    expect(Array.from(pick.options).map((o) => o.textContent)).toEqual(['Probiotic sprint (starts 1 Mar)'])
+    expect(container.querySelector('.plan-facts')?.textContent).toBe('Starts 1 Mar · 1 of 2 tasks done')
   })
 })

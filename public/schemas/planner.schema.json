@@ -93,6 +93,16 @@
             "null"
           ],
           "description": "The task layout (an id in settings.layouts) this list's tasks open with, or null; may be left out."
+        },
+        "sort": {
+          "enum": [
+            "due",
+            "importance",
+            "title",
+            "added",
+            null
+          ],
+          "description": "How the list's page sorts its tasks; null or left out is the user's own order (rank)."
         }
       },
       "required": [
