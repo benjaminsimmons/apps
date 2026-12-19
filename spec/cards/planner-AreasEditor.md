@@ -31,6 +31,16 @@ export function AreasEditor(props: AreasEditorProps): JSX.Element
 ```
 
 ## Rules
+- **imports**: the file's imports are exactly these, and no others:
+  ```ts
+  import { useState } from 'react'
+  import type { JSX } from 'react'
+  import type { PlannerData } from './types.ts'
+  import { liveLists } from './views.ts'
+  import { liveAreas } from './focus.ts'
+  import { useDragOrder } from './useDragOrder.ts'
+  ```
+  `liveLists` comes from `./views.ts` and `liveAreas` from `./focus.ts`; never import `liveLists` from `./focus.ts`.
 - **section**: a `<section aria-labelledby="areas-title">` with `<h3 id="areas-title">` reading `Areas` and a `<p>` reading `Group your lists, for example Home and Work. Tick Archived to fold an area's lists away at the bottom of the menu; their tasks then show only on their own list's page.`
 - **area-list**: a `<ul className="areas">` with one `<li>` per live area (not `deleted: true`): its name, then a `type="button"` button with `aria-label` `'Delete area: '` + the name, showing `Delete`, that calls `onDeleteArea(area.id)`. Between the name and the Delete button comes `<label className="archived"><input type="checkbox" checked={area.archived === true} aria-label={'Archived: ' + area.name} onChange={(e) => { props.onArchiveArea(area.id, e.target.checked) }} /> Archived</label>`, so an area can be archived and brought back ("Allow lists to be grouped for example I may want to have a group called archive where I put this in so they're off the screen but I can restore them into an active group").
 - **new-area**: a `<form>` with a visible `<label htmlFor="new-area">` reading `New area`, `<input id="new-area" type="text" autoComplete="off">` and `<button type="submit">` reading `Add area`. Submitting calls `preventDefault()` and `onAddArea(text)`; the input empties only when that returns true.
