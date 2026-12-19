@@ -193,9 +193,43 @@
             "weekdays",
             "weekly",
             "monthly",
-            "yearly"
+            "yearly",
+            "custom"
           ],
-          "description": "How the task comes back after it is completed."
+          "description": "How the task comes back after it is completed. custom follows repeatRule."
+        },
+        "repeatRule": {
+          "type": "object",
+          "description": "Only with repeat custom: every so many days, weeks, months or years.",
+          "properties": {
+            "every": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "days",
+                "weeks",
+                "months",
+                "years"
+              ]
+            },
+            "days": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7
+              },
+              "description": "For weeks: the weekdays, 1 Monday to 7 Sunday. Left out or empty means the due date's own weekday."
+            }
+          },
+          "required": [
+            "every",
+            "unit"
+          ]
         },
         "notes": {
           "type": "string"

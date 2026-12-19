@@ -134,4 +134,15 @@ describe('planner tasks', () => {
     expect(() => editTask(d, 'a', { tokensActual: -1 }, T1)).toThrow('Write tokens as a number, such as 200k or 1.5M.')
     expect(() => editTask(d, 'a', { tokensActual: 1.5 }, T1)).toThrow('Write tokens as a number, such as 200k or 1.5M.')
   })
+  it('custom-repeat', () => {
+    const rule = { every: 2, unit: 'weeks' as const, days: [1, 3, 5] }
+    const d = editTask(sampleData([sampleTask('a', 'tasks', { due: '2027-03-05', remind: '2027-03-05T08:00' })]), 'a', { repeat: 'custom', repeatRule: rule }, T1)
+    expect(d.tasks[0].repeatRule).toEqual(rule)
+    const next = completeTask(d, 'a', 'b', T1).tasks[1]
+    expect([next.due, next.remind, next.repeat, next.repeatRule]).toEqual(['2027-03-15', '2027-03-15T08:00', 'custom', rule])
+    expect('repeatRule' in editTask(d, 'a', { repeat: 'weekly' }, T1).tasks[0]).toBe(false)
+    const message = 'Choose how often the task repeats: a number from 1 to 99.'
+    expect(() => editTask(d, 'a', { repeat: 'custom', repeatRule: { ...rule, every: 0 } }, T1)).toThrow(message)
+    expect(() => editTask(d, 'a', { repeat: 'custom' }, T1)).toThrow(message)
+  })
 })

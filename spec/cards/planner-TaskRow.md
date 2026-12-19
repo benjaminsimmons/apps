@@ -40,6 +40,7 @@ export function TaskRow(props: TaskRowProps): JSX.Element
 - **tick**: first an `<input type="checkbox">` with `checked` equal to `task.done`, `aria-label` set to `'Complete: '` + the title, and `onChange` calling `onToggle(task.id)`. It has an `aria-label` instead of a visible label, because the title next to it is a button.
 - **title**: then a `<button type="button" className="title">` showing the title; clicking it calls `onOpen(task.id)`.
 - **facts**: then, only when there is at least one fact, a `<span className="meta">` holding the facts in this order, separated by `' · '`: `listName` when it is not null; the due date (there is no `My Day` fact: a task due today already reads `Today` (Planner: My Day shows every task due today, as a filter)) as `formatDue(task.due, today)`, inside a `<span>` whose className is `due`, or `due overdue` when `isOverdue(task.due, today)` is true and the task is not done; the steps as `'1 of 3 steps'` (done steps of all steps) when there are steps; `Repeats` when `task.repeat` is not `'none'`, as `<span className="repeat"><Icon name="repeat" />Repeats</span>` (the icon first, then the word); `Reminder` when `task.remind` is not null; `'Size ' + task.estimate` when the task has an `estimate`; and `taskTokens(task)` (from `estimates.ts`) when that is not empty.
+- **custom-repeat** ("Add a custom repeat schedule eg  every x days. Or every mon wed fri"): when `task.repeat` is `'custom'` and `task.repeatRule` is set, the repeat fact reads `repeatText(task.repeatRule)` (from `./dates.ts`), such as `Every 2 weeks on Mon, Sat, Sun`, instead of `Repeats`, after the same icon.
 - **move-buttons**: when `onMoveUp` or `onMoveDown` is not undefined (the move buttons are on in settings ("Remove order arrows from steps as they are now sortable")), after the star comes
   `<span className="reorder">` holding, in order, the up slot and the down slot. A slot with a handler is
   `<button type="button" className="move" aria-label={'Move up: ' + task.title} onClick={onMoveUp}><Icon name="chevron-up" /></button>`
@@ -56,7 +57,7 @@ const facts: JSX.Element[] = []
 if (listName !== null) facts.push(<span key="list">{listName}</span>)
 if (task.due !== null) facts.push(<span key="due" className={overdue ? 'due overdue' : 'due'}>{formatDue(task.due, today)}</span>)
 // ... steps the same way
-if (task.repeat !== 'none') facts.push(<span key="repeat" className="repeat"><Icon name="repeat" />Repeats</span>)
+if (task.repeat !== 'none') facts.push(<span key="repeat" className="repeat"><Icon name="repeat" />{task.repeat === 'custom' && task.repeatRule ? repeatText(task.repeatRule) : 'Repeats'}</span>)
 // ... Reminder the same way, then the size, then taskTokens(task)
 {facts.length > 0 && (
   <span className="meta">

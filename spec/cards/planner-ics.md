@@ -2,7 +2,7 @@
 
 **File:** `src/planner/ics.ts`
 **Tests:** `tests/planner-ics.test.ts`
-**Depends on:** `src/planner/types.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/dates.ts`
 
 ## Purpose
 Reminders work through the user's own calendar: the app makes a small calendar file (.ics) for a task's reminder,
@@ -30,6 +30,7 @@ export function reminderIcs(task: Task, now: Date): string | null
   then `DESCRIPTION:` + `icsText(task.notes)` only when notes are not empty,
   `BEGIN:VALARM`, `ACTION:DISPLAY`, `DESCRIPTION:` + `icsText(task.title)`, `TRIGGER:PT0M`, `END:VALARM`, `END:VEVENT`, `END:VCALENDAR`.
 - **repeat-rules**: `'daily'` is `FREQ=DAILY`, `'weekdays'` is `FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR`, `'weekly'` is `FREQ=WEEKLY`, `'monthly'` is `FREQ=MONTHLY`, `'yearly'` is `FREQ=YEARLY`.
+- **repeat-custom** ("Add a custom repeat schedule eg  every x days. Or every mon wed fri"): for `'custom'` with a `task.repeatRule`, the rule is `FREQ=` + `DAILY`, `WEEKLY`, `MONTHLY` or `YEARLY` (days, weeks, months, years) + `;INTERVAL=` + `every`, then, for weeks with at least one day, `;BYDAY=` + the days in order, joined with commas, from `['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU']` (day 1 is `MO`). Example: every 2 weeks on days 1, 6 and 7 is `FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,SA,SU`. A `'custom'` task with no `repeatRule` gets no `RRULE:` line at all. Work the rule out in a helper, `function repeatRule(task: Task): string`, that returns `''` when there is no rule; push the `RRULE:` line only when it is not `''`.
 
 ## Out of scope
 Time zones, line folding, reading calendar files.

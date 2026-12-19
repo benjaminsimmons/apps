@@ -96,4 +96,11 @@ describe('TaskRow', () => {
     fireEvent.dragStart(li)
     expect(onDragStart).toHaveBeenCalledTimes(1)
   })
+  it('custom-repeat', () => {
+    const task = sampleTask('t1', 'tasks', { repeat: 'custom', repeatRule: { every: 2, unit: 'weeks', days: [1, 6, 7] } })
+    const { container } = render(<ul><TaskRow {...props({ task })} /></ul>)
+    const fact = container.querySelector('.meta > span.repeat')
+    expect(fact?.textContent).toBe('Every 2 weeks on Mon, Sat, Sun')
+    expect(fact?.firstElementChild?.tagName.toLowerCase()).toBe('svg')
+  })
 })

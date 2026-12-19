@@ -71,7 +71,7 @@ describe('DetailPanel', () => {
     expect(value('Done when')).toBe('')
     const repeat = screen.getByLabelText('Repeat') as HTMLSelectElement
     expect(Array.from(repeat.options).map((o) => [o.value, o.textContent])).toEqual([
-      ['none', 'Does not repeat'], ['daily', 'Every day'], ['weekdays', 'Every weekday'], ['weekly', 'Every week'], ['monthly', 'Every month'], ['yearly', 'Every year'],
+      ['none', 'Does not repeat'], ['daily', 'Every day'], ['weekdays', 'Every weekday'], ['weekly', 'Every week'], ['monthly', 'Every month'], ['yearly', 'Every year'], ['custom', 'Custom'],
     ])
     expect(screen.queryByLabelText('Priority')).toBeNull()
     expect(screen.getByLabelText('Title').hasAttribute('required')).toBe(false)
@@ -258,5 +258,31 @@ describe('DetailPanel', () => {
     await userEvent.clear(screen.getByLabelText('Due date'))
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
     expect(p.onSave).toHaveBeenCalledWith(expect.objectContaining({ title: 'Buy milk', due: null, notes: 'Full cream', doneWhen: 'Bought', priority: 'high', listId: 'shop' }))
+  })
+  it('title-box', async () => {
+    const p = props()
+    render(<DetailPanel {...p} />)
+    const box = screen.getByLabelText('Title')
+    expect([box.tagName, box.className, box.id]).toEqual(['TEXTAREA', 'title-box', 'detail-title-input'])
+    await userEvent.type(box, ' today{Enter}')
+    expect(p.onSave).toHaveBeenCalledWith(expect.objectContaining({ title: 'Buy milk today' }))
+  })
+  it('custom-repeat', async () => {
+    const p = props()
+    render(<DetailPanel {...p} />)
+    expect(screen.queryByLabelText('Repeat every')).toBeNull()
+    await userEvent.selectOptions(screen.getByLabelText('Repeat'), 'custom')
+    await userEvent.click(screen.getByLabelText('Wednesday'))
+    await userEvent.click(screen.getByLabelText('Monday'))
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(p.onSave).toHaveBeenLastCalledWith(expect.objectContaining({ repeat: 'custom', repeatRule: { every: 1, unit: 'weeks', days: [1, 3] } }))
+    await userEvent.selectOptions(screen.getByLabelText('Repeat'), 'weekly')
+    expect(screen.queryByLabelText('Repeat every')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(p.onSave).toHaveBeenLastCalledWith(expect.not.objectContaining({ repeatRule: expect.anything() }))
+  })
+  it('custom-repeat-opens', () => {
+    render(<DetailPanel {...props({ task: sampleTask('t', 'shop', { repeat: 'custom', repeatRule: { every: 3, unit: 'days' } }) })} />)
+    expect([value('Repeat'), value('Repeat every'), value('Repeat unit')]).toEqual(['custom', '3', 'days'])
   })
 })
