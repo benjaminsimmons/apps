@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_GOAL, addArea, addPlan, currentPlan, deleteArea, daysLeft, finishPlan, openPlans, planProgress, runningPlans, setAreaArchived, setExtras, setMoveButtons } from '../src/planner/focus.ts'
-import { T1, sampleData, sampleTask } from './planner-fixtures.ts'
+import { MAX_GOAL, addArea, addPlan, currentPlan, deleteArea, daysLeft, finishPlan, liveAreas, openPlans, orderAreas, planProgress, renameArea, runningPlans, setAreaArchived, setExtras, setMoveButtons } from '../src/planner/focus.ts'
+import { T0, T1, sampleData, sampleTask } from './planner-fixtures.ts'
 import type { FocusPlan } from '../src/planner/types.ts'
 
 const iso = T1.toISOString()
@@ -43,6 +43,33 @@ describe('planner focus', () => {
     expect(r.areas[0]).toMatchObject({ deleted: true, updatedAt: iso })
     expect(r.lists[1]).toMatchObject({ areaId: null, updatedAt: iso })
     expect(deleteArea(d, 'zzz', T1)).toBe(d)
+  })
+  it('rename-area', () => {
+    const d = addArea(addArea(sampleData(), 'Home', 'h', T0), 'Work', 'w', T0)
+    const r = renameArea(d, 'h', ' House ', T1)
+    expect(r.areas[0]).toEqual({ id: 'h', name: 'House', updatedAt: iso })
+    expect(r.areas[1]).toBe(d.areas[1])
+    expect(renameArea(d, 'h', 'home', T1).areas[0].name).toBe('home')
+    expect(() => renameArea(d, 'h', 'work', T1)).toThrow('You already have an area called "Work".')
+    expect(() => renameArea(d, 'h', ' ', T1)).toThrow('Give the area a name.')
+    expect(renameArea(d, 'zzz', 'X', T1)).toBe(d)
+  })
+  it('order-areas', () => {
+    const d = addArea(addArea(addArea(sampleData(), 'Home', 'h', T0), 'Work', 'w', T0), 'Fun', 'f', T0)
+    const r = orderAreas(d, ['f', 'h'], T1)
+    expect(liveAreas(r).map((a) => a.id)).toEqual(['f', 'h', 'w'])
+    expect(r.areas.find((a) => a.id === 'f')).toMatchObject({ rank: 1, updatedAt: iso })
+    const again = orderAreas(r, ['f', 'h'], new Date('2030-01-01T00:00:00.000Z'))
+    expect(again.areas.find((a) => a.id === 'h')?.updatedAt).toBe(iso)
+    expect(() => orderAreas(d, ['zzz'], T1)).toThrow('That area no longer exists.')
+    expect(() => orderAreas(d, ['h', 'h'], T1)).toThrow('Name each area once.')
+  })
+  it('live-areas', () => {
+    const d = addArea(addArea(addArea(sampleData(), 'Home', 'h', T0), 'Work', 'w', T0), 'Fun', 'f', T0)
+    d.areas[1] = { ...d.areas[1], rank: 1 }
+    d.areas[2] = { ...d.areas[2], deleted: true }
+    expect(liveAreas(d).map((a) => a.id)).toEqual(['w', 'h'])
+    expect(liveAreas(d)).not.toBe(d.areas)
   })
   it('add-plan', () => {
     const d = withPlan()

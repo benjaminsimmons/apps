@@ -2,7 +2,7 @@
 
 **File:** `src/planner/AreasEditor.tsx`
 **Tests:** `tests/planner-AreasEditor.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/shared/records.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/planner/useDragOrder.ts`, `src/shared/records.ts`
 
 ## Purpose
 With the planning extras on, Settings shows this: make areas (such as Home and Work) and choose each list's area.
@@ -19,6 +19,12 @@ export interface AreasEditorProps {
   onListArea: (listId: string, areaId: string | null) => void
   /** Archives an area (`on` true) or brings it back (`on` false). */
   onArchiveArea: (areaId: string, on: boolean) => void
+  /** Renames an area; true when the new name was saved. */
+  onRenameArea: (areaId: string, name: string) => boolean
+  /** Saves a new order for the areas, every live area's id once. */
+  onOrderAreas: (ids: string[]) => void
+  /** True when the setting "Show move up and down buttons" is on. */
+  moveButtons?: boolean
 }
 
 export function AreasEditor(props: AreasEditorProps): JSX.Element
@@ -30,5 +36,10 @@ export function AreasEditor(props: AreasEditorProps): JSX.Element
 - **new-area**: a `<form>` with a visible `<label htmlFor="new-area">` reading `New area`, `<input id="new-area" type="text" autoComplete="off">` and `<button type="submit">` reading `Add area`. Submitting calls `preventDefault()` and `onAddArea(text)`; the input empties only when that returns true.
 - **list-areas**: `<h3>` reading `Which area each list is in`, then for each live list (`liveLists(data)`) a visible `<label htmlFor={'area-' + list.id}>` with the list's name and a `<select id={'area-' + list.id}>` whose value is the list's `areaId` or `''`, with the option `''` reading `No area` followed by one option per live area. Changing it calls `onListArea(list.id, value)`, with `''` passed as null.
 
+- **area-order** ("Areas for grouping lists should be sortable"): the areas, in the `ul.areas` and in every list's `select`, are `liveAreas(props.data)` from `focus.ts`, in that order. Never `props.data.areas` directly.
+- **rename-area** ("Areas Should be editable names"): each area's `<li>` starts with `<form className="area-rename">` holding `<input type="text" name="name" autoComplete="off" defaultValue={area.name} aria-label={'Area name: ' + area.name} />` and `<button type="submit" className="secondary" aria-label={'Rename area: ' + area.name}>Rename</button>`; give the form `key={area.id + ':' + area.name}` so it shows a new name once saved. Submitting calls `preventDefault()` and `props.onRenameArea(area.id, text)` with the input's text; when that returns true a `<p role="status">` reading `Area renamed.` shows after the `ul.areas`. The name is no longer shown as plain text.
+- **drag-areas**: each area's `<li>` takes `useDragOrder(ids, props.onOrderAreas, 'area').rowProps(area.id)` (from `useDragOrder.ts`), where `ids` is the shown areas' ids; the row the dragged one is over (and not itself) has `className="drop-target"`.
+- **move-area-buttons**: only when `props.moveButtons` is true, each area's `<li>` ends with a `type="button"` button `aria-label={'Move up: ' + area.name}` showing `↑` (not on the first area) and one `aria-label={'Move down: ' + area.name}` showing `↓` (not on the last); each calls `props.onOrderAreas` with the shown ids, that area swapped with the one above or below.
+
 ## Out of scope
-Renaming areas, ordering.
+The menu's own order of area groups (that is `Sidebar.tsx`).

@@ -396,6 +396,26 @@ describe('PlannerApp', () => {
     expect(screen.getByRole('button', { name: 'Move up: Buy eggs' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Move down: Find bag' })).toBeTruthy()
   })
+  it('areas-sprint', async () => {
+    const d = sampleData([sampleTask('a', 'shop', { title: 'Buy milk' })])
+    d.settings = { extras: true }
+    d.lists = d.lists.map((l) => ({ ...l, updatedAt: '2020-01-01T00:00:00.000Z' }))
+    d.areas = [{ id: 'h', name: 'Home', updatedAt: '2020-01-01T00:00:00.000Z' }, { id: 'w', name: 'Work', updatedAt: '2020-01-01T00:00:00.000Z' }]
+    const store = memStore(exportJson(d))
+    render(<PlannerApp {...props('#/planner/list/shop', { store })} />)
+    await loaded()
+    await userEvent.selectOptions(screen.getByLabelText('Move to area'), 'w')
+    await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').lists.find((l) => l.id === 'shop')?.areaId).toBe('w'))
+    cleanup()
+    render(<PlannerApp {...props('#/planner/settings', { store })} />)
+    await loaded()
+    const box = screen.getByLabelText('Area name: Home')
+    await userEvent.clear(box)
+    await userEvent.type(box, 'House')
+    await userEvent.click(screen.getByRole('button', { name: 'Rename area: Home' }))
+    await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').areas.find((a) => a.id === 'h')?.name).toBe('House'))
+    expect(screen.queryByRole('button', { name: 'Move down: House' })).toBeNull()
+  })
   it('list-drag', async () => {
     const OLD = '2020-01-01T00:00:00.000Z'
     const store = memStore(exportJson(sampleData([sampleTask('a', 'shop', { title: 'Buy milk', updatedAt: OLD }),

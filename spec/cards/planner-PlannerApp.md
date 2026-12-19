@@ -63,6 +63,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **claude-in-settings**: the `settings` page passes `claude={<ClaudeCopy store={store} data={data} />}` to `SettingsView`, exactly as in the Shape; `ClaudeCopy` hides itself when tasks are kept in this browser (#361 (Planner: merge Claude's own copy of the file, in a folder or in Drive)).
 - **layouts**: a list page's `ListTools` gets `layouts={layouts(data)}` and `onLayout` calling `actions.setListLayout(list.id, id)`; `SettingsView` gets `layouts={<LayoutsEditor … />}` wired to `actions.addLayout`, `actions.editLayout` and `actions.deleteLayout`; `DetailPanel` gets `layouts={layouts(data)}` and `layoutId={listLayout(data, task.listId)?.id ?? null}`, so a task opens with its list's layout. All exactly as in the Shape (Planner: named task screen layouts you can switch).
 - **bulk**: the `bulk` page is `BulkView`, wired exactly as in the Shape: `ask` sends the prompt with `askGemini(props.fetchFn, props.geminiKey, prompt)`, `onApply` is `actions.bulk(items, setBulkUndo)`, and `onUndo` undoes the kept `bulkUndo` with `actions.undoBulk` and then forgets it, so one Undo reverses the last bulk change and no more (Planner: bulk changes by asking Gemini, approved before they run).
+- **areas-sprint-edits** ("Areas Should be editable names", "Areas for grouping lists should be sortable", "Planner: move a list to another area from its List options"): make exactly three edits to today's file, as in the Shape, and change nothing else. Add the line `import { liveAreas } from './focus.ts'` straight after the import from `./views.ts`. On the list page's `ListTools`, after `onLayout={(id) => { actions.setListLayout(list.id, id) }}` add `areas={data.settings.extras ? liveAreas(data) : undefined} onArea={(a) => { actions.listArea(list.id, a) }}`. On the `AreasEditor`, after `onArchiveArea={(id, on) => { actions.areaArchived(id, on) }}` add `onRenameArea={actions.renameArea} onOrderAreas={(ids) => { actions.orderAreas(ids) }} moveButtons={data.settings.moveButtons === true}`.
 - **areas-in-settings**: the `settings` page passes `<AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={…} onListArea={…} />` as the children of `SettingsView`, exactly as in the Shape, so with the extras on, Settings shows `Areas`.
 - **missing-list**: a `list` page whose id is not a live list shows `<h1 id="view-title">` reading `List not found` and a `<p>` reading `This list no longer exists.`
 - **messages**: when `api.message` is not empty, `main` starts with `<p role="alert" className="message">` showing it and a `type="button"` button `Dismiss` that calls `api.clearMessage()`. When `api.saveState` is `'failed'`, a `<p role="alert" className="message">` reading `Your last change could not be saved. Check where your tasks are saved in Settings.` A `note` (from Gemini) shows in `<p role="status" className="message">` with the note and a `type="button"` button `Dismiss` that clears it.
@@ -85,6 +86,7 @@ import { exportJson, exportCsv } from './transfer.ts'
 import { downloadText } from '../shared/download.ts'
 import { newId } from '../shared/ids.ts'
 import { liveLists, myDayTasks, importantTasks, plannedTasks, listTasks, searchTasks } from './views.ts'
+import { liveAreas } from './focus.ts'
 import { askGemini } from '../shared/gemini.ts'
 import { stepsPrompt, parseSteps } from './suggest.ts'
 import { TopBar } from './TopBar.tsx'
@@ -167,7 +169,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     : taskView(list.name, '', listTasks(data, list.id), false, 'No tasks in this list yet.', (t, r) => actions.addTask('list', list.id, t, r),
         <ListTools key={list.id} list={list} onRename={(n) => actions.renameList(list.id, n)}
           onDelete={() => { if (actions.deleteList(list.id)) go(routeHash({ app: 'planner', view: 'my-day' })) }}
-          layouts={layouts(data)} onLayout={(id) => { actions.setListLayout(list.id, id) }} />,
+          layouts={layouts(data)} onLayout={(id) => { actions.setListLayout(list.id, id) }}
+          areas={data.settings.extras ? liveAreas(data) : undefined} onArea={(a) => { actions.listArea(list.id, a) }} />,
         (id, d) => { actions.move(id, d) }, (ids) => { actions.order(list.id, ids) })
   else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} {...rowHandlers} />
   else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={...} onExportCsv={...} onRestore={actions.restore} onImport={actions.importRows} />
@@ -179,7 +182,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       layouts={<LayoutsEditor layouts={layouts(data)} extras={data.settings.extras} onAdd={actions.addLayout}
         onEdit={actions.editLayout} onDelete={(id) => { actions.deleteLayout(id) }} />}>
       <AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={(id) => { actions.deleteArea(id) }} onListArea={(l, a) => { actions.listArea(l, a) }}
-        onArchiveArea={(id, on) => { actions.areaArchived(id, on) }} />
+        onArchiveArea={(id, on) => { actions.areaArchived(id, on) }} onRenameArea={actions.renameArea}
+        onOrderAreas={(ids) => { actions.orderAreas(ids) }} moveButtons={data.settings.moveButtons === true} />
     </SettingsView>
   else if (view === 'search') content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', searchTasks(data, query), true,
     query.trim() === '' ? 'Type in the search box to find a task.' : 'No tasks match your search.', null)

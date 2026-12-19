@@ -89,6 +89,14 @@ describe('Sidebar', () => {
     expect(link(/^Shopping/).textContent).toBe('Shopping2')
     expect(link(/^Shopping/).closest('section.area-group')?.querySelector('h3')?.textContent).toBe('Home')
   })
+  it('area-group-order', () => {
+    const d = data()
+    d.settings = { extras: true }
+    d.areas.push({ id: 'w', name: 'Work', rank: 1, updatedAt: '2027-01-01T00:00:00.000Z' })
+    d.lists.push({ id: 'job', name: 'Job', areaId: 'w', updatedAt: '2027-01-01T00:00:00.000Z' })
+    const { container } = render(<Sidebar {...props({ data: d })} />)
+    expect(Array.from(container.querySelectorAll('section.area-group h3')).map((h) => h.textContent)).toEqual(['Work', 'Home'])
+  })
   it('area-groups', () => {
     const d = data()
     d.settings = { extras: true }
