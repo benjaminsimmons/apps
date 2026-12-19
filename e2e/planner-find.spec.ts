@@ -161,3 +161,20 @@ for (const [name, size] of [['a computer', { width: 1280, height: 800 }], ['an i
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   })
 }
+
+test('a due date and a reminder can be cleared, and stay cleared after a reload', async ({ page }) => {
+  await open(page, 'list/tasks')
+  await addTask(page, 'Ring the bank', day(2))
+  await page.getByRole('button', { name: 'Ring the bank', exact: true }).click()
+  await page.getByLabel('Reminder').fill(`${day(1)}T16:30`)
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(page.locator('.task .meta')).toContainText('Reminder')
+  await page.getByRole('button', { name: 'Ring the bank', exact: true }).click()
+  await page.getByRole('button', { name: 'Clear due date' }).click()
+  await page.getByRole('button', { name: 'Clear reminder' }).click()
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(page.locator('.task .meta')).toHaveCount(0)
+  await page.reload()
+  await expect(titles(page)).toHaveText(['Ring the bank'])
+  await expect(page.locator('.task .meta')).toHaveCount(0)
+})

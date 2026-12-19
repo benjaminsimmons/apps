@@ -41,6 +41,7 @@ planner-TaskView.md
 planner-Sidebar.md
 planner-TopBar.md
 planner-StepsEditor.md
+planner-ClearDate.md
 planner-DetailPanel.md
 planner-ListTools.md
 planner-PlannedTools.md

@@ -2,7 +2,7 @@
 
 **File:** `src/planner/FocusView.tsx`
 **Tests:** `tests/planner-FocusView.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/focus.ts`, `src/planner/estimates.ts`, `src/planner/dates.ts`, `src/planner/TaskRow.tsx`, `src/shared/records.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/focus.ts`, `src/planner/estimates.ts`, `src/planner/dates.ts`, `src/planner/TaskRow.tsx`, `src/shared/records.ts`, `src/planner/ClearDate.tsx`
 
 ## Purpose
 The Focus plans page (a planning extra): every open plan with its goal and progress, a form to start a new plan,
@@ -47,7 +47,7 @@ export function FocusView(props: FocusViewProps): JSX.Element
 - **archived-hidden**: a plan's task list leaves out tasks in an archived list ("Allow lists to be grouped for example I may want to have a group called archive where I put this in so they're off the screen but I can restore them into an active group"): the view computes `const archived = archivedListIds(data)` once (from `views.ts`) and each plan's tasks are `data.tasks.filter(task => task.focusId === plan.id && !archived.has(task.listId))`.
 - **new-plan**: `<h2>` reading `Start a Focus plan`, then a `<form>` with visible labels and inputs: `Name` (`id="plan-name"`, type text), `Goal` (`id="plan-goal"`, type text), `Start` (`id="plan-start"`, type date, starting at `today`), `End` (`id="plan-end"`, type date, starting at `addDays(today, 13)`); every field can be changed (each has its own state and `onChange`, and none is `readOnly`), and `<button type="submit">` reading `Start plan`. Submitting calls `preventDefault()` and `onAddPlan(name, goal, start, end)`; when that returns true, Name and Goal are emptied.
 - **earlier**: when there are live finished plans, `<h2>` reading `Finished plans` and a `<ul>` with one `<li>` per plan reading `name + ': ' + done + ' of ' + total + ' done'`.
-- **cancel-dates** ("Are save changes buttons required or does close save anyway"): Changed dates can be put back with Cancel changes (a reset button). Make exactly these 4 edits to the current file and change nothing else in it. The edits that other rules name are already in the file.
+- **cancel-and-clear-dates** ("Are save changes buttons required or does close save anyway"): Changed dates can be put back with Cancel changes (a reset button), and every date box has a Clear button ("You should be able to clear dates and reminders on any date and reminder fields"). Make exactly these 9 edits to the current file and change nothing else in it. The edits that other rules name are already in the file.
   Replace exactly
   ```tsx
   const [savedDates, setSavedDates] = useState<Record<string, boolean>>({})
@@ -92,6 +92,99 @@ export function FocusView(props: FocusViewProps): JSX.Element
                       {changedDates[plan.id] && (
                         <button type="reset" className="secondary" aria-label={`Cancel changes: ${plan.name}`}>Cancel changes</button>
                       )}
+  ```
+  Then replace exactly
+  ```tsx
+import { TaskRow } from './TaskRow.tsx'
+  ```
+  with exactly
+  ```tsx
+import { TaskRow } from './TaskRow.tsx'
+import { ClearDate } from './ClearDate.tsx'
+  ```
+  Then replace exactly
+  ```tsx
+                      <input
+                        type="date"
+                        id={'plan-start-' + plan.id}
+                        name="start"
+                        defaultValue={plan.start}
+                      />
+  ```
+  with exactly
+  ```tsx
+                      <span className="date-box">
+                        <input
+                          type="date"
+                          id={'plan-start-' + plan.id}
+                          name="start"
+                          defaultValue={plan.start}
+                        />
+                        <ClearDate box={'plan-start-' + plan.id} what={'new start: ' + plan.name} />
+                      </span>
+  ```
+  Then replace exactly
+  ```tsx
+                      <input
+                        type="date"
+                        id={'plan-end-' + plan.id}
+                        name="end"
+                        defaultValue={plan.end}
+                      />
+  ```
+  with exactly
+  ```tsx
+                      <span className="date-box">
+                        <input
+                          type="date"
+                          id={'plan-end-' + plan.id}
+                          name="end"
+                          defaultValue={plan.end}
+                        />
+                        <ClearDate box={'plan-end-' + plan.id} what={'new end: ' + plan.name} />
+                      </span>
+  ```
+  Then replace exactly
+  ```tsx
+          <input
+            id="plan-start"
+            type="date"
+            value={start}
+            onChange={(e) => setStart(e.target.value)}
+          />
+  ```
+  with exactly
+  ```tsx
+          <span className="date-box">
+            <input
+              id="plan-start"
+              type="date"
+              value={start}
+              onChange={(e) => setStart(e.target.value)}
+            />
+            <ClearDate box="plan-start" what="start" />
+          </span>
+  ```
+  Then replace exactly
+  ```tsx
+          <input
+            id="plan-end"
+            type="date"
+            value={end}
+            onChange={(e) => setEnd(e.target.value)}
+          />
+  ```
+  with exactly
+  ```tsx
+          <span className="date-box">
+            <input
+              id="plan-end"
+              type="date"
+              value={end}
+              onChange={(e) => setEnd(e.target.value)}
+            />
+            <ClearDate box="plan-end" what="end" />
+          </span>
   ```
 
 ## Out of scope

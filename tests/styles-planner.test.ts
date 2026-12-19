@@ -101,7 +101,7 @@ describe('styles-planner.css', () => {
     expect(block(css, '.select-actions')).toMatch(/position: sticky/)
     expect(block(css, '.pick-row')).toMatch(/display: flex/)
     expect(block(css, '.day-picker .tasks')).toMatch(/overflow-y: auto/)
-    for (const name of ['.running-plan .plan-link', '.running-plan .plan-facts', '.head-buttons', '.planned-tools', '.planned-tools .field', '.task-group h2', '.pick-row label', '.pick-title', '.pick-facts', '.pick-row button', '.select-open', '.select-tools', '.select-actions p', '.select-move', '.select-move select', '.area-rename input']) {
+    for (const name of ['.date-box', '.date-box input', '.running-plan .plan-link', '.running-plan .plan-facts', '.head-buttons', '.planned-tools', '.planned-tools .field', '.task-group h2', '.pick-row label', '.pick-title', '.pick-facts', '.pick-row button', '.select-open', '.select-tools', '.select-actions p', '.select-move', '.select-move select', '.area-rename input']) {
       expect(source, name).toContain('\n  ' + name + ' {')
     }
   })

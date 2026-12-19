@@ -2,7 +2,7 @@
 
 **File:** `src/planner/DetailPanel.tsx`
 **Tests:** `tests/planner-DetailPanel.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/tasks.ts`, `src/planner/estimates.ts`, `src/planner/layouts.ts`, `src/planner/RepeatFields.tsx`, `src/planner/TitleBox.tsx`
+**Depends on:** `src/planner/types.ts`, `src/planner/tasks.ts`, `src/planner/estimates.ts`, `src/planner/layouts.ts`, `src/planner/RepeatFields.tsx`, `src/planner/TitleBox.tsx`, `src/planner/ClearDate.tsx`
 
 ## Purpose
 The panel that opens beside the list when a task is picked, as in Microsoft To Do: set a due date (a task due today shows in My Day),
@@ -58,7 +58,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element
 - **escape**: pressing Escape anywhere inside the `<aside>` does what `Close` does. Do this with React's `onKeyDown={onKeyDown}` prop on the `<aside>` itself, exactly as in the Shape; never with `useEffect`, `document.querySelector` or `addEventListener`.
 - **leave-saves**: leaving the panel any other way never loses edits either. When the panel goes away (another task is opened, another page is picked, a search is made), if any field differs from what was last saved and the title is not blank, it calls `onSave(changes())` once, as it goes. It does not do this after `Close` or `Escape` already saved or closed, after a delete, or when nothing changed. Built exactly as in the Shape: `savedJson` state, a `finished` ref and a `saveOnLeave` ref kept current by an effect with no dependency list, called from the cleanup of an effect with `[]`.
 - **delete-confirm**: `Delete task` does not delete at once. It is replaced by a `<p>` reading `Delete this task? This cannot be undone.`, a `type="button"` button `Yes, delete this task` with `className="danger"` that calls `onDelete`, and a `type="button"` button `Keep it` with `className="secondary"` that brings `Delete task` back.
-- **no-save-button** ("Are save changes buttons required or does close save anyway"): There is no Save changes button: Close, Escape, Enter in the Title box and leaving the panel save. Cancel changes closes without saving, and shows only while something has changed. Download reminder shows as soon as a reminder is filled in, and saves first. `savedJson` is now state, not a ref. Make exactly these 9 edits to the current file and change nothing else in it. The edits that other rules name are already in the file.
+- **no-save-button** ("Are save changes buttons required or does close save anyway"): There is no Save changes button: Close, Escape, Enter in the Title box and leaving the panel save. Cancel changes closes without saving, and shows only while something has changed. Download reminder shows as soon as a reminder is filled in, and saves first. `savedJson` is now state, not a ref. The due date and reminder boxes each have a Clear button ("You should be able to clear dates and reminders on any date and reminder fields"). Make exactly these 12 edits to the current file and change nothing else in it. The edits that other rules name are already in the file.
   Replace exactly
   ```tsx
   onReminderFile: () => void
@@ -173,6 +173,57 @@ JSON.stringify(c) !== savedJson && c.title
         
   ```
   with nothing (delete it).
+  Then replace exactly
+  ```tsx
+import { TitleBox } from './TitleBox.tsx'
+  ```
+  with exactly
+  ```tsx
+import { TitleBox } from './TitleBox.tsx'
+import { ClearDate } from './ClearDate.tsx'
+  ```
+  Then replace exactly
+  ```tsx
+            <input 
+              id="detail-due" 
+              type="date" 
+              value={due} 
+              onChange={(e) => { setDue(e.target.value); setSaved(false) }} 
+            />
+  ```
+  with exactly
+  ```tsx
+            <span className="date-box">
+              <input 
+                id="detail-due" 
+                type="date" 
+                value={due} 
+                onChange={(e) => { setDue(e.target.value); setSaved(false) }} 
+              />
+              <ClearDate box="detail-due" what="due date" />
+            </span>
+  ```
+  Then replace exactly
+  ```tsx
+            <input 
+              id="detail-remind" 
+              type="datetime-local" 
+              value={remind} 
+              onChange={(e) => { setRemind(e.target.value); setSaved(false) }} 
+            />
+  ```
+  with exactly
+  ```tsx
+            <span className="date-box">
+              <input 
+                id="detail-remind" 
+                type="datetime-local" 
+                value={remind} 
+                onChange={(e) => { setRemind(e.target.value); setSaved(false) }} 
+              />
+              <ClearDate box="detail-remind" what="reminder" />
+            </span>
+  ```
 
 ## Shape
 ```tsx

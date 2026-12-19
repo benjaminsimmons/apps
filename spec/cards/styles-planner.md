@@ -35,6 +35,12 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
   ```
   with exactly
   ```css
+  .date-box {
+    @apply flex items-center gap-2;
+  }
+  .date-box input {
+    @apply min-w-0 flex-1;
+  }
   .areas li {
     @apply flex flex-wrap items-center gap-2 border-t border-gray-200 py-2 first:border-t-0 dark:border-gray-800;
   }

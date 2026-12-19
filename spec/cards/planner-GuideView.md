@@ -42,7 +42,7 @@ export function GuideView(): JSX.Element
     - To sort a list, open "List options" and choose under "Sort by": due date, importance (starred first, then high, medium and low priority), title, or date added (newest first). Your own order is kept: choose "My order" to go back to it and to drag tasks again.
     - To change several tasks together, open "List options" and press "Select tasks". Tick the tasks, then complete them, move them to another list or delete them.
   Steps, due dates and notes:
-    - Tap a task's name to open its details. There you can change its name, move it to another list, and add a due date or notes. Your changes are saved when you press "Close", or open another task or page. To throw them away instead, press "Cancel changes". To delete a task, open it, press "Delete task", then "Yes, delete this task".
+    - Tap a task's name to open its details. There you can change its name, move it to another list, and add a due date or notes. To take a date or reminder off, press "Clear" beside it. Your changes are saved when you press "Close", or open another task or page. To throw them away instead, press "Cancel changes". To delete a task, open it, press "Delete task", then "Yes, delete this task".
     - Steps break a task into smaller parts. Type a step in the "Add a step" box and press "Add step". Steps are saved straight away, so "Cancel changes" does not undo them.
     - With your own Gemini key in Settings, press "Suggest steps with Gemini" in a task's details to have steps written for you. If the task already has steps, Gemini adds new ones rather than repeating them. Google is sent the task's name, its list, notes, "Done when", due date, priority, Focus plan and its goal, size and steps. Tick "Use the whole list" first to send the names and steps of the other tasks still to do in that list too, so the steps fit with them. Delete any step you do not want. To change the order of the steps, drag one onto another, or use its up and down arrows.
   Task layouts:
@@ -104,7 +104,7 @@ Your changes are saved when you press \"Save changes\" or \"Close\".
   ```
   with exactly
   ```tsx
-Your changes are saved when you press \"Close\", or open another task or page. To throw them away instead, press \"Cancel changes\".
+To take a date or reminder off, press \"Clear\" beside it. Your changes are saved when you press \"Close\", or open another task or page. To throw them away instead, press \"Cancel changes\".
   ```
   Then replace exactly
   ```tsx
