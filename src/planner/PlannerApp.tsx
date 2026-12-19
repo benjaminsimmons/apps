@@ -6,6 +6,7 @@ import { exportJson, exportCsv } from './transfer.ts'
 import { downloadText } from '../shared/download.ts'
 import { newId } from '../shared/ids.ts'
 import { liveLists, myDayTasks, importantTasks, plannedTasks, listTasks, searchTasks } from './views.ts'
+import { liveAreas } from './focus.ts'
 import { askGemini } from '../shared/gemini.ts'
 import { stepsPrompt, parseSteps } from './suggest.ts'
 import { TopBar } from './TopBar.tsx'
@@ -102,9 +103,10 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     : taskView(list.name, '', listTasks(data, list.id), false, 'No tasks in this list yet.', (t, r) => actions.addTask('list', list.id, t, r),
         <ListTools key={list.id} list={{...list, layoutId: list.layoutId ?? undefined}} onRename={(n) => actions.renameList(list.id, n)}
           onDelete={() => { if (actions.deleteList(list.id)) go(routeHash({ app: 'planner', view: 'my-day' })) }}
-          layouts={layouts(data)} onLayout={(id) => { actions.setListLayout(list.id, id) }} />,
+          layouts={layouts(data)} onLayout={(id) => { actions.setListLayout(list.id, id) }}
+          areas={data.settings.extras ? liveAreas(data) : undefined} onArea={(a) => { actions.listArea(list.id, a) }} />,
         (id, d) => { actions.move(id, d) }, (ids) => { actions.order(list.id, ids) })
-  else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} {...rowHandlers} />
+  else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} {...rowHandlers} />
   else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={() => downloadText(document, 'planner-backup-' + today + '.json', exportJson(data), 'application/json')} onExportCsv={() => downloadText(document, 'planner-tasks-' + today + '.csv', exportCsv(data), 'text/csv')} onRestore={actions.restore} onImport={actions.importRows} />
   else if (view === 'summary') content = <SummaryView data={data} today={today} />
   else if (view === 'settings') content = <SettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
@@ -114,7 +116,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       layouts={<LayoutsEditor layouts={layouts(data)} extras={data.settings.extras} onAdd={actions.addLayout}
         onEdit={actions.editLayout} onDelete={(id) => { actions.deleteLayout(id) }} />}>
       <AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={(id) => { actions.deleteArea(id) }} onListArea={(l, a) => { actions.listArea(l, a) }}
-        onArchiveArea={(id, on) => { actions.areaArchived(id, on) }} />
+        onArchiveArea={(id, on) => { actions.areaArchived(id, on) }} onRenameArea={actions.renameArea}
+        onOrderAreas={(ids) => { actions.orderAreas(ids) }} moveButtons={data.settings.moveButtons === true} />
     </SettingsView>
   else if (view === 'search') content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', searchTasks(data, query), true,
     query.trim() === '' ? 'Type in the search box to find a task.' : 'No tasks match your search.', null)
