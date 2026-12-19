@@ -1,20 +1,24 @@
 import { useState } from 'react'
 import type { JSX } from 'react'
-import type { PlannerList } from './types.ts'
+import type { Area, PlannerList, TaskLayout } from './types.ts'
 
 export interface ListToolsProps {
-  list: PlannerList & { layoutId?: string }
+  list: PlannerList
   onRename: (name: string) => boolean
   onDelete: () => void
   /** The task layouts to choose from; the layout picker shows only when this is given. */
-  layouts?: { id: string; name: string }[]
+  layouts?: TaskLayout[]
   onLayout?: (layoutId: string | null) => void
+  /** The areas to move the list to, in order; the area picker shows only when this is given and not empty. */
+  areas?: Area[]
+  onArea?: (areaId: string | null) => void
 }
 
 export function ListTools(props: ListToolsProps): JSX.Element {
   const [name, setName] = useState(props.list.name)
   const [confirming, setConfirming] = useState(false)
   const [renamed, setRenamed] = useState(false)
+  const [selectedAreaId, setSelectedAreaId] = useState(props.list.areaId)
 
   const rename = (e: React.FormEvent) => {
     e.preventDefault()
@@ -22,6 +26,16 @@ export function ListTools(props: ListToolsProps): JSX.Element {
       setName(name.trim())
       setRenamed(true)
     }
+  }
+
+  const handleLayoutChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    props.onLayout?.(e.target.value || null)
+  }
+
+  const handleAreaChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value
+    props.onArea?.(value || null)
+    setSelectedAreaId(value || null)
   }
 
   return (
@@ -50,7 +64,7 @@ export function ListTools(props: ListToolsProps): JSX.Element {
               <select
                 id="list-layout"
                 value={props.list.layoutId ?? ''}
-                onChange={(e) => props.onLayout?.(e.target.value || null)}
+                onChange={handleLayoutChange}
               >
                 <option value="">All fields</option>
                 {props.layouts.map((layout) => (
@@ -62,6 +76,28 @@ export function ListTools(props: ListToolsProps): JSX.Element {
             </div>
           )}
         </>
+      )}
+      {props.areas !== undefined && props.areas.length > 0 && (
+        <div className="field">
+          <label htmlFor="list-area">Move to area</label>
+          <select
+            id="list-area"
+            value={selectedAreaId ?? ''}
+            onChange={handleAreaChange}
+          >
+            <option value="">No area</option>
+            {props.areas.map((area) => (
+              <option key={area.id} value={area.id}>
+                {area.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      {selectedAreaId !== props.list.areaId && props.areas && (
+        <p role="status">
+          {selectedAreaId ? `Moved to ${props.areas.find(a => a.id === selectedAreaId)?.name}.` : 'Moved out of any area.'}
+        </p>
       )}
       <div className="list-delete">
         {confirming ? (
