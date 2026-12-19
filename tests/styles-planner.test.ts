@@ -44,6 +44,11 @@ describe('styles-planner.css', () => {
     expect(block(css, '.sidebar h3')).toMatch(/text-transform: uppercase/)
     expect(block(css, '.sidebar .archive > summary')).toMatch(/cursor: pointer/)
   })
+  it('move-buttons-own-column', async () => {
+    const css = await built()
+    expect(block(css, '.task .reorder')).toMatch(/grid-column-start: 4/)
+    expect(block(css, '.task:has(> .reorder)')).toMatch(/grid-template-columns: auto minmax\(0,\s?1fr\) auto auto/)
+  })
   it('reorder-height', async () => {
     const css = await built()
     expect(block(css, '.task .reorder .move')).toMatch(/min-height: 0/)

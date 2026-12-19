@@ -55,6 +55,7 @@ test('a task added in My Day shows there and in its list, and survives a reload'
   await expect(page.getByRole('heading', { level: 2, name: 'Task details' })).toBeVisible()
   await page.getByLabel('Notes').fill('Front garden only')
   await page.getByRole('button', { name: 'Save changes' }).click()
+  await page.locator('aside.detail').getByRole('button', { name: 'Close' }).click()
   await page.getByRole('checkbox', { name: 'Complete: Water the plants' }).click()
   await page.reload()
   await expect(page.getByText('Completed (1)')).toBeVisible()
