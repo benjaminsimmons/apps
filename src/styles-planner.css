@@ -14,12 +14,6 @@
   .totals {
     @apply mt-3 mb-0 text-sm text-gray-600 dark:text-gray-400;
   }
-  .detail-resizer {
-    @apply absolute top-0 bottom-0 right-[var(--detail-width,22rem)] z-30 hidden w-2 translate-x-1 cursor-col-resize touch-none hover:bg-blue-200 focus-visible:bg-blue-300 lg:block dark:hover:bg-blue-900;
-  }
-  .detail.expanded {
-    @apply lg:fixed lg:inset-x-[8vw] lg:top-20 lg:bottom-6 lg:z-50 lg:h-auto lg:max-w-none lg:rounded-xl lg:border lg:shadow-2xl;
-  }
   .sidebar li.drop-target {
     @apply rounded-lg outline-2 -outline-offset-2 outline-blue-500;
   }
@@ -41,11 +35,20 @@
   .task input:disabled {
     @apply cursor-default opacity-60 hover:no-underline;
   }
-  .planner-body:has(> .detail) {
-    @apply lg:grid-cols-[var(--list-width,16rem)_minmax(0,1fr)_var(--detail-width,22rem)];
-  }
   .detail {
-    @apply fixed top-14 right-0 bottom-0 z-20 w-full max-w-md overflow-y-auto border-l border-gray-200 bg-white p-4 shadow-xl md:p-6 dark:border-gray-800 dark:bg-gray-900 lg:sticky lg:top-14 lg:z-auto lg:h-[calc(100vh-3.5rem)] lg:max-w-none lg:self-start lg:shadow-none;
+    @apply fixed inset-0 z-50 overflow-y-auto bg-white p-4 md:top-6 md:bottom-6 md:mx-auto md:w-[min(48rem,calc(100vw-2rem))] md:rounded-xl md:border md:border-gray-200 md:p-6 md:shadow-2xl md:outline-solid md:outline-[100vmax] md:outline-black/40 dark:bg-gray-900 dark:md:border-gray-800;
+  }
+  .detail-top {
+    @apply sticky -top-4 z-10 -mx-4 -mt-4 mb-2 border-b border-gray-200 bg-white px-4 pt-4 pb-2 md:-top-6 md:-mx-6 md:-mt-6 md:px-6 md:pt-6 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .detail-form > * {
+    @apply min-w-0 max-w-full;
+  }
+  .detail-buttons {
+    @apply flex flex-wrap gap-2;
+  }
+  .detail-form {
+    @apply mt-4 flex flex-col gap-3;
   }
   .detail-head {
     @apply flex items-center justify-between gap-2;
@@ -123,7 +126,10 @@
     @apply ml-auto rounded-full border border-gray-300 bg-transparent px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100 aria-pressed:border-blue-700 aria-pressed:bg-blue-700 aria-pressed:text-white dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-800;
   }
   .task .reorder {
-    @apply col-start-3 row-span-2 row-start-1 flex flex-col;
+    @apply col-start-4 row-span-2 row-start-1 flex flex-col;
+  }
+  .task:has(> .reorder) {
+    @apply grid-cols-[auto_minmax(0,1fr)_auto_auto];
   }
   .task.moved {
     @apply bg-blue-50 dark:bg-blue-950;
@@ -152,10 +158,25 @@
   .completed .tasks {
     @apply mt-2;
   }
-  .detail-buttons {
-    @apply flex flex-wrap gap-2;
+  .notes-box {
+    @apply field-sizing-content min-h-24 max-h-[30rem] overflow-y-auto;
   }
-  .detail-form {
-    @apply mt-4 flex flex-col gap-3;
+  .notes-full {
+    @apply fixed inset-0 z-[60] flex flex-col gap-3 bg-white p-4 md:p-6 dark:bg-gray-900;
+  }
+  .notes-full textarea {
+    @apply min-h-0 flex-1 resize-none;
+  }
+  .notes-full .notes-done {
+    @apply self-end;
+  }
+  .sidebar h3 {
+    @apply mt-3 mb-1 px-3 text-xs font-semibold tracking-wide text-gray-600 uppercase dark:text-gray-400;
+  }
+  .sidebar .archive > summary {
+    @apply mt-3 flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold text-gray-600 dark:text-gray-400;
+  }
+  .areas label.archived {
+    @apply mb-0 text-sm font-normal;
   }
 }

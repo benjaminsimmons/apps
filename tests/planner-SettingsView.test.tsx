@@ -33,6 +33,21 @@ describe('SettingsView', () => {
     expect(screen.queryByRole('button', { name: 'Use Google Drive' })).toBeNull()
     expect(screen.getByText(/Google Drive for desktop, so your tasks sync to your other computers\. The folder is remembered/)).toBeTruthy()
   })
+  it('ordering', async () => {
+    const onMoveButtons = vi.fn()
+    const { rerender } = render(<SettingsView {...props()} />)
+    expect(screen.queryByLabelText('Show move up and down buttons')).toBeNull()
+    rerender(<SettingsView {...props({ onMoveButtons })} />)
+    const box = screen.getByLabelText('Show move up and down buttons') as HTMLInputElement
+    expect(box.checked).toBe(false)
+    expect(screen.getByRole('heading', { level: 2, name: 'Ordering' })).toBeTruthy()
+    await userEvent.click(box)
+    expect(onMoveButtons).toHaveBeenCalledWith(true)
+    rerender(<SettingsView {...props({ onMoveButtons, moveButtons: true })} />)
+    expect((screen.getByLabelText('Show move up and down buttons') as HTMLInputElement).checked).toBe(true)
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    expect(headings.indexOf('Ordering')).toBe(headings.indexOf('AI helper (optional)') - 1)
+  })
   it('extras', async () => {
     const p = props()
     const { rerender } = render(<SettingsView {...p}><p>Areas editor</p></SettingsView>)

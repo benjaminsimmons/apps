@@ -40,6 +40,14 @@ describe('SummaryView', () => {
     render(<SummaryView data={sampleData()} today="2027-03-02" />)
     expect(items('Overdue')).toEqual(['Nothing overdue.'])
   })
+  it('lists-skip-archived', () => {
+    const d = data()
+    d.settings = { ...d.settings, extras: true }
+    d.areas = [{ id: 'gone', name: 'Archive', archived: true, updatedAt: '2027-01-01T00:00:00.000Z' }]
+    d.lists = d.lists.map((l) => l.id === 'shop' ? { ...l, areaId: 'gone' } : l)
+    render(<SummaryView data={d} today="2027-03-02" />)
+    expect(items('Lists').some((t) => String(t).startsWith('Shopping'))).toBe(false)
+  })
   it('lists', () => {
     render(<SummaryView data={data()} today="2027-03-02" />)
     expect(items('Lists')).toEqual(['Tasks: 1 to do', 'Shopping: 2 to do'])

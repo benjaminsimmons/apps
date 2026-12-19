@@ -39,7 +39,13 @@ export function RunningPlan(props: RunningPlanProps): JSX.Element | null {
           <select 
             id="running-plan" 
             value={picked} 
-            onChange={(e) => { setPicked(e.target.value); localStorage.setItem('planner-running-plan', e.target.value) }}
+            onChange={(e) => {
+              setPicked(e.target.value)
+              localStorage.setItem('planner-running-plan', e.target.value)
+              window.dispatchEvent(new Event('planner-running-plan'))
+              window.location.hash = routeHash({ app: 'planner', view: 'focus' })
+              props.onPick?.()
+            }}
           >
             {running.map(plan => (
               <option key={plan.id} value={plan.id}>{plan.name}</option>

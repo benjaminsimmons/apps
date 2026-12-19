@@ -35,6 +35,12 @@ describe('planner tasks', () => {
     const del = sampleData([sampleTask('a', 'tasks', { deleted: true })])
     expect(editTask(del, 'a', { notes: 'x' }, T1)).toBe(del)
   })
+  it('unflag-clears-rank', () => {
+    const d = sampleData([sampleTask('a', 'tasks', { important: true, importantRank: 2 }), sampleTask('b', 'tasks', { importantRank: 5 })])
+    expect('importantRank' in editTask(d, 'a', { important: false }, T1).tasks[0]).toBe(false)
+    expect(editTask(d, 'a', { notes: 'x' }, T1).tasks[0].importantRank).toBe(2)
+    expect('importantRank' in editTask(d, 'b', { notes: 'x' }, T1).tasks[1]).toBe(false)
+  })
   it('edit-checks', () => {
     const d = sampleData([sampleTask('a', 'tasks')])
     expect(() => editTask(d, 'a', { title: '' }, T1)).toThrow('Write what the task is.')

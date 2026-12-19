@@ -16,6 +16,22 @@ export function liveLists(data: PlannerData): PlannerList[] {
   })
 }
 
+export function archivedListIds(data: PlannerData): Set<string> {
+  if (!data.settings.extras) return new Set()
+  const archived = new Set(live(data.areas).filter((a) => a.archived === true).map((a) => a.id))
+  return new Set(live(data.lists).filter((l) => l.areaId != null && archived.has(l.areaId)).map((l) => l.id))
+}
+
+export function activeLists(data: PlannerData): PlannerList[] {
+  const archived = archivedListIds(data)
+  return liveLists(data).filter((l) => !archived.has(l.id))
+}
+
+export function activeTasks(data: PlannerData): Task[] {
+  const archived = archivedListIds(data)
+  return shownTasks(data).filter((t) => !archived.has(t.listId))
+}
+
 export function listTasks(data: PlannerData, listId: string): Task[] {
   const tasks = shownTasks(data)
   const listTasks = tasks.filter(task => task.listId === listId)
@@ -28,12 +44,12 @@ export function listTasks(data: PlannerData, listId: string): Task[] {
 }
 
 export function myDayTasks(data: PlannerData, today: DateString): Task[] {
-  const tasks = shownTasks(data)
+  const tasks = activeTasks(data)
   return tasks.filter(task => task.due === today)
 }
 
 export function importantTasks(data: PlannerData): Task[] {
-  const tasks = shownTasks(data)
+  const tasks = activeTasks(data)
   return tasks
     .filter(task => task.important && !task.done)
     .slice()
@@ -46,7 +62,7 @@ export function importantTasks(data: PlannerData): Task[] {
 }
 
 export function plannedTasks(data: PlannerData): Task[] {
-  const tasks = shownTasks(data)
+  const tasks = activeTasks(data)
   return tasks
     .filter(task => task.due !== null && !task.done)
     .slice()
@@ -61,7 +77,7 @@ export function searchTasks(data: PlannerData, query: string): Task[] {
   const trimmedQuery = query.trim()
   if (trimmedQuery === '') return []
   
-  const tasks = shownTasks(data)
+  const tasks = activeTasks(data)
   const lowerQuery = trimmedQuery.toLowerCase()
   
   return tasks.filter(task => 
@@ -96,7 +112,7 @@ export function openCount(tasks: Task[]): number {
 }
 
 export function overdueTasks(data: PlannerData, today: DateString): Task[] {
-  const tasks = shownTasks(data)
+  const tasks = activeTasks(data)
   return tasks
     .filter(task => task.due !== null && !task.done && task.due < today)
     .slice()

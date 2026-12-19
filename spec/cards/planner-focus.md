@@ -16,6 +16,8 @@ import type { DateString, FocusPlan, PlannerData } from './types.ts'
 export const MAX_GOAL = 300
 
 export function setExtras(data: PlannerData, on: boolean): PlannerData
+export function setMoveButtons(data: PlannerData, on: boolean): PlannerData
+export function setAreaArchived(data: PlannerData, areaId: string, on: boolean, now: Date): PlannerData
 export function addArea(data: PlannerData, name: string, id: string, now: Date): PlannerData
 export function deleteArea(data: PlannerData, areaId: string, now: Date): PlannerData
 export function addPlan(data: PlannerData, name: string, goal: string, start: DateString, end: DateString, id: string, now: Date): PlannerData
@@ -29,6 +31,9 @@ export function planProgress(data: PlannerData, planId: string): { done: number;
 
 ## Rules
 - **extras**: `setExtras` returns new data with `settings.extras` set to `on`.
+- **new-functions-place**: `setMoveButtons` and `setAreaArchived` are new: add them straight after `setExtras` as two whole new functions, and leave every other function as it is. They need the `moveButtons` and `archived` fields from `types.ts`.
+- **move-buttons**: `setMoveButtons` returns new data with `settings.moveButtons` set to `on` ("Remove order arrows from steps as they are now sortable").
+- **area-archived**: `setAreaArchived` sets `archived: true` on the live area when `on`, and deletes its `archived` key when not, with `updatedAt: now.toISOString()` ("Allow lists to be grouped for example I may want to have a group called archive where I put this in so they're off the screen but I can restore them into an active group"). A missing or deleted area id returns the same data object.
 - **add-area**: checks the name with `checkName(name, 'area', names of live areas)` from `lists.ts` and appends `{ id, name, updatedAt: now.toISOString() }` to `areas`.
 - **delete-area**: marks the area `deleted: true` with `updatedAt`, and sets `areaId: null` (with `updatedAt`) on every list that had it. A missing area id returns the same data object.
 - **add-plan**: checks the name with `checkName(name, 'Focus plan', names of live plans)`. The goal is trimmed; longer than `MAX_GOAL` throws `PlannerError('Goals can be at most 300 characters.')`. `start` and `end` must both pass `isValidDate`, or it throws `PlannerError('Choose real start and end dates.')`; `end` before `start` throws `PlannerError('The end date must be on or after the start date.')`. It appends `{ id, name, goal, start, end, finished: false, updatedAt }` to `plans`. Checks run in that order.

@@ -3,8 +3,9 @@ import { routeHash } from '../shared/router.ts'
 import { liveLists, myDayTasks, importantTasks, plannedTasks, openCount, listTasks } from './views.ts'
 import { RunningPlan } from './RunningPlan.tsx'
 import { useDragOrder, type DragRowProps } from './useDragOrder.ts'
-import type { DateString, PlannerData } from './types.ts'
+import type { DateString, PlannerData, Area, PlannerList } from './types.ts'
 import { Icon, type IconName } from '../shared/Icon.tsx'
+import { live } from '../shared/records.ts'
 
 export interface SidebarProps {
   data: PlannerData
@@ -21,11 +22,27 @@ export interface SidebarProps {
 }
 
 export function Sidebar(props: SidebarProps): JSX.Element {
-  const areaOf = (areaId: string | null): string | undefined => {
-    if (!props.data.settings.extras || areaId === null) return undefined
-    return props.data.areas.find((a) => a.id === areaId && !a.deleted)?.name
+  const extras = props.data.settings.extras
+  const lists = liveLists(props.data)
+  const areas = live(props.data.areas)
+  
+  const inArea = (list: PlannerList) => extras && list.areaId != null && areas.some((a) => a.id === list.areaId)
+  
+  const drag = useDragOrder(liveLists(props.data).map((l) => l.id), (ids) => { props.onOrderLists?.(ids) })
+  
+  const group = (area: Area) => {
+    const members = lists.filter((l) => l.areaId === area.id)
+    if (members.length === 0) return null
+    return (
+      <section key={area.id} className="area-group" aria-labelledby={'group-' + area.id}>
+        <h3 id={'group-' + area.id}>{area.name}</h3>
+        <ul className="lists">{members.map(listItem)}</ul>
+      </section>
+    )
   }
-
+  
+  const archived = extras ? areas.filter((a) => a.archived === true && lists.some((l) => l.areaId === a.id)) : []
+  
   const item = (key: string, href: string, icon: IconName, name: string, isCurrent: boolean, count: number, area?: string,
     drag?: DragRowProps, dropTarget?: boolean) => (
     <li key={key} className={dropTarget ? 'drop-target' : undefined} {...drag}>
@@ -37,9 +54,42 @@ export function Sidebar(props: SidebarProps): JSX.Element {
       </a>
     </li>
   )
-
-  const drag = useDragOrder(liveLists(props.data).map((l) => l.id), (ids) => { props.onOrderLists?.(ids) })
-
+  
+  const listItem = (list: PlannerList) => {
+    const listId = list.id
+    const isCurrent = props.current === 'list:' + listId
+    const count = openCount(listTasks(props.data, listId))
+    const dragProps = props.onOrderLists ? drag.rowProps(listId) : undefined
+    const dropTarget = props.onOrderLists !== undefined && drag.over === listId && drag.dragging !== listId
+    
+    // Create a custom onDrop handler that checks for task drops and calls onDropTask
+    const rowProps = dragProps ? {
+      ...dragProps,
+      onDrop: (e: React.DragEvent) => {
+        e.preventDefault()
+        // Check if this is a task drop
+        const taskId = e.dataTransfer?.getData('application/x-planner-task')
+        if (taskId && props.onDropTask) {
+          props.onDropTask(taskId, listId)
+        }
+        // Always call the original drag handler to clear highlight
+        dragProps.onDrop(e)
+      }
+    } : undefined
+    
+    return item(
+      listId,
+      routeHash({ app: 'planner', view: 'list', id: listId }),
+      'list',
+      list.name,
+      isCurrent,
+      count,
+      undefined, // area is no longer part of the link structure
+      rowProps,
+      dropTarget
+    )
+  }
+  
   return (
     <nav id="planner-menu" className="sidebar" aria-label="Planner">
       <RunningPlan data={props.data} today={props.today} onPick={props.onPick} />
@@ -72,43 +122,14 @@ export function Sidebar(props: SidebarProps): JSX.Element {
       </ul>
       
       <h2>Lists</h2>
-      <ul className="lists">
-        {liveLists(props.data).map((list) => {
-          const listId = list.id
-          const isCurrent = props.current === 'list:' + listId
-          const count = openCount(listTasks(props.data, listId))
-          const area = areaOf(list.areaId)
-          const dragProps = props.onOrderLists ? drag.rowProps(listId) : undefined
-          const dropTarget = props.onOrderLists !== undefined && drag.over === listId && drag.dragging !== listId
-          
-          // Create a custom onDrop handler that checks for task drops and calls onDropTask
-          const rowProps = dragProps ? {
-            ...dragProps,
-            onDrop: (e: React.DragEvent) => {
-              e.preventDefault()
-              // Check if this is a task drop
-              const taskId = e.dataTransfer?.getData('application/x-planner-task')
-              if (taskId && props.onDropTask) {
-                props.onDropTask(taskId, listId)
-              }
-              // Always call the original drag handler to clear highlight
-              dragProps.onDrop(e)
-            }
-          } : undefined
-          
-          return item(
-            listId,
-            routeHash({ app: 'planner', view: 'list', id: listId }),
-            'list',
-            list.name,
-            isCurrent,
-            count,
-            area,
-            rowProps,
-            dropTarget
-          )
-        })}
-      </ul>
+      <ul className="lists">{lists.filter((l) => !inArea(l)).map(listItem)}</ul>
+      {extras && areas.filter((a) => a.archived !== true).map(group)}
+      {archived.length > 0 && (
+        <details className="archive">
+          <summary>Archive</summary>
+          {archived.map(group)}
+        </details>
+      )}
 
       <form className="new-list" onSubmit={(e) => {
         e.preventDefault()

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { JSX } from 'react'
 import type { DateString, PlannerData } from './types.ts'
 import { openPlans, planProgress } from './focus.ts'
@@ -28,6 +28,13 @@ export function FocusView(props: FocusViewProps): JSX.Element {
     return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`
   })
   
+  const [firstId, setFirstId] = useState(() => localStorage.getItem('planner-running-plan'))
+  useEffect(() => {
+    const follow = () => { setFirstId(localStorage.getItem('planner-running-plan')) }
+    window.addEventListener('planner-running-plan', follow)
+    return () => { window.removeEventListener('planner-running-plan', follow) }
+  }, [])
+  
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (onAddPlan(name, goal, start, end)) {
@@ -36,7 +43,14 @@ export function FocusView(props: FocusViewProps): JSX.Element {
     }
   }
   
-  const openPlansList = openPlans(data)
+  // Get archived list IDs by finding lists whose areas are archived
+  const archivedAreaIds = new Set(data.areas.filter(area => area.archived).map(area => area.id))
+  const archivedListIds = new Set(data.lists.filter(list => 
+    (list.areaId && archivedAreaIds.has(list.areaId)) || list.deleted
+  ).map(list => list.id))
+  
+  const open = openPlans(data)
+  const openPlansList = [...open.filter((p) => p.id === firstId), ...open.filter((p) => p.id !== firstId)]
   
   return (
     <section aria-labelledby="view-title">
@@ -47,7 +61,7 @@ export function FocusView(props: FocusViewProps): JSX.Element {
         openPlansList.map(plan => {
           const progress = planProgress(data, plan.id)
           const planTasks = data.tasks.filter(task => task.focusId === plan.id)
-          const livePlanTasks = planTasks.filter(task => !task.deleted)
+          const livePlanTasks = planTasks.filter(task => !task.deleted && !archivedListIds.has(task.listId))
           const workLeft = workTotal(livePlanTasks.filter(task => !task.done))
           
           const listName = plan.listId 

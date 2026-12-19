@@ -3,6 +3,45 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1090,
+      "time": "2026-12-19T10:09:15+10:00",
+      "versions": {
+        "platform": "1.9.1",
+        "planner": "1.7.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Every tick box and choice button has its text to its right, on the same line, in every app."
+        },
+        {
+          "app": "planner",
+          "text": "Task details open as a pop-up over the page: the whole screen on a phone, with Close and Delete always at the top, and a page column wide on a computer. Escape or Close shuts it. The Expand button and the width handle are gone."
+        },
+        {
+          "app": "planner",
+          "text": "The Notes box grows with its text up to about 20 lines, then scrolls. \"Open notes full screen\" opens a full-screen editor, with Done to go back."
+        },
+        {
+          "app": "planner",
+          "text": "Lists can always be dragged into order: the Reorder button is gone. To move tasks and steps one place at a time without dragging, tick \"Show move up and down buttons\" in Settings (off at first)."
+        },
+        {
+          "app": "planner",
+          "text": "With the planning extras on, the menu shows lists under their area's name. Tick \"Archived\" beside an area in Settings to fold its lists away under \"Archive\" at the bottom of the menu; their tasks then show only on their own list's page, not in My Day, Important, Planned, search, Focus plans or the Summary. Untick it, or move the list to another area, to bring them back."
+        },
+        {
+          "app": "planner",
+          "text": "Picking a Focus plan in the menu's drop-down opens the Focus plans page with that plan at the top."
+        },
+        {
+          "app": "planner",
+          "text": "Unstarring a task forgets its place in the Important order."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1058,
       "time": "2026-12-18T19:22:59+10:00",
       "versions": {

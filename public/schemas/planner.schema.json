@@ -313,6 +313,10 @@
         },
         "name": {
           "type": "string"
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "True when the area is archived: its lists fold away and their tasks show only on their own list's page; may be left out."
         }
       },
       "required": [
@@ -389,6 +393,10 @@
             "$ref": "#/$defs/TaskLayout"
           },
           "description": "Task layouts; may be left out."
+        },
+        "moveButtons": {
+          "type": "boolean",
+          "description": "Shows Move up and Move down buttons on list tasks and steps; may be left out (off)."
         }
       },
       "required": [

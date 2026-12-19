@@ -46,7 +46,7 @@ describe('Sidebar', () => {
   it('list-items', () => {
     const { container } = render(<Sidebar {...props({ data: { ...data(), settings: { ...data().settings, extras: true } } })} />)
     const lists = Array.from(container.querySelectorAll('nav ul'))
-    expect(lists.map((u) => u.className)).toEqual(['views', 'lists', 'more'])
+    expect(lists.map((u) => u.className)).toEqual(['views', 'lists', 'lists', 'more'])
     for (const ul of lists) {
       expect(Array.from(ul.children).map((e) => e.tagName.toLowerCase()), ul.className).toEqual(Array.from(ul.children).map(() => 'li'))
       for (const li of Array.from(ul.children)) expect(li.querySelectorAll(':scope > a').length, ul.className).toBe(1)
@@ -86,7 +86,24 @@ describe('Sidebar', () => {
     const d = data()
     d.settings = { extras: true }
     rerender(<Sidebar {...props({ data: d })} />)
-    expect(link(/^Shopping/).textContent).toBe('ShoppingHome2')
+    expect(link(/^Shopping/).textContent).toBe('Shopping2')
+    expect(link(/^Shopping/).closest('section.area-group')?.querySelector('h3')?.textContent).toBe('Home')
+  })
+  it('area-groups', () => {
+    const d = data()
+    d.settings = { extras: true }
+    d.areas.push({ id: 'arch', name: 'Old projects', archived: true, updatedAt: '2027-01-01T00:00:00.000Z' })
+    d.lists.push({ id: 'done', name: 'Last year', areaId: 'arch', updatedAt: '2027-01-01T00:00:00.000Z' })
+    const { container } = render(<Sidebar {...props({ data: d })} />)
+    const first = container.querySelector('nav ul.lists') as HTMLElement
+    expect(Array.from(first.querySelectorAll('.name')).map((n) => n.textContent)).toEqual(['Tasks'])
+    expect(screen.getByRole('heading', { level: 3, name: 'Home' })).toBeTruthy()
+    const archive = container.querySelector('details.archive') as HTMLDetailsElement
+    expect(archive.open).toBe(false)
+    expect(archive.querySelector('summary')?.textContent).toBe('Archive')
+    expect(archive.querySelector('h3')?.textContent).toBe('Old projects')
+    expect(archive.querySelector('a')?.getAttribute('href')).toBe('#/planner/list/done')
+    expect(container.querySelectorAll('nav li li').length).toBe(0)
   })
   it('current', () => {
     const { container, rerender } = render(<Sidebar {...props({ current: 'list:shop' })} />)

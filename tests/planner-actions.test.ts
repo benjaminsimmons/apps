@@ -112,6 +112,14 @@ describe('planner actions', () => {
     a.deleteList('id1')
     expect(h.data.lists[2].deleted).toBe(true)
   })
+  it('move-buttons and area-archived actions', () => {
+    const { h, a } = harness(sampleData())
+    a.moveButtons(true)
+    expect(h.data.settings.moveButtons).toBe(true)
+    a.addArea('Old')
+    a.areaArchived('id1', true)
+    expect(h.data.areas[0]).toMatchObject({ name: 'Old', archived: true })
+  })
   it('layout-actions', () => {
     const { h, a } = harness(sampleData())
     expect(a.addLayout('Checklist')).toBe(true)

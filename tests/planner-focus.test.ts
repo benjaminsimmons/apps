@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_GOAL, addArea, addPlan, currentPlan, deleteArea, daysLeft, finishPlan, openPlans, planProgress, runningPlans, setExtras } from '../src/planner/focus.ts'
+import { MAX_GOAL, addArea, addPlan, currentPlan, deleteArea, daysLeft, finishPlan, openPlans, planProgress, runningPlans, setAreaArchived, setExtras, setMoveButtons } from '../src/planner/focus.ts'
 import { T1, sampleData, sampleTask } from './planner-fixtures.ts'
 import type { FocusPlan } from '../src/planner/types.ts'
 
@@ -17,6 +17,18 @@ const withPlan = () => {
 describe('planner focus', () => {
   it('extras', () => {
     expect(setExtras(sampleData(), true).settings.extras).toBe(true)
+  })
+  it('move-buttons', () => {
+    expect(setMoveButtons(sampleData(), true).settings.moveButtons).toBe(true)
+    expect(setMoveButtons(sampleData(), false).settings.moveButtons).toBe(false)
+  })
+  it('area-archived', () => {
+    const d = addArea(sampleData(), 'Old', 'old', T1)
+    const later = new Date(T1.getTime() + 1000)
+    const on = setAreaArchived(d, 'old', true, later)
+    expect(on.areas[0]).toMatchObject({ id: 'old', archived: true, updatedAt: later.toISOString() })
+    expect('archived' in setAreaArchived(on, 'old', false, later).areas[0]).toBe(false)
+    expect(setAreaArchived(d, 'missing', true, later)).toBe(d)
   })
   it('add-area', () => {
     const d = addArea(sampleData(), ' Home ', 'h', T1)

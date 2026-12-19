@@ -29,6 +29,19 @@ export function FocusView(props: FocusViewProps): JSX.Element
 ## Rules
 - **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Focus plans` and a `<p>` reading `A Focus plan is a short burst of work: choose a goal and an end date, then add tasks to it from each task's details.`
 - **open**: for each plan in `openPlans(data)` (from `focus.ts`), in that order, an `<article className="plan" aria-labelledby={'plan-' + plan.id}>` with `<h2 id={'plan-' + plan.id}>` showing the plan's name; then, when `plan.listId` is the id of a live list, a `<p>` reading `'List: ' + the list's name`; a `<p>` with its goal (only when not empty); a `<p>` reading `'Ends ' + formatDue(plan.end, today)`; a `<p>` reading `done + ' of ' + total + ' done'` (from `planProgress`); when `workTotal` (from `estimates.ts`) of the plan's live tasks that are not done is not empty, a `<p className="totals">` reading `'Work left: ' + that total`; a `<ul className="tasks">` of `TaskRow`s for the plan's live tasks (`focusId` is the plan's id), each with `listName` null and `selected` false; and a `type="button"` button `Finish this plan` with `aria-label={'Finish ' + plan.name}` that calls `onFinish(plan.id)`. When there are no open plans, a `<p className="empty">` reading `No Focus plan yet. Start one below.` instead.
+- **picked-first**: the plan whose id is saved in `localStorage` under `planner-running-plan` (the one picked in the side panel's drop-down) comes first; the other open plans follow in `openPlans` order ("Changing focus plan drop down should display that focus plan"). The view keeps the saved id in state and follows the side panel's `planner-running-plan` event, exactly so:
+  ```tsx
+  const [firstId, setFirstId] = useState(() => localStorage.getItem('planner-running-plan'))
+  useEffect(() => {
+    const follow = () => { setFirstId(localStorage.getItem('planner-running-plan')) }
+    window.addEventListener('planner-running-plan', follow)
+    return () => { window.removeEventListener('planner-running-plan', follow) }
+  }, [])
+  const open = openPlans(data)
+  const openPlansList = [...open.filter((p) => p.id === firstId), ...open.filter((p) => p.id !== firstId)]
+  ```
+  (`useState` and `useEffect` come from `react`.)
+- **archived-hidden**: a plan's task list leaves out tasks in an archived list ("Allow lists to be grouped for example I may want to have a group called archive where I put this in so they're off the screen but I can restore them into an active group"): the view computes `const archived = archivedListIds(data)` once (from `views.ts`) and each plan's tasks are `data.tasks.filter(task => task.focusId === plan.id && !archived.has(task.listId))`.
 - **new-plan**: `<h2>` reading `Start a Focus plan`, then a `<form>` with visible labels and inputs: `Name` (`id="plan-name"`, type text), `Goal` (`id="plan-goal"`, type text), `Start` (`id="plan-start"`, type date, starting at `today`), `End` (`id="plan-end"`, type date, starting at `addDays(today, 13)`); every field can be changed (each has its own state and `onChange`, and none is `readOnly`), and `<button type="submit">` reading `Start plan`. Submitting calls `preventDefault()` and `onAddPlan(name, goal, start, end)`; when that returns true, Name and Goal are emptied.
 - **earlier**: when there are live finished plans, `<h2>` reading `Finished plans` and a `<ul>` with one `<li>` per plan reading `name + ': ' + done + ' of ' + total + ' done'`.
 

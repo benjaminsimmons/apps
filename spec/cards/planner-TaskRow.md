@@ -21,14 +21,12 @@ export interface TaskRowProps {
   onToggle: (taskId: string) => void
   onImportant: (taskId: string) => void
   onOpen: (taskId: string) => void
-  /** True while the list is being put in order: the star gives way to the move buttons. */
-  reordering?: boolean
   /** True for the task just moved, so it is briefly tinted. */
   moved?: boolean
-  /** Moves the task one place; null or left out leaves an empty slot. */
+  /** Moves the task one place; given (even as null) only when the move buttons are on. Null leaves an empty slot. */
   onMoveUp?: (() => void) | null
   onMoveDown?: (() => void) | null
-  /** While reordering, the drag handlers, spread onto the row's <li>. */
+  /** The drag handlers, spread onto the row's <li>. */
   dragProps?: DragRowProps
   /** True while a dragged task is over this row. */
   dropTarget?: boolean
@@ -42,11 +40,12 @@ export function TaskRow(props: TaskRowProps): JSX.Element
 - **tick**: first an `<input type="checkbox">` with `checked` equal to `task.done`, `aria-label` set to `'Complete: '` + the title, and `onChange` calling `onToggle(task.id)`. It has an `aria-label` instead of a visible label, because the title next to it is a button.
 - **title**: then a `<button type="button" className="title">` showing the title; clicking it calls `onOpen(task.id)`.
 - **facts**: then, only when there is at least one fact, a `<span className="meta">` holding the facts in this order, separated by `' · '`: `listName` when it is not null; the due date (there is no `My Day` fact: a task due today already reads `Today` (Planner: My Day shows every task due today, as a filter)) as `formatDue(task.due, today)`, inside a `<span>` whose className is `due`, or `due overdue` when `isOverdue(task.due, today)` is true and the task is not done; the steps as `'1 of 3 steps'` (done steps of all steps) when there are steps; `Repeats` when `task.repeat` is not `'none'`, as `<span className="repeat"><Icon name="repeat" />Repeats</span>` (the icon first, then the word); `Reminder` when `task.remind` is not null; `'Size ' + task.estimate` when the task has an `estimate`; and `taskTokens(task)` (from `estimates.ts`) when that is not empty.
-- **reorder**: when `reordering` is true (#327 (Planner: reorder tasks by hand and keep the order)): the tick is `disabled` and the title button is `disabled`; in place of the star comes
+- **move-buttons**: when `onMoveUp` or `onMoveDown` is not undefined (the move buttons are on in settings ("Remove order arrows from steps as they are now sortable")), after the star comes
   `<span className="reorder">` holding, in order, the up slot and the down slot. A slot with a handler is
   `<button type="button" className="move" aria-label={'Move up: ' + task.title} onClick={onMoveUp}><Icon name="chevron-up" /></button>`
-  (`'Move down: '` and `chevron-down` for the down slot); a slot without one is `<span className="move-gap" />`, so the two always line up.
-  `moved` adds ` moved` to the row's className, after ` selected`, and `dropTarget` adds ` drop-target` after that. `dragProps`, when given, is spread onto the `<li>` (`<li className={className} {...dragProps}>`), so the row can be dragged (#341 (Planner: drag tasks into order, keeping the arrows)). When `reordering` is not true there are no move buttons, whatever handlers are given.
+  (`'Move down: '` and `chevron-down` for the down slot); a slot that is null is `<span className="move-gap" />`, so the two always line up.
+  When both are undefined there is no `.reorder` span. The tick, title and star always work as usual: there is no reordering mode ("Remove the re-order button and just allow ordering at all times by dragging and dropping").
+- **drag-row**: `moved` adds ` moved` to the row's className, after ` selected`, and `dropTarget` adds ` drop-target` after that. `dragProps`, when given, is spread onto the `<li>` (`<li className={className} {...dragProps}>`), so the row can be dragged.
 - **star**: last a `<button type="button" className="star">` with `aria-pressed` equal to `task.important`, `aria-label` set to `'Important: '` + the title, showing `★` when important and `☆` when not; clicking it calls `onImportant(task.id)`.
 
 ## Shape

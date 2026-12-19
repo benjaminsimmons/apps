@@ -10,6 +10,9 @@ export interface SettingsViewProps {
   onUseDrive: (() => void) | null
   extras: boolean
   onExtras: (on: boolean) => void
+  /** The move buttons setting; the Ordering section shows only when `onMoveButtons` is given. */
+  moveButtons?: boolean
+  onMoveButtons?: (on: boolean) => void
   hasGeminiKey: boolean
   onGeminiKey: (key: string) => void
   /** Claude's own copy section (`ClaudeCopy.tsx`), shown straight after where tasks are saved. */
@@ -52,6 +55,22 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       {props.extras && props.children}
       
       {props.layouts}
+      
+      {props.onMoveButtons !== undefined && (
+        <>
+          <h2>Ordering</h2>
+          <div className="check">
+            <input 
+              type="checkbox" 
+              id="move-buttons" 
+              checked={props.moveButtons} 
+              onChange={(e) => props.onMoveButtons!(e.target.checked)} 
+            />
+            <label htmlFor="move-buttons">Show move up and down buttons</label>
+          </div>
+          <p>Tasks and steps can always be dragged into order. These buttons move them one place at a time, without dragging.</p>
+        </>
+      )}
       
       <h2>AI helper (optional)</h2>
       <p>Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task, using everything in the task, and the rest of its list if you choose. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive, so your other devices have it too. It is sent only to Google.</p>

@@ -8,6 +8,8 @@ export interface AreasEditorProps {
   onAddArea: (name: string) => boolean
   onDeleteArea: (areaId: string) => void
   onListArea: (listId: string, areaId: string | null) => void
+  /** Archives an area (`on` true) or brings it back (`on` false). */
+  onArchiveArea: (areaId: string, on: boolean) => void
 }
 
 export function AreasEditor(props: AreasEditorProps): JSX.Element {
@@ -25,12 +27,21 @@ export function AreasEditor(props: AreasEditorProps): JSX.Element {
   return (
     <section aria-labelledby="areas-title">
       <h3 id="areas-title">Areas</h3>
-      <p>Group your lists, for example Home and Work.</p>
+      <p>Group your lists, for example Home and Work. Tick Archived to fold an area's lists away at the bottom of the menu; their tasks then show only on their own list's page.</p>
       
       <ul className="areas">
         {liveAreas.map(area => (
           <li key={area.id}>
             {area.name}
+            <label className="archived">
+              <input
+                type="checkbox"
+                checked={area.archived === true}
+                aria-label={'Archived: ' + area.name}
+                onChange={(e) => { props.onArchiveArea(area.id, e.target.checked) }}
+              />
+              Archived
+            </label>
             <button
               type="button"
               aria-label={`Delete area: ${area.name}`}

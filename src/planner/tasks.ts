@@ -113,6 +113,7 @@ type Loose = Omit<Task, 'estimate' | 'tokenEstimate' | 'tokensActual'> &
 function withChanges(task: Task, checked: TaskChanges, updatedAt: string): Task {
   const next: Loose = { ...task, ...checked, updatedAt }
   if (next.doneWhen === '') delete next.doneWhen
+  if (next.important === false) delete next.importantRank
   for (const k of ['estimate', 'tokenEstimate', 'tokensActual'] as const) if (next[k] === null) delete next[k]
   return next as Task
 }

@@ -14,21 +14,19 @@ export interface TaskRowProps {
   onToggle: (taskId: string) => void
   onImportant: (taskId: string) => void
   onOpen: (taskId: string) => void
-  /** True while the list is being put in order: the star gives way to the move buttons. */
-  reordering?: boolean
   /** True for the task just moved, so it is briefly tinted. */
   moved?: boolean
-  /** Moves the task one place; null or left out leaves an empty slot. */
+  /** Moves the task one place; given (even as null) only when the move buttons are on. Null leaves an empty slot. */
   onMoveUp?: (() => void) | null
   onMoveDown?: (() => void) | null
-  /** While reordering, the drag handlers, spread onto the row's <li>. */
+  /** The drag handlers, spread onto the row's <li>. */
   dragProps?: DragRowProps
   /** True while a dragged task is over this row. */
   dropTarget?: boolean
 }
 
 export function TaskRow(props: TaskRowProps): JSX.Element {
-  const { task, listName, today, selected, onToggle, onImportant, onOpen, reordering, moved, onMoveUp, onMoveDown, dragProps, dropTarget } = props
+  const { task, listName, today, selected, onToggle, onImportant, onOpen, moved, onMoveUp, onMoveDown, dragProps, dropTarget } = props
   
   const className = [
     'task',
@@ -81,67 +79,19 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
   
   return (
     <li className={className} {...dragProps}>
-      {reordering ? (
-        <>
-          <input
-            type="checkbox"
-            checked={task.done}
-            disabled
-            aria-label={`Complete: ${task.title}`}
-            onChange={() => {}}
-          />
-          <button
-            type="button"
-            className="title"
-            disabled
-            onClick={() => {}}
-          >
-            {task.title}
-          </button>
-          <span className="reorder">
-            {onMoveUp ? (
-              <button
-                type="button"
-                className="move"
-                aria-label={`Move up: ${task.title}`}
-                onClick={onMoveUp}
-              >
-                <Icon name="chevron-up" />
-              </button>
-            ) : (
-              <span className="move-gap" />
-            )}
-            {onMoveDown ? (
-              <button
-                type="button"
-                className="move"
-                aria-label={`Move down: ${task.title}`}
-                onClick={onMoveDown}
-              >
-                <Icon name="chevron-down" />
-              </button>
-            ) : (
-              <span className="move-gap" />
-            )}
-          </span>
-        </>
-      ) : (
-        <>
-          <input
-            type="checkbox"
-            checked={task.done}
-            aria-label={`Complete: ${task.title}`}
-            onChange={() => onToggle(task.id)}
-          />
-          <button
-            type="button"
-            className="title"
-            onClick={() => onOpen(task.id)}
-          >
-            {task.title}
-          </button>
-        </>
-      )}
+      <input
+        type="checkbox"
+        checked={task.done}
+        aria-label={`Complete: ${task.title}`}
+        onChange={() => onToggle(task.id)}
+      />
+      <button
+        type="button"
+        className="title"
+        onClick={() => onOpen(task.id)}
+      >
+        {task.title}
+      </button>
       
       {facts.length > 0 && (
         <span className="meta">
@@ -154,17 +104,44 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
         </span>
       )}
       
-      {!reordering && (
-        <button
-          type="button"
-          className="star"
-          aria-pressed={task.important}
-          aria-label={`Important: ${task.title}`}
-          onClick={() => onImportant(task.id)}
-        >
-          {task.important ? '★' : '☆'}
-        </button>
+      {(onMoveUp !== undefined || onMoveDown !== undefined) && (
+        <span className="reorder">
+          {onMoveUp ? (
+            <button
+              type="button"
+              className="move"
+              aria-label={`Move up: ${task.title}`}
+              onClick={onMoveUp}
+            >
+              <Icon name="chevron-up" />
+            </button>
+          ) : (
+            <span className="move-gap" />
+          )}
+          {onMoveDown ? (
+            <button
+              type="button"
+              className="move"
+              aria-label={`Move down: ${task.title}`}
+              onClick={onMoveDown}
+            >
+              <Icon name="chevron-down" />
+            </button>
+          ) : (
+            <span className="move-gap" />
+          )}
+        </span>
       )}
+      
+      <button
+        type="button"
+        className="star"
+        aria-pressed={task.important}
+        aria-label={`Important: ${task.title}`}
+        onClick={() => onImportant(task.id)}
+      >
+        {task.important ? '★' : '☆'}
+      </button>
     </li>
   )
 }

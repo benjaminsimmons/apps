@@ -76,6 +76,8 @@ export interface Task extends Rec {
 /** A group of lists, such as Home or Work. */
 export interface Area extends Rec {
   name: string
+  /** True when the area is archived: its lists fold away at the bottom of the side panel and their tasks show only on their own list's page. Left out when not archived. */
+  archived?: boolean
 }
 
 /** A short plan: a goal, the dates it runs, and the tasks picked for it. */
@@ -102,6 +104,8 @@ export interface TaskLayout {
 export interface Settings {
   /** Shows areas, priorities and Focus plans. */
   extras: boolean
+  /** Shows Move up and Move down buttons on list tasks and steps, for anyone who cannot drag; left out (off) until switched on. */
+  moveButtons?: boolean
   /** The task layouts, in the order they were made; left out until one is made. */
   layouts?: TaskLayout[]
 }
