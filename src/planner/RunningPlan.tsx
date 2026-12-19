@@ -1,58 +1,58 @@
 import { useState, type JSX } from 'react'
 import { routeHash } from '../shared/router.ts'
-import { runningPlans, daysLeft, planProgress } from './focus.ts'
-import type { DateString, PlannerData } from './types.ts'
+import { openPlans, daysLeft, planProgress } from './focus.ts'
+import { formatDue } from './dates.ts'
+import type { DateString, FocusPlan, PlannerData } from './types.ts'
 import { Icon } from '../shared/Icon.tsx'
 
 export interface RunningPlanProps {
   data: PlannerData
   today: DateString
-  /** Called when the plan's link is clicked, so the phone drawer can close. */
+  /** Called when the plan's link is clicked or a plan is picked, so the phone drawer can close. */
   onPick?: () => void
 }
 
-/** The running plan's box, or null when extras are off or no plan is running. */
+/** When a plan that has not started begins, such as "starts 24 Dec"; '' once it has started. */
+function starts(plan: FocusPlan, today: DateString): string {
+  if (plan.start <= today) return ''
+  return 'starts ' + formatDue(plan.start, '0001-01-01').split(' ').slice(0, 2).join(' ')
+}
+
+/** The Focus plan box at the top of the menu, or null when extras are off or no plan is open. */
 export function RunningPlan(props: RunningPlanProps): JSX.Element | null {
   const [picked, setPicked] = useState(() => localStorage.getItem('planner-running-plan') ?? '')
-  const running = props.data.settings.extras ? runningPlans(props.data, props.today) : []
-  if (running.length === 0) return null
-  const plan = running.find((p) => p.id === picked) ?? running[0]
-  
+  const plans = props.data.settings.extras ? openPlans(props.data) : []
+  if (plans.length === 0) return null
+  const plan = plans.find((p) => p.id === picked) ?? plans[0]
+
   const progress = planProgress(props.data, plan.id)
-  const facts = `${daysLeft(plan, props.today)} · ${progress.done} of ${progress.total} tasks done`
-  
+  const when = starts(plan, props.today) || daysLeft(plan, props.today)
+  const facts = `${when.charAt(0).toUpperCase()}${when.slice(1)} · ${progress.done} of ${progress.total} tasks done`
+
   return (
     <div className="running-plan">
-      <a 
-        className="plan-link" 
-        href={routeHash({ app: 'planner', view: 'focus' })}
-        onClick={() => { props.onPick?.() }}
-      >
+      <a className="plan-link" href={routeHash({ app: 'planner', view: 'focus' })} onClick={() => { props.onPick?.() }}>
         <Icon name="target" />
         <span className="name">{plan.name}</span>
         <span className="plan-facts">{facts}</span>
       </a>
-      
-      {running.length > 1 && (
-        <>
-          <label htmlFor="running-plan" className="sr-only">Show running plan</label>
-          <select 
-            id="running-plan" 
-            value={picked} 
-            onChange={(e) => {
-              setPicked(e.target.value)
-              localStorage.setItem('planner-running-plan', e.target.value)
-              window.dispatchEvent(new Event('planner-running-plan'))
-              window.location.hash = routeHash({ app: 'planner', view: 'focus' })
-              props.onPick?.()
-            }}
-          >
-            {running.map(plan => (
-              <option key={plan.id} value={plan.id}>{plan.name}</option>
-            ))}
-          </select>
-        </>
-      )}
+      <label htmlFor="running-plan" className="sr-only">Focus plan to show</label>
+      <select
+        id="running-plan"
+        value={plan.id}
+        onChange={(e) => {
+          setPicked(e.target.value)
+          localStorage.setItem('planner-running-plan', e.target.value)
+          window.dispatchEvent(new Event('planner-running-plan'))
+          window.location.hash = routeHash({ app: 'planner', view: 'focus' })
+          props.onPick?.()
+        }}
+      >
+        {plans.map((p) => {
+          const start = starts(p, props.today)
+          return <option key={p.id} value={p.id}>{start === '' ? p.name : `${p.name} (${start})`}</option>
+        })}
+      </select>
     </div>
   )
 }
