@@ -145,8 +145,8 @@ export function AreasEditor(props: AreasEditorProps): JSX.Element {
       
       <h3>Which area each list is in</h3>
       {liveLists(props.data).map((list) => (
-        <label key={list.id} htmlFor={'area-' + list.id}>
-          {list.name}
+        <div key={list.id}>
+          <label htmlFor={'area-' + list.id}>{list.name}</label>
           <select
             id={'area-' + list.id}
             value={list.areaId ?? ''}
@@ -159,7 +159,7 @@ export function AreasEditor(props: AreasEditorProps): JSX.Element {
               </option>
             ))}
           </select>
-        </label>
+        </div>
       ))}
     </section>
   )
