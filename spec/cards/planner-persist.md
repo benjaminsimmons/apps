@@ -34,7 +34,7 @@ export function startClaudeCopy(store: TextStore, data: PlannerData): Promise<vo
 ## Rules
 - **load-empty**: when `store.read(DATA_FILE)` gives null, `loadData` resolves to `emptyData(now)`.
 - **load**: otherwise it resolves to `parseJson` of the text; when that throws, `loadData` rejects with the same error.
-- **load-claude**: after the data file is loaded, `loadData` reads `CLAUDE_FILE`. When there is text, it resolves to `mergeShared(plannerFile(now), data, [text])` (from `src/shared/persist.ts`), so Claude's newer records win and an unreadable copy is skipped. When the read gives null or throws, it resolves to the data file alone. A broken data file still rejects, whatever Claude's copy holds.
+- **load-claude**: after the data file is loaded, `loadData` reads `CLAUDE_FILE`. When there is text, it resolves to `mergeShared(plannerFile(now), data, [text])` (from `src/shared/persist.ts`) with `settings: data.settings`, so Claude's copy never changes the person's settings, Claude's newer records win and an unreadable copy is skipped. When the read gives null or throws, it resolves to the data file alone. A broken data file still rejects, whatever Claude's copy holds.
 - **has-claude**: `hasClaudeCopy(store)` resolves to true when `store.read(CLAUDE_FILE)` gives text, false when it gives null or throws.
 - **start-claude**: `startClaudeCopy(store, data)` writes `exportJson(data)` to `CLAUDE_FILE` only when `store.read(CLAUDE_FILE)` gives null; when the copy already exists it writes nothing. A failed read or write rejects.
 - **save-new**: when there is no file yet, `saveData` writes `exportJson(data)` to `DATA_FILE` and resolves to `data`.
@@ -81,7 +81,8 @@ export async function loadData(store: TextStore, now: Date): Promise<PlannerData
   const spec = plannerFile(now)
   const data = await loadFile(store, spec)
   const claude = await readClaude(store)
-  return claude === null ? data : mergeShared(spec, data, [claude])
+  // Claude's copy brings tasks, lists, areas and plans; the settings stay the person's own.
+  return claude === null ? data : { ...mergeShared(spec, data, [claude]), settings: data.settings }
 }
 
 export async function hasClaudeCopy(store: TextStore): Promise<boolean> {
@@ -100,3 +101,15 @@ export function saveData(store: TextStore, data: PlannerData, replaceUnreadable 
 
 ## Out of scope
 Choosing the storage, retrying, locking, deleting Claude's copy (the person deletes the file).
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+  return claude === null ? data : mergeShared(spec, data, [claude])
+=======
+  // Claude's copy brings tasks, lists, areas and plans; the settings stay the person's own.
+  return claude === null ? data : { ...mergeShared(spec, data, [claude]), settings: data.settings }
+>>>>>>> REPLACE
+```

@@ -81,6 +81,40 @@ describe('planner transfer', () => {
     expect(m.settings).toEqual({ extras: true })
     expect(m.version).toBe(1)
   })
+  it('settings-newest: each setting changed last wins, whichever side it is on', () => {
+    const a = { ...sampleData(), settings: { extras: true, changed: { extras: '2027-02-01T00:00:00.000Z', moveButtons: '2027-01-01T00:00:00.000Z' } } }
+    const b = { ...sampleData(), settings: { extras: false, moveButtons: true, changed: { extras: '2027-01-01T00:00:00.000Z', moveButtons: '2027-02-01T00:00:00.000Z' } } }
+    const both = { extras: true, moveButtons: true, changed: { extras: '2027-02-01T00:00:00.000Z', moveButtons: '2027-02-01T00:00:00.000Z' } }
+    expect(mergeData(a, b).settings).toEqual(both)
+    expect(mergeData(b, a).settings).toEqual(both)
+  })
+  it('settings-no-time: settings never changed lose to settings that were, in files from before the times were kept', () => {
+    const fresh = { ...sampleData(), settings: { extras: false } }
+    const used = { ...sampleData(), settings: { extras: true, layouts: [{ id: 'l', name: 'Short', fields: [] }] } }
+    expect(mergeData(fresh, used).settings).toEqual(used.settings)
+    expect(mergeData(used, fresh).settings).toEqual(used.settings)
+    const off = { ...sampleData(), settings: { extras: false, changed: { extras: '2027-01-01T00:00:00.000Z' } } }
+    expect(mergeData(off, used).settings).toEqual({ ...used.settings, ...off.settings })
+    expect(mergeData(used, off).settings).toEqual({ ...used.settings, ...off.settings })
+  })
+  it('settings-times: the times are kept in the file, and odd ones are left out', () => {
+    const d = { ...sampleData(), settings: { extras: true, changed: { extras: '2027-01-01T00:00:00.000Z' } } }
+    expect(parseJson(exportJson(d)).settings).toEqual(d.settings)
+    expect(parseJson(exportJson({ ...d, settings: { extras: true, changed: { ...d.settings.changed, moveButtons: 'zzz' } } })).settings).toEqual(d.settings)
+    const raw = JSON.parse(exportJson(d)) as { settings: Record<string, unknown> }
+    // A backup written by hand or by an AI may use another form; kept in one form, so the times compare rightly.
+    raw.settings.changed = { extras: '2027-01-01T10:00:00+10:00' }
+    expect(parseJson(JSON.stringify(raw)).settings.changed).toEqual({ extras: '2027-01-01T00:00:00.000Z' })
+    raw.settings.changed = 'odd'
+    expect(parseJson(JSON.stringify(raw)).settings).toEqual({ extras: true })
+  })
+  it('restore-settings: a backup restored into a Planner whose settings were never changed brings its settings', () => {
+    const now = new Date('2027-06-01T00:00:00.000Z')
+    const backup = { ...sampleData(), settings: { extras: true, moveButtons: true, changed: { extras: '2027-01-01T00:00:00.000Z' } } }
+    expect(restoreData({ ...sampleData(), settings: { extras: false } }, backup, now).settings).toEqual(backup.settings)
+    const off = { extras: false, changed: { extras: '2026-12-01T00:00:00.000Z' } }
+    expect(restoreData({ ...sampleData(), settings: off }, backup, now).settings).toEqual(off)
+  })
   it('restore-data', () => {
     const now = new Date('2027-06-01T00:00:00.000Z')
     const backup = sampleData([sampleTask('a', 'tasks', { title: 'Buy milk', updatedAt: '2027-01-01T00:00:00.000Z' })])

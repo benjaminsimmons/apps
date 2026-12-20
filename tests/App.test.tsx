@@ -273,6 +273,41 @@ describe('App', () => {
       vi.unstubAllGlobals()
     }
   })
+  it('folder-settings-kept: settings and a renamed first list survive a new device, and opening the folder again', async () => {
+    const before = JSON.stringify({ version: 1,
+        lists: [{ id: 'tasks', name: 'Chores', areaId: null, updatedAt: '2026-01-01T00:00:00.000Z' }],
+        tasks: [{ id: 't1', listId: 'tasks', title: 'Water plants', done: false, updatedAt: '2026-01-01T00:00:00.000Z' }],
+        areas: [], plans: [], settings: { extras: true, moveButtons: true, layouts: [{ id: 'l1', name: 'Short', fields: [] }] } })
+    const files: Record<string, string> = { 'planner.json': before }
+    const folder = fakeFolder('OneDrive', files)
+    vi.stubGlobal('indexedDB', fakeIdb())
+    vi.stubGlobal('showDirectoryPicker', async () => folder)
+    const kept = async () => {
+      await screen.findByText('Water plants')
+      await waitFor(() => expect(files['planner.json']).not.toBe(before))
+      const d = JSON.parse(files['planner.json']) as { settings: object; lists: { name: string }[] }
+      expect(d.settings).toMatchObject({ extras: true, moveButtons: true, layouts: [{ id: 'l1', name: 'Short', fields: [] }] })
+      expect(d.lists.map((l) => l.name)).toEqual(['Chores'])
+    }
+    try {
+      render(<App />)
+      await goTo('#/planner/settings')
+      await userEvent.click(await screen.findByRole('button', { name: 'Use a folder' }))
+      await goTo('#/planner/list/tasks')
+      await kept()
+      cleanup()
+      files['planner.json'] = before
+      folder.permission = 'prompt'
+      render(<App />)
+      await goTo('#/planner/list/tasks')
+      await screen.findByText(FOLDER_REOPEN)
+      folder.permission = 'granted'
+      await userEvent.click(screen.getByRole('button', { name: 'Open the folder' }))
+      await kept()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
   it('reconnect', async () => {
     const asked = fakeDrive()
     const to = vi.spyOn(nav, 'to').mockImplementation(() => undefined)

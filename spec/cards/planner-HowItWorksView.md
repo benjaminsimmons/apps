@@ -30,7 +30,7 @@ export function HowItWorksView(): JSX.Element
     - Only you, and anyone who can use your device, your synced folder or your Google account. The people who make Planner never see them.
     - If you press "Let Claude edit" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. To stop it, delete that file.
   Keeping a phone and a computer in step:
-    - Your phone and your computers can share Google Drive, and two computers can also share a synced folder. When both changed the same task, the most recent change is kept.
+    - Your phone and your computers can share Google Drive, and two computers can also share a synced folder. When both changed the same task, the most recent change is kept. Each setting and each task layout is kept the same way. If you delete a list on one and change a task in it on the other, the list comes back with that task.
     - While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading. Press Refresh at the top to look straight away.
     - A backup from "Import and export" is a spare copy you can restore on any device.
   Reminders:
@@ -47,3 +47,14 @@ export function HowItWorksView(): JSX.Element
 
 ## Out of scope
 Links, diagrams.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+      "Your phone and your computers can share Google Drive, and two computers can also share a synced folder. When both changed the same task, the most recent change is kept. Your settings and task layouts are kept the same way, as one set. If you delete a list on one and change a task in it on the other, the list comes back with that task.",
+=======
+      "Your phone and your computers can share Google Drive, and two computers can also share a synced folder. When both changed the same task, the most recent change is kept. Each setting and each task layout is kept the same way. If you delete a list on one and change a task in it on the other, the list comes back with that task.",
+>>>>>>> REPLACE
+```

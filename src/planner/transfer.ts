@@ -3,6 +3,7 @@ import { mergeRecords, touch, live } from '../shared/records.ts'
 import { toCsv } from '../shared/csv.ts'
 import { PlannerError } from './lists.ts'
 import { ALL_FIELDS } from './layouts.ts'
+import { mergeSettings, untouched } from './viewSettings.ts'
 import { isRepeatRule, repeatText } from './dates.ts'
 
 export const CSV_HEADER = ['Title', 'List', 'Done', 'Due', 'Important', 'My Day', 'Repeat', 'Notes', 'Steps', 'Priority', 'Focus plan', 'Created', 'Completed']
@@ -86,6 +87,10 @@ function cleanSettings(s: Raw): Settings {
       .filter((l): l is Raw => isRaw(l) && typeof l.id === 'string' && typeof l.name === 'string')
       .map((l) => ({ id: l.id as string, name: l.name as string, fields: Array.isArray(l.fields) ? l.fields.filter(isField) : [] }))
   }
+  if (isRaw(s.changed)) {
+    const times = Object.entries(s.changed).filter((e): e is [string, string] => typeof e[1] === 'string' && !Number.isNaN(Date.parse(e[1])))
+    if (times.length > 0) settings.changed = Object.fromEntries(times.map(([k, v]) => [k, new Date(v).toISOString()]))
+  }
   return settings
 }
 
@@ -119,14 +124,21 @@ export function exportJson(data: PlannerData): string {
   return JSON.stringify(data, null, 2)
 }
 
+/** Brings back a deleted list that still has live tasks, just later than its deletion, so a merge never hides a task. */
+function withTaskLists(lists: PlannerList[], tasks: Task[]): PlannerList[] {
+  const used = new Set(live(tasks).map((t) => t.listId))
+  return lists.map((l) => (l.deleted === true && used.has(l.id) ? { ...l, deleted: undefined, updatedAt: new Date((Date.parse(l.updatedAt) || 0) + 1).toISOString() } : l))
+}
+
 export function mergeData(mine: PlannerData, theirs: PlannerData): PlannerData {
+  const tasks = mergeRecords(mine.tasks, theirs.tasks)
   return {
     version: 1,
-    lists: mergeRecords(mine.lists, theirs.lists),
-    tasks: mergeRecords(mine.tasks, theirs.tasks),
+    lists: withTaskLists(mergeRecords(mine.lists, theirs.lists), tasks),
+    tasks,
     areas: mergeRecords(mine.areas, theirs.areas),
     plans: mergeRecords(mine.plans, theirs.plans),
-    settings: mine.settings
+    settings: mergeSettings(mine.settings, theirs.settings)
   }
 }
 
@@ -141,7 +153,7 @@ export function restoreData(mine: PlannerData, backup: PlannerData, now: Date): 
   
   return {
     ...mergeData(stamped, mine),
-    settings: mine.settings
+    settings: untouched(mine.settings) ? backup.settings : mine.settings
   }
 }
 

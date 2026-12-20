@@ -17,7 +17,7 @@ export const MAX_NAME = 60
 /** Thrown when a user's input is not allowed; `message` is shown to the user as written. */
 export class PlannerError extends Error {}
 
-export function emptyData(now: Date): PlannerData
+export const emptyData: (now: Date) => PlannerData
 export function checkName(name: string, kind: string, taken: string[]): string
 export function addList(data: PlannerData, name: string, id: string, now: Date): PlannerData
 export function renameList(data: PlannerData, listId: string, name: string, now: Date): PlannerData
@@ -34,7 +34,7 @@ export function moveList(data: PlannerData, listId: string, direction: 'up' | 'd
 ```
 
 ## Rules
-- **empty-data**: `emptyData(now)` is `{ version: 1, lists: [one list], tasks: [], areas: [], plans: [], settings: { extras: false } }`. The one list has id `'tasks'`, name `'Tasks'`, `areaId: null` and `updatedAt: now.toISOString()`.
+- **empty-data**: `emptyData(now)` is `{ version: 1, lists: [one list], tasks: [], areas: [], plans: [], settings: { extras: false } }`. The one list has id `'tasks'`, name `'Tasks'`, `areaId: null` and `updatedAt: new Date(0).toISOString()`: it counts as never changed, so merging an empty Planner into a file never replaces that file's own first list. `now` is accepted and not used, because every caller passes the time.
 - **check-name**: `checkName(name, kind, taken)` returns the trimmed name. Blank throws `PlannerError('Give the ' + kind + ' a name.')`. Longer than `MAX_NAME` throws `PlannerError(kind` with its first letter in capitals `+ ' names can be at most 60 characters.')`. A name in `taken`, ignoring case, throws `PlannerError('You already have ' + article + ' ' + kind + ' called "' + the taken name as written in taken + '".')`, where article is `'an'` when `kind` starts with a, e, i, o or u, and `'a'` otherwise. Examples: kind `'list'` gives `'Give the list a name.'`, `'List names can be at most 60 characters.'`, `'You already have a list called "Shopping".'`; kind `'area'` gives `'You already have an area called "Home".'`. Checks run in that order.
 - **never-mutates**: no function changes its input. Each returns new objects for what changed and may reuse the rest.
 - **unknown-id-no-op**: a list id that does not exist, or is deleted, returns the same data object (`===`).
@@ -70,3 +70,38 @@ export function orderLists(
 
 ## Out of scope
 Tasks (another file), ordering lists, ids (they are passed in).
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+export function emptyData(now: Date): PlannerData {
+  return {
+    version: 1,
+    lists: [
+      {
+        id: 'tasks',
+        name: 'Tasks',
+        areaId: null,
+        updatedAt: now.toISOString(),
+      },
+    ],
+    tasks: [],
+    areas: [],
+    plans: [],
+    settings: { extras: false },
+  }
+}
+=======
+/** A Planner with nothing in it. Its first list counts as never changed, so merging it into a file never replaces that file's own first list. */
+export const emptyData: (now: Date) => PlannerData = () => ({
+  version: 1,
+  lists: [{ id: 'tasks', name: 'Tasks', areaId: null, updatedAt: new Date(0).toISOString() }],
+  tasks: [],
+  areas: [],
+  plans: [],
+  settings: { extras: false },
+})
+>>>>>>> REPLACE
+```

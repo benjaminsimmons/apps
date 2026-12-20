@@ -14,7 +14,7 @@ describe('planner lists', () => {
   it('empty-data', () => {
     expect(emptyData(t0)).toEqual({
       version: 1,
-      lists: [{ id: 'tasks', name: 'Tasks', areaId: null, updatedAt: t0.toISOString() }],
+      lists: [{ id: 'tasks', name: 'Tasks', areaId: null, updatedAt: new Date(0).toISOString() }],
       tasks: [], areas: [], plans: [], settings: { extras: false },
     })
   })
@@ -52,7 +52,7 @@ describe('planner lists', () => {
     const d = addList(emptyData(t0), 'Home', 'h', t0)
     const r = renameList(d, 'h', 'House', t1)
     expect(r.lists[1].updatedAt).toBe(t1.toISOString())
-    expect(r.lists[0].updatedAt).toBe(t0.toISOString())
+    expect(r.lists[0].updatedAt).toBe(new Date(0).toISOString())
   })
   it('add-list', () => {
     const d = addList(emptyData(t0), '  Shopping ', 's', t1)

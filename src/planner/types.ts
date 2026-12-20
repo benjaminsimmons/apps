@@ -115,6 +115,8 @@ export interface Settings {
   moveButtons?: boolean
   /** The task layouts, in the order they were made; left out until one is made. */
   layouts?: TaskLayout[]
+  /** When each part last changed: `extras`, `moveButtons`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
+  changed?: Record<string, string>
 }
 
 export interface PlannerData {

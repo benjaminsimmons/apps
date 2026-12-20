@@ -2,7 +2,7 @@
 
 **File:** `src/planner/transfer.ts`
 **Tests:** `tests/planner-transfer.test.ts`
-**Depends on:** `src/planner/types.ts`, `src/planner/dates.ts`, `src/planner/lists.ts`, `src/planner/layouts.ts`, `src/shared/records.ts`, `src/shared/csv.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/dates.ts`, `src/planner/lists.ts`, `src/planner/layouts.ts`, `src/planner/viewSettings.ts`, `src/shared/records.ts`, `src/shared/csv.ts`
 
 ## Purpose
 Backups and spreadsheets: the whole Planner as a JSON file (to restore, or to merge with a copy from another device),
@@ -28,8 +28,10 @@ export function exportCsv(data: PlannerData): string
 - **parse-layouts**: when `settings.layouts` is an array, the settings also get `layouts`: each entry that is an object with a string `id` and a string `name`, as `{ id, name, fields }`, where `fields` keeps only the entries of its `fields` array that are in `ALL_FIELDS` (imported from `./layouts.ts`), in the order written; a missing or odd `fields` becomes `[]`. Other entries are dropped. When `settings.layouts` is not an array, `layouts` is left out (Planner: named task screen layouts you can switch).
 - **parse-json-records**: `parseJson` checks every record, so a hand-edited backup can never break the screens. A record is kept only when it is an object whose `id` and `updatedAt` are strings, and: a list or area also has a string `name`; a task also has strings `listId` and `title`; a plan also has strings `name`, `start` and `end`. Other records are left out. Fields of a kept record that are missing or of the wrong type get their defaults, exactly as in the Shape: a task's `done` and `important` false; `myDay`, `due`, `remind`, `focusId` and `completedAt` null; `repeat` `'none'` (unless one of the six repeats); `notes` `''`; `priority` `''` (unless high, medium or low); `createdAt` its `updatedAt`; `rank` kept only when it is a finite number and `doneWhen` only when it is text that is not blank, otherwise left out (no key); every other field of a kept record that the app does not know is kept as it is, so other apps and Claude can add their own (#329 (Planner: a Done when field on tasks, and keep fields it does not know)); `steps` only the entries that are objects with string `id` and `title`, each `done` true only when it was true. A list's `areaId` is null unless a string; a plan's `goal` is `''` unless a string and `finished` is true only when it was true. `deleted` is kept only when it is a boolean.
 - **parse-json-bad**: text that is not JSON, or JSON of another shape, throws `PlannerError('This file is not a Planner backup.')` (from `lists.ts`).
-- **restore-data**: `restoreData(mine, backup, now)` gives every list, task, area and plan in `backup` `updatedAt: now.toISOString()` (keeping all its other fields, including `deleted`), then returns `{ ...mergeData(stamped, mine), settings: mine.settings }` (the stamped backup first, so it wins even when the times are equal). So everything in the backup comes back as it was, even when it was changed or deleted here after the backup, records made after the backup are kept, and the settings here are kept.
-- **merge**: `mergeData` merges `lists`, `tasks`, `areas` and `plans` each with `mergeRecords(mine.x, theirs.x)`, keeps `mine.settings`, and has `version: 1`.
+- **parse-settings-times**: `settings.changed` keeps only its entries whose value is a string that `Date.parse` reads, written again with `toISOString()` so they compare rightly; with none left it is left out.
+- **restore-data**: `restoreData(mine, backup, now)` gives every list, task, area and plan in `backup` `updatedAt: now.toISOString()` (keeping all its other fields, including `deleted`), then returns `{ ...mergeData(stamped, mine), settings }`, where `settings` is the backup's when `mine`'s were never changed (`untouched` in `viewSettings.ts`), and `mine`'s otherwise (the stamped backup first, so it wins even when the times are equal). So everything in the backup comes back as it was, even when it was changed or deleted here after the backup, records made after the backup are kept, and the settings here are kept.
+- **reachable**: a merge that leaves a deleted list with tasks that are not deleted brings that list back, with `updatedAt` one millisecond after its deletion (counted from 1970 when that is not a date), so a task is never hidden and every copy agrees.
+- **merge**: `mergeData` merges `lists`, `tasks`, `areas` and `plans` each with `mergeRecords(mine.x, theirs.x)`, merges the settings with `mergeSettings(mine.settings, theirs.settings)` from `viewSettings.ts`, and has `version: 1`.
 - **custom-repeat** ("Add a custom repeat schedule eg  every x days. Or every mon wed fri"): a task whose `repeat` is `'custom'` keeps it, and its `repeatRule`, only when `isRepeatRule(r.repeatRule)` (from `./dates.ts`) is true; otherwise its `repeat` is `'none'`. A task with any other repeat has no `repeatRule` key. In the CSV the Repeat column of a custom repeat is `repeatText(task.repeatRule)` (from `./dates.ts`), such as `Every 2 weeks on Mon, Wed`.
 - **csv-header**: `CSV_HEADER` is `['Title', 'List', 'Done', 'Due', 'Important', 'My Day', 'Repeat', 'Notes', 'Steps', 'Priority', 'Focus plan', 'Created', 'Completed']`.
 - **csv-rows**: `exportCsv` is `toCsv(CSV_HEADER, rows)` with one row per live task (not `deleted: true`) whose list is live, in order: the title; the list's name; `'yes'` or `'no'`; the due date or `''`; `'yes'` or `'no'`; the My Day date or `''`; the repeat, or `''` for `'none'`; the notes; the steps, each written `[x] ` (done) or `[ ] ` (not done) before its title, joined with `'; '`; the priority; the Focus plan's name or `''`; `createdAt`; `completedAt` or `''`.
@@ -45,6 +47,10 @@ function cleanSettings(s: Raw): Settings {
     settings.layouts = s.layouts
       .filter((l): l is Raw => isRaw(l) && typeof l.id === 'string' && typeof l.name === 'string')
       .map((l) => ({ id: l.id as string, name: l.name as string, fields: Array.isArray(l.fields) ? l.fields.filter(isField) : [] }))
+  }
+  if (isRaw(s.changed)) {
+    const times = Object.entries(s.changed).filter((e): e is [string, string] => typeof e[1] === 'string' && !Number.isNaN(Date.parse(e[1])))
+    if (times.length > 0) settings.changed = Object.fromEntries(times.map(([k, v]) => [k, new Date(v).toISOString()]))
   }
   return settings
 }
@@ -121,3 +127,14 @@ No `any` anywhere, and no `as` except those in `base` and `cleanTask` above.
 
 ## Out of scope
 Reading CSV (the paste-in import does that), other file types.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+    if (times.length > 0) settings.changed = Object.fromEntries(times)
+=======
+    if (times.length > 0) settings.changed = Object.fromEntries(times.map(([k, v]) => [k, new Date(v).toISOString()]))
+>>>>>>> REPLACE
+```

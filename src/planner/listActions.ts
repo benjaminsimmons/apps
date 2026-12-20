@@ -2,6 +2,7 @@ import type { LayoutField, ListSort } from './types.ts'
 import type { Change } from './usePlanner.ts'
 import { addList, deleteList, renameList, setListArea, setListSort, orderLists } from './lists.ts'
 import { addLayout, editLayout, deleteLayout, setListLayout } from './layouts.ts'
+import { stampSettings } from './viewSettings.ts'
 
 export interface ListActions {
   addList(name: string): boolean
@@ -45,15 +46,15 @@ export function listActions(run: (change: Change, replaceUnreadable?: boolean) =
     },
 
     addLayout(name) {
-      return run((data) => addLayout(data, name, newId()))
+      return run((data, now) => stampSettings(data, addLayout(data, name, newId()), now))
     },
 
     editLayout(layoutId, changes) {
-      return run((data) => editLayout(data, layoutId, changes))
+      return run((data, now) => stampSettings(data, editLayout(data, layoutId, changes), now))
     },
 
     deleteLayout(layoutId) {
-      return run((data, now) => deleteLayout(data, layoutId, now))
+      return run((data, now) => stampSettings(data, deleteLayout(data, layoutId, now), now))
     },
 
     setListLayout(listId, layoutId) {

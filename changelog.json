@@ -3,6 +3,36 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1267,
+      "time": "2026-12-20T17:10:28+10:00",
+      "versions": {
+        "planner": "1.10.4"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Your settings and task layouts are no longer reset when you open your folder again, or choose it on a new device."
+        },
+        {
+          "app": "planner",
+          "text": "With Planner open on two devices, settings and task layouts changed on each are now combined, and the latest change to each one wins."
+        },
+        {
+          "app": "planner",
+          "text": "If a list is deleted on one device while a task in it is changed on another, the list comes back with that task, so no task is hidden."
+        },
+        {
+          "app": "planner",
+          "text": "Restoring a backup into an empty Planner also brings back its settings and task layouts."
+        },
+        {
+          "app": "planner",
+          "text": "How it works now explains how settings are kept on two devices."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1242,
       "time": "2026-12-20T14:19:43+10:00",
       "versions": {
