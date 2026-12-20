@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1242,
+      "time": "2026-12-20T14:19:43+10:00",
+      "versions": {
+        "platform": "1.9.4"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "All four apps now load and save your data through the same shared code, instead of a copy in each app. Nothing you see has changed, and your saved data stays as it is."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1234,
       "time": "2026-12-20T14:06:19+10:00",
       "versions": {
