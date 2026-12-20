@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { DetailPanel, type DetailPanelProps } from '../src/planner/DetailPanel.tsx'
+import type { TaskChanges } from '../src/planner/tasks.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 
 const plans = [
@@ -32,6 +33,38 @@ describe('DetailPanel', () => {
     expect(container.querySelector('aside.detail')?.hasAttribute('inert')).toBe(false)
     expect(container.querySelector('aside.detail')?.getAttribute('role')).toBe('dialog')
     expect(container.querySelector('aside.detail')?.getAttribute('aria-modal')).toBe('true')
+  })
+  it('custom-fields: shown after the steps, only changed ones are saved, and a value put back counts as unchanged', async () => {
+    const at = '2027-03-01T00:00:00.000Z'
+    const fields = [{ id: 's', name: 'Supplier', type: 'text' as const, updatedAt: at }, { id: 'c', name: 'Cost', type: 'number' as const, updatedAt: at }]
+    const p = props({ fields, task: sampleTask('t', 'shop', { custom: { s: 'Acme', c: 5 } }), children: <p>Steps here</p>, layouts: [{ id: 'l', name: 'Buying', fields: ['due', 'custom:c'] }] })
+    render(<DetailPanel {...p} />)
+    expect(screen.getByText('Steps here').compareDocumentPosition(screen.getByLabelText('Supplier'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect([value('Supplier'), value('Cost')]).toEqual(['Acme', '5'])
+    await userEvent.type(screen.getByLabelText('Cost'), '7')
+    expect(screen.getByRole('button', { name: 'Cancel changes' })).toBeTruthy()
+    await userEvent.type(screen.getByLabelText('Cost'), '{Backspace}')
+    expect(screen.queryByRole('button', { name: 'Cancel changes' })).toBeNull()
+    await userEvent.type(screen.getByLabelText('Supplier'), ' Ltd')
+    await userEvent.selectOptions(screen.getByLabelText('Layout'), 'Buying')
+    expect(screen.queryByLabelText('Supplier')).toBeNull()
+    expect(value('Cost')).toBe('5')
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(vi.mocked(p.onSave).mock.lastCall?.[0].custom).toEqual({ s: 'Acme Ltd' })
+  })
+  it('leave-with-a-wrong-value: everything else is still saved, and the wrong value is named last', () => {
+    const at = '2027-03-01T00:00:00.000Z'
+    const fields = [{ id: 'c', name: 'Cost', type: 'number' as const, updatedAt: at }, { id: 's', name: 'Supplier', type: 'text' as const, updatedAt: at }]
+    const onSave = vi.fn((c: TaskChanges) => c.custom?.c === undefined)
+    const { unmount } = render(<DetailPanel {...props({ fields, onSave })} />)
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Buy oat milk' } })
+    fireEvent.change(screen.getByLabelText('Cost'), { target: { value: 'abc' } })
+    fireEvent.change(screen.getByLabelText('Supplier'), { target: { value: 'Acme' } })
+    unmount()
+    const saved = onSave.mock.calls.filter((_, i) => onSave.mock.results[i].value === true).map(([c]) => c)
+    expect(saved[0].title).toBe('Buy oat milk')
+    expect(saved.map((c) => c.custom)).toEqual([undefined, { s: 'Acme' }])
+    expect(onSave.mock.lastCall?.[0]).toEqual({ custom: { c: 'abc' } })
   })
   it('inert', () => {
     const { container } = render(<DetailPanel {...props({ inert: true })} />)

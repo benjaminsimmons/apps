@@ -79,6 +79,7 @@ export function GuideView(): JSX.Element
     - When Claude or another app changes your saved file, Planner shows the change within a minute, or as soon as you come back to the page. To see it straight away, press "Refresh" at the top: it says "Updated" when there was a change, "Up to date" when there was none, or "Could not read the file".
     - A task can say when it is finished, in "Done when" in its details, such as "the tests pass". Anything Claude adds to a task that Planner does not use is kept as it is.
 - **plain-words**: the page never uses these words: `JSON`, `CSV`, `API`, `OAuth`, `localStorage`, `PWA`, `sync`.
+- **custom-fields**: a `Custom fields` section before `Task layouts`; the test holds its exact text.
 
 ## Out of scope
 Screenshots, links to other sites.
@@ -88,8 +89,18 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "On a phone, the menu is behind the menu button at the top left: tap it to see My Day, your lists and the other pages. On a computer the menu is always on the left. If a list's name is cut short, drag the menu's right edge to make it wider, or click the edge and use the left and right arrow keys; Home puts it back to its usual width. A task's details can be made wider the same way, by dragging their left edge, or opened large in the middle of the screen with \"Expand\".",
+      "With your own Gemini key in Settings, press \"Suggest steps with Gemini\" in a task's details to have steps written for you. If the task already has steps, Gemini adds new ones rather than repeating them. Google is sent the task's name, its list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. Tick \"Use the whole list\" first to send the names and steps of the other tasks still to do in that list too, so the steps fit with them. Delete any step you do not want. To change the order of the steps, drag one onto another. If \"Show move up and down buttons\" is ticked in Settings, you can use the arrows beside a step instead."
+    ]
 =======
-      "On a phone, the menu is behind the menu button at the top left: tap it to see My Day, your lists and the other pages. On a computer the menu is always on the left. If a list's name is cut short, drag the menu's right edge to make it wider, or click the edge and use the left and right arrow keys; Home puts it back to its usual width.",
+      "With your own Gemini key in Settings, press \"Suggest steps with Gemini\" in a task's details to have steps written for you. If the task already has steps, Gemini adds new ones rather than repeating them. Google is sent the task's name, its list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. Tick \"Use the whole list\" first to send the names and steps of the other tasks still to do in that list too, so the steps fit with them. Delete any step you do not want. To change the order of the steps, drag one onto another. If \"Show move up and down buttons\" is ticked in Settings, you can use the arrows beside a step instead."
+    ]
+  },
+  {
+    heading: "Custom fields",
+    paragraphs: [
+      "Add your own fields to every task, such as Supplier or Cost. In Settings, under \"Custom fields\", type a name, choose a type (Text, Number, Date, Drop-down or Check box) and press \"Add field\". For a drop-down, type its options, one on each line.",
+      "Your fields show after Planner's own fields in a task's details. If a list uses a task layout, tick the new field in that layout too, or it stays hidden there. When a repeating task comes back, it keeps what is in them.",
+      "You can change a field's name and a drop-down's options later, and put the fields in order by dragging or with the arrows. A field's type cannot change. Deleting a field hides it and keeps what your tasks have in it in your file. A task keeps an option you have removed until you choose another."
+    ]
 >>>>>>> REPLACE
 ```

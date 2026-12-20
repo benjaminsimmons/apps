@@ -34,6 +34,13 @@
       },
       "description": "Focus plans; used only with the planning extras."
     },
+    "fields": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CustomField"
+      },
+      "description": "The person's own fields, shown on every task; left out until one is made."
+    },
     "settings": {
       "$ref": "#/$defs/Settings"
     }
@@ -318,6 +325,23 @@
         "importantRank": {
           "type": "number",
           "description": "The task's place in Important (lower comes first), separate from its place in its own list."
+        },
+        "custom": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "description": "The task's custom field values, by field id: text, a number, a day as YYYY-MM-DD, the option chosen, or true for a ticked box. Fields with no value are left out, and so is custom when it is empty."
         }
       },
       "required": [
@@ -460,20 +484,28 @@
       "additionalProperties": false
     },
     "LayoutField": {
-      "enum": [
-        "list",
-        "due",
-        "remind",
-        "repeat",
-        "notes",
-        "doneWhen",
-        "priority",
-        "focus",
-        "size",
-        "tokens",
-        "steps"
+      "anyOf": [
+        {
+          "enum": [
+            "list",
+            "due",
+            "remind",
+            "repeat",
+            "notes",
+            "doneWhen",
+            "priority",
+            "focus",
+            "size",
+            "tokens",
+            "steps"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^custom:.+$"
+        }
       ],
-      "description": "A field Task details can show or hide."
+      "description": "A field Task details can show or hide: a built-in one, or custom: and the id of a custom field."
     },
     "TaskLayout": {
       "type": "object",
@@ -500,6 +532,55 @@
       ],
       "additionalProperties": false,
       "description": "A named set of the fields Task details shows."
+    },
+    "CustomField": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True hides the field. It is kept, and so are the tasks' values."
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "text",
+            "number",
+            "date",
+            "choice",
+            "check"
+          ],
+          "description": "choice is a drop-down, check a check box. Never changed once the field is made."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A drop-down's options, in order."
+        },
+        "rank": {
+          "type": "number",
+          "description": "Its place among the fields, 1 first; left out until they are put in order."
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "name",
+        "type"
+      ],
+      "description": "A field the person made, such as Supplier or Cost."
     }
   }
 }

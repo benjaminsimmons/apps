@@ -3,6 +3,8 @@ import type { DateString, PlannerData } from './types.ts'
 import { myDayTasks, overdueTasks, activeLists, listTasks } from './views.ts'
 import { formatDue } from './dates.ts'
 import { openPlans, planProgress } from './focus.ts'
+import { FIELD_TYPES, liveFields } from './customFields.ts'
+import { live } from '../shared/records.ts'
 
 export function SummaryView(props: { data: PlannerData; today: DateString }): JSX.Element {
   const { data, today } = props
@@ -10,6 +12,11 @@ export function SummaryView(props: { data: PlannerData; today: DateString }): JS
   const myDay = myDayTasks(data, today)
   const overdue = overdueTasks(data, today)
   const lists = activeLists(data)
+  const fields = liveFields(data).map((field) => {
+    const type = FIELD_TYPES.find((t) => t.type === field.type)?.label + (field.type === 'choice' ? ': ' + (field.options ?? []).join(', ') : '')
+    const used = live(data.tasks).filter((t) => !t.done && t.custom?.[field.id] !== undefined).length
+    return { id: field.id, text: `${field.name} (${type}): filled in for ${used} ${used === 1 ? 'task' : 'tasks'} to do` }
+  })
   
   return (
     <section aria-labelledby="view-title">
@@ -53,6 +60,15 @@ export function SummaryView(props: { data: PlannerData; today: DateString }): JS
           </li>
         ))}
       </ul>
+      
+      {fields.length > 0 && (
+        <>
+          <h2>Custom fields</h2>
+          <ul>
+            {fields.map((field) => <li key={field.id}>{field.text}</li>)}
+          </ul>
+        </>
+      )}
       
       {data.settings.extras && openPlans(data).length > 0 && (
         <>

@@ -1,4 +1,5 @@
 import type { PlannerData, Settings, TaskLayout } from './types.ts'
+import { unknownParts } from './unknownParts.ts'
 
 export function setExtras(data: PlannerData, on: boolean): PlannerData {
   return {
@@ -20,6 +21,7 @@ export function setMoveButtons(data: PlannerData, on: boolean): PlannerData {
   }
 }
 
+const KNOWN = ['extras', 'moveButtons', 'layouts', 'changed']
 const layoutKey = (id: string): string => `layout:${id}`
 const time = (s: Settings, key: string): string => s.changed?.[key] ?? ''
 const byId = (s: Settings): Map<string, TaskLayout> => new Map((s.layouts ?? []).map((l) => [l.id, l]))
@@ -53,7 +55,10 @@ export function mergeSettings(mine: Settings, theirs: Settings): Settings {
     return pick(key, m, t, m || t)
   }
   // Starts from `mine`, so settings that are the same keep their order and the file's text does not change.
-  const merged: Settings = { ...mine, extras: flag('extras') }
+  // A setting this version does not know: the side that changed it last, or the saved one when there are no times.
+  const [m0, t0] = [mine, theirs].map((s) => unknownParts(s, KNOWN))
+  const unknown = Object.fromEntries(Object.keys({ ...m0, ...t0 }).map((key) => [key, pick(key, m0[key] ?? t0[key], t0[key] ?? m0[key], t0[key] ?? m0[key])]))
+  const merged: Settings = { ...mine, ...unknown, extras: flag('extras') }
   const moveButtons = flag('moveButtons')
   if (moveButtons || mine.moveButtons !== undefined) merged.moveButtons = moveButtons
   const [m, t] = [byId(mine), byId(theirs)]

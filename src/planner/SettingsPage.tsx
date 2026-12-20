@@ -3,8 +3,10 @@ import type { TextStore } from '../shared/storage.ts'
 import type { PlannerData } from './types.ts'
 import type { Actions } from './actions.ts'
 import { layouts } from './layouts.ts'
+import { liveFields } from './customFields.ts'
 import { SettingsView } from './SettingsView.tsx'
 import { ClaudeCopy } from './ClaudeCopy.tsx'
+import { CustomFieldsEditor } from './CustomFieldsEditor.tsx'
 import { LayoutsEditor } from './LayoutsEditor.tsx'
 import { AreasEditor } from './AreasEditor.tsx'
 
@@ -21,18 +23,22 @@ export interface SettingsPageProps {
   onGeminiKey: (key: string) => void
 }
 
-/** Planner's settings, with Claude's own copy, the task layouts and the areas. */
+/** Planner's settings, with Claude's own copy, the custom fields, the task layouts and the areas. */
 export function SettingsPage(props: SettingsPageProps): JSX.Element {
   const { data, store, actions } = props
   const { extras } = data.settings
   const moveButtons = data.settings.moveButtons === true
+  const fields = liveFields(data)
   return (
     <SettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
       onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} extras={extras} onExtras={(on) => { actions.extras(on) }}
       moveButtons={moveButtons} onMoveButtons={(on) => { actions.moveButtons(on) }}
       hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={<ClaudeCopy store={store} data={data} />}
-      layouts={<LayoutsEditor layouts={layouts(data)} extras={extras} onAdd={actions.addLayout}
-        onEdit={actions.editLayout} onDelete={(id) => { actions.deleteLayout(id) }} />}>
+      layouts={<>
+        <CustomFieldsEditor fields={fields} onAdd={actions.addField} onEdit={actions.editField} onDelete={actions.deleteField} onOrder={actions.orderFields} />
+        <LayoutsEditor layouts={layouts(data)} fields={fields} extras={extras} onAdd={actions.addLayout}
+          onEdit={actions.editLayout} onDelete={(id) => { actions.deleteLayout(id) }} />
+      </>}>
       <AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={(id) => { actions.deleteArea(id) }}
         onListArea={(listId, areaId) => { actions.listArea(listId, areaId) }} onArchiveArea={(id, on) => { actions.areaArchived(id, on) }}
         onRenameArea={actions.renameArea} onOrderAreas={(ids) => { actions.orderAreas(ids) }} moveButtons={moveButtons} />

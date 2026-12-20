@@ -7,6 +7,7 @@ import { prepare, prepareFiles, runCalls, summary, writeClaudeCopy, writeFiles, 
 import { emptyData } from '../src/planner/lists.ts'
 import { exportJson, parseJson } from '../src/planner/transfer.ts'
 import { setExtras } from '../src/planner/focus.ts'
+import { sampleData, sampleTask } from './planner-fixtures.ts'
 
 const NOW = new Date('2027-01-04T09:00:00Z')
 const LATER = new Date('2027-01-04T09:05:00Z')
@@ -35,6 +36,18 @@ describe('scripts/planner_edit.ts, which lets Claude change the Planner file thr
     expect(task).toMatchObject({ listId: list?.id, priority: 'high', notes: 'From the Sheet' })
   })
 
+  it('custom-fields: values are set by field name, and the summary names them', () => {
+    const at = '2027-03-01T00:00:00.000Z'
+    const d = runCalls({ ...sampleData([sampleTask('a', 'tasks', { title: 'Paint' })]), fields: [{ id: 'old', name: 'Old', type: 'text', deleted: true, updatedAt: at }] }, [
+      { call: 'addField', args: ['Shop', 'choice', ['Acme']] }, { call: 'addField', args: ['Plan', 'text'] },
+      { call: 'save', args: [{ task: 'Paint' }, { custom: { Shop: 'Acme' } }] }, { call: 'save', args: [{ task: 'Paint' }, { custom: { Plan: 'B' } }] },
+      { call: 'editField', args: [{ field: 'Plan' }, { name: 'Way' }] },
+    ], new Date(at))
+    expect(Object.values(d.tasks[0].custom ?? {})).toEqual(['Acme', 'B'])
+    expect(summary(d).fields.map((f) => [f.name, f.type, f.options])).toEqual([['Shop', 'choice', ['Acme']], ['Way', 'text', undefined]])
+    expect(summary(d).lists[0].tasks[0].custom).toEqual({ Shop: 'Acme', Way: 'B' })
+    expect(() => runCalls(d, [{ call: 'save', args: [{ task: 'Paint' }, { custom: { Nope: 1 } }] }], new Date(at))).toThrow('no field "Nope"')
+  })
   it('stops-on-error: a call the app refuses stops the run, naming the call and the app message', () => {
     const calls: Call[] = [{ call: 'addList', args: ['   '] }]
     expect(() => runCalls(start(), calls, NOW, newId)).toThrow(/call 1 \(addList\):/)

@@ -3,6 +3,40 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1295,
+      "time": "2026-12-21T05:58:40+10:00",
+      "versions": {
+        "planner": "1.11.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "You can add your own fields to every task. In Settings, under Custom fields, give each a name and a type: Text, Number, Date, Drop-down or Check box. They show in a task's details."
+        },
+        {
+          "app": "planner",
+          "text": "Custom fields can be renamed, put in order and deleted, and a drop-down's options can be changed. Deleting a field hides it and keeps what your tasks have in it in your file."
+        },
+        {
+          "app": "planner",
+          "text": "If a list uses a task layout, tick a new field in that layout in Settings to see it there."
+        },
+        {
+          "app": "planner",
+          "text": "Custom fields are also in the spreadsheet download, in Summary and in your backups."
+        },
+        {
+          "app": "planner",
+          "text": "Planner now keeps parts of your saved file that it does not know, such as those a newer version adds. Reload Planner on every device before you make your first field, because a device still on the version before this one can remove it."
+        },
+        {
+          "app": "planner",
+          "text": "If a number or date in a task's details cannot be saved when you move to another page, your other changes to that task are still saved."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1267,
       "time": "2026-12-20T17:10:28+10:00",
       "versions": {

@@ -2,7 +2,7 @@ import type { TextStore } from '../shared/storage.ts'
 import { loadFile, mergeShared, saveFile, type DataFile } from '../shared/persist.ts'
 import type { PlannerData } from './types.ts'
 import { emptyData, PlannerError } from './lists.ts'
-import { exportJson, mergeData, parseJson } from './transfer.ts'
+import { exportJson, mergeData, ownParts, parseJson } from './transfer.ts'
 
 export const DATA_FILE = 'planner.json'
 export const UNREADABLE_FILE = 'planner.unreadable.json'
@@ -34,8 +34,8 @@ export async function loadData(store: TextStore, now: Date): Promise<PlannerData
   const spec = plannerFile(now)
   const data = await loadFile(store, spec)
   const claude = await readClaude(store)
-  // Claude's copy brings tasks, lists, areas and plans; the settings stay the person's own.
-  return claude === null ? data : { ...mergeShared(spec, data, [claude]), settings: data.settings }
+  // Claude's copy brings tasks, lists, areas, plans and custom fields; the settings stay the person's own.
+  return claude === null ? data : { ...mergeShared(spec, data, [claude]), ...ownParts(data) }
 }
 
 export async function hasClaudeCopy(store: TextStore): Promise<boolean> {

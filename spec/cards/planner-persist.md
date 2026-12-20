@@ -1,8 +1,8 @@
 # planner persist.ts
 
 **File:** `src/planner/persist.ts`
-**Tests:** `tests/planner-persist.test.ts`
-**Depends on:** `src/shared/storage.ts`, `src/shared/persist.ts`, `src/planner/types.ts`, `src/planner/lists.ts`, `src/planner/transfer.ts`
+**Tests:** `tests/planner-persist.test.ts`, `tests/planner-unknownParts.test.ts`
+**Depends on:** `src/shared/storage.ts`, `src/shared/persist.ts`, `src/planner/types.ts`, `src/planner/lists.ts`, `src/planner/transfer.ts`, `src/planner/customFields.ts`
 
 ## Purpose
 Loads and saves the Planner's data in whichever storage the user chose (this browser, a folder, or Google Drive).
@@ -41,6 +41,7 @@ export function startClaudeCopy(store: TextStore, data: PlannerData): Promise<vo
 - **save-merge**: when there is a file that `parseJson` can read, it writes `exportJson(mergeData(data, stored))` and resolves to the merged data.
 - **save-unreadable**: when the file cannot be read as a backup, `saveData` rejects with `PlannerError(SAVE_BLOCKED)` and writes nothing, so a damaged or newer file is never overwritten. `export const SAVE_BLOCKED = 'Your saved tasks could not be read, so Planner has not saved over them. Restore a backup from Import and export to replace them.'`
 - **save-replace**: when the file cannot be read as a backup and `replaceUnreadable` is true, `saveData` first writes the unreadable text, unchanged, to `UNREADABLE_FILE` (so nothing is lost), then writes `exportJson(data)` to `DATA_FILE` and resolves to `data`.
+- **own-parts**: after Claude's copy is merged in, `ownParts(data)` puts back the person's settings and the unknown parts with no change times.
 
 ## Shape
 The whole file, exactly:
@@ -107,9 +108,15 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  return claude === null ? data : mergeShared(spec, data, [claude])
+import { exportJson, mergeData, parseJson } from './transfer.ts'
 =======
+import { exportJson, mergeData, ownParts, parseJson } from './transfer.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
   // Claude's copy brings tasks, lists, areas and plans; the settings stay the person's own.
   return claude === null ? data : { ...mergeShared(spec, data, [claude]), settings: data.settings }
+=======
+  // Claude's copy brings tasks, lists, areas, plans and custom fields; the settings stay the person's own.
+  return claude === null ? data : { ...mergeShared(spec, data, [claude]), ...ownParts(data) }
 >>>>>>> REPLACE
 ```

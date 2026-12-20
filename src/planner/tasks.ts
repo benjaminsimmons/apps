@@ -3,6 +3,7 @@ import { PlannerError } from './lists.ts'
 import { isValidDate, todayString, nextDate, isRepeatRule } from './dates.ts'
 import { parseTokens } from './estimates.ts'
 import { listTasks, splitDone } from './views.ts'
+import { checkCustom, mergeCustom, type CustomChanges } from './customFields.ts'
 
 export const MAX_TITLE = 200
 export const MAX_NOTES = 5000
@@ -27,6 +28,8 @@ export interface TaskChanges {
   /** A number, or text such as `200k` read with `parseTokens`; null or blank text removes it. */
   tokenEstimate?: number | string | null
   tokensActual?: number | string | null
+  /** Custom field values by field id, as typed or as values. Only the fields named change. */
+  custom?: CustomChanges
 }
 
 const REMIND = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/
@@ -42,7 +45,7 @@ export function checkTitle(title: string): string {
   return trimmed
 }
 
-function checkChanges(data: PlannerData, changes: TaskChanges): TaskChanges {
+function checkChanges(data: PlannerData, changes: TaskChanges, task?: Task): TaskChanges {
   const out: TaskChanges = { ...changes }
   if (changes.title !== undefined) out.title = checkTitle(changes.title)
   if (changes.listId !== undefined && !data.lists.some((l) => l.id === changes.listId && !l.deleted))
@@ -100,6 +103,7 @@ function checkChanges(data: PlannerData, changes: TaskChanges): TaskChanges {
       }
     }
   }
+  if (changes.custom !== undefined) out.custom = checkCustom(data, task?.custom, changes.custom)
   return out
 }
 
@@ -111,11 +115,13 @@ function replaceTask(data: PlannerData, task: Task): PlannerData {
   return { ...data, tasks: data.tasks.map((t) => (t.id === task.id ? task : t)) }
 }
 
-type Loose = Omit<Task, 'estimate' | 'tokenEstimate' | 'tokensActual'> &
-  { estimate?: Size | null; tokenEstimate?: number | string | null; tokensActual?: number | string | null }
+type Loose = Omit<Task, 'custom' | 'estimate' | 'tokenEstimate' | 'tokensActual'> &
+  { custom?: CustomChanges; estimate?: Size | null; tokenEstimate?: number | string | null; tokensActual?: number | string | null }
 
 function withChanges(task: Task, checked: TaskChanges, updatedAt: string): Task {
   const next: Loose = { ...task, ...checked, updatedAt }
+  next.custom = checked.custom ? mergeCustom(task.custom, checked.custom) : task.custom
+  if (next.custom === undefined) delete next.custom
   if (next.doneWhen === '') delete next.doneWhen
   if (next.important === false) delete next.importantRank
   if (next.repeat !== 'custom') delete next.repeatRule
@@ -146,8 +152,10 @@ export function addTask(data: PlannerData, listId: string, title: string, id: st
   }
   
   if (extra) {
-    const checked = checkChanges(data, extra)
+    const { custom, ...checked } = checkChanges(data, extra)
     Object.assign(task, checked)
+    const values = custom && mergeCustom(undefined, custom)
+    if (values) task.custom = values
   }
   
   return { ...data, tasks: [...data.tasks, task] }
@@ -157,7 +165,7 @@ export function editTask(data: PlannerData, taskId: string, changes: TaskChanges
   const task = findLive(data, taskId)
   if (!task) return data
   
-  const checked = checkChanges(data, changes)
+  const checked = checkChanges(data, changes, task)
   const updatedAt = now.toISOString()
   const updated = withChanges(task, checked, updatedAt)
   

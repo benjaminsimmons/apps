@@ -159,6 +159,7 @@ export interface PlannerData {
 /** The ways a list can be sorted, other than the user's own order. */
 export type ListSort = 'due' | 'importance' | 'title' | 'added'
   ```
+- **custom-fields**: `FieldType` is `text`, `number`, `date`, `choice` or `check`; `CustomValue` is a string, number or boolean; `CustomField extends Rec` with `name`, `type`, optional `options` and `rank`. `Task.custom` holds a task's values by field id, `PlannerData.fields` the fields; both are optional, so older files are unchanged. A `LayoutField` can also be `custom:` and a field's id.
 
 ## Out of scope
 Functions, constants, classes and default exports.
@@ -168,10 +169,51 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  /** When any setting last changed; left out until one does. The newest settings win when two copies are merged. */
-  updatedAt?: string
+export type Size = 'H' | 'M' | 'L'
+
 =======
-  /** When each part last changed: `extras`, `moveButtons`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
-  changed?: Record<string, string>
+export type Size = 'H' | 'M' | 'L'
+
+/** The types of field a person can add to every task. `choice` is a drop-down, `check` a check box. */
+export type FieldType = 'text' | 'number' | 'date' | 'choice' | 'check'
+/** What a custom field holds: text, a number, a day written YYYY-MM-DD, the option chosen, or true for a ticked box. */
+export type CustomValue = string | number | boolean
+
+/** A field the person made, shown on every task. Deleting it hides it; the tasks keep their values. */
+export interface CustomField extends Rec {
+  name: string
+  /** Set when the field is made and never changed. A file from a later version can hold other types, which are kept and not shown. */
+  type: FieldType
+  /** A drop-down's options, in order. */
+  options?: string[]
+  /** Its place among the fields, 1 first; left out until they are put in order. */
+  rank?: number
+}
+
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  importantRank?: number
+}
+=======
+  importantRank?: number
+  /** The task's custom field values, by field id; left out when there are none. Values of deleted fields stay. */
+  custom?: Record<string, CustomValue>
+}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+/** A field Task details can show or hide. */
+export type LayoutField = 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'priority' | 'focus' | 'size' | 'tokens' | 'steps'
+=======
+/** A field Task details can show or hide; `custom:` and its id for a custom field. */
+export type LayoutField = `custom:${string}` | 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'priority' | 'focus' | 'size' | 'tokens' | 'steps'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  plans: FocusPlan[]
+  settings: Settings
+=======
+  plans: FocusPlan[]
+  /** The custom fields; left out until one is made. */
+  fields?: CustomField[]
+  settings: Settings
 >>>>>>> REPLACE
 ```

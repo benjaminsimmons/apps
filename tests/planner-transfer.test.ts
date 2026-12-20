@@ -32,7 +32,7 @@ describe('planner transfer', () => {
       { id: 3, name: 'Number id', fields: [] }, 'bad', null,
     ] }
     expect(parseJson(JSON.stringify(raw)).settings).toEqual({ extras: true, layouts: [
-      { id: 'a', name: 'Checklist', fields: ['notes', 'steps'] },
+      { id: 'a', name: 'Checklist', fields: ['notes', 'nonsense', 'steps'] },
       { id: 'b', name: 'No fields', fields: [] },
     ] })
     raw.settings.layouts = 'odd'

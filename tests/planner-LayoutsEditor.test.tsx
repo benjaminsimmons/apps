@@ -47,6 +47,13 @@ describe('LayoutsEditor', () => {
       ['List', 'Due date', 'Reminder', 'Repeat', 'Notes', 'Done when', 'Priority', 'Focus plan', 'Size', 'Tokens', 'Steps'])
     expect((container.querySelector('#layout-dated-priority') as HTMLInputElement).checked).toBe(true)
   })
+  it('custom-fields: offered after the built-in ones', async () => {
+    const p = props({ fields: [{ id: 's', name: 'Supplier', type: 'text', updatedAt: '2027-03-01T00:00:00.000Z' }] })
+    const { container } = render(<LayoutsEditor {...p} />)
+    expect(Array.from(container.querySelectorAll('fieldset.layout')[0].querySelectorAll('label')).at(-1)?.textContent).toBe('Supplier')
+    await userEvent.click(screen.getAllByLabelText('Supplier')[1])
+    expect(p.onEdit).toHaveBeenLastCalledWith('check', { fields: ['notes', 'steps', 'custom:s'] })
+  })
   it('delete', async () => {
     const p = props()
     render(<LayoutsEditor {...p} />)

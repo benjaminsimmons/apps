@@ -22,7 +22,7 @@ describe('GuideView', () => {
   })
   it('sections', () => {
     expect(GUIDE_SECTIONS).toEqual([
-      'Getting started', 'My Day', 'Important and Planned', 'Lists', 'Steps, due dates and notes', 'Task layouts', 'Change in bulk', 'Reminders',
+      'Getting started', 'My Day', 'Important and Planned', 'Lists', 'Steps, due dates and notes', 'Custom fields', 'Task layouts', 'Change in bulk', 'Reminders',
       'Repeating tasks', 'Moving from Microsoft To Do', 'Backups and other devices', 'Planning extras', 'Using Planner with Claude',
     ])
     render(<GuideView />)
@@ -73,6 +73,14 @@ describe('GuideView', () => {
           "Tap a task's name to open its details. There you can change its name, move it to another list, and add a due date or notes. To take a date or reminder off, press \"Clear\" beside it. Your changes are saved when you press \"Close\", or open another task or page. To throw them away instead, press \"Cancel changes\", which shows once you have changed something. To delete a task, open it, press \"Delete task\", then \"Yes, delete this task\".",
           "Steps break a task into smaller parts. Type a step in the \"Add a step\" box and press \"Add step\". Steps are saved straight away, so \"Cancel changes\" does not undo them.",
           "With your own Gemini key in Settings, press \"Suggest steps with Gemini\" in a task's details to have steps written for you. If the task already has steps, Gemini adds new ones rather than repeating them. Google is sent the task's name, its list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. Tick \"Use the whole list\" first to send the names and steps of the other tasks still to do in that list too, so the steps fit with them. Delete any step you do not want. To change the order of the steps, drag one onto another. If \"Show move up and down buttons\" is ticked in Settings, you can use the arrows beside a step instead."
+        ]
+      ],
+      [
+        "Custom fields",
+        [
+          "Add your own fields to every task, such as Supplier or Cost. In Settings, under \"Custom fields\", type a name, choose a type (Text, Number, Date, Drop-down or Check box) and press \"Add field\". For a drop-down, type its options, one on each line.",
+          "Your fields show after Planner's own fields in a task's details. If a list uses a task layout, tick the new field in that layout too, or it stays hidden there. When a repeating task comes back, it keeps what is in them.",
+          "You can change a field's name and a drop-down's options later, and put the fields in order by dragging or with the arrows. A field's type cannot change. Deleting a field hides it and keeps what your tasks have in it in your file. A task keeps an option you have removed until you choose another."
         ]
       ],
       [

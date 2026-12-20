@@ -17,6 +17,8 @@ export interface DetailDraft {
   estimate: '' | 'H' | 'M' | 'L'
   tokens: string
   tokensActual: string
+  /** Custom fields changed in the panel, as typed, by field id. A field not changed is left out, so its saved value stays. */
+  custom: Record<string, string>
 }
 
 /** What every group of fields takes. */
@@ -35,6 +37,7 @@ export function startDraft(task: Task): DetailDraft {
     priority: task.priority, focusId: task.focusId ?? '', estimate: task.estimate ?? '',
     tokens: task.tokenEstimate !== undefined ? formatTokens(task.tokenEstimate) : '',
     tokensActual: task.tokensActual !== undefined ? formatTokens(task.tokensActual) : '',
+    custom: {},
   }
 }
 
@@ -52,5 +55,6 @@ export function draftChanges(draft: DetailDraft, extras: boolean): TaskChanges {
     c.tokenEstimate = draft.tokens
     c.tokensActual = draft.tokensActual
   }
+  if (Object.keys(draft.custom).length > 0) c.custom = draft.custom
   return c
 }

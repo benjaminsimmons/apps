@@ -188,6 +188,15 @@
   .areas li button {
     @apply min-h-9 px-3 text-sm;
   }
+  .field-edit {
+    @apply flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2;
+  }
+  .field-edit input {
+    @apply min-w-0 flex-1;
+  }
+  .field-edit textarea {
+    @apply basis-full;
+  }
   .area-rename {
     @apply contents;
   }
