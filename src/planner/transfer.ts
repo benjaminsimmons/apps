@@ -3,6 +3,7 @@ import { mergeRecords, touch, live } from '../shared/records.ts'
 import { toCsv } from '../shared/csv.ts'
 import { PlannerError } from './lists.ts'
 import { ALL_FIELDS } from './layouts.ts'
+import { mergeSettings, untouched } from './viewSettings.ts'
 import { isRepeatRule, repeatText } from './dates.ts'
 
 export const CSV_HEADER = ['Title', 'List', 'Done', 'Due', 'Important', 'My Day', 'Repeat', 'Notes', 'Steps', 'Priority', 'Focus plan', 'Created', 'Completed']
@@ -86,20 +87,11 @@ function cleanSettings(s: Raw): Settings {
       .filter((l): l is Raw => isRaw(l) && typeof l.id === 'string' && typeof l.name === 'string')
       .map((l) => ({ id: l.id as string, name: l.name as string, fields: Array.isArray(l.fields) ? l.fields.filter(isField) : [] }))
   }
-  if (typeof s.updatedAt === 'string' && !Number.isNaN(Date.parse(s.updatedAt))) settings.updatedAt = s.updatedAt
+  if (isRaw(s.changed)) {
+    const times = Object.entries(s.changed).filter((e): e is [string, string] => typeof e[1] === 'string' && !Number.isNaN(Date.parse(e[1])))
+    if (times.length > 0) settings.changed = Object.fromEntries(times)
+  }
   return settings
-}
-
-/** True for settings nobody has changed, as in an empty Planner. */
-function untouched(s: Settings): boolean {
-  return s.updatedAt === undefined && !s.extras && s.moveButtons !== true && (s.layouts ?? []).length === 0
-}
-
-/** The settings changed last. Files from before the time was kept have none: there, settings never changed lose to settings that were. */
-function newerSettings(mine: Settings, theirs: Settings): Settings {
-  const [a, b] = [mine.updatedAt ?? '', theirs.updatedAt ?? '']
-  if (a !== b) return a > b ? mine : theirs
-  return untouched(mine) ? theirs : mine
 }
 
 const NOT_BACKUP = 'This file is not a Planner backup.'
@@ -146,7 +138,7 @@ export function mergeData(mine: PlannerData, theirs: PlannerData): PlannerData {
     tasks,
     areas: mergeRecords(mine.areas, theirs.areas),
     plans: mergeRecords(mine.plans, theirs.plans),
-    settings: newerSettings(mine.settings, theirs.settings)
+    settings: mergeSettings(mine.settings, theirs.settings)
   }
 }
 
