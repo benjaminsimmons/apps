@@ -89,7 +89,7 @@ function cleanSettings(s: Raw): Settings {
   }
   if (isRaw(s.changed)) {
     const times = Object.entries(s.changed).filter((e): e is [string, string] => typeof e[1] === 'string' && !Number.isNaN(Date.parse(e[1])))
-    if (times.length > 0) settings.changed = Object.fromEntries(times)
+    if (times.length > 0) settings.changed = Object.fromEntries(times.map(([k, v]) => [k, new Date(v).toISOString()]))
   }
   return settings
 }
