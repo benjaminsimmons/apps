@@ -65,12 +65,16 @@ export function applyBulk(data: PlannerData, actions: BulkAction[], newId: () =>
         if (!intoTask) break
 
         let notes = intoTask.notes
+        let custom = intoTask.custom
 
         // Process tasks in order to maintain correct step order
         for (const id of a.tasks) {
           const t = d.tasks.find((x) => x.id === id)!
           d = addStep(d, a.into, t.title, newId(), now)
           for (const st of t.steps) d = addStep(d, a.into, st.title, newId(), now)
+
+          // The merged task's custom values fill in the ones this task does not have.
+          if (t.custom) custom = { ...t.custom, ...custom }
 
           // Add notes
           if (t.notes) {
@@ -84,6 +88,7 @@ export function applyBulk(data: PlannerData, actions: BulkAction[], newId: () =>
 
         // Update the into task's notes
         d = editTask(d, a.into, { notes }, now)
+        if (custom) d = { ...d, tasks: d.tasks.map((t) => (t.id === a.into ? { ...t, custom } : t)) }
 
         // Delete merged tasks
         for (const id of a.tasks) {
