@@ -3,7 +3,7 @@
   "releases": [
     {
       "edition": "test",
-      "build": 1258,
+      "build": 1264,
       "time": "2026-12-20T17:10:28+10:00",
       "versions": {
         "planner": "1.10.4"
@@ -15,7 +15,7 @@
         },
         {
           "app": "planner",
-          "text": "With Planner open on two devices, a setting you change on one is no longer put back by the other. The latest change wins."
+          "text": "With Planner open on two devices, settings and task layouts changed on each are now combined, and the latest change to each one wins."
         },
         {
           "app": "planner",
