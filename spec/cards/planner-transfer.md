@@ -28,7 +28,7 @@ export function exportCsv(data: PlannerData): string
 - **parse-layouts**: when `settings.layouts` is an array, the settings also get `layouts`: each entry that is an object with a string `id` and a string `name`, as `{ id, name, fields }`, where `fields` keeps only the entries of its `fields` array that are in `ALL_FIELDS` (imported from `./layouts.ts`), in the order written; a missing or odd `fields` becomes `[]`. Other entries are dropped. When `settings.layouts` is not an array, `layouts` is left out (Planner: named task screen layouts you can switch).
 - **parse-json-records**: `parseJson` checks every record, so a hand-edited backup can never break the screens. A record is kept only when it is an object whose `id` and `updatedAt` are strings, and: a list or area also has a string `name`; a task also has strings `listId` and `title`; a plan also has strings `name`, `start` and `end`. Other records are left out. Fields of a kept record that are missing or of the wrong type get their defaults, exactly as in the Shape: a task's `done` and `important` false; `myDay`, `due`, `remind`, `focusId` and `completedAt` null; `repeat` `'none'` (unless one of the six repeats); `notes` `''`; `priority` `''` (unless high, medium or low); `createdAt` its `updatedAt`; `rank` kept only when it is a finite number and `doneWhen` only when it is text that is not blank, otherwise left out (no key); every other field of a kept record that the app does not know is kept as it is, so other apps and Claude can add their own (#329 (Planner: a Done when field on tasks, and keep fields it does not know)); `steps` only the entries that are objects with string `id` and `title`, each `done` true only when it was true. A list's `areaId` is null unless a string; a plan's `goal` is `''` unless a string and `finished` is true only when it was true. `deleted` is kept only when it is a boolean.
 - **parse-json-bad**: text that is not JSON, or JSON of another shape, throws `PlannerError('This file is not a Planner backup.')` (from `lists.ts`).
-- **parse-settings-times**: `settings.changed` keeps only its entries whose value is a string that `Date.parse` reads; with none left it is left out.
+- **parse-settings-times**: `settings.changed` keeps only its entries whose value is a string that `Date.parse` reads, written again with `toISOString()` so they compare rightly; with none left it is left out.
 - **restore-data**: `restoreData(mine, backup, now)` gives every list, task, area and plan in `backup` `updatedAt: now.toISOString()` (keeping all its other fields, including `deleted`), then returns `{ ...mergeData(stamped, mine), settings }`, where `settings` is the backup's when `mine`'s were never changed (`untouched` in `viewSettings.ts`), and `mine`'s otherwise (the stamped backup first, so it wins even when the times are equal). So everything in the backup comes back as it was, even when it was changed or deleted here after the backup, records made after the backup are kept, and the settings here are kept.
 - **reachable**: a merge that leaves a deleted list with tasks that are not deleted brings that list back, with `updatedAt` one millisecond after its deletion (counted from 1970 when that is not a date), so a task is never hidden and every copy agrees.
 - **merge**: `mergeData` merges `lists`, `tasks`, `areas` and `plans` each with `mergeRecords(mine.x, theirs.x)`, merges the settings with `mergeSettings(mine.settings, theirs.settings)` from `viewSettings.ts`, and has `version: 1`.
@@ -50,7 +50,7 @@ function cleanSettings(s: Raw): Settings {
   }
   if (isRaw(s.changed)) {
     const times = Object.entries(s.changed).filter((e): e is [string, string] => typeof e[1] === 'string' && !Number.isNaN(Date.parse(e[1])))
-    if (times.length > 0) settings.changed = Object.fromEntries(times)
+    if (times.length > 0) settings.changed = Object.fromEntries(times.map(([k, v]) => [k, new Date(v).toISOString()]))
   }
   return settings
 }
@@ -133,40 +133,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { ALL_FIELDS } from './layouts.ts'
-import { isRepeatRule, repeatText } from './dates.ts'
-=======
-import { ALL_FIELDS } from './layouts.ts'
-import { mergeSettings, untouched } from './viewSettings.ts'
-import { isRepeatRule, repeatText } from './dates.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  if (typeof s.updatedAt === 'string' && !Number.isNaN(Date.parse(s.updatedAt))) settings.updatedAt = s.updatedAt
-  return settings
-}
-
-/** True for settings nobody has changed, as in an empty Planner. */
-function untouched(s: Settings): boolean {
-  return s.updatedAt === undefined && !s.extras && s.moveButtons !== true && (s.layouts ?? []).length === 0
-}
-
-/** The settings changed last. Files from before the time was kept have none: there, settings never changed lose to settings that were. */
-function newerSettings(mine: Settings, theirs: Settings): Settings {
-  const [a, b] = [mine.updatedAt ?? '', theirs.updatedAt ?? '']
-  if (a !== b) return a > b ? mine : theirs
-  return untouched(mine) ? theirs : mine
-}
-=======
-  if (isRaw(s.changed)) {
-    const times = Object.entries(s.changed).filter((e): e is [string, string] => typeof e[1] === 'string' && !Number.isNaN(Date.parse(e[1])))
     if (times.length > 0) settings.changed = Object.fromEntries(times)
-  }
-  return settings
-}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    settings: newerSettings(mine.settings, theirs.settings)
 =======
-    settings: mergeSettings(mine.settings, theirs.settings)
+    if (times.length > 0) settings.changed = Object.fromEntries(times.map(([k, v]) => [k, new Date(v).toISOString()]))
 >>>>>>> REPLACE
 ```

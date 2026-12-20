@@ -102,6 +102,9 @@ describe('planner transfer', () => {
     expect(parseJson(exportJson(d)).settings).toEqual(d.settings)
     expect(parseJson(exportJson({ ...d, settings: { extras: true, changed: { ...d.settings.changed, moveButtons: 'zzz' } } })).settings).toEqual(d.settings)
     const raw = JSON.parse(exportJson(d)) as { settings: Record<string, unknown> }
+    // A backup written by hand or by an AI may use another form; kept in one form, so the times compare rightly.
+    raw.settings.changed = { extras: '2027-01-01T10:00:00+10:00' }
+    expect(parseJson(JSON.stringify(raw)).settings.changed).toEqual({ extras: '2027-01-01T00:00:00.000Z' })
     raw.settings.changed = 'odd'
     expect(parseJson(JSON.stringify(raw)).settings).toEqual({ extras: true })
   })
