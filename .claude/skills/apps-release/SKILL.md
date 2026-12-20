@@ -30,7 +30,7 @@ update every guide in the app).
 
    Ask it to list every sentence that is now wrong, missing or out of date, with the card, line and
    what the code does instead. Have it write the list to a scratchpad file and read the file.
-2. **Fix each item in its card and test**, never in `src/` (Qwen builds them through the queue as usual).
+2. **Fix each item in its card and test**, never in `src/` (the queue builds them, from exact code where it is written).
    Nothing found is a valid result: say so in the report.
 3. **For a main release**, the review covers everything merged into `integration` since the last
    main release, not only the last branch.

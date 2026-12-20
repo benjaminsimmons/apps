@@ -19,16 +19,18 @@ in `spec/findings.html`.
   this project (React, TypeScript, Vite, and its lint rules), so a new project writes its own,
   taking the lint rules from its own lint config. They hold what is true of every file: reply format, TypeScript and React habits, the lint rules that fail the build,
   and what no file may contain (for example browser validation attributes).
-- **The runner** (`python3 spec/qwen_build.py spec/cards/<file>.md`) sends the model the builder
-  instructions, the card, the full text of every file under `Depends on`, and the full text of the tests.
+- **The runner** (`python3 spec/qwen_build.py spec/cards/<file>.md`) applies the card's exact code when it has any.
+  Otherwise it sends the model the builder instructions, the card, what every file under `Depends on` exports
+  (the full text after two failures, and always for a stylesheet), and the full text of the tests.
   It writes the reply to the file, runs the tests, the typecheck and lint, and sends any failures back.
-  It stops when everything passes, or after 8 attempts or 30 minutes for that card.
+  It stops when everything passes, after 8 attempts or 30 minutes for that card, or when it cannot pass:
+  the prompt is too big for the model, or the same failed version came back twice.
 - **What the runner needs.** Ollama running on this computer with the model pulled
   (`ollama pull qwen3-coder:30b`), Python 3, and the project's own `npx vitest`, `npx tsc -b` and
   `npx eslint`. To use it on another project, copy `qwen_build.py` and `provenance.py` and change the
   commands in its `check` function if that project tests or lints differently.
 - **The run log** (`spec/runs.jsonl`) records every attempt; `python3 spec/provenance.py` proves the
-  files under `src/` are exactly what the model last wrote (it compares file hashes).
+  files under `src/` are exactly what was last built from their cards (it compares file hashes).
 
 ## Start here
 
@@ -76,6 +78,18 @@ the store, whose members are each different, passed without one. Where a Shape r
 keep the two identical; the rule is what the tests check.
 
 **Out of scope.** What not to build, so the model does not add it.
+
+**Exact code** (optional, always the last section). Code that has already been tested in a scratch copy, in one
+fenced block (use four backticks when the code holds three). The runner applies it and runs the checks; the
+model is not asked.
+
+- **A change to a file** is written as edit blocks, each SEARCH matching the current file exactly once:
+  `<<<<<<< SEARCH`, the old lines, `=======`, the new lines, `>>>>>>> REPLACE`.
+- **A new or rewritten file** is the whole file, with no edit blocks.
+- **Replace the section with each change.** It holds the latest change only. Update the Rules too: they say what
+  the file does, and they are what a person reads.
+- **If it fails, the old file is put back** and the card is marked failed. Fix the code in the card.
+- **Leave the section out** to have the local model write the file. Use this when nobody has written the code yet.
 
 ## Tests
 

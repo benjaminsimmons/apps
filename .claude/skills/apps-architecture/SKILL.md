@@ -35,6 +35,12 @@ Menu, Exercise), every part passed first time, in under 2 minutes for the two ne
 - **A new field is one change in one place.** Add it to `types.ts`, check it in the one module that
   owns it, and show it through that module's helpers, so screens never repeat the logic.
 
+## Code already written goes in as exact code
+
+When the change has been written and tested in a scratch copy, put it in the card's "Exact code" section
+(`spec/STANDARD.md`). The runner applies it in seconds; the local model is only for code nobody has written yet.
+Small files still matter: each change is easier to check, and the model still builds some of them.
+
 ## When a card fails because it is big
 
 Split it, do not keep retrying it. A card that has failed twice from dropped or reordered content

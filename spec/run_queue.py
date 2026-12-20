@@ -6,19 +6,25 @@ Start it detached, so it keeps going when the Claude session that started it end
 What it does, in a loop:
 - Reads spec/queue.txt (one card file name per line, in build order; Claude appends to it while it runs).
 - Builds the next card whose dependencies are built, with spec/qwen_build.py.
-- Commits the file the model wrote when the card passes.
+- Commits the file when the card passes, whether its exact code was applied or the model wrote it.
+- Stops a build whose card or tests change while it runs, and starts it again.
 - Marks a card failed when it does not pass, and skips the cards that depend on it.
   A failed card is tried again automatically once its card or its tests change.
+- Marks a card "kept" when the card changed but the old file still passes, so nothing was built: check that its
+  tests cover the change.
+- Marks a card failed when it is in spec/cards but not in spec/queue.txt, because it would never be built.
 - When nothing is left to build it waits and re-reads the queue, until spec/QUEUE_CLOSED exists.
 - Keeps the Mac awake (caffeinate) while it runs.
 
 State is in spec/queue_state.json; a readable summary is rewritten to spec/queue-status.txt after every card.
-The last line of spec/queue-status.txt is IDLE when there is nothing to build, so a watcher can wait for it.
+The last line of spec/queue-status.txt is IDLE when there is nothing to build, so a watcher can wait for it
+(NOT COMPLETE when a card is missing from the queue).
 """
 
-import hashlib, json, os, pathlib, subprocess, sys, time, urllib.request
+import hashlib, json, os, pathlib, subprocess, sys, tempfile, time, urllib.request
 
 from build_helpers import card_fields
+from qwen_build import KEPT
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPEC = ROOT / "spec"
@@ -81,17 +87,51 @@ def git(*args):
     return r
 
 
-def write_status(state, queue, idle):
+def status_lines(state, queue, missing, idle):
+    names = list(dict.fromkeys(queue))
+    result = lambda name: state.get(name, {}).get("result", "waiting")
     counts = {}
-    for name in queue:
-        counts[state.get(name, {}).get("result", "waiting")] = counts.get(state.get(name, {}).get("result", "waiting"), 0) + 1
-    lines = [f"Updated {time.strftime('%Y-%m-%d %H:%M:%S')}",
-             "Cards: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))]
-    for name in queue:
-        s = state.get(name, {})
-        lines.append(f"  {s.get('result', 'waiting'):8} {name}  {s.get('note', '')}".rstrip())
-    lines.append("IDLE" if idle else "BUILDING")
-    STATUS.write_text("\n".join(lines) + "\n")
+    for name in names:
+        counts[result(name)] = counts.get(result(name), 0) + 1
+    lines = [f"Updated {time.strftime('%Y-%m-%d %H:%M:%S')}", "Cards: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))]
+    lines += [f"  {result(name):8} {name}  {state.get(name, {}).get('note', '')}".rstrip() for name in names]
+    lines += [f"  failed   {name}  not in spec/queue.txt, so it is never built" for name in missing]
+    return lines + ["BUILDING" if not idle else "NOT COMPLETE" if missing else "IDLE"]
+
+
+def write_status(state, queue, idle):
+    missing = sorted({p.name for p in (SPEC / "cards").glob("*.md")} - set(queue))
+    STATUS.write_text("\n".join(status_lines(state, queue, missing, idle)) + "\n")
+
+
+def outcome(code, prev, card_hash):
+    """What a build's exit code means for its card: (result, note)."""
+    if code == 0:
+        return "passed", ""
+    if code == KEPT:
+        return ("passed", "tests changed, file still passes") if prev.get("card") == card_hash else ("kept", "kept old file, nothing built;")
+    return "failed", ""
+
+
+def watch(command, start, now, every=2):
+    """Runs a build. Returns (exit code, output lines), or (None, lines) when `now()` stopped matching `start`,
+    which means its card or tests changed, and the build was stopped."""
+    with tempfile.TemporaryFile("w+") as log:
+        p = subprocess.Popen(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, text=True)
+        changed = False
+        while p.poll() is None:
+            try:
+                p.wait(timeout=every)
+            except subprocess.TimeoutExpired:
+                if now() != start:
+                    changed = True
+                    p.terminate()
+                    p.wait()
+        log.seek(0)
+        return None if changed else p.returncode, log.read().strip().splitlines()
+
+
+BUILT = ("passed", "kept")
 
 
 def main():
@@ -110,7 +150,7 @@ def main():
             p = SPEC / "cards" / name
             if p.exists():
                 target, tests, _ = card_fields(p.read_text())
-                if state.get(name, {}).get("result") == "passed" and state[name].get("fingerprint") == fingerprint(p, tests):
+                if state.get(name, {}).get("result") in BUILT and state[name].get("fingerprint") == fingerprint(p, tests):
                     built.add(target)
         ran = False
         for name in queue:
@@ -120,7 +160,7 @@ def main():
             target, tests, deps = card_fields(card_path.read_text())
             fp = fingerprint(card_path, tests)
             prev = state.get(name, {})
-            if prev.get("result") == "passed" and prev.get("fingerprint") == fp:
+            if prev.get("result") in BUILT and prev.get("fingerprint") == fp:
                 built.add(target)
                 continue
             if prev.get("result") == "failed" and prev.get("fingerprint") == fp:
@@ -131,26 +171,31 @@ def main():
                 state[name] = {"result": "blocked" if bad else "waiting", "fingerprint": "",
                                "note": ("needs " + ", ".join(missing))}
                 continue
-            state[name] = {"result": "building", "fingerprint": fp, "note": ""}
+            card_hash = hashlib.sha256(card_path.read_bytes()).hexdigest()
+            state[name] = {"result": "building", "fingerprint": fp, "note": "", "card": prev.get("card")}
             save_state(state)
             write_status(state, queue, idle=False)
             ensure_ollama()
             t0 = time.time()
-            r = subprocess.run([sys.executable, str(SPEC / "qwen_build.py"), str(card_path)], cwd=ROOT,
-                               capture_output=True, text=True)
-            out = (r.stdout + r.stderr).strip().splitlines()
-            minutes = round((time.time() - t0) / 60, 1)
-            if r.returncode == 0:
-                git("add", "--", target, "spec/runs.jsonl")
-                title = card_path.stem
-                c = git("commit", "-m", f"{title}: built by the local model from its card", "--", target, "spec/runs.jsonl")
-                state[name] = {"result": "passed", "fingerprint": fp, "note": f"{minutes} min",
-                               "commit": c.stdout.strip().splitlines()[0] if c.returncode == 0 else c.stderr.strip()[:200]}
-                built.add(target)
+            code, out = watch([sys.executable, str(SPEC / "qwen_build.py"), str(card_path)], fp,
+                              lambda: fingerprint(card_path, tests) if card_path.exists() else None)
+            if code is None:
+                state[name] = {"result": "waiting", "fingerprint": "", "note": "changed while it was building; starting again", "card": prev.get("card")}
             else:
-                state[name] = {"result": "failed", "fingerprint": fp, "note": f"{minutes} min; " + (out[-1] if out else "")}
-                (SPEC / "failures").mkdir(exist_ok=True)
-                (SPEC / "failures" / (card_path.stem + ".txt")).write_text("\n".join(out[-120:]) + "\n")
+                result, note = outcome(code, prev, card_hash)
+                last = out[-1] if out else ""
+                note = f"{round((time.time() - t0) / 60, 1)} min {note} {last if result == 'failed' else ''}".strip()
+                state[name] = {"result": result, "fingerprint": fp, "note": note, "card": card_hash}
+                if result in BUILT:
+                    how = "built from its card's exact code" if last.startswith("APPLIED") else \
+                        "kept, it already passes its changed card or tests" if code == KEPT else "built by the local model from its card"
+                    git("add", "--", target, "spec/runs.jsonl")
+                    c = git("commit", "-m", f"{card_path.stem}: {how}", "--", target, "spec/runs.jsonl")
+                    state[name]["commit"] = c.stdout.strip().splitlines()[0] if c.returncode == 0 else c.stderr.strip()[:200]
+                    built.add(target)
+                else:
+                    (SPEC / "failures").mkdir(exist_ok=True)
+                    (SPEC / "failures" / (card_path.stem + ".txt")).write_text("\n".join(out[-120:]) + "\n")
             save_state(state)
             write_status(state, queue, idle=False)
             ran = True

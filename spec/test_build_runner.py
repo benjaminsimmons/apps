@@ -1,0 +1,191 @@
+"""Tests for the build runner: exact code, builds that cannot pass, kept files, restarts and exports.
+Run: python3 -m pytest spec"""
+
+import json, os, pathlib, signal, subprocess, sys, time
+
+import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import build_helpers as helpers
+import qwen_build
+import run_queue
+
+CARD = "# a\n\n**File:** `src/a.ts`\n**Tests:** `tests/a.test.ts`\n**Depends on:** {deps}\n\n## Rules\n- **one**: a rule.\n"
+EDIT = "<<<<<<< SEARCH\n{}\n=======\n{}\n>>>>>>> REPLACE\n"
+
+
+def exact(body, fence="```"):
+    return f"\n## Exact code\nApplied by the runner.\n\n{fence}ts\n{body}{fence}\n"
+
+
+@pytest.fixture
+def repo(tmp_path, monkeypatch):
+    for d in ("src", "tests", "spec/cards"):
+        (tmp_path / d).mkdir(parents=True)
+    (tmp_path / "tests/a.test.ts").write_text("test\n")
+    (tmp_path / "src/a.ts").write_text("old\n")
+    monkeypatch.setattr(qwen_build, "ROOT", tmp_path)
+    monkeypatch.setattr(qwen_build, "LOG", tmp_path / "spec/runs.jsonl")
+    monkeypatch.setattr(qwen_build, "run", lambda cmd, limit=180: (True, ""))
+    monkeypatch.setattr(qwen_build, "check", lambda target, tests: [] if "good" in (tmp_path / target).read_text() else ["TESTS FAILED:\nno"])
+    monkeypatch.setattr(qwen_build, "ask", lambda messages: pytest.fail("the model was asked"))
+    return tmp_path
+
+
+def card(repo, extra="", deps="none"):
+    p = repo / "spec/cards/a.md"
+    p.write_text(CARD.format(deps=deps) + extra)
+    return p
+
+
+def log(repo):
+    return [json.loads(l) for l in (repo / "spec/runs.jsonl").read_text().splitlines()]
+
+
+def model(monkeypatch, *replies, tokens=None):
+    """The model answers with each reply in turn (the last one again after that); returns the prompts it was sent."""
+    sent = []
+
+    def ask(messages):
+        sent.append(messages[1]["content"])
+        text = "".join(m["content"] for m in messages)
+        return replies[min(len(sent), len(replies)) - 1], tokens or helpers.token_estimate(text), 10
+    monkeypatch.setattr(qwen_build, "ask", ask)
+    return sent
+
+
+# Exact code
+
+def test_exact_code_is_the_whole_fenced_block_even_when_it_holds_fences():
+    assert helpers.exact_code("# a\n" + exact("x = `\n```\n`\n", "````")) == "x = `\n```\n`\n"
+    assert helpers.exact_code("# a\n## Shape\n```ts\nx\n```\n") is None
+
+
+def test_exact_edits_apply_once_and_are_then_already_there():
+    edits = EDIT.format("import a", "import a\nimport b") + EDIT.format("gone\n", "")
+    new, problems = helpers.apply_exact("import a\ngone\nx\n", edits)
+    assert (new, problems) == ("import a\nimport b\nx\n", [])
+    assert helpers.apply_exact(new, edits) == (new, [])
+
+
+def test_exact_edits_that_do_not_fit_or_are_badly_written_are_reported():
+    assert "not found" in helpers.apply_exact("x\n", EDIT.format("nope", "y"))[1][0]
+    assert helpers.apply_exact(None, EDIT.format("x", "y"))[1]
+    assert helpers.apply_exact("x\n", "<<<<<<< SEARCH\nx\n>>>>>>> REPLACE\n")[1]
+
+
+def test_a_card_with_exact_edits_builds_without_the_model(repo):
+    assert qwen_build.build(card(repo, exact(EDIT.format("old", "good")))) == 0
+    assert (repo / "src/a.ts").read_text() == "good\n"
+    assert (log(repo)[-1]["by"], log(repo)[-1]["passed"]) == ("card", True)
+
+
+def test_a_card_with_a_whole_new_file_builds_without_the_model(repo):
+    (repo / "src/a.ts").unlink()
+    assert qwen_build.build(card(repo, exact("good file\n"))) == 0
+    assert (repo / "src/a.ts").read_text() == "good file\n"
+
+
+def test_exact_code_that_fails_puts_the_old_file_back_and_never_asks_the_model(repo):
+    assert qwen_build.build(card(repo, exact(EDIT.format("old", "bad")))) == 1
+    assert (repo / "src/a.ts").read_text() == "old\n"
+    (repo / "src/a.ts").unlink()
+    assert qwen_build.build(card(repo, exact("bad\n"))) == 1
+    assert not (repo / "src/a.ts").exists()
+
+
+# Builds that cannot pass
+
+def test_a_prompt_too_big_for_the_model_is_refused_before_asking(repo, capsys):
+    assert qwen_build.build(card(repo, "x" * 4 * qwen_build.CONTEXT)) == 1
+    assert "too big" in capsys.readouterr().out
+
+
+def test_a_prompt_the_model_cut_off_stops_the_build(repo, monkeypatch, capsys):
+    sent = model(monkeypatch, EDIT.format("old", "bad"), tokens=100)
+    assert qwen_build.build(card(repo, "x" * 40000)) == 1
+    assert len(sent) == 1 and "cut off" in capsys.readouterr().out
+
+
+def test_the_same_failed_version_for_the_third_time_stops_the_build(repo, monkeypatch, capsys):
+    sent = model(monkeypatch, "```ts\nbad\n```")
+    assert qwen_build.build(card(repo)) == 1
+    assert len(sent) == 3 and "same failed version" in capsys.readouterr().out
+
+
+def test_a_failed_model_build_puts_the_old_file_back(repo, monkeypatch):
+    model(monkeypatch, EDIT.format("old", "bad"), EDIT.format("bad", "worse"), EDIT.format("worse", "worst"))
+    assert qwen_build.build(card(repo), attempts=3) == 1
+    assert (repo / "src/a.ts").read_text() == "old\n"
+
+
+def test_a_stopped_build_puts_the_old_file_back(repo, monkeypatch):
+    def stopped(target, tests):
+        raise SystemExit(143)
+    model(monkeypatch, EDIT.format("old", "bad"))
+    monkeypatch.setattr(qwen_build, "check", stopped)
+    with pytest.raises(SystemExit):
+        qwen_build.build(card(repo))
+    assert (repo / "src/a.ts").read_text() == "old\n"
+
+
+# Exports only
+
+def test_the_model_gets_exports_first_and_full_code_after_two_failures(repo, monkeypatch):
+    (repo / "src/b.ts").write_text("export const b = () => SECRET_BODY\n")
+    monkeypatch.setattr(qwen_build, "exports_of", lambda deps: {"src/b.ts": "export declare const b: () => string;"})
+    sent = model(monkeypatch, EDIT.format("old", "bad"), EDIT.format("bad", "worse"), EDIT.format("worse", "good"))
+    assert qwen_build.build(card(repo, deps="`src/b.ts`")) == 0
+    assert ["SECRET_BODY" in s for s in sent] == [False, False, True]
+    assert "export declare const b" in sent[0]
+
+
+def test_a_stylesheet_card_always_gets_full_code(repo, monkeypatch):
+    (repo / "src/b.tsx").write_text("className='SECRET_BODY'\n")
+    p = card(repo, deps="`src/b.tsx`")
+    p.write_text(p.read_text().replace("src/a.ts", "src/a.css"))
+    sent = model(monkeypatch, "```css\ngood\n```")
+    assert qwen_build.build(p) == 0
+    assert "SECRET_BODY" in sent[0]
+
+
+# The queue
+
+def test_a_kept_file_has_its_own_exit_code(repo):
+    p = card(repo)
+    (repo / "src/a.ts").write_text("good\n")
+    (repo / "spec/runs.jsonl").write_text(json.dumps({"file": "src/a.ts", "passed": True, "hash": helpers.file_hash(b"good\n")}) + "\n")
+    assert qwen_build.build(p) == qwen_build.KEPT
+
+
+def test_a_kept_file_is_shown_unless_only_its_tests_changed():
+    assert run_queue.outcome(qwen_build.KEPT, {"card": "1"}, "2")[0] == "kept"
+    assert run_queue.outcome(qwen_build.KEPT, {}, "2")[0] == "kept"
+    assert run_queue.outcome(qwen_build.KEPT, {"card": "2"}, "2")[0] == "passed"
+    assert [run_queue.outcome(c, {}, "2")[0] for c in (0, 1, 2)] == ["passed", "failed", "failed"]
+
+
+def test_the_status_names_kept_files_and_cards_missing_from_the_queue():
+    state = {"a.md": {"result": "kept", "note": "kept old file"}, "b.md": {"result": "passed"}}
+    lines = run_queue.status_lines(state, ["a.md", "b.md", "a.md"], [], idle=True)
+    assert lines[1] == "Cards: kept 1, passed 1" and lines[-1] == "IDLE"
+    assert sum("a.md" in l for l in lines) == 1
+    lines = run_queue.status_lines(state, ["a.md", "b.md"], ["new.md"], idle=True)
+    assert any(l.startswith("  failed   new.md") for l in lines) and lines[-1] != "IDLE"
+
+
+def test_a_build_is_stopped_when_its_card_changes(tmp_path):
+    prints = iter(["1", "1", "2"])
+    t0 = time.time()
+    code, out = run_queue.watch([sys.executable, "-c", "import time; print('hi', flush=True); time.sleep(60)"], "1",
+                                lambda: next(prints, "2"), every=0.2)
+    assert code is None and time.time() - t0 < 10
+    code, out = run_queue.watch([sys.executable, "-c", "print('done')"], "1", lambda: "1", every=0.2)
+    assert (code, out) == (0, ["done"])
+
+
+def test_provenance_counts_the_last_version_that_passed(tmp_path):
+    import provenance
+    entries = [{"file": "src/a.ts", "passed": True, "hash": "aa", "by": "card"}, {"file": "src/a.ts", "passed": False, "hash": "bb"},
+               {"file": "src/b.ts", "passed": True, "hash": "cc"}]
+    assert provenance.latest_versions([json.dumps(e) for e in entries]) == {"src/a.ts": ("aa", "card"), "src/b.ts": ("cc", "model")}
