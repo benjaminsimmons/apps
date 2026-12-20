@@ -5,40 +5,29 @@ import { routeHash, type Route } from '../shared/router.ts'
 import { useDrawer } from '../shared/drawer.ts'
 import type { TextStore } from '../shared/storage.ts'
 import { newId } from '../shared/ids.ts'
-import { downloadText } from '../shared/download.ts'
 import { askGemini } from '../shared/gemini.ts'
 import { live } from '../shared/records.ts'
 import type { SharingApi } from '../shared/sharing.ts'
 import { AcceptShareView, SharePanel } from '../shared/SharePanel.tsx'
-import type { SpokenDate } from './phrase.ts'
 import { browserListener, type Listener } from './speech.ts'
-import { DATES_NOTHING, datesPrompt, parseDatesReply } from './speechAi.ts'
-import { SUGGEST_NOTHING, parseSuggestReply, suggestPrompt, type SuggestedMeal } from './suggest.ts'
 import { currentWeek } from './week.ts'
 import { haveList, shoppingList } from './shopping.ts'
-import { knownShops, liveMeals, planDays, weekItems } from './views.ts'
-import { exportJson, parseJson } from './transfer.ts'
+import { knownShops, liveMeals, planDays } from './views.ts'
 import { useMenu } from './useMenu.ts'
-import { menuActions, type MenuAnswerUndo } from './actions.ts'
+import { menuActions } from './actions.ts'
 import { MenuTopBar } from './MenuTopBar.tsx'
 import { MenuNav } from './MenuNav.tsx'
 import { WeekView } from './WeekView.tsx'
 import { PickView } from './PickView.tsx'
-import { MealsView } from './MealsView.tsx'
-import { MealEditor } from './MealEditor.tsx'
-import { MealTools } from './MealTools.tsx'
-import { MealRecipe } from './MealRecipe.tsx'
+import { MealsPage } from './MealsPage.tsx'
+import { MealPage } from './MealPage.tsx'
 import { ShoppingView } from './ShoppingView.tsx'
-import { DatesView } from './DatesView.tsx'
-import { MenuTransferView } from './MenuTransferView.tsx'
+import { DatesPage } from './DatesPage.tsx'
+import { MenuTransferPage } from './MenuTransferPage.tsx'
 import { MenuSettingsView } from './MenuSettingsView.tsx'
 import { MenuGuideView } from './MenuGuideView.tsx'
 import { MenuHowItWorksView } from './MenuHowItWorksView.tsx'
-import { AskAiPanel } from '../shared/AskAiPanel.tsx'
-import { canParse } from '../shared/aiAnswer.ts'
-import { menuContext } from './aiContext.ts'
-import { clashes, currentPrefs } from './prefs.ts'
-import { RECIPE_NOTHING, missingIngredients, parseRecipeReply, recipePrompt, type RecipeReply } from './recipe.ts'
+import { currentPrefs } from './prefs.ts'
 import { FoodPrefs } from './FoodPrefs.tsx'
 import { liveExtras } from './extras.ts'
 import type { MenuBulkUndo } from './bulk.ts'
@@ -72,7 +61,6 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   const actions = useMemo(() => menuActions(api.run, newId), [api.run])
   const drawer = useDrawer(route, 'menu-nav')
   const [bulkUndo, setBulkUndo] = useState<MenuBulkUndo | null>(null)
-  const [answerUndo, setAnswerUndo] = useState<MenuAnswerUndo | null>(null)
   const [listener] = useState<Listener | null>(() => (props.listener !== undefined ? props.listener : browserListener(window)))
   const known = ['pick', 'meals', 'meal', 'shopping', 'extras', 'bulk', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
   const page = known.includes(route.view) ? route.view : 'week'
@@ -80,138 +68,33 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   const meal = page === 'meal' ? live(data.meals).find((m) => m.id === route.id) ?? null : null
   const clearMessage = api.clearMessage
   useEffect(() => { clearMessage() }, [page, route.id, clearMessage])
-  const readWithAi = props.geminiKey === '' ? null : async (text: string): Promise<SpokenDate[]> => {
-    const answer = await askGemini(props.fetchFn, props.geminiKey, datesPrompt(text, weekItems(data).map((i) => i.name), today))
-    const found = parseDatesReply(answer)
-    if (found === null) throw new Error(DATES_NOTHING)
-    return found
-  }
-  const suggestMeals = props.geminiKey === '' ? null : async (text: string): Promise<SuggestedMeal[]> => {
-    const answer = await askGemini(props.fetchFn, props.geminiKey, suggestPrompt(text, data))
-    const found = parseSuggestReply(answer, data)
-    if (found === null) throw new Error(SUGGEST_NOTHING)
-    return found
-  }
-  const prefs = currentPrefs(data)
-  const writeRecipe = props.geminiKey === '' || meal === null ? null : async (): Promise<RecipeReply> => {
-    const answer = await askGemini(props.fetchFn, props.geminiKey, recipePrompt(meal, prefs))
-    const found = parseRecipeReply(answer)
-    if (found === null) throw new Error(RECIPE_NOTHING)
-    return { method: found.method, ingredients: missingIngredients(meal, found.ingredients) }
-  }
-
   // `content` starts as null, so it is always assigned; every page branch below sets it, one branch per page, as in the rules.
   let content: JSX.Element | null = null
 
   if (!api.loaded) {
     content = <p role="status">Loading your meals…</p>
   } else if (page === 'week') {
-    content = (
-      <WeekView 
-        days={planDays(data)} 
-        hasDates={Object.keys(week?.bestBefore ?? {}).length > 0} 
-        byHand={week?.byHand ?? false} 
-        onMove={(id, step) => { actions.moveMeal(id, step) }} 
-        onSort={() => { actions.sortWeek() }} 
-      />
-    )
+    content = <WeekView days={planDays(data)} hasDates={Object.keys(week?.bestBefore ?? {}).length > 0} byHand={week?.byHand ?? false}
+      onMove={(id, step) => { actions.moveMeal(id, step) }} onSort={() => { actions.sortWeek() }} />
   } else if (page === 'pick') {
-    content = (
-      <PickView 
-        meals={liveMeals(data)} 
-        picked={week?.mealIds ?? []} 
-        start={week?.start ?? null} 
-        today={today} 
-        onToggle={(id) => { actions.togglePick(id) }} 
-        onStartWeek={actions.startWeek} 
-      />
-    )
+    content = <PickView meals={liveMeals(data)} picked={week?.mealIds ?? []} start={week?.start ?? null} today={today}
+      onToggle={(id) => { actions.togglePick(id) }} onStartWeek={actions.startWeek} />
   } else if (page === 'meals') {
-    content = (
-      <MealsView 
-        meals={liveMeals(data)} 
-        onAdd={(name) => {
-          const id = actions.addMeal(name)
-          if (id !== null) {
-            go(routeHash({ app: 'menu', view: 'meal', id }))
-            return true
-          }
-          return false
-        }} 
-        suggest={suggestMeals} 
-        clashes={(m) => clashes(m, prefs)}
-        onAddSuggested={(meal) => { 
-          actions.addSuggestedMeal(meal)
-          return true
-        }} 
-      />
-    )
-  } else if (page === 'meal' && meal !== null) {
-    content = (
-      <MealEditor 
-        key={meal.id} 
-        meal={meal} 
-        shops={knownShops(data)} 
-        onAdd={(input) => { return actions.addIngredient(meal.id, input) }} 
-        onUpdate={(ingredientId, input) => { return actions.updateIngredient(meal.id, ingredientId, input) }} 
-        onDelete={(ingredientId) => { actions.deleteIngredient(meal.id, ingredientId) }} 
-        clashes={clashes(meal, prefs)}
-        top={<MealRecipe key={meal.id + '-recipe'} recipe={meal.recipe} onSave={(text) => actions.setRecipe(meal.id, text)} write={writeRecipe} onAddIngredients={(items) => { for (const item of items) actions.addIngredient(meal.id, item) }} />}
-      >
-        <MealTools 
-          key={meal.id} 
-          meal={meal} 
-          onRename={(name) => { 
-            const ok = actions.renameMeal(meal.id, name)
-            if (ok) {
-              // The page will reload with the new name
-            }
-            return ok
-          }} 
-          onDelete={() => { 
-            const ok = actions.deleteMeal(meal.id)
-            if (ok) {
-              go('#/menu/meals')
-            }
-            return ok
-          }} 
-        />
-      </MealEditor>
-    )
-  } else if (page === 'meal' && meal === null) {
-    content = (
-      <section aria-labelledby="view-title">
-        <h1 id="view-title">Meal not found</h1>
-        <p>This meal no longer exists.</p>
-      </section>
-    )
+    content = <MealsPage data={data} actions={actions} geminiKey={props.geminiKey} fetchFn={props.fetchFn}
+      onMade={(id) => go(routeHash({ app: 'menu', view: 'meal', id }))} />
+  } else if (page === 'meal') {
+    content = <MealPage data={data} meal={meal} actions={actions} geminiKey={props.geminiKey} fetchFn={props.fetchFn}
+      onDeleted={() => go('#/menu/meals')} />
   } else if (page === 'shopping') {
-    content = (
-      <ShoppingView
-        groups={shoppingList(data)}
-        have={haveList(data)}
-        extras={liveExtras(data)}
-        shops={knownShops(data)}
-        onHave={(key) => { actions.toggleHave(key) }}
-        onAddExtra={actions.addExtraToWeek}
-        onRemoveExtra={(id) => { actions.removeExtraFromWeek(id) }}
-      />
-    )
+    content = <ShoppingView groups={shoppingList(data)} have={haveList(data)} extras={liveExtras(data)} shops={knownShops(data)}
+      onHave={(key) => { actions.toggleHave(key) }} onAddExtra={actions.addExtraToWeek}
+      onRemoveExtra={(id) => { actions.removeExtraFromWeek(id) }} />
   } else if (page === 'extras') {
-    content = (
-      <ExtrasView
-        extras={liveExtras(data)}
-        shops={knownShops(data)}
-        onAdd={actions.addExtra}
-        onUpdate={actions.updateExtra}
-        onDelete={(id) => { actions.deleteExtra(id) }}
-      />
-    )
+    content = <ExtrasView extras={liveExtras(data)} shops={knownShops(data)} onAdd={actions.addExtra} onUpdate={actions.updateExtra}
+      onDelete={(id) => { actions.deleteExtra(id) }} />
   } else if (page === 'bulk') {
     content = (
-      <BulkView
-        data={data}
-        hasGeminiKey={props.geminiKey !== ''}
+      <BulkView data={data} hasGeminiKey={props.geminiKey !== ''} canUndo={bulkUndo !== null}
         ask={(prompt) => askGemini(props.fetchFn, props.geminiKey, prompt)}
         onApply={(list) => {
           const undo = actions.applyBulk(list)
@@ -224,57 +107,24 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
           setBulkUndo(null)
           return true
         }}
-        canUndo={bulkUndo !== null}
       />
     )
   } else if (page === 'dates') {
-    content = (
-      <DatesView 
-        items={weekItems(data)} 
-        listener={listener} 
-        readWithAi={readWithAi} 
-        today={today} 
-        onRecord={actions.recordDates} 
-      />
-    )
+    content = <DatesPage data={data} today={today} actions={actions} listener={listener} geminiKey={props.geminiKey} fetchFn={props.fetchFn} />
   } else if (page === 'transfer') {
-    content = (
-      <MenuTransferView 
-        onExport={() => { 
-          const todayStr = today
-          downloadText(document, 'menu-backup-' + todayStr + '.json', exportJson(data), 'application/json')
-        }} 
-        onRestore={actions.restore} 
-        message={api.message} 
-        aiPanel={<AskAiPanel appName="Menu planner" schemaUrl={new URL('schemas/menu.schema.json', document.baseURI).href} task="change-data" current={data} context={menuContext(data)} askGemini={props.geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, props.geminiKey, prompt)} isFile={canParse(parseJson)} today={today} onApply={(text: string) => { const r = actions.applyAnswer(text); if (r === null) return null; setAnswerUndo(r.undo); return r.count }} onUndo={() => { if (answerUndo === null || !actions.undoAnswer(answerUndo)) return false; setAnswerUndo(null); return true }} pages={data.pages} onSavePage={actions.savePage} onRenamePage={actions.renamePage} onDeletePage={actions.deletePage} />}
-      />
-    )
+    content = <MenuTransferPage data={data} today={today} actions={actions} message={api.message} geminiKey={props.geminiKey} fetchFn={props.fetchFn} />
   } else if (page === 'settings') {
     content = (
       <>
-        <MenuSettingsView 
-          storeLabel={store.label} 
-          canUseFolder={props.canUseFolder} 
-          onUseBrowser={props.onUseBrowser} 
-          onUseFolder={props.onUseFolder} 
-          onUseDrive={props.onUseDrive} 
-          hasGeminiKey={props.geminiKey !== ''} 
-          onGeminiKey={props.onGeminiKey} 
-        />
-        <FoodPrefs prefs={prefs} onSave={actions.setPrefs} />
+        <MenuSettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
+          onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} />
+        <FoodPrefs prefs={currentPrefs(data)} onSave={actions.setPrefs} />
         <SharePanel appName="Menu planner" sharing={sharing} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />
       </>
     )
   } else if (page === 'accept') {
-    content = (
-      <AcceptShareView 
-        appName="Menu planner" 
-        sharing={sharing} 
-        fileId={route.params.file ?? ''} 
-        from={route.params.from ?? ''} 
-        onAccepted={() => { api.syncNow(); go('#/menu/settings') }} 
-      />
-    )
+    content = <AcceptShareView appName="Menu planner" sharing={sharing} fileId={route.params.file ?? ''} from={route.params.from ?? ''}
+      onAccepted={() => { api.syncNow(); go('#/menu/settings') }} />
   } else if (page === 'guide') {
     content = <MenuGuideView />
   } else if (page === 'how-it-works') {

@@ -1,0 +1,42 @@
+import type { JSX } from 'react'
+import type { FetchLike } from '../shared/driveStore.ts'
+import { askGemini } from '../shared/gemini.ts'
+import type { MenuData } from './types.ts'
+import type { MenuActions } from './actions.ts'
+import { clashes, currentPrefs } from './prefs.ts'
+import { SUGGEST_NOTHING, parseSuggestReply, suggestPrompt, type SuggestedMeal } from './suggest.ts'
+import { liveMeals } from './views.ts'
+import { MealsView } from './MealsView.tsx'
+
+export interface MealsPageProps {
+  data: MenuData
+  actions: MenuActions
+  geminiKey: string
+  fetchFn: FetchLike
+  /** Called with the new meal's id after one is added by hand. */
+  onMade: (id: string) => void
+}
+
+/** Menu planner's list of meals, with Gemini's ideas for new ones. */
+export function MealsPage(props: MealsPageProps): JSX.Element {
+  const { data, actions, geminiKey } = props
+  const prefs = currentPrefs(data)
+  const suggest = geminiKey === '' ? null : async (text: string): Promise<SuggestedMeal[]> => {
+    const answer = await askGemini(props.fetchFn, geminiKey, suggestPrompt(text, data))
+    const found = parseSuggestReply(answer, data)
+    if (found === null) throw new Error(SUGGEST_NOTHING)
+    return found
+  }
+  return (
+    <MealsView meals={liveMeals(data)} suggest={suggest} clashes={(meal) => clashes(meal, prefs)}
+      onAdd={(name) => {
+        const id = actions.addMeal(name)
+        if (id !== null) props.onMade(id)
+        return id !== null
+      }}
+      onAddSuggested={(meal) => {
+        actions.addSuggestedMeal(meal)
+        return true
+      }} />
+  )
+}

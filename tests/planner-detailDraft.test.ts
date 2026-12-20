@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest'
+import { draftChanges, startDraft } from '../src/planner/detailDraft.ts'
+import { sampleTask } from './planner-fixtures.ts'
+
+describe('planner detailDraft', () => {
+  it('start: dates and choices that are not set start empty', () => {
+    expect(startDraft(sampleTask('t', 'shop'))).toMatchObject({ due: '', remind: '', doneWhen: '', focusId: '', estimate: '', tokens: '', rule: { every: 1, unit: 'weeks', days: [] } })
+    expect(startDraft(sampleTask('t', 'shop', { due: '2027-03-04', focusId: 'p' }))).toMatchObject({ due: '2027-03-04', focusId: 'p' })
+  })
+  it('changes: empty dates become null, and the extra fields are there only with extras on', () => {
+    const draft = startDraft(sampleTask('t', 'shop', { title: 'Milk' }))
+    expect(draftChanges(draft, false)).toEqual({ title: 'Milk', listId: 'shop', due: null, remind: null, repeat: 'none', notes: '', doneWhen: '' })
+    expect(draftChanges(draft, true)).toMatchObject({ priority: '', focusId: null, estimate: null, tokenEstimate: '', tokensActual: '' })
+  })
+  it('custom: the repeat rule is saved only for a custom repeat', () => {
+    const draft = { ...startDraft(sampleTask('t', 'shop')), repeat: 'custom' as const }
+    expect(draftChanges(draft, false).repeatRule).toEqual({ every: 1, unit: 'weeks', days: [] })
+    expect('repeatRule' in draftChanges({ ...draft, repeat: 'daily' }, false)).toBe(false)
+  })
+})

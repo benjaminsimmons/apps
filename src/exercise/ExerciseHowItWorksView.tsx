@@ -13,7 +13,7 @@ const HOW = [
   {
     heading: 'Exercises, types and templates are yours to change',
     paragraphs: [
-      'What an exercise counts comes from its type, and a type is something you can add or change yourself, not something built into the app. Templates are ready-made plans the app comes with; using one copies it into your own plans.',
+      'What an exercise counts comes from its type, and a type is something you can add yourself, not something built into the app. Templates are ready-made plans the app comes with; using one copies it into your own plans.',
       'Deleting an exercise takes it out of your plans but keeps its logged sets, so tidying up never loses your history.'
     ]
   },

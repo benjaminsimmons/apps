@@ -3,6 +3,40 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1234,
+      "time": "2026-12-20T14:06:19+10:00",
+      "versions": {
+        "planner": "1.10.3",
+        "trip": "1.2.1",
+        "menu": "1.8.1",
+        "exercise": "1.4.2",
+        "platform": "1.9.3"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "The guide no longer mentions widening or expanding a task's details, which the app stopped doing some time ago. Nothing else you see has changed."
+        },
+        {
+          "app": "trip",
+          "text": "Settings now says that Ask an AI also sends Google the trip details you leave ticked, not only the email you paste."
+        },
+        {
+          "app": "menu",
+          "text": "Settings now says that changing meals in bulk sends Google every meal with its ingredients and recipe."
+        },
+        {
+          "app": "exercise",
+          "text": "How it works now says you can add your own exercise types; it wrongly said you could change them too."
+        },
+        {
+          "app": "platform",
+          "text": "The Privacy page now lists everything Trip planner and Menu planner send to Google when you press a Gemini button."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1177,
       "time": "2026-12-20T13:09:48+10:00",
       "versions": {

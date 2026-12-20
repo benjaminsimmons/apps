@@ -36,7 +36,7 @@ describe('PrivacyPage', () => {
   })
   it('ask-ai', () => {
     render(<PrivacyPage />)
-    expect(screen.getByText(/^In Menu planner and Exercise planner, the "Ask an AI" panel on Import and export sends a request to Google only when you press/)).toBeTruthy()
+    expect(screen.getByText(/^In Trip planner, Menu planner and Exercise planner, the "Ask an AI" panel on Import and export sends a request to Google only when you press/)).toBeTruthy()
     expect(screen.getByText(/^"Open in Claude" in the "Ask an AI" panel opens claude\.ai/)).toBeTruthy()
   })
 })

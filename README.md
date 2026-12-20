@@ -16,7 +16,7 @@ foot of every page) has the steps. When a new version is ready, a notice with a 
 - **Exercise planner:** an exercise library, weekly plans, logged sets and progress.
 
 Where your data is kept is one choice in Settings for all four apps. A folder you pick is
-forgotten when the page reloads, so you choose it again each time you open the apps.
+remembered; after a reload the browser may ask you to open it again.
 
 ## Using it
 
@@ -62,8 +62,8 @@ npx playwright test
 npm run build
 ```
 
-The code under `src/` is written by a local open-source model (Qwen3-Coder) from the spec
-cards in `spec/cards/`; `python3 spec/provenance.py` checks that. See `spec/STANDARD.md`.
+The code under `src/` is built from the spec cards in `spec/cards/`: from the exact code in a card,
+or by a local open-source model (Qwen3-Coder) when the card has none; `python3 spec/provenance.py` checks that. See `spec/STANDARD.md`.
 
 ### Keeping secrets out
 
