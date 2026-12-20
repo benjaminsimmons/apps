@@ -61,6 +61,7 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 | Star | `important`, `[{"task": "<title>"}]` |
 | Steps | `addSteps`, `[{"task": "<title>"}, ["first step", "second step"]]` |
 | Order a list | `order`, `[{"list": "<list>"}, [{"task": "<title>"}, ...]]`, naming every open task in the list once |
+| Sort a list, or go back to the person's own order | `listSort`, `[{"list": "<list>"}, "due"]` (`due`, `importance`, `title` or `added`; `null` for their own order). While a list is sorted, `order` changes nothing they can see |
 | A Focus plan, and a task in it | `addPlan`, `["<name>", "<goal>", "<start>", "<end>"]`; then `save`, `[{"task": "<title>"}, {"focusId": {"plan": "<name>"}}]` |
 
 `node planner-edit.mjs show <their file> <Claude's copy>` lists the areas, lists, open tasks and plans.

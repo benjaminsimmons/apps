@@ -1,0 +1,50 @@
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { SettingsPage, type SettingsPageProps } from '../src/planner/SettingsPage.tsx'
+import type { PlannerData } from '../src/planner/types.ts'
+import type { TextStore } from '../src/shared/storage.ts'
+import { sampleData } from './planner-fixtures.ts'
+import { usePageData } from './planner-page-data.ts'
+
+const store = (kind: TextStore['kind'], label: string): TextStore => ({ kind, label, read: async () => null, write: async () => undefined })
+const from = sampleData()
+function Page({ onData, ...rest }: { onData?: (d: PlannerData) => void } & Partial<SettingsPageProps>) {
+  const { data, actions } = usePageData(from, onData)
+  return <SettingsPage data={data} store={store('browser', 'This browser')} actions={actions} canUseFolder={false} onUseBrowser={() => undefined}
+    onUseFolder={() => undefined} onUseDrive={null} geminiKey="" onGeminiKey={() => undefined} {...rest} />
+}
+
+describe('SettingsPage', () => {
+  it('settings', async () => {
+    const onData = vi.fn<(d: PlannerData) => void>()
+    render(<Page onData={onData} />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeTruthy()
+    await userEvent.click(screen.getByLabelText('Show move up and down buttons'))
+    expect(onData.mock.lastCall?.[0].settings.moveButtons).toBe(true)
+  })
+  it('areas', async () => {
+    const onData = vi.fn<(d: PlannerData) => void>()
+    render(<Page onData={onData} />)
+    expect(screen.queryByRole('heading', { level: 3, name: 'Areas' })).toBeNull()
+    await userEvent.click(screen.getByLabelText('Show areas, priorities and Focus plans'))
+    await userEvent.type(screen.getByLabelText('New area'), 'Home{Enter}')
+    expect(onData.mock.lastCall?.[0].areas.map((a) => a.name)).toEqual(['Home'])
+    await userEvent.click(screen.getByRole('button', { name: 'Delete area: Home' }))
+    expect(screen.queryByRole('button', { name: 'Delete area: Home' })).toBeNull()
+  })
+  it('layouts', async () => {
+    const onData = vi.fn<(d: PlannerData) => void>()
+    render(<Page onData={onData} />)
+    await userEvent.type(screen.getByLabelText('New layout'), 'Dated work{Enter}')
+    expect(onData.mock.lastCall?.[0].settings.layouts?.map((l) => l.name)).toEqual(['Dated work'])
+  })
+  it('claude', async () => {
+    const { unmount } = render(<Page store={store('folder', 'Folder: tasks')} />)
+    expect(await screen.findByRole('button', { name: 'Let Claude edit' })).toBeTruthy()
+    unmount()
+    render(<Page />)
+    expect(screen.queryByRole('button', { name: 'Let Claude edit' })).toBeNull()
+  })
+})

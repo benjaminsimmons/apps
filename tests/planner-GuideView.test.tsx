@@ -34,7 +34,7 @@ describe('GuideView', () => {
       [
         "Getting started",
         [
-          "Open Planner and type a task in the \"Add a task\" box at the top of the page, then press \"Add\" (or Enter on a keyboard). A task added in My Day goes into your \"Tasks\" list, due today, so it shows in My Day too.",
+          "Open Planner and type a task in the \"Add a task\" box at the top of the page, then press \"Add\" (or Enter on a keyboard). A task added in My Day goes into the first list in the menu, due today, so it shows in My Day too.",
           "On a phone, the menu is behind the menu button at the top left: tap it to see My Day, your lists and the other pages. On a computer the menu is always on the left. If a list's name is cut short, drag the menu's right edge to make it wider, or click the edge and use the left and right arrow keys; Home puts it back to its usual width. A task's details can be made wider the same way, by dragging their left edge, or opened large in the middle of the screen with \"Expand\".",
           "When a task is done, tap the circle beside it. It moves down to \"Completed\".",
           "To use Planner like an app, press \"Install\" at the foot of any page for the steps on iPhone, Android and computers.",
@@ -53,8 +53,8 @@ describe('GuideView', () => {
       [
         "Important and Planned",
         [
-          "Tap the star (☆) at the right of a task to mark it important. Tasks you star appear under \"Important\" in the menu. To put them in your own order there, tap \"Reorder\" and drag them; their order in their own lists does not change.",
-          "\"Planned\" shows every task still to do that has a due date, soonest first."
+          "Tap the star (☆) at the right of a task to mark it important. Tasks you star appear under \"Important\" in the menu. To put them in your own order there, drag them. Their order in their own lists does not change.",
+          "\"Planned\" shows every task still to do that has a due date, soonest first. \"Show\" narrows it to overdue tasks, today, tomorrow, this week or later. \"Group by\" puts the tasks under a heading for each list, or for each Focus plan when the planning extras are on. Both choices are kept on this device."
         ]
       ],
       [
@@ -63,16 +63,16 @@ describe('GuideView', () => {
           "To make a list, type its name in the \"New list\" box in the menu and press \"Add list\". The number beside a list is how many tasks are still to do. Lists show in the order they were made: to change it, drag a list up or down in the menu and drop it on the one whose place it should take.",
           "To rename or delete a list, open it and tap \"List options\" under its name. Deleting a list deletes its tasks too.",
           "To put a list in your own order, drag a task onto the one whose place it should take. The order is kept. You can also drag a task onto a list in the menu to move it to that list.",
-          "To sort a list, open \"List options\" and choose under \"Sort by\": due date, importance (starred first, then high, medium and low priority), title, or date added (newest first). Your own order is kept: choose \"My order\" to go back to it and to drag tasks again.",
-          "To change several tasks together, open \"List options\" and press \"Select tasks\". Tick the tasks, then complete them, move them to another list or delete them."
+          "To sort a list, open \"List options\" and choose under \"Sort by\": due date, importance (starred first, then high, medium and low priority), title, or date added (newest first). Your own order is kept: choose \"My order\" to go back to it. While a list is sorted, you cannot drag its tasks or use the move up and down buttons.",
+          "To change several tasks together, open \"List options\" and press \"Select tasks\". Tick the tasks, then press \"Complete\", choose a list and press \"Move\", or press \"Delete\". Tasks already done are not shown there."
         ]
       ],
       [
         "Steps, due dates and notes",
         [
-          "Tap a task's name to open its details. There you can change its name, move it to another list, and add a due date or notes. To take a date or reminder off, press \"Clear\" beside it. Your changes are saved when you press \"Close\", or open another task or page. To throw them away instead, press \"Cancel changes\". To delete a task, open it, press \"Delete task\", then \"Yes, delete this task\".",
+          "Tap a task's name to open its details. There you can change its name, move it to another list, and add a due date or notes. To take a date or reminder off, press \"Clear\" beside it. Your changes are saved when you press \"Close\", or open another task or page. To throw them away instead, press \"Cancel changes\", which shows once you have changed something. To delete a task, open it, press \"Delete task\", then \"Yes, delete this task\".",
           "Steps break a task into smaller parts. Type a step in the \"Add a step\" box and press \"Add step\". Steps are saved straight away, so \"Cancel changes\" does not undo them.",
-          "With your own Gemini key in Settings, press \"Suggest steps with Gemini\" in a task's details to have steps written for you. If the task already has steps, Gemini adds new ones rather than repeating them. Google is sent the task's name, its list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. Tick \"Use the whole list\" first to send the names and steps of the other tasks still to do in that list too, so the steps fit with them. Delete any step you do not want. To change the order of the steps, drag one onto another, or use its up and down arrows."
+          "With your own Gemini key in Settings, press \"Suggest steps with Gemini\" in a task's details to have steps written for you. If the task already has steps, Gemini adds new ones rather than repeating them. Google is sent the task's name, its list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. Tick \"Use the whole list\" first to send the names and steps of the other tasks still to do in that list too, so the steps fit with them. Delete any step you do not want. To change the order of the steps, tick \"Show move up and down buttons\" in Settings, then drag one step onto another or use the arrows beside it."
         ]
       ],
       [
@@ -88,7 +88,7 @@ describe('GuideView', () => {
         [
           "With your own Gemini key in Settings, open \"Change in bulk\" in the menu and say what should change across your lists, such as \"merge the Old list into Home\" or \"delete every done task older than a month\", then press \"Ask Gemini\".",
           "Gemini only suggests. Planner lists each change in plain words with a tick box. Deletions start unticked, so nothing is deleted unless you tick it. Untick anything you do not want, then press \"Make these changes\".",
-          "Changed your mind? Press \"Undo\" straight after, and everything that bulk change did is put back. Google is sent your request, your list names, and each task's name, list, due date and whether it is done or starred, but not notes or steps."
+          "Changed your mind? Press \"Undo\" straight after, and everything that bulk change did is put back. Google is sent your request, your list names, and each task's name, list, due date, whether it is done or starred, and when it was done, but not notes or steps."
         ]
       ],
       [
@@ -127,7 +127,7 @@ describe('GuideView', () => {
         [
           "For bigger plans, open Settings and tick \"Show areas, priorities and Focus plans\".",
           "Areas group your lists, such as Home and Work: make them in Settings, and choose each list's area there too. In a task's details you can set a priority (High, Medium or Low) and a size: H for more than four hours, M for one to four hours, L for under an hour.",
-          "A Focus plan is a goal with an end date, and the tasks for it. Start one from \"Focus plans\" in the menu, then add a task to it by choosing the plan under \"Focus plan\" in the task's details. The Focus plans page shows every plan you have not finished, each with what is done and the work left. The top of the menu shows a plan with its days left, and a box to choose any plan you have not finished, including one that has not started yet. A task in a plan shows the plan's name at the bottom right of its row.",
+          "A Focus plan is a goal with an end date, and the tasks for it. Start one from \"Focus plans\" in the menu, then add a task to it by choosing the plan under \"Focus plan\" in the task's details. The Focus plans page shows every plan you have not finished, each with what is done and the work left. To change a plan's dates, press \"Change dates\" on that page. The top of the menu shows a plan with its days left, or the day it starts, and a box to choose any plan you have not finished. A task in a plan shows the plan's name at the bottom right of its row.",
           "If you use Claude for work, a task's details also have \"Tokens (estimate)\" and \"Tokens (actual)\", for how much of Claude's work the task should take and did take. Type them as 200k or 1.5M. Each task page then shows \"Open work\" just under the \"Add a task\" box: the sizes and tokens of the tasks still to do. Each Focus plan shows \"Work left\"."
         ]
       ],

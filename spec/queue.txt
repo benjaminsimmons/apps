@@ -362,3 +362,7 @@ shared-aiAnswer.md
 shared-answerPick.md
 shared-savedPages.md
 shared-answerUndo.md
+planner-ListPage.md
+planner-PlannedPage.md
+planner-SettingsPage.md
+planner-TaskPanel.md

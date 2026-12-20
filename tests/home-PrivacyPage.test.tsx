@@ -26,7 +26,7 @@ describe('PrivacyPage', () => {
       'What we collect', 'Where your data is', 'Google', 'Claude', 'Removing your data',
     ])
     const text = container.textContent ?? ''
-    for (const phrase of ['no accounts', 'Google Drive', 'Anthropic', 'hidden settings file', 'Planner sends the task you ask about: its name, list, notes, "Done when", due date, priority, Focus plan and its goal, size and steps, and, if you tick "Use the whole list", the names and steps of the other tasks still to do in that list.', 'Trip planner sends the email you paste.',
+    for (const phrase of ['no accounts', 'Google Drive', 'Anthropic', 'hidden settings file', 'Planner sends the task you ask about: its name, list, notes, "Done when", due date, priority, Focus plan and its goal, size and steps, and, if you tick "Use the whole list", the names and steps of the other tasks still to do in that list.', 'On Change in bulk, Planner sends your request, the names of your lists,', 'and when it was done, but not notes or steps.', 'Trip planner sends the email you paste.',
       "the names of your meals, shops and this week's food", 'the plan you ask it to change', 'Chrome sends the sound to Google',
       'planner.json, trip.json, menu.json and exercise.json', '.unreadable.json', 'shares your meals file with them as Viewer', 'Stop sharing', 'you@gmail.com-menu-planner.json', 'sharing.json', 'Remove key', 'Delete hidden app data', 'stops the app reading their file', 'your app takes their access to your file away by itself', 'puts it back in Drive the next time it opens the apps']) expect(text).toContain(phrase)
   })

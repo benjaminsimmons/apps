@@ -5,9 +5,10 @@ The design is in the owner's notes (`Computing/_notes/personal-app-platform.md`)
 
 ## How code is written here
 
-- **Every file under `src/` is written by the local model** (Qwen3-Coder on Ollama) from a spec card
-  in `spec/cards/`, using `spec/qwen_build.py`. Claude writes cards, tests, setup files and browser
-  tests, never `src/`. `python3 spec/provenance.py` must pass. The method is in `spec/STANDARD.md`.
+- **Every file under `src/` is built from its spec card** in `spec/cards/`, by the build queue, never by hand.
+  A card whose "Exact code" section holds code already tested in a scratch copy has it applied by the runner in
+  seconds; any other card is written by the local model (Qwen3-Coder on Ollama). Ben's choice, 2026-12-20.
+  `python3 spec/provenance.py` must pass. The method is in `spec/STANDARD.md`.
 - **Build queue:** add the card name to `spec/queue.txt`; `python3 spec/start_queue.py` runs
   `spec/run_queue.py` detached, which builds cards in order and commits each file that passes.
   Watch `spec/queue-status.txt` (its last line is `IDLE` when nothing is left).

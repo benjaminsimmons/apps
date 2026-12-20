@@ -6,7 +6,7 @@ description: How the apps are split into files - small, decoupled modules, one h
 # Small, decoupled files (Ben's rule, 2026-12-16)
 
 Every file does one job, is small, and depends on as little as it can. Code that exists twice is
-moved into one file and imported. This is architecture, not tidiness: the local model writes each
+moved into one file and imported. This is architecture, not tidiness: the local model writes a new
 file whole, and a big file is where it drops rules.
 
 Why: on 2026-12-16 the single 760-line stylesheet card failed six Qwen tries in a row, each one
@@ -34,6 +34,12 @@ Menu, Exercise), every part passed first time, in under 2 minutes for the two ne
   component reaching into a hook.
 - **A new field is one change in one place.** Add it to `types.ts`, check it in the one module that
   owns it, and show it through that module's helpers, so screens never repeat the logic.
+
+## Code already written goes in as exact code
+
+When the change has been written and tested in a scratch copy, put it in the card's "Exact code" section
+(`spec/STANDARD.md`). The runner applies it in seconds; the local model is only for code nobody has written yet.
+Small files still matter: each change is easier to check, and the model still builds some of them.
 
 ## When a card fails because it is big
 
