@@ -19,7 +19,7 @@
         },
         {
           "app": "planner",
-          "text": "Planned has a \"Show\" box (Overdue, Today, Tomorrow, This week, Later) and can be grouped by list or Focus plan."
+          "text": "Planned has a \"Show\" box (Overdue, Today, Tomorrow, This week, Later) and can be grouped by list, or by Focus plan when the planning extras are on."
         },
         {
           "app": "planner",
@@ -39,7 +39,7 @@
         },
         {
           "app": "planner",
-          "text": "The menu always shows a Focus plan box, listing every plan you have not finished, and a task in a plan shows the plan's name on its row."
+          "text": "With the planning extras on, the menu shows a Focus plan box listing every plan you have not finished, and a task in a plan shows the plan's name on its row."
         },
         {
           "app": "planner",

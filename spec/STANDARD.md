@@ -86,6 +86,8 @@ model is not asked.
 - **A change to a file** is written as edit blocks, each SEARCH matching the current file exactly once:
   `<<<<<<< SEARCH`, the old lines, `=======`, the new lines, `>>>>>>> REPLACE`.
 - **A new or rewritten file** is the whole file, with no edit blocks.
+- **Do not write it by hand.** Make and test the change in a scratch worktree, then run
+  `python3 spec/card_code.py spec/cards/<file>.md` there: it writes the section and puts the file back.
 - **Replace the section with each change.** It holds the latest change only. Update the Rules too: they say what
   the file does, and they are what a person reads.
 - **If it fails, the old file is put back** and the card is marked failed. Fix the code in the card.

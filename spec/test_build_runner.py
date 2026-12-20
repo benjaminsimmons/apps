@@ -7,6 +7,7 @@ import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_helpers as helpers
+import card_code
 import qwen_build
 import run_queue
 
@@ -189,3 +190,26 @@ def test_provenance_counts_the_last_version_that_passed(tmp_path):
     entries = [{"file": "src/a.ts", "passed": True, "hash": "aa", "by": "card"}, {"file": "src/a.ts", "passed": False, "hash": "bb"},
                {"file": "src/b.ts", "passed": True, "hash": "cc"}]
     assert provenance.latest_versions([json.dumps(e) for e in entries]) == {"src/a.ts": ("aa", "card"), "src/b.ts": ("cc", "model")}
+
+
+# Writing a card's exact code from a tested change
+
+def test_a_tested_change_becomes_edits_that_rebuild_it():
+    old = "".join(f"line {i}\n" for i in range(40)) + "same\nx\nsame\ny\n"
+    new = old.replace("line 5\n", "line five\n").replace("line 30\n", "").replace("same\ny", "same\nadded\ny")
+    section = card_code.section(old, new)
+    body = helpers.exact_code("# a\n" + section)
+    assert body.count("<<<<<<< SEARCH") == 3
+    assert helpers.apply_exact(old, body) == (new, []) and helpers.apply_exact(new, body) == (new, [])
+
+
+def test_a_new_file_or_a_rewrite_goes_in_whole():
+    for old in (None, "a\nb\n"):
+        new = "x = `\n```\n`\n"
+        assert helpers.exact_code("# a\n" + card_code.section(old, new)) == new
+
+
+def test_the_section_is_replaced_not_added_again():
+    once = card_code.with_section("# a\n\n## Rules\nr\n", card_code.section(None, "one\n"))
+    twice = card_code.with_section(once, card_code.section(None, "two\n"))
+    assert twice.count("## Exact code") == 1 and helpers.exact_code(twice) == "two\n" and "## Rules\nr\n" in twice
