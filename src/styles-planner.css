@@ -176,6 +176,84 @@
   .sidebar .archive > summary {
     @apply mt-3 flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold text-gray-600 dark:text-gray-400;
   }
+  .date-box {
+    @apply flex items-center gap-2;
+  }
+  .date-box input {
+    @apply min-w-0 flex-1;
+  }
+  .areas li {
+    @apply flex flex-wrap items-center gap-2 border-t border-gray-200 py-2 first:border-t-0 dark:border-gray-800;
+  }
+  .areas li button {
+    @apply min-h-9 px-3 text-sm;
+  }
+  .area-rename {
+    @apply contents;
+  }
+  .area-rename input {
+    @apply min-w-0 flex-1 basis-full sm:basis-0;
+  }
+  .running-plan .plan-link {
+    @apply flex-wrap;
+  }
+  .running-plan .plan-facts {
+    @apply w-full pl-8 text-xs text-gray-600 dark:text-gray-400;
+  }
+  .head-buttons {
+    @apply flex flex-wrap justify-end gap-2;
+  }
+  .meta .plan-name {
+    @apply ml-auto max-w-full truncate text-right font-medium;
+  }
+  .planned-tools {
+    @apply mb-4 flex flex-wrap items-end gap-3;
+  }
+  .planned-tools .field {
+    @apply min-w-0 flex-1 basis-40;
+  }
+  .task-group h2 {
+    @apply mt-4 mb-2 text-base;
+  }
+  .day-picker {
+    @apply mb-4 rounded-xl border border-gray-200 p-3 dark:border-gray-800;
+  }
+  .day-picker .tasks {
+    @apply max-h-[50vh] overflow-y-auto;
+  }
+  .pick-row {
+    @apply flex min-h-11 items-center gap-3 border-t border-gray-200 px-3 py-1 first:border-t-0 dark:border-gray-800;
+  }
+  .pick-row label {
+    @apply m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100;
+  }
+  .pick-title {
+    @apply min-w-0 flex-1;
+  }
+  .pick-facts {
+    @apply block text-xs text-gray-600 dark:text-gray-400;
+  }
+  .pick-row button {
+    @apply min-h-9 shrink-0 px-3 text-sm;
+  }
+  .select-open {
+    @apply mt-3;
+  }
+  .select-tools {
+    @apply mb-3 flex flex-wrap gap-2;
+  }
+  .select-actions {
+    @apply sticky bottom-0 mt-3 flex flex-wrap items-center gap-2 border-t border-gray-200 bg-white py-3 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .select-actions p {
+    @apply m-0 w-full;
+  }
+  .select-move {
+    @apply flex items-center gap-2;
+  }
+  .select-move select {
+    @apply w-auto max-w-48;
+  }
   .areas label.archived {
     @apply mb-0 text-sm font-normal;
   }

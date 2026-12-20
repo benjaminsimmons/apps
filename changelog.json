@@ -3,6 +3,52 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1151,
+      "time": "2026-12-20T10:46:41+10:00",
+      "versions": {
+        "planner": "1.10.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Sort a list by due date, importance, title or date added: open \"List options\" and choose under \"Sort by\". \"My order\" brings back the order you dragged."
+        },
+        {
+          "app": "planner",
+          "text": "Change several tasks together: \"Select tasks\" in \"List options\" lets you complete, move or delete every task you tick."
+        },
+        {
+          "app": "planner",
+          "text": "Planned has a \"Show\" box (Overdue, Today, Tomorrow, This week, Later) and can be grouped by list or Focus plan."
+        },
+        {
+          "app": "planner",
+          "text": "My Day has \"Add tasks from your lists\": search or filter your tasks, then press \"Add to My Day\" to make one due today."
+        },
+        {
+          "app": "planner",
+          "text": "\"Save changes\" has gone from a task's details, because closing a task saves it. \"Cancel changes\" closes it without saving, and also puts back a list name, area name or plan date you changed by mistake."
+        },
+        {
+          "app": "planner",
+          "text": "Every date and reminder box has a \"Clear\" button."
+        },
+        {
+          "app": "planner",
+          "text": "\"Download reminder\" shows as soon as you fill in a reminder."
+        },
+        {
+          "app": "planner",
+          "text": "The menu always shows a Focus plan box, listing every plan you have not finished, and a task in a plan shows the plan's name on its row."
+        },
+        {
+          "app": "planner",
+          "text": "In Settings, the buttons beside each area are smaller, and Delete is red."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1126,
       "time": "2026-12-20T07:36:35+10:00",
       "versions": {

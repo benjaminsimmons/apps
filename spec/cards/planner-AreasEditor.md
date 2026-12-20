@@ -58,6 +58,95 @@ export function AreasEditor(props: AreasEditorProps): JSX.Element
 - **rename-area** ("Areas Should be editable names"): each area's `<li>` starts with `<form className="area-rename">` holding `<input type="text" name="name" autoComplete="off" defaultValue={area.name} aria-label={'Area name: ' + area.name} />` and `<button type="submit" className="secondary" aria-label={'Rename area: ' + area.name}>Rename</button>`; give the form `key={area.id + ':' + area.name}` so it shows a new name once saved. Submitting calls `preventDefault()` and `props.onRenameArea(area.id, text)` with the input's text; when that returns true a `<p role="status">` reading `Area renamed.` shows after the `ul.areas`. The name is no longer shown as plain text.
 - **drag-areas**: each area's `<li>` takes `useDragOrder(ids, props.onOrderAreas, 'area').rowProps(area.id)` (from `useDragOrder.ts`), where `ids` is the shown areas' ids; the row the dragged one is over (and not itself) has `className="drop-target"`.
 - **move-area-buttons**: only when `props.moveButtons` is true, each area's `<li>` ends with a `type="button"` button `aria-label={'Move up: ' + area.name}` showing `↑` (not on the first area) and one `aria-label={'Move down: ' + area.name}` showing `↓` (not on the last); each calls `props.onOrderAreas` with the shown ids, that area swapped with the one above or below.
+- **colours-and-cancel** ("Setting page has buttons too big for rename and delete of areas and inconsistent colour"): Delete is red and the other buttons grey, and a changed name can be put back with Cancel changes (a reset button, so the box goes back to its `defaultValue`). Make exactly these 8 edits to the current file and change nothing else in it. The edits that other rules name are already in the file.
+  Replace exactly
+  ```tsx
+  const [renameStatus, setRenameStatus] = useState(false)
+  ```
+  with exactly
+  ```tsx
+  const [renameStatus, setRenameStatus] = useState(false)
+  const [changed, setChanged] = useState<string[]>([])
+  const unchange = (areaId: string) => { setChanged((old) => old.filter((id) => id !== areaId)) }
+  ```
+  Then replace exactly
+  ```tsx
+              className="area-rename"
+  ```
+  with exactly
+  ```tsx
+              className="area-rename"
+              onReset={() => unchange(area.id)}
+  ```
+  Then replace exactly
+  ```tsx
+                  setRenameStatus(true)
+  ```
+  with exactly
+  ```tsx
+                  setRenameStatus(true)
+                  unchange(area.id)
+  ```
+  Then replace exactly
+  ```tsx
+                aria-label={'Area name: ' + area.name}
+              />
+  ```
+  with exactly
+  ```tsx
+                aria-label={'Area name: ' + area.name}
+                onChange={(e) => {
+                  unchange(area.id)
+                  if (e.target.value !== area.name) setChanged((old) => [...old, area.id])
+                }}
+              />
+  ```
+  Then replace exactly
+  ```tsx
+                Rename
+              </button>
+  ```
+  with exactly
+  ```tsx
+                Rename
+              </button>
+              {changed.includes(area.id) && (
+                <button type="reset" className="secondary" aria-label={'Cancel changes: ' + area.name}>Cancel changes</button>
+              )}
+  ```
+  Then replace exactly
+  ```tsx
+              type="button"
+              aria-label={`Delete area: ${area.name}`}
+  ```
+  with exactly
+  ```tsx
+              type="button"
+              className="danger"
+              aria-label={`Delete area: ${area.name}`}
+  ```
+  Then replace exactly
+  ```tsx
+                    type="button"
+                    aria-label={'Move up: ' + area.name}
+  ```
+  with exactly
+  ```tsx
+                    type="button"
+                    className="secondary"
+                    aria-label={'Move up: ' + area.name}
+  ```
+  Then replace exactly
+  ```tsx
+                    type="button"
+                    aria-label={'Move down: ' + area.name}
+  ```
+  with exactly
+  ```tsx
+                    type="button"
+                    className="secondary"
+                    aria-label={'Move down: ' + area.name}
+  ```
 
 ## Out of scope
 The menu's own order of area groups (that is `Sidebar.tsx`).

@@ -170,8 +170,8 @@ describe('Sidebar', () => {
     expect(a?.getAttribute('href')).toBe('#/planner/focus')
     expect(a?.querySelector('.name')?.textContent).toBe('Probiotic sprint')
     expect(a?.querySelector('.plan-facts')?.textContent).toBe('12 days left · 1 of 2 tasks done')
-    const pick = screen.getByLabelText('Show running plan') as HTMLSelectElement
-    expect(Array.from(pick.options).map((o) => o.textContent)).toEqual(['Probiotic sprint', 'Config sprint'])
+    const pick = screen.getByLabelText('Focus plan to show') as HTMLSelectElement
+    expect(Array.from(pick.options).map((o) => o.textContent)).toEqual(['Probiotic sprint', 'Config sprint', 'Next month (starts 1 Apr)'])
     await userEvent.selectOptions(pick, 'p2')
     expect(box?.querySelector('.name')?.textContent).toBe('Config sprint')
     expect(box?.querySelector('.plan-facts')?.textContent).toBe('1 day left · 0 of 0 tasks done')

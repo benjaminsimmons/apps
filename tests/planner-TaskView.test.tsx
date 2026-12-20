@@ -104,4 +104,17 @@ describe('TaskView', () => {
     const { container } = render(<TaskView {...props({ tasks: data.tasks, onMove: vi.fn() })} />)
     expect(container.querySelector('li[draggable]')).toBeNull()
   })
+  it('plan-names', () => {
+    const at = '2027-03-01T00:00:00.000Z'
+    const plans = [{ id: 'p', name: 'Spring clean', goal: '', start: '2027-03-01', end: '2027-03-09', finished: false, updatedAt: at }, { id: 'f', name: 'Finished', goal: '', start: '2027-03-01', end: '2027-03-09', finished: true, updatedAt: at }]
+    const { container } = render(<TaskView {...props({ plans, tasks: [sampleTask('a', 'shop', { focusId: 'p' }), sampleTask('b', 'shop', { focusId: 'f' }), sampleTask('c', 'shop')] })} />)
+    expect(Array.from(container.querySelectorAll('.plan-name')).map((e) => e.textContent)).toEqual(['Spring clean'])
+  })
+  it('groups', () => {
+    const groups = [{ id: 'shop', name: 'Shopping', tasks: [tasks[0]] }, { id: 'none', name: 'No Focus plan', tasks: [sampleTask('z', 'tasks', { title: 'Zip' })] }]
+    render(<TaskView {...props({ groups })} />)
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Shopping', 'No Focus plan'])
+    expect(within(screen.getByRole('list', { name: 'Shopping' })).getByRole('button', { name: 'Milk' })).toBeTruthy()
+    expect(screen.queryByRole('list', { name: 'Tasks to do' })).toBeNull()
+  })
 })

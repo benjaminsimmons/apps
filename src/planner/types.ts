@@ -35,7 +35,12 @@ export interface PlannerList extends Rec {
   rank?: number
   /** The task layout this list's tasks open with, or null; left out until one is picked. */
   layoutId?: string | null
+  /** How the list's page sorts its tasks; null or left out is the user's own order. */
+  sort?: ListSort | null
 }
+
+/** The ways a list can be sorted, other than the user's own order. */
+export type ListSort = 'due' | 'importance' | 'title' | 'added'
 
 export interface Task extends Rec {
   listId: string

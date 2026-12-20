@@ -2,7 +2,7 @@
 
 **File:** `src/planner/TaskView.tsx`
 **Tests:** `tests/planner-TaskView.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/estimates.ts`, `src/planner/AddTask.tsx`, `src/planner/TaskRow.tsx`, `src/planner/useDragOrder.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/estimates.ts`, `src/planner/AddTask.tsx`, `src/planner/TaskRow.tsx`, `src/planner/useDragOrder.ts`, `src/planner/taskSort.ts`
 
 ## Purpose
 The main area of a task screen (My Day, Important, Planned or one list): a heading, the "Add a task" box,
@@ -11,7 +11,8 @@ the tasks still to do, and the completed tasks folded away underneath.
 ## Interface
 ```ts
 import type { JSX, ReactNode } from 'react'
-import type { DateString, PlannerList, Repeat, Task } from './types.ts'
+import type { DateString, FocusPlan, PlannerList, Repeat, Task } from './types.ts'
+import type { TaskGroup } from './taskSort.ts'
 
 export interface TaskViewProps {
   title: string
@@ -33,6 +34,10 @@ export interface TaskViewProps {
   moveButtons?: boolean
   /** Saves a new order for the open tasks after a drag; given with onMove on a list page. */
   onOrder?: (ids: string[]) => void
+  /** The Focus plans; when given, each row names the open plan its task is in. */
+  plans?: FocusPlan[]
+  /** The open tasks under headings; when given, they show in place of the one list. */
+  groups?: TaskGroup[]
 }
 
 export function TaskView(props: TaskViewProps): JSX.Element
@@ -51,6 +56,66 @@ export function TaskView(props: TaskViewProps): JSX.Element
   inside a condition). When `onOrder` is given, each open row always gets `dragProps={drag.rowProps(task.id)}` and
   `dropTarget={drag.over === task.id && drag.dragging !== task.id}`, so a task can be dragged onto another to take its place at any time. Without `onOrder`, rows get neither.
 - **completed**: when there are done tasks, a `<details className="completed">` follows, with `<summary>` reading `'Completed (' + count + ')'` and a `<ul className="tasks" aria-label="Completed tasks">` of their `TaskRow`s, latest completed first.
+- **plans-and-groups** ("Allow planned to be grouped by list or focus plan and sorted by date"): Each row names the open Focus plan its task is in, and the open tasks can show under headings. Make exactly these 5 edits to the current file and change nothing else in it. The edits that other rules name are already in the file.
+  Replace exactly
+  ```tsx
+import type { DateString, PlannerList, Repeat, Task } from './types.ts'
+  ```
+  with exactly
+  ```tsx
+import type { DateString, FocusPlan, PlannerList, Repeat, Task } from './types.ts'
+import type { TaskGroup } from './taskSort.ts'
+  ```
+  Then replace exactly
+  ```tsx
+  onOrder?: (ids: string[]) => void
+}
+  ```
+  with exactly
+  ```tsx
+  onOrder?: (ids: string[]) => void
+  /** The Focus plans; when given, each row names the open plan its task is in. */
+  plans?: FocusPlan[]
+  /** The open tasks under headings; when given, they show in place of the one list. */
+  groups?: TaskGroup[]
+}
+  ```
+  Then replace exactly
+  ```tsx
+    onOrder
+  } = props
+  ```
+  with exactly
+  ```tsx
+    onOrder,
+    plans = [],
+    groups
+  } = props
+  ```
+  Then replace exactly
+  ```tsx
+        listName={listName}
+  ```
+  with exactly
+  ```tsx
+        listName={listName}
+        planName={plans.find((p) => p.id === task.focusId && !p.finished && !p.deleted)?.name ?? null}
+  ```
+  Then replace exactly
+  ```tsx
+      <ul className="tasks" aria-label="Tasks to do">{open.map(row)}</ul>
+  ```
+  with exactly
+  ```tsx
+      {groups === undefined ? (
+        <ul className="tasks" aria-label="Tasks to do">{open.map(row)}</ul>
+      ) : groups.map((g) => (
+        <section key={g.id} className="task-group" aria-labelledby={'task-group-' + g.id}>
+          <h2 id={'task-group-' + g.id}>{g.name}</h2>
+          <ul className="tasks" aria-labelledby={'task-group-' + g.id}>{g.tasks.map(row)}</ul>
+        </section>
+      ))}
+  ```
 
 ## Shape
 The drag props on each open row are conditional, exactly so:
@@ -79,4 +144,4 @@ dropTarget={canDrag && drag.over === task.id && drag.dragging !== task.id}
 ```
 
 ## Out of scope
-The details panel, sorting options.
+The details panel; sorting and grouping the tasks (`taskSort.ts` does both).

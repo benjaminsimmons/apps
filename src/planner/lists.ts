@@ -1,4 +1,4 @@
-import type { PlannerData, PlannerList } from './types.ts'
+import type { ListSort, PlannerData, PlannerList } from './types.ts'
 import { live } from '../shared/records.ts'
 import { liveLists } from './views.ts'
 
@@ -135,6 +135,11 @@ export function setListArea(data: PlannerData, listId: string, areaId: string | 
     ...data,
     lists,
   }
+}
+
+export function setListSort(data: PlannerData, listId: string, sort: ListSort | null, now: Date): PlannerData {
+  if (!live(data.lists).some((l) => l.id === listId)) return data
+  return { ...data, lists: data.lists.map((l) => (l.id === listId ? { ...l, sort, updatedAt: now.toISOString() } : l)) }
 }
 
 export function orderLists(data: PlannerData, listIds: string[], now: Date): PlannerData {

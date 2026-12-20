@@ -16,6 +16,8 @@ import type { DragRowProps } from './useDragOrder.ts'
 export interface TaskRowProps {
   task: Task
   listName: string | null
+  /** The name of the task's Focus plan, shown small at the bottom right; null or left out shows none. */
+  planName?: string | null
   today: DateString
   selected: boolean
   onToggle: (taskId: string) => void
@@ -48,6 +50,46 @@ export function TaskRow(props: TaskRowProps): JSX.Element
   When both are undefined there is no `.reorder` span. The tick, title and star always work as usual: there is no reordering mode ("Remove the re-order button and just allow ordering at all times by dragging and dropping").
 - **drag-row**: `moved` adds ` moved` to the row's className, after ` selected`, and `dropTarget` adds ` drop-target` after that. `dragProps`, when given, is spread onto the `<li>` (`<li className={className} {...dragProps}>`), so the row can be dragged.
 - **star**: last a `<button type="button" className="star">` with `aria-pressed` equal to `task.important`, `aria-label` set to `'Important: '` + the title, showing `★` when important and `☆` when not; clicking it calls `onImportant(task.id)`.
+- **plan-name** ("Display focus plan on task list in small bottom right of card"): The name of the task's Focus plan shows last in the facts line. Make exactly these 4 edits to the current file and change nothing else in it. The edits that other rules name are already in the file.
+  Replace exactly
+  ```tsx
+  listName: string | null
+  ```
+  with exactly
+  ```tsx
+  listName: string | null
+  /** The name of the task's Focus plan, shown small at the bottom right; null or left out shows none. */
+  planName?: string | null
+  ```
+  Then replace exactly
+  ```tsx
+const { task, listName, today,
+  ```
+  with exactly
+  ```tsx
+const { task, listName, planName = null, today,
+  ```
+  Then replace exactly
+  ```tsx
+      {facts.length > 0 && (
+  ```
+  with exactly
+  ```tsx
+      {(facts.length > 0 || planName !== null) && (
+  ```
+  Then replace exactly
+  ```tsx
+            </Fragment>
+          ))}
+        </span>
+  ```
+  with exactly
+  ```tsx
+            </Fragment>
+          ))}
+          {planName !== null && <span className="plan-name">{planName}</span>}
+        </span>
+  ```
 
 ## Shape
 Build the facts as an array of React nodes, then put `' · '` between them as separate text, never by joining strings

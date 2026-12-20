@@ -113,4 +113,22 @@ describe('FocusView', () => {
     expect(onPlanDates).toHaveBeenCalledWith('p1', '2027-03-01', '2027-03-21')
     expect(screen.getByRole('status').textContent).toBe('Dates saved.')
   })
+  it('cancel-dates', async () => {
+    render(<FocusView {...props({ onPlanDates: vi.fn(() => false) })} />)
+    const end = screen.getByLabelText('New end') as HTMLInputElement
+    expect(screen.queryByRole('button', { name: 'Cancel changes: Spring clean' })).toBeNull()
+    await userEvent.clear(end)
+    await userEvent.type(end, '2027-03-21')
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel changes: Spring clean' }))
+    expect(end.value).toBe('2027-03-03')
+    expect(screen.queryByRole('button', { name: 'Cancel changes: Spring clean' })).toBeNull()
+  })
+  it('clear-dates', async () => {
+    render(<FocusView {...props({ onPlanDates: vi.fn(() => true) })} />)
+    for (const [button, label] of [['Clear start', 'Start'], ['Clear end', 'End'], ['Clear new start: Spring clean', 'New start'], ['Clear new end: Spring clean', 'New end']]) {
+      await userEvent.click(screen.getByRole('button', { name: button }))
+      expect((screen.getByLabelText(label) as HTMLInputElement).value, label).toBe('')
+    }
+    expect(screen.getByRole('button', { name: 'Cancel changes: Spring clean' })).toBeTruthy()
+  })
 })

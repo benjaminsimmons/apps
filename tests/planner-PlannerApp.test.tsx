@@ -481,4 +481,63 @@ describe('PlannerApp', () => {
     expect(container.querySelector('aside.detail')?.getAttribute('role')).toBe('dialog')
     expect((container.firstElementChild as HTMLElement).style.getPropertyValue('--detail-width')).toBe('')
   })
+  const two = () => {
+    const d = sampleData([
+      sampleTask('a', 'shop', { title: 'Milk', rank: 1, due: todayString(new Date()) }), sampleTask('b', 'shop', { title: 'Bread', rank: 2, due: '2020-01-02', focusId: 'p' }),
+      sampleTask('c', 'tasks', { title: 'Call Ann', rank: 1 }),
+    ].map((t) => ({ ...t, updatedAt: '2020-01-01T00:00:00.000Z' })))
+    d.settings = { ...d.settings, extras: true }
+    d.lists = d.lists.map((l) => ({ ...l, updatedAt: '2020-01-01T00:00:00.000Z' }))
+    d.plans = [{ id: 'p', name: 'Pantry', goal: '', start: '2020-01-01', end: '2020-01-09', finished: false, updatedAt: '2020-01-01T00:00:00.000Z' }]
+    return memStore(exportJson(d))
+  }
+  const titles = (container: HTMLElement) => Array.from(container.querySelectorAll('.tasks .title')).map((e) => e.textContent)
+  const saved = (store: ReturnType<typeof memStore>) => parseJson(store.files.get(DATA_FILE) ?? '')
+  it('list-sort', async () => {
+    const store = two()
+    const { container } = render(<PlannerApp {...props('#/planner/list/shop', { store })} />)
+    await loaded()
+    expect([titles(container), container.querySelector('li.task')?.getAttribute('draggable')]).toEqual([['Milk', 'Bread'], 'true'])
+    expect(container.querySelector('.plan-name')?.textContent).toBe('Pantry')
+    await userEvent.selectOptions(screen.getByLabelText('Sort by'), 'due')
+    expect([titles(container), container.querySelector('li.task')?.getAttribute('draggable')]).toEqual([['Bread', 'Milk'], null])
+    await waitFor(() => expect(saved(store).lists[1].sort).toBe('due'))
+    await userEvent.selectOptions(screen.getByLabelText('Sort by'), '')
+    expect(titles(container)).toEqual(['Milk', 'Bread'])
+  })
+  it('planned-page', async () => {
+    localStorage.removeItem('planner-planned')
+    const { container } = render(<PlannerApp {...props('#/planner/planned', { store: two() })} />)
+    await loaded()
+    expect(titles(container)).toEqual(['Bread', 'Milk'])
+    await userEvent.selectOptions(screen.getByLabelText('Group by'), 'plan')
+    expect(Array.from(container.querySelectorAll('.task-group h2')).map((e) => e.textContent)).toEqual(['Pantry', 'No Focus plan'])
+    await userEvent.selectOptions(screen.getByLabelText('Show'), 'overdue')
+    expect(titles(container)).toEqual(['Bread'])
+    localStorage.removeItem('planner-planned')
+  })
+  it('select-tasks', async () => {
+    const go = vi.fn()
+    const store = two()
+    const { unmount } = render(<PlannerApp {...props('#/planner/list/shop', { store, go })} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Select tasks' }))
+    expect(go).toHaveBeenCalledWith('#/planner/list/shop?select=1')
+    unmount()
+    render(<PlannerApp {...props('#/planner/list/shop?select=1', { store, go })} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Select all' }))
+    await userEvent.selectOptions(screen.getByLabelText('Move to'), 'tasks')
+    await userEvent.click(screen.getByRole('button', { name: 'Move' }))
+    expect(go).toHaveBeenLastCalledWith('#/planner/list/shop')
+    await waitFor(() => expect(saved(store).tasks.map((t) => t.listId)).toEqual(['tasks', 'tasks', 'tasks']))
+  })
+  it('my-day-picker', async () => {
+    const { container } = render(<PlannerApp {...props('#/planner/my-day', { store: two() })} />)
+    await loaded()
+    expect(titles(container)).toEqual(['Milk'])
+    await userEvent.click(screen.getByRole('button', { name: 'Add tasks from your lists' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Add to My Day: Call Ann' }))
+    expect(titles(container)).toEqual(['Milk', 'Call Ann'])
+  })
 })

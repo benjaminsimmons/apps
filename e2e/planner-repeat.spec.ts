@@ -20,7 +20,6 @@ test('a task can repeat every 2 weeks on Monday, Wednesday and Friday, and the n
   await page.locator('#detail-repeat').selectOption('custom')
   await page.getByLabel('Repeat every').fill('2')
   for (const day of ['Monday', 'Wednesday', 'Friday']) await page.getByLabel(day, { exact: true }).check()
-  await page.getByRole('button', { name: 'Save changes' }).click()
   await page.getByRole('button', { name: 'Close', exact: true }).click()
   await expect(page.locator('.task .repeat')).toHaveText('Every 2 weeks on Mon, Wed, Fri')
   await page.getByLabel('Complete: Swim').first().click()

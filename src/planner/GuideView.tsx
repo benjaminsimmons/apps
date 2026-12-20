@@ -16,7 +16,7 @@ const GUIDE = [
   {
     heading: "My Day",
     paragraphs: [
-      "My Day shows every task due today, from all your lists. To put a task in My Day, open it and set its due date to today.",
+      "My Day shows every task due today, from all your lists. To put a task in My Day, press \"Add tasks from your lists\" there, find it with the search box or \"Show\", and press \"Add to My Day\". That makes it due today, in place of any due date it had.",
       "Tomorrow, My Day shows tomorrow's tasks. A task you did not finish stays in its list and shows as overdue there and in Summary."
     ]
   },
@@ -32,14 +32,16 @@ const GUIDE = [
     paragraphs: [
       "To make a list, type its name in the \"New list\" box in the menu and press \"Add list\". The number beside a list is how many tasks are still to do. Lists show in the order they were made: to change it, drag a list up or down in the menu and drop it on the one whose place it should take.",
       "To rename or delete a list, open it and tap \"List options\" under its name. Deleting a list deletes its tasks too.",
-      "To put a list in your own order, open it and tap \"Reorder\", then drag a task onto the one whose place it should take, or move it with the small up and down arrows, then tap \"Done\". The order is kept. While reordering you can also drag a task onto a list in the menu to move it to that list."
+      "To put a list in your own order, drag a task onto the one whose place it should take. The order is kept. You can also drag a task onto a list in the menu to move it to that list.",
+      "To sort a list, open \"List options\" and choose under \"Sort by\": due date, importance (starred first, then high, medium and low priority), title, or date added (newest first). Your own order is kept: choose \"My order\" to go back to it and to drag tasks again.",
+      "To change several tasks together, open \"List options\" and press \"Select tasks\". Tick the tasks, then complete them, move them to another list or delete them."
     ]
   },
   {
     heading: "Steps, due dates and notes",
     paragraphs: [
-      "Tap a task's name to open its details. There you can change its name, move it to another list, and add a due date or notes. Your changes are saved when you press \"Save changes\" or \"Close\". To delete a task, open it, press \"Delete task\", then \"Yes, delete this task\".",
-      "Steps break a task into smaller parts. Type a step in the \"Add a step\" box and press \"Add step\". Steps are saved straight away; they do not need \"Save changes\".",
+      "Tap a task's name to open its details. There you can change its name, move it to another list, and add a due date or notes. To take a date or reminder off, press \"Clear\" beside it. Your changes are saved when you press \"Close\", or open another task or page. To throw them away instead, press \"Cancel changes\". To delete a task, open it, press \"Delete task\", then \"Yes, delete this task\".",
+      "Steps break a task into smaller parts. Type a step in the \"Add a step\" box and press \"Add step\". Steps are saved straight away, so \"Cancel changes\" does not undo them.",
       "With your own Gemini key in Settings, press \"Suggest steps with Gemini\" in a task's details to have steps written for you. If the task already has steps, Gemini adds new ones rather than repeating them. Google is sent the task's name, its list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. Tick \"Use the whole list\" first to send the names and steps of the other tasks still to do in that list too, so the steps fit with them. Delete any step you do not want. To change the order of the steps, drag one onto another, or use its up and down arrows."
     ]
   },
@@ -63,13 +65,13 @@ const GUIDE = [
     heading: "Reminders",
     paragraphs: [
       "Planner cannot ring or alert you by itself. Your own calendar does that.",
-      "To get an alert: open the task, choose a time under \"Reminder\", press \"Save changes\", then press \"Download reminder\". Open the file that downloads and choose to add it to your calendar. Your calendar will alert you at that time."
+      "To get an alert: open the task, choose a time under \"Reminder\", then press \"Download reminder\". Open the file that downloads and choose to add it to your calendar. Your calendar will alert you at that time."
     ]
   },
   {
     heading: "Repeating tasks",
     paragraphs: [
-      "To make a task come back, choose how often under \"Repeat\" beside the \"Add a task\" box as you add it. For a task you already have, open it, choose how often under \"Repeat\" (for example Every week), and press \"Save changes\".",
+      "To make a task come back, choose how often under \"Repeat\" beside the \"Add a task\" box as you add it. For a task you already have, open it, choose how often under \"Repeat\" (for example Every week), and press \"Close\".",
       "For anything else, choose \"Custom\" under \"Repeat\" in the task's details: a number, then Days, Weeks, Months or Years. For Weeks you can tick the days too, such as every 2 weeks on Monday, Wednesday and Friday.",
       "When you tick it off, the next one appears straight away in its list, with its next due date. It shows in My Day on the day it is due."
     ]
@@ -95,7 +97,7 @@ const GUIDE = [
     paragraphs: [
       "For bigger plans, open Settings and tick \"Show areas, priorities and Focus plans\".",
       "Areas group your lists, such as Home and Work: make them in Settings, and choose each list's area there too. In a task's details you can set a priority (High, Medium or Low) and a size: H for more than four hours, M for one to four hours, L for under an hour.",
-      "A Focus plan is a goal with an end date, and the tasks for it. Start one from \"Focus plans\" in the menu, then add a task to it by choosing the plan under \"Focus plan\" in the task's details. The Focus plans page shows every plan you have not finished, each with what is done and the work left. A plan that has started shows at the top of the menu with its days left; if several have started, choose which one to show there.",
+      "A Focus plan is a goal with an end date, and the tasks for it. Start one from \"Focus plans\" in the menu, then add a task to it by choosing the plan under \"Focus plan\" in the task's details. The Focus plans page shows every plan you have not finished, each with what is done and the work left. The top of the menu shows a plan with its days left, and a box to choose any plan you have not finished, including one that has not started yet. A task in a plan shows the plan's name at the bottom right of its row.",
       "If you use Claude for work, a task's details also have \"Tokens (estimate)\" and \"Tokens (actual)\", for how much of Claude's work the task should take and did take. Type them as 200k or 1.5M. Each task page then shows \"Open work\" just under the \"Add a task\" box: the sizes and tokens of the tasks still to do. Each Focus plan shows \"Work left\"."
     ]
   },

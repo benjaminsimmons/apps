@@ -1,10 +1,10 @@
-import type { DateString, LayoutField, Repeat } from './types.ts'
+import type { DateString, LayoutField, ListSort, Repeat } from './types.ts'
 import type { Change } from './usePlanner.ts'
 import type { TaskChanges } from './tasks.ts'
 import type { PasteRow } from './paste.ts'
 import type { BulkAction, BulkUndo } from './bulk.ts'
 import { addTask, completeTask, deleteTask, editTask, moveTask } from './tasks.ts'
-import { addList, deleteList, renameList, setListArea, orderLists } from './lists.ts'
+import { addList, deleteList, renameList, setListArea, setListSort, orderLists } from './lists.ts'
 import { addStep, deleteStep, toggleStep, moveStep, orderSteps } from './steps.ts'
 import { setExtras, setMoveButtons, setAreaArchived, addArea, deleteArea, renameArea, orderAreas, addPlan, finishPlan, setPlanDates } from './focus.ts'
 import { applyPaste } from './paste.ts'
@@ -59,6 +59,11 @@ export interface Actions {
   /** Makes the approved bulk changes as one change, and gives `keep` what is needed to undo it. */
   bulk(actions: BulkAction[], keep: (undo: BulkUndo) => void): boolean
   undoBulk(undo: BulkUndo): boolean
+  listSort(listId: string, sort: ListSort | null): boolean
+  /** Each of these three changes every task named, as one change. */
+  completeTasks(ids: string[]): boolean
+  moveTasks(ids: string[], listId: string): boolean
+  deleteTasks(ids: string[]): boolean
 }
 
 export function plannerActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string): Actions {
@@ -248,6 +253,24 @@ export function plannerActions(run: (change: Change, replaceUnreadable?: boolean
 
     undoBulk(undo) {
       return run((data, now) => undoBulk(undo, data, now))
+    },
+
+    listSort(listId, sort) {
+      return run((data, now) => setListSort(data, listId, sort, now))
+    },
+
+    completeTasks(ids) {
+      return run((data, now) => data.tasks
+        .filter((t) => ids.includes(t.id) && !t.done)
+        .reduce((d, t) => completeTask(d, t.id, newId(), now), data))
+    },
+
+    moveTasks(ids, listId) {
+      return run((data, now) => ids.reduce((d, id) => editTask(d, id, { listId }, now), data))
+    },
+
+    deleteTasks(ids) {
+      return run((data, now) => ids.reduce((d, id) => deleteTask(d, id, now), data))
     },
   }
 }

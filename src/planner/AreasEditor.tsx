@@ -23,6 +23,8 @@ export interface AreasEditorProps {
 export function AreasEditor(props: AreasEditorProps): JSX.Element {
   const [newAreaName, setNewAreaName] = useState('')
   const [renameStatus, setRenameStatus] = useState(false)
+  const [changed, setChanged] = useState<string[]>([])
+  const unchange = (areaId: string) => { setChanged((old) => old.filter((id) => id !== areaId)) }
   
   const handleAddArea = (e: React.FormEvent) => {
     e.preventDefault()
@@ -54,8 +56,10 @@ export function AreasEditor(props: AreasEditorProps): JSX.Element {
                 const newName = formData.get('name') as string
                 if (props.onRenameArea(area.id, newName)) {
                   setRenameStatus(true)
+                  unchange(area.id)
                 }
               }}
+              onReset={() => unchange(area.id)}
             >
               <input
                 type="text"
@@ -63,6 +67,10 @@ export function AreasEditor(props: AreasEditorProps): JSX.Element {
                 autoComplete="off"
                 defaultValue={area.name}
                 aria-label={'Area name: ' + area.name}
+                onChange={(e) => {
+                  unchange(area.id)
+                  if (e.target.value !== area.name) setChanged((old) => [...old, area.id])
+                }}
               />
               <button 
                 type="submit" 
@@ -71,6 +79,9 @@ export function AreasEditor(props: AreasEditorProps): JSX.Element {
               >
                 Rename
               </button>
+              {changed.includes(area.id) && (
+                <button type="reset" className="secondary" aria-label={'Cancel changes: ' + area.name}>Cancel changes</button>
+              )}
             </form>
             
             <label className="archived">
@@ -85,6 +96,7 @@ export function AreasEditor(props: AreasEditorProps): JSX.Element {
             
             <button
               type="button"
+              className="danger"
               aria-label={`Delete area: ${area.name}`}
               onClick={() => props.onDeleteArea(area.id)}
             >
@@ -96,6 +108,7 @@ export function AreasEditor(props: AreasEditorProps): JSX.Element {
                 {ids.indexOf(area.id) > 0 && (
                   <button
                     type="button"
+                    className="secondary"
                     aria-label={'Move up: ' + area.name}
                     onClick={() => {
                       const newOrder = [...ids]
@@ -110,6 +123,7 @@ export function AreasEditor(props: AreasEditorProps): JSX.Element {
                 {ids.indexOf(area.id) < ids.length - 1 && (
                   <button
                     type="button"
+                    className="secondary"
                     aria-label={'Move down: ' + area.name}
                     onClick={() => {
                       const newOrder = [...ids]

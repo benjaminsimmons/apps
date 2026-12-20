@@ -32,6 +32,7 @@ planner-persist.md
 planner-suggest.md
 planner-usePlanner.md
 planner-actions.md
+planner-taskSort.md
 planner-TitleBox.md
 planner-RepeatFields.md
 planner-AddTask.md
@@ -40,8 +41,12 @@ planner-TaskView.md
 planner-Sidebar.md
 planner-TopBar.md
 planner-StepsEditor.md
+planner-ClearDate.md
 planner-DetailPanel.md
 planner-ListTools.md
+planner-PlannedTools.md
+planner-SelectTasks.md
+planner-MyDayPicker.md
 planner-PasteImport.md
 planner-TransferView.md
 planner-SettingsView.md

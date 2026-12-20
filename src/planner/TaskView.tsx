@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { JSX, ReactNode } from 'react'
-import type { DateString, PlannerList, Repeat, Task } from './types.ts'
+import type { DateString, FocusPlan, PlannerList, Repeat, Task } from './types.ts'
+import type { TaskGroup } from './taskSort.ts'
 import { splitDone } from './views.ts'
 import { workTotal } from './estimates.ts'
 import { AddTask } from './AddTask.tsx'
@@ -27,6 +28,10 @@ export interface TaskViewProps {
   moveButtons?: boolean
   /** Saves a new order for the open tasks after a drag; given with onMove on a list page. */
   onOrder?: (ids: string[]) => void
+  /** The Focus plans; when given, each row names the open plan its task is in. */
+  plans?: FocusPlan[]
+  /** The open tasks under headings; when given, they show in place of the one list. */
+  groups?: TaskGroup[]
 }
 
 export function TaskView(props: TaskViewProps): JSX.Element {
@@ -46,7 +51,9 @@ export function TaskView(props: TaskViewProps): JSX.Element {
     tools,
     onMove,
     moveButtons = false,
-    onOrder
+    onOrder,
+    plans = [],
+    groups
   } = props
 
   const [movedId, setMovedId] = useState<string | null>(null)
@@ -79,6 +86,7 @@ export function TaskView(props: TaskViewProps): JSX.Element {
         key={task.id}
         task={task}
         listName={listName}
+        planName={plans.find((p) => p.id === task.focusId && !p.finished && !p.deleted)?.name ?? null}
         today={today}
         selected={selected}
         onToggle={onToggle}
@@ -114,7 +122,14 @@ export function TaskView(props: TaskViewProps): JSX.Element {
       {onAdd !== null && <AddTask onAdd={onAdd} />}
       
       {open.length === 0 && <p className="empty">{emptyText}</p>}
-      <ul className="tasks" aria-label="Tasks to do">{open.map(row)}</ul>
+      {groups === undefined ? (
+        <ul className="tasks" aria-label="Tasks to do">{open.map(row)}</ul>
+      ) : groups.map((g) => (
+        <section key={g.id} className="task-group" aria-labelledby={'task-group-' + g.id}>
+          <h2 id={'task-group-' + g.id}>{g.name}</h2>
+          <ul className="tasks" aria-labelledby={'task-group-' + g.id}>{g.tasks.map(row)}</ul>
+        </section>
+      ))}
       
       {done.length > 0 && (
         <details className="completed">

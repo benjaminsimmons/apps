@@ -46,7 +46,12 @@ export interface PlannerList extends Rec {
   rank?: number
   /** The task layout this list's tasks open with, or null; left out until one is picked. */
   layoutId?: string | null
+  /** How the list's page sorts its tasks; null or left out is the user's own order. */
+  sort?: ListSort | null
 }
+
+/** The ways a list can be sorted, other than the user's own order. */
+export type ListSort = 'due' | 'importance' | 'title' | 'added'
 
 export interface Task extends Rec {
   listId: string
@@ -136,6 +141,22 @@ export interface PlannerData {
 ## Rules
 - **types-only**: the file contains exactly the declarations above, with their comments, and nothing else.
 - **task-fields**: `Task` has every optional field above, `importantRank` included (#343 (Planner: drag starred tasks into their own order in Important)); `tests/planner-types.test.ts` fails to compile without one.
+- **find-and-sort** ("Planner: sort a list by due date, importance, title or date added"): A list remembers how it is sorted. Make exactly this edit to the current file and change nothing else in it. The edits that other rules name are already in the file.
+  Replace exactly
+  ```tsx
+  layoutId?: string | null
+}
+  ```
+  with exactly
+  ```tsx
+  layoutId?: string | null
+  /** How the list's page sorts its tasks; null or left out is the user's own order. */
+  sort?: ListSort | null
+}
+
+/** The ways a list can be sorted, other than the user's own order. */
+export type ListSort = 'due' | 'importance' | 'title' | 'added'
+  ```
 
 ## Out of scope
 Functions, constants, classes and default exports.

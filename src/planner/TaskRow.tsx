@@ -9,6 +9,8 @@ import { Icon } from '../shared/Icon.tsx'
 export interface TaskRowProps {
   task: Task
   listName: string | null
+  /** The name of the task's Focus plan, shown small at the bottom right; null or left out shows none. */
+  planName?: string | null
   today: DateString
   selected: boolean
   onToggle: (taskId: string) => void
@@ -26,7 +28,7 @@ export interface TaskRowProps {
 }
 
 export function TaskRow(props: TaskRowProps): JSX.Element {
-  const { task, listName, today, selected, onToggle, onImportant, onOpen, moved, onMoveUp, onMoveDown, dragProps, dropTarget } = props
+  const { task, listName, planName = null, today, selected, onToggle, onImportant, onOpen, moved, onMoveUp, onMoveDown, dragProps, dropTarget } = props
   
   const className = [
     'task',
@@ -97,7 +99,7 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
         {task.title}
       </button>
       
-      {facts.length > 0 && (
+      {(facts.length > 0 || planName !== null) && (
         <span className="meta">
           {facts.map((f, i) => (
             <Fragment key={i}>
@@ -105,6 +107,7 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
               {f}
             </Fragment>
           ))}
+          {planName !== null && <span className="plan-name">{planName}</span>}
         </span>
       )}
       

@@ -5,6 +5,7 @@ import { openPlans, planProgress } from './focus.ts'
 import { workTotal } from './estimates.ts'
 import { formatDue } from './dates.ts'
 import { TaskRow } from './TaskRow.tsx'
+import { ClearDate } from './ClearDate.tsx'
 
 export interface FocusViewProps {
   data: PlannerData
@@ -38,6 +39,7 @@ export function FocusView(props: FocusViewProps): JSX.Element {
   }, [])
   
   const [savedDates, setSavedDates] = useState<Record<string, boolean>>({})
+  const [changedDates, setChangedDates] = useState<Record<string, boolean>>({})
   
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -84,35 +86,49 @@ export function FocusView(props: FocusViewProps): JSX.Element {
               {onPlanDates && (
                 <details className="plan-dates">
                   <summary>Change dates</summary>
-                  <form onSubmit={(e) => {
+                  <form onChange={(e) => {
+                    const now = new FormData(e.currentTarget)
+                    setChangedDates(prev => ({ ...prev, [plan.id]: now.get('start') !== plan.start || now.get('end') !== plan.end }))
+                    setSavedDates(prev => ({ ...prev, [plan.id]: false }))
+                  }} onReset={() => { setChangedDates(prev => ({ ...prev, [plan.id]: false })) }} onSubmit={(e) => {
                     e.preventDefault()
                     const formData = new FormData(e.target as HTMLFormElement)
                     const startVal = formData.get('start') as string
                     const endVal = formData.get('end') as string
                     if (onPlanDates(plan.id, startVal, endVal)) {
                       setSavedDates(prev => ({ ...prev, [plan.id]: true }))
+                      setChangedDates(prev => ({ ...prev, [plan.id]: false }))
                     }
                   }}>
                     <p>
                       <label htmlFor={'plan-start-' + plan.id}>New start</label>
-                      <input
-                        type="date"
-                        id={'plan-start-' + plan.id}
-                        name="start"
-                        defaultValue={plan.start}
-                      />
+                      <span className="date-box">
+                        <input
+                          type="date"
+                          id={'plan-start-' + plan.id}
+                          name="start"
+                          defaultValue={plan.start}
+                        />
+                        <ClearDate box={'plan-start-' + plan.id} what={'new start: ' + plan.name} />
+                      </span>
                     </p>
                     <p>
                       <label htmlFor={'plan-end-' + plan.id}>New end</label>
-                      <input
-                        type="date"
-                        id={'plan-end-' + plan.id}
-                        name="end"
-                        defaultValue={plan.end}
-                      />
+                      <span className="date-box">
+                        <input
+                          type="date"
+                          id={'plan-end-' + plan.id}
+                          name="end"
+                          defaultValue={plan.end}
+                        />
+                        <ClearDate box={'plan-end-' + plan.id} what={'new end: ' + plan.name} />
+                      </span>
                     </p>
                     <p>
                       <button type="submit" aria-label={`Save dates: ${plan.name}`}>Save dates</button>
+                      {changedDates[plan.id] && (
+                        <button type="reset" className="secondary" aria-label={`Cancel changes: ${plan.name}`}>Cancel changes</button>
+                      )}
                     </p>
                     {savedDates[plan.id] && (
                       <p role="status">Dates saved.</p>
@@ -171,21 +187,27 @@ export function FocusView(props: FocusViewProps): JSX.Element {
         </p>
         <p>
           <label htmlFor="plan-start">Start</label>
-          <input
-            id="plan-start"
-            type="date"
-            value={start}
-            onChange={(e) => setStart(e.target.value)}
-          />
+          <span className="date-box">
+            <input
+              id="plan-start"
+              type="date"
+              value={start}
+              onChange={(e) => setStart(e.target.value)}
+            />
+            <ClearDate box="plan-start" what="start" />
+          </span>
         </p>
         <p>
           <label htmlFor="plan-end">End</label>
-          <input
-            id="plan-end"
-            type="date"
-            value={end}
-            onChange={(e) => setEnd(e.target.value)}
-          />
+          <span className="date-box">
+            <input
+              id="plan-end"
+              type="date"
+              value={end}
+              onChange={(e) => setEnd(e.target.value)}
+            />
+            <ClearDate box="plan-end" what="end" />
+          </span>
         </p>
         <p>
           <button type="submit">Start plan</button>
