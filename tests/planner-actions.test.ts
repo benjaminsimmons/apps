@@ -125,7 +125,7 @@ describe('planner actions', () => {
     expect(a.addLayout('Checklist')).toBe(true)
     expect(h.data.settings.layouts?.[0]).toMatchObject({ id: 'id1', name: 'Checklist' })
     a.editLayout('id1', { fields: ['steps', 'notes'] })
-    expect(h.data.settings.layouts?.[0].fields).toEqual(['notes', 'steps'])
+    expect(h.data.settings.layouts?.[0].fields).toEqual(['steps', 'notes'])
     a.setListLayout('shop', 'id1')
     expect(h.data.lists[1].layoutId).toBe('id1')
     a.deleteLayout('id1')

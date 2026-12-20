@@ -169,51 +169,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-export type Size = 'H' | 'M' | 'L'
-
+/** A named set of the fields Task details shows, such as "Checklist" with Notes and Steps. */
 =======
-export type Size = 'H' | 'M' | 'L'
-
-/** The types of field a person can add to every task. `choice` is a drop-down, `check` a check box. */
-export type FieldType = 'text' | 'number' | 'date' | 'choice' | 'check'
-/** What a custom field holds: text, a number, a day written YYYY-MM-DD, the option chosen, or true for a ticked box. */
-export type CustomValue = string | number | boolean
-
-/** A field the person made, shown on every task. Deleting it hides it; the tasks keep their values. */
-export interface CustomField extends Rec {
-  name: string
-  /** Set when the field is made and never changed. A file from a later version can hold other types, which are kept and not shown. */
-  type: FieldType
-  /** A drop-down's options, in order. */
-  options?: string[]
-  /** Its place among the fields, 1 first; left out until they are put in order. */
-  rank?: number
-}
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  importantRank?: number
-}
-=======
-  importantRank?: number
-  /** The task's custom field values, by field id; left out when there are none. Values of deleted fields stay. */
-  custom?: Record<string, CustomValue>
-}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-/** A field Task details can show or hide. */
-export type LayoutField = 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'priority' | 'focus' | 'size' | 'tokens' | 'steps'
-=======
-/** A field Task details can show or hide; `custom:` and its id for a custom field. */
-export type LayoutField = `custom:${string}` | 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'priority' | 'focus' | 'size' | 'tokens' | 'steps'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  plans: FocusPlan[]
-  settings: Settings
-=======
-  plans: FocusPlan[]
-  /** The custom fields; left out until one is made. */
-  fields?: CustomField[]
-  settings: Settings
+/** A named form: the fields Task details shows, in that order after the title, such as "Checklist" with Notes and Steps. */
 >>>>>>> REPLACE
 ```

@@ -1,0 +1,39 @@
+import { test, expect } from '@playwright/test'
+
+test('a layout put in order, with a custom field, shows in that order in task details after a reload', async ({ page }) => {
+  await page.goto('./#/planner/settings')
+  await page.getByLabel('New field').fill('Supplier')
+  await page.getByRole('button', { name: 'Add field' }).click()
+  await page.getByLabel('New layout').fill('Buying')
+  await page.getByRole('button', { name: 'Add layout' }).click()
+  const form = page.getByRole('group', { name: 'Buying' })
+  for (const name of ['Reminder', 'Repeat', 'Done when']) await form.getByRole('button', { name: 'Remove: ' + name }).click()
+  const order = () => form.getByRole('listitem').evaluateAll((rows) => rows.map((r) => r.querySelector('span')?.textContent))
+  await expect.poll(order).toEqual(['List', 'Due date', 'Notes', 'Steps', 'Supplier'])
+
+  // Drag Supplier to the top, then move Due date down with its button.
+  await form.getByRole('listitem').filter({ hasText: 'Supplier' }).dragTo(form.getByRole('listitem').filter({ hasText: 'List' }))
+  await expect.poll(order).toEqual(['Supplier', 'List', 'Due date', 'Notes', 'Steps'])
+  await form.getByRole('button', { name: 'Move down: Due date' }).click()
+  await form.getByRole('button', { name: 'Move up: Steps' }).click()
+  const wanted = ['Supplier', 'List', 'Notes', 'Steps', 'Due date']
+  await expect.poll(order).toEqual(wanted)
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible()
+
+  await page.reload()
+  await expect.poll(order).toEqual(wanted)
+  await page.goto('./#/planner/list/tasks')
+  await page.getByLabel('Add a task').fill('Buy paint')
+  await page.getByLabel('Add a task').press('Enter')
+  await page.getByRole('button', { name: 'Buy paint', exact: true }).click()
+  const panel = page.getByRole('dialog')
+  await panel.getByLabel('Layout').selectOption({ label: 'Buying' })
+  const tops = async () => Promise.all([
+    panel.getByLabel('Title'), panel.getByLabel('Supplier'), panel.getByLabel('List', { exact: true }), panel.getByLabel('Notes', { exact: true }),
+    panel.getByLabel('Add a step'), panel.getByLabel('Due date', { exact: true }),
+  ].map(async (box) => (await box.boundingBox())?.y ?? -1))
+  const at = await tops()
+  expect(at).toEqual([...at].sort((a, b) => a - b))
+  expect(new Set(at).size).toBe(6)
+  await expect(panel.getByLabel('Reminder')).toBeHidden()
+})

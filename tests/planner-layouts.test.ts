@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
-  ALL_FIELDS, LAYOUT_FIELDS, addLayout, deleteLayout, editLayout, layoutFields, layouts, listLayout, setListLayout, shownFields,
+  ALL_FIELDS, LAYOUT_FIELDS, addLayout, deleteLayout, editLayout, layoutFields, layouts, listLayout, placeShown, setListLayout, shownFields,
 } from '../src/planner/layouts.ts'
+import { exportJson, mergeData, parseJson } from '../src/planner/transfer.ts'
+import { setMoveButtons, stampSettings } from '../src/planner/viewSettings.ts'
+import type { LayoutField } from '../src/planner/types.ts'
 import { sampleData, T1 } from './planner-fixtures.ts'
 
 const withLayouts = () => {
@@ -40,10 +43,10 @@ describe('planner layouts', () => {
   it('edit-layout', () => {
     const d = withLayouts()
     const e = editLayout(d, 'dated', { fields: ['steps', 'due', 'nonsense' as never, 'due', 'list'] })
-    expect(layouts(e)[0]).toEqual({ id: 'dated', name: 'Dated work', fields: ['list', 'due', 'steps'] })
+    expect(layouts(e)[0]).toEqual({ id: 'dated', name: 'Dated work', fields: ['steps', 'due', 'list'] })
     const later = withLayouts()
     later.settings.layouts![0].fields.push('later-field' as never)
-    expect(layouts(editLayout(later, 'dated', { fields: ['later-field' as never, 'custom:' as never, 'due'] }))[0].fields).toEqual(['due', 'later-field'])
+    expect(layouts(editLayout(later, 'dated', { fields: ['later-field' as never, 'custom:' as never, 'due'] }))[0].fields).toEqual(['later-field', 'due'])
     expect(layouts(editLayout(d, 'dated', { name: 'DATED work' }))[0].name).toBe('DATED work')
     expect(() => editLayout(d, 'dated', { name: 'checklist' })).toThrow('You already have a layout called "Checklist".')
     expect(editLayout(d, 'nope', { name: 'X' })).toBe(d)
@@ -57,7 +60,22 @@ describe('planner layouts', () => {
     expect(layoutFields(fields).slice(-2)).toEqual([{ field: 'custom:c', label: 'Cost', extras: false }, { field: 'custom:s', label: 'Supplier', extras: false }])
     expect(shownFields(null, fields)).toEqual([...ALL_FIELDS, 'custom:c', 'custom:s'])
     expect(layouts(addLayout(d, 'New', 'n'))[2].fields).toEqual([...ALL_FIELDS, 'custom:s', 'custom:c'])
-    expect(layouts(editLayout(d, 'dated', { fields: ['custom:gone', 'custom:c', 'custom:s', 'due'] }))[0].fields).toEqual(['due', 'custom:s', 'custom:c', 'custom:gone'])
+    expect(layouts(editLayout(d, 'dated', { fields: ['custom:gone', 'custom:c', 'custom:s', 'due'] }))[0].fields).toEqual(['custom:gone', 'custom:c', 'custom:s', 'due'])
+  })
+  it('place-shown: a new order of the fields on screen leaves hidden ones where they were', () => {
+    const all: LayoutField[] = ['due', 'priority', 'notes', 'custom:gone', 'steps']
+    expect(placeShown(all, ['steps', 'due', 'notes'])).toEqual(['steps', 'priority', 'due', 'custom:gone', 'notes'])
+    expect(placeShown(all, ['due', 'notes', 'steps'])).toEqual(all)
+  })
+  it('two-devices: a new order made on one device survives a setting changed on the other', () => {
+    const d = { ...withLayouts(), tasks: [] }
+    const mac = stampSettings(d, editLayout(d, 'dated', { fields: ['repeat', 'due', 'remind'] }), T1)
+    const phone = stampSettings(d, setMoveButtons(d, true), T1)
+    for (const m of [mergeData(mac, phone), mergeData(phone, mac)]) {
+      expect(layouts(m)[0].fields).toEqual(['repeat', 'due', 'remind'])
+      expect(m.settings.moveButtons).toBe(true)
+      expect(layouts(parseJson(exportJson(m)))[0].fields).toEqual(['repeat', 'due', 'remind'])
+    }
   })
   it('delete-layout', () => {
     const d = withLayouts()

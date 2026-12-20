@@ -428,3 +428,5 @@ planner-fieldActions.md
 planner-CustomFieldInput.md
 planner-CustomFieldRow.md
 planner-CustomFieldsEditor.md
+planner-DetailField.md
+planner-LayoutEditor.md

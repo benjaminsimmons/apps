@@ -2,7 +2,7 @@
 
 **File:** `src/planner/actions.ts`
 **Tests:** `tests/planner-actions.test.ts`
-**Depends on:** `src/planner/usePlanner.ts`, `src/planner/taskActions.ts`, `src/planner/listActions.ts`, `src/planner/planActions.ts`, `src/planner/dataActions.ts`, `src/planner/fieldActions.ts`
+**Depends on:** `src/planner/usePlanner.ts`, `src/planner/taskActions.ts`, `src/planner/listActions.ts`, `src/planner/planActions.ts`, `src/planner/dataActions.ts`, `src/planner/fieldActions.ts`, `src/planner/layouts.ts`
 
 ## Purpose
 Every button and form in the Planner screens calls one of these. Each action passes one change to `run`

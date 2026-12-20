@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { DetailPanel, type DetailPanelProps } from '../src/planner/DetailPanel.tsx'
+import type { LayoutField } from '../src/planner/types.ts'
 import type { TaskChanges } from '../src/planner/tasks.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 
@@ -51,6 +52,17 @@ describe('DetailPanel', () => {
     expect(value('Cost')).toBe('5')
     await userEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(vi.mocked(p.onSave).mock.lastCall?.[0].custom).toEqual({ s: 'Acme Ltd' })
+  })
+  it('layout-order: Title, then the fields exactly as the layout orders them, steps among them', () => {
+    const fields = [{ id: 's', name: 'Supplier', type: 'text' as const, updatedAt: '2027-03-01T00:00:00.000Z' }]
+    const layouts = [{ id: 'l', name: 'Buying', fields: ['notes', 'custom:s', 'later-field' as never, 'size', 'steps', 'custom:gone', 'due', 'notes', 'list'] as LayoutField[] }]
+    const seen = () => Array.from(document.querySelectorAll('aside form label, aside p.steps-here')).map((e) => e.textContent)
+    const p = props({ fields, layouts, layoutId: 'l', children: <p className="steps-here">Steps here</p> })
+    const { rerender } = render(<DetailPanel {...p} />)
+    expect(seen()).toEqual(['Title', 'Notes', 'Supplier', 'Steps here', 'Due date', 'List'])
+    rerender(<DetailPanel {...p} extras={true} />)
+    expect(seen()).toEqual(['Title', 'Notes', 'Supplier', 'Size', 'Steps here', 'Due date', 'List'])
+    expect(document.querySelectorAll('aside form')).toHaveLength(2)
   })
   it('leave-with-a-wrong-value: everything else is still saved, and the wrong value is named last', () => {
     const at = '2027-03-01T00:00:00.000Z'

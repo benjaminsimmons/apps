@@ -80,6 +80,7 @@ export function GuideView(): JSX.Element
     - A task can say when it is finished, in "Done when" in its details, such as "the tests pass". Anything Claude adds to a task that Planner does not use is kept as it is.
 - **plain-words**: the page never uses these words: `JSON`, `CSV`, `API`, `OAuth`, `localStorage`, `PWA`, `sync`.
 - **custom-fields**: a `Custom fields` section before `Task layouts`; the test holds its exact text.
+- **form-layout**: the Task layouts section says how to add, remove and reorder fields; the test holds its exact text.
 
 ## Out of scope
 Screenshots, links to other sites.
@@ -89,18 +90,14 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "With your own Gemini key in Settings, press \"Suggest steps with Gemini\" in a task's details to have steps written for you. If the task already has steps, Gemini adds new ones rather than repeating them. Google is sent the task's name, its list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. Tick \"Use the whole list\" first to send the names and steps of the other tasks still to do in that list too, so the steps fit with them. Delete any step you do not want. To change the order of the steps, drag one onto another. If \"Show move up and down buttons\" is ticked in Settings, you can use the arrows beside a step instead."
-    ]
-=======
-      "With your own Gemini key in Settings, press \"Suggest steps with Gemini\" in a task's details to have steps written for you. If the task already has steps, Gemini adds new ones rather than repeating them. Google is sent the task's name, its list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. Tick \"Use the whole list\" first to send the names and steps of the other tasks still to do in that list too, so the steps fit with them. Delete any step you do not want. To change the order of the steps, drag one onto another. If \"Show move up and down buttons\" is ticked in Settings, you can use the arrows beside a step instead."
-    ]
-  },
-  {
-    heading: "Custom fields",
-    paragraphs: [
-      "Add your own fields to every task, such as Supplier or Cost. In Settings, under \"Custom fields\", type a name, choose a type (Text, Number, Date, Drop-down or Check box) and press \"Add field\". For a drop-down, type its options, one on each line.",
       "Your fields show after Planner's own fields in a task's details. If a list uses a task layout, tick the new field in that layout too, or it stays hidden there. When a repeating task comes back, it keeps what is in them.",
-      "You can change a field's name and a drop-down's options later, and put the fields in order by dragging or with the arrows. A field's type cannot change. Deleting a field hides it and keeps what your tasks have in it in your file. A task keeps an option you have removed until you choose another."
-    ]
+=======
+      "Your fields show after Planner's own fields in a task's details. If a list uses a task layout, add the new field to that layout too, or it stays hidden there. It then shows where you put it in the layout. When a repeating task comes back, it keeps what is in them.",
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      "Some lists need dates and reminders and others do not. In Settings, under \"Task layouts\", make a layout, such as \"Checklist\", and tick the fields it shows, such as Notes and Steps.",
+=======
+      "Some lists need dates and reminders and others do not. In Settings, under \"Task layouts\", make a layout, such as \"Checklist\", and choose the fields on its form. Under \"Not on the form\", press \"Add\" and the field's name to put it on, or \"Remove\" to take it off.",
+      "A task's details show the fields in the order you put them in. Drag a field to move it, or use its arrows. Title is always first, and Steps can go between other fields. You can rename a layout there too.",
 >>>>>>> REPLACE
 ```

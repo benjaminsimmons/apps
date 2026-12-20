@@ -39,7 +39,8 @@ export function shownFields(layout: TaskLayout | null): LayoutField[]
 - **shown**: `shownFields(layout)` is `layout.fields`, or `ALL_FIELDS` when `layout` is null.
 - **never-mutates**: no function changes its input.
 - **custom**: the built-in fields live in `builtInFields.ts` and are passed on here. `layoutFields(fields)` is `LAYOUT_FIELDS` and then one entry per custom field (`customKey(id)`, its name, `extras` false). `shownFields(null, fields)` is all of them. A new layout starts with all of them.
-- **edit-keeps-unknown**: `editLayout` puts the fields it can show in that order then any other field named that the layout already had, such as a deleted custom one. Anything else is dropped.
+- **order**: `editLayout` keeps the fields in the order given; that is the order on the form. A field it cannot show is kept only if the layout already had it.
+- **place-shown**: `placeShown(all, shown)` puts the fields on screen in a new order and leaves every other one in its place.
 
 ## Shape
 ```ts
@@ -57,58 +58,23 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import type { LayoutField, PlannerData, TaskLayout } from './types.ts'
-import { checkName } from './lists.ts'
-
-/** Every field a layout can show or hide, in the order Task details shows them. `extras` fields show only with the planning extras on. */
-export const LAYOUT_FIELDS: { field: LayoutField; label: string; extras: boolean }[] = [
-  { field: 'list', label: 'List', extras: false },
-  { field: 'due', label: 'Due date', extras: false },
-  { field: 'remind', label: 'Reminder', extras: false },
-  { field: 'repeat', label: 'Repeat', extras: false },
-  { field: 'notes', label: 'Notes', extras: false },
-  { field: 'doneWhen', label: 'Done when', extras: false },
-  { field: 'priority', label: 'Priority', extras: true },
-  { field: 'focus', label: 'Focus plan', extras: true },
-  { field: 'size', label: 'Size', extras: true },
-  { field: 'tokens', label: 'Tokens', extras: true },
-  { field: 'steps', label: 'Steps', extras: false },
-]
-=======
-import type { CustomField, LayoutField, PlannerData, TaskLayout } from './types.ts'
-import { checkName } from './lists.ts'
-import { ALL_FIELDS, LAYOUT_FIELDS } from './builtInFields.ts'
-import { customKey, liveFields } from './customFields.ts'
-
-export { ALL_FIELDS, LAYOUT_FIELDS }
->>>>>>> REPLACE
-<<<<<<< SEARCH
-/** Every field, in that order: what a list with no layout shows. */
-export const ALL_FIELDS: LayoutField[] = LAYOUT_FIELDS.map((f) => f.field)
-=======
-/** Every field a layout can show or hide: the built-in ones, then the custom ones. */
-export function layoutFields(fields: CustomField[]): typeof LAYOUT_FIELDS {
-  return [...LAYOUT_FIELDS, ...fields.map((f) => ({ field: customKey(f.id), label: f.name, extras: false }))]
-}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      layouts: [...layouts(data), { id, name: checked, fields: [...ALL_FIELDS] }] 
-=======
-      layouts: [...layouts(data), { id, name: checked, fields: shownFields(null, liveFields(data)) }] 
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    newLayout.fields = ALL_FIELDS.filter((f) => uniqueFields.includes(f))
-=======
     // Fields the layout already had that cannot show now, such as a deleted one, go last, so they are kept.
     const order = shownFields(null, liveFields(data))
     newLayout.fields = [...order.filter((f) => uniqueFields.includes(f)), ...uniqueFields.filter((f) => !order.includes(f) && oldLayout.fields.includes(f))]
+=======
+    // The order given is the order on the form. A field that cannot show now, such as a deleted one, is kept only if the layout had it.
+    const known = shownFields(null, liveFields(data))
+    newLayout.fields = uniqueFields.filter((f) => known.includes(f) || oldLayout.fields.includes(f))
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-export function shownFields(layout: TaskLayout | null): LayoutField[] {
-  return layout?.fields ?? ALL_FIELDS
-=======
 /** The fields a layout shows; with none, every built-in field and then every custom one. */
-export function shownFields(layout: TaskLayout | null, fields: CustomField[] = []): LayoutField[] {
-  return layout?.fields ?? layoutFields(fields).map((f) => f.field)
+=======
+/** `all` with the fields on screen put in the order of `shown`; every other field keeps its place. */
+export function placeShown(all: LayoutField[], shown: LayoutField[]): LayoutField[] {
+  const next = [...shown]
+  return all.map((f) => (shown.includes(f) ? next.shift() ?? f : f))
+}
+
+/** The fields a layout shows, in order; with none, every built-in field and then every custom one. */
 >>>>>>> REPLACE
 ```
