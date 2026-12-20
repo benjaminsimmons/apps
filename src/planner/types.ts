@@ -115,6 +115,8 @@ export interface Settings {
   moveButtons?: boolean
   /** The task layouts, in the order they were made; left out until one is made. */
   layouts?: TaskLayout[]
+  /** When any setting last changed; left out until one does. The newest settings win when two copies are merged. */
+  updatedAt?: string
 }
 
 export interface PlannerData {
