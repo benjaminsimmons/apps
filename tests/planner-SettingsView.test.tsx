@@ -40,6 +40,7 @@ describe('SettingsView', () => {
     rerender(<SettingsView {...props({ onMoveButtons })} />)
     const box = screen.getByLabelText('Show move up and down buttons') as HTMLInputElement
     expect(box.checked).toBe(false)
+    expect(screen.getByText('Tasks and steps can be dragged into order. These buttons move them one place at a time, without dragging.')).toBeTruthy()
     expect(screen.getByRole('heading', { level: 2, name: 'Ordering' })).toBeTruthy()
     await userEvent.click(box)
     expect(onMoveButtons).toHaveBeenCalledWith(true)
