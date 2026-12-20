@@ -1,23 +1,14 @@
-import type { LayoutField, PlannerData, TaskLayout } from './types.ts'
+import type { CustomField, LayoutField, PlannerData, TaskLayout } from './types.ts'
 import { checkName } from './lists.ts'
+import { ALL_FIELDS, LAYOUT_FIELDS } from './builtInFields.ts'
+import { customKey, liveFields } from './customFields.ts'
 
-/** Every field a layout can show or hide, in the order Task details shows them. `extras` fields show only with the planning extras on. */
-export const LAYOUT_FIELDS: { field: LayoutField; label: string; extras: boolean }[] = [
-  { field: 'list', label: 'List', extras: false },
-  { field: 'due', label: 'Due date', extras: false },
-  { field: 'remind', label: 'Reminder', extras: false },
-  { field: 'repeat', label: 'Repeat', extras: false },
-  { field: 'notes', label: 'Notes', extras: false },
-  { field: 'doneWhen', label: 'Done when', extras: false },
-  { field: 'priority', label: 'Priority', extras: true },
-  { field: 'focus', label: 'Focus plan', extras: true },
-  { field: 'size', label: 'Size', extras: true },
-  { field: 'tokens', label: 'Tokens', extras: true },
-  { field: 'steps', label: 'Steps', extras: false },
-]
+export { ALL_FIELDS, LAYOUT_FIELDS }
 
-/** Every field, in that order: what a list with no layout shows. */
-export const ALL_FIELDS: LayoutField[] = LAYOUT_FIELDS.map((f) => f.field)
+/** Every field a layout can show or hide: the built-in ones, then the custom ones. */
+export function layoutFields(fields: CustomField[]): typeof LAYOUT_FIELDS {
+  return [...LAYOUT_FIELDS, ...fields.map((f) => ({ field: customKey(f.id), label: f.name, extras: false }))]
+}
 
 export function layouts(data: PlannerData): TaskLayout[] {
   return data.settings.layouts ?? []
@@ -29,7 +20,7 @@ export function addLayout(data: PlannerData, name: string, id: string): PlannerD
     ...data, 
     settings: { 
       ...data.settings, 
-      layouts: [...layouts(data), { id, name: checked, fields: [...ALL_FIELDS] }] 
+      layouts: [...layouts(data), { id, name: checked, fields: shownFields(null, liveFields(data)) }] 
     } 
   }
 }
@@ -48,7 +39,9 @@ export function editLayout(data: PlannerData, layoutId: string, changes: { name?
   
   if (changes.fields !== undefined) {
     const uniqueFields = Array.from(new Set(changes.fields))
-    newLayout.fields = ALL_FIELDS.filter((f) => uniqueFields.includes(f))
+    // Fields the layout already had that cannot show now, such as a deleted one, go last, so they are kept.
+    const order = shownFields(null, liveFields(data))
+    newLayout.fields = [...order.filter((f) => uniqueFields.includes(f)), ...uniqueFields.filter((f) => !order.includes(f) && oldLayout.fields.includes(f))]
   }
   
   const newLayouts = [...layouts(data)]
@@ -116,6 +109,7 @@ export function listLayout(data: PlannerData, listId: string): TaskLayout | null
   return layout
 }
 
-export function shownFields(layout: TaskLayout | null): LayoutField[] {
-  return layout?.fields ?? ALL_FIELDS
+/** The fields a layout shows; with none, every built-in field and then every custom one. */
+export function shownFields(layout: TaskLayout | null, fields: CustomField[] = []): LayoutField[] {
+  return layout?.fields ?? layoutFields(fields).map((f) => f.field)
 }
