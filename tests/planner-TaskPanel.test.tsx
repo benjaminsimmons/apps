@@ -47,6 +47,7 @@ describe('TaskPanel', () => {
     const onData = vi.fn<(d: PlannerData) => void>()
     const { unmount } = render(<Page onData={onData} />)
     expect(screen.queryByRole('button', { name: /^Move/ })).toBeNull()
+    expect(screen.getByLabelText('Find bag').closest('li')?.getAttribute('draggable')).toBe('true')
     expect(screen.queryByRole('button', { name: 'Suggest steps with Gemini' })).toBeNull()
     await userEvent.type(screen.getByLabelText('Add a step'), 'Pay{Enter}')
     expect(onData.mock.lastCall?.[0].tasks[0].steps.map((s) => s.title)).toEqual(['Find bag', 'Walk', 'Pay'])

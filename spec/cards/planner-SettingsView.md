@@ -53,8 +53,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-          <p>Tasks and steps can always be dragged into order. These buttons move them one place at a time, without dragging.</p>
-=======
           <p>Tasks can always be dragged into order. With these buttons on, steps can be dragged too, and the buttons move a task or step one place at a time.</p>
+=======
+          <p>Tasks and steps can be dragged into order. These buttons move them one place at a time, without dragging.</p>
 >>>>>>> REPLACE
 ```
