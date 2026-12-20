@@ -26,6 +26,18 @@ describe('SummaryView', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Summary' }).id).toBe('view-title')
     expect(screen.getByText('Today is 2027-03-02.')).toBeTruthy()
   })
+  it('custom-fields: each with its type, its options and how many open tasks use it', () => {
+    const d = data()
+    const at = '2027-03-01T00:00:00.000Z'
+    const { unmount } = render(<SummaryView data={d} today="2027-03-02" />)
+    expect(screen.queryByRole('heading', { name: 'Custom fields' })).toBeNull()
+    unmount()
+    d.fields = [{ id: 's', name: 'Shop', type: 'choice', options: ['Acme', 'Coles'], updatedAt: at }, { id: 'c', name: 'Cost', type: 'number', updatedAt: at }]
+    d.tasks[0].custom = { s: 'Acme' }
+    d.tasks[1].custom = { s: 'Acme' }
+    render(<SummaryView data={d} today="2027-03-02" />)
+    expect(items('Custom fields')).toEqual(['Shop (Drop-down: Acme, Coles): filled in for 1 task to do', 'Cost (Number): filled in for 0 tasks to do'])
+  })
   it('my-day', () => {
     const { unmount } = render(<SummaryView data={data()} today="2027-03-02" />)
     expect(items('My Day')).toEqual(['Run', 'Milk'])

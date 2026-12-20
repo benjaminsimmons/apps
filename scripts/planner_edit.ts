@@ -19,9 +19,9 @@
  *
  * A call names an action from src/planner/actions.ts and its arguments, for example
  *   { "call": "save", "args": [{ "task": "Fix the queue" }, { "priority": "high" }] }
- * Any argument (or field inside one) written as { "list" | "task" | "area" | "plan": "<name>" }
+ * Any argument (or field inside one) written as { "list" | "task" | "area" | "plan" | "field": "<name>" }
  * is replaced by that record's id, looked up when the call runs, so a list added by one call
- * can be used by the next. Every call must succeed or no draft is written.
+ * can be used by the next. A task's `custom` values are named by field: { "custom": { "Supplier": "Acme" } }. Every call must succeed or no draft is written.
  */
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve as resolvePath } from 'node:path'
@@ -32,6 +32,7 @@ import type { PlannerData } from '../src/planner/types.ts'
 import { plannerActions } from '../src/planner/actions.ts'
 import { exportJson, mergeData, parseJson } from '../src/planner/transfer.ts'
 import { liveLists, listTasks } from '../src/planner/views.ts'
+import { liveFields } from '../src/planner/customFields.ts'
 import { CLAUDE_FILE } from '../src/planner/persist.ts'
 
 export interface Call {
@@ -39,7 +40,7 @@ export interface Call {
   args: unknown[]
 }
 
-const REF_KINDS = ['list', 'task', 'area', 'plan'] as const
+const REF_KINDS = ['list', 'task', 'area', 'plan', 'field'] as const
 type RefKind = typeof REF_KINDS[number]
 
 function findId(data: PlannerData, kind: RefKind, name: string): string {
@@ -47,6 +48,7 @@ function findId(data: PlannerData, kind: RefKind, name: string): string {
     switch (kind) {
       case 'list': return liveLists(data).filter(l => l.name === name)
       case 'area': return data.areas.filter(a => !a.deleted && a.name === name)
+      case 'field': return liveFields(data).filter(f => f.name === name)
       case 'plan': return data.plans.filter(p => !p.deleted && p.name === name)
       case 'task': {
         const live = data.tasks.filter(t => !t.deleted && t.title === name)
@@ -60,6 +62,13 @@ function findId(data: PlannerData, kind: RefKind, name: string): string {
   return named[0].id
 }
 
+/** A task's custom values, given by field name (or id), by field id. */
+function byFieldId(data: PlannerData, values: unknown): unknown {
+  if (values === null || typeof values !== 'object') return values
+  const ids = new Set(liveFields(data).map(f => f.id))
+  return Object.fromEntries(Object.entries(values).map(([k, v]) => [ids.has(k) ? k : findId(data, 'field', k), v]))
+}
+
 function resolve(data: PlannerData, value: unknown): unknown {
   if (Array.isArray(value)) return value.map(v => resolve(data, v))
   if (value === null || typeof value !== 'object') return value
@@ -67,7 +76,7 @@ function resolve(data: PlannerData, value: unknown): unknown {
   if (entries.length === 1 && (REF_KINDS as readonly string[]).includes(entries[0][0]) && typeof entries[0][1] === 'string') {
     return findId(data, entries[0][0] as RefKind, entries[0][1])
   }
-  return Object.fromEntries(entries.map(([k, v]) => [k, resolve(data, v)]))
+  return Object.fromEntries(entries.map(([k, v]) => [k, k === 'custom' ? byFieldId(data, v) : resolve(data, v)]))
 }
 
 /** Runs the calls in order through Planner's actions; throws on the first that fails. */
@@ -118,17 +127,23 @@ export function writeClaudeCopy(path: string, text: string): void {
   writeFileSync(path, text)   // truncates and rewrites the same file; never deletes or renames it
 }
 
-/** What Claude reads: areas, lists with their open tasks in the app's order, and plans. */
+/** What Claude reads: custom fields, areas, lists with their open tasks in the app's order, and plans. */
 export function summary(data: PlannerData) {
   const areaName = new Map(data.areas.map(a => [a.id, a.name]))
+  const fields = liveFields(data)
+  const custom = (values: Record<string, unknown> | undefined) => {
+    const named = fields.filter(f => values?.[f.id] !== undefined).map(f => [f.name, values?.[f.id]])
+    return named.length === 0 ? undefined : Object.fromEntries(named) as Record<string, unknown>
+  }
   return {
+    fields: fields.map(f => ({ id: f.id, name: f.name, type: f.type, options: f.options })),
     areas: data.areas.filter(a => !a.deleted).map(a => ({ id: a.id, name: a.name })),
     lists: liveLists(data).map(l => ({
       id: l.id,
       name: l.name,
       area: l.areaId === null ? null : areaName.get(l.areaId) ?? null,
       tasks: listTasks(data, l.id).filter(t => !t.done).map(t => ({
-        id: t.id, title: t.title, priority: t.priority, myDay: t.myDay, focusId: t.focusId, notes: t.notes,
+        id: t.id, title: t.title, priority: t.priority, myDay: t.myDay, focusId: t.focusId, notes: t.notes, custom: custom(t.custom),
       })),
     })),
     plans: data.plans.filter(p => !p.deleted).map(p => ({ id: p.id, name: p.name, goal: p.goal, start: p.start, end: p.end, finished: p.finished })),

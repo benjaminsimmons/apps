@@ -7,6 +7,7 @@ import { exportJson as exportTrip } from '../src/trip/transfer.ts'
 import { exportJson as exportPlanner } from '../src/planner/transfer.ts'
 import { emptyData } from '../src/planner/lists.ts'
 import { addTask } from '../src/planner/tasks.ts'
+import { addField } from '../src/planner/customFields.ts'
 import { sampleData, NOW, STAMP } from './exercise-fixtures.ts'
 import type { MenuData } from '../src/menu/types.ts'
 import type { TripData } from '../src/trip/types.ts'
@@ -91,6 +92,16 @@ describe('the published import and export schemas', () => {
     const data = { ...base, lists: [{ ...base.lists[0], source: 'claude' }], tasks: [task], areas: [area], plans: [plan] }
     expect(checkSchema(schema('planner'), data)).toEqual([])
     expect(checkSchema(schema('planner'), { ...data, extra: true })).toEqual(['(top): unknown field extra'])
+  })
+  it('planner-custom-fields-fit: custom fields, their values and layouts that show them fit the Planner schema', () => {
+    let data = addField(emptyData(NOW), 'Shop', 'choice', ['Acme'], 'f1', NOW)
+    data = addTask(data, data.lists[0].id, 'Paint', 't1', NOW, { custom: { f1: 'Acme' } })
+    data.settings.layouts = [{ id: 'l', name: 'Buying', fields: ['due', 'custom:f1'] }]
+    const json = JSON.parse(exportPlanner(data))
+    expect(checkSchema(schema('planner'), json)).toEqual([])
+    json.fields[0].type = 'colour'
+    json.settings.layouts[0].fields = ['nonsense']
+    expect(checkSchema(schema('planner'), json).length).toBe(2)
   })
   it('planner-optional-fields-fit: list rank, task size and tokens, and a Focus plan list fit the Planner schema', () => {
     const base = emptyData(NOW)

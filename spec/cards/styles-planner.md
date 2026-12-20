@@ -115,6 +115,7 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
   }
   .areas label.archived {
   ```
+- **field-edit**: `.field-edit` is `flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2`; its `input` is `min-w-0 flex-1` and its `textarea` `basis-full`.
 
 ## Shape
 These rules written out in full, then every other rule above in the same form, in the order of the Rules:
@@ -207,3 +208,25 @@ Copy each rule's utilities exactly, in one `@apply` line per selector (a selecto
 
 ## Out of scope
 The app shell, the menu and the other apps' rules (they are in `src/styles.css` and its other parts).
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+  }
+  .area-rename {
+=======
+  }
+  .field-edit {
+    @apply flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2;
+  }
+  .field-edit input {
+    @apply min-w-0 flex-1;
+  }
+  .field-edit textarea {
+    @apply basis-full;
+  }
+  .area-rename {
+>>>>>>> REPLACE
+```

@@ -2,7 +2,7 @@
 name: planner-edit
 description: >-
   Change a person's Planner (the to-do app) for them while they keep using it: add, edit, finish,
-  move or order tasks, lists, areas and Focus plans. Works through Claude's own copy of their file,
+  move or order tasks, lists, areas, custom fields and Focus plans. Works through Claude's own copy of their file,
   planner-claude.json, with Planner's own code, so Planner merges the change in and nothing of theirs
   is written over. Use when the person asks Claude to work in their Planner. Triggers: "add to my
   planner", "update my planner", "tick it off in Planner", "plan this in Planner", "move the task".
@@ -49,7 +49,7 @@ through Google Drive for desktop, which uploads it within about a minute.
 
 A call is `{"call": "<action>", "args": [...]}`; they run in order, and if one fails nothing is
 written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact title>"}`,
-`{"area": "Work"}`, `{"plan": "<name>"}`. A task's title must be unique among its open tasks.
+`{"area": "Work"}`, `{"plan": "<name>"}`, `{"field": "<name>"}`. A task's title must be unique among its open tasks.
 
 | Do | Call |
 |---|---|
@@ -57,6 +57,8 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 | Add a task | `addTask`, `["list", {"list": "<list>"}, "<title>"]` |
 | Notes, priority (high, medium, low), size (H, M, L), due date | `save`, `[{"task": "<title>"}, {"notes": "...", "priority": "high", "estimate": "M", "due": "2027-01-31"}]` |
 | Move to another list | `save`, `[{"task": "<title>"}, {"listId": {"list": "<list>"}}]` |
+| Fill in the person's custom fields, by field name (`null` takes a value off) | `save`, `[{"task": "<title>"}, {"custom": {"Supplier": "Acme", "Cost": 12.5, "Approved": true}}]` |
+| Add a custom field (`text`, `number`, `date`, `choice` or `check`; options for `choice` only). It stays hidden on lists that use a task layout until the person ticks it under "Task layouts" in Settings: tell them so | `addField`, `["<name>", "choice", ["<option>", "<option>"]]` |
 | Finish, or unfinish | `toggle`, `[{"task": "<title>"}]` |
 | Star | `important`, `[{"task": "<title>"}]` |
 | Steps | `addSteps`, `[{"task": "<title>"}, ["first step", "second step"]]` |
@@ -64,11 +66,11 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 | Sort a list, or go back to the person's own order | `listSort`, `[{"list": "<list>"}, "due"]` (`due`, `importance`, `title` or `added`; `null` for their own order). While a list is sorted, `order` changes nothing they can see |
 | A Focus plan, and a task in it | `addPlan`, `["<name>", "<goal>", "<start>", "<end>"]`; then `save`, `[{"task": "<title>"}, {"focusId": {"plan": "<name>"}}]` |
 
-`node planner-edit.mjs show <their file> <Claude's copy>` lists the areas, lists, open tasks and plans.
+`node planner-edit.mjs show <their file> <Claude's copy>` lists the custom fields, areas, lists, open tasks and plans.
 
 ## Rules
 
 - Never write the person's file, and never delete or replace Claude's copy.
-- Change only what the person asked for. Never delete a list or an area, or restore a backup,
+- Change only what the person asked for. Never delete a list, an area or a custom field, or restore a backup,
   unless they ask for exactly that.
 - Finished tasks are ticked, not deleted.

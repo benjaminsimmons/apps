@@ -2,7 +2,7 @@
 
 **File:** `src/planner/transfer.ts`
 **Tests:** `tests/planner-transfer.test.ts`
-**Depends on:** `src/planner/types.ts`, `src/planner/dates.ts`, `src/planner/lists.ts`, `src/planner/layouts.ts`, `src/planner/viewSettings.ts`, `src/shared/records.ts`, `src/shared/csv.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/dates.ts`, `src/planner/lists.ts`, `src/planner/layouts.ts`, `src/planner/viewSettings.ts`, `src/shared/records.ts`, `src/shared/csv.ts`, `src/planner/customFields.ts`, `src/planner/unknownParts.ts`
 
 ## Purpose
 Backups and spreadsheets: the whole Planner as a JSON file (to restore, or to merge with a copy from another device),
@@ -35,6 +35,10 @@ export function exportCsv(data: PlannerData): string
 - **custom-repeat** ("Add a custom repeat schedule eg  every x days. Or every mon wed fri"): a task whose `repeat` is `'custom'` keeps it, and its `repeatRule`, only when `isRepeatRule(r.repeatRule)` (from `./dates.ts`) is true; otherwise its `repeat` is `'none'`. A task with any other repeat has no `repeatRule` key. In the CSV the Repeat column of a custom repeat is `repeatText(task.repeatRule)` (from `./dates.ts`), such as `Every 2 weeks on Mon, Wed`.
 - **csv-header**: `CSV_HEADER` is `['Title', 'List', 'Done', 'Due', 'Important', 'My Day', 'Repeat', 'Notes', 'Steps', 'Priority', 'Focus plan', 'Created', 'Completed']`.
 - **csv-rows**: `exportCsv` is `toCsv(CSV_HEADER, rows)` with one row per live task (not `deleted: true`) whose list is live, in order: the title; the list's name; `'yes'` or `'no'`; the due date or `''`; `'yes'` or `'no'`; the My Day date or `''`; the repeat, or `''` for `'none'`; the notes; the steps, each written `[x] ` (done) or `[ ] ` (not done) before its title, joined with `'; '`; the priority; the Focus plan's name or `''`; `createdAt`; `completedAt` or `''`.
+- **fields**: `fields` is read when it is a list, keeping fields of types this version does not know, merged with `mergeRecords`, stamped by `restoreData`, and left out when the file has none. A task's `custom` is kept when it is an object.
+- **unknown-kept**: top-level parts, settings, layout fields and step fields this version does not know are kept when read, merged and restored, through `unknownParts.ts`.
+- **own-parts**: `ownParts(data)` is the settings and the unknown parts that are not records.
+- **csv-fields**: `exportCsv` adds one column per live custom field, in order, after `CSV_HEADER`.
 
 ## Shape
 The settings are read exactly like this, copied line for line: keep the `isField` helper and filter the fields with `.filter(isField)`; never write `ALL_FIELDS.includes(f)` with a plain string, which does not type-check (with `import type { LayoutField, Settings } from './types.ts'` and `import { ALL_FIELDS } from './layouts.ts'`):
@@ -133,8 +137,128 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-    if (times.length > 0) settings.changed = Object.fromEntries(times)
+import type { PlannerData, PlannerList, Task, Area, FocusPlan, Settings, LayoutField } from './types.ts'
 =======
-    if (times.length > 0) settings.changed = Object.fromEntries(times.map(([k, v]) => [k, new Date(v).toISOString()]))
+import type { CustomField, FieldType, PlannerData, PlannerList, Task, Area, FocusPlan, Settings, LayoutField } from './types.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+import { ALL_FIELDS } from './layouts.ts'
+=======
+import { liveFields, valueText } from './customFields.ts'
+import { mergeUnknown, plainParts, touchUnknown, unknownParts, type Parts } from './unknownParts.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+
+function cleanStep(s: unknown): { id: string; title: string; done: boolean }[] {
+  return isRaw(s) && typeof s.id === 'string' && typeof s.title === 'string' ? [{ id: s.id, title: s.title, done: s.done === true }] : []
+=======
+
+/** A custom field, of any type: one from a later version is kept and not shown. */
+function cleanField(r: Raw): CustomField {
+  const field: CustomField = { ...base(r), name: r.name as string, type: r.type as FieldType }
+  if (Array.isArray(r.options)) field.options = r.options.filter((o): o is string => typeof o === 'string')
+  else delete field.options
+  if (typeof r.rank !== 'number' || !Number.isFinite(r.rank)) delete field.rank
+  return field
+}
+
+function cleanStep(s: unknown): { id: string; title: string; done: boolean }[] {
+  return isRaw(s) && typeof s.id === 'string' && typeof s.title === 'string' ? [{ ...s, id: s.id, title: s.title, done: s.done === true }] : []
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  else delete task.doneWhen
+  return task
+=======
+  else delete task.doneWhen
+  if (!isRaw(r.custom)) delete task.custom
+  return task
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+const isField = (f: unknown): f is LayoutField => typeof f === 'string' && (ALL_FIELDS as string[]).includes(f)
+=======
+// A field this version does not know is kept in the layout and not shown.
+const isField = (f: unknown): f is LayoutField => typeof f === 'string'
+const SETTINGS = ['extras', 'moveButtons', 'layouts', 'changed']
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const settings: Settings = { extras: s.extras === true }
+=======
+  const settings: Settings = { extras: s.extras === true, ...unknownParts(s, SETTINGS) }
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      .map((l) => ({ id: l.id as string, name: l.name as string, fields: Array.isArray(l.fields) ? l.fields.filter(isField) : [] }))
+=======
+      .map((l) => ({ ...l, id: l.id as string, name: l.name as string, fields: Array.isArray(l.fields) ? l.fields.filter(isField) : [] }))
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+
+export function parseJson(text: string): PlannerData {
+=======
+
+const PARTS = ['version', 'lists', 'tasks', 'areas', 'plans', 'fields', 'settings']
+/** The parts of the data this version does not know. */
+const others = (data: PlannerData): Parts => unknownParts(data, PARTS)
+
+export function parseJson(text: string): PlannerData {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const { lists, tasks, areas, plans, settings } = raw   // consts, so the checks below narrow them
+=======
+  const { lists, tasks, areas, plans, fields, settings } = raw   // consts, so the checks below narrow them
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    plans: plans.filter((r) => has(r, ['name', 'start', 'end'])).map(cleanPlan),
+    settings: cleanSettings(settings),   // extras, plus layouts when the file has them
+  }
+=======
+    plans: plans.filter((r) => has(r, ['name', 'start', 'end'])).map(cleanPlan),
+    ...(Array.isArray(fields) && { fields: fields.filter((r) => has(r, ['name', 'type'])).map(cleanField) }),
+    settings: cleanSettings(settings),   // extras, plus layouts when the file has them
+    ...unknownParts(raw, PARTS),
+  }
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    settings: mergeSettings(mine.settings, theirs.settings)
+  }
+}
+
+=======
+    ...((mine.fields ?? theirs.fields) && { fields: mergeRecords(mine.fields ?? [], theirs.fields ?? []) }),
+    settings: mergeSettings(mine.settings, theirs.settings),
+    ...mergeUnknown(others(mine), others(theirs)),
+  }
+}
+
+/** The parts with no change times as `data` has them, so merging in Claude's copy never replaces the person's own. */
+export function ownParts(data: PlannerData): Pick<PlannerData, 'settings'> {
+  return { ...plainParts(others(data)), settings: data.settings }
+}
+
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    plans: backup.plans.map(p => touch({ ...p }, now))
+=======
+    plans: backup.plans.map(p => touch({ ...p }, now)),
+    ...(backup.fields && { fields: backup.fields.map(f => touch(f, now)) }),
+    ...touchUnknown(others(backup), now),
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const liveTasks = live(data.tasks)
+  const taskRows = liveTasks.map(task => {
+=======
+  const liveTasks = live(data.tasks)
+  const fields = liveFields(data)
+  const taskRows = liveTasks.map(task => {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      task.completedAt || ''
+=======
+      task.completedAt || '',
+      ...fields.map(f => valueText(f, task.custom?.[f.id])),
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  return toCsv(CSV_HEADER, taskRows)
+=======
+  return toCsv([...CSV_HEADER, ...fields.map(f => f.name)], taskRows)
 >>>>>>> REPLACE
 ```

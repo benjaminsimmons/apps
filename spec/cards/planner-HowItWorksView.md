@@ -44,6 +44,7 @@ export function HowItWorksView(): JSX.Element
     - Anything Claude adds to a task that Planner does not use is kept.
 - **no-setup-words**: the page never says `set up your preferences`, and never says Planner saves to Google Drive unless you choose it.
 - **plain-words**: the page never uses these words: `JSON`, `API`, `OAuth`, `localStorage`, `PWA`.
+- **custom-fields**: custom fields are kept in step like settings, and are never sent to Google; the test of the code holds the text.
 
 ## Out of scope
 Links, diagrams.
@@ -53,8 +54,13 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "Your phone and your computers can share Google Drive, and two computers can also share a synced folder. When both changed the same task, the most recent change is kept. Your settings and task layouts are kept the same way, as one set. If you delete a list on one and change a task in it on the other, the list comes back with that task.",
-=======
       "Your phone and your computers can share Google Drive, and two computers can also share a synced folder. When both changed the same task, the most recent change is kept. Each setting and each task layout is kept the same way. If you delete a list on one and change a task in it on the other, the list comes back with that task.",
+=======
+      "Your phone and your computers can share Google Drive, and two computers can also share a synced folder. When both changed the same task, the most recent change is kept. Each setting, task layout and custom field is kept the same way. If you delete a list on one and change a task in it on the other, the list comes back with that task.",
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      "It is optional and uses your own Gemini key from Google. Only when you press \"Suggest steps with Gemini\" does Planner send Google that task: its name, list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. If you tick \"Use the whole list\", the names and steps of the other tasks still to do in that list are sent too.",
+=======
+      "It is optional and uses your own Gemini key from Google. Only when you press \"Suggest steps with Gemini\" does Planner send Google that task: its name, list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. If you tick \"Use the whole list\", the names and steps of the other tasks still to do in that list are sent too. What is in your custom fields is never sent.",
 >>>>>>> REPLACE
 ```

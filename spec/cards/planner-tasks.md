@@ -2,7 +2,7 @@
 
 **File:** `src/planner/tasks.ts`
 **Tests:** `tests/planner-tasks.test.ts`
-**Depends on:** `src/planner/views.ts`, `src/planner/types.ts`, `src/planner/lists.ts`, `src/planner/dates.ts`, `src/planner/estimates.ts`
+**Depends on:** `src/planner/views.ts`, `src/planner/types.ts`, `src/planner/lists.ts`, `src/planner/dates.ts`, `src/planner/estimates.ts`, `src/planner/customFields.ts`
 
 ## Purpose
 Every change a user can make to a task, as pure functions that return new data. Deleting marks the task
@@ -64,6 +64,7 @@ export function moveTask(data: PlannerData, taskId: string, direction: 'up' | 'd
   The order is `splitDone(listTasks(data, task.listId)).open`. A missing, deleted or done task, or a move past either end, returns the same data object.
   Otherwise the task swaps places with its neighbour, and then every open task of that list gets `rank` equal to its new place (1 first);
   only a task whose `rank` changes gets `updatedAt: now.toISOString()`. No other task changes, and `data.tasks` keeps its order.
+- **custom**: `TaskChanges.custom` is checked with `checkCustom` against what the task holds, and merged with `mergeCustom`, so only the fields named change. A task with no values left has no `custom`.
 
 ## Shape
 Keep the file under about 120 lines: one checking function shared by adding and editing, and each export short.
@@ -172,3 +173,71 @@ function withChanges(task: Task, checked: TaskChanges, updatedAt: string): Task 
 
 ## Out of scope
 Steps (another file), lists, sorting.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+import { listTasks, splitDone } from './views.ts'
+
+=======
+import { listTasks, splitDone } from './views.ts'
+import { checkCustom, mergeCustom, type CustomChanges } from './customFields.ts'
+
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  tokensActual?: number | string | null
+}
+=======
+  tokensActual?: number | string | null
+  /** Custom field values by field id, as typed or as values. Only the fields named change. */
+  custom?: CustomChanges
+}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+function checkChanges(data: PlannerData, changes: TaskChanges): TaskChanges {
+=======
+function checkChanges(data: PlannerData, changes: TaskChanges, task?: Task): TaskChanges {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  }
+  return out
+=======
+  }
+  if (changes.custom !== undefined) out.custom = checkCustom(data, task?.custom, changes.custom)
+  return out
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+type Loose = Omit<Task, 'estimate' | 'tokenEstimate' | 'tokensActual'> &
+  { estimate?: Size | null; tokenEstimate?: number | string | null; tokensActual?: number | string | null }
+=======
+type Loose = Omit<Task, 'custom' | 'estimate' | 'tokenEstimate' | 'tokensActual'> &
+  { custom?: CustomChanges; estimate?: Size | null; tokenEstimate?: number | string | null; tokensActual?: number | string | null }
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const next: Loose = { ...task, ...checked, updatedAt }
+  if (next.doneWhen === '') delete next.doneWhen
+=======
+  const next: Loose = { ...task, ...checked, updatedAt }
+  next.custom = checked.custom ? mergeCustom(task.custom, checked.custom) : task.custom
+  if (next.custom === undefined) delete next.custom
+  if (next.doneWhen === '') delete next.doneWhen
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    const checked = checkChanges(data, extra)
+    Object.assign(task, checked)
+  }
+=======
+    const { custom, ...checked } = checkChanges(data, extra)
+    Object.assign(task, checked)
+    const values = custom && mergeCustom(undefined, custom)
+    if (values) task.custom = values
+  }
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const checked = checkChanges(data, changes)
+=======
+  const checked = checkChanges(data, changes, task)
+>>>>>>> REPLACE
+```
