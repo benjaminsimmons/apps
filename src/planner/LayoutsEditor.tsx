@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import type { JSX } from 'react'
-import type { LayoutField, TaskLayout } from './types.ts'
-import { LAYOUT_FIELDS } from './layouts.ts'
+import type { CustomField, LayoutField, TaskLayout } from './types.ts'
+import { layoutFields } from './layouts.ts'
 
 export interface LayoutsEditorProps {
   layouts: TaskLayout[]
+  /** The custom fields, offered after the built-in ones. */
+  fields?: CustomField[]
   /** With the extras off, the extras fields (Priority, Focus plan, Size, Tokens) are not offered. */
   extras: boolean
   onAdd: (name: string) => boolean
@@ -36,7 +38,7 @@ export function LayoutsEditor(props: LayoutsEditorProps): JSX.Element {
         props.layouts.map((layout) => (
           <fieldset className="layout" key={layout.id}>
             <legend>{layout.name}</legend>
-            {LAYOUT_FIELDS
+            {layoutFields(props.fields ?? [])
               .filter((f) => props.extras || !f.extras)
               .map((field) => (
                 <div key={field.field}>
