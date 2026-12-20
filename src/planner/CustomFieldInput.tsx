@@ -1,0 +1,110 @@
+import { useMemo } from 'react'
+import type { JSX } from 'react'
+import type { CustomField, CustomValue } from './types.ts'
+import { valueText, optionsFor } from './customFields.ts'
+import { ClearDate } from './ClearDate.tsx'
+
+export interface CustomFieldInputProps {
+  field: CustomField
+  /** What the task has saved for the field; undefined when nothing. */
+  saved: CustomValue | undefined
+  /** What was typed since the panel opened; undefined when the field has not been changed. */
+  typed: string | undefined
+  /** The box's new text; `yes` for a ticked box and `''` for an empty one. */
+  onChange: (text: string) => void
+}
+
+export function CustomFieldInput(props: CustomFieldInputProps): JSX.Element {
+  const { field, saved, typed, onChange } = props
+  
+  const value = useMemo(() => {
+    return typed ?? valueText(field, saved)
+  }, [field, saved, typed])
+
+  const id = `detail-custom-${field.id}`
+
+  switch (field.type) {
+    case 'text':
+      return (
+        <>
+          <label htmlFor={id}>{field.name}</label>
+          <input
+            id={id}
+            type="text"
+            autoComplete="off"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+          />
+        </>
+      )
+    
+    case 'number':
+      return (
+        <>
+          <label htmlFor={id}>{field.name}</label>
+          <input
+            id={id}
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+          />
+        </>
+      )
+    
+    case 'date':
+      return (
+        <>
+          <label htmlFor={id}>{field.name}</label>
+          <span className="date-box">
+            <input
+              id={id}
+              type="date"
+              value={value}
+              onChange={(e) => onChange(e.target.value)}
+            />
+            <ClearDate box={id} what={field.name} />
+          </span>
+        </>
+      )
+    
+    case 'choice':
+      return (
+        <>
+          <label htmlFor={id}>{field.name}</label>
+          <select
+            id={id}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+          >
+            <option value="">Not set</option>
+            {optionsFor(field, saved).map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </>
+      )
+    
+    case 'check':
+      return (
+        <div className="check">
+          <input
+            type="checkbox"
+            id={id}
+            checked={value === 'yes'}
+            onChange={(e) => onChange(e.target.checked ? 'yes' : '')}
+          />
+          <label htmlFor={id}>{field.name}</label>
+        </div>
+      )
+    
+    default: {
+      // This should never happen due to the type system
+      const _exhaustiveCheck: never = field.type;
+      throw new Error(`Unsupported field type: ${_exhaustiveCheck}`)
+    }
+  }
+}
