@@ -68,7 +68,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
             />
             <label htmlFor="move-buttons">Show move up and down buttons</label>
           </div>
-          <p>Tasks can always be dragged into order. With these buttons on, steps can be dragged too, and the buttons move a task or step one place at a time.</p>
+          <p>Tasks and steps can be dragged into order. These buttons move them one place at a time, without dragging.</p>
         </>
       )}
       
