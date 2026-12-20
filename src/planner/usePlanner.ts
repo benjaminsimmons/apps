@@ -1,11 +1,14 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import type { TextStore } from '../shared/storage.ts'
 import type { SaveState } from '../shared/TopBar.tsx'
+import { systemClock, useSavedData, type Saving } from '../shared/useSavedData.ts'
 import type { DateString, PlannerData } from './types.ts'
 import { emptyData, PlannerError } from './lists.ts'
 import { todayString } from './dates.ts'
 import { loadData, saveData } from './persist.ts'
 import { exportJson, mergeData } from './transfer.ts'
+
+export { systemClock }
 
 export type Change = (data: PlannerData, now: Date) => PlannerData
 
@@ -25,62 +28,22 @@ export interface PlannerApi {
 export const REFRESH_MS = 60_000
 export const LOAD_FAILED = 'Your saved tasks could not be read. Restore a backup from Import and export.'
 
-export function systemClock(): Date {
-  return new Date()
+const SAVING: Saving<PlannerData> = {
+  empty: emptyData, load: loadData, save: saveData, merge: mergeData, errorType: PlannerError, loadFailed: LOAD_FAILED,
 }
 
+/** Planner's data, loaded from `store`, saved after every change, and read again once a minute for changes made elsewhere. */
 export function usePlanner(store: TextStore, clock: () => Date = systemClock): PlannerApi {
-  const [data, setData] = useState<PlannerData>(() => emptyData(clock()))
-  const [loaded, setLoaded] = useState(false)
-  const [message, setMessage] = useState('')
-  const [saveState, setSaveState] = useState<SaveState>('saved')
-  const latest = useRef<PlannerData>(data)   // the current data, read only inside callbacks
-  const hasLoaded = useRef(false)             // read and written only inside callbacks
-
-  const queue = useRef<Promise<void>>(Promise.resolve())   // the save in progress, if any
-  const saving = useRef(0)                                  // saves asked for and not yet finished
-
-  const save = useCallback((replaceUnreadable = false) => {
-    setSaveState('saving')
-    saving.current += 1
-    queue.current = queue.current
-      .then(() => saveData(store, latest.current, replaceUnreadable))
-      .then(() => setSaveState('saved'), () => setSaveState('failed'))
-      .finally(() => { saving.current -= 1 })
-  }, [store])
-
-  useEffect(() => {
-    let cancelled = false
-    loadData(store, clock()).then(
-      (stored) => {
-        if (cancelled) return
-        const first = !hasLoaded.current
-        hasLoaded.current = true
-        const next = first ? stored : mergeData(latest.current, stored)
-        latest.current = next
-        setData(next)
-        setLoaded(true)
-        if (!first) save()
-      },
-      () => {
-        if (cancelled) return
-        hasLoaded.current = true
-        setLoaded(true)
-        setMessage(LOAD_FAILED)
-      },
-    )
-    return () => { cancelled = true }
-  }, [store, clock, save])
+  const { data, loaded, message, saveState, run, clearMessage, current, take, hasLoaded, isSaving, whenSaved } = useSavedData(store, SAVING, clock)
 
   useEffect(() => {
     const refresh = () => {
-      if (!hasLoaded.current || saving.current > 0 || document.visibilityState === 'hidden') return
+      if (!hasLoaded() || isSaving() || document.visibilityState === 'hidden') return
       loadData(store, clock()).then((stored) => {
-        if (saving.current > 0) return
-        const next = mergeData(latest.current, stored)
-        if (exportJson(next) === exportJson(latest.current)) return
-        latest.current = next
-        setData(next)
+        if (isSaving()) return
+        const next = mergeData(current(), stored)
+        if (exportJson(next) === exportJson(current())) return
+        take(next)
       }, () => undefined)
     }
     const onVisible = () => { if (document.visibilityState === 'visible') refresh() }
@@ -92,34 +55,17 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
       document.removeEventListener('visibilitychange', onVisible)
       window.clearInterval(timer)
     }
-  }, [store, clock])
-
-  const run = useCallback((change: Change, replaceUnreadable = false): boolean => {
-    let next: PlannerData
-    try {
-      next = change(latest.current, clock())
-    } catch (e) {
-      if (e instanceof PlannerError) { setMessage(e.message); return false }
-      throw e
-    }
-    latest.current = next
-    setData(next)
-    setMessage('')
-    save(replaceUnreadable)
-    return true
-  }, [clock, save])
+  }, [store, clock, current, take, hasLoaded, isSaving])
 
   const refresh = useCallback((): Promise<string> =>
-    queue.current
+    whenSaved()
       .then(() => loadData(store, clock()))
       .then((stored) => {
-        const next = mergeData(latest.current, stored)
-        if (exportJson(next) === exportJson(latest.current)) return 'Up to date'
-        latest.current = next
-        setData(next)
+        const next = mergeData(current(), stored)
+        if (exportJson(next) === exportJson(current())) return 'Up to date'
+        take(next)
         return 'Updated'
-      }, () => 'Could not read the file'), [store, clock])
+      }, () => 'Could not read the file'), [store, clock, current, take, whenSaved])
 
-  const clearMessage = useCallback(() => setMessage(''), [])
   return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage, refresh }
 }

@@ -409,3 +409,8 @@ planner-DetailNotesFields.md
 planner-DetailPlanFields.md
 planner-DetailNotesFull.md
 planner-DetailPanel.md
+shared-useSavedData.md
+trip-useTrips.md
+exercise-useExercise.md
+menu-useMenu.md
+planner-usePlanner.md
