@@ -3,6 +3,33 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1168,
+      "time": "2026-12-20T12:44:56+10:00",
+      "versions": {
+        "planner": "1.10.1",
+        "platform": "1.9.2"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "The Guide is corrected: how to put Important and steps in order, what Planned's \"Show\" and \"Group by\" do, where a task added in My Day goes, how to change a plan's dates, and what Change in bulk sends to Google."
+        },
+        {
+          "app": "planner",
+          "text": "Settings now says that steps can be dragged only while the move up and down buttons are on."
+        },
+        {
+          "app": "planner",
+          "text": "The page for AI assistants and Claude's skill explain how to sort a list."
+        },
+        {
+          "app": "platform",
+          "text": "The Privacy page now says what Planner's Change in bulk sends to Google."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1151,
       "time": "2026-12-20T10:46:41+10:00",
       "versions": {
