@@ -213,3 +213,47 @@ def test_the_section_is_replaced_not_added_again():
     once = card_code.with_section("# a\n\n## Rules\nr\n", card_code.section(None, "one\n"))
     twice = card_code.with_section(once, card_code.section(None, "two\n"))
     assert twice.count("## Exact code") == 1 and helpers.exact_code(twice) == "two\n" and "## Rules\nr\n" in twice
+
+
+# Found by the review of the runner
+
+def test_an_edit_that_only_shortens_code_is_applied():
+    edit = EDIT.format("const a = 1\nleak()", "const a = 1")
+    assert helpers.apply_exact("const a = 1\nleak()\nx\n", edit) == ("const a = 1\nx\n", [])
+    assert helpers.apply_exact("const a = 1\nx\n", edit) == ("const a = 1\nx\n", [])
+
+
+def test_exact_code_that_cannot_be_read_fails_and_never_goes_to_the_model(repo):
+    for bad in ("\n## Exact code \n\n```ts title\ngood\n```\n", "\n## Exact code\n\n```ts\ngood```\n"):
+        with pytest.raises(ValueError, match="cannot be read"):
+            qwen_build.build(card(repo, bad))
+        assert (repo / "src/a.ts").read_text() == "old\n"
+
+
+def test_a_tested_file_without_a_last_newline_still_makes_a_readable_section():
+    assert helpers.exact_code("# a\n" + card_code.section(None, "x")) == "x\n"
+
+
+def test_two_failed_versions_in_turn_do_not_count_as_one_repeated(repo, monkeypatch):
+    model(monkeypatch, *(f"```ts\n{v}\n```" for v in ("bad a", "bad b", "bad a", "bad b", "good")))
+    assert qwen_build.build(card(repo)) == 0
+
+
+def test_only_a_build_records_its_card_so_a_kept_card_stays_kept():
+    assert run_queue.built_card("passed", {"card": "1"}, "2") == "2"
+    for result in ("failed", "kept"):
+        prev = {"card": run_queue.built_card(result, {"card": "1"}, "2")}
+        assert run_queue.outcome(qwen_build.KEPT, prev, "2")[0] == "kept"
+
+
+def test_stopping_the_queue_stops_its_build(tmp_path):
+    pid = tmp_path / "pid"
+
+    def stopped():
+        if pid.exists() and pid.read_text():
+            raise SystemExit(143)
+        return "1"
+    with pytest.raises(SystemExit):
+        run_queue.watch([sys.executable, "-c", f"import os, time; open({str(pid)!r}, 'w').write(str(os.getpid())); time.sleep(30)"], "1", stopped, every=0.1)
+    with pytest.raises(ProcessLookupError):
+        os.kill(int(pid.read_text()), 0)

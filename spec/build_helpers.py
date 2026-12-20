@@ -59,6 +59,8 @@ EXACT = re.compile(r"^## Exact code\n.*?^(`{3,})\w*\n(.*)^\1[ \t]*$", re.M | re.
 def exact_code(card):
     """The code in the card's "Exact code" section, the last one in the card: edit blocks, or a whole file. None without one."""
     m = EXACT.search(card)
+    if not m and re.search(r"^## Exact code\b", card, re.M):
+        raise ValueError('The card\'s "Exact code" section cannot be read: the heading stands alone on its line, then one fenced block.')
     return m.group(2) if m else None
 
 
@@ -71,7 +73,8 @@ def apply_exact(code, exact):
         return exact.rstrip() + "\n", []
     if code is None:
         return None, ["EXACT CODE NOT APPLIED: the card holds edits, but the file does not exist."]
-    if all(code.count(new) == 1 if new.strip() else old not in code for old, new in blocks):
+    # Already applied: every new text is there once and, unless it only adds to the old one, the old text is gone.
+    if all((old in new or old not in code) and (not new.strip() or code.count(new) == 1) for old, new in blocks):
         return code, []
     return apply_edits(code, exact)
 

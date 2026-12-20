@@ -190,7 +190,7 @@ def build_with_model(card_path, card, target, tests, deps, minutes, attempts):
         return KEPT
     # A stylesheet needs the markup of the files it styles, so it always gets them in full.
     exports = exports_of(deps) if deps and target.endswith((".ts", ".tsx")) else {}
-    start, problems, failed, repeats, stop = time.time(), ["(not yet run)"], set(), 0, None
+    start, problems, failed, repeats, stop = time.time(), ["(not yet run)"], {}, 0, None
     attempt = 0
     while attempt < attempts and time.time() - start < minutes * 60:
         attempt += 1
@@ -220,8 +220,9 @@ def build_with_model(card_path, card, target, tests, deps, minutes, attempts):
             path.write_text(code)
             problems = check(target, tests)
             version = file_hash(code.encode())
-            repeats += bool(problems) and version in failed
-            failed.add(version)
+            if problems:
+                failed[version] = failed.get(version, 0) + 1
+                repeats = max(repeats, failed[version] - 1)
         entry = log_attempt(card_path, target, attempt, problems, round(time.time() - t0), tin, tout, code)
         print(f"{card_path.name} attempt {attempt}: {'PASS' if not problems else 'fail: ' + '; '.join(entry['problems'])} ({entry['seconds']}s)", flush=True)
         if not problems:

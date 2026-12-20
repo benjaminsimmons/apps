@@ -21,7 +21,7 @@ The last line of spec/queue-status.txt is IDLE when there is nothing to build, s
 (NOT COMPLETE when a card is missing from the queue).
 """
 
-import hashlib, json, os, pathlib, subprocess, sys, tempfile, time, urllib.request
+import hashlib, json, os, pathlib, signal, subprocess, sys, tempfile, time, urllib.request
 
 from build_helpers import card_fields
 from qwen_build import KEPT
@@ -113,20 +113,30 @@ def outcome(code, prev, card_hash):
     return "failed", ""
 
 
+def built_card(result, prev, card_hash):
+    """The card the file was last built from: a failed or kept card built nothing, so it is not that one."""
+    return card_hash if result == "passed" else prev.get("card")
+
+
 def watch(command, start, now, every=2):
     """Runs a build. Returns (exit code, output lines), or (None, lines) when `now()` stopped matching `start`,
     which means its card or tests changed, and the build was stopped."""
     with tempfile.TemporaryFile("w+") as log:
         p = subprocess.Popen(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, text=True)
         changed = False
-        while p.poll() is None:
-            try:
-                p.wait(timeout=every)
-            except subprocess.TimeoutExpired:
-                if now() != start:
-                    changed = True
-                    p.terminate()
-                    p.wait()
+        try:
+            while p.poll() is None:
+                try:
+                    p.wait(timeout=every)
+                except subprocess.TimeoutExpired:
+                    if now() != start:
+                        changed = True
+                        p.terminate()
+                        p.wait()
+        except BaseException:  # the queue was stopped: a build left running could put an old file back later
+            p.terminate()
+            p.wait()
+            raise
         log.seek(0)
         return None if changed else p.returncode, log.read().strip().splitlines()
 
@@ -135,6 +145,7 @@ BUILT = ("passed", "kept")
 
 
 def main():
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])
     ensure_ollama()
     while True:
@@ -152,6 +163,8 @@ def main():
                 target, tests, _ = card_fields(p.read_text())
                 if state.get(name, {}).get("result") in BUILT and state[name].get("fingerprint") == fingerprint(p, tests):
                     built.add(target)
+                    if state[name]["result"] == "passed":  # entries made before the card was recorded
+                        state[name].setdefault("card", hashlib.sha256(p.read_bytes()).hexdigest())
         ran = False
         for name in queue:
             card_path = SPEC / "cards" / name
@@ -168,7 +181,7 @@ def main():
             missing = [d for d in deps if d not in built]
             if missing:
                 bad = [d for d in missing if any(state.get(n, {}).get("result") == "failed" and file_of.get(n) == d for n in queue)]
-                state[name] = {"result": "blocked" if bad else "waiting", "fingerprint": "",
+                state[name] = {"result": "blocked" if bad else "waiting", "fingerprint": "", "card": prev.get("card"),
                                "note": ("needs " + ", ".join(missing))}
                 continue
             card_hash = hashlib.sha256(card_path.read_bytes()).hexdigest()
@@ -185,7 +198,7 @@ def main():
                 result, note = outcome(code, prev, card_hash)
                 last = out[-1] if out else ""
                 note = f"{round((time.time() - t0) / 60, 1)} min {note} {last if result == 'failed' else ''}".strip()
-                state[name] = {"result": result, "fingerprint": fp, "note": note, "card": card_hash}
+                state[name] = {"result": result, "fingerprint": fp, "note": note, "card": built_card(result, prev, card_hash)}
                 if result in BUILT:
                     how = "built from its card's exact code" if last.startswith("APPLIED") else \
                         "kept, it already passes its changed card or tests" if code == KEPT else "built by the local model from its card"

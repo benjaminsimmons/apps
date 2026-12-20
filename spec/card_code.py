@@ -36,6 +36,7 @@ def edits(old, new):
 
 def section(old, new):
     """The "Exact code" section that turns `old` (None for a new file) into `new`: edits, or the whole file when shorter."""
+    new = new.rstrip() + "\n"  # as the runner ends every file
     body = edits(old, new) if old is not None else new
     if old is not None and (len(body) >= len(new) or apply_exact(old, body) != (new, []) or apply_exact(new, body) != (new, [])):
         body = new
