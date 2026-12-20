@@ -2,7 +2,7 @@
 
 **File:** `src/planner/DetailButtons.tsx`
 **Tests:** `tests/planner-DetailButtons.test.tsx`
-**Depends on:** nothing
+**Depends on:** none
 
 ## Purpose
 The heading and buttons at the top of the Task details panel.

@@ -2,7 +2,7 @@
 
 **File:** `src/planner/DetailNotesFull.tsx`
 **Tests:** `tests/planner-DetailNotesFull.test.tsx`
-**Depends on:** nothing
+**Depends on:** none
 
 ## Purpose
 A task's notes over the whole screen.
