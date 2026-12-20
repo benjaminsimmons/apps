@@ -370,3 +370,12 @@ trip-TripPage.md
 trip-NewTripPage.md
 trip-TripTransferPage.md
 trip-TripApp.md
+menu-MealsPage.md
+menu-MealPage.md
+menu-DatesPage.md
+menu-MenuTransferPage.md
+menu-MenuApp.md
+exercise-PlansPage.md
+exercise-LibraryPage.md
+exercise-ExerciseTransferPage.md
+exercise-ExerciseApp.md
