@@ -25,7 +25,7 @@ const HOW = [
   {
     heading: 'Keeping a phone and a computer in step',
     paragraphs: [
-      "Your phone and your computers can share Google Drive, and two computers can also share a synced folder. When both changed the same task, the most recent change is kept. Each setting and each task layout is kept the same way. If you delete a list on one and change a task in it on the other, the list comes back with that task.",
+      "Your phone and your computers can share Google Drive, and two computers can also share a synced folder. When both changed the same task, the most recent change is kept. Each setting, task layout and custom field is kept the same way. If you delete a list on one and change a task in it on the other, the list comes back with that task.",
       "While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading. Press Refresh at the top to look straight away.",
       "A backup from \"Import and export\" is a spare copy you can restore on any device."
     ]
@@ -39,7 +39,7 @@ const HOW = [
   {
     heading: 'The AI helper',
     paragraphs: [
-      "It is optional and uses your own Gemini key from Google. Only when you press \"Suggest steps with Gemini\" does Planner send Google that task: its name, list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. If you tick \"Use the whole list\", the names and steps of the other tasks still to do in that list are sent too.",
+      "It is optional and uses your own Gemini key from Google. Only when you press \"Suggest steps with Gemini\" does Planner send Google that task: its name, list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. If you tick \"Use the whole list\", the names and steps of the other tasks still to do in that list are sent too. What is in your custom fields is never sent.",
       "On the \"Change in bulk\" page, only when you press \"Ask Gemini\" does Planner send Google your request, the names of your lists, and each task's name, list, due date, whether it is done or starred, and when it was done. Gemini only suggests: nothing changes until you tick the changes and press \"Make these changes\", and one Undo reverses them.",
       "The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive."
     ]
