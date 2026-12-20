@@ -7,23 +7,15 @@ export const MAX_NAME = 60
 /** Thrown when a user's input is not allowed; `message` is shown to the user as written. */
 export class PlannerError extends Error {}
 
-export function emptyData(now: Date): PlannerData {
-  return {
-    version: 1,
-    lists: [
-      {
-        id: 'tasks',
-        name: 'Tasks',
-        areaId: null,
-        updatedAt: now.toISOString(),
-      },
-    ],
-    tasks: [],
-    areas: [],
-    plans: [],
-    settings: { extras: false },
-  }
-}
+/** A Planner with nothing in it. Its first list counts as never changed, so merging it into a file never replaces that file's own first list. */
+export const emptyData: (now: Date) => PlannerData = () => ({
+  version: 1,
+  lists: [{ id: 'tasks', name: 'Tasks', areaId: null, updatedAt: new Date(0).toISOString() }],
+  tasks: [],
+  areas: [],
+  plans: [],
+  settings: { extras: false },
+})
 
 export function checkName(name: string, kind: string, taken: string[]): string {
   const trimmed = name.trim()
