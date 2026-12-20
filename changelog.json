@@ -3,6 +3,32 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1308,
+      "time": "2026-12-21T06:13:35+10:00",
+      "versions": {
+        "planner": "1.12.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "You can now design the form a task layout shows. In Settings, under Task layouts, drag the fields into the order you want, or use the arrows. A task's details show them in that order, after the title."
+        },
+        {
+          "app": "planner",
+          "text": "Custom fields and Steps can go anywhere in a layout, between Planner's own fields."
+        },
+        {
+          "app": "planner",
+          "text": "Fields are added to a layout and removed from it with buttons, in place of the tick boxes, and a layout can be renamed."
+        },
+        {
+          "app": "planner",
+          "text": "The layouts you already have keep their fields and their order."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1295,
       "time": "2026-12-21T05:58:40+10:00",
       "versions": {
