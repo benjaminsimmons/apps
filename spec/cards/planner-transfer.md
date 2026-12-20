@@ -137,128 +137,68 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import type { PlannerData, PlannerList, Task, Area, FocusPlan, Settings, LayoutField } from './types.ts'
-=======
 import type { CustomField, FieldType, PlannerData, PlannerList, Task, Area, FocusPlan, Settings, LayoutField } from './types.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-import { ALL_FIELDS } from './layouts.ts'
 =======
-import { liveFields, valueText } from './customFields.ts'
-import { mergeUnknown, plainParts, touchUnknown, unknownParts, type Parts } from './unknownParts.ts'
+import type { Condition, CustomField, FieldType, SavedSearch, PlannerData, PlannerList, Task, Area, FocusPlan, Settings, LayoutField } from './types.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
 
 function cleanStep(s: unknown): { id: string; title: string; done: boolean }[] {
-  return isRaw(s) && typeof s.id === 'string' && typeof s.title === 'string' ? [{ id: s.id, title: s.title, done: s.done === true }] : []
 =======
 
-/** A custom field, of any type: one from a later version is kept and not shown. */
-function cleanField(r: Raw): CustomField {
-  const field: CustomField = { ...base(r), name: r.name as string, type: r.type as FieldType }
-  if (Array.isArray(r.options)) field.options = r.options.filter((o): o is string => typeof o === 'string')
-  else delete field.options
-  if (typeof r.rank !== 'number' || !Number.isFinite(r.rank)) delete field.rank
-  return field
+/** A condition as written, with any part of the wrong type left out. */
+function cleanCondition(r: Raw): Condition {
+  const c = { ...r } as Raw
+  for (const k of ['from', 'to']) if (typeof c[k] === 'number' && Number.isFinite(c[k])) c[k] = String(c[k])   // as Claude may write it
+  for (const k of ['text', 'from', 'to']) if (k in c && typeof c[k] !== 'string') delete c[k]
+  if ('values' in c) c.values = Array.isArray(c.values) ? c.values.filter((v): v is string => typeof v === 'string') : []
+  if ('yes' in c && typeof c.yes !== 'boolean') delete c.yes
+  return c as unknown as Condition
+}
+
+function cleanSearch(r: Raw): SavedSearch {
+  const s = { ...base(r), name: r.name as string } as SavedSearch
+  s.done = r.done === 'done' || r.done === 'all' ? r.done : 'open'
+  s.groups = Array.isArray(r.groups) ? r.groups.filter(Array.isArray).map((g: unknown[]) => g.filter((c): c is Raw => isRaw(c) && typeof c.id === 'string' && typeof c.field === 'string').map(cleanCondition)) : []
+  if (r.show !== 'list' && r.show !== 'grid') delete s.show
+  if (r.layoutId !== null && typeof r.layoutId !== 'string') delete s.layoutId
+  return s
 }
 
 function cleanStep(s: unknown): { id: string; title: string; done: boolean }[] {
-  return isRaw(s) && typeof s.id === 'string' && typeof s.title === 'string' ? [{ ...s, id: s.id, title: s.title, done: s.done === true }] : []
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  else delete task.doneWhen
-  return task
-=======
-  else delete task.doneWhen
-  if (!isRaw(r.custom)) delete task.custom
-  return task
->>>>>>> REPLACE
-<<<<<<< SEARCH
-const isField = (f: unknown): f is LayoutField => typeof f === 'string' && (ALL_FIELDS as string[]).includes(f)
-=======
-// A field this version does not know is kept in the layout and not shown.
-const isField = (f: unknown): f is LayoutField => typeof f === 'string'
-const SETTINGS = ['extras', 'moveButtons', 'layouts', 'changed']
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const settings: Settings = { extras: s.extras === true }
-=======
-  const settings: Settings = { extras: s.extras === true, ...unknownParts(s, SETTINGS) }
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      .map((l) => ({ id: l.id as string, name: l.name as string, fields: Array.isArray(l.fields) ? l.fields.filter(isField) : [] }))
-=======
-      .map((l) => ({ ...l, id: l.id as string, name: l.name as string, fields: Array.isArray(l.fields) ? l.fields.filter(isField) : [] }))
->>>>>>> REPLACE
-<<<<<<< SEARCH
-
-export function parseJson(text: string): PlannerData {
-=======
-
 const PARTS = ['version', 'lists', 'tasks', 'areas', 'plans', 'fields', 'settings']
-/** The parts of the data this version does not know. */
-const others = (data: PlannerData): Parts => unknownParts(data, PARTS)
-
-export function parseJson(text: string): PlannerData {
+=======
+const PARTS = ['version', 'lists', 'tasks', 'areas', 'plans', 'fields', 'searches', 'settings']
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  const { lists, tasks, areas, plans, settings } = raw   // consts, so the checks below narrow them
-=======
   const { lists, tasks, areas, plans, fields, settings } = raw   // consts, so the checks below narrow them
+=======
+  const { lists, tasks, areas, plans, fields, searches, settings } = raw   // consts, so the checks below narrow them
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    plans: plans.filter((r) => has(r, ['name', 'start', 'end'])).map(cleanPlan),
-    settings: cleanSettings(settings),   // extras, plus layouts when the file has them
-  }
-=======
-    plans: plans.filter((r) => has(r, ['name', 'start', 'end'])).map(cleanPlan),
     ...(Array.isArray(fields) && { fields: fields.filter((r) => has(r, ['name', 'type'])).map(cleanField) }),
     settings: cleanSettings(settings),   // extras, plus layouts when the file has them
-    ...unknownParts(raw, PARTS),
-  }
+=======
+    ...(Array.isArray(fields) && { fields: fields.filter((r) => has(r, ['name', 'type'])).map(cleanField) }),
+    ...(Array.isArray(searches) && { searches: searches.filter((r) => has(r, ['name'])).map(cleanSearch) }),
+    settings: cleanSettings(settings),   // extras, plus layouts when the file has them
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    settings: mergeSettings(mine.settings, theirs.settings)
-  }
-}
-
-=======
     ...((mine.fields ?? theirs.fields) && { fields: mergeRecords(mine.fields ?? [], theirs.fields ?? []) }),
     settings: mergeSettings(mine.settings, theirs.settings),
-    ...mergeUnknown(others(mine), others(theirs)),
-  }
-}
-
-/** The parts with no change times as `data` has them, so merging in Claude's copy never replaces the person's own. */
-export function ownParts(data: PlannerData): Pick<PlannerData, 'settings'> {
-  return { ...plainParts(others(data)), settings: data.settings }
-}
-
+=======
+    ...((mine.fields ?? theirs.fields) && { fields: mergeRecords(mine.fields ?? [], theirs.fields ?? []) }),
+    ...((mine.searches ?? theirs.searches) && { searches: mergeRecords(mine.searches ?? [], theirs.searches ?? []) }),
+    settings: mergeSettings(mine.settings, theirs.settings),
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    plans: backup.plans.map(p => touch({ ...p }, now))
-=======
-    plans: backup.plans.map(p => touch({ ...p }, now)),
     ...(backup.fields && { fields: backup.fields.map(f => touch(f, now)) }),
     ...touchUnknown(others(backup), now),
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const liveTasks = live(data.tasks)
-  const taskRows = liveTasks.map(task => {
 =======
-  const liveTasks = live(data.tasks)
-  const fields = liveFields(data)
-  const taskRows = liveTasks.map(task => {
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      task.completedAt || ''
-=======
-      task.completedAt || '',
-      ...fields.map(f => valueText(f, task.custom?.[f.id])),
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  return toCsv(CSV_HEADER, taskRows)
-=======
-  return toCsv([...CSV_HEADER, ...fields.map(f => f.name)], taskRows)
+    ...(backup.fields && { fields: backup.fields.map(f => touch(f, now)) }),
+    ...(backup.searches && { searches: backup.searches.map(s => touch({ ...s }, now)) }),
+    ...touchUnknown(others(backup), now),
 >>>>>>> REPLACE
 ```

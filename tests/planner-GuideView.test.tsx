@@ -22,7 +22,7 @@ describe('GuideView', () => {
   })
   it('sections', () => {
     expect(GUIDE_SECTIONS).toEqual([
-      'Getting started', 'My Day', 'Important and Planned', 'Lists', 'Steps, due dates and notes', 'Custom fields', 'Task layouts', 'Change in bulk', 'Reminders',
+      'Getting started', 'My Day', 'Important and Planned', 'Lists', 'Steps, due dates and notes', 'Custom fields', 'Task layouts', 'Advanced search', 'Change in bulk', 'Reminders',
       'Repeating tasks', 'Moving from Microsoft To Do', 'Backups and other devices', 'Planning extras', 'Using Planner with Claude',
     ])
     render(<GuideView />)
@@ -90,6 +90,15 @@ describe('GuideView', () => {
           "A task's details show the fields in the order you put them in. In Settings, under \"Task layouts\", drag a field to move it, or use its arrows. Title is always first, and Steps can go between other fields. To rename a layout, type a new name in its name box and press \"Rename\".",
           "To use a layout for a list, open the list, open \"List options\" and choose it under \"Task layout\". Its tasks then open with only those fields. To see another layout for one task, change \"Layout\" at the top of its details.",
           "Hiding a field never loses what is in it: switch to \"All fields\" and it is still there."
+        ]
+      ],
+      [
+        "Advanced search",
+        [
+          "Type words in the search box at the top and press Enter to find tasks by their title or notes. On the page that opens, press \"Advanced search\" to search by any field.",
+          "Add conditions: text a field contains; dates or numbers between two values, with either end left blank; lists, areas, Focus plans, priorities and drop-downs that are any of the ones you tick; and Starred or a check box that is yes or no. A task must match every condition in a group. Press \"Add OR group\" to also find tasks that match another group.",
+          "\"Done\" chooses open tasks, done ones, or both. Drag a condition to move it, within its group or to another, or use its arrows. Show the results as a list, or as a grid with a column for each field of a task layout. Press a task to open it.",
+          "Give a search a name and press \"Save search\" to use it again on any device. Choose it under \"Saved\", change it and press \"Save changes\", or rename or delete it there. If a condition cannot be used, such as an end date before the start or a field that was deleted, it says what is wrong beside it.",
         ]
       ],
       [

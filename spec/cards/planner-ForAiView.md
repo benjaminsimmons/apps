@@ -57,8 +57,13 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      <p>The person's own fields are in fields in the backup file, left out when there are none. Each has id, updatedAt, name, type (text, number, date, choice for a drop-down, or check for a check box), options (a drop-down's options) and rank (its place, lower comes first). A task's values are in its custom, an object from a field's id to its value: text, a number, a date as YYYY-MM-DD, one of the options, or true for a ticked box. Leave a value out when there is none. A field with deleted true is hidden, and its values stay. A task layout shows a custom field when its fields include custom: followed by the field's id.</p>
+
+      <h2>List order and Focus plan lists</h2>
 =======
-      <p>The person's own fields are in fields in the backup file, left out when there are none. Each has id, updatedAt, name, type (text, number, date, choice for a drop-down, or check for a check box), options (a drop-down's options) and rank (its place, lower comes first). A task's values are in its custom, an object from a field's id to its value: text, a number, a date as YYYY-MM-DD, one of the options, or true for a ticked box. Leave a value out when there is none. A field with deleted true is hidden, and its values stay. A task layout shows the fields in its fields, in that order, after the title; a custom field is custom: followed by its id.</p>
+
+      <h2>Saved searches</h2>
+      <p>Saved advanced searches are in searches in the backup file, left out when there are none. Each has id, updatedAt, name, done (open, done or all) and groups: a list of groups, each a list of conditions; a task matches when it matches every condition of any group. It may have show (list or grid) and layoutId (the layout whose fields the grid shows). A condition has id and field (title, notes, doneWhen, steps, list, area, focus, priority, due, completed, important, or custom: followed by a field's id), then one of: text (contains), from and to (between, as YYYY-MM-DD days or numbers; either may be blank), values (any of: list, area or plan ids; high, medium, low or blank for priority; or a drop-down's options) or yes (true or false).</p>
+
+      <h2>List order and Focus plan lists</h2>
 >>>>>>> REPLACE
 ```
