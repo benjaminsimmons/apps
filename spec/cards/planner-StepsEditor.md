@@ -39,3 +39,14 @@ export function StepsEditor(props: StepsEditorProps): JSX.Element
 
 ## Out of scope
 Calling Gemini, reordering steps.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+          const isDraggable = props.onMove !== undefined
+=======
+          const isDraggable = props.onOrder !== undefined
+>>>>>>> REPLACE
+```

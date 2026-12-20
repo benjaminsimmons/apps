@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1177,
+      "time": "2026-12-20T13:09:48+10:00",
+      "versions": {
+        "planner": "1.10.2"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A task's steps can always be dragged into order. Before, this worked only with the move up and down buttons turned on in Settings."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1168,
       "time": "2026-12-20T12:44:56+10:00",
       "versions": {

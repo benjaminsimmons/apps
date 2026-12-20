@@ -34,7 +34,7 @@ export function StepsEditor(props: StepsEditorProps): JSX.Element {
       <h3 id="steps-title">Steps</h3>
       <ul>
         {props.task.steps.map((step, i) => {
-          const isDraggable = props.onMove !== undefined
+          const isDraggable = props.onOrder !== undefined
           const liProps = {}
           if (isDraggable) {
             Object.assign(liProps, drag.rowProps(step.id))

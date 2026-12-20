@@ -214,3 +214,21 @@ test('a list can always be dragged into order, and the move buttons come only wi
   await page.getByRole('button', { name: 'Move up: First job' }).click()
   await expect(page.locator('.task .title')).toHaveText(['First job', 'Second job'])
 })
+
+test('steps can be dragged into order without the move buttons', async ({ page }) => {
+  await openPlanner(page, 'list/tasks')
+  await addTask(page, 'Pack for the trip')
+  await page.getByRole('button', { name: 'Pack for the trip', exact: true }).click()
+  for (const step of ['Find bag', 'Fold shirts']) {
+    await page.getByLabel('Add a step').fill(step)
+    await page.getByRole('button', { name: 'Add step' }).click()
+  }
+  const steps = page.locator('.steps li')
+  await expect(steps).toHaveCount(2)
+  await expect(page.getByRole('button', { name: /^Move/ })).toHaveCount(0)
+  await steps.nth(1).dragTo(steps.nth(0))
+  await expect(page.locator('.steps li label')).toHaveText(['Fold shirts', 'Find bag'])
+  await expect(page.locator('.save-state')).toHaveText('Saved')
+  await page.reload()
+  await expect(page.locator('.steps li label')).toHaveText(['Fold shirts', 'Find bag'])
+})
