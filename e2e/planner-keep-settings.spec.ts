@@ -1,10 +1,16 @@
 import { test, expect, type Page } from '@playwright/test'
 
 // The browser's own private folder stands in for the one a person would pick, so the folder and its files are real.
+// Reading it fails for a moment while the app is replacing the file, so that counts as nothing yet and is tried again.
 const folderFile = (page: Page) =>
   page.evaluate(async () => {
-    const folder = await navigator.storage.getDirectory()
-    return folder.getFileHandle('planner.json').then(async (h) => (await h.getFile()).text(), () => '')
+    try {
+      const folder = await navigator.storage.getDirectory()
+      const file = await (await folder.getFileHandle('planner.json')).getFile()
+      return await file.text()
+    } catch {
+      return ''
+    }
   })
 const useFolder = async (page: Page) => {
   await page.goto('./#/planner/settings')
@@ -33,5 +39,5 @@ test('a new device that opens an existing folder keeps its settings', async ({ p
   await page.getByLabel('Add a task').fill('Water the plants')
   await page.getByLabel('Add a task').press('Enter')
   await expect.poll(() => folderFile(page)).toContain('Water the plants')
-  expect(await folderFile(page)).toContain('"extras": true')
+  await expect.poll(() => folderFile(page)).toContain('"extras": true')
 })
