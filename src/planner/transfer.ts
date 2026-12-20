@@ -86,7 +86,20 @@ function cleanSettings(s: Raw): Settings {
       .filter((l): l is Raw => isRaw(l) && typeof l.id === 'string' && typeof l.name === 'string')
       .map((l) => ({ id: l.id as string, name: l.name as string, fields: Array.isArray(l.fields) ? l.fields.filter(isField) : [] }))
   }
+  if (typeof s.updatedAt === 'string' && !Number.isNaN(Date.parse(s.updatedAt))) settings.updatedAt = s.updatedAt
   return settings
+}
+
+/** True for settings nobody has changed, as in an empty Planner. */
+function untouched(s: Settings): boolean {
+  return s.updatedAt === undefined && !s.extras && s.moveButtons !== true && (s.layouts ?? []).length === 0
+}
+
+/** The settings changed last. Files from before the time was kept have none: there, settings never changed lose to settings that were. */
+function newerSettings(mine: Settings, theirs: Settings): Settings {
+  const [a, b] = [mine.updatedAt ?? '', theirs.updatedAt ?? '']
+  if (a !== b) return a > b ? mine : theirs
+  return untouched(mine) ? theirs : mine
 }
 
 const NOT_BACKUP = 'This file is not a Planner backup.'
@@ -119,14 +132,21 @@ export function exportJson(data: PlannerData): string {
   return JSON.stringify(data, null, 2)
 }
 
+/** Brings back a deleted list that still has live tasks, just later than its deletion, so a merge never hides a task. */
+function withTaskLists(lists: PlannerList[], tasks: Task[]): PlannerList[] {
+  const used = new Set(live(tasks).map((t) => t.listId))
+  return lists.map((l) => (l.deleted === true && used.has(l.id) ? { ...l, deleted: undefined, updatedAt: new Date(Date.parse(l.updatedAt) + 1).toISOString() } : l))
+}
+
 export function mergeData(mine: PlannerData, theirs: PlannerData): PlannerData {
+  const tasks = mergeRecords(mine.tasks, theirs.tasks)
   return {
     version: 1,
-    lists: mergeRecords(mine.lists, theirs.lists),
-    tasks: mergeRecords(mine.tasks, theirs.tasks),
+    lists: withTaskLists(mergeRecords(mine.lists, theirs.lists), tasks),
+    tasks,
     areas: mergeRecords(mine.areas, theirs.areas),
     plans: mergeRecords(mine.plans, theirs.plans),
-    settings: mine.settings
+    settings: newerSettings(mine.settings, theirs.settings)
   }
 }
 
@@ -141,7 +161,7 @@ export function restoreData(mine: PlannerData, backup: PlannerData, now: Date): 
   
   return {
     ...mergeData(stamped, mine),
-    settings: mine.settings
+    settings: untouched(mine.settings) ? backup.settings : mine.settings
   }
 }
 
