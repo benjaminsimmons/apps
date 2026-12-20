@@ -1,6 +1,7 @@
 import type { DateString } from './types.ts'
 import type { Change } from './usePlanner.ts'
-import { setExtras, setMoveButtons, setAreaArchived, addArea, deleteArea, renameArea, orderAreas, addPlan, finishPlan, setPlanDates } from './focus.ts'
+import { setAreaArchived, addArea, deleteArea, renameArea, orderAreas, addPlan, finishPlan, setPlanDates } from './focus.ts'
+import { setExtras, setMoveButtons, stampSettings } from './viewSettings.ts'
 
 export interface PlanActions {
   addArea(name: string): boolean
@@ -51,11 +52,11 @@ export function planActions(run: (change: Change, replaceUnreadable?: boolean) =
     },
 
     extras(on) {
-      return run((data) => setExtras(data, on))
+      return run((data, now) => stampSettings(data, setExtras(data, on), now))
     },
 
     moveButtons(on) {
-      return run((data) => setMoveButtons(data, on))
+      return run((data, now) => stampSettings(data, setMoveButtons(data, on), now))
     },
   }
 }
