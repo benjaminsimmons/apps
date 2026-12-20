@@ -78,6 +78,14 @@ describe('planner settings are kept', () => {
     expect(mergeData(file.page.data, saved).lists.find((l) => l.id === 'tasks')?.deleted).toBeFalsy()
     expect(exportJson(mergeData(saved, saved))).toBe(exportJson(saved))
   })
+  it('odd-date: a deleted list whose date cannot be read still merges, and its task is shown', () => {
+    const d = device(emptyData(T1), T1)
+    d.actions.addTask('list', 'tasks', 'Water plants')
+    const odd = { ...d.page.data, lists: [{ ...d.page.data.lists[0], deleted: true, updatedAt: 'not a date' }] }
+    const merged = mergeData(odd, odd)
+    expect(merged.lists[0].deleted).toBeFalsy()
+    expect(exportJson(mergeData(merged, odd))).toBe(exportJson(merged))
+  })
   it('deleted-list: a list deleted with its tasks stays deleted', () => {
     const a = device(emptyData(T1), T1)
     a.actions.addList('Chores')

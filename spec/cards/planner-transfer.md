@@ -30,7 +30,7 @@ export function exportCsv(data: PlannerData): string
 - **parse-json-bad**: text that is not JSON, or JSON of another shape, throws `PlannerError('This file is not a Planner backup.')` (from `lists.ts`).
 - **parse-settings-time**: `settings.updatedAt` is kept when it is a string that `Date.parse` reads; anything else leaves it out.
 - **restore-data**: `restoreData(mine, backup, now)` gives every list, task, area and plan in `backup` `updatedAt: now.toISOString()` (keeping all its other fields, including `deleted`), then returns `{ ...mergeData(stamped, mine), settings }`, where `settings` is the backup's when `mine`'s were never changed (no `updatedAt` and every setting at its default), and `mine`'s otherwise (the stamped backup first, so it wins even when the times are equal). So everything in the backup comes back as it was, even when it was changed or deleted here after the backup, records made after the backup are kept, and the settings here are kept.
-- **reachable**: a merge that leaves a deleted list with tasks that are not deleted brings that list back, with `updatedAt` one millisecond after its deletion, so a task is never hidden and every copy agrees.
+- **reachable**: a merge that leaves a deleted list with tasks that are not deleted brings that list back, with `updatedAt` one millisecond after its deletion (counted from 1970 when that is not a date), so a task is never hidden and every copy agrees.
 - **merge**: `mergeData` merges `lists`, `tasks`, `areas` and `plans` each with `mergeRecords(mine.x, theirs.x)`, takes the settings with the newer `updatedAt` (none counts as oldest; when both are the same, `mine`'s, unless they were never changed), and has `version: 1`.
 - **custom-repeat** ("Add a custom repeat schedule eg  every x days. Or every mon wed fri"): a task whose `repeat` is `'custom'` keeps it, and its `repeatRule`, only when `isRepeatRule(r.repeatRule)` (from `./dates.ts`) is true; otherwise its `repeat` is `'none'`. A task with any other repeat has no `repeatRule` key. In the CSV the Repeat column of a custom repeat is `repeatText(task.repeatRule)` (from `./dates.ts`), such as `Every 2 weeks on Mon, Wed`.
 - **csv-header**: `CSV_HEADER` is `['Title', 'List', 'Done', 'Due', 'Important', 'My Day', 'Repeat', 'Notes', 'Steps', 'Priority', 'Focus plan', 'Created', 'Completed']`.
@@ -130,66 +130,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  }
-  return settings
-}
-=======
-  }
-  if (typeof s.updatedAt === 'string' && !Number.isNaN(Date.parse(s.updatedAt))) settings.updatedAt = s.updatedAt
-  return settings
-}
-
-/** True for settings nobody has changed, as in an empty Planner. */
-function untouched(s: Settings): boolean {
-  return s.updatedAt === undefined && !s.extras && s.moveButtons !== true && (s.layouts ?? []).length === 0
-}
-
-/** The settings changed last. Files from before the time was kept have none: there, settings never changed lose to settings that were. */
-function newerSettings(mine: Settings, theirs: Settings): Settings {
-  const [a, b] = [mine.updatedAt ?? '', theirs.updatedAt ?? '']
-  if (a !== b) return a > b ? mine : theirs
-  return untouched(mine) ? theirs : mine
-}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-
-export function mergeData(mine: PlannerData, theirs: PlannerData): PlannerData {
-  return {
-=======
-
-/** Brings back a deleted list that still has live tasks, just later than its deletion, so a merge never hides a task. */
-function withTaskLists(lists: PlannerList[], tasks: Task[]): PlannerList[] {
-  const used = new Set(live(tasks).map((t) => t.listId))
   return lists.map((l) => (l.deleted === true && used.has(l.id) ? { ...l, deleted: undefined, updatedAt: new Date(Date.parse(l.updatedAt) + 1).toISOString() } : l))
-}
-
-export function mergeData(mine: PlannerData, theirs: PlannerData): PlannerData {
-  const tasks = mergeRecords(mine.tasks, theirs.tasks)
-  return {
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    lists: mergeRecords(mine.lists, theirs.lists),
-    tasks: mergeRecords(mine.tasks, theirs.tasks),
 =======
-    lists: withTaskLists(mergeRecords(mine.lists, theirs.lists), tasks),
-    tasks,
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    plans: mergeRecords(mine.plans, theirs.plans),
-    settings: mine.settings
-  }
-=======
-    plans: mergeRecords(mine.plans, theirs.plans),
-    settings: newerSettings(mine.settings, theirs.settings)
-  }
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    ...mergeData(stamped, mine),
-    settings: mine.settings
-  }
-=======
-    ...mergeData(stamped, mine),
-    settings: untouched(mine.settings) ? backup.settings : mine.settings
-  }
+  return lists.map((l) => (l.deleted === true && used.has(l.id) ? { ...l, deleted: undefined, updatedAt: new Date((Date.parse(l.updatedAt) || 0) + 1).toISOString() } : l))
 >>>>>>> REPLACE
 ```
