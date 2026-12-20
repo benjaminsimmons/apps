@@ -39,9 +39,9 @@ export function editLayout(data: PlannerData, layoutId: string, changes: { name?
   
   if (changes.fields !== undefined) {
     const uniqueFields = Array.from(new Set(changes.fields))
-    // Fields the layout already had that cannot show now, such as a deleted one, go last, so they are kept.
-    const order = shownFields(null, liveFields(data))
-    newLayout.fields = [...order.filter((f) => uniqueFields.includes(f)), ...uniqueFields.filter((f) => !order.includes(f) && oldLayout.fields.includes(f))]
+    // The order given is the order on the form. A field that cannot show now, such as a deleted one, is kept only if the layout had it.
+    const known = shownFields(null, liveFields(data))
+    newLayout.fields = uniqueFields.filter((f) => known.includes(f) || oldLayout.fields.includes(f))
   }
   
   const newLayouts = [...layouts(data)]
@@ -109,7 +109,13 @@ export function listLayout(data: PlannerData, listId: string): TaskLayout | null
   return layout
 }
 
-/** The fields a layout shows; with none, every built-in field and then every custom one. */
+/** `all` with the fields on screen put in the order of `shown`; every other field keeps its place. */
+export function placeShown(all: LayoutField[], shown: LayoutField[]): LayoutField[] {
+  const next = [...shown]
+  return all.map((f) => (shown.includes(f) ? next.shift() ?? f : f))
+}
+
+/** The fields a layout shows, in order; with none, every built-in field and then every custom one. */
 export function shownFields(layout: TaskLayout | null, fields: CustomField[] = []): LayoutField[] {
   return layout?.fields ?? layoutFields(fields).map((f) => f.field)
 }
