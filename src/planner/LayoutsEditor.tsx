@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { JSX } from 'react'
 import type { CustomField, LayoutField, TaskLayout } from './types.ts'
 import { layoutFields } from './layouts.ts'
+import { LayoutEditor } from './LayoutEditor.tsx'
 
 export interface LayoutsEditorProps {
   layouts: TaskLayout[]
@@ -10,15 +11,14 @@ export interface LayoutsEditorProps {
   /** With the extras off, the extras fields (Priority, Focus plan, Size, Tokens) are not offered. */
   extras: boolean
   onAdd: (name: string) => boolean
-  onEdit: (layoutId: string, changes: { fields: LayoutField[] }) => boolean
+  onEdit: (layoutId: string, changes: { name?: string; fields?: LayoutField[] }) => boolean
   onDelete: (layoutId: string) => void
 }
 
 export function LayoutsEditor(props: LayoutsEditorProps): JSX.Element {
   const [newLayoutName, setNewLayoutName] = useState('')
   
-  const toggle = (layout: TaskLayout, field: LayoutField, on: boolean) =>
-    props.onEdit(layout.id, { fields: on ? [...layout.fields, field] : layout.fields.filter((f) => f !== field) })
+  const offered = layoutFields(props.fields ?? []).filter((f) => props.extras || !f.extras)
   
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault()
@@ -30,36 +30,14 @@ export function LayoutsEditor(props: LayoutsEditorProps): JSX.Element {
   return (
     <section className="layouts-editor" aria-labelledby="layouts-title">
       <h2 id="layouts-title">Task layouts</h2>
-      <p>A layout is a set of the fields Task details shows, such as Due date and Reminder for dated work, or Notes and Steps for a checklist. Pick one for a list in its List options. Hidden fields keep their values.</p>
+      <p>A layout is the form Task details shows: which fields, and in what order, such as Due date and Reminder for dated work, or Notes and Steps for a checklist. Pick one for a list in its List options. Hidden fields keep their values.</p>
       
       {props.layouts.length === 0 ? (
         <p>No layouts yet: every task shows all its fields.</p>
       ) : (
         props.layouts.map((layout) => (
-          <fieldset className="layout" key={layout.id}>
-            <legend>{layout.name}</legend>
-            {layoutFields(props.fields ?? [])
-              .filter((f) => props.extras || !f.extras)
-              .map((field) => (
-                <div key={field.field}>
-                  <input
-                    type="checkbox"
-                    id={`layout-${layout.id}-${field.field}`}
-                    checked={layout.fields.includes(field.field)}
-                    onChange={(e) => toggle(layout, field.field, e.target.checked)}
-                  />
-                  <label htmlFor={`layout-${layout.id}-${field.field}`}>{field.label}</label>
-                </div>
-              ))}
-            <button
-              type="button"
-              className="danger"
-              aria-label={`Delete layout: ${layout.name}`}
-              onClick={() => props.onDelete(layout.id)}
-            >
-              Delete layout
-            </button>
-          </fieldset>
+          <LayoutEditor key={layout.id} layout={layout} offered={offered} onFields={(fields) => { props.onEdit(layout.id, { fields }) }}
+            onRename={(name) => props.onEdit(layout.id, { name })} onDelete={() => props.onDelete(layout.id)} />
         ))
       )}
       
