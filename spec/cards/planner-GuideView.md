@@ -90,14 +90,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "Your fields show after Planner's own fields in a task's details. If a list uses a task layout, tick the new field in that layout too, or it stays hidden there. When a repeating task comes back, it keeps what is in them.",
-=======
-      "Your fields show after Planner's own fields in a task's details. If a list uses a task layout, add the new field to that layout too, or it stays hidden there. It then shows where you put it in the layout. When a repeating task comes back, it keeps what is in them.",
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      "Some lists need dates and reminders and others do not. In Settings, under \"Task layouts\", make a layout, such as \"Checklist\", and tick the fields it shows, such as Notes and Steps.",
-=======
       "Some lists need dates and reminders and others do not. In Settings, under \"Task layouts\", make a layout, such as \"Checklist\", and choose the fields on its form. Under \"Not on the form\", press \"Add\" and the field's name to put it on, or \"Remove\" to take it off.",
-      "A task's details show the fields in the order you put them in. Drag a field to move it, or use its arrows. Title is always first, and Steps can go between other fields. You can rename a layout there too.",
+=======
+      "Some lists need dates and reminders and others do not. In Settings, under \"Task layouts\", make a layout, such as \"Checklist\". It starts with every field on its form: press \"Remove\" beside a field to take it off. A field you take off shows under \"Not on the form\", where \"Add\" and its name put it back at the end.",
 >>>>>>> REPLACE
 ```
