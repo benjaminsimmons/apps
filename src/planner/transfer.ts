@@ -1,8 +1,9 @@
-import type { PlannerData, PlannerList, Task, Area, FocusPlan, Settings, LayoutField } from './types.ts'
+import type { CustomField, FieldType, PlannerData, PlannerList, Task, Area, FocusPlan, Settings, LayoutField } from './types.ts'
 import { mergeRecords, touch, live } from '../shared/records.ts'
 import { toCsv } from '../shared/csv.ts'
 import { PlannerError } from './lists.ts'
-import { ALL_FIELDS } from './layouts.ts'
+import { liveFields, valueText } from './customFields.ts'
+import { mergeUnknown, plainParts, touchUnknown, unknownParts, type Parts } from './unknownParts.ts'
 import { mergeSettings, untouched } from './viewSettings.ts'
 import { isRepeatRule, repeatText } from './dates.ts'
 
@@ -55,8 +56,17 @@ function cleanPlan(r: Raw): FocusPlan {
   return plan
 }
 
+/** A custom field, of any type: one from a later version is kept and not shown. */
+function cleanField(r: Raw): CustomField {
+  const field: CustomField = { ...base(r), name: r.name as string, type: r.type as FieldType }
+  if (Array.isArray(r.options)) field.options = r.options.filter((o): o is string => typeof o === 'string')
+  else delete field.options
+  if (typeof r.rank !== 'number' || !Number.isFinite(r.rank)) delete field.rank
+  return field
+}
+
 function cleanStep(s: unknown): { id: string; title: string; done: boolean }[] {
-  return isRaw(s) && typeof s.id === 'string' && typeof s.title === 'string' ? [{ id: s.id, title: s.title, done: s.done === true }] : []
+  return isRaw(s) && typeof s.id === 'string' && typeof s.title === 'string' ? [{ ...s, id: s.id, title: s.title, done: s.done === true }] : []
 }
 
 function cleanTask(r: Raw): Task {
@@ -75,17 +85,20 @@ function cleanTask(r: Raw): Task {
   else delete task.rank
   if (typeof r.doneWhen === 'string' && r.doneWhen.trim() !== '') task.doneWhen = r.doneWhen
   else delete task.doneWhen
+  if (!isRaw(r.custom)) delete task.custom
   return task
 }
 
-const isField = (f: unknown): f is LayoutField => typeof f === 'string' && (ALL_FIELDS as string[]).includes(f)
+// A field this version does not know is kept in the layout and not shown.
+const isField = (f: unknown): f is LayoutField => typeof f === 'string'
+const SETTINGS = ['extras', 'moveButtons', 'layouts', 'changed']
 function cleanSettings(s: Raw): Settings {
-  const settings: Settings = { extras: s.extras === true }
+  const settings: Settings = { extras: s.extras === true, ...unknownParts(s, SETTINGS) }
   if (s.moveButtons === true) settings.moveButtons = true
   if (Array.isArray(s.layouts)) {
     settings.layouts = s.layouts
       .filter((l): l is Raw => isRaw(l) && typeof l.id === 'string' && typeof l.name === 'string')
-      .map((l) => ({ id: l.id as string, name: l.name as string, fields: Array.isArray(l.fields) ? l.fields.filter(isField) : [] }))
+      .map((l) => ({ ...l, id: l.id as string, name: l.name as string, fields: Array.isArray(l.fields) ? l.fields.filter(isField) : [] }))
   }
   if (isRaw(s.changed)) {
     const times = Object.entries(s.changed).filter((e): e is [string, string] => typeof e[1] === 'string' && !Number.isNaN(Date.parse(e[1])))
@@ -105,9 +118,13 @@ function readObject(text: string): Raw {
   throw new PlannerError(NOT_BACKUP)
 }
 
+const PARTS = ['version', 'lists', 'tasks', 'areas', 'plans', 'fields', 'settings']
+/** The parts of the data this version does not know. */
+const others = (data: PlannerData): Parts => unknownParts(data, PARTS)
+
 export function parseJson(text: string): PlannerData {
   const raw = readObject(text)
-  const { lists, tasks, areas, plans, settings } = raw   // consts, so the checks below narrow them
+  const { lists, tasks, areas, plans, fields, settings } = raw   // consts, so the checks below narrow them
   if (raw.version !== 1 || !Array.isArray(lists) || !Array.isArray(tasks) || !Array.isArray(areas)
     || !Array.isArray(plans) || !isRaw(settings)) throw new PlannerError(NOT_BACKUP)
   return {
@@ -116,7 +133,9 @@ export function parseJson(text: string): PlannerData {
     tasks: tasks.filter((r) => has(r, ['listId', 'title'])).map(cleanTask),
     areas: areas.filter((r) => has(r, ['name'])).map(cleanArea),
     plans: plans.filter((r) => has(r, ['name', 'start', 'end'])).map(cleanPlan),
+    ...(Array.isArray(fields) && { fields: fields.filter((r) => has(r, ['name', 'type'])).map(cleanField) }),
     settings: cleanSettings(settings),   // extras, plus layouts when the file has them
+    ...unknownParts(raw, PARTS),
   }
 }
 
@@ -138,8 +157,15 @@ export function mergeData(mine: PlannerData, theirs: PlannerData): PlannerData {
     tasks,
     areas: mergeRecords(mine.areas, theirs.areas),
     plans: mergeRecords(mine.plans, theirs.plans),
-    settings: mergeSettings(mine.settings, theirs.settings)
+    ...((mine.fields ?? theirs.fields) && { fields: mergeRecords(mine.fields ?? [], theirs.fields ?? []) }),
+    settings: mergeSettings(mine.settings, theirs.settings),
+    ...mergeUnknown(others(mine), others(theirs)),
   }
+}
+
+/** The parts with no change times as `data` has them, so merging in Claude's copy never replaces the person's own. */
+export function ownParts(data: PlannerData): Pick<PlannerData, 'settings'> {
+  return { ...plainParts(others(data)), settings: data.settings }
 }
 
 export function restoreData(mine: PlannerData, backup: PlannerData, now: Date): PlannerData {
@@ -148,7 +174,9 @@ export function restoreData(mine: PlannerData, backup: PlannerData, now: Date): 
     lists: backup.lists.map(l => touch({ ...l }, now)),
     tasks: backup.tasks.map(t => touch({ ...t }, now)),
     areas: backup.areas.map(a => touch({ ...a }, now)),
-    plans: backup.plans.map(p => touch({ ...p }, now))
+    plans: backup.plans.map(p => touch({ ...p }, now)),
+    ...(backup.fields && { fields: backup.fields.map(f => touch(f, now)) }),
+    ...touchUnknown(others(backup), now),
   }
   
   return {
@@ -159,6 +187,7 @@ export function restoreData(mine: PlannerData, backup: PlannerData, now: Date): 
 
 export function exportCsv(data: PlannerData): string {
   const liveTasks = live(data.tasks)
+  const fields = liveFields(data)
   const taskRows = liveTasks.map(task => {
     const list = data.lists.find(l => l.id === task.listId && !l.deleted)
     const plan = data.plans.find(p => p.id === task.focusId)
@@ -183,9 +212,10 @@ export function exportCsv(data: PlannerData): string {
       task.priority,
       plan ? plan.name : '',
       task.createdAt,
-      task.completedAt || ''
+      task.completedAt || '',
+      ...fields.map(f => valueText(f, task.custom?.[f.id])),
     ]
   })
   
-  return toCsv(CSV_HEADER, taskRows)
+  return toCsv([...CSV_HEADER, ...fields.map(f => f.name)], taskRows)
 }
