@@ -430,3 +430,9 @@ planner-CustomFieldRow.md
 planner-CustomFieldsEditor.md
 planner-DetailField.md
 planner-LayoutEditor.md
+planner-query.md
+planner-searchDraft.md
+planner-searchActions.md
+planner-ConditionRow.md
+planner-SearchGrid.md
+planner-AdvancedSearchView.md

@@ -23,6 +23,7 @@ import { SummaryView } from './SummaryView.tsx'
 import { GuideView } from './GuideView.tsx'
 import { HowItWorksView } from './HowItWorksView.tsx'
 import { ForAiView } from './ForAiView.tsx'
+import { AdvancedSearchView } from './AdvancedSearchView.tsx'
 import type { Repeat, Task } from './types.ts'
 import type { TextStore } from '../shared/storage.ts'
 import type { Route } from '../shared/router.ts'
@@ -56,7 +57,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const [listWidth, setListWidth] = useListWidth()
   const drawer = useDrawer(route, 'planner-menu')
   const query = route.params.q ?? ''
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'bulk']
+  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk']
   const view = known.includes(route.view) ? route.view : 'my-day'
   const lists = liveLists(data)
   const taskId = route.params.task ?? null
@@ -86,7 +87,10 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   else if (view === 'settings') content = <SettingsPage data={data} store={store} actions={actions} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
     onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} geminiKey={props.geminiKey} onGeminiKey={props.onGeminiKey} />
   else if (view === 'search') content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', searchTasks(data, query),
-    query.trim() === '' ? 'Type in the search box to find a task.' : 'No tasks match your search.', null)
+    query.trim() === '' ? 'Type in the search box to find a task.' : 'No tasks match your search.', null,
+    <p><a href={routeHash({ app: 'planner', view: 'advanced-search' })}>Advanced search</a>: find tasks by any field, and save the search.</p>)
+  else if (view === 'advanced-search') content = <AdvancedSearchView data={data} actions={actions} newId={newId} onOpen={open}
+    renderList={(tasks) => taskView('Search results', tasks.length === 1 ? '1 task found.' : tasks.length + ' tasks found.', tasks, 'No tasks match this search.', null)} />
   else if (view === 'guide') content = <GuideView />
   else if (view === 'how-it-works') content = <HowItWorksView />
   else if (view === 'for-ai') content = <ForAiView appUrl={props.appUrl} />

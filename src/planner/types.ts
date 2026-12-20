@@ -137,6 +137,32 @@ export interface Settings {
   changed?: Record<string, string>
 }
 
+/** Which tasks an advanced search looks at: open ones, done ones, or both. */
+export type SearchDone = 'open' | 'done' | 'all'
+
+/** One condition of an advanced search: a field (a built-in key such as `due`, or `custom:` and a field's id) and what it must hold.
+ * Text uses `text` (contains); dates and numbers `from` and `to` (between, either end may be left out); drop-downs, lists, areas, plans and priority `values` (any of); check boxes and Starred `yes`. */
+export interface Condition {
+  id: string
+  field: string
+  text?: string
+  from?: string
+  to?: string
+  values?: string[]
+  yes?: boolean
+}
+
+/** A saved advanced search. A task matches when it matches every condition of any group. */
+export interface SavedSearch extends Rec {
+  name: string
+  done: SearchDone
+  groups: Condition[][]
+  /** How the results show; a list when left out. */
+  show?: 'list' | 'grid'
+  /** The layout whose fields the grid shows as columns. */
+  layoutId?: string | null
+}
+
 export interface PlannerData {
   version: 1
   lists: PlannerList[]
@@ -145,5 +171,7 @@ export interface PlannerData {
   plans: FocusPlan[]
   /** The custom fields; left out until one is made. */
   fields?: CustomField[]
+  /** The saved advanced searches; left out until one is saved. */
+  searches?: SavedSearch[]
   settings: Settings
 }

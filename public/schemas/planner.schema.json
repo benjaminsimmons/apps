@@ -41,6 +41,13 @@
       },
       "description": "The person's own fields, shown on every task; left out until one is made."
     },
+    "searches": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SavedSearch"
+      },
+      "description": "Saved advanced searches; left out until one is saved."
+    },
     "settings": {
       "$ref": "#/$defs/Settings"
     }
@@ -532,6 +539,39 @@
       ],
       "additionalProperties": false,
       "description": "A named set of the fields Task details shows."
+    },
+    "SavedSearch": {
+      "type": "object",
+      "required": ["id", "updatedAt", "name", "done", "groups"],
+      "properties": {
+        "id": { "type": "string" },
+        "updatedAt": { "type": "string", "description": "When it last changed; the newest change wins when two devices are merged." },
+        "deleted": { "type": "boolean" },
+        "name": { "type": "string", "description": "Unique among saved searches." },
+        "done": { "enum": ["open", "done", "all"], "description": "Open tasks, done ones, or both." },
+        "groups": {
+          "type": "array",
+          "items": { "type": "array", "items": { "$ref": "#/$defs/Condition" } },
+          "description": "A task matches when it matches every condition of any group; no groups finds every task."
+        },
+        "show": { "enum": ["list", "grid"], "description": "How the results show; a list when left out." },
+        "layoutId": { "type": ["string", "null"], "description": "The task layout whose fields the grid shows as columns; every field when left out." }
+      },
+      "description": "A saved advanced search."
+    },
+    "Condition": {
+      "type": "object",
+      "required": ["id", "field"],
+      "properties": {
+        "id": { "type": "string" },
+        "field": { "type": "string", "description": "title, notes, doneWhen, steps, list, area, focus, priority, due, completed, important, or custom: followed by a custom field's id." },
+        "text": { "type": "string", "description": "For a text field: the text it contains, ignoring case." },
+        "from": { "type": "string", "description": "For a date (YYYY-MM-DD) or number: the lowest it can be; blank for no limit." },
+        "to": { "type": "string", "description": "For a date (YYYY-MM-DD) or number: the highest it can be; blank for no limit." },
+        "values": { "type": "array", "items": { "type": "string" }, "description": "For list, area, focus, priority or a drop-down: any of these ids or options." },
+        "yes": { "type": "boolean", "description": "For Starred or a check box: whether it is ticked." }
+      },
+      "description": "One condition of an advanced search."
     },
     "CustomField": {
       "type": "object",

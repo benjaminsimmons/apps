@@ -90,8 +90,19 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "A task's details show the fields in the order you put them in. Drag a field to move it, or use its arrows. Title is always first, and Steps can go between other fields. You can rename a layout there too.",
+      "Hiding a field never loses what is in it: switch to \"All fields\" and it is still there."
+    ]
 =======
-      "A task's details show the fields in the order you put them in. In Settings, under \"Task layouts\", drag a field to move it, or use its arrows. Title is always first, and Steps can go between other fields. To rename a layout, type a new name in its name box and press \"Rename\".",
+      "Hiding a field never loses what is in it: switch to \"All fields\" and it is still there."
+    ]
+  },
+  {
+    heading: "Advanced search",
+    paragraphs: [
+      "Type words in the search box at the top and press Enter to find tasks by their title or notes. On the page that opens, press \"Advanced search\" to search by any field.",
+      "Add conditions: text a field contains; dates or numbers between two values, with either end left blank; lists, areas, Focus plans, priorities and drop-downs that are any of the ones you tick; and Starred or a check box that is yes or no. A task must match every condition in a group. Press \"Add OR group\" to also find tasks that match another group.",
+      "\"Done\" chooses open tasks, done ones, or both. Drag a condition to move it, within its group or to another, or use its arrows. Show the results as a list, or as a grid with a column for each field of a task layout. Press a task to open it.",
+      "Give a search a name and press \"Save search\" to use it again on any device. Choose it under \"Saved\", change it and press \"Save changes\", or rename or delete it there. If a condition cannot be used, such as an end date before the start or a field that was deleted, it says what is wrong beside it.",
+    ]
 >>>>>>> REPLACE
 ```
