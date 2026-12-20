@@ -446,9 +446,12 @@
           "type": "boolean",
           "description": "Shows Move up and Move down buttons on list tasks and steps; may be left out (off)."
         },
-        "updatedAt": {
-          "type": "string",
-          "description": "When any setting last changed, as an ISO 8601 date and time; may be left out."
+        "changed": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "When each part last changed, as ISO 8601 dates and times: extras, moveButtons, and layout:<id> for each task layout, deleted ones too; may be left out."
         }
       },
       "required": [
