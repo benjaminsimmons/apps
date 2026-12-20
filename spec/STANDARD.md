@@ -2,7 +2,8 @@
 
 A way to write down what one source file must do, so that a local model can write the file alone and
 a person can read the spec in two minutes. Claude (or a person) writes the cards and the tests, and
-diagnoses a card that fails; the code itself, and every retry, costs no Claude tokens.
+diagnoses a card that fails. The model's code and its retries cost no Claude tokens; code Claude has already
+written and tested goes in the card's "Exact code" section and is applied as it stands.
 
 **How far this is proven.** It comes from one build: this to-do app, with one model
 (Qwen3-Coder 30B on Ollama, on a Mac). Every file under `src/` (18 files, 1,381 lines) was written

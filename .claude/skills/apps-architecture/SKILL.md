@@ -6,7 +6,7 @@ description: How the apps are split into files - small, decoupled modules, one h
 # Small, decoupled files (Ben's rule, 2026-12-16)
 
 Every file does one job, is small, and depends on as little as it can. Code that exists twice is
-moved into one file and imported. This is architecture, not tidiness: the local model writes each
+moved into one file and imported. This is architecture, not tidiness: the local model writes a new
 file whole, and a big file is where it drops rules.
 
 Why: on 2026-12-16 the single 760-line stylesheet card failed six Qwen tries in a row, each one
