@@ -2,12 +2,15 @@
 
 **File:** `src/planner/PlannerApp.tsx`
 **Tests:** `tests/planner-PlannerApp.test.tsx`
-**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/driveStore.ts`, `src/shared/gemini.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/shared/records.ts`, `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/views.ts`, `src/planner/transfer.ts`, `src/planner/ics.ts`, `src/planner/suggest.ts`, `src/planner/Sidebar.tsx`, `src/planner/ListResizer.tsx`, `src/planner/TopBar.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/DetailPanel.tsx`, `src/planner/StepsEditor.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsView.tsx`, `src/planner/ClaudeCopy.tsx`, `src/planner/AreasEditor.tsx`, `src/planner/SummaryView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`, `src/shared/drawer.ts`, `src/planner/layouts.ts`, `src/planner/LayoutsEditor.tsx`, `src/planner/bulk.ts`, `src/planner/BulkView.tsx`, `src/planner/taskSort.ts`, `src/planner/SelectTasks.tsx`, `src/planner/MyDayPicker.tsx`, `src/planner/PlannedTools.tsx`
+**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/driveStore.ts`, `src/shared/gemini.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/shared/records.ts`, `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/views.ts`, `src/planner/transfer.ts`, `src/planner/ics.ts`, `src/planner/suggest.ts`, `src/planner/Sidebar.tsx`, `src/planner/ListResizer.tsx`, `src/planner/TopBar.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/DetailPanel.tsx`, `src/planner/StepsEditor.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsView.tsx`, `src/planner/ClaudeCopy.tsx`, `src/planner/AreasEditor.tsx`, `src/planner/SummaryView.tsx`, `src/shared/drawer.ts`, `src/planner/layouts.ts`, `src/planner/LayoutsEditor.tsx`, `src/planner/BulkView.tsx`, `src/planner/taskSort.ts`, `src/planner/SelectTasks.tsx`, `src/planner/MyDayPicker.tsx`, `src/planner/PlannedTools.tsx`
 
 ## Purpose
 The Planner app: the top bar, the menu, the page named in the web address, messages, and the task details panel,
 laid out as in `spec/design/DESIGN.md` (Layout: Planner). It also keeps whether the phone menu is open.
 It joins the other Planner files together; it holds no rules of its own.
+
+It also imports `GuideView.tsx`, `HowItWorksView.tsx`, `ForAiView.tsx` and `bulk.ts`, which are already written. They are left out of
+**Depends on** because the whole prompt must fit the model's 65,536 tokens; keep their imports and calls exactly as they are in the file.
 
 ## Interface
 ```ts
