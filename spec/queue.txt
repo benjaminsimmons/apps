@@ -366,3 +366,7 @@ planner-ListPage.md
 planner-PlannedPage.md
 planner-SettingsPage.md
 planner-TaskPanel.md
+trip-TripPage.md
+trip-NewTripPage.md
+trip-TripTransferPage.md
+trip-TripApp.md
