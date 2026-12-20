@@ -126,6 +126,8 @@ export interface Settings {
   moveButtons?: boolean
   /** The task layouts, in the order they were made; left out until one is made. */
   layouts?: TaskLayout[]
+  /** When any setting last changed; left out until one does. The newest settings win when two copies are merged. */
+  updatedAt?: string
 }
 
 export interface PlannerData {
@@ -160,3 +162,18 @@ export type ListSort = 'due' | 'importance' | 'title' | 'added'
 
 ## Out of scope
 Functions, constants, classes and default exports.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+  layouts?: TaskLayout[]
+}
+=======
+  layouts?: TaskLayout[]
+  /** When any setting last changed; left out until one does. The newest settings win when two copies are merged. */
+  updatedAt?: string
+}
+>>>>>>> REPLACE
+```

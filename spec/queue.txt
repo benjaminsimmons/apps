@@ -414,3 +414,10 @@ trip-useTrips.md
 exercise-useExercise.md
 menu-useMenu.md
 planner-usePlanner.md
+planner-types.md
+planner-viewSettings.md
+planner-lists.md
+planner-transfer.md
+planner-persist.md
+planner-planActions.md
+planner-listActions.md

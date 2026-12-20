@@ -81,6 +81,33 @@ describe('planner transfer', () => {
     expect(m.settings).toEqual({ extras: true })
     expect(m.version).toBe(1)
   })
+  it('settings-newest: the settings changed last win, whichever side they are on', () => {
+    const older = { ...sampleData(), settings: { extras: true, updatedAt: '2027-01-01T00:00:00.000Z' } }
+    const newer = { ...sampleData(), settings: { extras: false, moveButtons: true, updatedAt: '2027-02-01T00:00:00.000Z' } }
+    expect(mergeData(older, newer).settings).toEqual(newer.settings)
+    expect(mergeData(newer, older).settings).toEqual(newer.settings)
+  })
+  it('settings-no-time: settings never changed lose to settings that were, in files from before the time was kept', () => {
+    const fresh = { ...sampleData(), settings: { extras: false } }
+    const changed = { ...sampleData(), settings: { extras: false, layouts: [{ id: 'l', name: 'Short', fields: [] }] } }
+    expect(mergeData(fresh, changed).settings).toEqual(changed.settings)
+    expect(mergeData(changed, fresh).settings).toEqual(changed.settings)
+    const off = { ...sampleData(), settings: { extras: false, updatedAt: '2027-01-01T00:00:00.000Z' } }
+    expect(mergeData(off, changed).settings).toEqual(off.settings)
+    expect(mergeData(changed, off).settings).toEqual(off.settings)
+  })
+  it('settings-time: the time is kept in the file, and an odd one is left out', () => {
+    const d = { ...sampleData(), settings: { extras: true, updatedAt: '2027-01-01T00:00:00.000Z' } }
+    expect(parseJson(exportJson(d)).settings).toEqual(d.settings)
+    expect(parseJson(exportJson({ ...d, settings: { extras: true, updatedAt: 'zzz' } })).settings).toEqual({ extras: true })
+  })
+  it('restore-settings: a backup restored into a Planner whose settings were never changed brings its settings', () => {
+    const now = new Date('2027-06-01T00:00:00.000Z')
+    const backup = { ...sampleData(), settings: { extras: true, moveButtons: true, updatedAt: '2027-01-01T00:00:00.000Z' } }
+    expect(restoreData({ ...sampleData(), settings: { extras: false } }, backup, now).settings).toEqual(backup.settings)
+    const off = { extras: false, updatedAt: '2026-12-01T00:00:00.000Z' }
+    expect(restoreData({ ...sampleData(), settings: off }, backup, now).settings).toEqual(off)
+  })
   it('restore-data', () => {
     const now = new Date('2027-06-01T00:00:00.000Z')
     const backup = sampleData([sampleTask('a', 'tasks', { title: 'Buy milk', updatedAt: '2027-01-01T00:00:00.000Z' })])
