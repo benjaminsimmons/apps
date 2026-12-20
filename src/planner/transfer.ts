@@ -135,7 +135,7 @@ export function exportJson(data: PlannerData): string {
 /** Brings back a deleted list that still has live tasks, just later than its deletion, so a merge never hides a task. */
 function withTaskLists(lists: PlannerList[], tasks: Task[]): PlannerList[] {
   const used = new Set(live(tasks).map((t) => t.listId))
-  return lists.map((l) => (l.deleted === true && used.has(l.id) ? { ...l, deleted: undefined, updatedAt: new Date(Date.parse(l.updatedAt) + 1).toISOString() } : l))
+  return lists.map((l) => (l.deleted === true && used.has(l.id) ? { ...l, deleted: undefined, updatedAt: new Date((Date.parse(l.updatedAt) || 0) + 1).toISOString() } : l))
 }
 
 export function mergeData(mine: PlannerData, theirs: PlannerData): PlannerData {
