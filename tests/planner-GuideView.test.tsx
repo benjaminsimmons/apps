@@ -79,14 +79,15 @@ describe('GuideView', () => {
         "Custom fields",
         [
           "Add your own fields to every task, such as Supplier or Cost. In Settings, under \"Custom fields\", type a name, choose a type (Text, Number, Date, Drop-down or Check box) and press \"Add field\". For a drop-down, type its options, one on each line.",
-          "Your fields show after Planner's own fields in a task's details. If a list uses a task layout, tick the new field in that layout too, or it stays hidden there. When a repeating task comes back, it keeps what is in them.",
+          "Your fields show after Planner's own fields in a task's details. If a list uses a task layout, add the new field to that layout too, or it stays hidden there. It then shows where you put it in the layout. When a repeating task comes back, it keeps what is in them.",
           "You can change a field's name and a drop-down's options later, and put the fields in order by dragging or with the arrows. A field's type cannot change. Deleting a field hides it and keeps what your tasks have in it in your file. A task keeps an option you have removed until you choose another."
         ]
       ],
       [
         "Task layouts",
         [
-          "Some lists need dates and reminders and others do not. In Settings, under \"Task layouts\", make a layout, such as \"Checklist\", and tick the fields it shows, such as Notes and Steps.",
+          "Some lists need dates and reminders and others do not. In Settings, under \"Task layouts\", make a layout, such as \"Checklist\", and choose the fields on its form. Under \"Not on the form\", press \"Add\" and the field's name to put it on, or \"Remove\" to take it off.",
+          "A task's details show the fields in the order you put them in. Drag a field to move it, or use its arrows. Title is always first, and Steps can go between other fields. You can rename a layout there too.",
           "To use a layout for a list, open the list, open \"List options\" and choose it under \"Task layout\". Its tasks then open with only those fields. To see another layout for one task, change \"Layout\" at the top of its details.",
           "Hiding a field never loses what is in it: switch to \"All fields\" and it is still there."
         ]

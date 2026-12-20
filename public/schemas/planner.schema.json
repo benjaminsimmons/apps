@@ -522,7 +522,7 @@
           "items": {
             "$ref": "#/$defs/LayoutField"
           },
-          "description": "The fields Task details shows with this layout; hidden fields keep their values."
+          "description": "The fields Task details shows with this layout, in that order, after the title; hidden fields keep their values."
         }
       },
       "required": [

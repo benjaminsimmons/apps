@@ -2,7 +2,7 @@
 
 **File:** `src/planner/LayoutsEditor.tsx`
 **Tests:** `tests/planner-LayoutsEditor.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/layouts.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/layouts.ts`, `src/planner/LayoutEditor.tsx`
 
 ## Purpose
 The Task layouts section of Settings (Planner: named task screen layouts you can switch): make a layout, tick the
@@ -28,10 +28,8 @@ export function LayoutsEditor(props: LayoutsEditorProps): JSX.Element
 ## Rules
 - **section**: a `<section className="layouts-editor" aria-labelledby="layouts-title">` with `<h2 id="layouts-title">` reading `Task layouts` and a `<p>` reading `A layout is a set of the fields Task details shows, such as Due date and Reminder for dated work, or Notes and Steps for a checklist. Pick one for a list in its List options. Hidden fields keep their values.`
 - **none**: when `layouts` is empty, a `<p>` reading `No layouts yet: every task shows all its fields.`
-- **layout-list**: one `<fieldset className="layout">` per layout, in order, with a `<legend>` reading its name. Inside, one checkbox per entry of `LAYOUT_FIELDS` (from `layouts.ts`), in that order, leaving out the entries whose `extras` is true when `extras` is false: an `<input type="checkbox" id={'layout-' + layout.id + '-' + field}>`, checked when `field` is in `layout.fields`, and a visible `<label htmlFor>` with the field's `label`. Ticking or unticking calls `onEdit(layout.id, { fields })`, where `fields` is `layout.fields` with that one field added or removed; fields that are not offered stay as they were.
-- **delete**: after the checkboxes, a `<button type="button" className="danger">` with `aria-label` `'Delete layout: '` + the name, showing `Delete layout`, that calls `onDelete(layout.id)`.
 - **new-layout**: after the layouts, a `<form className="new-layout">` with a visible `<label htmlFor="new-layout">` reading `New layout`, `<input id="new-layout" type="text" autoComplete="off">` and `<button type="submit">` reading `Add layout`. Submitting calls `preventDefault()` and `onAdd(text)`; the input empties only when that returns true.
-- **custom-fields**: the checkboxes follow `layoutFields(fields ?? [])`, so custom fields come after the built-in ones. The `fields` prop is optional.
+- **layout-list**: one `LayoutEditor` per layout, in order, with `offered` the `layoutFields(fields ?? [])`, leaving out the extras fields when `extras` is false. `onEdit` gets `{ fields }` or `{ name }`.
 
 ## Shape
 ```tsx
@@ -46,25 +44,61 @@ Renaming a layout (delete it and add it again), ordering layouts, the order of f
 Tested in a scratch copy; the runner applies it.
 
 ```
-<<<<<<< SEARCH
-import type { LayoutField, TaskLayout } from './types.ts'
-import { LAYOUT_FIELDS } from './layouts.ts'
-=======
+import { useState } from 'react'
+import type { JSX } from 'react'
 import type { CustomField, LayoutField, TaskLayout } from './types.ts'
 import { layoutFields } from './layouts.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  layouts: TaskLayout[]
-  /** With the extras off, the extras fields (Priority, Focus plan, Size, Tokens) are not offered. */
-=======
+import { LayoutEditor } from './LayoutEditor.tsx'
+
+export interface LayoutsEditorProps {
   layouts: TaskLayout[]
   /** The custom fields, offered after the built-in ones. */
   fields?: CustomField[]
   /** With the extras off, the extras fields (Priority, Focus plan, Size, Tokens) are not offered. */
->>>>>>> REPLACE
-<<<<<<< SEARCH
-            {LAYOUT_FIELDS
-=======
-            {layoutFields(props.fields ?? [])
->>>>>>> REPLACE
+  extras: boolean
+  onAdd: (name: string) => boolean
+  onEdit: (layoutId: string, changes: { name?: string; fields?: LayoutField[] }) => boolean
+  onDelete: (layoutId: string) => void
+}
+
+export function LayoutsEditor(props: LayoutsEditorProps): JSX.Element {
+  const [newLayoutName, setNewLayoutName] = useState('')
+  
+  const offered = layoutFields(props.fields ?? []).filter((f) => props.extras || !f.extras)
+  
+  const handleAdd = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (newLayoutName.trim() === '') return
+    const success = props.onAdd(newLayoutName.trim())
+    if (success) setNewLayoutName('')
+  }
+  
+  return (
+    <section className="layouts-editor" aria-labelledby="layouts-title">
+      <h2 id="layouts-title">Task layouts</h2>
+      <p>A layout is the form Task details shows: which fields, and in what order, such as Due date and Reminder for dated work, or Notes and Steps for a checklist. Pick one for a list in its List options. Hidden fields keep their values.</p>
+      
+      {props.layouts.length === 0 ? (
+        <p>No layouts yet: every task shows all its fields.</p>
+      ) : (
+        props.layouts.map((layout) => (
+          <LayoutEditor key={layout.id} layout={layout} offered={offered} onFields={(fields) => { props.onEdit(layout.id, { fields }) }}
+            onRename={(name) => props.onEdit(layout.id, { name })} onDelete={() => props.onDelete(layout.id)} />
+        ))
+      )}
+      
+      <form className="new-layout" onSubmit={handleAdd}>
+        <label htmlFor="new-layout">New layout</label>
+        <input
+          id="new-layout"
+          type="text"
+          autoComplete="off"
+          value={newLayoutName}
+          onChange={(e) => setNewLayoutName(e.target.value)}
+        />
+        <button type="submit">Add layout</button>
+      </form>
+    </section>
+  )
+}
 ```

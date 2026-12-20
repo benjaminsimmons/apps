@@ -119,7 +119,7 @@ export interface FocusPlan extends Rec {
 /** A field Task details can show or hide; `custom:` and its id for a custom field. */
 export type LayoutField = `custom:${string}` | 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'priority' | 'focus' | 'size' | 'tokens' | 'steps'
 
-/** A named set of the fields Task details shows, such as "Checklist" with Notes and Steps. */
+/** A named form: the fields Task details shows, in that order after the title, such as "Checklist" with Notes and Steps. */
 export interface TaskLayout {
   id: string
   name: string

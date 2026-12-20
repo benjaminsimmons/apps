@@ -35,7 +35,7 @@ export function CustomFieldsEditor(props: CustomFieldsEditorProps): JSX.Element 
   return (
     <section className="fields-editor" aria-labelledby="fields-title">
       <h2 id="fields-title">Custom fields</h2>
-      <p>Add your own fields to every task, such as Supplier or Cost. They show after Planner's own fields in a task's details. If a list uses a task layout, tick the field in that layout below.</p>
+      <p>Add your own fields to every task, such as Supplier or Cost. They show after Planner's own fields in a task's details. If a list uses a task layout, add the field to that layout below and put it where you want it.</p>
       
       {props.fields.length === 0 ? (
         <p>No custom fields yet.</p>

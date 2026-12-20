@@ -38,11 +38,11 @@ test('a custom field of each type is made, filled in and still there after a rel
   await expect(panel.getByLabel('Shop')).toHaveValue('Bunnings')
   await expect(panel.getByLabel('Approved')).toBeChecked()
 
-  // A layout shows a custom field only when it is ticked there.
+  // A layout shows a custom field only when it is on the form there.
   await page.goto('./#/planner/settings')
   await page.getByLabel('New layout').fill('Buying')
   await page.getByRole('button', { name: 'Add layout' }).click()
-  await page.getByRole('group', { name: 'Buying' }).getByLabel('Supplier').uncheck()
+  await page.getByRole('group', { name: 'Buying' }).getByRole('button', { name: 'Remove: Supplier' }).click()
   await page.goto('./#/planner/list/tasks')
   await page.getByRole('button', { name: 'Buy paint', exact: true }).click()
   await panel.getByLabel('Layout').selectOption({ label: 'Buying' })

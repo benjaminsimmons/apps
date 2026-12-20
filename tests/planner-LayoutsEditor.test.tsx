@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { LayoutsEditor, type LayoutsEditorProps } from '../src/planner/LayoutsEditor.tsx'
@@ -18,41 +18,34 @@ describe('LayoutsEditor', () => {
     const { container } = render(<LayoutsEditor {...props()} />)
     expect(screen.getByRole('heading', { level: 2, name: 'Task layouts' }).id).toBe('layouts-title')
     expect(container.querySelector('section.layouts-editor')?.getAttribute('aria-labelledby')).toBe('layouts-title')
-    expect(screen.getByText(/^A layout is a set of the fields Task details shows/).textContent).toBe(
-      'A layout is a set of the fields Task details shows, such as Due date and Reminder for dated work, or Notes and Steps for a checklist. Pick one for a list in its List options. Hidden fields keep their values.')
+    expect(screen.getByText(/^A layout is the form Task details shows/).textContent).toBe(
+      'A layout is the form Task details shows: which fields, and in what order, such as Due date and Reminder for dated work, or Notes and Steps for a checklist. Pick one for a list in its List options. Hidden fields keep their values.')
     expect(screen.queryByText('No layouts yet: every task shows all its fields.')).toBeNull()
   })
   it('none', () => {
     render(<LayoutsEditor {...props({ layouts: [] })} />)
     expect(screen.getByText('No layouts yet: every task shows all its fields.')).toBeTruthy()
   })
-  it('layout-list', async () => {
+  it('layout-list: the extras fields are offered only with the extras on, and custom fields always', () => {
+    const fields = [{ id: 's', name: 'Supplier', type: 'text' as const, updatedAt: '2027-03-01T00:00:00.000Z' }]
+    const { rerender } = render(<LayoutsEditor {...props({ fields })} />)
+    const dated = () => screen.getByRole('group', { name: 'Dated work' })
+    expect(within(dated()).getAllByRole('listitem').map((li) => li.getAttribute('data-field'))).toEqual(['due', 'remind'])
+    expect(within(dated()).getByRole('button', { name: 'Add Supplier' })).toBeTruthy()
+    expect(within(dated()).queryByRole('button', { name: 'Add Size' })).toBeNull()
+    rerender(<LayoutsEditor {...props({ fields, extras: true })} />)
+    expect(within(dated()).getAllByRole('listitem').map((li) => li.getAttribute('data-field'))).toEqual(['due', 'remind', 'priority'])
+    expect(within(dated()).getByRole('button', { name: 'Add Size' })).toBeTruthy()
+  })
+  it('change: a layout is edited by its own id, and a hidden field keeps its place', async () => {
     const p = props()
-    const { container } = render(<LayoutsEditor {...p} />)
-    const sets = Array.from(container.querySelectorAll('fieldset.layout'))
-    expect(sets.map((f) => f.querySelector('legend')?.textContent)).toEqual(['Dated work', 'Checklist'])
-    expect(Array.from(sets[0].querySelectorAll('label')).map((l) => l.textContent)).toEqual(
-      ['List', 'Due date', 'Reminder', 'Repeat', 'Notes', 'Done when', 'Steps'])
-    const due = screen.getByLabelText('Due date', { selector: '#layout-dated-due' }) as HTMLInputElement
-    expect(due.checked).toBe(true)
-    expect((container.querySelector('#layout-dated-notes') as HTMLInputElement).checked).toBe(false)
-    await userEvent.click(due)
-    expect(p.onEdit).toHaveBeenLastCalledWith('dated', { fields: ['remind', 'priority'] })
-    await userEvent.click(container.querySelector('#layout-check-list') as HTMLInputElement)
-    expect(p.onEdit).toHaveBeenLastCalledWith('check', { fields: ['notes', 'steps', 'list'] })
-  })
-  it('layout-list-extras', () => {
-    const { container } = render(<LayoutsEditor {...props({ extras: true })} />)
-    expect(Array.from(container.querySelectorAll('fieldset.layout')[0].querySelectorAll('label')).map((l) => l.textContent)).toEqual(
-      ['List', 'Due date', 'Reminder', 'Repeat', 'Notes', 'Done when', 'Priority', 'Focus plan', 'Size', 'Tokens', 'Steps'])
-    expect((container.querySelector('#layout-dated-priority') as HTMLInputElement).checked).toBe(true)
-  })
-  it('custom-fields: offered after the built-in ones', async () => {
-    const p = props({ fields: [{ id: 's', name: 'Supplier', type: 'text', updatedAt: '2027-03-01T00:00:00.000Z' }] })
-    const { container } = render(<LayoutsEditor {...p} />)
-    expect(Array.from(container.querySelectorAll('fieldset.layout')[0].querySelectorAll('label')).at(-1)?.textContent).toBe('Supplier')
-    await userEvent.click(screen.getAllByLabelText('Supplier')[1])
-    expect(p.onEdit).toHaveBeenLastCalledWith('check', { fields: ['notes', 'steps', 'custom:s'] })
+    render(<LayoutsEditor {...p} />)
+    const dated = within(screen.getByRole('group', { name: 'Dated work' }))
+    await userEvent.click(dated.getByRole('button', { name: 'Move down: Due date' }))
+    expect(p.onEdit).toHaveBeenLastCalledWith('dated', { fields: ['remind', 'due', 'priority'] })
+    await userEvent.type(dated.getByLabelText('Layout name: Dated work'), ' 2')
+    await userEvent.click(dated.getByRole('button', { name: 'Rename layout: Dated work' }))
+    expect(p.onEdit).toHaveBeenLastCalledWith('dated', { name: 'Dated work 2' })
   })
   it('delete', async () => {
     const p = props()

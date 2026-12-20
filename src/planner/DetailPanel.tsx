@@ -1,15 +1,11 @@
 import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from 'react'
 import type { CustomField, FocusPlan, LayoutField, PlannerList, Task, TaskLayout } from './types.ts'
 import type { TaskChanges } from './tasks.ts'
-import { shownFields } from './layouts.ts'
-import { customKey, valueText } from './customFields.ts'
-import { CustomFieldInput } from './CustomFieldInput.tsx'
+import { LAYOUT_FIELDS, shownFields } from './layouts.ts'
 import { draftChanges, startDraft, type DetailDraft } from './detailDraft.ts'
 import { TitleBox } from './TitleBox.tsx'
 import { DetailButtons } from './DetailButtons.tsx'
-import { DetailWhenFields } from './DetailWhenFields.tsx'
-import { DetailNotesFields } from './DetailNotesFields.tsx'
-import { DetailPlanFields } from './DetailPlanFields.tsx'
+import { DetailField } from './DetailField.tsx'
 import { DetailNotesFull } from './DetailNotesFull.tsx'
 
 export interface DetailPanelProps {
@@ -39,22 +35,21 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   const [layout, setLayout] = useState<string | null>(props.layoutId ?? null)
   const [notesFull, setNotesFull] = useState(false)
 
-  // Helper to check if a field should be shown
-  const show = (field: LayoutField) => shown.includes(field)
-
   const set = (part: Partial<DetailDraft>) => { setDraft((d) => ({ ...d, ...part })); setSaved(false) }
   const changes = (): TaskChanges => draftChanges(draft, props.extras)
-  const setCustom = (field: CustomField, text: string) => {
-    const custom = { ...draft.custom, [field.id]: text }
-    // Back to what is saved counts as not changed.
-    if (text === valueText(field, props.task.custom?.[field.id])) delete custom[field.id]
-    set({ custom })
-  }
 
   // Determine the layout to use for showing fields
   const layoutToUse = props.layouts?.find(l => l.id === layout) ?? null
-  const shown = shownFields(layoutToUse, props.fields)
-  const customFields = (props.fields ?? []).filter((f) => show(customKey(f.id)))
+  const shown = [...new Set(shownFields(layoutToUse, props.fields))]
+  const extra = (field: LayoutField) => LAYOUT_FIELDS.some((f) => f.field === field && f.extras)
+  const order = shown.filter((field) => props.extras || !extra(field))
+  // The steps have a form of their own, so the fields after them go in a second one.
+  const steps = order.includes('steps') ? order.indexOf('steps') : order.length
+  const drawn = (fields: LayoutField[]) => fields.map((field) => (
+    <DetailField key={field} field={field} task={props.task} draft={draft} set={set} lists={props.lists} plans={props.plans}
+      customFields={props.fields ?? []} onFullNotes={() => setNotesFull(true)} />
+  ))
+  const after = order.slice(steps + 1)
 
   const [savedJson, setSavedJson] = useState(() => JSON.stringify(changes()))
   const changed = JSON.stringify(changes()) !== savedJson
@@ -145,23 +140,15 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
           onChange={(v) => set({ title: v })}
         />
 
-        <DetailWhenFields draft={draft} set={set} show={show} lists={props.lists} />
-        <DetailNotesFields draft={draft} set={set} show={show} onFull={() => setNotesFull(true)} />
-        {props.extras && <DetailPlanFields draft={draft} set={set} show={show} plans={props.plans} />}
+        {drawn(order.slice(0, steps))}
         {saved && (
           <p role="status">Changes saved.</p>
         )}
       </form>
 
-      {show('steps') && props.children}
+      {steps < order.length && props.children}
 
-      {customFields.length > 0 && (
-        <form className="detail-form" aria-label="Custom fields" onSubmit={handleSubmit}>
-          {customFields.map((field) => (
-            <CustomFieldInput key={field.id} field={field} saved={props.task.custom?.[field.id]} typed={draft.custom[field.id]} onChange={(text) => setCustom(field, text)} />
-          ))}
-        </form>
-      )}
+      {after.length > 0 && <form className="detail-form" aria-label="More fields" onSubmit={handleSubmit}>{drawn(after)}</form>}
 
       {notesFull && <DetailNotesFull notes={draft.notes} onChange={(notes) => set({ notes })} onDone={() => setNotesFull(false)} />}
     </aside>
