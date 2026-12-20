@@ -7,6 +7,7 @@ import { downloadText } from '../shared/download.ts'
 import { askGemini } from '../shared/gemini.ts'
 import { liveLists } from './views.ts'
 import { layouts, listLayout } from './layouts.ts'
+import { liveFields } from './customFields.ts'
 import { reminderIcs } from './ics.ts'
 import { parseSteps, stepsPrompt } from './suggest.ts'
 import { DetailPanel } from './DetailPanel.tsx'
@@ -52,7 +53,7 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null {
     if (ics) downloadText(document, 'planner-reminder.ics', ics, 'text/calendar')
   }
   return (
-    <DetailPanel key={task.id} task={task} lists={liveLists(data)} plans={data.plans} extras={data.settings.extras} inert={props.inert}
+    <DetailPanel key={task.id} task={task} lists={liveLists(data)} plans={data.plans} fields={liveFields(data)} extras={data.settings.extras} inert={props.inert}
       layouts={layouts(data)} layoutId={listLayout(data, task.listId)?.id ?? null} onSave={(changes) => actions.save(task.id, changes)}
       onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder}>
       {props.children}
