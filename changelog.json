@@ -3,6 +3,24 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1315,
+      "time": "2026-12-21T06:36:14+10:00",
+      "versions": {
+        "planner": "1.12.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "The Guide now says that a new task layout starts with every field on its form, so you take off the ones you do not need with Remove."
+        },
+        {
+          "app": "planner",
+          "text": "The Guide now says that you put a layout's fields in order, and rename it, in Settings, under Task layouts."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1308,
       "time": "2026-12-21T06:13:35+10:00",
       "versions": {

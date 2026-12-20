@@ -56,8 +56,8 @@ const GUIDE = [
   {
     heading: "Task layouts",
     paragraphs: [
-      "Some lists need dates and reminders and others do not. In Settings, under \"Task layouts\", make a layout, such as \"Checklist\", and choose the fields on its form. Under \"Not on the form\", press \"Add\" and the field's name to put it on, or \"Remove\" to take it off.",
-      "A task's details show the fields in the order you put them in. Drag a field to move it, or use its arrows. Title is always first, and Steps can go between other fields. You can rename a layout there too.",
+      "Some lists need dates and reminders and others do not. In Settings, under \"Task layouts\", make a layout, such as \"Checklist\". It starts with every field on its form: press \"Remove\" beside a field to take it off. A field you take off shows under \"Not on the form\", where \"Add\" and its name put it back at the end.",
+      "A task's details show the fields in the order you put them in. In Settings, under \"Task layouts\", drag a field to move it, or use its arrows. Title is always first, and Steps can go between other fields. To rename a layout, type a new name in its name box and press \"Rename\".",
       "To use a layout for a list, open the list, open \"List options\" and choose it under \"Task layout\". Its tasks then open with only those fields. To see another layout for one task, change \"Layout\" at the top of its details.",
       "Hiding a field never loses what is in it: switch to \"All fields\" and it is still there."
     ]
