@@ -3,6 +3,32 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1330,
+      "time": "2026-12-21T07:16:41+10:00",
+      "versions": {
+        "planner": "1.13.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Advanced search: on the Search page, press Advanced search to find tasks by any field, including your custom fields. Text contains, dates and numbers between, drop-downs any of, and check boxes yes or no."
+        },
+        {
+          "app": "planner",
+          "text": "A task must match every condition in a group; add an OR group to also find tasks that match another. Done chooses open tasks, done ones or both."
+        },
+        {
+          "app": "planner",
+          "text": "Drag conditions within and between groups, or use their arrows. Show the results as a list, or as a grid with the fields of a task layout as columns."
+        },
+        {
+          "app": "planner",
+          "text": "Save a search to use it again on every device, then change, rename or delete it."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1315,
       "time": "2026-12-21T06:36:14+10:00",
       "versions": {
