@@ -379,3 +379,8 @@ exercise-PlansPage.md
 exercise-LibraryPage.md
 exercise-ExerciseTransferPage.md
 exercise-ExerciseApp.md
+appConfig.md
+useGeminiKey.md
+useAppStore.md
+AppNotices.md
+App.md
