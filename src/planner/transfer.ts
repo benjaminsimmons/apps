@@ -1,4 +1,4 @@
-import type { CustomField, FieldType, PlannerData, PlannerList, Task, Area, FocusPlan, Settings, LayoutField } from './types.ts'
+import type { Condition, CustomField, FieldType, SavedSearch, PlannerData, PlannerList, Task, Area, FocusPlan, Settings, LayoutField } from './types.ts'
 import { mergeRecords, touch, live } from '../shared/records.ts'
 import { toCsv } from '../shared/csv.ts'
 import { PlannerError } from './lists.ts'
@@ -65,6 +65,25 @@ function cleanField(r: Raw): CustomField {
   return field
 }
 
+/** A condition as written, with any part of the wrong type left out. */
+function cleanCondition(r: Raw): Condition {
+  const c = { ...r } as Raw
+  for (const k of ['from', 'to']) if (typeof c[k] === 'number' && Number.isFinite(c[k])) c[k] = String(c[k])   // as Claude may write it
+  for (const k of ['text', 'from', 'to']) if (k in c && typeof c[k] !== 'string') delete c[k]
+  if ('values' in c) c.values = Array.isArray(c.values) ? c.values.filter((v): v is string => typeof v === 'string') : []
+  if ('yes' in c && typeof c.yes !== 'boolean') delete c.yes
+  return c as unknown as Condition
+}
+
+function cleanSearch(r: Raw): SavedSearch {
+  const s = { ...base(r), name: r.name as string } as SavedSearch
+  s.done = r.done === 'done' || r.done === 'all' ? r.done : 'open'
+  s.groups = Array.isArray(r.groups) ? r.groups.filter(Array.isArray).map((g: unknown[]) => g.filter((c): c is Raw => isRaw(c) && typeof c.id === 'string' && typeof c.field === 'string').map(cleanCondition)) : []
+  if (r.show !== 'list' && r.show !== 'grid') delete s.show
+  if (r.layoutId !== null && typeof r.layoutId !== 'string') delete s.layoutId
+  return s
+}
+
 function cleanStep(s: unknown): { id: string; title: string; done: boolean }[] {
   return isRaw(s) && typeof s.id === 'string' && typeof s.title === 'string' ? [{ ...s, id: s.id, title: s.title, done: s.done === true }] : []
 }
@@ -118,13 +137,13 @@ function readObject(text: string): Raw {
   throw new PlannerError(NOT_BACKUP)
 }
 
-const PARTS = ['version', 'lists', 'tasks', 'areas', 'plans', 'fields', 'settings']
+const PARTS = ['version', 'lists', 'tasks', 'areas', 'plans', 'fields', 'searches', 'settings']
 /** The parts of the data this version does not know. */
 const others = (data: PlannerData): Parts => unknownParts(data, PARTS)
 
 export function parseJson(text: string): PlannerData {
   const raw = readObject(text)
-  const { lists, tasks, areas, plans, fields, settings } = raw   // consts, so the checks below narrow them
+  const { lists, tasks, areas, plans, fields, searches, settings } = raw   // consts, so the checks below narrow them
   if (raw.version !== 1 || !Array.isArray(lists) || !Array.isArray(tasks) || !Array.isArray(areas)
     || !Array.isArray(plans) || !isRaw(settings)) throw new PlannerError(NOT_BACKUP)
   return {
@@ -134,6 +153,7 @@ export function parseJson(text: string): PlannerData {
     areas: areas.filter((r) => has(r, ['name'])).map(cleanArea),
     plans: plans.filter((r) => has(r, ['name', 'start', 'end'])).map(cleanPlan),
     ...(Array.isArray(fields) && { fields: fields.filter((r) => has(r, ['name', 'type'])).map(cleanField) }),
+    ...(Array.isArray(searches) && { searches: searches.filter((r) => has(r, ['name'])).map(cleanSearch) }),
     settings: cleanSettings(settings),   // extras, plus layouts when the file has them
     ...unknownParts(raw, PARTS),
   }
@@ -158,6 +178,7 @@ export function mergeData(mine: PlannerData, theirs: PlannerData): PlannerData {
     areas: mergeRecords(mine.areas, theirs.areas),
     plans: mergeRecords(mine.plans, theirs.plans),
     ...((mine.fields ?? theirs.fields) && { fields: mergeRecords(mine.fields ?? [], theirs.fields ?? []) }),
+    ...((mine.searches ?? theirs.searches) && { searches: mergeRecords(mine.searches ?? [], theirs.searches ?? []) }),
     settings: mergeSettings(mine.settings, theirs.settings),
     ...mergeUnknown(others(mine), others(theirs)),
   }
@@ -176,6 +197,7 @@ export function restoreData(mine: PlannerData, backup: PlannerData, now: Date): 
     areas: backup.areas.map(a => touch({ ...a }, now)),
     plans: backup.plans.map(p => touch({ ...p }, now)),
     ...(backup.fields && { fields: backup.fields.map(f => touch(f, now)) }),
+    ...(backup.searches && { searches: backup.searches.map(s => touch({ ...s }, now)) }),
     ...touchUnknown(others(backup), now),
   }
   
