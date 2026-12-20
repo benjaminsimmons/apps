@@ -34,7 +34,8 @@ export async function loadData(store: TextStore, now: Date): Promise<PlannerData
   const spec = plannerFile(now)
   const data = await loadFile(store, spec)
   const claude = await readClaude(store)
-  return claude === null ? data : mergeShared(spec, data, [claude])
+  // Claude's copy brings tasks, lists, areas and plans; the settings stay the person's own.
+  return claude === null ? data : { ...mergeShared(spec, data, [claude]), settings: data.settings }
 }
 
 export async function hasClaudeCopy(store: TextStore): Promise<boolean> {
