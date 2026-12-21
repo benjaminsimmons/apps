@@ -11,7 +11,7 @@ export interface ListActions {
   listArea(listId: string, areaId: string | null): boolean
   /** Saves a new order for the lists, as a drag in the side panel leaves it. */
   orderLists(ids: string[]): boolean
-  listSort(listId: string, sort: ListSort | null): boolean
+  listSort(listId: string, sort: ListSort | null, reverse?: boolean): boolean
   addLayout(name: string): boolean
   editLayout(layoutId: string, changes: { name?: string; fields?: LayoutField[] }): boolean
   deleteLayout(layoutId: string): boolean
@@ -41,8 +41,8 @@ export function listActions(run: (change: Change, replaceUnreadable?: boolean) =
       return run((data, now) => orderLists(data, ids, now))
     },
 
-    listSort(listId, sort) {
-      return run((data, now) => setListSort(data, listId, sort, now))
+    listSort(listId, sort, reverse) {
+      return run((data, now) => setListSort(data, listId, sort, now, reverse))
     },
 
     addLayout(name) {
