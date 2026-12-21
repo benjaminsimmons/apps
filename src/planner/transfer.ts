@@ -4,7 +4,7 @@ import { toCsv } from '../shared/csv.ts'
 import { PlannerError } from './lists.ts'
 import { liveFields, valueText } from './customFields.ts'
 import { mergeUnknown, plainParts, touchUnknown, unknownParts, type Parts } from './unknownParts.ts'
-import { mergeSettings, untouched } from './viewSettings.ts'
+import { mergeSettings, restoreSettings } from './viewSettings.ts'
 import { isRepeatRule, repeatText } from './dates.ts'
 
 export const CSV_HEADER = ['Title', 'List', 'Done', 'Due', 'Important', 'My Day', 'Repeat', 'Notes', 'Steps', 'Priority', 'Focus plan', 'Created', 'Completed']
@@ -203,7 +203,7 @@ export function restoreData(mine: PlannerData, backup: PlannerData, now: Date): 
   
   return {
     ...mergeData(stamped, mine),
-    settings: untouched(mine.settings) ? backup.settings : mine.settings
+    settings: restoreSettings(mine.settings, backup.settings, now),
   }
 }
 
