@@ -1,4 +1,5 @@
-import { useState, type FormEvent, type JSX } from 'react'
+import type { JSX } from 'react'
+import { GeminiKeyForm } from './GeminiKeyForm.tsx'
 
 export interface SettingsViewProps {
   storeLabel: string
@@ -8,7 +9,8 @@ export interface SettingsViewProps {
   /** Null when Google Drive cannot be used; the button is then hidden. */
   onUseDrive: (() => void) | null
   hasGeminiKey: boolean
-  onGeminiKey: (key: string) => void
+  /** `keep` false uses the key for this visit only. */
+  onGeminiKey: (key: string, keep?: boolean) => void
   /** The app's things, plural and in lower case, for example `meals`. */
   things: string
   /** The whole paragraph under `AI helper (optional)`. */
@@ -18,21 +20,6 @@ export interface SettingsViewProps {
 }
 
 export function SettingsView(props: SettingsViewProps): JSX.Element {
-  const [key, setKey] = useState('')
-  const [status, setStatus] = useState('')
-
-  const save = (event: FormEvent) => {
-    event.preventDefault()
-    const trimmed = key.trim()
-    if (trimmed === '') {
-      setStatus('Paste your key into the box first.')
-      return
-    }
-    props.onGeminiKey(trimmed)
-    setKey('')
-    setStatus('Key saved.')
-  }
-
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">Settings</h1>
@@ -46,18 +33,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       </div>
       <h2>AI helper (optional)</h2>
       <p>{props.aiHelp}</p>
-      <form className="key-form" onSubmit={save}>
-        <label htmlFor={props.keyInputId}>Your Gemini key</label>
-        <input id={props.keyInputId} type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} />
-        <button type="submit">Save key</button>
-      </form>
-      {status && <p role="status">{status}</p>}
-      {props.hasGeminiKey && (
-        <>
-          <p>A key is saved in this browser, and in your Google Drive when you use it.</p>
-          <button type="button" className="secondary" onClick={() => props.onGeminiKey('')}>Remove key</button>
-        </>
-      )}
+      <GeminiKeyForm hasGeminiKey={props.hasGeminiKey} onGeminiKey={props.onGeminiKey} keyInputId={props.keyInputId} />
     </section>
   )
 }
