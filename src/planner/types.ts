@@ -53,10 +53,12 @@ export interface PlannerList extends Rec {
   layoutId?: string | null
   /** How the list's page sorts its tasks; null or left out is the user's own order. */
   sort?: ListSort | null
+  /** True when the sort runs the other way; tasks with no value still come last. Left out when not reversed. */
+  sortReverse?: boolean
 }
 
-/** The ways a list can be sorted, other than the user's own order. */
-export type ListSort = 'due' | 'importance' | 'title' | 'added'
+/** The ways a list can be sorted, other than the user's own order: `custom:` and a field's id sorts by that custom field. */
+export type ListSort = 'due' | 'importance' | 'title' | 'added' | 'priority' | 'focus' | `custom:${string}`
 
 export interface Task extends Rec {
   listId: string
