@@ -3,6 +3,40 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1618,
+      "time": "2026-12-22T09:17:00+10:00",
+      "versions": {
+        "planner": "1.22.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Select tasks has more actions: Add to My Day, and with the planning extras, Set priority and Add to plan. Select all ticks only the tasks the list's filters show, and Advanced search results have a Select button too."
+        },
+        {
+          "app": "planner",
+          "text": "Each task row on a list has a priority drop-down."
+        },
+        {
+          "app": "planner",
+          "text": "A list's filters offer only the choices its tasks use, such as only the Focus plans on that list."
+        },
+        {
+          "app": "planner",
+          "text": "\"Duplicate list\" in List options copies a list, with its tasks still to do, and opens the copy."
+        },
+        {
+          "app": "planner",
+          "text": "\"Print list\" in List options prints a list's name and tasks on a clean white page."
+        },
+        {
+          "app": "planner",
+          "text": "Choose a Colour in List options to tint a list's heading, its tasks and its icon in the menu."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1550,
       "time": "2026-12-22T09:05:49+10:00",
       "versions": {
