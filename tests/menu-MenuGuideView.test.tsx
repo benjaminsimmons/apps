@@ -11,10 +11,10 @@ describe('MenuGuideView', () => {
   })
   it('content', () => {
     expect(MENU_GUIDE_SECTIONS).toEqual(['Adding meals', 'Picking the week', 'Shopping', 'Best-before dates', 'The week in order',
-      'Gemini, if you want it', 'Sharing with someone', 'Backups and moving to another device'])
+      'Gemini, if you want it', 'Sharing with someone', 'Backups and moving to another device', 'More room on a computer'])
     const { container } = render(<MenuGuideView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_GUIDE_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(28)
+    expect(container.querySelectorAll('section > p')).toHaveLength(29)
     expect(screen.getByText('Press "Copy list" to paste the list into a note or a message.')).toBeTruthy()
     expect(screen.getByText(/^"Shopping list" lists everything the picked meals need/)).toBeTruthy()
     expect(screen.getByText(/^After shopping, open "Best-before dates", press "Speak the dates"/)).toBeTruthy()
@@ -23,6 +23,7 @@ describe('MenuGuideView', () => {
     expect(screen.getByText(/^To have the same meals on your phone and your computer, choose "Use Google Drive"/).textContent).toContain('press Open the folder')
     expect(screen.getByText(/^From then on each of you sees the other's changes within a minute/).textContent).toContain('Press "Stop sharing" beside their address to end it both ways: they no longer see yours, and theirs no longer come in. If they stop sharing, the app notices within two minutes while it is open, ends it on your side too, and shows a note with OK; their meals already here stay.')
     expect(screen.getByText(/^The foot of every page shows the app's version/)).toBeTruthy()
+    expect(screen.getByText(/^On a computer, press "Hide menu" at the top of the menu/).textContent).toContain('The app remembers which you chose in this browser.')
   })
   it('list-items', () => {
     const { container } = render(<MenuGuideView />)

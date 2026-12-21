@@ -442,3 +442,4 @@ shared-attachments.md
 shared-folderAttachments.md
 shared-attachContext.md
 shared-AttachmentBox.md
+menu-navPanel.md

@@ -47,4 +47,14 @@ describe('styles-trip-menu.css', () => {
     expect(block(css, '.ingredients .name'), 'on a phone the name takes the whole row').toMatch(/flex-basis: 100%/)
     expect(block(css, '.ingredients .name'), 'words are never broken in the middle').not.toMatch(/overflow-wrap: break-word|word-break: break-all/)
   })
+  it('menu-panel', async () => {
+    const css = await built()
+    // Not '.nav-hidden .sidebar': that would also match the whole sheet's '.sidebar {' checks.
+    for (const s of ['.nav-hide', '.nav-show', '.nav-hidden #menu-nav', '.nav-hidden > div', '.nav-hidden #main']) expect(css, s).toContain(s + ' {')
+    expect(block(css, '.nav-hide'), 'never shown on a phone, where the menu is a drawer').toMatch(/display: none/)
+    expect(block(css, '.nav-show')).toMatch(/display: none/)
+    expect(css).toMatch(/@media \(width >= 48rem\)[^@]*\.nav-hidden #menu-nav \{[^}]*display: none/)
+    expect(css).toMatch(/\.nav-hidden > div \{[^}]*grid-template-columns: minmax\(0, ?1fr\)/)
+    expect(css).toMatch(/\.nav-hidden #main \{[^}]*max-width: none/)
+  })
 })
