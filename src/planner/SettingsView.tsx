@@ -22,14 +22,39 @@ export interface SettingsViewProps {
   children?: ReactNode
 }
 
+/** Moves to a section: its heading takes the focus, which also scrolls it into view. */
+function jump(id: string): void {
+  const heading = document.getElementById(id)
+  if (heading === null) return
+  heading.tabIndex = -1
+  heading.focus()
+}
+
 export function SettingsView(props: SettingsViewProps): JSX.Element {
   const [status, setStatus] = useState<ReactNode>(null)
+  // Each section's name in the menu and the id of its heading; the Claude, custom fields and task layouts headings come from their own files.
+  const sections: [string, string][] = [
+    ['Where your tasks are saved', 'store-title'],
+    ...(props.claude !== undefined ? [["Claude's own copy", 'claude-copy-title'] as [string, string]] : []),
+    ['Planning extras', 'extras-title'],
+    ...(props.layouts !== undefined ? [['Custom fields', 'fields-title'], ['Task layouts', 'layouts-title']] as [string, string][] : []),
+    ...(props.onMoveButtons !== undefined ? [['Ordering', 'ordering-title'] as [string, string]] : []),
+    ['AI helper', 'ai-title'],
+  ]
   
   return (
-    <section aria-labelledby="view-title">
+    <section aria-labelledby="view-title" className="settings-page">
       <h1 id="view-title">Settings</h1>
+      <nav className="settings-menu" aria-label="Settings sections">
+        <ul>
+          {sections.map(([name, id]) => (
+            <li key={id}><button type="button" className="secondary" onClick={() => { jump(id) }}>{name}</button></li>
+          ))}
+        </ul>
+      </nav>
       
-      <h2>Where your tasks are saved</h2>
+      <section aria-labelledby="store-title">
+      <h2 id="store-title">Where your tasks are saved</h2>
       <p>Saved in: <strong>{props.storeLabel}</strong></p>
       <p>This browser keeps tasks on this device only. A folder you choose can be inside OneDrive, Dropbox or Google Drive for desktop, so your tasks sync to your other computers. The folder is remembered, so you choose it once. If the browser needs your OK to open it again, press Open the folder in the notice at the top. Google Drive keeps them in your own Drive, so your phone and your computers share them. This choice is for all the apps.</p>
       
@@ -38,10 +63,12 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
         {props.canUseFolder && <button type="button" onClick={props.onUseFolder}>Use a folder</button>}
         {props.onUseDrive !== null && <button type="button" onClick={props.onUseDrive}>Use Google Drive</button>}
       </div>
+      </section>
       
       {props.claude}
       
-      <h2>Planning extras</h2>
+      <section aria-labelledby="extras-title">
+      <h2 id="extras-title">Planning extras</h2>
       <div className="check">
         <input 
           type="checkbox" 
@@ -53,12 +80,13 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       </div>
       <p>This also shows a task's size and token boxes in its details, and the Focus plan that is running at the top of the menu.</p>
       {props.extras && props.children}
+      </section>
       
       {props.layouts}
       
       {props.onMoveButtons !== undefined && (
-        <>
-          <h2>Ordering</h2>
+        <section aria-labelledby="ordering-title">
+          <h2 id="ordering-title">Ordering</h2>
           <div className="check">
             <input 
               type="checkbox" 
@@ -69,10 +97,11 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
             <label htmlFor="move-buttons">Show move up and down buttons</label>
           </div>
           <p>Tasks and steps can be dragged into order. These buttons move them one place at a time, without dragging.</p>
-        </>
+        </section>
       )}
       
-      <h2>AI helper (optional)</h2>
+      <section aria-labelledby="ai-title">
+      <h2 id="ai-title">AI helper (optional)</h2>
       <p>Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task, using everything in the task, and the rest of its list if you choose. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive, so your other devices have it too. It is sent only to Google.</p>
       
       <form className="key-form" onSubmit={(e) => {
@@ -100,9 +129,10 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       {props.hasGeminiKey && (
         <>
           <p>A key is saved in this browser, and in your Google Drive when you use it.</p>
-          <button type="button" onClick={() => props.onGeminiKey('')}>Remove key</button>
+          <button type="button" className="danger" onClick={() => props.onGeminiKey('')}>Remove key</button>
         </>
       )}
+      </section>
     </section>
   )
 }

@@ -1,4 +1,4 @@
-import { AISLES, MenuError, RECIPE_LEVELS, type Extra, type Meal, type MenuData, type Prefs, type Week } from './types.ts'
+import { AISLES, MenuError, RECIPE_LEVELS, type Extra, type Likes, type Meal, type MenuData, type Prefs, type Week } from './types.ts'
 import { mergeRecords } from '../shared/records.ts'
 import { isSavedPage, type SavedPage } from '../shared/savedPages.ts'
 
@@ -46,6 +46,10 @@ function isPrefs(value: unknown): boolean {
   return isObject(value) && isRecord(value) && isStrings(value.avoid) && isStrings(value.allergies) && RECIPE_LEVELS.some((l) => l === value.level)
 }
 
+function isLikes(value: unknown): boolean {
+  return isObject(value) && isRecord(value) && typeof value.text === 'string'
+}
+
 export function parseJson(text: string): MenuData {
   let parsed: unknown
   try {
@@ -59,6 +63,10 @@ export function parseJson(text: string): MenuData {
   if (parsed.prefs !== undefined) {
     if (!Array.isArray(parsed.prefs) || !parsed.prefs.every(isPrefs)) throw new MenuError(BAD_BACKUP)
     data.prefs = parsed.prefs as Prefs[]
+  }
+  if (parsed.likes !== undefined) {
+    if (!Array.isArray(parsed.likes) || !parsed.likes.every(isLikes)) throw new MenuError(BAD_BACKUP)
+    data.likes = parsed.likes as Likes[]
   }
   if (parsed.extras !== undefined) {
     if (!Array.isArray(parsed.extras) || !parsed.extras.every(isExtra)) throw new MenuError(BAD_BACKUP)
@@ -74,6 +82,7 @@ export function parseJson(text: string): MenuData {
 export function mergeData(mine: MenuData, theirs: MenuData): MenuData {
   const merged: MenuData = { version: 1, meals: mergeRecords(mine.meals, theirs.meals), weeks: mergeRecords(mine.weeks, theirs.weeks) }
   if (mine.prefs !== undefined || theirs.prefs !== undefined) merged.prefs = mergeRecords(mine.prefs ?? [], theirs.prefs ?? [])
+  if (mine.likes !== undefined || theirs.likes !== undefined) merged.likes = mergeRecords(mine.likes ?? [], theirs.likes ?? [])
   if (mine.extras !== undefined || theirs.extras !== undefined) merged.extras = mergeRecords(mine.extras ?? [], theirs.extras ?? [])
   if (mine.pages !== undefined || theirs.pages !== undefined) merged.pages = mergeRecords(mine.pages ?? [], theirs.pages ?? [])
   return merged

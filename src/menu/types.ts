@@ -68,6 +68,8 @@ export interface MenuData {
   weeks: Week[]
   /** The household's food preferences: at most one live record, whose id is `PREFS_ID`. Missing in files saved before preferences existed. */
   prefs?: Prefs[]
+  /** The household's preferences in their own words, sent to Gemini: at most one live record, whose id is `PREFS_ID`, with its own change time. Missing in files saved before it existed. */
+  likes?: Likes[]
   /** The saved extra items. Missing in files saved before extra items existed. */
   extras?: Extra[]
   /** Web pages Gemini built that were kept, from `../shared/savedPages.ts`. Missing in files saved before pages could be kept. */
@@ -88,6 +90,11 @@ export interface Prefs extends Rec {
   avoid: string[]
   allergies: string[]
   level: RecipeLevel
+}
+
+/** What the household prefers, in their own words, such as "low carb; one protein and 3 veg". */
+export interface Likes extends Rec {
+  text: string
 }
 
 export const PREFS_ID = 'household'

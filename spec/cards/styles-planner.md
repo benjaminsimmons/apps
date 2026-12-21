@@ -117,6 +117,7 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
   ```
 - **field-edit**: `.field-edit` is `flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2`; its `input` is `min-w-0 flex-1` and its `textarea` `basis-full`.
 
+- **settings-sections** ("Tidy up the settings page with a menu for different sections", "Make settings a consistent ui"): `.settings-menu ul` is `m-0 flex list-none flex-wrap gap-2 p-0`; `.settings-menu button` is `min-h-9 rounded-full px-3 text-sm`; `.settings-page > section` is `mt-4 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900`; `.settings-page > section > h2` is `mt-0 scroll-mt-20 focus:outline-none`; `.settings-page > section > form` and `.settings-page > section > section > form`, each its own rule, are `flex flex-col items-start gap-2`.
 ## Shape
 These rules written out in full, then every other rule above in the same form, in the order of the Rules:
 ```css
@@ -216,18 +217,27 @@ Tested in a scratch copy; the runner applies it.
 ```
 <<<<<<< SEARCH
   }
-  .areas li {
+}
 =======
   }
-  .attach-box {
+  .settings-menu ul {
+    @apply m-0 flex list-none flex-wrap gap-2 p-0;
+  }
+  .settings-menu button {
+    @apply min-h-9 rounded-full px-3 text-sm;
+  }
+  .settings-page > section {
+    @apply mt-4 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .settings-page > section > h2 {
+    @apply mt-0 scroll-mt-20 focus:outline-none;
+  }
+  .settings-page > section > form {
     @apply flex flex-col items-start gap-2;
   }
-  .attach-box ul {
-    @apply m-0 list-disc pl-5;
+  .settings-page > section > section > form {
+    @apply flex flex-col items-start gap-2;
   }
-  .attach-box a {
-    @apply break-all;
-  }
-  .areas li {
+}
 >>>>>>> REPLACE
 ```

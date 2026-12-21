@@ -28,6 +28,13 @@
       },
       "description": "The household's food preferences: at most one live record, whose id is 'household'. May be left out."
     },
+    "likes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Likes"
+      },
+      "description": "The household's preferences in their own words, such as 'low carb; one protein and 3 veg', which Gemini is told: at most one live record, whose id is 'household'. Kept apart from prefs so each has its own change time when files are merged. May be left out."
+    },
     "extras": {
       "type": "array",
       "items": {
@@ -261,6 +268,35 @@
         "avoid",
         "allergies",
         "level"
+      ],
+      "additionalProperties": false
+    },
+    "Likes": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "The Preferences box in Settings, as written. An empty text means it was cleared."
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "text"
       ],
       "additionalProperties": false
     },

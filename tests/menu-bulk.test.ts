@@ -19,6 +19,8 @@ describe('menu bulk', () => {
     expect(lines.filter((l: string) => l.startsWith('{"kind": '))).toHaveLength(7)
     expect(lines).toContain('Give at most 50 changes. Use only the ids below. If nothing should change, reply [].')
     expect(lines).toContain('They do not eat: onion. Leave these out.')
+    expect(bulkPrompt('x', setPrefs(data, { avoid: ['onion'], allergies: [], level: 'normal', likes: 'low carb' }, NOW)).split('\n'))
+      .toContain('Their preferences, in their own words: "low carb". Follow these where you can, but never against the allergies or the foods they do not eat.')
     expect(lines).toContain("This week's meals, in order: Spaghetti bolognese, Chicken stir-fry, Chicken salad, Fish and chips.")
     const meals = JSON.parse(lines[lines.indexOf('The meals:') + 1]) as { id: string; ingredients: { id: string }[]; recipe: string }[]
     expect(meals.map((m) => m.id)).toContain('pizza')
