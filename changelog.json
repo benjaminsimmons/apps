@@ -3,6 +3,24 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1357,
+      "time": "2026-12-21T12:36:22+10:00",
+      "versions": {
+        "planner": "1.15.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A Link field can now hold a Claude link, starting claude://. Its Open link opens that session in the Claude app."
+        },
+        {
+          "app": "planner",
+          "text": "Other kinds of address are still refused, so a link can never run anything."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1350,
       "time": "2026-12-21T12:18:20+10:00",
       "versions": {
