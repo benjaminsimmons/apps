@@ -19,7 +19,8 @@ export function ForAiView(props: { appUrl: string }): JSX.Element
 
 ## Rules
 - **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Planner: notes for AI assistants` and a `<p>` reading `This page tells an AI assistant how to use Planner through its screens, on behalf of the person using it. Use only the screens. Do not change settings unless the person asks.`
-- **pages**: `PAGES` is, in order: `my-day` `My Day`, `important` `Important`, `planned` `Planned`, `summary` `Summary (plain text)`, `transfer` `Import and export`, `settings` `Settings`, `guide` `Guide`, `how-it-works` `How it works`, `focus` `Focus plans (when planning extras are on)`. Under `<h2>` reading `Pages`, a `<ul>` with one link per page, its text the name and its `href` `appUrl + '#/planner/' + view`. After the list, a `<p>` reading `To search, open ` + `appUrl + '#/planner/search?q='` + ` followed by the words.`
+- **pages**: `PAGES` is, in order: `my-day` `My Day`, `important` `Important`, `planned` `Planned`, `summary` `Summary (plain text)`, `transfer` `Import and export`, `settings` `Settings`, `guide` `Guide`, `how-it-works` `How it works`, `focus` `Focus plans (when planning extras are on)`, `bulk` `Change in bulk (with a Gemini key)`. Under `<h2>` reading `Pages`, a `<ul>` with one link per page, its text the name and its `href` `appUrl + '#/planner/' + view`. After the list, a `<p>` reading `To search, open ` + `appUrl + '#/planner/search?q='` + ` followed by the words.`
+- **bulk-page**: straight after the search `<p>`, a `<p>` telling an assistant how to use the Change in bulk page; the test holds its exact text.
 - **adding**: `<h2>` reading `Adding tasks`, then a `<p>` reading `Open Import and export, paste the tasks into the "Tasks to import" box, check the preview, and press the Import button. To add one task, type it in the "Add a task" box on My Day, Important, Planned or any list and press Enter; choose Repeat beside it first for a repeating task. To give a task a size or token amounts on screen, the person must first tick "Show areas, priorities and Focus plans" in Settings; then Size, Tokens (estimate) and Tokens (actual) appear in the task's details. Tokens can be typed as 200k or 1.5M.`
 - **paste-format**: `<h2>` reading `Paste format`, a `<p>` reading `Either one task per line, or rows with a header row. Columns, in any order: Title, List, Due, Notes, Important, Done. Dates are YYYY-MM-DD or DD/MM/YYYY. Important and Done take yes or no. A list that does not exist yet is created.`, then a `<pre>` with exactly these three lines:
   `Title,List,Due,Notes,Important,Done`
@@ -58,8 +59,19 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      <p>The person's own fields are in fields in the backup file, left out when there are none. Each has id, updatedAt, name, type (text, number, date, choice for a drop-down, check for a check box, or link for a web address, http or https, or a claude:// link that opens the Claude app), options (a drop-down's options) and rank (its place, lower comes first). A task's values are in its custom, an object from a field's id to its value: text, a number, a date as YYYY-MM-DD, one of the options, or true for a ticked box. Leave a value out when there is none. A field with deleted true is hidden, and its values stay. A task layout shows the fields in its fields, in that order, after the title; a custom field is custom: followed by its id.</p>
+  { view: 'focus', name: 'Focus plans (when planning extras are on)' },
+]
 =======
-      <p>The person's own fields are in fields in the backup file, left out when there are none. Each has id, updatedAt, name, type (text, number, date, choice for a drop-down, check for a check box, or link for a web address, http or https, or a claude:// link that opens the Claude app, or attachment for files kept in a folder for each task), options (a drop-down's options) and rank (its place, lower comes first). A task's values are in its custom, an object from a field's id to its value: text, a number, a date as YYYY-MM-DD, one of the options, true for a ticked box, or for an attachment field the task's folder: its Google Drive link, or its path in the folder the person chose. The files themselves are not in the backup: they are in that folder, inside Planner attachments (test-Planner attachments in the test version), named with the task's title, cleaned and cut to 60 characters, and its id in brackets; a path starts with the chosen folder's name. Planner sets this value itself when files are attached, so never write it. Leave a value out when there is none. A field with deleted true is hidden, and its values stay. A task layout shows the fields in its fields, in that order, after the title; a custom field is custom: followed by its id.</p>
+  { view: 'focus', name: 'Focus plans (when planning extras are on)' },
+  { view: 'bulk', name: 'Change in bulk (with a Gemini key)' },
+]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      <p>To search, open {appUrl + '#/planner/search?q='} followed by the words.</p>
+
+=======
+      <p>To search, open {appUrl + '#/planner/search?q='} followed by the words.</p>
+      <p>To change many tasks or lists at once from a request in plain words, open Change in bulk. It works only when the person has saved their own Gemini key in Settings. Type the request in the "What should change?" box and press Ask Gemini. Nothing changes yet: Gemini's suggested changes are listed with tick boxes, and deletions start unticked. Untick any change the person does not want, then press Make these changes. Undo puts the last bulk change back.</p>
+
 >>>>>>> REPLACE
 ```
