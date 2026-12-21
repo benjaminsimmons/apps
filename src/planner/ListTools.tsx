@@ -13,8 +13,10 @@ export interface ListToolsProps {
   /** The areas to move the list to, in order; the area picker shows only when this is given and not empty. */
   areas?: Area[]
   onArea?: (areaId: string | null) => void
-  /** Saves how the list is sorted, null for the user's own order; Sort by shows only when this is given. */
-  onSort?: (sort: ListSort | null) => void
+  /** Saves how the list is sorted, null for the user's own order, and whether it runs the other way; Sort by shows only when this is given. */
+  onSort?: (sort: ListSort | null, reverse: boolean) => void
+  /** The Sort by choices after "My order"; the four plain sorts when left out. */
+  sorts?: [ListSort, string][]
   /** Opens the page for selecting several tasks; its button shows only when this is given. */
   onSelect?: () => void
 }
@@ -25,6 +27,7 @@ export function ListTools(props: ListToolsProps): JSX.Element {
   const [renamed, setRenamed] = useState(false)
   const [savedName, setSavedName] = useState(props.list.name)
   const [moved, setMoved] = useState<string | null>(null)
+  const reverse = props.list.sortReverse === true
 
   const rename = (e: React.FormEvent) => {
     e.preventDefault()
@@ -66,10 +69,17 @@ export function ListTools(props: ListToolsProps): JSX.Element {
       {props.onSort !== undefined && (
         <div className="field">
           <label htmlFor="list-sort">Sort by</label>
-          <select id="list-sort" value={props.list.sort ?? ''} onChange={(e) => props.onSort?.((e.target.value || null) as ListSort | null)}>
+          <select id="list-sort" value={props.list.sort ?? ''} onChange={(e) => props.onSort?.((e.target.value || null) as ListSort | null, reverse)}>
             <option value="">My order</option>
-            {LIST_SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            {(props.sorts ?? LIST_SORTS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
+        </div>
+      )}
+      {props.onSort !== undefined && props.list.sort && (
+        <div className="check">
+          <input id="list-sort-reverse" type="checkbox" role="switch" checked={reverse}
+            onChange={(e) => props.onSort?.(props.list.sort ?? null, e.target.checked)} />
+          <label htmlFor="list-sort-reverse">Reverse order</label>
         </div>
       )}
       {props.layouts !== undefined && (
