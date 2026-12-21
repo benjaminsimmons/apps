@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { JSX, ReactNode } from 'react'
-import type { DateString, FocusPlan, PlannerList, Priority, Repeat, Task } from './types.ts'
+import type { DateString, FocusPlan, ListColour, PlannerList, Priority, Repeat, Task } from './types.ts'
 import type { TaskGroup } from './taskSort.ts'
 import { splitDone } from './views.ts'
 import { workTotal } from './estimates.ts'
@@ -10,6 +10,8 @@ import { useDragOrder } from './useDragOrder.ts'
 
 export interface TaskViewProps {
   title: string
+  /** The list's colour, set on the page as `data-colour` for the stylesheet; none when left out or null. */
+  colour?: ListColour | null
   subtitle: string
   tasks: Task[]
   lists: PlannerList[]
@@ -114,7 +116,7 @@ export function TaskView(props: TaskViewProps): JSX.Element {
   const work = workTotal(open)
   
   return (
-    <section className="task-view" aria-labelledby="view-title">
+    <section className="task-view" aria-labelledby="view-title" data-colour={props.colour ?? undefined}>
       <h1 id="view-title">{title}</h1>
       {tools}
       {subtitle !== '' && <p className="subtitle">{subtitle}</p>}
