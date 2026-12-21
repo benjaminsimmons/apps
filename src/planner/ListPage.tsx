@@ -5,6 +5,7 @@ import { routeHash } from '../shared/router.ts'
 import { listTasks, liveLists } from './views.ts'
 import { liveAreas } from './focus.ts'
 import { layouts } from './layouts.ts'
+import { listColour } from './listColours.ts'
 import { listSorts, sortTasks } from './taskSort.ts'
 import { liveFields } from './customFields.ts'
 import { TaskView } from './TaskView.tsx'
@@ -94,13 +95,14 @@ function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId,
       onDelete={() => { if (actions.deleteList(list.id)) go(routeHash({ app: 'planner', view: 'my-day' })) }}
       layouts={layouts(data)} onLayout={(id) => { actions.setListLayout(list.id, id) }}
       areas={extras ? liveAreas(data) : undefined} onArea={(a) => { actions.listArea(list.id, a) }}
-      onSort={(s, reverse) => { actions.listSort(list.id, s, reverse) }} sorts={sorts}
+      onSort={(s, reverse) => { actions.listSort(list.id, s, reverse) }}
+      onColour={(c) => { actions.listColour(list.id, c) }} sorts={sorts}
       onSelect={() => go(routeHash({ app: 'planner', view: 'list', id: list.id, params: { select: '1' } }))}
       onDuplicate={() => { const id = actions.duplicateList(list.id); if (id !== null) go(routeHash({ app: 'planner', view: 'list', id })) }}
       onPrint={() => { window.print() }} />
   )
   return (
-    <TaskView title={list.name} subtitle="" tasks={tasks} lists={lists} showList={false} today={today} selectedId={selectedId}
+    <TaskView title={list.name} colour={listColour(list)} subtitle="" tasks={tasks} lists={lists} showList={false} today={today} selectedId={selectedId}
       emptyText={filtered ? 'No tasks match these filters.' : 'No tasks in this list yet.'} onAdd={(title, repeat) => actions.addTask('list', list.id, title, repeat)} tools={<>{tools}{filters}</>}
       onMove={list.sort || filtered ? undefined : (id, direction) => { actions.move(id, direction) }}
       onOrder={list.sort || filtered ? undefined : (ids) => { actions.order(list.id, ids) }}
