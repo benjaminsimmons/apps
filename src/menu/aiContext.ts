@@ -4,7 +4,9 @@ import type { AskAiContext } from '../shared/AskAiPanel.tsx'
 export function menuContext(data: MenuData): AskAiContext[] {
   // Preferences part
   const prefsPart = data.prefs?.find(p => !p.deleted)
-  const prefsText = prefsPart ? JSON.stringify(prefsPart) : ''
+  const likesPart = data.likes?.find(l => !l.deleted && l.text.trim() !== '')
+  const prefsLines = [prefsPart ? JSON.stringify(prefsPart) : '', likesPart ? 'Our preferences, in our own words: ' + likesPart.text : '']
+  const prefsText = prefsLines.filter(line => line !== '').join('\n')
   
   // Meals part
   const meals = data.meals.filter(m => !m.deleted)
