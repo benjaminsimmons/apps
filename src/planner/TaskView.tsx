@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { JSX, ReactNode } from 'react'
-import type { DateString, FocusPlan, PlannerList, Repeat, Task } from './types.ts'
+import type { DateString, FocusPlan, PlannerList, Priority, Repeat, Task } from './types.ts'
 import type { TaskGroup } from './taskSort.ts'
 import { splitDone } from './views.ts'
 import { workTotal } from './estimates.ts'
@@ -32,6 +32,8 @@ export interface TaskViewProps {
   plans?: FocusPlan[]
   /** The open tasks under headings; when given, they show in place of the one list. */
   groups?: TaskGroup[]
+  /** Sets a task's priority from its row; when given, every row has a Priority drop-down. */
+  onPriority?: (taskId: string, priority: Priority) => void
 }
 
 export function TaskView(props: TaskViewProps): JSX.Element {
@@ -53,7 +55,8 @@ export function TaskView(props: TaskViewProps): JSX.Element {
     moveButtons = false,
     onOrder,
     plans = [],
-    groups
+    groups,
+    onPriority
   } = props
 
   const [movedId, setMovedId] = useState<string | null>(null)
@@ -103,6 +106,7 @@ export function TaskView(props: TaskViewProps): JSX.Element {
         } : null}
         dragProps={canDrag ? drag.rowProps(task.id) : undefined}
         dropTarget={canDrag && drag.over === task.id && drag.dragging !== task.id}
+        onPriority={onPriority}
       />
     )
   }
