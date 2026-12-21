@@ -1,13 +1,16 @@
-import { PREFS_ID, type MenuData, type Prefs, type RecipeLevel } from './types.ts'
+import { PREFS_ID, type Likes, type MenuData, type Prefs, type RecipeLevel } from './types.ts'
 
 export interface PrefsInput {
   avoid: string[]
   allergies: string[]
   level: RecipeLevel
+  /** The Preferences box, in their own words. Left out: the saved text stays as it is. */
+  likes?: string
 }
 
 export const NO_PREFS: PrefsInput = { avoid: [], allergies: [], level: 'normal' }
 export const PREFS_MAX = 30
+export const LIKES_MAX = 500
 
 const DAIRY = ['milk', 'cream', 'cheese', 'butter', 'yoghurt', 'yogurt', 'parmesan', 'mozzarella', 'cheddar', 'feta', 'ricotta', 'ghee']
 
@@ -30,9 +33,15 @@ const LEVEL_LINES: Record<RecipeLevel, string> = {
   advanced: 'Recipes can be more involved, with more ingredients and techniques.',
 }
 
+function currentLikes(data: MenuData): Likes | undefined {
+  return (data.likes ?? []).find((l) => l.id === PREFS_ID && l.deleted !== true)
+}
+
 export function currentPrefs(data: MenuData): PrefsInput {
   const found = (data.prefs ?? []).find((p) => p.id === PREFS_ID && p.deleted !== true)
-  return found === undefined ? NO_PREFS : { avoid: found.avoid, allergies: found.allergies, level: found.level }
+  const base = found === undefined ? NO_PREFS : { avoid: found.avoid, allergies: found.allergies, level: found.level }
+  const likes = currentLikes(data)
+  return likes === undefined ? base : { ...base, likes: likes.text }
 }
 
 export function splitList(text: string): string[] {
@@ -52,21 +61,30 @@ function cleanList(list: string[]): string[] {
   return kept
 }
 
+function sameList(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((item, i) => item === b[i])
+}
+
+/** Saves the preferences. Each part keeps its own change time: a part that did not change is left as it was. */
 export function setPrefs(data: MenuData, input: PrefsInput, now: Date): MenuData {
-  const record: Prefs = {
-    id: PREFS_ID,
-    updatedAt: now.toISOString(),
-    avoid: cleanList(input.avoid),
-    allergies: cleanList(input.allergies),
-    level: input.level,
-  }
-  return { ...data, prefs: [record] }
+  const avoid = cleanList(input.avoid)
+  const allergies = cleanList(input.allergies)
+  const old = (data.prefs ?? []).find((p) => p.id === PREFS_ID && p.deleted !== true)
+  const same = old !== undefined && sameList(old.avoid, avoid) && sameList(old.allergies, allergies) && old.level === input.level
+  const next: MenuData = same ? { ...data } : { ...data, prefs: [{ id: PREFS_ID, updatedAt: now.toISOString(), avoid, allergies, level: input.level } satisfies Prefs] }
+  if (input.likes === undefined) return next
+  const text = input.likes.trim().slice(0, LIKES_MAX)
+  const oldLikes = currentLikes(data)
+  if ((oldLikes === undefined && text === '') || oldLikes?.text === text) return next
+  return { ...next, likes: [{ id: PREFS_ID, updatedAt: now.toISOString(), text }] }
 }
 
 export function prefsLines(prefs: PrefsInput): string[] {
   const lines: string[] = []
   if (prefs.allergies.length > 0) lines.push('Allergies in the household: ' + prefs.allergies.join(', ') + '. Never include these, or anything made from them.')
   if (prefs.avoid.length > 0) lines.push('They do not eat: ' + prefs.avoid.join(', ') + '. Leave these out.')
+  const likes = (prefs.likes ?? '').trim()
+  if (likes !== '') lines.push('Their preferences, in their own words: "' + likes + '". Follow these where you can, but never against the allergies or the foods they do not eat.')
   lines.push(LEVEL_LINES[prefs.level])
   return lines
 }
