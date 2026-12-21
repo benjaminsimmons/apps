@@ -21,6 +21,8 @@ export interface ListToolsProps {
   onSelect?: () => void
   /** Copies the list and its tasks still to do; Duplicate list shows only when this is given. */
   onDuplicate?: () => void
+  /** Prints the list; Print list shows only when this is given. */
+  onPrint?: () => void
 }
 
 export function ListTools(props: ListToolsProps): JSX.Element {
@@ -127,6 +129,7 @@ export function ListTools(props: ListToolsProps): JSX.Element {
       )}
       {props.onSelect !== undefined && <button type="button" className="secondary select-open" onClick={props.onSelect}>Select tasks</button>}
       {props.onDuplicate !== undefined && <button type="button" className="secondary" onClick={props.onDuplicate}>Duplicate list</button>}
+      {props.onPrint !== undefined && <button type="button" className="secondary" onClick={props.onPrint}>Print list</button>}
       <div className="list-delete">
         {confirming ? (
           <>
