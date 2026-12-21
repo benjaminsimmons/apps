@@ -119,6 +119,15 @@ describe('ListPage', () => {
     expect(onData.mock.lastCall?.[0].tasks.map((t) => [t.title, t.priority])).toEqual([['Milk', 'low'], ['Bread', ''], ['Eggs', ''], ['Call Ann', '']])
     localStorage.clear()
   })
+  it('duplicate: Duplicate list makes the copy and opens it', async () => {
+    const go = vi.fn()
+    const onData = vi.fn<(d: PlannerData) => void>()
+    render(<Page from={start()} go={go} onData={onData} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Duplicate list' }))
+    const copy = onData.mock.lastCall?.[0].lists.find((l) => l.name === 'Shopping copy')
+    expect(copy).toBeTruthy()
+    expect(go).toHaveBeenLastCalledWith('#/planner/list/' + copy?.id)
+  })
   it('options', async () => {
     const go = vi.fn()
     render(<Page from={start()} go={go} />)

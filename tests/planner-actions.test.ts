@@ -218,6 +218,14 @@ describe('planner actions', () => {
     expect(a.orderImportant(['b', 'a'])).toBe(true)
     expect(h.data.tasks.map((t: Task) => t.importantRank)).toEqual([2, 1])
   })
+  it('duplicate-list: gives the id of the copy, or null when the list is gone', () => {
+    const { h, a } = harness(sampleData([sampleTask('a', 'shop', { title: 'Milk' })]))
+    const id = a.duplicateList('shop')
+    expect(id).not.toBeNull()
+    expect(h.data.lists.find((l) => l.id === id)?.name).toBe('Shopping copy')
+    expect(h.data.tasks.filter((t) => t.listId === id).map((t) => t.title)).toEqual(['Milk'])
+    expect(a.duplicateList('nope')).toBeNull()
+  })
   it('list-sort', () => {
     const { h, a } = harness(sampleData())
     expect(a.listSort('shop', 'title')).toBe(true)

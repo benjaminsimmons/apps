@@ -123,6 +123,14 @@ describe('ListTools', () => {
     await userEvent.selectOptions(select, 'priority')
     expect(onSort.mock.calls).toEqual([['custom:n', false], ['priority', true]])
   })
+  it('duplicate: Duplicate list shows only with onDuplicate, and calls it', async () => {
+    const onDuplicate = vi.fn()
+    const { rerender } = render(<ListTools list={list} onRename={() => true} onDelete={() => undefined} />)
+    expect(screen.queryByRole('button', { name: 'Duplicate list' })).toBeNull()
+    rerender(<ListTools list={list} onRename={() => true} onDelete={() => undefined} onDuplicate={onDuplicate} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Duplicate list' }))
+    expect(onDuplicate).toHaveBeenCalledTimes(1)
+  })
   it('select', async () => {
     const onSelect = vi.fn()
     const { rerender } = render(<ListTools list={list} onRename={() => true} onDelete={() => undefined} />)

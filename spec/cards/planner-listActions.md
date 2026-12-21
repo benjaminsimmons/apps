@@ -2,7 +2,7 @@
 
 **File:** `src/planner/listActions.ts`
 **Tests:** `tests/planner-listActions.test.ts`
-**Depends on:** `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/lists.ts`, `src/planner/layouts.ts`, `src/planner/viewSettings.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/lists.ts`, `src/planner/layouts.ts`, `src/planner/viewSettings.ts`, `src/planner/listCopy.ts`
 
 ## Purpose
 The actions on lists and task layouts, for Planner's pages.
@@ -31,6 +31,7 @@ export function listActions(run: (change: Change, replaceUnreadable?: boolean) =
 - **layout-actions**: `addLayout` is `addLayout(d, name, newId())`, `editLayout` is `editLayout(d, layoutId, changes)`, `deleteLayout` is `deleteLayout(d, layoutId, now)` and `setListLayout` is `setListLayout(d, listId, layoutId, now)`, all from `layouts.ts`. The first three go through `stampSettings(d, …, now)` from `viewSettings.ts`, so the settings record when they changed (Planner: named task screen layouts you can switch).
 - **list-sort**: `listSort` is `setListSort(d, listId, sort, now, reverse)` from `lists.ts`; `reverse` runs the sort the other way ("Increase sorting options on all list by various sort orders").
 
+- **duplicate-list** ("Planner: duplicate a list"): `duplicateList(listId)` makes the copy's id with `newId()` before `run`, runs `duplicateList(d, listId, id, newId, now)` from `listCopy.ts`, and gives the id only when the run worked and the data changed; otherwise null.
 ## Out of scope
 Tasks, which are in `taskActions.ts`.
 
@@ -39,15 +40,38 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  listSort(listId: string, sort: ListSort | null): boolean
+import { stampSettings } from './viewSettings.ts'
+
 =======
-  listSort(listId: string, sort: ListSort | null, reverse?: boolean): boolean
+import { stampSettings } from './viewSettings.ts'
+import { duplicateList } from './listCopy.ts'
+
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    listSort(listId, sort) {
-      return run((data, now) => setListSort(data, listId, sort, now))
+  deleteList(listId: string): boolean
+  listArea(listId: string, areaId: string | null): boolean
 =======
-    listSort(listId, sort, reverse) {
-      return run((data, now) => setListSort(data, listId, sort, now, reverse))
+  deleteList(listId: string): boolean
+  /** Copies a list and its tasks still to do; gives the copy's id, or null when nothing was made. */
+  duplicateList(listId: string): string | null
+  listArea(listId: string, areaId: string | null): boolean
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      return run((data, now) => deleteList(data, listId, now))
+    },
+=======
+      return run((data, now) => deleteList(data, listId, now))
+    },
+
+    duplicateList(listId) {
+      const id = newId()
+      let made = false
+      const worked = run((data, now) => {
+        const next = duplicateList(data, listId, id, newId, now)
+        made = next !== data
+        return next
+      })
+      return worked && made ? id : null
+    },
 >>>>>>> REPLACE
 ```

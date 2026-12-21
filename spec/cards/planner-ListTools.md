@@ -121,6 +121,7 @@ import { LIST_SORTS } from './taskSort.ts'
       <div className="list-delete">
   ```
 
+- **duplicate** ("Planner: duplicate a list"): with `onDuplicate`, a `<button type="button" className="secondary">` reading `Duplicate list` follows Select tasks and calls it.
 ## Shape
 ```tsx
 <details className="list-tools">
@@ -155,41 +156,20 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  /** Saves how the list is sorted, null for the user's own order; Sort by shows only when this is given. */
-  onSort?: (sort: ListSort | null) => void
+  onSelect?: () => void
+}
 =======
-  /** Saves how the list is sorted, null for the user's own order, and whether it runs the other way; Sort by shows only when this is given. */
-  onSort?: (sort: ListSort | null, reverse: boolean) => void
-  /** The Sort by choices after "My order"; the four plain sorts when left out. */
-  sorts?: [ListSort, string][]
+  onSelect?: () => void
+  /** Copies the list and its tasks still to do; Duplicate list shows only when this is given. */
+  onDuplicate?: () => void
+}
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  const [moved, setMoved] = useState<string | null>(null)
-
+      {props.onSelect !== undefined && <button type="button" className="secondary select-open" onClick={props.onSelect}>Select tasks</button>}
+      <div className="list-delete">
 =======
-  const [moved, setMoved] = useState<string | null>(null)
-  const reverse = props.list.sortReverse === true
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
-          <select id="list-sort" value={props.list.sort ?? ''} onChange={(e) => props.onSort?.((e.target.value || null) as ListSort | null)}>
-=======
-          <select id="list-sort" value={props.list.sort ?? ''} onChange={(e) => props.onSort?.((e.target.value || null) as ListSort | null, reverse)}>
->>>>>>> REPLACE
-<<<<<<< SEARCH
-            {LIST_SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </div>
-=======
-            {(props.sorts ?? LIST_SORTS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </div>
-      )}
-      {props.onSort !== undefined && props.list.sort && (
-        <div className="check">
-          <input id="list-sort-reverse" type="checkbox" role="switch" checked={reverse}
-            onChange={(e) => props.onSort?.(props.list.sort ?? null, e.target.checked)} />
-          <label htmlFor="list-sort-reverse">Reverse order</label>
-        </div>
+      {props.onSelect !== undefined && <button type="button" className="secondary select-open" onClick={props.onSelect}>Select tasks</button>}
+      {props.onDuplicate !== undefined && <button type="button" className="secondary" onClick={props.onDuplicate}>Duplicate list</button>}
+      <div className="list-delete">
 >>>>>>> REPLACE
 ```
