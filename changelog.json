@@ -3,6 +3,24 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1649,
+      "time": "2026-12-22T09:32:45+10:00",
+      "versions": {
+        "planner": "1.23.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Drag a task from its list onto the Focus plan at the top of the menu to add it to that plan."
+        },
+        {
+          "app": "planner",
+          "text": "With the planning extras on, a task can name its spec cards and branch, which link straight into the GitHub repository set in Settings."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1618,
       "time": "2026-12-22T09:17:00+10:00",
       "versions": {
