@@ -12,6 +12,7 @@ import { reminderIcs } from './ics.ts'
 import { parseSteps, stepsPrompt } from './suggest.ts'
 import { DetailPanel } from './DetailPanel.tsx'
 import { StepsEditor } from './StepsEditor.tsx'
+import { AttachmentKeyContext } from '../shared/attachContext.ts'
 
 export interface TaskPanelProps {
   /** The open task, or null. Keep the panel on the page when it is null, so it knows Gemini is still answering. */
@@ -53,6 +54,8 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null {
     if (ics) downloadText(document, 'planner-reminder.ics', ics, 'text/calendar')
   }
   return (
+    // Attachment fields keep their files in a folder named after this task.
+    <AttachmentKeyContext.Provider value={{ id: task.id, title: task.title }}>
     <DetailPanel key={task.id} task={task} lists={liveLists(data)} plans={data.plans} fields={liveFields(data)} extras={data.settings.extras} inert={props.inert}
       layouts={layouts(data)} layoutId={listLayout(data, task.listId)?.id ?? null} onSave={(changes) => actions.save(task.id, changes)}
       onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder}>
@@ -62,5 +65,6 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null {
         onMove={data.settings.moveButtons === true ? (id, direction) => { actions.moveStep(task.id, id, direction) } : undefined}
         onSuggest={props.geminiKey === '' ? null : suggest} suggesting={suggesting} />
     </DetailPanel>
+    </AttachmentKeyContext.Provider>
   )
 }
