@@ -2,7 +2,7 @@
 
 **File:** `src/planner/TaskPanel.tsx`
 **Tests:** `tests/planner-TaskPanel.test.tsx`
-**Depends on:** `src/shared/driveStore.ts`, `src/planner/DetailPanel.tsx`, `src/planner/types.ts`, `src/planner/actions.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/planner/views.ts`, `src/planner/layouts.ts`, `src/planner/ics.ts`, `src/planner/suggest.ts`, `src/planner/StepsEditor.tsx`, `src/planner/customFields.ts`, `src/shared/attachContext.ts`
+**Depends on:** `src/shared/driveStore.ts`, `src/planner/DetailPanel.tsx`, `src/planner/types.ts`, `src/planner/actions.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/planner/views.ts`, `src/planner/layouts.ts`, `src/planner/ics.ts`, `src/planner/suggest.ts`, `src/planner/suggestNotes.ts`, `src/planner/NotesSuggest.tsx`, `src/planner/StepsEditor.tsx`, `src/planner/customFields.ts`, `src/shared/attachContext.ts`
 
 ## Purpose
 The open task's pop-up: its details, its steps, its reminder file, and the steps Gemini suggests.
@@ -36,6 +36,7 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null
 - **steps**: `StepsEditor` calls the step actions. It gets `onMove` only when the move buttons setting is on.
 - **reminder**: `Download reminder` saves `planner-reminder.ics` from the details as typed so far, saved or not.
 - **suggest**: with a Gemini key, `onSuggest` asks Gemini for steps, clears the message with `onNote('')` and adds them. On failure it gives the error's message to `onNote`. The button stays off until Gemini answers.
+- **write-notes**: with a Gemini key, `NotesSuggest` comes straight after `children`. Asking sends `notesPrompt(task, data)`; a readable answer clears the message with `onNote('')` and is offered for that task only (it is not shown on another task); an unreadable one gives `NOTES_UNREAD` to `onNote`, and a failure the error's message. Nothing changes until the person accepts: then the steps are added with `actions.addSteps` and the notes with the `DetailPanel`'s `notesRef` handle (`addNotes`), and the offer goes. Discard drops it.
 - **custom-fields**: passes `fields={liveFields(data)}`.
 - **attachments**: the `DetailPanel` sits in `<AttachmentKeyContext.Provider value={{ id: task.id, title: task.title }}>` (from `src/shared/attachContext.ts`), so attachment fields use that task's folder.
 
@@ -47,28 +48,72 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { StepsEditor } from './StepsEditor.tsx'
-
+import { useState, type JSX, type ReactNode } from 'react'
 =======
-import { StepsEditor } from './StepsEditor.tsx'
-import { AttachmentKeyContext } from '../shared/attachContext.ts'
-
+import { useRef, useState, type JSX, type ReactNode } from 'react'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  return (
-    <DetailPanel key={task.id} task={task} lists={liveLists(data)} plans={data.plans} fields={liveFields(data)} extras={data.settings.extras} inert={props.inert}
+import type { DetailPanelProps } from './DetailPanel.tsx'
 =======
-  return (
-    // Attachment fields keep their files in a folder named after this task.
-    <AttachmentKeyContext.Provider value={{ id: task.id, title: task.title }}>
-    <DetailPanel key={task.id} task={task} lists={liveLists(data)} plans={data.plans} fields={liveFields(data)} extras={data.settings.extras} inert={props.inert}
+import type { DetailNotesHandle, DetailPanelProps } from './DetailPanel.tsx'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    </DetailPanel>
-  )
+import { parseSteps, stepsPrompt } from './suggest.ts'
+import { DetailPanel } from './DetailPanel.tsx'
 =======
-    </DetailPanel>
-    </AttachmentKeyContext.Provider>
-  )
+import { parseSteps, stepsPrompt } from './suggest.ts'
+import { NOTES_UNREAD, notesPrompt, parseNotes, type NotesSuggestion } from './suggestNotes.ts'
+import { NotesSuggest } from './NotesSuggest.tsx'
+import { DetailPanel } from './DetailPanel.tsx'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const [suggesting, setSuggesting] = useState(false)
+  if (task === null) return null
+=======
+  const [suggesting, setSuggesting] = useState(false)
+  const [writing, setWriting] = useState(false)
+  const [offer, setOffer] = useState<{ taskId: string; suggestion: NotesSuggestion } | null>(null)
+  const notesRef = useRef<DetailNotesHandle>(null)
+  if (task === null) return null
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  }
+  const saveReminder: DetailPanelProps['onReminderFile'] = (c) => {
+=======
+  }
+  const write = async () => {
+    setWriting(true)
+    try {
+      const found = parseNotes(await askGemini(props.fetchFn, props.geminiKey, notesPrompt(task, data)))
+      if (found === null) {
+        onNote(NOTES_UNREAD)
+      } else {
+        onNote('')
+        setOffer({ taskId: task.id, suggestion: found })
+      }
+    } catch (e) {
+      onNote(e instanceof Error ? e.message : String(e))
+    } finally {
+      setWriting(false)
+    }
+  }
+  const shown = offer !== null && offer.taskId === task.id ? offer.suggestion : null
+  const accept = () => {
+    if (shown === null) return
+    if (shown.steps.length > 0) actions.addSteps(task.id, shown.steps)
+    if (shown.notes !== '') notesRef.current?.addNotes(shown.notes)
+    setOffer(null)
+  }
+  const saveReminder: DetailPanelProps['onReminderFile'] = (c) => {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder}>
+      {props.children}
+      <StepsEditor task={task} onAdd={(title) => actions.addStep(task.id, title)} onToggle={(id) => { actions.toggleStep(task.id, id) }}
+=======
+      onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder} notesRef={notesRef}>
+      {props.children}
+      {props.geminiKey !== '' && <NotesSuggest suggestion={shown} busy={writing} onAsk={() => { void write() }} onAccept={accept} onDiscard={() => setOffer(null)} />}
+      <StepsEditor task={task} onAdd={(title) => actions.addStep(task.id, title)} onToggle={(id) => { actions.toggleStep(task.id, id) }}
 >>>>>>> REPLACE
 ```
