@@ -25,23 +25,35 @@ const ids = (d: PlannerData) => ({ lists: d.lists.map((l) => l.id), tasks: d.tas
 
 describe('planner bulk', () => {
   it('prompt', () => {
-    const p = bulkPrompt('  merge the old list into shopping ', data(), '2027-03-02').split('\n')
+    const d = data()
+    d.areas = [{ id: 'home', name: 'Home', updatedAt: T1.toISOString() }, { id: 'gone', name: 'Gone', updatedAt: T1.toISOString(), deleted: true }]
+    d.lists[1] = { ...d.lists[1], areaId: 'home' }
+    d.plans = [{ id: 'p1', name: 'March', goal: 'Get organised', start: '2027-03-01', end: '2027-03-14', finished: false, updatedAt: T1.toISOString() }]
+    d.fields = [{ id: 'f1', name: 'Shop', type: 'choice', options: ['Aldi'], updatedAt: T1.toISOString() }, { id: 'fa', name: 'Files', type: 'attachment', updatedAt: T1.toISOString() }]
+    const p = bulkPrompt('  merge the old list into shopping ', d, '2027-03-02').split('\n')
     expect(p[0]).toBe('You help a person change their to-do lists in the app Planner. Today is 2027-03-02.')
     expect(p[1]).toBe('Their request: merge the old list into shopping')
-    expect(p[2]).toBe('Their lists, as JSON: [{"id":"tasks","name":"Tasks"},{"id":"shop","name":"Shopping"},{"id":"old","name":"Old"}]')
-    expect(JSON.parse(p[3].replace('Their tasks, as JSON: ', ''))).toEqual([
-      { id: 'm', list: 'shop', title: 'Milk', done: false, due: null, starred: false, completed: null },
+    expect(p[2]).toBe('Their lists, as JSON: [{"id":"tasks","name":"Tasks","area":null},{"id":"shop","name":"Shopping","area":"home"},{"id":"old","name":"Old","area":null}]')
+    expect(p[3]).toBe('Their areas, as JSON: [{"id":"home","name":"Home"}]')
+    expect(p[4]).toBe('Their Focus plans, as JSON: [{"id":"p1","name":"March","goal":"Get organised","start":"2027-03-01","end":"2027-03-14","finished":false}]')
+    expect(p[5]).toBe('Their custom fields, as JSON: [{"id":"f1","name":"Shop","type":"choice","options":["Aldi"]}]')
+    // Every task field is sent now ("Allow Gemini to get and suggest changes for all task fields"), notes and steps too.
+    expect(JSON.parse(p[6].replace('Their tasks, as JSON: ', ''))).toEqual([
+      { id: 'm', list: 'shop', title: 'Milk', done: false, due: null, starred: false, completed: null, notes: 'Full cream', steps: [{ title: 'Check fridge', done: true }] },
       { id: 'b', list: 'shop', title: 'Bread', done: false, due: null, starred: false, completed: null },
-      { id: 'r', list: 'tasks', title: 'Shopping run', done: false, due: null, starred: false, completed: null },
+      { id: 'r', list: 'tasks', title: 'Shopping run', done: false, due: null, starred: false, completed: null, notes: 'Saturday' },
       { id: 'o', list: 'old', title: 'Old thing', done: true, due: null, starred: false, completed: '2027-01-05' },
     ])
-    expect(p[3]).not.toContain('Full cream')
-    expect(p[4]).toBe('Answer with only a JSON array of changes, and nothing else. Each change is one of these, using the ids above:')
-    expect(p.slice(5, 15).map((l) => JSON.parse(l.replace(/<[^>]*>/g, 'x').replace(':x}', ':true}')).kind)).toEqual([
-      'addTask', 'editTask', 'moveTask', 'deleteTask', 'addList', 'renameList', 'deleteList', 'mergeLists', 'mergeTasks', 'orderLists',
+    expect(p[7]).toBe('Answer with only a JSON array of changes, and nothing else. Each change is one of these, using the ids above:')
+    expect(p.slice(8, 19).map((l) => /^\{"kind":"(\w+)"/.exec(l)?.[1])).toEqual([
+      'addTask', 'editTask', 'moveTask', 'deleteTask', 'addList', 'renameList', 'setListArea', 'deleteList', 'mergeLists', 'mergeTasks', 'orderLists',
     ])
-    expect(p[15]).toBe('Make only the changes the request asks for. If nothing should change, answer [].')
-    expect(p).toHaveLength(16)
+    for (const field of ['"title"', '"due"', '"important"', '"done"', '"notes"', '"doneWhen"', '"priority"', '"focus"', '"size"', '"remind"', '"repeat"', '"tokenEstimate"', '"tokensActual"', '"custom"']) {
+      expect(p[9], field).toContain(field)
+    }
+    expect(p[19]).toBe('In an editTask, give only the fields that should change. null clears a field, as does "" for notes, doneWhen and priority. Custom field values go under the field\'s id: a choice field takes one of its options, a check field true or false. Steps cannot be changed here.')
+    expect(p[20]).toBe('Make only the changes the request asks for. If nothing should change, answer [].')
+    expect(p).toHaveLength(21)
   })
   it('parse-json', () => {
     expect(parseBulk('Here you go:\n```json\n[{"kind":"deleteTask","task":"b"}]\n```', data())).toEqual([{ kind: 'deleteTask', task: 'b' }])
@@ -73,6 +85,8 @@ describe('planner bulk', () => {
       { kind: 'mergeTasks', tasks: ['m', 'b'], into: 'r' },
       { kind: 'orderLists', lists: ['shop', 'tasks'] },
       { kind: 'orderLists', lists: ['old', 'shop', 'tasks'] },
+      { kind: 'editTask', task: 'b', notes: 'Sourdough', priority: 'urgent' },
+      { kind: 'setListArea', list: 'old', area: null },
       { kind: 'launchRocket' }, 'text', null,
     ]
     expect(parseBulk(JSON.stringify(answer), data())).toEqual([
@@ -86,6 +100,7 @@ describe('planner bulk', () => {
       { kind: 'mergeLists', from: 'old', into: 'shop' },
       { kind: 'mergeTasks', tasks: ['m', 'b'], into: 'r' },
       { kind: 'orderLists', lists: ['old', 'shop', 'tasks'] },
+      { kind: 'editTask', task: 'b', notes: 'Sourdough' },
     ])
     const many = Array.from({ length: MAX_BULK + 5 }, (_, i) => ({ kind: 'addList', name: 'List ' + i }))
     expect(parseBulk(JSON.stringify(many), data())).toHaveLength(MAX_BULK)
@@ -98,6 +113,10 @@ describe('planner bulk', () => {
     expect(say({ kind: 'editTask', task: 'm', title: 'Full cream milk', due: '2027-03-04', important: true }))
       .toBe('Change "Milk": rename it "Full cream milk", due 2027-03-04, star it')
     expect(say({ kind: 'editTask', task: 'm', due: null, important: false })).toBe('Change "Milk": no due date, unstar it')
+    expect(say({ kind: 'editTask', task: 'm', notes: 'Skim', size: 'L', done: true })).toBe('Change "Milk": mark it done, notes "Skim", size L')
+    d.areas = [{ id: 'home', name: 'Home', updatedAt: T1.toISOString() }]
+    expect(say({ kind: 'setListArea', list: 'old', area: 'home' })).toBe('Put the list "Old" in the area "Home"')
+    expect(say({ kind: 'setListArea', list: 'old', area: null })).toBe('Take the list "Old" out of its area')
     expect(say({ kind: 'moveTask', task: 'm', list: 'tasks' })).toBe('Move "Milk" to "Tasks"')
     expect(say({ kind: 'deleteTask', task: 'm' })).toBe('Delete the task "Milk"')
     expect(say({ kind: 'addList', name: 'Garden' })).toBe('Add the list "Garden"')
@@ -129,7 +148,11 @@ describe('planner bulk', () => {
       { kind: 'addList', name: 'Garden' },
       { kind: 'renameList', list: 'old', name: 'Archive' },
       { kind: 'orderLists', lists: ['old', 'shop', 'tasks', 'n2'] },
+      { kind: 'editTask', task: 'r', notes: 'Sunday', doneWhen: 'Fridge full', done: true },
+      { kind: 'setListArea', list: 'old', area: 'home' },
     ], () => 'n' + ++n, T2)
+    expect(e.tasks.find((t) => t.id === 'r')).toMatchObject({ notes: 'Sunday', doneWhen: 'Fridge full', done: true })
+    expect(e.lists.find((l) => l.id === 'old')?.areaId).toBe('home')
     expect(e.tasks.find((t) => t.id === 'n1')).toMatchObject({ listId: 'shop', title: 'Eggs', due: '2027-03-04' })
     expect(e.tasks.find((t) => t.id === 'b')).toMatchObject({ title: 'Sourdough', important: true, listId: 'tasks', notes: '' })
     expect(e.lists.find((l) => l.id === 'n2')?.name).toBe('Garden')

@@ -73,7 +73,8 @@ describe('GuideView', () => {
         [
           "Tap a task's name to open its details. There you can change its name, move it to another list, and add a due date or notes. To take a date or reminder off, press \"Clear\" beside it. Your changes are saved when you press \"Close\", or open another task or page. To throw them away instead, press \"Cancel changes\", which shows once you have changed something. To delete a task, open it, press \"Delete task\", then \"Yes, delete this task\".",
           "Steps break a task into smaller parts. Type a step in the \"Add a step\" box and press \"Add step\". Steps are saved straight away, so \"Cancel changes\" does not undo them.",
-          "With your own Gemini key in Settings, press \"Suggest steps with Gemini\" in a task's details to have steps written for you. If the task already has steps, Gemini adds new ones rather than repeating them. Google is sent the task's name, its list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. Tick \"Use the whole list\" first to send the names and steps of the other tasks still to do in that list too, so the steps fit with them. Delete any step you do not want. To change the order of the steps, drag one onto another. If \"Show move up and down buttons\" is ticked in Settings, you can use the arrows beside a step instead."
+          "With your own Gemini key in Settings, press \"Suggest steps with Gemini\" in a task's details to have steps written for you. If the task already has steps, Gemini adds new ones rather than repeating them. Google is sent the task's name, its list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. Tick \"Use the whole list\" first to send the names and steps of the other tasks still to do in that list too, so the steps fit with them. Delete any step you do not want. To change the order of the steps, drag one onto another. If \"Show move up and down buttons\" is ticked in Settings, you can use the arrows beside a step instead.",
+          "With your own Gemini key in Settings, press \"Write notes and steps with Gemini\" in a task's details to have notes and steps written from the task's name. Google is sent the same details as for \"Suggest steps with Gemini\". Gemini's notes and steps are shown first, and nothing changes until you press \"Add these notes and steps\": the notes go after the task's own notes and are saved straight away, and the steps go after its steps. Press \"Discard\" to keep the task as it was."
         ]
       ],
       [
@@ -109,9 +110,9 @@ describe('GuideView', () => {
       [
         "Change in bulk",
         [
-          "With your own Gemini key in Settings, open \"Change in bulk\" in the menu and say what should change across your lists, such as \"merge the Old list into Home\" or \"delete every done task older than a month\", then press \"Ask Gemini\".",
+          "With your own Gemini key in Settings, open \"Change in bulk\" in the menu and say what should change across your lists, such as \"merge the Old list into Home\" or \"delete every done task older than a month\", then press \"Ask Gemini\". Gemini can read and change every field of a task, including its notes, priority, Focus plan, size and custom fields, and can put a list in an area.",
           "Gemini only suggests. Planner lists each change in plain words with a tick box. Deletions start unticked, so nothing is deleted unless you tick it. Untick anything you do not want, then press \"Make these changes\".",
-          "Changed your mind? Press \"Undo\" straight after, and everything that bulk change did is put back. Google is sent your request, your list names, and each task's name, list, due date, whether it is done or starred, and when it was done, but not notes or steps."
+          "Changed your mind? Press \"Undo\" straight after, and everything that bulk change did is put back. Google is sent your request and what is in your lists: each task with all its fields, notes and steps, and the names of your lists, areas, Focus plans and custom fields, but not attachment folders."
         ]
       ],
       [

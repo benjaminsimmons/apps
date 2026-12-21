@@ -14,8 +14,9 @@ import { Launcher } from './home/Launcher.tsx'
 import { PrivacyPage } from './home/PrivacyPage.tsx'
 import { ChangeLogPage } from './home/ChangeLogPage.tsx'
 import { InstallPage } from './home/InstallPage.tsx'
+import { AiUsagePage } from './home/AiUsagePage.tsx'
 import { AppNotices } from './AppNotices.tsx'
-import { fetchFn, takeSignInReply } from './appConfig.ts'
+import { AI_LOG_KEY, browserStore, fetchFn, takeSignInReply } from './appConfig.ts'
 import { useAppStore } from './useAppStore.ts'
 import { useGeminiKey } from './useGeminiKey.ts'
 import { AttachmentStoreContext } from './shared/attachContext.ts'
@@ -41,7 +42,7 @@ export function App(): JSX.Element {
   const { geminiKey, onGeminiKey } = useGeminiKey()
 
   useEffect(() => {
-    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'privacy' ? 'Privacy' : route.app === 'changes' ? 'What changed' : route.app === 'install' ? 'Install as an app' : 'Apps'
+    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'privacy' ? 'Privacy' : route.app === 'changes' ? 'What changed' : route.app === 'install' ? 'Install as an app' : route.app === 'ai-usage' ? 'AI usage' : 'Apps'
     document.title = EDITION.test ? EDITION.label + ' - ' + name : name
     setInstallLinks(document, route.app, EDITION.test)
   }, [route.app])
@@ -58,6 +59,7 @@ export function App(): JSX.Element {
   else if (route.app === 'privacy') page = <PrivacyPage />
   else if (route.app === 'changes') page = <ChangeLogPage test={EDITION.test} releases={RELEASES} />
   else if (route.app === 'install') page = <InstallPage />
+  else if (route.app === 'ai-usage') page = <AiUsagePage store={browserStore} logKey={AI_LOG_KEY} />
   else page = <Launcher />
 
   return (
@@ -65,7 +67,7 @@ export function App(): JSX.Element {
       <AppNotices reconnect={storage.reconnect} folderAsk={storage.folderAsk} notice={storage.notice}
         onUseDrive={storage.onUseDrive} onOpenFolder={storage.onOpenFolder} onDismiss={storage.clearNotice} />
       <AttachmentStoreContext.Provider value={storage.attachments}>{page}</AttachmentStoreContext.Provider>
-      <p className="app-version">{appVersion(versionParts(currentVersions(RELEASES, EDITION.test), route.app))} · <a href="#/changes">What changed</a> · <a href="#/install">Install</a></p>
+      <p className="app-version">{appVersion(versionParts(currentVersions(RELEASES, EDITION.test), route.app))} · <a href="#/changes">What changed</a> · <a href="#/install">Install</a> · <a href="#/ai-usage">AI usage</a></p>
     </>
   )
 }
