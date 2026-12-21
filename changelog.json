@@ -3,6 +3,25 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1550,
+      "time": "2026-12-22T09:05:49+10:00",
+      "versions": {
+        "planner": "1.21.0",
+        "platform": "1.12.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "In a task's details, Gemini can draft a spec card from the task. You see it first, then add it to the task's notes to edit."
+        },
+        {
+          "app": "platform",
+          "text": "Saving a Gemini key in the Menu, Exercise and Trip planners' Settings now says where the key will be kept, with a tick box to keep it or use it only until the page is closed."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1524,
       "time": "2026-12-22T08:50:59+10:00",
       "versions": {
