@@ -27,6 +27,8 @@ describe('recipe', () => {
     expect(lines[5]).toBe('It serves 4.')
     expect(lines[6]).toBe('It should take about 30 minutes.')
     expect(lines.slice(8)).toEqual(['They do not eat: onion. Leave these out.', 'Keep recipes simple: few ingredients and few steps.'])
+    expect(recipePrompt(meal, { avoid: [], allergies: [], level: 'simple', likes: 'one protein and 3 veg' }).split('\n'))
+      .toContain('Their preferences, in their own words: "one protein and 3 veg". Follow these where you can, but never against the allergies or the foods they do not eat.')
   })
   it('parse', () => {
     expect(parseRecipeReply(reply({

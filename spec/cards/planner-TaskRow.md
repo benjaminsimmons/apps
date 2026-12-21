@@ -32,6 +32,8 @@ export interface TaskRowProps {
   dragProps?: DragRowProps
   /** True while a dragged task is over this row. */
   dropTarget?: boolean
+  /** Sets the task's priority; when given, the row has a Priority drop-down. */
+  onPriority?: (taskId: string, priority: Priority) => void
 }
 
 export function TaskRow(props: TaskRowProps): JSX.Element
@@ -91,6 +93,7 @@ const { task, listName, planName = null, today,
         </span>
   ```
 
+- **row-priority** ("Set priority on list view"): with `onPriority`, the `.meta` part always shows and starts with `<select className="row-priority" aria-label={`Priority: ${title}`}>` with the options No priority (`''`), High, Medium and Low, set to the task's priority; choosing one calls `onPriority(task.id, value)`.
 ## Shape
 Build the facts as an array of React nodes, then put `' · '` between them as separate text, never by joining strings
 (joining would turn the due-date `<span>` into `[object Object]`):
@@ -111,3 +114,46 @@ if (task.repeat !== 'none') facts.push(<span key="repeat" className="repeat"><Ic
 
 ## Out of scope
 Editing, dragging (moving is by the buttons), the details panel.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+import type { DateString, Task } from './types.ts'
+=======
+import type { DateString, Priority, Task } from './types.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  dropTarget?: boolean
+}
+
+export function TaskRow(props: TaskRowProps): JSX.Element {
+  const { task, listName, planName = null, today, selected, onToggle, onImportant, onOpen, moved, onMoveUp, onMoveDown, dragProps, dropTarget } = props
+=======
+  dropTarget?: boolean
+  /** Sets the task's priority; when given, the row has a Priority drop-down. */
+  onPriority?: (taskId: string, priority: Priority) => void
+}
+
+const PRIORITIES: [Priority, string][] = [['', 'No priority'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']]
+
+export function TaskRow(props: TaskRowProps): JSX.Element {
+  const { task, listName, planName = null, today, selected, onToggle, onImportant, onOpen, moved, onMoveUp, onMoveDown, dragProps, dropTarget, onPriority } = props
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      {(facts.length > 0 || planName !== null) && (
+        <span className="meta">
+          {facts.map((f, i) => (
+=======
+      {(facts.length > 0 || planName !== null || onPriority !== undefined) && (
+        <span className="meta">
+          {onPriority !== undefined && (
+            <select className="row-priority" aria-label={`Priority: ${task.title}`} value={task.priority}
+              onChange={(e) => onPriority(task.id, e.target.value as Priority)}>
+              {PRIORITIES.map(([value, label]) => <option key={label} value={value}>{label}</option>)}
+            </select>
+          )}
+          {facts.map((f, i) => (
+>>>>>>> REPLACE
+```

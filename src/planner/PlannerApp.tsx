@@ -90,6 +90,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     query.trim() === '' ? 'Type in the search box to find a task.' : 'No tasks match your search.', null,
     <p><a href={routeHash({ app: 'planner', view: 'advanced-search' })}>Advanced search</a>: find tasks by any field, and save the search.</p>)
   else if (view === 'advanced-search') content = <AdvancedSearchView data={data} actions={actions} newId={newId} onOpen={open}
+    select={{ lists, today, plans: data.settings.extras ? data.plans.filter((p) => !p.finished && p.deleted !== true) : undefined,
+      onComplete: actions.completeTasks, onMove: actions.moveTasks, onDelete: actions.deleteTasks, onChange: actions.editTasks }}
     renderList={(tasks) => taskView('Search results', tasks.length === 1 ? '1 task found.' : tasks.length + ' tasks found.', tasks, 'No tasks match this search.', null)} />
   else if (view === 'guide') content = <GuideView />
   else if (view === 'how-it-works') content = <HowItWorksView />

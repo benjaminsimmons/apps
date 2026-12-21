@@ -122,6 +122,9 @@
   .task .meta {
     @apply col-start-2 row-start-2 flex flex-wrap items-center gap-x-1 pb-1 text-xs text-gray-600 dark:text-gray-400;
   }
+  .task .meta .row-priority {
+    @apply h-6 w-auto min-w-0 rounded border border-gray-300 bg-transparent px-1 py-0 text-xs dark:border-gray-600;
+  }
   .task .star {
     @apply col-start-3 row-span-2 row-start-1 min-w-11 bg-transparent p-0 text-xl font-normal text-amber-700 hover:bg-gray-100 dark:bg-transparent dark:text-amber-400 dark:hover:bg-gray-800;
   }
@@ -313,5 +316,126 @@
   }
   .settings-page > section > section > form {
     @apply flex flex-col items-start gap-2;
+  }
+  /* Print list: only the page's heading and its tasks, in black on white. */
+  @media print {
+    .planner > :not(.planner-body) {
+      @apply hidden!;
+    }
+    .planner-body > :not(.planner-main) {
+      @apply hidden!;
+    }
+    .planner-main > :not(.task-view) {
+      @apply hidden!;
+    }
+    .task-view :where(.list-tools) {
+      @apply hidden!;
+    }
+    .list-filters {
+      @apply hidden!;
+    }
+    .add-task {
+      @apply hidden!;
+    }
+    .totals {
+      @apply hidden!;
+    }
+    .completed:not([open]) {
+      @apply hidden!;
+    }
+    .task .reorder {
+      @apply hidden!;
+    }
+    .task .star {
+      @apply hidden!;
+    }
+    .task .row-priority {
+      @apply hidden!;
+    }
+    html:has(.planner) {
+      @apply bg-white! [color-scheme:light];
+    }
+    body:has(.planner) :where(.app-version) {
+      @apply hidden!;
+    }
+    .planner-body {
+      @apply block!;
+    }
+    .planner-main {
+      @apply w-full! max-w-none! p-0!;
+    }
+    .planner-main .tasks {
+      @apply border-gray-400!;
+    }
+    .planner-main * {
+      @apply bg-transparent! text-black!;
+    }
+    .task {
+      @apply break-inside-avoid;
+    }
+  }
+  /* A list's colour: its heading, a band along the top of its tasks, and its icon in the menu. */
+  .task-view[data-colour="blue"] > h1 {
+    @apply text-blue-700 dark:text-blue-300;
+  }
+  .task-view[data-colour="blue"] .tasks {
+    @apply border-t-4 border-t-blue-500;
+  }
+  .sidebar a[data-colour="blue"] > .icon {
+    @apply text-blue-600 dark:text-blue-400;
+  }
+  .task-view[data-colour="green"] > h1 {
+    @apply text-green-700 dark:text-green-300;
+  }
+  .task-view[data-colour="green"] .tasks {
+    @apply border-t-4 border-t-green-500;
+  }
+  .sidebar a[data-colour="green"] > .icon {
+    @apply text-green-600 dark:text-green-400;
+  }
+  .task-view[data-colour="amber"] > h1 {
+    @apply text-amber-700 dark:text-amber-300;
+  }
+  .task-view[data-colour="amber"] .tasks {
+    @apply border-t-4 border-t-amber-500;
+  }
+  .sidebar a[data-colour="amber"] > .icon {
+    @apply text-amber-600 dark:text-amber-400;
+  }
+  .task-view[data-colour="red"] > h1 {
+    @apply text-red-700 dark:text-red-300;
+  }
+  .task-view[data-colour="red"] .tasks {
+    @apply border-t-4 border-t-red-500;
+  }
+  .sidebar a[data-colour="red"] > .icon {
+    @apply text-red-600 dark:text-red-400;
+  }
+  .task-view[data-colour="purple"] > h1 {
+    @apply text-purple-700 dark:text-purple-300;
+  }
+  .task-view[data-colour="purple"] .tasks {
+    @apply border-t-4 border-t-purple-500;
+  }
+  .sidebar a[data-colour="purple"] > .icon {
+    @apply text-purple-600 dark:text-purple-400;
+  }
+  .task-view[data-colour="teal"] > h1 {
+    @apply text-teal-700 dark:text-teal-300;
+  }
+  .task-view[data-colour="teal"] .tasks {
+    @apply border-t-4 border-t-teal-500;
+  }
+  .sidebar a[data-colour="teal"] > .icon {
+    @apply text-teal-600 dark:text-teal-400;
+  }
+  .task-view[data-colour="pink"] > h1 {
+    @apply text-pink-700 dark:text-pink-300;
+  }
+  .task-view[data-colour="pink"] .tasks {
+    @apply border-t-4 border-t-pink-500;
+  }
+  .sidebar a[data-colour="pink"] > .icon {
+    @apply text-pink-600 dark:text-pink-400;
   }
 }

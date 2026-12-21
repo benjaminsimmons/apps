@@ -21,6 +21,19 @@ describe('TaskRow', () => {
     rerender(<ul><TaskRow {...props({ task: sampleTask('t1', 'tasks', { done: true }) })} /></ul>)
     expect(container.querySelector('li')?.className).toBe('task done')
   })
+  it('priority: with onPriority the row has a Priority drop-down showing the task priority, and choosing calls it', async () => {
+    const onPriority = vi.fn()
+    const { container, rerender } = render(<ul><TaskRow {...props()} /></ul>)
+    expect(screen.queryByLabelText('Priority: Pay rent')).toBeNull()
+    rerender(<ul><TaskRow {...props({ onPriority, task: sampleTask('t1', 'tasks', { title: 'Pay rent', priority: 'medium' }) })} /></ul>)
+    const select = screen.getByLabelText('Priority: Pay rent') as HTMLSelectElement
+    expect(container.querySelector('.meta select.row-priority')).toBe(select)
+    expect(Array.from(select.options).map((o) => [o.value, o.textContent])).toEqual([['', 'No priority'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']])
+    expect(select.value).toBe('medium')
+    await userEvent.selectOptions(select, 'High')
+    await userEvent.selectOptions(select, 'No priority')
+    expect(onPriority.mock.calls).toEqual([['t1', 'high'], ['t1', '']])
+  })
   it('tick', async () => {
     const p = props()
     render(<ul><TaskRow {...p} /></ul>)

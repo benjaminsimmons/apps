@@ -55,7 +55,12 @@ export interface PlannerList extends Rec {
   sort?: ListSort | null
   /** True when the sort runs the other way; tasks with no value still come last. Left out when not reversed. */
   sortReverse?: boolean
+  /** The list's colour, shown on its page and beside its name in the menu; left out when it has none. */
+  colour?: ListColour | null
 }
+
+/** The colours a list can have. */
+export type ListColour = 'blue' | 'green' | 'amber' | 'red' | 'purple' | 'teal' | 'pink'
 
 /** The ways a list can be sorted, other than the user's own order: `custom:` and a field's id sorts by that custom field. */
 export type ListSort = 'due' | 'importance' | 'title' | 'added' | 'priority' | 'focus' | `custom:${string}`

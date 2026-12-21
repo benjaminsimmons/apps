@@ -2,7 +2,7 @@
 
 **File:** `src/planner/Sidebar.tsx`
 **Tests:** `tests/planner-Sidebar.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/shared/router.ts`, `src/shared/records.ts`, `src/shared/Icon.tsx`, `src/planner/RunningPlan.tsx`, `src/planner/useDragOrder.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/shared/router.ts`, `src/shared/records.ts`, `src/shared/Icon.tsx`, `src/planner/RunningPlan.tsx`, `src/planner/useDragOrder.ts`, `src/planner/listColours.ts`
 
 ## Purpose
 The side column, as in Microsoft To Do: My Day, Important and Planned, then the person's own lists with how many
@@ -51,6 +51,7 @@ export function Sidebar(props: SidebarProps): JSX.Element
 - **new-list**: then a `<form className="new-list">` with a visible `<label htmlFor="new-list">` reading `New list`, `<input id="new-list" type="text" autoComplete="off">` and `<button type="submit">` reading `Add list`. Submitting calls `preventDefault()` and `onAddList(text)`; the input is emptied only when that returns true.
 - **more-links**: last a `<ul className="more">` with links, in this order: `Focus plans` (view `focus`, only when `data.settings.extras` is true), `Import and export` (`transfer`), `Summary` (`summary`), `Change in bulk` (`bulk`) (Planner: bulk changes by asking Gemini, approved before they run), `Settings` (`settings`), `Guide` (`guide`), `How it works` (`how-it-works`), `For AI assistants` (`for-ai`), and `All apps` with `href` `'#/'`.
 
+- **colour** ("Planner: a colour theme for each list"): each list's link has `data-colour` set to `listColour(list)`, left off when it is null; other links have none.
 ## Shape
 The imports are exactly:
 ```tsx
@@ -119,17 +120,27 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  onDropTask?: (taskId: string, listId: string) => void
-}
+import { liveAreas } from './focus.ts'
+
 =======
-  onDropTask?: (taskId: string, listId: string) => void
-  /** Puts a task dragged from a list page into the Focus plan shown at the top of the menu. */
-  onDropPlan?: (taskId: string, planId: string) => void
-}
+import { liveAreas } from './focus.ts'
+import { listColour } from './listColours.ts'
+
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      <RunningPlan data={props.data} today={props.today} onPick={props.onPick} />
+    drag?: DragRowProps, dropTarget?: boolean) => (
 =======
-      <RunningPlan data={props.data} today={props.today} onPick={props.onPick} onDropTask={props.onDropPlan} />
+    drag?: DragRowProps, dropTarget?: boolean, colour?: string | null) => (
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      <a href={href} aria-current={isCurrent ? 'page' : undefined} onClick={() => { if (props.onPick) props.onPick() }}>
+=======
+      <a href={href} aria-current={isCurrent ? 'page' : undefined} data-colour={colour ?? undefined} onClick={() => { if (props.onPick) props.onPick() }}>
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      dropTarget
+=======
+      dropTarget,
+      listColour(list)
 >>>>>>> REPLACE
 ```

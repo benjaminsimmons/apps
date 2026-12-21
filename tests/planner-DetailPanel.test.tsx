@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { createRef } from 'react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { DetailPanel, type DetailPanelProps } from '../src/planner/DetailPanel.tsx'
+import { DetailPanel, type DetailNotesHandle, type DetailPanelProps } from '../src/planner/DetailPanel.tsx'
 import type { LayoutField } from '../src/planner/types.ts'
 import type { TaskChanges } from '../src/planner/tasks.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
@@ -377,5 +378,39 @@ describe('DetailPanel', () => {
     expect(screen.queryByRole('button', { name: 'Download reminder' })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(p.onSave).toHaveBeenCalledWith(expect.objectContaining({ due: null, remind: null }))
+  })
+  it('add-notes', async () => {
+    const onSave = vi.fn<(c: TaskChanges) => boolean>(() => true)
+    const notes = createRef<DetailNotesHandle>()
+    render(<DetailPanel {...props({ onSave })} notesRef={notes} />)
+    // Typed but not saved, then Gemini's notes are accepted: they go after what is in the box, and are saved at once.
+    await userEvent.type(screen.getByLabelText('Notes'), ', 2 litres')
+    await userEvent.clear(screen.getByLabelText('Title'))
+    await userEvent.type(screen.getByLabelText('Title'), 'Buy oat milk')
+    let added = false
+    act(() => { added = notes.current?.addNotes('Check the date.') ?? false })
+    expect(added).toBe(true)
+    expect(onSave).toHaveBeenCalledWith({ notes: 'Full cream, 2 litres\n\nCheck the date.' })
+    expect(value('Notes')).toBe('Full cream, 2 litres\n\nCheck the date.')
+    // The title typed before is still a change to save, and closing keeps the added notes.
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(onSave.mock.lastCall?.[0]).toMatchObject({ title: 'Buy oat milk', notes: 'Full cream, 2 litres\n\nCheck the date.' })
+  })
+  it('add-notes-empty', () => {
+    const onSave = vi.fn<(c: TaskChanges) => boolean>(() => true)
+    const notes = createRef<DetailNotesHandle>()
+    render(<DetailPanel {...props({ onSave, task: sampleTask('t', 'shop', { title: 'Buy milk' }) })} notesRef={notes} />)
+    act(() => { notes.current?.addNotes('Check the date.') })
+    expect(onSave).toHaveBeenCalledWith({ notes: 'Check the date.' })
+    // With nothing else typed, the panel has no unsaved change.
+    expect(screen.queryByRole('button', { name: 'Cancel changes' })).toBeNull()
+  })
+  it('add-notes-refused', () => {
+    const notes = createRef<DetailNotesHandle>()
+    render(<DetailPanel {...props({ onSave: vi.fn(() => false) })} notesRef={notes} />)
+    let added = true
+    act(() => { added = notes.current?.addNotes('Check the date.') ?? true })
+    expect(added).toBe(false)
+    expect(value('Notes')).toBe('Full cream')
   })
 })

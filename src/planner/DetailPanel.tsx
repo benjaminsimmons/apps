@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState, type JSX, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import type { CustomField, FocusPlan, LayoutField, PlannerList, Task, TaskLayout } from './types.ts'
 import type { TaskChanges } from './tasks.ts'
 import { LAYOUT_FIELDS, shownFields } from './layouts.ts'
@@ -29,6 +29,13 @@ export interface DetailPanelProps {
   fields?: CustomField[]
   /** The GitHub repository from Settings, for the Spec cards and Branch links. */
   repo?: string
+  /** Lets the page add notes the person accepted from Gemini: after the Notes box's text, saved at once. */
+  notesRef?: Ref<DetailNotesHandle>
+}
+
+export interface DetailNotesHandle {
+  /** Adds `text` after the notes as typed so far and saves the notes; false when they could not be saved. */
+  addNotes: (text: string) => boolean
 }
 
 export function DetailPanel(props: DetailPanelProps): JSX.Element {
@@ -72,6 +79,16 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   })
 
   useEffect(() => () => saveOnLeave.current(), [])
+
+  useImperativeHandle(props.notesRef, () => ({
+    addNotes(text: string) {
+      const notes = draft.notes.trim() === '' ? text : draft.notes.trimEnd() + '\n\n' + text
+      if (!props.onSave({ notes })) return false
+      setDraft((d) => ({ ...d, notes }))
+      setSavedJson((s) => JSON.stringify({ ...(JSON.parse(s) as TaskChanges), notes }))
+      return true
+    },
+  }))
 
   const close = () => {
     const c = changes()

@@ -1,0 +1,26 @@
+import { test, expect } from '@playwright/test'
+
+test('before a Gemini key is saved, Settings says where it will be kept; unticked, it is used for this visit only and saved nowhere', async ({ page }) => {
+  await page.goto('./#/exercise/settings')
+  const where = page.getByText(/^If you keep it, the key is saved in this browser/)
+  await expect(where).toBeVisible()
+  const keep = page.getByRole('checkbox', { name: 'Keep the key after this visit' })
+  await expect(keep).toBeChecked()
+
+  await keep.uncheck()
+  await page.getByLabel('Your Gemini key').fill('made-up-visit-key')
+  await page.getByRole('button', { name: 'Save key' }).click()
+  await expect(page.getByRole('status')).toHaveText('Key in use until you close or reload this page. It is not saved.')
+  await expect(page.getByText('A key is in use for this visit only.')).toBeVisible()
+  expect(await page.evaluate(() => window.localStorage.getItem('apps:gemini-key'))).toBeNull()
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Remove key' })).toHaveCount(0)
+
+  // Ticked (the default), the key is kept in this browser as before.
+  await page.getByLabel('Your Gemini key').fill('made-up-kept-key')
+  await page.getByRole('button', { name: 'Save key' }).click()
+  await expect(page.getByRole('status')).toHaveText('Key saved.')
+  expect(await page.evaluate(() => window.localStorage.getItem('apps:gemini-key'))).toBe('made-up-kept-key')
+  await page.reload()
+  await expect(page.getByText('A key is saved in this browser, and in your Google Drive when you use it.')).toBeVisible()
+})

@@ -1,6 +1,7 @@
-import type { DateString, PlannerData } from './types.ts'
+import type { PlannerData } from './types.ts'
 import type { BulkAction } from './bulkTypes.ts'
 import { liveLists } from './views.ts'
+import { readTaskFields } from './bulkTaskFields.ts'
 import { isValidDate } from '../shared/dates.ts'
 import { live } from '../shared/records.ts'
 
@@ -30,24 +31,17 @@ export function readBulkAction(obj: Record<string, unknown>, data: PlannerData):
 
     case 'editTask': {
       const task = typeof obj.task === 'string' ? obj.task : ''
-      if (task && isTask(task)) {
-        const changes: Partial<{ title: string; due: DateString | null; important: boolean }> = {}
-        if (typeof obj.title === 'string') {
-          const trimmed = obj.title.trim()
-          if (trimmed) changes.title = trimmed
-        }
-        if (obj.due === null || (typeof obj.due === 'string' && isValidDate(obj.due))) {
-          changes.due = obj.due as DateString | null
-        }
-        if (typeof obj.important === 'boolean') {
-          changes.important = obj.important
-        }
+      const found = isTask(task) ? live(data.tasks).find((t) => t.id === task) : undefined
+      const fields = found ? readTaskFields(obj, data, found) : null
+      if (fields) action = { kind: 'editTask', task, ...fields }
+      break
+    }
 
-        // At least one change required
-        if (Object.keys(changes).length > 0) {
-          action = { kind: 'editTask', task, ...changes }
-        }
-      }
+    case 'setListArea': {
+      const list = typeof obj.list === 'string' ? obj.list : ''
+      const area = obj.area === null || (typeof obj.area === 'string' && live(data.areas).some((a) => a.id === obj.area)) ? obj.area : undefined
+      const was = data.lists.find((l) => l.id === list)
+      if (isList(list) && area !== undefined && was && was.areaId !== area) action = { kind: 'setListArea', list, area }
       break
     }
 

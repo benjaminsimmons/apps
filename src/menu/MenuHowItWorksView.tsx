@@ -27,7 +27,7 @@ const HOW = [
   {
     heading: 'Food preferences',
     paragraphs: [
-      'Your food preferences are kept with your meals. The app itself checks each meal\'s name and ingredients against them, including related foods, such as cheese for lactose free or prawns for shellfish, and marks a meal that clashes. It may miss a food it does not know, so always check the ingredients yourself for allergies.'
+      'Your food preferences are kept with your meals. The app itself checks each meal\'s name and ingredients against them, including related foods, such as cheese for lactose free or prawns for shellfish, and marks a meal that clashes. It may miss a food it does not know, so always check the ingredients yourself for allergies. The Preferences box, in your own words, is only passed to Gemini: the app does not check meals against it. It is saved apart from the allergies and foods you don\'t eat, so when two devices change them at the same time, the newer change of each is kept.'
     ]
   },
   {

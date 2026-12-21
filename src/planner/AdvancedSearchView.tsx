@@ -6,6 +6,7 @@ import { layouts } from './layouts.ts'
 import { ConditionRow } from './ConditionRow.tsx'
 import { SearchGrid } from './SearchGrid.tsx'
 import type { SearchActions } from './searchActions.ts'
+import { SelectTasks, type SelectActions } from './SelectTasks.tsx'
 
 type Draft = Pick<SavedSearch, 'done' | 'groups' | 'show' | 'layoutId'>
 const EMPTY: Draft = { done: 'open', groups: [], show: 'list', layoutId: null }
@@ -18,6 +19,8 @@ export interface AdvancedSearchViewProps {
   onOpen: (taskId: string) => void
   /** Draws the results as Planner's usual task list. */
   renderList: (tasks: Task[]) => JSX.Element
+  /** What can be done to results ticked after pressing Select; the Select button shows only when this is given. */
+  select?: SelectActions
 }
 
 /** Search by conditions on any field, in AND groups joined by OR, and save searches to use again. */
@@ -28,6 +31,7 @@ export function AdvancedSearchView(props: AdvancedSearchViewProps): JSX.Element 
   const [name, setName] = useState('')
   const [note, setNote] = useState('')
   const [dragging, setDragging] = useState<At | null>(null)
+  const [selecting, setSelecting] = useState(false)
   const fields = searchFields(data)
   const saved = liveSearches(data)
   const current = saved.find((s) => s.id === savedId) ?? null
@@ -53,6 +57,9 @@ export function AdvancedSearchView(props: AdvancedSearchViewProps): JSX.Element 
     setDragging(null)
   }
   const over = (e: DragEvent) => { if (dragging !== null) e.preventDefault() }
+  if (selecting && props.select !== undefined) {
+    return <SelectTasks {...props.select} title="Select search results" tasks={tasks} onDone={() => setSelecting(false)} />
+  }
   const nameBox = <><label htmlFor="search-name">Name</label><input id="search-name" type="text" autoComplete="off" value={name} onChange={(e) => { setName(e.target.value); setNote('') }} /></>
 
   return (
@@ -125,6 +132,7 @@ export function AdvancedSearchView(props: AdvancedSearchViewProps): JSX.Element 
         </>
       )}
       {note !== '' && <p role="status">{note}</p>}
+      {props.select !== undefined && tasks.length > 0 && <button type="button" className="secondary select-open" onClick={() => setSelecting(true)}>Select</button>}
       {draft.show === 'grid' ? <SearchGrid data={data} tasks={tasks} layoutId={draft.layoutId} onOpen={props.onOpen} /> : props.renderList(tasks)}
     </section>
   )

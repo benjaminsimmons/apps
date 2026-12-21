@@ -49,6 +49,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element
 - **layout-order**: after Title, each field of `shownFields(chosen)` is drawn by `DetailField`, in that order, the extras fields only with `extras`. The steps (`children`) show where `steps` is in the order; the fields after them are in a second `<form className="detail-form" aria-label="More fields">`, because the steps have a form of their own.
 - **repo** ("Planner: link a task's spec cards and branch"): the optional `repo` prop is passed to every `DetailField`.
 
+- **add-notes**: the optional `notesRef` gets, through `useImperativeHandle`, a `DetailNotesHandle` whose `addNotes(text)` puts `text` after the Notes box's text as typed so far (after a blank line, or alone when the box is empty or only spaces), saves just `{ notes }` with `onSave` at once, and on success sets the box to it and counts the notes as saved, so other unsaved changes stay unsaved and closing never puts the old notes back. It returns false, changing nothing, when `onSave` does. Used for notes accepted from Gemini ("Gemini should be able to write notes").
 ## Out of scope
 Validating input (the actions do that and show messages), steps (passed in as children).
 
@@ -57,17 +58,39 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  fields?: CustomField[]
+import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from 'react'
+=======
+import { useEffect, useImperativeHandle, useRef, useState, type JSX, type KeyboardEvent, type ReactNode, type Ref } from 'react'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  repo?: string
 }
 =======
-  fields?: CustomField[]
-  /** The GitHub repository from Settings, for the Spec cards and Branch links. */
   repo?: string
+  /** Lets the page add notes the person accepted from Gemini: after the Notes box's text, saved at once. */
+  notesRef?: Ref<DetailNotesHandle>
+}
+
+export interface DetailNotesHandle {
+  /** Adds `text` after the notes as typed so far and saves the notes; false when they could not be saved. */
+  addNotes: (text: string) => boolean
 }
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      customFields={props.fields ?? []} onFullNotes={() => setNotesFull(true)} />
+  useEffect(() => () => saveOnLeave.current(), [])
+
 =======
-      customFields={props.fields ?? []} onFullNotes={() => setNotesFull(true)} repo={props.repo} />
+  useEffect(() => () => saveOnLeave.current(), [])
+
+  useImperativeHandle(props.notesRef, () => ({
+    addNotes(text: string) {
+      const notes = draft.notes.trim() === '' ? text : draft.notes.trimEnd() + '\n\n' + text
+      if (!props.onSave({ notes })) return false
+      setDraft((d) => ({ ...d, notes }))
+      setSavedJson((s) => JSON.stringify({ ...(JSON.parse(s) as TaskChanges), notes }))
+      return true
+    },
+  }))
+
 >>>>>>> REPLACE
 ```

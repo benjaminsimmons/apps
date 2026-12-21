@@ -164,6 +164,7 @@ export type ListSort = 'due' | 'importance' | 'title' | 'added'
 - **attachment-type**: `FieldType` also has `'attachment'`; for it, `CustomValue` is the task's folder: its Google Drive link, or its path in the chosen folder. Its comment says so.
 - **code-fields** ("Planner: link a task's spec cards and branch"): a task may have `specCards` (spec card names, one per line) and `branch`, both strings left out when there are none; `Settings` may have `repo`, the GitHub repository as `owner/name`, with its change time under `changed.repo`; `LayoutField` includes `'code'`.
 
+- **list-colour** ("Planner: a colour theme for each list"): `PlannerList` has optional `colour?: ListColour | null`, and `ListColour` is `'blue' | 'green' | 'amber' | 'red' | 'purple' | 'teal' | 'pink'`.
 ## Out of scope
 Functions, constants, classes and default exports.
 
@@ -172,26 +173,19 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  tokensActual?: number
-  /** The task's place in Important, 1 first; separate from its place in its own list. */
+  sortReverse?: boolean
+}
+
+/** The ways a list can be sorted, other than the user's own order: `custom:` and a field's id sorts by that custom field. */
 =======
-  tokensActual?: number
-  /** The names of the task's spec cards in `spec/cards/`, one per line; left out when there are none ("Planner: link a task's spec cards and branch"). */
-  specCards?: string
-  /** The git branch the task's work is on; left out when there is none. */
-  branch?: string
-  /** The task's place in Important, 1 first; separate from its place in its own list. */
->>>>>>> REPLACE
-<<<<<<< SEARCH
-export type LayoutField = `custom:${string}` | 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'priority' | 'focus' | 'size' | 'tokens' | 'steps'
-=======
-export type LayoutField = `custom:${string}` | 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'priority' | 'focus' | 'size' | 'tokens' | 'code' | 'steps'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  /** When each part last changed: `extras`, `moveButtons`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
-=======
-  /** The GitHub repository a task's spec cards and branch link to, as `owner/name`; left out until set. */
-  repo?: string
-  /** When each part last changed: `extras`, `moveButtons`, `repo`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
+  sortReverse?: boolean
+  /** The list's colour, shown on its page and beside its name in the menu; left out when it has none. */
+  colour?: ListColour | null
+}
+
+/** The colours a list can have. */
+export type ListColour = 'blue' | 'green' | 'amber' | 'red' | 'purple' | 'teal' | 'pink'
+
+/** The ways a list can be sorted, other than the user's own order: `custom:` and a field's id sorts by that custom field. */
 >>>>>>> REPLACE
 ```

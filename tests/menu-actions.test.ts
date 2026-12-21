@@ -157,8 +157,10 @@ describe('menu actions', () => {
     file.meals.push(sampleMeal('soup', 'Leek soup', []))
     file.extras = [{ id: 'e1', updatedAt: '2026-01-01T00:00:00.000Z', name: 'Milk', shop: '', aisle: 'dairy' }]
     file.prefs = [{ id: 'household', updatedAt: '2026-01-01T00:00:00.000Z', avoid: ['onion'], allergies: [], level: 'simple' }]
+    file.likes = [{ id: 'household', updatedAt: '2026-01-01T00:00:00.000Z', text: 'keto' }]
     const applied = h.a.applyAnswer(exportJson(file))
-    expect(applied?.count).toBe(4)
+    expect(applied?.count).toBe(5)
+    expect(h.data().likes?.[0].text).toBe('keto')
     expect(applied?.undo.before).toBe(start)
     expect(applied?.undo.after).toBe(h.data())
     expect(meal(h.data(), 'spag')?.name).toBe('Spag bol')
@@ -171,6 +173,7 @@ describe('menu actions', () => {
     expect(meal(h.data(), 'soup')?.deleted).toBe(true)
     expect(h.data().extras?.[0].deleted).toBe(true)
     expect(h.data().prefs?.[0].deleted).toBe(true)
+    expect(h.data().likes?.[0].deleted).toBe(true)
     expect(h.data().meals.filter((m: Meal) => m.deleted !== true)).toHaveLength(start.meals.filter((m: Meal) => m.deleted !== true).length)
     expect(h.a.applyAnswer('{"meals": "lots"}')).toBeNull()
     expect(h.message()).toBe('This file is not a Menu planner backup.')

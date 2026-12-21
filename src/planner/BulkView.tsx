@@ -97,7 +97,7 @@ export function BulkView(props: BulkViewProps): JSX.Element {
         <textarea id="bulk-request" value={text} onChange={(e) => setText(e.target.value)} />
         <button type="submit" disabled={busy}>{busy ? 'Asking Gemini…' : 'Ask Gemini'}</button>
       </form>
-      <p className="hint">Google is sent your request, the names of your lists, and each task's name, list, due date, whether it is done or starred, and when it was done. Notes and steps are not sent.</p>
+      <p className="hint">Google is sent your request and what is in your lists: each task with all its fields, notes and steps, and the names of your lists, areas, Focus plans and custom fields. Attachment folders are not sent.</p>
 
       {error && <p role="alert">{error}</p>}
       

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { JSX, ReactNode } from 'react'
-import type { DateString, FocusPlan, PlannerList, Repeat, Task } from './types.ts'
+import type { DateString, FocusPlan, ListColour, PlannerList, Priority, Repeat, Task } from './types.ts'
 import type { TaskGroup } from './taskSort.ts'
 import { splitDone } from './views.ts'
 import { workTotal } from './estimates.ts'
@@ -10,6 +10,8 @@ import { useDragOrder } from './useDragOrder.ts'
 
 export interface TaskViewProps {
   title: string
+  /** The list's colour, set on the page as `data-colour` for the stylesheet; none when left out or null. */
+  colour?: ListColour | null
   subtitle: string
   tasks: Task[]
   lists: PlannerList[]
@@ -32,6 +34,8 @@ export interface TaskViewProps {
   plans?: FocusPlan[]
   /** The open tasks under headings; when given, they show in place of the one list. */
   groups?: TaskGroup[]
+  /** Sets a task's priority from its row; when given, every row has a Priority drop-down. */
+  onPriority?: (taskId: string, priority: Priority) => void
 }
 
 export function TaskView(props: TaskViewProps): JSX.Element {
@@ -53,7 +57,8 @@ export function TaskView(props: TaskViewProps): JSX.Element {
     moveButtons = false,
     onOrder,
     plans = [],
-    groups
+    groups,
+    onPriority
   } = props
 
   const [movedId, setMovedId] = useState<string | null>(null)
@@ -103,6 +108,7 @@ export function TaskView(props: TaskViewProps): JSX.Element {
         } : null}
         dragProps={canDrag ? drag.rowProps(task.id) : undefined}
         dropTarget={canDrag && drag.over === task.id && drag.dragging !== task.id}
+        onPriority={onPriority}
       />
     )
   }
@@ -110,7 +116,7 @@ export function TaskView(props: TaskViewProps): JSX.Element {
   const work = workTotal(open)
   
   return (
-    <section className="task-view" aria-labelledby="view-title">
+    <section className="task-view" aria-labelledby="view-title" data-colour={props.colour ?? undefined}>
       <h1 id="view-title">{title}</h1>
       {tools}
       {subtitle !== '' && <p className="subtitle">{subtitle}</p>}

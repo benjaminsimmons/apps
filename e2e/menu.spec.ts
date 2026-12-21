@@ -191,6 +191,34 @@ test('words the app cannot read are read by Gemini (mocked) when a key is saved'
   expect(asked[0]).toContain('the weekend after next')
 })
 
+test('the Preferences box in Settings is kept and sent to Gemini (mocked) with the allergies and foods to avoid', async ({ page }) => {
+  const asked: string[] = []
+  await page.route('https://generativelanguage.googleapis.com/**', async (route) => {
+    asked.push(route.request().postData() ?? '')
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text: '[]' }] } }] }) })
+  })
+  await openMenuApp(page, 'settings')
+  await page.getByLabel("Foods we don't eat").fill('onion')
+  await page.getByLabel('Allergies').fill('peanuts')
+  await page.getByLabel('Preferences', { exact: true }).fill('Keto; we like beef, chicken, tuna and salmon; one protein and 3 veg')
+  await page.getByRole('button', { name: 'Save preferences' }).click()
+  await expect(page.getByText('Preferences saved.')).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('Loading your meals…')).toHaveCount(0)
+  await expect(page.getByLabel('Preferences', { exact: true })).toHaveValue('Keto; we like beef, chicken, tuna and salmon; one protein and 3 veg')
+  await page.getByLabel('Your Gemini key').fill('made-up-test-key')
+  await page.getByRole('button', { name: 'Save key' }).click()
+  await openMenuApp(page, 'meals')
+  await page.getByText('Suggest meals with Gemini').click()
+  await page.getByLabel('What would you like?').fill('quick dinners')
+  await page.getByRole('button', { name: 'Ask Gemini' }).click()
+  await expect.poll(() => asked.length).toBe(1)
+  const prompt = (JSON.parse(asked[0]) as { contents: { parts: { text: string }[] }[] }).contents[0].parts[0].text
+  expect(prompt).toContain('Their preferences, in their own words: "Keto; we like beef, chicken, tuna and salmon; one protein and 3 veg".')
+  expect(prompt).toContain('Allergies in the household: peanuts.')
+  expect(prompt).toContain('They do not eat: onion.')
+})
+
 test('Ask an AI (Gemini mocked): a changed file is applied and undone, and a built page opens boxed in, is saved and reopens', async ({ page }) => {
   const replies: string[] = []
   await page.route('https://generativelanguage.googleapis.com/**', async (route) => {

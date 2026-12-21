@@ -2,7 +2,7 @@
 
 **File:** `src/planner/ListTools.tsx`
 **Tests:** `tests/planner-ListTools.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/taskSort.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/taskSort.ts`, `src/planner/listColours.ts`
 
 ## Purpose
 "List options" under a list's heading: rename the list, pick its task layout, or delete it with a second click to confirm.
@@ -121,6 +121,9 @@ import { LIST_SORTS } from './taskSort.ts'
       <div className="list-delete">
   ```
 
+- **duplicate** ("Planner: duplicate a list"): with `onDuplicate`, a `<button type="button" className="secondary">` reading `Duplicate list` follows Select tasks and calls it.
+- **print** ("Planner: print a list"): with `onPrint`, a `<button type="button" className="secondary">` reading `Print list` follows Select tasks and calls it.
+- **colour** ("Planner: a colour theme for each list"): with `onColour`, after Sort by, a `<div className="field">` with `<label htmlFor="list-colour">Colour</label>` and `<select id="list-colour">` set to `listColour(list) ?? ''`: `No colour` (`''`) then each of `LIST_COLOURS`. Changing it calls `onColour(value || null)`.
 ## Shape
 ```tsx
 <details className="list-tools">
@@ -155,41 +158,38 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  /** Saves how the list is sorted, null for the user's own order; Sort by shows only when this is given. */
-  onSort?: (sort: ListSort | null) => void
-=======
-  /** Saves how the list is sorted, null for the user's own order, and whether it runs the other way; Sort by shows only when this is given. */
-  onSort?: (sort: ListSort | null, reverse: boolean) => void
-  /** The Sort by choices after "My order"; the four plain sorts when left out. */
-  sorts?: [ListSort, string][]
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const [moved, setMoved] = useState<string | null>(null)
+import type { Area, ListSort, PlannerList, TaskLayout } from './types.ts'
+import { LIST_SORTS } from './taskSort.ts'
 
 =======
-  const [moved, setMoved] = useState<string | null>(null)
-  const reverse = props.list.sortReverse === true
+import type { Area, ListColour, ListSort, PlannerList, TaskLayout } from './types.ts'
+import { LIST_SORTS } from './taskSort.ts'
+import { LIST_COLOURS, listColour } from './listColours.ts'
 
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-          <select id="list-sort" value={props.list.sort ?? ''} onChange={(e) => props.onSort?.((e.target.value || null) as ListSort | null)}>
+  onPrint?: () => void
+}
 =======
-          <select id="list-sort" value={props.list.sort ?? ''} onChange={(e) => props.onSort?.((e.target.value || null) as ListSort | null, reverse)}>
+  onPrint?: () => void
+  /** Saves the list's colour, null for none; Colour shows only when this is given. */
+  onColour?: (colour: ListColour | null) => void
+}
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-            {LIST_SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </div>
+      )}
+      {props.layouts !== undefined && (
 =======
-            {(props.sorts ?? LIST_SORTS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      )}
+      {props.onColour !== undefined && (
+        <div className="field">
+          <label htmlFor="list-colour">Colour</label>
+          <select id="list-colour" value={listColour(props.list) ?? ''} onChange={(e) => props.onColour?.((e.target.value || null) as ListColour | null)}>
+            <option value="">No colour</option>
+            {LIST_COLOURS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </div>
       )}
-      {props.onSort !== undefined && props.list.sort && (
-        <div className="check">
-          <input id="list-sort-reverse" type="checkbox" role="switch" checked={reverse}
-            onChange={(e) => props.onSort?.(props.list.sort ?? null, e.target.checked)} />
-          <label htmlFor="list-sort-reverse">Reverse order</label>
-        </div>
+      {props.layouts !== undefined && (
 >>>>>>> REPLACE
 ```

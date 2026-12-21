@@ -53,6 +53,14 @@ describe('Sidebar', () => {
     }
     expect(container.querySelectorAll('nav li li').length).toBe(0)
   })
+  it('colour: a coloured list marks its link with the colour; others have none', () => {
+    const d = data()
+    d.lists[1] = { ...d.lists[1], colour: 'amber' }
+    render(<Sidebar {...props({ data: d })} />)
+    expect(link(/^Shopping/).getAttribute('data-colour')).toBe('amber')
+    expect(link(/^Tasks/).hasAttribute('data-colour')).toBe(false)
+    expect(link(/^My Day/).hasAttribute('data-colour')).toBe(false)
+  })
   it('pick', async () => {
     const onPick = vi.fn()
     // Spread through the props type, so this test typechecks before the new prop is built.

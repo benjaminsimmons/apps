@@ -218,6 +218,19 @@ describe('planner actions', () => {
     expect(a.orderImportant(['b', 'a'])).toBe(true)
     expect(h.data.tasks.map((t: Task) => t.importantRank)).toEqual([2, 1])
   })
+  it('duplicate-list: gives the id of the copy, or null when the list is gone', () => {
+    const { h, a } = harness(sampleData([sampleTask('a', 'shop', { title: 'Milk' })]))
+    const id = a.duplicateList('shop')
+    expect(id).not.toBeNull()
+    expect(h.data.lists.find((l) => l.id === id)?.name).toBe('Shopping copy')
+    expect(h.data.tasks.filter((t) => t.listId === id).map((t) => t.title)).toEqual(['Milk'])
+    expect(a.duplicateList('nope')).toBeNull()
+  })
+  it('list-colour', () => {
+    const { h, a } = harness(sampleData())
+    expect(a.listColour('shop', 'pink')).toBe(true)
+    expect(h.data.lists[1].colour).toBe('pink')
+  })
   it('list-sort', () => {
     const { h, a } = harness(sampleData())
     expect(a.listSort('shop', 'title')).toBe(true)
@@ -239,5 +252,11 @@ describe('planner actions', () => {
     expect(a.deleteTasks(['d', 'id1'])).toBe(true)
     expect(h.data.tasks.filter((t) => t.deleted).map((t) => t.id)).toEqual(['d', 'id1'])
     expect(h.calls).toBe(3)
+  })
+  it('edit-tasks: one change to several tasks is one save, and a deleted task is left alone', () => {
+    const { h, a } = harness(sampleData([sampleTask('a', 'tasks'), sampleTask('b', 'shop'), sampleTask('c', 'tasks')]))
+    expect(a.editTasks(['a', 'b', 'gone'], { priority: 'high', due: '2027-03-05' })).toBe(true)
+    expect(h.calls).toBe(1)
+    expect(h.data.tasks.map((t) => [t.id, t.priority, t.due])).toEqual([['a', 'high', '2027-03-05'], ['b', 'high', '2027-03-05'], ['c', '', null]])
   })
 })
