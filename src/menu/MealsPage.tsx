@@ -5,7 +5,7 @@ import type { MenuData } from './types.ts'
 import type { MenuActions } from './actions.ts'
 import { clashes, currentPrefs } from './prefs.ts'
 import { SUGGEST_NOTHING, parseSuggestReply, suggestPrompt, type SuggestedMeal } from './suggest.ts'
-import { liveMeals } from './views.ts'
+import { favouritesFirst, liveMeals } from './views.ts'
 import { MealsView } from './MealsView.tsx'
 
 export interface MealsPageProps {
@@ -28,7 +28,8 @@ export function MealsPage(props: MealsPageProps): JSX.Element {
     return found
   }
   return (
-    <MealsView meals={liveMeals(data)} suggest={suggest} clashes={(meal) => clashes(meal, prefs)}
+    <MealsView meals={favouritesFirst(liveMeals(data))} suggest={suggest} clashes={(meal) => clashes(meal, prefs)}
+      onFavourite={(id, on) => { actions.setFavourite(id, on) }}
       onAdd={(name) => {
         const id = actions.addMeal(name)
         if (id !== null) props.onMade(id)
