@@ -66,6 +66,11 @@ const GUIDE = [
       'When Gemini answers in "Ask an AI", its answer opens rather than filling the page. A file it wrote can be saved with "Download Gemini\'s file", or put straight in with "Apply Gemini\'s changes"; press "Undo" to put back what it changed. A screen it built opens in a new tab with "Open Gemini\'s page", and "Save this page" keeps it under "Saved pages", where you can open, rename or delete it. A review in plain words opens in a new tab with "Open Gemini\'s answer".',
       'To have the same meals on your phone and your computer, choose "Use Google Drive" in Settings on each and sign in with the same Google account. That choice is for all the apps. If you keep them in a folder instead, choose the folder once in Settings. It is remembered; if the browser needs your OK again, press Open the folder in the notice at the top.',
       'The foot of every page shows the app\'s version and when it was last updated. Press "What changed" there to see what is new, or "Install" for how to put the app on your phone or computer. When a new version is ready, a notice at the top says so: press Reload to start using it.'
+    ]},
+  {
+    heading: 'More room on a computer',
+    paragraphs: [
+      'On a computer, press "Hide menu" at the top of the menu on the left to give the page the whole width of the window. Press "Show menu" at the top of the page to bring it back. The app remembers which you chose in this browser. On a phone the menu is always the one the menu button opens.'
     ]
   }
 ]
