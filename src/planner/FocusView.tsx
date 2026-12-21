@@ -14,13 +14,17 @@ export interface FocusViewProps {
   onFinish: (planId: string) => void
   /** Saves new start and end dates for a plan; true when they were saved. The date form shows only when this is given. */
   onPlanDates?: (planId: string, start: DateString, end: DateString) => boolean
+  /** Saves a plan's new name and goal; true when they were saved. The form shows only when this is given. */
+  onPlanDetails?: (planId: string, name: string, goal: string) => boolean
+  /** Opens a finished plan again. Its Reopen button shows only when this is given. */
+  onReopen?: (planId: string) => void
   onToggle: (taskId: string) => void
   onImportant: (taskId: string) => void
   onOpen: (taskId: string) => void
 }
 
 export function FocusView(props: FocusViewProps): JSX.Element {
-  const { data, today, onAddPlan, onFinish, onPlanDates, onToggle, onImportant, onOpen } = props
+  const { data, today, onAddPlan, onFinish, onPlanDates, onPlanDetails, onReopen, onToggle, onImportant, onOpen } = props
   
   const [name, setName] = useState('')
   const [goal, setGoal] = useState('')
@@ -40,6 +44,7 @@ export function FocusView(props: FocusViewProps): JSX.Element {
   
   const [savedDates, setSavedDates] = useState<Record<string, boolean>>({})
   const [changedDates, setChangedDates] = useState<Record<string, boolean>>({})
+  const [savedDetails, setSavedDetails] = useState<Record<string, boolean>>({})
   
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -83,6 +88,34 @@ export function FocusView(props: FocusViewProps): JSX.Element {
               <p>{progress.done} of {progress.total} done</p>
               {workLeft && <p className="totals">Work left: {workLeft}</p>}
               
+              {onPlanDetails && (
+                <details className="plan-details">
+                  <summary>Rename or change goal</summary>
+                  <form onChange={() => { setSavedDetails(prev => ({ ...prev, [plan.id]: false })) }} onSubmit={(e) => {
+                    e.preventDefault()
+                    const formData = new FormData(e.currentTarget)
+                    if (onPlanDetails(plan.id, formData.get('name') as string, formData.get('goal') as string)) {
+                      setSavedDetails(prev => ({ ...prev, [plan.id]: true }))
+                    }
+                  }}>
+                    <p>
+                      <label htmlFor={'plan-name-' + plan.id}>Plan name</label>
+                      <input id={'plan-name-' + plan.id} name="name" defaultValue={plan.name} maxLength={60} />
+                    </p>
+                    <p>
+                      <label htmlFor={'plan-goal-' + plan.id}>Plan goal</label>
+                      <textarea id={'plan-goal-' + plan.id} name="goal" defaultValue={plan.goal} maxLength={300} />
+                    </p>
+                    <p>
+                      <button type="submit" aria-label={`Save name and goal: ${plan.name}`}>Save name and goal</button>
+                    </p>
+                    {savedDetails[plan.id] && (
+                      <p role="status">Name and goal saved.</p>
+                    )}
+                  </form>
+                </details>
+              )}
+
               {onPlanDates && (
                 <details className="plan-dates">
                   <summary>Change dates</summary>
@@ -225,6 +258,12 @@ export function FocusView(props: FocusViewProps): JSX.Element {
                 return (
                   <li key={plan.id}>
                     {plan.name}: {progress.done} of {progress.total} done
+                    {onReopen && (
+                      <>
+                        {' '}
+                        <button type="button" className="secondary" aria-label={`Reopen ${plan.name}`} onClick={() => onReopen(plan.id)}>Reopen</button>
+                      </>
+                    )}
                   </li>
                 )
               })}
