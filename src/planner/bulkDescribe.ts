@@ -1,6 +1,7 @@
 import type { PlannerData } from './types.ts'
 import type { BulkAction } from './bulkTypes.ts'
 import { live } from '../shared/records.ts'
+import { describeTaskFields } from './bulkTaskFields.ts'
 
 export function describeBulk(action: BulkAction, data: PlannerData): string {
   const lists = new Map(data.lists.map((l) => [l.id, l.name]))
@@ -18,25 +19,16 @@ export function describeBulk(action: BulkAction, data: PlannerData): string {
     case 'editTask': {
       const taskTitle = tasks.get(action.task)
       if (!taskTitle) return ''
-      const parts: string[] = []
-
-      if (action.title !== undefined) {
-        parts.push(`rename it "${action.title}"`)
-      }
-
-      if (action.due === null) {
-        parts.push('no due date')
-      } else if (action.due !== undefined) {
-        parts.push(`due ${action.due}`)
-      }
-
-      if (action.important !== undefined) {
-        parts.push(action.important ? 'star it' : 'unstar it')
-      }
-
+      const parts = describeTaskFields(action, data)
       if (parts.length === 0) return ''
-
       return `Change "${taskTitle}": ${parts.join(', ')}`
+    }
+
+    case 'setListArea': {
+      const listName = lists.get(action.list)
+      if (!listName) return ''
+      const area = data.areas.find((a) => a.id === action.area)
+      return action.area === null || !area ? `Take the list "${listName}" out of its area` : `Put the list "${listName}" in the area "${area.name}"`
     }
 
     case 'moveTask': {

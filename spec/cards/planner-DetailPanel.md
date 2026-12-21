@@ -48,6 +48,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element
 - **leave-wrong-value**: when leaving saves and the save is refused with custom values in it, the other changes are saved without them, then each custom value on its own, and the wrong ones last so their message shows.
 - **layout-order**: after Title, each field of `shownFields(chosen)` is drawn by `DetailField`, in that order, the extras fields only with `extras`. The steps (`children`) show where `steps` is in the order; the fields after them are in a second `<form className="detail-form" aria-label="More fields">`, because the steps have a form of their own.
 
+- **add-notes**: the optional `notesRef` gets, through `useImperativeHandle`, a `DetailNotesHandle` whose `addNotes(text)` puts `text` after the Notes box's text as typed so far (after a blank line, or alone when the box is empty or only spaces), saves just `{ notes }` with `onSave` at once, and on success sets the box to it and counts the notes as saved, so other unsaved changes stay unsaved and closing never puts the old notes back. It returns false, changing nothing, when `onSave` does. Used for notes accepted from Gemini ("Gemini should be able to write notes").
 ## Out of scope
 Validating input (the actions do that and show messages), steps (passed in as children).
 
@@ -56,75 +57,39 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { shownFields } from './layouts.ts'
-import { customKey, valueText } from './customFields.ts'
-import { CustomFieldInput } from './CustomFieldInput.tsx'
+import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from 'react'
 =======
-import { LAYOUT_FIELDS, shownFields } from './layouts.ts'
+import { useEffect, useImperativeHandle, useRef, useState, type JSX, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-import { DetailWhenFields } from './DetailWhenFields.tsx'
-import { DetailNotesFields } from './DetailNotesFields.tsx'
-import { DetailPlanFields } from './DetailPlanFields.tsx'
+  fields?: CustomField[]
+}
 =======
-import { DetailField } from './DetailField.tsx'
+  fields?: CustomField[]
+  /** Lets the page add notes the person accepted from Gemini: after the Notes box's text, saved at once. */
+  notesRef?: Ref<DetailNotesHandle>
+}
+
+export interface DetailNotesHandle {
+  /** Adds `text` after the notes as typed so far and saves the notes; false when they could not be saved. */
+  addNotes: (text: string) => boolean
+}
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-
-  // Helper to check if a field should be shown
-  const show = (field: LayoutField) => shown.includes(field)
-
-  const set = (part: Partial<DetailDraft>) => { setDraft((d) => ({ ...d, ...part })); setSaved(false) }
-  const changes = (): TaskChanges => draftChanges(draft, props.extras)
-  const setCustom = (field: CustomField, text: string) => {
-    const custom = { ...draft.custom, [field.id]: text }
-    // Back to what is saved counts as not changed.
-    if (text === valueText(field, props.task.custom?.[field.id])) delete custom[field.id]
-    set({ custom })
-  }
+  useEffect(() => () => saveOnLeave.current(), [])
 
 =======
+  useEffect(() => () => saveOnLeave.current(), [])
 
-  const set = (part: Partial<DetailDraft>) => { setDraft((d) => ({ ...d, ...part })); setSaved(false) }
-  const changes = (): TaskChanges => draftChanges(draft, props.extras)
+  useImperativeHandle(props.notesRef, () => ({
+    addNotes(text: string) {
+      const notes = draft.notes.trim() === '' ? text : draft.notes.trimEnd() + '\n\n' + text
+      if (!props.onSave({ notes })) return false
+      setDraft((d) => ({ ...d, notes }))
+      setSavedJson((s) => JSON.stringify({ ...(JSON.parse(s) as TaskChanges), notes }))
+      return true
+    },
+  }))
 
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const shown = shownFields(layoutToUse, props.fields)
-  const customFields = (props.fields ?? []).filter((f) => show(customKey(f.id)))
-=======
-  const shown = [...new Set(shownFields(layoutToUse, props.fields))]
-  const extra = (field: LayoutField) => LAYOUT_FIELDS.some((f) => f.field === field && f.extras)
-  const order = shown.filter((field) => props.extras || !extra(field))
-  // The steps have a form of their own, so the fields after them go in a second one.
-  const steps = order.includes('steps') ? order.indexOf('steps') : order.length
-  const drawn = (fields: LayoutField[]) => fields.map((field) => (
-    <DetailField key={field} field={field} task={props.task} draft={draft} set={set} lists={props.lists} plans={props.plans}
-      customFields={props.fields ?? []} onFullNotes={() => setNotesFull(true)} />
-  ))
-  const after = order.slice(steps + 1)
->>>>>>> REPLACE
-<<<<<<< SEARCH
-        <DetailWhenFields draft={draft} set={set} show={show} lists={props.lists} />
-        <DetailNotesFields draft={draft} set={set} show={show} onFull={() => setNotesFull(true)} />
-        {props.extras && <DetailPlanFields draft={draft} set={set} show={show} plans={props.plans} />}
-=======
-        {drawn(order.slice(0, steps))}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      {show('steps') && props.children}
-=======
-      {steps < order.length && props.children}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      {customFields.length > 0 && (
-        <form className="detail-form" aria-label="Custom fields" onSubmit={handleSubmit}>
-          {customFields.map((field) => (
-            <CustomFieldInput key={field.id} field={field} saved={props.task.custom?.[field.id]} typed={draft.custom[field.id]} onChange={(text) => setCustom(field, text)} />
-          ))}
-        </form>
-      )}
-=======
-      {after.length > 0 && <form className="detail-form" aria-label="More fields" onSubmit={handleSubmit}>{drawn(after)}</form>}
 >>>>>>> REPLACE
 ```

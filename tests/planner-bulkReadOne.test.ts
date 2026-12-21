@@ -3,6 +3,9 @@ import { readBulkAction } from '../src/planner/bulkReadOne.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 
 const data = sampleData([sampleTask('m', 'shop'), sampleTask('b', 'shop'), sampleTask('x', 'shop', { deleted: true })])
+// Shopping is in Home; a third list, Away, is in Home too so that list order still has its own test; a deleted area cannot be used.
+data.areas = [{ id: 'home', name: 'Home', updatedAt: '2027-03-01T00:00:00.000Z' }, { id: 'gone', name: 'Gone', updatedAt: '2027-03-01T00:00:00.000Z', deleted: true }]
+data.lists = [data.lists[0], { ...data.lists[1], areaId: null }, { id: 'away', name: 'Away', areaId: 'home', updatedAt: '2027-03-01T00:00:00.000Z' }]
 const read = (obj: Record<string, unknown>) => readBulkAction(obj, data)
 
 describe('planner bulkReadOne', () => {
@@ -17,7 +20,10 @@ describe('planner bulkReadOne', () => {
     expect(read({ kind: 'deleteList', list: 'shop' })).toEqual({ kind: 'deleteList', list: 'shop' })
     expect(read({ kind: 'mergeLists', from: 'shop', into: 'tasks' })).toEqual({ kind: 'mergeLists', from: 'shop', into: 'tasks' })
     expect(read({ kind: 'mergeTasks', tasks: ['m'], into: 'b' })).toEqual({ kind: 'mergeTasks', tasks: ['m'], into: 'b' })
-    expect(read({ kind: 'orderLists', lists: ['shop', 'tasks'] })).toEqual({ kind: 'orderLists', lists: ['shop', 'tasks'] })
+    expect(read({ kind: 'orderLists', lists: ['shop', 'tasks', 'away'] })).toEqual({ kind: 'orderLists', lists: ['shop', 'tasks', 'away'] })
+    expect(read({ kind: 'editTask', task: 'm', notes: 'N', size: 'M', done: true, priority: 'nope' })).toEqual({ kind: 'editTask', task: 'm', notes: 'N', size: 'M', done: true })
+    expect(read({ kind: 'setListArea', list: 'shop', area: 'home' })).toEqual({ kind: 'setListArea', list: 'shop', area: 'home' })
+    expect(read({ kind: 'setListArea', list: 'away', area: null })).toEqual({ kind: 'setListArea', list: 'away', area: null })
   })
   it('invalid: anything that does not fit the data is null', () => {
     const bad: Record<string, unknown>[] = [
@@ -26,6 +32,9 @@ describe('planner bulkReadOne', () => {
       { kind: 'deleteTask', task: 'x' }, { kind: 'addList', name: '' }, { kind: 'renameList', list: 'shop' }, { kind: 'deleteList', list: 'gone' },
       { kind: 'mergeLists', from: 'shop', into: 'shop' }, { kind: 'mergeTasks', tasks: ['b'], into: 'b' }, { kind: 'mergeTasks', tasks: [], into: 'b' },
       { kind: 'orderLists', lists: ['shop'] },
+      { kind: 'editTask', task: 'm', priority: 'nope' },
+      { kind: 'setListArea', list: 'shop', area: 'gone' }, { kind: 'setListArea', list: 'shop', area: null },
+      { kind: 'setListArea', list: 'away', area: 'home' }, { kind: 'setListArea', list: 'gone', area: null }, { kind: 'setListArea', list: 'shop' },
     ]
     for (const obj of bad) expect(read(obj), JSON.stringify(obj)).toBeNull()
   })

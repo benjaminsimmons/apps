@@ -1,7 +1,8 @@
 import type { PlannerData } from './types.ts'
 import type { BulkAction, BulkUndo } from './bulkTypes.ts'
-import { addList, deleteList, orderLists, renameList } from './lists.ts'
-import { addTask, deleteTask, editTask, type TaskChanges } from './tasks.ts'
+import { addList, deleteList, orderLists, renameList, setListArea } from './lists.ts'
+import { addTask, deleteTask, editTask } from './tasks.ts'
+import { applyTaskFields } from './bulkTaskFields.ts'
 import { addStep } from './steps.ts'
 import { live } from '../shared/records.ts'
 
@@ -16,11 +17,12 @@ export function applyBulk(data: PlannerData, actions: BulkAction[], newId: () =>
       }
 
       case 'editTask': {
-        const changes: TaskChanges = {}
-        if (a.title !== undefined) changes.title = a.title
-        if (a.due !== undefined) changes.due = a.due
-        if (a.important !== undefined) changes.important = a.important
-        d = editTask(d, a.task, changes, now)
+        d = applyTaskFields(d, a.task, a, newId, now)
+        break
+      }
+
+      case 'setListArea': {
+        d = setListArea(d, a.list, a.area, now)
         break
       }
 
