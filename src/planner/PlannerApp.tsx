@@ -114,7 +114,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} query={query} onSearch={search} onRefresh={api.refresh} />
       <div className="planner-body">
       <Sidebar data={data} today={today} current={current} onAddList={actions.addList} onPick={drawer.close}
-        onOrderLists={(ids) => { actions.orderLists(ids) }} onDropTask={(taskId, listId) => { actions.save(taskId, { listId }) }} />
+        onOrderLists={(ids) => { actions.orderLists(ids) }} onDropTask={(taskId, listId) => { actions.save(taskId, { listId }) }}
+        onDropPlan={(taskId, planId) => { actions.save(taskId, { focusId: planId }) }} />
       <ListResizer width={listWidth} onChange={setListWidth} />
       {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}
       <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>

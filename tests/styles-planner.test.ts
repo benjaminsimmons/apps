@@ -113,5 +113,6 @@ describe('styles-planner.css', () => {
     expect(block(css, '.settings-page > section > form')).toMatch(/flex-direction: column/)
     expect(block(css, '.settings-page > section > section > form')).toMatch(/flex-direction: column/)
     expect(block(css, '.settings-menu ul')).toMatch(/flex-wrap: wrap/)
+    expect(block(css, '.running-plan.drop-target'), 'a task dragged onto the menu\'s Focus plan').toMatch(/outline-style/)
   })
 })

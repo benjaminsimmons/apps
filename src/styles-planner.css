@@ -20,6 +20,9 @@
   .steps li.drop-target {
     @apply rounded-lg outline-2 -outline-offset-2 outline-blue-500;
   }
+  .running-plan.drop-target {
+    @apply rounded-lg outline-2 -outline-offset-2 outline-blue-500;
+  }
   .steps li button.move {
     @apply min-w-8 px-1 text-sm;
   }
