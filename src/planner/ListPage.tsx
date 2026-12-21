@@ -11,7 +11,7 @@ import { TaskView } from './TaskView.tsx'
 import { ListTools } from './ListTools.tsx'
 import { SelectTasks } from './SelectTasks.tsx'
 import { ListFilters, useListFilter } from './ListFilters.tsx'
-import { filterTasks, isFiltered, NO_FILTER } from './listFilter.ts'
+import { filterChoices, filterTasks, isFiltered, NO_FILTER } from './listFilter.ts'
 
 export interface ListPageProps {
   data: PlannerData
@@ -52,7 +52,8 @@ function useShown(data: PlannerData, listId: string, all: Task[], today: DateStr
   const plan = chosen.plan === 'none' || (open ?? []).some((p) => p.id === chosen.plan) ? chosen.plan : 'all'
   const filter = data.settings.extras ? { ...chosen, plan } : { ...NO_FILTER, due: chosen.due }
   const tasks = filterTasks(all, filter, today, (open ?? []).map((p) => p.id))
-  const filters = <ListFilters filter={filter} onFilter={setFilter} plans={open} shown={tasks.length} total={all.length} />
+  const choices = filterChoices(all, open ?? [], filter, today)
+  const filters = <ListFilters filter={filter} onFilter={setFilter} plans={open} shown={tasks.length} total={all.length} choices={choices} />
   return { tasks, open, filters, filtered: isFiltered(filter) }
 }
 
