@@ -14,6 +14,7 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
 - **layer**: the first line is exactly `@layer components {` and the last line is exactly `}`.
 - **trip**: the Trip planner's classes, exactly as written out in the Shape (on a phone `Add booking` is a full-width button on its own line, and a long booking title wraps rather than being cut short): `.trip-head`, `.trip-head h1`, `.trip-head button`, `.countdown`, `.dates`, `.still-to-book`, `.itinerary`, `.day`, `.day h2`, `.bookings`, `.bookings li`, `button.booking`, `button.booking[aria-current="true"]`, `.booking .time`, `.booking .title`, `.booking .ref`, `.to-book`, `.todos`, `.add-todo`, `.add-todo .grow`, `.trip-form`, `.email-paste`, `.email-paste > summary`, `.email-paste[open]`, `.check`, `.check label`, `.choices`, `.confirm`, `.confirm p`.
 - **menu**: the Menu planner's classes, exactly as written out in the Shape (lists of ingredients, meals, picks, the week, shopping and dates sit on the same white panel with a line between rows as the bookings; a day whose food is past its best-before date is tinted amber; on a phone an ingredient's name takes the whole row, with its details and buttons wrapping below it, and its words are never broken in the middle; the Earlier and Later buttons are at least 44 pixels tall): `.ingredient-form`, `.ingredient-form .field`, `.ingredients`, `.ingredients li`, `.ingredients .name`, `.facts`, `.add-meal`, `.add-meal .field`, `.add-meal .grow`, `.meal-list`, `.meal-list li`, `.meal-list a`, `.meal-list .count`, `.pick-list`, `.pick-list li`, `.pick-list label`, `.picked-count`, `.week-plan`, `.plan-day`, `.plan-day.late`, `.day-label`, `.meal-name`, `.use-by`, `.late-note`, `.moves`, `.moves button`, `.shop`, `.shopping-items`, `.shopping-items li`, `.shopping-items .name`, `.amount`, `.for`, `.speak`, `.speak .field`, `.speak textarea`, `.hint`, `.left-over`, `.unmatched`, `.unmatched ul`, `.unmatched li`, `.unmatched label`, `.date-items`, `.date-items li`, `.date-items label`, `.date-items input`.
+- **menu-panel**: the Menu planner's hidden left menu ("Menu planner: collapse and show the left panel"), exactly as written out in the Shape: `.nav-hide` and `.nav-show` are not shown on a phone (`hidden`) and shown from `md`; from `md`, `.nav-hidden #menu-nav` is hidden, `.nav-hidden > div` (the page's body) has one column, and `.nav-hidden #main` has no largest width, so the page takes the whole window. The selectors name `#menu-nav` and `#main`, not `.sidebar` and `.planner-main`, so they never match the main stylesheet's `.sidebar {` and `.planner-main {` checks.
 - **utilities-only**: every `@apply` uses only Tailwind 4 utilities, and there are no colour codes (`#…`, `rgb(`, `hsl(`).
 
 ## Shape
@@ -252,9 +253,54 @@ The whole file, exactly:
   .date-items input {
     @apply w-auto;
   }
+  /* The Menu planner's left menu, hidden on a computer with "Hide menu": */
+  .nav-hide {
+    @apply mb-2 hidden w-full md:flex;
+  }
+  .nav-show {
+    @apply mb-4 hidden md:inline-flex;
+  }
+  .nav-hidden #menu-nav {
+    @apply md:hidden;
+  }
+  .nav-hidden > div {
+    @apply md:grid-cols-[minmax(0,1fr)];
+  }
+  .nav-hidden #main {
+    @apply md:max-w-none;
+  }
 }
 ```
 Copy each rule's utilities exactly, in one `@apply` line per selector. Never write a variant into a selector: selectors are only the class names the Rules give.
 
 ## Out of scope
 Every other app's rules (they are in `src/styles.css` and the other part).
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+  }
+}
+=======
+  }
+  /* The Menu planner's left menu, hidden on a computer with "Hide menu": */
+  .nav-hide {
+    @apply mb-2 hidden w-full md:flex;
+  }
+  .nav-show {
+    @apply mb-4 hidden md:inline-flex;
+  }
+  .nav-hidden #menu-nav {
+    @apply md:hidden;
+  }
+  .nav-hidden > div {
+    @apply md:grid-cols-[minmax(0,1fr)];
+  }
+  .nav-hidden #main {
+    @apply md:max-w-none;
+  }
+}
+>>>>>>> REPLACE
+```
