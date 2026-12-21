@@ -2,5 +2,5 @@
 export { setExtras, setMoveButtons } from './viewSettings.ts'
 export { addArea, deleteArea, renameArea, setAreaArchived } from './areas.ts'
 export { liveAreas, orderAreas } from './areaOrder.ts'
-export { addPlan, finishPlan, MAX_GOAL, setPlanDates } from './planChanges.ts'
+export { addPlan, finishPlan, MAX_GOAL, reopenPlan, setPlanDates, setPlanDetails } from './planChanges.ts'
 export { currentPlan, daysLeft, openPlans, planProgress, runningPlans } from './planViews.ts'
