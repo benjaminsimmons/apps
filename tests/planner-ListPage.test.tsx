@@ -24,6 +24,37 @@ function Page({ from, onData, ...rest }: { from: PlannerData; onData?: (d: Plann
 const titles = () => Array.from(document.querySelectorAll('ul.tasks .title')).map((e) => e.textContent)
 
 describe('ListPage', () => {
+  it('filters: a filter narrows the list, follows changes to tasks, is kept for the list and can be cleared', async () => {
+    localStorage.clear()
+    const first = render(<Page from={start({ extras: true })} />)
+    await userEvent.selectOptions(screen.getByLabelText('Filter: Focus plan'), 'No Focus plan')
+    expect(titles()).toEqual(['Milk', 'Eggs'])
+    expect(screen.getByText('Showing 2 of 3 tasks.')).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Milk' }))
+    first.unmount()
+    render(<Page from={start({ extras: true })} />)
+    expect(screen.getByLabelText('Filter: Focus plan')).toHaveProperty('value', 'none')
+    await userEvent.selectOptions(screen.getByLabelText('Filter: Due date'), 'Overdue')
+    expect(titles()).toEqual([])
+    expect(screen.getByText('No tasks match these filters.')).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(titles()).toEqual(['Milk', 'Bread', 'Eggs'])
+    expect(screen.queryByText(/^Showing/)).toBeNull()
+  })
+  it('filters-gone-plan: a kept filter for a plan that is no longer open shows every task, and the select says All', () => {
+    localStorage.setItem('planner-list-filters', JSON.stringify({ shop: { plan: 'finished-plan', priority: 'all', due: 'all' } }))
+    render(<Page from={start({ extras: true })} />)
+    expect(titles()).toEqual(['Milk', 'Bread', 'Eggs'])
+    expect(screen.getByLabelText('Filter: Focus plan')).toHaveProperty('value', 'all')
+    expect(screen.queryByText(/^Showing/)).toBeNull()
+  })
+  it('filters-extras: without the planning extras only Due date can be filtered', () => {
+    localStorage.clear()
+    render(<Page from={start({ extras: false })} />)
+    expect(screen.queryByLabelText('Focus plan')).toBeNull()
+    expect(screen.queryByLabelText('Priority')).toBeNull()
+    expect(screen.getByLabelText('Filter: Due date')).toBeTruthy()
+  })
   it('missing-list', () => {
     render(<Page from={start()} listId="gone" />)
     expect(screen.getByRole('heading', { level: 1, name: 'List not found' })).toBeTruthy()

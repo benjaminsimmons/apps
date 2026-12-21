@@ -16,7 +16,7 @@ test('a task can repeat every 2 weeks on Monday, Wednesday and Friday, and the n
   await addTask(page, 'Swim')
   await page.getByRole('button', { name: 'Swim', exact: true }).click()
   // 5 March 2027 is a Friday, so the next is Monday 15 March.
-  await page.getByLabel('Due date').fill('2027-03-05')
+  await page.getByLabel('Due date', { exact: true }).fill('2027-03-05')
   await page.locator('#detail-repeat').selectOption('custom')
   await page.getByLabel('Repeat every').fill('2')
   for (const day of ['Monday', 'Wednesday', 'Friday']) await page.getByLabel(day, { exact: true }).check()

@@ -17,7 +17,7 @@ const addTask = async (page: Page, title: string, due?: string) => {
   await expect(page.getByRole('button', { name: title, exact: true })).toBeVisible()
   if (due === undefined) return
   await page.getByRole('button', { name: title, exact: true }).click()
-  await page.getByLabel('Due date').fill(due)
+  await page.getByLabel('Due date', { exact: true }).fill(due)
   await page.getByRole('button', { name: 'Close', exact: true }).click()
   await expect(page.locator('aside.detail')).toHaveCount(0)
 }
