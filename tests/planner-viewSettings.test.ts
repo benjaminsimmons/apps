@@ -37,7 +37,7 @@ describe('planner viewSettings', () => {
     expect('repo' in mergeSettings(set.settings, cleared.settings)).toBe(false)
     expect(mergeSettings({ extras: false }, { extras: false, repo: 'a/b' }).repo).toBe('a/b')
   })
-  it('repo-restore: a backup's repository comes back stamped with the restore time, and a set repository counts as a change', () => {
+  it('repo-restore: a backup\'s repository comes back stamped with the restore time, and a set repository counts as a change', () => {
     // "Planner: link a task's spec cards and branch"
     const now = new Date('2027-06-01T00:00:00.000Z')
     const mine = { extras: false, repo: 'octo/mine', changed: { repo: '2027-05-01T00:00:00.000Z' } }
