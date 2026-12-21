@@ -1,0 +1,22 @@
+import { test, expect } from '@playwright/test'
+
+test('a Link field holds a web address, shows it as a link that opens in a new tab, and keeps it after a reload', async ({ page }) => {
+  await page.goto('./#/planner/settings')
+  await page.getByLabel('New field').fill('Website')
+  await page.getByLabel('Type', { exact: true }).selectOption({ label: 'Link' })
+  await page.getByRole('button', { name: 'Add field' }).click()
+  await page.goto('./#/planner/list/tasks')
+  await page.getByLabel('Add a task').fill('Order paint')
+  await page.getByLabel('Add a task').press('Enter')
+  await page.getByRole('button', { name: 'Order paint', exact: true }).click()
+  const panel = page.getByRole('dialog')
+  await panel.getByLabel('Website').fill('example.com/paint')
+  await panel.getByRole('button', { name: 'Close' }).click()
+  await expect(panel).toBeHidden()
+  await page.reload()
+  await page.getByRole('button', { name: 'Order paint', exact: true }).click()
+  await expect(panel.getByLabel('Website')).toHaveValue('https://example.com/paint')
+  const link = panel.getByRole('link', { name: 'Open Website' })
+  await expect(link).toHaveAttribute('href', 'https://example.com/paint')
+  await expect(link).toHaveAttribute('target', '_blank')
+})
