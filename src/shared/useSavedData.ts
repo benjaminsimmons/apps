@@ -48,6 +48,8 @@ export function useSavedData<D>(store: TextStore, saving: Saving<D>, clock: () =
   const [saveState, setSaveState] = useState<SaveState>('saved')
   const latest = useRef<D>(data)
   const read = useRef(false)
+  // True when a change was made before the file was first read, so the load merges it in rather than replacing it.
+  const changedEarly = useRef(false)
   const queue = useRef<Promise<void>>(Promise.resolve())
   const waiting = useRef(0)
   // Kept in refs, so a new function from the caller on each render does not load the file again.
@@ -79,11 +81,14 @@ export function useSavedData<D>(store: TextStore, saving: Saving<D>, clock: () =
       (stored) => {
         if (cancelled) return
         const first = !read.current
+        const early = changedEarly.current
         read.current = true
+        changedEarly.current = false
         // After a change of store, what is on the page goes with it: merged with what is there, then saved.
-        take(first ? stored : saving.merge(latest.current, stored))
+        // A change made before the file was first read is merged in after the file's own records, so a new list comes last.
+        take(!first ? saving.merge(latest.current, stored) : early ? saving.merge(stored, latest.current) : stored)
         setLoaded(true)
-        if (!first) save()
+        if (!first || early) save()
         afterLoadRef.current?.()
       },
       () => {
@@ -104,6 +109,7 @@ export function useSavedData<D>(store: TextStore, saving: Saving<D>, clock: () =
       if (e instanceof saving.errorType) { setMessage(e.message); return false }
       throw e
     }
+    if (!read.current) changedEarly.current = true
     take(next)
     setMessage('')
     saveNewest(replaceUnreadable)
