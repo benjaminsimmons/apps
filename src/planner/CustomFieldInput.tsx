@@ -3,6 +3,7 @@ import type { JSX } from 'react'
 import type { CustomField, CustomValue } from './types.ts'
 import { valueText, optionsFor, safeLink } from './customFields.ts'
 import { ClearDate } from './ClearDate.tsx'
+import { AttachmentBox } from '../shared/AttachmentBox.tsx'
 
 export interface CustomFieldInputProps {
   field: CustomField
@@ -103,6 +104,10 @@ export function CustomFieldInput(props: CustomFieldInputProps): JSX.Element {
         </>
       )
     }
+
+    case 'attachment':
+      // Files go into the task's own folder at once; the field keeps that folder's link or path.
+      return <AttachmentBox id={id} name={field.name} saved={value} onChange={onChange} />
 
     case 'check':
       return (
