@@ -17,11 +17,19 @@ describe('ForAiView', () => {
       { view: 'summary', name: 'Summary (plain text)' }, { view: 'transfer', name: 'Import and export' }, { view: 'settings', name: 'Settings' },
       { view: 'guide', name: 'Guide' }, { view: 'how-it-works', name: 'How it works' },
       { view: 'focus', name: 'Focus plans (when planning extras are on)' },
+      { view: 'bulk', name: 'Change in bulk (with a Gemini key)' },
     ])
     render(<ForAiView appUrl={url} />)
     expect(screen.getByRole('link', { name: 'Summary (plain text)' }).getAttribute('href')).toBe(url + '#/planner/summary')
-    expect(screen.getAllByRole('link')).toHaveLength(15)
+    expect(screen.getAllByRole('link')).toHaveLength(16)
     expect(screen.getByText('To search, open ' + url + '#/planner/search?q= followed by the words.')).toBeTruthy()
+  })
+  it('bulk-page', () => {
+    render(<ForAiView appUrl={url} />)
+    expect(screen.getByRole('link', { name: 'Change in bulk (with a Gemini key)' }).getAttribute('href')).toBe(url + '#/planner/bulk')
+    const search = screen.getByText(/^To search, open /)
+    expect(search.nextElementSibling?.tagName).toBe('P')
+    expect(search.nextElementSibling?.textContent).toBe('To change many tasks or lists at once from a request in plain words, open Change in bulk. It works only when the person has saved their own Gemini key in Settings. Type the request in the "What should change?" box and press Ask Gemini. Nothing changes yet: Gemini\'s suggested changes are listed with tick boxes, and deletions start unticked. Untick any change the person does not want, then press Make these changes. Undo puts the last bulk change back.')
   })
   it('adding', () => {
     render(<ForAiView appUrl={url} />)

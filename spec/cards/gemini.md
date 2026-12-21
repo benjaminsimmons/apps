@@ -10,7 +10,7 @@ Every app works without it; this is only called when the user has added a key.
 
 ## Interface
 ```ts
-import type { FetchLike } from './driveStore.ts'
+import type { FetchLike, FetchReply } from './driveStore.ts'
 
 export const GEMINI_MODEL = 'gemini-3.5-flash-lite'
 export const GEMINI_UNREACHABLE = 'Could not reach Gemini. Check your internet connection and try again.'
@@ -28,6 +28,7 @@ export function askGemini(fetchFn: FetchLike, apiKey: string, prompt: string, mo
 - **answer**: it resolves to the text of every part of the first candidate joined with no separator. The reply's JSON looks like `{ candidates: [{ content: { parts: [{ text: 'Hel' }, { text: 'lo' }] } }] }`, which gives `'Hello'`.
 - **unreachable**: when `fetchFn` itself rejects (no internet, for example), `askGemini` rejects with `new Error(GEMINI_UNREACHABLE)`, never the browser's own words such as `Failed to fetch`.
 - **http-error**: when the reply has `ok` false, it rejects with an `Error` whose message is `GEMINI_BAD_KEY` for status 400, 401 or 403; `GEMINI_BUSY` for 429; and otherwise `'Gemini error '` followed by the status (example: `'Gemini error 500'`).
+- **google-reason**: for status 400, 401 or 403, it also reads the reply's JSON, which Google sends as `{ error: { code, message, status } }`. When `error.message` is a string that is not empty once trimmed, the `Error`'s message is `GEMINI_BAD_KEY`, a line break (`'\n'`), `'Google said: '` and the trimmed message, so the user sees Google's own reason (such as `'User location is not supported for the API use.'`) on its own line under ours. A message longer than 300 characters is cut to its first 299 followed by `'…'`. When the reply has no such message, or its JSON cannot be read (`json()` rejects), the message is `GEMINI_BAD_KEY` alone. Read it with `typeof` checks in a small helper `googleReason(response: FetchReply): Promise<string>` that returns `''` when there is none; never `any`. Other statuses keep their own words.
 - **no-answer**: when the reply has no candidates or no text parts, it rejects with an `Error` whose message is `'Gemini gave no answer.'`. Check the reply's shape with `typeof` and `Array.isArray`; do not use `any`.
 
 ## Shape
@@ -62,3 +63,37 @@ try {
 
 ## Out of scope
 Streaming, images, chat history, retries.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+
+export async function askGemini(fetchFn: FetchLike, apiKey: string, prompt: string, model?: string): Promise<string> {
+=======
+
+/** Google's own reason from an error reply `{ error: { message } }`, trimmed and cut to 300 characters; '' when there is none. */
+async function googleReason(response: FetchReply): Promise<string> {
+  let body: unknown
+  try {
+    body = await response.json()
+  } catch {
+    return ''
+  }
+  if (typeof body !== 'object' || body === null || !('error' in body)) return ''
+  const error: unknown = body.error
+  if (typeof error !== 'object' || error === null || !('message' in error) || typeof error.message !== 'string') return ''
+  const message = error.message.trim()
+  return message.length > 300 ? message.slice(0, 299) + '…' : message
+}
+
+export async function askGemini(fetchFn: FetchLike, apiKey: string, prompt: string, model?: string): Promise<string> {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      throw new Error(GEMINI_BAD_KEY)
+=======
+      const reason = await googleReason(response)
+      throw new Error(reason === '' ? GEMINI_BAD_KEY : `${GEMINI_BAD_KEY}\nGoogle said: ${reason}`)
+>>>>>>> REPLACE
+```

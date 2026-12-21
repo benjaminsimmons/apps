@@ -11,6 +11,7 @@ export const PAGES: { view: string; name: string }[] = [
   { view: 'guide', name: 'Guide' },
   { view: 'how-it-works', name: 'How it works' },
   { view: 'focus', name: 'Focus plans (when planning extras are on)' },
+  { view: 'bulk', name: 'Change in bulk (with a Gemini key)' },
 ]
 
 export function ForAiView(props: { appUrl: string }): JSX.Element {
@@ -29,6 +30,7 @@ export function ForAiView(props: { appUrl: string }): JSX.Element {
         ))}
       </ul>
       <p>To search, open {appUrl + '#/planner/search?q='} followed by the words.</p>
+      <p>To change many tasks or lists at once from a request in plain words, open Change in bulk. It works only when the person has saved their own Gemini key in Settings. Type the request in the "What should change?" box and press Ask Gemini. Nothing changes yet: Gemini's suggested changes are listed with tick boxes, and deletions start unticked. Untick any change the person does not want, then press Make these changes. Undo puts the last bulk change back.</p>
 
       <h2>Adding tasks</h2>
       <p>Open Import and export, paste the tasks into the "Tasks to import" box, check the preview, and press the Import button. To add one task, type it in the "Add a task" box on My Day, Important, Planned or any list and press Enter; choose Repeat beside it first for a repeating task. To give a task a size or token amounts on screen, the person must first tick "Show areas, priorities and Focus plans" in Settings; then Size, Tokens (estimate) and Tokens (actual) appear in the task's details. Tokens can be typed as 200k or 1.5M.</p>

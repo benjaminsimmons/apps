@@ -108,12 +108,30 @@ describe('planner transfer', () => {
     raw.settings.changed = 'odd'
     expect(parseJson(JSON.stringify(raw)).settings).toEqual({ extras: true })
   })
-  it('restore-settings: a backup restored into a Planner whose settings were never changed brings its settings', () => {
+  it('restore-settings: a backup brings back every setting and layout it holds, even when settings were changed here', () => {
     const now = new Date('2027-06-01T00:00:00.000Z')
+    const at = now.toISOString()
     const backup = { ...sampleData(), settings: { extras: true, moveButtons: true, changed: { extras: '2027-01-01T00:00:00.000Z' } } }
-    expect(restoreData({ ...sampleData(), settings: { extras: false } }, backup, now).settings).toEqual(backup.settings)
+    expect(restoreData({ ...sampleData(), settings: { extras: false } }, backup, now).settings)
+      .toEqual({ extras: true, moveButtons: true, changed: { extras: at, moveButtons: at } })
     const off = { extras: false, changed: { extras: '2026-12-01T00:00:00.000Z' } }
-    expect(restoreData({ ...sampleData(), settings: off }, backup, now).settings).toEqual(off)
+    expect(restoreData({ ...sampleData(), settings: off }, backup, now).settings)
+      .toEqual({ extras: true, moveButtons: true, changed: { extras: at, moveButtons: at } })
+  })
+  it('restore-layouts: layouts in the backup come back, a layout made here after the backup is kept', () => {
+    const now = new Date('2027-06-01T00:00:00.000Z')
+    const at = now.toISOString()
+    const old = '2027-01-01T00:00:00.000Z'
+    const backup = { ...sampleData(), settings: { extras: false, layouts: [{ id: 'chk', name: 'Checklist', fields: ['steps' as const] }], changed: { 'layout:chk': old, 'layout:gone': old } } }
+    const mine = { ...sampleData(), settings: { extras: false, layouts: [{ id: 'chk', name: 'Renamed', fields: [] }, { id: 'gone', name: 'Deleted in the backup', fields: [] }, { id: 'new', name: 'Made later', fields: [] }], changed: { 'layout:chk': '2027-05-01T00:00:00.000Z', 'layout:gone': '2026-12-01T00:00:00.000Z', 'layout:new': '2027-05-01T00:00:00.000Z' } } }
+    const s = restoreData(mine, backup, now).settings
+    expect(s.layouts).toEqual([{ id: 'chk', name: 'Checklist', fields: ['steps'] }, { id: 'new', name: 'Made later', fields: [] }])
+    expect(s.changed).toEqual({ 'layout:chk': at, 'layout:gone': at, 'layout:new': '2027-05-01T00:00:00.000Z' })
+  })
+  it('restore-off: a setting the backup has off with no time does not switch off one switched on here', () => {
+    const now = new Date('2027-06-01T00:00:00.000Z')
+    const mine = { ...sampleData(), settings: { extras: true, changed: { extras: '2027-05-01T00:00:00.000Z' } } }
+    expect(restoreData(mine, sampleData(), now).settings).toEqual(mine.settings)
   })
   it('restore-data', () => {
     const now = new Date('2027-06-01T00:00:00.000Z')

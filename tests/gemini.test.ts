@@ -48,6 +48,26 @@ describe('gemini', () => {
     expect(GEMINI_BUSY).toBe('Gemini is busy, or your free allowance is used up. Try again later.')
     expect(GEMINI_BAD_KEY).toBe('Gemini did not accept your key. Check it in Settings.')
   })
+  it('google-reason', async () => {
+    const said = (status: number, message: string) => fake(status, { error: { code: status, message, status: 'X' } }).fetchFn
+    await expect(askGemini(said(400, 'API key not valid. Please pass a valid API key.'), 'k', 'x'))
+      .rejects.toThrow(GEMINI_BAD_KEY + '\nGoogle said: API key not valid. Please pass a valid API key.')
+    await expect(askGemini(said(403, 'User location is not supported for the API use.'), 'k', 'x'))
+      .rejects.toThrow(GEMINI_BAD_KEY + '\nGoogle said: User location is not supported for the API use.')
+    await expect(askGemini(said(401, '  Request had invalid credentials.  '), 'k', 'x'))
+      .rejects.toThrow(GEMINI_BAD_KEY + '\nGoogle said: Request had invalid credentials.')
+    // No message, an empty one, or a reply that is not JSON: only our own words.
+    const plain = async (f: FetchLike) => { try { await askGemini(f, 'k', 'x') } catch (e) { return (e as Error).message } return '' }
+    expect(await plain(fake(400, {}).fetchFn)).toBe(GEMINI_BAD_KEY)
+    expect(await plain(said(403, '   '))).toBe(GEMINI_BAD_KEY)
+    const notJson: FetchLike = async () => ({ ok: false, status: 403, json: async () => { throw new SyntaxError('bad') }, text: async () => '<html>' })
+    expect(await plain(notJson)).toBe(GEMINI_BAD_KEY)
+    // A very long reason is cut to 300 characters and ends with an ellipsis.
+    const long = await plain(said(400, 'a'.repeat(400)))
+    expect(long).toBe(GEMINI_BAD_KEY + '\nGoogle said: ' + 'a'.repeat(299) + '…')
+    // Other codes keep their own words: Google's reason is only added for 400, 401 and 403.
+    expect(await plain(said(429, 'Quota exceeded'))).toBe(GEMINI_BUSY)
+  })
   it('unreachable', async () => {
     const offline: FetchLike = async () => { throw new TypeError('Failed to fetch') }
     await expect(askGemini(offline, 'k', 'x')).rejects.toThrow(GEMINI_UNREACHABLE)
