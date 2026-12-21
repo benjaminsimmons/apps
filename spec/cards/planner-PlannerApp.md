@@ -42,6 +42,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **loading**: until `api.loaded` is true, `main` shows only `<p role="status">` reading `Loading your tasks…`.
 - **pages**: the page is `route.view`, or `my-day` when it is empty or unknown. Important, Search and My Day are a `TaskView` made here; every other page is its own file.
 - **search**: the query is `route.params.q`. The search box keeps the keyboard focus, so `TopBar` has no `key`. Searching goes to the `search` page; its tasks cannot be added to.
+- **search-select** ("Combine filter, search and select to do bulk    Moves"): `AdvancedSearchView` gets `select` with the live lists, today, the open plans when the extras are on, and `completeTasks`, `moveTasks`, `deleteTasks` and `editTasks`.
 - **my-day**: the tasks due today, with `MyDayPicker`, which gives the task picked today's due date.
 - **important-order**: only the Important page gives `onOrder`, calling `actions.orderImportant(ids)`, so starred tasks can be dragged into their own order.
 - **menu-drag**: `Sidebar` gets `onOrderLists`, so lists can be dragged into order, and `onDropTask`, so a task dragged onto a list moves there.
@@ -60,8 +61,12 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} {...rowHandlers} />
+  else if (view === 'advanced-search') content = <AdvancedSearchView data={data} actions={actions} newId={newId} onOpen={open}
+    renderList={(tasks) => taskView('Search results', tasks.length === 1 ? '1 task found.' : tasks.length + ' tasks found.', tasks, 'No tasks match this search.', null)} />
 =======
-  else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} {...rowHandlers} />
+  else if (view === 'advanced-search') content = <AdvancedSearchView data={data} actions={actions} newId={newId} onOpen={open}
+    select={{ lists, today, plans: data.settings.extras ? data.plans.filter((p) => !p.finished && p.deleted !== true) : undefined,
+      onComplete: actions.completeTasks, onMove: actions.moveTasks, onDelete: actions.deleteTasks, onChange: actions.editTasks }}
+    renderList={(tasks) => taskView('Search results', tasks.length === 1 ? '1 task found.' : tasks.length + ' tasks found.', tasks, 'No tasks match this search.', null)} />
 >>>>>>> REPLACE
 ```

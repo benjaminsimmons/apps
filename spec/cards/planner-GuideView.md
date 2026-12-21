@@ -40,7 +40,7 @@ export function GuideView(): JSX.Element
     - To rename or delete a list, open it and tap "List options" under its name. Deleting a list deletes its tasks too.
     - To put a list in your own order, drag a task onto the one whose place it should take. The order is kept. You can also drag a task onto a list in the menu to move it to that list.
     - To sort a list, open "List options" and choose under "Sort by": due date, importance (starred first, then high, medium and low priority), title, date added (newest first), any of your text, number, date, drop-down or check box fields, and, with the planning extras on, priority or Focus plan (plans by start date). Tasks with nothing in that field come last. Switch on "Reverse order" to run the sort the other way; tasks with nothing still come last. Your own order is kept: choose "My order" to go back to it. While a list is sorted, you cannot drag its tasks or use the move up and down buttons.
-    - To change several tasks together, open "List options" and press "Select tasks". Tick the tasks, then press "Complete", choose a list and press "Move", or press "Delete". Tasks already done are not shown there.
+    - To change several tasks together, open "List options" and press "Select tasks". Tick the tasks, then press "Complete", "Add to My Day" (they become due today), choose a list and press "Move", or press "Delete". With the planning extras on you can also choose a priority and press "Set priority", or choose a Focus plan and press "Add to plan". Tasks already done are not shown there. The list's filters stay on while you select, so "Select all" ticks only the tasks they show: filter first, then select.
   Steps, due dates and notes:
     - Tap a task's name to open its details. There you can change its name, move it to another list, and add a due date or notes. To take a date or reminder off, press "Clear" beside it. Your changes are saved when you press "Close", or open another task or page. To throw them away instead, press "Cancel changes", which shows once you have changed something. To delete a task, open it, press "Delete task", then "Yes, delete this task".
     - Steps break a task into smaller parts. Type a step in the "Add a step" box and press "Add step". Steps are saved straight away, so "Cancel changes" does not undo them.
@@ -91,8 +91,13 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "To sort a list, open \"List options\" and choose under \"Sort by\": due date, importance (starred first, then high, medium and low priority), title, or date added (newest first). Your own order is kept: choose \"My order\" to go back to it. While a list is sorted, you cannot drag its tasks or use the move up and down buttons.",
+      "To change several tasks together, open \"List options\" and press \"Select tasks\". Tick the tasks, then press \"Complete\", choose a list and press \"Move\", or press \"Delete\". Tasks already done are not shown there."
 =======
-      "To sort a list, open \"List options\" and choose under \"Sort by\": due date, importance (starred first, then high, medium and low priority), title, date added (newest first), any of your text, number, date, drop-down or check box fields, and, with the planning extras on, priority or Focus plan (plans by start date). Tasks with nothing in that field come last. Switch on \"Reverse order\" to run the sort the other way; tasks with nothing still come last. Your own order is kept: choose \"My order\" to go back to it. While a list is sorted, you cannot drag its tasks or use the move up and down buttons.",
+      "To change several tasks together, open \"List options\" and press \"Select tasks\". Tick the tasks, then press \"Complete\", \"Add to My Day\" (they become due today), choose a list and press \"Move\", or press \"Delete\". With the planning extras on you can also choose a priority and press \"Set priority\", or choose a Focus plan and press \"Add to plan\". Tasks already done are not shown there. The list's filters stay on while you select, so \"Select all\" ticks only the tasks they show: filter first, then select."
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      "\"Done\" chooses open tasks, done ones, or both. Drag a condition to move it, within its group or to another, or use its arrows. Show the results as a list, or as a grid with a column for each field of a task layout. Press a task to open it.",
+=======
+      "\"Done\" chooses open tasks, done ones, or both. Drag a condition to move it, within its group or to another, or use its arrows. Show the results as a list, or as a grid with a column for each field of a task layout. Press a task to open it. Press \"Select\" to tick some or all of the results and complete, move, delete, add them to My Day, or set their priority or Focus plan together, as on a list.",
 >>>>>>> REPLACE
 ```

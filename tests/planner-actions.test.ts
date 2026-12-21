@@ -240,4 +240,10 @@ describe('planner actions', () => {
     expect(h.data.tasks.filter((t) => t.deleted).map((t) => t.id)).toEqual(['d', 'id1'])
     expect(h.calls).toBe(3)
   })
+  it('edit-tasks: one change to several tasks is one save, and a deleted task is left alone', () => {
+    const { h, a } = harness(sampleData([sampleTask('a', 'tasks'), sampleTask('b', 'shop'), sampleTask('c', 'tasks')]))
+    expect(a.editTasks(['a', 'b', 'gone'], { priority: 'high', due: '2027-03-05' })).toBe(true)
+    expect(h.calls).toBe(1)
+    expect(h.data.tasks.map((t) => [t.id, t.priority, t.due])).toEqual([['a', 'high', '2027-03-05'], ['b', 'high', '2027-03-05'], ['c', '', null]])
+  })
 })

@@ -114,6 +114,36 @@ test('two tasks selected together are moved to another list, and two more are de
   await expect(titles(page)).toHaveText(['One', 'Three'])
 })
 
+test('select mode keeps the list filter: Select all and Add to My Day change only the undated tasks', async ({ page }) => {
+  await open(page, 'list/tasks')
+  await addTask(page, 'Dated job', day(5))
+  await addTask(page, 'Loose job')
+  await addTask(page, 'Other loose job')
+  await page.getByLabel('Filter: Due date').selectOption('No due date')
+  await page.getByText('List options').click()
+  await page.getByRole('button', { name: 'Select tasks' }).click()
+  await expect(page.getByLabel('Filter: Due date')).toHaveValue('none')
+  await page.getByRole('button', { name: 'Select all' }).click()
+  await expect(page.getByText('2 tasks selected')).toBeVisible()
+  await page.getByRole('button', { name: 'Add to My Day' }).click()
+  await open(page, 'my-day')
+  await expect(titles(page)).toHaveText(['Loose job', 'Other loose job'])
+})
+
+test('Advanced search results can be selected and completed together', async ({ page }) => {
+  await open(page, 'list/tasks')
+  for (const t of ['Pay gas bill', 'Pay water bill', 'Walk dog']) await addTask(page, t)
+  await open(page, 'advanced-search')
+  await page.getByRole('button', { name: 'Add condition' }).click()
+  await page.getByLabel('Title contains').fill('bill')
+  await page.getByRole('button', { name: 'Select', exact: true }).click()
+  await page.getByRole('button', { name: 'Select all' }).click()
+  await page.getByRole('button', { name: 'Complete' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Advanced search' })).toBeVisible()
+  await open(page, 'list/tasks')
+  await expect(titles(page)).toHaveText(['Walk dog'])
+})
+
 test('a task found by search is added to My Day', async ({ page }) => {
   await open(page, 'list/tasks')
   await addTask(page, 'Ring the bank')

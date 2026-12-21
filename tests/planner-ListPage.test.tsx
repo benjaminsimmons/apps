@@ -96,6 +96,18 @@ describe('ListPage', () => {
     expect(screen.getByLabelText('Sort by')).toHaveProperty('value', '')
     expect(titles()).toEqual(['Milk', 'Bread', 'Eggs'])
   })
+  it('select-filtered: select mode keeps the list filters, so Select all ticks only the tasks they show, and Set priority changes those', async () => {
+    localStorage.setItem('planner-list-filters', JSON.stringify({ shop: { plan: 'none', priority: 'all', due: 'all' } }))
+    const onData = vi.fn<(d: PlannerData) => void>()
+    render(<Page from={start({ extras: true })} selecting onData={onData} />)
+    expect(screen.getByLabelText('Filter: Focus plan')).toHaveProperty('value', 'none')
+    await userEvent.click(screen.getByRole('button', { name: 'Select all' }))
+    expect(screen.getByRole('status').textContent).toBe('1 task selected')
+    await userEvent.selectOptions(screen.getByLabelText('Priority'), 'Low')
+    await userEvent.click(screen.getByRole('button', { name: 'Set priority' }))
+    expect(onData.mock.lastCall?.[0].tasks.map((t) => [t.title, t.priority])).toEqual([['Milk', 'low'], ['Bread', ''], ['Eggs', ''], ['Call Ann', '']])
+    localStorage.clear()
+  })
   it('options', async () => {
     const go = vi.fn()
     render(<Page from={start()} go={go} />)
