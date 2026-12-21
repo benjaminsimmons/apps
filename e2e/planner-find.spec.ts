@@ -49,6 +49,32 @@ test('a list sorted by due date stays sorted after a reload, and My order brings
   await expect(titles(page)).toHaveText(['Undated job', 'Later job', 'Sooner job'])
 })
 
+test('a list sorts by a custom number field with no-value tasks last, reversed, and keeps it after a reload', async ({ page }) => {
+  await open(page, 'settings')
+  await page.getByLabel('New field').fill('Cost')
+  await page.getByLabel('Type', { exact: true }).selectOption({ label: 'Number' })
+  await page.getByRole('button', { name: 'Add field' }).click()
+  await expect(page.getByLabel('Field name: Cost', { exact: true })).toBeVisible()
+  await open(page, 'list/tasks')
+  for (const [title, cost] of [['Cheap job', '5'], ['No price job', ''], ['Dear job', '50']]) {
+    await addTask(page, title)
+    if (cost === '') continue
+    await page.getByRole('button', { name: title, exact: true }).click()
+    await page.getByRole('dialog').getByLabel('Cost').fill(cost)
+    await page.getByRole('button', { name: 'Close', exact: true }).click()
+    await expect(page.locator('aside.detail')).toHaveCount(0)
+  }
+  await page.getByText('List options').click()
+  await page.getByLabel('Sort by').selectOption('Cost')
+  await expect(titles(page)).toHaveText(['Cheap job', 'Dear job', 'No price job'])
+  await page.getByLabel('Reverse order').check()
+  await expect(titles(page)).toHaveText(['Dear job', 'Cheap job', 'No price job'])
+  await page.reload()
+  await expect(titles(page)).toHaveText(['Dear job', 'Cheap job', 'No price job'])
+  await page.getByText('List options').click()
+  await expect(page.getByLabel('Reverse order')).toBeChecked()
+})
+
 test('the Planned page filters to Overdue and groups by list', async ({ page }) => {
   await open(page, 'list/tasks')
   await addTask(page, 'Late job', day(-3))

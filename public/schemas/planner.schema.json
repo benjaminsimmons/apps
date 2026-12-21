@@ -109,14 +109,28 @@
           "description": "The task layout (an id in settings.layouts) this list's tasks open with, or null; may be left out."
         },
         "sort": {
-          "enum": [
-            "due",
-            "importance",
-            "title",
-            "added",
-            null
+          "anyOf": [
+            {
+              "enum": [
+                "due",
+                "importance",
+                "title",
+                "added",
+                "priority",
+                "focus",
+                null
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^custom:.+$"
+            }
           ],
-          "description": "How the list's page sorts its tasks; null or left out is the user's own order (rank)."
+          "description": "How the list's page sorts its tasks; null or left out is the user's own order (rank). custom: and a field's id sorts by that custom field (text, number, date, drop-down or check box)."
+        },
+        "sortReverse": {
+          "type": "boolean",
+          "description": "True when the sort runs the other way; tasks with no value still come last. Left out when not reversed."
         }
       },
       "required": [
