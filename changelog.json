@@ -3,6 +3,29 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1475,
+      "time": "2026-12-22T08:34:15+10:00",
+      "versions": {
+        "planner": "1.19.0",
+        "menu": "1.10.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Paste import reads a Steps column, so a task's steps come in with it, ticked ones included."
+        },
+        {
+          "app": "planner",
+          "text": "Settings has a menu at the top that jumps to each section, and every section now looks the same."
+        },
+        {
+          "app": "menu",
+          "text": "Settings has a Preferences box where you can say what you like in your own words, such as low carb, the meats you prefer, or one protein and three veg; Gemini is told it with your allergies and foods to avoid."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1449,
       "time": "2026-12-22T08:16:35+10:00",
       "versions": {
