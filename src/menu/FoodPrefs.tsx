@@ -13,15 +13,16 @@ export function FoodPrefs(props: FoodPrefsProps): JSX.Element {
   const [avoid, setAvoid] = useState(props.prefs.avoid.join(', '))
   const [allergies, setAllergies] = useState(props.prefs.allergies.join(', '))
   const [level, setLevel] = useState<RecipeLevel>(props.prefs.level)
+  const [likes, setLikes] = useState(props.prefs.likes ?? '')
   const [saved, setSaved] = useState(false)
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    setSaved(props.onSave({ avoid: splitList(avoid), allergies: splitList(allergies), level }))
+    setSaved(props.onSave({ avoid: splitList(avoid), allergies: splitList(allergies), level, likes: likes.trim() }))
   }
   return (
     <section className="food-prefs" aria-labelledby="prefs-title">
       <h2 id="prefs-title">Food preferences</h2>
-      <p>Gemini is told these when it suggests meals or writes a recipe, and meals that clash with them are marked. Put a comma between each one.</p>
+      <p>Gemini is told these when it suggests meals or writes a recipe, and meals that clash with them are marked. Put a comma between each food or allergy.</p>
       <form onSubmit={submit}>
         <div className="field">
           <label htmlFor="prefs-avoid">Foods we don't eat</label>
@@ -30,6 +31,11 @@ export function FoodPrefs(props: FoodPrefsProps): JSX.Element {
         <div className="field">
           <label htmlFor="prefs-allergies">Allergies</label>
           <input id="prefs-allergies" type="text" autoComplete="off" value={allergies} onChange={(e) => { setAllergies(e.target.value); setSaved(false) }} />
+        </div>
+        <div className="field">
+          <label htmlFor="prefs-likes">Preferences</label>
+          <textarea id="prefs-likes" rows={3} aria-describedby="prefs-likes-hint" value={likes} onChange={(e) => { setLikes(e.target.value); setSaved(false) }} />
+          <p id="prefs-likes-hint" className="hint">In your own words, for example: low carb or keto; we like beef, chicken, tuna and salmon; one protein and 3 veg.</p>
         </div>
         <div className="field">
           <label htmlFor="prefs-level">Recipe level</label>
