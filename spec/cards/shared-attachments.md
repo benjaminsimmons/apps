@@ -57,10 +57,11 @@ export interface AttachmentFolder {
   files: AttachedFile[]
 }
 
-/** Which record the files belong to. The id finds the folder again after the title changes. */
+/** Which record the files belong to. The id finds the folder again after the title changes. `ref` is the folder the record already points to, if any: a repeating task's next copy has a new id and keeps its files that way. */
 export interface AttachmentKey {
   id: string
   title: string
+  ref?: string
 }
 
 /** Where attached files are kept. */
@@ -112,6 +113,8 @@ const FOLDER = 'application/vnd.google-apps.folder'
 /** Drive takes a file in one request up to 5 MB; larger ones are sent in a second request to an upload address. */
 const ONE_REQUEST = 5 * 1024 * 1024
 export const driveFolderLink = (id: string): string => 'https://drive.google.com/drive/folders/' + id
+/** The folder id in a Drive folder link, or null. */
+export const driveFolderId = (ref: string | undefined): string | null => /^https:\/\/drive\.google\.com\/drive\/folders\/([\w-]+)$/.exec(ref ?? '')?.[1] ?? null
 const quoted = (text: string) => "'" + text.replaceAll('\\', '\\\\').replaceAll("'", "\\'") + "'"
 
 interface DriveFile { id: string; name: string; webViewLink?: string }
@@ -120,6 +123,7 @@ interface DriveFile { id: string; name: string; webViewLink?: string }
 export function driveAttachments(fetchFn: UploadFetch, getToken: () => Promise<string>, app: string, prefix: string): AttachmentStore {
   const call = async (url: string, init: { method?: string; headers?: Record<string, string>; body?: string | Blob } = {}) => {
     const reply = await fetchFn(url, { ...init, headers: { Authorization: 'Bearer ' + await getToken(), ...init.headers } })
+    if (reply.status === 401) throw new Error('Your Google Drive sign-in has run out. Sign in again to attach files.')
     if (!reply.ok) throw new Error('Google Drive error ' + reply.status + ' while attaching files.')
     return reply
   }
@@ -140,7 +144,8 @@ export function driveAttachments(fetchFn: UploadFetch, getToken: () => Promise<s
   const folderOf = async (key: AttachmentKey, create: boolean): Promise<string | null> => {
     const top = await root(create)
     if (top === null) return null
-    const found = (await search(quoted(top) + " in parents and mimeType='" + FOLDER + "'")).find((f) => isFolderFor(f.name, key.id))
+    const folders = await search(quoted(top) + " in parents and mimeType='" + FOLDER + "'")
+    const found = folders.find((f) => f.id === driveFolderId(key.ref)) ?? folders.find((f) => isFolderFor(f.name, key.id))
     if (found !== undefined) return found.id
     return create ? makeFolder(folderName(key), top) : null
   }

@@ -45,13 +45,13 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-          <p>If you use Google Drive, your data and your Gemini key are kept in your own Drive. The key is in a hidden settings file there.</p>
+          <p>Your data lives in your browser, in a folder you choose, or in your own Google Drive. We cannot see it.</p>
 =======
-          <p>If you use Google Drive, your data and your Gemini key are kept in your own Drive. The key is in a hidden settings file there. Files you attach to tasks in Planner go in a Planner attachments folder in your own Drive, or in the folder you chose.</p>
+          <p>Your data lives in your browser, in a folder you choose, or in your own Google Drive. We cannot see it. Files you attach to tasks in Planner go in a Planner attachments folder in your own Drive or the folder you chose. In Google Drive, the apps can open only the files they made there.</p>
 >>>>>>> REPLACE
 <<<<<<< SEARCH
           <p>Delete the apps' files from your folder or Google Drive: planner.json, trip.json, menu.json and exercise.json, and any file whose name ends in .unreadable.json. In Google Drive they are named with your address, such as you@gmail.com-menu-planner.json, beside sharing.json, which lists who you share with; the test version's files start with "test-".</p>
 =======
-          <p>Delete the apps' files from your folder or Google Drive: planner.json, trip.json, menu.json and exercise.json, and any file whose name ends in .unreadable.json. In Google Drive they are named with your address, such as you@gmail.com-menu-planner.json, beside sharing.json, which lists who you share with; the test version's files start with "test-". Files you attached to tasks are in the Planner attachments folder (test-Planner attachments in the test version): delete it to remove them.</p>
+          <p>Delete the apps' files from your folder or Google Drive: planner.json, trip.json, menu.json and exercise.json, and any file whose name ends in .unreadable.json. In Google Drive they are named with your address, such as you@gmail.com-menu-planner.json, beside sharing.json, which lists who you share with; the test version's files start with "test-". Files you attached to tasks are in the Planner attachments folder (test-Planner attachments in the test version): delete it to remove them, and empty Google Drive's Bin to remove them for good. Deleting a task leaves its files there.</p>
 >>>>>>> REPLACE
 ```

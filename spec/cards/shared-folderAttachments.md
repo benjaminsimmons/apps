@@ -61,7 +61,7 @@ async function entries(dir: AttachDirHandle, kind: 'file' | 'directory'): Promis
 export function folderAttachments(folder: () => Promise<AttachDirHandle | null>, app: string, prefix: string, makeUrl: (file: Blob) => string): AttachmentStore {
   const chosen = async () => {
     const dir = await folder()
-    if (dir === null) throw new Error('Open your folder again in Settings to attach files.')
+    if (dir === null) throw new Error('Press "Open the folder" at the top of the page, then attach the files again.')
     return dir
   }
   const recordDir = async (key: AttachmentKey, create: boolean): Promise<{ dir: AttachDirHandle; path: string } | null> => {
@@ -74,7 +74,9 @@ export function folderAttachments(folder: () => Promise<AttachDirHandle | null>,
       if (!create && e instanceof Error && e.name === 'NotFoundError') return null
       throw e
     }
-    const name = (await entries(rootDir, 'directory')).find((n) => isFolderFor(n, key.id)) ?? (create ? folderName(key) : null)
+    const names = await entries(rootDir, 'directory')
+    const kept = key.ref?.split('/').pop()
+    const name = names.find((n) => n === kept) ?? names.find((n) => isFolderFor(n, key.id)) ?? (create ? folderName(key) : null)
     if (name === null) return null
     return { dir: await rootDir.getDirectoryHandle(name, { create }), path: top.name + '/' + root + '/' + name }
   }

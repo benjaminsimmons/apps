@@ -58,12 +58,12 @@ export function AttachmentBox({ id, name, saved, onChange }: AttachmentBoxProps)
   useEffect(() => {
     if (store === null || recordId === '') return
     let current = true
-    store.list({ id: recordId, title }).then(
+    store.list({ id: recordId, title, ref: saved === '' ? undefined : saved }).then(
       (found) => { if (current) { setFolder(found); setState('ready') } },
       (e: unknown) => { if (current) { setError(e instanceof Error ? e.message : String(e)); setState('ready') } },
     )
     return () => { current = false }
-    // The folder is found by the record's id, so a new title alone does not look again.
+    // The folder is found by the record's id (or the folder it already points to), so a new title alone does not look again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store, recordId])
 
@@ -83,7 +83,7 @@ export function AttachmentBox({ id, name, saved, onChange }: AttachmentBoxProps)
     setState('adding')
     setError('')
     try {
-      const next = await store.add(key, files)
+      const next = await store.add({ ...key, ref: saved === '' ? undefined : saved }, files)
       setFolder(next)
       if (next.ref !== saved) onChange(next.ref)
     } catch (e) {

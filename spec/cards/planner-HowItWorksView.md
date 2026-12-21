@@ -58,4 +58,9 @@ Tested in a scratch copy; the runner applies it.
 =======
       "In this browser on this device, unless you choose a folder or Google Drive in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs to your other computers. There is no Planner server and no account. In Google Drive, Planner's file is named with your Google address, such as you@gmail.com-planner.json. Files you attach to tasks go in a folder called Planner attachments, in your Google Drive or in the folder you chose, with one folder for each task.",
 >>>>>>> REPLACE
+<<<<<<< SEARCH
+      "Only opening Planner for the first time, Google Drive if you choose it, and the AI helper. Everything else works offline, with no setting up first."
+=======
+      "Only opening Planner for the first time, Google Drive if you choose it (attaching and opening files there included), and the AI helper. Everything else works offline, with no setting up first."
+>>>>>>> REPLACE
 ```
