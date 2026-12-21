@@ -37,7 +37,7 @@ describe('BulkView', () => {
     const { container } = render(<BulkView {...p} />)
     expect(container.querySelector('form.bulk-ask textarea#bulk-request')).not.toBeNull()
     expect(container.querySelector('form.bulk-ask + p.hint')?.textContent).toBe(
-      "Google is sent your request, the names of your lists, and each task's name, list, due date, whether it is done or starred, and when it was done. Notes and steps are not sent.")
+      "Google is sent your request and what is in your lists: each task with all its fields, notes and steps, and the names of your lists, areas, Focus plans and custom fields. Attachment folders are not sent.")
     await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini' }))
     expect(p.ask).not.toHaveBeenCalled()
     await askFor('tidy my shopping')

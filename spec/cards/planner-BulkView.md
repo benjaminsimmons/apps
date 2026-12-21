@@ -35,7 +35,7 @@ export function BulkView(props: BulkViewProps): JSX.Element
 ## Rules
 - **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Change in bulk` and a `<p>` reading `Ask for a change across your lists in plain words, such as "merge the Old list into Home" or "delete every done task older than a month". Gemini suggests the changes, and nothing changes until you approve them.`
 - **no-key**: when `hasGeminiKey` is false, only a `<p>` reading `Add a Gemini key in Settings to use this.` follows; no form.
-- **ask**: otherwise a `<form className="bulk-ask">` with a visible `<label htmlFor="bulk-request">` reading `What should change?`, a `<textarea id="bulk-request">` and `<button type="submit">` reading `Ask Gemini`, then a `<p className="hint">` reading `Google is sent your request, the names of your lists, and each task's name, list, due date, whether it is done or starred, and when it was done. Notes and steps are not sent.` Submitting calls `preventDefault()`; with blank text it does nothing. Otherwise it calls `ask(bulkPrompt(text, data, today))` and reads the answer with `parseBulk(answer, data)`. While waiting, the button is disabled and reads `Asking Gemini…`.
+- **ask**: otherwise a `<form className="bulk-ask">` with a visible `<label htmlFor="bulk-request">` reading `What should change?`, a `<textarea id="bulk-request">` and `<button type="submit">` reading `Ask Gemini`, then a `<p className="hint">` reading `Google is sent your request and what is in your lists: each task with all its fields, notes and steps, and the names of your lists, areas, Focus plans and custom fields. Attachment folders are not sent.` Submitting calls `preventDefault()`; with blank text it does nothing. Otherwise it calls `ask(bulkPrompt(text, data, today))` and reads the answer with `parseBulk(answer, data)`. While waiting, the button is disabled and reads `Asking Gemini…`.
 - **error**: when `ask` throws, or the answer cannot be read, a `<p role="alert">` shows the error's message, and the request stays in the box.
 - **review**: when the answer has changes, an `<h2>` reading `Gemini suggests`, then a `<ul className="bulk-actions">` with one `<li>` per change, in order, each holding `<input type="checkbox" id={'bulk-' + index}>` ticked when `startsTicked(change)`, and a `<label htmlFor>` reading `describeBulk(change, data)`. Then a `<div className="bulk-buttons">` with `<button type="button">` reading `Make these changes`, disabled when nothing is ticked, and `<button type="button" className="secondary">` reading `Cancel`, which clears the suggestions. A `<p className="hint">` before the list reads `Deletions start unticked: tick one to include it.` when any change starts unticked.
 - **none**: when the answer has no changes, a `<p role="status">` reading `Gemini found nothing to change.`
@@ -62,3 +62,14 @@ const send = async (event: FormEvent) => {
 
 ## Out of scope
 Asking Gemini itself (the page passes `ask`), undoing more than the last bulk change, Undo for other changes.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+      <p className="hint">Google is sent your request, the names of your lists, and each task's name, list, due date, whether it is done or starred, and when it was done. Notes and steps are not sent.</p>
+=======
+      <p className="hint">Google is sent your request and what is in your lists: each task with all its fields, notes and steps, and the names of your lists, areas, Focus plans and custom fields. Attachment folders are not sent.</p>
+>>>>>>> REPLACE
+```

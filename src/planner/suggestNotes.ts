@@ -1,0 +1,44 @@
+import type { PlannerData, Task } from './types.ts'
+import { parseSteps, stepsPrompt } from './suggest.ts'
+
+/** Shown when Gemini's answer has no notes or steps that can be read. */
+export const NOTES_UNREAD = "Gemini's answer could not be read. Try again."
+
+/** Notes and steps Gemini suggests for one task, before the person accepts them. */
+export interface NotesSuggestion {
+  notes: string
+  steps: string[]
+}
+
+/** The question for "Write notes and steps with Gemini": the task's details are the same lines "Suggest steps" sends. */
+export function notesPrompt(task: Task, data: PlannerData): string {
+  const details = stepsPrompt(task, data, false).split('\n').slice(2)
+  return [
+    'Write notes and steps for this task, starting from its name.',
+    'Reply with JSON only, in this form: {"notes": "...", "steps": ["...", "..."]}',
+    'notes: 2 to 5 short sentences on what the task involves and what to check or have ready, in plain text. Do not repeat what its notes already say.',
+    task.steps.length === 0
+      ? 'steps: 3 to 7 short, practical steps, in order.'
+      : 'steps: up to 5 more short, practical steps, in order. Do not repeat the steps it already has.',
+    ...details,
+  ].join('\n')
+}
+
+/** Reads Gemini's answer: the JSON object in it, notes cut to 2000 characters, steps cleaned as parseSteps does. Null when there is nothing to use. */
+export function parseNotes(answer: string): NotesSuggestion | null {
+  const start = answer.indexOf('{')
+  const end = answer.lastIndexOf('}')
+  if (start < 0 || end < start) return null
+  let body: unknown
+  try {
+    body = JSON.parse(answer.slice(start, end + 1))
+  } catch {
+    return null
+  }
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) return null
+  const notes = 'notes' in body && typeof body.notes === 'string' ? body.notes.trim().slice(0, 2000) : ''
+  const titles = 'steps' in body && Array.isArray(body.steps) ? (body.steps as unknown[]).filter((s): s is string => typeof s === 'string') : []
+  const steps = parseSteps(titles.map((s) => s.replace(/\n/g, ' ')).join('\n'))
+  if (notes === '' && steps.length === 0) return null
+  return { notes, steps }
+}

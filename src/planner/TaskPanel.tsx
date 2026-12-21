@@ -1,6 +1,6 @@
-import { useState, type JSX, type ReactNode } from 'react'
+import { useRef, useState, type JSX, type ReactNode } from 'react'
 import type { FetchLike } from '../shared/driveStore.ts'
-import type { DetailPanelProps } from './DetailPanel.tsx'
+import type { DetailNotesHandle, DetailPanelProps } from './DetailPanel.tsx'
 import type { PlannerData, Task } from './types.ts'
 import type { Actions } from './actions.ts'
 import { downloadText } from '../shared/download.ts'
@@ -10,6 +10,8 @@ import { layouts, listLayout } from './layouts.ts'
 import { liveFields } from './customFields.ts'
 import { reminderIcs } from './ics.ts'
 import { parseSteps, stepsPrompt } from './suggest.ts'
+import { NOTES_UNREAD, notesPrompt, parseNotes, type NotesSuggestion } from './suggestNotes.ts'
+import { NotesSuggest } from './NotesSuggest.tsx'
 import { DetailPanel } from './DetailPanel.tsx'
 import { StepsEditor } from './StepsEditor.tsx'
 import { AttachmentKeyContext } from '../shared/attachContext.ts'
@@ -34,6 +36,9 @@ export interface TaskPanelProps {
 export function TaskPanel(props: TaskPanelProps): JSX.Element | null {
   const { task, data, actions, onNote, onClose } = props
   const [suggesting, setSuggesting] = useState(false)
+  const [writing, setWriting] = useState(false)
+  const [offer, setOffer] = useState<{ taskId: string; suggestion: NotesSuggestion } | null>(null)
+  const notesRef = useRef<DetailNotesHandle>(null)
   if (task === null) return null
 
   const suggest = async (wholeList: boolean) => {
@@ -48,6 +53,29 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null {
       setSuggesting(false)
     }
   }
+  const write = async () => {
+    setWriting(true)
+    try {
+      const found = parseNotes(await askGemini(props.fetchFn, props.geminiKey, notesPrompt(task, data)))
+      if (found === null) {
+        onNote(NOTES_UNREAD)
+      } else {
+        onNote('')
+        setOffer({ taskId: task.id, suggestion: found })
+      }
+    } catch (e) {
+      onNote(e instanceof Error ? e.message : String(e))
+    } finally {
+      setWriting(false)
+    }
+  }
+  const shown = offer !== null && offer.taskId === task.id ? offer.suggestion : null
+  const accept = () => {
+    if (shown === null) return
+    if (shown.steps.length > 0) actions.addSteps(task.id, shown.steps)
+    if (shown.notes !== '') notesRef.current?.addNotes(shown.notes)
+    setOffer(null)
+  }
   const saveReminder: DetailPanelProps['onReminderFile'] = (c) => {
     const ics = reminderIcs({ ...task, title: (c.title ?? task.title).trim(), notes: c.notes ?? task.notes, due: c.due ?? null,
       remind: c.remind ?? null, repeat: c.repeat ?? task.repeat, repeatRule: c.repeatRule }, new Date())
@@ -58,8 +86,9 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null {
     <AttachmentKeyContext.Provider value={{ id: task.id, title: task.title }}>
     <DetailPanel key={task.id} task={task} lists={liveLists(data)} plans={data.plans} fields={liveFields(data)} extras={data.settings.extras} inert={props.inert}
       layouts={layouts(data)} layoutId={listLayout(data, task.listId)?.id ?? null} onSave={(changes) => actions.save(task.id, changes)}
-      onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder}>
+      onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder} notesRef={notesRef}>
       {props.children}
+      {props.geminiKey !== '' && <NotesSuggest suggestion={shown} busy={writing} onAsk={() => { void write() }} onAccept={accept} onDiscard={() => setOffer(null)} />}
       <StepsEditor task={task} onAdd={(title) => actions.addStep(task.id, title)} onToggle={(id) => { actions.toggleStep(task.id, id) }}
         onDelete={(id) => { actions.deleteStep(task.id, id) }} onOrder={(ids) => { actions.orderSteps(task.id, ids) }}
         onMove={data.settings.moveButtons === true ? (id, direction) => { actions.moveStep(task.id, id, direction) } : undefined}
