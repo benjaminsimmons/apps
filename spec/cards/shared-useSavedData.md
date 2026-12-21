@@ -47,6 +47,7 @@ export function useSavedData<D>(store: TextStore, saving: Saving<D>, clock: () =
 
 ## Rules
 - **load**: until the file is read, `data` is `saving.empty(clock())` and `loaded` is false. Loading saves nothing. `afterLoad` runs after each load that works.
+- **early-change** ("Planner: a list added before your tasks have loaded can be lost"): a change made with `run` before the file is first read is not replaced by the file: the load shows `saving.merge(stored, latest)` (the file's records first, so a new list comes after the saved ones) and saves it.
 - **load-failed**: `loaded` becomes true, `message` is `saving.loadFailed`, `data` stays as it is, and nothing is written.
 - **order**: saves run one at a time, in order, and each writes the newest data at the moment it starts, so the last save has every change.
 - **replace-unreadable**: the flag belongs to the save it was asked for; every other save passes false.
@@ -63,123 +64,40 @@ Choosing the storage, sharing (in `src/menu/useMenu.ts`) and reading the file ag
 Tested in a scratch copy; the runner applies it.
 
 ```
-import { useCallback, useEffect, useRef, useState } from 'react'
-import type { TextStore } from './storage.ts'
-import type { SaveState } from './TopBar.tsx'
-
-/** How one app's data is read, saved and merged. Make it once, outside the component. */
-export interface Saving<D> {
-  empty(now: Date): D
-  load(store: TextStore, now: Date): Promise<D>
-  save(store: TextStore, data: D, replaceUnreadable: boolean): Promise<unknown>
-  /** Both sets of data together, the newest change to each record winning. */
-  merge(mine: D, stored: D): D
-  /** The app's own error, whose message is for the person. Any other error is thrown on. */
-  errorType: new (message: string) => Error
-  loadFailed: string
-}
-
-export interface SavedData<D> {
-  data: D
-  loaded: boolean
-  message: string
-  saveState: SaveState
-  /** Makes one change and saves it. With `replaceUnreadable` true, the save may replace a file that could not be read. */
-  run(change: (data: D, now: Date) => D, replaceUnreadable?: boolean): boolean
-  clearMessage(): void
-  /** Saves the newest data, after any save in progress. */
-  save(): void
-  /** The newest data, for code that runs later than the page was drawn. */
-  current(): D
-  /** Shows `next` as the newest data, without saving it. */
-  take(next: D): void
-  /** True once the file has been read, or could not be. */
-  hasLoaded(): boolean
-  /** True while a save is asked for and not finished. */
-  isSaving(): boolean
-  /** Ends when the saves asked for so far have finished, whether or not they worked. */
-  whenSaved(): Promise<void>
-}
-
-export function systemClock(): Date {
-  return new Date()
-}
-
-/** Loads an app's data from `store` and saves every change, one save at a time. `afterLoad` runs each time the file has been read. */
-export function useSavedData<D>(store: TextStore, saving: Saving<D>, clock: () => Date, afterLoad?: () => void): SavedData<D> {
-  const [data, setData] = useState<D>(() => saving.empty(clock()))
-  const [loaded, setLoaded] = useState(false)
-  const [message, setMessage] = useState('')
-  const [saveState, setSaveState] = useState<SaveState>('saved')
-  const latest = useRef<D>(data)
+<<<<<<< SEARCH
   const read = useRef(false)
   const queue = useRef<Promise<void>>(Promise.resolve())
-  const waiting = useRef(0)
-  // Kept in refs, so a new function from the caller on each render does not load the file again.
-  const clockRef = useRef(clock)
-  const afterLoadRef = useRef(afterLoad)
-  useEffect(() => {
-    clockRef.current = clock
-    afterLoadRef.current = afterLoad
-  })
-
-  const take = useCallback((next: D) => {
-    latest.current = next
-    setData(next)
-  }, [])
-
-  const saveNewest = useCallback((replaceUnreadable: boolean) => {
-    setSaveState('saving')
-    waiting.current += 1
-    queue.current = queue.current
-      .then(() => saving.save(store, latest.current, replaceUnreadable))
-      .then(() => setSaveState('saved'), () => setSaveState('failed'))
-      .finally(() => { waiting.current -= 1 })
-  }, [store, saving])
-  const save = useCallback(() => saveNewest(false), [saveNewest])
-
-  useEffect(() => {
-    let cancelled = false
-    saving.load(store, clockRef.current()).then(
-      (stored) => {
-        if (cancelled) return
+=======
+  const read = useRef(false)
+  // True when a change was made before the file was first read, so the load merges it in rather than replacing it.
+  const changedEarly = useRef(false)
+  const queue = useRef<Promise<void>>(Promise.resolve())
+>>>>>>> REPLACE
+<<<<<<< SEARCH
         const first = !read.current
         read.current = true
         // After a change of store, what is on the page goes with it: merged with what is there, then saved.
         take(first ? stored : saving.merge(latest.current, stored))
-        setLoaded(true)
-        if (!first) save()
-        afterLoadRef.current?.()
-      },
-      () => {
-        if (cancelled) return
+=======
+        const first = !read.current
+        const early = changedEarly.current
         read.current = true
-        setLoaded(true)
-        setMessage(saving.loadFailed)
-      },
-    )
-    return () => { cancelled = true }
-  }, [store, saving, save, take])
-
-  const run = useCallback((change: (data: D, now: Date) => D, replaceUnreadable = false): boolean => {
-    let next: D
-    try {
-      next = change(latest.current, clock())
-    } catch (e) {
-      if (e instanceof saving.errorType) { setMessage(e.message); return false }
-      throw e
+        changedEarly.current = false
+        // After a change of store, what is on the page goes with it: merged with what is there, then saved.
+        // A change made before the file was first read is merged in after the file's own records, so a new list comes last.
+        take(!first ? saving.merge(latest.current, stored) : early ? saving.merge(stored, latest.current) : stored)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        if (!first) save()
+=======
+        if (!first || early) save()
+>>>>>>> REPLACE
+<<<<<<< SEARCH
     }
     take(next)
-    setMessage('')
-    saveNewest(replaceUnreadable)
-    return true
-  }, [clock, saving, saveNewest, take])
-
-  const clearMessage = useCallback(() => setMessage(''), [])
-  const current = useCallback(() => latest.current, [])
-  const hasLoaded = useCallback(() => read.current, [])
-  const isSaving = useCallback(() => waiting.current > 0, [])
-  const whenSaved = useCallback(() => queue.current, [])
-  return { data, loaded, message, saveState, run, clearMessage, save, current, take, hasLoaded, isSaving, whenSaved }
-}
+=======
+    }
+    if (!read.current) changedEarly.current = true
+    take(next)
+>>>>>>> REPLACE
 ```

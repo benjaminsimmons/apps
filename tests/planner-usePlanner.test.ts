@@ -39,6 +39,21 @@ describe('usePlanner', () => {
     await waitFor(() => expect(result.current.loaded).toBe(true))
     expect(result.current.data).toEqual(d)
   })
+  it('early-list: a list added before the tasks have loaded is kept, with the saved tasks', async () => {
+    const d = sampleData([sampleTask('a', 'tasks')])
+    const store = memStore(exportJson(d))
+    // Only the first read, the load, waits; the save's own read goes straight through.
+    let release = () => {}
+    let first = true
+    const held: TextStore = { ...store, read: async (name: string) => { const text = store.read(name); if (name === DATA_FILE && first) { first = false; await new Promise<void>((done) => { release = done }) } return text } }
+    const { result } = renderHook(() => usePlanner(held, clock))
+    act(() => { result.current.run((data, now) => addList(data, 'Garden', 'garden', now)) })
+    await act(async () => { release() })
+    await waitFor(() => expect(result.current.loaded).toBe(true))
+    expect(result.current.data.lists.map((l) => l.name)).toEqual(['Tasks', 'Shopping', 'Garden'])
+    expect(result.current.data.tasks.map((t) => t.id)).toEqual(['a'])
+    await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').lists.map((l) => l.name)).toContain('Garden'))
+  })
   it('load-failed', async () => {
     const s3 = memStore('junk')
     const { result } = renderHook(() => usePlanner(s3, clock))
