@@ -148,6 +148,10 @@
             "type": "string"
           },
           "description": "Short labels such as 'vegetarian' or 'quick'. May be left out."
+        },
+        "favourite": {
+          "type": "boolean",
+          "description": "True for a favourite meal, shown first in the meal list and when picking the week. May be left out, meaning not a favourite."
         }
       },
       "required": [

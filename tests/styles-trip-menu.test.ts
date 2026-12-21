@@ -47,6 +47,13 @@ describe('styles-trip-menu.css', () => {
     expect(block(css, '.ingredients .name'), 'on a phone the name takes the whole row').toMatch(/flex-basis: 100%/)
     expect(block(css, '.ingredients .name'), 'words are never broken in the middle').not.toMatch(/overflow-wrap: break-word|word-break: break-all/)
   })
+  it('menu-favourites', async () => {
+    const css = await built()
+    for (const s of ['.meal-list .fav', '.fav-mark']) expect(css, s).toContain(s + ' {')
+    expect(block(css, '.meal-list li'), 'the star sits beside the link').toMatch(/display: flex/)
+    expect(block(css, '.meal-list .fav'), 'at least 44 pixels wide').toMatch(/min-width/)
+    expect(block(css, '.fav-mark')).toMatch(/--color-amber-50/)
+  })
   it('menu-panel', async () => {
     const css = await built()
     // Not '.nav-hidden .sidebar': that would also match the whole sheet's '.sidebar {' checks.

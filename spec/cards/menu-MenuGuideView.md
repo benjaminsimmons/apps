@@ -26,6 +26,7 @@ export function MenuGuideView(): JSX.Element
     - At the top of the meal's page, "Recipe" shows how to make the meal. Press "Add a recipe" or "Change recipe" to type or paste it in, then "Save recipe". With your own Gemini key in Settings, press "Write with Gemini" in the recipe box to have it written from the meal, its ingredients and your food preferences. The method goes in the box, and any ingredients it uses that the meal does not have yet are listed under "Add these ingredients", all ticked. Untick any you don't want, check the method, then press "Save recipe" to save it and add the ticked ingredients.
   Picking the week:
     - Open "Pick meals" and tick seven meals. They are not tied to days yet.
+    - Press the star beside a meal on the Meals page to make it a favourite, and again to undo it. Favourites come first in the meal list and under "Pick meals", where they are marked "Favourite". Tick "Only favourites" to see just those.
     - When the week is over, open "Start a new week" on the same page, pick its first day and press "Start new week". This clears the picked meals and the dates.
   Shopping:
     - "Shopping list" lists everything the picked meals need, sorted by shop, then by aisle within each shop. The same ingredient from two meals is on one line, with both amounts.
@@ -66,8 +67,11 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      'Open "Import and export" and press "Download backup" now and then. To bring your meals back, or to move them to another phone, choose the file under "Restore a backup" and press "Restore backup".',
+      'Open "Pick meals" and tick seven meals. They are not tied to days yet.',
+      'When the week is over, open "Start a new week" on the same page, pick its first day and press "Start new week". This clears the picked meals and the dates.'
 =======
-      'Open "Import and export" and press "Download backup" now and then. To bring your meals back, or to move them to another phone, choose the file under "Restore a backup" and press "Restore backup". Your food preferences and extra items in the file come back too.',
+      'Open "Pick meals" and tick seven meals. They are not tied to days yet.',
+      'Press the star beside a meal on the Meals page to make it a favourite, and again to undo it. Favourites come first in the meal list and under "Pick meals", where they are marked "Favourite". Tick "Only favourites" to see just those.',
+      'When the week is over, open "Start a new week" on the same page, pick its first day and press "Start new week". This clears the picked meals and the dates.'
 >>>>>>> REPLACE
 ```

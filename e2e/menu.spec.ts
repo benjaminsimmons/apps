@@ -337,6 +337,24 @@ test('when the saved meals cannot be read, restoring a backup replaces them and 
   expect(await page.evaluate(() => window.localStorage.getItem('apps:menu.unreadable.json'))).toBe('not a menu file')
 })
 
+test('a meal marked as a favourite comes first in the meal list and when picking, and only favourites can be shown', async ({ page }) => {
+  await threeMealsPicked(page)
+  await openMenuApp(page, 'meals')
+  const names = page.locator('.meal-list .name')
+  const before = await names.allTextContents()
+  const last = before[before.length - 1]
+  await page.getByRole('button', { name: 'Favourite: ' + last }).click()
+  await expect(page.getByRole('button', { name: 'Favourite: ' + last })).toHaveAttribute('aria-pressed', 'true')
+  await expect(names.first()).toHaveText(last)
+  await page.getByLabel('Only favourites').check()
+  await expect(names).toHaveText([last])
+  await page.reload()
+  await expect(page.getByText('Loading your meals…')).toHaveCount(0)
+  await expect(names.first()).toHaveText(last)
+  await openMenuApp(page, 'pick')
+  await expect(page.locator('.pick-list li label').first()).toHaveText(last + ' Favourite')
+})
+
 test('the guide and how-it-works pages open from the menu', async ({ page }) => {
   await page.setViewportSize(COMPUTER)
   await openMenuApp(page)

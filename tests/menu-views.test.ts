@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { emptyMenu, type MenuData } from '../src/menu/types.ts'
-import { ingredientFacts, knownShops, liveMeals, planDays, weekItems } from '../src/menu/views.ts'
+import { favouritesFirst, ingredientFacts, knownShops, liveMeals, planDays, weekItems } from '../src/menu/views.ts'
 import { ing, sampleData, sampleMeal, sampleWeek } from './menu-fixtures.ts'
 
 const dated = (): MenuData => ({ ...sampleData(), weeks: [sampleWeek({ bestBefore: { 'chicken thigh': '2027-01-05', 'cos lettuce': '2027-01-05' } })] })
@@ -14,6 +14,11 @@ describe('menu views', () => {
     d.meals[0] = { ...d.meals[0], deleted: true }
     d.meals.push(sampleMeal('a', 'apple crumble', []))
     expect(liveMeals(d).map((m) => m.name)).toEqual(['apple crumble', 'Chicken salad', 'Chicken stir-fry', 'Fish and chips', 'Homemade pizza'])
+  })
+  it('favourites-first', () => {
+    const meals = liveMeals(sampleData()).map((m) => (m.id === 'pizza' || m.id === 'fish' ? { ...m, favourite: true } : m))
+    expect(favouritesFirst(meals).map((m) => m.name)).toEqual(['Fish and chips', 'Homemade pizza', 'Chicken salad', 'Chicken stir-fry', 'Spaghetti bolognese'])
+    expect(favouritesFirst(liveMeals(sampleData())).map((m) => m.id)).toEqual(liveMeals(sampleData()).map((m) => m.id))
   })
   it('plan-days', () => {
     const days = planDays(dated())

@@ -57,4 +57,12 @@ describe('PickView', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Start new week' }))
     expect(screen.queryByRole('status')).toBeNull()
   })
+  it('favourite-mark', () => {
+    const meals = sampleMeals().map((m) => (m.id === 'pizza' ? { ...m, favourite: true } : m))
+    const { container } = render(<PickView {...props({ meals })} />)
+    const label = container.querySelector('label[for="pick-pizza"]')
+    expect(label?.textContent).toBe('Homemade pizza Favourite')
+    expect(label?.querySelector('span.fav-mark')?.textContent).toBe('Favourite')
+    expect(container.querySelectorAll('.fav-mark')).toHaveLength(1)
+  })
 })

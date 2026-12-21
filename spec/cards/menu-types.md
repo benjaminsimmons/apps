@@ -48,6 +48,8 @@ export interface Meal extends Rec {
   minutes?: number
   /** Short labels such as `vegetarian` or `quick`, in the order written. Left out when not given. */
   tags?: string[]
+  /** True for a favourite meal, shown first in the meal list and when picking the week. Left out when it is not one. */
+  favourite?: boolean
 }
 
 export interface Week extends Rec {
@@ -125,6 +127,7 @@ export function emptyMenu(): MenuData
 - **aisles**: `AISLES`, `AISLE_LABELS`, `WEEK_ID` and `WEEK_SIZE` are exactly as in the Interface.
 - **prefs**: `RECIPE_LEVELS`, `RECIPE_LEVEL_LABELS` and `PREFS_ID` are exactly as in the Interface; `emptyMenu()` has no `prefs`, no `extras` and no `pages` (#274 (Menu planner: food preferences, allergies and recipe level, passed to Gemini)).
 - **likes**: `Likes` is exactly as in the Interface, and `emptyMenu()` has no `likes`.
+- **favourite**: `Meal` has the optional `favourite` exactly as in the Interface ("Menu planner: favourite meals").
 
 ## Out of scope
 Any logic beyond `emptyMenu`.
@@ -134,24 +137,12 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  prefs?: Prefs[]
-  /** The saved extra items. Missing in files saved before extra items existed. */
-=======
-  prefs?: Prefs[]
-  /** The household's preferences in their own words, sent to Gemini: at most one live record, whose id is `PREFS_ID`, with its own change time. Missing in files saved before it existed. */
-  likes?: Likes[]
-  /** The saved extra items. Missing in files saved before extra items existed. */
->>>>>>> REPLACE
-<<<<<<< SEARCH
-
-export const PREFS_ID = 'household'
-=======
-
-/** What the household prefers, in their own words, such as "low carb; one protein and 3 veg". */
-export interface Likes extends Rec {
-  text: string
+  tags?: string[]
 }
-
-export const PREFS_ID = 'household'
+=======
+  tags?: string[]
+  /** True for a favourite meal, shown first in the meal list and when picking the week. Left out when it is not one. */
+  favourite?: boolean
+}
 >>>>>>> REPLACE
 ```

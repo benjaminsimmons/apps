@@ -100,6 +100,9 @@ describe('menu transfer', () => {
     bad(withMeal({ minutes: '40' }))
     bad(withMeal({ tags: 'quick' }))
     bad(withMeal({ tags: [1] }))
+    data.meals[1] = { ...data.meals[1], favourite: true }
+    expect(parseJson(exportJson(data))).toEqual(data)
+    bad(withMeal({ favourite: 'yes' }))
   })
   it('extras', () => {
     const milk = { id: 'e1', updatedAt: '2027-01-01T00:00:00.000Z', name: 'Milk', shop: 'ALDI', aisle: 'dairy' as const }

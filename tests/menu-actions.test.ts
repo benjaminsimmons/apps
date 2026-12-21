@@ -136,6 +136,13 @@ describe('menu actions', () => {
     expect(setRecipe('gone', 'x')).toBe(false)
     expect(h.message()).toBe('That meal no longer exists.')
   })
+  it('set-favourite', () => {
+    const h = harness()
+    expect(h.a.setFavourite('pizza', true)).toBe(true)
+    expect(meal(h.data(), 'pizza')?.favourite).toBe(true)
+    expect(h.a.setFavourite('gone', true)).toBe(false)
+    expect(h.message()).toBe('That meal no longer exists.')
+  })
   it('set-prefs', () => {
     const h = harness()
     expect(h.a.setPrefs({ avoid: ['onion'], allergies: ['peanuts'], level: 'simple' })).toBe(true)

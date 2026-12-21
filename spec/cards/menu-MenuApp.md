@@ -47,6 +47,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element
 - **pages**: `route.view` picks the page: `pick`, `meals`, `meal` (the live meal whose id is `route.id`), `shopping`, `extras`, `bulk`, `dates`, `transfer`, `settings`, `guide`, `how-it-works` or `accept`. Anything else, `''` included, is the week page.
 - **week-page**: `<WeekView days={planDays(data)} hasDates={…} byHand={week?.byHand ?? false} onMove={(id, step) => { actions.moveMeal(id, step) }} onSort={() => { actions.sortWeek() }} />`, where `week` is `currentWeek(data)` and `hasDates` is true when the week has at least one key in `bestBefore`.
 - **pick-page**: `<PickView meals={liveMeals(data)} picked={week?.mealIds ?? []} start={week?.start ?? null} today={today} onToggle={(id) => { actions.togglePick(id) }} onStartWeek={actions.startWeek} />`.
+- **pick-favourites**: the pick page's meals are `favouritesFirst(liveMeals(data))` ("Menu planner: favourite meals").
 - **meals-page**: `MealsPage`; `onMade(id)` goes to the meal's page.
 - **meal-page**: `MealPage` with the live meal whose id is `route.id`, or null; `onDeleted` goes to `'#/menu/meals'`.
 - **prefs**: the settings page gets `currentPrefs(data)`; the meal pages work it out themselves.
@@ -71,50 +72,13 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { useEffect, useMemo, useState } from 'react'
+import { knownShops, liveMeals, planDays } from './views.ts'
 =======
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { favouritesFirst, knownShops, liveMeals, planDays } from './views.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-import { BulkView } from './BulkView.tsx'
-
+    content = <PickView meals={liveMeals(data)} picked={week?.mealIds ?? []} start={week?.start ?? null} today={today}
 =======
-import { BulkView } from './BulkView.tsx'
-import { useNavHidden } from './navPanel.ts'
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const drawer = useDrawer(route, 'menu-nav')
-  const [bulkUndo, setBulkUndo] = useState<MenuBulkUndo | null>(null)
-=======
-  const drawer = useDrawer(route, 'menu-nav')
-  const [navHidden, setNavHidden] = useNavHidden()
-  const toggled = useRef(false)
-  useEffect(() => {
-    if (!toggled.current) return
-    toggled.current = false
-    document.querySelector<HTMLElement>(navHidden ? 'button.nav-show' : 'button.nav-hide')?.focus()
-  }, [navHidden])
-  const hideNav = (hidden: boolean) => { toggled.current = true; setNavHidden(hidden) }
-  const [bulkUndo, setBulkUndo] = useState<MenuBulkUndo | null>(null)
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    <div className={drawer.open ? 'planner menu-open' : 'planner'}>
-=======
-    <div className={'planner' + (drawer.open ? ' menu-open' : '') + (navHidden ? ' nav-hidden' : '')}>
->>>>>>> REPLACE
-<<<<<<< SEARCH
-        <MenuNav picked={week?.mealIds.length ?? 0} meals={liveMeals(data).length} current={page === 'meal' ? 'meals' : page} onPick={drawer.close} />
-=======
-        <MenuNav picked={week?.mealIds.length ?? 0} meals={liveMeals(data).length} current={page === 'meal' ? 'meals' : page} onPick={drawer.close}
-          onHide={() => { hideNav(true) }} />
->>>>>>> REPLACE
-<<<<<<< SEARCH
-        <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
-          {api.message !== '' && page !== 'transfer' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
-=======
-        <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
-          {navHidden && <button type="button" className="nav-show secondary" aria-controls="menu-nav" aria-expanded="false" onClick={() => { hideNav(false) }}>Show menu</button>}
-          {api.message !== '' && page !== 'transfer' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
+    content = <PickView meals={favouritesFirst(liveMeals(data))} picked={week?.mealIds ?? []} start={week?.start ?? null} today={today}
 >>>>>>> REPLACE
 ```
