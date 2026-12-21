@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { JSX } from 'react'
 import type { CustomField, CustomValue } from './types.ts'
-import { valueText, optionsFor } from './customFields.ts'
+import { valueText, optionsFor, safeLink } from './customFields.ts'
 import { ClearDate } from './ClearDate.tsx'
 
 export interface CustomFieldInputProps {
@@ -88,6 +88,19 @@ export function CustomFieldInput(props: CustomFieldInputProps): JSX.Element {
         </>
       )
     
+    case 'link': {
+      const href = safeLink(saved)
+      return (
+        <>
+          <label htmlFor={id}>{field.name}</label>
+          <span className="link-box">
+            <input id={id} type="url" inputMode="url" autoComplete="off" value={value} onChange={(e) => onChange(e.target.value)} />
+            {href !== null && <a href={href} target="_blank" rel="noopener noreferrer">Open {field.name}</a>}
+          </span>
+        </>
+      )
+    }
+
     case 'check':
       return (
         <div className="check">
