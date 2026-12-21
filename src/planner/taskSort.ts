@@ -1,26 +1,90 @@
-import type { DateString, FocusPlan, ListSort, PlannerData, PlannerList, Priority, Task } from './types.ts'
+import type { CustomField, DateString, FocusPlan, ListSort, PlannerData, PlannerList, Priority, Task } from './types.ts'
 import { addDays, dayOfWeek } from '../shared/dates.ts'
 import { formatDue } from './dates.ts'
 import { activeTasks, searchTasks } from './views.ts'
 
-/** The ways to sort a list, with their names; "My order" is none of them. */
+/** The ways to sort any list, with their names; "My order" is none of them. */
 export const LIST_SORTS: [ListSort, string][] = [
   ['due', 'Due date'], ['importance', 'Importance'], ['title', 'Title'], ['added', 'Date added'],
 ]
 
+/** The custom field types a list can be sorted by. */
+const SORTABLE: CustomField['type'][] = ['text', 'number', 'date', 'choice', 'check']
+
+/** The Sort by choices: the four above, Priority and Focus plan with the planning extras, then each custom field that can be sorted, in the order given. */
+export function listSorts(fields: CustomField[], extras: boolean): [ListSort, string][] {
+  const planning: [ListSort, string][] = extras ? [['priority', 'Priority'], ['focus', 'Focus plan']] : []
+  const custom = fields.filter((f) => SORTABLE.includes(f.type)).map((f): [ListSort, string] => [`custom:${f.id}`, f.name])
+  return [...LIST_SORTS, ...planning, ...custom]
+}
+
+export interface SortOptions {
+  /** True to run the sort the other way; tasks with no value stay last. */
+  reverse?: boolean
+  /** The custom fields a `custom:` sort can use. */
+  fields?: CustomField[]
+  /** The Focus plans, which sort by start date and then name; deleted ones count as no plan. */
+  plans?: FocusPlan[]
+}
+
+type Key = number | string | null
+type KeyOf = (t: Task) => Key
+
 const PRIORITY: Record<Priority, number> = { high: 0, medium: 1, low: 2, '': 3 }
 const importance = (t: Task) => (t.important ? 0 : 4) + PRIORITY[t.priority]
-const text = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
-const byDue = (a: Task, b: Task) => text(a.due ?? '9999', b.due ?? '9999')
+const words = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: 'base', numeric: true })
 
-/** A sorted copy; tasks that tie keep the order they came in, and no sort keeps them all as they came. */
-export function sortTasks(tasks: Task[], sort: ListSort | null | undefined): Task[] {
+function fieldKey(field: CustomField): KeyOf {
+  return (t) => {
+    const v = t.custom?.[field.id]
+    if (v === undefined || v === '' || v === false) return null
+    if (field.type === 'number') return typeof v === 'number' ? v : null
+    if (field.type === 'check') return v === true ? 0 : null
+    if (field.type === 'choice') {
+      const at = (field.options ?? []).indexOf(String(v))
+      return at === -1 ? (field.options ?? []).length : at
+    }
+    return String(v)
+  }
+}
+
+function focusKey(plans: FocusPlan[]): KeyOf {
+  const order = plans.filter((p) => p.deleted !== true)
+    .sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : words(a.name, b.name))).map((p) => p.id)
+  return (t) => {
+    const at = t.focusId === null ? -1 : order.indexOf(t.focusId)
+    return at === -1 ? null : at
+  }
+}
+
+/** How to read a task's value for a sort, and whether text compares as words; null when the sort cannot be used. */
+function keyFor(sort: ListSort, options: SortOptions): { key: KeyOf; asWords: boolean; newestFirst?: boolean } | null {
+  if (sort === 'due') return { key: (t) => t.due, asWords: false }
+  if (sort === 'importance') return { key: importance, asWords: false }
+  if (sort === 'title') return { key: (t) => t.title, asWords: true }
+  if (sort === 'added') return { key: (t) => t.createdAt, asWords: false, newestFirst: true }
+  if (sort === 'priority') return { key: (t) => (t.priority === '' ? null : PRIORITY[t.priority]), asWords: false }
+  if (sort === 'focus') return { key: focusKey(options.plans ?? []), asWords: false }
+  const field = (options.fields ?? []).find((f) => `custom:${f.id}` === sort)
+  if (field === undefined || !SORTABLE.includes(field.type)) return null
+  return { key: fieldKey(field), asWords: field.type === 'text' }
+}
+
+/** A sorted copy. Tasks with no value for the sort come last, also when reversed; ties, and no sort, keep the order given. */
+export function sortTasks(tasks: Task[], sort: ListSort | null | undefined, options: SortOptions = {}): Task[] {
   const copy = tasks.slice()
-  if (sort === 'due') return copy.sort(byDue)
-  if (sort === 'importance') return copy.sort((a, b) => importance(a) - importance(b))
-  if (sort === 'title') return copy.sort((a, b) => a.title.localeCompare(b.title, 'en', { sensitivity: 'base', numeric: true }))
-  if (sort === 'added') return copy.sort((a, b) => text(b.createdAt, a.createdAt))
-  return copy
+  const how = sort ? keyFor(sort, options) : null
+  if (how === null) return copy
+  const way = (how.newestFirst === true ? -1 : 1) * (options.reverse === true ? -1 : 1)
+  const keys = new Map(copy.map((t) => [t, how.key(t)]))
+  return copy.sort((a, b) => {
+    const x = keys.get(a) ?? null
+    const y = keys.get(b) ?? null
+    if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1
+    if (typeof x === 'number' && typeof y === 'number') return (x - y) * way
+    const [p, q] = [String(x), String(y)]
+    return (how.asWords ? words(p, q) : p < q ? -1 : p > q ? 1 : 0) * way
+  })
 }
 
 export type PlannedShow = 'all' | 'overdue' | 'today' | 'tomorrow' | 'week' | 'later'
