@@ -18,6 +18,7 @@ import { AppNotices } from './AppNotices.tsx'
 import { fetchFn, takeSignInReply } from './appConfig.ts'
 import { useAppStore } from './useAppStore.ts'
 import { useGeminiKey } from './useGeminiKey.ts'
+import { AttachmentStoreContext } from './shared/attachContext.ts'
 
 export { devGeminiKey, DRIVE_RECONNECT, DRIVE_SIGN_IN_FAILED, GEMINI_KEY, GOOGLE_CLIENT_ID, nav, SETTINGS_FILE, SIGN_IN_SCOPE } from './appConfig.ts'
 
@@ -63,7 +64,7 @@ export function App(): JSX.Element {
     <>
       <AppNotices reconnect={storage.reconnect} folderAsk={storage.folderAsk} notice={storage.notice}
         onUseDrive={storage.onUseDrive} onOpenFolder={storage.onOpenFolder} onDismiss={storage.clearNotice} />
-      {page}
+      <AttachmentStoreContext.Provider value={storage.attachments}>{page}</AttachmentStoreContext.Provider>
       <p className="app-version">{appVersion(versionParts(currentVersions(RELEASES, EDITION.test), route.app))} · <a href="#/changes">What changed</a> · <a href="#/install">Install</a></p>
     </>
   )

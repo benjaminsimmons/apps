@@ -8,6 +8,10 @@ import { namedStore, savedToken, signInUrl, STORAGE_ITEM } from './shared/driveS
 import { clearNameStore, sharingApi, sharingDrive, type SharingApi } from './shared/sharing.ts'
 import { browserPickerPage, loadPicker, pickFile } from './shared/picker.ts'
 import { loadData, saveData } from './menu/persist.ts'
+import type { AttachmentStore } from './shared/attachments.ts'
+import { driveAttachments, type UploadFetch } from './shared/attachments.ts'
+import { folderAttachments, type AttachDirHandle } from './shared/folderAttachments.ts'
+import { loadFolder } from './shared/savedFolder.ts'
 import { DRIVE_PREFIX, DRIVE_RECONNECT, DRIVE_SIGN_IN_FAILED, fetchFn, FOLDER_DB, GOOGLE_CLIENT_ID, nav, PICKER_KEY, SIGN_IN_SCOPE } from './appConfig.ts'
 
 export interface AppStoreApi {
@@ -15,6 +19,8 @@ export interface AppStoreApi {
   store: TextStore
   /** Sharing the Menu planner; null unless the store is Drive. */
   menuSharing: SharingApi | null
+  /** Where attached files go: Drive or the chosen folder; null when data is saved only in this browser. */
+  attachments: AttachmentStore | null
   /** True when Drive is the choice and its sign-in has run out. */
   reconnect: boolean
   /** True when the chosen folder has to be opened again. */
@@ -71,6 +77,18 @@ export function useAppStore(signInFailed: boolean): AppStoreApi {
     })
     // driveToken only reads the saved sign-in, so the store alone decides when this is made again.
   }, [store])
+  // Attachments follow the store: a folder in Drive, or in the chosen folder. Made again only when the store changes.
+  const attachments = useMemo<AttachmentStore | null>(() => {
+    if (store.kind === 'drive') return driveAttachments(((url, init) => window.fetch(url, init)) as UploadFetch, driveToken, 'Planner', DRIVE_PREFIX)
+    if (store.kind !== 'folder') return null
+    const chosen = async (): Promise<AttachDirHandle | null> => {
+      const handle = await loadFolder(window.indexedDB, FOLDER_DB)
+      if (handle === null || (await handle.queryPermission({ mode: 'readwrite' })) !== 'granted') { setFolderAsk(true); return null }
+      return handle as unknown as AttachDirHandle
+    }
+    return folderAttachments(chosen, 'Planner', EDITION.test ? 'test-' : '', (file) => URL.createObjectURL(file))
+    // driveToken only reads the saved sign-in, so the store alone decides when this is made again.
+  }, [store])
   const [notice, setNotice] = useState(signInFailed ? DRIVE_SIGN_IN_FAILED : '')
   const leaveDrive = () => { window.localStorage.removeItem(EDITION.prefix + STORAGE_ITEM); setReconnect(false) }
 
@@ -99,5 +117,5 @@ export function useAppStore(signInFailed: boolean): AppStoreApi {
     const state = window.location.hash === '' ? '#/' : window.location.hash
     nav.to(signInUrl(GOOGLE_CLIENT_ID, window.location.origin + window.location.pathname, SIGN_IN_SCOPE, state))
   }
-  return { store, menuSharing, reconnect, folderAsk, notice, clearNotice: () => setNotice(''), onUseBrowser, onUseFolder, onOpenFolder, onUseDrive }
+  return { store, menuSharing, attachments, reconnect, folderAsk, notice, clearNotice: () => setNotice(''), onUseBrowser, onUseFolder, onOpenFolder, onUseDrive }
 }

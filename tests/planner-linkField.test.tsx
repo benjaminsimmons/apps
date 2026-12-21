@@ -13,7 +13,7 @@ const read = (text: string) => checkCustom(data(), undefined, { web: text }).web
 
 describe('planner link fields', () => {
   it('type: Link is offered after Check box', () => {
-    expect(FIELD_TYPES.map((t) => t.label)).toEqual(['Text', 'Number', 'Date', 'Drop-down', 'Check box', 'Link'])
+    expect(FIELD_TYPES.map((t) => t.label)).toEqual(['Text', 'Number', 'Date', 'Drop-down', 'Check box', 'Link', 'Attachments'])
   })
   it('read: a web address is kept, https is added when left out, and blank takes it off', () => {
     expect(read(' https://example.com/a?b=1 ')).toBe('https://example.com/a?b=1')

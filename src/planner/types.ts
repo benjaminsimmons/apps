@@ -22,8 +22,8 @@ export type Priority = '' | 'high' | 'medium' | 'low'
 export type Size = 'H' | 'M' | 'L'
 
 /** The types of field a person can add to every task. `choice` is a drop-down, `check` a check box. */
-export type FieldType = 'text' | 'number' | 'date' | 'choice' | 'check' | 'link'
-/** What a custom field holds: text, a number, a day written YYYY-MM-DD, the option chosen, or true for a ticked box. */
+export type FieldType = 'text' | 'number' | 'date' | 'choice' | 'check' | 'link' | 'attachment'
+/** What a custom field holds: text, a number, a day written YYYY-MM-DD, the option chosen, true for a ticked box, or for an attachment the link or path of the task's folder of files. */
 export type CustomValue = string | number | boolean
 
 /** A field the person made, shown on every task. Deleting it hides it; the tasks keep their values. */

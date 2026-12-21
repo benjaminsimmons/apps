@@ -438,3 +438,7 @@ planner-SearchGrid.md
 planner-AdvancedSearchView.md
 planner-listFilter.md
 planner-ListFilters.md
+shared-attachments.md
+shared-folderAttachments.md
+shared-attachContext.md
+shared-AttachmentBox.md

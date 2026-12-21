@@ -3,6 +3,29 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1399,
+      "time": "2026-12-21T17:52:09+10:00",
+      "versions": {
+        "planner": "1.16.0",
+        "platform": "1.10.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A new custom field type, Attachments, keeps files with a task. In Task details, choose files and Planner puts them in a folder of their own for that task, named with its title, inside a Planner attachments folder."
+        },
+        {
+          "app": "planner",
+          "text": "The task keeps a link to its folder, so you can open the folder from Task details, the spreadsheet or Google Drive. Renaming the task, or a repeating task coming back, keeps the same folder."
+        },
+        {
+          "app": "platform",
+          "text": "Attached files are kept in your own Google Drive or in the folder you chose for your data; with data kept only in the browser, attaching is turned off and says why."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1357,
       "time": "2026-12-21T12:36:22+10:00",
       "versions": {

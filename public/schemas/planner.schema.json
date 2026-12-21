@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Planner data",
-  "description": "Planner: to-do lists, My Day, reminders and repeating tasks. The same shape is the app's Export file, its backup and restore file, and the file it keeps in Google Drive (<your Google address>-planner.json). Lists, tasks, areas and plans may carry fields of your own: the app keeps them as they are when it saves. On import the app fills in missing optional fields, and files written to this schema are read exactly as written. Times are UTC ISO 8601; days are YYYY-MM-DD. The app at https://benjaminsimmons.github.io/apps/.",
+  "description": "Planner: to-do lists, My Day, reminders and repeating tasks. The same shape is the app's Export file, its backup and restore file, and the file it keeps in Google Drive (<your Google address>-planner.json). Files attached to tasks are not in this file: an attachment field's value is the task's folder. Lists, tasks, areas and plans may carry fields of your own: the app keeps them as they are when it saves. On import the app fills in missing optional fields, and files written to this schema are read exactly as written. Times are UTC ISO 8601; days are YYYY-MM-DD. The app at https://benjaminsimmons.github.io/apps/.",
   "type": "object",
   "properties": {
     "version": {
@@ -348,7 +348,7 @@
               }
             ]
           },
-          "description": "The task's custom field values, by field id: text, a number, a day as YYYY-MM-DD, the option chosen, or true for a ticked box. Fields with no value are left out, and so is custom when it is empty."
+          "description": "The task's custom field values, by field id: text, a number, a day as YYYY-MM-DD, the option chosen, true for a ticked box, a web address for a link, or for an attachment the task's folder (its Google Drive link, or its path in the chosen folder). Fields with no value are left out, and so is custom when it is empty."
         }
       },
       "required": [
@@ -599,9 +599,10 @@
             "date",
             "choice",
             "check",
-            "link"
+            "link",
+            "attachment"
           ],
-          "description": "choice is a drop-down, check a check box, link a web address (http or https) or a claude:// link. Never changed once the field is made."
+          "description": "choice is a drop-down, check a check box, link a web address (http or https) or a claude:// link, attachment a folder of files kept for each task (the value is the folder's Google Drive link, or its path in the folder the person chose). Never changed once the field is made."
         },
         "options": {
           "type": "array",

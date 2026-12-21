@@ -4,7 +4,7 @@ const HOW = [
   {
     heading: 'Where your tasks are kept',
     paragraphs: [
-      "In this browser on this device, unless you choose a folder or Google Drive in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs to your other computers. There is no Planner server and no account. In Google Drive, Planner's file is named with your Google address, such as you@gmail.com-planner.json.",
+      "In this browser on this device, unless you choose a folder or Google Drive in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs to your other computers. There is no Planner server and no account. In Google Drive, Planner's file is named with your Google address, such as you@gmail.com-planner.json. Files you attach to tasks go in a folder called Planner attachments, in your Google Drive or in the folder you chose, with one folder for each task.",
       "The folder is remembered, so you choose it once. If the browser needs your OK to open it again, a notice at the top says so: press Open the folder. The choice is for all the apps, not just Planner.",
       "Google Drive asks you to sign in again from time to time. When it does, press \"Reconnect Google Drive\"; until then your changes are not saved there."
     ]
@@ -12,7 +12,7 @@ const HOW = [
   {
     heading: 'What needs the internet',
     paragraphs: [
-      "Only opening Planner for the first time, Google Drive if you choose it, and the AI helper. Everything else works offline, with no setting up first."
+      "Only opening Planner for the first time, Google Drive if you choose it (attaching and opening files there included), and the AI helper. Everything else works offline, with no setting up first."
     ]
   },
   {

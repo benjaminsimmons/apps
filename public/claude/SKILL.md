@@ -58,7 +58,7 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 | Notes, priority (high, medium, low), size (H, M, L), due date | `save`, `[{"task": "<title>"}, {"notes": "...", "priority": "high", "estimate": "M", "due": "2027-01-31"}]` |
 | Move to another list | `save`, `[{"task": "<title>"}, {"listId": {"list": "<list>"}}]` |
 | Fill in the person's custom fields, by field name (`null` takes a value off) | `save`, `[{"task": "<title>"}, {"custom": {"Supplier": "Acme", "Cost": 12.5, "Approved": true}}]` |
-| Add a custom field (`text`, `number`, `date`, `choice`, `check` or `link`, a web address (http, https or claude://); options for `choice` only). It stays hidden on lists that use a task layout until the person adds it under "Task layouts" in Settings: tell them so | `addField`, `["<name>", "choice", ["<option>", "<option>"]]` |
+| Add a custom field (`text`, `number`, `date`, `choice`, `check`, `link`, a web address (http, https or claude://), or `attachment`, files kept in a folder for each task, which only the person can add in Task details; options for `choice` only). It stays hidden on lists that use a task layout until the person adds it under "Task layouts" in Settings: tell them so | `addField`, `["<name>", "choice", ["<option>", "<option>"]]` |
 | Finish, or unfinish | `toggle`, `[{"task": "<title>"}]` |
 | Star | `important`, `[{"task": "<title>"}]` |
 | Steps | `addSteps`, `[{"task": "<title>"}, ["first step", "second step"]]` |

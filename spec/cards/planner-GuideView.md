@@ -81,6 +81,7 @@ export function GuideView(): JSX.Element
 - **plain-words**: the page never uses these words: `JSON`, `CSV`, `API`, `OAuth`, `localStorage`, `PWA`, `sync`.
 - **custom-fields**: a `Custom fields` section before `Task layouts`; the test holds its exact text.
 - **form-layout**: the Task layouts section says how to add, remove and reorder fields; the test holds its exact text.
+- **attachment-field**: Custom fields lists Attachments among the types, and three paragraphs after the Link one say how an Attachments field keeps files in a folder for each task, how files and the folder open, and what attaching needs, what a backup leaves out and how to remove files.
 
 ## Out of scope
 Screenshots, links to other sites.
@@ -90,8 +91,15 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "A Link field holds a web address. Type it with or without https://, and Task details shows an \"Open\" link beside it that opens the page in a new tab.",
-=======
+      "Add your own fields to every task, such as Supplier or Cost. In Settings, under \"Custom fields\", type a name, choose a type (Text, Number, Date, Drop-down, Check box or Link) and press \"Add field\". For a drop-down, type its options, one on each line.",
       "A Link field holds a web address. Type it with or without https://, and Task details shows an \"Open\" link beside it that opens the page in a new tab. It can also hold a Claude link, starting claude://, which opens that session in the Claude app.",
+      "Your fields show after Planner's own fields in a task's details. If a list uses a task layout, add the new field to that layout too, or it stays hidden there. It then shows where you put it in the layout. When a repeating task comes back, it keeps what is in them.",
+=======
+      "Add your own fields to every task, such as Supplier or Cost. In Settings, under \"Custom fields\", type a name, choose a type (Text, Number, Date, Drop-down, Check box, Link or Attachments) and press \"Add field\". For a drop-down, type its options, one on each line.",
+      "A Link field holds a web address. Type it with or without https://, and Task details shows an \"Open\" link beside it that opens the page in a new tab. It can also hold a Claude link, starting claude://, which opens that session in the Claude app.",
+      "An Attachments field keeps files with a task. In Task details, press its file box and choose one or more files. Planner puts them straight away in a folder of their own for that task, inside a folder called Planner attachments. The task's folder is named with its title and then a long code in brackets, which is how Planner finds it again, so keep that code when you rename a folder. Renaming the task keeps the same folder, and when a repeating task comes back, the next one uses the same folder.",
+      "Each file opens from the list in Task details. With Google Drive, the link under the files, such as \"Open Files folder in Google Drive\", opens the task's folder, and the spreadsheet holds its link; Planner lists only the files it put there, so add files through Planner. With a folder you chose, Task details shows where the folder is, and you open it on your computer.",
+      "Attaching needs your data in Google Drive or a folder you chose (Settings); files are never kept in the browser. The files are not in a backup or the spreadsheet, and they stay where they are if you switch between Drive and a folder. To remove a file, delete it in Drive or your folder. \"Cancel changes\" does not take back files already attached, and deleting a task or the field leaves its files where they are.",
+      "Your fields show after Planner's own fields in a task's details. If a list uses a task layout, add the new field to that layout too, or it stays hidden there. It then shows where you put it in the layout. When a repeating task comes back, it keeps what is in them.",
 >>>>>>> REPLACE
 ```

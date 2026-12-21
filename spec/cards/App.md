@@ -2,7 +2,7 @@
 
 **File:** `src/App.tsx`
 **Tests:** `tests/App.test.tsx`
-**Depends on:** `src/shared/edition.ts`, `src/shared/router.ts`, `src/shared/folderStore.ts`, `src/shared/version.ts`, `src/shared/changelog.ts`, `src/shared/install.ts`, `src/planner/PlannerApp.tsx`, `src/trip/TripApp.tsx`, `src/menu/MenuApp.tsx`, `src/exercise/ExerciseApp.tsx`, `src/home/Launcher.tsx`, `src/home/PrivacyPage.tsx`, `src/home/ChangeLogPage.tsx`, `src/home/InstallPage.tsx`, `src/AppNotices.tsx`, `src/appConfig.ts`, `src/useAppStore.ts`, `src/useGeminiKey.ts`
+**Depends on:** `src/shared/edition.ts`, `src/shared/router.ts`, `src/shared/folderStore.ts`, `src/shared/version.ts`, `src/shared/changelog.ts`, `src/shared/install.ts`, `src/planner/PlannerApp.tsx`, `src/trip/TripApp.tsx`, `src/menu/MenuApp.tsx`, `src/exercise/ExerciseApp.tsx`, `src/home/Launcher.tsx`, `src/home/PrivacyPage.tsx`, `src/home/ChangeLogPage.tsx`, `src/home/InstallPage.tsx`, `src/AppNotices.tsx`, `src/appConfig.ts`, `src/useAppStore.ts`, `src/useGeminiKey.ts`, `src/shared/attachContext.ts`
 
 ## Purpose
 The shell for every app: reads the web address after `#`, shows the home page, an app, or the privacy page,
@@ -40,6 +40,7 @@ export function App(): JSX.Element
 - **props**: `PlannerApp` also gets `appUrl` `window.location.origin + window.location.pathname`, `go` that sets `window.location.hash`, and `fetchFn` from `appConfig.ts`.
 - **store-and-key**: where the apps save comes from `useAppStore(reply?.kind === 'failed')`, and the Gemini key from `useGeminiKey()`. The props every app takes are in one object, `shared`.
 - **exports**: the constants from `appConfig.ts` that the tests read are exported again from this file.
+- **attachments**: the page sits in `<AttachmentStoreContext.Provider value={storage.attachments}>` (from `src/shared/attachContext.ts`), so attachment fields know where files go.
 
 ## Out of scope
 Other apps, service worker registration (the build adds it).
@@ -48,74 +49,17 @@ Other apps, service worker registration (the build adds it).
 Tested in a scratch copy; the runner applies it.
 
 ```
-import { useState, useEffect, useMemo, useSyncExternalStore } from 'react'
-import type { JSX } from 'react'
-import { EDITION } from './shared/edition.ts'
-import { parseHash } from './shared/router.ts'
-import { canPickFolder } from './shared/folderStore.ts'
-import { appVersion } from './shared/version.ts'
-import { RELEASES, currentVersions, versionParts } from './shared/changelog.ts'
-import { setInstallLinks } from './shared/install.ts'
-import { PlannerApp } from './planner/PlannerApp.tsx'
-import { TripApp } from './trip/TripApp.tsx'
-import { MenuApp } from './menu/MenuApp.tsx'
-import { ExerciseApp } from './exercise/ExerciseApp.tsx'
-import { Launcher } from './home/Launcher.tsx'
-import { PrivacyPage } from './home/PrivacyPage.tsx'
-import { ChangeLogPage } from './home/ChangeLogPage.tsx'
-import { InstallPage } from './home/InstallPage.tsx'
-import { AppNotices } from './AppNotices.tsx'
-import { fetchFn, takeSignInReply } from './appConfig.ts'
-import { useAppStore } from './useAppStore.ts'
+<<<<<<< SEARCH
 import { useGeminiKey } from './useGeminiKey.ts'
 
-export { devGeminiKey, DRIVE_RECONNECT, DRIVE_SIGN_IN_FAILED, GEMINI_KEY, GOOGLE_CLIENT_ID, nav, SETTINGS_FILE, SIGN_IN_SCOPE } from './appConfig.ts'
+=======
+import { useGeminiKey } from './useGeminiKey.ts'
+import { AttachmentStoreContext } from './shared/attachContext.ts'
 
-function subscribe(onChange: () => void): () => void {
-  window.addEventListener('hashchange', onChange)
-  return () => window.removeEventListener('hashchange', onChange)
-}
-function readHash(): string {
-  return window.location.hash
-}
-
-const go = (hash: string) => { window.location.hash = hash }
-
-export function App(): JSX.Element {
-  const [reply] = useState(takeSignInReply)
-  // The snapshot must be the hash string: a new route object on every read loops forever.
-  const hash = useSyncExternalStore(subscribe, readHash)
-  const route = useMemo(() => parseHash(hash), [hash])
-  const storage = useAppStore(reply?.kind === 'failed')
-  const { geminiKey, onGeminiKey } = useGeminiKey()
-
-  useEffect(() => {
-    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'privacy' ? 'Privacy' : route.app === 'changes' ? 'What changed' : route.app === 'install' ? 'Install as an app' : 'Apps'
-    document.title = EDITION.test ? EDITION.label + ' - ' + name : name
-    setInstallLinks(document, route.app, EDITION.test)
-  }, [route.app])
-
-  const shared = {
-    store: storage.store, route, canUseFolder: canPickFolder(window), onUseBrowser: storage.onUseBrowser, onUseFolder: storage.onUseFolder,
-    onUseDrive: storage.onUseDrive, geminiKey, onGeminiKey, go, fetchFn,
-  }
-  let page: JSX.Element
-  if (route.app === 'planner') page = <PlannerApp appUrl={window.location.origin + window.location.pathname} {...shared} />
-  else if (route.app === 'trip') page = <TripApp {...shared} />
-  else if (route.app === 'menu') page = <MenuApp {...shared} sharing={storage.menuSharing} />
-  else if (route.app === 'exercise') page = <ExerciseApp {...shared} />
-  else if (route.app === 'privacy') page = <PrivacyPage />
-  else if (route.app === 'changes') page = <ChangeLogPage test={EDITION.test} releases={RELEASES} />
-  else if (route.app === 'install') page = <InstallPage />
-  else page = <Launcher />
-
-  return (
-    <>
-      <AppNotices reconnect={storage.reconnect} folderAsk={storage.folderAsk} notice={storage.notice}
-        onUseDrive={storage.onUseDrive} onOpenFolder={storage.onOpenFolder} onDismiss={storage.clearNotice} />
+>>>>>>> REPLACE
+<<<<<<< SEARCH
       {page}
-      <p className="app-version">{appVersion(versionParts(currentVersions(RELEASES, EDITION.test), route.app))} · <a href="#/changes">What changed</a> · <a href="#/install">Install</a></p>
-    </>
-  )
-}
+=======
+      <AttachmentStoreContext.Provider value={storage.attachments}>{page}</AttachmentStoreContext.Provider>
+>>>>>>> REPLACE
 ```
