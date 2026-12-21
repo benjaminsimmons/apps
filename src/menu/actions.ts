@@ -196,6 +196,10 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
           meals: backup.meals.map((r) => ({ ...r, updatedAt: at })),
           weeks: backup.weeks.map((r) => ({ ...r, updatedAt: at })),
         }
+        // The food preferences, the Preferences text and the extra items come back too, when the backup has them.
+        if (backup.prefs !== undefined) stamped.prefs = stampAll(backup.prefs, at)
+        if (backup.likes !== undefined) stamped.likes = stampAll(backup.likes, at)
+        if (backup.extras !== undefined) stamped.extras = stampAll(backup.extras, at)
         return mergeData(stamped, d)
       }, true)   // true: a restore may replace a menu file that could not be read
       return ok ? count : null
