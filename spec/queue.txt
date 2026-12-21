@@ -466,3 +466,13 @@ styles.md
 App.md
 home-PrivacyPage.md
 planner-HowItWorksView.md
+planner-suggestCard.md
+planner-CardSuggest.md
+planner-TaskPanel.md
+styles.md
+planner-GuideView.md
+planner-HowItWorksView.md
+shared-GeminiKeyForm.md
+shared-SettingsView.md
+useGeminiKey.md
+home-PrivacyPage.md

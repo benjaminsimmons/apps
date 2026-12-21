@@ -19,4 +19,12 @@ describe('useGeminiKey', () => {
     expect(result.current.geminiKey).toBe('')
     expect(window.localStorage.getItem(GEMINI_KEY)).toBeNull()
   })
+  it('visit-only: a key not kept is used now but saved nowhere, and an older saved key is forgotten', () => {
+    window.localStorage.setItem(GEMINI_KEY, 'old')
+    const { result } = renderHook(() => useGeminiKey())
+    act(() => result.current.onGeminiKey('for-now', false))
+    expect(result.current.geminiKey).toBe('for-now')
+    expect(window.localStorage.getItem(GEMINI_KEY)).toBeNull()
+    expect(renderHook(() => useGeminiKey()).result.current.geminiKey).toBe('')
+  })
 })
