@@ -23,6 +23,9 @@
   p {
     @apply my-2;
   }
+  [role="alert"], .message {
+    @apply whitespace-pre-line;
+  }
   a {
     @apply text-blue-700 underline-offset-2 hover:underline dark:text-blue-400;
   }
