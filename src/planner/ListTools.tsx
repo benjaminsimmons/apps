@@ -19,6 +19,8 @@ export interface ListToolsProps {
   sorts?: [ListSort, string][]
   /** Opens the page for selecting several tasks; its button shows only when this is given. */
   onSelect?: () => void
+  /** Copies the list and its tasks still to do; Duplicate list shows only when this is given. */
+  onDuplicate?: () => void
 }
 
 export function ListTools(props: ListToolsProps): JSX.Element {
@@ -124,6 +126,7 @@ export function ListTools(props: ListToolsProps): JSX.Element {
         </div>
       )}
       {props.onSelect !== undefined && <button type="button" className="secondary select-open" onClick={props.onSelect}>Select tasks</button>}
+      {props.onDuplicate !== undefined && <button type="button" className="secondary" onClick={props.onDuplicate}>Duplicate list</button>}
       <div className="list-delete">
         {confirming ? (
           <>
