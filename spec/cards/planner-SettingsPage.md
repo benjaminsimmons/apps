@@ -29,7 +29,7 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element
 - **settings**: `SettingsView` gets where the data is saved, the planning extras, the move buttons setting and the Gemini key, each calling its action or the callback given in the props.
 - **areas**: `AreasEditor` is the child of `SettingsView`, so it shows only with the planning extras on.
 - **layouts**: `LayoutsEditor` is passed as `layouts`, with the saved layouts.
-- **claude**: `ClaudeCopy` is passed as `claude`. It hides itself when the tasks are kept in this browser.
+- **claude**: `ClaudeCopy` is passed as `claude`, except when `store.kind` is `'browser'`, where Claude cannot reach the file; then `claude` is left out, so the section menu does not list it.
 - **custom-fields**: `CustomFieldsEditor` shows before the task layouts, which are given the same fields.
 
 ## Out of scope
@@ -40,39 +40,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { layouts } from './layouts.ts'
-import { SettingsView } from './SettingsView.tsx'
-import { ClaudeCopy } from './ClaudeCopy.tsx'
-import { LayoutsEditor } from './LayoutsEditor.tsx'
+      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={<ClaudeCopy store={store} data={data} />}
 =======
-import { layouts } from './layouts.ts'
-import { liveFields } from './customFields.ts'
-import { SettingsView } from './SettingsView.tsx'
-import { ClaudeCopy } from './ClaudeCopy.tsx'
-import { CustomFieldsEditor } from './CustomFieldsEditor.tsx'
-import { LayoutsEditor } from './LayoutsEditor.tsx'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-/** Planner's settings, with Claude's own copy, the task layouts and the areas. */
-=======
-/** Planner's settings, with Claude's own copy, the custom fields, the task layouts and the areas. */
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const moveButtons = data.settings.moveButtons === true
-  return (
-=======
-  const moveButtons = data.settings.moveButtons === true
-  const fields = liveFields(data)
-  return (
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      layouts={<LayoutsEditor layouts={layouts(data)} extras={extras} onAdd={actions.addLayout}
-        onEdit={actions.editLayout} onDelete={(id) => { actions.deleteLayout(id) }} />}>
-=======
-      layouts={<>
-        <CustomFieldsEditor fields={fields} onAdd={actions.addField} onEdit={actions.editField} onDelete={actions.deleteField} onOrder={actions.orderFields} />
-        <LayoutsEditor layouts={layouts(data)} fields={fields} extras={extras} onAdd={actions.addLayout}
-          onEdit={actions.editLayout} onDelete={(id) => { actions.deleteLayout(id) }} />
-      </>}>
+      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <ClaudeCopy store={store} data={data} />}
 >>>>>>> REPLACE
 ```
