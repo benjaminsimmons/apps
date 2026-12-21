@@ -261,3 +261,16 @@ test('Duplicate list opens a copy holding the tasks still to do, and the first l
   await open(page, 'list/tasks')
   await expect(titles(page)).toHaveText(['Pack the tent'])
 })
+
+test('Print list prints only the list heading and its tasks', async ({ page }) => {
+  await page.addInitScript(() => { window.print = () => { document.body.dataset.printed = 'yes' } })
+  await open(page, 'list/tasks')
+  await addTask(page, 'Buy rope')
+  await page.getByText('List options').click()
+  await page.getByRole('button', { name: 'Print list' }).click()
+  await expect(page.locator('body')).toHaveAttribute('data-printed', 'yes')
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.getByRole('heading', { level: 1, name: 'Tasks' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Buy rope', exact: true })).toBeVisible()
+  for (const hidden of ['nav.sidebar', 'details.list-tools', 'form.add-task', '.task .star', 'form[role="search"]']) await expect(page.locator(hidden).first()).toBeHidden()
+})

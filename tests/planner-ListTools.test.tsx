@@ -131,6 +131,14 @@ describe('ListTools', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Duplicate list' }))
     expect(onDuplicate).toHaveBeenCalledTimes(1)
   })
+  it('print: Print list shows only with onPrint, and calls it', async () => {
+    const onPrint = vi.fn()
+    const { rerender } = render(<ListTools list={list} onRename={() => true} onDelete={() => undefined} />)
+    expect(screen.queryByRole('button', { name: 'Print list' })).toBeNull()
+    rerender(<ListTools list={list} onRename={() => true} onDelete={() => undefined} onPrint={onPrint} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Print list' }))
+    expect(onPrint).toHaveBeenCalledTimes(1)
+  })
   it('select', async () => {
     const onSelect = vi.fn()
     const { rerender } = render(<ListTools list={list} onRename={() => true} onDelete={() => undefined} />)

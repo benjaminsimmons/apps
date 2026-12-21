@@ -91,8 +91,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "To rename or delete a list, open it and tap \"List options\" under its name. Deleting a list deletes its tasks too.",
-=======
       "To rename or delete a list, open it and tap \"List options\" under its name. Deleting a list deletes its tasks too. \"Duplicate list\" there makes a copy named \"<name> copy\", in the same area and with the same layout and sort, holding a fresh copy of each task still to do, with its steps unticked; files attached to tasks are not copied.",
+=======
+      "To rename or delete a list, open it and tap \"List options\" under its name. Deleting a list deletes its tasks too. \"Duplicate list\" there makes a copy named \"<name> copy\", in the same area and with the same layout and sort, holding a fresh copy of each task still to do, with its steps unticked; files attached to tasks are not copied. \"Print list\" there prints the list's name and its tasks, without the menu, the options or the add box; open \"Completed\" first to print the done tasks too.",
 >>>>>>> REPLACE
 ```

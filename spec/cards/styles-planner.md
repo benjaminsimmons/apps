@@ -119,6 +119,7 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
 
 - **settings-sections** ("Tidy up the settings page with a menu for different sections", "Make settings a consistent ui"): `.settings-menu ul` is `m-0 flex list-none flex-wrap gap-2 p-0`; `.settings-menu button` is `min-h-9 rounded-full px-3 text-sm`; `.settings-page > section` is `mt-4 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900`; `.settings-page > section > h2` is `mt-0 scroll-mt-20 focus:outline-none`; `.settings-page > section > form` and `.settings-page > section > section > form`, each its own rule, are `flex flex-col items-start gap-2`.
 - **row-priority** ("Set priority on list view"): `.task .meta .row-priority` is `h-6 w-auto min-w-0 rounded border border-gray-300 bg-transparent px-1 py-0 text-xs dark:border-gray-600`, so the drop-down sits small in the row's details line.
+- **print** ("Planner: print a list"): an `@media print` block, one selector per rule, hides everything but the page's `.task-view` (the top bar, menu, resizer, panel and `.app-version`), and inside it the list options, filters, add box, totals, a closed Completed, and each row's move buttons, star and priority drop-down; the page is white with black text at full width, and a task row is not split across pages.
 ## Shape
 These rules written out in full, then every other rule above in the same form, in the order of the Rules:
 ```css
@@ -217,13 +218,67 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-    @apply col-start-2 row-start-2 flex flex-wrap items-center gap-x-1 pb-1 text-xs text-gray-600 dark:text-gray-400;
   }
+}
 =======
-    @apply col-start-2 row-start-2 flex flex-wrap items-center gap-x-1 pb-1 text-xs text-gray-600 dark:text-gray-400;
   }
-  .task .meta .row-priority {
-    @apply h-6 w-auto min-w-0 rounded border border-gray-300 bg-transparent px-1 py-0 text-xs dark:border-gray-600;
+  /* Print list: only the page's heading and its tasks, in black on white. */
+  @media print {
+    .planner > :not(.planner-body) {
+      @apply hidden!;
+    }
+    .planner-body > :not(.planner-main) {
+      @apply hidden!;
+    }
+    .planner-main > :not(.task-view) {
+      @apply hidden!;
+    }
+    .task-view :where(.list-tools) {
+      @apply hidden!;
+    }
+    .list-filters {
+      @apply hidden!;
+    }
+    .add-task {
+      @apply hidden!;
+    }
+    .totals {
+      @apply hidden!;
+    }
+    .completed:not([open]) {
+      @apply hidden!;
+    }
+    .task .reorder {
+      @apply hidden!;
+    }
+    .task .star {
+      @apply hidden!;
+    }
+    .task .row-priority {
+      @apply hidden!;
+    }
+    html:has(.planner) {
+      @apply bg-white! [color-scheme:light];
+    }
+    body:has(.planner) :where(.app-version) {
+      @apply hidden!;
+    }
+    .planner-body {
+      @apply block!;
+    }
+    .planner-main {
+      @apply w-full! max-w-none! p-0!;
+    }
+    .planner-main .tasks {
+      @apply border-gray-400!;
+    }
+    .planner-main * {
+      @apply bg-transparent! text-black!;
+    }
+    .task {
+      @apply break-inside-avoid;
+    }
   }
+}
 >>>>>>> REPLACE
 ```

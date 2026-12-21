@@ -122,6 +122,7 @@ import { LIST_SORTS } from './taskSort.ts'
   ```
 
 - **duplicate** ("Planner: duplicate a list"): with `onDuplicate`, a `<button type="button" className="secondary">` reading `Duplicate list` follows Select tasks and calls it.
+- **print** ("Planner: print a list"): with `onPrint`, a `<button type="button" className="secondary">` reading `Print list` follows Select tasks and calls it.
 ## Shape
 ```tsx
 <details className="list-tools">
@@ -156,20 +157,20 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  onSelect?: () => void
+  onDuplicate?: () => void
 }
 =======
-  onSelect?: () => void
-  /** Copies the list and its tasks still to do; Duplicate list shows only when this is given. */
   onDuplicate?: () => void
+  /** Prints the list; Print list shows only when this is given. */
+  onPrint?: () => void
 }
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      {props.onSelect !== undefined && <button type="button" className="secondary select-open" onClick={props.onSelect}>Select tasks</button>}
+      {props.onDuplicate !== undefined && <button type="button" className="secondary" onClick={props.onDuplicate}>Duplicate list</button>}
       <div className="list-delete">
 =======
-      {props.onSelect !== undefined && <button type="button" className="secondary select-open" onClick={props.onSelect}>Select tasks</button>}
       {props.onDuplicate !== undefined && <button type="button" className="secondary" onClick={props.onDuplicate}>Duplicate list</button>}
+      {props.onPrint !== undefined && <button type="button" className="secondary" onClick={props.onPrint}>Print list</button>}
       <div className="list-delete">
 >>>>>>> REPLACE
 ```

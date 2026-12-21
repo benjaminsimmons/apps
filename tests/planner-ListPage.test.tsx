@@ -128,6 +128,13 @@ describe('ListPage', () => {
     expect(copy).toBeTruthy()
     expect(go).toHaveBeenLastCalledWith('#/planner/list/' + copy?.id)
   })
+  it('print: Print list opens the browser print', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined)
+    render(<Page from={start()} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Print list' }))
+    expect(print).toHaveBeenCalledTimes(1)
+    print.mockRestore()
+  })
   it('options', async () => {
     const go = vi.fn()
     render(<Page from={start()} go={go} />)
