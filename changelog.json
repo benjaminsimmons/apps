@@ -3,6 +3,24 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1341,
+      "time": "2026-12-21T11:54:53+10:00",
+      "versions": {
+        "planner": "1.14.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Quick filters on every list: show tasks by due date (none, overdue, today or any), and, with the planning extras on, by Focus plan, including tasks with none, and by priority."
+        },
+        {
+          "app": "planner",
+          "text": "The list follows as you work, so a task you give a Focus plan leaves a No Focus plan view at once. Each list keeps its filter on that device; press Clear filters to see every task."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1330,
       "time": "2026-12-21T07:16:41+10:00",
       "versions": {
