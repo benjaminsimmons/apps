@@ -601,7 +601,7 @@
             "check",
             "link"
           ],
-          "description": "choice is a drop-down, check a check box, link a web address (http or https). Never changed once the field is made."
+          "description": "choice is a drop-down, check a check box, link a web address (http or https) or a claude:// link. Never changed once the field is made."
         },
         "options": {
           "type": "array",

@@ -45,6 +45,15 @@ describe('planner link fields', () => {
     expect(screen.queryByRole('link')).toBeNull()
     expect((screen.getByLabelText('Website') as HTMLInputElement).value).toBe('javascript:alert(1)')
   })
+  it('claude: a Claude link that opens a session in the Claude app is kept and shown as a link, opened in place', () => {
+    expect(read('claude://claude.ai/code/session_01AbC')).toBe('claude://claude.ai/code/session_01AbC')
+    expect(read('CLAUDE://resume?session=abc')).toBe('CLAUDE://resume?session=abc')
+    expect(safeLink('claude://claude.ai/code/session_01AbC')).toBe('claude://claude.ai/code/session_01AbC')
+    for (const bad of ['claude://', 'claude:', 'claude:nothing', 'claude://a b']) expect(() => read(bad), bad).toThrow('Website: write a web address, such as https://example.com.')
+    render(<CustomFieldInput field={LINK} saved="claude://claude.ai/code/session_01AbC" typed={undefined} onChange={() => undefined} />)
+    const link = screen.getByRole('link', { name: 'Open Website' })
+    expect([link.getAttribute('href'), link.getAttribute('target')]).toEqual(['claude://claude.ai/code/session_01AbC', null])
+  })
   it('search: a link field is searched as text', () => {
     expect(searchFields(data()).find((f) => f.key === 'custom:web')?.kind).toBe('text')
   })

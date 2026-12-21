@@ -43,28 +43,11 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { valueText, optionsFor } from './customFields.ts'
-=======
-import { valueText, optionsFor, safeLink } from './customFields.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    
-    case 'check':
-=======
-    
-    case 'link': {
-      const href = safeLink(saved)
-      return (
-        <>
-          <label htmlFor={id}>{field.name}</label>
-          <span className="link-box">
-            <input id={id} type="url" inputMode="url" autoComplete="off" value={value} onChange={(e) => onChange(e.target.value)} />
             {href !== null && <a href={href} target="_blank" rel="noopener noreferrer">Open {field.name}</a>}
-          </span>
-        </>
-      )
-    }
-
-    case 'check':
+=======
+            {href !== null && (href.startsWith('claude:')
+              // A Claude link opens the Claude app, so it is not given a new browser tab.
+              ? <a href={href}>Open {field.name}</a>
+              : <a href={href} target="_blank" rel="noopener noreferrer">Open {field.name}</a>)}
 >>>>>>> REPLACE
 ```
