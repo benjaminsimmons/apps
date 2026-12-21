@@ -174,7 +174,7 @@ describe('planner actions', () => {
   })
   it('import-actions', () => {
     const { h, a } = harness(sampleData())
-    a.importRows([{ title: 'Pay bill', list: 'Home', due: null, notes: '', important: false, done: false }])
+    a.importRows([{ title: 'Pay bill', list: 'Home', due: null, notes: '', important: false, done: false, steps: [] }])
     expect(h.data.lists[2].name).toBe('Home')
     expect(h.data.tasks[0].title).toBe('Pay bill')
     expect(h.replaced.every((r) => !r)).toBe(true)
