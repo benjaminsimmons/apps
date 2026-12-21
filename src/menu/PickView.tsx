@@ -51,7 +51,7 @@ export function PickView(props: PickViewProps): JSX.Element {
               checked={props.picked.includes(m.id)} 
               onChange={() => props.onToggle(m.id)} 
             />
-            <label htmlFor={'pick-' + m.id}>{m.name}</label>
+            <label htmlFor={'pick-' + m.id}>{m.name}{m.favourite === true && <> <span className="fav-mark">Favourite</span></>}</label>
           </li>
         ))}
       </ul>
