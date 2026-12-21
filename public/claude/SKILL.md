@@ -59,11 +59,13 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 | Move to another list | `save`, `[{"task": "<title>"}, {"listId": {"list": "<list>"}}]` |
 | Fill in the person's custom fields, by field name (`null` takes a value off) | `save`, `[{"task": "<title>"}, {"custom": {"Supplier": "Acme", "Cost": 12.5, "Approved": true}}]` |
 | Add a custom field (`text`, `number`, `date`, `choice`, `check`, `link`, a web address (http, https or claude://), or `attachment`, files kept in a folder for each task, which only the person can add in Task details; options for `choice` only). It stays hidden on lists that use a task layout until the person adds it under "Task layouts" in Settings: tell them so | `addField`, `["<name>", "choice", ["<option>", "<option>"]]` |
+| One change to several tasks at once, in one save | `editTasks`, `[[{"task": "<title>"}, {"task": "<title>"}], {"priority": "high"}]` (any change `save` takes, such as `{"due": "2027-01-31"}` or `{"focusId": {"plan": "<name>"}}`) |
 | Finish, or unfinish | `toggle`, `[{"task": "<title>"}]` |
 | Star | `important`, `[{"task": "<title>"}]` |
 | Steps | `addSteps`, `[{"task": "<title>"}, ["first step", "second step"]]` |
 | Order a list | `order`, `[{"list": "<list>"}, [{"task": "<title>"}, ...]]`, naming every open task in the list once |
 | Sort a list, or go back to the person's own order | `listSort`, `[{"list": "<list>"}, "due"]` (`due`, `importance`, `title`, `added`, `priority`, `focus`, or `custom:<field id>` (the id `show` lists) for a text, number, date, drop-down or check box field; `null` for their own order). Add `true` as a third item to reverse it, as in `[{"list": "<list>"}, "priority", true]`; tasks with no value stay last. While a list is sorted, `order` changes nothing they can see |
+| Give a list a colour, or take it off | `listColour`, `[{"list": "<list>"}, "green"]` (`blue`, `green`, `amber`, `red`, `purple`, `teal` or `pink`; `null` for none) |
 | A Focus plan, and a task in it | `addPlan`, `["<name>", "<goal>", "<start>", "<end>"]`; then `save`, `[{"task": "<title>"}, {"focusId": {"plan": "<name>"}}]` |
 
 `node planner-edit.mjs show <their file> <Claude's copy>` lists the custom fields, areas, lists, open tasks and plans.

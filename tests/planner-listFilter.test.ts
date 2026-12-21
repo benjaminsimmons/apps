@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterTasks, isFiltered, readFilters, NO_FILTER } from '../src/planner/listFilter.ts'
+import { filterChoices, filterTasks, isFiltered, readFilters, NO_FILTER } from '../src/planner/listFilter.ts'
 import { sampleTask } from './planner-fixtures.ts'
 
 const today = '2027-03-05'
@@ -33,6 +33,18 @@ describe('planner list filters', () => {
   })
   it('and: filters combine', () => {
     expect(ids({ plan: 'none', due: 'set' })).toEqual(['a', 'd'])
+  })
+  it('choices: each filter offers only what the list tasks have, plus the choice already made', () => {
+    const plan = (id: string) => ({ id, name: 'Plan ' + id, goal: '', start: today, end: today, finished: false, updatedAt: '2027-01-01T00:00:00.000Z' })
+    const plans = [plan('q'), plan('p'), plan('unused')]
+    expect(filterChoices(tasks, plans, NO_FILTER, today)).toEqual({
+      plans: [plans[1]], noPlan: true, priorities: ['high', 'low', 'none'], dues: ['none', 'overdue', 'today', 'set'],
+    })
+    const one = [sampleTask('x', 'l', { priority: 'medium', focusId: 'p' })]
+    expect(filterChoices(one, plans, NO_FILTER, today)).toEqual({ plans: [plans[1]], noPlan: false, priorities: ['medium'], dues: ['none'] })
+    expect(filterChoices(one, plans, { plan: 'unused', priority: 'high', due: 'today' }, today))
+      .toEqual({ plans: [plans[1], plans[2]], noPlan: false, priorities: ['high', 'medium'], dues: ['none', 'today'] })
+    expect(filterChoices(one, plans, { ...NO_FILTER, plan: 'none' }, today).noPlan).toBe(true)
   })
   it('stored: unreadable or unknown choices count as no filter', () => {
     expect(readFilters('not json')).toEqual({})

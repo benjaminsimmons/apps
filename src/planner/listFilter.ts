@@ -1,4 +1,4 @@
-import type { DateString, Task } from './types.ts'
+import type { DateString, FocusPlan, Task } from './types.ts'
 
 /** A list's quick filter. Each part is 'all' when it does not narrow the list. */
 export interface ListFilter {
@@ -30,6 +30,29 @@ export function filterTasks(tasks: Task[], f: ListFilter, today: DateString, pla
       default: return true
     }
   })
+}
+
+/** What each filter can offer, other than All. */
+export interface FilterChoices {
+  /** The plans, in the order given, that a task has. */
+  plans: FocusPlan[]
+  /** True when a task has no plan, or one not among `plans` given. */
+  noPlan: boolean
+  priorities: Exclude<ListFilter['priority'], 'all'>[]
+  dues: Exclude<ListFilter['due'], 'all'>[]
+}
+
+/** The choices that match at least one of the tasks, so a filter never offers what the list does not have; the choice already made is always kept. `plans` are the plans that can be chosen. */
+export function filterChoices(tasks: Task[], plans: FocusPlan[], f: ListFilter, today: DateString): FilterChoices {
+  const ids = plans.map((p) => p.id)
+  const has = <K extends 'priority' | 'due'>(part: K, value: ListFilter[K]) =>
+    f[part] === value || filterTasks(tasks, { ...NO_FILTER, [part]: value }, today, ids).length > 0
+  return {
+    plans: plans.filter((p) => p.id === f.plan || tasks.some((t) => t.focusId === p.id)),
+    noPlan: f.plan === 'none' || tasks.some((t) => t.focusId === null || !ids.includes(t.focusId)),
+    priorities: (['high', 'medium', 'low', 'none'] as const).filter((v) => has('priority', v)),
+    dues: (['none', 'overdue', 'today', 'set'] as const).filter((v) => has('due', v)),
+  }
 }
 
 /** Each list's filter, as kept in this browser; anything unreadable counts as no filter. */

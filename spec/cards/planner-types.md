@@ -163,6 +163,7 @@ export type ListSort = 'due' | 'importance' | 'title' | 'added'
 - **sort-more** ("Increase sorting options on all list by various sort orders"): `ListSort` also has `'priority'`, `'focus'` and `` `custom:${string}` ``; `PlannerList` has optional `sortReverse`, left out when not reversed.
 - **attachment-type**: `FieldType` also has `'attachment'`; for it, `CustomValue` is the task's folder: its Google Drive link, or its path in the chosen folder. Its comment says so.
 
+- **list-colour** ("Planner: a colour theme for each list"): `PlannerList` has optional `colour?: ListColour | null`, and `ListColour` is `'blue' | 'green' | 'amber' | 'red' | 'purple' | 'teal' | 'pink'`.
 ## Out of scope
 Functions, constants, classes and default exports.
 
@@ -171,19 +172,19 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  sort?: ListSort | null
-}
-=======
-  sort?: ListSort | null
-  /** True when the sort runs the other way; tasks with no value still come last. Left out when not reversed. */
   sortReverse?: boolean
 }
->>>>>>> REPLACE
-<<<<<<< SEARCH
-/** The ways a list can be sorted, other than the user's own order. */
-export type ListSort = 'due' | 'importance' | 'title' | 'added'
-=======
+
 /** The ways a list can be sorted, other than the user's own order: `custom:` and a field's id sorts by that custom field. */
-export type ListSort = 'due' | 'importance' | 'title' | 'added' | 'priority' | 'focus' | `custom:${string}`
+=======
+  sortReverse?: boolean
+  /** The list's colour, shown on its page and beside its name in the menu; left out when it has none. */
+  colour?: ListColour | null
+}
+
+/** The colours a list can have. */
+export type ListColour = 'blue' | 'green' | 'amber' | 'red' | 'purple' | 'teal' | 'pink'
+
+/** The ways a list can be sorted, other than the user's own order: `custom:` and a field's id sorts by that custom field. */
 >>>>>>> REPLACE
 ```

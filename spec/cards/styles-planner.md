@@ -118,6 +118,9 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
 - **field-edit**: `.field-edit` is `flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2`; its `input` is `min-w-0 flex-1` and its `textarea` `basis-full`.
 
 - **settings-sections** ("Tidy up the settings page with a menu for different sections", "Make settings a consistent ui"): `.settings-menu ul` is `m-0 flex list-none flex-wrap gap-2 p-0`; `.settings-menu button` is `min-h-9 rounded-full px-3 text-sm`; `.settings-page > section` is `mt-4 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900`; `.settings-page > section > h2` is `mt-0 scroll-mt-20 focus:outline-none`; `.settings-page > section > form` and `.settings-page > section > section > form`, each its own rule, are `flex flex-col items-start gap-2`.
+- **row-priority** ("Set priority on list view"): `.task .meta .row-priority` is `h-6 w-auto min-w-0 rounded border border-gray-300 bg-transparent px-1 py-0 text-xs dark:border-gray-600`, so the drop-down sits small in the row's details line.
+- **print** ("Planner: print a list"): an `@media print` block, one selector per rule, hides everything but the page's `.task-view` (the top bar, menu, resizer, panel and `.app-version`), and inside it the list options, filters, add box, totals, a closed Completed, and each row's move buttons, star and priority drop-down; the page is white with black text at full width, and a task row is not split across pages.
+- **list-colours** ("Planner: a colour theme for each list"): for each of the seven colours, `.task-view[data-colour="<c>"] > h1` is `text-<c>-700 dark:text-<c>-300`, `.task-view[data-colour="<c>"] .tasks` is `border-t-4 border-t-<c>-500`, and `.sidebar a[data-colour="<c>"] > .icon` is `text-<c>-600 dark:text-<c>-400`, each written out in full.
 ## Shape
 These rules written out in full, then every other rule above in the same form, in the order of the Rules:
 ```css
@@ -220,23 +223,69 @@ Tested in a scratch copy; the runner applies it.
 }
 =======
   }
-  .settings-menu ul {
-    @apply m-0 flex list-none flex-wrap gap-2 p-0;
+  /* A list's colour: its heading, a band along the top of its tasks, and its icon in the menu. */
+  .task-view[data-colour="blue"] > h1 {
+    @apply text-blue-700 dark:text-blue-300;
   }
-  .settings-menu button {
-    @apply min-h-9 rounded-full px-3 text-sm;
+  .task-view[data-colour="blue"] .tasks {
+    @apply border-t-4 border-t-blue-500;
   }
-  .settings-page > section {
-    @apply mt-4 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900;
+  .sidebar a[data-colour="blue"] > .icon {
+    @apply text-blue-600 dark:text-blue-400;
   }
-  .settings-page > section > h2 {
-    @apply mt-0 scroll-mt-20 focus:outline-none;
+  .task-view[data-colour="green"] > h1 {
+    @apply text-green-700 dark:text-green-300;
   }
-  .settings-page > section > form {
-    @apply flex flex-col items-start gap-2;
+  .task-view[data-colour="green"] .tasks {
+    @apply border-t-4 border-t-green-500;
   }
-  .settings-page > section > section > form {
-    @apply flex flex-col items-start gap-2;
+  .sidebar a[data-colour="green"] > .icon {
+    @apply text-green-600 dark:text-green-400;
+  }
+  .task-view[data-colour="amber"] > h1 {
+    @apply text-amber-700 dark:text-amber-300;
+  }
+  .task-view[data-colour="amber"] .tasks {
+    @apply border-t-4 border-t-amber-500;
+  }
+  .sidebar a[data-colour="amber"] > .icon {
+    @apply text-amber-600 dark:text-amber-400;
+  }
+  .task-view[data-colour="red"] > h1 {
+    @apply text-red-700 dark:text-red-300;
+  }
+  .task-view[data-colour="red"] .tasks {
+    @apply border-t-4 border-t-red-500;
+  }
+  .sidebar a[data-colour="red"] > .icon {
+    @apply text-red-600 dark:text-red-400;
+  }
+  .task-view[data-colour="purple"] > h1 {
+    @apply text-purple-700 dark:text-purple-300;
+  }
+  .task-view[data-colour="purple"] .tasks {
+    @apply border-t-4 border-t-purple-500;
+  }
+  .sidebar a[data-colour="purple"] > .icon {
+    @apply text-purple-600 dark:text-purple-400;
+  }
+  .task-view[data-colour="teal"] > h1 {
+    @apply text-teal-700 dark:text-teal-300;
+  }
+  .task-view[data-colour="teal"] .tasks {
+    @apply border-t-4 border-t-teal-500;
+  }
+  .sidebar a[data-colour="teal"] > .icon {
+    @apply text-teal-600 dark:text-teal-400;
+  }
+  .task-view[data-colour="pink"] > h1 {
+    @apply text-pink-700 dark:text-pink-300;
+  }
+  .task-view[data-colour="pink"] .tasks {
+    @apply border-t-4 border-t-pink-500;
+  }
+  .sidebar a[data-colour="pink"] > .icon {
+    @apply text-pink-600 dark:text-pink-400;
   }
 }
 >>>>>>> REPLACE
