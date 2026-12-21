@@ -102,6 +102,7 @@ function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId,
       onMove={list.sort || filtered ? undefined : (id, direction) => { actions.move(id, direction) }}
       onOrder={list.sort || filtered ? undefined : (ids) => { actions.order(list.id, ids) }}
       moveButtons={moveButtons === true} plans={extras ? data.plans : undefined}
+      onPriority={extras ? (id, priority) => { actions.save(id, { priority }) } : undefined}
       onToggle={(id) => { actions.toggle(id) }} onImportant={(id) => { actions.important(id) }} onOpen={onOpen} />
   )
 }
