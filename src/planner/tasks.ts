@@ -8,6 +8,8 @@ import { checkCustom, mergeCustom, type CustomChanges } from './customFields.ts'
 export const MAX_TITLE = 200
 export const MAX_NOTES = 5000
 export const MAX_DONE_WHEN = 500
+export const MAX_SPEC_CARDS = 2000
+export const MAX_BRANCH = 200
 
 export interface TaskChanges {
   title?: string
@@ -23,6 +25,10 @@ export interface TaskChanges {
   focusId?: string | null
   myDay?: DateString | null
   doneWhen?: string
+  /** Spec card names, one per line; blank removes them. */
+  specCards?: string
+  /** A git branch; blank removes it. */
+  branch?: string
   /** null removes the size. */
   estimate?: Size | null
   /** A number, or text such as `200k` read with `parseTokens`; null or blank text removes it. */
@@ -82,6 +88,16 @@ function checkChanges(data: PlannerData, changes: TaskChanges, task?: Task): Tas
     }
     out.doneWhen = trimmed
   }
+  if (changes.specCards !== undefined) {
+    const lines = changes.specCards.split('\n').map((l) => l.trim()).filter((l) => l !== '').join('\n')
+    if (lines.length > MAX_SPEC_CARDS) throw new PlannerError('Keep "Spec cards" under 2,000 characters.')
+    out.specCards = lines
+  }
+  if (changes.branch !== undefined) {
+    const trimmed = changes.branch.trim()
+    if (trimmed.length > MAX_BRANCH) throw new PlannerError('Keep "Branch" under 200 characters.')
+    out.branch = trimmed
+  }
   if (changes.estimate !== undefined && changes.estimate !== null && !['H', 'M', 'L'].includes(changes.estimate)) {
     throw new PlannerError('Choose a size of H, M or L.')
   }
@@ -123,6 +139,8 @@ function withChanges(task: Task, checked: TaskChanges, updatedAt: string): Task 
   next.custom = checked.custom ? mergeCustom(task.custom, checked.custom) : task.custom
   if (next.custom === undefined) delete next.custom
   if (next.doneWhen === '') delete next.doneWhen
+  if (next.specCards === '') delete next.specCards
+  if (next.branch === '') delete next.branch
   if (next.important === false) delete next.importantRank
   if (next.repeat !== 'custom') delete next.repeatRule
   for (const k of ['estimate', 'tokenEstimate', 'tokensActual'] as const) if (next[k] === null) delete next[k]

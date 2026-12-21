@@ -12,6 +12,7 @@ export const LAYOUT_FIELDS: { field: LayoutField; label: string; extras: boolean
   { field: 'focus', label: 'Focus plan', extras: true },
   { field: 'size', label: 'Size', extras: true },
   { field: 'tokens', label: 'Tokens', extras: true },
+  { field: 'code', label: 'Spec cards and branch', extras: true },
   { field: 'steps', label: 'Steps', extras: false },
 ]
 

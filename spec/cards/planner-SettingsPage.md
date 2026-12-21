@@ -31,6 +31,7 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element
 - **layouts**: `LayoutsEditor` is passed as `layouts`, with the saved layouts.
 - **claude**: `ClaudeCopy` is passed as `claude`, except when `store.kind` is `'browser'`, where Claude cannot reach the file; then `claude` is left out, so the section menu does not list it.
 - **custom-fields**: `CustomFieldsEditor` shows before the task layouts, which are given the same fields.
+- **repo** ("Planner: link a task's spec cards and branch"): `SettingsView` gets `repo={data.settings.repo}` and `onRepo={actions.repo}`.
 
 ## Out of scope
 The wording and the boxes of each part, which are in those files.
@@ -40,8 +41,11 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={<ClaudeCopy store={store} data={data} />}
+      moveButtons={moveButtons} onMoveButtons={(on) => { actions.moveButtons(on) }}
+      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <ClaudeCopy store={store} data={data} />}
 =======
+      moveButtons={moveButtons} onMoveButtons={(on) => { actions.moveButtons(on) }}
+      repo={data.settings.repo} onRepo={actions.repo}
       hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <ClaudeCopy store={store} data={data} />}
 >>>>>>> REPLACE
 ```

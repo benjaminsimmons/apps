@@ -56,7 +56,7 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null {
   return (
     // Attachment fields keep their files in a folder named after this task.
     <AttachmentKeyContext.Provider value={{ id: task.id, title: task.title }}>
-    <DetailPanel key={task.id} task={task} lists={liveLists(data)} plans={data.plans} fields={liveFields(data)} extras={data.settings.extras} inert={props.inert}
+    <DetailPanel key={task.id} task={task} lists={liveLists(data)} plans={data.plans} fields={liveFields(data)} extras={data.settings.extras} repo={data.settings.repo} inert={props.inert}
       layouts={layouts(data)} layoutId={listLayout(data, task.listId)?.id ?? null} onSave={(changes) => actions.save(task.id, changes)}
       onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder}>
       {props.children}

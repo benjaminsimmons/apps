@@ -17,4 +17,12 @@ describe('planner detailDraft', () => {
     expect(draftChanges(draft, false).repeatRule).toEqual({ every: 1, unit: 'weeks', days: [] })
     expect('repeatRule' in draftChanges({ ...draft, repeat: 'daily' }, false)).toBe(false)
   })
+  it('code: the spec cards and branch start as saved and are saved only with extras on', () => {
+    // "Planner: link a task's spec cards and branch"
+    const draft = startDraft(sampleTask('t', 'shop', { specCards: 'a\nb', branch: 'x' }))
+    expect(draft).toMatchObject({ specCards: 'a\nb', branch: 'x' })
+    expect(startDraft(sampleTask('t', 'shop'))).toMatchObject({ specCards: '', branch: '' })
+    expect(draftChanges(draft, true)).toMatchObject({ specCards: 'a\nb', branch: 'x' })
+    expect('branch' in draftChanges(draft, false)).toBe(false)
+  })
 })

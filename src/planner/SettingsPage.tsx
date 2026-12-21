@@ -33,6 +33,7 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
     <SettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
       onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} extras={extras} onExtras={(on) => { actions.extras(on) }}
       moveButtons={moveButtons} onMoveButtons={(on) => { actions.moveButtons(on) }}
+      repo={data.settings.repo} onRepo={actions.repo}
       hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <ClaudeCopy store={store} data={data} />}
       layouts={<>
         <CustomFieldsEditor fields={fields} onAdd={actions.addField} onEdit={actions.editField} onDelete={actions.deleteField} onOrder={actions.orderFields} />

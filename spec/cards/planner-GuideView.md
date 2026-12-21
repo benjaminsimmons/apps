@@ -82,6 +82,7 @@ export function GuideView(): JSX.Element
 - **custom-fields**: a `Custom fields` section before `Task layouts`; the test holds its exact text.
 - **form-layout**: the Task layouts section says how to add, remove and reorder fields; the test holds its exact text.
 - **attachment-field**: Custom fields lists Attachments among the types, and three paragraphs after the Link one say how an Attachments field keeps files in a folder for each task, how files and the folder open, and what attaching needs, what a backup leaves out and how to remove files.
+- **code-fields** ("Planner: link a task's spec cards and branch"): the paragraph on Claude work ends by explaining Spec cards, Branch and Code links in Settings, exactly as the Exact code has it.
 
 ## Out of scope
 Screenshots, links to other sites.
@@ -91,8 +92,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "A Focus plan is a goal with an end date, and the tasks for it. Start one from \"Focus plans\" in the menu, then add a task to it by choosing the plan under \"Focus plan\" in the task's details. The Focus plans page shows every plan you have not finished, each with what is done and the work left. To change a plan's dates, press \"Change dates\" on that page; to rename it or change its goal, press \"Rename or change goal\". A finished plan is listed under \"Finished plans\", with a Reopen button that brings it back; tasks that left it when it finished stay out of it. The top of the menu shows a plan with its days left, or the day it starts, and a box to choose any plan you have not finished. A task in a plan shows the plan's name at the bottom right of its row.",
+      "If you use Claude for work, a task's details also have \"Tokens (estimate)\" and \"Tokens (actual)\", for how much of Claude's work the task should take and did take. Type them as 200k or 1.5M. Each task page then shows \"Open work\" just under the \"Add a task\" box: the sizes and tokens of the tasks still to do. Each Focus plan shows \"Work left\"."
 =======
-      "A Focus plan is a goal with an end date, and the tasks for it. Start one from \"Focus plans\" in the menu, then add a task to it by choosing the plan under \"Focus plan\" in the task's details, or by dragging the task from its list onto the plan at the top of the menu. The Focus plans page shows every plan you have not finished, each with what is done and the work left. To change a plan's dates, press \"Change dates\" on that page; to rename it or change its goal, press \"Rename or change goal\". A finished plan is listed under \"Finished plans\", with a Reopen button that brings it back; tasks that left it when it finished stay out of it. The top of the menu shows a plan with its days left, or the day it starts, and a box to choose any plan you have not finished. A task in a plan shows the plan's name at the bottom right of its row.",
+      "If you use Claude for work, a task's details also have \"Tokens (estimate)\" and \"Tokens (actual)\", for how much of Claude's work the task should take and did take. Type them as 200k or 1.5M. Each task page then shows \"Open work\" just under the \"Add a task\" box: the sizes and tokens of the tasks still to do. Each Focus plan shows \"Work left\". \"Spec cards\" and \"Branch\" hold the names of the task's spec cards, one per line, and the git branch its work is on; name the GitHub repository under \"Code links\" in Settings and each becomes a link that opens it."
 >>>>>>> REPLACE
 ```

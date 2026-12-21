@@ -162,6 +162,7 @@ export type ListSort = 'due' | 'importance' | 'title' | 'added'
 - **custom-fields**: `FieldType` is `text`, `number`, `date`, `choice` or `check`; `CustomValue` is a string, number or boolean; `CustomField extends Rec` with `name`, `type`, optional `options` and `rank`. `Task.custom` holds a task's values by field id, `PlannerData.fields` the fields; both are optional, so older files are unchanged. A `LayoutField` can also be `custom:` and a field's id.
 - **sort-more** ("Increase sorting options on all list by various sort orders"): `ListSort` also has `'priority'`, `'focus'` and `` `custom:${string}` ``; `PlannerList` has optional `sortReverse`, left out when not reversed.
 - **attachment-type**: `FieldType` also has `'attachment'`; for it, `CustomValue` is the task's folder: its Google Drive link, or its path in the chosen folder. Its comment says so.
+- **code-fields** ("Planner: link a task's spec cards and branch"): a task may have `specCards` (spec card names, one per line) and `branch`, both strings left out when there are none; `Settings` may have `repo`, the GitHub repository as `owner/name`, with its change time under `changed.repo`; `LayoutField` includes `'code'`.
 
 ## Out of scope
 Functions, constants, classes and default exports.
@@ -171,19 +172,26 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  sort?: ListSort | null
-}
+  tokensActual?: number
+  /** The task's place in Important, 1 first; separate from its place in its own list. */
 =======
-  sort?: ListSort | null
-  /** True when the sort runs the other way; tasks with no value still come last. Left out when not reversed. */
-  sortReverse?: boolean
-}
+  tokensActual?: number
+  /** The names of the task's spec cards in `spec/cards/`, one per line; left out when there are none ("Planner: link a task's spec cards and branch"). */
+  specCards?: string
+  /** The git branch the task's work is on; left out when there is none. */
+  branch?: string
+  /** The task's place in Important, 1 first; separate from its place in its own list. */
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-/** The ways a list can be sorted, other than the user's own order. */
-export type ListSort = 'due' | 'importance' | 'title' | 'added'
+export type LayoutField = `custom:${string}` | 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'priority' | 'focus' | 'size' | 'tokens' | 'steps'
 =======
-/** The ways a list can be sorted, other than the user's own order: `custom:` and a field's id sorts by that custom field. */
-export type ListSort = 'due' | 'importance' | 'title' | 'added' | 'priority' | 'focus' | `custom:${string}`
+export type LayoutField = `custom:${string}` | 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'priority' | 'focus' | 'size' | 'tokens' | 'code' | 'steps'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  /** When each part last changed: `extras`, `moveButtons`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
+=======
+  /** The GitHub repository a task's spec cards and branch link to, as `owner/name`; left out until set. */
+  repo?: string
+  /** When each part last changed: `extras`, `moveButtons`, `repo`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
 >>>>>>> REPLACE
 ```

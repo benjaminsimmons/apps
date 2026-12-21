@@ -2,7 +2,7 @@
 
 **File:** `src/planner/viewSettings.ts`
 **Tests:** `tests/planner-viewSettings.test.ts`
-**Depends on:** `src/planner/types.ts`, `src/planner/unknownParts.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/unknownParts.ts`, `src/planner/codeLinks.ts`, `src/planner/lists.ts`
 
 ## Purpose
 The two settings that show more in Planner: the planning extras and the order buttons; and how the settings, task layouts included, are kept when two devices change them.
@@ -14,6 +14,7 @@ export function setMoveButtons(data: PlannerData, on: boolean): PlannerData
 export function stampSettings(data: PlannerData, next: PlannerData, now: Date): PlannerData
 export function untouched(s: Settings): boolean
 export function mergeSettings(mine: Settings, theirs: Settings): Settings
+export function setRepo(data: PlannerData, text: string): PlannerData
 export function restoreSettings(mine: Settings, backup: Settings, now: Date): Settings
 ```
 
@@ -26,6 +27,7 @@ export function restoreSettings(mine: Settings, backup: Settings, now: Date): Se
 - **restore-settings** ("Planner: restoring a backup leaves out its settings if you have changed any setting"): `restoreSettings(mine, backup, now)` stamps every part the backup holds: each key in its `changed`, `layout:<id>` for each of its layouts, `extras` and `moveButtons` when on, and each setting this version does not know. The time is `now`, or one millisecond after `mine`'s time for that part when that is later. It returns `mergeSettings(stamped, mine)`, so the backup's settings and layouts win like its tasks, a part only `mine` has is kept, and a setting the backup has off with no time does not switch off one that is on here. With nothing to stamp it is `mergeSettings(backup, mine)`.
 - **never-mutates**: no function changes its input.
 - **unknown-settings**: a setting this version does not know is taken from the side that changed it last, by `changed[key]`, or from `theirs` (the saved file) when the times are equal or missing.
+- **repo** ("Planner: link a task's spec cards and branch"): `setRepo(data, text)` removes `settings.repo` when the text is blank; otherwise it stores `repoName(text)` (from `./codeLinks.ts`), and throws `PlannerError('Write the repository as owner/name, such as octo-org/planner, or paste its GitHub address.')` (from `./lists.ts`) when that is null. `stampSettings` stamps `repo` when it changed, `restoreSettings` stamps it when the backup has one, `untouched` is false when it is set, and `mergeSettings` takes it from the side that set or removed it last (with no times, the side that has it), leaving it out when that side has none.
 
 ## Out of scope
 The boxes in Settings.
@@ -35,21 +37,61 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
+import { unknownParts } from './unknownParts.ts'
 
-/** True for settings nobody has changed, as in an empty Planner. */
 =======
+import { unknownParts } from './unknownParts.ts'
+import { PlannerError } from './lists.ts'
+import { repoName } from './codeLinks.ts'
 
-/** The backup's settings merged into `mine`, the backup's winning like its tasks: every part it holds (each part it has a time for, each layout, a setting that is on, and any it does not know) is stamped `now`, or one millisecond after `mine`'s time when that is later. A part only `mine` has is kept. */
-export function restoreSettings(mine: Settings, backup: Settings, now: Date): Settings {
-  const keys = new Set([...Object.keys(backup.changed ?? {}), ...(backup.layouts ?? []).map((l) => layoutKey(l.id)), ...Object.keys(unknownParts(backup, KNOWN))])
-  if (backup.extras) keys.add('extras')
-  if (backup.moveButtons === true) keys.add('moveButtons')
-  if (keys.size === 0) return mergeSettings(backup, mine)
-  const changed = { ...backup.changed }
-  for (const key of keys) changed[key] = new Date(Math.max(now.getTime(), (Date.parse(time(mine, key)) || 0) + 1)).toISOString()
-  return mergeSettings({ ...backup, changed }, mine)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+const KNOWN = ['extras', 'moveButtons', 'layouts', 'changed']
+=======
+/** The GitHub repository for task links, read by `repoName`; blank text removes it ("Planner: link a task's spec cards and branch"). */
+export function setRepo(data: PlannerData, text: string): PlannerData {
+  const settings = { ...data.settings }
+  if (text.trim() === '') {
+    delete settings.repo
+    return { ...data, settings }
+  }
+  const repo = repoName(text)
+  if (repo === null) throw new PlannerError('Write the repository as owner/name, such as octo-org/planner, or paste its GitHub address.')
+  return { ...data, settings: { ...settings, repo } }
 }
 
-/** True for settings nobody has changed, as in an empty Planner. */
+const KNOWN = ['extras', 'moveButtons', 'layouts', 'changed', 'repo']
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  if ((a.moveButtons === true) !== (b.moveButtons === true)) keys.push('moveButtons')
+  if (keys.length === 0) return next
+=======
+  if ((a.moveButtons === true) !== (b.moveButtons === true)) keys.push('moveButtons')
+  if (a.repo !== b.repo) keys.push('repo')
+  if (keys.length === 0) return next
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  if (backup.moveButtons === true) keys.add('moveButtons')
+  if (keys.size === 0) return mergeSettings(backup, mine)
+=======
+  if (backup.moveButtons === true) keys.add('moveButtons')
+  if (backup.repo !== undefined) keys.add('repo')
+  if (keys.size === 0) return mergeSettings(backup, mine)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  return s.changed === undefined && !s.extras && s.moveButtons !== true && (s.layouts ?? []).length === 0
+=======
+  return s.changed === undefined && !s.extras && s.moveButtons !== true && s.repo === undefined && (s.layouts ?? []).length === 0
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  if (moveButtons || mine.moveButtons !== undefined) merged.moveButtons = moveButtons
+  const [m, t] = [byId(mine), byId(theirs)]
+=======
+  if (moveButtons || mine.moveButtons !== undefined) merged.moveButtons = moveButtons
+  // The repository: the side that set or cleared it last; with no times, the one that has it.
+  const repo = pick('repo', mine.repo, theirs.repo, mine.repo ?? theirs.repo)
+  if (repo === undefined) delete merged.repo
+  else merged.repo = repo
+  const [m, t] = [byId(mine), byId(theirs)]
 >>>>>>> REPLACE
 ```

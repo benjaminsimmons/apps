@@ -38,6 +38,7 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null
 - **suggest**: with a Gemini key, `onSuggest` asks Gemini for steps, clears the message with `onNote('')` and adds them. On failure it gives the error's message to `onNote`. The button stays off until Gemini answers.
 - **custom-fields**: passes `fields={liveFields(data)}`.
 - **attachments**: the `DetailPanel` sits in `<AttachmentKeyContext.Provider value={{ id: task.id, title: task.title }}>` (from `src/shared/attachContext.ts`), so attachment fields use that task's folder.
+- **repo** ("Planner: link a task's spec cards and branch"): `DetailPanel` gets `repo={data.settings.repo}`.
 
 ## Out of scope
 Choosing which task is open, and what closing does to the address.
@@ -47,28 +48,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { StepsEditor } from './StepsEditor.tsx'
-
-=======
-import { StepsEditor } from './StepsEditor.tsx'
-import { AttachmentKeyContext } from '../shared/attachContext.ts'
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  return (
     <DetailPanel key={task.id} task={task} lists={liveLists(data)} plans={data.plans} fields={liveFields(data)} extras={data.settings.extras} inert={props.inert}
 =======
-  return (
-    // Attachment fields keep their files in a folder named after this task.
-    <AttachmentKeyContext.Provider value={{ id: task.id, title: task.title }}>
-    <DetailPanel key={task.id} task={task} lists={liveLists(data)} plans={data.plans} fields={liveFields(data)} extras={data.settings.extras} inert={props.inert}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    </DetailPanel>
-  )
-=======
-    </DetailPanel>
-    </AttachmentKeyContext.Provider>
-  )
+    <DetailPanel key={task.id} task={task} lists={liveLists(data)} plans={data.plans} fields={liveFields(data)} extras={data.settings.extras} repo={data.settings.repo} inert={props.inert}
 >>>>>>> REPLACE
 ```

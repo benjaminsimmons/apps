@@ -145,4 +145,15 @@ describe('planner tasks', () => {
     expect(() => editTask(d, 'a', { repeat: 'custom', repeatRule: { ...rule, every: 0 } }, T1)).toThrow(message)
     expect(() => editTask(d, 'a', { repeat: 'custom' }, T1)).toThrow(message)
   })
+  it('spec-cards-branch: spec cards are kept one name per line, the branch trimmed, and blank ones are removed', () => {
+    // "Planner: link a task's spec cards and branch"
+    const d = sampleData([sampleTask('a', 'tasks')])
+    const r = editTask(d, 'a', { specCards: '  planner-paste \n\n styles.md ', branch: ' paste-steps ' }, T1)
+    expect(r.tasks[0]).toMatchObject({ specCards: 'planner-paste\nstyles.md', branch: 'paste-steps', updatedAt: T1.toISOString() })
+    const cleared = editTask(r, 'a', { specCards: ' \n ', branch: '  ' }, T1)
+    expect('specCards' in cleared.tasks[0]).toBe(false)
+    expect('branch' in cleared.tasks[0]).toBe(false)
+    expect(() => editTask(d, 'a', { branch: 'b'.repeat(201) }, T1)).toThrow('Keep "Branch" under 200 characters.')
+    expect(() => editTask(d, 'a', { specCards: 'c'.repeat(2001) }, T1)).toThrow('Keep "Spec cards" under 2,000 characters.')
+  })
 })

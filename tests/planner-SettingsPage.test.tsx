@@ -53,7 +53,7 @@ describe('SettingsPage', () => {
     unmount()
     render(<Page store={store('folder', 'A folder you chose')} />)
     const buttons = within(screen.getByRole('navigation', { name: 'Settings sections' })).getAllByRole('button')
-    expect(buttons.map((b) => b.textContent)).toEqual(['Where your tasks are saved', "Claude's own copy", 'Planning extras', 'Custom fields', 'Task layouts', 'Ordering', 'AI helper'])
+    expect(buttons.map((b) => b.textContent)).toEqual(['Where your tasks are saved', "Claude's own copy", 'Planning extras', 'Custom fields', 'Task layouts', 'Code links', 'Ordering', 'AI helper'])
     for (const b of buttons) {
       await userEvent.click(b)
       expect(document.activeElement?.tagName, b.textContent ?? '').toBe('H2')

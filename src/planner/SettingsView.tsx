@@ -13,6 +13,10 @@ export interface SettingsViewProps {
   /** The move buttons setting; the Ordering section shows only when `onMoveButtons` is given. */
   moveButtons?: boolean
   onMoveButtons?: (on: boolean) => void
+  /** The GitHub repository for task links, as `owner/name`; the Code links section shows only when `onRepo` is given. */
+  repo?: string
+  /** Saves the repository, or removes it when blank; false when it could not be read. */
+  onRepo?: (text: string) => boolean
   hasGeminiKey: boolean
   onGeminiKey: (key: string) => void
   /** Claude's own copy section (`ClaudeCopy.tsx`), shown straight after where tasks are saved. */
@@ -32,12 +36,14 @@ function jump(id: string): void {
 
 export function SettingsView(props: SettingsViewProps): JSX.Element {
   const [status, setStatus] = useState<ReactNode>(null)
+  const [repoStatus, setRepoStatus] = useState('')
   // Each section's name in the menu and the id of its heading; the Claude, custom fields and task layouts headings come from their own files.
   const sections: [string, string][] = [
     ['Where your tasks are saved', 'store-title'],
     ...(props.claude !== undefined ? [["Claude's own copy", 'claude-copy-title'] as [string, string]] : []),
     ['Planning extras', 'extras-title'],
     ...(props.layouts !== undefined ? [['Custom fields', 'fields-title'], ['Task layouts', 'layouts-title']] as [string, string][] : []),
+    ...(props.onRepo !== undefined ? [['Code links', 'code-title'] as [string, string]] : []),
     ...(props.onMoveButtons !== undefined ? [['Ordering', 'ordering-title'] as [string, string]] : []),
     ['AI helper', 'ai-title'],
   ]
@@ -83,6 +89,25 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       </section>
       
       {props.layouts}
+      
+      {props.onRepo !== undefined && (
+        <section aria-labelledby="code-title">
+          <h2 id="code-title">Code links</h2>
+          <p>With the planning extras on, a task's details have Spec cards and Branch. Name the GitHub repository they are in, and each card and the branch becomes a link that opens it.</p>
+          <form className="repo-form" onSubmit={(e) => {
+            e.preventDefault()
+            const input = e.currentTarget.querySelector('input') as HTMLInputElement
+            const text = input.value
+            if (props.onRepo?.(text) === true) setRepoStatus(text.trim() === '' ? 'Repository removed.' : 'Repository saved.')
+            else setRepoStatus('')
+          }}>
+            <label htmlFor="repo">GitHub repository</label>
+            <input id="repo" type="text" autoComplete="off" placeholder="owner/name" defaultValue={props.repo ?? ''} />
+            <button type="submit">Save repository</button>
+            {repoStatus !== '' && <p role="status">{repoStatus}</p>}
+          </form>
+        </section>
+      )}
       
       {props.onMoveButtons !== undefined && (
         <section aria-labelledby="ordering-title">

@@ -160,7 +160,7 @@ describe('DetailPanel', () => {
     await userEvent.selectOptions(screen.getByLabelText('Size'), 'L')
     await userEvent.type(screen.getByLabelText('Tokens (estimate)'), '200k')
     await userEvent.click(screen.getByRole('button', { name: 'Close' }))
-    expect(q.onSave).toHaveBeenCalledWith({ title: 'Buy milk', listId: 'shop', due: '2027-03-04', remind: null, repeat: 'none', notes: 'Full cream', doneWhen: '', priority: 'high', focusId: 'p1', estimate: 'L', tokenEstimate: '200k', tokensActual: '' })
+    expect(q.onSave).toHaveBeenCalledWith({ title: 'Buy milk', listId: 'shop', due: '2027-03-04', remind: null, repeat: 'none', notes: 'Full cream', doneWhen: '', priority: 'high', focusId: 'p1', estimate: 'L', tokenEstimate: '200k', tokensActual: '', specCards: '', branch: '' })
   })
   it('children', () => {
     render(<DetailPanel {...props()}><p>Steps go here</p></DetailPanel>)

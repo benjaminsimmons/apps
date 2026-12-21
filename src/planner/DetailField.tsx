@@ -6,6 +6,7 @@ import { CustomFieldInput } from './CustomFieldInput.tsx'
 import { DetailWhenFields } from './DetailWhenFields.tsx'
 import { DetailNotesFields } from './DetailNotesFields.tsx'
 import { DetailPlanFields } from './DetailPlanFields.tsx'
+import { DetailCodeFields } from './DetailCodeFields.tsx'
 
 export interface DetailFieldProps {
   field: LayoutField
@@ -16,15 +17,18 @@ export interface DetailFieldProps {
   plans: FocusPlan[]
   customFields: CustomField[]
   onFullNotes: () => void
+  /** The GitHub repository from Settings, for the Spec cards and Branch links. */
+  repo?: string
 }
 
 /** One field of Task details, built-in or custom. Each group of built-in fields draws only the one asked for. */
-export function DetailField({ field, task, draft, set, lists, plans, customFields, onFullNotes }: DetailFieldProps): JSX.Element | null {
+export function DetailField({ field, task, draft, set, lists, plans, customFields, onFullNotes, repo }: DetailFieldProps): JSX.Element | null {
   const fields = { draft, set, show: (f: LayoutField) => f === field }
   switch (field) {
     case 'list': case 'due': case 'remind': case 'repeat': return <DetailWhenFields {...fields} lists={lists} />
     case 'notes': case 'doneWhen': return <DetailNotesFields {...fields} onFull={onFullNotes} />
     case 'priority': case 'focus': case 'size': case 'tokens': return <DetailPlanFields {...fields} plans={plans} />
+    case 'code': return <DetailCodeFields {...fields} repo={repo} />
   }
   const custom = customFields.find((f) => customKey(f.id) === field)
   if (custom === undefined) return null

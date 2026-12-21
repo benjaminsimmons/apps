@@ -27,6 +27,8 @@ export interface DetailPanelProps {
   layoutId?: string | null
   /** The custom fields, in order. */
   fields?: CustomField[]
+  /** The GitHub repository from Settings, for the Spec cards and Branch links. */
+  repo?: string
 }
 
 export function DetailPanel(props: DetailPanelProps): JSX.Element {
@@ -47,7 +49,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   const steps = order.includes('steps') ? order.indexOf('steps') : order.length
   const drawn = (fields: LayoutField[]) => fields.map((field) => (
     <DetailField key={field} field={field} task={props.task} draft={draft} set={set} lists={props.lists} plans={props.plans}
-      customFields={props.fields ?? []} onFullNotes={() => setNotesFull(true)} />
+      customFields={props.fields ?? []} onFullNotes={() => setNotesFull(true)} repo={props.repo} />
   ))
   const after = order.slice(steps + 1)
 

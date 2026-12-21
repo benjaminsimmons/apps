@@ -104,16 +104,22 @@ function cleanTask(r: Raw): Task {
   else delete task.rank
   if (typeof r.doneWhen === 'string' && r.doneWhen.trim() !== '') task.doneWhen = r.doneWhen
   else delete task.doneWhen
+  for (const k of ['specCards', 'branch'] as const) {
+    const v = r[k]
+    if (typeof v === 'string' && v.trim() !== '') task[k] = v
+    else delete task[k]
+  }
   if (!isRaw(r.custom)) delete task.custom
   return task
 }
 
 // A field this version does not know is kept in the layout and not shown.
 const isField = (f: unknown): f is LayoutField => typeof f === 'string'
-const SETTINGS = ['extras', 'moveButtons', 'layouts', 'changed']
+const SETTINGS = ['extras', 'moveButtons', 'layouts', 'changed', 'repo']
 function cleanSettings(s: Raw): Settings {
   const settings: Settings = { extras: s.extras === true, ...unknownParts(s, SETTINGS) }
   if (s.moveButtons === true) settings.moveButtons = true
+  if (typeof s.repo === 'string' && s.repo.trim() !== '') settings.repo = s.repo
   if (Array.isArray(s.layouts)) {
     settings.layouts = s.layouts
       .filter((l): l is Raw => isRaw(l) && typeof l.id === 'string' && typeof l.name === 'string')
