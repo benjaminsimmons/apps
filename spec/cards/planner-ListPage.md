@@ -37,6 +37,7 @@ export function ListPage(props: ListPageProps): JSX.Element
 - **fresh-list**: `ListTools` and `SelectTasks` have the list's id as their `key`, so nothing typed or ticked follows you to another list.
 
 - **row-priority** ("Set priority on list view"): with the planning extras on, `TaskView` gets `onPriority`, which saves `{ priority }` with `actions.save`; with them off it gets none.
+- **filter-choices** ("Filters on a list should be filled with only options set on the list eg focus filter only includes docs plan entered on tasks on the list"): `ListFilters` gets `choices={filterChoices(all, open ?? [], filter, today)}` from the list's tasks, so it offers only what they have.
 ## Out of scope
 Finding the list from the address, and the open task's details: `PlannerApp.tsx` does both.
 
@@ -45,11 +46,14 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      moveButtons={moveButtons === true} plans={extras ? data.plans : undefined}
-      onToggle={(id) => { actions.toggle(id) }} onImportant={(id) => { actions.important(id) }} onOpen={onOpen} />
+import { filterTasks, isFiltered, NO_FILTER } from './listFilter.ts'
 =======
-      moveButtons={moveButtons === true} plans={extras ? data.plans : undefined}
-      onPriority={extras ? (id, priority) => { actions.save(id, { priority }) } : undefined}
-      onToggle={(id) => { actions.toggle(id) }} onImportant={(id) => { actions.important(id) }} onOpen={onOpen} />
+import { filterChoices, filterTasks, isFiltered, NO_FILTER } from './listFilter.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const filters = <ListFilters filter={filter} onFilter={setFilter} plans={open} shown={tasks.length} total={all.length} />
+=======
+  const choices = filterChoices(all, open ?? [], filter, today)
+  const filters = <ListFilters filter={filter} onFilter={setFilter} plans={open} shown={tasks.length} total={all.length} choices={choices} />
 >>>>>>> REPLACE
 ```

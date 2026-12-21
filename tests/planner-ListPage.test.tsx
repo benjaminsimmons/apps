@@ -41,6 +41,17 @@ describe('ListPage', () => {
     expect(titles()).toEqual(['Milk', 'Bread', 'Eggs'])
     expect(screen.queryByText(/^Showing/)).toBeNull()
   })
+  it('filters-from-list: the filters offer only the plans and priorities the list tasks use', () => {
+    localStorage.clear()
+    const d = start({ extras: true })
+    d.plans = [...d.plans, { ...d.plans[0], id: 'other', name: 'Other plan' }]
+    d.tasks = d.tasks.map((t) => (t.id === 'a' ? { ...t, priority: 'high' } : t))
+    render(<Page from={d} />)
+    const options = (label: string) => Array.from((screen.getByLabelText(label) as HTMLSelectElement).options).map((o) => o.textContent)
+    expect(options('Filter: Focus plan')).toEqual(['All', 'No Focus plan', 'Pantry'])
+    expect(options('Filter: Priority')).toEqual(['All', 'High', 'None'])
+    expect(options('Filter: Due date')).toEqual(['All', 'No due date', 'Overdue', 'Has a due date'])
+  })
   it('filters-gone-plan: a kept filter for a plan that is no longer open shows every task, and the select says All', () => {
     localStorage.setItem('planner-list-filters', JSON.stringify({ shop: { plan: 'finished-plan', priority: 'all', due: 'all' } }))
     render(<Page from={start({ extras: true })} />)
