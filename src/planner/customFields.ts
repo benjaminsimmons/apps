@@ -12,10 +12,30 @@ export const FIELD_TYPES: { type: FieldType; label: string }[] = [
   { type: 'date', label: 'Date' },
   { type: 'choice', label: 'Drop-down' },
   { type: 'check', label: 'Check box' },
+  { type: 'link', label: 'Link' },
 ]
 const MAX_TEXT = 500
 const MAX_OPTION = 100
 const MAX_OPTIONS = 200
+const MAX_LINK = 2000
+
+/** The address as a link, or null for anything but a web page (javascript:, file: and the like), so a link can never run code. */
+export function safeLink(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  try {
+    const url = new URL(value)
+    return (url.protocol === 'https:' || url.protocol === 'http:') && url.hostname !== '' ? url.href : null
+  } catch {
+    return null
+  }
+}
+
+function readLink(name: string, text: string): string {
+  // A bare address such as example.com, or localhost:3000 (a colon then a port is not a scheme), is taken as https.
+  const full = /^[a-z][a-z0-9+.-]*:(?!\d+(?:[/?#]|$))/i.test(text) ? text : 'https://' + text
+  if (full.length > MAX_LINK || /\s/.test(full) || safeLink(full) === null) throw new PlannerError(name + ': write a web address, such as https://example.com.')
+  return full
+}
 /** Names Planner's own fields and spreadsheet columns use, so no two fields read the same. */
 const OWN_NAMES = ['Title', 'Done', 'Due', 'Important', 'My Day', 'Created', 'Completed', ...LAYOUT_FIELDS.map((f) => f.label)]
 
@@ -88,6 +108,7 @@ function readValue(field: CustomField, value: CustomValue | null, was: CustomVal
       if (['yes', 'true'].includes(text.toLowerCase())) return true
       if (['no', 'false'].includes(text.toLowerCase())) return null
       throw new PlannerError(field.name + ': use yes or no.')
+    case 'link': return readLink(field.name, text)
     case 'date':
       if (!isValidDate(text)) throw new PlannerError(field.name + ': choose a real date.')
       return text
