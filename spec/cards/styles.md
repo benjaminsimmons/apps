@@ -20,6 +20,7 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports than the th
 - **base-page**: `html` gets plain CSS `color-scheme: light dark;` and `@apply bg-gray-50 font-sans text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100;`. `body` is `m-0 min-h-screen text-base leading-normal`.
 - **base-text**: `h1` is `mt-0 mb-1 text-2xl font-semibold tracking-tight`; `h2` is `mt-6 mb-2 text-lg font-semibold`; `h3` is `mt-4 mb-2 font-semibold`; `p` is `my-2`; `a` is `text-blue-700 underline-offset-2 hover:underline dark:text-blue-400`; `main ul:not([class])` is `list-disc pl-6` and `main ol:not([class])` is `list-decimal pl-6`; `summary` is `cursor-pointer`.
 - **message-lines**: in `@layer base`, straight after the `p` rule, a block with the selector exactly `[role="alert"], .message` is `whitespace-pre-line`, so a message with a line break in it (such as Google's own reason under a Gemini error) shows that line on a line of its own.
+- **ai-log**: in `@layer components`, straight before `.app-version`, `.ai-log pre` is `max-h-80 overflow-auto rounded-lg bg-gray-100 p-3 text-sm whitespace-pre-wrap break-words dark:bg-gray-900`, so long requests and answers on the AI usage page wrap and scroll inside their box.
 - **inline-links**: in `@layer base`, after the `a` rule, a block with the selector exactly `p a` is `underline`, so a link inside a sentence stands out from the text around it (the accessibility scan's link-in-text-block rule).
 - **base-focus**: `a, button, input, select, textarea, summary` get `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:focus-visible:outline-blue-400`.
 - **base-forms**: `label` is `mb-1 block text-sm font-medium text-gray-600 dark:text-gray-400`. `input:not([type="checkbox"]):not([type="radio"]), select, textarea` are `block min-h-11 w-full rounded-lg border border-gray-400 bg-white px-3 py-2 text-base text-gray-900 placeholder:text-gray-600 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-400`. `input[type="checkbox"]` is `size-6 shrink-0 accent-blue-700`.
@@ -183,13 +184,13 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-    @apply my-2;
   }
+  .app-version {
 =======
-    @apply my-2;
   }
-  [role="alert"], .message {
-    @apply whitespace-pre-line;
+  .ai-log pre {
+    @apply max-h-80 overflow-auto rounded-lg bg-gray-100 p-3 text-sm whitespace-pre-wrap break-words dark:bg-gray-900;
   }
+  .app-version {
 >>>>>>> REPLACE
 ```

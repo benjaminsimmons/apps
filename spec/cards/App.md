@@ -2,7 +2,7 @@
 
 **File:** `src/App.tsx`
 **Tests:** `tests/App.test.tsx`
-**Depends on:** `src/shared/edition.ts`, `src/shared/router.ts`, `src/shared/folderStore.ts`, `src/shared/version.ts`, `src/shared/changelog.ts`, `src/shared/install.ts`, `src/planner/PlannerApp.tsx`, `src/trip/TripApp.tsx`, `src/menu/MenuApp.tsx`, `src/exercise/ExerciseApp.tsx`, `src/home/Launcher.tsx`, `src/home/PrivacyPage.tsx`, `src/home/ChangeLogPage.tsx`, `src/home/InstallPage.tsx`, `src/AppNotices.tsx`, `src/appConfig.ts`, `src/useAppStore.ts`, `src/useGeminiKey.ts`, `src/shared/attachContext.ts`
+**Depends on:** `src/shared/edition.ts`, `src/shared/router.ts`, `src/shared/folderStore.ts`, `src/shared/version.ts`, `src/shared/changelog.ts`, `src/shared/install.ts`, `src/planner/PlannerApp.tsx`, `src/trip/TripApp.tsx`, `src/menu/MenuApp.tsx`, `src/exercise/ExerciseApp.tsx`, `src/home/Launcher.tsx`, `src/home/PrivacyPage.tsx`, `src/home/ChangeLogPage.tsx`, `src/home/InstallPage.tsx`, `src/home/AiUsagePage.tsx`, `src/AppNotices.tsx`, `src/appConfig.ts`, `src/useAppStore.ts`, `src/useGeminiKey.ts`, `src/shared/attachContext.ts`
 
 ## Purpose
 The shell for every app: reads the web address after `#`, shows the home page, an app, or the privacy page,
@@ -28,6 +28,7 @@ export function App(): JSX.Element
 ```
 
 ## Rules
+- **ai-usage**: `#/ai-usage` shows `<AiUsagePage store={browserStore} logKey={AI_LOG_KEY} />` with the tab title `AI usage`, and the version line at the foot of every page ends ` · <a href="#/ai-usage">AI usage</a>` after Install.
 - **route**: the address is read with `useSyncExternalStore`, using a module-level `subscribe` function that listens for `hashchange` on `window`, and `() => window.location.hash`; the route is `parseHash(hash)`.
 - **pages**: route app `planner` shows `PlannerApp`; `trip` shows `TripApp`; `menu` shows `MenuApp`; `exercise` shows `ExerciseApp`; `privacy` shows `PrivacyPage`; `install` shows `<InstallPage />`; `changes` shows `<ChangeLogPage test={EDITION.test} releases={RELEASES} />` (#272 (Apps: a change log page, filtered by app or showing all)); anything else shows `Launcher`.
 - **trip-props**: `TripApp` gets the same `store`, `route`, `canUseFolder`, `onUseBrowser`, `onUseFolder`, `onUseDrive`, `geminiKey`, `onGeminiKey`, `go` and `fetchFn` as `PlannerApp`. Each app keeps its own file in the chosen storage (`planner.json`, `trip.json`), so they share the storage choice and the Gemini key but never each other's data.
@@ -50,16 +51,31 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { useGeminiKey } from './useGeminiKey.ts'
-
+import { InstallPage } from './home/InstallPage.tsx'
+import { AppNotices } from './AppNotices.tsx'
+import { fetchFn, takeSignInReply } from './appConfig.ts'
 =======
-import { useGeminiKey } from './useGeminiKey.ts'
-import { AttachmentStoreContext } from './shared/attachContext.ts'
-
+import { InstallPage } from './home/InstallPage.tsx'
+import { AiUsagePage } from './home/AiUsagePage.tsx'
+import { AppNotices } from './AppNotices.tsx'
+import { AI_LOG_KEY, browserStore, fetchFn, takeSignInReply } from './appConfig.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      {page}
+    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'privacy' ? 'Privacy' : route.app === 'changes' ? 'What changed' : route.app === 'install' ? 'Install as an app' : 'Apps'
 =======
-      <AttachmentStoreContext.Provider value={storage.attachments}>{page}</AttachmentStoreContext.Provider>
+    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'privacy' ? 'Privacy' : route.app === 'changes' ? 'What changed' : route.app === 'install' ? 'Install as an app' : route.app === 'ai-usage' ? 'AI usage' : 'Apps'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  else if (route.app === 'install') page = <InstallPage />
+  else page = <Launcher />
+=======
+  else if (route.app === 'install') page = <InstallPage />
+  else if (route.app === 'ai-usage') page = <AiUsagePage store={browserStore} logKey={AI_LOG_KEY} />
+  else page = <Launcher />
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      <p className="app-version">{appVersion(versionParts(currentVersions(RELEASES, EDITION.test), route.app))} · <a href="#/changes">What changed</a> · <a href="#/install">Install</a></p>
+=======
+      <p className="app-version">{appVersion(versionParts(currentVersions(RELEASES, EDITION.test), route.app))} · <a href="#/changes">What changed</a> · <a href="#/install">Install</a> · <a href="#/ai-usage">AI usage</a></p>
 >>>>>>> REPLACE
 ```
