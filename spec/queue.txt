@@ -472,3 +472,7 @@ planner-TaskPanel.md
 styles.md
 planner-GuideView.md
 planner-HowItWorksView.md
+shared-GeminiKeyForm.md
+shared-SettingsView.md
+useGeminiKey.md
+home-PrivacyPage.md
