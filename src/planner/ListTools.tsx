@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { JSX } from 'react'
-import type { Area, ListSort, PlannerList, TaskLayout } from './types.ts'
+import type { Area, ListColour, ListSort, PlannerList, TaskLayout } from './types.ts'
 import { LIST_SORTS } from './taskSort.ts'
+import { LIST_COLOURS, listColour } from './listColours.ts'
 
 export interface ListToolsProps {
   list: PlannerList
@@ -23,6 +24,8 @@ export interface ListToolsProps {
   onDuplicate?: () => void
   /** Prints the list; Print list shows only when this is given. */
   onPrint?: () => void
+  /** Saves the list's colour, null for none; Colour shows only when this is given. */
+  onColour?: (colour: ListColour | null) => void
 }
 
 export function ListTools(props: ListToolsProps): JSX.Element {
@@ -84,6 +87,15 @@ export function ListTools(props: ListToolsProps): JSX.Element {
           <input id="list-sort-reverse" type="checkbox" role="switch" checked={reverse}
             onChange={(e) => props.onSort?.(props.list.sort ?? null, e.target.checked)} />
           <label htmlFor="list-sort-reverse">Reverse order</label>
+        </div>
+      )}
+      {props.onColour !== undefined && (
+        <div className="field">
+          <label htmlFor="list-colour">Colour</label>
+          <select id="list-colour" value={listColour(props.list) ?? ''} onChange={(e) => props.onColour?.((e.target.value || null) as ListColour | null)}>
+            <option value="">No colour</option>
+            {LIST_COLOURS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
         </div>
       )}
       {props.layouts !== undefined && (
