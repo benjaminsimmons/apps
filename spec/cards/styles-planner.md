@@ -205,6 +205,7 @@ These rules written out in full, then every other rule above in the same form, i
 }
 ```
 Copy each rule's utilities exactly, in one `@apply` line per selector (a selector with both phone and `md:`/`lg:` utilities puts them all on that one line). Never write a variant into a selector.
+- **attachments**: after `.date-box input`: `.attach-box` is `flex flex-col items-start gap-2`; `.attach-box ul` is `m-0 list-disc pl-5`; `.attach-box a` is `break-all`.
 
 ## Out of scope
 The app shell, the menu and the other apps' rules (they are in `src/styles.css` and its other parts).
@@ -215,18 +216,18 @@ Tested in a scratch copy; the runner applies it.
 ```
 <<<<<<< SEARCH
   }
-  .area-rename {
+  .areas li {
 =======
   }
-  .field-edit {
-    @apply flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2;
+  .attach-box {
+    @apply flex flex-col items-start gap-2;
   }
-  .field-edit input {
-    @apply min-w-0 flex-1;
+  .attach-box ul {
+    @apply m-0 list-disc pl-5;
   }
-  .field-edit textarea {
-    @apply basis-full;
+  .attach-box a {
+    @apply break-all;
   }
-  .area-rename {
+  .areas li {
 >>>>>>> REPLACE
 ```

@@ -599,9 +599,10 @@
             "date",
             "choice",
             "check",
-            "link"
+            "link",
+            "attachment"
           ],
-          "description": "choice is a drop-down, check a check box, link a web address (http or https) or a claude:// link. Never changed once the field is made."
+          "description": "choice is a drop-down, check a check box, link a web address (http or https) or a claude:// link, attachment a folder of files kept for each task (the value is the folder's Google Drive link, or its path in the folder the person chose). Never changed once the field is made."
         },
         "options": {
           "type": "array",

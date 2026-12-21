@@ -50,4 +50,9 @@ describe('CustomFieldInput', () => {
     await userEvent.click(box)
     expect(texts).toEqual(['', 'yes'])
   })
+  it('attachment: Task details shows a labelled file box', () => {
+    render(<CustomFieldInput field={{ ...field('text'), type: 'attachment', name: 'Files' }} saved={undefined} typed={undefined} onChange={() => undefined} />)
+    const box = screen.getByLabelText('Files') as HTMLInputElement
+    expect([box.id, box.type]).toEqual(['detail-custom-f1', 'file'])
+  })
 })

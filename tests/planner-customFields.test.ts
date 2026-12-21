@@ -21,7 +21,7 @@ const task = (d: PlannerData) => d.tasks[0]
 describe('planner custom fields', () => {
   it('types', () => {
     expect(FIELD_TYPES.map((t) => [t.type, t.label])).toEqual(
-      [['text', 'Text'], ['number', 'Number'], ['date', 'Date'], ['choice', 'Drop-down'], ['check', 'Check box'], ['link', 'Link']])
+      [['text', 'Text'], ['number', 'Number'], ['date', 'Date'], ['choice', 'Drop-down'], ['check', 'Check box'], ['link', 'Link'], ['attachment', 'Attachments']])
     expect(customKey('sup')).toBe('custom:sup')
   })
   it('add-field: a field gets its name, type and change time, after the fields already there', () => {
@@ -72,7 +72,7 @@ describe('planner custom fields', () => {
   })
   it('unknown-type: a field of a type from a later version is kept but not shown', () => {
     const d = withFields()
-    d.fields?.push({ id: 'later', name: 'Files', type: 'attachment' as never, updatedAt: at })
+    d.fields?.push({ id: 'later', name: 'Files', type: 'signature' as never, updatedAt: at })
     expect(liveFields(d).map((f) => f.id)).toEqual(['sup', 'cost', 'paid', 'shop', 'ok'])
     expect(editField(d, 'sup', { name: 'Maker' }, T1).fields?.[5]).toBe(d.fields?.[5])
   })

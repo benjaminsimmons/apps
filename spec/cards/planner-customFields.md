@@ -1,7 +1,7 @@
 # planner customFields.ts
 
 **File:** `src/planner/customFields.ts`
-**Tests:** `tests/planner-customFields.test.ts`
+**Tests:** `tests/planner-customFields.test.ts`, `tests/planner-linkField.test.tsx`
 **Depends on:** `src/planner/types.ts`, `src/planner/builtInFields.ts`, `src/planner/lists.ts`, `src/planner/dates.ts`, `src/planner/order.ts`
 
 ## Purpose
@@ -30,6 +30,7 @@ export function optionsFor(field: CustomField, value: CustomValue | undefined): 
 - **delete**: sets `deleted`; the tasks' values stay.
 - **values**: read by type; a wrong one throws with the field's name. A removed option is allowed while the task still has it. A number too long to keep exactly is refused.
 - **merge**: only the fields named change.
+- **attachment**: `FIELD_TYPES` ends with `{ type: 'attachment', label: 'Attachments' }`. An attachment value (the folder's link or path, set by the attachment box) is kept trimmed as given; over 2,000 characters throws `<name>: that folder address is too long.`
 
 ## Out of scope
 The screens.
@@ -39,16 +40,22 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-/** The address as a link, or null for anything but a web page (javascript:, file: and the like), so a link can never run code. */
+  { type: 'link', label: 'Link' },
+]
 =======
-/** The address as a link, or null for anything but a web page or a Claude link that opens the Claude app (never javascript:, file: and the like), so a link can never run code. */
+  { type: 'link', label: 'Link' },
+  { type: 'attachment', label: 'Attachments' },
+]
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    const url = new URL(value)
-    return (url.protocol === 'https:' || url.protocol === 'http:') && url.hostname !== '' ? url.href : null
+    case 'link': return readLink(field.name, text)
+    case 'date':
 =======
-    const url = new URL(value)
-    if (url.protocol === 'claude:') return /^claude:\/\/[^\s/]/i.test(value) ? url.href : null
-    return (url.protocol === 'https:' || url.protocol === 'http:') && url.hostname !== '' ? url.href : null
+    case 'link': return readLink(field.name, text)
+    case 'attachment':
+      // The folder's link (Drive) or its path in the chosen folder, set by the attachment box.
+      if (text.length > MAX_LINK) throw new PlannerError(field.name + ': that folder address is too long.')
+      return text
+    case 'date':
 >>>>>>> REPLACE
 ```

@@ -160,6 +160,7 @@ export interface PlannerData {
 export type ListSort = 'due' | 'importance' | 'title' | 'added'
   ```
 - **custom-fields**: `FieldType` is `text`, `number`, `date`, `choice` or `check`; `CustomValue` is a string, number or boolean; `CustomField extends Rec` with `name`, `type`, optional `options` and `rank`. `Task.custom` holds a task's values by field id, `PlannerData.fields` the fields; both are optional, so older files are unchanged. A `LayoutField` can also be `custom:` and a field's id.
+- **attachment-type**: `FieldType` also has `'attachment'`; for it, `CustomValue` is the task's folder: its Google Drive link, or its path in the chosen folder. Its comment says so.
 
 ## Out of scope
 Functions, constants, classes and default exports.
@@ -169,8 +170,10 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-export type FieldType = 'text' | 'number' | 'date' | 'choice' | 'check'
-=======
 export type FieldType = 'text' | 'number' | 'date' | 'choice' | 'check' | 'link'
+/** What a custom field holds: text, a number, a day written YYYY-MM-DD, the option chosen, or true for a ticked box. */
+=======
+export type FieldType = 'text' | 'number' | 'date' | 'choice' | 'check' | 'link' | 'attachment'
+/** What a custom field holds: text, a number, a day written YYYY-MM-DD, the option chosen, true for a ticked box, or for an attachment the link or path of the task's folder of files. */
 >>>>>>> REPLACE
 ```

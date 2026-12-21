@@ -2,7 +2,7 @@
 
 **File:** `src/planner/CustomFieldInput.tsx`
 **Tests:** `tests/planner-CustomFieldInput.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/customFields.ts`, `src/planner/ClearDate.tsx`
+**Depends on:** `src/planner/types.ts`, `src/planner/customFields.ts`, `src/planner/ClearDate.tsx`, `src/shared/AttachmentBox.tsx`
 
 ## Purpose
 One custom field in Task details: its label and the right box for its type.
@@ -34,6 +34,7 @@ export function CustomFieldInput(props: CustomFieldInputProps): JSX.Element
 - **choice**: type `choice` is a `<select>` with `<option value="">Not set</option>` first, then one option per entry of `optionsFor(field, saved)` (from `customFields.ts`), its value and text both the entry.
 - **check**: type `check` is `<div className="check">` holding first an `<input type="checkbox">`, checked when the text is `yes`, then the label. Ticking calls `onChange('yes')` and unticking `onChange('')`.
 - Every other box calls `onChange` with the box's value.
+- **attachment**: type `attachment` is `<AttachmentBox id={id} name={field.name} saved={the text} onChange={onChange} />` (from `src/shared/AttachmentBox.tsx`), which keeps the files in the task's own folder.
 
 ## Out of scope
 Checking the value (the save does that), and deciding which fields show.
@@ -43,11 +44,22 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-            {href !== null && <a href={href} target="_blank" rel="noopener noreferrer">Open {field.name}</a>}
+import { ClearDate } from './ClearDate.tsx'
+
 =======
-            {href !== null && (href.startsWith('claude:')
-              // A Claude link opens the Claude app, so it is not given a new browser tab.
-              ? <a href={href}>Open {field.name}</a>
-              : <a href={href} target="_blank" rel="noopener noreferrer">Open {field.name}</a>)}
+import { ClearDate } from './ClearDate.tsx'
+import { AttachmentBox } from '../shared/AttachmentBox.tsx'
+
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+
+    case 'check':
+=======
+
+    case 'attachment':
+      // Files go into the task's own folder at once; the field keeps that folder's link or path.
+      return <AttachmentBox id={id} name={field.name} saved={value} onChange={onChange} />
+
+    case 'check':
 >>>>>>> REPLACE
 ```
