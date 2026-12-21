@@ -22,7 +22,7 @@ export type Priority = '' | 'high' | 'medium' | 'low'
 export type Size = 'H' | 'M' | 'L'
 
 /** The types of field a person can add to every task. `choice` is a drop-down, `check` a check box. */
-export type FieldType = 'text' | 'number' | 'date' | 'choice' | 'check'
+export type FieldType = 'text' | 'number' | 'date' | 'choice' | 'check' | 'link'
 /** What a custom field holds: text, a number, a day written YYYY-MM-DD, the option chosen, or true for a ticked box. */
 export type CustomValue = string | number | boolean
 
