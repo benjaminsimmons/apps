@@ -314,4 +314,61 @@
   .settings-page > section > section > form {
     @apply flex flex-col items-start gap-2;
   }
+  /* Print list: only the page's heading and its tasks, in black on white. */
+  @media print {
+    .planner > :not(.planner-body) {
+      @apply hidden!;
+    }
+    .planner-body > :not(.planner-main) {
+      @apply hidden!;
+    }
+    .planner-main > :not(.task-view) {
+      @apply hidden!;
+    }
+    .task-view :where(.list-tools) {
+      @apply hidden!;
+    }
+    .list-filters {
+      @apply hidden!;
+    }
+    .add-task {
+      @apply hidden!;
+    }
+    .totals {
+      @apply hidden!;
+    }
+    .completed:not([open]) {
+      @apply hidden!;
+    }
+    .task .reorder {
+      @apply hidden!;
+    }
+    .task .star {
+      @apply hidden!;
+    }
+    .task .row-priority {
+      @apply hidden!;
+    }
+    html:has(.planner) {
+      @apply bg-white! [color-scheme:light];
+    }
+    body:has(.planner) :where(.app-version) {
+      @apply hidden!;
+    }
+    .planner-body {
+      @apply block!;
+    }
+    .planner-main {
+      @apply w-full! max-w-none! p-0!;
+    }
+    .planner-main .tasks {
+      @apply border-gray-400!;
+    }
+    .planner-main * {
+      @apply bg-transparent! text-black!;
+    }
+    .task {
+      @apply break-inside-avoid;
+    }
+  }
 }
