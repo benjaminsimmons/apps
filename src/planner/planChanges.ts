@@ -92,3 +92,33 @@ export function setPlanDates(data: PlannerData, planId: string, start: DateStrin
     plans: updatedPlans,
   }
 }
+
+/** Renames a plan and changes its goal, with the same checks as a new plan. */
+export function setPlanDetails(data: PlannerData, planId: string, name: string, goal: string, now: Date): PlannerData {
+  const plan = data.plans.find(p => p.id === planId)
+  if (!plan || plan.deleted) return data
+
+  const otherNames = live(data.plans).filter(p => p.id !== planId).map(p => p.name)
+  const checkedName = checkName(name, 'Focus plan', otherNames)
+
+  const trimmedGoal = goal.trim()
+  if (trimmedGoal.length > MAX_GOAL) {
+    throw new PlannerError('Goals can be at most 300 characters.')
+  }
+
+  return {
+    ...data,
+    plans: data.plans.map(p => p.id === planId ? { ...p, name: checkedName, goal: trimmedGoal, updatedAt: now.toISOString() } : p),
+  }
+}
+
+/** Opens a finished plan again. Tasks that left it when it finished stay out of it. */
+export function reopenPlan(data: PlannerData, planId: string, now: Date): PlannerData {
+  const plan = data.plans.find(p => p.id === planId)
+  if (!plan || plan.deleted) return data
+
+  return {
+    ...data,
+    plans: data.plans.map(p => p.id === planId ? { ...p, finished: false, updatedAt: now.toISOString() } : p),
+  }
+}
