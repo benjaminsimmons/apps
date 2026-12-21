@@ -43,70 +43,10 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import type { DateString, PlannerData } from './types.ts'
+  // Each list keeps its own filter, so its part of the page starts afresh for each list.
+  return <FilteredList key={list.id} data={data} today={today} list={list} tasks={tasks} lists={lists} selectedId={selectedId} actions={actions} go={go} onOpen={onOpen} />
 =======
-import type { DateString, PlannerData, PlannerList as List, Task } from './types.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-import { SelectTasks } from './SelectTasks.tsx'
-
-=======
-import { SelectTasks } from './SelectTasks.tsx'
-import { ListFilters, useListFilter } from './ListFilters.tsx'
-import { filterTasks, isFiltered, NO_FILTER } from './listFilter.ts'
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const tasks = sortTasks(listTasks(data, list.id), list.sort)
-  const { extras, moveButtons } = data.settings
-  if (selecting) return (
-=======
-  const tasks = sortTasks(listTasks(data, list.id), list.sort)
-  if (selecting) return (
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  )
-  const tools = (
-=======
-  )
   // Not remade for each list, so text being typed as the page changes list is kept.
   return <FilteredList data={data} today={today} list={list} tasks={tasks} lists={lists} selectedId={selectedId} actions={actions} go={go} onOpen={onOpen} />
-}
-
-interface FilteredListProps extends Pick<ListPageProps, 'data' | 'today' | 'selectedId' | 'actions' | 'go' | 'onOpen'> {
-  list: List
-  /** The list's tasks, in its order. */
-  tasks: Task[]
-  lists: List[]
-}
-
-/** The list's tasks, narrowed by its quick filters. */
-function FilteredList({ data, today, list, tasks: all, lists, selectedId, actions, go, onOpen }: FilteredListProps): JSX.Element {
-  const [chosen, setFilter] = useListFilter(list.id)
-  const { extras, moveButtons } = data.settings
-  const open = extras ? data.plans.filter((p) => !p.finished && p.deleted !== true) : undefined
-  // A plan that has since finished or gone no longer narrows the list, so a filter never hides tasks unseen.
-  const plan = chosen.plan === 'none' || (open ?? []).some((p) => p.id === chosen.plan) ? chosen.plan : 'all'
-  const filter = extras ? { ...chosen, plan } : { ...NO_FILTER, due: chosen.due }
-  const tasks = filterTasks(all, filter, today, (open ?? []).map((p) => p.id))
-  const filtered = isFiltered(filter)
-  const tools = (
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  )
-  return (
-=======
-  )
-  const filters = <ListFilters filter={filter} onFilter={setFilter} plans={open} shown={tasks.length} total={all.length} />
-  return (
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      emptyText="No tasks in this list yet." onAdd={(title, repeat) => actions.addTask('list', list.id, title, repeat)} tools={tools}
-      onMove={list.sort ? undefined : (id, direction) => { actions.move(id, direction) }}
-      onOrder={list.sort ? undefined : (ids) => { actions.order(list.id, ids) }}
-=======
-      emptyText={filtered ? 'No tasks match these filters.' : 'No tasks in this list yet.'} onAdd={(title, repeat) => actions.addTask('list', list.id, title, repeat)} tools={<>{tools}{filters}</>}
-      onMove={list.sort || filtered ? undefined : (id, direction) => { actions.move(id, direction) }}
-      onOrder={list.sort || filtered ? undefined : (ids) => { actions.order(list.id, ids) }}
 >>>>>>> REPLACE
 ```
