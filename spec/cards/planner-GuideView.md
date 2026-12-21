@@ -81,7 +81,7 @@ export function GuideView(): JSX.Element
 - **plain-words**: the page never uses these words: `JSON`, `CSV`, `API`, `OAuth`, `localStorage`, `PWA`, `sync`.
 - **custom-fields**: a `Custom fields` section before `Task layouts`; the test holds its exact text.
 - **form-layout**: the Task layouts section says how to add, remove and reorder fields; the test holds its exact text.
-- **attachment-field**: Custom fields lists Attachments among the types, and a paragraph after the Link one says how an Attachments field keeps files in a folder for each task.
+- **attachment-field**: Custom fields lists Attachments among the types, and three paragraphs after the Link one say how an Attachments field keeps files in a folder for each task, how files and the folder open, and what attaching needs, what a backup leaves out and how to remove files.
 
 ## Out of scope
 Screenshots, links to other sites.

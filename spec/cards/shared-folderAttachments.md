@@ -27,7 +27,8 @@ export function folderAttachments(folder: () => Promise<AttachDirHandle | null>,
 ## Rules
 - **folder-list**: `list` makes nothing and gives null until something is attached.
 - **folder-add**: `add` makes `rootName(app, prefix)` and the record's `folderName` inside the chosen folder when missing, finds an existing one by `isFolderFor`, writes each file under `safeFileName`, and gives `ref` `<chosen folder name>/<root>/<record folder>`, `href` null (a browser cannot link to a folder on disk), and the files sorted by name, each with a link from `makeUrl`.
-- **folder-closed**: when `folder()` gives null, throws `Open your folder again in Settings to attach files.`
+- **folder-closed**: when `folder()` gives null, throws `Press "Open the folder" at the top of the page, then attach the files again.`
+- **folder-ref**: when `key.ref` is given, the record folder whose name is its last part is used first, so a repeating task's next copy keeps the same folder.
 
 ## Out of scope
 Asking for the folder (the app does that), deleting files.

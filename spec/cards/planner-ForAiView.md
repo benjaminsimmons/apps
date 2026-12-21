@@ -48,7 +48,7 @@ Book a dentist visit,Health,,,no,no`}
       </pre>
 ```
 Plain text lines inside `<pre>` lose their breaks in JSX, so never write them without the `{`...`}` around them.
-- **attachment-field**: the Custom fields paragraph names the `attachment` type and says its value is the task's folder (Drive link or path) and that the files are not in the backup.
+- **attachment-field**: the Custom fields paragraph names the `attachment` type and says its value is the task's folder (Drive link or path) that the files are not in the backup, where the folder is and how it is named, and that an AI never writes the value.
 
 ## Out of scope
 Anything interactive besides the links.

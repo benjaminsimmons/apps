@@ -11,7 +11,7 @@ Files kept beside a record (a Planner task) in a folder of their own, named afte
 ```ts
 export interface AttachedFile { name: string; href: string }
 export interface AttachmentFolder { ref: string; href: string | null; files: AttachedFile[] }
-export interface AttachmentKey { id: string; title: string }
+export interface AttachmentKey { id: string; title: string; ref?: string }
 export interface AttachmentStore {
   label: string
   list(key: AttachmentKey): Promise<AttachmentFolder | null>
@@ -24,6 +24,7 @@ export function safeFileName(name: string): string
 export interface UploadReply { ok: boolean; status: number; json(): Promise<unknown>; headers: { get(name: string): string | null } }
 export type UploadFetch = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string | Blob }) => Promise<UploadReply>
 export const driveFolderLink = (id: string): string => 'https://drive.google.com/drive/folders/' + id
+export const driveFolderId = (ref: string | undefined): string | null
 export function driveAttachments(fetchFn: UploadFetch, getToken: () => Promise<string>, app: string, prefix: string): AttachmentStore
 ```
 
@@ -32,7 +33,8 @@ export function driveAttachments(fetchFn: UploadFetch, getToken: () => Promise<s
 - **drive-list**: `list` makes nothing and gives null until something is attached. Every request sends `Authorization: Bearer <token>`.
 - **drive-add**: `add` finds or makes the root folder (owned by the person) and the record's folder inside it, uploads each file into it, and gives the folder: `ref` and `href` both its `https://drive.google.com/drive/folders/<id>` link, and its files by name, each with its Drive link.
 - **drive-large**: a file up to 5 MB goes in one multipart request; a larger one in a resumable upload (a first request, then a PUT to its Location).
-- **drive-error**: a failed request throws `Google Drive error <status> while attaching files.`
+- **drive-ref**: when `key.ref` is a Drive folder link (`driveFolderId`), that folder is used first, so a repeating task's next copy keeps the same folder.
+- **drive-error**: a 401 throws `Your Google Drive sign-in has run out. Sign in again to attach files.`; any other failed request throws `Google Drive error <status> while attaching files.`
 - Needs only the app's own files (the drive.file scope).
 
 ## Out of scope

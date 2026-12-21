@@ -22,6 +22,7 @@ export function AttachmentBox(props: AttachmentBoxProps): JSX.Element
 - **add**: the `<input type="file" multiple>` labelled `name` sends the chosen files to `store.add` with the record's key, shows `Attaching to <store label>…` meanwhile, lists the files after, and calls `onChange` with the folder's `ref` when it differs from `saved`.
 - **folder-path**: a folder with no `href` shows `Kept in <ref>`.
 - **error**: a failed list or add shows its message in a `role="alert"` paragraph.
+- **saved-folder**: `list` and `add` get `ref: saved` (left out when `saved` is `''`), so the task's existing folder is used.
 
 ## Out of scope
 Removing files, previews.
