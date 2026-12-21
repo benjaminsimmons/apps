@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { driveAttachments, driveFolderLink, folderName, isFolderFor, rootName, safeFileName, type UploadFetch } from '../src/shared/attachments.ts'
+import { driveAttachments, driveFolderId, driveFolderLink, folderName, isFolderFor, rootName, safeFileName, type UploadFetch } from '../src/shared/attachments.ts'
 
 interface Call { url: string; method: string; headers: Record<string, string>; body?: string | Blob }
 
@@ -88,8 +88,19 @@ describe('attachments', () => {
     expect(drive.calls.some((c) => c.url.includes('uploadType=resumable'))).toBe(true)
     expect(drive.calls.some((c) => c.method === 'PUT' && c.body === big)).toBe(true)
   })
-  it('drive-error: a failed request says so', async () => {
-    const failing: UploadFetch = () => Promise.resolve({ ok: false, status: 403, json: () => Promise.resolve({}), headers: { get: () => null } })
-    await expect(driveAttachments(failing, token, 'Planner', '').list({ id: 'a1', title: 'Gate' })).rejects.toThrow('Google Drive error 403 while attaching files.')
+  it('drive-ref: a record that already points to a folder (a repeating task\'s next copy) uses it, not a new one', async () => {
+    const drive = fakeDrive()
+    const store = driveAttachments(drive.fetchFn, token, 'Planner', '')
+    const first = await store.add({ id: 'a1', title: 'Gate' }, [new File(['quote'], 'quote.pdf')])
+    expect(driveFolderId(first.ref)).toBe(drive.items.find((i) => i.name === 'Gate [a1]')?.id)
+    expect(driveFolderId('https://example.com/x')).toBeNull()
+    expect((await store.list({ id: 'a2', title: 'Gate', ref: first.ref }))?.files.map((f) => f.name)).toEqual(['quote.pdf'])
+    await store.add({ id: 'a2', title: 'Gate', ref: first.ref }, [new File(['b'], 'b.txt')])
+    expect(drive.items.filter((i) => i.folder)).toHaveLength(2)
+  })
+  it('drive-error: a failed request says so, and a run-out sign-in says to sign in again', async () => {
+    const failing = (status: number): UploadFetch => () => Promise.resolve({ ok: false, status, json: () => Promise.resolve({}), headers: { get: () => null } })
+    await expect(driveAttachments(failing(403), token, 'Planner', '').list({ id: 'a1', title: 'Gate' })).rejects.toThrow('Google Drive error 403 while attaching files.')
+    await expect(driveAttachments(failing(401), token, 'Planner', '').list({ id: 'a1', title: 'Gate' })).rejects.toThrow('Your Google Drive sign-in has run out. Sign in again to attach files.')
   })
 })

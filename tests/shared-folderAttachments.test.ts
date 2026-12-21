@@ -44,8 +44,16 @@ describe('folder attachments', () => {
     expect(second.ref).toBe(first.ref)
     expect((await store.list({ id: 'a1', title: 'Back gate' }))?.files.map((f) => f.name)).toEqual(['a b.txt', 'quote.pdf'])
   })
+  it('folder-ref: a record that already points to a folder (a repeating task\'s next copy) uses it', async () => {
+    const top = fakeDir('Home')
+    const store = folderAttachments(() => Promise.resolve(top), 'Planner', '', url)
+    const first = await store.add({ id: 'a1', title: 'Gate' }, [new File(['quote'], 'quote.pdf')])
+    const next = await store.list({ id: 'a2', title: 'Gate', ref: first.ref })
+    expect(next?.ref).toBe(first.ref)
+    expect((await store.add({ id: 'a2', title: 'Gate', ref: first.ref }, [new File(['b'], 'b.txt')])).ref).toBe(first.ref)
+  })
   it('folder-closed: asks for the folder to be opened again', async () => {
     const store = folderAttachments(() => Promise.resolve(null), 'Planner', '', url)
-    await expect(store.add({ id: 'a1', title: 'Gate' }, [])).rejects.toThrow('Open your folder again in Settings to attach files.')
+    await expect(store.add({ id: 'a1', title: 'Gate' }, [])).rejects.toThrow('Press "Open the folder" at the top of the page, then attach the files again.')
   })
 })

@@ -58,6 +58,14 @@ describe('AttachmentBox', () => {
     expect(store.added).toEqual(['Fix gate/a.pdf', 'Fix gate/b.jpg'])
     expect(refs).toEqual(['https://drive.google.com/drive/folders/d1'])
   })
+  it('saved-folder: the folder the task already points to is passed on, so a repeating task\'s next copy finds its files', async () => {
+    const asked: (string | undefined)[] = []
+    const store = memoryStore(null)
+    const watched: AttachmentStore = { ...store, list: (key) => { asked.push(key.ref); return store.list(key) } }
+    render(<Boxed store={watched} saved="https://drive.google.com/drive/folders/d1" />)
+    await screen.findByText('No files attached yet.')
+    expect(asked).toEqual(['https://drive.google.com/drive/folders/d1'])
+  })
   it('folder-path: a folder the browser cannot link to is named instead', async () => {
     render(<Boxed store={memoryStore({ ref: 'Home/Planner attachments/Fix gate [t1]', href: null, files: [] })} />)
     expect(await screen.findByText('Kept in Home/Planner attachments/Fix gate [t1]')).toBeTruthy()

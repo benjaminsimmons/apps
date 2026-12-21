@@ -25,7 +25,7 @@ export function HowItWorksView(): JSX.Element
     - The folder is remembered, so you choose it once. If the browser needs your OK to open it again, a notice at the top says so: press Open the folder. The choice is for all the apps, not just Planner.
     - Google Drive asks you to sign in again from time to time. When it does, press "Reconnect Google Drive"; until then your changes are not saved there.
   What needs the internet:
-    - Only opening Planner for the first time, Google Drive if you choose it, and the AI helper. Everything else works offline, with no setting up first.
+    - Only opening Planner for the first time, Google Drive if you choose it (attaching and opening files there included), and the AI helper. Everything else works offline, with no setting up first.
   Who can see your tasks:
     - Only you, and anyone who can use your device, your synced folder or your Google account. The people who make Planner never see them.
     - If you press "Let Claude edit" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. To stop it, delete that file.
