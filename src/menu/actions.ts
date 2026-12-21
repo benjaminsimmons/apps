@@ -208,10 +208,11 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
         const at = now.toISOString()
         const stamped: MenuData = { version: 1, meals: stampAll(file.meals, at), weeks: stampAll(file.weeks, at) }
         if (file.prefs !== undefined) stamped.prefs = stampAll(file.prefs, at)
+        if (file.likes !== undefined) stamped.likes = stampAll(file.likes, at)
         if (file.extras !== undefined) stamped.extras = stampAll(file.extras, at)
         const after = mergeData(stamped, d)
         const count = changedCount(d.meals, after.meals) + changedCount(d.weeks, after.weeks)
-          + changedCount(d.prefs ?? [], after.prefs ?? []) + changedCount(d.extras ?? [], after.extras ?? [])
+          + changedCount(d.prefs ?? [], after.prefs ?? []) + changedCount(d.likes ?? [], after.likes ?? []) + changedCount(d.extras ?? [], after.extras ?? [])
         result = { count, undo: { before: d, after } }
         return after
       })
@@ -224,6 +225,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
         const { before, after } = undo
         const back: MenuData = { ...d, meals: putBack(before.meals, after.meals, d.meals, at), weeks: putBack(before.weeks, after.weeks, d.weeks, at) }
         if (after.prefs !== undefined) back.prefs = putBack(before.prefs ?? [], after.prefs, d.prefs ?? [], at)
+        if (after.likes !== undefined) back.likes = putBack(before.likes ?? [], after.likes, d.likes ?? [], at)
         if (after.extras !== undefined) back.extras = putBack(before.extras ?? [], after.extras, d.extras ?? [], at)
         return back
       })
