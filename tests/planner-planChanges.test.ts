@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addPlan, finishPlan, MAX_GOAL, setPlanDates } from '../src/planner/planChanges.ts'
+import { addPlan, finishPlan, MAX_GOAL, reopenPlan, setPlanDates, setPlanDetails } from '../src/planner/planChanges.ts'
 import { T1, sampleData, sampleTask } from './planner-fixtures.ts'
 
 const planned = () => addPlan(sampleData([sampleTask('a', 'tasks', { focusId: 'p' }), sampleTask('b', 'tasks', { focusId: 'p', done: true })]), 'Spring', ' Tidy ', '2027-03-01', '2027-03-14', 'p', T1)
@@ -18,5 +18,21 @@ describe('planner planChanges', () => {
   it('dates', () => {
     expect(setPlanDates(planned(), 'p', '2027-04-01', '2027-04-09', T1).plans[0]).toMatchObject({ start: '2027-04-01', end: '2027-04-09' })
     expect(() => setPlanDates(planned(), 'p', '2027-04-09', '2027-04-01', T1)).toThrow()
+  })
+  it('details: rename and change the goal, with the same checks as a new plan', () => {
+    const d = setPlanDetails(planned(), 'p', ' Summer ', ' Paint ', T1)
+    expect(d.plans[0]).toMatchObject({ name: 'Summer', goal: 'Paint', start: '2027-03-01', updatedAt: T1.toISOString() })
+    expect(setPlanDetails(planned(), 'p', 'spring', '', T1).plans[0]).toMatchObject({ name: 'spring', goal: '' })
+    const two = addPlan(planned(), 'Autumn', '', '2027-04-01', '2027-04-02', 'q', T1)
+    expect(() => setPlanDetails(two, 'p', 'autumn', '', T1)).toThrow('already')
+    expect(() => setPlanDetails(planned(), 'p', ' ', '', T1)).toThrow('Give the Focus plan a name.')
+    expect(() => setPlanDetails(planned(), 'p', 'X', 'g'.repeat(MAX_GOAL + 1), T1)).toThrow('Goals can be at most 300 characters.')
+    expect(setPlanDetails(planned(), 'missing', 'X', '', T1)).toEqual(planned())
+  })
+  it('reopen: a finished plan is open again and keeps the tasks it still has', () => {
+    const d = reopenPlan(finishPlan(planned(), 'p', T1), 'p', T1)
+    expect(d.plans[0]).toMatchObject({ finished: false, updatedAt: T1.toISOString() })
+    expect(d.tasks.map((t) => t.focusId)).toEqual([null, 'p'])
+    expect(reopenPlan(planned(), 'missing', T1)).toEqual(planned())
   })
 })

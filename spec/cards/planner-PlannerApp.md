@@ -60,24 +60,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { ForAiView } from './ForAiView.tsx'
-import type { Repeat, Task } from './types.ts'
+  else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} {...rowHandlers} />
 =======
-import { ForAiView } from './ForAiView.tsx'
-import { AdvancedSearchView } from './AdvancedSearchView.tsx'
-import type { Repeat, Task } from './types.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'bulk']
-=======
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk']
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    query.trim() === '' ? 'Type in the search box to find a task.' : 'No tasks match your search.', null)
-=======
-    query.trim() === '' ? 'Type in the search box to find a task.' : 'No tasks match your search.', null,
-    <p><a href={routeHash({ app: 'planner', view: 'advanced-search' })}>Advanced search</a>: find tasks by any field, and save the search.</p>)
-  else if (view === 'advanced-search') content = <AdvancedSearchView data={data} actions={actions} newId={newId} onOpen={open}
-    renderList={(tasks) => taskView('Search results', tasks.length === 1 ? '1 task found.' : tasks.length + ' tasks found.', tasks, 'No tasks match this search.', null)} />
+  else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} {...rowHandlers} />
 >>>>>>> REPLACE
 ```

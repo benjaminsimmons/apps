@@ -123,6 +123,29 @@ describe('FocusView', () => {
     expect(end.value).toBe('2027-03-03')
     expect(screen.queryByRole('button', { name: 'Cancel changes: Spring clean' })).toBeNull()
   })
+  it('plan-details', async () => {
+    const { unmount } = render(<FocusView {...props()} />)
+    expect(screen.queryByText('Rename or change goal')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Reopen January' })).toBeNull()
+    unmount()
+    const onPlanDetails = vi.fn(() => true)
+    const onReopen = vi.fn()
+    const { container } = render(<FocusView {...props({ onPlanDetails, onReopen })} />)
+    const box = container.querySelector('article.plan details.plan-details') as HTMLDetailsElement
+    expect(box.querySelector('summary')?.textContent).toBe('Rename or change goal')
+    const name = screen.getByLabelText('Plan name') as HTMLInputElement
+    const goal = screen.getByLabelText('Plan goal') as HTMLTextAreaElement
+    expect([name.id, name.value, goal.value]).toEqual(['plan-name-p1', 'Spring clean', 'Clear the garage'])
+    await userEvent.clear(name)
+    await userEvent.type(name, 'Big clean')
+    await userEvent.clear(goal)
+    await userEvent.type(goal, 'Clear the shed')
+    await userEvent.click(screen.getByRole('button', { name: 'Save name and goal: Spring clean' }))
+    expect(onPlanDetails).toHaveBeenCalledWith('p1', 'Big clean', 'Clear the shed')
+    expect(screen.getByRole('status').textContent).toBe('Name and goal saved.')
+    await userEvent.click(screen.getByRole('button', { name: 'Reopen January' }))
+    expect(onReopen).toHaveBeenCalledWith('p0')
+  })
   it('clear-dates', async () => {
     render(<FocusView {...props({ onPlanDates: vi.fn(() => true) })} />)
     for (const [button, label] of [['Clear start', 'Start'], ['Clear end', 'End'], ['Clear new start: Spring clean', 'New start'], ['Clear new end: Spring clean', 'New end']]) {
