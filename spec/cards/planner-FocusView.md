@@ -187,5 +187,86 @@ import { ClearDate } from './ClearDate.tsx'
           </span>
   ```
 
+- **plan-details** ("Allow edits of focus plans eg rename"): with `onPlanDetails`, each open plan has `<details className="plan-details">` with summary "Rename or change goal", before the date form: an input labelled "Plan name" (id `plan-name-<id>`, default the plan's name, maxLength 60), a textarea labelled "Plan goal" (id `plan-goal-<id>`, default its goal, maxLength 300), and a submit button "Save name and goal" with aria-label `Save name and goal: <name>`. When `onPlanDetails(id, name, goal)` returns true, a status "Name and goal saved." shows until the form changes. Without the prop, no such form.
+- **reopen**: with `onReopen`, each finished plan's line ends with a secondary button "Reopen", aria-label `Reopen <name>`, calling `onReopen(id)`.
+
 ## Out of scope
 Charts, editing a plan.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+  onPlanDates?: (planId: string, start: DateString, end: DateString) => boolean
+  onToggle: (taskId: string) => void
+=======
+  onPlanDates?: (planId: string, start: DateString, end: DateString) => boolean
+  /** Saves a plan's new name and goal; true when they were saved. The form shows only when this is given. */
+  onPlanDetails?: (planId: string, name: string, goal: string) => boolean
+  /** Opens a finished plan again. Its Reopen button shows only when this is given. */
+  onReopen?: (planId: string) => void
+  onToggle: (taskId: string) => void
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const { data, today, onAddPlan, onFinish, onPlanDates, onToggle, onImportant, onOpen } = props
+=======
+  const { data, today, onAddPlan, onFinish, onPlanDates, onPlanDetails, onReopen, onToggle, onImportant, onOpen } = props
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const [changedDates, setChangedDates] = useState<Record<string, boolean>>({})
+  
+=======
+  const [changedDates, setChangedDates] = useState<Record<string, boolean>>({})
+  const [savedDetails, setSavedDetails] = useState<Record<string, boolean>>({})
+  
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+              
+              {onPlanDates && (
+=======
+              
+              {onPlanDetails && (
+                <details className="plan-details">
+                  <summary>Rename or change goal</summary>
+                  <form onChange={() => { setSavedDetails(prev => ({ ...prev, [plan.id]: false })) }} onSubmit={(e) => {
+                    e.preventDefault()
+                    const formData = new FormData(e.currentTarget)
+                    if (onPlanDetails(plan.id, formData.get('name') as string, formData.get('goal') as string)) {
+                      setSavedDetails(prev => ({ ...prev, [plan.id]: true }))
+                    }
+                  }}>
+                    <p>
+                      <label htmlFor={'plan-name-' + plan.id}>Plan name</label>
+                      <input id={'plan-name-' + plan.id} name="name" defaultValue={plan.name} maxLength={60} />
+                    </p>
+                    <p>
+                      <label htmlFor={'plan-goal-' + plan.id}>Plan goal</label>
+                      <textarea id={'plan-goal-' + plan.id} name="goal" defaultValue={plan.goal} maxLength={300} />
+                    </p>
+                    <p>
+                      <button type="submit" aria-label={`Save name and goal: ${plan.name}`}>Save name and goal</button>
+                    </p>
+                    {savedDetails[plan.id] && (
+                      <p role="status">Name and goal saved.</p>
+                    )}
+                  </form>
+                </details>
+              )}
+
+              {onPlanDates && (
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+                    {plan.name}: {progress.done} of {progress.total} done
+                  </li>
+=======
+                    {plan.name}: {progress.done} of {progress.total} done
+                    {onReopen && (
+                      <>
+                        {' '}
+                        <button type="button" className="secondary" aria-label={`Reopen ${plan.name}`} onClick={() => onReopen(plan.id)}>Reopen</button>
+                      </>
+                    )}
+                  </li>
+>>>>>>> REPLACE
+```

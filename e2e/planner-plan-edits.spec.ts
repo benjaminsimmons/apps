@@ -1,0 +1,21 @@
+import { expect, test } from '@playwright/test'
+
+test('a Focus plan can be renamed, given a new goal, finished and reopened, and it stays after a reload', async ({ page }) => {
+  await page.goto('./#/planner/settings')
+  await page.getByLabel('Show areas, priorities and Focus plans').check()
+  await page.getByRole('link', { name: 'Focus plans' }).click()
+  await page.getByLabel('Name', { exact: true }).fill('Spring clean')
+  await page.getByLabel('Goal', { exact: true }).fill('Clear the garage')
+  await page.getByRole('button', { name: 'Start plan' }).click()
+  await page.getByText('Rename or change goal').click()
+  await page.getByLabel('Plan name').fill('Big clean')
+  await page.getByLabel('Plan goal').fill('Clear the shed')
+  await page.getByRole('button', { name: 'Save name and goal: Spring clean' }).click()
+  await expect(page.getByRole('heading', { name: 'Big clean' })).toBeVisible()
+  await page.getByRole('button', { name: 'Finish Big clean' }).click()
+  await page.getByRole('button', { name: 'Reopen Big clean' }).click()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Big clean' })).toBeVisible()
+  await expect(page.getByRole('paragraph').filter({ hasText: 'Clear the shed' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Finish Big clean' })).toBeVisible()
+})

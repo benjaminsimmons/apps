@@ -3,6 +3,24 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1408,
+      "time": "2026-12-22T07:24:59+10:00",
+      "versions": {
+        "planner": "1.17.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A Focus plan can now be renamed and given a new goal: on the Focus plans page, press \"Rename or change goal\" under the plan."
+        },
+        {
+          "app": "planner",
+          "text": "A finished plan can be opened again with its Reopen button under \"Finished plans\". Tasks that left the plan when it finished stay out of it."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1399,
       "time": "2026-12-21T17:52:09+10:00",
       "versions": {

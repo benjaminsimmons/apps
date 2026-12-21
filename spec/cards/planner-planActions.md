@@ -29,6 +29,8 @@ export function planActions(run: (change: Change, replaceUnreadable?: boolean) =
 - **extras-actions**: `addArea(d, name, newId(), now)`, `deleteArea`, `addPlan(d, name, goal, start, end, newId(), now)`, `finishPlan`, `extras` (which is `stampSettings(d, setExtras(d, on), now)`), `moveButtons` (which is `stampSettings(d, setMoveButtons(d, on), now)`) and `areaArchived` (which is `setAreaArchived(d, areaId, on, now)`). The settings functions come from `./viewSettings.ts`, the others from `./focus.ts`.
 - **plan-dates**: `planDates` is `setPlanDates(d, planId, start, end, now)`.
 
+- **plan-details**: `planDetails(planId, name, goal)` runs `setPlanDetails`, and `reopenPlan(planId)` runs `reopenPlan`, each through `run`.
+
 ## Out of scope
 The rules for each, which are behind `focus.ts`.
 
@@ -37,19 +39,32 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { setExtras, setMoveButtons, setAreaArchived, addArea, deleteArea, renameArea, orderAreas, addPlan, finishPlan, setPlanDates } from './focus.ts'
-=======
 import { setAreaArchived, addArea, deleteArea, renameArea, orderAreas, addPlan, finishPlan, setPlanDates } from './focus.ts'
-import { setExtras, setMoveButtons, stampSettings } from './viewSettings.ts'
+=======
+import { setAreaArchived, addArea, deleteArea, renameArea, orderAreas, addPlan, finishPlan, reopenPlan, setPlanDates, setPlanDetails } from './focus.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      return run((data) => setExtras(data, on))
+  planDates(planId: string, start: DateString, end: DateString): boolean
+  extras(on: boolean): boolean
 =======
-      return run((data, now) => stampSettings(data, setExtras(data, on), now))
+  planDates(planId: string, start: DateString, end: DateString): boolean
+  planDetails(planId: string, name: string, goal: string): boolean
+  reopenPlan(planId: string): boolean
+  extras(on: boolean): boolean
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      return run((data) => setMoveButtons(data, on))
+
+    extras(on) {
 =======
-      return run((data, now) => stampSettings(data, setMoveButtons(data, on), now))
+
+    planDetails(planId, name, goal) {
+      return run((data, now) => setPlanDetails(data, planId, name, goal, now))
+    },
+
+    reopenPlan(planId) {
+      return run((data, now) => reopenPlan(data, planId, now))
+    },
+
+    extras(on) {
 >>>>>>> REPLACE
 ```
