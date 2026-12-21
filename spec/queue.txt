@@ -449,3 +449,13 @@ planner-DetailPanel.md
 planner-TaskPanel.md
 planner-GuideView.md
 planner-HowItWorksView.md
+planner-bulkTaskFields.md
+planner-bulkTypes.md
+planner-bulkReadOne.md
+planner-bulkDescribe.md
+planner-bulkApply.md
+planner-bulkPrompt.md
+planner-BulkView.md
+planner-GuideView.md
+planner-HowItWorksView.md
+home-PrivacyPage.md

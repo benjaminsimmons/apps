@@ -38,7 +38,7 @@ export function HowItWorksView(): JSX.Element
   The AI helper:
     - It is optional and uses your own Gemini key from Google. Only when you press "Suggest steps with Gemini" does Planner send Google that task: its name, list, notes, "Done when", due date, priority, Focus plan and its goal, size and steps. If you tick "Use the whole list", the names and steps of the other tasks still to do in that list are sent too.
     - Only when you press "Write notes and steps with Gemini" in a task's details does Planner send Google that same task, to write notes and steps from its name. What Gemini writes is shown first and is added only if you press "Add these notes and steps".
-    - On the "Change in bulk" page, only when you press "Ask Gemini" does Planner send Google your request, the names of your lists, and each task's name, list, due date, whether it is done or starred, and when it was done. Gemini only suggests: nothing changes until you tick the changes and press "Make these changes", and one Undo reverses them.
+    - On the "Change in bulk" page, only when you press "Ask Gemini" does Planner send Google your request and what is in your lists: each task with all its fields, notes and steps, and the names of your lists, areas, Focus plans and custom fields. Attachment folders are never sent. Gemini only suggests: nothing changes until you tick the changes and press "Make these changes", and one Undo reverses them.
     - The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.
   Working with Claude:
     - Claude can use Planner's screens in your browser when you ask it to. It has no other way in.
@@ -56,10 +56,12 @@ Tested in a scratch copy; the runner applies it.
 ```
 <<<<<<< SEARCH
       "It is optional and uses your own Gemini key from Google. Only when you press \"Suggest steps with Gemini\" does Planner send Google that task: its name, list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. If you tick \"Use the whole list\", the names and steps of the other tasks still to do in that list are sent too. What is in your custom fields is never sent.",
+=======
+      "It is optional and uses your own Gemini key from Google. Only when you press \"Suggest steps with Gemini\" does Planner send Google that task: its name, list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. If you tick \"Use the whole list\", the names and steps of the other tasks still to do in that list are sent too. \"Suggest steps\" never sends what is in your custom fields.",
+>>>>>>> REPLACE
+<<<<<<< SEARCH
       "On the \"Change in bulk\" page, only when you press \"Ask Gemini\" does Planner send Google your request, the names of your lists, and each task's name, list, due date, whether it is done or starred, and when it was done. Gemini only suggests: nothing changes until you tick the changes and press \"Make these changes\", and one Undo reverses them.",
 =======
-      "It is optional and uses your own Gemini key from Google. Only when you press \"Suggest steps with Gemini\" does Planner send Google that task: its name, list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. If you tick \"Use the whole list\", the names and steps of the other tasks still to do in that list are sent too. What is in your custom fields is never sent.",
-      "Only when you press \"Write notes and steps with Gemini\" in a task's details does Planner send Google that same task, to write notes and steps from its name. What Gemini writes is shown first and is added only if you press \"Add these notes and steps\".",
-      "On the \"Change in bulk\" page, only when you press \"Ask Gemini\" does Planner send Google your request, the names of your lists, and each task's name, list, due date, whether it is done or starred, and when it was done. Gemini only suggests: nothing changes until you tick the changes and press \"Make these changes\", and one Undo reverses them.",
+      "On the \"Change in bulk\" page, only when you press \"Ask Gemini\" does Planner send Google your request and what is in your lists: each task with all its fields, notes and steps, and the names of your lists, areas, Focus plans and custom fields. Attachment folders are never sent. Gemini only suggests: nothing changes until you tick the changes and press \"Make these changes\", and one Undo reverses them.",
 >>>>>>> REPLACE
 ```
