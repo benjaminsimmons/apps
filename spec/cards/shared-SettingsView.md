@@ -2,7 +2,7 @@
 
 **File:** `src/shared/SettingsView.tsx`
 **Tests:** `tests/shared-SettingsView.test.tsx`
-**Depends on:** none
+**Depends on:** `src/shared/GeminiKeyForm.tsx`
 
 ## Purpose
 The settings page the Trip planner, Menu planner and Exercise planner share: where the app's things are saved (this browser,
@@ -36,8 +36,8 @@ export function SettingsView(props: SettingsViewProps): JSX.Element
 ## Rules
 - **heading**: a `<section aria-labelledby="view-title">` with `<h1 id="view-title">` reading `Settings`.
 - **storage**: `<h2>` reading `Where your ` + `things` + ` are saved`; a `<p>` reading `Saved in: ` then `<strong>` with `storeLabel`; a `<p>` reading `This browser keeps ` + `things` + ` on this device only. A folder you choose can be inside OneDrive, Dropbox or Google Drive for desktop, so your ` + `things` + ` sync to your other computers. The folder is remembered, so you choose it once. If the browser needs your OK to open it again, press Open the folder in the notice at the top. Google Drive keeps them in your own Drive, so your phone and your computers share them. This choice is for all the apps.`; then a `<div className="choices">` with `type="button"` buttons `Keep in this browser` (`onUseBrowser`), `Use a folder` (`onUseFolder`, only when `canUseFolder`), and `Use Google Drive` (`onUseDrive`, only when it is not null).
-- **gemini**: `<h2>` reading `AI helper (optional)`; a `<p>` reading `aiHelp`; a `<form className="key-form">` with a visible `<label htmlFor={keyInputId}>` reading `Your Gemini key`, `<input id={keyInputId} type="password" autoComplete="off">` starting empty, and `<button type="submit">` reading `Save key`. Submitting calls `preventDefault()`; with trimmed text it calls `onGeminiKey(trimmed)`, empties the box and shows `<p role="status">` reading `Key saved.`; with no text it shows `Paste your key into the box first.` in that line instead.
-- **remove-key**: when `hasGeminiKey` is true, a `<p>` reading `A key is saved in this browser, and in your Google Drive when you use it.` and a `type="button"` button `Remove key` with `className="secondary"` that calls `onGeminiKey('')`.
+- **gemini**: `<h2>` reading `AI helper (optional)`; a `<p>` reading `aiHelp`; then `<GeminiKeyForm hasGeminiKey={props.hasGeminiKey} onGeminiKey={props.onGeminiKey} keyInputId={props.keyInputId} />`, which holds the key box, the warning of where the key is kept, the tick box to keep it, the status line and Remove key. `onGeminiKey` is `(key: string, keep?: boolean) => void`.
+- **remove-key**: Remove key is in `GeminiKeyForm`.
 
 ## Shape
 The whole file, exactly:
@@ -111,3 +111,59 @@ Each text is written as one string so the paragraph's text is exactly the senten
 ## Out of scope
 Choosing a folder or signing in (the app does that), the Planner's settings page (it has a planning-extras
 section and its own layout, so it keeps its own file).
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+import { useState, type FormEvent, type JSX } from 'react'
+=======
+import type { JSX } from 'react'
+import { GeminiKeyForm } from './GeminiKeyForm.tsx'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  onGeminiKey: (key: string) => void
+=======
+  /** `keep` false uses the key for this visit only. */
+  onGeminiKey: (key: string, keep?: boolean) => void
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+export function SettingsView(props: SettingsViewProps): JSX.Element {
+  const [key, setKey] = useState('')
+  const [status, setStatus] = useState('')
+
+  const save = (event: FormEvent) => {
+    event.preventDefault()
+    const trimmed = key.trim()
+    if (trimmed === '') {
+      setStatus('Paste your key into the box first.')
+      return
+    }
+    props.onGeminiKey(trimmed)
+    setKey('')
+    setStatus('Key saved.')
+  }
+
+  return (
+=======
+export function SettingsView(props: SettingsViewProps): JSX.Element {
+  return (
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      <form className="key-form" onSubmit={save}>
+        <label htmlFor={props.keyInputId}>Your Gemini key</label>
+        <input id={props.keyInputId} type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} />
+        <button type="submit">Save key</button>
+      </form>
+      {status && <p role="status">{status}</p>}
+      {props.hasGeminiKey && (
+        <>
+          <p>A key is saved in this browser, and in your Google Drive when you use it.</p>
+          <button type="button" className="secondary" onClick={() => props.onGeminiKey('')}>Remove key</button>
+        </>
+      )}
+=======
+      <GeminiKeyForm hasGeminiKey={props.hasGeminiKey} onGeminiKey={props.onGeminiKey} keyInputId={props.keyInputId} />
+>>>>>>> REPLACE
+```
