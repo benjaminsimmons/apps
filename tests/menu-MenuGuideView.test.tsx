@@ -23,6 +23,7 @@ describe('MenuGuideView', () => {
     expect(screen.getByText(/^To have the same meals on your phone and your computer, choose "Use Google Drive"/).textContent).toContain('press Open the folder')
     expect(screen.getByText(/^From then on each of you sees the other's changes within a minute/).textContent).toContain('Press "Stop sharing" beside their address to end it both ways: they no longer see yours, and theirs no longer come in. If they stop sharing, the app notices within two minutes while it is open, ends it on your side too, and shows a note with OK; their meals already here stay.')
     expect(screen.getByText(/^The foot of every page shows the app's version/)).toBeTruthy()
+    expect(screen.getByText(/^Open "Import and export" and press "Download backup"/).textContent).toContain('Your food preferences and extra items in the file come back too.')
     expect(screen.getByText(/^On a computer, press "Hide menu" at the top of the menu/).textContent).toContain('The app remembers which you chose in this browser.')
   })
   it('list-items', () => {

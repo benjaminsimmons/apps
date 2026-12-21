@@ -97,6 +97,27 @@ describe('menu actions', () => {
     expect(meal(h.data(), 'spag')?.deleted).toBeUndefined()
     expect(h.data().weeks[0].mealIds).toEqual(['spag', 'stirfry', 'salad', 'fish'])
   })
+  it('restore-prefs-extras', () => {
+    const here = sampleData()
+    here.prefs = [{ id: 'household', updatedAt: NOW.toISOString(), avoid: ['garlic'], allergies: [], level: 'advanced' }]
+    here.likes = [{ id: 'household', updatedAt: NOW.toISOString(), text: 'anything' }]
+    here.extras = [{ id: 'e-here', updatedAt: NOW.toISOString(), name: 'Bread', shop: '', aisle: 'bakery' }]
+    const h = harness(here)
+    const backup = sampleData()
+    backup.prefs = [{ id: 'household', updatedAt: '2026-01-01T00:00:00.000Z', avoid: ['onion'], allergies: ['peanuts'], level: 'simple' }]
+    backup.likes = [{ id: 'household', updatedAt: '2026-01-01T00:00:00.000Z', text: 'keto' }]
+    backup.extras = [{ id: 'e1', updatedAt: '2026-01-01T00:00:00.000Z', name: 'Milk', shop: 'ALDI', aisle: 'dairy' }]
+    expect(h.a.restore(exportJson(backup))).toBe(5)
+    expect(h.data().prefs, 'the backup wins, even over a newer change here').toEqual([{ ...backup.prefs[0], updatedAt: NOW.toISOString() }])
+    expect(h.data().likes?.[0].text).toBe('keto')
+    expect(h.data().extras?.map((e: { name: string }) => e.name)).toEqual(['Milk', 'Bread'])
+    expect(h.data().extras?.[0].updatedAt).toBe(NOW.toISOString())
+    const without = harness(here)
+    without.a.restore(exportJson(sampleData()))
+    expect(without.data().prefs, 'a backup without them leaves these as they are').toEqual(here.prefs)
+    expect(without.data().likes).toEqual(here.likes)
+    expect(without.data().extras).toEqual(here.extras)
+  })
   it('restore-replaces', () => {
     const flags: (boolean | undefined)[] = []
     let data = emptyMenu()
