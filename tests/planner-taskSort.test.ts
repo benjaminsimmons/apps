@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { LIST_SORTS, groupTasks, pickTasks, plannedShows, showPlanned, sortTasks, type PickShow, type PlannedShow } from '../src/planner/taskSort.ts'
-import type { FocusPlan, Task } from '../src/planner/types.ts'
+import { LIST_SORTS, groupTasks, listSorts, pickTasks, plannedShows, showPlanned, sortTasks, type PickShow, type PlannedShow } from '../src/planner/taskSort.ts'
+import type { CustomField, FocusPlan, Task } from '../src/planner/types.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 
 const ids = (tasks: Task[]) => tasks.map((t) => t.id).join('')
@@ -21,6 +21,39 @@ describe('planner taskSort', () => {
     expect(ids(sortTasks(tasks, 'added'))).toBe('bcdae')
     expect([ids(sortTasks(tasks, null)), ids(sortTasks(tasks, undefined)), ids(tasks)]).toEqual(['abcde', 'abcde', 'abcde'])
     expect(LIST_SORTS).toEqual([['due', 'Due date'], ['importance', 'Importance'], ['title', 'Title'], ['added', 'Date added']])
+  })
+  it('sort-more: Priority, Focus plan and each custom field sort with tasks that have no value last, also when reversed', () => {
+    const plan = (id: string, start: string, name: string): FocusPlan => ({ id, name, goal: '', start, end: '2027-12-31', finished: false, updatedAt: '2026-01-01T00:00:00.000Z' })
+    const plans = [plan('late', '2027-03-01', 'Spring'), plan('early', '2027-01-01', 'Summer'), { ...plan('gone', '2026-01-01', 'Old'), deleted: true }]
+    const field = (id: string, type: CustomField['type'], options?: string[]): CustomField => ({ id, name: id, type, options, updatedAt: '2026-01-01T00:00:00.000Z' })
+    const fields = [field('txt', 'text'), field('num', 'number'), field('day', 'date'), field('pick', 'choice', ['Low', 'Mid', 'Top']), field('ok', 'check')]
+    const tasks = [
+      sampleTask('a', 'tasks', { priority: 'low', focusId: 'late', custom: { txt: 'pear', num: 10, day: '2027-02-01', pick: 'Top', ok: true } }),
+      sampleTask('b', 'tasks', { priority: '', focusId: null, custom: { txt: '', ok: false } }),
+      sampleTask('c', 'tasks', { priority: 'high', focusId: 'early', custom: { txt: 'Apple', num: 9, day: '2027-01-15', pick: 'Low' } }),
+      sampleTask('d', 'tasks', { priority: 'medium', focusId: 'gone', custom: { num: -2, pick: 'Removed option' } }),
+    ]
+    const by = (sort: Parameters<typeof sortTasks>[1], reverse = false) => ids(sortTasks(tasks, sort, { reverse, fields, plans }))
+    expect([by('priority'), by('priority', true)]).toEqual(['cdab', 'adcb'])
+    expect([by('focus'), by('focus', true)]).toEqual(['cabd', 'acbd'])
+    expect([by('custom:txt'), by('custom:txt', true)]).toEqual(['cabd', 'acbd'])
+    expect([by('custom:num'), by('custom:num', true)]).toEqual(['dcab', 'acdb'])
+    expect([by('custom:day'), by('custom:day', true)]).toEqual(['cabd', 'acbd'])
+    expect([by('custom:pick'), by('custom:pick', true)]).toEqual(['cadb', 'dacb'])
+    expect([by('custom:ok'), by('custom:ok', true)]).toEqual(['abcd', 'abcd'])
+    expect([by('due', true), by('title', true), by('added', true)]).toEqual(['abcd', 'dcba', 'abcd'])
+    expect(by('custom:missing')).toBe('abcd')
+  })
+  it('list-sorts: the Sort by choices, with Priority and Focus plan only with the planning extras, then each custom field that can be sorted', () => {
+    const fields: CustomField[] = [
+      { id: 'n', name: 'Cost', type: 'number', updatedAt: '2026-01-01T00:00:00.000Z' },
+      { id: 'w', name: 'Site', type: 'link', updatedAt: '2026-01-01T00:00:00.000Z' },
+      { id: 'f', name: 'Files', type: 'attachment', updatedAt: '2026-01-01T00:00:00.000Z' },
+      { id: 'c', name: 'Shop', type: 'choice', options: ['A'], updatedAt: '2026-01-01T00:00:00.000Z' },
+    ]
+    expect(listSorts([], false)).toEqual(LIST_SORTS)
+    expect(listSorts(fields, true)).toEqual([...LIST_SORTS, ['priority', 'Priority'], ['focus', 'Focus plan'], ['custom:n', 'Cost'], ['custom:c', 'Shop']])
+    expect(listSorts(fields, false).map(([v]) => v)).toEqual(['due', 'importance', 'title', 'added', 'custom:n', 'custom:c'])
   })
   it('planned-shows', () => {
     expect(plannedShows(TODAY)).toEqual([

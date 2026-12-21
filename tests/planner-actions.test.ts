@@ -222,6 +222,8 @@ describe('planner actions', () => {
     const { h, a } = harness(sampleData())
     expect(a.listSort('shop', 'title')).toBe(true)
     expect(h.data.lists[1].sort).toBe('title')
+    expect(a.listSort('shop', 'priority', true)).toBe(true)
+    expect([h.data.lists[1].sort, h.data.lists[1].sortReverse]).toEqual(['priority', true])
   })
   it('many-tasks', () => {
     const { h, a } = harness(sampleData([

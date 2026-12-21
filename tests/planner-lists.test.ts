@@ -111,4 +111,11 @@ describe('planner lists', () => {
     expect(setListSort(sorted, 'tasks', null, t1).lists[0].sort).toBeNull()
     expect(setListSort(d, 'nope', 'due', t1)).toBe(d)
   })
+  it('list-sort-reverse: a reversed sort is saved with the sort, and going back to My order drops it', () => {
+    const d = emptyData(t0)
+    const reversed = setListSort(d, 'tasks', 'custom:cost', t1, true)
+    expect([reversed.lists[0].sort, reversed.lists[0].sortReverse]).toEqual(['custom:cost', true])
+    expect(setListSort(reversed, 'tasks', 'due', t1).lists[0].sortReverse).toBeUndefined()
+    expect(setListSort(reversed, 'tasks', null, t1, true).lists[0].sortReverse).toBeUndefined()
+  })
 })
