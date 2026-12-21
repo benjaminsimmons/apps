@@ -21,6 +21,7 @@ const menu: MenuData = {
   meals: [{ id: 'm1', name: 'Fish tacos', updatedAt: STAMP, ingredients: [{ id: 'i1', name: 'Fish', amount: '500 g', shop: 'Woolworths', aisle: 'fish' }] }],
   weeks: [{ id: 'this-week', updatedAt: STAMP, start: '2027-01-04', mealIds: ['m1'], bestBefore: { i1: '2027-01-06' }, byHand: false }],
   prefs: [{ id: 'household', updatedAt: STAMP, avoid: ['coriander'], allergies: [], level: 'normal' }],
+  likes: [{ id: 'household', updatedAt: STAMP, text: 'Low carb; one protein and 3 veg' }],
 }
 
 const trip: TripData = {

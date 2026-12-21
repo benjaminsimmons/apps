@@ -39,6 +39,7 @@ describe('MenuGuideView', () => {
     expect(screen.getByText(/^At the top of the meal's page, "Recipe" shows how to make the meal\./).textContent).toContain('press "Write with Gemini" in the recipe box')
     expect(screen.getByText(/^At the top of the meal's page, "Recipe" shows how to make the meal\./).textContent).toContain('are listed under "Add these ingredients", all ticked')
     expect(screen.getByText(/^Under "Food preferences" in Settings, write the foods you don't eat/).textContent).toContain('marked "Clashes with" on the Meals page and on its own page.')
+    expect(screen.getByText(/^Under "Food preferences" in Settings, write the foods you don't eat/).textContent).toContain('In the Preferences box, say in your own words what you like')
   })
   it('shopping-edit and bulk', () => {
     render(<MenuGuideView />)

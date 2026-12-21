@@ -66,6 +66,19 @@ describe('menu transfer', () => {
     expect(mergeData(sampleData(), { ...sampleData(), prefs: [later] }).prefs).toEqual([later])
     expect('prefs' in mergeData(sampleData(), sampleData())).toBe(false)
   })
+  it('likes', () => {
+    const likes = (over: Record<string, unknown> = {}) => ({ id: 'household', updatedAt: '2027-01-01T00:00:00.000Z', text: 'low carb', ...over })
+    expect('likes' in parseJson(exportJson(sampleData()))).toBe(false)
+    const d = { ...sampleData(), likes: [likes()] }
+    expect(parseJson(exportJson(d))).toEqual(d)
+    for (const wrong of [{ text: 5 }, { text: undefined }, { id: 7 }, { updatedAt: null }]) bad({ ...good(), likes: [{ ...likes(), ...wrong }] })
+    bad({ ...good(), likes: 'none' })
+    const later = likes({ updatedAt: NOW.toISOString(), text: 'keto' })
+    const merged = mergeData({ ...sampleData(), prefs: [prefs({ updatedAt: NOW.toISOString() })], likes: [likes()] }, { ...sampleData(), prefs: [prefs()], likes: [later] })
+    expect(merged.likes, 'the newer preferences text wins').toEqual([later])
+    expect(merged.prefs, 'on its own: the newer avoid list wins too').toEqual([prefs({ updatedAt: NOW.toISOString() })])
+    expect('likes' in mergeData(sampleData(), sampleData())).toBe(false)
+  })
   it('merge', () => {
     const mine = sampleData()
     const theirs = sampleData()

@@ -89,4 +89,8 @@ describe('suggest', () => {
       'soup',
     ])
   })
+  it('likes', () => {
+    const data = setPrefs(sampleData(), { avoid: [], allergies: [], level: 'normal', likes: 'keto, salmon' }, NOW)
+    expect(suggestPrompt('soup', data).split('\n')).toContain('Their preferences, in their own words: "keto, salmon". Follow these where you can, but never against the allergies or the foods they do not eat.')
+  })
 })

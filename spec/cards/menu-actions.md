@@ -103,7 +103,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
 - **the-rest**: `renameMeal`, `setRecipe`, `deleteMeal`, `updateIngredient`, `deleteIngredient`, `startWeek`, `togglePick`, `moveMeal`, `recordDates`, `sortWeek`, `setPrefs`, `updateExtra`, `deleteExtra`, `removeExtraFromWeek` and `toggleHave` each return what `run` returns, running the data function of the same name (imported as `…Data`) with the same arguments and `now`.
 - **restore**: `restore` is written exactly as in the Shape. `parseJson` throws a `MenuError`, so a bad file shows its message and gives null. It gives the number of meals in the backup that are not deleted when `run` returns true, otherwise null.
 - **restore-wins**: the backup's records, stamped with `now`, are merged first with `mergeData(stamped, d)`, so every meal in the backup comes back as it was, even one deleted or changed here after the backup was taken.
-- **apply-answer**: `applyAnswer` and `undoAnswer` are written exactly as in the Shape. Like `restore`, Gemini's file wins: its meals and weeks, and its `prefs` and `extras` when it has them, are stamped with `now` and merged first. `count` is the sum of `changedCount(before, after)` over meals, weeks, prefs and extras. `undoAnswer` runs `putBack` on each of those lists, so what changed goes back and what was added is deleted; prefs and extras only when the applied data had them. Saved pages are never touched.
+- **apply-answer**: `applyAnswer` and `undoAnswer` are written exactly as in the Shape. Like `restore`, Gemini's file wins: its meals and weeks, and its `prefs`, `likes` and `extras` when it has them, are stamped with `now` and merged first. `count` is the sum of `changedCount(before, after)` over meals, weeks, prefs and extras. `undoAnswer` runs `putBack` on each of those lists, so what changed goes back and what was added is deleted; prefs and extras only when the applied data had them. Saved pages are never touched.
 - **pages**: `savePage`, `renamePage` and `deletePage` are written exactly as in the Shape: each sets `pages` to the result of the data function from `../shared/savedPages.ts`, run inside `pagesChange`, which rethrows its error as a `MenuError` so `run` shows the message and gives false. `savePage` makes the page's id with `makeId()` before calling `run`.
 - **restore-replaces**: `restore` runs with `run(change, true)`, so it can replace a menu file that could not be read; every other action calls `run` with the change alone.
 
@@ -151,10 +151,11 @@ applyAnswer(text) {
     const at = now.toISOString()
     const stamped: MenuData = { version: 1, meals: stampAll(file.meals, at), weeks: stampAll(file.weeks, at) }
     if (file.prefs !== undefined) stamped.prefs = stampAll(file.prefs, at)
+    if (file.likes !== undefined) stamped.likes = stampAll(file.likes, at)
     if (file.extras !== undefined) stamped.extras = stampAll(file.extras, at)
     const after = mergeData(stamped, d)
     const count = changedCount(d.meals, after.meals) + changedCount(d.weeks, after.weeks)
-      + changedCount(d.prefs ?? [], after.prefs ?? []) + changedCount(d.extras ?? [], after.extras ?? [])
+      + changedCount(d.prefs ?? [], after.prefs ?? []) + changedCount(d.likes ?? [], after.likes ?? []) + changedCount(d.extras ?? [], after.extras ?? [])
     result = { count, undo: { before: d, after } }
     return after
   })
@@ -166,6 +167,7 @@ undoAnswer(undo) {
     const { before, after } = undo
     const back: MenuData = { ...d, meals: putBack(before.meals, after.meals, d.meals, at), weeks: putBack(before.weeks, after.weeks, d.weeks, at) }
     if (after.prefs !== undefined) back.prefs = putBack(before.prefs ?? [], after.prefs, d.prefs ?? [], at)
+    if (after.likes !== undefined) back.likes = putBack(before.likes ?? [], after.likes, d.likes ?? [], at)
     if (after.extras !== undefined) back.extras = putBack(before.extras ?? [], after.extras, d.extras ?? [], at)
     return back
   })
@@ -197,3 +199,30 @@ Never wrap `run` in `try`: the change throws, and `run` catches it and shows the
 
 ## Out of scope
 Showing messages (the hook does that), the Apply and Undo buttons and the saved pages list (`../shared/AskAiPanel.tsx`).
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+        if (file.prefs !== undefined) stamped.prefs = stampAll(file.prefs, at)
+        if (file.extras !== undefined) stamped.extras = stampAll(file.extras, at)
+=======
+        if (file.prefs !== undefined) stamped.prefs = stampAll(file.prefs, at)
+        if (file.likes !== undefined) stamped.likes = stampAll(file.likes, at)
+        if (file.extras !== undefined) stamped.extras = stampAll(file.extras, at)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+          + changedCount(d.prefs ?? [], after.prefs ?? []) + changedCount(d.extras ?? [], after.extras ?? [])
+=======
+          + changedCount(d.prefs ?? [], after.prefs ?? []) + changedCount(d.likes ?? [], after.likes ?? []) + changedCount(d.extras ?? [], after.extras ?? [])
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        if (after.prefs !== undefined) back.prefs = putBack(before.prefs ?? [], after.prefs, d.prefs ?? [], at)
+        if (after.extras !== undefined) back.extras = putBack(before.extras ?? [], after.extras, d.extras ?? [], at)
+=======
+        if (after.prefs !== undefined) back.prefs = putBack(before.prefs ?? [], after.prefs, d.prefs ?? [], at)
+        if (after.likes !== undefined) back.likes = putBack(before.likes ?? [], after.likes, d.likes ?? [], at)
+        if (after.extras !== undefined) back.extras = putBack(before.extras ?? [], after.extras, d.extras ?? [], at)
+>>>>>>> REPLACE
+```

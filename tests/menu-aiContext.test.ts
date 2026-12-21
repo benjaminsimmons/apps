@@ -14,6 +14,18 @@ describe('menu aiContext', () => {
     expect((JSON.parse(parts[1].text) as { id: string }[]).map((m) => m.id)).toEqual(['spag', 'salad', 'fish', 'pizza'])
     expect(JSON.parse(parts[2].text)).toEqual(data.weeks[0])
   })
+  it('likes: the preferences text follows the record', () => {
+    const data = sampleData()
+    data.prefs = [{ id: 'household', updatedAt: '2027-01-01T00:00:00.000Z', avoid: ['onion'], allergies: [], level: 'simple' }]
+    data.likes = [{ id: 'household', updatedAt: '2027-01-01T00:00:00.000Z', text: 'keto' }]
+    const [first, second] = menuContext(data)[0].text.split('\n')
+    expect(JSON.parse(first)).toEqual(data.prefs[0])
+    expect(second).toBe('Our preferences, in our own words: keto')
+    data.prefs = undefined
+    expect(menuContext(data)[0].text).toBe('Our preferences, in our own words: keto')
+    data.likes = [{ id: 'household', updatedAt: '2027-01-01T00:00:00.000Z', text: '' }]
+    expect(menuContext(data)[0].text).toBe('')
+  })
   it('empty: nothing to share gives blank texts', () => {
     expect(menuContext(emptyMenu()).map((p) => p.text)).toEqual(['', '', ''])
   })

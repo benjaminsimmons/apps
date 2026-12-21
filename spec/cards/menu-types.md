@@ -80,6 +80,8 @@ export interface MenuData {
   weeks: Week[]
   /** The household's food preferences: at most one live record, whose id is `PREFS_ID`. Missing in files saved before preferences existed. */
   prefs?: Prefs[]
+  /** The household's preferences in their own words, sent to Gemini: at most one live record, whose id is `PREFS_ID`, with its own change time. Missing in files saved before it existed. */
+  likes?: Likes[]
   /** The saved extra items. Missing in files saved before extra items existed. */
   extras?: Extra[]
   /** Web pages Gemini built that were kept, from `../shared/savedPages.ts`. Missing in files saved before pages could be kept. */
@@ -102,6 +104,11 @@ export interface Prefs extends Rec {
   level: RecipeLevel
 }
 
+/** What the household prefers, in their own words, such as "low carb; one protein and 3 veg". */
+export interface Likes extends Rec {
+  text: string
+}
+
 export const PREFS_ID = 'household'
 export const WEEK_ID = 'this-week'
 export const WEEK_SIZE = 7
@@ -117,6 +124,34 @@ export function emptyMenu(): MenuData
 - **error**: `MenuError` extends `Error`; `new MenuError('x').message` is `'x'` and it is `instanceof Error`.
 - **aisles**: `AISLES`, `AISLE_LABELS`, `WEEK_ID` and `WEEK_SIZE` are exactly as in the Interface.
 - **prefs**: `RECIPE_LEVELS`, `RECIPE_LEVEL_LABELS` and `PREFS_ID` are exactly as in the Interface; `emptyMenu()` has no `prefs`, no `extras` and no `pages` (#274 (Menu planner: food preferences, allergies and recipe level, passed to Gemini)).
+- **likes**: `Likes` is exactly as in the Interface, and `emptyMenu()` has no `likes`.
 
 ## Out of scope
 Any logic beyond `emptyMenu`.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+  prefs?: Prefs[]
+  /** The saved extra items. Missing in files saved before extra items existed. */
+=======
+  prefs?: Prefs[]
+  /** The household's preferences in their own words, sent to Gemini: at most one live record, whose id is `PREFS_ID`, with its own change time. Missing in files saved before it existed. */
+  likes?: Likes[]
+  /** The saved extra items. Missing in files saved before extra items existed. */
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+
+export const PREFS_ID = 'household'
+=======
+
+/** What the household prefers, in their own words, such as "low carb; one protein and 3 veg". */
+export interface Likes extends Rec {
+  text: string
+}
+
+export const PREFS_ID = 'household'
+>>>>>>> REPLACE
+```
