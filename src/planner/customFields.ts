@@ -13,6 +13,7 @@ export const FIELD_TYPES: { type: FieldType; label: string }[] = [
   { type: 'choice', label: 'Drop-down' },
   { type: 'check', label: 'Check box' },
   { type: 'link', label: 'Link' },
+  { type: 'attachment', label: 'Attachments' },
 ]
 const MAX_TEXT = 500
 const MAX_OPTION = 100
@@ -110,6 +111,10 @@ function readValue(field: CustomField, value: CustomValue | null, was: CustomVal
       if (['no', 'false'].includes(text.toLowerCase())) return null
       throw new PlannerError(field.name + ': use yes or no.')
     case 'link': return readLink(field.name, text)
+    case 'attachment':
+      // The folder's link (Drive) or its path in the chosen folder, set by the attachment box.
+      if (text.length > MAX_LINK) throw new PlannerError(field.name + ': that folder address is too long.')
+      return text
     case 'date':
       if (!isValidDate(text)) throw new PlannerError(field.name + ': choose a real date.')
       return text
