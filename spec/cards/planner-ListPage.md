@@ -2,7 +2,7 @@
 
 **File:** `src/planner/ListPage.tsx`
 **Tests:** `tests/planner-ListPage.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/actions.ts`, `src/shared/router.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/planner/layouts.ts`, `src/planner/taskSort.ts`, `src/planner/customFields.ts`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/SelectTasks.tsx`, `src/planner/ListFilters.tsx`, `src/planner/listFilter.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/actions.ts`, `src/shared/router.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/planner/layouts.ts`, `src/planner/taskSort.ts`, `src/planner/customFields.ts`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/SelectTasks.tsx`, `src/planner/ListFilters.tsx`, `src/planner/listFilter.ts`, `src/planner/listColours.ts`
 
 ## Purpose
 One list's page: its tasks, its options, and the page for changing several of its tasks together.
@@ -40,6 +40,7 @@ export function ListPage(props: ListPageProps): JSX.Element
 - **filter-choices** ("Filters on a list should be filled with only options set on the list eg focus filter only includes docs plan entered on tasks on the list"): `ListFilters` gets `choices={filterChoices(all, open ?? [], filter, today)}` from the list's tasks, so it offers only what they have.
 - **duplicate** ("Planner: duplicate a list"): `ListTools` gets `onDuplicate`, which calls `actions.duplicateList(list.id)` and, when it gives an id, goes to that list.
 - **print** ("Planner: print a list"): `ListTools` gets `onPrint`, which calls `window.print()`.
+- **colour** ("Planner: a colour theme for each list"): `ListTools` gets `onColour`, which calls `actions.listColour(list.id, c)`, and `TaskView` gets `colour={listColour(list)}`.
 ## Out of scope
 Finding the list from the address, and the open task's details: `PlannerApp.tsx` does both.
 
@@ -48,9 +49,22 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      onDuplicate={() => { const id = actions.duplicateList(list.id); if (id !== null) go(routeHash({ app: 'planner', view: 'list', id })) }} />
+import { layouts } from './layouts.ts'
+import { listSorts, sortTasks } from './taskSort.ts'
 =======
-      onDuplicate={() => { const id = actions.duplicateList(list.id); if (id !== null) go(routeHash({ app: 'planner', view: 'list', id })) }}
-      onPrint={() => { window.print() }} />
+import { layouts } from './layouts.ts'
+import { listColour } from './listColours.ts'
+import { listSorts, sortTasks } from './taskSort.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      onSort={(s, reverse) => { actions.listSort(list.id, s, reverse) }} sorts={sorts}
+=======
+      onSort={(s, reverse) => { actions.listSort(list.id, s, reverse) }}
+      onColour={(c) => { actions.listColour(list.id, c) }} sorts={sorts}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    <TaskView title={list.name} subtitle="" tasks={tasks} lists={lists} showList={false} today={today} selectedId={selectedId}
+=======
+    <TaskView title={list.name} colour={listColour(list)} subtitle="" tasks={tasks} lists={lists} showList={false} today={today} selectedId={selectedId}
 >>>>>>> REPLACE
 ```

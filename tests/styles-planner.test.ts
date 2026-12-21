@@ -114,4 +114,12 @@ describe('styles-planner.css', () => {
     expect(block(css, '.settings-page > section > section > form')).toMatch(/flex-direction: column/)
     expect(block(css, '.settings-menu ul')).toMatch(/flex-wrap: wrap/)
   })
+  it('list-colours: each list colour tints the heading, the top of the tasks and the menu icon', async () => {
+    const css = await built()
+    for (const c of ['blue', 'green', 'amber', 'red', 'purple', 'teal', 'pink']) {
+      expect(block(css, `.task-view[data-colour="${c}"] > h1`), c).toContain(`--color-${c}-700`)
+      expect(block(css, `.task-view[data-colour="${c}"] .tasks`), c).toContain(`--color-${c}-500`)
+      expect(block(css, `.sidebar a[data-colour="${c}"] > .icon`), c).toContain(`--color-${c}-600`)
+    }
+  })
 })

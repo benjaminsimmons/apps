@@ -120,6 +120,7 @@ import type { TaskGroup } from './taskSort.ts'
   ```
 
 - **row-priority** ("Set priority on list view"): `onPriority`, when given, goes to every `TaskRow`.
+- **colour** ("Planner: a colour theme for each list"): the optional `colour` is set on the `section.task-view` as `data-colour`, and left off when it is null or missing.
 ## Shape
 The drag props on each open row are conditional, exactly so:
 ```tsx
@@ -154,31 +155,22 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import type { DateString, FocusPlan, PlannerList, Repeat, Task } from './types.ts'
-=======
 import type { DateString, FocusPlan, PlannerList, Priority, Repeat, Task } from './types.ts'
+=======
+import type { DateString, FocusPlan, ListColour, PlannerList, Priority, Repeat, Task } from './types.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  groups?: TaskGroup[]
-}
+  title: string
+  subtitle: string
 =======
-  groups?: TaskGroup[]
-  /** Sets a task's priority from its row; when given, every row has a Priority drop-down. */
-  onPriority?: (taskId: string, priority: Priority) => void
-}
+  title: string
+  /** The list's colour, set on the page as `data-colour` for the stylesheet; none when left out or null. */
+  colour?: ListColour | null
+  subtitle: string
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    groups
+    <section className="task-view" aria-labelledby="view-title">
 =======
-    groups,
-    onPriority
->>>>>>> REPLACE
-<<<<<<< SEARCH
-        dropTarget={canDrag && drag.over === task.id && drag.dragging !== task.id}
-      />
-=======
-        dropTarget={canDrag && drag.over === task.id && drag.dragging !== task.id}
-        onPriority={onPriority}
-      />
+    <section className="task-view" aria-labelledby="view-title" data-colour={props.colour ?? undefined}>
 >>>>>>> REPLACE
 ```

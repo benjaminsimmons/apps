@@ -274,3 +274,16 @@ test('Print list prints only the list heading and its tasks', async ({ page }) =
   await expect(page.getByRole('button', { name: 'Buy rope', exact: true })).toBeVisible()
   for (const hidden of ['nav.sidebar', 'details.list-tools', 'form.add-task', '.task .star', 'form[role="search"]']) await expect(page.locator(hidden).first()).toBeHidden()
 })
+
+test('a list given a colour tints its page and its menu icon, and keeps it after a reload', async ({ page }) => {
+  await open(page, 'list/tasks')
+  await addTask(page, 'Water the plants')
+  await page.getByText('List options').click()
+  await page.getByLabel('Colour').selectOption('Green')
+  await expect(page.locator('section.task-view')).toHaveAttribute('data-colour', 'green')
+  await page.reload()
+  await expect(page.locator('section.task-view')).toHaveAttribute('data-colour', 'green')
+  const link = page.locator('nav.sidebar').getByRole('link', { name: /^Tasks/ })
+  await expect(link).toHaveAttribute('data-colour', 'green')
+  expect(await page.locator('section.task-view > h1').evaluate((h) => getComputedStyle(h).color)).not.toBe(await page.locator('nav.sidebar .name').first().evaluate((n) => getComputedStyle(n).color))
+})

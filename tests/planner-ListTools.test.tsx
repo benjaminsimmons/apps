@@ -139,6 +139,18 @@ describe('ListTools', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Print list' }))
     expect(onPrint).toHaveBeenCalledTimes(1)
   })
+  it('colour: Colour shows only with onColour, starts at the list colour, and passes the choice or null', async () => {
+    const onColour = vi.fn()
+    const { rerender } = render(<ListTools list={list} onRename={() => true} onDelete={() => undefined} />)
+    expect(screen.queryByLabelText('Colour')).toBeNull()
+    rerender(<ListTools list={{ ...list, colour: 'red' }} onRename={() => true} onDelete={() => undefined} onColour={onColour} />)
+    const select = screen.getByLabelText('Colour') as HTMLSelectElement
+    expect(select.value).toBe('red')
+    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['No colour', 'Blue', 'Green', 'Amber', 'Red', 'Purple', 'Teal', 'Pink'])
+    await userEvent.selectOptions(select, 'Teal')
+    await userEvent.selectOptions(select, 'No colour')
+    expect(onColour.mock.calls).toEqual([['teal'], [null]])
+  })
   it('select', async () => {
     const onSelect = vi.fn()
     const { rerender } = render(<ListTools list={list} onRename={() => true} onDelete={() => undefined} />)

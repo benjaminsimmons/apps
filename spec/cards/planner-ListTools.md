@@ -2,7 +2,7 @@
 
 **File:** `src/planner/ListTools.tsx`
 **Tests:** `tests/planner-ListTools.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/taskSort.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/taskSort.ts`, `src/planner/listColours.ts`
 
 ## Purpose
 "List options" under a list's heading: rename the list, pick its task layout, or delete it with a second click to confirm.
@@ -123,6 +123,7 @@ import { LIST_SORTS } from './taskSort.ts'
 
 - **duplicate** ("Planner: duplicate a list"): with `onDuplicate`, a `<button type="button" className="secondary">` reading `Duplicate list` follows Select tasks and calls it.
 - **print** ("Planner: print a list"): with `onPrint`, a `<button type="button" className="secondary">` reading `Print list` follows Select tasks and calls it.
+- **colour** ("Planner: a colour theme for each list"): with `onColour`, after Sort by, a `<div className="field">` with `<label htmlFor="list-colour">Colour</label>` and `<select id="list-colour">` set to `listColour(list) ?? ''`: `No colour` (`''`) then each of `LIST_COLOURS`. Changing it calls `onColour(value || null)`.
 ## Shape
 ```tsx
 <details className="list-tools">
@@ -157,20 +158,38 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  onDuplicate?: () => void
+import type { Area, ListSort, PlannerList, TaskLayout } from './types.ts'
+import { LIST_SORTS } from './taskSort.ts'
+
+=======
+import type { Area, ListColour, ListSort, PlannerList, TaskLayout } from './types.ts'
+import { LIST_SORTS } from './taskSort.ts'
+import { LIST_COLOURS, listColour } from './listColours.ts'
+
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  onPrint?: () => void
 }
 =======
-  onDuplicate?: () => void
-  /** Prints the list; Print list shows only when this is given. */
   onPrint?: () => void
+  /** Saves the list's colour, null for none; Colour shows only when this is given. */
+  onColour?: (colour: ListColour | null) => void
 }
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      {props.onDuplicate !== undefined && <button type="button" className="secondary" onClick={props.onDuplicate}>Duplicate list</button>}
-      <div className="list-delete">
+      )}
+      {props.layouts !== undefined && (
 =======
-      {props.onDuplicate !== undefined && <button type="button" className="secondary" onClick={props.onDuplicate}>Duplicate list</button>}
-      {props.onPrint !== undefined && <button type="button" className="secondary" onClick={props.onPrint}>Print list</button>}
-      <div className="list-delete">
+      )}
+      {props.onColour !== undefined && (
+        <div className="field">
+          <label htmlFor="list-colour">Colour</label>
+          <select id="list-colour" value={listColour(props.list) ?? ''} onChange={(e) => props.onColour?.((e.target.value || null) as ListColour | null)}>
+            <option value="">No colour</option>
+            {LIST_COLOURS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </div>
+      )}
+      {props.layouts !== undefined && (
 >>>>>>> REPLACE
 ```

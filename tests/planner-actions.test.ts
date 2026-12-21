@@ -226,6 +226,11 @@ describe('planner actions', () => {
     expect(h.data.tasks.filter((t) => t.listId === id).map((t) => t.title)).toEqual(['Milk'])
     expect(a.duplicateList('nope')).toBeNull()
   })
+  it('list-colour', () => {
+    const { h, a } = harness(sampleData())
+    expect(a.listColour('shop', 'pink')).toBe(true)
+    expect(h.data.lists[1].colour).toBe('pink')
+  })
   it('list-sort', () => {
     const { h, a } = harness(sampleData())
     expect(a.listSort('shop', 'title')).toBe(true)

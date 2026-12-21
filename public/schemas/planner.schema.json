@@ -128,6 +128,19 @@
           ],
           "description": "How the list's page sorts its tasks; null or left out is the user's own order (rank). custom: and a field's id sorts by that custom field (text, number, date, drop-down or check box)."
         },
+        "colour": {
+          "enum": [
+            "blue",
+            "green",
+            "amber",
+            "red",
+            "purple",
+            "teal",
+            "pink",
+            null
+          ],
+          "description": "The list's colour, shown on its page and beside its name in the menu; null or left out for none."
+        },
         "sortReverse": {
           "type": "boolean",
           "description": "True when the sort runs the other way; tasks with no value still come last. Left out when not reversed."

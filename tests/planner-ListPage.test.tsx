@@ -135,6 +135,12 @@ describe('ListPage', () => {
     expect(print).toHaveBeenCalledTimes(1)
     print.mockRestore()
   })
+  it('colour: choosing a colour marks the page with it', async () => {
+    const { container } = render(<Page from={start()} />)
+    expect(container.querySelector('section.task-view')?.hasAttribute('data-colour')).toBe(false)
+    await userEvent.selectOptions(screen.getByLabelText('Colour'), 'Purple')
+    expect(container.querySelector('section.task-view')?.getAttribute('data-colour')).toBe('purple')
+  })
   it('options', async () => {
     const go = vi.fn()
     render(<Page from={start()} go={go} />)

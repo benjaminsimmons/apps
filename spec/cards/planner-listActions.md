@@ -3,6 +3,7 @@
 **File:** `src/planner/listActions.ts`
 **Tests:** `tests/planner-listActions.test.ts`
 **Depends on:** `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/lists.ts`, `src/planner/layouts.ts`, `src/planner/viewSettings.ts`, `src/planner/listCopy.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/lists.ts`, `src/planner/layouts.ts`, `src/planner/viewSettings.ts`, `src/planner/listColours.ts`
 
 ## Purpose
 The actions on lists and task layouts, for Planner's pages.
@@ -32,6 +33,7 @@ export function listActions(run: (change: Change, replaceUnreadable?: boolean) =
 - **list-sort**: `listSort` is `setListSort(d, listId, sort, now, reverse)` from `lists.ts`; `reverse` runs the sort the other way ("Increase sorting options on all list by various sort orders").
 
 - **duplicate-list** ("Planner: duplicate a list"): `duplicateList(listId)` makes the copy's id with `newId()` before `run`, runs `duplicateList(d, listId, id, newId, now)` from `listCopy.ts`, and gives the id only when the run worked and the data changed; otherwise null.
+- **list-colour** ("Planner: a colour theme for each list"): `listColour(listId, colour)` is `setListColour(d, listId, colour, now)` from `listColours.ts`.
 ## Out of scope
 Tasks, which are in `taskActions.ts`.
 
@@ -40,38 +42,36 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { stampSettings } from './viewSettings.ts'
-
+import type { LayoutField, ListSort } from './types.ts'
 =======
-import { stampSettings } from './viewSettings.ts'
+import type { LayoutField, ListColour, ListSort } from './types.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
 import { duplicateList } from './listCopy.ts'
 
+=======
+import { duplicateList } from './listCopy.ts'
+import { setListColour } from './listColours.ts'
+
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  deleteList(listId: string): boolean
   listArea(listId: string, areaId: string | null): boolean
+  /** Saves a new order for the lists, as a drag in the side panel leaves it. */
 =======
-  deleteList(listId: string): boolean
-  /** Copies a list and its tasks still to do; gives the copy's id, or null when nothing was made. */
-  duplicateList(listId: string): string | null
   listArea(listId: string, areaId: string | null): boolean
+  /** Gives a list a colour, or takes it off with null. */
+  listColour(listId: string, colour: ListColour | null): boolean
+  /** Saves a new order for the lists, as a drag in the side panel leaves it. */
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      return run((data, now) => deleteList(data, listId, now))
-    },
+
+    orderLists(ids) {
 =======
-      return run((data, now) => deleteList(data, listId, now))
+
+    listColour(listId, colour) {
+      return run((data, now) => setListColour(data, listId, colour, now))
     },
 
-    duplicateList(listId) {
-      const id = newId()
-      let made = false
-      const worked = run((data, now) => {
-        const next = duplicateList(data, listId, id, newId, now)
-        made = next !== data
-        return next
-      })
-      return worked && made ? id : null
-    },
+    orderLists(ids) {
 >>>>>>> REPLACE
 ```
