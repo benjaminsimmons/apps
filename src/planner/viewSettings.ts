@@ -39,6 +39,17 @@ export function stampSettings(data: PlannerData, next: PlannerData, now: Date): 
   return { ...next, settings: { ...b, changed } }
 }
 
+/** The backup's settings merged into `mine`, the backup's winning like its tasks: every part it holds (each part it has a time for, each layout, a setting that is on, and any it does not know) is stamped `now`, or one millisecond after `mine`'s time when that is later. A part only `mine` has is kept. */
+export function restoreSettings(mine: Settings, backup: Settings, now: Date): Settings {
+  const keys = new Set([...Object.keys(backup.changed ?? {}), ...(backup.layouts ?? []).map((l) => layoutKey(l.id)), ...Object.keys(unknownParts(backup, KNOWN))])
+  if (backup.extras) keys.add('extras')
+  if (backup.moveButtons === true) keys.add('moveButtons')
+  if (keys.size === 0) return mergeSettings(backup, mine)
+  const changed = { ...backup.changed }
+  for (const key of keys) changed[key] = new Date(Math.max(now.getTime(), (Date.parse(time(mine, key)) || 0) + 1)).toISOString()
+  return mergeSettings({ ...backup, changed }, mine)
+}
+
 /** True for settings nobody has changed, as in an empty Planner. */
 export function untouched(s: Settings): boolean {
   return s.changed === undefined && !s.extras && s.moveButtons !== true && (s.layouts ?? []).length === 0
