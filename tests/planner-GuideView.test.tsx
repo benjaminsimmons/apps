@@ -64,6 +64,7 @@ describe('GuideView', () => {
           "To rename or delete a list, open it and tap \"List options\" under its name. Deleting a list deletes its tasks too.",
           "To put a list in your own order, drag a task onto the one whose place it should take. The order is kept. You can also drag a task onto a list in the menu to move it to that list.",
           "To sort a list, open \"List options\" and choose under \"Sort by\": due date, importance (starred first, then high, medium and low priority), title, or date added (newest first). Your own order is kept: choose \"My order\" to go back to it. While a list is sorted, you cannot drag its tasks or use the move up and down buttons.",
+          "Above a list's tasks, filter them by due date (no due date, overdue, today or has a due date), and, with the planning extras on, by Focus plan (including tasks with none) and priority. The list follows as tasks change, so a task given a Focus plan leaves a \"No Focus plan\" view at once. Each list keeps its filter on that device; press \"Clear filters\" to see every task. Drag to reorder only with no filter on.",
           "To change several tasks together, open \"List options\" and press \"Select tasks\". Tick the tasks, then press \"Complete\", choose a list and press \"Move\", or press \"Delete\". Tasks already done are not shown there."
         ]
       ],
