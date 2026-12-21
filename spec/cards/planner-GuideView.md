@@ -90,11 +90,9 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "To sort a list, open \"List options\" and choose under \"Sort by\": due date, importance (starred first, then high, medium and low priority), title, or date added (newest first). Your own order is kept: choose \"My order\" to go back to it. While a list is sorted, you cannot drag its tasks or use the move up and down buttons.",
-      "To change several tasks together, open \"List options\" and press \"Select tasks\". Tick the tasks, then press \"Complete\", choose a list and press \"Move\", or press \"Delete\". Tasks already done are not shown there."
+      "Add your own fields to every task, such as Supplier or Cost. In Settings, under \"Custom fields\", type a name, choose a type (Text, Number, Date, Drop-down or Check box) and press \"Add field\". For a drop-down, type its options, one on each line.",
 =======
-      "To sort a list, open \"List options\" and choose under \"Sort by\": due date, importance (starred first, then high, medium and low priority), title, or date added (newest first). Your own order is kept: choose \"My order\" to go back to it. While a list is sorted, you cannot drag its tasks or use the move up and down buttons.",
-      "Above a list's tasks, filter them by due date (no due date, overdue, today or has a due date), and, with the planning extras on, by Focus plan (including tasks with none) and priority. The list follows as tasks change, so a task given a Focus plan leaves a \"No Focus plan\" view at once. Each list keeps its filter on that device; press \"Clear filters\" to see every task. Drag to reorder only with no filter on.",
-      "To change several tasks together, open \"List options\" and press \"Select tasks\". Tick the tasks, then press \"Complete\", choose a list and press \"Move\", or press \"Delete\". Tasks already done are not shown there."
+      "Add your own fields to every task, such as Supplier or Cost. In Settings, under \"Custom fields\", type a name, choose a type (Text, Number, Date, Drop-down, Check box or Link) and press \"Add field\". For a drop-down, type its options, one on each line.",
+      "A Link field holds a web address. Type it with or without https://, and Task details shows an \"Open\" link beside it that opens the page in a new tab.",
 >>>>>>> REPLACE
 ```

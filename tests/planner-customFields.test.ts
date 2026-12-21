@@ -21,7 +21,7 @@ const task = (d: PlannerData) => d.tasks[0]
 describe('planner custom fields', () => {
   it('types', () => {
     expect(FIELD_TYPES.map((t) => [t.type, t.label])).toEqual(
-      [['text', 'Text'], ['number', 'Number'], ['date', 'Date'], ['choice', 'Drop-down'], ['check', 'Check box']])
+      [['text', 'Text'], ['number', 'Number'], ['date', 'Date'], ['choice', 'Drop-down'], ['check', 'Check box'], ['link', 'Link']])
     expect(customKey('sup')).toBe('custom:sup')
   })
   it('add-field: a field gets its name, type and change time, after the fields already there', () => {

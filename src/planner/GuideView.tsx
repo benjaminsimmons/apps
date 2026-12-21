@@ -49,7 +49,8 @@ const GUIDE = [
   {
     heading: "Custom fields",
     paragraphs: [
-      "Add your own fields to every task, such as Supplier or Cost. In Settings, under \"Custom fields\", type a name, choose a type (Text, Number, Date, Drop-down or Check box) and press \"Add field\". For a drop-down, type its options, one on each line.",
+      "Add your own fields to every task, such as Supplier or Cost. In Settings, under \"Custom fields\", type a name, choose a type (Text, Number, Date, Drop-down, Check box or Link) and press \"Add field\". For a drop-down, type its options, one on each line.",
+      "A Link field holds a web address. Type it with or without https://, and Task details shows an \"Open\" link beside it that opens the page in a new tab.",
       "Your fields show after Planner's own fields in a task's details. If a list uses a task layout, add the new field to that layout too, or it stays hidden there. It then shows where you put it in the layout. When a repeating task comes back, it keeps what is in them.",
       "You can change a field's name and a drop-down's options later, and put the fields in order by dragging or with the arrows. A field's type cannot change. Deleting a field hides it and keeps what your tasks have in it in your file. A task keeps an option you have removed until you choose another."
     ]
