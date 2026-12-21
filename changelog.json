@@ -3,6 +3,29 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1524,
+      "time": "2026-12-22T08:50:59+10:00",
+      "versions": {
+        "planner": "1.20.0",
+        "platform": "1.11.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "In a task's details, Gemini can now write notes and steps from the task's name. You see them first and choose to add or discard them."
+        },
+        {
+          "app": "planner",
+          "text": "Change in bulk can now read and change every task field, including notes, priority, Focus plan, size and your own fields, and can put a list in an area."
+        },
+        {
+          "app": "platform",
+          "text": "A new AI usage page, linked at the foot of every page, lists the last 200 Gemini calls made in this browser: what was sent, the answer or Google's refusal, token counts, totals and an estimated cost. The log can be cleared."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1475,
       "time": "2026-12-22T08:34:15+10:00",
       "versions": {
