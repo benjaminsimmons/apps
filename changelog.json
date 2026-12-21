@@ -3,8 +3,8 @@
   "releases": [
     {
       "edition": "test",
-      "build": 1380,
-      "time": "2026-12-21T17:41:46+10:00",
+      "build": 1399,
+      "time": "2026-12-21T17:52:09+10:00",
       "versions": {
         "planner": "1.16.0",
         "platform": "1.10.0"
