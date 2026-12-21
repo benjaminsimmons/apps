@@ -90,9 +90,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "Add your own fields to every task, such as Supplier or Cost. In Settings, under \"Custom fields\", type a name, choose a type (Text, Number, Date, Drop-down or Check box) and press \"Add field\". For a drop-down, type its options, one on each line.",
-=======
-      "Add your own fields to every task, such as Supplier or Cost. In Settings, under \"Custom fields\", type a name, choose a type (Text, Number, Date, Drop-down, Check box or Link) and press \"Add field\". For a drop-down, type its options, one on each line.",
       "A Link field holds a web address. Type it with or without https://, and Task details shows an \"Open\" link beside it that opens the page in a new tab.",
+=======
+      "A Link field holds a web address. Type it with or without https://, and Task details shows an \"Open\" link beside it that opens the page in a new tab. It can also hold a Claude link, starting claude://, which opens that session in the Claude app.",
 >>>>>>> REPLACE
 ```

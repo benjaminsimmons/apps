@@ -19,11 +19,12 @@ const MAX_OPTION = 100
 const MAX_OPTIONS = 200
 const MAX_LINK = 2000
 
-/** The address as a link, or null for anything but a web page (javascript:, file: and the like), so a link can never run code. */
+/** The address as a link, or null for anything but a web page or a Claude link that opens the Claude app (never javascript:, file: and the like), so a link can never run code. */
 export function safeLink(value: unknown): string | null {
   if (typeof value !== 'string') return null
   try {
     const url = new URL(value)
+    if (url.protocol === 'claude:') return /^claude:\/\/[^\s/]/i.test(value) ? url.href : null
     return (url.protocol === 'https:' || url.protocol === 'http:') && url.hostname !== '' ? url.href : null
   } catch {
     return null

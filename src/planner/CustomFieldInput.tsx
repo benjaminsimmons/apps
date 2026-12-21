@@ -95,7 +95,10 @@ export function CustomFieldInput(props: CustomFieldInputProps): JSX.Element {
           <label htmlFor={id}>{field.name}</label>
           <span className="link-box">
             <input id={id} type="url" inputMode="url" autoComplete="off" value={value} onChange={(e) => onChange(e.target.value)} />
-            {href !== null && <a href={href} target="_blank" rel="noopener noreferrer">Open {field.name}</a>}
+            {href !== null && (href.startsWith('claude:')
+              // A Claude link opens the Claude app, so it is not given a new browser tab.
+              ? <a href={href}>Open {field.name}</a>
+              : <a href={href} target="_blank" rel="noopener noreferrer">Open {field.name}</a>)}
           </span>
         </>
       )
