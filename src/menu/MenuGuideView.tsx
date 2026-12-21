@@ -14,6 +14,7 @@ const GUIDE = [
     heading: 'Picking the week',
     paragraphs: [
       'Open "Pick meals" and tick seven meals. They are not tied to days yet.',
+      'Press the star beside a meal on the Meals page to make it a favourite, and again to undo it. Favourites come first in the meal list and under "Pick meals", where they are marked "Favourite". Tick "Only favourites" to see just those.',
       'When the week is over, open "Start a new week" on the same page, pick its first day and press "Start new week". This clears the picked meals and the dates.'
     ]
   },
