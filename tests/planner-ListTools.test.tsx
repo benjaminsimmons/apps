@@ -106,7 +106,22 @@ describe('ListTools', () => {
     expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['My order', 'Due date', 'Importance', 'Title', 'Date added'])
     await userEvent.selectOptions(select, 'due')
     await userEvent.selectOptions(select, '')
-    expect(onSort.mock.calls).toEqual([['due'], [null]])
+    expect(onSort.mock.calls).toEqual([['due', false], [null, false]])
+  })
+  it('sort-more: the choices given are offered, and Reverse order shows only while sorted and keeps the sort', async () => {
+    const onSort = vi.fn()
+    const sorts: [string, string][] = [['due', 'Due date'], ['priority', 'Priority'], ['custom:n', 'Cost']]
+    const { rerender } = render(<ListTools list={list} onRename={() => true} onDelete={() => undefined} onSort={onSort} sorts={sorts as never} />)
+    const select = screen.getByLabelText('Sort by') as HTMLSelectElement
+    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['My order', 'Due date', 'Priority', 'Cost'])
+    expect(screen.queryByLabelText('Reverse order')).toBeNull()
+    rerender(<ListTools list={{ ...list, sort: 'custom:n', sortReverse: true }} onRename={() => true} onDelete={() => undefined} onSort={onSort} sorts={sorts as never} />)
+    expect(select.value).toBe('custom:n')
+    const reverse = screen.getByLabelText('Reverse order') as HTMLInputElement
+    expect(reverse.checked).toBe(true)
+    await userEvent.click(reverse)
+    await userEvent.selectOptions(select, 'priority')
+    expect(onSort.mock.calls).toEqual([['custom:n', false], ['priority', true]])
   })
   it('select', async () => {
     const onSelect = vi.fn()

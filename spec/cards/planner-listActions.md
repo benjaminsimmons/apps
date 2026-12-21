@@ -16,7 +16,7 @@ export interface ListActions {
   listArea(listId: string, areaId: string | null): boolean
   /** Saves a new order for the lists, as a drag in the side panel leaves it. */
   orderLists(ids: string[]): boolean
-  listSort(listId: string, sort: ListSort | null): boolean
+  listSort(listId: string, sort: ListSort | null, reverse?: boolean): boolean
   addLayout(name: string): boolean
   editLayout(layoutId: string, changes: { name?: string; fields?: LayoutField[] }): boolean
   deleteLayout(layoutId: string): boolean
@@ -29,7 +29,7 @@ export function listActions(run: (change: Change, replaceUnreadable?: boolean) =
 - **one-run**: every action calls `run` exactly once, with a change function, and returns what `run` returns. Ids for new records come from `newId()`, called inside the change function.
 - **list-actions**: `addList(d, name, newId(), now)`, `renameList`, `deleteList`, and `listArea` (which is `setListArea`).
 - **layout-actions**: `addLayout` is `addLayout(d, name, newId())`, `editLayout` is `editLayout(d, layoutId, changes)`, `deleteLayout` is `deleteLayout(d, layoutId, now)` and `setListLayout` is `setListLayout(d, listId, layoutId, now)`, all from `layouts.ts`. The first three go through `stampSettings(d, …, now)` from `viewSettings.ts`, so the settings record when they changed (Planner: named task screen layouts you can switch).
-- **list-sort**: `listSort` is `setListSort(d, listId, sort, now)` from `lists.ts`.
+- **list-sort**: `listSort` is `setListSort(d, listId, sort, now, reverse)` from `lists.ts`; `reverse` runs the sort the other way ("Increase sorting options on all list by various sort orders").
 
 ## Out of scope
 Tasks, which are in `taskActions.ts`.
@@ -39,26 +39,15 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { addLayout, editLayout, deleteLayout, setListLayout } from './layouts.ts'
-
+  listSort(listId: string, sort: ListSort | null): boolean
 =======
-import { addLayout, editLayout, deleteLayout, setListLayout } from './layouts.ts'
-import { stampSettings } from './viewSettings.ts'
-
+  listSort(listId: string, sort: ListSort | null, reverse?: boolean): boolean
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      return run((data) => addLayout(data, name, newId()))
+    listSort(listId, sort) {
+      return run((data, now) => setListSort(data, listId, sort, now))
 =======
-      return run((data, now) => stampSettings(data, addLayout(data, name, newId()), now))
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      return run((data) => editLayout(data, layoutId, changes))
-=======
-      return run((data, now) => stampSettings(data, editLayout(data, layoutId, changes), now))
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      return run((data, now) => deleteLayout(data, layoutId, now))
-=======
-      return run((data, now) => stampSettings(data, deleteLayout(data, layoutId, now), now))
+    listSort(listId, sort, reverse) {
+      return run((data, now) => setListSort(data, listId, sort, now, reverse))
 >>>>>>> REPLACE
 ```
