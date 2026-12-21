@@ -124,6 +124,16 @@ describe('ListPage', () => {
     expect(screen.getByLabelText('Move to area')).toBeTruthy()
     expect(document.querySelector('.plan-name')?.textContent).toBe('Pantry')
   })
+  it('row-priority: with the planning extras each row sets its task priority; without them there is no row control', async () => {
+    const onData = vi.fn<(d: PlannerData) => void>()
+    const { unmount } = render(<Page from={start({ extras: true })} onData={onData} />)
+    await userEvent.selectOptions(screen.getByLabelText('Priority: Bread'), 'Low')
+    expect(onData.mock.lastCall?.[0].tasks.find((t) => t.id === 'b')?.priority).toBe('low')
+    expect(screen.getByLabelText('Priority: Bread')).toHaveProperty('value', 'low')
+    unmount()
+    render(<Page from={start({ extras: false })} />)
+    expect(screen.queryByLabelText('Priority: Bread')).toBeNull()
+  })
   it('selecting', async () => {
     const go = vi.fn()
     const onData = vi.fn<(d: PlannerData) => void>()

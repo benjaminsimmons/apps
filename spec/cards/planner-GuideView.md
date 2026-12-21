@@ -70,7 +70,7 @@ export function GuideView(): JSX.Element
     - The foot of every page shows the app's version and when it was last updated. Press "What changed" there to see what is new, or "Install" for how to put the app on your phone or computer. When a new version is ready, a notice at the top says so: press Reload to start using it.
   Planning extras:
     - For bigger plans, open Settings and tick "Show areas, priorities and Focus plans".
-    - Areas group your lists, such as Home and Work: make them in Settings, and choose each list's area there too. In a task's details you can set a priority (High, Medium or Low) and a size: H for more than four hours, M for one to four hours, L for under an hour.
+    - Areas group your lists, such as Home and Work: make them in Settings, and choose each list's area there too. In a task's details you can set a priority (High, Medium or Low), or set it straight from the task's row on a list page with the Priority drop-down under its title, and a size: H for more than four hours, M for one to four hours, L for under an hour.
     - A Focus plan is a goal with an end date, and the tasks for it. Start one from "Focus plans" in the menu, then add a task to it by choosing the plan under "Focus plan" in the task's details. The Focus plans page shows every plan you have not finished, each with what is done and the work left. To change a plan's dates, press "Change dates" on that page. The top of the menu shows a plan with its days left, or the day it starts, and a box to choose any plan you have not finished. A task in a plan shows the plan's name at the bottom right of its row.
     - If you use Claude for work, a task's details also have "Tokens (estimate)" and "Tokens (actual)", for how much of Claude's work the task should take and did take. Type them as 200k or 1.5M. Each task page then shows "Open work" just under the "Add a task" box: the sizes and tokens of the tasks still to do. Each Focus plan shows "Work left".
   Using Planner with Claude:
@@ -91,13 +91,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "To change several tasks together, open \"List options\" and press \"Select tasks\". Tick the tasks, then press \"Complete\", choose a list and press \"Move\", or press \"Delete\". Tasks already done are not shown there."
+      "Areas group your lists, such as Home and Work: make them in Settings, and choose each list's area there too. In a task's details you can set a priority (High, Medium or Low) and a size: H for more than four hours, M for one to four hours, L for under an hour.",
 =======
-      "To change several tasks together, open \"List options\" and press \"Select tasks\". Tick the tasks, then press \"Complete\", \"Add to My Day\" (they become due today), choose a list and press \"Move\", or press \"Delete\". With the planning extras on you can also choose a priority and press \"Set priority\", or choose a Focus plan and press \"Add to plan\". Tasks already done are not shown there. The list's filters stay on while you select, so \"Select all\" ticks only the tasks they show: filter first, then select."
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      "\"Done\" chooses open tasks, done ones, or both. Drag a condition to move it, within its group or to another, or use its arrows. Show the results as a list, or as a grid with a column for each field of a task layout. Press a task to open it.",
-=======
-      "\"Done\" chooses open tasks, done ones, or both. Drag a condition to move it, within its group or to another, or use its arrows. Show the results as a list, or as a grid with a column for each field of a task layout. Press a task to open it. Press \"Select\" to tick some or all of the results and complete, move, delete, add them to My Day, or set their priority or Focus plan together, as on a list.",
+      "Areas group your lists, such as Home and Work: make them in Settings, and choose each list's area there too. In a task's details you can set a priority (High, Medium or Low), or set it straight from the task's row on a list page with the Priority drop-down under its title, and a size: H for more than four hours, M for one to four hours, L for under an hour.",
 >>>>>>> REPLACE
 ```

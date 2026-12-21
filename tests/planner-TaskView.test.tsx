@@ -54,6 +54,12 @@ describe('TaskView', () => {
     rerender(<TaskView {...props({ showList: false })} />)
     expect(container.querySelector('.meta')).toBeNull()
   })
+  it('priority-rows: onPriority reaches every row', () => {
+    const onPriority = vi.fn()
+    render(<TaskView {...props({ onPriority })} />)
+    expect(screen.getByLabelText('Priority: Milk')).toBeTruthy()
+    expect(screen.getByLabelText('Priority: Old')).toBeTruthy()
+  })
   it('completed', () => {
     const { container } = render(<TaskView {...props()} />)
     expect(container.querySelector('details.completed summary')?.textContent).toBe('Completed (2)')

@@ -234,3 +234,14 @@ test('a due date and a reminder can be cleared, and stay cleared after a reload'
   await expect(titles(page)).toHaveText(['Ring the bank'])
   await expect(page.locator('.task .meta')).toHaveCount(0)
 })
+
+test('with the planning extras a task row sets its priority, which stays after a reload and fits a phone screen', async ({ page }) => {
+  await extrasOn(page)
+  await open(page, 'list/tasks')
+  await addTask(page, 'Phone the plumber about the leaking kitchen tap')
+  await page.getByLabel('Priority: Phone the plumber about the leaking kitchen tap').selectOption('High')
+  await page.reload()
+  await expect(page.getByLabel('Priority: Phone the plumber about the leaking kitchen tap')).toHaveValue('high')
+  await page.setViewportSize({ width: 375, height: 812 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+})
