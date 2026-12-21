@@ -29,7 +29,7 @@ export function exportCsv(data: PlannerData): string
 - **parse-json-records**: `parseJson` checks every record, so a hand-edited backup can never break the screens. A record is kept only when it is an object whose `id` and `updatedAt` are strings, and: a list or area also has a string `name`; a task also has strings `listId` and `title`; a plan also has strings `name`, `start` and `end`. Other records are left out. Fields of a kept record that are missing or of the wrong type get their defaults, exactly as in the Shape: a task's `done` and `important` false; `myDay`, `due`, `remind`, `focusId` and `completedAt` null; `repeat` `'none'` (unless one of the six repeats); `notes` `''`; `priority` `''` (unless high, medium or low); `createdAt` its `updatedAt`; `rank` kept only when it is a finite number and `doneWhen` only when it is text that is not blank, otherwise left out (no key); every other field of a kept record that the app does not know is kept as it is, so other apps and Claude can add their own (#329 (Planner: a Done when field on tasks, and keep fields it does not know)); `steps` only the entries that are objects with string `id` and `title`, each `done` true only when it was true. A list's `areaId` is null unless a string; a plan's `goal` is `''` unless a string and `finished` is true only when it was true. `deleted` is kept only when it is a boolean.
 - **parse-json-bad**: text that is not JSON, or JSON of another shape, throws `PlannerError('This file is not a Planner backup.')` (from `lists.ts`).
 - **parse-settings-times**: `settings.changed` keeps only its entries whose value is a string that `Date.parse` reads, written again with `toISOString()` so they compare rightly; with none left it is left out.
-- **restore-data**: `restoreData(mine, backup, now)` gives every list, task, area and plan in `backup` `updatedAt: now.toISOString()` (keeping all its other fields, including `deleted`), then returns `{ ...mergeData(stamped, mine), settings }`, where `settings` is the backup's when `mine`'s were never changed (`untouched` in `viewSettings.ts`), and `mine`'s otherwise (the stamped backup first, so it wins even when the times are equal). So everything in the backup comes back as it was, even when it was changed or deleted here after the backup, records made after the backup are kept, and the settings here are kept.
+- **restore-data**: `restoreData(mine, backup, now)` gives every list, task, area and plan in `backup` `updatedAt: now.toISOString()` (keeping all its other fields, including `deleted`), then returns `{ ...mergeData(stamped, mine), settings: restoreSettings(mine.settings, backup.settings, now) }` (from `viewSettings.ts`) (the stamped backup first, so it wins even when the times are equal). So everything in the backup comes back as it was, its settings and task layouts included, even when it was changed or deleted here after the backup, and records, settings and layouts made after the backup are kept ("Planner: restoring a backup leaves out its settings if you have changed any setting").
 - **reachable**: a merge that leaves a deleted list with tasks that are not deleted brings that list back, with `updatedAt` one millisecond after its deletion (counted from 1970 when that is not a date), so a task is never hidden and every copy agrees.
 - **merge**: `mergeData` merges `lists`, `tasks`, `areas` and `plans` each with `mergeRecords(mine.x, theirs.x)`, merges the settings with `mergeSettings(mine.settings, theirs.settings)` from `viewSettings.ts`, and has `version: 1`.
 - **custom-repeat** ("Add a custom repeat schedule eg  every x days. Or every mon wed fri"): a task whose `repeat` is `'custom'` keeps it, and its `repeatRule`, only when `isRepeatRule(r.repeatRule)` (from `./dates.ts`) is true; otherwise its `repeat` is `'none'`. A task with any other repeat has no `repeatRule` key. In the CSV the Repeat column of a custom repeat is `repeatText(task.repeatRule)` (from `./dates.ts`), such as `Every 2 weeks on Mon, Wed`.
@@ -137,68 +137,13 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import type { CustomField, FieldType, PlannerData, PlannerList, Task, Area, FocusPlan, Settings, LayoutField } from './types.ts'
+import { mergeSettings, untouched } from './viewSettings.ts'
 =======
-import type { Condition, CustomField, FieldType, SavedSearch, PlannerData, PlannerList, Task, Area, FocusPlan, Settings, LayoutField } from './types.ts'
+import { mergeSettings, restoreSettings } from './viewSettings.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-
-function cleanStep(s: unknown): { id: string; title: string; done: boolean }[] {
+    settings: untouched(mine.settings) ? backup.settings : mine.settings
 =======
-
-/** A condition as written, with any part of the wrong type left out. */
-function cleanCondition(r: Raw): Condition {
-  const c = { ...r } as Raw
-  for (const k of ['from', 'to']) if (typeof c[k] === 'number' && Number.isFinite(c[k])) c[k] = String(c[k])   // as Claude may write it
-  for (const k of ['text', 'from', 'to']) if (k in c && typeof c[k] !== 'string') delete c[k]
-  if ('values' in c) c.values = Array.isArray(c.values) ? c.values.filter((v): v is string => typeof v === 'string') : []
-  if ('yes' in c && typeof c.yes !== 'boolean') delete c.yes
-  return c as unknown as Condition
-}
-
-function cleanSearch(r: Raw): SavedSearch {
-  const s = { ...base(r), name: r.name as string } as SavedSearch
-  s.done = r.done === 'done' || r.done === 'all' ? r.done : 'open'
-  s.groups = Array.isArray(r.groups) ? r.groups.filter(Array.isArray).map((g: unknown[]) => g.filter((c): c is Raw => isRaw(c) && typeof c.id === 'string' && typeof c.field === 'string').map(cleanCondition)) : []
-  if (r.show !== 'list' && r.show !== 'grid') delete s.show
-  if (r.layoutId !== null && typeof r.layoutId !== 'string') delete s.layoutId
-  return s
-}
-
-function cleanStep(s: unknown): { id: string; title: string; done: boolean }[] {
->>>>>>> REPLACE
-<<<<<<< SEARCH
-const PARTS = ['version', 'lists', 'tasks', 'areas', 'plans', 'fields', 'settings']
-=======
-const PARTS = ['version', 'lists', 'tasks', 'areas', 'plans', 'fields', 'searches', 'settings']
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const { lists, tasks, areas, plans, fields, settings } = raw   // consts, so the checks below narrow them
-=======
-  const { lists, tasks, areas, plans, fields, searches, settings } = raw   // consts, so the checks below narrow them
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    ...(Array.isArray(fields) && { fields: fields.filter((r) => has(r, ['name', 'type'])).map(cleanField) }),
-    settings: cleanSettings(settings),   // extras, plus layouts when the file has them
-=======
-    ...(Array.isArray(fields) && { fields: fields.filter((r) => has(r, ['name', 'type'])).map(cleanField) }),
-    ...(Array.isArray(searches) && { searches: searches.filter((r) => has(r, ['name'])).map(cleanSearch) }),
-    settings: cleanSettings(settings),   // extras, plus layouts when the file has them
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    ...((mine.fields ?? theirs.fields) && { fields: mergeRecords(mine.fields ?? [], theirs.fields ?? []) }),
-    settings: mergeSettings(mine.settings, theirs.settings),
-=======
-    ...((mine.fields ?? theirs.fields) && { fields: mergeRecords(mine.fields ?? [], theirs.fields ?? []) }),
-    ...((mine.searches ?? theirs.searches) && { searches: mergeRecords(mine.searches ?? [], theirs.searches ?? []) }),
-    settings: mergeSettings(mine.settings, theirs.settings),
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    ...(backup.fields && { fields: backup.fields.map(f => touch(f, now)) }),
-    ...touchUnknown(others(backup), now),
-=======
-    ...(backup.fields && { fields: backup.fields.map(f => touch(f, now)) }),
-    ...(backup.searches && { searches: backup.searches.map(s => touch({ ...s }, now)) }),
-    ...touchUnknown(others(backup), now),
+    settings: restoreSettings(mine.settings, backup.settings, now),
 >>>>>>> REPLACE
 ```
