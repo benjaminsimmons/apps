@@ -37,8 +37,8 @@ export function ListPage({ data, today, listId, selecting, selectedId, actions, 
       onComplete={actions.completeTasks} onMove={actions.moveTasks} onDelete={actions.deleteTasks}
       onDone={() => go(routeHash({ app: 'planner', view: 'list', id: list.id }))} />
   )
-  // Each list keeps its own filter, so its part of the page starts afresh for each list.
-  return <FilteredList key={list.id} data={data} today={today} list={list} tasks={tasks} lists={lists} selectedId={selectedId} actions={actions} go={go} onOpen={onOpen} />
+  // Not remade for each list, so text being typed as the page changes list is kept.
+  return <FilteredList data={data} today={today} list={list} tasks={tasks} lists={lists} selectedId={selectedId} actions={actions} go={go} onOpen={onOpen} />
 }
 
 interface FilteredListProps extends Pick<ListPageProps, 'data' | 'today' | 'selectedId' | 'actions' | 'go' | 'onOpen'> {
