@@ -129,9 +129,15 @@ export function setListArea(data: PlannerData, listId: string, areaId: string | 
   }
 }
 
-export function setListSort(data: PlannerData, listId: string, sort: ListSort | null, now: Date): PlannerData {
+/** Sets how a list is sorted; `reverse` is kept only with a sort. */
+export function setListSort(data: PlannerData, listId: string, sort: ListSort | null, now: Date, reverse = false): PlannerData {
   if (!live(data.lists).some((l) => l.id === listId)) return data
-  return { ...data, lists: data.lists.map((l) => (l.id === listId ? { ...l, sort, updatedAt: now.toISOString() } : l)) }
+  const change = (l: PlannerList): PlannerList => {
+    const changed: PlannerList = { ...l, sort, sortReverse: true, updatedAt: now.toISOString() }
+    if (sort === null || !reverse) delete changed.sortReverse
+    return changed
+  }
+  return { ...data, lists: data.lists.map((l) => (l.id === listId ? change(l) : l)) }
 }
 
 export function orderLists(data: PlannerData, listIds: string[], now: Date): PlannerData {

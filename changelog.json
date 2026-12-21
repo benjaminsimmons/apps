@@ -3,6 +3,30 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1449,
+      "time": "2026-12-22T08:16:35+10:00",
+      "versions": {
+        "planner": "1.18.0",
+        "platform": "1.10.2",
+        "menu": "1.9.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Sort a list by priority, Focus plan or any of your custom fields, and switch on Reverse order to run any sort the other way; tasks with nothing in that field always come last."
+        },
+        {
+          "app": "platform",
+          "text": "A list or task added while an app is still loading your data is no longer lost."
+        },
+        {
+          "app": "menu",
+          "text": "On a computer, Hide menu at the top of the left menu gives the page the whole width, and Show menu brings it back; the app remembers your choice."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1420,
       "time": "2026-12-22T08:02:13+10:00",
       "versions": {

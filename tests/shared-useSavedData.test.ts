@@ -51,6 +51,19 @@ describe('useSavedData', () => {
     expect(afterLoad).toHaveBeenCalledTimes(1)
     expect(s.writes).toEqual([])
   })
+  it('early-change: a change made before the file has loaded is kept on the page and saved with the file', async () => {
+    const { s, store } = slowStore('a,b')
+    let release = () => {}
+    // The load reads the file, then takes a while to come back.
+    const held: TextStore = { ...store, read: async (name) => { const text = store.read(name); await new Promise<void>((done) => { release = done }); return text } }
+    const { result } = start(held)
+    act(() => { result.current.run(add('x')) })
+    await act(async () => { release() })
+    await waitFor(() => expect(result.current.loaded).toBe(true))
+    // The file's data is merged in as `mine`, the early change as `stored`, so the file's own records come first in Planner.
+    expect([...result.current.data].sort()).toEqual(['a', 'b', 'x'])
+    await waitFor(() => expect(s.text?.split(',').sort()).toEqual(['a', 'b', 'x']))
+  })
   it('load-failed: it says so, and nothing is written over the file', async () => {
     const { s, store } = slowStore('junk')
     const afterLoad = vi.fn()

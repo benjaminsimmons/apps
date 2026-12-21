@@ -293,6 +293,40 @@ test('the guide and how-it-works pages open from the menu', async ({ page }) => 
   await expect(page.getByRole('heading', { level: 1, name: 'How Menu planner works' })).toBeVisible()
 })
 
+test('on a computer the left menu can be hidden, giving the page the full width, and stays hidden after a reload', async ({ page }) => {
+  await page.setViewportSize(COMPUTER)
+  await openMenuApp(page)
+  const main = page.locator('main#main')
+  const before = (await main.boundingBox())?.width ?? 0
+  await expect(page.getByRole('button', { name: 'Show menu' })).toBeHidden()
+  await page.getByRole('button', { name: 'Hide menu' }).click()
+  await expect(nav(page)).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Show menu' })).toBeFocused()
+  const after = (await main.boundingBox())?.width ?? 0
+  expect(after, 'the page takes the whole width').toBeGreaterThan(COMPUTER.width - 20)
+  expect(after).toBeGreaterThan(before)
+  await page.reload()
+  await expect(page.getByText('Loading your meals…')).toHaveCount(0)
+  await expect(nav(page)).toBeHidden()
+  await page.getByRole('button', { name: 'Show menu' }).click()
+  await expect(nav(page)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Show menu' })).toBeHidden()
+  await page.reload()
+  await expect(nav(page)).toBeVisible()
+})
+
+test('on a phone the hide and show buttons are not shown and the drawer still opens', async ({ page }) => {
+  await page.setViewportSize(PHONE)
+  await openMenuApp(page)
+  await page.evaluate(() => localStorage.setItem('menu-nav-hidden', 'true'))
+  await page.reload()
+  await expect(page.getByText('Loading your meals…')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Show menu' })).toBeHidden()
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await expect(nav(page)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Hide menu' })).toBeHidden()
+})
+
 test('on a phone the menu is hidden and the week fits the screen', async ({ page }) => {
   await page.setViewportSize(PHONE)
   await threeMealsPicked(page)

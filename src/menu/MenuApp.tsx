@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { JSX } from 'react'
 import type { FetchLike } from '../shared/driveStore.ts'
 import { routeHash, type Route } from '../shared/router.ts'
@@ -33,6 +33,7 @@ import { liveExtras } from './extras.ts'
 import type { MenuBulkUndo } from './bulk.ts'
 import { ExtrasView } from './ExtrasView.tsx'
 import { BulkView } from './BulkView.tsx'
+import { useNavHidden } from './navPanel.ts'
 
 export interface MenuAppProps {
   store: TextStore
@@ -60,6 +61,14 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   const { data, today } = api
   const actions = useMemo(() => menuActions(api.run, newId), [api.run])
   const drawer = useDrawer(route, 'menu-nav')
+  const [navHidden, setNavHidden] = useNavHidden()
+  const toggled = useRef(false)
+  useEffect(() => {
+    if (!toggled.current) return
+    toggled.current = false
+    document.querySelector<HTMLElement>(navHidden ? 'button.nav-show' : 'button.nav-hide')?.focus()
+  }, [navHidden])
+  const hideNav = (hidden: boolean) => { toggled.current = true; setNavHidden(hidden) }
   const [bulkUndo, setBulkUndo] = useState<MenuBulkUndo | null>(null)
   const [listener] = useState<Listener | null>(() => (props.listener !== undefined ? props.listener : browserListener(window)))
   const known = ['pick', 'meals', 'meal', 'shopping', 'extras', 'bulk', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
@@ -132,12 +141,14 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   }
 
   return (
-    <div className={drawer.open ? 'planner menu-open' : 'planner'}>
+    <div className={'planner' + (drawer.open ? ' menu-open' : '') + (navHidden ? ' nav-hidden' : '')}>
       <MenuTopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} />
       <div className="planner-body">
-        <MenuNav picked={week?.mealIds.length ?? 0} meals={liveMeals(data).length} current={page === 'meal' ? 'meals' : page} onPick={drawer.close} />
+        <MenuNav picked={week?.mealIds.length ?? 0} meals={liveMeals(data).length} current={page === 'meal' ? 'meals' : page} onPick={drawer.close}
+          onHide={() => { hideNav(true) }} />
         {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}
         <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
+          {navHidden && <button type="button" className="nav-show secondary" aria-controls="menu-nav" aria-expanded="false" onClick={() => { hideNav(false) }}>Show menu</button>}
           {api.message !== '' && page !== 'transfer' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
           {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your meals are saved in Settings.</p>}
           {content}

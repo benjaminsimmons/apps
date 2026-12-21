@@ -10,6 +10,8 @@ export interface MenuNavProps {
   current: string
   /** Called when any link is clicked, so the phone drawer can close. */
   onPick?: () => void
+  /** Hides the menu on a computer; no Hide menu button when not given. */
+  onHide?: () => void
 }
 
 export function MenuNav(props: MenuNavProps): JSX.Element {
@@ -24,6 +26,9 @@ export function MenuNav(props: MenuNavProps): JSX.Element {
   )
   return (
     <nav id="menu-nav" className="sidebar" aria-label="Menu planner">
+      {props.onHide && (
+        <button type="button" className="nav-hide secondary" aria-controls="menu-nav" aria-expanded="true" onClick={props.onHide}>Hide menu</button>
+      )}
       <ul className="views">
         {item('week', '#/menu', 'sun', 'This week')}
         {item('pick', '#/menu/pick', 'target', 'Pick meals', props.picked + '/7')}
