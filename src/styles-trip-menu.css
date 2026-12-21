@@ -232,4 +232,20 @@
   .date-items input {
     @apply w-auto;
   }
+  /* The Menu planner's left menu, hidden on a computer with "Hide menu": */
+  .nav-hide {
+    @apply mb-2 hidden w-full md:flex;
+  }
+  .nav-show {
+    @apply mb-4 hidden md:inline-flex;
+  }
+  .nav-hidden #menu-nav {
+    @apply md:hidden;
+  }
+  .nav-hidden > div {
+    @apply md:grid-cols-[minmax(0,1fr)];
+  }
+  .nav-hidden #main {
+    @apply md:max-w-none;
+  }
 }
