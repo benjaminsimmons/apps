@@ -109,6 +109,20 @@ test('tasks pasted into the import box are previewed and imported', async ({ pag
   await expect(page.getByRole('button', { name: 'Pay the water bill', exact: true })).toBeVisible()
 })
 
+test('a Steps column in the paste import gives each task its steps', async ({ page }) => {
+  // "Planner: a Steps column in the paste import"
+  await openPlanner(page, 'transfer')
+  await page.getByLabel('Tasks to import').fill('Title,List,Steps\nPack for the trip,Holiday,"[x] Passport; [ ] Phone charger"')
+  const preview = page.getByRole('table', { name: 'Preview: 1 task' })
+  await expect(preview.getByRole('columnheader', { name: 'Steps' })).toBeVisible()
+  await page.getByRole('button', { name: 'Import 1 task' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Imported' })).toHaveText('Imported 1 task.')
+  await page.getByRole('link', { name: /^Holiday/ }).click()
+  await page.getByRole('button', { name: 'Pack for the trip', exact: true }).click()
+  await expect(page.getByLabel('Passport', { exact: true })).toBeChecked()
+  await expect(page.getByLabel('Phone charger', { exact: true })).not.toBeChecked()
+})
+
 test('the backup and spreadsheet download, and the backup restores', async ({ page }) => {
   await openPlanner(page)
   await addTask(page, 'Keep me safe')
