@@ -20,6 +20,7 @@ export interface PlanActions {
   planDates(planId: string, start: DateString, end: DateString): boolean
   extras(on: boolean): boolean
   moveButtons(on: boolean): boolean
+  repo(text: string): boolean
 }
 export function planActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string): PlanActions
 ```
@@ -30,6 +31,7 @@ export function planActions(run: (change: Change, replaceUnreadable?: boolean) =
 - **plan-dates**: `planDates` is `setPlanDates(d, planId, start, end, now)`.
 
 - **plan-details**: `planDetails(planId, name, goal)` runs `setPlanDetails`, and `reopenPlan(planId)` runs `reopenPlan`, each through `run`.
+- **repo** ("Planner: link a task's spec cards and branch"): `repo(text)` runs `stampSettings(data, setRepo(data, text), now)`.
 
 ## Out of scope
 The rules for each, which are behind `focus.ts`.
@@ -39,32 +41,28 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { setAreaArchived, addArea, deleteArea, renameArea, orderAreas, addPlan, finishPlan, setPlanDates } from './focus.ts'
+import { setExtras, setMoveButtons, stampSettings } from './viewSettings.ts'
 =======
-import { setAreaArchived, addArea, deleteArea, renameArea, orderAreas, addPlan, finishPlan, reopenPlan, setPlanDates, setPlanDetails } from './focus.ts'
+import { setExtras, setMoveButtons, setRepo, stampSettings } from './viewSettings.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  planDates(planId: string, start: DateString, end: DateString): boolean
-  extras(on: boolean): boolean
+  moveButtons(on: boolean): boolean
+}
 =======
-  planDates(planId: string, start: DateString, end: DateString): boolean
-  planDetails(planId: string, name: string, goal: string): boolean
-  reopenPlan(planId: string): boolean
-  extras(on: boolean): boolean
+  moveButtons(on: boolean): boolean
+  /** Sets the GitHub repository for task links; blank text removes it. */
+  repo(text: string): boolean
+}
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-
-    extras(on) {
+    },
+  }
 =======
-
-    planDetails(planId, name, goal) {
-      return run((data, now) => setPlanDetails(data, planId, name, goal, now))
     },
 
-    reopenPlan(planId) {
-      return run((data, now) => reopenPlan(data, planId, now))
+    repo(text) {
+      return run((data, now) => stampSettings(data, setRepo(data, text), now))
     },
-
-    extras(on) {
+  }
 >>>>>>> REPLACE
 ```

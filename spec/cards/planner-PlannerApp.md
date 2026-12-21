@@ -45,7 +45,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **search-select** ("Combine filter, search and select to do bulk    Moves"): `AdvancedSearchView` gets `select` with the live lists, today, the open plans when the extras are on, and `completeTasks`, `moveTasks`, `deleteTasks` and `editTasks`.
 - **my-day**: the tasks due today, with `MyDayPicker`, which gives the task picked today's due date.
 - **important-order**: only the Important page gives `onOrder`, calling `actions.orderImportant(ids)`, so starred tasks can be dragged into their own order.
-- **menu-drag**: `Sidebar` gets `onOrderLists`, so lists can be dragged into order, and `onDropTask`, so a task dragged onto a list moves there.
+- **menu-drag**: `Sidebar` gets `onOrderLists`, so lists can be dragged into order, and `onDropTask`, so a task dragged onto a list moves there, and `onDropPlan` as `(taskId, planId) => { actions.save(taskId, { focusId: planId }) }`, so a task dragged onto the Focus plan at the top of the menu joins it ("Planner: drag tasks into a Focus plan").
 - **messages**: the page's messages are `api.message` (an alert with Dismiss), the save failure, and the note from `TaskPanel` (a status with Dismiss).
 - **messages-in-panel**: the messages are in `main`, or in `TaskPanel` while a task is open, so a Gemini error is not hidden behind the pop-up.
 - **page-change**: an effect on `view` and `route.id` calls `api.clearMessage()`, so a message never follows you to another page. Closing a task clears it too.

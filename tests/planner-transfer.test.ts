@@ -201,4 +201,19 @@ describe('planner transfer', () => {
     const stray = parseJson(exportJson(sampleData([sampleTask('a', 'shop', { repeat: 'weekly', repeatRule })]))).tasks[0]
     expect([stray.repeat, 'repeatRule' in stray]).toEqual(['weekly', false])
   })
+  it('spec-cards-branch: a task\'s spec cards and branch, and the repository setting, are kept in the backup; odd ones are left out', () => {
+    // "Planner: link a task's spec cards and branch"
+    const d = { ...sampleData([sampleTask('a', 'tasks', { specCards: 'planner-paste', branch: 'paste-steps' })]), settings: { extras: true, repo: 'octo/planner' } }
+    const back = parseJson(exportJson(d))
+    expect(back.tasks[0]).toMatchObject({ specCards: 'planner-paste', branch: 'paste-steps' })
+    expect(back.settings.repo).toBe('octo/planner')
+    const raw = JSON.parse(exportJson(d)) as { tasks: Record<string, unknown>[]; settings: Record<string, unknown> }
+    raw.tasks[0].specCards = 3
+    raw.tasks[0].branch = '  '
+    raw.settings.repo = 7
+    const odd = parseJson(JSON.stringify(raw))
+    expect('specCards' in odd.tasks[0]).toBe(false)
+    expect('branch' in odd.tasks[0]).toBe(false)
+    expect('repo' in odd.settings).toBe(false)
+  })
 })

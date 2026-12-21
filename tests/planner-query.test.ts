@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addSearch, conditionProblem, deleteSearch, editSearch, liveSearches, runSearch, searchFields } from '../src/planner/query.ts'
+import { addSearch, cellText, conditionProblem, deleteSearch, editSearch, liveSearches, runSearch, searchFields } from '../src/planner/query.ts'
 import { exportJson, mergeData, parseJson, restoreData } from '../src/planner/transfer.ts'
 import type { Condition, PlannerData, SavedSearch } from '../src/planner/types.ts'
 import { sampleData, sampleTask, T0, T1 } from './planner-fixtures.ts'
@@ -130,5 +130,11 @@ describe('planner advanced search', () => {
     expect((read.searches?.[1] as unknown as { later: number }).later).toBe(1)
     const restored = restoreData(data(), saved, T2)
     expect(liveSearches(restored).map((s) => [s.name, s.updatedAt])).toEqual([['Bills', T2.toISOString()]])
+  })
+  it('code-cell: a grid cell for Spec cards and branch shows the branch, then the card names', () => {
+    // "Planner: link a task's spec cards and branch"
+    const d = sampleData([sampleTask('a', 'tasks', { specCards: 'planner-paste\nstyles.md', branch: 'paste-steps' }), sampleTask('b', 'tasks')])
+    expect(cellText(d, d.tasks[0], 'code')).toBe('paste-steps, planner-paste, styles.md')
+    expect(cellText(d, d.tasks[1], 'code')).toBe('')
   })
 })

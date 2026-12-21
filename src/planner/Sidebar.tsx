@@ -21,6 +21,8 @@ export interface SidebarProps {
   onOrderLists?: (ids: string[]) => void
   /** Moves a task dragged from a list page onto a list in the menu. */
   onDropTask?: (taskId: string, listId: string) => void
+  /** Puts a task dragged from a list page into the Focus plan shown at the top of the menu. */
+  onDropPlan?: (taskId: string, planId: string) => void
 }
 
 export function Sidebar(props: SidebarProps): JSX.Element {
@@ -95,7 +97,7 @@ export function Sidebar(props: SidebarProps): JSX.Element {
   
   return (
     <nav id="planner-menu" className="sidebar" aria-label="Planner">
-      <RunningPlan data={props.data} today={props.today} onPick={props.onPick} />
+      <RunningPlan data={props.data} today={props.today} onPick={props.onPick} onDropTask={props.onDropPlan} />
       
       <ul className="views">
         {item(

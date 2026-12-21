@@ -12,14 +12,18 @@ Advanced search: the fields a condition can test, what is wrong with a condition
 - **match**: a task matches when it matches every condition of any group; Done applies to the whole search; a condition with a problem matches nothing.
 - **saved**: each saved search is a record with its own change time; a name must be unique.
 - **attachment**: an attachment field is searched as text, like a link.
+- **code-cell** ("Planner: link a task's spec cards and branch"): a grid cell for `code` is the branch then the spec card names, the ones there, joined with `, `.
 
 ## Exact code
 Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      key: customKey(f.id), label: f.name, kind: f.type === 'link' ? 'text' : f.type,
+    case 'tokens': return task.tokenEstimate === undefined ? '' : String(task.tokenEstimate)
+    case 'steps': return task.steps.length === 0 ? '' : task.steps.filter((s) => s.done).length + ' of ' + task.steps.length
 =======
-      key: customKey(f.id), label: f.name, kind: f.type === 'link' || f.type === 'attachment' ? 'text' : f.type,
+    case 'tokens': return task.tokenEstimate === undefined ? '' : String(task.tokenEstimate)
+    case 'code': return [task.branch ?? '', ...(task.specCards ?? '').split('\n')].filter((t) => t !== '').join(', ')
+    case 'steps': return task.steps.length === 0 ? '' : task.steps.filter((s) => s.done).length + ' of ' + task.steps.length
 >>>>>>> REPLACE
 ```

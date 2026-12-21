@@ -47,6 +47,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element
 - **notes-full**: `Open notes full screen` shows `DetailNotesFull` over the panel, with the same text.
 - **leave-wrong-value**: when leaving saves and the save is refused with custom values in it, the other changes are saved without them, then each custom value on its own, and the wrong ones last so their message shows.
 - **layout-order**: after Title, each field of `shownFields(chosen)` is drawn by `DetailField`, in that order, the extras fields only with `extras`. The steps (`children`) show where `steps` is in the order; the fields after them are in a second `<form className="detail-form" aria-label="More fields">`, because the steps have a form of their own.
+- **repo** ("Planner: link a task's spec cards and branch"): the optional `repo` prop is passed to every `DetailField`.
 
 - **add-notes**: the optional `notesRef` gets, through `useImperativeHandle`, a `DetailNotesHandle` whose `addNotes(text)` puts `text` after the Notes box's text as typed so far (after a blank line, or alone when the box is empty or only spaces), saves just `{ notes }` with `onSave` at once, and on success sets the box to it and counts the notes as saved, so other unsaved changes stay unsaved and closing never puts the old notes back. It returns false, changing nothing, when `onSave` does. Used for notes accepted from Gemini ("Gemini should be able to write notes").
 ## Out of scope
@@ -62,10 +63,10 @@ import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNo
 import { useEffect, useImperativeHandle, useRef, useState, type JSX, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  fields?: CustomField[]
+  repo?: string
 }
 =======
-  fields?: CustomField[]
+  repo?: string
   /** Lets the page add notes the person accepted from Gemini: after the Notes box's text, saved at once. */
   notesRef?: Ref<DetailNotesHandle>
 }

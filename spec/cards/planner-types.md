@@ -162,6 +162,7 @@ export type ListSort = 'due' | 'importance' | 'title' | 'added'
 - **custom-fields**: `FieldType` is `text`, `number`, `date`, `choice` or `check`; `CustomValue` is a string, number or boolean; `CustomField extends Rec` with `name`, `type`, optional `options` and `rank`. `Task.custom` holds a task's values by field id, `PlannerData.fields` the fields; both are optional, so older files are unchanged. A `LayoutField` can also be `custom:` and a field's id.
 - **sort-more** ("Increase sorting options on all list by various sort orders"): `ListSort` also has `'priority'`, `'focus'` and `` `custom:${string}` ``; `PlannerList` has optional `sortReverse`, left out when not reversed.
 - **attachment-type**: `FieldType` also has `'attachment'`; for it, `CustomValue` is the task's folder: its Google Drive link, or its path in the chosen folder. Its comment says so.
+- **code-fields** ("Planner: link a task's spec cards and branch"): a task may have `specCards` (spec card names, one per line) and `branch`, both strings left out when there are none; `Settings` may have `repo`, the GitHub repository as `owner/name`, with its change time under `changed.repo`; `LayoutField` includes `'code'`.
 
 - **list-colour** ("Planner: a colour theme for each list"): `PlannerList` has optional `colour?: ListColour | null`, and `ListColour` is `'blue' | 'green' | 'amber' | 'red' | 'purple' | 'teal' | 'pink'`.
 ## Out of scope

@@ -14,6 +14,8 @@ export interface RunningPlanProps {
   today: DateString
   /** Called when the plan's link is clicked or a plan is picked, so the phone drawer can close. */
   onPick?: () => void
+  /** A task dragged from a list and dropped on the box: its id and the id of the plan shown. */
+  onDropTask?: (taskId: string, planId: string) => void
 }
 
 export function RunningPlan(props: RunningPlanProps): JSX.Element | null
@@ -23,6 +25,7 @@ export function RunningPlan(props: RunningPlanProps): JSX.Element | null
 - **running-plan**: shows with the extras on and at least one open plan. The plan shown is the one saved in `localStorage` under `planner-running-plan`, or else the first open plan, with its days left (or when it starts) and how many of its tasks are done.
 - **always-picks**: the drop-down always shows, even for one plan, and lists every open plan; one that has not started reads like `Summer garden (starts 24 Dec)`.
 - **pick-opens-plan**: choosing a plan saves it, sends the `planner-running-plan` window event, opens the Focus plans page and calls `onPick`.
+- **drop-task** ("Planner: drag tasks into a Focus plan"): when `onDropTask` is given, the box takes a dragged task: while something whose `dataTransfer.types` includes `application/x-planner-task` is over it, `onDragOver` calls `preventDefault()` and the box's class is `running-plan drop-target`; anything else dragged is not taken and the class stays `running-plan`. Dropping a task calls `onDropTask(taskId, plan.id)` with the id from `getData('application/x-planner-task')` and the plan shown. The highlight goes on drop and on `dragLeave`.
 - **none**: otherwise it returns `null`.
 
 ## Shape
@@ -40,7 +43,11 @@ export interface RunningPlanProps {
   today: DateString
   /** Called when the plan's link is clicked or a plan is picked, so the phone drawer can close. */
   onPick?: () => void
+  /** A task dragged from a list and dropped on the box: its id and the id of the plan shown. */
+  onDropTask?: (taskId: string, planId: string) => void
 }
+
+const TASK = 'application/x-planner-task'
 
 /** When a plan that has not started begins, such as "starts 24 Dec"; '' once it has started. */
 function starts(plan: FocusPlan, today: DateString): string {
@@ -51,6 +58,7 @@ function starts(plan: FocusPlan, today: DateString): string {
 /** The Focus plan box at the top of the menu, or null when extras are off or no plan is open. */
 export function RunningPlan(props: RunningPlanProps): JSX.Element | null {
   const [picked, setPicked] = useState(() => localStorage.getItem('planner-running-plan') ?? '')
+  const [over, setOver] = useState(false)
   const plans = props.data.settings.extras ? openPlans(props.data) : []
   if (plans.length === 0) return null
   const plan = plans.find((p) => p.id === picked) ?? plans[0]
@@ -60,7 +68,22 @@ export function RunningPlan(props: RunningPlanProps): JSX.Element | null {
   const facts = `${when.charAt(0).toUpperCase()}${when.slice(1)} · ${progress.done} of ${progress.total} tasks done`
 
   return (
-    <div className="running-plan">
+    <div
+      className={over ? 'running-plan drop-target' : 'running-plan'}
+      onDragOver={(e) => {
+        if (props.onDropTask === undefined || !Array.from(e.dataTransfer.types).includes(TASK)) return
+        e.preventDefault()
+        setOver(true)
+      }}
+      onDragLeave={() => { setOver(false) }}
+      onDrop={(e) => {
+        setOver(false)
+        const taskId = e.dataTransfer.getData(TASK)
+        if (props.onDropTask === undefined || taskId === '') return
+        e.preventDefault()
+        props.onDropTask(taskId, plan.id)
+      }}
+    >
       <a className="plan-link" href={routeHash({ app: 'planner', view: 'focus' })} onClick={() => { props.onPick?.() }}>
         <Icon name="target" />
         <span className="name">{plan.name}</span>

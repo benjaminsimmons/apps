@@ -97,6 +97,10 @@ export interface Task extends Rec {
   tokenEstimate?: number
   /** The AI tokens the task really used, filled in when it is finished; left out until then. */
   tokensActual?: number
+  /** The names of the task's spec cards in `spec/cards/`, one per line; left out when there are none ("Planner: link a task's spec cards and branch"). */
+  specCards?: string
+  /** The git branch the task's work is on; left out when there is none. */
+  branch?: string
   /** The task's place in Important, 1 first; separate from its place in its own list. */
   importantRank?: number
   /** The task's custom field values, by field id; left out when there are none. Values of deleted fields stay. */
@@ -124,7 +128,7 @@ export interface FocusPlan extends Rec {
 }
 
 /** A field Task details can show or hide; `custom:` and its id for a custom field. */
-export type LayoutField = `custom:${string}` | 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'priority' | 'focus' | 'size' | 'tokens' | 'steps'
+export type LayoutField = `custom:${string}` | 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'priority' | 'focus' | 'size' | 'tokens' | 'code' | 'steps'
 
 /** A named form: the fields Task details shows, in that order after the title, such as "Checklist" with Notes and Steps. */
 export interface TaskLayout {
@@ -140,7 +144,9 @@ export interface Settings {
   moveButtons?: boolean
   /** The task layouts, in the order they were made; left out until one is made. */
   layouts?: TaskLayout[]
-  /** When each part last changed: `extras`, `moveButtons`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
+  /** The GitHub repository a task's spec cards and branch link to, as `owner/name`; left out until set. */
+  repo?: string
+  /** When each part last changed: `extras`, `moveButtons`, `repo`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
   changed?: Record<string, string>
 }
 

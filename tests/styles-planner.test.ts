@@ -113,6 +113,7 @@ describe('styles-planner.css', () => {
     expect(block(css, '.settings-page > section > form')).toMatch(/flex-direction: column/)
     expect(block(css, '.settings-page > section > section > form')).toMatch(/flex-direction: column/)
     expect(block(css, '.settings-menu ul')).toMatch(/flex-wrap: wrap/)
+    expect(block(css, '.running-plan.drop-target'), 'a task dragged onto the menu\'s Focus plan').toMatch(/outline-style/)
   })
   it('list-colours: each list colour tints the heading, the top of the tasks and the menu icon', async () => {
     const css = await built()

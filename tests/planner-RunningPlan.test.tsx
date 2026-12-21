@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { RunningPlan } from '../src/planner/RunningPlan.tsx'
@@ -60,5 +60,31 @@ describe('RunningPlan', () => {
     expect([pick.id, pick.value]).toEqual(['running-plan', 'p1'])
     expect(Array.from(pick.options).map((o) => o.textContent)).toEqual(['Probiotic sprint (starts 1 Mar)'])
     expect(container.querySelector('.plan-facts')?.textContent).toBe('Starts 1 Mar · 1 of 2 tasks done')
+  })
+  it('drop-task: a task dragged from a list onto the box joins the plan shown', () => {
+    // "Planner: drag tasks into a Focus plan"
+    localStorage.clear()
+    const onDropTask = vi.fn()
+    const { container } = render(<RunningPlan data={withPlans(true)} today="2027-03-02" onDropTask={onDropTask} />)
+    const box = container.querySelector('.running-plan') as HTMLElement
+    const task = { types: ['text/plain', 'application/x-planner-task'], getData: (type: string) => (type === 'application/x-planner-task' ? 'q' : '') }
+    fireEvent.dragOver(box, { dataTransfer: task })
+    expect(box.className).toBe('running-plan drop-target')
+    fireEvent.drop(box, { dataTransfer: task })
+    expect(onDropTask).toHaveBeenCalledWith('q', 'p1')
+    expect(box.className).toBe('running-plan')
+    // Anything else dragged, such as a list, is not taken.
+    const list = { types: ['text/plain', 'application/x-planner-list'], getData: () => 'shop' }
+    fireEvent.dragOver(box, { dataTransfer: list })
+    expect(box.className).toBe('running-plan')
+    fireEvent.drop(box, { dataTransfer: list })
+    expect(onDropTask).toHaveBeenCalledTimes(1)
+  })
+  it('drop-leave: the highlight goes when the drag leaves the box', () => {
+    const { container } = render(<RunningPlan data={withPlans(true)} today="2027-03-02" onDropTask={vi.fn()} />)
+    const box = container.querySelector('.running-plan') as HTMLElement
+    fireEvent.dragOver(box, { dataTransfer: { types: ['application/x-planner-task'], getData: () => 'q' } })
+    fireEvent.dragLeave(box)
+    expect(box.className).toBe('running-plan')
   })
 })

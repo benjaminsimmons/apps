@@ -443,6 +443,8 @@ shared-folderAttachments.md
 shared-attachContext.md
 shared-AttachmentBox.md
 menu-navPanel.md
+planner-codeLinks.md
+planner-DetailCodeFields.md
 planner-listCopy.md
 planner-listColours.md
 planner-suggestNotes.md
