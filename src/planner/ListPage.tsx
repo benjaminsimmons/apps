@@ -95,7 +95,8 @@ function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId,
       layouts={layouts(data)} onLayout={(id) => { actions.setListLayout(list.id, id) }}
       areas={extras ? liveAreas(data) : undefined} onArea={(a) => { actions.listArea(list.id, a) }}
       onSort={(s, reverse) => { actions.listSort(list.id, s, reverse) }} sorts={sorts}
-      onSelect={() => go(routeHash({ app: 'planner', view: 'list', id: list.id, params: { select: '1' } }))} />
+      onSelect={() => go(routeHash({ app: 'planner', view: 'list', id: list.id, params: { select: '1' } }))}
+      onDuplicate={() => { const id = actions.duplicateList(list.id); if (id !== null) go(routeHash({ app: 'planner', view: 'list', id })) }} />
   )
   return (
     <TaskView title={list.name} subtitle="" tasks={tasks} lists={lists} showList={false} today={today} selectedId={selectedId}
