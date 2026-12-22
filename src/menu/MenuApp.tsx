@@ -87,7 +87,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
       onMove={(id, step) => { actions.moveMeal(id, step) }} onSort={() => { actions.sortWeek() }} />
   } else if (page === 'pick') {
     content = <PickView meals={favouritesFirst(liveMeals(data))} picked={week?.mealIds ?? []} start={week?.start ?? null} today={today}
-      onToggle={(id) => { actions.togglePick(id) }} onStartWeek={actions.startWeek} />
+      onToggle={(id) => { actions.togglePick(id) }} onStartWeek={actions.startWeek} onFill={actions.fillWeek} />
   } else if (page === 'meals') {
     content = <MealsPage data={data} actions={actions} geminiKey={props.geminiKey} fetchFn={props.fetchFn}
       onMade={(id) => go(routeHash({ app: 'menu', view: 'meal', id }))} />
