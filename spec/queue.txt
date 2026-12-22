@@ -491,3 +491,6 @@ planner-listShow.md
 planner-rowFacts.md
 planner-gridCells.md
 planner-GridCell.md
+planner-editTimes.md
+planner-actions.md
+planner-HowItWorksView.md

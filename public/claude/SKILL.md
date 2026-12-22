@@ -68,6 +68,10 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 | Give a list a colour, or take it off | `listColour`, `[{"list": "<list>"}, "green"]` (`blue`, `green`, `amber`, `red`, `purple`, `teal` or `pink`; `null` for none) |
 | Show a list as a grid, or as the usual list | `listShow`, `[{"list": "<list>"}, "grid"]` (`grid` or `list`) |
 | A Focus plan, and a task in it | `addPlan`, `["<name>", "<goal>", "<start>", "<end>"]`; then `save`, `[{"task": "<title>"}, {"focusId": {"plan": "<name>"}}]` |
+| Rename a Focus plan, or change its goal | `planDetails`, `[{"plan": "<name>"}, "<new name>", "<goal>"]` (give both, the same as before for the one that stays) |
+| Change a Focus plan's dates | `planDates`, `[{"plan": "<name>"}, "<start>", "<end>"]`, dates as `2027-01-31` |
+| Finish a Focus plan | `finishPlan`, `[{"plan": "<name>"}]`; its open tasks leave the plan and keep their lists |
+| Open a finished Focus plan again | `reopenPlan`, `[{"plan": "<name>"}]`; tasks that left it when it finished stay out |
 
 `node planner-edit.mjs show <their file> <Claude's copy>` lists the custom fields, areas, lists, open tasks and plans.
 
