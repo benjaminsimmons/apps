@@ -37,3 +37,11 @@ describe("Claude's Planner skill and proposals", () => {
     expect(skill).toContain('Never call `acceptProposal` or `dismissProposal`')
   })
 })
+
+describe('the planner-workflow skill shipped beside it', () => {
+  it('workflow: public/claude/workflow/SKILL.md is the planner-workflow skill, so every release serves it ("Planner: publish the way of working with Claude in each release")', () => {
+    const workflow = readFileSync(new URL('../public/claude/workflow/SKILL.md', import.meta.url), 'utf8')
+    expect(workflow.startsWith('---\nname: planner-workflow\n')).toBe(true)
+    expect(workflow).toContain('Makes its Planner changes\n  with planner-edit.')
+  })
+})
