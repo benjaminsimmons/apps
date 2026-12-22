@@ -35,7 +35,7 @@ import { exportJson, mergeData, parseJson } from '../src/planner/transfer.ts'
 import { liveLists, listTasks } from '../src/planner/views.ts'
 import { liveFields } from '../src/planner/customFields.ts'
 import { CLAUDE_FILE } from '../src/planner/persist.ts'
-import { checkCopyOnly, COPY_ONLY, copyOnly, isCopyFile } from '../src/planner/agentCopies.ts'
+import { checkCopyOnly, COPY_AGENTS, COPY_ONLY, copyFile, copyOnly, isCopyFile } from '../src/planner/agentCopies.ts'
 import { layouts } from '../src/planner/layouts.ts'
 import { liveSearches } from '../src/planner/query.ts'
 import { describeProposal, liveProposals } from '../src/planner/proposals.ts'
@@ -172,6 +172,12 @@ export function summary(data: PlannerData) {
   }
 }
 
+/** Whose copy the file is, for example "Qwen's copy" for test-planner-qwen.json. */
+export function copyLabel(path: string): string {
+  const agent = COPY_AGENTS.find((a) => basename(path).endsWith(copyFile(a)))
+  return agent ? agent[0].toUpperCase() + agent.slice(1) + "'s copy" : basename(path)
+}
+
 /** How many backups of Claude's copy write keeps. */
 export const KEEP_BACKUPS = 10
 const BACKUP = /^planner-claude-.+\.json$/
@@ -231,7 +237,7 @@ function main(argv: string[]): void {
     console.log(`prepared ${n} calls into ${d}`)
   } else if (command === 'write' && a && b) {
     writeFiles(a, b, { yoursTime, backupDir })
-    console.log(`wrote Claude's copy: ${b}`)
+    console.log(`wrote ${copyLabel(b)}: ${b}`)
   } else {
     console.error('usage: planner_edit.ts show <your file> [<Claude copy>] | prepare <your file> <Claude copy> <calls.json> <draft> [--yours-time <time>] | write <draft> <Claude copy> [--yours-time <time>] [--backup-dir <folder>]')
     process.exitCode = 2

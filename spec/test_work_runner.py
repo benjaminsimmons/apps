@@ -550,3 +550,27 @@ def test_under_the_cap_the_cards_stay_with_claude(tmp_path):
     rig = Rig(tmp_path, ben)
     rig.run()
     assert [(role, name) for role, name, _ in rig.ran] == [("cards", "claude")]
+
+
+DRIVE = ["test-simmowebadmin@example.com-planner.json", "test-simmowebadmin@example.com-planner-claude.json",
+         "test-planner-qwen.json", "test-x-planner-gemini.json", "test-x-menu-planner.json", "test-x-trip-planner.json",
+         "planner-claude.json.bak", "test-planner-notes.json"]
+
+
+def test_the_copies_are_found_by_their_drive_names_and_no_other_apps_file_is_taken_for_one(tmp_path):
+    for name in DRIVE:
+        (tmp_path / name).write_text("{}")
+    ben = tmp_path / DRIVE[0]
+    own = work_runner.default_copy(ben)
+    assert own == tmp_path / "test-simmowebadmin@example.com-planner-claude.json"   # the runner's own copy, as Drive names it
+    assert work_runner.default_copies(ben, own) == [tmp_path / "test-planner-qwen.json", tmp_path / "test-x-planner-gemini.json"]
+
+
+def test_with_no_copies_given_the_runner_reads_the_qwen_copy_by_its_drive_name(tmp_path, monkeypatch):
+    for name in DRIVE[:3]:
+        (tmp_path / name).write_text("{}")
+    seen = {}
+    monkeypatch.setattr(work_runner, "preflight", lambda folder: None)
+    monkeypatch.setattr(work_runner, "one_pass", lambda planner, copies, own, **k: seen.update(copies=copies, own=own) or [])
+    assert work_runner.main(["--once", "--planner", str(tmp_path / DRIVE[0])]) == 0
+    assert seen == {"copies": [tmp_path / "test-planner-qwen.json"], "own": tmp_path / DRIVE[1]}

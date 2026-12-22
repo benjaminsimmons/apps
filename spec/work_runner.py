@@ -130,8 +130,8 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
 def main(argv=None):
     p = argparse.ArgumentParser(description="Run Planner's work orders on the Mac.")
     p.add_argument("--planner", required=True, type=pathlib.Path, help="Ben's Planner file (read only)")
-    p.add_argument("--copy", type=pathlib.Path, help=f"the runner's own copy (default: {COPY_NAME} beside Ben's file)")
-    p.add_argument("--copies", nargs="*", type=pathlib.Path, help="the other copies (default: planner-*.json beside it)")
+    p.add_argument("--copy", type=pathlib.Path, help=f"the runner's own copy (default: the file ending {COPY_NAME} beside Ben's file)")
+    p.add_argument("--copies", nargs="*", type=pathlib.Path, help="the other copies (default: every agent's copy beside it, by its Drive name too)")
     p.add_argument("--log", type=pathlib.Path, default=LOG, help="the runner log, one line per step")
     p.add_argument("--folder", type=pathlib.Path, default=ROOT, help="the checkout the agents build in")
     p.add_argument("--once", action="store_true", help="do one pass and stop")
