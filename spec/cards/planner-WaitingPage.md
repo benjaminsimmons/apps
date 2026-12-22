@@ -14,6 +14,7 @@ The Waiting for Ben page ("Show what Claude is waiting for me to review and appr
 - **ask**: Ask for changes shows `form.waiting-ask` in place of the buttons: a textarea labelled "What should change: <title>", "Send back", which calls `onAskForChanges(id, what)` and closes the form when it returns true, and a secondary "Cancel".
 
 - **work** ("Planner: approve or send back from Waiting for Ben"): a prop `onDecide(taskId, type, answer, comments)`; straight after the subtitle, `<WorkToApprove items={workWaiting(data)} onOpen={onOpen} onDecide={onDecide} />` (from `./WorkToApprove.tsx` and `./workWaiting.ts`), and the count in the subtitle includes those tasks.
+- **once** ("Planner: a task shows once on Waiting for Ben"): a task under Work to approve is left out of Plans to approve and Builds to check, even when it still has the older `waiting` field, so it shows and counts once.
 ## Out of scope
 Answering several tasks at once.
 
@@ -22,46 +23,17 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { WAITING, waitingTasks } from './waiting.ts'
-
-=======
-import { WAITING, waitingTasks } from './waiting.ts'
-import type { Decision, DocumentType, LineComment } from './workTypes.ts'
-import { workWaiting } from './workWaiting.ts'
-import { WorkToApprove } from './WorkToApprove.tsx'
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  onAskForChanges: (taskId: string, what: string) => boolean
-}
-=======
-  onAskForChanges: (taskId: string, what: string) => boolean
-  /** Records Ben's answer on a task's document ("Planner: approve or send back from Waiting for Ben"). */
-  onDecide: (taskId: string, type: DocumentType, answer: Decision['answer'], comments: LineComment[]) => boolean
-}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-export function WaitingPage({ data, onOpen, onApprove, onAskForChanges }: WaitingPageProps): JSX.Element {
-=======
 export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onDecide }: WaitingPageProps): JSX.Element {
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const total = groups.plan.length + groups.build.length
-=======
+  const groups = waitingTasks(data)
   const work = workWaiting(data)
   const total = groups.plan.length + groups.build.length + work.length
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      <p className="subtitle">{total === 0 ? 'Nothing is waiting for you.' : total === 1 ? '1 task is waiting for you.' : total + ' tasks are waiting for you.'}</p>
-      {WAITING.map(([kind]) => (
 =======
-      <p className="subtitle">{total === 0 ? 'Nothing is waiting for you.' : total === 1 ? '1 task is waiting for you.' : total + ' tasks are waiting for you.'}</p>
-      <WorkToApprove items={work} onOpen={onOpen} onDecide={onDecide} />
-      {WAITING.map(([kind]) => (
->>>>>>> REPLACE
-<<<<<<< SEARCH
-interface WaitingRowProps extends Omit<WaitingPageProps, 'data'> {
-=======
-interface WaitingRowProps extends Omit<WaitingPageProps, 'data' | 'onDecide'> {
+export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onDecide }: WaitingPageProps): JSX.Element {
+  const work = workWaiting(data)
+  // A task with a work order waiting shows once, under Work to approve, even if it still has the older waiting field.
+  const inWork = new Set(work.map((w) => w.task.id))
+  const all = waitingTasks(data)
+  const groups: Record<Waiting, Task[]> = { plan: all.plan.filter((t) => !inWork.has(t.id)), build: all.build.filter((t) => !inWork.has(t.id)) }
+  const total = groups.plan.length + groups.build.length + work.length
 >>>>>>> REPLACE
 ```
