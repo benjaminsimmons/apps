@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, type CSSProperties, type JSX } from 'react'
+import { useState, useEffect, useMemo, useRef, type CSSProperties, type JSX } from 'react'
 import { usePlanner } from './usePlanner.ts'
 import { plannerActions } from './actions.ts'
 import { routeHash } from '../shared/router.ts'
@@ -28,6 +28,7 @@ import type { Repeat, Task } from './types.ts'
 import type { TextStore } from '../shared/storage.ts'
 import type { Route } from '../shared/router.ts'
 import { useDrawer } from '../shared/drawer.ts'
+import { useStoredFlag } from '../shared/storedFlag.ts'
 import type { FetchLike } from '../shared/driveStore.ts'
 import type { BulkUndo } from './bulk.ts'
 import { live } from '../shared/records.ts'
@@ -47,6 +48,9 @@ export interface PlannerAppProps {
   fetchFn: FetchLike
 }
 
+/** Where this browser remembers that Planner's menu on the left is hidden on a computer. */
+export const PANEL_HIDDEN_KEY = 'planner-panel-hidden'
+
 export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const { store, route, go } = props
   const api = usePlanner(store)
@@ -56,6 +60,15 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const [bulkUndo, setBulkUndo] = useState<BulkUndo | null>(null)
   const [listWidth, setListWidth] = useListWidth()
   const drawer = useDrawer(route, 'planner-menu')
+  const [panelHidden, setPanelHidden] = useStoredFlag(PANEL_HIDDEN_KEY)
+  const toggled = useRef(false)
+  // After Hide menu or Show menu, the other button takes the focus, so the keyboard is not lost.
+  useEffect(() => {
+    if (!toggled.current) return
+    toggled.current = false
+    document.querySelector<HTMLElement>(panelHidden ? 'button.panel-show' : 'button.panel-hide')?.focus()
+  }, [panelHidden])
+  const hidePanel = (hidden: boolean) => { toggled.current = true; setPanelHidden(hidden) }
   const query = route.params.q ?? ''
   const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk']
   const view = known.includes(route.view) ? route.view : 'my-day'
@@ -112,15 +125,16 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     </>
   )
   return (
-    <div className={drawer.open ? 'planner menu-open' : 'planner'} style={{ '--list-width': listWidth + 'px' } as CSSProperties}>
+    <div className={'planner' + (drawer.open ? ' menu-open' : '') + (panelHidden ? ' panel-hidden' : '')} style={{ '--list-width': listWidth + 'px' } as CSSProperties}>
       <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} query={query} onSearch={search} onRefresh={api.refresh} />
       <div className="planner-body">
       <Sidebar data={data} today={today} current={current} onAddList={actions.addList} onPick={drawer.close}
         onOrderLists={(ids) => { actions.orderLists(ids) }} onDropTask={(taskId, listId) => { actions.save(taskId, { listId }) }}
-        onDropPlan={(taskId, planId) => { actions.save(taskId, { focusId: planId }) }} />
+        onDropPlan={(taskId, planId) => { actions.save(taskId, { focusId: planId }) }} onHide={() => { hidePanel(true) }} />
       <ListResizer width={listWidth} onChange={setListWidth} />
       {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}
       <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
+        {panelHidden && <button type="button" className="panel-show secondary" aria-controls="planner-menu" aria-expanded="false" onClick={() => { hidePanel(false) }}>Show menu</button>}
         {task === null && messages}
         {api.loaded ? content : <p role="status">Loading your tasks…</p>}
       </main>
