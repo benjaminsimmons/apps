@@ -59,7 +59,7 @@ def run_step(task, role, settings, get_agent, run, folder, now=contract.now):
     round_ = round_for(role, task)
     cards = read_cards(task, folder) if role == "test" else None
     job = agents.Job(task=task["title"], role=role, round=round_, folder=folder,
-                     prompt=work_prompts.prompt_for(role, task, round_, cards=cards),
+                     prompt=work_prompts.prompt_for(role, task, round_, cards=cards, agent=name),
                      card=work_prompts.card_path(task, pathlib.Path(folder)) if role in TRUSTED_ROLES else None)
     result = get_agent(name).run(job)
     checks = trust(run, folder) if role in TRUSTED_ROLES and result.passed else []
@@ -81,6 +81,18 @@ def hand_off(task, role):
                   "result": "handed off", "note": step["note"]}
 
 
+def take_step(task, settings, *, get_agent, run, folder, act_on_decisions=False, allowed=lambda role: True,
+              now=contract.now):
+    """The task's next step, for every runner: (role, the new work order, the log line), or None when there is no
+    step or `allowed(role)` says not now. When the role's tries ran out it is handed off and no agent runs."""
+    role = work_order.next_step(task, settings, act_on_decisions=act_on_decisions)
+    if role is None or not allowed(role):
+        return None
+    if work_order.out_of_tries(task, role):
+        return (role, *hand_off(task, role))
+    return (role, *run_step(task, role, settings, get_agent, run, folder, now))
+
+
 def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run_command, write_progress=planner_edit,
              log_path=LOG, folder=ROOT, act_on_decisions=False):
     """One pass over every task: returns the log lines of the steps it ran. Refuses (WritePathMissing) before any
@@ -95,13 +107,13 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
     for task in live:
         role = None
         try:
-            role = work_order.next_step(task, settings, act_on_decisions=act_on_decisions)
-            if role is None or (role == "build" and waiting >= settings["waitingLimit"]):
+            role = work_order.next_step(task, settings, act_on_decisions=act_on_decisions)   # named in an error line
+            taken = take_step(task, settings, get_agent=get_agent, run=run_command, folder=folder,
+                              act_on_decisions=act_on_decisions,
+                              allowed=lambda r: not (r == "build" and waiting >= settings["waitingLimit"]))
+            if taken is None:
                 continue
-            if work_order.out_of_tries(task, role):
-                work, line = hand_off(task, role)
-            else:
-                work, line = run_step(task, role, settings, get_agent, run_command, folder)
+            role, work, line = taken
             write_progress([{"call": "setWork", "args": [{"task": task["title"]}, work]}], pathlib.Path(planner),
                            pathlib.Path(own_copy))
             append_log(log_path, line)

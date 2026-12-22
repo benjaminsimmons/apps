@@ -6,4 +6,4 @@
 """
 
 from .contract import Job, Result, UnknownAgent, get, log_line, names, register  # noqa: F401
-from . import claude, gemini, qwen  # noqa: F401,E402  (each registers itself)
+from . import claude, claude_cloud, gemini, qwen  # noqa: F401,E402  (each registers itself)

@@ -70,7 +70,7 @@ def fakes(monkeypatch):
 # The contract and the registry
 
 def test_every_agent_is_registered_by_name():
-    assert {"qwen", "gemini", "claude"} <= set(agents.names())
+    assert {"qwen", "gemini", "claude", "claude-cloud"} <= set(agents.names())
 
 
 def test_an_unknown_agent_name_fails_clearly():

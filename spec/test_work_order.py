@@ -140,6 +140,15 @@ def test_the_tester_is_never_the_builder():
     assert wo.agent_for("test", task(), settings, builder="gemini") == "qwen"
 
 
+def test_the_tester_is_never_the_builders_model_under_another_name():
+    assert wo.model_of("claude-cloud") == "claude" and wo.model_of("claude") == "claude" and wo.model_of("gemini") == "gemini"
+    cloud = {"roles": {"test": ["gemini", "claude-cloud"]}}
+    built_on_the_mac = task([step("build", "claude"), step("test", "gemini", "handed off")])
+    assert wo.agent_for("test", built_on_the_mac, cloud) is None and wo.next_step(built_on_the_mac, cloud) is None
+    built_in_the_cloud = task([step("build", "claude-cloud")])
+    assert wo.agent_for("test", built_in_the_cloud, {"roles": {"test": ["claude", "gemini"]}}) == "gemini"
+
+
 def test_the_builder_is_whoever_last_passed_a_build_not_a_fix():
     t = task([step("build", "qwen"), step("fix", "claude")])
     assert wo.builder_of(t) == "qwen"

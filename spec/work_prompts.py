@@ -1,7 +1,7 @@
 """What the runner asks each agent, and how it reads the tester's walkthrough. Pure: text in, text out; the runner
 reads the cards' text and passes it in."""
 
-import work_decisions, work_trust
+import work_decisions, work_order, work_trust
 
 WALKTHROUGH_PARTS = ("What to open", "What to do", "What you should see")
 CARD_LIMIT = 8000              # characters of each card's text in the tester's prompt
@@ -52,8 +52,20 @@ def evidence(task, cards):
     return f"\nThe cards:\n{texts or 'none could be read'}\n\nThe trust checks of the last build or fix:\n{checks or 'none ran'}\n"
 
 
-def prompt_for(role, task, round_, cards=None):
-    """The prompt for one role on one task's round. `cards` ({name: text}) goes to the tester."""
+def provenance(task):
+    """For Claude building or fixing: how a file under src/ is changed so spec/provenance.py still passes."""
+    card = f"spec/cards/{card_file(cards_of(task)[0])}" if cards_of(task) else "spec/cards/<card>.md"
+    return (f"\n\nEvery file under src/ is built from its card, never edited by hand: spec/provenance.py checks it. "
+            f"Make and test the change in a scratch copy of the repository, write the card's \"Exact code\" there with "
+            f"`python3 spec/card_code.py {card}`, then apply it here with `python3 spec/qwen_build.py {card}`, which "
+            f"asks no model, and check that `python3 spec/provenance.py` passes.")
+
+
+def prompt_for(role, task, round_, cards=None, agent=None):
+    """The prompt for one role on one task's round. `cards` ({name: text}) goes to the tester; a build or fix by
+    Claude also says how to keep provenance."""
+    if role in ("build", "fix") and work_order.model_of(agent) == "claude":
+        return prompt_for(role, task, round_, cards) + provenance(task)
     head = about(task)
     if role == "cards":
         return (f"{head}\nWrite the spec cards for this task, following spec/STANDARD.md: one card per file, "

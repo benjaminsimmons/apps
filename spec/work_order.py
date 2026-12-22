@@ -17,6 +17,7 @@ DEFAULT_ROLES = {              # the ladder per role, cheapest first, when the A
 }
 DEFAULTS = {"claudeRunningLow": False, "paused": False, "waitingLimit": 5}
 MAX_ATTEMPTS = 3               # failed tries in a row before the agent hands the role on to the next on the ladder
+MODEL_OF = {"claude-cloud": "claude"}   # agents that are one model under another name: never builder and tester both
 STEP_FOR_STAGE = {"cards": "cards", "build": "build", "test": "test", "review": "review", "sent back": "fix"}
 
 
@@ -25,6 +26,10 @@ def agent_settings(settings):
     settings = settings or {}
     roles = {role: list((settings.get("roles") or {}).get(role) or DEFAULT_ROLES[role]) for role in ROLES}
     return {**DEFAULTS, **{k: v for k, v in settings.items() if k != "roles"}, "roles": roles}
+
+
+def model_of(agent):
+    return MODEL_OF.get(agent, agent)
 
 
 def passed(step, *roles):
@@ -132,7 +137,7 @@ def next_step(task, settings=None, act_on_decisions=False):
 
 def agent_for(role, task, settings=None, builder=None):
     """The task's own choice for the role, else the first on its ladder, leaving out agents that handed it off;
-    the tester is never the builder. None when nobody on the ladder is left: never an agent beyond it."""
+    the tester is never the builder's model. None when nobody on the ladder is left: never an agent beyond it."""
     if role not in ROLES:
         raise ValueError(f"unknown role {role!r}: a role is one of {', '.join(ROLES)}")
     s = agent_settings(settings)
@@ -141,7 +146,6 @@ def agent_for(role, task, settings=None, builder=None):
         ladder = ["gemini"] + [a for a in ladder if a != "gemini"]
     own = (work_of(task).get("roles") or {}).get(role)
     gone = handed_off(task, role)
-    if role == "test":
-        gone = gone | {builder or builder_of(task, settings)}
-    choices = [a for a in dict.fromkeys(([own] if own else []) + ladder) if a not in gone]
+    builder = model_of(builder or builder_of(task, settings)) if role == "test" else None
+    choices = [a for a in dict.fromkeys(([own] if own else []) + ladder) if a not in gone and model_of(a) != builder]
     return choices[0] if choices else None

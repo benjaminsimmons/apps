@@ -322,6 +322,33 @@ def test_when_the_tries_run_out_one_hand_off_is_recorded_once(tmp_path):
     assert steps[-1]["result"] == "handed off" and steps[-1]["agent"] == "qwen" and "tries" in steps[-1]["note"]
 
 
+def test_both_runners_take_a_step_through_one_function_that_hands_off_when_the_tries_run_out():
+    failed = [{**passed_step("build", "qwen"), "result": "failed"}] * work_order.MAX_ATTEMPTS
+    t = task_like(TITLE, failed)
+    ran = []
+    taken = work_runner.take_step(t, work_order.agent_settings(None), get_agent=lambda n: FakeAgent(n, ran),
+                                  run=lambda cmd, cwd: pytest.fail("a check ran"), folder=work_runner.ROOT)
+    role, work, line = taken
+    assert ran == [] and role == "build" and work["steps"][-1]["result"] == "handed off"
+    assert line["result"] == "handed off"
+    role, work, line = work_runner.take_step({**t, "work": work}, work_order.agent_settings(None),
+                                             get_agent=lambda n: FakeAgent(n, ran), run=lambda cmd, cwd: (0, "ok"),
+                                             folder=work_runner.ROOT)
+    assert [(r, n) for r, n, _ in ran] == [("build", "claude")] and line["passed"]
+    assert work_runner.take_step(t, None, get_agent=None, run=None, folder=work_runner.ROOT,
+                                 allowed=lambda role: False) is None
+
+
+def test_the_build_and_fix_prompts_tell_claude_how_to_keep_provenance_and_other_agents_not():
+    t = {"title": TITLE, "specCards": "kitchen-RecipeBox", "work": {}}
+    for role in ("build", "fix"):
+        for name in ("claude", "claude-cloud"):
+            prompt = work_prompts.prompt_for(role, t, 1, agent=name)
+            assert "spec/card_code.py" in prompt and "spec/qwen_build.py spec/cards/kitchen-RecipeBox.md" in prompt
+        assert "card_code.py" not in work_prompts.prompt_for(role, t, 1, agent="qwen")
+    assert "card_code.py" not in work_prompts.prompt_for("review", t, 1, agent="claude")
+
+
 # Documents and prompts
 
 def test_a_walkthrough_without_its_three_parts_fails_the_test_and_sends_no_document(tmp_path):
