@@ -489,3 +489,5 @@ planner-waiting.md
 planner-waitingActions.md
 planner-WaitingPage.md
 planner-popupFocus.md
+planner-listExport.md
+shared-shareFile.md

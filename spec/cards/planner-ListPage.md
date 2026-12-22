@@ -2,7 +2,7 @@
 
 **File:** `src/planner/ListPage.tsx`
 **Tests:** `tests/planner-ListPage.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/actions.ts`, `src/shared/router.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/planner/layouts.ts`, `src/planner/taskSort.ts`, `src/planner/customFields.ts`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/SelectTasks.tsx`, `src/planner/ListFilters.tsx`, `src/planner/listFilter.ts`, `src/planner/listColours.ts`, `src/planner/listShow.ts`, `src/planner/SearchGrid.tsx`, `src/planner/rowFacts.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/actions.ts`, `src/shared/router.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/planner/layouts.ts`, `src/planner/taskSort.ts`, `src/planner/customFields.ts`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/SelectTasks.tsx`, `src/planner/ListFilters.tsx`, `src/planner/listFilter.ts`, `src/planner/listColours.ts`, `src/planner/listShow.ts`, `src/planner/SearchGrid.tsx`, `src/planner/rowFacts.ts`, `src/planner/listExport.ts`, `src/planner/transfer.ts`, `src/shared/shareFile.ts`
 
 ## Purpose
 One list's page: its tasks, its options, and the page for changing several of its tasks together.
@@ -45,6 +45,7 @@ export function ListPage(props: ListPageProps): JSX.Element
 - **row-facts** ("In list view the fields displayed should match the chosen layout"): when `listLayout(data, list.id)` is not null, TaskView gets `rowFacts`: `(t) => rowFacts(data, t, list.layoutId, today)`; with no layout it gets none, so the rows look as before.
 - **grid-edit** ("Grid view should allow in place editing of data"): the list's `SearchGrid` gets `onSave={actions.save}`.
 - **task-layout** ("Work out how tasks layout can be stick eg does each task store its layout. Default is how list layout or option to show tasks layout."): each task's row facts come from `taskLayout(data, task)`: `rowFacts(data, task, layout.id, today)` when it has one, undefined when not.
+- **export** ("Export a list to json to email its details"): `onExport` makes `listExport(data, list.id)` and, when there is one, calls `shareOrDownload(window, listFileName(list.name, today), exportJson(file), 'application/json', list.name)`.
 ## Out of scope
 Finding the list from the address, and the open task's details: `PlannerApp.tsx` does both.
 
@@ -53,13 +54,19 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { layouts, listLayout } from './layouts.ts'
+import { ListFilters, useListFilter } from './ListFilters.tsx'
+import { filterChoices, filterTasks, isFiltered, NO_FILTER } from './listFilter.ts'
 =======
-import { layouts, taskLayout } from './layouts.ts'
+import { ListFilters, useListFilter } from './ListFilters.tsx'
+import { listExport, listFileName } from './listExport.ts'
+import { exportJson } from './transfer.ts'
+import { shareOrDownload } from '../shared/shareFile.ts'
+import { filterChoices, filterTasks, isFiltered, NO_FILTER } from './listFilter.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      rowFacts={listLayout(data, list.id) === null ? undefined : (t) => rowFacts(data, t, list.layoutId, today)}
+      onPrint={() => { window.print() }} />
 =======
-      rowFacts={(t) => { const layout = taskLayout(data, t); return layout === null ? undefined : rowFacts(data, t, layout.id, today) }}
+      onPrint={() => { window.print() }}
+      onExport={() => { const file = listExport(data, list.id); if (file !== null) void shareOrDownload(window, listFileName(list.name, today), exportJson(file), 'application/json', list.name) }} />
 >>>>>>> REPLACE
 ```
