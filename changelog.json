@@ -3,6 +3,24 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1757,
+      "time": "2026-12-22T14:30:00+10:00",
+      "versions": {
+        "planner": "1.24.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Claude's instructions now list every Focus plan action: add, rename, change dates, finish and reopen."
+        },
+        {
+          "app": "planner",
+          "text": "A change you make always wins over the version it changed, even when another device's clock was ahead."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1743,
       "time": "2026-12-22T12:52:43+10:00",
       "versions": {
