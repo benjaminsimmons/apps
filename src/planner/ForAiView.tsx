@@ -66,6 +66,7 @@ Book a dentist visit,Health,,,no,no`}
       <ul>
         <li><a href={appUrl + 'claude/planner-edit.mjs'} download>Download the tool (planner-edit.mjs)</a></li>
         <li><a href={appUrl + 'claude/SKILL.md'} download>Download the skill (SKILL.md)</a></li>
+        <li><a href={appUrl + 'claude/workflow/SKILL.md'} download>Download the way of working with Claude (workflow/SKILL.md, the planner-workflow skill)</a></li>
       </ul>
       <ol>
         <li>In Planner's Settings, press Let Claude edit.</li>
