@@ -1,9 +1,9 @@
 import { test, expect, type Page } from '@playwright/test'
-import { addAgentTask, readFile, reviewedWork, useFolder } from './planner-agent-helpers.ts'
+import { addAgentTask, readJson, reviewedWork, useFolder } from './planner-agent-helpers.ts'
 
 // "Planner: Gemini reviews a task's branch diff". GitHub and Gemini are both mocked: nothing leaves the test.
 const REPO = 'https://api.github.com/repos/octo-org/planner'
-const task = async (page: Page, id: string) => JSON.parse(await readFile(page, 'planner.json')).tasks.find((t: { id: string }) => t.id === id)
+const task = async (page: Page, id: string) => (await readJson(page, 'planner.json')).tasks.find((t: { id: string }) => t.id === id)
 
 test('Gemini reviews a task\'s branch diff read from public GitHub with no token, and its findings become the next build review', async ({ page }) => {
   const github: { url: string; auth: string | undefined }[] = []
