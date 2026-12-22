@@ -1,7 +1,7 @@
 # planner proposalShape.ts
 
 **File:** `src/planner/proposalShape.ts`
-**Tests:** `tests/planner-proposals.test.ts`
+**Tests:** `tests/planner-proposalShape.test.ts`
 **Depends on:** `src/planner/types.ts`
 
 ## Purpose
