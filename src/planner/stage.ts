@@ -12,11 +12,13 @@ export function cardsNeedApproval(task: Task): boolean {
 }
 
 /** The task's stage, or null when it has no work order. The first that applies, in this order:
- * dropped, cards, build, test (by an agent other than the builder), review, waiting for Ben, sent back, released, approved. */
+ * dropped, cards (a cards agent is named and no cards document exists, or the cards need approval), build, test (by an agent other than the builder), review, waiting for Ben, sent back, released, approved. */
 export function stage(task: Task): Stage | null {
   const work = task.work
   if (work === undefined) return null
   if ((task.decisions ?? []).some((d) => d.answer === 'drop')) return 'dropped'
+  // A cards agent named on the work order writes the cards first, as the runner's spec/work_order.py does.
+  if ((work.roles.cards ?? '') !== '' && !work.documents.some((d) => d.type === 'cards')) return 'cards'
   if (cardsNeedApproval(task) && !approved(task, 'cards')) return 'cards'
   const builder = work.steps.filter((s) => s.role === 'build' && s.result === 'passed').at(-1)
   if (builder === undefined) return 'build'

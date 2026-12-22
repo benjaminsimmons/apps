@@ -42,7 +42,7 @@ interface Decision { documentType: WorkDocument['type']; round: number;
 ## Stage: worked out, never stored
 
 `stage(task)` is a pure function of `work` and `decisions`, in this order:
-`cards` (no approved cards document when cards need approval) → `build` (no passing build step) →
+`cards` (a cards agent is named and has written no cards document yet, or there is no approved cards document when cards need approval) → `build` (no passing build step) →
 `test` (no passing test step by a different agent from the builder) → `review` (no review document) →
 `waiting for Ben` (a build review document with no decision on its round) → `sent back` (latest decision is send back) →
 `approved` → `released` (a check named `released` passed). `drop` ends it at `dropped`.

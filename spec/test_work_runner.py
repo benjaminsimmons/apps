@@ -652,6 +652,20 @@ def test_approved_cards_are_written_into_the_checkout_before_the_build_and_built
     assert (tmp_path / "spec/cards/kitchen-RecipeTags.md").read_text() == card
 
 
+def test_a_cards_agent_writes_the_cards_first_and_cards_needing_no_approval_go_straight_to_the_build(tmp_path):
+    ben = sample()
+    ben["tasks"][0]["work"]["roles"] = {"cards": "claude", "build": "qwen", "test": "gemini", "review": "claude"}
+    rig = Rig(tmp_path, ben)
+    rig.run()
+    assert [(role, agent) for role, agent, _ in rig.ran] == [("cards", "claude")]
+    assert [d["type"] for d in rig.task()["work"]["documents"]] == ["cards"]
+    rig.run()
+    assert [(role, agent) for role, agent, _ in rig.ran][1:] == [("build", "qwen")]
+    build = rig.ran[1][2]
+    assert [c.name for c in build.cards] == ["kitchen-RecipeBox.md"]
+    assert (tmp_path / "spec/cards/kitchen-RecipeBox.md").read_text() == CARD_TEXT + "\n"
+
+
 def test_a_cards_document_not_in_the_runners_format_fails_the_cards_step(tmp_path):
     ben = sample()
     ben["tasks"][0]["work"]["touchesSavedData"] = True

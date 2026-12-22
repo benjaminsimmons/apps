@@ -43,6 +43,11 @@ def cards_need_approval(task, settings=None):
         d["type"] == "cards" and d["by"] == "gemini" for d in work.get("documents", []))
 
 
+def cards_awaited(task):
+    """A cards agent is named and has not yet written a cards document: the cards come before the build."""
+    return bool((work_of(task).get("roles") or {}).get("cards")) and latest_round(task, "cards") is None
+
+
 def builder_of(task, settings=None):
     """Whoever last passed a build (a fix does not count), else whoever would build it."""
     built = [s for s in work_of(task).get("steps", []) if passed(s, "build")]
@@ -56,7 +61,7 @@ def stage(task, settings=None):
         return None
     if any(d["answer"] == "drop" for d in task.get("decisions") or []):
         return "dropped"
-    if cards_need_approval(task) and not approved(task, "cards"):
+    if cards_awaited(task) or (cards_need_approval(task) and not approved(task, "cards")):
         return "cards"
     built = [s for s in work.get("steps", []) if passed(s, "build")]
     if not built:
