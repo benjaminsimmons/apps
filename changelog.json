@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2160,
+      "time": "2026-12-23T08:20:00+10:00",
+      "versions": {
+        "planner": "1.33.3"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, a work order now runs with no fixes by hand: the runner finds Qwen's and Gemini's copies by their Drive names, builds every card a task names on its own branch, adds those cards to the build queue, and tells Gemini to describe only what the cards build."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2154,
       "time": "2026-12-23T09:30:00+10:00",
       "versions": {
