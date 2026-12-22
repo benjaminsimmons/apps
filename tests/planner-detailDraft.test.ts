@@ -5,11 +5,12 @@ import { sampleTask } from './planner-fixtures.ts'
 describe('planner detailDraft', () => {
   it('start: dates and choices that are not set start empty', () => {
     expect(startDraft(sampleTask('t', 'shop'))).toMatchObject({ due: '', remind: '', doneWhen: '', focusId: '', estimate: '', tokens: '', rule: { every: 1, unit: 'weeks', days: [] } })
-    expect(startDraft(sampleTask('t', 'shop', { due: '2027-03-04', focusId: 'p' }))).toMatchObject({ due: '2027-03-04', focusId: 'p' })
+    expect(startDraft(sampleTask('t', 'shop', { due: '2027-03-04', focusId: 'p' }))).toMatchObject({ due: '2027-03-04', focusId: 'p', layoutId: '' })
+    expect(draftChanges(startDraft(sampleTask('t', 'shop', { layoutId: 'check' })), false).layoutId).toBe('check')
   })
   it('changes: empty dates become null, and the extra fields are there only with extras on', () => {
     const draft = startDraft(sampleTask('t', 'shop', { title: 'Milk' }))
-    expect(draftChanges(draft, false)).toEqual({ title: 'Milk', listId: 'shop', due: null, remind: null, repeat: 'none', notes: '', doneWhen: '', waiting: null })
+    expect(draftChanges(draft, false)).toEqual({ title: 'Milk', listId: 'shop', due: null, remind: null, repeat: 'none', notes: '', doneWhen: '', waiting: null, layoutId: null })
     expect(draftChanges(draft, true)).toMatchObject({ priority: '', focusId: null, estimate: null, tokenEstimate: '', tokensActual: '' })
   })
   it('custom: the repeat rule is saved only for a custom repeat', () => {

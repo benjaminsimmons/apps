@@ -156,4 +156,15 @@ describe('planner tasks', () => {
     expect(() => editTask(d, 'a', { branch: 'b'.repeat(201) }, T1)).toThrow('Keep "Branch" under 200 characters.')
     expect(() => editTask(d, 'a', { specCards: 'c'.repeat(2001) }, T1)).toThrow('Keep "Spec cards" under 2,000 characters.')
   })
+  it("layout: a task keeps a layout of its own until null takes it back to its list's; a layout not there is refused", () => {
+    // "Work out how tasks layout can be stick eg does each task store its layout. Default is how list layout or option to show tasks layout."
+    const d = sampleData([sampleTask('a', 'shop')])
+    d.settings = { ...d.settings, layouts: [{ id: 'l', name: 'Buy', fields: ['due'] }] }
+    const set = editTask(d, 'a', { layoutId: 'l' }, T1)
+    expect([set.tasks[0].layoutId, set.tasks[0].updatedAt]).toEqual(['l', T1.toISOString()])
+    expect('layoutId' in editTask(set, 'a', { layoutId: null }, T1).tasks[0]).toBe(false)
+    expect(() => editTask(d, 'a', { layoutId: 'gone' }, T1)).toThrow(new PlannerError('That task layout no longer exists.'))
+    const stale = sampleData([sampleTask('a', 'shop', { layoutId: 'gone' })])
+    expect(editTask(stale, 'a', { layoutId: 'gone', notes: 'x' }, T1).tasks[0]).toMatchObject({ layoutId: 'gone', notes: 'x' })
+  })
 })

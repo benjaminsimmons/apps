@@ -345,6 +345,10 @@
           "type": "string",
           "description": "The check that says the task is finished, such as \"tests pass\"; left out when there is none."
         },
+        "layoutId": {
+          "type": "string",
+          "description": "The id of the task layout this task uses in place of its list's; left out to use the list's."
+        },
         "waiting": {
           "enum": [
             "plan",

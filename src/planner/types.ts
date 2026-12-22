@@ -112,6 +112,8 @@ export interface Task extends Rec {
   custom?: Record<string, CustomValue>
   /** What Claude is waiting for Ben to do with the task: approve its plan, or check its build; left out when nothing is waiting. */
   waiting?: Waiting
+  /** The task layout this task's details, row and grid cells use, chosen in Task details; left out to use its list's layout. */
+  layoutId?: string
 }
 
 /** What a task waits for Ben to do: `plan` a plan to approve, `build` a build to check. */

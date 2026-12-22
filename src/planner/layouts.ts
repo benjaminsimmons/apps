@@ -1,4 +1,4 @@
-import type { CustomField, LayoutField, PlannerData, TaskLayout } from './types.ts'
+import type { CustomField, LayoutField, PlannerData, Task, TaskLayout } from './types.ts'
 import { checkName } from './lists.ts'
 import { ALL_FIELDS, LAYOUT_FIELDS } from './builtInFields.ts'
 import { customKey, liveFields } from './customFields.ts'
@@ -107,6 +107,16 @@ export function listLayout(data: PlannerData, listId: string): TaskLayout | null
   if (!layout) return null
   
   return layout
+}
+
+/** The layout the task chose for itself in Task details, when it is still there; otherwise null. */
+export function ownLayout(data: PlannerData, task: Task): TaskLayout | null {
+  return task.layoutId === undefined ? null : layouts(data).find((l) => l.id === task.layoutId) ?? null
+}
+
+/** The layout a task's details and row use: its own, or else its list's; null shows every field. */
+export function taskLayout(data: PlannerData, task: Task): TaskLayout | null {
+  return ownLayout(data, task) ?? listLayout(data, task.listId)
 }
 
 /** `all` with the fields on screen put in the order of `shown`; every other field keeps its place. */
