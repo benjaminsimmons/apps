@@ -174,6 +174,7 @@ export type ListSort = 'due' | 'importance' | 'title' | 'added'
 
 - **task-images** ("Planner: show Claude's screenshots on a task"): `Task` has optional `attachments?: TaskImage[]`, oldest first, left out when there are none. `TaskImage` has `id`, `kind: 'image'`, `data` (a PNG or JPEG data URL of at most 80 KB), `caption` (`''` for none) and `at` (when it was added, an ISO time).
 - **work-order** ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"): `Task` has optional `work?: WorkOrder` and `decisions?: Decision[]`, both imported as types from `./workTypes.ts` and left out when there are none.
+- **agents** ("Planner: an Agents page with who does each role, and a Claude running low switch"): `Settings` has an optional `agents: AgentSettings` (from `./workTypes.ts`), written by the Agents page only, never in an agent's copy.
 ## Out of scope
 Functions, constants, classes and default exports.
 
@@ -182,22 +183,18 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import type { DateString } from '../shared/dates.ts'
-
-=======
-import type { DateString } from '../shared/dates.ts'
 import type { Decision, WorkOrder } from './workTypes.ts'
-
+=======
+import type { AgentSettings, Decision, WorkOrder } from './workTypes.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  attachments?: TaskImage[]
-}
+  repo?: string
+  /** When each part last changed: `extras`, `moveButtons`, `repo`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
 =======
-  attachments?: TaskImage[]
-  /** The task's work order: roles, steps, checks, cost and documents; left out when it has none ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"). */
-  work?: WorkOrder
-  /** Ben's decisions on the task's documents, written by the app only, oldest first; left out when there are none. */
-  decisions?: Decision[]
-}
+  repo?: string
+  /** Who does each role on a task's work, the Claude running low switch, Pause and the waiting limit, set on the Agents page; left out until changed there.
+   * Never in an agent's copy ("Planner: an Agents page with who does each role, and a Claude running low switch"). */
+  agents?: AgentSettings
+  /** When each part last changed: `extras`, `moveButtons`, `repo`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
 >>>>>>> REPLACE
 ```

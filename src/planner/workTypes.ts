@@ -17,6 +17,8 @@ export interface WorkStep {
   /** An ISO time. */
   at: string
   note?: string
+  /** The Claude tokens this step spent, so the Agents page's monthly cap counts each month's own tokens; left out for none. */
+  claudeTokens?: number
 }
 
 /** One check a runner ran, such as `tsc` or `released`. */
@@ -78,3 +80,18 @@ export interface Decision {
 
 /** Where a task's work stands, worked out from its work order and decisions and never stored. */
 export type Stage = 'cards' | 'build' | 'test' | 'review' | 'waiting for Ben' | 'sent back' | 'approved' | 'released' | 'dropped'
+
+/** The Agents page's settings (Planner `settings.agents`), written by the app only, when Ben changes them
+ * ("Planner: an Agents page with who does each role, and a Claude running low switch"). */
+export interface AgentSettings {
+  /** The agents for each role, in the order they are tried, cheapest first. */
+  roles: Record<Role, AgentName[]>
+  /** Moves fixing and card writing to Gemini first. */
+  claudeRunningLow: boolean
+  /** No new work starts. */
+  paused: boolean
+  /** No new build starts while this many items wait on Ben. */
+  waitingLimit: number
+  /** The Claude tokens a month after which Claude counts as running low; left out for none. */
+  claudeMonthlyCap?: number
+}

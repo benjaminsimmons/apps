@@ -117,6 +117,7 @@ The middle of the nav is exactly:
 `item` returns the whole `<li>`, so each `<ul>` holds only `<li>` elements (call it directly inside the `<ul>`, never wrap it in another `<li>`).
 Links in `more` pass a count of 0, so they show no count.
 
+- **agents** ("Planner: an Agents page with who does each role, and a Claude running low switch"): after Waiting for Ben, a link `Agents` to `#/planner/agents` with the `apps` icon and no count.
 ## Out of scope
 Collapsing the sidebar.
 
@@ -125,49 +126,18 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { waitingTasks } from './waiting.ts'
-
+        )}
+      </ul>
 =======
-import { waitingTasks } from './waiting.ts'
-import { liveProposals } from './proposals.ts'
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const [sprintOn, setSprint] = useSprintMode()
-  const sprint = extras && sprintOn
-=======
-  const [sprintOn, setSprint] = useSprintMode()
-  // Proposed changes waiting for Accept or Dismiss, counted beside Settings.
-  const proposed = liveProposals(props.data).length
-  const sprint = extras && sprintOn
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    drag?: DragRowProps, dropTarget?: boolean, colour?: string | null) => (
-=======
-    drag?: DragRowProps, dropTarget?: boolean, colour?: string | null, countNote?: string) => (
->>>>>>> REPLACE
-<<<<<<< SEARCH
-        {count > 0 && <span className="count">{count}</span>}
-      </a>
-=======
-        {count > 0 && <span className="count">{count}</span>}
-        {count > 0 && countNote !== undefined && <span className="sr-only">{countNote}</span>}
-      </a>
->>>>>>> REPLACE
-<<<<<<< SEARCH
-          routeHash({ app: 'planner', view: 'settings' }),
-=======
-          routeHash({ app: 'planner', view: 'settings', id: proposed > 0 ? 'proposals' : null }),
->>>>>>> REPLACE
-<<<<<<< SEARCH
-          props.current === 'settings',
+        )}
+        {item(
+          'agents',
+          routeHash({ app: 'planner', view: 'agents' }),
+          'apps',
+          'Agents',
+          props.current === 'agents',
           0
         )}
-=======
-          props.current === 'settings',
-          proposed,
-          undefined, undefined, undefined, undefined,
-          proposed === 1 ? ' proposed change' : ' proposed changes'
-        )}
+      </ul>
 >>>>>>> REPLACE
 ```

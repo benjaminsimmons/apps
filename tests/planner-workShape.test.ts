@@ -4,7 +4,7 @@ import { AT, doc, step, work } from './planner-work-fixtures.ts'
 
 describe('planner work order shape', () => {
   it('work: a work order of the right shape is read as written', () => {
-    const w = work({ roles: { build: 'qwen' }, steps: [step('build', 'qwen', 'passed', { note: 'first try' })], checks: [{ name: 'tsc', passed: true, output: 'ok', at: AT }],
+    const w = work({ roles: { build: 'qwen' }, steps: [step('build', 'qwen', 'passed', { note: 'first try', claudeTokens: 1200 })], checks: [{ name: 'tsc', passed: true, output: 'ok', at: AT }],
       documents: [doc('plan', 1, 'Body')], touchesSavedData: true })
     expect(readWork(JSON.parse(JSON.stringify(w)))).toEqual(w)
   })

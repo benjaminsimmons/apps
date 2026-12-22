@@ -22,6 +22,7 @@ function readStep(s: Raw): WorkStep[] {
   if (!isRole(s.role) || !isText(s.agent) || !isResult(s.result) || !isText(s.at)) return []
   const step: WorkStep = { role: s.role, agent: s.agent, attempts: isCount(s.attempts) ? s.attempts : 0, minutes: isCount(s.minutes) ? s.minutes : 0, result: s.result, at: s.at }
   if (isText(s.note)) step.note = s.note
+  if (isCount(s.claudeTokens)) step.claudeTokens = s.claudeTokens
   return [step]
 }
 

@@ -1,6 +1,6 @@
 import type { Rec } from '../shared/records.ts'
 import type { DateString } from '../shared/dates.ts'
-import type { Decision, WorkOrder } from './workTypes.ts'
+import type { AgentSettings, Decision, WorkOrder } from './workTypes.ts'
 
 /** A calendar day written YYYY-MM-DD, declared once in `src/shared/dates.ts` and passed on here. */
 export type { DateString }
@@ -174,6 +174,9 @@ export interface Settings {
   layouts?: TaskLayout[]
   /** The repository (GitHub `owner/name` or an Azure DevOps address) a task's spec cards and branch link to, as `owner/name`; left out until set. */
   repo?: string
+  /** Who does each role on a task's work, the Claude running low switch, Pause and the waiting limit, set on the Agents page; left out until changed there.
+   * Never in an agent's copy ("Planner: an Agents page with who does each role, and a Claude running low switch"). */
+  agents?: AgentSettings
   /** When each part last changed: `extras`, `moveButtons`, `repo`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
   changed?: Record<string, string>
 }

@@ -58,6 +58,7 @@ Plain text lines inside `<pre>` lose their breaks in JSX, so never write them wi
 - **task-images** ("Planner: show Claude's screenshots on a task"): the "Order, Done when, size and tokens" paragraph also describes a task's `attachments`, before its last sentence, as the test gives it.
 
 - **work-orders** ("Planner: a review page with a comment on each line"): last, after the file formats, `<h2>Work orders and Ben's answers</h2>` and a `<p>` on the work order's fields, rounds and `submitDocument`, decisions that only Planner writes, each agent's copy, and the links `#/planner/waiting` and `#/planner/review/<task id>?doc=<document type>`.
+- **agents** ("Planner: an Agents page with who does each role, and a Claude running low switch"): `PAGES` ends with `{ view: 'agents', name: 'Agents' }`; the last section ends with a paragraph starting `The Agents page` naming settings.agents and its parts, that only Planner writes them, and how to change each.
 ## Out of scope
 Anything interactive besides the links.
 
@@ -66,13 +67,19 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      </ul>
+  { view: 'bulk', name: 'Change in bulk (with a Gemini key)' },
+]
+=======
+  { view: 'bulk', name: 'Change in bulk (with a Gemini key)' },
+  { view: 'agents', name: 'Agents' },
+]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      <p>A task can also have work, its work order: roles (who does cards, build, test, fix and review), steps (each with role, agent, attempts, minutes, result passed, failed or handed off, and at), checks (name, passed, output, at), cost (claudeTokens, geminiTokens, qwenMinutes) and documents (type plan, cards, build review, walkthrough or result, with round, body, submittedAt and by). The shape is in spec/work-order.md in the repository. A sent document is never edited: send a correction as the next round, with the tool's submitDocument call. Its stage is worked out from work and Ben's decisions, never stored. Decisions are written only by Planner when Ben presses a button, each tied to the exact text by a fingerprint; never write one, and the tool refuses a copy that holds one. Each agent works in its own copy, planner-&lt;agent&gt;.json (planner-claude.json, planner-qwen.json, planner-gemini.json). Ben answers on the Waiting for Ben page (#/planner/waiting), or line by line on the review page, #/planner/review/&lt;task id&gt;?doc=&lt;document type&gt;.</p>
     </section>
 =======
-      </ul>
-
-      <h2>Work orders and Ben's answers</h2>
       <p>A task can also have work, its work order: roles (who does cards, build, test, fix and review), steps (each with role, agent, attempts, minutes, result passed, failed or handed off, and at), checks (name, passed, output, at), cost (claudeTokens, geminiTokens, qwenMinutes) and documents (type plan, cards, build review, walkthrough or result, with round, body, submittedAt and by). The shape is in spec/work-order.md in the repository. A sent document is never edited: send a correction as the next round, with the tool's submitDocument call. Its stage is worked out from work and Ben's decisions, never stored. Decisions are written only by Planner when Ben presses a button, each tied to the exact text by a fingerprint; never write one, and the tool refuses a copy that holds one. Each agent works in its own copy, planner-&lt;agent&gt;.json (planner-claude.json, planner-qwen.json, planner-gemini.json). Ben answers on the Waiting for Ben page (#/planner/waiting), or line by line on the review page, #/planner/review/&lt;task id&gt;?doc=&lt;document type&gt;.</p>
+      <p>The Agents page (#/planner/agents) holds the settings every runner reads from the person's file: settings.agents, with roles (for each role, the agents tried in order), claudeRunningLow, paused, waitingLimit and claudeMonthlyCap. Only Planner writes them, never an agent's copy. Change them only when the person asks: choose a role's first choice in its "First choice for" box, tick "Claude running low", press "Pause all new work" or "Resume", or type a number and press its Save button.</p>
     </section>
 >>>>>>> REPLACE
 ```

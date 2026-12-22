@@ -173,4 +173,14 @@ describe('the Planner schema and task images ("Planner: show Claude\'s screensho
     delete file.tasks[0].attachments[0].data
     expect(checkSchema(schema('planner'), file)).toEqual(['tasks[0].attachments[0]: missing data', 'tasks[0].attachments[0].caption: is integer, not string'])
   })
+  it('planner-agents-fit ("Planner: an Agents page with who does each role, and a Claude running low switch"): the Agents settings fit the Planner schema, and a wrong one does not', () => {
+    const withAgents = (agents: unknown) => {
+      const data = JSON.parse(exportPlanner(emptyData(NOW))) as { settings: Record<string, unknown> }
+      data.settings.agents = agents
+      return checkSchema(schema('planner'), data)
+    }
+    const agents = { roles: { cards: ['claude', 'gemini'], build: ['qwen'], test: ['gemini'], fix: ['claude'], review: ['claude'] }, claudeRunningLow: true, paused: false, waitingLimit: 5, claudeMonthlyCap: 200000 }
+    expect(withAgents(agents)).toEqual([])
+    expect(withAgents({ ...agents, waitingLimit: 0 })).not.toEqual([])
+  })
 })

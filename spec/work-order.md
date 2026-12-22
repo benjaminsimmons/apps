@@ -66,4 +66,5 @@ interface AgentSettings { roles: Record<Role, AgentName[]>;   // the ladder per 
   a fenced ```json block holding `{ "task": "<exact title>", "work": WorkOrder }`, and reports back as issue comments in the same shape.
 
 ## Changes
+- 2026-12-22 23:40 (Planner session): `WorkStep` gains optional `claudeTokens?: number`, the Claude tokens that step spent. The Agents page's monthly cap (`settings.agents.claudeMonthlyCap`) adds them up for the steps dated this UTC month; the task's `cost.claudeTokens` stays the running total. A runner that applies the cap treats Claude as running low when that sum reaches the cap, as it does for `claudeRunningLow`.
 - 2026-12-22 22:27 (Planner session): `WorkOrder` gains optional `touchesSavedData?: boolean`, true when the task changes saved data, so "Cards need approval when … the task touches saved data" can be worked out. The types are in `src/planner/workTypes.ts`; a check is the named type `WorkCheck`, the same shape as before.

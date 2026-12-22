@@ -508,3 +508,6 @@ planner-WorkToApprove.md
 planner-reviewDocument.md
 planner-ReviewPage.md
 planner-workWrite.md
+planner-agentSettings.md
+planner-agentActions.md
+planner-AgentsPage.md

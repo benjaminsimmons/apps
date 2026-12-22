@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest'
+import { agentActions } from '../src/planner/agentActions.ts'
+import { agentsOf } from '../src/planner/agentSettings.ts'
+import type { PlannerData } from '../src/planner/types.ts'
+import { sampleData } from './planner-fixtures.ts'
+
+const NOW = new Date('2027-03-06T09:00:00.000Z')
+
+function runner(start: PlannerData) {
+  let data = start
+  return { get: () => data, run: (change: (d: PlannerData, now: Date) => PlannerData) => { try { data = change(data, NOW); return true } catch { return false } } }
+}
+
+describe('planner agentActions ("Planner: an Agents page with who does each role, and a Claude running low switch")', () => {
+  it('each action changes its one setting and says whether it did', () => {
+    const r = runner(sampleData([]))
+    const a = agentActions(r.run)
+    expect([a.setRoleAgents('build', ['claude', 'claude', 'qwen']), a.claudeRunningLow(true), a.pauseWork(true), a.waitingLimit(3), a.claudeMonthlyCap(1000)]).toEqual([true, true, true, true, true])
+    expect(agentsOf(r.get())).toMatchObject({ roles: { build: ['claude', 'qwen'] }, claudeRunningLow: true, paused: true, waitingLimit: 3, claudeMonthlyCap: 1000 })
+    expect([a.waitingLimit(0), a.setRoleAgents('fix', [])]).toEqual([false, false])
+    a.claudeMonthlyCap(null)
+    expect(agentsOf(r.get()).claudeMonthlyCap).toBeUndefined()
+  })
+})
