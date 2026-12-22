@@ -96,3 +96,16 @@ describe('planner persist', () => {
     expect(s.m.get(DATA_FILE)).toBe(exportJson(d))
   })
 })
+
+describe('planner persist, with proposals in Claude\'s copy', () => {
+  it('proposals: a proposal in Claude\'s copy is loaded, while the settings stay the person\'s own', async () => {
+    const { addProposal } = await import('../src/planner/proposals.ts')
+    const s = mem()
+    s.m.set(DATA_FILE, exportJson(sampleData()))
+    const claude = addProposal({ ...sampleData(), settings: { extras: true } }, { kind: 'setting', setting: 'extras', value: true }, 'Why', 'p1', T1)
+    s.m.set(CLAUDE_FILE, exportJson(claude))
+    const loaded = await loadData(s.store, T1)
+    expect(loaded.settings.extras).toBe(false)
+    expect(loaded.proposals?.map((p) => [p.id, p.why])).toEqual([['p1', 'Why']])
+  })
+})

@@ -5,16 +5,17 @@ import { planActions, type PlanActions } from './planActions.ts'
 import { dataActions, type DataActions } from './dataActions.ts'
 import { fieldActions, type FieldActions } from './fieldActions.ts'
 import { searchActions, type SearchActions } from './searchActions.ts'
+import { proposalActions, type ProposalActions } from './proposalActions.ts'
 import { waitingActions, type WaitingActions } from './waitingActions.ts'
 import { afterEdit } from './editTimes.ts'
 
 export type { View } from './taskActions.ts'
 
 /** Everything the pages can do to the data. */
-export interface Actions extends TaskActions, ListActions, PlanActions, DataActions, FieldActions, SearchActions, WaitingActions {}
+export interface Actions extends TaskActions, ListActions, PlanActions, DataActions, FieldActions, SearchActions, ProposalActions, WaitingActions {}
 
 export function plannerActions(runChange: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string): Actions {
   // An edit always beats the version it changed, even one dated later than now (editTimes.ts).
   const run = (change: Change, replaceUnreadable?: boolean): boolean => runChange((data, now) => afterEdit(data, change(data, now), now), replaceUnreadable)
-  return { ...taskActions(run, newId), ...listActions(run, newId), ...planActions(run, newId), ...dataActions(run, newId), ...fieldActions(run, newId), ...searchActions(run), ...waitingActions(run) }
+  return { ...taskActions(run, newId), ...listActions(run, newId), ...planActions(run, newId), ...dataActions(run, newId), ...fieldActions(run, newId), ...searchActions(run), ...proposalActions(run, newId), ...waitingActions(run) }
 }

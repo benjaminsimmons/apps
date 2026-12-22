@@ -4,7 +4,7 @@ description: >-
   Change a person's Planner (the to-do app) for them while they keep using it: add, edit, finish,
   move or order tasks, lists, areas, custom fields and Focus plans. Works through Claude's own copy of their file,
   planner-claude.json, with Planner's own code, so Planner merges the change in and nothing of theirs
-  is written over. Use when the person asks Claude to work in their Planner. Triggers: "add to my
+  is written over. Settings, task layouts and saved searches are proposed for the person to accept. Use when the person asks Claude to work in their Planner. Triggers: "add to my
   planner", "update my planner", "tick it off in Planner", "plan this in Planner", "move the task".
 ---
 
@@ -73,8 +73,20 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 | Change a Focus plan's dates | `planDates`, `[{"plan": "<name>"}, "<start>", "<end>"]`, dates as `2027-01-31` |
 | Finish a Focus plan | `finishPlan`, `[{"plan": "<name>"}]`; its open tasks leave the plan and keep their lists |
 | Open a finished Focus plan again | `reopenPlan`, `[{"plan": "<name>"}]`; tasks that left it when it finished stay out |
+| Propose a change to a setting, for the person to accept | `propose`, `[{"kind": "setting", "setting": "extras", "value": true}, "<why, in a sentence>"]` (`extras` and `moveButtons` take `true` or `false`; `repo` takes `"owner/name"`, or `""` to stop linking) |
+| Propose a new task layout, or a change to one | `propose`, `[{"kind": "layout", "name": "<name>", "fields": ["notes", "due", "steps"], "layoutId": {"layout": "<name>"}}, "<why>"]`; leave out `layoutId` for a new one. Fields are `list`, `due`, `remind`, `repeat`, `notes`, `doneWhen`, `priority`, `focus`, `size`, `tokens`, `code`, `steps`, or `custom:<field id>`, in the order the form shows them |
+| Propose a saved search, or a change to one | `propose`, `[{"kind": "search", "name": "<name>", "done": "open", "groups": [[{"id": "c1", "field": "due", "to": "2027-01-31"}]], "searchId": {"search": "<name>"}}, "<why>"]`; leave out `searchId` for a new one. `done` is `open`, `done` or `all`; the conditions are those of the file's schema |
 
-`node planner-edit.mjs show <their file> <Claude's copy>` lists the custom fields, areas, lists, open tasks and plans.
+`node planner-edit.mjs show <their file> <Claude's copy>` lists the custom fields, areas, lists, open tasks, plans,
+settings, task layouts, saved searches and the proposals still waiting.
+
+## Settings, task layouts and saved searches are proposed
+
+Planner keeps the person's settings and task layouts as their own: changing them in Claude's copy changes
+nothing. Propose the change with `propose` instead. It shows in Planner's Settings under **Changes Claude
+proposes**, in plain words with your reason, and nothing changes until the person presses **Accept** (or
+**Dismiss**). A proposal that could not be made, such as a layout with no name, fails the call. Tell the person
+to open Settings to accept it.
 
 ## Rules
 
@@ -82,3 +94,4 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 - Change only what the person asked for. Never delete a list, an area or a custom field, or restore a backup,
   unless they ask for exactly that.
 - Finished tasks are ticked, not deleted.
+- Never call `acceptProposal` or `dismissProposal`: accepting is the person's choice.

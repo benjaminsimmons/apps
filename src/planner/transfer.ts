@@ -6,6 +6,7 @@ import { liveFields, valueText } from './customFields.ts'
 import { mergeUnknown, plainParts, touchUnknown, unknownParts, type Parts } from './unknownParts.ts'
 import { mergeSettings, restoreSettings } from './viewSettings.ts'
 import { isRepeatRule, repeatText } from './dates.ts'
+import { readProposal } from './proposalShape.ts'
 
 export const CSV_HEADER = ['Title', 'List', 'Done', 'Due', 'Important', 'My Day', 'Repeat', 'Notes', 'Steps', 'Priority', 'Focus plan', 'Created', 'Completed']
 
@@ -144,13 +145,13 @@ function readObject(text: string): Raw {
   throw new PlannerError(NOT_BACKUP)
 }
 
-const PARTS = ['version', 'lists', 'tasks', 'areas', 'plans', 'fields', 'searches', 'settings']
+const PARTS = ['version', 'lists', 'tasks', 'areas', 'plans', 'fields', 'searches', 'proposals', 'settings']
 /** The parts of the data this version does not know. */
 const others = (data: PlannerData): Parts => unknownParts(data, PARTS)
 
 export function parseJson(text: string): PlannerData {
   const raw = readObject(text)
-  const { lists, tasks, areas, plans, fields, searches, settings } = raw   // consts, so the checks below narrow them
+  const { lists, tasks, areas, plans, fields, searches, proposals, settings } = raw   // consts, so the checks below narrow them
   if (raw.version !== 1 || !Array.isArray(lists) || !Array.isArray(tasks) || !Array.isArray(areas)
     || !Array.isArray(plans) || !isRaw(settings)) throw new PlannerError(NOT_BACKUP)
   return {
@@ -161,6 +162,7 @@ export function parseJson(text: string): PlannerData {
     plans: plans.filter((r) => has(r, ['name', 'start', 'end'])).map(cleanPlan),
     ...(Array.isArray(fields) && { fields: fields.filter((r) => has(r, ['name', 'type'])).map(cleanField) }),
     ...(Array.isArray(searches) && { searches: searches.filter((r) => has(r, ['name'])).map(cleanSearch) }),
+    ...(Array.isArray(proposals) && { proposals: proposals.map(readProposal).filter((p) => p !== null) }),
     settings: cleanSettings(settings),   // extras, plus layouts when the file has them
     ...unknownParts(raw, PARTS),
   }
@@ -186,6 +188,7 @@ export function mergeData(mine: PlannerData, theirs: PlannerData): PlannerData {
     plans: mergeRecords(mine.plans, theirs.plans),
     ...((mine.fields ?? theirs.fields) && { fields: mergeRecords(mine.fields ?? [], theirs.fields ?? []) }),
     ...((mine.searches ?? theirs.searches) && { searches: mergeRecords(mine.searches ?? [], theirs.searches ?? []) }),
+    ...((mine.proposals ?? theirs.proposals) && { proposals: mergeRecords(mine.proposals ?? [], theirs.proposals ?? []) }),
     settings: mergeSettings(mine.settings, theirs.settings),
     ...mergeUnknown(others(mine), others(theirs)),
   }

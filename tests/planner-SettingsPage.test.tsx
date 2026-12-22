@@ -53,7 +53,7 @@ describe('SettingsPage', () => {
     unmount()
     render(<Page store={store('folder', 'A folder you chose')} />)
     const buttons = within(screen.getByRole('navigation', { name: 'Settings sections' })).getAllByRole('button')
-    expect(buttons.map((b) => b.textContent)).toEqual(['Where your tasks are saved', "Claude's own copy", 'Planning extras', 'Custom fields', 'Task layouts', 'Code links', 'Ordering', 'AI helper'])
+    expect(buttons.map((b) => b.textContent)).toEqual(['Where your tasks are saved', "Claude's own copy", 'Changes Claude proposes', 'Planning extras', 'Custom fields', 'Task layouts', 'Code links', 'Ordering', 'AI helper'])
     for (const b of buttons) {
       await userEvent.click(b)
       expect(document.activeElement?.tagName, b.textContent ?? '').toBe('H2')
@@ -61,3 +61,28 @@ describe('SettingsPage', () => {
     }
   })
 })
+
+describe('SettingsPage proposals', () => {
+  it('proposals: a waiting proposal shows on Settings, changes nothing, and takes effect on Accept', async () => {
+    const { addProposal } = await import('../src/planner/proposals.ts')
+    const start = addProposal(sampleData(), { kind: 'setting', setting: 'moveButtons', value: true }, '', 'p1', new Date('2027-01-04T09:00:00.000Z'))
+    const onData = vi.fn<(d: PlannerData) => void>()
+    function WithProposal() {
+      const { data, actions } = usePageData(start, onData)
+      return <SettingsPage data={data} store={store('browser', 'This browser')} actions={actions} canUseFolder={false} onUseBrowser={() => undefined}
+        onUseFolder={() => undefined} onUseDrive={null} geminiKey="" onGeminiKey={() => undefined} />
+    }
+    render(<WithProposal />)
+    expect((screen.getByLabelText('Show move up and down buttons') as HTMLInputElement).checked).toBe(false)
+    await userEvent.click(screen.getByRole('button', { name: 'Accept: Turn the Move up and Move down buttons on.' }))
+    expect(onData.mock.lastCall?.[0].settings.moveButtons).toBe(true)
+    expect((screen.getByLabelText('Show move up and down buttons') as HTMLInputElement).checked).toBe(true)
+    expect(screen.getByText(/^Claude has proposed no changes\./)).toBeTruthy()
+  })
+
+  it('no-proposals: in this browser, with none waiting, Settings shows no proposals section', () => {
+    render(<Page />)
+    expect(screen.queryByRole('heading', { name: 'Changes Claude proposes' })).toBeNull()
+  })
+})
+

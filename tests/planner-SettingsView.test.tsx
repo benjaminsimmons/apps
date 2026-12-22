@@ -88,6 +88,18 @@ describe('SettingsView', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save key' }))
     expect(screen.getByRole('status').textContent).toBe('Paste your key into the box first.')
   })
+  it('gemini-key-form: Planner uses the shared key form, which says where the key is kept and can use it for this visit only', async () => {
+    const p = props()
+    render(<SettingsView {...p} />)
+    expect(screen.getByLabelText('Your Gemini key').getAttribute('aria-describedby')).toBe('gemini-key-where')
+    expect(document.getElementById('gemini-key-where')?.textContent).toContain('in a hidden settings file in your own Drive')
+    expect(screen.getByText(/^Optional, and safe to ignore/).textContent).not.toContain('The key is kept in this browser')
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Keep the key after this visit' }))
+    await userEvent.type(screen.getByLabelText('Your Gemini key'), 'visit-key')
+    await userEvent.click(screen.getByRole('button', { name: 'Save key' }))
+    expect(p.onGeminiKey).toHaveBeenCalledWith('visit-key', false)
+    expect(screen.getByRole('status').textContent).toBe('Key in use until you close or reload this page. It is not saved.')
+  })
   it('remove-key', async () => {
     const p = props({ hasGeminiKey: true })
     const { rerender } = render(<SettingsView {...p} />)

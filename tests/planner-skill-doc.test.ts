@@ -29,3 +29,19 @@ describe("the skill's Focus plan calls, run through Claude's tool", () => {
     expect(run([...base, { call: 'reopenPlan', args: [{ plan: 'Spring clean' }] }]).plans[0].finished).toBe(false)
   })
 })
+
+describe("Claude's Planner skill and proposals", () => {
+  it('propose: shows a propose call for a setting, a task layout and a saved search, and leaves accepting to the person', () => {
+    for (const kind of ['setting', 'layout', 'search']) expect(skill).toContain('`propose`, `[{"kind": "' + kind + '"')
+    expect(skill).toContain('Changes Claude')
+    expect(skill).toContain('Never call `acceptProposal` or `dismissProposal`')
+  })
+})
+
+describe('the planner-workflow skill shipped beside it', () => {
+  it('workflow: public/claude/workflow/SKILL.md is the planner-workflow skill, so every release serves it ("Planner: publish the way of working with Claude in each release")', () => {
+    const workflow = readFileSync(new URL('../public/claude/workflow/SKILL.md', import.meta.url), 'utf8')
+    expect(workflow.startsWith('---\nname: planner-workflow\n')).toBe(true)
+    expect(workflow).toContain('Makes its Planner changes\n  with planner-edit.')
+  })
+})

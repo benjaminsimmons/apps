@@ -11,14 +11,14 @@ where the key will be kept, and a tick box chooses whether to keep it or use it 
 ## Interface
 ```ts
 export const KEY_WHERE: string
-export interface GeminiKeyFormProps { hasGeminiKey: boolean; onGeminiKey: (key: string, keep?: boolean) => void; keyInputId: string }
+export interface GeminiKeyFormProps { hasGeminiKey: boolean; onGeminiKey: (key: string, keep?: boolean) => void; keyInputId: string; removeClassName?: string }
 export function GeminiKeyForm(props: GeminiKeyFormProps): JSX.Element
 ```
 
 ## Rules
 - **warning**: a `<form className="key-form">`: the visible `<label htmlFor={keyInputId}>` `Your Gemini key`, a password `<input>` (`autoComplete="off"`, `aria-describedby` `keyInputId + '-where'`), then `<p className="hint" id={keyInputId + '-where'}>` reading `KEY_WHERE` (the test holds it), then a tick box `Keep the key after this visit`, ticked to start, inside its `<label>`, then the `Save key` submit button. The warning and the tick box come before the button.
 - **keep**: saving with an empty box shows `<p role="status">` `Paste your key into the box first.` and calls nothing. Ticked, it calls `onGeminiKey(trimmed)` and shows `Key saved.`; unticked, `onGeminiKey(trimmed, false)` and `Key in use until you close or reload this page. It is not saved.` The box empties.
-- **remove**: when `hasGeminiKey`, a `<p>` reading `A key is saved in this browser, and in your Google Drive when you use it.`, or `A key is in use for this visit only.` after a key was last saved unticked here, then a `secondary` `Remove key` button calling `onGeminiKey('')`.
+- **remove**: when `hasGeminiKey`, a `<p>` reading `A key is saved in this browser, and in your Google Drive when you use it.`, or `A key is in use for this visit only.` after a key was last saved unticked here, then a `Remove key` button calling `onGeminiKey('')`, with `className` `removeClassName` when given (Planner passes `danger`), else `secondary`.
 
 ## Exact code
 Tested in a scratch copy; the runner applies it.
@@ -35,6 +35,8 @@ export interface GeminiKeyFormProps {
   onGeminiKey: (key: string, keep?: boolean) => void
   /** The id of the key box, for example `menu-gemini-key`. */
   keyInputId: string
+  /** The Remove key button's class: `secondary` unless given (Planner uses `danger`, like its other delete buttons). */
+  removeClassName?: string
 }
 
 /** The Gemini key box shared by the apps' Settings pages: where the key will be kept, a tick box to keep it, and Remove key. */
@@ -74,7 +76,7 @@ export function GeminiKeyForm(props: GeminiKeyFormProps): JSX.Element {
       {props.hasGeminiKey && (
         <>
           <p>{kept ? 'A key is saved in this browser, and in your Google Drive when you use it.' : 'A key is in use for this visit only.'}</p>
-          <button type="button" className="secondary" onClick={() => props.onGeminiKey('')}>Remove key</button>
+          <button type="button" className={props.removeClassName ?? 'secondary'} onClick={() => props.onGeminiKey('')}>Remove key</button>
         </>
       )}
     </>

@@ -21,7 +21,7 @@ describe('ForAiView', () => {
     ])
     render(<ForAiView appUrl={url} />)
     expect(screen.getByRole('link', { name: 'Summary (plain text)' }).getAttribute('href')).toBe(url + '#/planner/summary')
-    expect(screen.getAllByRole('link')).toHaveLength(16)
+    expect(screen.getAllByRole('link')).toHaveLength(17)
     expect(screen.getByText('To search, open ' + url + '#/planner/search?q= followed by the words.')).toBeTruthy()
   })
   it('bulk-page', () => {
@@ -70,12 +70,15 @@ describe('ForAiView', () => {
   it('claude-tools', () => {
     render(<ForAiView appUrl={url} />)
     const heading = screen.getByRole('heading', { level: 2, name: "Claude's tool and skill" })
-    expect(heading.nextElementSibling?.textContent).toBe("Claude can change Planner for the person through its own copy, with Planner's own code. This tool and skill match this version of Planner.")
+    expect(heading.nextElementSibling?.textContent).toBe("Claude can change Planner for the person through its own copy, with Planner's own code. This tool and skill match this version of Planner. Settings, task layouts and saved searches stay the person's own: Claude proposes a change to one with the propose call, and the person accepts or dismisses it in Settings, under Changes Claude proposes.")
     const tool = screen.getByRole('link', { name: 'Download the tool (planner-edit.mjs)' })
     const skill = screen.getByRole('link', { name: 'Download the skill (SKILL.md)' })
     expect(tool.getAttribute('href')).toBe(url + 'claude/planner-edit.mjs')
     expect(skill.getAttribute('href')).toBe(url + 'claude/SKILL.md')
-    for (const link of [tool, skill]) {
+    // "Planner: publish the way of working with Claude in each release"
+    const workflow = screen.getByRole('link', { name: 'Download the way of working with Claude (workflow/SKILL.md, the planner-workflow skill)' })
+    expect(workflow.getAttribute('href')).toBe(url + 'claude/workflow/SKILL.md')
+    for (const link of [tool, skill, workflow]) {
       expect(link.hasAttribute('download')).toBe(true)
       expect(link.hasAttribute('target')).toBe(false)
     }
