@@ -47,6 +47,7 @@ describe('ForAiView', () => {
   it('export-format', () => {
     render(<ForAiView appUrl={url} />)
     expect(screen.getByText(/^Download backup saves a JSON file/).textContent).toContain(CSV_HEADER.join(', ') + '.')
+    expect(screen.getByText(/^Export this list/).textContent).toBe("Export this list, in a list's List options, saves a backup file of that list alone, named planner-list-<name>-<day>.json: the list, every task in it (done ones too) with notes, steps and field values, its area, the focus plans its tasks use and the custom fields, with settings left plain. On a phone it opens the share sheet instead of downloading. Restoring it adds the list and its tasks to another Planner.")
   })
   it('file-fields', () => {
     render(<ForAiView appUrl={url} />)

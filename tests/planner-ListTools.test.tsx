@@ -139,6 +139,15 @@ describe('ListTools', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Print list' }))
     expect(onPrint).toHaveBeenCalledTimes(1)
   })
+  it('export: Export this list shows only with onExport, after Print list, and calls it', async () => {
+    const onExport = vi.fn()
+    const { rerender } = render(<ListTools list={list} onRename={() => true} onDelete={() => undefined} />)
+    expect(screen.queryByRole('button', { name: 'Export this list' })).toBeNull()
+    rerender(<ListTools list={list} onRename={() => true} onDelete={() => undefined} onPrint={() => undefined} onExport={onExport} />)
+    expect(screen.getByRole('button', { name: 'Print list' }).nextElementSibling?.textContent).toBe('Export this list')
+    await userEvent.click(screen.getByRole('button', { name: 'Export this list' }))
+    expect(onExport).toHaveBeenCalledTimes(1)
+  })
   it('colour: Colour shows only with onColour, starts at the list colour, and passes the choice or null', async () => {
     const onColour = vi.fn()
     const { rerender } = render(<ListTools list={list} onRename={() => true} onDelete={() => undefined} />)

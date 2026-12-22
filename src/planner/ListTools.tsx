@@ -25,6 +25,8 @@ export interface ListToolsProps {
   onDuplicate?: () => void
   /** Prints the list; Print list shows only when this is given. */
   onPrint?: () => void
+  /** Downloads the list and its tasks as a file, or offers it to a phone's share sheet; its button shows only when this is given. */
+  onExport?: () => void
   /** Saves the list's colour, null for none; Colour shows only when this is given. */
   onColour?: (colour: ListColour | null) => void
   /** Saves whether the list shows as a list or a grid; Show as shows only when this is given. */
@@ -152,6 +154,7 @@ export function ListTools(props: ListToolsProps): JSX.Element {
       {props.onSelect !== undefined && <button type="button" className="secondary select-open" onClick={props.onSelect}>Select tasks</button>}
       {props.onDuplicate !== undefined && <button type="button" className="secondary" onClick={props.onDuplicate}>Duplicate list</button>}
       {props.onPrint !== undefined && <button type="button" className="secondary" onClick={props.onPrint}>Print list</button>}
+      {props.onExport !== undefined && <button type="button" className="secondary" onClick={props.onExport}>Export this list</button>}
       <div className="list-delete">
         {confirming ? (
           <>
