@@ -23,15 +23,26 @@ import { AttachmentStoreContext } from './shared/attachContext.ts'
 
 export { devGeminiKey, DRIVE_RECONNECT, DRIVE_SIGN_IN_FAILED, GEMINI_KEY, GOOGLE_CLIENT_ID, nav, SETTINGS_FILE, SIGN_IN_SCOPE } from './appConfig.ts'
 
+// Who is reading the address, so `go` can tell them straight away rather than wait for the browser's hashchange.
+const readers = new Set<() => void>()
 function subscribe(onChange: () => void): () => void {
+  readers.add(onChange)
   window.addEventListener('hashchange', onChange)
-  return () => window.removeEventListener('hashchange', onChange)
+  return () => {
+    readers.delete(onChange)
+    window.removeEventListener('hashchange', onChange)
+  }
 }
 function readHash(): string {
   return window.location.hash
 }
 
-const go = (hash: string) => { window.location.hash = hash }
+// The page changes within the click that called `go`, so a key pressed straight after it (Escape on a task's
+// details) reaches the new page. The browser's own hashchange comes later and then changes nothing.
+const go = (hash: string) => {
+  window.location.hash = hash
+  readers.forEach((read) => read())
+}
 
 export function App(): JSX.Element {
   const [reply] = useState(takeSignInReply)

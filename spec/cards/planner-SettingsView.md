@@ -46,7 +46,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element
 - **ordering**: when `onMoveButtons` is given, an Ordering section comes after `layouts` and before `AI helper (optional)` ("Remove order arrows from steps as they are now sortable"): `<h2>` reading `Ordering`; then `<div className="check">` holding `<input type="checkbox" id="move-buttons">`, checked when `moveButtons` is true, whose change calls `onMoveButtons` with the new checked value, and `<label htmlFor="move-buttons">` reading `Show move up and down buttons`; then a `<p>` reading `Tasks and steps can be dragged into order. These buttons move them one place at a time, without dragging.` It is off until ticked.
 - **gemini**: `<h2>` reading `AI helper (optional)`; a `<p>` reading `Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task, using everything in the task, and the rest of its list if you choose. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive, so your other devices have it too. It is sent only to Google.`; a `<form>` with a visible `<label htmlFor="gemini-key">` reading `Your Gemini key`, `<input id="gemini-key" type="password" autoComplete="off">` that starts empty, and `<button type="submit">` reading `Save key`. Submitting calls `preventDefault()` and, when the trimmed text is not empty, `onGeminiKey(trimmed text)`, empties the input and shows `<p role="status">` reading `Key saved.` When the trimmed text is empty it saves nothing and shows `<p role="status">` reading `Paste your key into the box first.` instead. The key `<form>` has `className="key-form"`, so the Save key button has a gap below the box.
 - **remove-key**: when `hasGeminiKey` is true (the Remove key button has `className="danger"`, like the other delete buttons), a `<p>` reading `A key is saved in this browser, and in your Google Drive when you use it.` and a `type="button"` button `Remove key` that calls `onGeminiKey('')`.
-- **code-links** ("Planner: link a task's spec cards and branch"): when `onRepo` is given, a `<section aria-labelledby="code-title">` with `<h2 id="code-title">` reading `Code links` comes before Ordering (and is in the section menu as `Code links`, before `Ordering`). It has a `<p>` reading `With the planning extras on, a task's details have Spec cards and Branch. Name the GitHub repository they are in, and each card and the branch becomes a link that opens it.`, then a `<form className="repo-form">` with `<label htmlFor="repo">` reading `GitHub repository`, `<input id="repo" type="text" autoComplete="off" placeholder="owner/name">` starting with `repo`, and a submit button `Save repository`. Submitting calls `onRepo(text)`; when it returns true, a `<p role="status">` reads `Repository removed.` for blank text and `Repository saved.` otherwise.
+- **code-links** ("Planner: link a task's spec cards and branch"): when `onRepo` is given, a `<section aria-labelledby="code-title">` with `<h2 id="code-title">` reading `Code links` comes before Ordering (and is in the section menu as `Code links`, before `Ordering`). It has a `<p>` reading `With the planning extras on, a task's details have Spec cards and Branch. Name the repository they are in, on GitHub (owner/name, or its address) or Azure DevOps (its address), and each card and the branch becomes a link that opens it.`, then a `<form className="repo-form">` with `<label htmlFor="repo">` reading `Repository`, `<input id="repo" type="text" autoComplete="off" placeholder="owner/name">` starting with `repo`, and a submit button `Save repository`. Submitting calls `onRepo(text)`; when it returns true, a `<p role="status">` reads `Repository removed.` for blank text and `Repository saved.` otherwise.
 
 ## Out of scope
 Checking the key works, picking the folder (the parent does that).
@@ -56,56 +56,18 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  onMoveButtons?: (on: boolean) => void
-  hasGeminiKey: boolean
-=======
-  onMoveButtons?: (on: boolean) => void
   /** The GitHub repository for task links, as `owner/name`; the Code links section shows only when `onRepo` is given. */
-  repo?: string
-  /** Saves the repository, or removes it when blank; false when it could not be read. */
-  onRepo?: (text: string) => boolean
-  hasGeminiKey: boolean
+=======
+  /** The repository for task links (GitHub or Azure DevOps), as `owner/name`; the Code links section shows only when `onRepo` is given. */
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  const [status, setStatus] = useState<ReactNode>(null)
-  // Each section's name in the menu and the id of its heading; the Claude, custom fields and task layouts headings come from their own files.
-=======
-  const [status, setStatus] = useState<ReactNode>(null)
-  const [repoStatus, setRepoStatus] = useState('')
-  // Each section's name in the menu and the id of its heading; the Claude, custom fields and task layouts headings come from their own files.
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    ...(props.layouts !== undefined ? [['Custom fields', 'fields-title'], ['Task layouts', 'layouts-title']] as [string, string][] : []),
-    ...(props.onMoveButtons !== undefined ? [['Ordering', 'ordering-title'] as [string, string]] : []),
-=======
-    ...(props.layouts !== undefined ? [['Custom fields', 'fields-title'], ['Task layouts', 'layouts-title']] as [string, string][] : []),
-    ...(props.onRepo !== undefined ? [['Code links', 'code-title'] as [string, string]] : []),
-    ...(props.onMoveButtons !== undefined ? [['Ordering', 'ordering-title'] as [string, string]] : []),
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      {props.layouts}
-      
-=======
-      {props.layouts}
-      
-      {props.onRepo !== undefined && (
-        <section aria-labelledby="code-title">
-          <h2 id="code-title">Code links</h2>
           <p>With the planning extras on, a task's details have Spec cards and Branch. Name the GitHub repository they are in, and each card and the branch becomes a link that opens it.</p>
-          <form className="repo-form" onSubmit={(e) => {
-            e.preventDefault()
-            const input = e.currentTarget.querySelector('input') as HTMLInputElement
-            const text = input.value
-            if (props.onRepo?.(text) === true) setRepoStatus(text.trim() === '' ? 'Repository removed.' : 'Repository saved.')
-            else setRepoStatus('')
-          }}>
+=======
+          <p>With the planning extras on, a task's details have Spec cards and Branch. Name the repository they are in, on GitHub (owner/name, or its address) or Azure DevOps (its address), and each card and the branch becomes a link that opens it.</p>
+>>>>>>> REPLACE
+<<<<<<< SEARCH
             <label htmlFor="repo">GitHub repository</label>
-            <input id="repo" type="text" autoComplete="off" placeholder="owner/name" defaultValue={props.repo ?? ''} />
-            <button type="submit">Save repository</button>
-            {repoStatus !== '' && <p role="status">{repoStatus}</p>}
-          </form>
-        </section>
-      )}
-      
+=======
+            <label htmlFor="repo">Repository</label>
 >>>>>>> REPLACE
 ```

@@ -23,8 +23,8 @@ export function DetailCodeFields({ draft, set, show, repo }: DetailCodeFieldsPro
 ## Rules
 - **show**: when `show('code')` is false it returns `null`.
 - **fields**: a `<label htmlFor="detail-spec-cards">` reading `Spec cards`, then a `<textarea id="detail-spec-cards" rows={3}>` holding `draft.specCards`; then a `<label htmlFor="detail-branch">` reading `Branch`, then an `<input id="detail-branch" type="text">` holding `draft.branch`. Each change calls `set` with only its own field: `{ specCards: text }` or `{ branch: text }`.
-- **links**: when `repo` is given, the links are `cardLinks(repo, draft.branch, draft.specCards)` followed by `branchLink(repo, draft.branch)` when it is not null (from `./codeLinks.ts`). When there is at least one, a `<ul className="code-links" aria-label="Links on GitHub">` follows the fields, one `<li>` per link holding `<a href={link.href} target="_blank" rel="noreferrer">` with `link.text`.
-- **no-repo**: when `repo` is not given and `draft.specCards` or `draft.branch` is not blank, a `<p className="hint">` reading `Set the GitHub repository in Settings to link these.` follows the fields instead.
+- **links**: when `repo` is given, the links are `cardLinks(repo, draft.branch, draft.specCards)` followed by `branchLink(repo, draft.branch)` when it is not null (from `./codeLinks.ts`). When there is at least one, a `<ul className="code-links" aria-label="Links to the code">` follows the fields, one `<li>` per link holding `<a href={link.href} target="_blank" rel="noreferrer">` with `link.text`.
+- **no-repo**: when `repo` is not given and `draft.specCards` or `draft.branch` is not blank, a `<p className="hint">` reading `Set the repository in Settings to link these.` follows the fields instead.
 
 ## Shape
 The links are made exactly like this, so a missing branch link is left out with its type narrowed (never `.filter(Boolean)`, which leaves `link` possibly null):

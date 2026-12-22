@@ -142,16 +142,16 @@ describe('SettingsView', () => {
     render(<SettingsView {...props({ hasGeminiKey: true })} />)
     expect(screen.getByRole('button', { name: 'Remove key' }).className).toBe('danger')
   })
-  it('code-links: a Code links section saves the GitHub repository, before Ordering, only when onRepo is given', async () => {
+  it('code-links: a Code links section saves the repository, before Ordering, only when onRepo is given', async () => {
     // "Planner: link a task's spec cards and branch"
     const { rerender } = render(<SettingsView {...props({ onMoveButtons: vi.fn() })} />)
-    expect(screen.queryByLabelText('GitHub repository')).toBeNull()
+    expect(screen.queryByLabelText('Repository')).toBeNull()
     const onRepo = vi.fn(() => true)
     rerender(<SettingsView {...props({ onMoveButtons: vi.fn(), onRepo, repo: 'octo/planner' })} />)
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
     expect(headings.indexOf('Code links')).toBe(headings.indexOf('Ordering') - 1)
     expect(within(screen.getByRole('navigation', { name: 'Settings sections' })).getByRole('button', { name: 'Code links' })).toBeTruthy()
-    const box = screen.getByLabelText('GitHub repository') as HTMLInputElement
+    const box = screen.getByLabelText('Repository') as HTMLInputElement
     expect(box.value).toBe('octo/planner')
     await userEvent.clear(box)
     await userEvent.type(box, 'https://github.com/octo/other{Enter}')

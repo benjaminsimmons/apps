@@ -52,6 +52,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **open-task**: the open task is the live task whose id is `route.params.task`. Opening and closing one keep the page and, on Search, the query.
 - **downloads**: `Download backup` saves `planner-backup-<today>.json` and `Download spreadsheet (CSV)` saves `planner-tasks-<today>.csv`.
 - **bulk**: `onApply` is `actions.bulk(items, setBulkUndo)`. Undo uses the kept `bulkUndo`, then forgets it, so one Undo reverses the last bulk change only.
+- **sprint-mode** ("Have a sprint planning mode"): `Sidebar` gets `onLeavePlan={(taskId) => { actions.save(taskId, { focusId: null }) }}`, and every `taskView` passes `dragTasks={data.settings.extras}`, so My Day, Important and search results can be dragged onto a plan.
 - **grid-edit** ("Grid view should allow in place editing of data"): AdvancedSearchView gets `onSave={actions.save}`.
 - **hide-menu** ("Grid view fills the page from the left, and the left panel can collapse"): `PANEL_HIDDEN_KEY` is `planner-panel-hidden`; `useStoredFlag(PANEL_HIDDEN_KEY)` holds whether the menu is hidden. While hidden the outer div has class `panel-hidden` and main starts with a secondary button "Show menu", class `panel-show`, `aria-controls="planner-menu"` and `aria-expanded="false"`. Sidebar gets `onHide`. After either button the other one takes the focus.
 - **waiting** ("Show what Claude is waiting for me to review and approve"): the view `waiting` is known, and shows `WaitingPage` with `onOpen`, `onApprove={actions.approve}` and `onAskForChanges={actions.askForChanges}`.
@@ -64,6 +65,11 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
+import { useState, useEffect, useMemo, type CSSProperties, type JSX } from 'react'
+=======
+import { useState, useEffect, useMemo, useRef, type CSSProperties, type JSX } from 'react'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
 import { AdvancedSearchView } from './AdvancedSearchView.tsx'
 import type { Repeat, Task } from './types.ts'
 =======
@@ -72,8 +78,39 @@ import { WaitingPage } from './WaitingPage.tsx'
 import type { Repeat, Task } from './types.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
+import { useDrawer } from '../shared/drawer.ts'
+import type { FetchLike } from '../shared/driveStore.ts'
+=======
+import { useDrawer } from '../shared/drawer.ts'
+import { useStoredFlag } from '../shared/storedFlag.ts'
+import type { FetchLike } from '../shared/driveStore.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+
+export function PlannerApp(props: PlannerAppProps): JSX.Element {
+=======
+
+/** Where this browser remembers that Planner's menu on the left is hidden on a computer. */
+export const PANEL_HIDDEN_KEY = 'planner-panel-hidden'
+
+export function PlannerApp(props: PlannerAppProps): JSX.Element {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const drawer = useDrawer(route, 'planner-menu')
+  const query = route.params.q ?? ''
   const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk']
 =======
+  const drawer = useDrawer(route, 'planner-menu')
+  const [panelHidden, setPanelHidden] = useStoredFlag(PANEL_HIDDEN_KEY)
+  const toggled = useRef(false)
+  // After Hide menu or Show menu, the other button takes the focus, so the keyboard is not lost.
+  useEffect(() => {
+    if (!toggled.current) return
+    toggled.current = false
+    document.querySelector<HTMLElement>(panelHidden ? 'button.panel-show' : 'button.panel-hide')?.focus()
+  }, [panelHidden])
+  const hidePanel = (hidden: boolean) => { toggled.current = true; setPanelHidden(hidden) }
+  const query = route.params.q ?? ''
   const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting']
 >>>>>>> REPLACE
 <<<<<<< SEARCH
@@ -83,5 +120,24 @@ import type { Repeat, Task } from './types.ts'
     renderList={(tasks) => taskView('Search results', tasks.length === 1 ? '1 task found.' : tasks.length + ' tasks found.', tasks, 'No tasks match this search.', null)} />
   else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} />
   else if (view === 'guide') content = <GuideView />
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    <div className={drawer.open ? 'planner menu-open' : 'planner'} style={{ '--list-width': listWidth + 'px' } as CSSProperties}>
+=======
+    <div className={'planner' + (drawer.open ? ' menu-open' : '') + (panelHidden ? ' panel-hidden' : '')} style={{ '--list-width': listWidth + 'px' } as CSSProperties}>
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        onDropPlan={(taskId, planId) => { actions.save(taskId, { focusId: planId }) }} onLeavePlan={(taskId) => { actions.save(taskId, { focusId: null }) }} />
+=======
+        onDropPlan={(taskId, planId) => { actions.save(taskId, { focusId: planId }) }} onLeavePlan={(taskId) => { actions.save(taskId, { focusId: null }) }}
+        onHide={() => { hidePanel(true) }} />
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
+        {task === null && messages}
+=======
+      <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
+        {panelHidden && <button type="button" className="panel-show secondary" aria-controls="planner-menu" aria-expanded="false" onClick={() => { hidePanel(false) }}>Show menu</button>}
+        {task === null && messages}
 >>>>>>> REPLACE
 ```

@@ -2,7 +2,7 @@
 
 **File:** `src/planner/Sidebar.tsx`
 **Tests:** `tests/planner-Sidebar.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/shared/router.ts`, `src/shared/records.ts`, `src/shared/Icon.tsx`, `src/planner/RunningPlan.tsx`, `src/planner/useDragOrder.ts`, `src/planner/listColours.ts`, `src/planner/waiting.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/shared/router.ts`, `src/shared/records.ts`, `src/shared/Icon.tsx`, `src/planner/RunningPlan.tsx`, `src/planner/useDragOrder.ts`, `src/planner/listColours.ts`, `src/planner/waiting.ts`, `src/planner/SprintPlans.tsx`, `src/planner/useSprintMode.ts`
 
 ## Purpose
 The side column, as in Microsoft To Do: My Day, Important and Planned, then the person's own lists with how many
@@ -52,6 +52,7 @@ export function Sidebar(props: SidebarProps): JSX.Element
 - **more-links**: last a `<ul className="more">` with links, in this order: `Focus plans` (view `focus`, only when `data.settings.extras` is true), `Import and export` (`transfer`), `Summary` (`summary`), `Change in bulk` (`bulk`) (Planner: bulk changes by asking Gemini, approved before they run), `Settings` (`settings`), `Guide` (`guide`), `How it works` (`how-it-works`), `For AI assistants` (`for-ai`), and `All apps` with `href` `'#/'`.
 
 - **colour** ("Planner: a colour theme for each list"): each list's link has `data-colour` set to `listColour(list)`, left off when it is null; other links have none.
+- **sprint-mode** ("Have a sprint planning mode"): `useSprintMode()` from `./useSprintMode.ts` gives the mode; it counts only with `settings.extras` on. With extras on, the first thing in the menu after the Hide menu button (when there is one) is `<button type="button" className="sprint-toggle" aria-pressed={sprint}>Sprint planning</button>`, which flips it. With the mode on, `SprintPlans` (from `./SprintPlans.tsx`, given `onDropPlan`, `onLeavePlan` and `onPick`) takes the place of everything from the Focus plan box down to the New list form; the links at the bottom stay. The new optional prop `onLeavePlan(taskId)` takes a task off its plan.
 - **hide** ("Grid view fills the page from the left, and the left panel can collapse"): with `onHide`, the first thing in the menu is a secondary button "Hide menu", class `panel-hide`, `aria-controls="planner-menu"` and `aria-expanded="true"`, that calls it.
 - **waiting** ("Show what Claude is waiting for me to review and approve"): after Planned, a view link "Waiting for Ben" to `#/planner/waiting`, icon `inbox`, current when `current` is `waiting`, counting the open tasks waiting (plans and builds together).
 ## Shape
@@ -122,17 +123,19 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { listColour } from './listColours.ts'
+import { useSprintMode } from './useSprintMode.ts'
 
 =======
-import { listColour } from './listColours.ts'
+import { useSprintMode } from './useSprintMode.ts'
 import { waitingTasks } from './waiting.ts'
 
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  onHide?: () => void
+  onLeavePlan?: (taskId: string) => void
 }
 =======
+  onLeavePlan?: (taskId: string) => void
+  /** Hides the menu on a computer; no Hide menu button when not given. */
   onHide?: () => void
 }
 
@@ -143,9 +146,20 @@ function waitingCount(data: PlannerData): number {
 }
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-        )}
-      </ul>
+    <nav id="planner-menu" className="sidebar" aria-label="Planner">
+      {extras && (
 =======
+    <nav id="planner-menu" className="sidebar" aria-label="Planner">
+      {props.onHide && (
+        <button type="button" className="panel-hide secondary" aria-controls="planner-menu" aria-expanded="true" onClick={props.onHide}>Hide menu</button>
+      )}
+      {extras && (
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+          plannedTasks(props.data).length
+        )}
+=======
+          plannedTasks(props.data).length
         )}
         {item(
           'waiting',
@@ -155,6 +169,5 @@ function waitingCount(data: PlannerData): number {
           props.current === 'waiting',
           waitingCount(props.data)
         )}
-      </ul>
 >>>>>>> REPLACE
 ```

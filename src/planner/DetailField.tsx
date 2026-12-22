@@ -17,7 +17,7 @@ export interface DetailFieldProps {
   plans: FocusPlan[]
   customFields: CustomField[]
   onFullNotes: () => void
-  /** The GitHub repository from Settings, for the Spec cards and Branch links. */
+  /** The repository from Settings, for the Spec cards and Branch links. */
   repo?: string
 }
 

@@ -87,7 +87,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     onAdd: ((t: string, r: Repeat) => boolean) | null, tools?: JSX.Element, onOrder?: (ids: string[]) => void) => (
     <TaskView title={title} subtitle={subtitle} tasks={tasks} lists={lists} showList={true} today={today}
       selectedId={taskId} emptyText={emptyText} onAdd={onAdd} tools={tools} onOrder={onOrder}
-      plans={data.settings.extras ? data.plans : undefined} {...rowHandlers} />
+      plans={data.settings.extras ? data.plans : undefined} dragTasks={data.settings.extras} {...rowHandlers} />
   )
 
   let content: JSX.Element
@@ -132,7 +132,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       <div className="planner-body">
       <Sidebar data={data} today={today} current={current} onAddList={actions.addList} onPick={drawer.close}
         onOrderLists={(ids) => { actions.orderLists(ids) }} onDropTask={(taskId, listId) => { actions.save(taskId, { listId }) }}
-        onDropPlan={(taskId, planId) => { actions.save(taskId, { focusId: planId }) }} onHide={() => { hidePanel(true) }} />
+        onDropPlan={(taskId, planId) => { actions.save(taskId, { focusId: planId }) }} onLeavePlan={(taskId) => { actions.save(taskId, { focusId: null }) }}
+        onHide={() => { hidePanel(true) }} />
       <ListResizer width={listWidth} onChange={setListWidth} />
       {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}
       <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>

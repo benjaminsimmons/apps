@@ -154,7 +154,7 @@ export interface Settings {
   moveButtons?: boolean
   /** The task layouts, in the order they were made; left out until one is made. */
   layouts?: TaskLayout[]
-  /** The GitHub repository a task's spec cards and branch link to, as `owner/name`; left out until set. */
+  /** The repository (GitHub `owner/name` or an Azure DevOps address) a task's spec cards and branch link to, as `owner/name`; left out until set. */
   repo?: string
   /** When each part last changed: `extras`, `moveButtons`, `repo`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
   changed?: Record<string, string>

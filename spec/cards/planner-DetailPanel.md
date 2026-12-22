@@ -59,36 +59,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { DetailNotesFull } from './DetailNotesFull.tsx'
-
+  /** The GitHub repository from Settings, for the Spec cards and Branch links. */
 =======
-import { DetailNotesFull } from './DetailNotesFull.tsx'
-import { usePopupFocus } from './popupFocus.ts'
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  useEffect(() => () => saveOnLeave.current(), [])
-
-=======
-  useEffect(() => () => saveOnLeave.current(), [])
-  const { ref: popupRef, keepTabInside } = usePopupFocus<HTMLElement>()
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    if (event.key === 'Escape') close()
-  }
-=======
-    if (event.key === 'Escape') close()
-    keepTabInside(event)
-  }
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      inert={props.inert === true}
-      onKeyDown={onKeyDown}
-=======
-      inert={props.inert === true}
-      ref={popupRef}
-      tabIndex={-1}
-      onKeyDown={onKeyDown}
+  /** The repository from Settings, for the Spec cards and Branch links. */
 >>>>>>> REPLACE
 ```

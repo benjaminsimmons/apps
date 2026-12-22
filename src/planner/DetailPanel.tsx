@@ -28,7 +28,7 @@ export interface DetailPanelProps {
   layoutId?: string | null
   /** The custom fields, in order. */
   fields?: CustomField[]
-  /** The GitHub repository from Settings, for the Spec cards and Branch links. */
+  /** The repository from Settings, for the Spec cards and Branch links. */
   repo?: string
   /** Lets the page add notes the person accepted from Gemini: after the Notes box's text, saved at once. */
   notesRef?: Ref<DetailNotesHandle>

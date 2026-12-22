@@ -13,7 +13,7 @@ export interface SettingsViewProps {
   /** The move buttons setting; the Ordering section shows only when `onMoveButtons` is given. */
   moveButtons?: boolean
   onMoveButtons?: (on: boolean) => void
-  /** The GitHub repository for task links, as `owner/name`; the Code links section shows only when `onRepo` is given. */
+  /** The repository for task links (GitHub or Azure DevOps), as `owner/name`; the Code links section shows only when `onRepo` is given. */
   repo?: string
   /** Saves the repository, or removes it when blank; false when it could not be read. */
   onRepo?: (text: string) => boolean
@@ -93,7 +93,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       {props.onRepo !== undefined && (
         <section aria-labelledby="code-title">
           <h2 id="code-title">Code links</h2>
-          <p>With the planning extras on, a task's details have Spec cards and Branch. Name the GitHub repository they are in, and each card and the branch becomes a link that opens it.</p>
+          <p>With the planning extras on, a task's details have Spec cards and Branch. Name the repository they are in, on GitHub (owner/name, or its address) or Azure DevOps (its address), and each card and the branch becomes a link that opens it.</p>
           <form className="repo-form" onSubmit={(e) => {
             e.preventDefault()
             const input = e.currentTarget.querySelector('input') as HTMLInputElement
@@ -101,7 +101,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
             if (props.onRepo?.(text) === true) setRepoStatus(text.trim() === '' ? 'Repository removed.' : 'Repository saved.')
             else setRepoStatus('')
           }}>
-            <label htmlFor="repo">GitHub repository</label>
+            <label htmlFor="repo">Repository</label>
             <input id="repo" type="text" autoComplete="off" placeholder="owner/name" defaultValue={props.repo ?? ''} />
             <button type="submit">Save repository</button>
             {repoStatus !== '' && <p role="status">{repoStatus}</p>}

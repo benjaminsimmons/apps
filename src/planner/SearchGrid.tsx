@@ -2,6 +2,7 @@ import type { JSX } from 'react'
 import type { PlannerData, Task } from './types.ts'
 import type { TaskChanges } from './tasks.ts'
 import { cellText, gridColumns } from './query.ts'
+import { TASK_TYPE } from './useTaskDrop.ts'
 import { cellChanges, cellEditor } from './gridCells.ts'
 import { GridCell } from './GridCell.tsx'
 
@@ -14,7 +15,7 @@ export interface SearchGridProps {
   onSave?: (taskId: string, changes: TaskChanges) => boolean
 }
 
-/** The tasks as a table: Title, then a column for each field of the layout. Pressing a title, or Open beside it when the grid can be edited, opens the task. */
+/** The tasks as a table: Title, then a column for each field of the layout. Pressing a title, or Open beside it when the grid can be edited, opens the task; a row can be dragged onto a plan or list in the menu. */
 export function SearchGrid({ data, tasks, layoutId, onOpen, onSave }: SearchGridProps): JSX.Element {
   const columns = gridColumns(data, layoutId)
   const title = (t: Task) => onSave === undefined
@@ -31,7 +32,13 @@ export function SearchGrid({ data, tasks, layoutId, onOpen, onSave }: SearchGrid
         <thead><tr><th scope="col">Title</th>{columns.map((c) => <th key={c.field} scope="col">{c.label}</th>)}</tr></thead>
         <tbody>
           {tasks.map((t) => (
-            <tr key={t.id}>
+            <tr key={t.id} draggable onDragStart={(e) => {
+              // A drag that starts in a cell's box selects its text instead of moving the row.
+              if ((e.target as HTMLElement).closest('input, select, textarea') !== null) { e.preventDefault(); return }
+              e.dataTransfer.effectAllowed = 'move'
+              e.dataTransfer.setData('text/plain', t.id)
+              e.dataTransfer.setData(TASK_TYPE, t.id)
+            }}>
               <td>{title(t)}</td>
               {columns.map((c) => (
                 <td key={c.field}>

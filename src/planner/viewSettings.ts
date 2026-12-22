@@ -23,7 +23,7 @@ export function setMoveButtons(data: PlannerData, on: boolean): PlannerData {
   }
 }
 
-/** The GitHub repository for task links, read by `repoName`; blank text removes it ("Planner: link a task's spec cards and branch"). */
+/** The repository for task links (GitHub or Azure DevOps), read by `repoName`; blank text removes it ("Planner: link a task's spec cards and branch"). */
 export function setRepo(data: PlannerData, text: string): PlannerData {
   const settings = { ...data.settings }
   if (text.trim() === '') {
@@ -31,7 +31,7 @@ export function setRepo(data: PlannerData, text: string): PlannerData {
     return { ...data, settings }
   }
   const repo = repoName(text)
-  if (repo === null) throw new PlannerError('Write the repository as owner/name, such as octo-org/planner, or paste its GitHub address.')
+  if (repo === null) throw new PlannerError('Write the repository as owner/name, such as octo-org/planner, or paste its GitHub or Azure DevOps address.')
   return { ...data, settings: { ...settings, repo } }
 }
 
