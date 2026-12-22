@@ -4,7 +4,8 @@ import type { Actions } from './actions.ts'
 import { routeHash } from '../shared/router.ts'
 import { listTasks, liveLists } from './views.ts'
 import { liveAreas } from './focus.ts'
-import { layouts } from './layouts.ts'
+import { layouts, listLayout } from './layouts.ts'
+import { rowFacts } from './rowFacts.ts'
 import { listColour } from './listColours.ts'
 import { listShow } from './listShow.ts'
 import { listSorts, sortTasks } from './taskSort.ts'
@@ -110,6 +111,7 @@ function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId,
       onOrder={list.sort || filtered ? undefined : (ids) => { actions.order(list.id, ids) }}
       moveButtons={moveButtons === true} plans={extras ? data.plans : undefined}
       onPriority={extras ? (id, priority) => { actions.save(id, { priority }) } : undefined}
+      rowFacts={listLayout(data, list.id) === null ? undefined : (t) => rowFacts(data, t, list.layoutId, today)}
       grid={listShow(list) === 'grid' ? <SearchGrid data={data} tasks={tasks.filter((t) => !t.done)} layoutId={list.layoutId} onOpen={onOpen} /> : undefined}
       onToggle={(id) => { actions.toggle(id) }} onImportant={(id) => { actions.important(id) }} onOpen={onOpen} />
   )
