@@ -36,6 +36,14 @@ describe('DetailPanel', () => {
     expect(container.querySelector('aside.detail')?.getAttribute('role')).toBe('dialog')
     expect(container.querySelector('aside.detail')?.getAttribute('aria-modal')).toBe('true')
   })
+  it('waiting: Waiting for Ben shows what the task waits for, and a choice is saved', async () => {
+    const p = props({ task: sampleTask('t', 'shop', { title: 'Buy milk', waiting: 'plan' }) })
+    render(<DetailPanel {...p} />)
+    expect(value('Waiting for Ben')).toBe('plan')
+    await userEvent.selectOptions(screen.getByLabelText('Waiting for Ben'), 'Nothing')
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(p.onSave).toHaveBeenCalledWith(expect.objectContaining({ waiting: null }))
+  })
   it('custom-fields: shown after the steps, only changed ones are saved, and a value put back counts as unchanged', async () => {
     const at = '2027-03-01T00:00:00.000Z'
     const fields = [{ id: 's', name: 'Supplier', type: 'text' as const, updatedAt: at }, { id: 'c', name: 'Cost', type: 'number' as const, updatedAt: at }]
@@ -152,7 +160,7 @@ describe('DetailPanel', () => {
     await userEvent.clear(screen.getByLabelText('Due date'))
     await userEvent.selectOptions(screen.getByLabelText('Repeat'), 'weekly')
     await userEvent.click(screen.getByRole('button', { name: 'Close' }))
-    expect(p.onSave).toHaveBeenCalledWith({ title: 'Buy bread', listId: 'tasks', due: null, remind: null, repeat: 'weekly', notes: 'Full cream', doneWhen: '' })
+    expect(p.onSave).toHaveBeenCalledWith({ title: 'Buy bread', listId: 'tasks', due: null, remind: null, repeat: 'weekly', notes: 'Full cream', doneWhen: '', waiting: null })
     unmount()
     const q = props({ extras: true })
     render(<DetailPanel {...q} />)
@@ -161,7 +169,7 @@ describe('DetailPanel', () => {
     await userEvent.selectOptions(screen.getByLabelText('Size'), 'L')
     await userEvent.type(screen.getByLabelText('Tokens (estimate)'), '200k')
     await userEvent.click(screen.getByRole('button', { name: 'Close' }))
-    expect(q.onSave).toHaveBeenCalledWith({ title: 'Buy milk', listId: 'shop', due: '2027-03-04', remind: null, repeat: 'none', notes: 'Full cream', doneWhen: '', priority: 'high', focusId: 'p1', estimate: 'L', tokenEstimate: '200k', tokensActual: '', specCards: '', branch: '' })
+    expect(q.onSave).toHaveBeenCalledWith({ title: 'Buy milk', listId: 'shop', due: '2027-03-04', remind: null, repeat: 'none', notes: 'Full cream', doneWhen: '', waiting: null, priority: 'high', focusId: 'p1', estimate: 'L', tokenEstimate: '200k', tokensActual: '', specCards: '', branch: '' })
   })
   it('children', () => {
     render(<DetailPanel {...props()}><p>Steps go here</p></DetailPanel>)

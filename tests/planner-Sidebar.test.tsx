@@ -25,6 +25,13 @@ describe('Sidebar', () => {
     expect(screen.getByRole('navigation', { name: 'Planner' }).className).toBe('sidebar')
     expect(screen.getByRole('navigation', { name: 'Planner' }).id).toBe('planner-menu')
   })
+  it('waiting: Waiting for Ben links to its page with how many tasks wait', () => {
+    const d = data()
+    d.tasks = [...d.tasks, sampleTask('w1', 'tasks', { waiting: 'plan' }), sampleTask('w2', 'tasks', { waiting: 'build' })]
+    render(<Sidebar {...props({ data: d, current: 'waiting' })} />)
+    const link = screen.getByRole('link', { name: /^Waiting for Ben/ })
+    expect([link.getAttribute('href'), link.getAttribute('aria-current'), link.textContent]).toEqual(['#/planner/waiting', 'page', 'Waiting for Ben2'])
+  })
   it('hide: Hide menu shows only with onHide, at the top of the menu, and calls it', async () => {
     const onHide = vi.fn()
     const { container, rerender } = render(<Sidebar {...props()} />)

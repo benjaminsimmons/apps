@@ -128,6 +128,12 @@ describe('styles-planner.css', () => {
     expect(block(css, '.search-grid thead th')).toMatch(/position: sticky/)
     for (const name of ['.panel-hide', '.panel-show', '.planner.panel-hidden :where(.sidebar)', '.planner.panel-hidden :where(.list-resizer)', '.planner.panel-hidden :where(.planner-body)']) expect(source, name).toContain('\n  ' + name + ' {')
   })
+  it('waiting: the Waiting for Ben page lays out each task with its answers, and a row marks what a task waits for', async () => {
+    const css = await built()
+    expect(block(css, '.waiting-task')).toMatch(/display: flex/)
+    expect(block(css, '.waiting-buttons')).toMatch(/margin-left: auto/)
+    expect(block(css, '.task .meta .waiting')).toContain('--color-amber-100')
+  })
   it('list-colours: each list colour tints the heading, the top of the tasks and the menu icon', async () => {
     const css = await built()
     for (const c of ['blue', 'green', 'amber', 'red', 'purple', 'teal', 'pink']) {

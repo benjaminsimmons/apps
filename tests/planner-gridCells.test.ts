@@ -58,4 +58,10 @@ describe('planner grid cells', () => {
     expect(t.custom).toEqual({ n: 4, kind: 'Matt' })
     expect(cellChanges('steps', 'x')).toEqual({})
   })
+  it('waiting: a cell chooses what the task waits for, and blank clears it', () => {
+    const d = start()
+    expect(cellEditor(d, { ...d.tasks[0], waiting: 'build' }, 'waiting')).toMatchObject({ kind: 'choice', value: 'build' })
+    expect(cellEditor(d, d.tasks[0], 'waiting').options?.map((o) => o.label)).toEqual(['Nothing', 'Plan to approve', 'Build to check'])
+    expect([cellChanges('waiting', 'plan'), cellChanges('waiting', '')]).toEqual([{ waiting: 'plan' }, { waiting: null }])
+  })
 })

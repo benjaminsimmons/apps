@@ -33,7 +33,7 @@ describe('planner advanced search', () => {
     expect(f.map((x) => [x.key, x.label, x.kind])).toEqual([
       ['title', 'Title', 'text'], ['notes', 'Notes', 'text'], ['doneWhen', 'Done when', 'text'], ['steps', 'Steps', 'text'],
       ['list', 'List', 'choice'], ['area', 'Area', 'choice'], ['focus', 'Focus plan', 'choice'], ['priority', 'Priority', 'choice'],
-      ['due', 'Due date', 'date'], ['completed', 'Completed', 'date'], ['important', 'Starred', 'check'],
+      ['due', 'Due date', 'date'], ['completed', 'Completed', 'date'], ['important', 'Starred', 'check'], ['waiting', 'Waiting for Ben', 'choice'],
       ['custom:sup', 'Supplier', 'choice'], ['custom:cost', 'Cost', 'number'], ['custom:paid', 'Paid', 'check'], ['custom:by', 'Pay by', 'date'],
     ])
     expect(f.find((x) => x.key === 'list')?.options).toEqual([{ value: 'tasks', label: 'Tasks' }, { value: 'shop', label: 'Shopping' }])
@@ -138,7 +138,7 @@ describe('planner advanced search', () => {
     expect(gridColumns(d, 'l').map((c) => c.label)).toEqual(['Steps', 'Supplier', 'Due date'])
     d.settings.extras = true
     expect(gridColumns(d, 'l').map((c) => c.label)).toEqual(['Steps', 'Supplier', 'Priority', 'Due date'])
-    expect(gridColumns(d, null).map((c) => c.field)).toEqual(['list', 'due', 'remind', 'repeat', 'notes', 'doneWhen', 'priority', 'focus', 'size', 'tokens', 'code', 'steps', 'custom:sup'])
+    expect(gridColumns(d, null).map((c) => c.field)).toEqual(['list', 'due', 'remind', 'repeat', 'notes', 'doneWhen', 'waiting', 'priority', 'focus', 'size', 'tokens', 'code', 'steps', 'custom:sup'])
     const t = sampleTask('a', 'tasks', { steps: [{ id: 's1', title: 'One', done: true }, { id: 's2', title: 'Two', done: false }] })
     expect(cellText(d, t, 'steps')).toBe('1 of 2')
   })
@@ -147,5 +147,12 @@ describe('planner advanced search', () => {
     const d = sampleData([sampleTask('a', 'tasks', { specCards: 'planner-paste\nstyles.md', branch: 'paste-steps' }), sampleTask('b', 'tasks')])
     expect(cellText(d, d.tasks[0], 'code')).toBe('paste-steps, planner-paste, styles.md')
     expect(cellText(d, d.tasks[1], 'code')).toBe('')
+  })
+  it('waiting: a search finds tasks by what they wait for, and the grid shows its name', () => {
+    // "Show what Claude is waiting for me to review and approve"
+    const d = sampleData([sampleTask('a', 'tasks', { waiting: 'plan' }), sampleTask('b', 'tasks', { waiting: 'build' }), sampleTask('d', 'tasks')])
+    expect(runSearch(d, { done: 'open', groups: [[{ id: 'c1', field: 'waiting', values: ['plan', 'build'] }]] }).map((t) => t.id)).toEqual(['a', 'b'])
+    expect(runSearch(d, { done: 'open', groups: [[{ id: 'c1', field: 'waiting', values: [''] }]] }).map((t) => t.id)).toEqual(['d'])
+    expect(cellText(d, d.tasks[1], 'waiting')).toBe('Build to check')
   })
 })

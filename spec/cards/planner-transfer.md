@@ -40,6 +40,7 @@ export function exportCsv(data: PlannerData): string
 - **own-parts**: `ownParts(data)` is the settings and the unknown parts that are not records.
 - **csv-fields**: `exportCsv` adds one column per live custom field, in order, after `CSV_HEADER`.
 - **code-fields** ("Planner: link a task's spec cards and branch"): a task's `specCards` and `branch` are kept only when they are text that is not blank; `settings.repo` only when it is text that is not blank. Otherwise they are left out (no key).
+- **waiting** ("Show what Claude is waiting for me to review and approve"): a task's `waiting` is kept when it is `plan` or `build`, and left out otherwise.
 
 ## Shape
 The settings are read exactly like this, copied line for line: keep the `isField` helper and filter the fields with `.filter(isField)`; never write `ALL_FIELDS.includes(f)` with a plain string, which does not type-check (with `import type { LayoutField, Settings } from './types.ts'` and `import { ALL_FIELDS } from './layouts.ts'`):
@@ -138,28 +139,11 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  else delete task.doneWhen
   if (!isRaw(r.custom)) delete task.custom
+  return task
 =======
-  else delete task.doneWhen
-  for (const k of ['specCards', 'branch'] as const) {
-    const v = r[k]
-    if (typeof v === 'string' && v.trim() !== '') task[k] = v
-    else delete task[k]
-  }
   if (!isRaw(r.custom)) delete task.custom
->>>>>>> REPLACE
-<<<<<<< SEARCH
-const SETTINGS = ['extras', 'moveButtons', 'layouts', 'changed']
-=======
-const SETTINGS = ['extras', 'moveButtons', 'layouts', 'changed', 'repo']
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  if (s.moveButtons === true) settings.moveButtons = true
-  if (Array.isArray(s.layouts)) {
-=======
-  if (s.moveButtons === true) settings.moveButtons = true
-  if (typeof s.repo === 'string' && s.repo.trim() !== '') settings.repo = s.repo
-  if (Array.isArray(s.layouts)) {
+  if (r.waiting !== 'plan' && r.waiting !== 'build') delete task.waiting
+  return task
 >>>>>>> REPLACE
 ```

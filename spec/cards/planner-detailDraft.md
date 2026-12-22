@@ -41,6 +41,7 @@ export function draftChanges(draft: DetailDraft, extras: boolean): TaskChanges
 - **order**: the keys are always made in the same order, because the panel compares drafts as JSON.
 - **custom**: `custom` starts `{}` and holds only the fields changed in the panel, as typed. `draftChanges` includes it only when it is not empty.
 - **code-fields** ("Planner: link a task's spec cards and branch"): the draft has `specCards` and `branch`, starting as saved or `''`; `draftChanges` includes both only with `extras` on.
+- **waiting** ("Show what Claude is waiting for me to review and approve"): the draft has `waiting` (`''` for nothing), started from the task; `draftChanges` always gives `waiting`, null for `''`.
 
 ## Out of scope
 When to save, which is in `DetailPanel.tsx`.
@@ -50,30 +51,27 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  tokensActual: string
-  /** Custom fields changed in the panel, as typed, by field id. A field not changed is left out, so its saved value stays. */
+import type { LayoutField, RepeatRule, Task } from './types.ts'
 =======
-  tokensActual: string
-  /** The spec card names, one per line, and the branch, as typed. */
-  specCards: string
-  branch: string
-  /** Custom fields changed in the panel, as typed, by field id. A field not changed is left out, so its saved value stays. */
+import type { LayoutField, RepeatRule, Task, Waiting } from './types.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    tokensActual: task.tokensActual !== undefined ? formatTokens(task.tokensActual) : '',
-    custom: {},
+  doneWhen: string
+  priority: Task['priority']
 =======
-    tokensActual: task.tokensActual !== undefined ? formatTokens(task.tokensActual) : '',
-    specCards: task.specCards ?? '', branch: task.branch ?? '',
-    custom: {},
+  doneWhen: string
+  /** What Claude is waiting for, '' for nothing. */
+  waiting: Waiting | ''
+  priority: Task['priority']
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    c.tokensActual = draft.tokensActual
-  }
+    rule: task.repeatRule ?? { every: 1, unit: 'weeks', days: [] }, notes: task.notes, doneWhen: task.doneWhen ?? '',
 =======
-    c.tokensActual = draft.tokensActual
-    c.specCards = draft.specCards
-    c.branch = draft.branch
-  }
+    rule: task.repeatRule ?? { every: 1, unit: 'weeks', days: [] }, notes: task.notes, doneWhen: task.doneWhen ?? '', waiting: task.waiting ?? '',
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    repeat: draft.repeat, notes: draft.notes, doneWhen: draft.doneWhen,
+=======
+    repeat: draft.repeat, notes: draft.notes, doneWhen: draft.doneWhen, waiting: draft.waiting === '' ? null : draft.waiting,
 >>>>>>> REPLACE
 ```

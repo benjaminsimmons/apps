@@ -123,6 +123,7 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
 - **list-colours** ("Planner: a colour theme for each list"): for each of the seven colours, `.task-view[data-colour="<c>"] > h1` is `text-<c>-700 dark:text-<c>-300`, `.task-view[data-colour="<c>"] .tasks` is `border-t-4 border-t-<c>-500`, and `.sidebar a[data-colour="<c>"] > .icon` is `text-<c>-600 dark:text-<c>-400`, each written out in full.
 - **grid-cells** ("Grid view should allow in place editing of data"): in `.search-grid`, headers do not wrap; text boxes in cells are `min-h-9 min-w-36 px-2 py-1 text-sm`; selects `min-h-9 w-auto min-w-28 px-2 py-1 text-sm`; `.grid-title` is a flex row, at least `min-w-64`, with a small title box and a small Open button.
 - **grid-page** ("Grid view fills the page from the left, and the left panel can collapse"): `.planner-main:has(.search-grid)` has no maximum width, so a grid page fills the width from the left; `.search-grid` scrolls inside itself (`max-h-[calc(100vh-7rem)] max-w-full overflow-auto`, rounded with a border) and its header cells stick to its top. `.panel-hide` and `.panel-show` show only on a computer; under `.planner.panel-hidden`, `:where(.sidebar)` and `:where(.list-resizer)` are hidden on a computer and `:where(.planner-body)` has one column, `:where()` keeping those rules out of the base stylesheet's tests.
+- **waiting** ("Show what Claude is waiting for me to review and approve"): `.waiting-tasks` is an unbulleted column with gaps; `.waiting-task` a wrapping flex row in a rounded bordered box; `.waiting-list` small grey text; `.waiting-buttons` pushed right; `.waiting-ask` a full-width column; `.task .meta .waiting` an amber badge (`bg-amber-100 text-amber-900`, dark `bg-amber-900 text-amber-100`).
 ## Shape
 These rules written out in full, then every other rule above in the same form, in the order of the Rules:
 ```css
@@ -222,35 +223,28 @@ Tested in a scratch copy; the runner applies it.
 ```
 <<<<<<< SEARCH
   }
-  /* A grid edited in place: small controls, so each column stays readable. */
+  /* Print list: only the page's heading and its tasks, in black on white. */
 =======
   }
-  /* A page with a grid fills the width from the left, and the grid scrolls inside itself, never the page. */
-  .planner-main:has(.search-grid) {
-    @apply max-w-none;
+  /* The Waiting for Ben page, and what a task waits for on its row. */
+  .waiting-tasks {
+    @apply m-0 flex list-none flex-col gap-2 p-0;
   }
-  .search-grid {
-    @apply max-h-[calc(100vh-7rem)] max-w-full overflow-auto rounded-lg border border-gray-200 dark:border-gray-800;
+  .waiting-task {
+    @apply flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-gray-200 p-3 dark:border-gray-800;
   }
-  .search-grid thead th {
-    @apply sticky top-0 z-10 bg-white dark:bg-gray-950;
+  .waiting-list {
+    @apply text-sm text-gray-600 dark:text-gray-400;
   }
-  /* Planner's menu on the left, hidden on a computer with "Hide menu"; on a phone it is always the drawer. */
-  .panel-hide {
-    @apply mb-2 hidden w-full md:flex;
+  .waiting-buttons {
+    @apply ml-auto flex gap-2;
   }
-  .panel-show {
-    @apply mb-4 hidden md:inline-flex;
+  .waiting-ask {
+    @apply flex w-full flex-col items-start gap-2;
   }
-  .planner.panel-hidden :where(.sidebar) {
-    @apply md:hidden;
+  .task .meta .waiting {
+    @apply rounded bg-amber-100 px-1 font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100;
   }
-  .planner.panel-hidden :where(.list-resizer) {
-    @apply md:hidden;
-  }
-  .planner.panel-hidden :where(.planner-body) {
-    @apply md:grid-cols-[minmax(0,1fr)];
-  }
-  /* A grid edited in place: small controls, so each column stays readable. */
+  /* Print list: only the page's heading and its tasks, in black on white. */
 >>>>>>> REPLACE
 ```
