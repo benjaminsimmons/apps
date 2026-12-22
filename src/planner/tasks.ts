@@ -1,4 +1,4 @@
-import type { DateString, PlannerData, Priority, Repeat, RepeatRule, Size, Task } from './types.ts'
+import type { DateString, PlannerData, Priority, Repeat, RepeatRule, Size, Task, Waiting } from './types.ts'
 import { PlannerError } from './lists.ts'
 import { isValidDate, todayString, nextDate, isRepeatRule } from './dates.ts'
 import { parseTokens } from './estimates.ts'
@@ -36,6 +36,8 @@ export interface TaskChanges {
   tokensActual?: number | string | null
   /** Custom field values by field id, as typed or as values. Only the fields named change. */
   custom?: CustomChanges
+  /** What Claude is waiting for Ben to do: `plan` or `build`; null clears it. */
+  waiting?: Waiting | null
 }
 
 const REMIND = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/
@@ -120,6 +122,8 @@ function checkChanges(data: PlannerData, changes: TaskChanges, task?: Task): Tas
     }
   }
   if (changes.custom !== undefined) out.custom = checkCustom(data, task?.custom, changes.custom)
+  if (changes.waiting !== undefined && changes.waiting !== null && changes.waiting !== 'plan' && changes.waiting !== 'build')
+    throw new PlannerError('Choose what is waiting: plan for a plan to approve, build for a build to check, or null for nothing.')
   return out
 }
 
@@ -131,8 +135,8 @@ function replaceTask(data: PlannerData, task: Task): PlannerData {
   return { ...data, tasks: data.tasks.map((t) => (t.id === task.id ? task : t)) }
 }
 
-type Loose = Omit<Task, 'custom' | 'estimate' | 'tokenEstimate' | 'tokensActual'> &
-  { custom?: CustomChanges; estimate?: Size | null; tokenEstimate?: number | string | null; tokensActual?: number | string | null }
+type Loose = Omit<Task, 'custom' | 'estimate' | 'tokenEstimate' | 'tokensActual' | 'waiting'> &
+  { custom?: CustomChanges; estimate?: Size | null; tokenEstimate?: number | string | null; tokensActual?: number | string | null; waiting?: Waiting | null }
 
 function withChanges(task: Task, checked: TaskChanges, updatedAt: string): Task {
   const next: Loose = { ...task, ...checked, updatedAt }
@@ -143,7 +147,7 @@ function withChanges(task: Task, checked: TaskChanges, updatedAt: string): Task 
   if (next.branch === '') delete next.branch
   if (next.important === false) delete next.importantRank
   if (next.repeat !== 'custom') delete next.repeatRule
-  for (const k of ['estimate', 'tokenEstimate', 'tokensActual'] as const) if (next[k] === null) delete next[k]
+  for (const k of ['estimate', 'tokenEstimate', 'tokensActual', 'waiting'] as const) if (next[k] === null) delete next[k]
   return next as Task
 }
 
