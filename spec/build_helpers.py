@@ -6,7 +6,8 @@ import hashlib, json, re
 def card_fields(text):
     """The card's header lines: File, Tests and Depends on."""
     field = lambda name: (re.search(rf"^\*\*{name}:\*\*\s*(.+)$", text, re.M) or [None, ""])[1].strip()
-    paths = lambda s: [p.strip(" `") for p in s.split(",") if p.strip(" `") and p.strip() != "none"]
+    # A note in brackets after a path, such as "`src/a.ts` (a type only)", is dropped, so the plain path is read.
+    paths = lambda s: [p.strip(" `") for p in re.sub(r"\s*\([^)]*\)", "", s).split(",") if p.strip(" `") and p.strip() != "none"]
     return field("File").strip("`"), paths(field("Tests")), paths(field("Depends on"))
 
 

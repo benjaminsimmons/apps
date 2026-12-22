@@ -175,6 +175,24 @@ def test_the_status_names_kept_files_and_cards_missing_from_the_queue():
     assert any(l.startswith("  failed   new.md") for l in lines) and lines[-1] != "IDLE"
 
 
+def test_a_depends_on_path_with_a_note_after_it_reads_as_the_plain_path():
+    text = CARD.format(deps="`src/b.ts` (a type only), `src/c.ts`, src/d.ts (types, and a helper)")
+    assert helpers.card_fields(text)[2] == ["src/b.ts", "src/c.ts", "src/d.ts"]
+    assert helpers.card_fields(CARD.format(deps="none"))[2] == []
+    assert helpers.card_fields(CARD.format(deps="`src/b.ts`, `src/c.ts`"))[2] == ["src/b.ts", "src/c.ts"]
+
+
+def test_a_card_waiting_for_a_file_no_card_makes_is_named_and_the_queue_is_not_complete():
+    assert run_queue.unmade(["src/b.ts", "src/x.ts"], {"b.md": "src/b.ts"}) == ["src/x.ts"]
+    assert run_queue.unmade(["src/b.ts"], {"b.md": "src/b.ts"}) == []
+    state = {"a.md": {"result": "waiting", "note": "needs src/x.ts; no card in spec/queue.txt makes src/x.ts", "unmade": ["src/x.ts"]},
+             "b.md": {"result": "passed"}}
+    lines = run_queue.status_lines(state, ["a.md", "b.md"], [], idle=True)
+    assert lines[-1] == "NOT COMPLETE" and any("no card in spec/queue.txt makes" in l for l in lines)
+    state["a.md"] = {"result": "waiting", "note": "needs src/b.ts"}
+    assert run_queue.status_lines(state, ["a.md", "b.md"], [], idle=True)[-1] == "IDLE"
+
+
 def test_a_build_is_stopped_when_its_card_changes(tmp_path):
     prints = iter(["1", "1", "2"])
     t0 = time.time()
