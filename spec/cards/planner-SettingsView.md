@@ -2,7 +2,7 @@
 
 **File:** `src/planner/SettingsView.tsx`
 **Tests:** `tests/planner-SettingsView.test.tsx`
-**Depends on:** none
+**Depends on:** `src/shared/GeminiKeyForm.tsx`
 
 ## Purpose
 Settings, in plain words: where tasks are saved, the planning extras switch, and the optional Gemini key.
@@ -24,7 +24,7 @@ export interface SettingsViewProps {
   moveButtons?: boolean
   onMoveButtons?: (on: boolean) => void
   hasGeminiKey: boolean
-  onGeminiKey: (key: string) => void
+  onGeminiKey: (key: string, keep?: boolean) => void
   /** Claude's own copy section (`ClaudeCopy.tsx`), shown straight after where tasks are saved. */
   claude?: ReactNode
   /** The task layouts section (`LayoutsEditor.tsx`), shown whether the extras are on or not. */
@@ -44,8 +44,8 @@ export function SettingsView(props: SettingsViewProps): JSX.Element
 - **extras**: `<h2>` reading `Planning extras`; an `<input type="checkbox" id="extras">` checked when `extras` is true, whose change calls `onExtras` with the new checked value, and a visible `<label htmlFor="extras">` reading `Show areas, priorities and Focus plans`, then, after the checkbox row, a `<p>` reading `This also shows a task's size and token boxes in its details, and the Focus plan that is running at the top of the menu.` Then `children` (the areas editor), only when `extras` is true. The checkbox and its label sit together, box first, in one `<div className="check">`, so the whole row is at least 44px tall and the label is beside the box.
 - **layouts**: `layouts`, when given, comes after the Planning extras section (after the checkbox row and the children) and before `AI helper (optional)`, and shows whether `extras` is on or off (Planner: named task screen layouts you can switch).
 - **ordering**: when `onMoveButtons` is given, an Ordering section comes after `layouts` and before `AI helper (optional)` ("Remove order arrows from steps as they are now sortable"): `<h2>` reading `Ordering`; then `<div className="check">` holding `<input type="checkbox" id="move-buttons">`, checked when `moveButtons` is true, whose change calls `onMoveButtons` with the new checked value, and `<label htmlFor="move-buttons">` reading `Show move up and down buttons`; then a `<p>` reading `Tasks and steps can be dragged into order. These buttons move them one place at a time, without dragging.` It is off until ticked.
-- **gemini**: `<h2>` reading `AI helper (optional)`; a `<p>` reading `Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task, using everything in the task, and the rest of its list if you choose. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive, so your other devices have it too. It is sent only to Google.`; a `<form>` with a visible `<label htmlFor="gemini-key">` reading `Your Gemini key`, `<input id="gemini-key" type="password" autoComplete="off">` that starts empty, and `<button type="submit">` reading `Save key`. Submitting calls `preventDefault()` and, when the trimmed text is not empty, `onGeminiKey(trimmed text)`, empties the input and shows `<p role="status">` reading `Key saved.` When the trimmed text is empty it saves nothing and shows `<p role="status">` reading `Paste your key into the box first.` instead. The key `<form>` has `className="key-form"`, so the Save key button has a gap below the box.
-- **remove-key**: when `hasGeminiKey` is true (the Remove key button has `className="danger"`, like the other delete buttons), a `<p>` reading `A key is saved in this browser, and in your Google Drive when you use it.` and a `type="button"` button `Remove key` that calls `onGeminiKey('')`.
+- **gemini**: `<h2>` reading `AI helper (optional)`; a `<p>` reading `Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task, using everything in the task, and the rest of its list if you choose. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. It is sent only to Google.`; then the shared `<GeminiKeyForm hasGeminiKey={props.hasGeminiKey} onGeminiKey={props.onGeminiKey} keyInputId="gemini-key" removeClassName="danger" />` ("Planner: use the shared Gemini key form on Planner's Settings page"). The form holds the `Your Gemini key` box (`className="key-form"`), where the key will be kept, the `Keep the key after this visit` tick box, Save key with its `Key saved.` and `Paste your key into the box first.` status lines, and Remove key. `onGeminiKey` is `(key: string, keep?: boolean) => void`.
+- **remove-key**: Remove key is in `GeminiKeyForm`, shown when `hasGeminiKey`, with `className="danger"` like the other delete buttons.
 - **code-links** ("Planner: link a task's spec cards and branch"): when `onRepo` is given, a `<section aria-labelledby="code-title">` with `<h2 id="code-title">` reading `Code links` comes before Ordering (and is in the section menu as `Code links`, before `Ordering`). It has a `<p>` reading `With the planning extras on, a task's details have Spec cards and Branch. Name the GitHub repository they are in, and each card and the branch becomes a link that opens it.`, then a `<form className="repo-form">` with `<label htmlFor="repo">` reading `GitHub repository`, `<input id="repo" type="text" autoComplete="off" placeholder="owner/name">` starting with `repo`, and a submit button `Save repository`. Submitting calls `onRepo(text)`; when it returns true, a `<p role="status">` reads `Repository removed.` for blank text and `Repository saved.` otherwise.
 
 ## Out of scope
@@ -56,56 +56,62 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  onMoveButtons?: (on: boolean) => void
-  hasGeminiKey: boolean
+import { useState } from 'react'
+import type { JSX, ReactNode } from 'react'
 =======
-  onMoveButtons?: (on: boolean) => void
-  /** The GitHub repository for task links, as `owner/name`; the Code links section shows only when `onRepo` is given. */
-  repo?: string
-  /** Saves the repository, or removes it when blank; false when it could not be read. */
-  onRepo?: (text: string) => boolean
-  hasGeminiKey: boolean
+import { useState } from 'react'
+import { GeminiKeyForm } from '../shared/GeminiKeyForm.tsx'
+import type { JSX, ReactNode } from 'react'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  const [status, setStatus] = useState<ReactNode>(null)
-  // Each section's name in the menu and the id of its heading; the Claude, custom fields and task layouts headings come from their own files.
+  onGeminiKey: (key: string) => void
 =======
+  /** Saves the key; `keep` false uses it for this visit only. `''` removes it. */
+  onGeminiKey: (key: string, keep?: boolean) => void
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+export function SettingsView(props: SettingsViewProps): JSX.Element {
   const [status, setStatus] = useState<ReactNode>(null)
   const [repoStatus, setRepoStatus] = useState('')
-  // Each section's name in the menu and the id of its heading; the Claude, custom fields and task layouts headings come from their own files.
+=======
+export function SettingsView(props: SettingsViewProps): JSX.Element {
+  const [repoStatus, setRepoStatus] = useState('')
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    ...(props.layouts !== undefined ? [['Custom fields', 'fields-title'], ['Task layouts', 'layouts-title']] as [string, string][] : []),
-    ...(props.onMoveButtons !== undefined ? [['Ordering', 'ordering-title'] as [string, string]] : []),
+      <p>Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task, using everything in the task, and the rest of its list if you choose. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive, so your other devices have it too. It is sent only to Google.</p>
 =======
-    ...(props.layouts !== undefined ? [['Custom fields', 'fields-title'], ['Task layouts', 'layouts-title']] as [string, string][] : []),
-    ...(props.onRepo !== undefined ? [['Code links', 'code-title'] as [string, string]] : []),
-    ...(props.onMoveButtons !== undefined ? [['Ordering', 'ordering-title'] as [string, string]] : []),
+      <p>Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task, using everything in the task, and the rest of its list if you choose. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. It is sent only to Google.</p>
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      {props.layouts}
+      <form className="key-form" onSubmit={(e) => {
+        e.preventDefault()
+        const input = e.currentTarget.querySelector('input') as HTMLInputElement
+        const trimmed = input.value.trim()
+        if (trimmed) {
+          props.onGeminiKey(trimmed)
+          input.value = ''
+          setStatus(<p role="status">Key saved.</p>)
+        } else {
+          setStatus(<p role="status">Paste your key into the box first.</p>)
+        }
+      }}>
+        <label htmlFor="gemini-key">Your Gemini key</label>
+        <input 
+          id="gemini-key" 
+          type="password" 
+          autoComplete="off"
+        />
+        <button type="submit">Save key</button>
+        {status}
+      </form>
       
-=======
-      {props.layouts}
-      
-      {props.onRepo !== undefined && (
-        <section aria-labelledby="code-title">
-          <h2 id="code-title">Code links</h2>
-          <p>With the planning extras on, a task's details have Spec cards and Branch. Name the GitHub repository they are in, and each card and the branch becomes a link that opens it.</p>
-          <form className="repo-form" onSubmit={(e) => {
-            e.preventDefault()
-            const input = e.currentTarget.querySelector('input') as HTMLInputElement
-            const text = input.value
-            if (props.onRepo?.(text) === true) setRepoStatus(text.trim() === '' ? 'Repository removed.' : 'Repository saved.')
-            else setRepoStatus('')
-          }}>
-            <label htmlFor="repo">GitHub repository</label>
-            <input id="repo" type="text" autoComplete="off" placeholder="owner/name" defaultValue={props.repo ?? ''} />
-            <button type="submit">Save repository</button>
-            {repoStatus !== '' && <p role="status">{repoStatus}</p>}
-          </form>
-        </section>
+      {props.hasGeminiKey && (
+        <>
+          <p>A key is saved in this browser, and in your Google Drive when you use it.</p>
+          <button type="button" className="danger" onClick={() => props.onGeminiKey('')}>Remove key</button>
+        </>
       )}
-      
+=======
+      <GeminiKeyForm hasGeminiKey={props.hasGeminiKey} onGeminiKey={props.onGeminiKey} keyInputId="gemini-key" removeClassName="danger" />
 >>>>>>> REPLACE
 ```

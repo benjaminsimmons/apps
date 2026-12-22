@@ -19,7 +19,7 @@ export interface SettingsPageProps {
   /** Null until Google Drive has been set up; Settings then hides its button. */
   onUseDrive: (() => void) | null
   geminiKey: string
-  onGeminiKey: (key: string) => void
+  onGeminiKey: (key: string, keep?: boolean) => void  // keep false: this visit only
 }
 
 export function SettingsPage(props: SettingsPageProps): JSX.Element
@@ -41,11 +41,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      moveButtons={moveButtons} onMoveButtons={(on) => { actions.moveButtons(on) }}
-      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <ClaudeCopy store={store} data={data} />}
+  onGeminiKey: (key: string) => void
 =======
-      moveButtons={moveButtons} onMoveButtons={(on) => { actions.moveButtons(on) }}
-      repo={data.settings.repo} onRepo={actions.repo}
-      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <ClaudeCopy store={store} data={data} />}
+  onGeminiKey: (key: string, keep?: boolean) => void
 >>>>>>> REPLACE
 ```

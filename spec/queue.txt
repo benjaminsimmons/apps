@@ -490,3 +490,8 @@ menu-ReceiptView.md
 planner-editTimes.md
 planner-actions.md
 planner-HowItWorksView.md
+shared-GeminiKeyForm.md
+planner-SettingsView.md
+planner-SettingsPage.md
+planner-PlannerApp.md
+planner-HowItWorksView.md

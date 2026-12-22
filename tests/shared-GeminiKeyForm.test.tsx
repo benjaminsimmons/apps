@@ -49,3 +49,13 @@ describe('GeminiKeyForm', () => {
     expect(onGeminiKey).toHaveBeenCalledWith('')
   })
 })
+
+describe('GeminiKeyForm remove-class', () => {
+  it('remove-class: the Remove key button is secondary unless the page gives its own class', () => {
+    const { unmount } = render(<GeminiKeyForm hasGeminiKey onGeminiKey={() => {}} keyInputId="k" />)
+    expect(screen.getByRole('button', { name: 'Remove key' }).className).toBe('secondary')
+    unmount()
+    render(<GeminiKeyForm hasGeminiKey onGeminiKey={() => {}} keyInputId="k" removeClassName="danger" />)
+    expect(screen.getByRole('button', { name: 'Remove key' }).className).toBe('danger')
+  })
+})

@@ -27,7 +27,7 @@ export interface PlannerAppProps {
   /** Null until Google Drive has been set up; Settings then hides its button. */
   onUseDrive: (() => void) | null
   geminiKey: string
-  onGeminiKey: (key: string) => void
+  onGeminiKey: (key: string, keep?: boolean) => void  // keep false: this visit only
   go: (hash: string) => void
   fetchFn: FetchLike
 }
@@ -61,12 +61,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  else if (view === 'advanced-search') content = <AdvancedSearchView data={data} actions={actions} newId={newId} onOpen={open}
-    renderList={(tasks) => taskView('Search results', tasks.length === 1 ? '1 task found.' : tasks.length + ' tasks found.', tasks, 'No tasks match this search.', null)} />
+  onGeminiKey: (key: string) => void
 =======
-  else if (view === 'advanced-search') content = <AdvancedSearchView data={data} actions={actions} newId={newId} onOpen={open}
-    select={{ lists, today, plans: data.settings.extras ? data.plans.filter((p) => !p.finished && p.deleted !== true) : undefined,
-      onComplete: actions.completeTasks, onMove: actions.moveTasks, onDelete: actions.deleteTasks, onChange: actions.editTasks }}
-    renderList={(tasks) => taskView('Search results', tasks.length === 1 ? '1 task found.' : tasks.length + ' tasks found.', tasks, 'No tasks match this search.', null)} />
+  onGeminiKey: (key: string, keep?: boolean) => void
 >>>>>>> REPLACE
 ```

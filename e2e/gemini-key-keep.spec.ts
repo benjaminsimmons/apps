@@ -24,3 +24,14 @@ test('before a Gemini key is saved, Settings says where it will be kept; unticke
   await page.reload()
   await expect(page.getByText('A key is saved in this browser, and in your Google Drive when you use it.')).toBeVisible()
 })
+
+test("Planner's Settings uses the same key form: it says where the key is kept, and unticked the key is saved nowhere", async ({ page }) => {
+  await page.goto('./#/planner/settings')
+  await expect(page.getByText(/^If you keep it, the key is saved in this browser/)).toBeVisible()
+  await page.getByRole('checkbox', { name: 'Keep the key after this visit' }).uncheck()
+  await page.getByLabel('Your Gemini key').fill('made-up-visit-key')
+  await page.getByRole('button', { name: 'Save key' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Key in use' })).toHaveText('Key in use until you close or reload this page. It is not saved.')
+  await expect(page.getByRole('button', { name: 'Remove key' })).toHaveClass('danger')
+  expect(await page.evaluate(() => window.localStorage.getItem('apps:gemini-key'))).toBeNull()
+})
