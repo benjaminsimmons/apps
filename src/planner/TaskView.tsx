@@ -36,6 +36,8 @@ export interface TaskViewProps {
   groups?: TaskGroup[]
   /** Sets a task's priority from its row; when given, every row has a Priority drop-down. */
   onPriority?: (taskId: string, priority: Priority) => void
+  /** Shown in place of the open tasks, such as a list's grid; the completed tasks still fold away below it. */
+  grid?: ReactNode
 }
 
 export function TaskView(props: TaskViewProps): JSX.Element {
@@ -58,7 +60,8 @@ export function TaskView(props: TaskViewProps): JSX.Element {
     onOrder,
     plans = [],
     groups,
-    onPriority
+    onPriority,
+    grid
   } = props
 
   const [movedId, setMovedId] = useState<string | null>(null)
@@ -128,7 +131,7 @@ export function TaskView(props: TaskViewProps): JSX.Element {
       {onAdd !== null && <AddTask onAdd={onAdd} />}
       
       {open.length === 0 && <p className="empty">{emptyText}</p>}
-      {groups === undefined ? (
+      {grid !== undefined ? (open.length > 0 && grid) : groups === undefined ? (
         <ul className="tasks" aria-label="Tasks to do">{open.map(row)}</ul>
       ) : groups.map((g) => (
         <section key={g.id} className="task-group" aria-labelledby={'task-group-' + g.id}>
