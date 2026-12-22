@@ -86,3 +86,32 @@ test('grid cells change their task in place, on a list and in search results, an
   await open(page, 'list/tasks')
   await expect(grid.getByLabel('Tins: Buy white paint')).toHaveValue('5')
 })
+
+test('a grid fills the page from the left and scrolls inside itself, and Hide menu is remembered after a reload', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await open(page, 'list/tasks')
+  await addTask(page, 'Buy paint')
+  await page.getByText('List options').click()
+  await page.getByRole('radio', { name: 'Grid' }).check()
+  const grid = page.locator('.search-grid')
+  const sizes = () => page.evaluate(() => {
+    const g = document.querySelector('.search-grid') as HTMLElement
+    return { page: document.documentElement.scrollWidth, window: document.documentElement.clientWidth, grid: g.clientWidth, inside: g.scrollWidth }
+  })
+  const wide = await sizes()
+  expect(wide.page).toBe(wide.window)
+  expect(wide.inside).toBeGreaterThan(wide.grid)
+  const left = async () => (await page.locator('main#main').boundingBox())?.x ?? -1
+  const before = await left()
+  expect((await grid.boundingBox())?.width ?? 0).toBeGreaterThan(1024 - before - 80)
+
+  await page.getByRole('button', { name: 'Hide menu' }).click()
+  await expect(page.locator('nav.sidebar')).toBeHidden()
+  expect(await left()).toBe(0)
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Show menu' })).toBeVisible()
+  await expect(page.locator('nav.sidebar')).toBeHidden()
+  await page.getByRole('button', { name: 'Show menu' }).click()
+  await expect(page.locator('nav.sidebar')).toBeVisible()
+  expect(await left()).toBe(before)
+})

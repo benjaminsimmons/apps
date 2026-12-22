@@ -25,6 +25,15 @@ describe('Sidebar', () => {
     expect(screen.getByRole('navigation', { name: 'Planner' }).className).toBe('sidebar')
     expect(screen.getByRole('navigation', { name: 'Planner' }).id).toBe('planner-menu')
   })
+  it('hide: Hide menu shows only with onHide, at the top of the menu, and calls it', async () => {
+    const onHide = vi.fn()
+    const { container, rerender } = render(<Sidebar {...props()} />)
+    expect(screen.queryByRole('button', { name: 'Hide menu' })).toBeNull()
+    rerender(<Sidebar {...props({ onHide })} />)
+    expect(container.querySelector('nav.sidebar')?.firstElementChild?.textContent).toBe('Hide menu')
+    await userEvent.click(screen.getByRole('button', { name: 'Hide menu' }))
+    expect(onHide).toHaveBeenCalledTimes(1)
+  })
   it('link-shape', () => {
     const { container } = render(<Sidebar {...props({ data: { ...data(), settings: { ...data().settings, extras: true } } })} />)
     const icons = (name: string | RegExp) => {

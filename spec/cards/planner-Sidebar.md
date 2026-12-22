@@ -52,6 +52,7 @@ export function Sidebar(props: SidebarProps): JSX.Element
 - **more-links**: last a `<ul className="more">` with links, in this order: `Focus plans` (view `focus`, only when `data.settings.extras` is true), `Import and export` (`transfer`), `Summary` (`summary`), `Change in bulk` (`bulk`) (Planner: bulk changes by asking Gemini, approved before they run), `Settings` (`settings`), `Guide` (`guide`), `How it works` (`how-it-works`), `For AI assistants` (`for-ai`), and `All apps` with `href` `'#/'`.
 
 - **colour** ("Planner: a colour theme for each list"): each list's link has `data-colour` set to `listColour(list)`, left off when it is null; other links have none.
+- **hide** ("Grid view fills the page from the left, and the left panel can collapse"): with `onHide`, the first thing in the menu is a secondary button "Hide menu", class `panel-hide`, `aria-controls="planner-menu"` and `aria-expanded="true"`, that calls it.
 ## Shape
 The imports are exactly:
 ```tsx
@@ -120,27 +121,22 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { liveAreas } from './focus.ts'
-
+  onDropPlan?: (taskId: string, planId: string) => void
+}
 =======
-import { liveAreas } from './focus.ts'
-import { listColour } from './listColours.ts'
-
+  onDropPlan?: (taskId: string, planId: string) => void
+  /** Hides the menu on a computer; no Hide menu button when not given. */
+  onHide?: () => void
+}
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    drag?: DragRowProps, dropTarget?: boolean) => (
+    <nav id="planner-menu" className="sidebar" aria-label="Planner">
+      <RunningPlan data={props.data} today={props.today} onPick={props.onPick} onDropTask={props.onDropPlan} />
 =======
-    drag?: DragRowProps, dropTarget?: boolean, colour?: string | null) => (
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      <a href={href} aria-current={isCurrent ? 'page' : undefined} onClick={() => { if (props.onPick) props.onPick() }}>
-=======
-      <a href={href} aria-current={isCurrent ? 'page' : undefined} data-colour={colour ?? undefined} onClick={() => { if (props.onPick) props.onPick() }}>
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      dropTarget
-=======
-      dropTarget,
-      listColour(list)
+    <nav id="planner-menu" className="sidebar" aria-label="Planner">
+      {props.onHide && (
+        <button type="button" className="panel-hide secondary" aria-controls="planner-menu" aria-expanded="true" onClick={props.onHide}>Hide menu</button>
+      )}
+      <RunningPlan data={props.data} today={props.today} onPick={props.onPick} onDropTask={props.onDropPlan} />
 >>>>>>> REPLACE
 ```
