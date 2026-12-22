@@ -6,13 +6,14 @@ edit: 209,852 tokens without these flags, 26,552 with them. `--bare` is not used
 never Ben's plan.
 
 The executable is CLAUDE_BIN from the environment, else `claude` on PATH, else the newest version the Claude desktop
-app installed under APP_VERSIONS (<version>/<build>/claude.app/Contents/MacOS/claude). The reply's `result` is the
-output and every token count in its `usage` goes into cost.claudeTokens.
+app installed under APP_VERSIONS (<version>/<build>/claude.app/Contents/MacOS/claude). The reply is a stream of events
+one a line: its result line's `result` is the output and every token count in its `usage` goes into cost.claudeTokens;
+its rate_limit_event lines are Claude's 5-hour and weekly use, kept for the runner by claude_limits at no token cost.
 """
 
 import json, os, pathlib, shutil, subprocess, time
 
-from . import contract
+from . import claude_limits, contract
 
 APP_VERSIONS = pathlib.Path.home() / "Library/Application Support/Claude/claude-code"
 APP_EXE = "claude.app/Contents/MacOS/claude"
@@ -32,7 +33,7 @@ HOUSE_RULES = ("House rules for this step: name things by what they do, in plain
 
 def headless_args(exe, prompt):
     """The command line for one headless run of a step."""
-    return [exe, "-p", prompt, "--output-format", "json", "--permission-mode", PERMISSION_MODE,
+    return [exe, "-p", prompt, "--output-format", "stream-json", "--verbose", "--permission-mode", PERMISSION_MODE,
             "--setting-sources", "project,local", "--strict-mcp-config", "--mcp-config", NO_MCP,
             "--tools", TOOLS, "--allowedTools", *CHECK_COMMANDS, "--append-system-prompt", HOUSE_RULES]
 
@@ -70,6 +71,19 @@ def call(args, cwd):
     return p.returncode, p.stdout, p.stderr
 
 
+def events_in(out):
+    """The stream's events, one JSON object a line; any other line is left out."""
+    events = []
+    for line in (out or "").splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event, dict):
+            events.append(event)
+    return events
+
+
 class Claude:
     name = NAME
 
@@ -80,9 +94,11 @@ class Claude:
         start = time.monotonic()
         try:
             code, out, err = call(headless_args(exe, contract.prompt_of(job)), job.folder)
-            reply = json.loads(out)
-            if not isinstance(reply, dict):
-                raise ValueError(f"the reply is JSON but not an object: {out[:200]}")
+            events = events_in(out)
+            claude_limits.record(events, claude_limits.USAGE, time.time())
+            reply = next((e for e in reversed(events) if e.get("type") == "result"), None)
+            if reply is None:
+                raise ValueError(f"no result line in the reply: {(err or out)[-500:]}")
         except (OSError, subprocess.TimeoutExpired, ValueError) as e:
             return contract.failed(NAME, job, f"Claude could not run: {e}", contract.minutes_since(start))
         text = str(reply.get("result", ""))

@@ -8,6 +8,8 @@ What it does, in a loop:
 - Builds the next card whose dependencies are built, with spec/qwen_build.py.
 - Commits the file when the card passes, whether its exact code was applied or the model wrote it.
 - Stops a build whose card or tests change while it runs, and starts it again.
+- Gives a card Qwen hands off (the same first failure twice) to the next agent on the build ladder
+  (spec/queue_handoff.py), and commits it when it then passes, card and all.
 - Marks a card failed when it does not pass, and skips the cards that depend on it.
   A failed card is tried again automatically once its card or its tests change.
 - Marks a card "kept" when the card changed but the old file still passes, so nothing was built: check that its
@@ -24,8 +26,10 @@ The last line of spec/queue-status.txt is IDLE when there is nothing to build, s
 
 import hashlib, json, os, pathlib, signal, subprocess, sys, tempfile, time, urllib.request
 
+import agents, queue_handoff
+from agents import claude_limits
 from build_helpers import card_fields
-from qwen_build import KEPT
+from qwen_build import HANDED_OFF, KEPT
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPEC = ROOT / "spec"
@@ -154,6 +158,20 @@ def watch(command, start, now, every=2):
 BUILT = ("passed", "kept")
 
 
+def build_once(card_path):
+    """(exit code, output lines) of one qwen_build.py run on the card, unwatched: after a hand-off it asks no model."""
+    p = subprocess.run([sys.executable, str(SPEC / "qwen_build.py"), str(card_path)], cwd=ROOT, capture_output=True, text=True)
+    return p.returncode, (p.stdout + p.stderr).strip().splitlines()
+
+
+def passed_on(card_path, code, out):
+    """A build Qwen handed off, passed to the next agent: (exit code, output lines, the agent that built it or None)."""
+    if code != HANDED_OFF:
+        return code, out, None
+    low = claude_limits.with_limits({}, time.time()).get("claudeRunningLow", False)
+    return queue_handoff.hand_on(card_path, out, get_agent=agents.get, rebuild=lambda: build_once(card_path), low=low)
+
+
 def main():
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])
@@ -208,15 +226,21 @@ def main():
             if code is None:
                 state[name] = {"result": "waiting", "fingerprint": "", "note": "changed while it was building; starting again", "card": prev.get("card")}
             else:
+                code, out, by = passed_on(card_path, code, out)
+                if by:   # the agent wrote the card's exact code: the card is what it was built from now
+                    fp, card_hash = fingerprint(card_path, tests), hashlib.sha256(card_path.read_bytes()).hexdigest()
+                    code = 0
                 result, note = outcome(code, prev, card_hash)
                 last = out[-1] if out else ""
                 note = f"{round((time.time() - t0) / 60, 1)} min {note} {last if result == 'failed' else ''}".strip()
                 state[name] = {"result": result, "fingerprint": fp, "note": note, "card": built_card(result, prev, card_hash)}
                 if result in BUILT:
-                    how = "built from its card's exact code" if last.startswith("APPLIED") else \
+                    how = f"built by {by} after Qwen handed it off" if by else \
+                        "built from its card's exact code" if last.startswith("APPLIED") else \
                         "kept, it already passes its changed card or tests" if code == KEPT else "built by the local model from its card"
-                    git("add", "--", target, "spec/runs.jsonl")
-                    c = git("commit", "-m", f"{card_path.stem}: {how}", "--", target, "spec/runs.jsonl")
+                    files = [target, "spec/runs.jsonl", *([str(card_path.relative_to(ROOT))] if by else [])]
+                    git("add", "--", *files)
+                    c = git("commit", "-m", f"{card_path.stem}: {how}", "--", *files)
                     state[name]["commit"] = c.stdout.strip().splitlines()[0] if c.returncode == 0 else c.stderr.strip()[:200]
                     built.add(target)
                 else:

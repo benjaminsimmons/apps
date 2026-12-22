@@ -22,6 +22,7 @@ def no_real_calls(tmp_path, monkeypatch):
     folder, and every model call fails the test unless the test fakes it."""
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.setattr(gemini, "ENV_FILE", tmp_path / "no-env" / ".env.local")
+    monkeypatch.setattr(gemini, "main_env", lambda root: tmp_path / "no-env" / "main.env.local")
     monkeypatch.setattr(gemini, "post", lambda url, body, key: pytest.fail("Gemini was called"))
     monkeypatch.setattr(claude, "call", lambda args, cwd: pytest.fail("Claude was called"))
     monkeypatch.setattr(claude, "claude_bin", lambda: "/fake/claude")
@@ -38,9 +39,12 @@ def gemini_reply(text="Looks right.", tokens=42):
             "usageMetadata": {"promptTokenCount": tokens - 2, "candidatesTokenCount": 2, "totalTokenCount": tokens}}
 
 
-def claude_reply(text="Reviewed.", **usage):
+def claude_reply(text="Reviewed.", events=(), **usage):
+    """What `claude -p --output-format stream-json` writes: one event a line, the result last."""
     usage = usage or {"input_tokens": 100, "output_tokens": 20}
-    return json.dumps({"type": "result", "is_error": False, "result": text, "usage": usage})
+    lines = [{"type": "system", "subtype": "init"}, *events, {"type": "assistant", "message": {}},
+             {"type": "result", "is_error": False, "result": text, "usage": usage}]
+    return "\n".join(json.dumps(line) for line in lines) + "\n"
 
 
 @pytest.fixture
@@ -237,6 +241,38 @@ def test_gemini_reads_the_test_key_from_env_local(monkeypatch, tmp_path):
     assert agents.get("gemini").run(job()).passed and keys == [FAKE_KEY]
 
 
+def git_in(folder, *args):
+    subprocess.run(["git", "-C", str(folder), *args], check=True, capture_output=True)
+
+
+def test_gemini_finds_the_key_in_the_main_checkouts_env_local_from_any_worktree(monkeypatch, tmp_path):
+    main, worktree = tmp_path / "apps", tmp_path / "apps-worktrees" / "work-a-task"
+    main.mkdir()
+    for args in (["init", "-q", "-b", "integration"], ["config", "user.name", "Test"],
+                 ["config", "user.email", "test@example.invalid"], ["commit", "-q", "--allow-empty", "-m", "start"]):
+        git_in(main, *args)
+    git_in(main, "worktree", "add", "-q", "-b", "work-a-task", str(worktree))
+    (main / ".env.local").write_text(f"GEMINI_TEST_KEY={FAKE_KEY}\n")
+    assert gemini.main_checkout_env(worktree) == (main / ".env.local").resolve()
+    assert gemini.main_checkout_env(main) == (main / ".env.local").resolve()
+    assert gemini.main_checkout_env(tmp_path / "not-a-repo") is None
+    monkeypatch.setattr(gemini, "main_env", gemini.main_checkout_env)
+    monkeypatch.setattr(gemini.contract, "ROOT", worktree)
+    monkeypatch.setattr(gemini, "ENV_FILE", worktree / ".env.local")
+    assert gemini.gemini_key() == FAKE_KEY
+
+
+def test_the_checkouts_own_env_local_comes_before_the_main_checkouts(monkeypatch, tmp_path):
+    own, main = tmp_path / "own.env", tmp_path / "main.env"
+    own.write_text("GEMINI_TEST_KEY=own-key\n")
+    main.write_text("GEMINI_TEST_KEY=main-key\n")
+    monkeypatch.setattr(gemini, "ENV_FILE", own)
+    monkeypatch.setattr(gemini, "main_env", lambda root: main)
+    assert gemini.gemini_key() == "own-key"
+    own.unlink()
+    assert gemini.gemini_key() == "main-key"
+
+
 def test_gemini_without_a_key_fails_saying_so():
     result = agents.get("gemini").run(job())
     assert not result.passed and "key" in result.output.lower()
@@ -265,7 +301,8 @@ def test_gemini_reply_without_text_fails(monkeypatch):
 def test_claude_runs_headless_in_the_jobs_folder_and_counts_its_tokens(fakes, tmp_path):
     result = agents.get("claude").run(job(prompt="Review the build.", folder=tmp_path))
     args, cwd = fakes["claude"]
-    assert args[:5] == ["/fake/claude", "-p", "Review the build.", "--output-format", "json"] and cwd == tmp_path
+    assert args[:6] == ["/fake/claude", "-p", "Review the build.", "--output-format", "stream-json", "--verbose"]
+    assert cwd == tmp_path
     assert result.cost["claudeTokens"] == 120 and result.log["tokens"] == 120
 
 
@@ -319,6 +356,24 @@ def test_the_house_rules_are_short_and_say_what_ben_asks_of_every_step():
     assert len(rules) < 600
     assert "plain words" in rules and "numbered labels or codes" in rules
     assert "Done, Verified, Not done and Needs your call only when the step asks" in rules
+
+
+def test_each_claude_run_leaves_its_5_hour_and_weekly_reading_for_the_runner(monkeypatch, tmp_path):
+    usage = tmp_path / "claude-usage.json"
+    monkeypatch.setattr(claude.claude_limits, "USAGE", usage)
+    limit = {"type": "rate_limit_event", "rate_limit_info": {"status": "allowed_warning", "rateLimitType": "five_hour",
+                                                             "utilization": 0.86, "resetsAt": 4102444800}}
+    monkeypatch.setattr(claude, "call", lambda args, cwd: (0, claude_reply(events=[limit]), ""))
+    result = agents.get("claude").run(job())
+    assert result.passed and result.output == "Reviewed."
+    assert json.loads(usage.read_text())["windows"] == {"five_hour": {"utilization": 0.86, "resetsAt": 4102444800}}
+
+
+def test_a_claude_reply_with_no_result_line_fails_the_step(monkeypatch, tmp_path):
+    monkeypatch.setattr(claude.claude_limits, "USAGE", tmp_path / "claude-usage.json")
+    monkeypatch.setattr(claude, "call", lambda args, cwd: (1, '{"type": "system"}\nnot json\n', "it stopped"))
+    result = agents.get("claude").run(job())
+    assert not result.passed and "it stopped" in result.checks[0]["output"]
 
 
 def test_claude_counts_cache_tokens_too(monkeypatch):

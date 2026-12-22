@@ -19,7 +19,8 @@ SPEC = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(SPEC))
 import agents  # noqa: E402
 from agents import contract  # noqa: E402
-import work_branch, work_cap, work_order  # noqa: E402
+import work_branch, work_order  # noqa: E402
+from agents import claude_limits  # noqa: E402
 from work_files import (COPY_NAME, PLANNER_EDIT, WritePathMissing, append_log, default_copies,  # noqa: E402,F401
                         default_copy, missing_actions, planner_edit, preflight, read_cards, read_planner, run_node)
 from work_take import TRUSTED_ROLES, hand_off, round_for, run_command, run_step, take_step, trust  # noqa: E402,F401
@@ -31,7 +32,8 @@ utc_now = contract.now
 
 
 def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run_command, write_progress=planner_edit,
-             log_path=LOG, folder=ROOT, act_on_decisions=False, workspace=None, commit=None):
+             log_path=LOG, folder=ROOT, act_on_decisions=False, workspace=None, commit=None,
+             usage=None):
     """One pass over every task: returns the log lines of the steps it ran. Refuses (WritePathMissing) before any
     agent runs when Planner cannot take the write. `workspace(task)` gives the checkout a task's steps run in (by
     default `folder`), and `commit(checkout, title, what)` commits a step that passed there."""
@@ -45,7 +47,7 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
     for task in live:
         role = None
         try:
-            now_settings = work_cap.with_cap(settings, tasks, contract.now())   # this month's Claude tokens so far
+            now_settings = claude_limits.with_limits(settings, time.time(), usage)   # Claude's 5-hour and weekly use
             role = work_order.next_step(task, now_settings, act_on_decisions=act_on_decisions)   # named in an error line
             checkout = workspace(task) if workspace else folder
             taken = take_step(task, now_settings, get_agent=get_agent, run=run_command, folder=checkout,
