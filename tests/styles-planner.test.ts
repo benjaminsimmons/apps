@@ -128,7 +128,7 @@ describe('styles-planner.css', () => {
     expect(block(css, '.search-grid thead th')).toMatch(/position: sticky/)
     for (const name of ['.panel-hide', '.panel-show', '.planner.panel-hidden :where(.sidebar)', '.planner.panel-hidden :where(.list-resizer)', '.planner.panel-hidden :where(.planner-body)']) expect(source, name).toContain('\n  ' + name + ' {')
   })
-  it('waiting: the Waiting for Ben page lays out each task with its answers, and a row marks what a task waits for', async () => {
+  it('waiting: the Waiting for you page lays out each task with its answers, and a row marks what a task waits for', async () => {
     const css = await built()
     expect(block(css, '.waiting-task')).toMatch(/display: flex/)
     expect(block(css, '.waiting-buttons')).toMatch(/margin-left: auto/)

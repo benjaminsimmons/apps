@@ -32,7 +32,7 @@ export function searchFields(data: PlannerData): SearchField[] {
     { key: 'due', label: 'Due date', kind: 'date' },
     { key: 'completed', label: 'Completed', kind: 'date' },
     { key: 'important', label: 'Starred', kind: 'check' },
-    { key: 'waiting', label: 'Waiting for Ben', kind: 'choice', options: [...WAITING.map(([value, label]) => ({ value, label })), { value: '', label: 'Nothing' }] },
+    { key: 'waiting', label: 'Waiting for you', kind: 'choice', options: [...WAITING.map(([value, label]) => ({ value, label })), { value: '', label: 'Nothing' }] },
     ...liveFields(data).map((f): SearchField => ({
       key: customKey(f.id), label: f.name, kind: f.type === 'link' || f.type === 'attachment' ? 'text' : f.type,
       ...(f.type === 'choice' && { options: (f.options ?? []).map((o) => ({ value: o, label: o })) }),

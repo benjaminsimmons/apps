@@ -16,7 +16,7 @@ const work = {
   ],
 }
 
-test('a walkthrough the tester wrote before the review shows on Waiting for Ben', async ({ page }) => {
+test('a walkthrough the tester wrote before the review shows on Waiting for you', async ({ page }) => {
   await useFolder(page)
   await addAgentTask(page, 'planner-claude.json', { id: 'a', title: 'Add the Agents page', work })
   await page.getByRole('button', { name: 'Refresh' }).click()

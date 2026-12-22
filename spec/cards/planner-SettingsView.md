@@ -50,6 +50,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element
 - **proposals** ("Let Claude propose a change to settings, layouts or saved searches, which you accept in the app"): an optional `proposals?: ReactNode` comes straight after `claude`; when given, the section menu has `Proposed changes` ("Allow Gemini to alter settings") (heading id `proposals-title`) after `Claude's own copy`.
 - **jump-to** ("Planner: show a notice outside Settings when Claude has proposed a change"): the optional prop `jumpTo`, a heading's id, focuses that heading on first show and whenever it changes, as the section menu does.
 
+- **coding** ("Planner: a setting that turns on coding with AI"): an optional `coding?: ReactNode` prop, the Coding with AI section, drawn just before `claude`; when given, the menu has "Coding with AI" (heading id `coding-title`) straight after "Where your tasks are saved".
 ## Out of scope
 Checking the key works, picking the folder (the parent does that).
 
@@ -58,8 +59,33 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-    ...(props.proposals !== undefined ? [['Changes Claude proposes', 'proposals-title'] as [string, string]] : []),
+  proposals?: ReactNode
+  /** The task layouts section (`LayoutsEditor.tsx`), shown whether the extras are on or not. */
 =======
-    ...(props.proposals !== undefined ? [['Proposed changes', 'proposals-title'] as [string, string]] : []),
+  proposals?: ReactNode
+  /** The Coding with AI section (`CodingSwitch.tsx`), shown before Claude's own copy ("Planner: a setting that turns on coding with AI"). */
+  coding?: ReactNode
+  /** The task layouts section (`LayoutsEditor.tsx`), shown whether the extras are on or not. */
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  // Each section's name in the menu and the id of its heading; the Claude, custom fields and task layouts headings come from their own files.
+=======
+  // Each section's name in the menu and the id of its heading; the Coding with AI, Claude, custom fields and task layouts headings come from their own files.
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    ['Where your tasks are saved', 'store-title'],
+    ...(props.claude !== undefined ? [["Claude's own copy", 'claude-copy-title'] as [string, string]] : []),
+=======
+    ['Where your tasks are saved', 'store-title'],
+    ...(props.coding !== undefined ? [['Coding with AI', 'coding-title'] as [string, string]] : []),
+    ...(props.claude !== undefined ? [["Claude's own copy", 'claude-copy-title'] as [string, string]] : []),
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      
+      {props.claude}
+=======
+      
+      {props.coding}
+      {props.claude}
 >>>>>>> REPLACE
 ```

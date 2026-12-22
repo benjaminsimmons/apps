@@ -175,6 +175,7 @@ export type ListSort = 'due' | 'importance' | 'title' | 'added'
 - **task-images** ("Planner: show Claude's screenshots on a task"): `Task` has optional `attachments?: TaskImage[]`, oldest first, left out when there are none. `TaskImage` has `id`, `kind: 'image'`, `data` (a PNG or JPEG data URL of at most 80 KB), `caption` (`''` for none) and `at` (when it was added, an ISO time).
 - **work-order** ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"): `Task` has optional `work?: WorkOrder` and `decisions?: Decision[]`, both imported as types from `./workTypes.ts` and left out when there are none.
 - **agents** ("Planner: an Agents page with who does each role, and a Claude running low switch"): `Settings` has an optional `agents: AgentSettings` (from `./workTypes.ts`), written by the Agents page only, never in an agent's copy.
+- **coding-with-ai** ("Planner: a setting that turns on coding with AI"): `Settings` has an optional `codingWithAi?: boolean`, after `agents`: the Coding with AI switch, left out until switched, never in an agent's copy; the `changed` doc lists `extras`, `moveButtons`, `repo`, `agents`, `codingWithAi` and `layout:<id>`.
 ## Out of scope
 Functions, constants, classes and default exports.
 
@@ -183,18 +184,11 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import type { Decision, WorkOrder } from './workTypes.ts'
-=======
-import type { AgentSettings, Decision, WorkOrder } from './workTypes.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  repo?: string
   /** When each part last changed: `extras`, `moveButtons`, `repo`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
 =======
-  repo?: string
-  /** Who does each role on a task's work, the Claude running low switch, Pause and the waiting limit, set on the Agents page; left out until changed there.
-   * Never in an agent's copy ("Planner: an Agents page with who does each role, and a Claude running low switch"). */
-  agents?: AgentSettings
-  /** When each part last changed: `extras`, `moveButtons`, `repo`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
+  /** The Coding with AI switch in Settings; left out until switched, when a file with a work order counts as on.
+   * Never in an agent's copy ("Planner: a setting that turns on coding with AI"). */
+  codingWithAi?: boolean
+  /** When each part last changed: `extras`, `moveButtons`, `repo`, `agents`, `codingWithAi`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
 >>>>>>> REPLACE
 ```

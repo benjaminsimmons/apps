@@ -517,3 +517,7 @@ planner-BranchReview.md
 planner-workIssue.md
 planner-WorkIssueBox.md
 planner-copyMerge.md
+planner-startWork.md
+planner-StartWorkButtons.md
+planner-codingSetting.md
+planner-CodingSwitch.md

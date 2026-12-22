@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { agentsOf, buildsStopped, claudeLow, claudeTokensThisMonth, DEFAULT_ROLES, ladderInUse, readAgents, setAgents } from '../src/planner/agentSettings.ts'
+import { agentsOf, buildsStopped, claudeLow, DEFAULT_ROLES, ladderInUse, readAgents, setAgents } from '../src/planner/agentSettings.ts'
 import { mergeSettings } from '../src/planner/viewSettings.ts'
 import { exportJson, parseJson } from '../src/planner/transfer.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
@@ -10,7 +10,7 @@ const NOW = new Date('2027-03-06T09:00:00.000Z')
 describe('planner agent settings ("Planner: an Agents page with who does each role, and a Claude running low switch")', () => {
   it('defaults: with nothing set, each role has the runner\'s ladder, nothing is paused and the waiting limit is five', () => {
     expect(agentsOf(sampleData([]))).toEqual({ roles: DEFAULT_ROLES, claudeRunningLow: false, paused: false, waitingLimit: 5 })
-    expect(readAgents({ roles: { build: ['', 7, 'claude', 'claude'] }, waitingLimit: 0, claudeMonthlyCap: -1 }).roles.build).toEqual(['claude'])
+    expect(readAgents({ roles: { build: ['', 7, 'claude', 'claude'] }, waitingLimit: 0 }).roles.build).toEqual(['claude'])
     expect(readAgents({ roles: { build: [] }, waitingLimit: 2.5 })).toMatchObject({ roles: { build: DEFAULT_ROLES.build }, waitingLimit: 5 })
   })
   it('change-agent: changing who does a role is a setting, stamped so it wins a merge, and it survives a save and load', () => {
@@ -23,22 +23,23 @@ describe('planner agent settings ("Planner: an Agents page with who does each ro
     expect(() => setAgents(d, { roles: { fix: [] } as never }, NOW)).toThrow('Choose at least one agent for each role.')
     expect(() => setAgents(d, { waitingLimit: 0 }, NOW)).toThrow('The waiting limit is a whole number from 1 to 99.')
   })
-  it('running-low: with Claude running low, fixing and card writing go to Gemini first; the other roles stay as set', () => {
-    const d = setAgents(sampleData([]), { claudeRunningLow: true }, NOW)
-    expect([ladderInUse(d, 'fix', NOW), ladderInUse(d, 'cards', NOW), ladderInUse(d, 'build', NOW)]).toEqual([['gemini', 'claude'], ['gemini', 'claude'], ['qwen', 'claude']])
-    expect(ladderInUse(sampleData([]), 'fix', NOW)).toEqual(['claude', 'gemini'])
+  it('running-low ("Build queue: follow Claude\'s 5-hour and weekly limits, not a monthly cap"): with Claude running low, every role Claude would take first goes to Gemini first, as the runner does it; the others stay as set', () => {
+    const d = setAgents(setAgents(sampleData([]), { roles: { build: ['claude', 'qwen'] } as never }, NOW), { claudeRunningLow: true }, NOW)
+    expect((['fix', 'cards', 'review', 'build', 'test'] as const).map((r) => ladderInUse(d, r))).toEqual(
+      [['gemini', 'claude'], ['gemini', 'claude'], ['gemini', 'claude'], ['gemini', 'claude', 'qwen'], ['gemini', 'qwen', 'claude']])
+    expect(ladderInUse(setAgents(d, { roles: { fix: ['claude-cloud'] } as never }, NOW), 'fix')).toEqual(['gemini', 'claude-cloud'])
+    expect(ladderInUse(sampleData([]), 'fix')).toEqual(['claude', 'gemini'])
   })
-  it('monthly-cap: Claude counts as running low once this month\'s Claude tokens reach the cap; a blank cap is none', () => {
-    // A task begun last month counts only this month's steps, by the tokens each step spent, never its whole cost.
-    const t = { ...sampleTask('c', 'tasks'), work: work({ steps: [step('build', 'claude', 'passed', { at: '2027-02-27T10:00:00.000Z', claudeTokens: 40000 }),
-      step('fix', 'claude', 'passed', { at: '2027-03-02T10:00:00.000Z', claudeTokens: 9000 })], cost: { claudeTokens: 49000, geminiTokens: 0, qwenMinutes: 0 } }) }
-    const old = { ...sampleTask('o', 'tasks'), work: work({ steps: [step('fix', 'claude', 'passed', { at: '2027-02-02T10:00:00.000Z', claudeTokens: 50000 })], cost: { claudeTokens: 50000, geminiTokens: 0, qwenMinutes: 0 } }) }
-    const d = sampleData([t, old])
-    expect(claudeTokensThisMonth(d, NOW)).toBe(9000)
-    expect(claudeLow(setAgents(d, { claudeMonthlyCap: 9000 }, NOW), NOW)).toBe(true)
-    expect(claudeLow(setAgents(d, { claudeMonthlyCap: 10000 }, NOW), NOW)).toBe(false)
-    const none = setAgents(setAgents(d, { claudeMonthlyCap: 9000 }, NOW), { claudeMonthlyCap: undefined }, NOW)
-    expect([agentsOf(none).claudeMonthlyCap, claudeLow(none, NOW)]).toEqual([undefined, false])
+  it('usage-limit ("Build queue: follow Claude\'s 5-hour and weekly limits, not a monthly cap"): the share of Claude\'s 5-hour or weekly limit at which the runner counts Claude as running low is a whole percentage, blank for 80; no monthly cap is kept', () => {
+    const d = setAgents(sampleData([]), { claudeUsageLimit: 90 }, NOW)
+    expect(agentsOf(d).claudeUsageLimit).toBe(90)
+    expect(agentsOf(parseJson(exportJson(d))).claudeUsageLimit).toBe(90)
+    for (const bad of [0, 101, 2.5]) expect(() => setAgents(d, { claudeUsageLimit: bad }, NOW)).toThrow('The usage limit is a whole percentage from 1 to 100, or blank for 80.')
+    expect(agentsOf(setAgents(d, { claudeUsageLimit: undefined }, NOW)).claudeUsageLimit).toBeUndefined()
+    expect(readAgents({ claudeUsageLimit: 150, claudeMonthlyCap: 9000 })).toEqual(readAgents({}))
+    // Planner cannot see Claude's use, which only the runner reads; Claude counts as running low here only when switched on.
+    const spent = { ...sampleTask('c', 'tasks'), work: work({ steps: [step('fix', 'claude', 'passed', { at: '2027-03-02T10:00:00.000Z', claudeTokens: 9_000_000 })] }) }
+    expect([claudeLow(sampleData([spent])), claudeLow(setAgents(sampleData([spent]), { claudeRunningLow: true }, NOW))]).toEqual([false, true])
   })
   it('stopped: Pause stops all new work, and no new build starts while the waiting limit of items wait on Ben', () => {
     const one = sampleData([reviewedTask()])

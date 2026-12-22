@@ -23,6 +23,7 @@ function readStep(s: Raw): WorkStep[] {
   const step: WorkStep = { role: s.role, agent: s.agent, attempts: isCount(s.attempts) ? s.attempts : 0, minutes: isCount(s.minutes) ? s.minutes : 0, result: s.result, at: s.at }
   if (isText(s.note)) step.note = s.note
   if (isCount(s.claudeTokens)) step.claudeTokens = s.claudeTokens
+  if (isCount(s.qwenTokens)) step.qwenTokens = s.qwenTokens
   return [step]
 }
 
@@ -50,7 +51,9 @@ export function readWork(v: unknown): WorkOrder | undefined {
     cost: { claudeTokens: isCount(cost.claudeTokens) ? cost.claudeTokens : 0, geminiTokens: isCount(cost.geminiTokens) ? cost.geminiTokens : 0, qwenMinutes: isCount(cost.qwenMinutes) ? cost.qwenMinutes : 0 },
     documents: list(v.documents).flatMap(readDocument),
   }
+  if (isCount(cost.qwenTokens)) work.cost.qwenTokens = cost.qwenTokens
   if (v.touchesSavedData === true) work.touchesSavedData = true
+  if (isText(v.startedAt)) work.startedAt = v.startedAt
   return work
 }
 

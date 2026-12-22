@@ -17,14 +17,15 @@ export function isCopyFile(name: string): boolean {
   return COPY_AGENTS.some((a) => name.endsWith(copyFile(a)))
 }
 
-export const COPY_ONLY = 'An agent\'s copy cannot hold Ben\'s decisions or the agent settings: only Planner writes them, when Ben presses a button.'
+export const COPY_ONLY = 'An agent\'s copy cannot hold the person\'s decisions or the agent settings: only Planner writes them, when the person presses a button.'
 
 type WithAgents = Settings & { agents?: unknown }
 
-/** The data as an agent's copy may hold it: no task's decisions, and no agent settings. */
+/** The data as an agent's copy may hold it: no task's decisions, no agent settings, and no Coding with AI switch. */
 export function copyOnly(data: PlannerData): PlannerData {
   const settings: WithAgents = { ...data.settings }
   delete settings.agents
+  delete settings.codingWithAi
   const tasks = data.tasks.map((t) => {
     if (t.decisions === undefined) return t
     const task: Task = { ...t }

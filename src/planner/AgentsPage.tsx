@@ -2,13 +2,14 @@ import { useState, type JSX } from 'react'
 import type { PlannerData } from './types.ts'
 import type { AgentActions } from './agentActions.ts'
 import type { AgentName, Role } from './workTypes.ts'
-import { AGENT_CHOICES, agentsOf, buildsStopped, claudeLow, claudeTokensThisMonth, ladderInUse } from './agentSettings.ts'
+import { AGENT_CHOICES, agentsOf, buildsStopped, ladderInUse } from './agentSettings.ts'
 import { ROLES } from './workShape.ts'
 import { agentName, ROLE_NAMES } from './workText.ts'
+import { codingOn } from './codingSetting.ts'
+import { routeHash } from '../shared/router.ts'
 
 export interface AgentsPageProps {
   data: PlannerData
-  now: Date
   actions: AgentActions
 }
 
@@ -27,13 +28,22 @@ function NumberSetting(props: { id: string; label: string; value: number | undef
   )
 }
 
-/** Who does each role on a task's work, the Claude running low switch and its monthly cap, Pause and the waiting limit
+/** The page while Coding with AI is off: where to turn it on ("Planner: a setting that turns on coding with AI"). */
+function CodingOff(): JSX.Element {
+  return (
+    <section className="agents-page" aria-labelledby="view-title">
+      <h1 id="view-title">Agents</h1>
+      <p>Coding with AI is off. Turn it on in <a href={routeHash({ app: 'planner', view: 'settings' })}>Settings</a> to choose which AI agent does each part of a task's work.</p>
+    </section>
+  )
+}
+
+/** Who does each role on a task's work, the Claude running low switch and Claude's usage limit, Pause and the waiting limit
  * ("Planner: an Agents page with who does each role, and a Claude running low switch"). */
-export function AgentsPage({ data, now, actions }: AgentsPageProps): JSX.Element {
+export function AgentsPage({ data, actions }: AgentsPageProps): JSX.Element {
+  if (!codingOn(data)) return <CodingOff />
   const s = agentsOf(data)
   const stopped = buildsStopped(data)
-  const low = claudeLow(data, now)
-  const tokens = claudeTokensThisMonth(data, now)
   const first = (role: Role, agent: AgentName): void => { actions.setRoleAgents(role, [agent, ...s.roles[role].filter((a) => a !== agent)]) }
   return (
     <section className="agents-page" aria-labelledby="view-title">
@@ -57,7 +67,7 @@ export function AgentsPage({ data, now, actions }: AgentsPageProps): JSX.Element
                   {[...new Set([...AGENT_CHOICES, ...s.roles[role]])].map((a) => <option key={a} value={a}>{agentName(a)}</option>)}
                 </select>
               </td>
-              <td>{inOrder(ladderInUse(data, role, now))}</td>
+              <td>{inOrder(ladderInUse(data, role))}</td>
             </tr>
           ))}
         </tbody>
@@ -66,12 +76,11 @@ export function AgentsPage({ data, now, actions }: AgentsPageProps): JSX.Element
       <h2>Claude running low</h2>
       <p>
         <label>
-          <input type="checkbox" checked={s.claudeRunningLow} onChange={(e) => { actions.claudeRunningLow(e.target.checked) }} /> Claude running low: fixing and card writing go to Gemini first
+          <input type="checkbox" checked={s.claudeRunningLow} onChange={(e) => { actions.claudeRunningLow(e.target.checked) }} /> Claude running low: every role Claude would take first goes to Gemini first
         </label>
       </p>
-      <p>This month: {tokens} Claude tokens{s.claudeMonthlyCap === undefined ? ', and no monthly cap is set.' : ' of a cap of ' + s.claudeMonthlyCap + '.'}</p>
-      {low && !s.claudeRunningLow && <p>Claude counts as running low: this month's Claude tokens have reached the cap.</p>}
-      <NumberSetting id="claude-cap" label="Monthly cap on Claude tokens" value={s.claudeMonthlyCap} blankIsNone onSave={(n) => actions.claudeMonthlyCap(n)} />
+      <p>The runner also counts Claude as running low while either of Claude's 5-hour and weekly limits is nearly used up: at 80% unless you set another share here. It reads that use from each Claude run, at no token cost. Planner cannot see that use, so the switch above stays as you set it.</p>
+      <NumberSetting id="claude-usage-limit" label="Running low at this share of Claude's limit (%)" value={s.claudeUsageLimit} blankIsNone onSave={(n) => actions.claudeUsageLimit(n)} />
 
       <h2>Waiting on you</h2>
       <NumberSetting id="waiting-limit" label="Stop new builds when this many items wait on you" value={s.waitingLimit} onSave={(n) => n !== null && actions.waitingLimit(n)} />

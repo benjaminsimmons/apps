@@ -43,7 +43,7 @@ test('Gemini reviews a task\'s branch diff read from public GitHub with no token
   expect(asked[0]).toContain('+export const cap = 0')
   expect(asked[0]).toContain('Task: Add the Agents page')
 
-  // The findings are saved in Ben's file as round 2 of the build review, by Gemini, and show on Waiting for Ben.
+  // The findings are saved in Ben's file as round 2 of the build review, by Gemini, and show on Waiting for you.
   await expect.poll(async () => (await task(page, 'w'))?.work.documents.at(-1)).toMatchObject(
     { type: 'build review', round: 2, by: 'gemini', body: '- src/planner/AgentsPage.tsx: the cap is never saved.' })
   await page.goto('./#/planner/waiting')

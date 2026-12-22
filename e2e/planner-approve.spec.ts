@@ -5,7 +5,7 @@ import { addAgentTask, readJson, reviewedWork, useFolder } from './planner-agent
 const decisions = async (page: Page, id: string) =>
   (await readJson(page, 'planner.json')).tasks.find((t: { id: string }) => t.id === id)?.decisions ?? []
 
-test('Ben approves one finished task and sends another back with a comment, from Waiting for Ben', async ({ page }) => {
+test('Ben approves one finished task and sends another back with a comment, from Waiting for you', async ({ page }) => {
   await useFolder(page)
   await addAgentTask(page, 'planner-claude.json', { id: 'a', title: 'Add the Agents page', work: reviewedWork })
   const listId = await addAgentTask(page, 'planner-claude.json', { id: 'b', title: 'Add the low switch', work: reviewedWork })

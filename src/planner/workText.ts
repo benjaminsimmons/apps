@@ -3,7 +3,7 @@
 import type { AgentName, DocumentType, Role, Stage, WorkCheck, WorkCost, WorkStep } from './workTypes.ts'
 
 export const STAGE_NAMES: Record<Stage, string> = {
-  cards: 'Cards and tests', build: 'Build', test: 'Test', review: 'Review', 'waiting for Ben': 'Waiting for Ben',
+  cards: 'Cards and tests', build: 'Build', test: 'Test', review: 'Review', 'waiting for Ben': 'Waiting for you',
   'sent back': 'Sent back', approved: 'Approved', released: 'Released', dropped: 'Dropped',
 }
 
@@ -20,9 +20,10 @@ export function agentName(agent: AgentName): string {
 
 const count = (n: number, one: string): string => n.toLocaleString('en-GB') + ' ' + one + (n === 1 ? '' : 's')
 
-/** For example `Typing the code: Qwen, passed, 2 attempts, 14 minutes`, then `: ` and the note when there is one. */
+/** For example `Typing the code: Qwen, passed, 2 attempts, 14 minutes`, then the Qwen and Claude tokens it spent when it records them, then `: ` and the note when there is one. */
 export function stepText(step: WorkStep): string {
-  const text = ROLE_NAMES[step.role] + ': ' + agentName(step.agent) + ', ' + step.result + ', ' + count(step.attempts, 'attempt') + ', ' + count(step.minutes, 'minute')
+  const tokens = (step.qwenTokens === undefined ? '' : ', ' + count(step.qwenTokens, 'Qwen token')) + (step.claudeTokens === undefined ? '' : ', ' + count(step.claudeTokens, 'Claude token'))
+  const text = ROLE_NAMES[step.role] + ': ' + agentName(step.agent) + ', ' + step.result + ', ' + count(step.attempts, 'attempt') + ', ' + count(step.minutes, 'minute') + tokens
   return step.note === undefined || step.note === '' ? text : text + ': ' + step.note
 }
 
@@ -33,7 +34,7 @@ export function checkText(check: WorkCheck): string {
 
 /** For example `Claude 1,200 tokens, Gemini 300 tokens, Qwen 14 minutes`. */
 export function costText(cost: WorkCost): string {
-  return 'Claude ' + count(cost.claudeTokens, 'token') + ', Gemini ' + count(cost.geminiTokens, 'token') + ', Qwen ' + count(cost.qwenMinutes, 'minute')
+  return 'Claude ' + count(cost.claudeTokens, 'token') + ', Gemini ' + count(cost.geminiTokens, 'token') + ', Qwen ' + (cost.qwenTokens === undefined ? '' : count(cost.qwenTokens, 'token') + ' and ') + count(cost.qwenMinutes, 'minute')
 }
 
 /** A document's lines, as Ben reads and comments on them: its text split at each line break. */

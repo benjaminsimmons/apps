@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { Sidebar, type SidebarProps } from '../src/planner/Sidebar.tsx'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 import { addProposal, dismissProposal } from '../src/planner/proposals.ts'
+import { setCoding } from '../src/planner/codingSetting.ts'
 
 const data = () => {
   const d = sampleData([
@@ -26,12 +27,12 @@ describe('Sidebar', () => {
     expect(screen.getByRole('navigation', { name: 'Planner' }).className).toBe('sidebar')
     expect(screen.getByRole('navigation', { name: 'Planner' }).id).toBe('planner-menu')
   })
-  it('waiting: Waiting for Ben links to its page with how many tasks wait', () => {
+  it('waiting: Waiting for you links to its page with how many tasks wait', () => {
     const d = data()
     d.tasks = [...d.tasks, sampleTask('w1', 'tasks', { waiting: 'plan' }), sampleTask('w2', 'tasks', { waiting: 'build' })]
     render(<Sidebar {...props({ data: d, current: 'waiting' })} />)
-    const link = screen.getByRole('link', { name: /^Waiting for Ben/ })
-    expect([link.getAttribute('href'), link.getAttribute('aria-current'), link.textContent]).toEqual(['#/planner/waiting', 'page', 'Waiting for Ben2'])
+    const link = screen.getByRole('link', { name: /^Waiting for you/ })
+    expect([link.getAttribute('href'), link.getAttribute('aria-current'), link.textContent]).toEqual(['#/planner/waiting', 'page', 'Waiting for you2'])
   })
   it('proposals: Settings counts the proposed changes waiting and opens Settings at them', () => {
     // "Planner: show a notice outside Settings when Claude has proposed a change"
@@ -300,5 +301,12 @@ describe('Sidebar', () => {
     expect(screen.queryByRole('button', { name: 'Sprint planning' })).toBeNull()
     expect(screen.getByRole('link', { name: /^My Day/ })).toBeTruthy()
     localStorage.clear()
+  })
+  it('coding ("Planner: a setting that turns on coding with AI"): the Agents link shows only with Coding with AI on', () => {
+    const { unmount } = render(<Sidebar {...props()} />)
+    expect(screen.queryByRole('link', { name: /^Agents/ })).toBeNull()
+    unmount()
+    render(<Sidebar {...props({ data: setCoding(data(), true, new Date('2027-03-02T09:00:00.000Z')) })} />)
+    expect(link(/^Agents/).getAttribute('href')).toBe('#/planner/agents')
   })
 })

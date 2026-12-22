@@ -38,5 +38,18 @@ describe('HowItWorksView', () => {
     render(<HowItWorksView />)
     expect(screen.getByText(/ending planner-qwen\.json or planner-gemini\.json/).textContent).toContain('Planner drops any answer found in an agent\'s copy.')
   })
+  it('start-work ("Planner: start work on a task or a Focus plan from Planner"): Start work writes the work order to your own file, and Planner starts no agent', () => {
+    render(<HowItWorksView />)
+    const text = screen.getByText(/^Start work writes a work order/).textContent ?? ''
+    for (const part of ['in your own file', 'The task\'s change time moves on', 'Planner itself starts no agent.']) expect(text).toContain(part)
+  })
+  it('no-ben ("Planner: name the waiting page for whoever uses Planner"): How it works never says Ben', () => {
+    const { container } = render(<HowItWorksView />)
+    expect(container.textContent).not.toMatch(/\bBen\b/)
+  })
+  it('coding ("Planner: a setting that turns on coding with AI"): the switch is saved with its own change time, and no agent\'s copy carries it', () => {
+    render(<HowItWorksView />)
+    const text = screen.getByText(/^Coding with AI is a switch/).textContent ?? ''
+    for (const part of ['its own change time', 'already has a work order', 'no agent can switch it']) expect(text).toContain(part)
+  })
 })
-

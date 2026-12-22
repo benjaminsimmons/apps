@@ -1,11 +1,12 @@
 import { test, expect, type Page } from '@playwright/test'
-import { readJson, useFolder } from './planner-agent-helpers.ts'
+import { readJson, turnOnCoding, useFolder } from './planner-agent-helpers.ts'
 
 // "Planner: an Agents page with who does each role, and a Claude running low switch".
 const agents = async (page: Page, file = 'planner.json') => (await readJson(page, file)).settings.agents
 
 test('Ben changes who types the code, switches Claude running low on, and pauses all new work, from the Agents page', async ({ page }) => {
   await useFolder(page)
+  await turnOnCoding(page)
   await page.getByRole('link', { name: 'Agents' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Agents' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Agents' }).getByRole('status')).toHaveText('New work starts as usual.')
@@ -17,12 +18,19 @@ test('Ben changes who types the code, switches Claude running low on, and pauses
   await expect(row('Typing the code')).toContainText('Claude, then Qwen')
   await expect.poll(async () => (await agents(page))?.roles.build).toEqual(['claude', 'qwen'])
 
-  // Claude running low: fixing and card writing go to Gemini first; typing the code stays as set.
+  // Claude running low: every role with Claude first goes to Gemini first, typing the code included now that Claude types it
+  // ("Build queue: follow Claude's 5-hour and weekly limits, not a monthly cap"); Testing, with Gemini first already, stays as set.
   await page.getByLabel(/Claude running low/).check()
   await expect(row('Fixing')).toContainText('Gemini, then Claude')
   await expect(row('Cards and tests')).toContainText('Gemini, then Claude')
-  await expect(row('Typing the code')).toContainText('Claude, then Qwen')
+  await expect(row('Typing the code')).toContainText('Gemini, then Claude, then Qwen')
+  await expect(row('Testing')).toContainText('Gemini, then Qwen, then Claude')
   await expect.poll(async () => (await agents(page))?.claudeRunningLow).toBe(true)
+
+  // Claude's usage limit: the share of its 5-hour or weekly limit at which the runner counts Claude as running low, saved on its Save button.
+  await page.getByLabel("Running low at this share of Claude's limit (%)").fill('90')
+  await page.getByRole('button', { name: "Save: Running low at this share of Claude's limit (%)" }).click()
+  await expect.poll(async () => (await agents(page))?.claudeUsageLimit).toBe(90)
 
   // Pause: no new work starts, until Resume.
   await page.getByRole('button', { name: 'Pause all new work' }).click()
@@ -43,7 +51,7 @@ test('Ben changes who types the code, switches Claude running low on, and pauses
   await page.reload()
   await expect(page.getByRole('region', { name: 'Agents' }).getByRole('status')).toHaveText('Paused: no new work starts until you press Resume.')
   await expect(page.getByLabel(/Claude running low/)).toBeChecked()
-  await expect(row('Typing the code')).toContainText('Claude, then Qwen')
+  await expect(row('Typing the code')).toContainText('Gemini, then Claude, then Qwen')
 
   await page.getByRole('button', { name: 'Resume' }).click()
   await expect(page.getByRole('region', { name: 'Agents' }).getByRole('status')).toHaveText('New work starts as usual.')
