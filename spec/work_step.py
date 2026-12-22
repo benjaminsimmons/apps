@@ -10,7 +10,7 @@ from agents import contract
 
 DOCUMENT_FOR_ROLE = {"cards": "cards", "test": "walkthrough", "review": "build review"}
 COST_KEYS = ("claudeTokens", "geminiTokens", "qwenMinutes", "qwenTokens")
-STEP_TOKENS = ("claudeTokens", "qwenTokens")   # what a step records of its own cost, so the monthly cap can count it
+STEP_TOKENS = ("claudeTokens", "qwenTokens")   # what a step records of its own cost, shown on the work order
 
 
 def empty_work():

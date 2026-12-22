@@ -2,13 +2,13 @@
 settings name, checks the build, and writes progress to its own copy. Every agent, command and write is faked:
 no model is asked, no npm runs and scripts/planner_edit.ts is never run. Run: python3 -m pytest spec"""
 
-import copy, json, pathlib, re, subprocess, sys
+import copy, json, pathlib, re, subprocess, sys, time
 
 import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import work_branch, work_decisions, work_merge, work_order, work_prompts, work_runner
-from agents import contract
+from agents import claude_limits, contract
 
 FIXTURE = pathlib.Path(__file__).resolve().parent / "fixtures" / "planner-sample.json"
 PACKAGE = pathlib.Path(__file__).resolve().parent.parent / "package.json"
@@ -50,6 +50,7 @@ class Rig:
         self.ben_path.write_text(json.dumps(ben or sample()))
         self.copy_path.write_text(json.dumps({"version": 1, "lists": [], "tasks": [], "areas": [], "plans": [], "settings": {}}))
         self.log = tmp_path / "logs" / "runner-log.jsonl"
+        self.usage = tmp_path / "logs" / "claude-usage.json"   # never the Mac's own reading
         self.ran, self.commands, self.writes, self.clock = [], [], [], 0
         self.failing_commands, self.failing_roles, self.handing_off = failing_commands, failing_roles, handing_off
 
@@ -75,7 +76,8 @@ class Rig:
 
     def run(self, **more):
         return work_runner.one_pass(self.ben_path, [], self.copy_path, get_agent=self.agent, run_command=self.command,
-                                    write_progress=self.write, log_path=self.log, folder=self.folder, **more)
+                                    write_progress=self.write, log_path=self.log, folder=self.folder,
+                                    usage=self.usage, **more)
 
     def task(self, title=TITLE):
         tasks, _ = work_runner.read_planner(self.ben_path, [self.copy_path])
@@ -522,32 +524,34 @@ def test_a_claude_build_step_runs_headless_claude_allowed_to_edit(tmp_path, monk
     assert len(calls) == 2 and all(c[c.index("--permission-mode") + 1] == "acceptEdits" for c in calls)
 
 
-def test_over_the_claude_monthly_cap_the_cards_go_to_gemini_and_each_claude_step_counts_towards_it(tmp_path):
+def high_reading(rig, utilization):
+    """A faked reading of Claude's weekly window, as a headless run leaves it."""
+    claude_limits.record([{"type": "rate_limit_event", "rate_limit_info": {
+        "status": "allowed_warning", "rateLimitType": "seven_day", "utilization": utilization,
+        "resetsAt": time.time() + 3600}}], rig.usage, time.time())
+
+
+def test_a_high_claude_reading_moves_the_cards_and_a_review_assigned_to_claude_to_gemini(tmp_path):
     ben = sample()
-    ben["settings"]["agents"] = {**ben["settings"].get("agents", {}), "claudeMonthlyCap": 30}
-    spent = task_like("Spent this month", steps=[{**passed_step("review", "claude"), "at": contract.now()[:8] + "01T00:00:00Z",
-                                                  "claudeTokens": 30}])
-    spent["done"] = True   # a done task's tokens still count this month, as in the app; the runner does not work on it
-    fresh = task_like("Needs its cards", touchesSavedData=True)
-    fresh["work"]["roles"] = {}
-    fresh["work"]["touchesSavedData"] = True
-    ben["tasks"] = [spent, fresh]
+    cards = task_like("Needs its cards")
+    cards["work"].update(roles={"cards": "claude"}, touchesSavedData=True)
+    review = task_like("Needs its review", [passed_step("build", "qwen"), passed_step("test", "gemini")],
+                       [{"type": "walkthrough", "round": 1, "body": WALKTHROUGH, "submittedAt": "x", "by": "gemini"}])
+    review["work"]["roles"] = {"review": "claude"}
+    ben["tasks"] = [cards, review]
     rig = Rig(tmp_path, ben)
+    high_reading(rig, 0.93)
     rig.run()
-    assert [(role, name) for role, name, _ in rig.ran] == [("cards", "gemini")]
+    assert [(role, name) for role, name, _ in rig.ran] == [("cards", "gemini"), ("review", "gemini")]
 
 
-def test_under_the_cap_the_cards_stay_with_claude(tmp_path):
+def test_below_the_limit_claudes_steps_stay_with_claude(tmp_path):
     ben = sample()
-    ben["settings"]["agents"] = {**ben["settings"].get("agents", {}), "claudeMonthlyCap": 31}
-    spent = task_like("Spent this month", steps=[{**passed_step("review", "claude"), "at": contract.now()[:8] + "01T00:00:00Z",
-                                                  "claudeTokens": 30}])
-    spent["done"] = True   # a done task's tokens still count this month, as in the app; the runner does not work on it
-    fresh = task_like("Needs its cards")
-    fresh["work"]["roles"] = {}
-    fresh["work"]["touchesSavedData"] = True
-    ben["tasks"] = [spent, fresh]
+    cards = task_like("Needs its cards")
+    cards["work"].update(roles={"cards": "claude"}, touchesSavedData=True)
+    ben["tasks"] = [cards]
     rig = Rig(tmp_path, ben)
+    high_reading(rig, 0.5)
     rig.run()
     assert [(role, name) for role, name, _ in rig.ran] == [("cards", "claude")]
 

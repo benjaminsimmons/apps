@@ -142,10 +142,11 @@ def agent_for(role, task, settings=None, builder=None):
         raise ValueError(f"unknown role {role!r}: a role is one of {', '.join(ROLES)}")
     s = agent_settings(settings)
     ladder = s["roles"][role]
-    if s["claudeRunningLow"] and role in ("fix", "cards"):
-        ladder = ["gemini"] + [a for a in ladder if a != "gemini"]
     own = (work_of(task).get("roles") or {}).get(role)
     gone = handed_off(task, role)
     builder = model_of(builder or builder_of(task, settings)) if role == "test" else None
     choices = [a for a in dict.fromkeys(([own] if own else []) + ladder) if a not in gone and model_of(a) != builder]
+    if s["claudeRunningLow"] and choices and model_of(choices[0]) == "claude":
+        # Claude is running low: Gemini takes any step Claude would, the task's own choice included; Claude stays the fallback
+        choices = [a for a in dict.fromkeys(["gemini", *choices]) if a not in gone and model_of(a) != builder] or choices
     return choices[0] if choices else None

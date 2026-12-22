@@ -38,9 +38,12 @@ def gemini_reply(text="Looks right.", tokens=42):
             "usageMetadata": {"promptTokenCount": tokens - 2, "candidatesTokenCount": 2, "totalTokenCount": tokens}}
 
 
-def claude_reply(text="Reviewed.", **usage):
+def claude_reply(text="Reviewed.", events=(), **usage):
+    """What `claude -p --output-format stream-json` writes: one event a line, the result last."""
     usage = usage or {"input_tokens": 100, "output_tokens": 20}
-    return json.dumps({"type": "result", "is_error": False, "result": text, "usage": usage})
+    lines = [{"type": "system", "subtype": "init"}, *events, {"type": "assistant", "message": {}},
+             {"type": "result", "is_error": False, "result": text, "usage": usage}]
+    return "\n".join(json.dumps(line) for line in lines) + "\n"
 
 
 @pytest.fixture
@@ -265,7 +268,8 @@ def test_gemini_reply_without_text_fails(monkeypatch):
 def test_claude_runs_headless_in_the_jobs_folder_and_counts_its_tokens(fakes, tmp_path):
     result = agents.get("claude").run(job(prompt="Review the build.", folder=tmp_path))
     args, cwd = fakes["claude"]
-    assert args[:5] == ["/fake/claude", "-p", "Review the build.", "--output-format", "json"] and cwd == tmp_path
+    assert args[:6] == ["/fake/claude", "-p", "Review the build.", "--output-format", "stream-json", "--verbose"]
+    assert cwd == tmp_path
     assert result.cost["claudeTokens"] == 120 and result.log["tokens"] == 120
 
 
@@ -319,6 +323,24 @@ def test_the_house_rules_are_short_and_say_what_ben_asks_of_every_step():
     assert len(rules) < 600
     assert "plain words" in rules and "numbered labels or codes" in rules
     assert "Done, Verified, Not done and Needs your call only when the step asks" in rules
+
+
+def test_each_claude_run_leaves_its_5_hour_and_weekly_reading_for_the_runner(monkeypatch, tmp_path):
+    usage = tmp_path / "claude-usage.json"
+    monkeypatch.setattr(claude.claude_limits, "USAGE", usage)
+    limit = {"type": "rate_limit_event", "rate_limit_info": {"status": "allowed_warning", "rateLimitType": "five_hour",
+                                                             "utilization": 0.86, "resetsAt": 4102444800}}
+    monkeypatch.setattr(claude, "call", lambda args, cwd: (0, claude_reply(events=[limit]), ""))
+    result = agents.get("claude").run(job())
+    assert result.passed and result.output == "Reviewed."
+    assert json.loads(usage.read_text())["windows"] == {"five_hour": {"utilization": 0.86, "resetsAt": 4102444800}}
+
+
+def test_a_claude_reply_with_no_result_line_fails_the_step(monkeypatch, tmp_path):
+    monkeypatch.setattr(claude.claude_limits, "USAGE", tmp_path / "claude-usage.json")
+    monkeypatch.setattr(claude, "call", lambda args, cwd: (1, '{"type": "system"}\nnot json\n', "it stopped"))
+    result = agents.get("claude").run(job())
+    assert not result.passed and "it stopped" in result.checks[0]["output"]
 
 
 def test_claude_counts_cache_tokens_too(monkeypatch):
