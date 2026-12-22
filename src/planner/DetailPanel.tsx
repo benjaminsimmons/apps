@@ -9,6 +9,7 @@ import { DetailField } from './DetailField.tsx'
 import { DetailNotesFull } from './DetailNotesFull.tsx'
 import { usePopupFocus } from './popupFocus.ts'
 import { TaskScreenshots } from './TaskScreenshots.tsx'
+import { WorkOrderPanel } from './WorkOrderPanel.tsx'
 
 export interface DetailPanelProps {
   task: Task
@@ -174,6 +175,8 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
       {steps < order.length && props.children}
 
       {after.length > 0 && <form className="detail-form" aria-label="More fields" onSubmit={handleSubmit}>{drawn(after)}</form>}
+
+      <WorkOrderPanel task={props.task} />
 
       <TaskScreenshots task={props.task} />
 

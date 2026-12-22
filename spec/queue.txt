@@ -494,3 +494,9 @@ planner-imageActions.md
 planner-TaskScreenshots.md
 planner-listExport.md
 shared-shareFile.md
+planner-workTypes.md
+planner-workShape.md
+planner-decisions.md
+planner-stage.md
+planner-workText.md
+planner-WorkOrderPanel.md

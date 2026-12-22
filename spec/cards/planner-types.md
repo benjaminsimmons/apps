@@ -2,7 +2,7 @@
 
 **File:** `src/planner/types.ts`
 **Tests:** `tests/planner-types.test.ts`
-**Depends on:** `src/shared/records.ts`, `src/shared/dates.ts`
+**Depends on:** `src/shared/records.ts`, `src/shared/dates.ts`, `src/planner/workTypes.ts`
 
 ## Purpose
 The data types for the Planner app. Types only: no values, no functions.
@@ -173,6 +173,7 @@ export type ListSort = 'due' | 'importance' | 'title' | 'added'
 - **task-layout** ("Work out how tasks layout can be stick eg does each task store its layout. Default is how list layout or option to show tasks layout."): `Task` has optional `layoutId?: string`, the layout it uses in place of its list's; left out to use the list's.
 
 - **task-images** ("Planner: show Claude's screenshots on a task"): `Task` has optional `attachments?: TaskImage[]`, oldest first, left out when there are none. `TaskImage` has `id`, `kind: 'image'`, `data` (a PNG or JPEG data URL of at most 80 KB), `caption` (`''` for none) and `at` (when it was added, an ISO time).
+- **work-order** ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"): `Task` has optional `work?: WorkOrder` and `decisions?: Decision[]`, both imported as types from `./workTypes.ts` and left out when there are none.
 ## Out of scope
 Functions, constants, classes and default exports.
 
@@ -181,21 +182,22 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  layoutId?: string
-}
+import type { DateString } from '../shared/dates.ts'
+
 =======
-  layoutId?: string
-  /** Images on the task, such as Claude's before and after screenshots, oldest first; left out when there are none ("Planner: show Claude's screenshots on a task"). */
+import type { DateString } from '../shared/dates.ts'
+import type { Decision, WorkOrder } from './workTypes.ts'
+
+>>>>>>> REPLACE
+<<<<<<< SEARCH
   attachments?: TaskImage[]
 }
-
-/** An image on a task: a PNG or JPEG data URL of at most 80 KB, a caption ('' for none) and when it was added, an ISO time. */
-export interface TaskImage {
-  id: string
-  kind: 'image'
-  data: string
-  caption: string
-  at: string
+=======
+  attachments?: TaskImage[]
+  /** The task's work order: roles, steps, checks, cost and documents; left out when it has none ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"). */
+  work?: WorkOrder
+  /** Ben's decisions on the task's documents, written by the app only, oldest first; left out when there are none. */
+  decisions?: Decision[]
 }
 >>>>>>> REPLACE
 ```
