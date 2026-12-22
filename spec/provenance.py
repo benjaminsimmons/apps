@@ -24,17 +24,27 @@ def latest_versions(lines):
     return latest
 
 
+def report(files, latest, hash_of):
+    """(the report's lines, how many files fail) for these files under src/. The files that fail come last, just
+    before the count, so a check output cut to its end still names them."""
+    good_lines, bad_lines = [], []
+    for rel in files:
+        version, by = latest.get(rel, (None, ""))
+        if version is None:
+            bad_lines.append(f"{'NOT BUILT FROM A CARD':25} {rel}")
+        elif version != hash_of(rel):
+            bad_lines.append(f"{'CHANGED AFTER ITS BUILD':25} {rel}")
+        else:
+            good_lines.append(f"{'built from its card' if by == 'card' else 'model-written':25} {rel}")
+    bad = len(bad_lines)
+    return good_lines + bad_lines + [f"{len(files) - bad} of {len(files)} files under src/ match their last build from a card."], bad
+
+
 def main():
     latest = latest_versions((ROOT / "spec" / "runs.jsonl").read_text().splitlines())
-    bad = 0
-    files = sorted(p for p in (ROOT / "src").rglob("*") if p.is_file())
-    for p in files:
-        rel = p.relative_to(ROOT).as_posix()
-        version, by = latest.get(rel, (None, ""))
-        good = version == file_hash(p.read_bytes())
-        bad += not good
-        print(f"{'NOT BUILT FROM A CARD' if version is None else 'CHANGED AFTER ITS BUILD' if not good else 'built from its card' if by == 'card' else 'model-written':25} {rel}")
-    print(f"{len(files) - bad} of {len(files)} files under src/ match their last build from a card.")
+    files = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "src").rglob("*") if p.is_file())
+    lines, bad = report(files, latest, lambda rel: file_hash((ROOT / rel).read_bytes()))
+    print("\n".join(lines))
     return 1 if bad or not files else 0
 
 

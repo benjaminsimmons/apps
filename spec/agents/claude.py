@@ -30,6 +30,9 @@ NO_MCP = '{"mcpServers": {}}'
 # The check commands a step may run without asking, so a review can rerun them; nothing else runs in the shell.
 CHECK_COMMANDS = ["Bash(npx tsc:*)", "Bash(npx eslint:*)", "Bash(npx vitest:*)", "Bash(npm run build)",
                   "Bash(python3 spec/provenance.py)"]
+# A build or fix also builds its cards: the card's exact code is written and applied by these, never by hand. On
+# 2026-12-23 a headless build was refused qwen_build.py ("requires approval") and could only fail provenance.
+CARD_BUILD_COMMANDS = ["Bash(python3 spec/card_code.py:*)", "Bash(python3 spec/qwen_build.py:*)"]
 HOUSE_RULES = ("House rules for this step: name things by what they do, in plain words. Never use numbered labels or "
                'codes as names, such as "Phase 2", "Step 4" or "F37". Spell out an abbreviation the first time you use '
                "it. Write the closing report with the headings Done, Verified, Not done and Needs your call only when "
@@ -43,6 +46,7 @@ def headless_args(exe, prompt, role=None):
             "--permission-mode", READ_ONLY_MODE if read_only else PERMISSION_MODE,
             "--setting-sources", "project,local", "--strict-mcp-config", "--mcp-config", NO_MCP,
             "--tools", READ_ONLY_TOOLS if read_only else TOOLS, "--allowedTools", *CHECK_COMMANDS,
+            *([] if read_only else CARD_BUILD_COMMANDS),
             "--append-system-prompt", HOUSE_RULES]
 
 

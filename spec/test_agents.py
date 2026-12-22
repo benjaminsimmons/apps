@@ -353,17 +353,35 @@ def test_a_build_or_fix_may_still_edit(fakes, tmp_path, role):
     assert flag(args, "--tools") == "Read,Edit,Write,Glob,Grep,Bash" and flag(args, "--permission-mode") == "acceptEdits"
 
 
-def test_a_headless_run_may_run_exactly_the_check_commands_and_nothing_else(fakes, tmp_path):
-    agents.get("claude").run(job(role="review", prompt="Review it.", folder=tmp_path))
-    args, _ = fakes["claude"]
-    i = args.index("--allowedTools")
+def allowed_tools(args):
     allowed = []
-    for a in args[i + 1:]:
+    for a in args[args.index("--allowedTools") + 1:]:
         if a.startswith("--"):
             break
         allowed.append(a)
-    assert allowed == ["Bash(npx tsc:*)", "Bash(npx eslint:*)", "Bash(npx vitest:*)", "Bash(npm run build)",
-                       "Bash(python3 spec/provenance.py)"]
+    return allowed
+
+
+CHECKS = ["Bash(npx tsc:*)", "Bash(npx eslint:*)", "Bash(npx vitest:*)", "Bash(npm run build)",
+          "Bash(python3 spec/provenance.py)"]
+CARD_BUILD = ["Bash(python3 spec/card_code.py:*)", "Bash(python3 spec/qwen_build.py:*)"]
+
+
+@pytest.mark.parametrize("role", ["cards", "test", "review"])
+def test_a_step_that_writes_a_document_may_run_exactly_the_check_commands_and_nothing_else(fakes, tmp_path, role):
+    agents.get("claude").run(job(role=role, prompt="Review it.", folder=tmp_path))
+    args, _ = fakes["claude"]
+    assert allowed_tools(args) == CHECKS
+    assert args.count("--allowedTools") == 1 and "--dangerously-skip-permissions" not in args
+
+
+@pytest.mark.parametrize("role", ["build", "fix"])
+def test_a_build_or_fix_may_also_build_its_cards_through_the_card_commands(fakes, tmp_path, role):
+    """On 2026-12-23 a headless Claude build was refused `python3 spec/qwen_build.py` ("requires approval"), so it
+    could only edit src/ by hand, which provenance fails."""
+    agents.get("claude").run(job(role=role, prompt="Build it.", folder=tmp_path))
+    args, _ = fakes["claude"]
+    assert allowed_tools(args) == CHECKS + CARD_BUILD
     assert args.count("--allowedTools") == 1 and "--dangerously-skip-permissions" not in args
 
 
