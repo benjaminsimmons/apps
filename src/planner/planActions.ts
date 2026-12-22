@@ -16,7 +16,7 @@ export interface PlanActions {
   reopenPlan(planId: string): boolean
   extras(on: boolean): boolean
   moveButtons(on: boolean): boolean
-  /** Sets the GitHub repository for task links; blank text removes it. */
+  /** Sets the repository for task links; blank text removes it. */
   repo(text: string): boolean
 }
 

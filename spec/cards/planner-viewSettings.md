@@ -27,7 +27,7 @@ export function restoreSettings(mine: Settings, backup: Settings, now: Date): Se
 - **restore-settings** ("Planner: restoring a backup leaves out its settings if you have changed any setting"): `restoreSettings(mine, backup, now)` stamps every part the backup holds: each key in its `changed`, `layout:<id>` for each of its layouts, `extras` and `moveButtons` when on, and each setting this version does not know. The time is `now`, or one millisecond after `mine`'s time for that part when that is later. It returns `mergeSettings(stamped, mine)`, so the backup's settings and layouts win like its tasks, a part only `mine` has is kept, and a setting the backup has off with no time does not switch off one that is on here. With nothing to stamp it is `mergeSettings(backup, mine)`.
 - **never-mutates**: no function changes its input.
 - **unknown-settings**: a setting this version does not know is taken from the side that changed it last, by `changed[key]`, or from `theirs` (the saved file) when the times are equal or missing.
-- **repo** ("Planner: link a task's spec cards and branch"): `setRepo(data, text)` removes `settings.repo` when the text is blank; otherwise it stores `repoName(text)` (from `./codeLinks.ts`), and throws `PlannerError('Write the repository as owner/name, such as octo-org/planner, or paste its GitHub address.')` (from `./lists.ts`) when that is null. `stampSettings` stamps `repo` when it changed, `restoreSettings` stamps it when the backup has one, `untouched` is false when it is set, and `mergeSettings` takes it from the side that set or removed it last (with no times, the side that has it), leaving it out when that side has none.
+- **repo** ("Planner: link a task's spec cards and branch"): `setRepo(data, text)` removes `settings.repo` when the text is blank; otherwise it stores `repoName(text)` (from `./codeLinks.ts`), and throws `PlannerError('Write the repository as owner/name, such as octo-org/planner, or paste its GitHub or Azure DevOps address.')` (from `./lists.ts`) when that is null. `stampSettings` stamps `repo` when it changed, `restoreSettings` stamps it when the backup has one, `untouched` is false when it is set, and `mergeSettings` takes it from the side that set or removed it last (with no times, the side that has it), leaving it out when that side has none.
 
 ## Out of scope
 The boxes in Settings.
@@ -56,7 +56,7 @@ export function setRepo(data: PlannerData, text: string): PlannerData {
     return { ...data, settings }
   }
   const repo = repoName(text)
-  if (repo === null) throw new PlannerError('Write the repository as owner/name, such as octo-org/planner, or paste its GitHub address.')
+  if (repo === null) throw new PlannerError('Write the repository as owner/name, such as octo-org/planner, or paste its GitHub or Azure DevOps address.')
   return { ...data, settings: { ...settings, repo } }
 }
 

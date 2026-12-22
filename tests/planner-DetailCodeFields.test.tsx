@@ -28,7 +28,7 @@ describe('DetailCodeFields', () => {
   })
   it('links', () => {
     render(<DetailCodeFields draft={draft({ specCards: 'planner-paste\nstyles.md', branch: 'paste-steps' })} set={vi.fn()} show={() => true} repo="octo/planner" />)
-    const list = screen.getByRole('list', { name: 'Links on GitHub' })
+    const list = screen.getByRole('list', { name: 'Links to the code' })
     expect(list.className).toBe('code-links')
     const links = within(list).getAllByRole('link')
     expect(links.map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('target'), a.getAttribute('rel')])).toEqual([
@@ -36,7 +36,7 @@ describe('DetailCodeFields', () => {
       ['styles.md', 'https://github.com/octo/planner/blob/paste-steps/spec/cards/styles.md', '_blank', 'noreferrer'],
       ['paste-steps', 'https://github.com/octo/planner/tree/paste-steps', '_blank', 'noreferrer'],
     ])
-    expect(screen.queryByText('Set the GitHub repository in Settings to link these.')).toBeNull()
+    expect(screen.queryByText('Set the repository in Settings to link these.')).toBeNull()
   })
   it('no-links', () => {
     render(<DetailCodeFields draft={draft()} set={vi.fn()} show={() => true} repo="octo/planner" />)
@@ -44,7 +44,7 @@ describe('DetailCodeFields', () => {
   })
   it('no-repo', () => {
     const { container, rerender } = render(<DetailCodeFields draft={draft({ branch: 'x' })} set={vi.fn()} show={() => true} />)
-    expect(container.querySelector('p.hint')?.textContent).toBe('Set the GitHub repository in Settings to link these.')
+    expect(container.querySelector('p.hint')?.textContent).toBe('Set the repository in Settings to link these.')
     expect(screen.queryByRole('list')).toBeNull()
     rerender(<DetailCodeFields draft={draft()} set={vi.fn()} show={() => true} />)
     expect(container.querySelector('p.hint')).toBeNull()

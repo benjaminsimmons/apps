@@ -514,7 +514,7 @@
         },
         "repo": {
           "type": "string",
-          "description": "The GitHub repository, as owner/name, that a task's spec cards and branch link to; may be left out."
+          "description": "The repository a task's spec cards and branch link to: owner/name for GitHub, or dev.azure.com/<organisation>/<project>/_git/<repository> for Azure DevOps; may be left out."
         },
         "changed": {
           "type": "object",

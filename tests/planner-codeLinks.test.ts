@@ -28,4 +28,21 @@ describe('planner codeLinks', () => {
     expect(branchLink('octo/planner', ' planner-settings-stack ')).toEqual({ text: 'planner-settings-stack', href: 'https://github.com/octo/planner/tree/planner-settings-stack' })
     expect(branchLink('octo/planner', 'a/b#c')).toEqual({ text: 'a/b#c', href: 'https://github.com/octo/planner/tree/a/b%23c' })
   })
+  it('azure-repo: an Azure DevOps repository address is kept as dev.azure.com/<organisation>/<project>/_git/<repository>', () => {
+    // "Branch links for Azure DevOps"
+    expect(repoName(' https://dev.azure.com/contoso/Fabrikam%20Web/_git/planner ')).toBe('dev.azure.com/contoso/Fabrikam Web/_git/planner')
+    expect(repoName('https://contoso@dev.azure.com/contoso/Fabrikam%20Web/_git/planner/')).toBe('dev.azure.com/contoso/Fabrikam Web/_git/planner')
+    expect(repoName('dev.azure.com/contoso/Fabrikam Web/_git/planner?path=/spec&version=GBmain')).toBe('dev.azure.com/contoso/Fabrikam Web/_git/planner')
+    expect(repoName('https://contoso.visualstudio.com/Fabrikam%20Web/_git/planner')).toBe('dev.azure.com/contoso/Fabrikam Web/_git/planner')
+    for (const bad of ['https://dev.azure.com/contoso/Web/planner', 'https://dev.azure.com/contoso/_git/planner', 'https://dev.azure.com/con toso/Web/_git/planner', 'https://dev.azure.com/contoso/Web/_git/%E0%A4%A']) expect(repoName(bad), bad).toBeNull()
+  })
+  it('azure-links: on Azure DevOps a card opens by its path and a branch by its version; GitHub links are unchanged', () => {
+    expect(cardLinks('dev.azure.com/contoso/Fabrikam Web/_git/planner', ' feature/a b ', 'x')).toEqual([
+      { text: 'x.md', href: 'https://dev.azure.com/contoso/Fabrikam%20Web/_git/planner?path=%2Fspec%2Fcards%2Fx.md&version=GBfeature%2Fa%20b' },
+    ])
+    expect(cardLinks('dev.azure.com/contoso/Fabrikam Web/_git/planner', '', 'x.md')[0].href).toBe('https://dev.azure.com/contoso/Fabrikam%20Web/_git/planner?path=%2Fspec%2Fcards%2Fx.md')
+    expect(branchLink('dev.azure.com/contoso/Fabrikam Web/_git/planner', ' feature/a b ')).toEqual({ text: 'feature/a b', href: 'https://dev.azure.com/contoso/Fabrikam%20Web/_git/planner?version=GBfeature%2Fa%20b' })
+    expect(branchLink('dev.azure.com/contoso/Fabrikam Web/_git/planner', ' ')).toBeNull()
+    expect(branchLink('octo/planner', 'main')?.href).toBe('https://github.com/octo/planner/tree/main')
+  })
 })

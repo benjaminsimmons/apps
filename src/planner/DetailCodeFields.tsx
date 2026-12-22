@@ -3,7 +3,7 @@ import type { DetailFieldsProps } from './detailDraft.ts'
 import { cardLinks, branchLink } from './codeLinks.ts'
 
 export interface DetailCodeFieldsProps extends DetailFieldsProps {
-  /** The GitHub repository from Settings, as `owner/name`; left out when none is set. */
+  /** The repository from Settings, as `owner/name`; left out when none is set. */
   repo?: string
 }
 export function DetailCodeFields({ draft, set, show, repo }: DetailCodeFieldsProps): JSX.Element | null {
@@ -31,7 +31,7 @@ export function DetailCodeFields({ draft, set, show, repo }: DetailCodeFieldsPro
       />
       {repo ? (
         typed && (
-          <ul className="code-links" aria-label="Links on GitHub">
+          <ul className="code-links" aria-label="Links to the code">
             {links.map((link, i) => (
               <li key={i}>
                 <a href={link.href} target="_blank" rel="noreferrer">{link.text}</a>
@@ -41,7 +41,7 @@ export function DetailCodeFields({ draft, set, show, repo }: DetailCodeFieldsPro
         )
       ) : (
         typed && (
-          <p className="hint">Set the GitHub repository in Settings to link these.</p>
+          <p className="hint">Set the repository in Settings to link these.</p>
         )
       )}
     </>
