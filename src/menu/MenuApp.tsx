@@ -15,6 +15,8 @@ import { haveList, shoppingList } from './shopping.ts'
 import { favouritesFirst, liveMeals, planDays } from './views.ts'
 import { shopNames } from './shops.ts'
 import { ShopsList } from './ShopsList.tsx'
+import { ReceiptView } from './ReceiptView.tsx'
+import { receiptRows, toBuy } from './receipt.ts'
 import { useMenu } from './useMenu.ts'
 import { menuActions } from './actions.ts'
 import { MenuTopBar } from './MenuTopBar.tsx'
@@ -73,7 +75,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   const hideNav = (hidden: boolean) => { toggled.current = true; setNavHidden(hidden) }
   const [bulkUndo, setBulkUndo] = useState<MenuBulkUndo | null>(null)
   const [listener] = useState<Listener | null>(() => (props.listener !== undefined ? props.listener : browserListener(window)))
-  const known = ['pick', 'meals', 'meal', 'shopping', 'extras', 'bulk', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
+  const known = ['pick', 'meals', 'meal', 'shopping', 'receipt', 'extras', 'bulk', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
   const page = known.includes(route.view) ? route.view : 'week'
   const week = currentWeek(data)
   const meal = page === 'meal' ? live(data.meals).find((m) => m.id === route.id) ?? null : null
@@ -100,6 +102,9 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
     content = <ShoppingView groups={shoppingList(data)} have={haveList(data)} extras={liveExtras(data)} shops={shopNames(data)}
       onHave={(key) => { actions.toggleHave(key) }} onAddExtra={actions.addExtraToWeek}
       onRemoveExtra={(id) => { actions.removeExtraFromWeek(id) }} />
+  } else if (page === 'receipt') {
+    content = <ReceiptView shops={shopNames(data)} toBuy={toBuy(data)} hasGeminiKey={props.geminiKey !== ''}
+      ask={(prompt) => askGemini(props.fetchFn, props.geminiKey, prompt)} rowsFor={(items) => receiptRows(items, data)} onSave={actions.saveReceipt} />
   } else if (page === 'extras') {
     content = <ExtrasView extras={liveExtras(data)} shops={shopNames(data)} onAdd={actions.addExtra} onUpdate={actions.updateExtra}
       onDelete={(id) => { actions.deleteExtra(id) }} />
