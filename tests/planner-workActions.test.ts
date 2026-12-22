@@ -35,5 +35,12 @@ describe('planner work actions', () => {
     expect(r.get().tasks[0].work).toEqual(w)
     expect(a.setWork('a', { ...w, decisions: [] } as never)).toBe(false)
   })
+  it('gemini-review: geminiReview saves Gemini\'s findings on the task and says whether it did', () => {
+    const r = runner(sampleData([sampleTask('a', 'tasks')]))
+    const a = workActions(r.run)
+    expect(a.geminiReview('a', 'b', '- Nothing found.')).toBe(true)
+    expect(r.get().tasks[0].notes).toContain('- Nothing found.')
+    expect(a.geminiReview('a', 'b', '  ')).toBe(false)
+  })
 })
 

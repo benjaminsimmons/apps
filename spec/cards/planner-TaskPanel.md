@@ -2,7 +2,7 @@
 
 **File:** `src/planner/TaskPanel.tsx`
 **Tests:** `tests/planner-TaskPanel.test.tsx`
-**Depends on:** `src/shared/driveStore.ts`, `src/planner/DetailPanel.tsx`, `src/planner/types.ts`, `src/planner/actions.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/planner/views.ts`, `src/planner/layouts.ts`, `src/planner/ics.ts`, `src/planner/suggest.ts`, `src/planner/suggestNotes.ts`, `src/planner/NotesSuggest.tsx`, `src/planner/suggestCard.ts`, `src/planner/CardSuggest.tsx`, `src/planner/StepsEditor.tsx`, `src/planner/customFields.ts`, `src/shared/attachContext.ts`
+**Depends on:** `src/shared/driveStore.ts`, `src/planner/DetailPanel.tsx`, `src/planner/types.ts`, `src/planner/actions.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/planner/views.ts`, `src/planner/layouts.ts`, `src/planner/ics.ts`, `src/planner/suggest.ts`, `src/planner/suggestNotes.ts`, `src/planner/NotesSuggest.tsx`, `src/planner/suggestCard.ts`, `src/planner/CardSuggest.tsx`, `src/planner/StepsEditor.tsx`, `src/planner/customFields.ts`, `src/shared/attachContext.ts`, `src/planner/BranchReview.tsx`
 
 ## Purpose
 The open task's pop-up: its details, its steps, its reminder file, and the steps Gemini suggests.
@@ -42,6 +42,7 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null
 - **attachments**: the `DetailPanel` sits in `<AttachmentKeyContext.Provider value={{ id: task.id, title: task.title }}>` (from `src/shared/attachContext.ts`), so attachment fields use that task's folder.
 - **repo** ("Planner: link a task's spec cards and branch"): `DetailPanel` gets `repo={data.settings.repo}`.
 
+- **branch-review** ("Planner: Gemini reviews a task's branch diff"): after the spec card suggestion, `<BranchReview>` with the task, `data.settings.repo`, `fetchFn`, the Gemini key, and `onFindings` calling `actions.geminiReview(task.id, branch, findings)`.
 ## Out of scope
 Choosing which task is open, and what closing does to the address.
 
@@ -50,97 +51,19 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { useState, type JSX, type ReactNode } from 'react'
+import { StepsEditor } from './StepsEditor.tsx'
+import { AttachmentKeyContext } from '../shared/attachContext.ts'
 =======
-import { useRef, useState, type JSX, type ReactNode } from 'react'
+import { StepsEditor } from './StepsEditor.tsx'
+import { BranchReview } from './BranchReview.tsx'
+import { AttachmentKeyContext } from '../shared/attachContext.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-import type { DetailPanelProps } from './DetailPanel.tsx'
-=======
-import type { DetailNotesHandle, DetailPanelProps } from './DetailPanel.tsx'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-import { parseSteps, stepsPrompt } from './suggest.ts'
-import { DetailPanel } from './DetailPanel.tsx'
-=======
-import { parseSteps, stepsPrompt } from './suggest.ts'
-import { NOTES_UNREAD, notesPrompt, parseNotes, type NotesSuggestion } from './suggestNotes.ts'
-import { NotesSuggest } from './NotesSuggest.tsx'
-import { CARD_HEADING, cardPrompt, parseCard } from './suggestCard.ts'
-import { CardSuggest } from './CardSuggest.tsx'
-import { DetailPanel } from './DetailPanel.tsx'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const [suggesting, setSuggesting] = useState(false)
-  if (task === null) return null
-=======
-  const [suggesting, setSuggesting] = useState(false)
-  const [writing, setWriting] = useState(false)
-  const [offer, setOffer] = useState<{ taskId: string; suggestion: NotesSuggestion } | null>(null)
-  const notesRef = useRef<DetailNotesHandle>(null)
-  const [drafting, setDrafting] = useState(false)
-  const [cardOffer, setCardOffer] = useState<{ taskId: string; card: string } | null>(null)
-  if (task === null) return null
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  }
-  const saveReminder: DetailPanelProps['onReminderFile'] = (c) => {
-=======
-  }
-  const write = async () => {
-    setWriting(true)
-    try {
-      const found = parseNotes(await askGemini(props.fetchFn, props.geminiKey, notesPrompt(task, data)))
-      if (found === null) {
-        onNote(NOTES_UNREAD)
-      } else {
-        onNote('')
-        setOffer({ taskId: task.id, suggestion: found })
-      }
-    } catch (e) {
-      onNote(e instanceof Error ? e.message : String(e))
-    } finally {
-      setWriting(false)
-    }
-  }
-  const shown = offer !== null && offer.taskId === task.id ? offer.suggestion : null
-  const accept = () => {
-    if (shown === null) return
-    if (shown.steps.length > 0) actions.addSteps(task.id, shown.steps)
-    if (shown.notes !== '') notesRef.current?.addNotes(shown.notes)
-    setOffer(null)
-  }
-  const draft = async () => {
-    setDrafting(true)
-    try {
-      const card = parseCard(await askGemini(props.fetchFn, props.geminiKey, cardPrompt(task, data)))
-      if (card === null) {
-        onNote(NOTES_UNREAD)
-      } else {
-        onNote('')
-        setCardOffer({ taskId: task.id, card })
-      }
-    } catch (e) {
-      onNote(e instanceof Error ? e.message : String(e))
-    } finally {
-      setDrafting(false)
-    }
-  }
-  const card = cardOffer !== null && cardOffer.taskId === task.id ? cardOffer.card : null
-  const addCard = () => {
-    if (card !== null && notesRef.current?.addNotes(CARD_HEADING + '\n\n' + card) === true) setCardOffer(null)
-  }
-  const saveReminder: DetailPanelProps['onReminderFile'] = (c) => {
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder}>
-      {props.children}
+      {props.geminiKey !== '' && <CardSuggest card={card} busy={drafting} onAsk={() => { void draft() }} onAccept={addCard} onDiscard={() => setCardOffer(null)} />}
       <StepsEditor task={task} onAdd={(title) => actions.addStep(task.id, title)} onToggle={(id) => { actions.toggleStep(task.id, id) }}
 =======
-      onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder} notesRef={notesRef}>
-      {props.children}
-      {props.geminiKey !== '' && <NotesSuggest suggestion={shown} busy={writing} onAsk={() => { void write() }} onAccept={accept} onDiscard={() => setOffer(null)} />}
       {props.geminiKey !== '' && <CardSuggest card={card} busy={drafting} onAsk={() => { void draft() }} onAccept={addCard} onDiscard={() => setCardOffer(null)} />}
+      <BranchReview task={task} repo={data.settings.repo} fetchFn={props.fetchFn} geminiKey={props.geminiKey} onFindings={(branch, findings) => actions.geminiReview(task.id, branch, findings)} />
       <StepsEditor task={task} onAdd={(title) => actions.addStep(task.id, title)} onToggle={(id) => { actions.toggleStep(task.id, id) }}
 >>>>>>> REPLACE
 ```

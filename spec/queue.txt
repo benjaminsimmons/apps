@@ -511,3 +511,6 @@ planner-workWrite.md
 planner-agentSettings.md
 planner-agentActions.md
 planner-AgentsPage.md
+shared-githubDiff.md
+planner-geminiReview.md
+planner-BranchReview.md
