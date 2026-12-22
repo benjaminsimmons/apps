@@ -176,6 +176,21 @@ export interface SavedSearch extends Rec {
   layoutId?: string | null
 }
 
+/** A change Claude proposes to a setting, a task layout or a saved search, made only when the person presses Accept
+ * ("Let Claude propose a change to settings, layouts or saved searches, which you accept in the app").
+ * A layout or search with `layoutId` or `searchId` changes that one; without, it is added. */
+export type ProposalChange =
+  | { kind: 'setting'; setting: 'extras' | 'moveButtons'; value: boolean }
+  | { kind: 'setting'; setting: 'repo'; value: string }
+  | { kind: 'layout'; name: string; fields: LayoutField[]; layoutId?: string }
+  | { kind: 'search'; name: string; done: SearchDone; groups: Condition[][]; show?: 'list' | 'grid'; layoutId?: string | null; searchId?: string }
+
+/** One proposal: the change, and Claude's reason for it. Accepted and dismissed ones are marked deleted. */
+export interface Proposal extends Rec {
+  why: string
+  change: ProposalChange
+}
+
 export interface PlannerData {
   version: 1
   lists: PlannerList[]
@@ -186,5 +201,7 @@ export interface PlannerData {
   fields?: CustomField[]
   /** The saved advanced searches; left out until one is saved. */
   searches?: SavedSearch[]
+  /** The changes Claude proposes, from Claude's copy; left out until one is made. */
+  proposals?: Proposal[]
   settings: Settings
 }
