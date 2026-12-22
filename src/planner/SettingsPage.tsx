@@ -7,6 +7,8 @@ import { liveFields } from './customFields.ts'
 import { SettingsView } from './SettingsView.tsx'
 import { ClaudeCopy } from './ClaudeCopy.tsx'
 import { COPY_AGENTS } from './agentCopies.ts'
+import { codingOn } from './codingSetting.ts'
+import { CodingSwitch } from './CodingSwitch.tsx'
 import { CustomFieldsEditor } from './CustomFieldsEditor.tsx'
 import { LayoutsEditor } from './LayoutsEditor.tsx'
 import { AreasEditor } from './AreasEditor.tsx'
@@ -32,6 +34,8 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
   const { data, store, actions } = props
   const { extras } = data.settings
   const moveButtons = data.settings.moveButtons === true
+  // Let Qwen edit and Let Gemini edit show only with Coding with AI on ("Planner: a setting that turns on coding with AI").
+  const coding = codingOn(data)
   const fields = liveFields(data)
   // Claude's proposals come through Claude's copy, so they show with it; in this browser only once one has been made.
   const proposals = store.kind === 'browser' && data.proposals === undefined ? undefined
@@ -41,7 +45,8 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
       onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} extras={extras} onExtras={(on) => { actions.extras(on) }}
       moveButtons={moveButtons} onMoveButtons={(on) => { actions.moveButtons(on) }}
       repo={data.settings.repo} onRepo={actions.repo}
-      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <>{COPY_AGENTS.map((a) => <ClaudeCopy key={a} agent={a} store={store} data={data} />)}</>} proposals={proposals}
+      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <>{COPY_AGENTS.filter((a) => coding || a === 'claude').map((a) => <ClaudeCopy key={a} agent={a} store={store} data={data} />)}</>} proposals={proposals}
+      coding={<CodingSwitch on={coding} onChange={(on) => { actions.codingWithAi(on) }} />}
       jumpTo={props.section === 'proposals' && proposals !== undefined ? 'proposals-title' : undefined}
       layouts={<>
         <CustomFieldsEditor fields={fields} onAdd={actions.addField} onEdit={actions.editField} onDelete={actions.deleteField} onOrder={actions.orderFields} />

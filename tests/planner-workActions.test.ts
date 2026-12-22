@@ -42,5 +42,11 @@ describe('planner work actions', () => {
     expect(r.get().tasks[0].notes).toContain('- Nothing found.')
     expect(a.geminiReview('a', 'b', '  ')).toBe(false)
   })
+  it('start-work: startWork writes a work order on each task that can start and says whether it did ("Planner: start work on a task or a Focus plan from Planner")', () => {
+    const r = runner(sampleData([sampleTask('a', 'tasks'), sampleTask('b', 'tasks')]))
+    const a = workActions(r.run)
+    expect(a.startWork(['a', 'b'])).toBe(true)
+    expect(r.get().tasks.map((t) => [t.work?.startedAt, t.updatedAt])).toEqual([[NOW.toISOString(), NOW.toISOString()], [NOW.toISOString(), NOW.toISOString()]])
+    expect(a.startWork(['a'])).toBe(false)
+  })
 })
-

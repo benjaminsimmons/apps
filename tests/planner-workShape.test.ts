@@ -5,7 +5,7 @@ import { AT, doc, step, work } from './planner-work-fixtures.ts'
 describe('planner work order shape', () => {
   it('work: a work order of the right shape is read as written', () => {
     const w = work({ roles: { build: 'qwen' }, steps: [step('build', 'qwen', 'passed', { note: 'first try', claudeTokens: 1200 })], checks: [{ name: 'tsc', passed: true, output: 'ok', at: AT }],
-      documents: [doc('plan', 1, 'Body')], touchesSavedData: true })
+      documents: [doc('plan', 1, 'Body')], touchesSavedData: true, startedAt: AT })
     expect(readWork(JSON.parse(JSON.stringify(w)))).toEqual(w)
   })
   it('wrong-parts: parts of the wrong shape are left out, and a missing cost counts as nothing', () => {
@@ -20,5 +20,11 @@ describe('planner work order shape', () => {
     expect(readDecisions([d, { answer: 'maybe' }])).toEqual([{ ...d, comments: [{ line: 2, text: 'Line two', comment: 'Shorter' }] }])
     expect(readDecisions([{ answer: 'maybe' }])).toBeUndefined()
     expect(readDecisions(undefined)).toBeUndefined()
+  })
+  it('qwen-tokens ("Planner: show Qwen\'s tokens on a work order"): Qwen\'s tokens on a step and in the cost are read as written; any that is not a count is left out', () => {
+    const w = work({ steps: [step('build', 'qwen', 'passed', { qwenTokens: 5655 })], cost: { claudeTokens: 0, geminiTokens: 0, qwenMinutes: 3, qwenTokens: 6536 } })
+    expect(readWork(JSON.parse(JSON.stringify(w)))).toEqual(w)
+    const bad = readWork({ ...w, steps: [{ ...step('build', 'qwen'), qwenTokens: -1 }], cost: { ...w.cost, qwenTokens: 'many' } })
+    expect([bad?.steps[0].qwenTokens, bad?.cost.qwenTokens]).toEqual([undefined, undefined])
   })
 })

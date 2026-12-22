@@ -36,11 +36,11 @@ describe('DetailPanel', () => {
     expect(container.querySelector('aside.detail')?.getAttribute('role')).toBe('dialog')
     expect(container.querySelector('aside.detail')?.getAttribute('aria-modal')).toBe('true')
   })
-  it('waiting: Waiting for Ben shows what the task waits for, and a choice is saved', async () => {
+  it('waiting: Waiting for you shows what the task waits for, and a choice is saved', async () => {
     const p = props({ task: sampleTask('t', 'shop', { title: 'Buy milk', waiting: 'plan' }) })
     render(<DetailPanel {...p} />)
-    expect(value('Waiting for Ben')).toBe('plan')
-    await userEvent.selectOptions(screen.getByLabelText('Waiting for Ben'), 'Nothing')
+    expect(value('Waiting for you')).toBe('plan')
+    await userEvent.selectOptions(screen.getByLabelText('Waiting for you'), 'Nothing')
     await userEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(p.onSave).toHaveBeenCalledWith(expect.objectContaining({ waiting: null }))
   })

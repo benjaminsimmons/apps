@@ -40,7 +40,7 @@ export function DetailNotesFields({ draft, set, show, onFull }: DetailNotesField
 
       {show('waiting') && (
         <>
-          <label htmlFor="detail-waiting">Waiting for Ben</label>
+          <label htmlFor="detail-waiting">Waiting for you</label>
           <select id="detail-waiting" value={draft.waiting} onChange={(e) => set({ waiting: e.target.value as Waiting | '' })}>
             <option value="">Nothing</option>
             {WAITING.map(([value, label]) => <option key={value} value={value}>{label}</option>)}

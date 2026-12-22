@@ -53,7 +53,7 @@ describe('SettingsPage', () => {
     unmount()
     render(<Page store={store('folder', 'A folder you chose')} />)
     const buttons = within(screen.getByRole('navigation', { name: 'Settings sections' })).getAllByRole('button')
-    expect(buttons.map((b) => b.textContent)).toEqual(['Where your tasks are saved', "Claude's own copy", 'Proposed changes', 'Planning extras', 'Custom fields', 'Task layouts', 'Code links', 'Ordering', 'AI helper'])
+    expect(buttons.map((b) => b.textContent)).toEqual(['Where your tasks are saved', 'Coding with AI', "Claude's own copy", 'Proposed changes', 'Planning extras', 'Custom fields', 'Task layouts', 'Code links', 'Ordering', 'AI helper'])
     for (const b of buttons) {
       await userEvent.click(b)
       expect(document.activeElement?.tagName, b.textContent ?? '').toBe('H2')
@@ -97,5 +97,17 @@ describe('SettingsPage proposals', () => {
     render(<Page />)
     expect(screen.queryByRole('heading', { name: 'Proposed changes' })).toBeNull()
   })
+  it('coding ("Planner: a setting that turns on coding with AI"): Coding with AI starts off, with only Let Claude edit; switching it on shows Let Qwen edit and Let Gemini edit', async () => {
+    const onData = vi.fn<(d: PlannerData) => void>()
+    render(<Page store={store('folder', 'Folder: tasks')} onData={onData} />)
+    expect(await screen.findByRole('button', { name: 'Let Claude edit' })).toBeTruthy()
+    const box = screen.getByLabelText('Turn on coding with AI') as HTMLInputElement
+    expect(box.checked).toBe(false)
+    expect(screen.queryByRole('button', { name: 'Let Qwen edit' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Let Gemini edit' })).toBeNull()
+    await userEvent.click(box)
+    expect(onData.mock.lastCall?.[0].settings.codingWithAi).toBe(true)
+    expect(await screen.findByRole('button', { name: 'Let Qwen edit' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Let Gemini edit' })).toBeTruthy()
+  })
 })
-

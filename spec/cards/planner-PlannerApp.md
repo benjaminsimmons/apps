@@ -2,7 +2,7 @@
 
 **File:** `src/planner/PlannerApp.tsx`
 **Tests:** `tests/planner-PlannerApp.test.tsx`
-**Depends on:** `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/planActions.ts`, `src/shared/router.ts`, `src/planner/transfer.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/planner/views.ts`, `src/shared/gemini.ts`, `src/planner/TopBar.tsx`, `src/planner/Sidebar.tsx`, `src/planner/ListResizer.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListPage.tsx`, `src/planner/MyDayPicker.tsx`, `src/planner/PlannedPage.tsx`, `src/planner/TaskPanel.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsPage.tsx`, `src/planner/BulkView.tsx`, `src/planner/SummaryView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/types.ts`, `src/shared/storage.ts`, `src/shared/drawer.ts`, `src/shared/driveStore.ts`, `src/planner/bulk.ts`, `src/shared/records.ts`, `src/planner/AdvancedSearchView.tsx`, `src/shared/storedFlag.ts`, `src/planner/WaitingPage.tsx`, `src/planner/ReviewPage.tsx`, `src/planner/AgentsPage.tsx`
+**Depends on:** `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/planActions.ts`, `src/shared/router.ts`, `src/planner/transfer.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/planner/views.ts`, `src/shared/gemini.ts`, `src/planner/TopBar.tsx`, `src/planner/Sidebar.tsx`, `src/planner/ListResizer.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListPage.tsx`, `src/planner/MyDayPicker.tsx`, `src/planner/PlannedPage.tsx`, `src/planner/TaskPanel.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsPage.tsx`, `src/planner/BulkView.tsx`, `src/planner/SummaryView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/types.ts`, `src/shared/storage.ts`, `src/shared/drawer.ts`, `src/shared/driveStore.ts`, `src/planner/bulk.ts`, `src/shared/records.ts`, `src/planner/AdvancedSearchView.tsx`, `src/shared/storedFlag.ts`, `src/planner/WaitingPage.tsx`, `src/planner/ReviewPage.tsx`, `src/planner/AgentsPage.tsx`, `src/planner/codingSetting.ts`
 
 ## Purpose
 The Planner app: the top bar, the menu, the page named in the web address, messages, and the open task's pop-up,
@@ -60,7 +60,9 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 
 - **decide** ("Planner: approve or send back from Waiting for Ben"): the Waiting for Ben page gets `onDecide={actions.decide}`.
 - **review** ("Planner: a review page with a comment on each line"): `review` is a known view; it shows `<ReviewPage>` (from `./ReviewPage.tsx`, keyed by `route.id` and `route.params.doc`, so each document opens with no comments) for task `route.id` and document type `route.params.doc`, with `onDecide={actions.decide}`, going to the Waiting for Ben page once an answer is recorded.
-- **agents-page** ("Planner: an Agents page with who does each role, and a Claude running low switch"): `agents` is a known view, showing `<AgentsPage data={data} now={new Date()} actions={actions} />`.
+- **agents-page** ("Planner: an Agents page with who does each role, and a Claude running low switch"): `agents` is a known view, showing `<AgentsPage data={data} actions={actions} />`.
+- **start-work** ("Planner: start work on a task or a Focus plan from Planner"): the Focus view gets `onStartWork={actions.startWork}`.
+- **coding** ("Planner: a setting that turns on coding with AI"): FocusView gets `onStartWork` only while `codingOn(data)` (from `./codingSetting.ts`), so a Focus plan's Start work shows only with Coding with AI on.
 ## Out of scope
 What each page looks like, and any rule about tasks: those are in the other Planner files.
 
@@ -69,24 +71,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { ReviewPage } from './ReviewPage.tsx'
-import type { Repeat, Task } from './types.ts'
-=======
-import { ReviewPage } from './ReviewPage.tsx'
-import { AgentsPage } from './AgentsPage.tsx'
-import type { Repeat, Task } from './types.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'review']
-=======
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'review', 'agents']
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    onDone={() => go(routeHash({ app: 'planner', view: 'waiting' }))} />
-  else if (view === 'guide') content = <GuideView />
-=======
-    onDone={() => go(routeHash({ app: 'planner', view: 'waiting' }))} />
   else if (view === 'agents') content = <AgentsPage data={data} now={new Date()} actions={actions} />
-  else if (view === 'guide') content = <GuideView />
+=======
+  else if (view === 'agents') content = <AgentsPage data={data} actions={actions} />
 >>>>>>> REPLACE
 ```

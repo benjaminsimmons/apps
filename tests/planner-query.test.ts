@@ -33,7 +33,7 @@ describe('planner advanced search', () => {
     expect(f.map((x) => [x.key, x.label, x.kind])).toEqual([
       ['title', 'Title', 'text'], ['notes', 'Notes', 'text'], ['doneWhen', 'Done when', 'text'], ['steps', 'Steps', 'text'],
       ['list', 'List', 'choice'], ['area', 'Area', 'choice'], ['focus', 'Focus plan', 'choice'], ['priority', 'Priority', 'choice'],
-      ['due', 'Due date', 'date'], ['completed', 'Completed', 'date'], ['important', 'Starred', 'check'], ['waiting', 'Waiting for Ben', 'choice'],
+      ['due', 'Due date', 'date'], ['completed', 'Completed', 'date'], ['important', 'Starred', 'check'], ['waiting', 'Waiting for you', 'choice'],
       ['custom:sup', 'Supplier', 'choice'], ['custom:cost', 'Cost', 'number'], ['custom:paid', 'Paid', 'check'], ['custom:by', 'Pay by', 'date'],
     ])
     expect(f.find((x) => x.key === 'list')?.options).toEqual([{ value: 'tasks', label: 'Tasks' }, { value: 'shop', label: 'Shopping' }])

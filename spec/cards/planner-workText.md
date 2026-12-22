@@ -22,10 +22,12 @@ export function documentLines(body: string): string[]
 
 ## Rules
 - **agents**: `claude` is `Claude`, `claude-cloud` `Claude in the cloud`, `qwen` `Qwen`, `gemini` `Gemini`; any other name shows as written.
-- **step**: for example `Typing the code: Qwen, passed, 2 attempts, 14 minutes`, then `: ` and the note when there is one; one attempt and one minute are singular. Roles are `Cards and tests`, `Typing the code`, `Testing`, `Fixing`, `Review`.
-- **check-cost-stage**: a check is `vitest: passed` or `e2e: failed`; the cost is `Claude 1,200 tokens, Gemini 300 tokens, Qwen 14 minutes`; `STAGE_NAMES['waiting for Ben']` is `Waiting for Ben`.
+- **step**: for example `Typing the code: Qwen, passed, 2 attempts, 14 minutes`, then `, 5,655 Qwen tokens` when the step has `qwenTokens` and `, 1,200 Claude tokens` when it has `claudeTokens` ("Planner: show Qwen's tokens on a work order"), then `: ` and the note when there is one; one attempt and one minute are singular. Roles are `Cards and tests`, `Typing the code`, `Testing`, `Fixing`, `Review`.
+- **check-cost-stage**: a check is `vitest: passed` or `e2e: failed`; the cost is `Claude 1,200 tokens, Gemini 300 tokens, Qwen 14 minutes`, or `… Qwen 6,536 tokens and 14 minutes` when it has `qwenTokens` ("Planner: show Qwen's tokens on a work order"); `STAGE_NAMES['waiting for Ben']` is `Waiting for you`.
 
 - **lines** ("Planner: approve or send back from Waiting for Ben"): `documentLines(body)` is the text split at each line break (`\n` or `\r\n`), so Ben reads and comments on it line by line.
+- **waiting-for-you** ("Planner: name the waiting page for whoever uses Planner"): the stage `waiting for Ben` (the value the runner shares, unchanged) shows as "Waiting for you".
+
 ## Out of scope
 Layout, which `WorkOrderPanel.tsx` does.
 
@@ -34,15 +36,19 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  return 'Claude ' + count(cost.claudeTokens, 'token') + ', Gemini ' + count(cost.geminiTokens, 'token') + ', Qwen ' + count(cost.qwenMinutes, 'minute')
-}
+/** For example `Typing the code: Qwen, passed, 2 attempts, 14 minutes`, then `: ` and the note when there is one. */
 =======
+/** For example `Typing the code: Qwen, passed, 2 attempts, 14 minutes`, then the Qwen and Claude tokens it spent when it records them, then `: ` and the note when there is one. */
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const text = ROLE_NAMES[step.role] + ': ' + agentName(step.agent) + ', ' + step.result + ', ' + count(step.attempts, 'attempt') + ', ' + count(step.minutes, 'minute')
+=======
+  const tokens = (step.qwenTokens === undefined ? '' : ', ' + count(step.qwenTokens, 'Qwen token')) + (step.claudeTokens === undefined ? '' : ', ' + count(step.claudeTokens, 'Claude token'))
+  const text = ROLE_NAMES[step.role] + ': ' + agentName(step.agent) + ', ' + step.result + ', ' + count(step.attempts, 'attempt') + ', ' + count(step.minutes, 'minute') + tokens
+>>>>>>> REPLACE
+<<<<<<< SEARCH
   return 'Claude ' + count(cost.claudeTokens, 'token') + ', Gemini ' + count(cost.geminiTokens, 'token') + ', Qwen ' + count(cost.qwenMinutes, 'minute')
-}
-
-/** A document's lines, as Ben reads and comments on them: its text split at each line break. */
-export function documentLines(body: string): string[] {
-  return body.split(/\r?\n/)
-}
+=======
+  return 'Claude ' + count(cost.claudeTokens, 'token') + ', Gemini ' + count(cost.geminiTokens, 'token') + ', Qwen ' + (cost.qwenTokens === undefined ? '' : count(cost.qwenTokens, 'token') + ' and ') + count(cost.qwenMinutes, 'minute')
 >>>>>>> REPLACE
 ```

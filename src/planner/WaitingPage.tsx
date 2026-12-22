@@ -4,6 +4,7 @@ import { WAITING, waitingTasks } from './waiting.ts'
 import type { Decision, DocumentType, LineComment } from './workTypes.ts'
 import { workWaiting } from './workWaiting.ts'
 import { WorkToApprove } from './WorkToApprove.tsx'
+import { codingOn } from './codingSetting.ts'
 
 export interface WaitingPageProps {
   data: PlannerData
@@ -18,7 +19,9 @@ const HEADINGS: Record<Waiting, string> = { plan: 'Plans to approve', build: 'Bu
 
 /** Every open task Claude is waiting for Ben to review, as plans to approve and builds to check, each with Approve and Ask for changes. */
 export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onDecide }: WaitingPageProps): JSX.Element {
-  const work = workWaiting(data)
+  // Work to approve shows only with Coding with AI on ("Planner: a setting that turns on coding with AI").
+  const coding = codingOn(data)
+  const work = coding ? workWaiting(data) : []
   // A task with a work order waiting shows once, under Work to approve, even if it still has the older waiting field.
   const inWork = new Set(work.map((w) => w.task.id))
   const all = waitingTasks(data)
@@ -26,9 +29,9 @@ export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onDecide
   const total = groups.plan.length + groups.build.length + work.length
   return (
     <section className="waiting-page" aria-labelledby="view-title">
-      <h1 id="view-title">Waiting for Ben</h1>
+      <h1 id="view-title">Waiting for you</h1>
       <p className="subtitle">{total === 0 ? 'Nothing is waiting for you.' : total === 1 ? '1 task is waiting for you.' : total + ' tasks are waiting for you.'}</p>
-      <WorkToApprove items={work} onOpen={onOpen} onDecide={onDecide} />
+      {coding && <WorkToApprove items={work} onOpen={onOpen} onDecide={onDecide} />}
       {WAITING.map(([kind]) => (
         <section key={kind} aria-labelledby={'waiting-' + kind}>
           <h2 id={'waiting-' + kind}>{HEADINGS[kind]} ({groups[kind].length})</h2>

@@ -1,0 +1,33 @@
+import { test, expect } from '@playwright/test'
+import { addAgentTask, reviewedWork, useFolder } from './planner-agent-helpers.ts'
+
+// "Planner: name the waiting page for whoever uses Planner": no screen names Ben, with work waiting.
+const PAGES = ['waiting', 'my-day', 'important', 'planned', 'summary', 'transfer', 'settings', 'guide', 'how-it-works', 'focus', 'agents', 'for-ai',
+  'search?q=Agents', 'advanced-search']
+
+test('the waiting page is "Waiting for you", and no Planner screen says "Ben", with a task waiting', async ({ page }) => {
+  await useFolder(page)
+  await page.getByLabel('Show areas, priorities and Focus plans').check()
+  const listId = await addAgentTask(page, 'planner-claude.json', { id: 'a', title: 'Add the Agents page', waiting: 'build', work: reviewedWork })
+  await addAgentTask(page, 'planner-claude.json', { id: 'b', title: 'Plan the shed', waiting: 'plan' })
+  await page.getByRole('button', { name: 'Refresh' }).click()
+
+  const menu = page.getByRole('navigation', { name: 'Planner' })
+  await expect(menu.getByRole('link', { name: /^Waiting for you/ })).toContainText('2')
+  await menu.getByRole('link', { name: /^Waiting for you/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Waiting for you' })).toBeVisible()
+  await expect(page.getByText('2 tasks are waiting for you.')).toBeVisible()
+
+  for (const view of PAGES) {
+    await page.goto('./#/planner/' + view)
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+    await expect(page.locator('body'), view).not.toContainText(/\bBen\b/)
+  }
+  // The list and the task's details, with its work order and the field it waits on.
+  for (const view of ['list/' + listId, 'list/' + listId + '?task=a', 'list/' + listId + '?task=b']) {
+    await page.goto('./#/planner/' + view)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.locator('body'), view).not.toContainText(/\bBen\b/)
+  }
+  await expect(page.getByLabel('Waiting for you')).toBeVisible()
+})

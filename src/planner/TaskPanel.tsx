@@ -18,6 +18,8 @@ import { DetailPanel } from './DetailPanel.tsx'
 import { StepsEditor } from './StepsEditor.tsx'
 import { BranchReview } from './BranchReview.tsx'
 import { WorkIssueBox } from './WorkIssueBox.tsx'
+import { StartWorkButton } from './StartWorkButtons.tsx'
+import { codingOn } from './codingSetting.ts'
 import { AttachmentKeyContext } from '../shared/attachContext.ts'
 
 export interface TaskPanelProps {
@@ -107,17 +109,22 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null {
       remind: c.remind ?? null, repeat: c.repeat ?? task.repeat, repeatRule: c.repeatRule }, new Date())
     if (ics) downloadText(document, 'planner-reminder.ics', ics, 'text/calendar')
   }
+  // Start work, the work order, the branch review and the GitHub issue show only with Coding with AI on.
+  const coding = codingOn(data)
   return (
     // Attachment fields keep their files in a folder named after this task.
     <AttachmentKeyContext.Provider value={{ id: task.id, title: task.title }}>
     <DetailPanel key={task.id} task={task} lists={liveLists(data)} plans={data.plans} fields={liveFields(data)} extras={data.settings.extras} repo={data.settings.repo} inert={props.inert}
       layouts={layouts(data)} layoutId={listLayout(data, task.listId)?.id ?? null} onSave={(changes) => actions.save(task.id, changes)}
-      onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder} notesRef={notesRef}>
+      onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder} notesRef={notesRef} coding={coding}>
       {props.children}
       {props.geminiKey !== '' && <NotesSuggest suggestion={shown} busy={writing} onAsk={() => { void write() }} onAccept={accept} onDiscard={() => setOffer(null)} />}
       {props.geminiKey !== '' && <CardSuggest card={card} busy={drafting} onAsk={() => { void draft() }} onAccept={addCard} onDiscard={() => setCardOffer(null)} />}
-      <BranchReview task={task} repo={data.settings.repo} fetchFn={props.fetchFn} geminiKey={props.geminiKey} onFindings={(branch, findings) => actions.geminiReview(task.id, branch, findings)} />
-      <WorkIssueBox task={task} repo={data.settings.repo} fetchFn={props.fetchFn} />
+      {coding && <>
+        <StartWorkButton task={task} onStart={actions.startWork} />
+        <BranchReview task={task} repo={data.settings.repo} fetchFn={props.fetchFn} geminiKey={props.geminiKey} onFindings={(branch, findings) => actions.geminiReview(task.id, branch, findings)} />
+        <WorkIssueBox task={task} repo={data.settings.repo} fetchFn={props.fetchFn} />
+      </>}
       <StepsEditor task={task} onAdd={(title) => actions.addStep(task.id, title)} onToggle={(id) => { actions.toggleStep(task.id, id) }}
         onDelete={(id) => { actions.deleteStep(task.id, id) }} onOrder={(ids) => { actions.orderSteps(task.id, ids) }}
         onMove={data.settings.moveButtons === true ? (id, direction) => { actions.moveStep(task.id, id, direction) } : undefined}

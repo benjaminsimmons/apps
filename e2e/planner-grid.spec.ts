@@ -34,7 +34,7 @@ test('a list with a task layout shows its fields on each row and as grid columns
   await page.getByLabel('New layout').fill('Buying')
   await page.getByRole('button', { name: 'Add layout' }).click()
   const form = page.getByRole('group', { name: 'Buying' })
-  for (const name of ['List', 'Due date', 'Reminder', 'Repeat', 'Done when', 'Waiting for Ben', 'Steps']) await form.getByRole('button', { name: 'Remove: ' + name }).click()
+  for (const name of ['List', 'Due date', 'Reminder', 'Repeat', 'Done when', 'Waiting for you', 'Steps']) await form.getByRole('button', { name: 'Remove: ' + name }).click()
   await form.getByRole('button', { name: 'Move up: Supplier' }).click()
   await expect(page.getByText('Saved', { exact: true })).toBeVisible()
   await open(page, 'list/tasks')
@@ -116,16 +116,16 @@ test('a grid fills the page from the left and scrolls inside itself, and Hide me
   expect(await left()).toBe(before)
 })
 
-test('Waiting for Ben lists plans and builds; Approve and Ask for changes clear them, the latter with a dated note', async ({ page }) => {
+test('Waiting for you lists plans and builds; Approve and Ask for changes clear them, the latter with a dated note', async ({ page }) => {
   await open(page, 'list/tasks')
   for (const [title, kind] of [['Plan the shed', 'Plan to approve'], ['Build the shed', 'Build to check']]) {
     await addTask(page, title)
     await page.getByRole('button', { name: title, exact: true }).click()
-    await page.getByRole('dialog').getByLabel('Waiting for Ben').selectOption({ label: kind })
+    await page.getByRole('dialog').getByLabel('Waiting for you').selectOption({ label: kind })
     await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
     await expect(page.locator('.task').filter({ hasText: title }).locator('.meta .waiting')).toHaveText(kind)
   }
-  await page.locator('nav.sidebar').getByRole('link', { name: /^Waiting for Ben/ }).click()
+  await page.locator('nav.sidebar').getByRole('link', { name: /^Waiting for you/ }).click()
   await expect(page.getByRole('region', { name: 'Plans to approve (1)' })).toContainText('Plan the shed')
   await expect(page.getByRole('region', { name: 'Builds to check (1)' })).toContainText('Build the shed')
   await page.getByRole('button', { name: 'Approve: Plan the shed' }).click()
