@@ -13,12 +13,13 @@ What it does, in a loop:
 - Marks a card "kept" when the card changed but the old file still passes, so nothing was built: check that its
   tests cover the change.
 - Marks a card failed when it is in spec/cards but not in spec/queue.txt, because it would never be built.
+- Names a card that waits for a file no card in spec/queue.txt makes, since it would wait for ever.
 - When nothing is left to build it waits and re-reads the queue, until spec/QUEUE_CLOSED exists.
 - Keeps the Mac awake (caffeinate) while it runs.
 
 State is in spec/queue_state.json; a readable summary is rewritten to spec/queue-status.txt after every card.
 The last line of spec/queue-status.txt is IDLE when there is nothing to build, so a watcher can wait for it
-(NOT COMPLETE when a card is missing from the queue).
+(NOT COMPLETE when a card is missing from the queue, or a card waits for a file that no card in the queue makes).
 """
 
 import hashlib, json, os, pathlib, signal, subprocess, sys, tempfile, time, urllib.request
@@ -96,7 +97,14 @@ def status_lines(state, queue, missing, idle):
     lines = [f"Updated {time.strftime('%Y-%m-%d %H:%M:%S')}", "Cards: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))]
     lines += [f"  {result(name):8} {name}  {state.get(name, {}).get('note', '')}".rstrip() for name in names]
     lines += [f"  failed   {name}  not in spec/queue.txt, so it is never built" for name in missing]
-    return lines + ["BUILDING" if not idle else "NOT COMPLETE" if missing else "IDLE"]
+    stuck = any(state.get(name, {}).get("unmade") for name in names)
+    return lines + ["BUILDING" if not idle else "NOT COMPLETE" if missing or stuck else "IDLE"]
+
+
+def unmade(deps, file_of):
+    """The files in `deps` that no card in the queue makes (`file_of` maps each card to its file)."""
+    made = set(file_of.values())
+    return [d for d in deps if d not in made]
 
 
 def write_status(state, queue, idle):
@@ -181,8 +189,11 @@ def main():
             missing = [d for d in deps if d not in built]
             if missing:
                 bad = [d for d in missing if any(state.get(n, {}).get("result") == "failed" and file_of.get(n) == d for n in queue)]
-                state[name] = {"result": "blocked" if bad else "waiting", "fingerprint": "", "card": prev.get("card"),
-                               "note": ("needs " + ", ".join(missing))}
+                orphans = unmade(missing, file_of)
+                note = "needs " + ", ".join(missing) + ("; no card in spec/queue.txt makes " + ", ".join(orphans) if orphans else "")
+                state[name] = {"result": "blocked" if bad else "waiting", "fingerprint": "", "card": prev.get("card"), "note": note}
+                if orphans:
+                    state[name]["unmade"] = orphans
                 continue
             card_hash = hashlib.sha256(card_path.read_bytes()).hexdigest()
             state[name] = {"result": "building", "fingerprint": fp, "note": "", "card": prev.get("card")}
