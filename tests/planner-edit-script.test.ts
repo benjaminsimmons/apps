@@ -263,5 +263,13 @@ describe('Claude\'s tool and screenshots ("Planner: show Claude\'s screenshots o
     const reviewed = runCalls(withTask, [{ call: 'submitDocument', args: [id, 'build review', 'Review', 'gemini'] }], NOW, newId)
     expect(() => prepare(exportJson(reviewed), null, [{ call: 'decide', args: [id, 'build review', 'approve', []] }], NOW, newId)).toThrow(COPY_ONLY)
   })
+  it('set-work: the runner saves a work order with setWork, naming the task by its title, and the draft carries it', () => {
+    const withTask = runCalls(start(), [{ call: 'addTask', args: ['list', null, 'Add the Agents page'] }], NOW, newId)
+    const w = { roles: { build: 'qwen' }, steps: [{ role: 'build', agent: 'qwen', attempts: 1, minutes: 9, result: 'passed', at: NOW.toISOString() }],
+      checks: [], cost: { claudeTokens: 0, geminiTokens: 0, qwenMinutes: 9 }, documents: [] }
+    const draft = parseJson(prepare(exportJson(withTask), null, [{ call: 'setWork', args: [{ task: 'Add the Agents page' }, w] }], NOW, newId))
+    expect(draft.tasks.find((t) => t.title === 'Add the Agents page')?.work).toEqual(w)
+    expect(() => prepare(exportJson(withTask), null, [{ call: 'setWork', args: [{ task: 'Add the Agents page' }, { ...w, decisions: [] }] }], NOW, newId)).toThrow(/only Planner writes them/)
+  })
 })
 

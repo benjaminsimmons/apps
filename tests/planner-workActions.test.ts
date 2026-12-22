@@ -27,4 +27,13 @@ describe('planner work actions', () => {
     expect(r.get().tasks[0].decisions?.map((d) => [d.answer, d.comments])).toEqual([['send back', [{ line: 1, text: 'Review', comment: 'More' }]]])
     expect(a.decide('a', 'build review', 'send back', [])).toBe(false)
   })
+  it('set-work: setWork saves the runner\'s work order and says whether it did', () => {
+    const r = runner(sampleData([sampleTask('a', 'tasks')]))
+    const a = workActions(r.run)
+    const w = { roles: { build: 'qwen' }, steps: [], checks: [], cost: { claudeTokens: 0, geminiTokens: 0, qwenMinutes: 4 }, documents: [] }
+    expect(a.setWork('a', w)).toBe(true)
+    expect(r.get().tasks[0].work).toEqual(w)
+    expect(a.setWork('a', { ...w, decisions: [] } as never)).toBe(false)
+  })
 })
+
