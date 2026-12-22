@@ -53,3 +53,12 @@ def commit(path, title, what):
     if done.returncode != 0:
         raise RuntimeError(f"could not commit {what!r} for {title!r}: {(done.stdout + done.stderr).strip()[-500:]}")
     return git(path, "rev-parse", "--short", "HEAD").stdout.strip()
+
+
+def reset(path):
+    """Drops every change since the last commit, new files included (ignored ones, such as node_modules, stay), so a
+    step that failed leaves nothing for the next try to start on."""
+    for args in (["reset", "-q", "--hard", "HEAD"], ["clean", "-q", "-fd"]):
+        done = git(path, *args)
+        if done.returncode != 0:
+            raise RuntimeError(f"could not reset {path}: {done.stderr.strip()[-500:]}")

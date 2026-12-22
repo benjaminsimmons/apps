@@ -638,6 +638,35 @@ def test_a_step_that_fails_is_not_committed(tmp_path):
     assert commits == [] and "commit" not in rig.lines()[0]
 
 
+def test_a_step_that_fails_resets_its_checkout_so_a_retry_never_starts_on_its_edits(tmp_path):
+    resets, commits = [], []
+    rig = Rig(tmp_path, failing_commands=("lint",))
+    checkout = tmp_path / "checkout"
+    rig.run(workspace=lambda task: checkout, commit=lambda *a: commits.append(a), reset=resets.append)
+    assert resets == [checkout] and commits == []
+
+
+def test_a_step_that_passes_is_committed_and_not_reset(tmp_path):
+    resets = []
+    rig = Rig(tmp_path)
+    rig.run(workspace=lambda task: tmp_path, commit=lambda *a: "abc1234", reset=resets.append)
+    assert resets == []
+
+
+def test_a_step_that_raises_resets_its_checkout_too(tmp_path):
+    resets = []
+    rig = Rig(tmp_path)
+    rig.agent = lambda name: (_ for _ in ()).throw(RuntimeError("the agent broke"))
+    rig.run(workspace=lambda task: tmp_path / "checkout", commit=lambda *a: None, reset=resets.append)
+    assert resets == [tmp_path / "checkout"] and rig.lines()[0]["error"].startswith("RuntimeError")
+
+
+def test_without_a_checkout_of_its_own_the_runners_folder_is_never_reset(tmp_path):
+    resets = []
+    Rig(tmp_path, failing_commands=("lint",)).run(reset=resets.append)
+    assert resets == []
+
+
 def approved_cards(task, body):
     task["work"]["touchesSavedData"] = True
     task["work"]["documents"] = [{"type": "cards", "round": 1, "body": body, "submittedAt": "t", "by": "claude"}]

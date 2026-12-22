@@ -20,7 +20,12 @@ APP_EXE = "claude.app/Contents/MacOS/claude"
 TIMEOUT = 3600
 NAME = "claude"
 PERMISSION_MODE = "acceptEdits"  # Ben's decision, 2026-12-22: a headless build or fix may edit files without asking
-TOOLS = "Read,Edit,Write,Glob,Grep,Bash"   # the built-in tools a step uses; the rest are never loaded
+TOOLS = "Read,Edit,Write,Glob,Grep,Bash"   # the built-in tools a build or fix uses; the rest are never loaded
+# The steps that reply with a document (cards, test, review) may read and run the checks but never change a file:
+# on 2026-12-23 a cards step with Edit and Write rebuilt 16 files itself, src/ included, for 6.5 million tokens.
+READ_ONLY_ROLES = ("cards", "test", "review")
+READ_ONLY_TOOLS = "Read,Glob,Grep,Bash"
+READ_ONLY_MODE = "default"   # acceptEdits also lets shell file commands (mkdir, touch, mv) through
 NO_MCP = '{"mcpServers": {}}'
 # The check commands a step may run without asking, so a review can rerun them; nothing else runs in the shell.
 CHECK_COMMANDS = ["Bash(npx tsc:*)", "Bash(npx eslint:*)", "Bash(npx vitest:*)", "Bash(npm run build)",
@@ -31,11 +36,14 @@ HOUSE_RULES = ("House rules for this step: name things by what they do, in plain
                "the step asks for it; otherwise reply as the step asks.")
 
 
-def headless_args(exe, prompt):
-    """The command line for one headless run of a step."""
-    return [exe, "-p", prompt, "--output-format", "stream-json", "--verbose", "--permission-mode", PERMISSION_MODE,
+def headless_args(exe, prompt, role=None):
+    """The command line for one headless run of a step: a step that replies with a document cannot edit."""
+    read_only = role in READ_ONLY_ROLES
+    return [exe, "-p", prompt, "--output-format", "stream-json", "--verbose",
+            "--permission-mode", READ_ONLY_MODE if read_only else PERMISSION_MODE,
             "--setting-sources", "project,local", "--strict-mcp-config", "--mcp-config", NO_MCP,
-            "--tools", TOOLS, "--allowedTools", *CHECK_COMMANDS, "--append-system-prompt", HOUSE_RULES]
+            "--tools", READ_ONLY_TOOLS if read_only else TOOLS, "--allowedTools", *CHECK_COMMANDS,
+            "--append-system-prompt", HOUSE_RULES]
 
 
 def version_key(folder):
@@ -93,7 +101,7 @@ class Claude:
             return contract.failed(NAME, job, not_found())
         start = time.monotonic()
         try:
-            code, out, err = call(headless_args(exe, contract.prompt_of(job)), job.folder)
+            code, out, err = call(headless_args(exe, contract.prompt_of(job), job.role), job.folder)
             events = events_in(out)
             claude_limits.record(events, claude_limits.USAGE, time.time())
             reply = next((e for e in reversed(events) if e.get("type") == "result"), None)

@@ -32,11 +32,13 @@ utc_now = contract.now
 
 
 def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run_command, write_progress=planner_edit,
-             log_path=LOG, folder=ROOT, act_on_decisions=False, workspace=None, commit=None,
+             log_path=LOG, folder=ROOT, act_on_decisions=False, workspace=None, commit=None, reset=None,
              usage=None):
     """One pass over every task: returns the log lines of the steps it ran. Refuses (WritePathMissing) before any
     agent runs when Planner cannot take the write. `workspace(task)` gives the checkout a task's steps run in (by
-    default `folder`), and `commit(checkout, title, what)` commits a step that passed there."""
+    default `folder`), `commit(checkout, title, what)` commits a step that passed there, and `reset(checkout)` drops
+    the edits of a step that failed or raised there, so a retry never starts on them. The runner's own folder is never
+    reset."""
     preflight(folder)
     tasks, settings = read_planner(planner, [*copies, own_copy])
     if settings["paused"]:
@@ -45,7 +47,7 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
     waiting = sum(work_order.stage(t) == "waiting for Ben" for t in live)
     lines = []
     for task in live:
-        role = None
+        role, checkout = None, None
         try:
             now_settings = claude_limits.with_limits(settings, time.time(), usage)   # Claude's 5-hour and weekly use
             role = work_order.next_step(task, now_settings, act_on_decisions=act_on_decisions)   # named in an error line
@@ -56,6 +58,8 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
             if taken is None:
                 continue
             role, work, line = taken
+            if reset and workspace and not line["passed"]:
+                reset(checkout)
             if commit and line["passed"]:
                 sha = commit(checkout, task["title"], f"{role} by {line['agent']}, round {round_for(role, task)}")
                 if sha:
@@ -67,6 +71,8 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
             waiting += work_order.stage({**task, "work": work}) == "waiting for Ben"
             lines.append(line)
         except Exception as e:  # one task's failure is logged; the pass goes on to the next
+            if reset and workspace and checkout is not None:
+                reset(checkout)
             append_log(log_path, {"time": contract.now(), "task": task["title"], "role": role, "passed": False,
                                   "error": f"{type(e).__name__}: {e}"})
     return lines
@@ -94,7 +100,7 @@ def main(argv=None):
         try:
             for line in one_pass(args.planner, copies, own, log_path=args.log, folder=args.folder,
                                  workspace=lambda task: work_branch.checkout_for(task, args.folder),
-                                 commit=work_branch.commit):
+                                 commit=work_branch.commit, reset=work_branch.reset):
                 print(json.dumps(line))
         except Exception as e:  # a half-written file, a Drive hiccup: say so and try again next pass
             if args.once:

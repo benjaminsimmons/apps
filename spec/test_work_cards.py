@@ -78,3 +78,17 @@ def test_an_approval_of_other_text_does_not_write_the_cards(tmp_path):
     t = task()
     t["decisions"][0]["fingerprint"] = work_decisions.fingerprint("an earlier draft")
     assert work_cards.write_approved(t, tmp_path) == []
+
+
+def test_screen_tests_and_browser_tests_in_tsx_may_be_written_too():
+    for good in ("tests/planner-SettingsCopyLine.test.tsx", "e2e/planner-settings.spec.tsx", "e2e/planner-settings.spec.ts"):
+        assert work_cards.allowed(good), good
+    for bad in ("src/planner/SettingsPage.tsx", "tests/../src/a.tsx", "tests/a.tsx.md"):
+        assert not work_cards.allowed(bad), bad
+
+
+def test_the_steps_that_write_a_document_are_told_to_reply_with_it_and_change_no_files():
+    for role in ("cards", "review"):
+        assert work_prompts.READ_ONLY in work_prompts.prompt_for(role, task(), 1), role
+    assert work_prompts.READ_ONLY in work_prompts.prompt_for("test", task(), 1, cards={})
+    assert work_prompts.READ_ONLY not in work_prompts.prompt_for("build", task(), 1)
