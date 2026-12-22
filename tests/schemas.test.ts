@@ -63,6 +63,20 @@ describe('the published import and export schemas', () => {
     expect(withRule({ every: 2, unit: 'hours' })).not.toEqual([])
   })
 
+  it('planner-work-order-fits ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"): a work order and Ben\'s decisions fit the Planner schema, and a wrong one does not', () => {
+    const withWork = (extra: Record<string, unknown>) => {
+      const data = JSON.parse(exportPlanner(addTask(emptyData(NOW), 'tasks', 'Agents page', 't1', NOW))) as { tasks: Record<string, unknown>[] }
+      Object.assign(data.tasks[0], extra)
+      return checkSchema(schema('planner'), data)
+    }
+    const at = NOW.toISOString()
+    const work = { roles: { build: 'qwen' }, steps: [{ role: 'build', agent: 'qwen', attempts: 1, minutes: 3, result: 'passed', at }], checks: [{ name: 'tsc', passed: true, at }],
+      cost: { claudeTokens: 0, geminiTokens: 0, qwenMinutes: 3 }, documents: [{ type: 'build review', round: 1, body: 'Fine', submittedAt: at, by: 'gemini' }] }
+    const decisions = [{ documentType: 'build review', round: 1, answer: 'send back', fingerprint: 'abc', at, comments: [{ line: 1, text: 'Fine', comment: 'More' }] }]
+    expect(withWork({ work, decisions })).toEqual([])
+    expect(withWork({ decisions: [{ ...decisions[0], answer: 'maybe' }] })).not.toEqual([])
+  })
+
   it('checker-bites: a wrong version and an unknown field are both caught', () => {
     const bad = { ...JSON.parse(exportMenu(menu)), version: 2, extra: true }
     expect(checkSchema(schema('menu'), bad)).toEqual(['version: is not 1', '(top): unknown field extra'])

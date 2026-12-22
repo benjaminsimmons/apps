@@ -103,4 +103,10 @@ describe('ForAiView', () => {
       expect(link.getAttribute('rel')).toBe('noreferrer')
     }
   })
+  it('work-orders ("Planner: a review page with a comment on each line"): the page says how work orders, rounds and decisions work, and links the review page', () => {
+    render(<ForAiView appUrl="https://example.org/apps/" />)
+    const text = screen.getByRole('heading', { level: 2, name: 'Work orders and Ben\'s answers' }).nextElementSibling?.textContent ?? ''
+    for (const part of ['spec/work-order.md', 'submitDocument', 'never write one', 'planner-qwen.json', '#/planner/waiting', '#/planner/review/<task id>?doc=<document type>']) expect(text).toContain(part)
+  })
 })
+

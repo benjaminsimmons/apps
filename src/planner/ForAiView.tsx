@@ -84,6 +84,9 @@ Book a dentist visit,Health,,,no,no`}
         <li><a href={appUrl + 'schemas/menu.schema.json'} target="_blank" rel="noreferrer">Menu planner</a></li>
         <li><a href={appUrl + 'schemas/exercise.schema.json'} target="_blank" rel="noreferrer">Exercise planner</a></li>
       </ul>
+
+      <h2>Work orders and Ben's answers</h2>
+      <p>A task can also have work, its work order: roles (who does cards, build, test, fix and review), steps (each with role, agent, attempts, minutes, result passed, failed or handed off, and at), checks (name, passed, output, at), cost (claudeTokens, geminiTokens, qwenMinutes) and documents (type plan, cards, build review, walkthrough or result, with round, body, submittedAt and by). The shape is in spec/work-order.md in the repository. A sent document is never edited: send a correction as the next round, with the tool's submitDocument call. Its stage is worked out from work and Ben's decisions, never stored. Decisions are written only by Planner when Ben presses a button, each tied to the exact text by a fingerprint; never write one, and the tool refuses a copy that holds one. Each agent works in its own copy, planner-&lt;agent&gt;.json (planner-claude.json, planner-qwen.json, planner-gemini.json). Ben answers on the Waiting for Ben page (#/planner/waiting), or line by line on the review page, #/planner/review/&lt;task id&gt;?doc=&lt;document type&gt;.</p>
     </section>
   )
 }

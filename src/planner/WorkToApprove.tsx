@@ -4,6 +4,7 @@ import { useState, type JSX } from 'react'
 import type { Decision, DocumentType, LineComment } from './workTypes.ts'
 import type { WorkToDecide } from './workWaiting.ts'
 import { latestRound } from './decisions.ts'
+import { routeHash } from '../shared/router.ts'
 import { TaskScreenshots } from './TaskScreenshots.tsx'
 import { agentName, checkText, DOCUMENT_NAMES, documentLines } from './workText.ts'
 
@@ -38,7 +39,9 @@ function WorkItem({ item: { task, doc }, onOpen, onDecide }: WorkItemProps): JSX
   const [what, setWhat] = useState('')
   const box = 'work-what-' + task.id
   const build = doc.type === 'build review'
-  const walkthrough = build ? latestRound(task, 'walkthrough') : undefined
+  const last = build ? latestRound(task, 'walkthrough') : undefined
+  // A walkthrough sent before this review is from an earlier build, so it is not shown.
+  const walkthrough = last !== undefined && last.submittedAt >= doc.submittedAt ? last : undefined
   const checks = build ? task.work?.checks ?? [] : []
   const sendBack = () => onDecide(task.id, doc.type, 'send back', [{ line: 0, text: '', comment: what }])
   return (
@@ -64,6 +67,7 @@ function WorkItem({ item: { task, doc }, onOpen, onDecide }: WorkItemProps): JSX
           <span className="waiting-buttons">
             <button type="button" aria-label={'Approve: ' + task.title} onClick={() => onDecide(task.id, doc.type, 'approve', [])}>Approve</button>
             <button type="button" className="secondary" aria-label={'Send back: ' + task.title} onClick={() => setAsking(true)}>Send back</button>
+            <a href={routeHash({ app: 'planner', view: 'review', id: task.id, params: { doc: doc.type } })} aria-label={'Review line by line: ' + task.title}>Review line by line</a>
           </span>
         )}
       </article>

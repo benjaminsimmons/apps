@@ -505,3 +505,5 @@ planner-rounds.md
 planner-workActions.md
 planner-workWaiting.md
 planner-WorkToApprove.md
+planner-reviewDocument.md
+planner-ReviewPage.md

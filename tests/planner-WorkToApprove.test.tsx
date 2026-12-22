@@ -49,4 +49,16 @@ describe('planner WorkToApprove ("Planner: approve or send back from Waiting for
     expect(onDecide).toHaveBeenLastCalledWith('w', 'build review', 'send back', [{ line: 0, text: '', comment: 'Shorter' }])
     expect(screen.queryByLabelText('What should change: Add the Agents page')).toBeNull()
   })
+  it('review-link: each task links to its review page, for a comment on each line', () => {
+    const t = reviewedTask()
+    render(<WorkToApprove items={[{ task: t, doc: t.work!.documents[0] }]} onOpen={vi.fn()} onDecide={vi.fn(() => true)} />)
+    expect(screen.getByRole('link', { name: 'Review line by line: Add the Agents page' }).getAttribute('href')).toBe('#/planner/review/w?doc=build+review')
+  })
+  it('old-walkthrough: a walkthrough sent before the review is from an earlier build, so it is not shown', () => {
+    const t = reviewedTask()
+    const old = { ...doc('walkthrough', 1, 'Old steps'), submittedAt: '2027-03-01T00:00:00.000Z' }
+    const withOld = { ...t, work: { ...t.work!, documents: [...t.work!.documents, old] } }
+    render(<WorkToApprove items={[{ task: withOld, doc: t.work!.documents[0] }]} onOpen={vi.fn()} onDecide={vi.fn(() => true)} />)
+    expect(screen.queryByText('Old steps')).toBeNull()
+  })
 })

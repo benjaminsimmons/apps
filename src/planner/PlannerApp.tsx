@@ -25,6 +25,7 @@ import { HowItWorksView } from './HowItWorksView.tsx'
 import { ForAiView } from './ForAiView.tsx'
 import { AdvancedSearchView } from './AdvancedSearchView.tsx'
 import { WaitingPage } from './WaitingPage.tsx'
+import { ReviewPage } from './ReviewPage.tsx'
 import type { Repeat, Task } from './types.ts'
 import type { TextStore } from '../shared/storage.ts'
 import type { Route } from '../shared/router.ts'
@@ -71,7 +72,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   }, [panelHidden])
   const hidePanel = (hidden: boolean) => { toggled.current = true; setPanelHidden(hidden) }
   const query = route.params.q ?? ''
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting']
+  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'review']
   const view = known.includes(route.view) ? route.view : 'my-day'
   const lists = liveLists(data)
   const taskId = route.params.task ?? null
@@ -108,6 +109,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       onComplete: actions.completeTasks, onMove: actions.moveTasks, onDelete: actions.deleteTasks, onChange: actions.editTasks }}
     renderList={(tasks) => taskView('Search results', tasks.length === 1 ? '1 task found.' : tasks.length + ' tasks found.', tasks, 'No tasks match this search.', null)} />
   else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} onDecide={actions.decide} />
+  else if (view === 'review') content = <ReviewPage key={(route.id ?? '') + ':' + (route.params.doc ?? '')} data={data} taskId={route.id ?? ''} type={route.params.doc} onDecide={actions.decide}
+    onDone={() => go(routeHash({ app: 'planner', view: 'waiting' }))} />
   else if (view === 'guide') content = <GuideView />
   else if (view === 'how-it-works') content = <HowItWorksView />
   else if (view === 'for-ai') content = <ForAiView appUrl={props.appUrl} />
