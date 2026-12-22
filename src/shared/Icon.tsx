@@ -1,7 +1,7 @@
 import type { JSX } from 'react'
 
 export type IconName = 'menu' | 'close' | 'sun' | 'star' | 'calendar' | 'list' | 'target' | 'swap' | 'chart' | 'settings' | 'book' | 'info' | 'sparkle' | 'apps' | 'search' | 'repeat' | 'chevron-up' | 'chevron-down'
-  | 'plane' | 'bed' | 'train' | 'car' | 'ticket' | 'pin' | 'plus' | 'wand'
+  | 'plane' | 'bed' | 'train' | 'car' | 'ticket' | 'pin' | 'plus' | 'wand' | 'inbox'
 
 const PATHS: Record<IconName, string[]> = {
   menu: ['M4 6h16M4 12h16M4 18h16'],
@@ -30,6 +30,7 @@ const PATHS: Record<IconName, string[]> = {
   pin: ['M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z', 'M10 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'],
   plus: ['M12 5v14M5 12h14'],
   wand: ['M4 20L14 10', 'M17 3v4M15 5h4', 'M20 10v2M19 11h2'],
+  inbox: ['M22 12h-6l-2 3h-4l-2-3H2', 'M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z'],
 }
 
 export function Icon(props: { name: IconName; className?: string }): JSX.Element {
