@@ -28,7 +28,8 @@ def repo(tmp_path, monkeypatch):
     monkeypatch.setattr(qwen_build, "ROOT", tmp_path)
     monkeypatch.setattr(qwen_build, "LOG", tmp_path / "spec/runs.jsonl")
     monkeypatch.setattr(qwen_build, "run", lambda cmd, limit=180: (True, ""))
-    monkeypatch.setattr(qwen_build, "check", lambda target, tests: [] if "good" in (tmp_path / target).read_text() else ["TESTS FAILED:\nno"])
+    # A version fails with its own text as the failure, so two different versions fail differently.
+    monkeypatch.setattr(qwen_build, "check", lambda target, tests: [] if "good" in (code := (tmp_path / target).read_text()) else ["TESTS FAILED:\n" + code])
     monkeypatch.setattr(qwen_build, "ask", lambda messages: pytest.fail("the model was asked"))
     return tmp_path
 
@@ -108,10 +109,10 @@ def test_a_prompt_the_model_cut_off_stops_the_build(repo, monkeypatch, capsys):
     assert len(sent) == 1 and "cut off" in capsys.readouterr().out
 
 
-def test_the_same_failed_version_for_the_third_time_stops_the_build(repo, monkeypatch, capsys):
+def test_the_same_failed_version_twice_hands_off(repo, monkeypatch, capsys):
     sent = model(monkeypatch, "```ts\nbad\n```")
-    assert qwen_build.build(card(repo)) == 1
-    assert len(sent) == 3 and "same failed version" in capsys.readouterr().out
+    assert qwen_build.build(card(repo)) == qwen_build.HANDED_OFF
+    assert len(sent) == 2 and "HANDED OFF" in capsys.readouterr().out
 
 
 def test_a_failed_model_build_puts_the_old_file_back(repo, monkeypatch):
@@ -252,8 +253,8 @@ def test_a_tested_file_without_a_last_newline_still_makes_a_readable_section():
     assert helpers.exact_code("# a\n" + card_code.section(None, "x")) == "x\n"
 
 
-def test_two_failed_versions_in_turn_do_not_count_as_one_repeated(repo, monkeypatch):
-    model(monkeypatch, *(f"```ts\n{v}\n```" for v in ("bad a", "bad b", "bad a", "bad b", "good")))
+def test_two_different_failures_do_not_count_as_one_repeated(repo, monkeypatch):
+    model(monkeypatch, *(f"```ts\n{v}\n```" for v in ("bad a", "bad b", "good")))
     assert qwen_build.build(card(repo)) == 0
 
 

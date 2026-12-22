@@ -14,9 +14,13 @@ One adapter per agent, all behind one contract (`contract.py`), so the agent doi
 
 | Name | What it runs | Where its cost goes |
 | --- | --- | --- |
-| `qwen` | Build and fix jobs: `spec/qwen_build.py` on the job's card (exit 0 built, or 3 kept, passes). Other roles: the job's prompt sent to Qwen on Ollama. | `qwenMinutes` |
+| `qwen` | Build and fix jobs: `spec/qwen_build.py` on the job's card (exit 0 built, or 3 kept, passes; exit 4, the same first failure twice, fails with `"result": "handed off"` in its log, so the fix can go to the next agent). Other roles: the job's prompt sent to Qwen on Ollama. | `qwenMinutes` |
 | `gemini` | The job's prompt sent to Gemini's `generateContent` REST API (model `gemini-3.5-flash-lite`). | `geminiTokens` |
 | `claude` | `claude -p <prompt> --output-format json`, run headless in the job's folder. | `claudeTokens` |
+
+**After a fix of a handed-off card.** Whichever agent fixes a file Qwen handed off writes the mistake it corrected
+as one rule for the next build: `python3 spec/builder_rule.py "<rule>"`. The rule goes under "Rules learned from
+fixes" at the end of `spec/BUILDER.md`, which every model build starts with; a rule already there is not added again.
 
 ## Mac setup
 

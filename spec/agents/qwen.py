@@ -1,7 +1,8 @@
 """Qwen, the local model on Ollama, behind the agent contract.
 
-Build and fix jobs build their card with spec/qwen_build.py (exit 0 built, 3 an earlier build kept: both pass);
-any other role asks the model the job's prompt. Its time goes into cost.qwenMinutes.
+Build and fix jobs build their card with spec/qwen_build.py (exit 0 built, 3 an earlier build kept: both pass;
+4 handed off, the same first failure twice: a failed Result whose log says "result": "handed off", so a runner can
+give the fix to the next agent); any other role asks the model the job's prompt. Its time goes into cost.qwenMinutes.
 """
 
 import contextlib, io, pathlib, sys, time
@@ -38,7 +39,10 @@ class Qwen:
         output = printed.getvalue()
         checks = [contract.check(f"build {pathlib.Path(job.card).name}", code in PASSING, output)]
         spent = contract.minutes_since(start)
-        return contract.result(NAME, job, output, checks, spent, {"qwenMinutes": spent})
+        result = contract.result(NAME, job, output, checks, spent, {"qwenMinutes": spent})
+        if code == qwen_build.HANDED_OFF:
+            result.log["result"] = "handed off"
+        return result
 
     def ask(self, job, start):
         reply, tokens_in, tokens_out = qwen_build.ask([{"role": "user", "content": contract.prompt_of(job)}])
