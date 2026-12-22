@@ -19,6 +19,14 @@ describe('planner stage', () => {
     expect(t(work({ steps: [step('build', 'qwen'), step('test', 'claude')] }))).toBe('review')
     expect(stage(reviewedTask())).toBe('waiting for Ben')
   })
+  it('cards-first: a work order with a cards agent named stays at cards until a cards document exists ("Build queue: a work order with a cards agent runs the cards step first")', () => {
+    const t = (w: ReturnType<typeof work>) => stage(sampleTask('a', 'tasks', { work: w }))
+    expect(t(work({ roles: { cards: 'claude', build: 'qwen' } }))).toBe('cards')
+    expect(t(work({ roles: { cards: 'claude' }, steps: [step('build', 'qwen')] }))).toBe('cards')
+    expect(t(work({ roles: { cards: 'claude' }, documents: [doc('cards', 1, 'The cards', 'claude')] }))).toBe('build')
+    expect(t(work({ roles: { cards: '' } }))).toBe('build')
+    expect(t(work({ roles: { build: 'qwen' } }))).toBe('build')
+  })
   it('decisions-only: the same work order moves on with Ben\'s decisions alone, and a stage written on the task is ignored', () => {
     const stored = { stage: 'approved' } as object
     const task = reviewedTask(stored)
