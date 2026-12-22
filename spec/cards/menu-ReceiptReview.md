@@ -2,7 +2,7 @@
 
 **File:** `src/menu/ReceiptReview.tsx`
 **Tests:** `tests/menu-ReceiptReview.test.tsx`
-**Depends on:** `src/menu/types.ts`, `src/menu/receipt.ts` (types)
+**Depends on:** `src/menu/types.ts`, `src/menu/receipt.ts`
 
 ## Purpose
 The review screen before anything from a receipt is saved ("Menu planner: scan a supermarket receipt to load ingredients"): the shop, and each line's name and what to do with it.

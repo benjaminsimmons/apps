@@ -2,7 +2,7 @@
 
 **File:** `src/menu/receiptAi.ts`
 **Tests:** `tests/menu-receiptAi.test.ts`
-**Depends on:** `src/menu/receipt.ts` (a type only)
+**Depends on:** `src/menu/receipt.ts`
 
 ## Purpose
 The words sent to Gemini to read a messy receipt's text, and how its reply is read ("Menu planner: scan a supermarket receipt to load ingredients"). Only the receipt's text and
