@@ -28,12 +28,29 @@ Each SEARCH must match the current file exactly once, so include enough lines to
 what the card and the failing checks need; every line you do not name is kept as it is."""
 
 
+def passing_versions(log):
+    """Hashes of every version of each file that passed its checks: {file: {hash, ...}}."""
+    versions = {}
+    entries = (json.loads(l) for l in log.read_text().splitlines() if l.strip()) if log.exists() else ()
+    for e in entries:
+        if e.get("passed") and e.get("hash") and e.get("file"):
+            versions.setdefault(e.get("file"), set()).add(e["hash"])
+    return versions
+
+
 def passing_hashes(log, target):
-    """Hashes of every version of `target` that the model wrote and that passed its checks."""
-    if not log.exists():
-        return set()
-    entries = (json.loads(l) for l in log.read_text().splitlines() if l.strip())
-    return {e["hash"] for e in entries if e.get("file") == target and e.get("passed") and e.get("hash")}
+    """Hashes of every version of `target` that passed its checks."""
+    return passing_versions(log).get(target, set())
+
+
+def example_file(target, files, fits):
+    """The passing file to show the model as an example: one in the same language as `target` ({path: text}),
+    from its folder before any other, then with its extension, then the smallest that `fits(path, text)`."""
+    folder, ext = target.rpartition("/")[0], "." + target.rpartition(".")[2]
+    language = lambda path: ".ts" if path.endswith((".ts", ".tsx")) else "." + path.rpartition(".")[2]
+    same = [p for p in files if p != target and language(p) == language(target)]
+    rank = lambda p: (p.rpartition("/")[0] != folder, not p.endswith(ext), len(files[p]), p)
+    return next(((p, files[p]) for p in sorted(same, key=rank) if fits(p, files[p])), None)
 
 
 def apply_edits(code, reply):

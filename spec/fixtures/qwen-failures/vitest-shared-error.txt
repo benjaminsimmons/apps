@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /Users/someone/dev/apps
+
+ ❯ tests/exercise-ExerciseApp.test.tsx (25 tests | 4 failed) 1758ms
+   ❯ ExerciseApp (25)
+     × pages 110ms
+     × transfer-page 1ms
+     × ai-panel 1ms
+     × ai-answers 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/exercise-ExerciseApp.test.tsx > ExerciseApp > pages
+ FAIL  tests/exercise-ExerciseApp.test.tsx > ExerciseApp > transfer-page
+ FAIL  tests/exercise-ExerciseApp.test.tsx > ExerciseApp > ai-panel
+ReferenceError: React is not defined
+ ❯ ExerciseApp src/exercise/ExerciseApp.tsx:232:41
+    230|     content = <TypesView types={liveTypes(data)} />
+    231|   } else if (page === 'transfer') {
+    232|     const [answerUndo, setAnswerUndo] = React.useState<null>(null)
+       |                                         ^
+    233|     content = <ExerciseTransferView onExport={exportAll} />
+ ❯ Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:28571:20
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:8030:22
+ ❯ updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10569:19
+ ❯ beginWork node_modules/react-dom/cjs/react-dom-client.development.js:12205:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/exercise-ExerciseApp.test.tsx > ExerciseApp > ai-answers
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ ExerciseApp src/exercise/ExerciseApp.tsx:240:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 21 passed (25)
+   Start at  10:12:03
+   Duration  1.9s

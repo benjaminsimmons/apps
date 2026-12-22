@@ -1,0 +1,63 @@
+
+ RUN  v5.1.2 /Users/someone/dev/apps
+
+ ❯ tests/exercise-aiContext.test.ts (2 tests | 2 failed) 6ms
+   ❯ exercise aiContext (2)
+     × parts: live plans, types and exercises, and logs from the last four weeks 4ms
+     × empty: nothing to share gives blank texts 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/exercise-aiContext.test.ts > exercise aiContext > parts: live plans, types and exercises, and logs from the last four weeks
+AssertionError: expected [ 'l1', 'l2', 'l3', 'l4' ] to deeply equal [ 'l2', 'l3', 'l4' ]
+
+- Expected
++ Received
+
+  [
++   "l1",
+    "l2",
+    "l3",
+    "l4",
+  ]
+
+ ❯ tests/exercise-aiContext.test.ts:14:78
+     12|     expect(JSON.parse(parts[0].text)).toEqual([data.plans[0]])
+     13|     expect(JSON.parse(parts[1].text)).toEqual({ types: data.types })
+     14|     expect((JSON.parse(parts[2].text) as { id: string }[]).map((l) => l.id)).toEqual(['l2', 'l3', 'l4'])
+       |                                                                              ^
+     15|   })
+     16|   it('empty: nothing to share gives blank texts', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/exercise-aiContext.test.ts > exercise aiContext > empty: nothing to share gives blank texts
+AssertionError: expected [ '[]', …(2) ] to deeply equal [ '', '', '' ]
+
+- Expected
++ Received
+
+  [
+-   "",
+-   "",
+-   "",
++   "[]",
++   "{\"types\":[],\"exercises\":[]}",
++   "[]",
+  ]
+
+ ❯ tests/exercise-aiContext.test.ts:17:83
+     15|   })
+     16|   it('empty: nothing to share gives blank texts', () => {
+     17|     expect(aiContext(emptyData(), '2026-01-01').map((p) => p.text)).toEqual(['', '', ''])
+       |                                                                                   ^
+     18|   })
+     19| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  09:04:32
+   Duration  97ms (tests 29%, transform 26%, setup 25%, worker 12%, import 8%)

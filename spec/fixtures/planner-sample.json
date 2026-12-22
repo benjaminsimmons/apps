@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "lists": [
+    { "id": "list-kitchen", "name": "Kitchen app", "areaId": null, "updatedAt": "2026-12-20T09:00:00.000Z" }
+  ],
+  "tasks": [
+    {
+      "id": "task-recipe-box",
+      "listId": "list-kitchen",
+      "title": "Add a recipe box",
+      "done": false,
+      "important": false,
+      "myDay": null,
+      "due": null,
+      "remind": null,
+      "repeat": "none",
+      "notes": "A made-up task: a box on the menu page that holds saved recipes.",
+      "steps": [],
+      "priority": "medium",
+      "focusId": null,
+      "createdAt": "2026-12-20T09:00:00.000Z",
+      "completedAt": null,
+      "specCards": "kitchen-RecipeBox",
+      "updatedAt": "2026-12-20T09:00:00.000Z",
+      "work": {
+        "roles": { "build": "qwen" },
+        "steps": [],
+        "checks": [],
+        "cost": { "claudeTokens": 0, "geminiTokens": 0, "qwenMinutes": 0 },
+        "documents": []
+      }
+    },
+    {
+      "id": "task-no-work",
+      "listId": "list-kitchen",
+      "title": "Buy a new kettle",
+      "done": false,
+      "important": false,
+      "myDay": null,
+      "due": null,
+      "remind": null,
+      "repeat": "none",
+      "notes": "A made-up task with no work order: the runner leaves it alone.",
+      "steps": [],
+      "priority": "",
+      "focusId": null,
+      "createdAt": "2026-12-20T09:00:00.000Z",
+      "completedAt": null,
+      "updatedAt": "2026-12-20T09:00:00.000Z"
+    }
+  ],
+  "areas": [],
+  "plans": [],
+  "settings": {
+    "extras": true,
+    "agents": {
+      "roles": {
+        "cards": ["claude", "gemini"],
+        "build": ["qwen", "claude"],
+        "test": ["qwen", "gemini", "claude"],
+        "fix": ["claude", "gemini"],
+        "review": ["claude", "gemini"]
+      },
+      "claudeRunningLow": false,
+      "paused": false,
+      "waitingLimit": 5
+    }
+  }
+}

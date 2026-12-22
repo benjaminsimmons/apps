@@ -1,0 +1,24 @@
+{
+  "title": "Add a shopping list",
+  "author": {
+    "login": "sample-owner"
+  },
+  "body": "A made-up task for the cloud runner's tests: a shopping list beside the menu page.\n\n```json\n{\n  \"task\": \"Add a shopping list\",\n  \"work\": {\n    \"roles\": {\n      \"build\": \"qwen\"\n    },\n    \"steps\": [],\n    \"checks\": [],\n    \"cost\": {\n      \"claudeTokens\": 0,\n      \"geminiTokens\": 0,\n      \"qwenMinutes\": 0\n    },\n    \"documents\": []\n  },\n  \"notes\": \"A made-up task: a shopping list beside the menu page, filled from the week's menu.\",\n  \"specCards\": \"kitchen-ShoppingList\",\n  \"decisions\": []\n}\n```\n",
+  "comments": [
+    {
+      "author": {
+        "login": "sample-owner"
+      },
+      "authorAssociation": "OWNER",
+      "body": "build by qwen: failed (attempt 1). Handed off before the Mac went off.\n\n```json\n{\n  \"task\": \"Add a shopping list\",\n  \"work\": {\n    \"roles\": {\n      \"build\": \"qwen\"\n    },\n    \"steps\": [\n      {\n        \"role\": \"build\",\n        \"agent\": \"qwen\",\n        \"attempts\": 1,\n        \"minutes\": 4.5,\n        \"result\": \"failed\",\n        \"at\": \"2026-12-21T18:00:00.000Z\",\n        \"note\": \"failed: build kitchen-ShoppingList.md\"\n      }\n    ],\n    \"checks\": [\n      {\n        \"name\": \"build kitchen-ShoppingList.md\",\n        \"passed\": false,\n        \"output\": \"the same first failure twice\",\n        \"at\": \"2026-12-21T18:00:00.000Z\"\n      }\n    ],\n    \"cost\": {\n      \"claudeTokens\": 0,\n      \"geminiTokens\": 0,\n      \"qwenMinutes\": 4.5\n    },\n    \"documents\": []\n  },\n  \"notes\": \"A made-up task: a shopping list beside the menu page, filled from the week's menu.\",\n  \"specCards\": \"kitchen-ShoppingList\",\n  \"decisions\": []\n}\n```\n",
+      "createdAt": "2026-12-21T18:01:00Z",
+      "id": "IC_sample1",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/sample-owner/apps/issues/1#issuecomment-1",
+      "viewerDidAuthor": true
+    }
+  ]
+}
