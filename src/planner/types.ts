@@ -112,6 +112,17 @@ export interface Task extends Rec {
   custom?: Record<string, CustomValue>
   /** What Claude is waiting for Ben to do with the task: approve its plan, or check its build; left out when nothing is waiting. */
   waiting?: Waiting
+  /** Images on the task, such as Claude's before and after screenshots, oldest first; left out when there are none ("Planner: show Claude's screenshots on a task"). */
+  attachments?: TaskImage[]
+}
+
+/** An image on a task: a PNG or JPEG data URL of at most 80 KB, a caption ('' for none) and when it was added, an ISO time. */
+export interface TaskImage {
+  id: string
+  kind: 'image'
+  data: string
+  caption: string
+  at: string
 }
 
 /** What a task waits for Ben to do: `plan` a plan to approve, `build` a build to check. */

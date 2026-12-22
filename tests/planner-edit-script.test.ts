@@ -230,3 +230,17 @@ describe("Claude's tool and proposals (\"Let Claude propose a change to settings
     expect(() => runCalls(start(), [{ call: 'propose', args: [{ kind: 'setting', setting: 'theme', value: 'dark' }, ''] }], NOW, newId)).toThrow('Claude can propose a change to a setting')
   })
 })
+
+describe('Claude\'s tool and screenshots ("Planner: show Claude\'s screenshots on a task")', () => {
+  it('attach-image: attachImage reads a PNG from a path and adds it to the task with its caption; a missing file stops the run', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'planner-edit-'))
+    const shot = Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108020000009077' + '53de0000000c4944415408d763f8cfc0000003010100c9fe92ef0000000049454e44ae426082', 'hex')
+    writeFileSync(join(dir, 'after.png'), shot)
+    const data = runCalls(start(), [{ call: 'addTask', args: ['list', null, 'Fix the menu'] },
+      { call: 'attachImage', args: [{ task: 'Fix the menu' }, join(dir, 'after.png'), 'After the fix'] }], NOW, newId)
+    const [image] = data.tasks[0].attachments ?? []
+    expect([image.kind, image.caption, image.at, image.data]).toEqual(['image', 'After the fix', NOW.toISOString(), 'data:image/png;base64,' + shot.toString('base64')])
+    expect(() => runCalls(data, [{ call: 'attachImage', args: [{ task: 'Fix the menu' }, join(dir, 'gone.png'), 'x'] }], NOW, newId))
+      .toThrow('call 1 (attachImage): no image at ' + join(dir, 'gone.png'))
+  })
+})

@@ -45,3 +45,10 @@ describe('the planner-workflow skill shipped beside it', () => {
     expect(workflow).toContain('Makes its Planner changes\n  with planner-edit.')
   })
 })
+
+describe("Claude's Planner skill and screenshots (\"Planner: show Claude's screenshots on a task\")", () => {
+  it('attach-image: shows the attachImage call with a task, a path and a caption, and the 80 KB limit', () => {
+    expect(skill).toContain('`attachImage`, `[{"task": "<title>"}, "<path to png or jpg>", "<caption>"]`')
+    expect(skill).toContain('80 KB')
+  })
+})

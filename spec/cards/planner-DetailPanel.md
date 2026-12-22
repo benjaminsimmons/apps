@@ -2,7 +2,7 @@
 
 **File:** `src/planner/DetailPanel.tsx`
 **Tests:** `tests/planner-DetailPanel.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/tasks.ts`, `src/planner/layouts.ts`, `src/planner/detailDraft.ts`, `src/planner/TitleBox.tsx`, `src/planner/DetailButtons.tsx`, `src/planner/DetailWhenFields.tsx`, `src/planner/DetailNotesFields.tsx`, `src/planner/DetailPlanFields.tsx`, `src/planner/DetailNotesFull.tsx`, `src/planner/customFields.ts`, `src/planner/CustomFieldInput.tsx`, `src/planner/DetailField.tsx`, `src/planner/popupFocus.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/tasks.ts`, `src/planner/layouts.ts`, `src/planner/detailDraft.ts`, `src/planner/TitleBox.tsx`, `src/planner/DetailButtons.tsx`, `src/planner/DetailWhenFields.tsx`, `src/planner/DetailNotesFields.tsx`, `src/planner/DetailPlanFields.tsx`, `src/planner/DetailNotesFull.tsx`, `src/planner/customFields.ts`, `src/planner/CustomFieldInput.tsx`, `src/planner/DetailField.tsx`, `src/planner/popupFocus.ts`, `src/planner/TaskScreenshots.tsx`
 
 ## Purpose
 The panel that opens beside the list when a task is picked, as in Microsoft To Do: set a due date (a task due today shows in My Day),
@@ -51,6 +51,8 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element
 - **repo** ("Planner: link a task's spec cards and branch"): the optional `repo` prop is passed to every `DetailField`.
 
 - **add-notes**: the optional `notesRef` gets, through `useImperativeHandle`, a `DetailNotesHandle` whose `addNotes(text)` puts `text` after the Notes box's text as typed so far (after a blank line, or alone when the box is empty or only spaces), saves just `{ notes }` with `onSave` at once, and on success sets the box to it and counts the notes as saved, so other unsaved changes stay unsaved and closing never puts the old notes back. It returns false, changing nothing, when `onSave` does. Used for notes accepted from Gemini ("Gemini should be able to write notes").
+- **screenshots** ("Planner: show Claude's screenshots on a task"): after the second form (and so last in the panel, before the full-screen notes), `<TaskScreenshots task={props.task} />` from `./TaskScreenshots.tsx` shows the task's images; it shows nothing when there are none.
+
 ## Out of scope
 Validating input (the actions do that and show messages), steps (passed in as children).
 
@@ -59,8 +61,20 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  /** The GitHub repository from Settings, for the Spec cards and Branch links. */
+import { usePopupFocus } from './popupFocus.ts'
+
 =======
-  /** The repository from Settings, for the Spec cards and Branch links. */
+import { usePopupFocus } from './popupFocus.ts'
+import { TaskScreenshots } from './TaskScreenshots.tsx'
+
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+
+      {notesFull && <DetailNotesFull notes={draft.notes} onChange={(notes) => set({ notes })} onDone={() => setNotesFull(false)} />}
+=======
+
+      <TaskScreenshots task={props.task} />
+
+      {notesFull && <DetailNotesFull notes={draft.notes} onChange={(notes) => set({ notes })} onDone={() => setNotesFull(false)} />}
 >>>>>>> REPLACE
 ```

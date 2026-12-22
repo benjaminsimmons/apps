@@ -151,4 +151,14 @@ describe('styles-planner.css', () => {
     expect(block(css, '.sprint-off.drop-target'), 'a task dragged off its plan').toMatch(/outline-style/)
     expect(block(css, '.sprint-toggle[aria-pressed="true"]')).toMatch(/background-color/)
   })
+  it('task-images: screenshots are a row of small thumbnails, and one opens over the whole screen', async () => {
+    // "Planner: show Claude's screenshots on a task"
+    const css = await built()
+    expect(block(css, '.task-images ul')).toMatch(/flex-wrap: wrap/)
+    expect(block(css, '.task-image img')).toMatch(/max-height/)
+    expect(block(css, '.task-image img')).toMatch(/object-fit: contain/)
+    expect(block(css, '.image-full')).toMatch(/position: fixed/)
+    expect(block(css, '.image-full img')).toMatch(/object-fit: contain/)
+  })
+
 })

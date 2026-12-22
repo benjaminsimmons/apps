@@ -8,6 +8,7 @@ import { DetailButtons } from './DetailButtons.tsx'
 import { DetailField } from './DetailField.tsx'
 import { DetailNotesFull } from './DetailNotesFull.tsx'
 import { usePopupFocus } from './popupFocus.ts'
+import { TaskScreenshots } from './TaskScreenshots.tsx'
 
 export interface DetailPanelProps {
   task: Task
@@ -173,6 +174,8 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
       {steps < order.length && props.children}
 
       {after.length > 0 && <form className="detail-form" aria-label="More fields" onSubmit={handleSubmit}>{drawn(after)}</form>}
+
+      <TaskScreenshots task={props.task} />
 
       {notesFull && <DetailNotesFull notes={draft.notes} onChange={(notes) => set({ notes })} onDone={() => setNotesFull(false)} />}
     </aside>
