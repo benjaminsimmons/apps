@@ -9,6 +9,7 @@ test('an AND and OR search across lists is saved, reloaded, edited, shown as a g
   await page.getByLabel('New list').fill('Shopping')
   await page.getByRole('button', { name: 'Add list' }).click()
   await page.getByRole('link', { name: /^Shopping/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Shopping' })).toBeVisible()
   await page.getByLabel('Add a task').fill('Buy paint')
   await page.getByLabel('Add a task').press('Enter')
 
