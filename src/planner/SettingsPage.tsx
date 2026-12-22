@@ -20,7 +20,7 @@ export interface SettingsPageProps {
   /** Null until Google Drive has been set up; Settings then hides its button. */
   onUseDrive: (() => void) | null
   geminiKey: string
-  onGeminiKey: (key: string) => void
+  onGeminiKey: (key: string, keep?: boolean) => void
 }
 
 /** Planner's settings, with Claude's own copy, the custom fields, the task layouts and the areas. */
