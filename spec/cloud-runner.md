@@ -128,6 +128,14 @@ Its tokens go into `claudeTokens`.
 The build and fix prompts for Claude (`work_prompts.prompt_for`) tell the nested `claude -p` how:
 make and test the change in a scratch copy, write the card's "Exact code" with `spec/card_code.py`,
 and apply it with `python3 spec/qwen_build.py spec/cards/<card>.md`, which asks no model, so it works without Ollama.
+The prompt names every card the task builds, in order: those its `specCards` names, then those its approved
+cards document adds.
+
+**Cards documents.** A cards document gives each file under a heading line `### File: spec/cards/<name>.md`
+(or `tests/<name>.test.ts`), its whole text between two lines of four backticks.
+The cards step fails when the document gives no card, or a file outside spec cards and tests.
+Once Ben approves the cards (or they need no approval), the runner writes those files into the checkout
+before the build (`spec/work_cards.py`).
 
 The trust checks are the Mac runner's: tests, typecheck, lint, build and browser tests.
 A build or fix passes only when Claude passed and every check passed.

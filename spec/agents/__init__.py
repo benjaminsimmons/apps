@@ -1,7 +1,7 @@
 """The build queue's agents, each behind one contract (see contract.py and README.md), so they can be swapped.
 
     import agents
-    result = agents.get("qwen").run(agents.Job(task="...", role="build", card="spec/cards/a.md"))
+    result = agents.get("qwen").run(agents.Job(task="...", role="build", cards=["spec/cards/a.md"]))
     print(agents.log_line(result))
 """
 

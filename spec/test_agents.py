@@ -124,49 +124,79 @@ def test_a_result_passes_only_when_it_has_checks_and_every_one_passed():
     assert contract.result("x", job(), "", [contract.check("a", True)]).passed
 
 
-def test_a_job_without_a_prompt_sends_its_card(tmp_path):
+def test_a_job_without_a_prompt_sends_its_first_card(tmp_path):
     card = tmp_path / "a.md"
     card.write_text("# a card")
-    assert contract.prompt_of(job(prompt="", card=card)) == "# a card"
-    assert contract.prompt_of(job(prompt="Own words.", card=card)) == "Own words."
+    assert contract.prompt_of(job(prompt="", cards=[card, tmp_path / "b.md"])) == "# a card"
+    assert contract.prompt_of(job(prompt="Own words.", cards=[card])) == "Own words."
 
 
 # Qwen
 
-def test_qwen_builds_the_card_and_reports_the_build_as_its_check(monkeypatch, tmp_path):
-    built = []
+@pytest.fixture
+def builds(monkeypatch):
+    """Fakes running the checkout's own spec/qwen_build.py: {card name: exit code}, default 0; records each run."""
+    ran, codes = [], {}
 
-    def build(card):
-        built.append(card)
-        print("APPLIED the card's exact code, 2s")
-        return 0
-    monkeypatch.setattr(qwen.qwen_build, "build", build)
-    result = agents.get("qwen").run(job(role="build", prompt="", card=tmp_path / "a.md"))
-    assert built == [tmp_path / "a.md"]
+    def run_build(card, folder):
+        ran.append((pathlib.Path(card).name, pathlib.Path(folder)))
+        return codes.get(pathlib.Path(card).name, 0), f"APPLIED {pathlib.Path(card).name}'s exact code, 2s"
+    monkeypatch.setattr(qwen, "run_build", run_build)
+    return ran, codes
+
+
+def test_qwen_builds_the_card_in_the_jobs_checkout_and_reports_the_build_as_its_check(builds, tmp_path):
+    ran, _ = builds
+    result = agents.get("qwen").run(job(role="build", prompt="", cards=[tmp_path / "a.md"], folder=tmp_path))
+    assert ran == [("a.md", tmp_path)]
     assert result.passed and "APPLIED" in result.output and "APPLIED" in result.checks[0]["output"]
     assert result.cost["qwenMinutes"] >= 0 and result.log["minutes"] == result.cost["qwenMinutes"]
 
 
-def test_qwens_tokens_for_a_build_come_from_the_runs_it_logged(monkeypatch, tmp_path):
-    log = tmp_path / "runs.jsonl"
-    log.write_text(json.dumps({"card": "a.md", "prompt_tokens": 999, "output_tokens": 1}) + "\n")   # an earlier build
-    monkeypatch.setattr(qwen.qwen_build, "LOG", log)
+def test_qwen_builds_every_card_in_order_and_stops_at_the_first_that_fails(builds, tmp_path):
+    ran, codes = builds
+    cards = [tmp_path / n for n in ("a.md", "b.md", "c.md")]
+    result = agents.get("qwen").run(job(role="build", cards=cards, folder=tmp_path))
+    assert [name for name, _ in ran] == ["a.md", "b.md", "c.md"] and result.passed
+    assert [c["name"] for c in result.checks] == ["build a.md", "build b.md", "build c.md"]
+    ran.clear()
+    codes["b.md"] = 1
+    result = agents.get("qwen").run(job(role="build", cards=cards, folder=tmp_path))
+    assert [name for name, _ in ran] == ["a.md", "b.md"] and not result.passed   # c.md may need b.md's file
 
-    def build(card):
+
+def test_qwen_runs_the_qwen_build_of_the_checkout_it_builds_in(monkeypatch, tmp_path):
+    seen = {}
+
+    def fake_run(argv, cwd, **k):
+        seen.update(argv=argv, cwd=cwd)
+        return subprocess.CompletedProcess(argv, 0, "APPLIED", "")
+    monkeypatch.setattr(qwen.subprocess, "run", fake_run)
+    assert qwen.run_build(tmp_path / "spec/cards/a.md", tmp_path) == (0, "APPLIED")
+    assert seen["argv"][1:] == [str(tmp_path / "spec/qwen_build.py"), str(tmp_path / "spec/cards/a.md")]
+    assert seen["cwd"] == tmp_path
+
+
+def test_qwens_tokens_for_a_build_come_from_the_runs_logged_in_its_checkout(monkeypatch, tmp_path):
+    log = tmp_path / "spec/runs.jsonl"
+    log.parent.mkdir()
+    log.write_text(json.dumps({"card": "a.md", "prompt_tokens": 999, "output_tokens": 1}) + "\n")   # an earlier build
+
+    def run_build(card, folder):
         with log.open("a") as f:
-            for tokens_in, tokens_out in ((5655, 751), (100, 20)):
-                f.write(json.dumps({"card": "a.md", "prompt_tokens": tokens_in, "output_tokens": tokens_out}) + "\n")
-            f.write(json.dumps({"card": "other.md", "prompt_tokens": 7, "output_tokens": 7}) + "\n")
-        return 0
-    monkeypatch.setattr(qwen.qwen_build, "build", build)
-    result = agents.get("qwen").run(job(role="build", prompt="", card=tmp_path / "a.md"))
-    assert result.cost["qwenTokens"] == 5655 + 751 + 100 + 20 and result.log["tokens"] == 6526
+            for name, tokens_in, tokens_out in (("a.md", 5655, 751), ("a.md", 100, 20), ("b.md", 7, 3)):
+                if name == pathlib.Path(card).name:
+                    f.write(json.dumps({"card": name, "prompt_tokens": tokens_in, "output_tokens": tokens_out}) + "\n")
+        return 0, "built"
+    monkeypatch.setattr(qwen, "run_build", run_build)
+    result = agents.get("qwen").run(job(role="build", cards=[tmp_path / "a.md", tmp_path / "b.md"], folder=tmp_path))
+    assert result.cost["qwenTokens"] == 5655 + 751 + 100 + 20 + 10 and result.log["tokens"] == 6536
 
 
 @pytest.mark.parametrize("code, passed", [(0, True), (3, True), (1, False), (2, False)])
-def test_qwen_exit_codes_zero_and_kept_pass_and_the_rest_fail(monkeypatch, code, passed):
-    monkeypatch.setattr(qwen.qwen_build, "build", lambda card: code)
-    assert agents.get("qwen").run(job(role="fix", card="spec/cards/a.md")).passed is passed
+def test_qwen_exit_codes_zero_and_kept_pass_and_the_rest_fail(builds, code, passed):
+    builds[1]["a.md"] = code
+    assert agents.get("qwen").run(job(role="fix", cards=["spec/cards/a.md"])).passed is passed
 
 
 def test_qwen_cannot_build_without_a_card():

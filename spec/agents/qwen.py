@@ -1,11 +1,12 @@
 """Qwen, the local model on Ollama, behind the agent contract.
 
-Build and fix jobs build their card with spec/qwen_build.py (exit 0 built, 3 an earlier build kept: both pass;
-4 handed off, the same first failure twice: a failed Result whose log says "result": "handed off", so a runner can
-give the fix to the next agent); any other role asks the model the job's prompt. Its time goes into cost.qwenMinutes.
+Build and fix jobs build each of their cards in order with the job checkout's own spec/qwen_build.py (exit 0 built,
+3 an earlier build kept: both pass; 4 handed off, the same first failure twice: a failed Result whose log says
+"result": "handed off", so a runner can give the fix to the next agent), stopping at the first card that fails. Any
+other role asks the model the job's prompt. Its time goes into cost.qwenMinutes and its tokens into cost.qwenTokens.
 """
 
-import contextlib, json, io, pathlib, sys, time
+import json, pathlib, subprocess, sys, time
 
 from . import contract
 
@@ -16,6 +17,7 @@ import qwen_build  # noqa: E402  (needs spec/ on the path for its own imports)
 
 PASSING = (0, qwen_build.KEPT)
 NAME = "qwen"
+BUILD_LIMIT = 3 * 3600   # seconds: qwen_build gives each card 30 minutes of tries; this only stops a hang
 
 
 class Qwen:
@@ -31,15 +33,23 @@ class Qwen:
             return contract.failed(NAME, job, f"Qwen could not run: {e}", contract.minutes_since(start))
 
     def build(self, job, start):
-        if not job.card:
+        """Builds each card in order with the checkout's own spec/qwen_build.py, stopping at the first that fails,
+        since a later card may need its file."""
+        if not job.cards:
             return contract.failed(NAME, job, "a build or fix job for Qwen needs a card")
-        printed, before = io.StringIO(), log_size()
-        with contextlib.redirect_stdout(printed):
-            code = qwen_build.build(job.card)
-        output = printed.getvalue()
-        checks = [contract.check(f"build {pathlib.Path(job.card).name}", code in PASSING, output)]
-        spent, tokens = contract.minutes_since(start), tokens_logged(pathlib.Path(job.card).name, before)
-        result = contract.result(NAME, job, output, checks, spent, {"qwenMinutes": spent, "qwenTokens": tokens}, tokens)
+        folder, outputs, checks, tokens, code = pathlib.Path(job.folder), [], [], 0, 0
+        log = folder / "spec" / "runs.jsonl"
+        for card in map(pathlib.Path, job.cards):
+            before = log_size(log)
+            code, output = run_build(card, folder)
+            outputs.append(output)
+            checks.append(contract.check(f"build {card.name}", code in PASSING, output))
+            tokens += tokens_logged(log, card.name, before)
+            if code not in PASSING:
+                break
+        spent = contract.minutes_since(start)
+        result = contract.result(NAME, job, "\n".join(outputs), checks, spent, {"qwenMinutes": spent, "qwenTokens": tokens},
+                                 tokens)
         if code == qwen_build.HANDED_OFF:
             result.log["result"] = "handed off"
         return result
@@ -52,15 +62,24 @@ class Qwen:
                                tokens_in + tokens_out)
 
 
-def log_size():
-    return qwen_build.LOG.stat().st_size if qwen_build.LOG.exists() else 0
+def run_build(card, folder):
+    """(exit code, output) of the checkout's own spec/qwen_build.py building the card there, as spec/run_queue.py
+    runs it, so a work order's checkout builds into itself."""
+    folder = pathlib.Path(folder)
+    done = subprocess.run([sys.executable, str(folder / "spec" / "qwen_build.py"), str(card)], cwd=folder,
+                          capture_output=True, text=True, timeout=BUILD_LIMIT)
+    return done.returncode, done.stdout + done.stderr
 
 
-def tokens_logged(card_name, since):
-    """The prompt and output tokens of the attempts qwen_build logged for the card in spec/runs.jsonl after `since` bytes."""
-    if not qwen_build.LOG.exists():
+def log_size(log):
+    return log.stat().st_size if log.exists() else 0
+
+
+def tokens_logged(log, card_name, since):
+    """The prompt and output tokens of the attempts logged for the card in spec/runs.jsonl after `since` bytes."""
+    if not log.exists():
         return 0
-    with qwen_build.LOG.open("rb") as f:
+    with log.open("rb") as f:
         f.seek(since)
         lines = f.read().decode().splitlines()
     entries = [json.loads(line) for line in lines if line.strip()]

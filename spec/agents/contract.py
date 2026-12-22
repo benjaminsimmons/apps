@@ -24,7 +24,7 @@ class Job:
     role: str                      # one of ROLES
     round: int = 1
     prompt: str = ""
-    card: pathlib.Path | str | None = None
+    cards: list = field(default_factory=list)   # the card files a build or fix builds, in order
     folder: pathlib.Path | str = ROOT
 
     def __post_init__(self):
@@ -71,10 +71,10 @@ def failed(agent, job, why, minutes=0.0):
 
 
 def prompt_of(job):
-    """The job's own prompt, else its card's text."""
-    if job.prompt or not job.card:
+    """The job's own prompt, else its first card's text."""
+    if job.prompt or not job.cards:
         return job.prompt
-    return pathlib.Path(job.card).read_text()
+    return pathlib.Path(job.cards[0]).read_text()
 
 
 def log_line(result):

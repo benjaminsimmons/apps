@@ -1,0 +1,62 @@
+"""Tests for a checkout per work order: a real git repository in a temporary folder, no network, no model."""
+
+import pathlib, subprocess, sys
+
+import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import work_branch
+
+ONE, TWO = "Planner: show the copy-merged line in Settings", "Kitchen: a recipe box!"
+
+
+def git(folder, *args):
+    return subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True, check=True).stdout.strip()
+
+
+@pytest.fixture
+def repo(tmp_path):
+    folder = tmp_path / "apps"
+    folder.mkdir()
+    git(folder, "init", "-q", "-b", "integration")
+    git(folder, "config", "user.name", "Test")
+    git(folder, "config", "user.email", "test@example.invalid")
+    (folder / "README.md").write_text("apps\n")
+    git(folder, "add", ".")
+    git(folder, "commit", "-q", "-m", "start")
+    return folder
+
+
+def test_a_branch_is_named_for_the_task_in_plain_words():
+    assert work_branch.branch_for({"title": ONE}) == "work-planner-show-the-copy-merged-line-in-settings"
+    assert work_branch.branch_for({"title": TWO}) == "work-kitchen-a-recipe-box"
+    assert len(work_branch.branch_for({"title": "x " * 80})) <= 60
+
+
+def test_each_work_order_gets_its_own_checkout_on_its_own_branch_made_once(repo):
+    set_up = []
+    one = work_branch.checkout_for({"title": ONE}, repo, base="integration", setup=set_up.append)
+    two = work_branch.checkout_for({"title": TWO}, repo, base="integration", setup=set_up.append)
+    assert one != two and one.parent == two.parent == repo / ".claude" / "worktrees"
+    assert git(one, "branch", "--show-current") == "work-planner-show-the-copy-merged-line-in-settings"
+    assert git(two, "branch", "--show-current") == "work-kitchen-a-recipe-box"
+    assert work_branch.checkout_for({"title": ONE}, repo, base="integration", setup=set_up.append) == one
+    assert set_up == [one, two]                                       # npm ci once per new checkout, not each pass
+    assert git(repo, "branch", "--show-current") == "integration"     # the runner's own checkout never moves
+
+
+def test_a_branch_left_from_before_is_checked_out_again_not_made_anew(repo):
+    git(repo, "branch", "work-kitchen-a-recipe-box")
+    path = work_branch.checkout_for({"title": TWO}, repo, base="integration", setup=lambda p: None)
+    assert git(path, "branch", "--show-current") == "work-kitchen-a-recipe-box"
+
+
+def test_a_step_is_committed_on_the_work_orders_branch_naming_its_task(repo):
+    path = work_branch.checkout_for({"title": ONE}, repo, base="integration", setup=lambda p: None)
+    (path / "spec").mkdir()
+    (path / "spec/new.md").write_text("card\n")
+    sha = work_branch.commit(path, ONE, "build by qwen, round 1")
+    assert sha and git(path, "log", "-1", "--format=%s") == f"{ONE}: build by qwen, round 1"
+    assert f"Planner task: {ONE}" in git(path, "log", "-1", "--format=%B")
+    assert git(repo, "log", "-1", "--format=%s") == "start"          # nothing lands on the runner's own branch
+    assert work_branch.commit(path, ONE, "nothing changed") is None

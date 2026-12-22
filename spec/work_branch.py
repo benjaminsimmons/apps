@@ -1,0 +1,55 @@
+"""A checkout per work order: each task builds in its own git worktree, on its own branch named for the task, made
+once from integration beside the runner's checkout (.claude/worktrees/<branch>), so tasks never build over each
+other and the runner's own checkout never moves. Each step that changes files is committed there, naming its task.
+Nothing is pushed or merged: a release takes the branch.
+"""
+
+import pathlib, re, subprocess
+
+BASE = "origin/integration"
+SETUP = ["npm", "ci", "--no-audit", "--no-fund"]
+NAME_LIMIT = 60
+
+
+def git(folder, *args):
+    return subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True)
+
+
+def branch_for(task):
+    """work-<the task's title in lower case, words joined by dashes>, at most NAME_LIMIT characters."""
+    words = re.sub(r"[^a-z0-9]+", "-", task["title"].lower()).strip("-")
+    return ("work-" + words)[:NAME_LIMIT].rstrip("-")
+
+
+def npm_ci(path):
+    done = subprocess.run(SETUP, cwd=path, capture_output=True, text=True)
+    if done.returncode != 0:
+        raise RuntimeError(f"npm ci failed in {path}: {(done.stdout + done.stderr)[-500:]}")
+
+
+def checkout_for(task, repo, base=BASE, setup=npm_ci):
+    """The work order's own checkout, made (and set up with `setup`) the first time it is needed."""
+    branch = branch_for(task)
+    path = pathlib.Path(repo) / ".claude" / "worktrees" / branch
+    if path.exists():
+        return path
+    if base.startswith("origin/"):
+        git(repo, "fetch", "-q", "origin", base.split("/", 1)[1])   # a read: integration as it is now
+    exists = git(repo, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}").returncode == 0
+    made = git(repo, "worktree", "add", "-q", str(path), branch) if exists else \
+        git(repo, "worktree", "add", "-q", "-b", branch, str(path), base)
+    if made.returncode != 0:
+        raise RuntimeError(f"could not make the checkout for {task['title']!r}: {made.stderr.strip()}")
+    setup(path)
+    return path
+
+
+def commit(path, title, what):
+    """Commits every change in the checkout as one step of the task; the commit's hash, or None with nothing to commit."""
+    git(path, "add", "-A")
+    if git(path, "diff", "--cached", "--quiet").returncode == 0:
+        return None
+    done = git(path, "commit", "-q", "-m", f"{title}: {what}\n\nPlanner task: {title}")
+    if done.returncode != 0:
+        raise RuntimeError(f"could not commit {what!r} for {title!r}: {(done.stdout + done.stderr).strip()[-500:]}")
+    return git(path, "rev-parse", "--short", "HEAD").stdout.strip()

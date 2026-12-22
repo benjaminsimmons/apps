@@ -1,0 +1,84 @@
+"""Taking one step of a task's work order, shared by every runner (the Mac runner, the Planner watcher and the cloud
+runner): pick the role and the agent, write Ben's approved cards into the checkout, run the agent on every card, run
+the trust checks after a build or fix, queue the cards built, and record the step in the work order. Where the step
+runs and where it is written are the runner's business.
+"""
+
+import pathlib, subprocess
+
+import agents
+from agents import contract
+import work_cards, work_order, work_prompts, work_queue, work_step
+from work_files import read_cards
+from work_trust import TRUST_CHECKS
+
+TRUSTED_ROLES = ("build", "fix")
+
+
+def run_command(cmd, cwd, limit=1800):
+    """(exit code, the output's last part), for one trust check."""
+    try:
+        done = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=limit)
+        return done.returncode, (done.stdout + done.stderr)[-2000:]
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return 1, str(e)
+
+
+def trust(run, folder):
+    """Every trust check, run in the folder, each recorded with its output."""
+    checks = []
+    for name, cmd in TRUST_CHECKS:
+        code, output = run(cmd, folder)
+        checks.append(work_step.check(name, code == 0, output))
+    return checks
+
+
+def round_for(role, task):
+    if role == "cards":
+        cards = work_order.latest_round(task, "cards")
+        return cards["round"] + 1 if cards else 1
+    return work_order.current_round(task)
+
+
+def run_step(task, role, settings, get_agent, run, folder, now=contract.now):
+    """Runs the role on the task: (the new work order, the log line)."""
+    name = work_order.agent_for(role, task, settings)
+    round_ = round_for(role, task)
+    if role in TRUSTED_ROLES:
+        work_cards.write_approved(task, folder)   # Ben's approved cards go into spec/cards/ before they are built
+    cards = read_cards(task, folder) if role == "test" else None
+    job = agents.Job(task=task["title"], role=role, round=round_, folder=folder,
+                     prompt=work_prompts.prompt_for(role, task, round_, cards=cards, agent=name),
+                     cards=work_prompts.card_paths(task, folder) if role in TRUSTED_ROLES else [])
+    result = get_agent(name).run(job)
+    checks = trust(run, folder) if role in TRUSTED_ROLES and result.passed else []
+    work, ok = work_step.record(task["work"], role=role, agent=name, result=result, trust=checks,
+                                attempts=work_order.attempts(task, role), round_=round_, at=now())
+    if ok and job.cards:
+        work_queue.built(pathlib.Path(folder), [c.name for c in job.cards])   # so the queue lists them and reports IDLE
+    step = work["steps"][-1]
+    line = {"time": step["at"], "task": task["title"], "role": role, "agent": name, "passed": ok,
+            "result": step["result"], "attempts": step["attempts"], "minutes": step["minutes"],
+            "tokens": result.log.get("tokens", 0), "checks": {c["name"]: c["passed"] for c in result.checks + checks}}
+    return work, line
+
+
+def hand_off(task, role):
+    """The tries at the role ran out: one step handing it on, and its log line. No agent runs."""
+    agent = [s for s in task["work"]["steps"] if s["role"] == role][-1]["agent"]
+    work = work_step.hand_off(task["work"], role=role, agent=agent, tries=work_order.failed_in_a_row(task, role))
+    step = work["steps"][-1]
+    return work, {"time": step["at"], "task": task["title"], "role": role, "agent": agent, "passed": False,
+                  "result": "handed off", "note": step["note"]}
+
+
+def take_step(task, settings, *, get_agent, run, folder, act_on_decisions=False, allowed=lambda role: True,
+              now=contract.now):
+    """The task's next step, for every runner: (role, the new work order, the log line), or None when there is no
+    step or `allowed(role)` says not now. When the role's tries ran out it is handed off and no agent runs."""
+    role = work_order.next_step(task, settings, act_on_decisions=act_on_decisions)
+    if role is None or not allowed(role):
+        return None
+    if work_order.out_of_tries(task, role):
+        return (role, *hand_off(task, role))
+    return (role, *run_step(task, role, settings, get_agent, run, folder, now))

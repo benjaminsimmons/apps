@@ -3,7 +3,7 @@
 One adapter per agent, all behind one contract (`contract.py`), so the agent doing a role can be swapped by name.
 
 - A `Job` goes in: the task's exact title, the role (`cards`, `build`, `test`, `fix` or `review`), the round,
-  the prompt text, an optional card path and the working folder.
+  the prompt text, the card files a build or fix builds (in order) and the working folder.
 - A `Result` comes out: the `output` text, the `checks` (`{name, passed, output, at}`, as in the work order),
   one `log` line (`{time, agent, role, task, passed, minutes, tokens}`, written with `log_line`), `passed`,
   and the `cost` (`{claudeTokens, geminiTokens, qwenMinutes}`, as in the work order).
@@ -14,7 +14,7 @@ One adapter per agent, all behind one contract (`contract.py`), so the agent doi
 
 | Name | What it runs | Where its cost goes |
 | --- | --- | --- |
-| `qwen` | Build and fix jobs: `spec/qwen_build.py` on the job's card (exit 0 built, or 3 kept, passes; exit 4, the same first failure twice, fails with `"result": "handed off"` in its log, so the fix can go to the next agent). Other roles: the job's prompt sent to Qwen on Ollama. | `qwenMinutes` |
+| `qwen` | Build and fix jobs: the job folder's own `spec/qwen_build.py` on each of the job's cards in order, stopping at the first that fails (exit 0 built, or 3 kept, passes; exit 4, the same first failure twice, fails with `"result": "handed off"` in its log, so the fix can go to the next agent). Other roles: the job's prompt sent to Qwen on Ollama. | `qwenMinutes` |
 | `gemini` | The job's prompt sent to Gemini's `generateContent` REST API (model `gemini-3.5-flash-lite`). | `geminiTokens` |
 | `claude` | `claude -p <prompt> --output-format json --permission-mode acceptEdits`, run headless in the job's folder, loading only what a step needs: `--setting-sources project,local` (not Ben's global instructions, hooks or skills), `--strict-mcp-config` with no MCP servers, `--tools Read,Edit,Write,Glob,Grep,Bash`, the short house rules (`HOUSE_RULES` in `claude.py`) through `--append-system-prompt`, and `--allowedTools` for exactly the check commands (`npx tsc`, `npx eslint`, `npx vitest`, `npm run build`, `python3 spec/provenance.py`), so a review can rerun them; any other shell command is refused. Measured on a one-line edit: 209,852 tokens without these flags, 26,552 with them. Not `--bare`, which signs in with an API key only. `acceptEdits` lets a build or fix edit files without asking (Ben's decision, 2026-12-22); any other tool that needs approval, such as a shell command the folder's settings do not allow, is refused and the run carries on without it. | `claudeTokens` |
 | `claude-cloud` | The `claude` adapter under its own name, for Claude Code inside a Claude cloud session (`spec/cloud_runner.py`, brief in `spec/cloud-runner.md`). It counts as the same model as `claude`, so it never tests what `claude` built. | `claudeTokens` |

@@ -210,7 +210,7 @@ def test_the_build_job_names_the_card_and_tells_claude_how_to_keep_provenance():
     rig = Rig()
     rig.passes(once=True)
     (role, name, job), = rig.ran
-    assert (role, name) == ("build", "claude-cloud") and job.card.name == "kitchen-ShoppingList.md"
+    assert (role, name) == ("build", "claude-cloud") and [c.name for c in job.cards] == ["kitchen-ShoppingList.md"]
     assert "kitchen-ShoppingList" in job.prompt and "spec/qwen_build.py spec/cards/kitchen-ShoppingList.md" in job.prompt
     order = rig.latest()
     assert order["work"]["roles"] == {"build": "qwen"} and order["specCards"] == "kitchen-ShoppingList"
