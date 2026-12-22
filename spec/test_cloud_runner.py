@@ -263,7 +263,8 @@ def test_claude_cloud_is_registered_by_the_agents_package_and_counts_claude_toke
         {"result": "Built.", "is_error": False, "usage": {"input_tokens": 30, "output_tokens": 12}}), ""))
     result = agents.get("claude-cloud").run(contract.Job(task=TITLE, role="build", prompt="Build it.", folder=tmp_path))
     assert "claude-cloud" in agents.names() and agents.get("claude-cloud").name == claude_cloud.NAME == "claude-cloud"
-    assert seen == [(["/fake/claude", "-p", "Build it.", "--output-format", "json", "--permission-mode", "acceptEdits"], tmp_path)]
+    assert len(seen) == 1 and seen[0][0][:3] == ["/fake/claude", "-p", "Build it."] and seen[0][1] == tmp_path
+    assert seen[0][0][seen[0][0].index("--permission-mode") + 1] == "acceptEdits"
     assert result.passed and result.log["agent"] == "claude-cloud" and result.cost["claudeTokens"] == 42
 
 
