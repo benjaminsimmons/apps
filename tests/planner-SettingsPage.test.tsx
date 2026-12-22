@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { SettingsPage, type SettingsPageProps } from '../src/planner/SettingsPage.tsx'
@@ -46,5 +46,18 @@ describe('SettingsPage', () => {
     unmount()
     render(<Page />)
     expect(screen.queryByRole('button', { name: 'Let Claude edit' })).toBeNull()
+  })
+  it('section-menu: every section in the menu has its heading on the page; Claude\'s copy only when Claude can reach the file', async () => {
+    const { unmount } = render(<Page />)
+    expect(within(screen.getByRole('navigation', { name: 'Settings sections' })).queryByRole('button', { name: "Claude's own copy" })).toBeNull()
+    unmount()
+    render(<Page store={store('folder', 'A folder you chose')} />)
+    const buttons = within(screen.getByRole('navigation', { name: 'Settings sections' })).getAllByRole('button')
+    expect(buttons.map((b) => b.textContent)).toEqual(['Where your tasks are saved', "Claude's own copy", 'Planning extras', 'Custom fields', 'Task layouts', 'Code links', 'Ordering', 'AI helper'])
+    for (const b of buttons) {
+      await userEvent.click(b)
+      expect(document.activeElement?.tagName, b.textContent ?? '').toBe('H2')
+      expect(document.activeElement?.parentElement?.parentElement).toBe(document.querySelector('section.settings-page'))
+    }
   })
 })

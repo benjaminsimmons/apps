@@ -23,6 +23,29 @@ const props = (extra: Partial<AdvancedSearchViewProps> = {}): AdvancedSearchView
 const results = () => within(screen.getByRole('list', { name: 'Results' })).queryAllByRole('listitem').map((li) => li.textContent)
 
 describe('AdvancedSearchView', () => {
+  it('select: the results can be selected, and the chosen action runs on the ticked ones before the search comes back', async () => {
+    const select = {
+      lists: sampleData().lists, today: '2027-03-05', plans: undefined,
+      onComplete: vi.fn(() => true), onMove: vi.fn(() => true), onDelete: vi.fn(() => true), onChange: vi.fn(() => true),
+    }
+    const { unmount } = render(<AdvancedSearchView {...props()} />)
+    expect(screen.queryByRole('button', { name: 'Select' })).toBeNull()
+    unmount()
+    render(<AdvancedSearchView {...props({ select })} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Add condition' }))
+    await userEvent.type(screen.getByLabelText('Title contains'), 'invoice')
+    await userEvent.click(screen.getByRole('button', { name: 'Select' }))
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Select search results')
+    expect(screen.getAllByRole('checkbox').map((c) => c.closest('label')?.textContent)).toEqual(['Pay the invoice'])
+    await userEvent.click(screen.getByRole('button', { name: 'Select all' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, delete 1 task' }))
+    expect(select.onDelete).toHaveBeenCalledWith(['a'])
+    expect(screen.getByLabelText('Title contains')).toHaveProperty('value', 'invoice')
+    await userEvent.click(screen.getByRole('button', { name: 'Select' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Advanced search')
+  })
   it('conditions: add, fill in, change the field, and OR another group; the results follow', async () => {
     render(<AdvancedSearchView {...props()} />)
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Advanced search')

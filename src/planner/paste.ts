@@ -3,6 +3,7 @@ import { parseCsv } from '../shared/csv.ts'
 import { addList } from './lists.ts'
 import { addTask, completeTask } from './tasks.ts'
 import { isValidDate } from './dates.ts'
+import { addStep, MAX_STEPS, toggleStep } from './steps.ts'
 
 const YES = ['yes', 'y', 'true', '1', 'x']
 
@@ -16,6 +17,24 @@ function cut(title: string, n: number, problems: string[]): string {
     return title.substring(0, 200)
   }
   return title
+}
+
+/** A Steps cell, as the spreadsheet download writes it: steps separated by `;`, each started with `[x]` when done or `[ ]` when not. */
+function readSteps(value: string, n: number, problems: string[]): PasteStep[] {
+  const steps: PasteStep[] = []
+  let long = false
+  for (const part of value.split(/[;\n]/)) {
+    let title = part.trim()
+    let done = false
+    if (/^\[[xX]\]/.test(title)) { done = true; title = title.substring(3).trim() }
+    else if (title.startsWith('[ ]')) title = title.substring(3).trim()
+    if (title === '') continue
+    if (title.length > 200) { long = true; title = title.substring(0, 200) }
+    steps.push({ title, done })
+  }
+  if (steps.length > MAX_STEPS) problems.push(`Row ${n}: only the first ${MAX_STEPS} steps were kept.`)
+  if (long) problems.push(`Row ${n}: a step was cut to 200 characters.`)
+  return steps.slice(0, MAX_STEPS)
 }
 
 export function readDate(value: string): DateString | null {
@@ -69,7 +88,8 @@ function parseLines(lines: string[], defaultList: string): PastePreview {
       due: null,
       notes: '',
       important: false,
-      done
+      done,
+      steps: [],
     })
   }
   
@@ -104,6 +124,7 @@ function parseRows(rows: string[][], defaultList: string): PastePreview {
     const notesCol = header.indexOf('notes')
     const importantCol = header.indexOf('important')
     const doneCol = header.indexOf('done')
+    const stepsCol = header.indexOf('steps')
     
     // Get title
     let title = ''
@@ -133,6 +154,7 @@ function parseRows(rows: string[][], defaultList: string): PastePreview {
     const done = (doneCol >= 0 && row[doneCol] !== undefined) ? isYes(row[doneCol]) : false
     
     title = cut(title, i - headerIndex, problems)
+    const steps = (stepsCol >= 0 && row[stepsCol] !== undefined) ? readSteps(row[stepsCol], i - headerIndex, problems) : []
     
     resultRows.push({
       title,
@@ -140,11 +162,18 @@ function parseRows(rows: string[][], defaultList: string): PastePreview {
       due,
       notes,
       important,
-      done
+      done,
+      steps,
     })
   }
   
   return { rows: resultRows, problems }
+}
+
+/** One step of a pasted task. */
+export interface PasteStep {
+  title: string
+  done: boolean
 }
 
 export interface PasteRow {
@@ -154,6 +183,8 @@ export interface PasteRow {
   notes: string
   important: boolean
   done: boolean
+  /** From a Steps column; empty when there is none. */
+  steps: PasteStep[]
 }
 
 export interface PastePreview {
@@ -190,9 +221,15 @@ export function applyPaste(data: PlannerData, rows: PasteRow[], newId: () => str
       important: row.important 
     })
     
+    const taskId = result.tasks[result.tasks.length - 1].id
+    for (const step of row.steps) {
+      const stepId = newId()
+      result = addStep(result, taskId, step.title, stepId, now)
+      if (step.done) result = toggleStep(result, taskId, stepId, now)
+    }
+    
     // If done, mark it complete
     if (row.done) {
-      const taskId = result.tasks[result.tasks.length - 1].id
       result = completeTask(result, taskId, newId(), now)
     }
   }

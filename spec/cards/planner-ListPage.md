@@ -2,7 +2,7 @@
 
 **File:** `src/planner/ListPage.tsx`
 **Tests:** `tests/planner-ListPage.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/actions.ts`, `src/shared/router.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/planner/layouts.ts`, `src/planner/taskSort.ts`, `src/planner/customFields.ts`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/SelectTasks.tsx`, `src/planner/ListFilters.tsx`, `src/planner/listFilter.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/actions.ts`, `src/shared/router.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/planner/layouts.ts`, `src/planner/taskSort.ts`, `src/planner/customFields.ts`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/SelectTasks.tsx`, `src/planner/ListFilters.tsx`, `src/planner/listFilter.ts`, `src/planner/listColours.ts`
 
 ## Purpose
 One list's page: its tasks, its options, and the page for changing several of its tasks together.
@@ -33,9 +33,14 @@ export function ListPage(props: ListPageProps): JSX.Element
 - **sorted**: while the list has a `sort`, neither `onMove` nor `onOrder` is given, so its tasks cannot be dragged or moved. Otherwise they call `actions.move` and `actions.order`, and the move buttons show when the setting is on.
 - **options**: `ListTools` is the page's `tools`. Deleting the list goes to My Day once `actions.deleteList` returns true. `Select tasks` goes to the same list with `select: '1'`.
 - **extras**: only with the planning extras on does the page offer areas and show each task's Focus plan name.
-- **selecting**: when `selecting` is true the page is `SelectTasks`, with the tasks still to do. When it is done it goes back to the list.
+- **selecting**: when `selecting` is true the page is `SelectTasks`, with the tasks still to do that the list's filters show, the filters above them, today, the open plans with the extras on, and `actions.editTasks` as `onChange`. When it is done it goes back to the list ("Combine filter, search and select to do bulk    Moves").
 - **fresh-list**: `ListTools` and `SelectTasks` have the list's id as their `key`, so nothing typed or ticked follows you to another list.
 
+- **row-priority** ("Set priority on list view"): with the planning extras on, `TaskView` gets `onPriority`, which saves `{ priority }` with `actions.save`; with them off it gets none.
+- **filter-choices** ("Filters on a list should be filled with only options set on the list eg focus filter only includes docs plan entered on tasks on the list"): `ListFilters` gets `choices={filterChoices(all, open ?? [], filter, today)}` from the list's tasks, so it offers only what they have.
+- **duplicate** ("Planner: duplicate a list"): `ListTools` gets `onDuplicate`, which calls `actions.duplicateList(list.id)` and, when it gives an id, goes to that list.
+- **print** ("Planner: print a list"): `ListTools` gets `onPrint`, which calls `window.print()`.
+- **colour** ("Planner: a colour theme for each list"): `ListTools` gets `onColour`, which calls `actions.listColour(list.id, c)`, and `TaskView` gets `colour={listColour(list)}`.
 ## Out of scope
 Finding the list from the address, and the open task's details: `PlannerApp.tsx` does both.
 
@@ -44,48 +49,22 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import type { DateString, PlannerData, PlannerList as List, Task } from './types.ts'
-=======
-import type { DateString, ListSort, PlannerData, PlannerList as List, Task } from './types.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-import { sortTasks } from './taskSort.ts'
-=======
+import { layouts } from './layouts.ts'
 import { listSorts, sortTasks } from './taskSort.ts'
-import { liveFields } from './customFields.ts'
+=======
+import { layouts } from './layouts.ts'
+import { listColour } from './listColours.ts'
+import { listSorts, sortTasks } from './taskSort.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  const tasks = sortTasks(listTasks(data, list.id), list.sort)
-=======
-  // A sort that is no longer offered, such as Priority with the planning extras off or a deleted field, leaves the user's own order.
-  const fields = liveFields(data)
-  const sorts = listSorts(fields, data.settings.extras)
-  const sort = sorts.some(([s]) => s === list.sort) ? list.sort ?? null : null
-  const tasks = sortTasks(listTasks(data, list.id), sort, { reverse: list.sortReverse, fields, plans: data.plans })
-  const shown = { ...list, sort }
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  return <FilteredList data={data} today={today} list={list} tasks={tasks} lists={lists} selectedId={selectedId} actions={actions} go={go} onOpen={onOpen} />
-=======
-  return <FilteredList data={data} today={today} list={shown} sorts={sorts} tasks={tasks} lists={lists} selectedId={selectedId} actions={actions} go={go} onOpen={onOpen} />
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  list: List
-  /** The list's tasks, in its order. */
-=======
-  list: List
-  /** The Sort by choices. */
-  sorts: [ListSort, string][]
-  /** The list's tasks, in its order. */
->>>>>>> REPLACE
-<<<<<<< SEARCH
-function FilteredList({ data, today, list, tasks: all, lists, selectedId, actions, go, onOpen }: FilteredListProps): JSX.Element {
-=======
-function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId, actions, go, onOpen }: FilteredListProps): JSX.Element {
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      onSort={(s) => { actions.listSort(list.id, s) }}
-=======
       onSort={(s, reverse) => { actions.listSort(list.id, s, reverse) }} sorts={sorts}
+=======
+      onSort={(s, reverse) => { actions.listSort(list.id, s, reverse) }}
+      onColour={(c) => { actions.listColour(list.id, c) }} sorts={sorts}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    <TaskView title={list.name} subtitle="" tasks={tasks} lists={lists} showList={false} today={today} selectedId={selectedId}
+=======
+    <TaskView title={list.name} colour={listColour(list)} subtitle="" tasks={tasks} lists={lists} showList={false} today={today} selectedId={selectedId}
 >>>>>>> REPLACE
 ```

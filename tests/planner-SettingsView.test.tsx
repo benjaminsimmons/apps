@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { SettingsView, type SettingsViewProps } from '../src/planner/SettingsView.tsx'
@@ -114,5 +114,52 @@ describe('SettingsView', () => {
     expect(extras.compareDocumentPosition(here as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     rerender(<SettingsView {...props({ extras: true, layouts: <p id="layouts-here">Layouts editor</p> })}><p id="areas-here">Areas editor</p></SettingsView>)
     expect(container.querySelector('#areas-here')?.compareDocumentPosition(container.querySelector('#layouts-here') as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+  it('section-menu: a menu at the top jumps to each section, listing only the sections shown', async () => {
+    // "Tidy up the settings page with a menu for different sections"
+    const { rerender } = render(<SettingsView {...props()} />)
+    const menu = screen.getByRole('navigation', { name: 'Settings sections' })
+    const names = () => within(screen.getByRole('navigation', { name: 'Settings sections' })).getAllByRole('button').map((b) => b.textContent)
+    expect(names()).toEqual(['Where your tasks are saved', 'Planning extras', 'AI helper'])
+    expect(menu.previousElementSibling?.tagName).toBe('H1')
+    rerender(<SettingsView {...props({ onMoveButtons: vi.fn(), claude: <section aria-labelledby="claude-copy-title"><h2 id="claude-copy-title">Claude's own copy</h2></section>,
+      layouts: <><section aria-labelledby="fields-title"><h2 id="fields-title">Custom fields</h2></section><section aria-labelledby="layouts-title"><h2 id="layouts-title">Task layouts</h2></section></> })} />)
+    expect(names()).toEqual(['Where your tasks are saved', "Claude's own copy", 'Planning extras', 'Custom fields', 'Task layouts', 'Ordering', 'AI helper'])
+    await userEvent.click(screen.getByRole('button', { name: 'Task layouts' }))
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 2, name: 'Task layouts' }))
+    await userEvent.click(screen.getByRole('button', { name: 'AI helper' }))
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 2, name: 'AI helper (optional)' }))
+  })
+  it('sections: every section is its own section element, straight inside the page, with its heading first', () => {
+    // "Make settings a consistent ui"
+    const { container } = render(<SettingsView {...props({ onMoveButtons: vi.fn() })} />)
+    const page = container.querySelector('section.settings-page')
+    const sections = Array.from(page?.querySelectorAll(':scope > section') ?? [])
+    expect(sections.map((s) => s.firstElementChild?.textContent)).toEqual(['Where your tasks are saved', 'Planning extras', 'Ordering', 'AI helper (optional)'])
+    for (const s of sections) expect(s.getAttribute('aria-labelledby')).toBe(s.firstElementChild?.id)
+  })
+  it('remove-key: removing the Gemini key is styled as a removal, like the other delete buttons', () => {
+    render(<SettingsView {...props({ hasGeminiKey: true })} />)
+    expect(screen.getByRole('button', { name: 'Remove key' }).className).toBe('danger')
+  })
+  it('code-links: a Code links section saves the GitHub repository, before Ordering, only when onRepo is given', async () => {
+    // "Planner: link a task's spec cards and branch"
+    const { rerender } = render(<SettingsView {...props({ onMoveButtons: vi.fn() })} />)
+    expect(screen.queryByLabelText('GitHub repository')).toBeNull()
+    const onRepo = vi.fn(() => true)
+    rerender(<SettingsView {...props({ onMoveButtons: vi.fn(), onRepo, repo: 'octo/planner' })} />)
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    expect(headings.indexOf('Code links')).toBe(headings.indexOf('Ordering') - 1)
+    expect(within(screen.getByRole('navigation', { name: 'Settings sections' })).getByRole('button', { name: 'Code links' })).toBeTruthy()
+    const box = screen.getByLabelText('GitHub repository') as HTMLInputElement
+    expect(box.value).toBe('octo/planner')
+    await userEvent.clear(box)
+    await userEvent.type(box, 'https://github.com/octo/other{Enter}')
+    expect(onRepo).toHaveBeenCalledWith('https://github.com/octo/other')
+    expect(screen.getByRole('status').textContent).toBe('Repository saved.')
+    await userEvent.clear(box)
+    await userEvent.click(screen.getByRole('button', { name: 'Save repository' }))
+    expect(onRepo).toHaveBeenLastCalledWith('')
+    expect(screen.getByRole('status').textContent).toBe('Repository removed.')
   })
 })

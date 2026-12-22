@@ -48,6 +48,11 @@ describe('scripts/planner_edit.ts, which lets Claude change the Planner file thr
     expect(summary(d).lists[0].tasks[0].custom).toEqual({ Shop: 'Acme', Way: 'B' })
     expect(() => runCalls(d, [{ call: 'save', args: [{ task: 'Paint' }, { custom: { Nope: 1 } }] }], new Date(at))).toThrow('no field "Nope"')
   })
+  it('edit-tasks: one change is made to several tasks named by title', () => {
+    const d = runCalls(sampleData([sampleTask('a', 'tasks', { title: 'Paint' }), sampleTask('b', 'shop', { title: 'Sand' }), sampleTask('c', 'shop', { title: 'Rest' })]),
+      [{ call: 'editTasks', args: [[{ task: 'Paint' }, { task: 'Sand' }], { priority: 'low' }] }], new Date('2027-03-01T00:00:00.000Z'))
+    expect(d.tasks.map((t) => t.priority)).toEqual(['low', 'low', ''])
+  })
   it('stops-on-error: a call the app refuses stops the run, naming the call and the app message', () => {
     const calls: Call[] = [{ call: 'addList', args: ['   '] }]
     expect(() => runCalls(start(), calls, NOW, newId)).toThrow(/call 1 \(addList\):/)

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { JSX } from 'react'
-import type { Area, ListSort, PlannerList, TaskLayout } from './types.ts'
+import type { Area, ListColour, ListSort, PlannerList, TaskLayout } from './types.ts'
 import { LIST_SORTS } from './taskSort.ts'
+import { LIST_COLOURS, listColour } from './listColours.ts'
 
 export interface ListToolsProps {
   list: PlannerList
@@ -19,6 +20,12 @@ export interface ListToolsProps {
   sorts?: [ListSort, string][]
   /** Opens the page for selecting several tasks; its button shows only when this is given. */
   onSelect?: () => void
+  /** Copies the list and its tasks still to do; Duplicate list shows only when this is given. */
+  onDuplicate?: () => void
+  /** Prints the list; Print list shows only when this is given. */
+  onPrint?: () => void
+  /** Saves the list's colour, null for none; Colour shows only when this is given. */
+  onColour?: (colour: ListColour | null) => void
 }
 
 export function ListTools(props: ListToolsProps): JSX.Element {
@@ -82,6 +89,15 @@ export function ListTools(props: ListToolsProps): JSX.Element {
           <label htmlFor="list-sort-reverse">Reverse order</label>
         </div>
       )}
+      {props.onColour !== undefined && (
+        <div className="field">
+          <label htmlFor="list-colour">Colour</label>
+          <select id="list-colour" value={listColour(props.list) ?? ''} onChange={(e) => props.onColour?.((e.target.value || null) as ListColour | null)}>
+            <option value="">No colour</option>
+            {LIST_COLOURS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </div>
+      )}
       {props.layouts !== undefined && (
         <>
           {props.layouts.length === 0 ? (
@@ -124,6 +140,8 @@ export function ListTools(props: ListToolsProps): JSX.Element {
         </div>
       )}
       {props.onSelect !== undefined && <button type="button" className="secondary select-open" onClick={props.onSelect}>Select tasks</button>}
+      {props.onDuplicate !== undefined && <button type="button" className="secondary" onClick={props.onDuplicate}>Duplicate list</button>}
+      {props.onPrint !== undefined && <button type="button" className="secondary" onClick={props.onPrint}>Print list</button>}
       <div className="list-delete">
         {confirming ? (
           <>

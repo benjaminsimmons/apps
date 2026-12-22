@@ -3,6 +3,8 @@ import type { FetchLike } from './shared/driveStore.ts'
 import { DRIVE_SCOPE } from './shared/googleAuth.ts'
 import { APPDATA_SCOPE } from './shared/userSettings.ts'
 import { readSignInReply, saveSignIn, STORAGE_ITEM, type SignInReply } from './shared/driveSignIn.ts'
+import { loggingFetch, type LogStore } from './shared/aiLog.ts'
+import { parseHash } from './shared/router.ts'
 
 /** The developer's own key from `.env.local`, on the local dev server only. */
 export function devGeminiKey(): string {
@@ -36,7 +38,16 @@ export const DRIVE_SIGN_IN_FAILED = 'Google Drive sign-in did not finish, so you
 /** Leaving the page for Google's sign-in. An object, so tests can replace `to`. */
 export const nav: { to(url: string): void } = { to: (url) => window.location.assign(url) }
 
-export const fetchFn: FetchLike = (url, init) => window.fetch(url, init)
+/** Where this browser keeps its AI usage log ("Apps: an AI usage log"); the test version keeps its own. */
+export const AI_LOG_KEY = EDITION.prefix + 'ai-log'
+/** This browser's localStorage, read only when used. */
+export const browserStore: LogStore = {
+  getItem: (key) => window.localStorage.getItem(key),
+  setItem: (key, value) => { window.localStorage.setItem(key, value) },
+  removeItem: (key) => { window.localStorage.removeItem(key) },
+}
+/** The apps' fetch: every call to Gemini is also logged in this browser, under the app that made it. */
+export const fetchFn: FetchLike = loggingFetch((url, init) => window.fetch(url, init), browserStore, AI_LOG_KEY, () => new Date(), () => parseHash(window.location.hash).app)
 /** The browser key for Google's file picker, set at build time; restricted by Google to the Picker and the apps' own sites. */
 export const PICKER_KEY: unknown = import.meta.env.VITE_PICKER_KEY
 export const DRIVE_PREFIX = EDITION.test ? 'test-' : ''

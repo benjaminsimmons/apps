@@ -53,6 +53,14 @@ describe('Sidebar', () => {
     }
     expect(container.querySelectorAll('nav li li').length).toBe(0)
   })
+  it('colour: a coloured list marks its link with the colour; others have none', () => {
+    const d = data()
+    d.lists[1] = { ...d.lists[1], colour: 'amber' }
+    render(<Sidebar {...props({ data: d })} />)
+    expect(link(/^Shopping/).getAttribute('data-colour')).toBe('amber')
+    expect(link(/^Tasks/).hasAttribute('data-colour')).toBe(false)
+    expect(link(/^My Day/).hasAttribute('data-colour')).toBe(false)
+  })
   it('pick', async () => {
     const onPick = vi.fn()
     // Spread through the props type, so this test typechecks before the new prop is built.
@@ -211,5 +219,19 @@ describe('Sidebar', () => {
     expect(onDropTask).toHaveBeenCalledWith('a', 'shop')
     expect(onOrderLists).not.toHaveBeenCalled()
     expect(rows[1].className).toBe('')
+  })
+  it('drop-plan: a task dropped on the Focus plan box at the top of the menu goes to onDropPlan', () => {
+    // "Planner: drag tasks into a Focus plan"
+    localStorage.clear()
+    const d = data()
+    d.settings = { ...d.settings, extras: true }
+    d.plans = [{ id: 'p1', name: 'Spring clean', goal: '', start: '2027-03-01', end: '2027-03-14', finished: false, updatedAt: '2027-03-01T00:00:00.000Z' }]
+    const onDropPlan = vi.fn()
+    const { container } = render(<Sidebar {...props({ data: d, onDropPlan })} />)
+    const task = { types: ['application/x-planner-task'], getData: (type: string) => (type === 'application/x-planner-task' ? 'b' : '') }
+    const box = container.querySelector('.running-plan') as HTMLElement
+    fireEvent.dragOver(box, { dataTransfer: task })
+    fireEvent.drop(box, { dataTransfer: task })
+    expect(onDropPlan).toHaveBeenCalledWith('b', 'p1')
   })
 })

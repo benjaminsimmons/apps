@@ -1,5 +1,7 @@
 import type { PlannerData, Settings, TaskLayout } from './types.ts'
 import { unknownParts } from './unknownParts.ts'
+import { PlannerError } from './lists.ts'
+import { repoName } from './codeLinks.ts'
 
 export function setExtras(data: PlannerData, on: boolean): PlannerData {
   return {
@@ -21,7 +23,19 @@ export function setMoveButtons(data: PlannerData, on: boolean): PlannerData {
   }
 }
 
-const KNOWN = ['extras', 'moveButtons', 'layouts', 'changed']
+/** The GitHub repository for task links, read by `repoName`; blank text removes it ("Planner: link a task's spec cards and branch"). */
+export function setRepo(data: PlannerData, text: string): PlannerData {
+  const settings = { ...data.settings }
+  if (text.trim() === '') {
+    delete settings.repo
+    return { ...data, settings }
+  }
+  const repo = repoName(text)
+  if (repo === null) throw new PlannerError('Write the repository as owner/name, such as octo-org/planner, or paste its GitHub address.')
+  return { ...data, settings: { ...settings, repo } }
+}
+
+const KNOWN = ['extras', 'moveButtons', 'layouts', 'changed', 'repo']
 const layoutKey = (id: string): string => `layout:${id}`
 const time = (s: Settings, key: string): string => s.changed?.[key] ?? ''
 const byId = (s: Settings): Map<string, TaskLayout> => new Map((s.layouts ?? []).map((l) => [l.id, l]))
@@ -33,6 +47,7 @@ export function stampSettings(data: PlannerData, next: PlannerData, now: Date): 
   const keys = [...new Set([...was.keys(), ...is.keys()])].filter((id) => was.get(id) !== is.get(id)).map(layoutKey)
   if (a.extras !== b.extras) keys.push('extras')
   if ((a.moveButtons === true) !== (b.moveButtons === true)) keys.push('moveButtons')
+  if (a.repo !== b.repo) keys.push('repo')
   if (keys.length === 0) return next
   const changed = { ...a.changed }
   for (const key of keys) changed[key] = new Date(Math.max(now.getTime(), (Date.parse(time(a, key)) || 0) + 1)).toISOString()
@@ -44,6 +59,7 @@ export function restoreSettings(mine: Settings, backup: Settings, now: Date): Se
   const keys = new Set([...Object.keys(backup.changed ?? {}), ...(backup.layouts ?? []).map((l) => layoutKey(l.id)), ...Object.keys(unknownParts(backup, KNOWN))])
   if (backup.extras) keys.add('extras')
   if (backup.moveButtons === true) keys.add('moveButtons')
+  if (backup.repo !== undefined) keys.add('repo')
   if (keys.size === 0) return mergeSettings(backup, mine)
   const changed = { ...backup.changed }
   for (const key of keys) changed[key] = new Date(Math.max(now.getTime(), (Date.parse(time(mine, key)) || 0) + 1)).toISOString()
@@ -52,7 +68,7 @@ export function restoreSettings(mine: Settings, backup: Settings, now: Date): Se
 
 /** True for settings nobody has changed, as in an empty Planner. */
 export function untouched(s: Settings): boolean {
-  return s.changed === undefined && !s.extras && s.moveButtons !== true && (s.layouts ?? []).length === 0
+  return s.changed === undefined && !s.extras && s.moveButtons !== true && s.repo === undefined && (s.layouts ?? []).length === 0
 }
 
 /** Both copies' settings as one: for each setting and each layout, the side that changed it last wins. With no times, as in older files, a setting that is on and every layout are kept. */
@@ -72,6 +88,10 @@ export function mergeSettings(mine: Settings, theirs: Settings): Settings {
   const merged: Settings = { ...mine, ...unknown, extras: flag('extras') }
   const moveButtons = flag('moveButtons')
   if (moveButtons || mine.moveButtons !== undefined) merged.moveButtons = moveButtons
+  // The repository: the side that set or cleared it last; with no times, the one that has it.
+  const repo = pick('repo', mine.repo, theirs.repo, mine.repo ?? theirs.repo)
+  if (repo === undefined) delete merged.repo
+  else merged.repo = repo
   const [m, t] = [byId(mine), byId(theirs)]
   const layouts = [...new Set([...m.keys(), ...t.keys()])]
     .map((id) => pick(layoutKey(id), m.get(id), t.get(id), m.get(id) ?? t.get(id)))

@@ -1,12 +1,14 @@
 import type { DateString, PlannerData } from './types.ts'
+import type { BulkTaskFields } from './bulkTaskFields.ts'
 
 export type BulkAction =
   | { kind: 'addTask'; list: string; title: string; due?: DateString }
-  | { kind: 'editTask'; task: string; title?: string; due?: DateString | null; important?: boolean }
+  | ({ kind: 'editTask'; task: string } & BulkTaskFields)
   | { kind: 'moveTask'; task: string; list: string }
   | { kind: 'deleteTask'; task: string }
   | { kind: 'addList'; name: string }
   | { kind: 'renameList'; list: string; name: string }
+  | { kind: 'setListArea'; list: string; area: string | null }
   | { kind: 'deleteList'; list: string }
   | { kind: 'mergeLists'; from: string; into: string }
   | { kind: 'mergeTasks'; tasks: string[]; into: string }

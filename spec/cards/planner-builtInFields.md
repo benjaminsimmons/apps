@@ -15,6 +15,7 @@ export const ALL_FIELDS: LayoutField[] = LAYOUT_FIELDS.map((f) => f.field)
 
 ## Rules
 - **fields**: `list` `List`, `due` `Due date`, `remind` `Reminder`, `repeat` `Repeat`, `notes` `Notes`, `doneWhen` `Done when`, then with `extras` true `priority` `Priority`, `focus` `Focus plan`, `size` `Size`, `tokens` `Tokens`, then `steps` `Steps`.
+- **code** ("Planner: link a task's spec cards and branch"): `{ field: 'code', label: 'Spec cards and branch', extras: true }` comes after `tokens` and before `steps`.
 
 ## Out of scope
 The screens.
@@ -23,23 +24,12 @@ The screens.
 Tested in a scratch copy; the runner applies it.
 
 ```
-import type { LayoutField } from './types.ts'
-
-/** Every built-in field a layout can show or hide, in the order Task details shows them. `extras` fields show only with the planning extras on. */
-export const LAYOUT_FIELDS: { field: LayoutField; label: string; extras: boolean }[] = [
-  { field: 'list', label: 'List', extras: false },
-  { field: 'due', label: 'Due date', extras: false },
-  { field: 'remind', label: 'Reminder', extras: false },
-  { field: 'repeat', label: 'Repeat', extras: false },
-  { field: 'notes', label: 'Notes', extras: false },
-  { field: 'doneWhen', label: 'Done when', extras: false },
-  { field: 'priority', label: 'Priority', extras: true },
-  { field: 'focus', label: 'Focus plan', extras: true },
-  { field: 'size', label: 'Size', extras: true },
+<<<<<<< SEARCH
   { field: 'tokens', label: 'Tokens', extras: true },
   { field: 'steps', label: 'Steps', extras: false },
-]
-
-/** Every built-in field, in that order. */
-export const ALL_FIELDS: LayoutField[] = LAYOUT_FIELDS.map((f) => f.field)
+=======
+  { field: 'tokens', label: 'Tokens', extras: true },
+  { field: 'code', label: 'Spec cards and branch', extras: true },
+  { field: 'steps', label: 'Steps', extras: false },
+>>>>>>> REPLACE
 ```

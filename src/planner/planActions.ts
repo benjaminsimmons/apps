@@ -1,7 +1,7 @@
 import type { DateString } from './types.ts'
 import type { Change } from './usePlanner.ts'
 import { setAreaArchived, addArea, deleteArea, renameArea, orderAreas, addPlan, finishPlan, reopenPlan, setPlanDates, setPlanDetails } from './focus.ts'
-import { setExtras, setMoveButtons, stampSettings } from './viewSettings.ts'
+import { setExtras, setMoveButtons, setRepo, stampSettings } from './viewSettings.ts'
 
 export interface PlanActions {
   addArea(name: string): boolean
@@ -16,6 +16,8 @@ export interface PlanActions {
   reopenPlan(planId: string): boolean
   extras(on: boolean): boolean
   moveButtons(on: boolean): boolean
+  /** Sets the GitHub repository for task links; blank text removes it. */
+  repo(text: string): boolean
 }
 
 /** The actions on areas, Focus plans and settings. Each runs one change and says whether it was made. */
@@ -67,6 +69,10 @@ export function planActions(run: (change: Change, replaceUnreadable?: boolean) =
 
     moveButtons(on) {
       return run((data, now) => stampSettings(data, setMoveButtons(data, on), now))
+    },
+
+    repo(text) {
+      return run((data, now) => stampSettings(data, setRepo(data, text), now))
     },
   }
 }

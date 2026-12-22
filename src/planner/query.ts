@@ -168,6 +168,7 @@ export function cellText(data: PlannerData, task: Task, field: LayoutField): str
     case 'focus': return name(data.plans, task.focusId)
     case 'size': return task.estimate ?? ''
     case 'tokens': return task.tokenEstimate === undefined ? '' : String(task.tokenEstimate)
+    case 'code': return [task.branch ?? '', ...(task.specCards ?? '').split('\n')].filter((t) => t !== '').join(', ')
     case 'steps': return task.steps.length === 0 ? '' : task.steps.filter((s) => s.done).length + ' of ' + task.steps.length
   }
   const custom = liveFields(data).find((f) => customKey(f.id) === field)

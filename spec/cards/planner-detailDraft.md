@@ -40,6 +40,7 @@ export function draftChanges(draft: DetailDraft, extras: boolean): TaskChanges
 - **changes**: an empty date, Focus plan or size becomes null. `repeatRule` is there only when `repeat` is `'custom'`. `priority`, `focusId`, `estimate`, `tokenEstimate` and `tokensActual` are there only with `extras` true.
 - **order**: the keys are always made in the same order, because the panel compares drafts as JSON.
 - **custom**: `custom` starts `{}` and holds only the fields changed in the panel, as typed. `draftChanges` includes it only when it is not empty.
+- **code-fields** ("Planner: link a task's spec cards and branch"): the draft has `specCards` and `branch`, starting as saved or `''`; `draftChanges` includes both only with `extras` on.
 
 ## Out of scope
 When to save, which is in `DetailPanel.tsx`.
@@ -50,27 +51,29 @@ Tested in a scratch copy; the runner applies it.
 ```
 <<<<<<< SEARCH
   tokensActual: string
-}
+  /** Custom fields changed in the panel, as typed, by field id. A field not changed is left out, so its saved value stays. */
 =======
   tokensActual: string
+  /** The spec card names, one per line, and the branch, as typed. */
+  specCards: string
+  branch: string
   /** Custom fields changed in the panel, as typed, by field id. A field not changed is left out, so its saved value stays. */
-  custom: Record<string, string>
-}
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    tokensActual: task.tokensActual !== undefined ? formatTokens(task.tokensActual) : '',
-  }
-=======
     tokensActual: task.tokensActual !== undefined ? formatTokens(task.tokensActual) : '',
     custom: {},
-  }
+=======
+    tokensActual: task.tokensActual !== undefined ? formatTokens(task.tokensActual) : '',
+    specCards: task.specCards ?? '', branch: task.branch ?? '',
+    custom: {},
 >>>>>>> REPLACE
 <<<<<<< SEARCH
+    c.tokensActual = draft.tokensActual
   }
-  return c
 =======
+    c.tokensActual = draft.tokensActual
+    c.specCards = draft.specCards
+    c.branch = draft.branch
   }
-  if (Object.keys(draft.custom).length > 0) c.custom = draft.custom
-  return c
 >>>>>>> REPLACE
 ```

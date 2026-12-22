@@ -38,6 +38,8 @@ export interface TaskViewProps {
   plans?: FocusPlan[]
   /** The open tasks under headings; when given, they show in place of the one list. */
   groups?: TaskGroup[]
+  /** Sets a task's priority from its row; when given, every row has a Priority drop-down. */
+  onPriority?: (taskId: string, priority: Priority) => void
 }
 
 export function TaskView(props: TaskViewProps): JSX.Element
@@ -117,6 +119,8 @@ import type { TaskGroup } from './taskSort.ts'
       ))}
   ```
 
+- **row-priority** ("Set priority on list view"): `onPriority`, when given, goes to every `TaskRow`.
+- **colour** ("Planner: a colour theme for each list"): the optional `colour` is set on the `section.task-view` as `data-colour`, and left off when it is null or missing.
 ## Shape
 The drag props on each open row are conditional, exactly so:
 ```tsx
@@ -145,3 +149,28 @@ dropTarget={canDrag && drag.over === task.id && drag.dragging !== task.id}
 
 ## Out of scope
 The details panel; sorting and grouping the tasks (`taskSort.ts` does both).
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+import type { DateString, FocusPlan, PlannerList, Priority, Repeat, Task } from './types.ts'
+=======
+import type { DateString, FocusPlan, ListColour, PlannerList, Priority, Repeat, Task } from './types.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  title: string
+  subtitle: string
+=======
+  title: string
+  /** The list's colour, set on the page as `data-colour` for the stylesheet; none when left out or null. */
+  colour?: ListColour | null
+  subtitle: string
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    <section className="task-view" aria-labelledby="view-title">
+=======
+    <section className="task-view" aria-labelledby="view-title" data-colour={props.colour ?? undefined}>
+>>>>>>> REPLACE
+```

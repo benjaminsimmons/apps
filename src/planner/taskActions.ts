@@ -29,6 +29,8 @@ export interface TaskActions {
   completeTasks(ids: string[]): boolean
   moveTasks(ids: string[], listId: string): boolean
   deleteTasks(ids: string[]): boolean
+  /** Makes one change, such as a priority, to several tasks in one save; a task that is gone is skipped. */
+  editTasks(ids: string[], changes: TaskChanges): boolean
 }
 
 /** The actions on tasks and their steps. Each runs one change and says whether it was made. */
@@ -137,6 +139,10 @@ export function taskActions(run: (change: Change, replaceUnreadable?: boolean) =
 
     deleteTasks(ids) {
       return run((data, now) => ids.reduce((d, id) => deleteTask(d, id, now), data))
+    },
+
+    editTasks(ids, changes) {
+      return run((data, now) => ids.reduce((d, id) => editTask(d, id, changes, now), data))
     },
   }
 }

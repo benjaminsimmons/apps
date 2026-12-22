@@ -105,4 +105,22 @@ describe('styles-planner.css', () => {
       expect(source, name).toContain('\n  ' + name + ' {')
     }
   })
+  it('settings-sections: each Settings section is a card with its heading at the top, and its add forms laid out alike', async () => {
+    const css = await built()
+    expect(block(css, '.settings-page > section')).toMatch(/border-radius/)
+    expect(block(css, '.settings-page > section')).toMatch(/padding/)
+    expect(block(css, '.settings-page > section > h2')).toMatch(/margin-top: 0/)
+    expect(block(css, '.settings-page > section > form')).toMatch(/flex-direction: column/)
+    expect(block(css, '.settings-page > section > section > form')).toMatch(/flex-direction: column/)
+    expect(block(css, '.settings-menu ul')).toMatch(/flex-wrap: wrap/)
+    expect(block(css, '.running-plan.drop-target'), 'a task dragged onto the menu\'s Focus plan').toMatch(/outline-style/)
+  })
+  it('list-colours: each list colour tints the heading, the top of the tasks and the menu icon', async () => {
+    const css = await built()
+    for (const c of ['blue', 'green', 'amber', 'red', 'purple', 'teal', 'pink']) {
+      expect(block(css, `.task-view[data-colour="${c}"] > h1`), c).toContain(`--color-${c}-700`)
+      expect(block(css, `.task-view[data-colour="${c}"] .tasks`), c).toContain(`--color-${c}-500`)
+      expect(block(css, `.sidebar a[data-colour="${c}"] > .icon`), c).toContain(`--color-${c}-600`)
+    }
+  })
 })

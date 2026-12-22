@@ -14,8 +14,8 @@ function driveSettings() {
 
 export interface GeminiKeyApi {
   geminiKey: string
-  /** Saves a new key, or forgets it when the key is `''`. */
-  onGeminiKey: (key: string) => void
+  /** Saves a new key, or forgets it when the key is `''`. With `keep` false the key is used for this visit only: saved nowhere, and any saved key is forgotten. */
+  onGeminiKey: (key: string, keep?: boolean) => void
 }
 
 /** The user's Gemini key: kept in this browser and, while signed in, in the user's own Drive settings. */
@@ -38,14 +38,15 @@ export function useGeminiKey(): GeminiKeyApi {
     }).catch(() => undefined)
   }, [])
 
-  const onGeminiKey = (key: string) => {
-    if (key === '') {
+  const onGeminiKey = (key: string, keep = true) => {
+    const saved = keep ? key : ''
+    if (saved === '') {
       window.localStorage.removeItem(GEMINI_KEY)
     } else {
-      window.localStorage.setItem(GEMINI_KEY, key)
+      window.localStorage.setItem(GEMINI_KEY, saved)
     }
     setGeminiKey(key)
-    driveSettings()?.save({ geminiApiKey: key === '' ? null : key }, new Date()).catch(() => undefined)
+    driveSettings()?.save({ geminiApiKey: saved === '' ? null : saved }, new Date()).catch(() => undefined)
   }
   return { geminiKey, onGeminiKey }
 }

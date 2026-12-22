@@ -24,7 +24,7 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
 - **repeat-custom** ("Add a custom repeat schedule eg  every x days. Or every mon wed fri"): `.repeat-custom` is `flex flex-col gap-2`; `.repeat-every` is `flex items-center gap-2`; `.repeat-every input` is `w-20`; `.repeat-every select` is `w-auto`; `.repeat-days` is `flex flex-wrap gap-x-4 gap-y-1`.
 - **area-groups**: ("Allow lists to be grouped for example I may want to have a group called archive where I put this in so they're off the screen but I can restore them into an active group") `.sidebar h3` is `mt-3 mb-1 px-3 text-xs font-semibold tracking-wide text-gray-600 uppercase dark:text-gray-400`; `.sidebar .archive > summary` is `mt-3 flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold text-gray-600 dark:text-gray-400`; `.areas label.archived` is `mb-0 text-sm font-normal`.
 - **check-rows**: steps and to-dos sit on one row each: `.steps ul` is `m-0 list-none p-0`; `.todo-items` is `m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900` (a panel, like the bookings); `.steps li` is `flex min-h-11 items-center gap-3`; `.todo-items li` is `flex min-h-11 items-center gap-3 border-t border-gray-200 px-3 first:border-t-0 dark:border-gray-800`; `.todo-items li button` (the to-do's Delete) is the same quiet button as `.steps li button`; their `label` is `m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100`; `.steps li button` is `min-w-11 bg-transparent px-2 text-gray-600 hover:bg-gray-100 dark:bg-transparent dark:text-gray-400 dark:hover:bg-gray-800`; `.todo-items label.done` is `text-gray-600 line-through dark:text-gray-400`.
-- **drag**: while reordering, rows can be dragged (#341 (Planner: drag tasks into order, keeping the arrows)): `.task[draggable="true"]` is `cursor-grab active:cursor-grabbing`; `.task.drop-target` is `bg-blue-50 outline-2 -outline-offset-2 outline-blue-500 dark:bg-blue-950`; and in the menu (#339 (Planner: drag lists into order)) `.sidebar li.drop-target` is `rounded-lg outline-2 -outline-offset-2 outline-blue-500`; for steps (#344 (Planner: reorder a task's steps)) `.steps li.drop-target` is `rounded-lg outline-2 -outline-offset-2 outline-blue-500` and `.steps li button.move` is `min-w-8 px-1 text-sm`.
+- **drag**: while reordering, rows can be dragged (#341 (Planner: drag tasks into order, keeping the arrows)): `.task[draggable="true"]` is `cursor-grab active:cursor-grabbing`; `.task.drop-target` is `bg-blue-50 outline-2 -outline-offset-2 outline-blue-500 dark:bg-blue-950`; and in the menu (#339 (Planner: drag lists into order)) `.sidebar li.drop-target` is `rounded-lg outline-2 -outline-offset-2 outline-blue-500`; for steps (#344 (Planner: reorder a task's steps)) `.steps li.drop-target` is `rounded-lg outline-2 -outline-offset-2 outline-blue-500` and `.steps li button.move` is `min-w-8 px-1 text-sm`; a task dragged onto the Focus plan box at the top of the menu ("Planner: drag tasks into a Focus plan") highlights it: `.running-plan.drop-target` is `rounded-lg outline-2 -outline-offset-2 outline-blue-500`.
 - **refresh-and-totals**: (#351 (Planner: styles for the Refresh button and the work totals lines)) `.topbar .refresh` is `min-h-9 rounded-full border border-gray-300 bg-transparent px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-60 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800`; `.topbar .refresh-note` is `text-sm text-gray-600 dark:text-gray-400`; `.totals` is `mt-3 mb-0 text-sm text-gray-600 dark:text-gray-400`.
 - **one-selector**: every rule has exactly one selector. Never join selectors with a comma, even when two rules have the same utilities: write each one out in its own block, as the Shape does.
 - **utilities-only**: every `@apply` uses only Tailwind 4 utilities, and there are no colour codes (`#…`, `rgb(`, `hsl(`).
@@ -117,6 +117,10 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
   ```
 - **field-edit**: `.field-edit` is `flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2`; its `input` is `min-w-0 flex-1` and its `textarea` `basis-full`.
 
+- **settings-sections** ("Tidy up the settings page with a menu for different sections", "Make settings a consistent ui"): `.settings-menu ul` is `m-0 flex list-none flex-wrap gap-2 p-0`; `.settings-menu button` is `min-h-9 rounded-full px-3 text-sm`; `.settings-page > section` is `mt-4 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900`; `.settings-page > section > h2` is `mt-0 scroll-mt-20 focus:outline-none`; `.settings-page > section > form` and `.settings-page > section > section > form`, each its own rule, are `flex flex-col items-start gap-2`.
+- **row-priority** ("Set priority on list view"): `.task .meta .row-priority` is `h-6 w-auto min-w-0 rounded border border-gray-300 bg-transparent px-1 py-0 text-xs dark:border-gray-600`, so the drop-down sits small in the row's details line.
+- **print** ("Planner: print a list"): an `@media print` block, one selector per rule, hides everything but the page's `.task-view` (the top bar, menu, resizer, panel and `.app-version`), and inside it the list options, filters, add box, totals, a closed Completed, and each row's move buttons, star and priority drop-down; the page is white with black text at full width, and a task row is not split across pages.
+- **list-colours** ("Planner: a colour theme for each list"): for each of the seven colours, `.task-view[data-colour="<c>"] > h1` is `text-<c>-700 dark:text-<c>-300`, `.task-view[data-colour="<c>"] .tasks` is `border-t-4 border-t-<c>-500`, and `.sidebar a[data-colour="<c>"] > .icon` is `text-<c>-600 dark:text-<c>-400`, each written out in full.
 ## Shape
 These rules written out in full, then every other rule above in the same form, in the order of the Rules:
 ```css
@@ -215,19 +219,141 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
+    @apply col-start-2 row-start-2 flex flex-wrap items-center gap-x-1 pb-1 text-xs text-gray-600 dark:text-gray-400;
   }
-  .areas li {
+=======
+    @apply col-start-2 row-start-2 flex flex-wrap items-center gap-x-1 pb-1 text-xs text-gray-600 dark:text-gray-400;
+  }
+  .task .meta .row-priority {
+    @apply h-6 w-auto min-w-0 rounded border border-gray-300 bg-transparent px-1 py-0 text-xs dark:border-gray-600;
+  }
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  }
+}
 =======
   }
-  .attach-box {
-    @apply flex flex-col items-start gap-2;
+  /* Print list: only the page's heading and its tasks, in black on white. */
+  @media print {
+    .planner > :not(.planner-body) {
+      @apply hidden!;
+    }
+    .planner-body > :not(.planner-main) {
+      @apply hidden!;
+    }
+    .planner-main > :not(.task-view) {
+      @apply hidden!;
+    }
+    .task-view :where(.list-tools) {
+      @apply hidden!;
+    }
+    .list-filters {
+      @apply hidden!;
+    }
+    .add-task {
+      @apply hidden!;
+    }
+    .totals {
+      @apply hidden!;
+    }
+    .completed:not([open]) {
+      @apply hidden!;
+    }
+    .task .reorder {
+      @apply hidden!;
+    }
+    .task .star {
+      @apply hidden!;
+    }
+    .task .row-priority {
+      @apply hidden!;
+    }
+    html:has(.planner) {
+      @apply bg-white! [color-scheme:light];
+    }
+    body:has(.planner) :where(.app-version) {
+      @apply hidden!;
+    }
+    .planner-body {
+      @apply block!;
+    }
+    .planner-main {
+      @apply w-full! max-w-none! p-0!;
+    }
+    .planner-main .tasks {
+      @apply border-gray-400!;
+    }
+    .planner-main * {
+      @apply bg-transparent! text-black!;
+    }
+    .task {
+      @apply break-inside-avoid;
+    }
   }
-  .attach-box ul {
-    @apply m-0 list-disc pl-5;
+  /* A list's colour: its heading, a band along the top of its tasks, and its icon in the menu. */
+  .task-view[data-colour="blue"] > h1 {
+    @apply text-blue-700 dark:text-blue-300;
   }
-  .attach-box a {
-    @apply break-all;
+  .task-view[data-colour="blue"] .tasks {
+    @apply border-t-4 border-t-blue-500;
   }
-  .areas li {
+  .sidebar a[data-colour="blue"] > .icon {
+    @apply text-blue-600 dark:text-blue-400;
+  }
+  .task-view[data-colour="green"] > h1 {
+    @apply text-green-700 dark:text-green-300;
+  }
+  .task-view[data-colour="green"] .tasks {
+    @apply border-t-4 border-t-green-500;
+  }
+  .sidebar a[data-colour="green"] > .icon {
+    @apply text-green-600 dark:text-green-400;
+  }
+  .task-view[data-colour="amber"] > h1 {
+    @apply text-amber-700 dark:text-amber-300;
+  }
+  .task-view[data-colour="amber"] .tasks {
+    @apply border-t-4 border-t-amber-500;
+  }
+  .sidebar a[data-colour="amber"] > .icon {
+    @apply text-amber-600 dark:text-amber-400;
+  }
+  .task-view[data-colour="red"] > h1 {
+    @apply text-red-700 dark:text-red-300;
+  }
+  .task-view[data-colour="red"] .tasks {
+    @apply border-t-4 border-t-red-500;
+  }
+  .sidebar a[data-colour="red"] > .icon {
+    @apply text-red-600 dark:text-red-400;
+  }
+  .task-view[data-colour="purple"] > h1 {
+    @apply text-purple-700 dark:text-purple-300;
+  }
+  .task-view[data-colour="purple"] .tasks {
+    @apply border-t-4 border-t-purple-500;
+  }
+  .sidebar a[data-colour="purple"] > .icon {
+    @apply text-purple-600 dark:text-purple-400;
+  }
+  .task-view[data-colour="teal"] > h1 {
+    @apply text-teal-700 dark:text-teal-300;
+  }
+  .task-view[data-colour="teal"] .tasks {
+    @apply border-t-4 border-t-teal-500;
+  }
+  .sidebar a[data-colour="teal"] > .icon {
+    @apply text-teal-600 dark:text-teal-400;
+  }
+  .task-view[data-colour="pink"] > h1 {
+    @apply text-pink-700 dark:text-pink-300;
+  }
+  .task-view[data-colour="pink"] .tasks {
+    @apply border-t-4 border-t-pink-500;
+  }
+  .sidebar a[data-colour="pink"] > .icon {
+    @apply text-pink-600 dark:text-pink-400;
+  }
+}
 >>>>>>> REPLACE
 ```

@@ -7,6 +7,7 @@ import type { DateString, PlannerData, Area, PlannerList } from './types.ts'
 import { Icon, type IconName } from '../shared/Icon.tsx'
 import { live } from '../shared/records.ts'
 import { liveAreas } from './focus.ts'
+import { listColour } from './listColours.ts'
 
 export interface SidebarProps {
   data: PlannerData
@@ -20,6 +21,8 @@ export interface SidebarProps {
   onOrderLists?: (ids: string[]) => void
   /** Moves a task dragged from a list page onto a list in the menu. */
   onDropTask?: (taskId: string, listId: string) => void
+  /** Puts a task dragged from a list page into the Focus plan shown at the top of the menu. */
+  onDropPlan?: (taskId: string, planId: string) => void
 }
 
 export function Sidebar(props: SidebarProps): JSX.Element {
@@ -45,9 +48,9 @@ export function Sidebar(props: SidebarProps): JSX.Element {
   const archived = extras ? areas.filter((a) => a.archived === true && lists.some((l) => l.areaId === a.id)) : []
   
   const item = (key: string, href: string, icon: IconName, name: string, isCurrent: boolean, count: number, area?: string,
-    drag?: DragRowProps, dropTarget?: boolean) => (
+    drag?: DragRowProps, dropTarget?: boolean, colour?: string | null) => (
     <li key={key} className={dropTarget ? 'drop-target' : undefined} {...drag}>
-      <a href={href} aria-current={isCurrent ? 'page' : undefined} onClick={() => { if (props.onPick) props.onPick() }}>
+      <a href={href} aria-current={isCurrent ? 'page' : undefined} data-colour={colour ?? undefined} onClick={() => { if (props.onPick) props.onPick() }}>
         <Icon name={icon} />
         <span className="name">{name}</span>
         {area !== undefined && <span className="area">{area}</span>}
@@ -87,13 +90,14 @@ export function Sidebar(props: SidebarProps): JSX.Element {
       count,
       undefined, // area is no longer part of the link structure
       rowProps,
-      dropTarget
+      dropTarget,
+      listColour(list)
     )
   }
   
   return (
     <nav id="planner-menu" className="sidebar" aria-label="Planner">
-      <RunningPlan data={props.data} today={props.today} onPick={props.onPick} />
+      <RunningPlan data={props.data} today={props.today} onPick={props.onPick} onDropTask={props.onDropPlan} />
       
       <ul className="views">
         {item(

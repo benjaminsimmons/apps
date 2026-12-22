@@ -37,8 +37,10 @@ export function HowItWorksView(): JSX.Element
     - Planner makes a calendar file, and your own calendar app shows the alert.
   The AI helper:
     - It is optional and uses your own Gemini key from Google. Only when you press "Suggest steps with Gemini" does Planner send Google that task: its name, list, notes, "Done when", due date, priority, Focus plan and its goal, size and steps. If you tick "Use the whole list", the names and steps of the other tasks still to do in that list are sent too.
-    - On the "Change in bulk" page, only when you press "Ask Gemini" does Planner send Google your request, the names of your lists, and each task's name, list, due date, whether it is done or starred, and when it was done. Gemini only suggests: nothing changes until you tick the changes and press "Make these changes", and one Undo reverses them.
-    - The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.
+    - Only when you press "Write notes and steps with Gemini" in a task's details does Planner send Google that same task, to write notes and steps from its name. What Gemini writes is shown first and is added only if you press "Add these notes and steps".
+    - Only when you press "Draft a spec card with Gemini" does Planner send Google that same task, to draft a spec card; it is added to the notes only if you press "Add to the notes".
+    - On the "Change in bulk" page, only when you press "Ask Gemini" does Planner send Google your request and what is in your lists: each task with all its fields, notes and steps, and the names of your lists, areas, Focus plans and custom fields. Attachment folders are never sent. Gemini only suggests: nothing changes until you tick the changes and press "Make these changes", and one Undo reverses them.
+    - The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive. Every request and its answer are listed, with token counts and an estimated cost, on the AI usage page linked at the foot of every page; that list stays in this browser.
   Working with Claude:
     - Claude can use Planner's screens in your browser when you ask it to. It has no other way in.
     - Anything Claude adds to a task that Planner does not use is kept.
@@ -54,13 +56,11 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "In this browser on this device, unless you choose a folder or Google Drive in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs to your other computers. There is no Planner server and no account. In Google Drive, Planner's file is named with your Google address, such as you@gmail.com-planner.json.",
+      "Only when you press \"Write notes and steps with Gemini\" in a task's details does Planner send Google that same task, to write notes and steps from its name. What Gemini writes is shown first and is added only if you press \"Add these notes and steps\".",
+      "On the \"Change in bulk\" page, only when you press \"Ask Gemini\" does Planner send Google your request and what is in your lists: each task with all its fields, notes and steps, and the names of your lists, areas, Focus plans and custom fields. Attachment folders are never sent. Gemini only suggests: nothing changes until you tick the changes and press \"Make these changes\", and one Undo reverses them.",
 =======
-      "In this browser on this device, unless you choose a folder or Google Drive in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs to your other computers. There is no Planner server and no account. In Google Drive, Planner's file is named with your Google address, such as you@gmail.com-planner.json. Files you attach to tasks go in a folder called Planner attachments, in your Google Drive or in the folder you chose, with one folder for each task.",
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      "Only opening Planner for the first time, Google Drive if you choose it, and the AI helper. Everything else works offline, with no setting up first."
-=======
-      "Only opening Planner for the first time, Google Drive if you choose it (attaching and opening files there included), and the AI helper. Everything else works offline, with no setting up first."
+      "Only when you press \"Write notes and steps with Gemini\" in a task's details does Planner send Google that same task, to write notes and steps from its name. What Gemini writes is shown first and is added only if you press \"Add these notes and steps\".",
+      "Only when you press \"Draft a spec card with Gemini\" does Planner send Google that same task, to draft a spec card; it is added to the notes only if you press \"Add to the notes\".",
+      "On the \"Change in bulk\" page, only when you press \"Ask Gemini\" does Planner send Google your request and what is in your lists: each task with all its fields, notes and steps, and the names of your lists, areas, Focus plans and custom fields. Attachment folders are never sent. Gemini only suggests: nothing changes until you tick the changes and press \"Make these changes\", and one Undo reverses them.",
 >>>>>>> REPLACE
 ```

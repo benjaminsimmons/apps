@@ -128,6 +128,19 @@
           ],
           "description": "How the list's page sorts its tasks; null or left out is the user's own order (rank). custom: and a field's id sorts by that custom field (text, number, date, drop-down or check box)."
         },
+        "colour": {
+          "enum": [
+            "blue",
+            "green",
+            "amber",
+            "red",
+            "purple",
+            "teal",
+            "pink",
+            null
+          ],
+          "description": "The list's colour, shown on its page and beside its name in the menu; null or left out for none."
+        },
         "sortReverse": {
           "type": "boolean",
           "description": "True when the sort runs the other way; tasks with no value still come last. Left out when not reversed."
@@ -324,6 +337,14 @@
           "type": "string",
           "description": "The check that says the task is finished, such as \"tests pass\"; left out when there is none."
         },
+        "specCards": {
+          "type": "string",
+          "description": "The names of the task's spec cards in spec/cards/, one per line, such as planner-paste.md; left out when there are none."
+        },
+        "branch": {
+          "type": "string",
+          "description": "The git branch the task's work is on; left out when there is none."
+        },
         "estimate": {
           "type": "string",
           "enum": [
@@ -491,12 +512,16 @@
           "type": "boolean",
           "description": "Shows Move up and Move down buttons on list tasks and steps; may be left out (off)."
         },
+        "repo": {
+          "type": "string",
+          "description": "The GitHub repository, as owner/name, that a task's spec cards and branch link to; may be left out."
+        },
         "changed": {
           "type": "object",
           "additionalProperties": {
             "type": "string"
           },
-          "description": "When each part last changed, as ISO 8601 dates and times: extras, moveButtons, and layout:<id> for each task layout, deleted ones too; may be left out."
+          "description": "When each part last changed, as ISO 8601 dates and times: extras, moveButtons, repo, and layout:<id> for each task layout, deleted ones too; may be left out."
         }
       },
       "required": [

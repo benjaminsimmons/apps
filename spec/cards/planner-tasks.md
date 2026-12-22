@@ -15,6 +15,8 @@ import type { DateString, PlannerData, Priority, Repeat, RepeatRule, Size } from
 export const MAX_TITLE = 200
 export const MAX_NOTES = 5000
 export const MAX_DONE_WHEN = 500
+export const MAX_SPEC_CARDS = 2000
+export const MAX_BRANCH = 200
 
 export interface TaskChanges {
   title?: string
@@ -65,6 +67,7 @@ export function moveTask(data: PlannerData, taskId: string, direction: 'up' | 'd
   Otherwise the task swaps places with its neighbour, and then every open task of that list gets `rank` equal to its new place (1 first);
   only a task whose `rank` changes gets `updatedAt: now.toISOString()`. No other task changes, and `data.tasks` keeps its order.
 - **custom**: `TaskChanges.custom` is checked with `checkCustom` against what the task holds, and merged with `mergeCustom`, so only the fields named change. A task with no values left has no `custom`.
+- **code-fields** ("Planner: link a task's spec cards and branch"): `specCards` is saved one name per line: each line trimmed, blank lines left out, longer than `MAX_SPEC_CARDS` (2000) throws `PlannerError('Keep "Spec cards" under 2,000 characters.')`; `branch` is trimmed, longer than `MAX_BRANCH` (200) throws `PlannerError('Keep "Branch" under 200 characters.')`. Either one blank is removed from the task (no key).
 
 ## Shape
 Keep the file under about 120 lines: one checking function shared by adding and editing, and each export short.
@@ -179,65 +182,49 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { listTasks, splitDone } from './views.ts'
+export const MAX_DONE_WHEN = 500
 
 =======
-import { listTasks, splitDone } from './views.ts'
-import { checkCustom, mergeCustom, type CustomChanges } from './customFields.ts'
+export const MAX_DONE_WHEN = 500
+export const MAX_SPEC_CARDS = 2000
+export const MAX_BRANCH = 200
 
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  tokensActual?: number | string | null
-}
+  doneWhen?: string
+  /** null removes the size. */
 =======
-  tokensActual?: number | string | null
-  /** Custom field values by field id, as typed or as values. Only the fields named change. */
-  custom?: CustomChanges
-}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-function checkChanges(data: PlannerData, changes: TaskChanges): TaskChanges {
-=======
-function checkChanges(data: PlannerData, changes: TaskChanges, task?: Task): TaskChanges {
+  doneWhen?: string
+  /** Spec card names, one per line; blank removes them. */
+  specCards?: string
+  /** A git branch; blank removes it. */
+  branch?: string
+  /** null removes the size. */
 >>>>>>> REPLACE
 <<<<<<< SEARCH
   }
-  return out
+  if (changes.estimate !== undefined && changes.estimate !== null && !['H', 'M', 'L'].includes(changes.estimate)) {
 =======
   }
-  if (changes.custom !== undefined) out.custom = checkCustom(data, task?.custom, changes.custom)
-  return out
+  if (changes.specCards !== undefined) {
+    const lines = changes.specCards.split('\n').map((l) => l.trim()).filter((l) => l !== '').join('\n')
+    if (lines.length > MAX_SPEC_CARDS) throw new PlannerError('Keep "Spec cards" under 2,000 characters.')
+    out.specCards = lines
+  }
+  if (changes.branch !== undefined) {
+    const trimmed = changes.branch.trim()
+    if (trimmed.length > MAX_BRANCH) throw new PlannerError('Keep "Branch" under 200 characters.')
+    out.branch = trimmed
+  }
+  if (changes.estimate !== undefined && changes.estimate !== null && !['H', 'M', 'L'].includes(changes.estimate)) {
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-type Loose = Omit<Task, 'estimate' | 'tokenEstimate' | 'tokensActual'> &
-  { estimate?: Size | null; tokenEstimate?: number | string | null; tokensActual?: number | string | null }
-=======
-type Loose = Omit<Task, 'custom' | 'estimate' | 'tokenEstimate' | 'tokensActual'> &
-  { custom?: CustomChanges; estimate?: Size | null; tokenEstimate?: number | string | null; tokensActual?: number | string | null }
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const next: Loose = { ...task, ...checked, updatedAt }
   if (next.doneWhen === '') delete next.doneWhen
+  if (next.important === false) delete next.importantRank
 =======
-  const next: Loose = { ...task, ...checked, updatedAt }
-  next.custom = checked.custom ? mergeCustom(task.custom, checked.custom) : task.custom
-  if (next.custom === undefined) delete next.custom
   if (next.doneWhen === '') delete next.doneWhen
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    const checked = checkChanges(data, extra)
-    Object.assign(task, checked)
-  }
-=======
-    const { custom, ...checked } = checkChanges(data, extra)
-    Object.assign(task, checked)
-    const values = custom && mergeCustom(undefined, custom)
-    if (values) task.custom = values
-  }
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const checked = checkChanges(data, changes)
-=======
-  const checked = checkChanges(data, changes, task)
+  if (next.specCards === '') delete next.specCards
+  if (next.branch === '') delete next.branch
+  if (next.important === false) delete next.importantRank
 >>>>>>> REPLACE
 ```
