@@ -1,7 +1,7 @@
 # planner PlannerApp.tsx
 
 **File:** `src/planner/PlannerApp.tsx`
-**Tests:** `tests/planner-PlannerApp.test.tsx`
+**Tests:** `tests/planner-PlannerApp.test.tsx`, `tests/planner-PlannerApp-copyMerge.test.tsx`
 **Depends on:** `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/planActions.ts`, `src/shared/router.ts`, `src/planner/transfer.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/planner/views.ts`, `src/shared/gemini.ts`, `src/planner/TopBar.tsx`, `src/planner/Sidebar.tsx`, `src/planner/ListResizer.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListPage.tsx`, `src/planner/MyDayPicker.tsx`, `src/planner/PlannedPage.tsx`, `src/planner/TaskPanel.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsPage.tsx`, `src/planner/BulkView.tsx`, `src/planner/SummaryView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/types.ts`, `src/shared/storage.ts`, `src/shared/drawer.ts`, `src/shared/driveStore.ts`, `src/planner/bulk.ts`, `src/shared/records.ts`, `src/planner/AdvancedSearchView.tsx`, `src/shared/storedFlag.ts`, `src/planner/WaitingPage.tsx`, `src/planner/ReviewPage.tsx`, `src/planner/AgentsPage.tsx`
 
 ## Purpose
@@ -57,36 +57,10 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **hide-menu** ("Grid view fills the page from the left, and the left panel can collapse"): `PANEL_HIDDEN_KEY` is `planner-panel-hidden`; `useStoredFlag(PANEL_HIDDEN_KEY)` holds whether the menu is hidden. While hidden the outer div has class `panel-hidden` and main starts with a secondary button "Show menu", class `panel-show`, `aria-controls="planner-menu"` and `aria-expanded="false"`. Sidebar gets `onHide`. After either button the other one takes the focus.
 - **waiting** ("Show what Claude is waiting for me to review and approve"): the view `waiting` is known, and shows `WaitingPage` with `onOpen`, `onApprove={actions.approve}` and `onAskForChanges={actions.askForChanges}`.
 - **settings-section** ("Planner: show a notice outside Settings when Claude has proposed a change"): the Settings page gets `section={route.id}`, so `#/planner/settings/proposals` opens it at the proposed changes.
+- **copy-merged** ("Planner: show the copy-merged line in Settings"): the Settings page gets `copyMerge={api.copyMerge}`, so it can say when Claude's copy was last merged in. Nothing else changes.
 
 - **decide** ("Planner: approve or send back from Waiting for Ben"): the Waiting for Ben page gets `onDecide={actions.decide}`.
 - **review** ("Planner: a review page with a comment on each line"): `review` is a known view; it shows `<ReviewPage>` (from `./ReviewPage.tsx`, keyed by `route.id` and `route.params.doc`, so each document opens with no comments) for task `route.id` and document type `route.params.doc`, with `onDecide={actions.decide}`, going to the Waiting for Ben page once an answer is recorded.
 - **agents-page** ("Planner: an Agents page with who does each role, and a Claude running low switch"): `agents` is a known view, showing `<AgentsPage data={data} now={new Date()} actions={actions} />`.
 ## Out of scope
 What each page looks like, and any rule about tasks: those are in the other Planner files.
-
-## Exact code
-Tested in a scratch copy; the runner applies it.
-
-```
-<<<<<<< SEARCH
-import { ReviewPage } from './ReviewPage.tsx'
-import type { Repeat, Task } from './types.ts'
-=======
-import { ReviewPage } from './ReviewPage.tsx'
-import { AgentsPage } from './AgentsPage.tsx'
-import type { Repeat, Task } from './types.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'review']
-=======
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'review', 'agents']
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    onDone={() => go(routeHash({ app: 'planner', view: 'waiting' }))} />
-  else if (view === 'guide') content = <GuideView />
-=======
-    onDone={() => go(routeHash({ app: 'planner', view: 'waiting' }))} />
-  else if (view === 'agents') content = <AgentsPage data={data} now={new Date()} actions={actions} />
-  else if (view === 'guide') content = <GuideView />
->>>>>>> REPLACE
-```

@@ -1,7 +1,7 @@
 # planner HowItWorksView.tsx
 
 **File:** `src/planner/HowItWorksView.tsx`
-**Tests:** `tests/planner-HowItWorksView.test.tsx`
+**Tests:** `tests/planner-HowItWorksView.test.tsx`, `tests/planner-HowItWorksView-copyMerge.test.tsx`
 **Depends on:** none
 
 ## Purpose
@@ -28,10 +28,10 @@ export function HowItWorksView(): JSX.Element
     - Only opening Planner for the first time, Google Drive if you choose it (attaching and opening files there included), and the AI helper. Everything else works offline, with no setting up first.
   Who can see your tasks:
     - Only you, and anyone who can use your device, your synced folder or your Google account. The people who make Planner never see them.
-    - If you press "Let Claude edit" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. A change always counts as later than the one it changes, even if a device's clock was ahead when that one was saved. Claude cannot change your settings, task layouts or saved searches through its copy: it can only propose a change, kept in that copy, which Planner shows in Settings under "Changes Claude proposes" and makes only when you press Accept. To stop it, delete that file.
+    - If you press "Let Claude edit" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. A change always counts as later than the one it changes, even if a device's clock was ahead when that one was saved. Claude cannot change your settings, task layouts or saved searches through its copy: it can only propose a change, kept in that copy, which Planner shows in Settings under "Proposed changes" and makes only when you press Accept. To stop it, delete that file.
   Keeping a phone and a computer in step:
     - Your phone and your computers can share Google Drive, and two computers can also share a synced folder. When both changed the same task, the most recent change is kept. Each setting and each task layout is kept the same way. If you delete a list on one and change a task in it on the other, the list comes back with that task.
-    - While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading. Press Refresh at the top to look straight away.
+    - While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading. Press Refresh at the top to look straight away. Under "Claude's own copy", Settings says when Claude's copy was last merged in and how many changes it brought.
     - A backup from "Import and export" is a spare copy you can restore on any device.
   Reminders:
     - Planner makes a calendar file, and your own calendar app shows the alert.
@@ -48,18 +48,7 @@ export function HowItWorksView(): JSX.Element
 - **plain-words**: the page never uses these words: `JSON`, `API`, `OAuth`, `localStorage`, `PWA`.
 - **custom-fields**: custom fields are kept in step like settings, and are never sent to Google; the test of the code holds the text.
 
-- **agent-copies** ("Planner: merge a copy file per agent, not only Claude's"): in "Who can see your tasks", after the paragraph on Claude's copy, a paragraph on the other agents' copies and on answers being written only to the person's own file, worded as in the exact code.
+- **agent-copies** ("Planner: merge a copy file per agent, not only Claude's"): in "Who can see your tasks", after the paragraph on Claude's copy, a paragraph on the other agents' copies and on answers being written only to the person's own file, worded as the file has it now: `Other agents, such as Qwen and Gemini, get a copy of their own in the same way, ending planner-qwen.json or planner-gemini.json, made when you press "Let Qwen edit" or "Let Gemini edit". Planner merges every copy in. Your answers on their work (Approve, Send back) are written only to your own file, when you press the button, each with a short fingerprint of the exact text you answered; Planner drops any answer found in an agent's copy.`
+- **copy-merged** ("Planner: show the copy-merged line in Settings"): the paragraph in "Keeping a phone and a computer in step" that starts `While Planner is open` ends with the sentence `Under "Claude's own copy", Settings says when Claude's copy was last merged in and how many changes it brought.` No other paragraph changes.
 ## Out of scope
 Links, diagrams.
-
-## Exact code
-Tested in a scratch copy; the runner applies it.
-
-```
-<<<<<<< SEARCH
-      "If you press \"Let Claude edit\" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. A change always counts as later than the one it changes, even if a device's clock was ahead when that one was saved. Claude cannot change your settings, task layouts or saved searches through its copy: it can only propose a change, kept in that copy, which Planner shows in Settings under \"Proposed changes\" and makes only when you press Accept. To stop it, delete that file."
-=======
-      "If you press \"Let Claude edit\" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. A change always counts as later than the one it changes, even if a device's clock was ahead when that one was saved. Claude cannot change your settings, task layouts or saved searches through its copy: it can only propose a change, kept in that copy, which Planner shows in Settings under \"Proposed changes\" and makes only when you press Accept. To stop it, delete that file.",
-      "Other agents, such as Qwen and Gemini, get a copy of their own in the same way, ending planner-qwen.json or planner-gemini.json, made when you press \"Let Qwen edit\" or \"Let Gemini edit\". Planner merges every copy in. Your answers on their work (Approve, Send back) are written only to your own file, when you press the button, each with a short fingerprint of the exact text you answered; Planner drops any answer found in an agent's copy."
->>>>>>> REPLACE
-```

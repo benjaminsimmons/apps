@@ -11,6 +11,7 @@ import { CustomFieldsEditor } from './CustomFieldsEditor.tsx'
 import { LayoutsEditor } from './LayoutsEditor.tsx'
 import { AreasEditor } from './AreasEditor.tsx'
 import { ProposalsPanel } from './ProposalsPanel.tsx'
+import { mergeLine, type CopyMerge } from './copyMerge.ts'
 
 export interface SettingsPageProps {
   data: PlannerData
@@ -25,6 +26,8 @@ export interface SettingsPageProps {
   onGeminiKey: (key: string, keep?: boolean) => void
   /** The section to open at, from the page's address; `'proposals'` opens at the proposed changes. */
   section?: string | null
+  /** When Claude's copy was last merged in (`copyMerge` from `usePlanner`); left out before any merge. */
+  copyMerge?: CopyMerge
 }
 
 /** Planner's settings, with Claude's own copy, the custom fields, the task layouts and the areas. */
@@ -41,7 +44,8 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
       onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} extras={extras} onExtras={(on) => { actions.extras(on) }}
       moveButtons={moveButtons} onMoveButtons={(on) => { actions.moveButtons(on) }}
       repo={data.settings.repo} onRepo={actions.repo}
-      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <>{COPY_AGENTS.map((a) => <ClaudeCopy key={a} agent={a} store={store} data={data} />)}</>} proposals={proposals}
+      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <>{COPY_AGENTS.map((a) => <ClaudeCopy key={a} agent={a} store={store} data={data}
+        merged={a === 'claude' ? mergeLine(props.copyMerge, new Date()) : undefined} />)}</>} proposals={proposals}
       jumpTo={props.section === 'proposals' && proposals !== undefined ? 'proposals-title' : undefined}
       layouts={<>
         <CustomFieldsEditor fields={fields} onAdd={actions.addField} onEdit={actions.editField} onDelete={actions.deleteField} onOrder={actions.orderFields} />
