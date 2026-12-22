@@ -59,6 +59,7 @@ Plain text lines inside `<pre>` lose their breaks in JSX, so never write them wi
 
 - **work-orders** ("Planner: a review page with a comment on each line"): last, after the file formats, `<h2>Work orders and Ben's answers</h2>` and a `<p>` on the work order's fields, rounds and `submitDocument`, decisions that only Planner writes, each agent's copy, and the links `#/planner/waiting` and `#/planner/review/<task id>?doc=<document type>`.
 - **agents** ("Planner: an Agents page with who does each role, and a Claude running low switch"): `PAGES` ends with `{ view: 'agents', name: 'Agents' }`; the last section ends with a paragraph starting `The Agents page` naming settings.agents and its parts, that only Planner writes them, and how to change each.
+- **work-issue** ("Planner: post work orders as GitHub issues for runners that cannot reach Drive"): after the Agents paragraph, one starting `A runner that cannot reach`: the two ways to post, what the json block holds, and never to paste or ask for a token.
 ## Out of scope
 Anything interactive besides the links.
 
@@ -67,19 +68,11 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  { view: 'bulk', name: 'Change in bulk (with a Gemini key)' },
-]
-=======
-  { view: 'bulk', name: 'Change in bulk (with a Gemini key)' },
-  { view: 'agents', name: 'Agents' },
-]
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      <p>A task can also have work, its work order: roles (who does cards, build, test, fix and review), steps (each with role, agent, attempts, minutes, result passed, failed or handed off, and at), checks (name, passed, output, at), cost (claudeTokens, geminiTokens, qwenMinutes) and documents (type plan, cards, build review, walkthrough or result, with round, body, submittedAt and by). The shape is in spec/work-order.md in the repository. A sent document is never edited: send a correction as the next round, with the tool's submitDocument call. Its stage is worked out from work and Ben's decisions, never stored. Decisions are written only by Planner when Ben presses a button, each tied to the exact text by a fingerprint; never write one, and the tool refuses a copy that holds one. Each agent works in its own copy, planner-&lt;agent&gt;.json (planner-claude.json, planner-qwen.json, planner-gemini.json). Ben answers on the Waiting for Ben page (#/planner/waiting), or line by line on the review page, #/planner/review/&lt;task id&gt;?doc=&lt;document type&gt;.</p>
+      <p>The Agents page (#/planner/agents) holds the settings every runner reads from the person's file: settings.agents, with roles (for each role, the agents tried in order), claudeRunningLow, paused, waitingLimit and claudeMonthlyCap. Only Planner writes them, never an agent's copy. Change them only when the person asks: choose a role's first choice in its "First choice for" box, tick "Claude running low", press "Pause all new work" or "Resume", or type a number and press its Save button.</p>
     </section>
 =======
-      <p>A task can also have work, its work order: roles (who does cards, build, test, fix and review), steps (each with role, agent, attempts, minutes, result passed, failed or handed off, and at), checks (name, passed, output, at), cost (claudeTokens, geminiTokens, qwenMinutes) and documents (type plan, cards, build review, walkthrough or result, with round, body, submittedAt and by). The shape is in spec/work-order.md in the repository. A sent document is never edited: send a correction as the next round, with the tool's submitDocument call. Its stage is worked out from work and Ben's decisions, never stored. Decisions are written only by Planner when Ben presses a button, each tied to the exact text by a fingerprint; never write one, and the tool refuses a copy that holds one. Each agent works in its own copy, planner-&lt;agent&gt;.json (planner-claude.json, planner-qwen.json, planner-gemini.json). Ben answers on the Waiting for Ben page (#/planner/waiting), or line by line on the review page, #/planner/review/&lt;task id&gt;?doc=&lt;document type&gt;.</p>
       <p>The Agents page (#/planner/agents) holds the settings every runner reads from the person's file: settings.agents, with roles (for each role, the agents tried in order), claudeRunningLow, paused, waitingLimit and claudeMonthlyCap. Only Planner writes them, never an agent's copy. Change them only when the person asks: choose a role's first choice in its "First choice for" box, tick "Claude running low", press "Pause all new work" or "Resume", or type a number and press its Save button.</p>
+      <p>A runner that cannot reach the person's files reads a task's work order from a GitHub issue. Task details offers "Open it as a new GitHub issue" (the person submits it in GitHub) and "Post as a GitHub issue" (with a token the person pastes for that one post). The issue body holds one fenced json block: task (the exact title), work, and the task's notes, specCards and decisions when it has them. Never paste or ask for a token yourself: posting with one is the person's step.</p>
     </section>
 >>>>>>> REPLACE
 ```

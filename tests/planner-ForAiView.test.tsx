@@ -115,5 +115,10 @@ describe('ForAiView', () => {
     for (const part of ['settings.agents', 'claudeRunningLow', 'paused', 'waitingLimit', 'claudeMonthlyCap', 'Only Planner writes them']) expect(text).toContain(part)
     expect(screen.getByRole('link', { name: 'Agents' }).getAttribute('href')).toBe(url + '#/planner/agents')
   })
+  it('issues ("Planner: post work orders as GitHub issues for runners that cannot reach Drive"): the page says what an issue holds, and that the token is the person\'s step', () => {
+    render(<ForAiView appUrl={url} />)
+    const text = screen.getByText(/^A runner that cannot reach/).textContent ?? ''
+    for (const part of ['fenced json block', 'task (the exact title), work', 'specCards and decisions', 'Never paste or ask for a token yourself']) expect(text).toContain(part)
+  })
 })
 

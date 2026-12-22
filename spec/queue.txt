@@ -514,3 +514,5 @@ planner-AgentsPage.md
 shared-githubDiff.md
 planner-geminiReview.md
 planner-BranchReview.md
+planner-workIssue.md
+planner-WorkIssueBox.md
