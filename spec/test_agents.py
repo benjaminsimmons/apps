@@ -22,6 +22,7 @@ def no_real_calls(tmp_path, monkeypatch):
     folder, and every model call fails the test unless the test fakes it."""
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.setattr(gemini, "ENV_FILE", tmp_path / "no-env" / ".env.local")
+    monkeypatch.setattr(gemini, "main_env", lambda root: tmp_path / "no-env" / "main.env.local")
     monkeypatch.setattr(gemini, "post", lambda url, body, key: pytest.fail("Gemini was called"))
     monkeypatch.setattr(claude, "call", lambda args, cwd: pytest.fail("Claude was called"))
     monkeypatch.setattr(claude, "claude_bin", lambda: "/fake/claude")
@@ -238,6 +239,38 @@ def test_gemini_reads_the_test_key_from_env_local(monkeypatch, tmp_path):
     keys = []
     monkeypatch.setattr(gemini, "post", lambda url, body, key: keys.append(key) or gemini_reply())
     assert agents.get("gemini").run(job()).passed and keys == [FAKE_KEY]
+
+
+def git_in(folder, *args):
+    subprocess.run(["git", "-C", str(folder), *args], check=True, capture_output=True)
+
+
+def test_gemini_finds_the_key_in_the_main_checkouts_env_local_from_any_worktree(monkeypatch, tmp_path):
+    main, worktree = tmp_path / "apps", tmp_path / "apps-worktrees" / "work-a-task"
+    main.mkdir()
+    for args in (["init", "-q", "-b", "integration"], ["config", "user.name", "Test"],
+                 ["config", "user.email", "test@example.invalid"], ["commit", "-q", "--allow-empty", "-m", "start"]):
+        git_in(main, *args)
+    git_in(main, "worktree", "add", "-q", "-b", "work-a-task", str(worktree))
+    (main / ".env.local").write_text(f"GEMINI_TEST_KEY={FAKE_KEY}\n")
+    assert gemini.main_checkout_env(worktree) == (main / ".env.local").resolve()
+    assert gemini.main_checkout_env(main) == (main / ".env.local").resolve()
+    assert gemini.main_checkout_env(tmp_path / "not-a-repo") is None
+    monkeypatch.setattr(gemini, "main_env", gemini.main_checkout_env)
+    monkeypatch.setattr(gemini.contract, "ROOT", worktree)
+    monkeypatch.setattr(gemini, "ENV_FILE", worktree / ".env.local")
+    assert gemini.gemini_key() == FAKE_KEY
+
+
+def test_the_checkouts_own_env_local_comes_before_the_main_checkouts(monkeypatch, tmp_path):
+    own, main = tmp_path / "own.env", tmp_path / "main.env"
+    own.write_text("GEMINI_TEST_KEY=own-key\n")
+    main.write_text("GEMINI_TEST_KEY=main-key\n")
+    monkeypatch.setattr(gemini, "ENV_FILE", own)
+    monkeypatch.setattr(gemini, "main_env", lambda root: main)
+    assert gemini.gemini_key() == "own-key"
+    own.unlink()
+    assert gemini.gemini_key() == "main-key"
 
 
 def test_gemini_without_a_key_fails_saying_so():
