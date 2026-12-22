@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2180,
+      "time": "2026-12-23T07:47:00+10:00",
+      "versions": {
+        "planner": "1.34.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, a work order that names an agent to write its cards now runs the cards step before the build, in Planner and in the runner."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2172,
       "time": "2026-12-23T07:18:00+10:00",
       "versions": {
