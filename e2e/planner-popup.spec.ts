@@ -60,6 +60,22 @@ for (const [name, size] of [['computer', COMPUTER], ['phone', PHONE]] as const) 
   })
 }
 
+test('Escape pressed the moment a task is opened, before the keyboard has moved, still closes its details', async ({ page }) => {
+  await openPlanner(page, 'list/tasks')
+  await addTask(page, 'Pack for the trip')
+  // The click and the Escape in one go in the page. Between them only the click's own follow-up work runs (a microtask, as
+  // before any real key press), never the browser's hashchange, which comes later as a task of its own.
+  await page.evaluate(async () => {
+    const row = Array.from(document.querySelectorAll<HTMLButtonElement>('button.title')).find((b) => b.textContent === 'Pack for the trip')
+    row?.focus()
+    row?.click()
+    await new Promise<void>((done) => queueMicrotask(done))
+    document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  })
+  await expect(page.locator('aside.detail')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Pack for the trip', exact: true })).toBeFocused()
+})
+
 test('notes grow with their text and open full screen', async ({ page }) => {
   await page.setViewportSize(PHONE)
   await openPlanner(page, 'list/tasks')
