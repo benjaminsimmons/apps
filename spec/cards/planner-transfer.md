@@ -1,8 +1,8 @@
 # planner transfer.ts
 
 **File:** `src/planner/transfer.ts`
-**Tests:** `tests/planner-transfer.test.ts`
-**Depends on:** `src/planner/types.ts`, `src/planner/dates.ts`, `src/planner/lists.ts`, `src/planner/layouts.ts`, `src/planner/viewSettings.ts`, `src/shared/records.ts`, `src/shared/csv.ts`, `src/planner/customFields.ts`, `src/planner/unknownParts.ts`, `src/planner/proposalShape.ts`
+**Tests:** `tests/planner-transfer.test.ts`, `tests/planner-transfer-images.test.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/dates.ts`, `src/planner/lists.ts`, `src/planner/layouts.ts`, `src/planner/viewSettings.ts`, `src/shared/records.ts`, `src/shared/csv.ts`, `src/planner/customFields.ts`, `src/planner/unknownParts.ts`, `src/planner/proposalShape.ts`, `src/planner/taskImages.ts`
 
 ## Purpose
 Backups and spreadsheets: the whole Planner as a JSON file (to restore, or to merge with a copy from another device),
@@ -132,6 +132,7 @@ export function parseJson(text: string): PlannerData {
 ```
 ```
 No `any` anywhere, and no `as` except those in `base` and `cleanTask` above.
+- **task-images** ("Planner: show Claude's screenshots on a task"): a task's `attachments` are `cleanAttachments(r.attachments)` from `./taskImages.ts`; when that is `undefined` the key is left out.
 
 ## Out of scope
 Reading CSV (the paste-in import does that), other file types.
@@ -141,11 +142,21 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  if (r.waiting !== 'plan' && r.waiting !== 'build') delete task.waiting
+import { readProposal } from './proposalShape.ts'
+
+=======
+import { readProposal } from './proposalShape.ts'
+import { cleanAttachments } from './taskImages.ts'
+
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  if (typeof r.layoutId !== 'string') delete task.layoutId
   return task
 =======
-  if (r.waiting !== 'plan' && r.waiting !== 'build') delete task.waiting
   if (typeof r.layoutId !== 'string') delete task.layoutId
+  const attachments = cleanAttachments(r.attachments)
+  if (attachments === undefined) delete task.attachments
+  else task.attachments = attachments
   return task
 >>>>>>> REPLACE
 ```

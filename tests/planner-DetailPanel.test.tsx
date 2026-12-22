@@ -464,4 +464,11 @@ describe('DetailPanel', () => {
     expect(added).toBe(false)
     expect(value('Notes')).toBe('Full cream')
   })
+  it('screenshots: Task details shows the task\'s screenshots, after its fields ("Planner: show Claude\'s screenshots on a task")', () => {
+    const at = new Date(2027, 2, 5, 9, 7).toISOString()
+    const task = sampleTask('t', 'shop', { title: 'Fix the menu', attachments: [{ id: 'i1', kind: 'image', data: 'data:image/png;base64,AAAA', caption: 'Before', at }] })
+    render(<DetailPanel {...props({ task })} />)
+    expect(screen.getByRole('region', { name: 'Screenshots' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Show full size: Before' })).toBeTruthy()
+  })
 })

@@ -7,6 +7,7 @@ import { mergeUnknown, plainParts, touchUnknown, unknownParts, type Parts } from
 import { mergeSettings, restoreSettings } from './viewSettings.ts'
 import { isRepeatRule, repeatText } from './dates.ts'
 import { readProposal } from './proposalShape.ts'
+import { cleanAttachments } from './taskImages.ts'
 
 export const CSV_HEADER = ['Title', 'List', 'Done', 'Due', 'Important', 'My Day', 'Repeat', 'Notes', 'Steps', 'Priority', 'Focus plan', 'Created', 'Completed']
 
@@ -113,6 +114,9 @@ function cleanTask(r: Raw): Task {
   if (!isRaw(r.custom)) delete task.custom
   if (r.waiting !== 'plan' && r.waiting !== 'build') delete task.waiting
   if (typeof r.layoutId !== 'string') delete task.layoutId
+  const attachments = cleanAttachments(r.attachments)
+  if (attachments === undefined) delete task.attachments
+  else task.attachments = attachments
   return task
 }
 

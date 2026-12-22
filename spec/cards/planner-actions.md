@@ -2,7 +2,7 @@
 
 **File:** `src/planner/actions.ts`
 **Tests:** `tests/planner-actions.test.ts`
-**Depends on:** `src/planner/usePlanner.ts`, `src/planner/taskActions.ts`, `src/planner/listActions.ts`, `src/planner/planActions.ts`, `src/planner/dataActions.ts`, `src/planner/fieldActions.ts`, `src/planner/layouts.ts`, `src/planner/searchActions.ts`, `src/planner/editTimes.ts`, `src/planner/proposalActions.ts`, `src/planner/waitingActions.ts`
+**Depends on:** `src/planner/usePlanner.ts`, `src/planner/taskActions.ts`, `src/planner/listActions.ts`, `src/planner/planActions.ts`, `src/planner/dataActions.ts`, `src/planner/fieldActions.ts`, `src/planner/layouts.ts`, `src/planner/searchActions.ts`, `src/planner/editTimes.ts`, `src/planner/proposalActions.ts`, `src/planner/waitingActions.ts`, `src/planner/imageActions.ts`
 
 ## Purpose
 Every button and form in the Planner screens calls one of these. Each action passes one change to `run`
@@ -26,6 +26,7 @@ export type { View } from './taskActions.ts'
 - **field-actions**: `fieldActions` is included, so `Actions` also extends `FieldActions`.
 - **proposal-actions** ("Let Claude propose a change to settings, layouts or saved searches, which you accept in the app"): `proposalActions(run, newId)` is included, so `Actions` also extends `ProposalActions`.
 - **waiting** ("Show what Claude is waiting for me to review and approve"): `Actions` includes `WaitingActions`, and `plannerActions` adds `waitingActions(run)`.
+- **images** ("Planner: show Claude's screenshots on a task"): `Actions` also extends `ImageActions`, and the actions include `...imageActions(run, newId)` from `./imageActions.ts`, after the waiting actions.
 
 ## Out of scope
 Saving, error messages (the hook does both), anything shown on screen.
@@ -34,25 +35,22 @@ Saving, error messages (the hook does both), anything shown on screen.
 Tested in a scratch copy; the runner applies it.
 
 ```
-import type { Change } from './usePlanner.ts'
-import { taskActions, type TaskActions } from './taskActions.ts'
-import { listActions, type ListActions } from './listActions.ts'
-import { planActions, type PlanActions } from './planActions.ts'
-import { dataActions, type DataActions } from './dataActions.ts'
-import { fieldActions, type FieldActions } from './fieldActions.ts'
-import { searchActions, type SearchActions } from './searchActions.ts'
-import { proposalActions, type ProposalActions } from './proposalActions.ts'
+<<<<<<< SEARCH
 import { waitingActions, type WaitingActions } from './waitingActions.ts'
 import { afterEdit } from './editTimes.ts'
-
-export type { View } from './taskActions.ts'
-
-/** Everything the pages can do to the data. */
+=======
+import { waitingActions, type WaitingActions } from './waitingActions.ts'
+import { imageActions, type ImageActions } from './imageActions.ts'
+import { afterEdit } from './editTimes.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
 export interface Actions extends TaskActions, ListActions, PlanActions, DataActions, FieldActions, SearchActions, ProposalActions, WaitingActions {}
-
-export function plannerActions(runChange: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string): Actions {
-  // An edit always beats the version it changed, even one dated later than now (editTimes.ts).
-  const run = (change: Change, replaceUnreadable?: boolean): boolean => runChange((data, now) => afterEdit(data, change(data, now), now), replaceUnreadable)
+=======
+export interface Actions extends TaskActions, ListActions, PlanActions, DataActions, FieldActions, SearchActions, ProposalActions, WaitingActions, ImageActions {}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
   return { ...taskActions(run, newId), ...listActions(run, newId), ...planActions(run, newId), ...dataActions(run, newId), ...fieldActions(run, newId), ...searchActions(run), ...proposalActions(run, newId), ...waitingActions(run) }
-}
+=======
+  return { ...taskActions(run, newId), ...listActions(run, newId), ...planActions(run, newId), ...dataActions(run, newId), ...fieldActions(run, newId), ...searchActions(run), ...proposalActions(run, newId), ...waitingActions(run), ...imageActions(run, newId) }
+>>>>>>> REPLACE
 ```

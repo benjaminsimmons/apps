@@ -21,7 +21,8 @@
  *   { "call": "save", "args": [{ "task": "Fix the queue" }, { "priority": "high" }] }
  * Any argument (or field inside one) written as { "list" | "task" | "area" | "plan" | "field" | "layout" | "search": "<name>" }
  * is replaced by that record's id, looked up when the call runs, so a list added by one call
- * can be used by the next. A task's `custom` values are named by field: { "custom": { "Supplier": "Acme" } }. Every call must succeed or no draft is written.
+ * can be used by the next. `attachImage` takes the path of a PNG or JPEG and sends the image itself, shrunk to fit
+ * 80 KB. A task's `custom` values are named by field: { "custom": { "Supplier": "Acme" } }. Every call must succeed or no draft is written.
  */
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve as resolvePath } from 'node:path'
@@ -37,6 +38,7 @@ import { CLAUDE_FILE } from '../src/planner/persist.ts'
 import { layouts } from '../src/planner/layouts.ts'
 import { liveSearches } from '../src/planner/query.ts'
 import { describeProposal, liveProposals } from '../src/planner/proposals.ts'
+import { readImageFile } from './image_file.ts'
 
 export interface Call {
   call: string
@@ -104,6 +106,8 @@ export function runCalls(data: PlannerData, calls: Call[], now: Date, newId: () 
     let args: unknown[]
     try {
       args = resolve(current, c.args ?? []) as unknown[]
+      // attachImage names an image file: it goes to Planner as a data URL of at most 80 KB, shrunk if need be.
+      if (c.call === 'attachImage' && typeof args[1] === 'string') args = [args[0], readImageFile(args[1]), ...args.slice(2)]
     } catch (e) {
       throw new Error(`${where}: ${(e as Error).message}`, { cause: e })
     }

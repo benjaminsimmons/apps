@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2086,
+      "time": "2026-12-22T22:55:00+10:00",
+      "versions": {
+        "planner": "1.32.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Task details shows Claude's before and after screenshots as thumbnails that open full size; Claude adds them through its copy with the edit tool's new attachImage call, which shrinks each to fit 80 KB."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2068,
       "time": "2026-12-22T22:30:00+10:00",
       "versions": {

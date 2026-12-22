@@ -64,6 +64,7 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 | One change to several tasks at once, in one save | `editTasks`, `[[{"task": "<title>"}, {"task": "<title>"}], {"priority": "high"}]` (any change `save` takes, such as `{"due": "2027-01-31"}` or `{"focusId": {"plan": "<name>"}}`) |
 | Finish, or unfinish | `toggle`, `[{"task": "<title>"}]` |
 | Star | `important`, `[{"task": "<title>"}]` |
+| Show a screenshot on a task, such as before and after a fix (a PNG or JPEG; the tool shrinks it to fit 80 KB, or the call fails). It shows in Task details after Refresh; only Claude adds them | `attachImage`, `[{"task": "<title>"}, "<path to png or jpg>", "<caption>"]` |
 | Steps | `addSteps`, `[{"task": "<title>"}, ["first step", "second step"]]` |
 | Order a list | `order`, `[{"list": "<list>"}, [{"task": "<title>"}, ...]]`, naming every open task in the list once |
 | Sort a list, or go back to the person's own order | `listSort`, `[{"list": "<list>"}, "due"]` (`due`, `importance`, `title`, `added`, `priority`, `focus`, or `custom:<field id>` (the id `show` lists) for a text, number, date, drop-down or check box field; `null` for their own order). Add `true` as a third item to reverse it, as in `[{"list": "<list>"}, "priority", true]`; tasks with no value stay last. While a list is sorted, `order` changes nothing they can see |

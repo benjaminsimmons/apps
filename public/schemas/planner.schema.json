@@ -161,6 +161,17 @@
         "areaId"
       ]
     },
+    "TaskImage": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "type": "string", "description": "image for an image; other kinds are kept as they are." },
+        "data": { "type": "string", "pattern": "^data:image/(png|jpeg);base64,[A-Za-z0-9+/]*={0,2}$", "description": "The image as a PNG or JPEG data URL of at most 81,920 characters (80 KB). Claude's edit tool shrinks a screenshot to fit." },
+        "caption": { "type": "string", "description": "What the image shows, at most 200 characters; '' for none." },
+        "at": { "type": "string", "format": "date-time", "description": "When the image was added, ISO 8601." }
+      },
+      "required": ["id", "kind", "data", "caption", "at"]
+    },
     "Step": {
       "type": "object",
       "properties": {
@@ -355,6 +366,11 @@
             "build"
           ],
           "description": "What Claude is waiting for the person to do: plan, a plan to approve; build, a build to check. Left out when nothing waits."
+        },
+        "attachments": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/TaskImage" },
+          "description": "Images on the task, such as Claude's before and after screenshots, oldest first; shown as thumbnails in Task details. Left out when there are none. Attachments of other kinds that a later version adds are kept."
         },
         "specCards": {
           "type": "string",

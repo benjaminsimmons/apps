@@ -146,3 +146,17 @@ describe('the Planner schema and proposals', () => {
     expect(checkSchema(schema('planner'), file)).not.toEqual([])
   })
 })
+
+describe('the Planner schema and task images ("Planner: show Claude\'s screenshots on a task")', () => {
+  it('planner-images-fit: a task with images fits the Planner schema, and a wrong image does not', async () => {
+    const { addImage } = await import('../src/planner/taskImages.ts')
+    let data: PlannerData = emptyData(NOW)
+    data = addTask(data, data.lists[0].id, 'Fix the menu', 't1', NOW)
+    data = addImage(data, 't1', 'data:image/png;base64,AAAA', 'Before', NOW, () => 'i1')
+    const file = JSON.parse(exportPlanner(data)) as { tasks: { attachments: Record<string, unknown>[] }[] }
+    expect(checkSchema(schema('planner'), file)).toEqual([])
+    file.tasks[0].attachments[0].caption = 3
+    delete file.tasks[0].attachments[0].data
+    expect(checkSchema(schema('planner'), file)).toEqual(['tasks[0].attachments[0]: missing data', 'tasks[0].attachments[0].caption: is integer, not string'])
+  })
+})

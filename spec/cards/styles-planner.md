@@ -214,6 +214,7 @@ These rules written out in full, then every other rule above in the same form, i
 ```
 Copy each rule's utilities exactly, in one `@apply` line per selector (a selector with both phone and `md:`/`lg:` utilities puts them all on that one line). Never write a variant into a selector.
 - **attachments**: after `.date-box input`: `.attach-box` is `flex flex-col items-start gap-2`; `.attach-box ul` is `m-0 list-disc pl-5`; `.attach-box a` is `break-all`.
+- **task-images** ("Planner: show Claude's screenshots on a task"): `.task-images ul` wraps its thumbnails in a row with a gap; `.task-images li` is narrow, small grey text; `.task-image` is a bordered box with no padding; `.task-image img` is at most 6rem high, full width, `object-contain`; `.image-full` covers the whole screen above the page like `.notes-full`, its items in a centred column; `.image-full img` fills the space left, `object-contain`.
 
 ## Out of scope
 The app shell, the menu and the other apps' rules (they are in `src/styles.css` and its other parts).
@@ -223,66 +224,28 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
+    @apply rounded-lg border border-dashed border-gray-300 p-2 text-sm text-gray-600 dark:border-gray-600 dark:text-gray-400;
   }
-  /* A grid edited in place: small controls, so each column stays readable. */
 =======
+    @apply rounded-lg border border-dashed border-gray-300 p-2 text-sm text-gray-600 dark:border-gray-600 dark:text-gray-400;
   }
-  /* A page with a grid fills the width from the left, and the grid scrolls inside itself, never the page. */
-  .planner-main:has(.search-grid) {
-    @apply max-w-none;
+  .task-images ul {
+    @apply flex flex-wrap gap-3;
   }
-  .search-grid {
-    @apply max-h-[calc(100vh-7rem)] max-w-full overflow-auto rounded-lg border border-gray-200 dark:border-gray-800;
+  .task-images li {
+    @apply w-32 text-xs text-gray-600 dark:text-gray-400;
   }
-  .search-grid thead th {
-    @apply sticky top-0 z-10 bg-white dark:bg-gray-950;
+  .task-image {
+    @apply block rounded border border-gray-300 bg-white p-0 dark:border-gray-600;
   }
-  /* Planner's menu on the left, hidden on a computer with "Hide menu"; on a phone it is always the drawer. */
-  .panel-hide {
-    @apply mb-2 hidden w-full md:flex;
+  .task-image img {
+    @apply max-h-24 w-full object-contain;
   }
-  .panel-show {
-    @apply mb-4 hidden md:inline-flex;
+  .image-full {
+    @apply fixed inset-0 z-[60] flex flex-col items-center gap-3 bg-white p-4 md:p-6 dark:bg-gray-900;
   }
-  .planner.panel-hidden :where(.sidebar) {
-    @apply md:hidden;
+  .image-full img {
+    @apply min-h-0 w-full flex-1 object-contain;
   }
-  .planner.panel-hidden :where(.list-resizer) {
-    @apply md:hidden;
-  }
-  .planner.panel-hidden :where(.planner-body) {
-    @apply md:grid-cols-[minmax(0,1fr)];
-  }
-  /* A grid edited in place: small controls, so each column stays readable. */
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  .search-grid .grid-title button {
-    @apply min-h-9 px-3 text-sm;
-  }
-  /* Print list: only the page's heading and its tasks, in black on white. */
-=======
-  .search-grid .grid-title button {
-    @apply min-h-9 px-3 text-sm;
-  }
-  /* The Waiting for Ben page, and what a task waits for on its row. */
-  .waiting-tasks {
-    @apply m-0 flex list-none flex-col gap-2 p-0;
-  }
-  .waiting-task {
-    @apply flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-gray-200 p-3 dark:border-gray-800;
-  }
-  .waiting-list {
-    @apply text-sm text-gray-600 dark:text-gray-400;
-  }
-  .waiting-buttons {
-    @apply ml-auto flex gap-2;
-  }
-  .waiting-ask {
-    @apply flex w-full flex-col items-start gap-2;
-  }
-  .task .meta .waiting {
-    @apply rounded bg-amber-100 px-1 font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100;
-  }
-  /* Print list: only the page's heading and its tasks, in black on white. */
 >>>>>>> REPLACE
 ```

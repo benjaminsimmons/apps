@@ -45,7 +45,7 @@ tasks into the Focus plan in order, with each check in the task's "Done when" fi
 Add a dated line at the top of the task's notes at each stage, and set its branch field when it starts:
 `Started:` (session and branch), `Built:` (each check and its result), `Released:` (the build, and where
 the screenshots are), `Blocked:` (what it waits for). Screenshots: one before and one after, of the screen
-the task changes, saved where the person can open them, such as a folder beside the Planner file. A task
+the task changes, put on the task with planner-edit's `attachImage` call, so they show in its Task details. A task
 with no screen records its check output instead. **After a break or a compaction, read the task first.**
 
 ## If your team tracks work elsewhere
