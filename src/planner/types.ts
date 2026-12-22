@@ -110,7 +110,12 @@ export interface Task extends Rec {
   importantRank?: number
   /** The task's custom field values, by field id; left out when there are none. Values of deleted fields stay. */
   custom?: Record<string, CustomValue>
+  /** What Claude is waiting for Ben to do with the task: approve its plan, or check its build; left out when nothing is waiting. */
+  waiting?: Waiting
 }
+
+/** What a task waits for Ben to do: `plan` a plan to approve, `build` a build to check. */
+export type Waiting = 'plan' | 'build'
 
 /** A group of lists, such as Home or Work. */
 export interface Area extends Rec {
@@ -133,7 +138,7 @@ export interface FocusPlan extends Rec {
 }
 
 /** A field Task details can show or hide; `custom:` and its id for a custom field. */
-export type LayoutField = `custom:${string}` | 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'priority' | 'focus' | 'size' | 'tokens' | 'code' | 'steps'
+export type LayoutField = `custom:${string}` | 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'waiting' | 'priority' | 'focus' | 'size' | 'tokens' | 'code' | 'steps'
 
 /** A named form: the fields Task details shows, in that order after the title, such as "Checklist" with Notes and Steps. */
 export interface TaskLayout {

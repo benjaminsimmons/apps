@@ -8,6 +8,7 @@ import { Icon, type IconName } from '../shared/Icon.tsx'
 import { live } from '../shared/records.ts'
 import { liveAreas } from './focus.ts'
 import { listColour } from './listColours.ts'
+import { waitingTasks } from './waiting.ts'
 
 export interface SidebarProps {
   data: PlannerData
@@ -23,6 +24,14 @@ export interface SidebarProps {
   onDropTask?: (taskId: string, listId: string) => void
   /** Puts a task dragged from a list page into the Focus plan shown at the top of the menu. */
   onDropPlan?: (taskId: string, planId: string) => void
+  /** Hides the menu on a computer; no Hide menu button when not given. */
+  onHide?: () => void
+}
+
+/** How many open tasks wait for Ben, plans and builds together. */
+function waitingCount(data: PlannerData): number {
+  const { plan, build } = waitingTasks(data)
+  return plan.length + build.length
 }
 
 export function Sidebar(props: SidebarProps): JSX.Element {
@@ -97,6 +106,9 @@ export function Sidebar(props: SidebarProps): JSX.Element {
   
   return (
     <nav id="planner-menu" className="sidebar" aria-label="Planner">
+      {props.onHide && (
+        <button type="button" className="panel-hide secondary" aria-controls="planner-menu" aria-expanded="true" onClick={props.onHide}>Hide menu</button>
+      )}
       <RunningPlan data={props.data} today={props.today} onPick={props.onPick} onDropTask={props.onDropPlan} />
       
       <ul className="views">
@@ -123,6 +135,14 @@ export function Sidebar(props: SidebarProps): JSX.Element {
           'Planned',
           props.current === 'planned',
           plannedTasks(props.data).length
+        )}
+        {item(
+          'waiting',
+          routeHash({ app: 'planner', view: 'waiting' }),
+          'inbox',
+          'Waiting for Ben',
+          props.current === 'waiting',
+          waitingCount(props.data)
         )}
       </ul>
       

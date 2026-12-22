@@ -8,6 +8,7 @@ export const LAYOUT_FIELDS: { field: LayoutField; label: string; extras: boolean
   { field: 'repeat', label: 'Repeat', extras: false },
   { field: 'notes', label: 'Notes', extras: false },
   { field: 'doneWhen', label: 'Done when', extras: false },
+  { field: 'waiting', label: 'Waiting for Ben', extras: false },
   { field: 'priority', label: 'Priority', extras: true },
   { field: 'focus', label: 'Focus plan', extras: true },
   { field: 'size', label: 'Size', extras: true },

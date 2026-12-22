@@ -5,6 +5,7 @@ import { customKey, liveFields, valueText } from './customFields.ts'
 import { layoutFields, layouts, shownFields } from './layouts.ts'
 import { checkName, PlannerError } from './lists.ts'
 import { isValidDate, repeatText } from './dates.ts'
+import { WAITING, waitingText } from './waiting.ts'
 
 export type SearchKind = 'text' | 'number' | 'date' | 'choice' | 'check'
 export interface SearchOption { value: string; label: string }
@@ -31,6 +32,7 @@ export function searchFields(data: PlannerData): SearchField[] {
     { key: 'due', label: 'Due date', kind: 'date' },
     { key: 'completed', label: 'Completed', kind: 'date' },
     { key: 'important', label: 'Starred', kind: 'check' },
+    { key: 'waiting', label: 'Waiting for Ben', kind: 'choice', options: [...WAITING.map(([value, label]) => ({ value, label })), { value: '', label: 'Nothing' }] },
     ...liveFields(data).map((f): SearchField => ({
       key: customKey(f.id), label: f.name, kind: f.type === 'link' || f.type === 'attachment' ? 'text' : f.type,
       ...(f.type === 'choice' && { options: (f.options ?? []).map((o) => ({ value: o, label: o })) }),
@@ -75,6 +77,7 @@ function valueOf(data: PlannerData, task: Task, key: string): string | number | 
     case 'due': return task.due
     case 'completed': return task.completedAt?.slice(0, 10) ?? null
     case 'important': return task.important
+    case 'waiting': return [task.waiting ?? '']
   }
   const value = task.custom?.[key.slice('custom:'.length)]
   return value === undefined ? null : value
@@ -164,6 +167,7 @@ export function cellText(data: PlannerData, task: Task, field: LayoutField): str
     case 'repeat': return task.repeat === 'none' ? '' : task.repeat === 'custom' && task.repeatRule ? repeatText(task.repeatRule) : task.repeat
     case 'notes': return task.notes
     case 'doneWhen': return task.doneWhen ?? ''
+    case 'waiting': return waitingText(task)
     case 'priority': return task.priority
     case 'focus': return name(data.plans, task.focusId)
     case 'size': return task.estimate ?? ''

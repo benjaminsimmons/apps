@@ -68,6 +68,7 @@ export function moveTask(data: PlannerData, taskId: string, direction: 'up' | 'd
   only a task whose `rank` changes gets `updatedAt: now.toISOString()`. No other task changes, and `data.tasks` keeps its order.
 - **custom**: `TaskChanges.custom` is checked with `checkCustom` against what the task holds, and merged with `mergeCustom`, so only the fields named change. A task with no values left has no `custom`.
 - **code-fields** ("Planner: link a task's spec cards and branch"): `specCards` is saved one name per line: each line trimmed, blank lines left out, longer than `MAX_SPEC_CARDS` (2000) throws `PlannerError('Keep "Spec cards" under 2,000 characters.')`; `branch` is trimmed, longer than `MAX_BRANCH` (200) throws `PlannerError('Keep "Branch" under 200 characters.')`. Either one blank is removed from the task (no key).
+- **waiting** ("Show what Claude is waiting for me to review and approve"): `TaskChanges` has `waiting?: Waiting | null`. A value other than `plan`, `build` or null is refused with a `PlannerError` starting "Choose what is waiting"; null leaves the field out.
 
 ## Shape
 Keep the file under about 120 lines: one checking function shared by adding and editing, and each export short.
@@ -182,49 +183,38 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-export const MAX_DONE_WHEN = 500
-
+import type { DateString, PlannerData, Priority, Repeat, RepeatRule, Size, Task } from './types.ts'
 =======
-export const MAX_DONE_WHEN = 500
-export const MAX_SPEC_CARDS = 2000
-export const MAX_BRANCH = 200
-
+import type { DateString, PlannerData, Priority, Repeat, RepeatRule, Size, Task, Waiting } from './types.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  doneWhen?: string
-  /** null removes the size. */
+  custom?: CustomChanges
+}
 =======
-  doneWhen?: string
-  /** Spec card names, one per line; blank removes them. */
-  specCards?: string
-  /** A git branch; blank removes it. */
-  branch?: string
-  /** null removes the size. */
+  custom?: CustomChanges
+  /** What Claude is waiting for Ben to do: `plan` or `build`; null clears it. */
+  waiting?: Waiting | null
+}
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  }
-  if (changes.estimate !== undefined && changes.estimate !== null && !['H', 'M', 'L'].includes(changes.estimate)) {
+  if (changes.custom !== undefined) out.custom = checkCustom(data, task?.custom, changes.custom)
+  return out
 =======
-  }
-  if (changes.specCards !== undefined) {
-    const lines = changes.specCards.split('\n').map((l) => l.trim()).filter((l) => l !== '').join('\n')
-    if (lines.length > MAX_SPEC_CARDS) throw new PlannerError('Keep "Spec cards" under 2,000 characters.')
-    out.specCards = lines
-  }
-  if (changes.branch !== undefined) {
-    const trimmed = changes.branch.trim()
-    if (trimmed.length > MAX_BRANCH) throw new PlannerError('Keep "Branch" under 200 characters.')
-    out.branch = trimmed
-  }
-  if (changes.estimate !== undefined && changes.estimate !== null && !['H', 'M', 'L'].includes(changes.estimate)) {
+  if (changes.custom !== undefined) out.custom = checkCustom(data, task?.custom, changes.custom)
+  if (changes.waiting !== undefined && changes.waiting !== null && changes.waiting !== 'plan' && changes.waiting !== 'build')
+    throw new PlannerError('Choose what is waiting: plan for a plan to approve, build for a build to check, or null for nothing.')
+  return out
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  if (next.doneWhen === '') delete next.doneWhen
-  if (next.important === false) delete next.importantRank
+type Loose = Omit<Task, 'custom' | 'estimate' | 'tokenEstimate' | 'tokensActual'> &
+  { custom?: CustomChanges; estimate?: Size | null; tokenEstimate?: number | string | null; tokensActual?: number | string | null }
 =======
-  if (next.doneWhen === '') delete next.doneWhen
-  if (next.specCards === '') delete next.specCards
-  if (next.branch === '') delete next.branch
-  if (next.important === false) delete next.importantRank
+type Loose = Omit<Task, 'custom' | 'estimate' | 'tokenEstimate' | 'tokensActual' | 'waiting'> &
+  { custom?: CustomChanges; estimate?: Size | null; tokenEstimate?: number | string | null; tokensActual?: number | string | null; waiting?: Waiting | null }
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  for (const k of ['estimate', 'tokenEstimate', 'tokensActual'] as const) if (next[k] === null) delete next[k]
+=======
+  for (const k of ['estimate', 'tokenEstimate', 'tokensActual', 'waiting'] as const) if (next[k] === null) delete next[k]
 >>>>>>> REPLACE
 ```

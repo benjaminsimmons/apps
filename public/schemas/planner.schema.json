@@ -344,6 +344,13 @@
           "type": "string",
           "description": "The check that says the task is finished, such as \"tests pass\"; left out when there is none."
         },
+        "waiting": {
+          "enum": [
+            "plan",
+            "build"
+          ],
+          "description": "What Claude is waiting for the person to do: plan, a plan to approve; build, a build to check. Left out when nothing waits."
+        },
         "specCards": {
           "type": "string",
           "description": "The names of the task's spec cards in spec/cards/, one per line, such as planner-paste.md; left out when there are none."

@@ -2,7 +2,7 @@
 
 **File:** `src/planner/Sidebar.tsx`
 **Tests:** `tests/planner-Sidebar.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/shared/router.ts`, `src/shared/records.ts`, `src/shared/Icon.tsx`, `src/planner/RunningPlan.tsx`, `src/planner/useDragOrder.ts`, `src/planner/listColours.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/shared/router.ts`, `src/shared/records.ts`, `src/shared/Icon.tsx`, `src/planner/RunningPlan.tsx`, `src/planner/useDragOrder.ts`, `src/planner/listColours.ts`, `src/planner/waiting.ts`
 
 ## Purpose
 The side column, as in Microsoft To Do: My Day, Important and Planned, then the person's own lists with how many
@@ -52,6 +52,8 @@ export function Sidebar(props: SidebarProps): JSX.Element
 - **more-links**: last a `<ul className="more">` with links, in this order: `Focus plans` (view `focus`, only when `data.settings.extras` is true), `Import and export` (`transfer`), `Summary` (`summary`), `Change in bulk` (`bulk`) (Planner: bulk changes by asking Gemini, approved before they run), `Settings` (`settings`), `Guide` (`guide`), `How it works` (`how-it-works`), `For AI assistants` (`for-ai`), and `All apps` with `href` `'#/'`.
 
 - **colour** ("Planner: a colour theme for each list"): each list's link has `data-colour` set to `listColour(list)`, left off when it is null; other links have none.
+- **hide** ("Grid view fills the page from the left, and the left panel can collapse"): with `onHide`, the first thing in the menu is a secondary button "Hide menu", class `panel-hide`, `aria-controls="planner-menu"` and `aria-expanded="true"`, that calls it.
+- **waiting** ("Show what Claude is waiting for me to review and approve"): after Planned, a view link "Waiting for Ben" to `#/planner/waiting`, icon `inbox`, current when `current` is `waiting`, counting the open tasks waiting (plans and builds together).
 ## Shape
 The imports are exactly:
 ```tsx
@@ -120,27 +122,39 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { liveAreas } from './focus.ts'
-
-=======
-import { liveAreas } from './focus.ts'
 import { listColour } from './listColours.ts'
 
+=======
+import { listColour } from './listColours.ts'
+import { waitingTasks } from './waiting.ts'
+
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    drag?: DragRowProps, dropTarget?: boolean) => (
+  onHide?: () => void
+}
 =======
-    drag?: DragRowProps, dropTarget?: boolean, colour?: string | null) => (
+  onHide?: () => void
+}
+
+/** How many open tasks wait for Ben, plans and builds together. */
+function waitingCount(data: PlannerData): number {
+  const { plan, build } = waitingTasks(data)
+  return plan.length + build.length
+}
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      <a href={href} aria-current={isCurrent ? 'page' : undefined} onClick={() => { if (props.onPick) props.onPick() }}>
+        )}
+      </ul>
 =======
-      <a href={href} aria-current={isCurrent ? 'page' : undefined} data-colour={colour ?? undefined} onClick={() => { if (props.onPick) props.onPick() }}>
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      dropTarget
-=======
-      dropTarget,
-      listColour(list)
+        )}
+        {item(
+          'waiting',
+          routeHash({ app: 'planner', view: 'waiting' }),
+          'inbox',
+          'Waiting for Ben',
+          props.current === 'waiting',
+          waitingCount(props.data)
+        )}
+      </ul>
 >>>>>>> REPLACE
 ```

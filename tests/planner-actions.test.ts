@@ -231,6 +231,13 @@ describe('planner actions', () => {
     expect(a.listColour('shop', 'pink')).toBe(true)
     expect(h.data.lists[1].colour).toBe('pink')
   })
+  it('waiting', () => {
+    const { h, a } = harness(sampleData([sampleTask('a', 'shop', { title: 'Plan the shed', waiting: 'plan' }), sampleTask('b', 'shop', { waiting: 'build' })]))
+    expect(a.approve('a')).toBe(true)
+    expect(h.data.tasks[0].waiting).toBeUndefined()
+    expect(a.askForChanges('b', 'Add a window')).toBe(true)
+    expect([h.data.tasks[1].waiting, h.data.tasks[1].notes.endsWith(': Changes asked for: Add a window')]).toEqual([undefined, true])
+  })
   it('list-show', () => {
     const { h, a } = harness(sampleData())
     expect(a.listShow('shop', 'grid')).toBe(true)

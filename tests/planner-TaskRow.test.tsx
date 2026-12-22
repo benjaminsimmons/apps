@@ -123,6 +123,10 @@ describe('TaskRow', () => {
     expect(container.querySelector('.meta')?.textContent).toBe('Supplier: Acme · Due date: Mon, 1 Mar')
     expect(container.querySelector('.meta .due.overdue')?.textContent).toBe('Due date: Mon, 1 Mar')
   })
+  it('waiting: a task waiting for Ben says what for, first among its facts', () => {
+    const { container } = render(<ul><TaskRow {...props({ listName: 'Home', task: sampleTask('t1', 'tasks', { waiting: 'build' }) })} /></ul>)
+    expect(container.querySelector('.meta')?.firstElementChild?.textContent).toBe('Build to check')
+  })
   it('plan-name', () => {
     const { container, rerender } = render(<ul><TaskRow {...props({ planName: 'Spring clean' })} /></ul>)
     expect(container.querySelector('.meta > .plan-name')?.textContent).toBe('Spring clean')
