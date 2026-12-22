@@ -10,9 +10,9 @@ import work_decisions, work_order
 
 FENCE = "````"
 FILE_LINE = re.compile(r"^#{2,4} File: (\S+)\s*$")
-ALLOWED = re.compile(r"^(spec/cards/[\w.-]+\.md|tests/[\w./-]+\.ts|e2e/[\w./-]+\.ts)$")
+ALLOWED = re.compile(r"^(spec/cards/[\w.-]+\.md|(tests|e2e)/[\w./-]+\.tsx?)$")   # a screen's tests are .tsx
 FORMAT = (f"Give every file whole, each under a heading line of its own, `### File: spec/cards/<card name>.md` for a "
-          f"card or `### File: tests/<name>.test.ts` for its tests, then the file's text between two lines that are "
+          f"card or `### File: tests/<name>.test.ts` (or `.test.tsx` for a screen) for its tests, then the file's text between two lines that are "
           f"just {FENCE} (four backticks), so the card's own code fences fit inside. Only spec cards and tests: every "
           f"file under src/ is built from its card.")
 

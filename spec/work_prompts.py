@@ -76,6 +76,10 @@ def provenance(task):
             f"check that `python3 spec/provenance.py` passes.")
 
 
+READ_ONLY = ("Reply with the document itself, as your answer. Change no files: read the repository and run the checks "
+             "if you need to, but never edit, write or delete a file.")
+
+
 def prompt_for(role, task, round_, cards=None, agent=None):
     """The prompt for one role on one task's round. `cards` ({name: text}) goes to the tester; a build or fix by
     Claude also says how to keep provenance."""
@@ -85,7 +89,7 @@ def prompt_for(role, task, round_, cards=None, agent=None):
     if role == "cards":
         return (f"{head}\nWrite the spec cards for this task, following spec/STANDARD.md: one card per file, "
                 f"each with its rules and its tests. This is round {round_}; Ben approves the cards before any build.\n"
-                f"{work_cards.FORMAT}")
+                f"{work_cards.FORMAT}\n{READ_ONLY}")
     if role == "build":
         return f"{head}\nBuild the task from its spec card."
     if role == "fix":
@@ -97,9 +101,9 @@ def prompt_for(role, task, round_, cards=None, agent=None):
                 f"against its cards and the checks above, then write a walkthrough for Ben to try it himself, in "
                 f"exactly these three parts, each a heading on its own line:\n{parts}\nWhat to open: the page or "
                 f"link. What to do: each thing to press or type, in order. What you should see: what the app shows "
-                f"after each.")
+                f"after each.\n{READ_ONLY}")
     if role == "review":
         return (f"{head}\nWrite the build review for round {round_}, for Ben to approve or send back: what was built, "
                 f"what the checks showed, and what to look at.\nThe tester's walkthrough:\n"
-                f"{latest_body(task, 'walkthrough')}")
+                f"{latest_body(task, 'walkthrough')}\n{READ_ONLY}")
     raise ValueError(f"unknown role {role!r}")

@@ -60,3 +60,18 @@ def test_a_step_is_committed_on_the_work_orders_branch_naming_its_task(repo):
     assert f"Planner task: {ONE}" in git(path, "log", "-1", "--format=%B")
     assert git(repo, "log", "-1", "--format=%s") == "start"          # nothing lands on the runner's own branch
     assert work_branch.commit(path, ONE, "nothing changed") is None
+
+
+def test_reset_drops_a_failed_steps_edits_and_new_files_but_keeps_commits_and_ignored_files(repo):
+    (repo / ".gitignore").write_text("node_modules/\n")
+    git(repo, "add", ".")
+    git(repo, "commit", "-q", "-m", "ignore")
+    (repo / "node_modules").mkdir()
+    (repo / "node_modules" / "kept.js").write_text("installed\n")
+    (repo / "README.md").write_text("changed by a failed step\n")
+    (repo / "src").mkdir()
+    (repo / "src" / "new.ts").write_text("made by a failed step\n")
+    work_branch.reset(repo)
+    assert (repo / "README.md").read_text() == "apps\n" and not (repo / "src").exists()
+    assert (repo / "node_modules" / "kept.js").exists() and git(repo, "status", "--porcelain") == ""
+    assert git(repo, "log", "-1", "--format=%s") == "ignore"

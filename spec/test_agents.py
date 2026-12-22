@@ -306,12 +306,12 @@ def test_claude_runs_headless_in_the_jobs_folder_and_counts_its_tokens(fakes, tm
     assert result.cost["claudeTokens"] == 120 and result.log["tokens"] == 120
 
 
-def test_every_headless_claude_run_may_edit_files_without_asking(fakes, tmp_path):
+def test_every_headless_build_or_fix_may_edit_files_without_asking(fakes, tmp_path):
     """Ben's decision, 2026-12-22: the headless run passes --permission-mode acceptEdits, so a build or fix can edit."""
-    agents.get("claude").run(job(prompt="Fix it.", folder=tmp_path))
+    agents.get("claude").run(job(role="fix", prompt="Fix it.", folder=tmp_path))
     args, _ = fakes["claude"]
     assert args[args.index("--permission-mode") + 1] == "acceptEdits"
-    agents.get("claude-cloud").run(job(prompt="Fix it.", folder=tmp_path))
+    agents.get("claude-cloud").run(job(role="fix", prompt="Fix it.", folder=tmp_path))
     args, _ = fakes["claude"]
     assert args[args.index("--permission-mode") + 1] == "acceptEdits"
 
@@ -327,7 +327,7 @@ def flag(args, name):
 def test_a_headless_claude_run_loads_only_what_its_step_needs(fakes, tmp_path):
     """Measured 2026-12-23 on a one-line edit: 209,852 tokens as before, 26,552 with these flags."""
     for name in ("claude", "claude-cloud"):
-        agents.get(name).run(job(prompt="Fix it.", folder=tmp_path))
+        agents.get(name).run(job(role="fix", prompt="Fix it.", folder=tmp_path))
         args, _ = fakes["claude"]
         assert flag(args, "--setting-sources") == "project,local"          # not Ben's own settings, hooks or CLAUDE.md
         assert flag(args, "--strict-mcp-config") is True
@@ -335,6 +335,22 @@ def test_a_headless_claude_run_loads_only_what_its_step_needs(fakes, tmp_path):
         assert flag(args, "--tools") == "Read,Edit,Write,Glob,Grep,Bash"     # only the built-in tools a step uses
         assert flag(args, "--append-system-prompt") == claude.HOUSE_RULES
         assert "--bare" not in args                                       # --bare signs in with an API key only, never Ben's plan
+
+
+@pytest.mark.parametrize("role", ["cards", "test", "review"])
+def test_a_step_that_writes_a_document_runs_claude_able_to_read_and_check_but_never_to_change_a_file(fakes, tmp_path, role):
+    agents.get("claude").run(job(role=role, prompt="Write it.", folder=tmp_path))
+    args, _ = fakes["claude"]
+    assert flag(args, "--tools") == "Read,Glob,Grep,Bash"
+    assert flag(args, "--permission-mode") == "default"     # acceptEdits would let shell file commands through
+    assert set(claude.CHECK_COMMANDS) <= set(args[args.index("--allowedTools") + 1:])
+
+
+@pytest.mark.parametrize("role", ["build", "fix"])
+def test_a_build_or_fix_may_still_edit(fakes, tmp_path, role):
+    agents.get("claude").run(job(role=role, prompt="Build it.", folder=tmp_path))
+    args, _ = fakes["claude"]
+    assert flag(args, "--tools") == "Read,Edit,Write,Glob,Grep,Bash" and flag(args, "--permission-mode") == "acceptEdits"
 
 
 def test_a_headless_run_may_run_exactly_the_check_commands_and_nothing_else(fakes, tmp_path):
