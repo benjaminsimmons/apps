@@ -110,7 +110,7 @@ describe('AdvancedSearchView', () => {
     await userEvent.click(screen.getByLabelText('Grid'))
     await userEvent.selectOptions(screen.getByLabelText('Grid fields from layout'), 'Buying')
     const table = screen.getByRole('table')
-    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Title', 'Supplier', 'List'])
+    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Title', 'Supplier', 'Steps', 'List'])
     expect(within(table).getAllByRole('row')[1].textContent).toBe('Pay the invoiceAcmeTasks')
     await userEvent.click(within(table).getByRole('button', { name: 'Buy paint' }))
     expect(p.onOpen).toHaveBeenCalledWith('b')

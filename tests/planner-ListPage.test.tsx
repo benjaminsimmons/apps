@@ -153,6 +153,14 @@ describe('ListPage', () => {
     expect(container.querySelector('.search-grid')).toBeNull()
     expect(titles()).toEqual(['Milk', 'Bread', 'Eggs'])
   })
+  it('grid-layout: the grid has one column for each field of the list layout, in its order', () => {
+    const d = start()
+    d.settings = { ...d.settings, layouts: [{ id: 'l', name: 'Shop', fields: ['notes', 'due'] }] }
+    d.lists = d.lists.map((l) => (l.id === 'shop' ? { ...l, show: 'grid', layoutId: 'l' } : l))
+    const { container } = render(<Page from={d} />)
+    expect(Array.from(container.querySelectorAll('.search-grid th')).map((h) => h.textContent)).toEqual(['Title', 'Notes', 'Due date'])
+    expect(Array.from(container.querySelectorAll('.search-grid tbody tr:first-child td')).map((c) => c.textContent)).toEqual(['Milk', '', '2027-03-09'])
+  })
   it('options', async () => {
     const go = vi.fn()
     render(<Page from={start()} go={go} />)

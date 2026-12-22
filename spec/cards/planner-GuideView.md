@@ -86,6 +86,7 @@ export function GuideView(): JSX.Element
 - **attachment-field**: Custom fields lists Attachments among the types, and three paragraphs after the Link one say how an Attachments field keeps files in a folder for each task, how files and the folder open, and what attaching needs, what a backup leaves out and how to remove files.
 - **code-fields** ("Planner: link a task's spec cards and branch"): the paragraph on Claude work ends by explaining Spec cards, Branch and Code links in Settings, exactly as the Exact code has it.
 - **list-show** ("Grid view should be available on all lists"): the lists paragraph says "Show as" in List options shows the list as rows or as a grid with a column for each field of its task layout, remembered for each list.
+- **grid-columns** ("In grid view the fields displayed should match the chosen layout"): the lists paragraph says the grid's columns follow the layout's order, every field when the list has none.
 
 ## Out of scope
 Screenshots, links to other sites.
@@ -95,8 +96,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "To rename or delete a list, open it and tap \"List options\" under its name. Choose a \"Colour\" there to tint the list's heading, the top of its tasks and its icon in the menu, so lists are easy to tell apart. Deleting a list deletes its tasks too. \"Duplicate list\" there makes a copy named \"<name> copy\", in the same area and with the same layout and sort, holding a fresh copy of each task still to do, with its steps unticked; files attached to tasks are not copied. \"Print list\" there prints the list's name and its tasks, without the menu, the options or the add box; open \"Completed\" first to print the done tasks too.",
-=======
       "To rename or delete a list, open it and tap \"List options\" under its name. Choose a \"Colour\" there to tint the list's heading, the top of its tasks and its icon in the menu, so lists are easy to tell apart. \"Show as\" there shows the list as the usual rows or as a grid, a table with a column for each field of the list's task layout; each list remembers its choice. Deleting a list deletes its tasks too. \"Duplicate list\" there makes a copy named \"<name> copy\", in the same area and with the same layout and sort, holding a fresh copy of each task still to do, with its steps unticked; files attached to tasks are not copied. \"Print list\" there prints the list's name and its tasks, without the menu, the options or the add box; open \"Completed\" first to print the done tasks too.",
+=======
+      "To rename or delete a list, open it and tap \"List options\" under its name. Choose a \"Colour\" there to tint the list's heading, the top of its tasks and its icon in the menu, so lists are easy to tell apart. \"Show as\" there shows the list as the usual rows or as a grid, a table with a column for each field of the list's task layout, in the layout's order (every field when it has none); each list remembers its choice. Deleting a list deletes its tasks too. \"Duplicate list\" there makes a copy named \"<name> copy\", in the same area and with the same layout and sort, holding a fresh copy of each task still to do, with its steps unticked; files attached to tasks are not copied. \"Print list\" there prints the list's name and its tasks, without the menu, the options or the add box; open \"Completed\" first to print the done tasks too.",
 >>>>>>> REPLACE
 ```
