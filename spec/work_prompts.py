@@ -1,25 +1,19 @@
 """What the runner asks each agent, and how it reads the tester's walkthrough. Pure: text in, text out; the runner
 reads the cards' text and passes it in."""
 
-import work_decisions, work_order, work_trust
+import pathlib
+
+import work_cards, work_decisions, work_order, work_trust
+from build_helpers import card_fields
+from work_cards import card_file, cards_of  # noqa: F401  (the runner's other files read them from here)
 
 WALKTHROUGH_PARTS = ("What to open", "What to do", "What you should see")
 CARD_LIMIT = 8000              # characters of each card's text in the tester's prompt
 
 
-def cards_of(task):
-    """The task's spec card names, one per line of its `specCards`."""
-    return [line.strip() for line in (task.get("specCards") or "").splitlines() if line.strip()]
-
-
-def card_file(name):
-    return name if name.endswith(".md") else name + ".md"
-
-
-def card_path(task, root):
-    """The first of the task's cards in spec/cards/, or None when it has none."""
-    names = cards_of(task)
-    return root / "spec" / "cards" / card_file(names[0]) if names else None
+def card_paths(task, root):
+    """Every card the task builds, in spec/cards/ under `root`, in order."""
+    return [pathlib.Path(root) / "spec" / "cards" / name for name in work_cards.cards_to_build(task)]
 
 
 def has_parts(body):
@@ -29,7 +23,7 @@ def has_parts(body):
 
 
 def about(task):
-    cards = ", ".join(cards_of(task)) or "none yet"
+    cards = ", ".join(work_cards.cards_to_build(task)) or "none yet"
     return f"Task: {task['title']}\nNotes: {task.get('notes') or 'none'}\nSpec cards: {cards}\n"
 
 
@@ -52,13 +46,34 @@ def evidence(task, cards):
     return f"\nThe cards:\n{texts or 'none could be read'}\n\nThe trust checks of the last build or fix:\n{checks or 'none ran'}\n"
 
 
+def scope(cards):
+    """What the cards build and nothing more, read from each card's File and Tests lines, for the tester: a card's
+    purpose may name a page that a later card builds, so the walkthrough goes by the files alone."""
+    if not cards:
+        return "\nNo card could be read, so describe nothing the build may not have made.\n"
+    built = [(name, *card_fields(text)[:2]) for name, text in cards.items()]
+    lines = [f"- {name} builds {target or 'no file named'} ({'a screen' if target.endswith('.tsx') else 'logic only, no screen'}), "
+             f"checked by {', '.join(tests) or 'no tests named'}" for name, target, tests in built]
+    text = ("\nWhat this build makes, and nothing else:\n" + "\n".join(lines) + "\nDescribe only what these files do: "
+            "never a page, line or button that no card here builds, even when a card's purpose mentions one.\n")
+    if not any(target.endswith(".tsx") for _, target, _ in built):
+        unit = " ".join(t for _, _, tests in built for t in tests if t.startswith("tests/"))
+        text += (f"No card here builds a screen, so nothing in the app changes yet: say so under What to open. Then "
+                 f"have Ben run the tests, `npx vitest run {unit}`, and under What you should see say what each "
+                 f"test checks and that they pass.\n")
+    return text
+
+
 def provenance(task):
     """For Claude building or fixing: how a file under src/ is changed so spec/provenance.py still passes."""
-    card = f"spec/cards/{card_file(cards_of(task)[0])}" if cards_of(task) else "spec/cards/<card>.md"
+    names = work_cards.cards_to_build(task)
+    cards = ", ".join(f"spec/cards/{n}" for n in names) or "spec/cards/<card>.md"
+    card = f"spec/cards/{names[0]}" if names else "spec/cards/<card>.md"
     return (f"\n\nEvery file under src/ is built from its card, never edited by hand: spec/provenance.py checks it. "
-            f"Make and test the change in a scratch copy of the repository, write the card's \"Exact code\" there with "
-            f"`python3 spec/card_code.py {card}`, then apply it here with `python3 spec/qwen_build.py {card}`, which "
-            f"asks no model, and check that `python3 spec/provenance.py` passes.")
+            f"Build every card of this task, in order: {cards}. For each, make and test the change in a scratch copy "
+            f"of the repository, write the card's \"Exact code\" there with `python3 spec/card_code.py {card}` (that "
+            f"card's own path), then apply it here with `python3 spec/qwen_build.py {card}`, which asks no model, and "
+            f"check that `python3 spec/provenance.py` passes.")
 
 
 def prompt_for(role, task, round_, cards=None, agent=None):
@@ -69,7 +84,8 @@ def prompt_for(role, task, round_, cards=None, agent=None):
     head = about(task)
     if role == "cards":
         return (f"{head}\nWrite the spec cards for this task, following spec/STANDARD.md: one card per file, "
-                f"each with its rules and its tests. This is round {round_}; Ben approves the cards before any build.")
+                f"each with its rules and its tests. This is round {round_}; Ben approves the cards before any build.\n"
+                f"{work_cards.FORMAT}")
     if role == "build":
         return f"{head}\nBuild the task from its spec card."
     if role == "fix":
@@ -77,7 +93,7 @@ def prompt_for(role, task, round_, cards=None, agent=None):
                 f"answered:\n{comments_of(task, round_)}")
     if role == "test":
         parts = "\n".join(f"## {part}" for part in WALKTHROUGH_PARTS)
-        return (f"{head}{evidence(task, cards)}\nYou are the tester: a different agent built this. Check the build "
+        return (f"{head}{evidence(task, cards)}{scope(cards)}\nYou are the tester: a different agent built this. Check the build "
                 f"against its cards and the checks above, then write a walkthrough for Ben to try it himself, in "
                 f"exactly these three parts, each a heading on its own line:\n{parts}\nWhat to open: the page or "
                 f"link. What to do: each thing to press or type, in order. What you should see: what the app shows "

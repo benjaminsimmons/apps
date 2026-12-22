@@ -6,7 +6,7 @@ acting on, so no Claude tokens go on checking. On the Mac it owns acting on Ben'
 
 Each poll compares the file's modified time and size with the state file. Unchanged: nothing more is done. Changed:
 the bytes are hashed, and only a new hash has the file read with work_runner.read_planner (merged with the
-planner-*.json copies beside it, where the runner writes the documents). Nothing wakes while the Agents page is
+agents' copies beside it, found by their Drive names too, where the runner writes the documents). Nothing wakes while the Agents page is
 paused. With at least one decision not acted on before (planner_decisions.py), one `claude -p` run starts through
 the agents contract, naming every decision; Job.task is the exact title of the task Ben decided on first. One line
 goes to the runner log (work_runner.LOG): the Result's log plus the decision keys.

@@ -9,7 +9,8 @@ import work_merge, work_prompts
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PLANNER_EDIT = ROOT / "scripts" / "planner_edit.ts"
-COPY_NAME = "planner-claude.json"   # scripts/planner_edit.ts writes only a file ending this today
+COPY_NAME = "planner-claude.json"   # the runner's own copy, unless --copy names another
+COPY_AGENTS = ("claude", "qwen", "gemini")   # the agents with a copy, as COPY_AGENTS in src/planner/agentCopies.ts
 WRITE_ACTIONS = ("setWork",)        # the Planner actions the runner's progress is written with
 
 
@@ -17,14 +18,23 @@ class WritePathMissing(RuntimeError):
     """Planner cannot take the runner's write, so no agent may run."""
 
 
+def is_copy(name):
+    """True for an agent's copy: a name ending planner-<agent>.json, as in Drive, where a prefix comes first
+    (test-planner-qwen.json, test-<address>-planner-claude.json). Another app's file never is."""
+    return any(name.endswith(f"planner-{agent}.json") for agent in COPY_AGENTS)
+
+
 def default_copy(planner):
-    return pathlib.Path(planner).parent / COPY_NAME
+    """The runner's own copy: the file beside Ben's whose name ends planner-claude.json, else planner-claude.json."""
+    folder = pathlib.Path(planner).parent
+    found = sorted(p for p in folder.glob(f"*{COPY_NAME}") if p.is_file())
+    return found[0] if found else folder / COPY_NAME
 
 
 def default_copies(planner, own_copy=None):
-    """The copies beside Ben's file: every planner-*.json but his own (and `own_copy`, when given)."""
+    """The agents' copies beside Ben's file, by their Drive names too, but his own file and `own_copy`."""
     folder, skip = pathlib.Path(planner).parent, {pathlib.Path(planner), pathlib.Path(own_copy or planner)}
-    return [p for p in sorted(folder.glob("planner-*.json")) if p not in skip]
+    return [p for p in sorted(folder.iterdir()) if p.is_file() and is_copy(p.name) and p not in skip]
 
 
 def read_planner(planner, copies=None):

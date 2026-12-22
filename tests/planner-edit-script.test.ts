@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
 import { COPY_ONLY } from '../src/planner/agentCopies.ts'
-import { prepare, prepareFiles, runCalls, summary, writeClaudeCopy, writeFiles, type Call } from '../scripts/planner_edit.ts'
+import { copyLabel, prepare, prepareFiles, runCalls, summary, writeClaudeCopy, writeFiles, type Call } from '../scripts/planner_edit.ts'
 import { emptyData } from '../src/planner/lists.ts'
 import { exportJson, parseJson } from '../src/planner/transfer.ts'
 import { setExtras } from '../src/planner/focus.ts'
@@ -273,3 +273,23 @@ describe('Claude\'s tool and screenshots ("Planner: show Claude\'s screenshots o
   })
 })
 
+describe('scripts/planner_edit.ts names the agent copy it wrote ("Build queue: the runner finds agent copies by their Drive names")', () => {
+  it('names the copy it wrote, by the agent whose copy it is, in Drive names too', () => {
+    expect(copyLabel('/x/test-planner-qwen.json')).toBe("Qwen's copy")
+    expect(copyLabel('/x/test-ben@example.com-planner-claude.json')).toBe("Claude's copy")
+    expect(copyLabel('planner-gemini.json')).toBe("Gemini's copy")
+  })
+
+  it('says which copy the write command wrote', () => {
+    const f = { yours: tempFile(exportJson(start()), 'planner.json'), qwen: '', calls: '', draft: '' }
+    const dir = dirname(f.yours)
+    f.qwen = join(dir, 'test-planner-qwen.json')
+    writeFileSync(f.qwen, exportJson(start()))   // Planner made it when Ben pressed Let Qwen edit
+    f.calls = join(dir, 'calls.json')
+    f.draft = join(dir, 'draft.json')
+    writeFileSync(f.calls, '[]')
+    const run = (...a: string[]) => execFileSync('node', ['--experimental-strip-types', 'scripts/planner_edit.ts', ...a], { encoding: 'utf8', stdio: 'pipe' })
+    run('prepare', f.yours, f.qwen, f.calls, f.draft)
+    expect(run('write', f.draft, f.qwen, '--backup-dir', join(dir, 'backups'))).toContain("wrote Qwen's copy: " + f.qwen)
+  })
+})

@@ -184,11 +184,11 @@ def test_the_same_first_failure_twice_hands_off_and_leaves_the_file(repo, monkey
 
 
 def test_qwen_reports_a_hand_off_as_a_failed_result(monkeypatch):
-    monkeypatch.setattr(qwen.qwen_build, "build", lambda card: qwen_build.HANDED_OFF)
-    result = qwen.Qwen().run(contract.Job(task="t", role="fix", card="spec/cards/a.md"))
+    monkeypatch.setattr(qwen, "run_build", lambda card, folder: (qwen_build.HANDED_OFF, "HANDED OFF"))
+    result = qwen.Qwen().run(contract.Job(task="t", role="fix", cards=["spec/cards/a.md"]))
     assert result.passed is False and result.log["result"] == "handed off"
-    monkeypatch.setattr(qwen.qwen_build, "build", lambda card: 1)
-    assert "result" not in qwen.Qwen().run(contract.Job(task="t", role="fix", card="spec/cards/a.md")).log
+    monkeypatch.setattr(qwen, "run_build", lambda card, folder: (1, "failed"))
+    assert "result" not in qwen.Qwen().run(contract.Job(task="t", role="fix", cards=["spec/cards/a.md"])).log
 
 
 def test_two_different_transform_errors_do_not_hand_off(repo, monkeypatch):

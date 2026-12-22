@@ -3,7 +3,7 @@ step (Claude in Qwen's place, a different model testing) and reports back as one
 command and gh call is faked: no gh, no claude, no Gemini, no network, and nothing is written to Drive.
 Run: python3 -m pytest spec"""
 
-import builtins, copy, io, json, pathlib, sys
+import builtins, copy, io, json, pathlib, sys, tempfile
 
 import pytest
 
@@ -52,6 +52,7 @@ class Rig:
 
     def __init__(self, issue=None, failing=()):
         self.issue, self.posted, self.ran, self.commands, self.failing = issue or sample(), [], [], [], failing
+        self.folder = pathlib.Path(tempfile.mkdtemp())   # the checkout the steps run in: never the real one
 
     def read(self):
         return copy.deepcopy(self.issue)
@@ -69,7 +70,7 @@ class Rig:
 
     def passes(self, once=False, trusted=frozenset()):
         return cloud_runner.run_passes(self.read, self.post, once, trusted, OWNER, get_agent=self.agent,
-                                       run_command=self.command)
+                                       run_command=self.command, folder=self.folder)
 
     def latest(self):
         return cloud_issue.work_order(self.issue, owner=OWNER)
@@ -209,7 +210,7 @@ def test_the_build_job_names_the_card_and_tells_claude_how_to_keep_provenance():
     rig = Rig()
     rig.passes(once=True)
     (role, name, job), = rig.ran
-    assert (role, name) == ("build", "claude-cloud") and job.card.name == "kitchen-ShoppingList.md"
+    assert (role, name) == ("build", "claude-cloud") and [c.name for c in job.cards] == ["kitchen-ShoppingList.md"]
     assert "kitchen-ShoppingList" in job.prompt and "spec/qwen_build.py spec/cards/kitchen-ShoppingList.md" in job.prompt
     order = rig.latest()
     assert order["work"]["roles"] == {"build": "qwen"} and order["specCards"] == "kitchen-ShoppingList"
