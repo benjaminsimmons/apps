@@ -48,7 +48,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
   const sections: [string, string][] = [
     ['Where your tasks are saved', 'store-title'],
     ...(props.claude !== undefined ? [["Claude's own copy", 'claude-copy-title'] as [string, string]] : []),
-    ...(props.proposals !== undefined ? [['Changes Claude proposes', 'proposals-title'] as [string, string]] : []),
+    ...(props.proposals !== undefined ? [['Proposed changes', 'proposals-title'] as [string, string]] : []),
     ['Planning extras', 'extras-title'],
     ...(props.layouts !== undefined ? [['Custom fields', 'fields-title'], ['Task layouts', 'layouts-title']] as [string, string][] : []),
     ...(props.onRepo !== undefined ? [['Code links', 'code-title'] as [string, string]] : []),
