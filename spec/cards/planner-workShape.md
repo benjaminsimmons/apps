@@ -23,6 +23,8 @@ export function readDecisions(v: unknown): Decision[] | undefined
 
 - **step-tokens** ("Planner: an Agents page with who does each role, and a Claude running low switch"): a step's `claudeTokens` is kept when it is a count, as `attempts` is read.
 - **started-at** ("Planner: start work on a task or a Focus plan from Planner"): `readWork` keeps `startedAt` when it is text; an older file without it opens as before.
+- **qwen-tokens** ("Planner: show Qwen's tokens on a work order"): a step's `qwenTokens` and the cost's `qwenTokens` are kept when they are counts; otherwise left out.
+
 ## Out of scope
 Working out the stage.
 
@@ -31,11 +33,19 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  if (v.touchesSavedData === true) work.touchesSavedData = true
-  return work
+  if (isCount(s.claudeTokens)) step.claudeTokens = s.claudeTokens
+  return [step]
 =======
+  if (isCount(s.claudeTokens)) step.claudeTokens = s.claudeTokens
+  if (isCount(s.qwenTokens)) step.qwenTokens = s.qwenTokens
+  return [step]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  }
   if (v.touchesSavedData === true) work.touchesSavedData = true
-  if (isText(v.startedAt)) work.startedAt = v.startedAt
-  return work
+=======
+  }
+  if (isCount(cost.qwenTokens)) work.cost.qwenTokens = cost.qwenTokens
+  if (v.touchesSavedData === true) work.touchesSavedData = true
 >>>>>>> REPLACE
 ```

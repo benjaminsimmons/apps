@@ -14,7 +14,7 @@ describe('planner startWork', () => {
     const set = setAgents(sampleData(), { roles: { cards: ['claude', 'gemini'], build: ['claude', 'qwen'], test: ['gemini'], fix: ['claude'], review: ['gemini', 'claude'] } }, T0)
     expect(newWork(set, T1).roles).toEqual({ cards: 'claude', build: 'claude', test: 'gemini', fix: 'claude', review: 'gemini' })
     const low = setAgents(sampleData(), { claudeRunningLow: true }, T0)
-    expect([newWork(low, T1).roles.cards, newWork(low, T1).roles.fix, newWork(low, T1).roles.review]).toEqual(['gemini', 'gemini', 'claude'])
+    expect([newWork(low, T1).roles.cards, newWork(low, T1).roles.fix, newWork(low, T1).roles.review]).toEqual(['gemini', 'gemini', 'gemini'])   // every role with Claude first ("Build queue: follow Claude's 5-hour and weekly limits, not a monthly cap")
   })
   it('start: each task named that can start gets a work order and its own change time; the others are left as they were', () => {
     const data = sampleData([sampleTask('a', 'tasks'), sampleTask('b', 'tasks'), sampleTask('c', 'tasks', { done: true }), reviewedTask()])

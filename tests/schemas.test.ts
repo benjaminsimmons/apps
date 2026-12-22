@@ -10,6 +10,7 @@ import { addTask } from '../src/planner/tasks.ts'
 import { addField } from '../src/planner/customFields.ts'
 import { startWork } from '../src/planner/startWork.ts'
 import { setCoding } from '../src/planner/codingSetting.ts'
+import { setAgents } from '../src/planner/agentSettings.ts'
 import { sampleData, NOW, STAMP } from './exercise-fixtures.ts'
 import type { MenuData } from '../src/menu/types.ts'
 import type { TripData } from '../src/trip/types.ts'
@@ -181,7 +182,7 @@ describe('the Planner schema and task images ("Planner: show Claude\'s screensho
       data.settings.agents = agents
       return checkSchema(schema('planner'), data)
     }
-    const agents = { roles: { cards: ['claude', 'gemini'], build: ['qwen'], test: ['gemini'], fix: ['claude'], review: ['claude'] }, claudeRunningLow: true, paused: false, waitingLimit: 5, claudeMonthlyCap: 200000 }
+    const agents = { roles: { cards: ['claude', 'gemini'], build: ['qwen'], test: ['gemini'], fix: ['claude'], review: ['claude'] }, claudeRunningLow: true, paused: false, waitingLimit: 5, claudeUsageLimit: 90 }
     expect(withAgents(agents)).toEqual([])
     expect(withAgents({ ...agents, waitingLimit: 0 })).not.toEqual([])
   })
@@ -198,6 +199,15 @@ describe('the Planner schema and task images ("Planner: show Claude\'s screensho
     expect(file.settings.codingWithAi).toBe(true)
     expect(checkSchema(schema('planner'), file)).toEqual([])
     file.settings.codingWithAi = 'yes'
+    expect(checkSchema(schema('planner'), file)).not.toEqual([])
+  })
+  it('planner-qwen-tokens-fit ("Planner: show Qwen\'s tokens on a work order"): Qwen\'s tokens on a step and in the cost, and Claude\'s usage limit, fit the Planner schema; a monthly cap no longer does', () => {
+    const started = setAgents(startWork(addTask(emptyData(NOW), 'tasks', 'Add the Agents page', 't1', NOW), ['t1'], NOW), { claudeUsageLimit: 90 }, NOW)
+    const file = JSON.parse(exportPlanner(started)) as { settings: { agents: Record<string, unknown> }; tasks: { work: { steps: unknown[]; cost: Record<string, unknown> } }[] }
+    file.tasks[0].work.steps = [{ role: 'build', agent: 'qwen', attempts: 1, minutes: 3, result: 'passed', at: NOW.toISOString(), qwenTokens: 5655 }]
+    file.tasks[0].work.cost.qwenTokens = 6536
+    expect(checkSchema(schema('planner'), file)).toEqual([])
+    file.settings.agents.claudeMonthlyCap = 9000
     expect(checkSchema(schema('planner'), file)).not.toEqual([])
   })
 })

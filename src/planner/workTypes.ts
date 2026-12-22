@@ -17,8 +17,10 @@ export interface WorkStep {
   /** An ISO time. */
   at: string
   note?: string
-  /** The Claude tokens this step spent, so the Agents page's monthly cap counts each month's own tokens; left out for none. */
+  /** The Claude tokens this step spent; left out for none. */
   claudeTokens?: number
+  /** The Qwen tokens this step spent, shown on the work order ("Planner: show Qwen's tokens on a work order"); left out for none. */
+  qwenTokens?: number
 }
 
 /** One check a runner ran, such as `tsc` or `released`. */
@@ -34,6 +36,8 @@ export interface WorkCost {
   claudeTokens: number
   geminiTokens: number
   qwenMinutes: number
+  /** The Qwen tokens spent so far; left out by work orders written before the runner counted them. */
+  qwenTokens?: number
 }
 
 /** The kinds of document an agent sends Ben, in the order the work makes them. */
@@ -89,12 +93,13 @@ export type Stage = 'cards' | 'build' | 'test' | 'review' | 'waiting for Ben' | 
 export interface AgentSettings {
   /** The agents for each role, in the order they are tried, cheapest first. */
   roles: Record<Role, AgentName[]>
-  /** Moves fixing and card writing to Gemini first. */
+  /** Moves every role Claude would take first to Gemini first, as the runner does. */
   claudeRunningLow: boolean
   /** No new work starts. */
   paused: boolean
   /** No new build starts while this many items wait on Ben. */
   waitingLimit: number
-  /** The Claude tokens a month after which Claude counts as running low; left out for none. */
-  claudeMonthlyCap?: number
+  /** The share of Claude's 5-hour or weekly limit, as a whole percentage, at which the runner counts Claude as running low; left out for 80
+   * ("Build queue: follow Claude's 5-hour and weekly limits, not a monthly cap"). */
+  claudeUsageLimit?: number
 }

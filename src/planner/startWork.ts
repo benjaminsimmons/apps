@@ -12,7 +12,7 @@ import { touch } from '../shared/records.ts'
 export function newWork(data: PlannerData, now: Date): WorkOrder {
   const roles: Partial<Record<Role, AgentName>> = {}
   for (const role of ROLES) {
-    const first = ladderInUse(data, role, now)[0]
+    const first = ladderInUse(data, role)[0]
     if (first !== undefined) roles[role] = first
   }
   return { roles, steps: [], checks: [], cost: { claudeTokens: 0, geminiTokens: 0, qwenMinutes: 0 }, documents: [], startedAt: now.toISOString() }

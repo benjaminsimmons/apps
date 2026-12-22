@@ -112,7 +112,7 @@ describe('ForAiView', () => {
   it('agents ("Planner: an Agents page with who does each role, and a Claude running low switch"): the page names the Agents settings and that only Planner writes them', () => {
     render(<ForAiView appUrl={url} />)
     const text = screen.getByText(/^The Agents page/).textContent ?? ''
-    for (const part of ['settings.agents', 'claudeRunningLow', 'paused', 'waitingLimit', 'claudeMonthlyCap', 'Only Planner writes them']) expect(text).toContain(part)
+    for (const part of ['settings.agents', 'claudeRunningLow', 'paused', 'waitingLimit', 'claudeUsageLimit', 'Only Planner writes them']) expect(text).toContain(part)
     expect(screen.getByRole('link', { name: 'Agents' }).getAttribute('href')).toBe(url + '#/planner/agents')
   })
   it('issues ("Planner: post work orders as GitHub issues for runners that cannot reach Drive"): the page says what an issue holds, and that the token is the person\'s step', () => {
@@ -134,5 +134,13 @@ describe('ForAiView', () => {
     render(<ForAiView appUrl={url} />)
     const text = screen.getByText(/^All of this shows only while Coding with AI is on/).textContent ?? ''
     for (const part of ['settings.codingWithAi', 'Let Qwen edit and Let Gemini edit', 'Only the person switches it']) expect(text).toContain(part)
+  })
+  it('qwen-tokens ("Planner: show Qwen\'s tokens on a work order"): the work order lists Qwen\'s tokens in the cost and on a step, and the Agents settings name claudeUsageLimit', () => {
+    render(<ForAiView appUrl={url} />)
+    const work = screen.getByText(/^A task can also have work/).textContent ?? ''
+    for (const part of ['cost (claudeTokens, geminiTokens, qwenMinutes, qwenTokens)', 'claudeTokens and qwenTokens, the tokens that step spent']) expect(work).toContain(part)
+    const agents = screen.getByText(/^The Agents page/).textContent ?? ''
+    expect(agents).toContain("claudeUsageLimit (the share of Claude's 5-hour or weekly limit, as a percentage, at which the runner counts Claude as running low; 80 when left out)")
+    expect(agents).not.toContain('claudeMonthlyCap')
   })
 })

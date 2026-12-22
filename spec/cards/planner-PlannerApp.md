@@ -60,7 +60,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 
 - **decide** ("Planner: approve or send back from Waiting for Ben"): the Waiting for Ben page gets `onDecide={actions.decide}`.
 - **review** ("Planner: a review page with a comment on each line"): `review` is a known view; it shows `<ReviewPage>` (from `./ReviewPage.tsx`, keyed by `route.id` and `route.params.doc`, so each document opens with no comments) for task `route.id` and document type `route.params.doc`, with `onDecide={actions.decide}`, going to the Waiting for Ben page once an answer is recorded.
-- **agents-page** ("Planner: an Agents page with who does each role, and a Claude running low switch"): `agents` is a known view, showing `<AgentsPage data={data} now={new Date()} actions={actions} />`.
+- **agents-page** ("Planner: an Agents page with who does each role, and a Claude running low switch"): `agents` is a known view, showing `<AgentsPage data={data} actions={actions} />`.
 - **start-work** ("Planner: start work on a task or a Focus plan from Planner"): the Focus view gets `onStartWork={actions.startWork}`.
 - **coding** ("Planner: a setting that turns on coding with AI"): FocusView gets `onStartWork` only while `codingOn(data)` (from `./codingSetting.ts`), so a Focus plan's Start work shows only with Coding with AI on.
 ## Out of scope
@@ -71,16 +71,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { live } from '../shared/records.ts'
-
+  else if (view === 'agents') content = <AgentsPage data={data} now={new Date()} actions={actions} />
 =======
-import { live } from '../shared/records.ts'
-import { codingOn } from './codingSetting.ts'
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} onStartWork={actions.startWork} {...rowHandlers} />
-=======
-  else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} onStartWork={codingOn(data) ? actions.startWork : undefined} {...rowHandlers} />
+  else if (view === 'agents') content = <AgentsPage data={data} actions={actions} />
 >>>>>>> REPLACE
 ```

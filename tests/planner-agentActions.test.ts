@@ -16,11 +16,11 @@ describe('planner agentActions ("Planner: an Agents page with who does each role
   it('each action changes its one setting and says whether it did', () => {
     const r = runner(sampleData([]))
     const a = agentActions(r.run)
-    expect([a.setRoleAgents('build', ['claude', 'claude', 'qwen']), a.claudeRunningLow(true), a.pauseWork(true), a.waitingLimit(3), a.claudeMonthlyCap(1000)]).toEqual([true, true, true, true, true])
-    expect(agentsOf(r.get())).toMatchObject({ roles: { build: ['claude', 'qwen'] }, claudeRunningLow: true, paused: true, waitingLimit: 3, claudeMonthlyCap: 1000 })
+    expect([a.setRoleAgents('build', ['claude', 'claude', 'qwen']), a.claudeRunningLow(true), a.pauseWork(true), a.waitingLimit(3), a.claudeUsageLimit(90)]).toEqual([true, true, true, true, true])
+    expect(agentsOf(r.get())).toMatchObject({ roles: { build: ['claude', 'qwen'] }, claudeRunningLow: true, paused: true, waitingLimit: 3, claudeUsageLimit: 90 })
     expect([a.waitingLimit(0), a.setRoleAgents('fix', [])]).toEqual([false, false])
-    a.claudeMonthlyCap(null)
-    expect(agentsOf(r.get()).claudeMonthlyCap).toBeUndefined()
+    a.claudeUsageLimit(null)
+    expect(agentsOf(r.get()).claudeUsageLimit).toBeUndefined()
   })
   it('coding ("Planner: a setting that turns on coding with AI"): codingWithAi switches Coding with AI on and off', () => {
     const r = runner(sampleData())

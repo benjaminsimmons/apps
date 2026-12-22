@@ -16,13 +16,13 @@ export interface AgentActions {
   claudeRunningLow(on: boolean): boolean
   pauseWork(on: boolean): boolean
   waitingLimit(limit: number): boolean
-  claudeMonthlyCap(cap: number | null): boolean
+  claudeUsageLimit(percent: number | null): boolean
 }
 export function agentActions(run: (change: Change, replaceUnreadable?: boolean) => boolean): AgentActions
 ```
 
 ## Rules
-- **each**: `setRoleAgents` sets that role's ladder with each agent once; `claudeRunningLow`, `pauseWork` and `waitingLimit` set their one setting; `claudeMonthlyCap(null)` removes the cap. Each returns what `run` returns, so a refused change returns false.
+- **each**: `setRoleAgents` sets that role's ladder with each agent once; `claudeRunningLow`, `pauseWork` and `waitingLimit` set their one setting; `claudeUsageLimit(null)` removes the usage limit, so the runner's 80% applies. Each returns what `run` returns, so a refused change returns false.
 
 - **coding** ("Planner: a setting that turns on coding with AI"): `codingWithAi(on)` runs `setCoding(data, on, now)` (from `./codingSetting.ts`) and says whether it was made.
 
@@ -31,30 +31,17 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { setAgents } from './agentSettings.ts'
-
+  /** Sets the monthly cap on Claude tokens; null for none. */
+  claudeMonthlyCap(cap: number | null): boolean
 =======
-import { setAgents } from './agentSettings.ts'
-import { setCoding } from './codingSetting.ts'
-
+  /** Sets the share of Claude's 5-hour or weekly limit at which the runner counts Claude as running low; null for its 80%. */
+  claudeUsageLimit(percent: number | null): boolean
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  claudeMonthlyCap(cap: number | null): boolean
-}
+    claudeMonthlyCap(cap) {
+      return run((data, now) => setAgents(data, { claudeMonthlyCap: cap ?? undefined }, now))
 =======
-  claudeMonthlyCap(cap: number | null): boolean
-  /** Switches Coding with AI on or off ("Planner: a setting that turns on coding with AI"). */
-  codingWithAi(on: boolean): boolean
-}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    },
-  }
-=======
-    },
-    codingWithAi(on) {
-      return run((data, now) => setCoding(data, on, now))
-    },
-  }
+    claudeUsageLimit(percent) {
+      return run((data, now) => setAgents(data, { claudeUsageLimit: percent ?? undefined }, now))
 >>>>>>> REPLACE
 ```

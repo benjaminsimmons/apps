@@ -21,4 +21,10 @@ describe('planner work order shape', () => {
     expect(readDecisions([{ answer: 'maybe' }])).toBeUndefined()
     expect(readDecisions(undefined)).toBeUndefined()
   })
+  it('qwen-tokens ("Planner: show Qwen\'s tokens on a work order"): Qwen\'s tokens on a step and in the cost are read as written; any that is not a count is left out', () => {
+    const w = work({ steps: [step('build', 'qwen', 'passed', { qwenTokens: 5655 })], cost: { claudeTokens: 0, geminiTokens: 0, qwenMinutes: 3, qwenTokens: 6536 } })
+    expect(readWork(JSON.parse(JSON.stringify(w)))).toEqual(w)
+    const bad = readWork({ ...w, steps: [{ ...step('build', 'qwen'), qwenTokens: -1 }], cost: { ...w.cost, qwenTokens: 'many' } })
+    expect([bad?.steps[0].qwenTokens, bad?.cost.qwenTokens]).toEqual([undefined, undefined])
+  })
 })

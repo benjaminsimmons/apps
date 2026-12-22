@@ -113,7 +113,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} onDecide={actions.decide} />
   else if (view === 'review') content = <ReviewPage key={(route.id ?? '') + ':' + (route.params.doc ?? '')} data={data} taskId={route.id ?? ''} type={route.params.doc} onDecide={actions.decide}
     onDone={() => go(routeHash({ app: 'planner', view: 'waiting' }))} />
-  else if (view === 'agents') content = <AgentsPage data={data} now={new Date()} actions={actions} />
+  else if (view === 'agents') content = <AgentsPage data={data} actions={actions} />
   else if (view === 'guide') content = <GuideView />
   else if (view === 'how-it-works') content = <HowItWorksView />
   else if (view === 'for-ai') content = <ForAiView appUrl={props.appUrl} />
