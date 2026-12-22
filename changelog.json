@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1815,
+      "time": "2026-12-22T17:40:00+10:00",
+      "versions": {
+        "planner": "1.25.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Opening a task's details puts the keyboard in the pop-up, so Escape closes it at once, Tab stays inside it, and closing puts the keyboard back on the task."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1805,
       "time": "2026-12-22T15:10:00+10:00",
       "versions": {

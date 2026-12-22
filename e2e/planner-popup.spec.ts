@@ -35,11 +35,28 @@ for (const [name, size] of [['computer', COMPUTER], ['phone', PHONE]] as const) 
     await close.click()
     await expect(page.locator('aside.detail')).toHaveCount(0)
     await page.getByRole('button', { name: 'Pack for the trip', exact: true }).click()
-    // The pop-up does not take the keyboard when it opens, so put it there first: Escape closes it from inside.
-    await dialog.getByLabel('Title', { exact: true }).focus()
-    await expect(dialog.getByLabel('Title', { exact: true })).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(page.locator('aside.detail')).toHaveCount(0)
+  })
+  test(`task details take the keyboard when they open, keep Tab inside, and give it back to the task on Escape, on a ${name}`, async ({ page }) => {
+    await page.setViewportSize(size)
+    await openPlanner(page, 'list/tasks')
+    await addTask(page, 'Water the plants')
+    await addTask(page, 'Pack for the trip')
+    const row = page.getByRole('button', { name: 'Pack for the trip', exact: true })
+    await row.click()
+    await expect(page.getByRole('dialog', { name: 'Task details' })).toBeVisible()
+    const inside = () => page.evaluate(() => document.activeElement?.closest('aside.detail') !== null)
+    await expect.poll(inside, { message: 'the keyboard is in the pop-up' }).toBe(true)
+    for (const key of ['Tab', 'Shift+Tab']) {
+      for (let i = 0; i < 40; i++) {
+        await page.keyboard.press(key)
+        expect(await inside(), `after ${i + 1} presses of ${key}`).toBe(true)
+      }
+    }
+    await page.keyboard.press('Escape')
+    await expect(page.locator('aside.detail')).toHaveCount(0)
+    await expect(row).toBeFocused()
   })
 }
 
