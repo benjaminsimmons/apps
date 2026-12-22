@@ -49,6 +49,7 @@ export function HowItWorksView(): JSX.Element
 - **custom-fields**: custom fields are kept in step like settings, and are never sent to Google; the test of the code holds the text.
 
 - **agent-copies** ("Planner: merge a copy file per agent, not only Claude's"): in "Who can see your tasks", after the paragraph on Claude's copy, a paragraph on the other agents' copies and on answers being written only to the person's own file, worded as in the exact code.
+- **start-work** ("Planner: start work on a task or a Focus plan from Planner"): Working with Claude says Start work writes the work order in your own file, the task's change time moves on so the newer task wins the merge, the runner picks it up, and Planner itself starts no agent.
 ## Out of scope
 Links, diagrams.
 
@@ -57,9 +58,9 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "If you press \"Let Claude edit\" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. A change always counts as later than the one it changes, even if a device's clock was ahead when that one was saved. Claude cannot change your settings, task layouts or saved searches through its copy: it can only propose a change, kept in that copy, which Planner shows in Settings under \"Proposed changes\" and makes only when you press Accept. To stop it, delete that file."
+      "Anything Claude adds to a task that Planner does not use is kept."
 =======
-      "If you press \"Let Claude edit\" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. A change always counts as later than the one it changes, even if a device's clock was ahead when that one was saved. Claude cannot change your settings, task layouts or saved searches through its copy: it can only propose a change, kept in that copy, which Planner shows in Settings under \"Proposed changes\" and makes only when you press Accept. To stop it, delete that file.",
-      "Other agents, such as Qwen and Gemini, get a copy of their own in the same way, ending planner-qwen.json or planner-gemini.json, made when you press \"Let Qwen edit\" or \"Let Gemini edit\". Planner merges every copy in. Your answers on their work (Approve, Send back) are written only to your own file, when you press the button, each with a short fingerprint of the exact text you answered; Planner drops any answer found in an agent's copy."
+      "Anything Claude adds to a task that Planner does not use is kept.",
+      "Start work writes a work order on the task in your own file, with who does each role taken from the Agents page and the time it started. The task's change time moves on, so the newer task wins when Planner merges the agents' copies, and a runner on your computer picks the work order up from there. Planner itself starts no agent."
 >>>>>>> REPLACE
 ```

@@ -4,6 +4,7 @@ import { addRound } from './rounds.ts'
 import { decide } from './workWaiting.ts'
 import { setWork } from './workWrite.ts'
 import { saveReview } from './geminiReview.ts'
+import { startWork } from './startWork.ts'
 
 export interface WorkActions {
   /** Adds a document to the task as its next round ("Planner: documents in rounds, each approval tied to the exact text"). */
@@ -14,6 +15,8 @@ export interface WorkActions {
   setWork(taskId: string, work: WorkOrder): boolean
   /** Saves Gemini's findings on a task's branch diff onto the task ("Planner: Gemini reviews a task's branch diff"). */
   geminiReview(taskId: string, branch: string, findings: string): boolean
+  /** Writes a new work order on each task named that can start, with roles from the Agents page ("Planner: start work on a task or a Focus plan from Planner"). */
+  startWork(taskIds: string[]): boolean
 }
 
 /** The work-order actions. Each runs one change and says whether it was made. */
@@ -30,6 +33,9 @@ export function workActions(run: (change: Change, replaceUnreadable?: boolean) =
     },
     geminiReview(taskId, branch, findings) {
       return run((data, now) => saveReview(data, taskId, branch, findings, now))
+    },
+    startWork(taskIds) {
+      return run((data, now) => startWork(data, taskIds, now))
     },
   }
 }

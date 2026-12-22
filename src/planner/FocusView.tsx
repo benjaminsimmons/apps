@@ -6,6 +6,7 @@ import { workTotal } from './estimates.ts'
 import { formatDue } from './dates.ts'
 import { TaskRow } from './TaskRow.tsx'
 import { ClearDate } from './ClearDate.tsx'
+import { PlanStartWork } from './StartWorkButtons.tsx'
 
 export interface FocusViewProps {
   data: PlannerData
@@ -21,6 +22,8 @@ export interface FocusViewProps {
   onToggle: (taskId: string) => void
   onImportant: (taskId: string) => void
   onOpen: (taskId: string) => void
+  /** Starts work on the plan's open tasks with no work order; its button shows only when this is given ("Planner: start work on a task or a Focus plan from Planner"). */
+  onStartWork?: (taskIds: string[]) => boolean
 }
 
 export function FocusView(props: FocusViewProps): JSX.Element {
@@ -184,6 +187,7 @@ export function FocusView(props: FocusViewProps): JSX.Element {
                   />
                 ))}
               </ul>
+              {props.onStartWork !== undefined && <PlanStartWork data={data} planId={plan.id} planName={plan.name} onStart={props.onStartWork} />}
               <button
                 type="button"
                 aria-label={`Finish ${plan.name}`}

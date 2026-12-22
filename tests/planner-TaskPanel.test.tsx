@@ -176,4 +176,11 @@ describe('TaskPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Draft a spec card with Gemini' }))
     await waitFor(() => expect(onNote).toHaveBeenCalledWith("Gemini's answer could not be read. Try again."))
   })
+  it('start-work: Start work writes a work order on the open task, and the button goes ("Planner: start work on a task or a Focus plan from Planner")', async () => {
+    const onData = vi.fn<(d: PlannerData) => void>()
+    render(<Page onData={onData} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Start work' }))
+    expect(onData.mock.lastCall?.[0].tasks[0].work?.roles.build).toBe('qwen')
+    expect(screen.queryByRole('button', { name: 'Start work' })).toBeNull()
+  })
 })

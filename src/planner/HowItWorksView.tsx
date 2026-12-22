@@ -51,7 +51,8 @@ const HOW = [
     heading: 'Working with Claude',
     paragraphs: [
       "Claude can use Planner's screens in your browser when you ask it to. It has no other way in.",
-      "Anything Claude adds to a task that Planner does not use is kept."
+      "Anything Claude adds to a task that Planner does not use is kept.",
+      "Start work writes a work order on the task in your own file, with who does each role taken from the Agents page and the time it started. The task's change time moves on, so the newer task wins when Planner merges the agents' copies, and a runner on your computer picks the work order up from there. Planner itself starts no agent."
     ]
   }
 ]

@@ -58,6 +58,9 @@ export interface WorkOrder {
   documents: WorkDocument[]
   /** True when the task changes saved data, so its cards need Ben's approval; left out when it does not. */
   touchesSavedData?: boolean
+  /** An ISO time: when Start work in Planner wrote this work order ("Planner: start work on a task or a Focus plan from Planner");
+   * left out of one a runner wrote. */
+  startedAt?: string
 }
 
 /** A comment Ben made on one line of a document: the line's number, 1 first, its text, and the comment. */

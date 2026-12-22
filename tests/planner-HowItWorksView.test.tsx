@@ -38,5 +38,9 @@ describe('HowItWorksView', () => {
     render(<HowItWorksView />)
     expect(screen.getByText(/ending planner-qwen\.json or planner-gemini\.json/).textContent).toContain('Planner drops any answer found in an agent\'s copy.')
   })
+  it('start-work ("Planner: start work on a task or a Focus plan from Planner"): Start work writes the work order to your own file, and Planner starts no agent', () => {
+    render(<HowItWorksView />)
+    const text = screen.getByText(/^Start work writes a work order/).textContent ?? ''
+    for (const part of ['in your own file', 'The task\'s change time moves on', 'Planner itself starts no agent.']) expect(text).toContain(part)
+  })
 })
-

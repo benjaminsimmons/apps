@@ -22,6 +22,7 @@ export function readDecisions(v: unknown): Decision[] | undefined
 - **decisions**: decisions of the right shape are kept, with only the comments of the right shape; when none is left the result is `undefined`.
 
 - **step-tokens** ("Planner: an Agents page with who does each role, and a Claude running low switch"): a step's `claudeTokens` is kept when it is a count, as `attempts` is read.
+- **started-at** ("Planner: start work on a task or a Focus plan from Planner"): `readWork` keeps `startedAt` when it is text; an older file without it opens as before.
 ## Out of scope
 Working out the stage.
 
@@ -30,11 +31,11 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  if (isText(s.note)) step.note = s.note
-  return [step]
+  if (v.touchesSavedData === true) work.touchesSavedData = true
+  return work
 =======
-  if (isText(s.note)) step.note = s.note
-  if (isCount(s.claudeTokens)) step.claudeTokens = s.claudeTokens
-  return [step]
+  if (v.touchesSavedData === true) work.touchesSavedData = true
+  if (isText(v.startedAt)) work.startedAt = v.startedAt
+  return work
 >>>>>>> REPLACE
 ```

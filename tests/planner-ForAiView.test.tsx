@@ -120,5 +120,9 @@ describe('ForAiView', () => {
     const text = screen.getByText(/^A runner that cannot reach/).textContent ?? ''
     for (const part of ['fenced json block', 'task (the exact title), work', 'specCards and decisions', 'Never paste or ask for a token yourself']) expect(text).toContain(part)
   })
+  it('start-work ("Planner: start work on a task or a Focus plan from Planner"): the page says what Start work writes, and to press it only when asked', () => {
+    render(<ForAiView appUrl={url} />)
+    const text = screen.getByText(/^A task can also have work/).textContent ?? ''
+    for (const part of ['"Start work" in Task details', 'startedAt', 'Press either only when the person asks.']) expect(text).toContain(part)
+  })
 })
-

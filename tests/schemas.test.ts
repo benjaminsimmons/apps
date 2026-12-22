@@ -8,6 +8,7 @@ import { exportJson as exportPlanner } from '../src/planner/transfer.ts'
 import { emptyData } from '../src/planner/lists.ts'
 import { addTask } from '../src/planner/tasks.ts'
 import { addField } from '../src/planner/customFields.ts'
+import { startWork } from '../src/planner/startWork.ts'
 import { sampleData, NOW, STAMP } from './exercise-fixtures.ts'
 import type { MenuData } from '../src/menu/types.ts'
 import type { TripData } from '../src/trip/types.ts'
@@ -182,5 +183,13 @@ describe('the Planner schema and task images ("Planner: show Claude\'s screensho
     const agents = { roles: { cards: ['claude', 'gemini'], build: ['qwen'], test: ['gemini'], fix: ['claude'], review: ['claude'] }, claudeRunningLow: true, paused: false, waitingLimit: 5, claudeMonthlyCap: 200000 }
     expect(withAgents(agents)).toEqual([])
     expect(withAgents({ ...agents, waitingLimit: 0 })).not.toEqual([])
+  })
+  it('planner-start-work-fit ("Planner: start work on a task or a Focus plan from Planner"): a work order written by Start work fits the Planner schema, and a startedAt that is not a time does not', () => {
+    const started = startWork(addTask(emptyData(NOW), 'tasks', 'Add the Agents page', 't1', NOW), ['t1'], NOW)
+    const file = JSON.parse(exportPlanner(started)) as { tasks: { work: Record<string, unknown> }[] }
+    expect(file.tasks[0].work.startedAt).toBe(NOW.toISOString())
+    expect(checkSchema(schema('planner'), file)).toEqual([])
+    file.tasks[0].work.startedAt = 3
+    expect(checkSchema(schema('planner'), file)).not.toEqual([])
   })
 })

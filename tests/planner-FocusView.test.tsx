@@ -154,4 +154,12 @@ describe('FocusView', () => {
     }
     expect(screen.getByRole('button', { name: 'Cancel changes: Spring clean' })).toBeTruthy()
   })
+  it('start-work: with onStartWork, each plan has Start work for its open tasks with no work order ("Planner: start work on a task or a Focus plan from Planner")', async () => {
+    const onStartWork = vi.fn(() => true)
+    const { rerender } = render(<FocusView {...props()} />)
+    expect(screen.queryByRole('button', { name: /^Start work/ })).toBeNull()
+    rerender(<FocusView {...props({ onStartWork })} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Start work on 1 task: Spring clean' }))
+    expect(onStartWork).toHaveBeenCalledWith(['a'])
+  })
 })

@@ -51,6 +51,7 @@ export function readWork(v: unknown): WorkOrder | undefined {
     documents: list(v.documents).flatMap(readDocument),
   }
   if (v.touchesSavedData === true) work.touchesSavedData = true
+  if (isText(v.startedAt)) work.startedAt = v.startedAt
   return work
 }
 

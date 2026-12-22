@@ -2,7 +2,7 @@
 
 **File:** `src/planner/workActions.ts`
 **Tests:** `tests/planner-workActions.test.ts`
-**Depends on:** `src/planner/usePlanner.ts`, `src/planner/workTypes.ts`, `src/planner/rounds.ts`, `src/planner/workWaiting.ts`, `src/planner/workWrite.ts`, `src/planner/geminiReview.ts`
+**Depends on:** `src/planner/usePlanner.ts`, `src/planner/workTypes.ts`, `src/planner/rounds.ts`, `src/planner/workWaiting.ts`, `src/planner/workWrite.ts`, `src/planner/geminiReview.ts`, `src/planner/startWork.ts`
 
 ## Purpose
 The work-order actions, which Planner's screens and Claude's edit tool call ("Planner: documents in rounds, each approval tied to the exact text").
@@ -26,6 +26,7 @@ export function workActions(run: (change: Change, replaceUnreadable?: boolean) =
 - **decide** ("Planner: approve or send back from Waiting for Ben"): `decide(taskId, type, answer, comments)` runs `decide(data, taskId, type, answer, comments, now)` from `./workWaiting.ts` and says whether the change was made.
 - **set-work** ("Planner: merge a copy file per agent, not only Claude's"): `setWork(taskId, work)` runs `setWork(data, taskId, work, now)` from `./workWrite.ts` and says whether the change was made. Claude's edit tool sends it as `{ "call": "setWork", "args": [{ "task": "<exact title>" }, <WorkOrder>] }`.
 - **gemini-review** ("Planner: Gemini reviews a task's branch diff"): `geminiReview(taskId, branch, findings)` runs `saveReview` from `./geminiReview.ts`.
+- **start-work** ("Planner: start work on a task or a Focus plan from Planner"): `startWork(taskIds)` runs `startWork` from `./startWork.ts` and says whether it was made.
 ## Out of scope
 Ben's decisions.
 
@@ -34,20 +35,20 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { setWork } from './workWrite.ts'
+import { saveReview } from './geminiReview.ts'
 
 =======
-import { setWork } from './workWrite.ts'
 import { saveReview } from './geminiReview.ts'
+import { startWork } from './startWork.ts'
 
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  setWork(taskId: string, work: WorkOrder): boolean
+  geminiReview(taskId: string, branch: string, findings: string): boolean
 }
 =======
-  setWork(taskId: string, work: WorkOrder): boolean
-  /** Saves Gemini's findings on a task's branch diff onto the task ("Planner: Gemini reviews a task's branch diff"). */
   geminiReview(taskId: string, branch: string, findings: string): boolean
+  /** Writes a new work order on each task named that can start, with roles from the Agents page ("Planner: start work on a task or a Focus plan from Planner"). */
+  startWork(taskIds: string[]): boolean
 }
 >>>>>>> REPLACE
 <<<<<<< SEARCH
@@ -55,8 +56,8 @@ import { saveReview } from './geminiReview.ts'
   }
 =======
     },
-    geminiReview(taskId, branch, findings) {
-      return run((data, now) => saveReview(data, taskId, branch, findings, now))
+    startWork(taskIds) {
+      return run((data, now) => startWork(data, taskIds, now))
     },
   }
 >>>>>>> REPLACE

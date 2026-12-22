@@ -61,6 +61,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **decide** ("Planner: approve or send back from Waiting for Ben"): the Waiting for Ben page gets `onDecide={actions.decide}`.
 - **review** ("Planner: a review page with a comment on each line"): `review` is a known view; it shows `<ReviewPage>` (from `./ReviewPage.tsx`, keyed by `route.id` and `route.params.doc`, so each document opens with no comments) for task `route.id` and document type `route.params.doc`, with `onDecide={actions.decide}`, going to the Waiting for Ben page once an answer is recorded.
 - **agents-page** ("Planner: an Agents page with who does each role, and a Claude running low switch"): `agents` is a known view, showing `<AgentsPage data={data} now={new Date()} actions={actions} />`.
+- **start-work** ("Planner: start work on a task or a Focus plan from Planner"): the Focus view gets `onStartWork={actions.startWork}`.
 ## Out of scope
 What each page looks like, and any rule about tasks: those are in the other Planner files.
 
@@ -69,24 +70,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { ReviewPage } from './ReviewPage.tsx'
-import type { Repeat, Task } from './types.ts'
+  else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} {...rowHandlers} />
 =======
-import { ReviewPage } from './ReviewPage.tsx'
-import { AgentsPage } from './AgentsPage.tsx'
-import type { Repeat, Task } from './types.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'review']
-=======
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'review', 'agents']
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    onDone={() => go(routeHash({ app: 'planner', view: 'waiting' }))} />
-  else if (view === 'guide') content = <GuideView />
-=======
-    onDone={() => go(routeHash({ app: 'planner', view: 'waiting' }))} />
-  else if (view === 'agents') content = <AgentsPage data={data} now={new Date()} actions={actions} />
-  else if (view === 'guide') content = <GuideView />
+  else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} onStartWork={actions.startWork} {...rowHandlers} />
 >>>>>>> REPLACE
 ```

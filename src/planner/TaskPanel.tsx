@@ -18,6 +18,7 @@ import { DetailPanel } from './DetailPanel.tsx'
 import { StepsEditor } from './StepsEditor.tsx'
 import { BranchReview } from './BranchReview.tsx'
 import { WorkIssueBox } from './WorkIssueBox.tsx'
+import { StartWorkButton } from './StartWorkButtons.tsx'
 import { AttachmentKeyContext } from '../shared/attachContext.ts'
 
 export interface TaskPanelProps {
@@ -116,6 +117,7 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null {
       {props.children}
       {props.geminiKey !== '' && <NotesSuggest suggestion={shown} busy={writing} onAsk={() => { void write() }} onAccept={accept} onDiscard={() => setOffer(null)} />}
       {props.geminiKey !== '' && <CardSuggest card={card} busy={drafting} onAsk={() => { void draft() }} onAccept={addCard} onDiscard={() => setCardOffer(null)} />}
+      <StartWorkButton task={task} onStart={actions.startWork} />
       <BranchReview task={task} repo={data.settings.repo} fetchFn={props.fetchFn} geminiKey={props.geminiKey} onFindings={(branch, findings) => actions.geminiReview(task.id, branch, findings)} />
       <WorkIssueBox task={task} repo={data.settings.repo} fetchFn={props.fetchFn} />
       <StepsEditor task={task} onAdd={(title) => actions.addStep(task.id, title)} onToggle={(id) => { actions.toggleStep(task.id, id) }}

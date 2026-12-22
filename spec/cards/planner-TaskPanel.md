@@ -2,7 +2,7 @@
 
 **File:** `src/planner/TaskPanel.tsx`
 **Tests:** `tests/planner-TaskPanel.test.tsx`
-**Depends on:** `src/shared/driveStore.ts`, `src/planner/DetailPanel.tsx`, `src/planner/types.ts`, `src/planner/actions.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/planner/views.ts`, `src/planner/layouts.ts`, `src/planner/ics.ts`, `src/planner/suggest.ts`, `src/planner/suggestNotes.ts`, `src/planner/NotesSuggest.tsx`, `src/planner/suggestCard.ts`, `src/planner/CardSuggest.tsx`, `src/planner/StepsEditor.tsx`, `src/planner/customFields.ts`, `src/shared/attachContext.ts`, `src/planner/BranchReview.tsx`, `src/planner/WorkIssueBox.tsx`
+**Depends on:** `src/shared/driveStore.ts`, `src/planner/DetailPanel.tsx`, `src/planner/types.ts`, `src/planner/actions.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/planner/views.ts`, `src/planner/layouts.ts`, `src/planner/ics.ts`, `src/planner/suggest.ts`, `src/planner/suggestNotes.ts`, `src/planner/NotesSuggest.tsx`, `src/planner/suggestCard.ts`, `src/planner/CardSuggest.tsx`, `src/planner/StepsEditor.tsx`, `src/planner/customFields.ts`, `src/shared/attachContext.ts`, `src/planner/BranchReview.tsx`, `src/planner/WorkIssueBox.tsx`, `src/planner/StartWorkButtons.tsx`
 
 ## Purpose
 The open task's pop-up: its details, its steps, its reminder file, and the steps Gemini suggests.
@@ -44,6 +44,7 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null
 
 - **branch-review** ("Planner: Gemini reviews a task's branch diff"): after the spec card suggestion, `<BranchReview>` with the task, `data.settings.repo`, `fetchFn`, the Gemini key, and `onFindings` calling `actions.geminiReview(task.id, branch, findings)`.
 - **work-issue** ("Planner: post work orders as GitHub issues for runners that cannot reach Drive"): after `<BranchReview>`, `<WorkIssueBox>` with the task, `data.settings.repo` and `fetchFn`.
+- **start-work** ("Planner: start work on a task or a Focus plan from Planner"): `<StartWorkButton task={task} onStart={actions.startWork} />` (from `./StartWorkButtons.tsx`) comes just before the branch review.
 ## Out of scope
 Choosing which task is open, and what closing does to the address.
 
@@ -52,19 +53,19 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { BranchReview } from './BranchReview.tsx'
+import { WorkIssueBox } from './WorkIssueBox.tsx'
 import { AttachmentKeyContext } from '../shared/attachContext.ts'
 =======
-import { BranchReview } from './BranchReview.tsx'
 import { WorkIssueBox } from './WorkIssueBox.tsx'
+import { StartWorkButton } from './StartWorkButtons.tsx'
 import { AttachmentKeyContext } from '../shared/attachContext.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
+      {props.geminiKey !== '' && <CardSuggest card={card} busy={drafting} onAsk={() => { void draft() }} onAccept={addCard} onDiscard={() => setCardOffer(null)} />}
       <BranchReview task={task} repo={data.settings.repo} fetchFn={props.fetchFn} geminiKey={props.geminiKey} onFindings={(branch, findings) => actions.geminiReview(task.id, branch, findings)} />
-      <StepsEditor task={task} onAdd={(title) => actions.addStep(task.id, title)} onToggle={(id) => { actions.toggleStep(task.id, id) }}
 =======
+      {props.geminiKey !== '' && <CardSuggest card={card} busy={drafting} onAsk={() => { void draft() }} onAccept={addCard} onDiscard={() => setCardOffer(null)} />}
+      <StartWorkButton task={task} onStart={actions.startWork} />
       <BranchReview task={task} repo={data.settings.repo} fetchFn={props.fetchFn} geminiKey={props.geminiKey} onFindings={(branch, findings) => actions.geminiReview(task.id, branch, findings)} />
-      <WorkIssueBox task={task} repo={data.settings.repo} fetchFn={props.fetchFn} />
-      <StepsEditor task={task} onAdd={(title) => actions.addStep(task.id, title)} onToggle={(id) => { actions.toggleStep(task.id, id) }}
 >>>>>>> REPLACE
 ```
