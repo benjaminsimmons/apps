@@ -23,6 +23,8 @@ export interface SettingsViewProps {
   onGeminiKey: (key: string, keep?: boolean) => void
   /** Claude's own copy section (`ClaudeCopy.tsx`), shown straight after where tasks are saved. */
   claude?: ReactNode
+  /** The changes Claude proposes, with Accept and Dismiss; its heading has the id `proposals-title`. */
+  proposals?: ReactNode
   /** The task layouts section (`LayoutsEditor.tsx`), shown whether the extras are on or not. */
   layouts?: ReactNode
   children?: ReactNode
@@ -42,6 +44,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
   const sections: [string, string][] = [
     ['Where your tasks are saved', 'store-title'],
     ...(props.claude !== undefined ? [["Claude's own copy", 'claude-copy-title'] as [string, string]] : []),
+    ...(props.proposals !== undefined ? [['Changes Claude proposes', 'proposals-title'] as [string, string]] : []),
     ['Planning extras', 'extras-title'],
     ...(props.layouts !== undefined ? [['Custom fields', 'fields-title'], ['Task layouts', 'layouts-title']] as [string, string][] : []),
     ...(props.onRepo !== undefined ? [['Code links', 'code-title'] as [string, string]] : []),
@@ -73,6 +76,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       </section>
       
       {props.claude}
+      {props.proposals}
       
       <section aria-labelledby="extras-title">
       <h2 id="extras-title">Planning extras</h2>
