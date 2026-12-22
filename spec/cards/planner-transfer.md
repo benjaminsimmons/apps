@@ -142,11 +142,21 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  if (r.waiting !== 'plan' && r.waiting !== 'build') delete task.waiting
+import { readProposal } from './proposalShape.ts'
+
+=======
+import { readProposal } from './proposalShape.ts'
+import { cleanAttachments } from './taskImages.ts'
+
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  if (typeof r.layoutId !== 'string') delete task.layoutId
   return task
 =======
-  if (r.waiting !== 'plan' && r.waiting !== 'build') delete task.waiting
   if (typeof r.layoutId !== 'string') delete task.layoutId
+  const attachments = cleanAttachments(r.attachments)
+  if (attachments === undefined) delete task.attachments
+  else task.attachments = attachments
   return task
 >>>>>>> REPLACE
 ```

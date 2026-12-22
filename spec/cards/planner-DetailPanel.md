@@ -62,36 +62,20 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  /** The layout of the task's list, which the panel opens with; null or left out shows all fields. */
+import { usePopupFocus } from './popupFocus.ts'
+
 =======
-  /** The layout of the task's list, used when the task has none of its own; null or left out shows all fields. */
+import { usePopupFocus } from './popupFocus.ts'
+import { TaskScreenshots } from './TaskScreenshots.tsx'
+
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  const [saved, setSaved] = useState(false)
-  const [layout, setLayout] = useState<string | null>(props.layoutId ?? null)
-  const [notesFull, setNotesFull] = useState(false)
+
+      {notesFull && <DetailNotesFull notes={draft.notes} onChange={(notes) => set({ notes })} onDone={() => setNotesFull(false)} />}
 =======
-  const [saved, setSaved] = useState(false)
-  const [notesFull, setNotesFull] = useState(false)
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  // Determine the layout to use for showing fields
-  const layoutToUse = props.layouts?.find(l => l.id === layout) ?? null
-=======
-  // The task's own layout when it is still there, otherwise its list's.
-  const own = props.layouts?.find((l) => l.id === draft.layoutId)
-  const layoutToUse = own ?? props.layouts?.find((l) => l.id === props.layoutId) ?? null
->>>>>>> REPLACE
-<<<<<<< SEARCH
-            value={layout ?? ''}
-            onChange={(e) => setLayout(e.target.value || null)}
-=======
-            value={own?.id ?? ''}
-            onChange={(e) => set({ layoutId: e.target.value })}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-            <option value="">All fields</option>
-=======
-            <option value="">The list's layout</option>
+
+      <TaskScreenshots task={props.task} />
+
+      {notesFull && <DetailNotesFull notes={draft.notes} onChange={(notes) => set({ notes })} onDone={() => setNotesFull(false)} />}
 >>>>>>> REPLACE
 ```
