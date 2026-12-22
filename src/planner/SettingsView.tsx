@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { GeminiKeyForm } from '../shared/GeminiKeyForm.tsx'
 import type { JSX, ReactNode } from 'react'
 
 export interface SettingsViewProps {
@@ -18,7 +19,8 @@ export interface SettingsViewProps {
   /** Saves the repository, or removes it when blank; false when it could not be read. */
   onRepo?: (text: string) => boolean
   hasGeminiKey: boolean
-  onGeminiKey: (key: string) => void
+  /** Saves the key; `keep` false uses it for this visit only. `''` removes it. */
+  onGeminiKey: (key: string, keep?: boolean) => void
   /** Claude's own copy section (`ClaudeCopy.tsx`), shown straight after where tasks are saved. */
   claude?: ReactNode
   /** The task layouts section (`LayoutsEditor.tsx`), shown whether the extras are on or not. */
@@ -35,7 +37,6 @@ function jump(id: string): void {
 }
 
 export function SettingsView(props: SettingsViewProps): JSX.Element {
-  const [status, setStatus] = useState<ReactNode>(null)
   const [repoStatus, setRepoStatus] = useState('')
   // Each section's name in the menu and the id of its heading; the Claude, custom fields and task layouts headings come from their own files.
   const sections: [string, string][] = [
@@ -127,36 +128,9 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       
       <section aria-labelledby="ai-title">
       <h2 id="ai-title">AI helper (optional)</h2>
-      <p>Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task, using everything in the task, and the rest of its list if you choose. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive, so your other devices have it too. It is sent only to Google.</p>
+      <p>Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task, using everything in the task, and the rest of its list if you choose. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. It is sent only to Google.</p>
       
-      <form className="key-form" onSubmit={(e) => {
-        e.preventDefault()
-        const input = e.currentTarget.querySelector('input') as HTMLInputElement
-        const trimmed = input.value.trim()
-        if (trimmed) {
-          props.onGeminiKey(trimmed)
-          input.value = ''
-          setStatus(<p role="status">Key saved.</p>)
-        } else {
-          setStatus(<p role="status">Paste your key into the box first.</p>)
-        }
-      }}>
-        <label htmlFor="gemini-key">Your Gemini key</label>
-        <input 
-          id="gemini-key" 
-          type="password" 
-          autoComplete="off"
-        />
-        <button type="submit">Save key</button>
-        {status}
-      </form>
-      
-      {props.hasGeminiKey && (
-        <>
-          <p>A key is saved in this browser, and in your Google Drive when you use it.</p>
-          <button type="button" className="danger" onClick={() => props.onGeminiKey('')}>Remove key</button>
-        </>
-      )}
+      <GeminiKeyForm hasGeminiKey={props.hasGeminiKey} onGeminiKey={props.onGeminiKey} keyInputId="gemini-key" removeClassName="danger" />
       </section>
     </section>
   )
