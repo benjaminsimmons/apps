@@ -38,10 +38,11 @@ export function decisionOn(task: Task, doc: WorkDocument): Decision | undefined 
 const place = (type: DocumentType): number => DOCUMENT_TYPES.indexOf(type)
 
 /** True when the latest round of `type` is approved and the approval holds: it was given to this exact text,
- * and no earlier document (in the order the work makes them) was approved after it. */
+ * and no earlier document's current round (in the order the work makes them) was approved after it. An approval given
+ * to an earlier round of that document is stale and does not count ("Planner: an approval counts only for the current round of a document"). */
 export function approved(task: Task, type: DocumentType): boolean {
   const doc = latestRound(task, type)
   const d = doc === undefined ? undefined : decisionOn(task, doc)
   if (doc === undefined || d === undefined || d.answer !== 'approve' || d.fingerprint !== fingerprint(doc.body)) return false
-  return !(task.decisions ?? []).some((e) => e.answer === 'approve' && place(e.documentType) < place(type) && e.at > d.at)
+  return !(task.decisions ?? []).some((e) => e.answer === 'approve' && place(e.documentType) < place(type) && e.at > d.at && e.round === latestRound(task, e.documentType)?.round)
 }

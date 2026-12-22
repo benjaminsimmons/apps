@@ -47,4 +47,14 @@ describe('planner decisions, tied to the exact text ("Planner: documents in roun
     const reapproved = { ...again, decisions: [...again.decisions, decisionFor(review, 'approve', new Date(late.getTime() + 1))] }
     expect(approved(reapproved, 'build review')).toBe(true)
   })
+  it('stale-round: an approval given to an earlier round of an earlier document does not undo a later approval ("Planner: an approval counts only for the current round of a document")', () => {
+    const plan1 = doc('plan', 1, 'The plan')
+    const plan2 = doc('plan', 2, 'The plan, second round')
+    const late = new Date(NOW.getTime() + 60_000)
+    const task = reviewedTask({ decisions: [decisionFor(plan2, 'approve', NOW), decisionFor(review, 'approve', NOW), decisionFor(plan1, 'approve', late)] })
+    const withPlans = { ...task, work: { ...task.work!, documents: [plan1, plan2, ...task.work!.documents] } }
+    expect([approved(withPlans, 'plan'), approved(withPlans, 'build review'), stage(withPlans)]).toEqual([true, true, 'approved'])
+    const current = { ...withPlans, decisions: [...withPlans.decisions!, decisionFor(plan2, 'approve', new Date(late.getTime() + 1))] }
+    expect(approved(current, 'build review')).toBe(false)
+  })
 })
