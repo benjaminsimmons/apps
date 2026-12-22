@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2236,
+      "time": "2026-12-23T09:45:00+10:00",
+      "versions": {
+        "planner": "1.35.2"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, when Claude takes over a work order's build it may now run the commands that build each file from its card, so it no longer edits files by hand. The card check now names the files that failed."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2233,
       "time": "2026-12-23T09:06:00+10:00",
       "versions": {
