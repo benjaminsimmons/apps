@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2000,
+      "time": "2026-12-22T21:10:00+10:00",
+      "versions": {
+        "planner": "1.29.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A task can keep a layout of its own: choose it under \"Layout\" in Task details, and its details, its row and the grid follow it until you choose \"The list's layout\" again."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1974,
       "time": "2026-12-22T19:50:00+10:00",
       "versions": {
