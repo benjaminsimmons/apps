@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type JSX } from 'react'
 import { dayLabel } from '../shared/dates.ts'
+import { mixLine } from './variety.ts'
 import type { DateString, Meal } from './types.ts'
 
 export interface PickViewProps {
@@ -13,12 +14,17 @@ export interface PickViewProps {
   onToggle: (mealId: string) => void
   /** True when the new week was started. */
   onStartWeek: (start: DateString) => boolean
+  /** Fills the empty places with a varied choice; true when meals were picked. */
+  onFill: () => boolean
 }
 
 export function PickView(props: PickViewProps): JSX.Element {
   const [date, setDate] = useState(props.today)
   const [started, setStarted] = useState(false)
-  const count = props.meals.filter((m) => props.picked.includes(m.id)).length
+  const [filled, setFilled] = useState(false)
+  const chosen = props.meals.filter((m) => props.picked.includes(m.id))
+  const count = chosen.length
+  const mix = mixLine(chosen)
   const submit = (event: FormEvent) => {
     event.preventDefault()
     setStarted(props.onStartWeek(date))
@@ -41,6 +47,14 @@ export function PickView(props: PickViewProps): JSX.Element {
       
       {props.start !== null && <p>Week starting {dayLabel(props.start)}.</p>}
       <p className="picked-count">{count} of 7 picked</p>
+      {mix !== '' && <p className="week-mix">{mix}</p>}
+      {count < 7 && (
+        <div className="fill-week">
+          <button type="button" aria-describedby="fill-hint" onClick={() => setFilled(props.onFill())}>Pick a varied week</button>
+          <p id="fill-hint" className="hint">Fills the empty places with a mix of main proteins and two vegetarian nights, favourites first. The meals already ticked stay.</p>
+        </div>
+      )}
+      {filled && <p role="status">Meals picked. Untick any you do not want, and tick others in their place.</p>}
       
       <ul className="pick-list">
         {props.meals.map((m) => (
