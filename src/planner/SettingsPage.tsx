@@ -9,6 +9,7 @@ import { ClaudeCopy } from './ClaudeCopy.tsx'
 import { CustomFieldsEditor } from './CustomFieldsEditor.tsx'
 import { LayoutsEditor } from './LayoutsEditor.tsx'
 import { AreasEditor } from './AreasEditor.tsx'
+import { ProposalsPanel } from './ProposalsPanel.tsx'
 
 export interface SettingsPageProps {
   data: PlannerData
@@ -29,12 +30,15 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
   const { extras } = data.settings
   const moveButtons = data.settings.moveButtons === true
   const fields = liveFields(data)
+  // Claude's proposals come through Claude's copy, so they show with it; in this browser only once one has been made.
+  const proposals = store.kind === 'browser' && data.proposals === undefined ? undefined
+    : <ProposalsPanel data={data} onAccept={(id) => { actions.acceptProposal(id) }} onDismiss={(id) => { actions.dismissProposal(id) }} />
   return (
     <SettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
       onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} extras={extras} onExtras={(on) => { actions.extras(on) }}
       moveButtons={moveButtons} onMoveButtons={(on) => { actions.moveButtons(on) }}
       repo={data.settings.repo} onRepo={actions.repo}
-      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <ClaudeCopy store={store} data={data} />}
+      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <ClaudeCopy store={store} data={data} />} proposals={proposals}
       layouts={<>
         <CustomFieldsEditor fields={fields} onAdd={actions.addField} onEdit={actions.editField} onDelete={actions.deleteField} onOrder={actions.orderFields} />
         <LayoutsEditor layouts={layouts(data)} fields={fields} extras={extras} onAdd={actions.addLayout}
