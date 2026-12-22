@@ -1,0 +1,185 @@
+"""Tests for the work order's pure logic: the fingerprint, the decisions, the stage (as the app works it out, from
+spec/fixtures/stage-cases.json), which agent does a role, and the next step. Nothing here reads a file but the
+fixture, or runs anything. Run: python3 -m pytest spec"""
+
+import hashlib, json, pathlib, sys
+
+import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import work_order as wo
+from agents import contract
+
+CASES = json.loads((pathlib.Path(__file__).resolve().parent / "fixtures" / "stage-cases.json").read_text())["cases"]
+T0 = "2026-12-21T09:00:00Z"
+
+
+def step(role, agent="qwen", result="passed"):
+    return {"role": role, "agent": agent, "attempts": 1, "minutes": 1, "result": result, "at": T0}
+
+
+def doc(type_, round_=1, body="Body.", by="claude"):
+    return {"type": type_, "round": round_, "body": body, "submittedAt": T0, "by": by}
+
+
+def decision(type_, round_=1, answer="approve", body="Body.", at="2026-12-21T10:00:00Z"):
+    return {"documentType": type_, "round": round_, "answer": answer, "fingerprint": wo.fingerprint(body), "at": at}
+
+
+def task(steps=(), documents=(), decisions=None, roles=None, **more):
+    work = {"roles": roles or {}, "steps": list(steps), "checks": [],
+            "cost": {"claudeTokens": 0, "geminiTokens": 0, "qwenMinutes": 0}, "documents": list(documents), **more}
+    t = {"id": "t1", "title": "Add a recipe box", "updatedAt": T0, "work": work}
+    if decisions is not None:
+        t["decisions"] = list(decisions)
+    return t
+
+
+BUILT_AND_TESTED = [step("build", "qwen"), step("test", "gemini")]
+REVIEWED = [doc("walkthrough", by="gemini"), doc("build review")]
+SENT_BACK = task(BUILT_AND_TESTED, REVIEWED, [decision("build review", answer="send back")])
+
+
+# The fingerprint and the decisions
+
+# Values printed by the app's own fingerprint() in src/planner/decisions.ts (cyrb53), run with node.
+APP_FINGERPRINTS = [("", "0bdcb81aee8d83"), ("a", "1c2ba782c97901"),
+                    ("The build review, round 1.\nLine two.", "0c74c94b5a5242"),
+                    ("caf\u00e9 \u2713 \U0001F600", "10fc6430b0ebfd"), ("x" * 1000, "1a7942aee5273b")]
+
+
+@pytest.mark.parametrize("body,expected", APP_FINGERPRINTS)
+def test_the_fingerprint_is_the_apps_cyrb53_of_the_body(body, expected):
+    assert wo.fingerprint(body) == expected
+    assert len(wo.fingerprint(body)) == wo.FINGERPRINT_LENGTH == 14
+
+
+def test_a_fingerprint_matches_only_the_exact_body():
+    assert wo.fingerprint_matches(decision("cards", body="A."), "A.")
+    assert not wo.fingerprint_matches(decision("cards", body="A."), "A. ")
+
+
+def test_the_latest_round_and_the_decision_on_it_are_the_last_written():
+    t = task(documents=[doc("build review", 1), doc("build review", 2, "Two.")],
+             decisions=[decision("build review", 2, "send back", "Two."), decision("build review", 2, "approve", "Two.")])
+    latest = wo.latest_round(t, "build review")
+    assert latest["round"] == 2 and wo.document(t, "build review", 1)["round"] == 1
+    assert wo.decision_on(t, latest)["answer"] == "approve" and wo.approved(t, "build review")
+    assert wo.latest_round(t, "cards") is None and wo.decision_on(t, None) is None
+
+
+# The stage: the same cases the app can run
+
+@pytest.mark.parametrize("case", CASES, ids=[c["name"] for c in CASES])
+def test_the_stage_matches_the_shared_cases(case):
+    assert wo.stage(case["task"]) == case["stage"]
+
+
+def test_the_shared_cases_cover_every_stage():
+    assert {c["stage"] for c in CASES} == {"cards", "build", "test", "review", "waiting for Ben", "sent back",
+                                           "approved", "released", "dropped"}
+
+
+def test_the_stage_ignores_the_settings_and_a_task_with_no_work_order_has_none():
+    assert wo.stage(task(), {"claudeRunningLow": True, "roles": {"cards": ["gemini"]}}) == "build"
+    assert wo.stage({"id": "x", "title": "No work"}) is None and wo.next_step({"id": "x"}) is None
+
+
+# The next step
+
+@pytest.mark.parametrize("t, expected", [
+    (task(), "build"), (task(touchesSavedData=True), "cards"),
+    (task(documents=[doc("cards", by="gemini")]), None),
+    (task(documents=[doc("cards", by="gemini")], decisions=[decision("cards", answer="send back")]), "cards"),
+    (task([step("build")]), "test"), (task(BUILT_AND_TESTED, [REVIEWED[0]]), "review"),
+    (task(BUILT_AND_TESTED, REVIEWED), None), (task(BUILT_AND_TESTED, REVIEWED, [decision("build review")]), None),
+    (task(decisions=[decision("cards", answer="drop")]), None),
+], ids=["build", "cards", "cards waiting", "cards sent back", "test", "review", "waiting", "approved", "dropped"])
+def test_the_next_step_for_each_stage(t, expected):
+    assert wo.next_step(t) == expected
+
+
+def test_the_mac_runner_leaves_a_sent_back_task_to_the_planner_watcher():
+    assert wo.stage(SENT_BACK) == "sent back" and wo.next_step(SENT_BACK) is None
+
+
+def test_acting_on_decisions_a_sent_back_task_is_fixed_then_reviewed_as_a_new_round():
+    assert wo.next_step(SENT_BACK, act_on_decisions=True) == "fix" and wo.current_round(SENT_BACK) == 1
+    fixed = task([*BUILT_AND_TESTED, step("fix", "claude")], REVIEWED, SENT_BACK["decisions"])
+    assert wo.stage(fixed) == "sent back"
+    assert wo.next_step(fixed, act_on_decisions=True) == "review" and wo.current_round(fixed) == 2
+    again = task(fixed["work"]["steps"], [*REVIEWED, doc("build review", 2, "Two.")], SENT_BACK["decisions"])
+    assert wo.stage(again) == "waiting for Ben" and wo.next_step(again, act_on_decisions=True) is None
+
+
+def test_attempts_count_the_failures_in_a_row_and_a_hand_off_starts_again():
+    t = task([step("build", result="failed")] * wo.MAX_ATTEMPTS)
+    assert wo.attempts(t, "build") == wo.MAX_ATTEMPTS + 1 and wo.out_of_tries(t, "build")
+    handed = task([*t["work"]["steps"], step("build", "qwen", "handed off")])
+    assert wo.attempts(handed, "build") == 1 and not wo.out_of_tries(handed, "build")
+
+
+# Which agent does a role
+
+def test_the_tasks_own_role_wins_then_the_first_agent_on_the_ladder():
+    settings = {"roles": {"review": ["gemini", "claude"]}}
+    assert wo.agent_for("review", task(roles={"review": "qwen"}), settings) == "qwen"
+    assert wo.agent_for("review", task(), settings) == "gemini"
+
+
+def test_with_no_settings_the_default_ladder_is_used_and_claude_fixes_first():
+    for role in ("cards", "build", "fix", "review"):
+        assert wo.agent_for(role, task()) == wo.DEFAULT_ROLES[role][0]
+    assert wo.DEFAULT_ROLES["fix"][0] == "claude"
+
+
+def test_the_tester_is_never_the_builder():
+    settings = {"roles": {"test": ["qwen", "gemini"]}}
+    assert wo.agent_for("test", task([step("build", "qwen")]), settings) == "gemini"
+    assert wo.agent_for("test", task([step("build", "qwen")], roles={"test": "qwen"}), settings) == "gemini"
+    assert wo.agent_for("test", task(), settings, builder="gemini") == "qwen"
+
+
+def test_the_builder_is_whoever_last_passed_a_build_not_a_fix():
+    t = task([step("build", "qwen"), step("fix", "claude")])
+    assert wo.builder_of(t) == "qwen"
+
+
+def test_an_agent_that_handed_off_gives_way_to_the_next_on_the_ladder():
+    settings = {"roles": {"build": ["qwen", "claude"]}}
+    t = task([step("build", "qwen", "handed off")])
+    assert wo.agent_for("build", t, settings) == "claude"
+    t = task([step("build", "qwen", "handed off")], roles={"build": "qwen"})
+    assert wo.agent_for("build", t, settings) == "claude"
+
+
+def test_when_the_ladder_runs_out_the_runner_waits_and_never_reaches_beyond_it():
+    only_qwen = {"roles": {"test": ["qwen"], "build": ["qwen"]}}
+    built = task([step("build", "qwen")])
+    assert wo.agent_for("test", built, only_qwen) is None and wo.next_step(built, only_qwen) is None
+    handed = task([step("build", "qwen", "handed off")])
+    assert wo.agent_for("build", handed, only_qwen) is None and wo.next_step(handed, only_qwen) is None
+
+
+def test_claude_running_low_moves_fix_and_cards_to_gemini_and_leaves_build_alone():
+    low = {"claudeRunningLow": True, "roles": {"fix": ["claude", "gemini"], "cards": ["claude"], "build": ["qwen"]}}
+    assert wo.agent_for("fix", task(), low) == "gemini"
+    assert wo.agent_for("cards", task(), low) == "gemini"
+    assert wo.agent_for("build", task(), low) == "qwen"
+
+
+def test_partial_settings_fall_back_to_the_defaults():
+    s = wo.agent_settings({"roles": {"build": ["claude"]}, "paused": True})
+    assert s["roles"]["build"] == ["claude"] and s["roles"]["review"] == wo.DEFAULT_ROLES["review"]
+    assert s["paused"] is True and s["waitingLimit"] == 5 and s["claudeRunningLow"] is False
+    assert wo.agent_settings(None) == wo.agent_settings({})
+
+
+def test_the_roles_are_the_contracts():
+    assert wo.ROLES is contract.ROLES
+
+
+@pytest.mark.parametrize("role", ["deploy", ""])
+def test_an_unknown_role_is_refused(role):
+    with pytest.raises(ValueError):
+        wo.agent_for(role, task())

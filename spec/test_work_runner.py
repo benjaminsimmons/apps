@@ -1,0 +1,481 @@
+"""Tests for the Mac runner: it merges Ben's file and the copies, runs each task's next step with the agent the
+settings name, checks the build, and writes progress to its own copy. Every agent, command and write is faked:
+no model is asked, no npm runs and scripts/planner_edit.ts is never run. Run: python3 -m pytest spec"""
+
+import copy, json, pathlib, re, sys
+
+import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import work_merge, work_order, work_prompts, work_runner
+from agents import contract
+
+FIXTURE = pathlib.Path(__file__).resolve().parent / "fixtures" / "planner-sample.json"
+PACKAGE = pathlib.Path(__file__).resolve().parent.parent / "package.json"
+TITLE = "Add a recipe box"
+CARD_TEXT = "# kitchen-RecipeBox\nThe recipe box holds saved recipes."
+WALKTHROUGH = "## What to open\nThe menu page.\n## What to do\nPress Add recipe.\n## What you should see\nA recipe box."
+COST = {"qwen": {"qwenMinutes": 0.5}, "gemini": {"geminiTokens": 20}, "claude": {"claudeTokens": 10}}
+
+
+class FakeAgent:
+    """Answers every job with `outputs[role]`, passing unless the role is in `failing`; records what it was sent."""
+
+    def __init__(self, name, ran, outputs=None, failing=(), handing_off=()):
+        self.name, self.ran, self.outputs, self.failing, self.handing_off = name, ran, outputs or {}, failing, handing_off
+
+    def run(self, job):
+        self.ran.append((job.role, self.name, job))
+        output = self.outputs.get(job.role, f"{self.name} did the {job.role}.")
+        ok = job.role not in self.failing and job.role not in self.handing_off
+        result = contract.result(self.name, job, output, [contract.check(f"{self.name} {job.role}", ok)], 0.5,
+                                 COST[self.name])
+        if job.role in self.handing_off:
+            result.log["result"] = "handed off"
+        return result
+
+
+class Rig:
+    """A folder with Ben's file, the runner's copy, a card, Planner's actions, and faked agents, commands and writes."""
+
+    def __init__(self, tmp_path, ben=None, failing_commands=(), failing_roles=(), handing_off=(), set_work=True):
+        self.folder = tmp_path
+        (tmp_path / "src/planner").mkdir(parents=True)
+        (tmp_path / "src/planner/workActions.ts").write_text(
+            "export interface WorkActions {\n  setWork(taskId: string, work: WorkOrder): boolean\n}\n" if set_work else "")
+        (tmp_path / "spec/cards").mkdir(parents=True)
+        (tmp_path / "spec/cards/kitchen-RecipeBox.md").write_text(CARD_TEXT)
+        self.ben_path, self.copy_path = tmp_path / "planner.json", tmp_path / "planner-claude.json"
+        self.ben_path.write_text(json.dumps(ben or sample()))
+        self.copy_path.write_text(json.dumps({"version": 1, "lists": [], "tasks": [], "areas": [], "plans": [], "settings": {}}))
+        self.log = tmp_path / "logs" / "runner-log.jsonl"
+        self.ran, self.commands, self.writes, self.clock = [], [], [], 0
+        self.failing_commands, self.failing_roles, self.handing_off = failing_commands, failing_roles, handing_off
+
+    def agent(self, name):
+        return FakeAgent(name, self.ran, {"test": WALKTHROUGH, "review": "Built and checked."}, self.failing_roles,
+                         self.handing_off)
+
+    def command(self, cmd, cwd):
+        self.commands.append((cmd, cwd))
+        return (1, "it broke") if cmd[-1] in self.failing_commands else (0, f"{cmd[-1]} output")
+
+    def write(self, calls, planner, own_copy):
+        """Does what planner_edit.ts prepare and write would: the task's work, newer, into the runner's copy."""
+        self.writes.append(copy.deepcopy(calls))
+        self.clock += 1
+        data, ben = json.loads(own_copy.read_text()), json.loads(planner.read_text())
+        for call in calls:
+            title, work = call["args"][0]["task"], call["args"][1]
+            record = next(t for t in [*data["tasks"], *ben["tasks"]] if t["title"] == title)
+            record = {**record, "work": work, "updatedAt": f"2026-12-22T10:00:{self.clock:02d}.000Z"}
+            data["tasks"] = [t for t in data["tasks"] if t["id"] != record["id"]] + [record]
+        own_copy.write_text(json.dumps(data))
+
+    def run(self, **more):
+        return work_runner.one_pass(self.ben_path, [], self.copy_path, get_agent=self.agent, run_command=self.command,
+                                    write_progress=self.write, log_path=self.log, folder=self.folder, **more)
+
+    def task(self, title=TITLE):
+        tasks, _ = work_runner.read_planner(self.ben_path, [self.copy_path])
+        return next(t for t in tasks if t["title"] == title)
+
+    def lines(self):
+        return [json.loads(line) for line in self.log.read_text().splitlines()]
+
+
+def sample():
+    return json.loads(FIXTURE.read_text())
+
+
+def passed_step(role, agent):
+    return {"role": role, "agent": agent, "attempts": 1, "minutes": 1, "result": "passed", "at": "2026-12-21T09:00:00Z"}
+
+
+def task_like(title, steps=(), documents=(), **more):
+    t = copy.deepcopy(sample()["tasks"][0])
+    t.update({"id": title.lower().replace(" ", "-"), "title": title, **more})
+    t["work"].update(steps=list(steps), documents=list(documents))
+    return t
+
+
+def waiting_task(n):
+    return task_like(f"Waiting task {n}", [passed_step("build", "qwen"), passed_step("test", "gemini")],
+                     [{"type": "build review", "round": 1, "body": "B", "submittedAt": "x", "by": "claude"}])
+
+
+def sent_back_task():
+    t = waiting_task(0)
+    t.update(id=sample()["tasks"][0]["id"], title=TITLE)
+    t["decisions"] = [{"documentType": "build review", "round": 1, "answer": "send back", "at": "2026-12-21T10:00:00Z",
+                       "fingerprint": work_order.fingerprint("B"),
+                       "comments": [{"line": 1, "text": "B", "comment": "Make the box blue."}]}]
+    return t
+
+
+def with_tasks(*tasks):
+    ben = sample()
+    ben["tasks"] = list(tasks) + ben["tasks"][1:]
+    return ben
+
+
+# Reading and merging Ben's file and the copies
+
+def test_the_newest_record_wins_but_decisions_and_agent_settings_come_only_from_bens_file():
+    ben = sample()
+    ben["tasks"][0]["decisions"] = [{"documentType": "cards", "round": 1, "answer": "approve", "fingerprint": "f", "at": "t"}]
+    theirs = copy.deepcopy(ben)
+    theirs["tasks"][0].update(updatedAt="2026-12-22T00:00:00.000Z", notes="Newer.", decisions=[])
+    theirs["tasks"][1].update(updatedAt="2026-01-01T00:00:00.000Z", notes="Older.")
+    theirs["settings"]["agents"] = {"paused": True}
+    merged = work_merge.merge_tasks(ben, [theirs])
+    assert merged[0]["notes"] == "Newer." and merged[0]["decisions"] == ben["tasks"][0]["decisions"]
+    assert merged[1]["notes"] == ben["tasks"][1]["notes"]
+    assert work_merge.merge(ben, [theirs])[1]["paused"] is False
+
+
+def test_a_tie_goes_to_bens_record():
+    ben, theirs = sample(), sample()
+    theirs["tasks"][0]["notes"] = "Same time, the copy's."
+    assert work_merge.merge_tasks(ben, [theirs])[0]["notes"] == ben["tasks"][0]["notes"]
+
+
+def test_a_copy_never_brings_decisions_for_a_task_ben_has_none_for():
+    ben, theirs = sample(), sample()
+    theirs["tasks"][0].update(updatedAt="2026-12-22T00:00:00.000Z", decisions=[{"answer": "approve"}])
+    assert "decisions" not in work_merge.merge_tasks(ben, [theirs])[0]
+
+
+def test_read_planner_reads_bens_file_and_by_default_every_copy_beside_it(tmp_path):
+    ben, theirs = sample(), sample()
+    theirs["tasks"][0].update(updatedAt="2026-12-22T00:00:00.000Z", notes="From the Gemini copy.")
+    (tmp_path / "planner.json").write_text(json.dumps(ben))
+    (tmp_path / "planner-gemini.json").write_text(json.dumps(theirs))
+    tasks, settings = work_runner.read_planner(tmp_path / "planner.json")
+    assert tasks[0]["notes"] == "From the Gemini copy." and settings["waitingLimit"] == 5
+    tasks, _ = work_runner.read_planner(tmp_path / "planner.json", [])
+    assert tasks[0]["notes"] == ben["tasks"][0]["notes"]
+
+
+# What runs and what waits
+
+def test_paused_skips_everything(tmp_path):
+    ben = sample()
+    ben["settings"]["agents"]["paused"] = True
+    rig = Rig(tmp_path, ben)
+    assert rig.run() == [] and rig.ran == [] and rig.writes == [] and not rig.log.exists()
+
+
+def test_no_new_build_starts_while_the_waiting_limit_is_reached_but_other_steps_still_run(tmp_path):
+    ben = sample()
+    ben["settings"]["agents"]["waitingLimit"] = 2
+    ben["tasks"] += [waiting_task(1), waiting_task(2), task_like("Needs review", waiting_task(0)["work"]["steps"])]
+    rig = Rig(tmp_path, ben)
+    rig.run()
+    assert [(role, job.task) for role, _, job in rig.ran] == [("review", "Needs review")]
+
+
+def test_a_review_in_the_same_pass_counts_towards_the_waiting_limit(tmp_path):
+    ben = sample()
+    review = task_like("Needs review", waiting_task(0)["work"]["steps"])
+    ben["tasks"] = [review, *ben["tasks"], *(waiting_task(n) for n in range(4))]
+    rig = Rig(tmp_path, ben)
+    rig.run()
+    assert [(role, job.task) for role, _, job in rig.ran] == [("review", "Needs review")]
+
+
+def test_below_the_waiting_limit_the_build_starts(tmp_path):
+    ben = sample()
+    ben["tasks"] += [waiting_task(1)]
+    rig = Rig(tmp_path, ben)
+    rig.run()
+    assert [(role, name) for role, name, _ in rig.ran] == [("build", "qwen")]
+
+
+def test_done_and_deleted_tasks_are_left_alone(tmp_path):
+    rig = Rig(tmp_path, with_tasks(task_like("Done one", done=True), task_like("Deleted one", deleted=True)))
+    rig.run()
+    assert rig.ran == [] and rig.writes == []
+
+
+def test_the_mac_runner_leaves_a_sent_back_task_to_the_planner_watcher(tmp_path):
+    rig = Rig(tmp_path, with_tasks(sent_back_task()))
+    rig.run()
+    assert rig.ran == [] and rig.writes == []
+
+
+# The write path is checked before any agent runs
+
+def test_with_no_set_work_action_in_planner_the_runner_refuses_to_start_and_runs_no_agent(tmp_path, capsys):
+    rig = Rig(tmp_path, set_work=False)
+    with pytest.raises(work_runner.WritePathMissing, match="setWork"):
+        rig.run()
+    assert rig.ran == [] and rig.writes == []
+    assert work_runner.main(["--once", "--planner", str(rig.ben_path), "--folder", str(tmp_path)]) == 2
+    assert "setWork" in capsys.readouterr().err
+
+
+def test_the_real_planner_sources_are_searched_for_the_action():
+    assert work_runner.missing_actions(work_runner.ROOT, ["save"]) == []
+    assert work_runner.missing_actions(work_runner.ROOT, ["noSuchAction"]) == ["noSuchAction"]
+
+
+# One task's failure never stops the rest
+
+def test_a_task_that_fails_is_logged_and_the_pass_goes_on(tmp_path):
+    rig = Rig(tmp_path, with_tasks(task_like("Breaks"), task_like("Works")))
+    agent = rig.agent
+
+    def get_agent(name):
+        a = agent(name)
+        run = a.run
+        a.run = lambda job: (_ for _ in ()).throw(OSError("the model fell over")) if job.task == "Breaks" else run(job)
+        return a
+    rig.agent = get_agent
+    lines = rig.run()
+    assert [l["task"] for l in lines] == ["Works"] and [w[0]["args"][0]["task"] for w in rig.writes] == ["Works"]
+    error = next(l for l in rig.lines() if l["task"] == "Breaks")
+    assert "the model fell over" in error["error"] and error["role"] == "build"
+
+
+def test_the_every_loop_never_dies_on_an_error(tmp_path, monkeypatch, capsys):
+    calls = []
+
+    def one_pass(*a, **k):
+        calls.append(1)
+        if len(calls) == 1:
+            raise ValueError("Ben's file is half written")
+        return []
+
+    class Stop(Exception):
+        pass
+    monkeypatch.setattr(work_runner, "one_pass", one_pass)
+    monkeypatch.setattr(work_runner, "preflight", lambda folder: None)
+    monkeypatch.setattr(work_runner.time, "sleep", lambda s: None if len(calls) < 2 else (_ for _ in ()).throw(Stop()))
+    with pytest.raises(Stop):
+        work_runner.main(["--planner", str(tmp_path / "p.json"), "--log", str(tmp_path / "l.jsonl")])
+    assert len(calls) == 2 and "half written" in capsys.readouterr().err
+
+
+# Trusting a build or a fix
+
+def test_a_build_passes_only_when_the_agent_and_every_trust_check_pass(tmp_path):
+    rig = Rig(tmp_path, failing_commands=("lint",))
+    rig.run()
+    work = rig.task()["work"]
+    assert work["steps"][-1]["result"] == "failed" and "lint" in work["steps"][-1]["note"]
+    names = {c["name"]: c["passed"] for c in work["checks"]}
+    assert names["lint"] is False and names["tests"] and names["typecheck"] and names["build"] and names["browser tests"]
+
+
+def test_the_trust_checks_run_the_projects_own_scripts_in_the_folder_and_keep_their_output(tmp_path):
+    scripts = json.loads(PACKAGE.read_text())["scripts"]
+    rig = Rig(tmp_path)
+    rig.run()
+    assert len(rig.commands) == len(work_runner.TRUST_CHECKS) == 5
+    for cmd, cwd in rig.commands:
+        assert cmd[:2] == ["npm", "run"] and cmd[2] in scripts and cwd == tmp_path
+    outputs = {c["name"]: c["output"] for c in rig.task()["work"]["checks"]}
+    assert outputs["tests"] == "test output" and outputs["browser tests"] == "e2e output"
+
+
+def test_a_failed_build_by_the_agent_runs_no_trust_checks_and_fails(tmp_path):
+    rig = Rig(tmp_path, failing_roles=("build",))
+    rig.run()
+    assert rig.commands == [] and rig.task()["work"]["steps"][-1]["result"] == "failed"
+
+
+def test_acting_on_decisions_a_sent_back_build_is_fixed_with_bens_comments_trust_checked_and_reviewed_again(tmp_path):
+    rig = Rig(tmp_path, with_tasks(sent_back_task()))
+    rig.run(act_on_decisions=True)
+    (role, name, job), = rig.ran
+    assert (role, name, job.round) == ("fix", "claude", 1) and "Make the box blue." in job.prompt
+    assert len(rig.commands) == 5 and rig.task()["work"]["steps"][-1]["result"] == "passed"
+    rig.run(act_on_decisions=True)
+    assert rig.ran[-1][:2] == ("review", "claude") and rig.ran[-1][2].round == 2
+    review = [d for d in rig.task()["work"]["documents"] if d["type"] == "build review"]
+    assert [d["round"] for d in review] == [1, 2]
+    assert work_order.stage(rig.task()) == "waiting for Ben"
+
+
+# Handing off
+
+def test_an_agent_that_hands_off_is_recorded_so_and_the_next_on_the_ladder_takes_over(tmp_path):
+    rig = Rig(tmp_path, handing_off=("build",))
+    rig.run()
+    assert rig.task()["work"]["steps"][-1]["result"] == "handed off" and rig.commands == []
+    rig.handing_off = ()
+    rig.run()
+    assert [(role, name) for role, name, _ in rig.ran] == [("build", "qwen"), ("build", "claude")]
+
+
+def test_when_the_tries_run_out_one_hand_off_is_recorded_once(tmp_path):
+    t = task_like(TITLE, [{**passed_step("build", "qwen"), "result": "failed"}] * work_order.MAX_ATTEMPTS)
+    t["id"] = sample()["tasks"][0]["id"]
+    ben = with_tasks(t)
+    ben["settings"]["agents"]["roles"]["build"] = ["qwen"]
+    rig = Rig(tmp_path, ben)
+    rig.run()
+    rig.run()
+    steps = rig.task()["work"]["steps"]
+    assert rig.ran == [] and len(rig.writes) == 1 and len(steps) == work_order.MAX_ATTEMPTS + 1
+    assert steps[-1]["result"] == "handed off" and steps[-1]["agent"] == "qwen" and "tries" in steps[-1]["note"]
+
+
+# Documents and prompts
+
+def test_a_walkthrough_without_its_three_parts_fails_the_test_and_sends_no_document(tmp_path):
+    rig = Rig(tmp_path, with_tasks(task_like(TITLE, [passed_step("build", "qwen")], id=sample()["tasks"][0]["id"])))
+    rig.agent = lambda name: FakeAgent(name, rig.ran, {"test": "## What to open\nThe page."})
+    rig.run()
+    work = rig.task()["work"]
+    assert work["steps"][-1]["result"] == "failed" and work["documents"] == []
+
+
+def test_the_tester_is_sent_the_card_text_and_the_last_trust_check_output(tmp_path):
+    rig = Rig(tmp_path, failing_commands=("lint",))
+    rig.run()
+    rig.failing_commands = ()
+    work = rig.task()["work"]
+    work["steps"][-1]["result"] = "passed"   # as if the build had passed with the lint output kept
+    prompt = work_prompts.prompt_for("test", {**rig.task(), "work": work}, 1, cards={"kitchen-RecipeBox": CARD_TEXT})
+    assert all(part in prompt for part in work_prompts.WALKTHROUGH_PARTS)
+    assert CARD_TEXT in prompt and "it broke" in prompt and "test output" in prompt
+
+
+def test_the_runner_reads_the_cards_for_the_tester(tmp_path):
+    rig = Rig(tmp_path)
+    rig.run()
+    rig.run()
+    role, name, job = rig.ran[-1]
+    assert (role, name) == ("test", "gemini") and CARD_TEXT in job.prompt and "e2e output" in job.prompt
+
+
+def test_trust_check_output_in_the_testers_prompt_is_trimmed():
+    t = task_like(TITLE)
+    t["work"]["checks"] = [{"name": "tests", "passed": False, "output": "x" * 10000, "at": "2026-12-22T10:00:00Z"}]
+    assert len(work_prompts.prompt_for("test", t, 1)) < 5000
+
+
+def test_the_fix_prompt_carries_bens_comments_and_the_review_prompt_the_walkthrough():
+    t = sent_back_task()
+    assert "Make the box blue." in work_prompts.prompt_for("fix", t, 1)
+    t["work"]["documents"].append({"type": "walkthrough", "round": 1, "body": WALKTHROUGH, "submittedAt": "y", "by": "gemini"})
+    assert WALKTHROUGH in work_prompts.prompt_for("review", t, 2)
+
+
+def test_cards_sent_back_are_written_again_as_the_next_round(tmp_path):
+    t = task_like(TITLE, documents=[{"type": "cards", "round": 1, "body": "C", "submittedAt": "x", "by": "claude"}],
+                  id=sample()["tasks"][0]["id"])
+    t["work"]["touchesSavedData"] = True
+    t["decisions"] = [{"documentType": "cards", "round": 1, "answer": "send back", "fingerprint": "f", "at": "z"}]
+    rig = Rig(tmp_path, with_tasks(t))
+    rig.run()
+    assert rig.ran[0][0] == "cards" and rig.ran[0][2].round == 2
+    assert [d["round"] for d in rig.task()["work"]["documents"]] == [1, 2]
+
+
+def test_the_card_path_is_the_first_card_with_md_kept_or_added(tmp_path):
+    assert work_prompts.card_path({"specCards": "a.md\nb"}, tmp_path) == tmp_path / "spec/cards/a.md"
+    assert work_prompts.card_path({"specCards": "a\nb"}, tmp_path) == tmp_path / "spec/cards/a.md"
+    assert work_prompts.card_path({}, tmp_path) is None
+
+
+def test_what_was_there_is_kept_and_the_cost_and_minutes_add_up(tmp_path):
+    old_step = {**passed_step("plan", "claude"), "role": "cards"}
+    old_doc = {"type": "plan", "round": 1, "body": "The plan.", "submittedAt": "2026-12-21T08:00:00Z", "by": "claude"}
+    old_check = {"name": "released", "passed": False, "at": "2026-12-21T08:00:00Z"}
+    t = task_like(TITLE, [old_step], [old_doc], id=sample()["tasks"][0]["id"])
+    t["work"].update(checks=[old_check], cost={"claudeTokens": 5, "geminiTokens": 7, "qwenMinutes": 1.5})
+    rig = Rig(tmp_path, with_tasks(t))
+    rig.run()
+    work = rig.task()["work"]
+    assert work["steps"][0] == old_step and work["documents"][0] == old_doc and work["checks"][0] == old_check
+    assert len(work["steps"]) == 2 and work["steps"][1]["minutes"] == 0.5
+    assert work["cost"] == {"claudeTokens": 5, "geminiTokens": 7, "qwenMinutes": 2.0}
+
+
+def test_every_time_is_utc_with_a_z_so_the_checks_sort():
+    assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", contract.now())
+    assert work_runner.utc_now is contract.now
+
+
+# Writing progress and the log
+
+def test_progress_goes_through_planner_edit_prepare_then_write(tmp_path):
+    seen = []
+
+    def run(argv):
+        seen.append(argv)
+        if argv[3] == "prepare":
+            seen.append(json.loads(pathlib.Path(argv[6]).read_text()))
+        return 0, ""
+    calls = [{"call": "setWork", "args": [{"task": TITLE}, {"steps": []}]}]
+    work_runner.planner_edit(calls, tmp_path / "planner.json", tmp_path / "planner-claude.json", run=run)
+    prepare, written, write = seen
+    assert prepare[:6] == ["node", "--experimental-strip-types", str(work_runner.PLANNER_EDIT), "prepare",
+                           str(tmp_path / "planner.json"), str(tmp_path / "planner-claude.json")]
+    assert written == calls
+    assert write[3] == "write" and write[4] == prepare[7] and write[5] == str(tmp_path / "planner-claude.json")
+
+
+def test_a_refused_write_raises(tmp_path):
+    with pytest.raises(RuntimeError, match="changed since prepare"):
+        work_runner.planner_edit([], tmp_path / "a.json", tmp_path / "planner-claude.json",
+                                 run=lambda argv: (1, "your file has changed since prepare"))
+
+
+def test_the_runners_copy_by_default_ends_planner_claude_json_beside_bens_file(tmp_path):
+    assert work_runner.default_copy(tmp_path / "planner.json") == tmp_path / "planner-claude.json"
+
+
+def test_the_log_lives_outside_the_repository_and_its_folder_is_made_when_first_written(tmp_path):
+    assert work_runner.LOG == pathlib.Path.home() / "Library/Application Support/apps-runner/runner-log.jsonl"
+    assert work_runner.ROOT not in work_runner.LOG.parents
+    rig = Rig(tmp_path)
+    rig.run()
+    assert len(rig.lines()) == 1
+
+
+def test_the_cli_does_one_pass_with_the_paths_it_is_given(tmp_path, monkeypatch):
+    passes = []
+    monkeypatch.setattr(work_runner, "one_pass", lambda *a, **k: passes.append((a, k)) or [])
+    monkeypatch.setattr(work_runner, "preflight", lambda folder: None)
+    assert work_runner.main(["--once", "--planner", str(tmp_path / "p.json"), "--log", str(tmp_path / "l.jsonl")]) == 0
+    (planner, copies, own), more = passes[0]
+    assert planner == tmp_path / "p.json" and own == tmp_path / "planner-claude.json" and more["log_path"] == tmp_path / "l.jsonl"
+
+
+# End to end: the sample work order from the fixture, pass after pass
+
+def test_the_sample_work_order_is_built_tested_by_another_agent_reviewed_and_waits_for_ben(tmp_path):
+    rig = Rig(tmp_path)
+    ben_before = rig.ben_path.read_bytes()
+    for _ in range(5):
+        rig.run()
+
+    assert [(role, name) for role, name, _ in rig.ran] == [("build", "qwen"), ("test", "gemini"), ("review", "claude")]
+    task = rig.task()
+    assert work_order.stage(task) == "waiting for Ben"
+
+    work = task["work"]
+    builder, tester = work["steps"][0]["agent"], work["steps"][1]["agent"]
+    assert builder == "qwen" and tester == "gemini" and tester != builder
+    assert [s["result"] for s in work["steps"]] == ["passed"] * 3 and all(s["attempts"] == 1 for s in work["steps"])
+    walkthrough = next(d for d in work["documents"] if d["type"] == "walkthrough")
+    assert walkthrough["by"] == "gemini" and walkthrough["round"] == 1
+    assert all(part in walkthrough["body"] for part in work_prompts.WALKTHROUGH_PARTS)
+    review = next(d for d in work["documents"] if d["type"] == "build review")
+    assert review["by"] == "claude" and review["body"] == "Built and checked." and review["round"] == 1
+    assert len(rig.commands) == 5
+    assert work["cost"] == {"claudeTokens": 10, "geminiTokens": 20, "qwenMinutes": 0.5}
+
+    assert len(rig.writes) == 3
+    for calls in rig.writes:
+        assert len(calls) == 1 and calls[0]["call"] == "setWork" and calls[0]["args"][0] == {"task": TITLE}
+        assert set(calls[0]["args"][1]) == {"roles", "steps", "checks", "cost", "documents"}
+    assert [len(c[0]["args"][1]["steps"]) for c in rig.writes] == [1, 2, 3]
+    assert rig.ben_path.read_bytes() == ben_before
+
+    assert [(l["role"], l["agent"], l["passed"]) for l in rig.lines()] == [
+        ("build", "qwen", True), ("test", "gemini", True), ("review", "claude", True)]

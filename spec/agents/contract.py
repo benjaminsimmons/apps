@@ -47,7 +47,8 @@ def minutes_since(start):
 
 
 def now():
-    return time.strftime("%Y-%m-%dT%H:%M:%S")
+    """The time now in UTC, as ISO with a Z (2026-12-22T10:00:00Z), so every `at` sorts with the app's."""
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
 def check(name, passed, output=""):
