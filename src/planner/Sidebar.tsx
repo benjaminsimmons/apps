@@ -23,6 +23,8 @@ export interface SidebarProps {
   onDropTask?: (taskId: string, listId: string) => void
   /** Puts a task dragged from a list page into the Focus plan shown at the top of the menu. */
   onDropPlan?: (taskId: string, planId: string) => void
+  /** Hides the menu on a computer; no Hide menu button when not given. */
+  onHide?: () => void
 }
 
 export function Sidebar(props: SidebarProps): JSX.Element {
@@ -97,6 +99,9 @@ export function Sidebar(props: SidebarProps): JSX.Element {
   
   return (
     <nav id="planner-menu" className="sidebar" aria-label="Planner">
+      {props.onHide && (
+        <button type="button" className="panel-hide secondary" aria-controls="planner-menu" aria-expanded="true" onClick={props.onHide}>Hide menu</button>
+      )}
       <RunningPlan data={props.data} today={props.today} onPick={props.onPick} onDropTask={props.onDropPlan} />
       
       <ul className="views">
