@@ -13,7 +13,7 @@ from agents import claude, contract, gemini, qwen
 FAKE_KEY = "fake-gemini-key-123"
 LOG_FIELDS = {"time", "agent", "role", "task", "passed", "minutes", "tokens"}
 CHECK_FIELDS = {"name", "passed", "output", "at"}
-COST_FIELDS = {"claudeTokens", "geminiTokens", "qwenMinutes"}
+COST_FIELDS = {"claudeTokens", "geminiTokens", "qwenMinutes", "qwenTokens"}
 
 
 @pytest.fixture(autouse=True)
@@ -147,6 +147,22 @@ def test_qwen_builds_the_card_and_reports_the_build_as_its_check(monkeypatch, tm
     assert result.cost["qwenMinutes"] >= 0 and result.log["minutes"] == result.cost["qwenMinutes"]
 
 
+def test_qwens_tokens_for_a_build_come_from_the_runs_it_logged(monkeypatch, tmp_path):
+    log = tmp_path / "runs.jsonl"
+    log.write_text(json.dumps({"card": "a.md", "prompt_tokens": 999, "output_tokens": 1}) + "\n")   # an earlier build
+    monkeypatch.setattr(qwen.qwen_build, "LOG", log)
+
+    def build(card):
+        with log.open("a") as f:
+            for tokens_in, tokens_out in ((5655, 751), (100, 20)):
+                f.write(json.dumps({"card": "a.md", "prompt_tokens": tokens_in, "output_tokens": tokens_out}) + "\n")
+            f.write(json.dumps({"card": "other.md", "prompt_tokens": 7, "output_tokens": 7}) + "\n")
+        return 0
+    monkeypatch.setattr(qwen.qwen_build, "build", build)
+    result = agents.get("qwen").run(job(role="build", prompt="", card=tmp_path / "a.md"))
+    assert result.cost["qwenTokens"] == 5655 + 751 + 100 + 20 and result.log["tokens"] == 6526
+
+
 @pytest.mark.parametrize("code, passed", [(0, True), (3, True), (1, False), (2, False)])
 def test_qwen_exit_codes_zero_and_kept_pass_and_the_rest_fail(monkeypatch, code, passed):
     monkeypatch.setattr(qwen.qwen_build, "build", lambda card: code)
@@ -219,7 +235,7 @@ def test_gemini_reply_without_text_fails(monkeypatch):
 def test_claude_runs_headless_in_the_jobs_folder_and_counts_its_tokens(fakes, tmp_path):
     result = agents.get("claude").run(job(prompt="Review the build.", folder=tmp_path))
     args, cwd = fakes["claude"]
-    assert args == ["/fake/claude", "-p", "Review the build.", "--output-format", "json", "--permission-mode", "acceptEdits"] and cwd == tmp_path
+    assert args[:5] == ["/fake/claude", "-p", "Review the build.", "--output-format", "json"] and cwd == tmp_path
     assert result.cost["claudeTokens"] == 120 and result.log["tokens"] == 120
 
 
@@ -231,6 +247,48 @@ def test_every_headless_claude_run_may_edit_files_without_asking(fakes, tmp_path
     agents.get("claude-cloud").run(job(prompt="Fix it.", folder=tmp_path))
     args, _ = fakes["claude"]
     assert args[args.index("--permission-mode") + 1] == "acceptEdits"
+
+
+def flag(args, name):
+    """The value after a flag in a command line, or True for a flag with none; None when it is not there."""
+    if name not in args:
+        return None
+    i = args.index(name)
+    return args[i + 1] if i + 1 < len(args) and not args[i + 1].startswith("--") else True
+
+
+def test_a_headless_claude_run_loads_only_what_its_step_needs(fakes, tmp_path):
+    """Measured 2026-12-23 on a one-line edit: 209,852 tokens as before, 26,552 with these flags."""
+    for name in ("claude", "claude-cloud"):
+        agents.get(name).run(job(prompt="Fix it.", folder=tmp_path))
+        args, _ = fakes["claude"]
+        assert flag(args, "--setting-sources") == "project,local"          # not Ben's own settings, hooks or CLAUDE.md
+        assert flag(args, "--strict-mcp-config") is True
+        assert json.loads(flag(args, "--mcp-config")) == {"mcpServers": {}}  # and no MCP servers
+        assert flag(args, "--tools") == "Read,Edit,Write,Glob,Grep,Bash"     # only the built-in tools a step uses
+        assert flag(args, "--append-system-prompt") == claude.HOUSE_RULES
+        assert "--bare" not in args                                       # --bare signs in with an API key only, never Ben's plan
+
+
+def test_a_headless_run_may_run_exactly_the_check_commands_and_nothing_else(fakes, tmp_path):
+    agents.get("claude").run(job(role="review", prompt="Review it.", folder=tmp_path))
+    args, _ = fakes["claude"]
+    i = args.index("--allowedTools")
+    allowed = []
+    for a in args[i + 1:]:
+        if a.startswith("--"):
+            break
+        allowed.append(a)
+    assert allowed == ["Bash(npx tsc:*)", "Bash(npx eslint:*)", "Bash(npx vitest:*)", "Bash(npm run build)",
+                       "Bash(python3 spec/provenance.py)"]
+    assert args.count("--allowedTools") == 1 and "--dangerously-skip-permissions" not in args
+
+
+def test_the_house_rules_are_short_and_say_what_ben_asks_of_every_step():
+    rules = claude.HOUSE_RULES
+    assert len(rules) < 600
+    assert "plain words" in rules and "numbered labels or codes" in rules
+    assert "Done, Verified, Not done and Needs your call only when the step asks" in rules
 
 
 def test_claude_counts_cache_tokens_too(monkeypatch):
