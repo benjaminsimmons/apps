@@ -2,6 +2,7 @@ import type { PlannerData } from './types.ts'
 import type { BulkAction } from './bulkTypes.ts'
 import { live } from '../shared/records.ts'
 import { describeTaskFields } from './bulkTaskFields.ts'
+import { describeProposal } from './proposals.ts'
 
 export function describeBulk(action: BulkAction, data: PlannerData): string {
   const lists = new Map(data.lists.map((l) => [l.id, l.name]))
@@ -99,6 +100,10 @@ export function describeBulk(action: BulkAction, data: PlannerData): string {
       const names = action.lists.map((id) => lists.get(id)).filter(Boolean) as string[]
       if (names.length === 0) return ''
       return `Put the lists in this order: "${names.join('", "')}"`
+    }
+
+    case 'propose': {
+      return 'Propose, to accept in Settings: ' + describeProposal(data, { id: '', updatedAt: '', why: action.why, change: action.change })
     }
   }
 }
