@@ -2,6 +2,7 @@ import { Fragment } from 'react'
 import type { JSX } from 'react'
 import type { DateString, Priority, Task } from './types.ts'
 import type { DragRowProps } from './useDragOrder.ts'
+import type { RowFact } from './rowFacts.ts'
 import { formatDue, isOverdue, repeatText } from './dates.ts'
 import { taskTokens } from './estimates.ts'
 import { Icon } from '../shared/Icon.tsx'
@@ -27,12 +28,14 @@ export interface TaskRowProps {
   dropTarget?: boolean
   /** Sets the task's priority; when given, the row has a Priority drop-down. */
   onPriority?: (taskId: string, priority: Priority) => void
+  /** The fields of the list's layout, from `rowFacts`; when given, the row shows these in place of its usual facts. */
+  facts?: RowFact[]
 }
 
 const PRIORITIES: [Priority, string][] = [['', 'No priority'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']]
 
 export function TaskRow(props: TaskRowProps): JSX.Element {
-  const { task, listName, planName = null, today, selected, onToggle, onImportant, onOpen, moved, onMoveUp, onMoveDown, dragProps, dropTarget, onPriority } = props
+  const { task, listName, planName = null, today, selected, onToggle, onImportant, onOpen, moved, onMoveUp, onMoveDown, dragProps, dropTarget, onPriority, facts: layoutFacts } = props
   
   const className = [
     'task',
@@ -87,6 +90,10 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
     facts.push(<span key="tokens">{tokens}</span>)
   }
   
+  // A list with a task layout shows its fields in place of the usual facts.
+  const shown = layoutFacts === undefined ? facts
+    : layoutFacts.map((f) => <span key={f.field} className={f.overdue ? 'due overdue' : f.field === 'due' ? 'due' : undefined}>{f.label}: {f.text}</span>)
+
   return (
     <li className={className} {...dragProps}>
       <input
@@ -103,7 +110,7 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
         {task.title}
       </button>
       
-      {(facts.length > 0 || planName !== null || onPriority !== undefined) && (
+      {(shown.length > 0 || planName !== null || onPriority !== undefined) && (
         <span className="meta">
           {onPriority !== undefined && (
             <select className="row-priority" aria-label={`Priority: ${task.title}`} value={task.priority}
@@ -111,7 +118,7 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
               {PRIORITIES.map(([value, label]) => <option key={label} value={value}>{label}</option>)}
             </select>
           )}
-          {facts.map((f, i) => (
+          {shown.map((f, i) => (
             <Fragment key={i}>
               {i > 0 && ' · '}
               {f}
