@@ -51,6 +51,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element
 - **repo** ("Planner: link a task's spec cards and branch"): the optional `repo` prop is passed to every `DetailField`.
 
 - **add-notes**: the optional `notesRef` gets, through `useImperativeHandle`, a `DetailNotesHandle` whose `addNotes(text)` puts `text` after the Notes box's text as typed so far (after a blank line, or alone when the box is empty or only spaces), saves just `{ notes }` with `onSave` at once, and on success sets the box to it and counts the notes as saved, so other unsaved changes stay unsaved and closing never puts the old notes back. It returns false, changing nothing, when `onSave` does. Used for notes accepted from Gemini ("Gemini should be able to write notes").
+- **task-layout** ("Work out how tasks layout can be stick eg does each task store its layout. Default is how list layout or option to show tasks layout."): the Layout select's first option is "The list's layout" (`''`), then each layout; its value is the draft's `layoutId` when that layout is there, else `''`, and choosing sets the draft's `layoutId`, so it is saved with the other fields. The fields shown are the task's own layout's, or else those of `layoutId` (the list's), or else all.
 ## Out of scope
 Validating input (the actions do that and show messages), steps (passed in as children).
 
@@ -59,8 +60,36 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  /** The GitHub repository from Settings, for the Spec cards and Branch links. */
+  /** The layout of the task's list, which the panel opens with; null or left out shows all fields. */
 =======
-  /** The repository from Settings, for the Spec cards and Branch links. */
+  /** The layout of the task's list, used when the task has none of its own; null or left out shows all fields. */
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const [saved, setSaved] = useState(false)
+  const [layout, setLayout] = useState<string | null>(props.layoutId ?? null)
+  const [notesFull, setNotesFull] = useState(false)
+=======
+  const [saved, setSaved] = useState(false)
+  const [notesFull, setNotesFull] = useState(false)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  // Determine the layout to use for showing fields
+  const layoutToUse = props.layouts?.find(l => l.id === layout) ?? null
+=======
+  // The task's own layout when it is still there, otherwise its list's.
+  const own = props.layouts?.find((l) => l.id === draft.layoutId)
+  const layoutToUse = own ?? props.layouts?.find((l) => l.id === props.layoutId) ?? null
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+            value={layout ?? ''}
+            onChange={(e) => setLayout(e.target.value || null)}
+=======
+            value={own?.id ?? ''}
+            onChange={(e) => set({ layoutId: e.target.value })}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+            <option value="">All fields</option>
+=======
+            <option value="">The list's layout</option>
 >>>>>>> REPLACE
 ```

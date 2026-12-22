@@ -217,4 +217,19 @@ describe('ListPage', () => {
     expect(onData.mock.lastCall?.[0].tasks.filter((t) => t.done).map((t) => t.title)).toEqual(['Milk', 'Eggs'])
     await waitFor(() => expect(go).toHaveBeenCalledWith('#/planner/list/shop'))
   })
+  it("task-layout: a task with a layout of its own shows that layout's fields on its row, and in the grid leaves the others empty", () => {
+    // "Work out how tasks layout can be stick eg does each task store its layout. Default is how list layout or option to show tasks layout."
+    const d = start()
+    d.tasks = d.tasks.map((t) => (t.id === 'a' ? { ...t, notes: 'Semi-skimmed', layoutId: 'n' } : t))
+    d.settings = { ...d.settings, layouts: [{ id: 'l', name: 'Shop', fields: ['notes', 'due'] }, { id: 'n', name: 'Notes only', fields: ['notes'] }] }
+    d.lists = d.lists.map((l) => (l.id === 'shop' ? { ...l, layoutId: 'l' } : l))
+    const rows = render(<Page from={d} />)
+    expect(rows.container.querySelector('.task .meta')?.textContent).toBe('Notes: Semi-skimmed')
+    rows.unmount()
+    d.lists = d.lists.map((l) => (l.id === 'shop' ? { ...l, show: 'grid' } : l))
+    const { container } = render(<Page from={d} />)
+    const cells = Array.from(container.querySelectorAll('.search-grid tbody tr:first-child td'))
+    expect(cells.map((c) => c.className)).toEqual(['', '', 'grid-off'])
+    expect(cells[2].textContent).toBe('')
+  })
 })

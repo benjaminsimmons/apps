@@ -69,6 +69,7 @@ export function moveTask(data: PlannerData, taskId: string, direction: 'up' | 'd
 - **custom**: `TaskChanges.custom` is checked with `checkCustom` against what the task holds, and merged with `mergeCustom`, so only the fields named change. A task with no values left has no `custom`.
 - **code-fields** ("Planner: link a task's spec cards and branch"): `specCards` is saved one name per line: each line trimmed, blank lines left out, longer than `MAX_SPEC_CARDS` (2000) throws `PlannerError('Keep "Spec cards" under 2,000 characters.')`; `branch` is trimmed, longer than `MAX_BRANCH` (200) throws `PlannerError('Keep "Branch" under 200 characters.')`. Either one blank is removed from the task (no key).
 - **waiting** ("Show what Claude is waiting for me to review and approve"): `TaskChanges` has `waiting?: Waiting | null`. A value other than `plan`, `build` or null is refused with a `PlannerError` starting "Choose what is waiting"; null leaves the field out.
+- **task-layout** ("Work out how tasks layout can be stick eg does each task store its layout. Default is how list layout or option to show tasks layout."): `TaskChanges` has `layoutId?: string | null`; null leaves the field out. A layout id that is not in `data.settings.layouts` is refused with `PlannerError('That task layout no longer exists.')`, unless it is the one the task already has.
 
 ## Shape
 Keep the file under about 120 lines: one checking function shared by adding and editing, and each export short.
@@ -183,38 +184,33 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import type { DateString, PlannerData, Priority, Repeat, RepeatRule, Size, Task } from './types.ts'
-=======
-import type { DateString, PlannerData, Priority, Repeat, RepeatRule, Size, Task, Waiting } from './types.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  custom?: CustomChanges
-}
-=======
-  custom?: CustomChanges
-  /** What Claude is waiting for Ben to do: `plan` or `build`; null clears it. */
   waiting?: Waiting | null
 }
+=======
+  waiting?: Waiting | null
+  /** The task's own layout, by id; null goes back to its list's layout. */
+  layoutId?: string | null
+}
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  if (changes.custom !== undefined) out.custom = checkCustom(data, task?.custom, changes.custom)
-  return out
-=======
-  if (changes.custom !== undefined) out.custom = checkCustom(data, task?.custom, changes.custom)
-  if (changes.waiting !== undefined && changes.waiting !== null && changes.waiting !== 'plan' && changes.waiting !== 'build')
     throw new PlannerError('Choose what is waiting: plan for a plan to approve, build for a build to check, or null for nothing.')
   return out
+=======
+    throw new PlannerError('Choose what is waiting: plan for a plan to approve, build for a build to check, or null for nothing.')
+  if (changes.layoutId !== undefined && changes.layoutId !== null && changes.layoutId !== task?.layoutId && !(data.settings.layouts ?? []).some((l) => l.id === changes.layoutId))
+    throw new PlannerError('That task layout no longer exists.')
+  return out
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-type Loose = Omit<Task, 'custom' | 'estimate' | 'tokenEstimate' | 'tokensActual'> &
-  { custom?: CustomChanges; estimate?: Size | null; tokenEstimate?: number | string | null; tokensActual?: number | string | null }
-=======
 type Loose = Omit<Task, 'custom' | 'estimate' | 'tokenEstimate' | 'tokensActual' | 'waiting'> &
   { custom?: CustomChanges; estimate?: Size | null; tokenEstimate?: number | string | null; tokensActual?: number | string | null; waiting?: Waiting | null }
+=======
+type Loose = Omit<Task, 'custom' | 'estimate' | 'tokenEstimate' | 'tokensActual' | 'waiting' | 'layoutId'> &
+  { custom?: CustomChanges; estimate?: Size | null; tokenEstimate?: number | string | null; tokensActual?: number | string | null; waiting?: Waiting | null; layoutId?: string | null }
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  for (const k of ['estimate', 'tokenEstimate', 'tokensActual'] as const) if (next[k] === null) delete next[k]
-=======
   for (const k of ['estimate', 'tokenEstimate', 'tokensActual', 'waiting'] as const) if (next[k] === null) delete next[k]
+=======
+  for (const k of ['estimate', 'tokenEstimate', 'tokensActual', 'waiting', 'layoutId'] as const) if (next[k] === null) delete next[k]
 >>>>>>> REPLACE
 ```
