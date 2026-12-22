@@ -42,7 +42,7 @@ export interface TaskViewProps {
   /** Shown in place of the open tasks, such as a list's grid; the completed tasks still fold away below it. */
   grid?: ReactNode
   /** The fields each row shows, from the list's layout; each row shows its usual facts when left out. */
-  rowFacts?: (task: Task) => RowFact[]
+  rowFacts?: (task: Task) => RowFact[] | undefined
 }
 
 export function TaskView(props: TaskViewProps): JSX.Element {
