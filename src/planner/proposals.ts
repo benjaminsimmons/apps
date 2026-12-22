@@ -36,12 +36,18 @@ function applyChange(data: PlannerData, c: ProposalChange, now: Date, newId: () 
   return editSearch(data, c.searchId, search, now)
 }
 
-/** Adds a proposal, checked by trying it, so one that could never be accepted is refused now. Nothing else changes. */
-export function addProposal(data: PlannerData, change: ProposalChange, why: string, id: string, now: Date): PlannerData {
+/** Who proposed it, as the page names them. */
+export function proposedBy(proposal: Proposal): 'Claude' | 'Gemini' {
+  return proposal.by === 'gemini' ? 'Gemini' : 'Claude'
+}
+
+/** Adds a proposal, checked by trying it, so one that could never be accepted is refused now. Nothing else changes.
+ * `by` is `'gemini'` for one Gemini suggested; left out, Claude proposed it. */
+export function addProposal(data: PlannerData, change: ProposalChange, why: string, id: string, now: Date, by?: 'gemini'): PlannerData {
   if (!isChange(change)) throw new PlannerError(NOT_A_CHANGE)
   if (liveProposals(data).length >= MAX_PROPOSALS) throw new PlannerError(`At most ${MAX_PROPOSALS} proposals can wait at once. Ask the person to accept or dismiss some first.`)
   applyChange(data, change, now, () => 'trial')
-  const proposal: Proposal = { id, updatedAt: now.toISOString(), why: String(why ?? '').trim().slice(0, MAX_WHY), change: cleanChange(change) }
+  const proposal: Proposal = { id, updatedAt: now.toISOString(), why: String(why ?? '').trim().slice(0, MAX_WHY), ...(by === 'gemini' && { by }), change: cleanChange(change) }
   return { ...data, proposals: [...(data.proposals ?? []), proposal] }
 }
 
