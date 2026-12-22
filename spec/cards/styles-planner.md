@@ -121,6 +121,8 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
 - **row-priority** ("Set priority on list view"): `.task .meta .row-priority` is `h-6 w-auto min-w-0 rounded border border-gray-300 bg-transparent px-1 py-0 text-xs dark:border-gray-600`, so the drop-down sits small in the row's details line.
 - **print** ("Planner: print a list"): an `@media print` block, one selector per rule, hides everything but the page's `.task-view` (the top bar, menu, resizer, panel and `.app-version`), and inside it the list options, filters, add box, totals, a closed Completed, and each row's move buttons, star and priority drop-down; the page is white with black text at full width, and a task row is not split across pages.
 - **list-colours** ("Planner: a colour theme for each list"): for each of the seven colours, `.task-view[data-colour="<c>"] > h1` is `text-<c>-700 dark:text-<c>-300`, `.task-view[data-colour="<c>"] .tasks` is `border-t-4 border-t-<c>-500`, and `.sidebar a[data-colour="<c>"] > .icon` is `text-<c>-600 dark:text-<c>-400`, each written out in full.
+- **sprint-plans** ("Have a sprint planning mode"): `.sprint-plans` is a column with a small gap; each `.sprint-plan` is a rounded, bordered box whose `summary` is a bold row with its `.count` at the far right; `.sprint-plan.drop-target` and `.sprint-off.drop-target` have the blue drop outline (as separate rules); `.sprint-off` is a rounded, dashed box in small grey text; `.sprint-toggle[aria-pressed="true"]` is blue with white text.
+
 ## Shape
 These rules written out in full, then every other rule above in the same form, in the order of the Rules:
 ```css
@@ -219,141 +221,42 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-    @apply col-start-2 row-start-2 flex flex-wrap items-center gap-x-1 pb-1 text-xs text-gray-600 dark:text-gray-400;
+  .running-plan.drop-target {
+    @apply rounded-lg outline-2 -outline-offset-2 outline-blue-500;
   }
+  .steps li button.move {
 =======
-    @apply col-start-2 row-start-2 flex flex-wrap items-center gap-x-1 pb-1 text-xs text-gray-600 dark:text-gray-400;
+  .running-plan.drop-target {
+    @apply rounded-lg outline-2 -outline-offset-2 outline-blue-500;
   }
-  .task .meta .row-priority {
-    @apply h-6 w-auto min-w-0 rounded border border-gray-300 bg-transparent px-1 py-0 text-xs dark:border-gray-600;
+  /* Sprint planning mode: each open plan with its tasks, and a box to drag a task off its plan. */
+  .sprint-plans {
+    @apply flex flex-col gap-2;
   }
->>>>>>> REPLACE
-<<<<<<< SEARCH
+  .sprint-plan {
+    @apply rounded-lg border border-gray-200 p-2 dark:border-gray-700;
   }
-}
-=======
+  .sprint-plan > summary {
+    @apply flex cursor-pointer items-center gap-2 font-medium;
   }
-  /* Print list: only the page's heading and its tasks, in black on white. */
-  @media print {
-    .planner > :not(.planner-body) {
-      @apply hidden!;
-    }
-    .planner-body > :not(.planner-main) {
-      @apply hidden!;
-    }
-    .planner-main > :not(.task-view) {
-      @apply hidden!;
-    }
-    .task-view :where(.list-tools) {
-      @apply hidden!;
-    }
-    .list-filters {
-      @apply hidden!;
-    }
-    .add-task {
-      @apply hidden!;
-    }
-    .totals {
-      @apply hidden!;
-    }
-    .completed:not([open]) {
-      @apply hidden!;
-    }
-    .task .reorder {
-      @apply hidden!;
-    }
-    .task .star {
-      @apply hidden!;
-    }
-    .task .row-priority {
-      @apply hidden!;
-    }
-    html:has(.planner) {
-      @apply bg-white! [color-scheme:light];
-    }
-    body:has(.planner) :where(.app-version) {
-      @apply hidden!;
-    }
-    .planner-body {
-      @apply block!;
-    }
-    .planner-main {
-      @apply w-full! max-w-none! p-0!;
-    }
-    .planner-main .tasks {
-      @apply border-gray-400!;
-    }
-    .planner-main * {
-      @apply bg-transparent! text-black!;
-    }
-    .task {
-      @apply break-inside-avoid;
-    }
+  .sprint-plan > summary .count {
+    @apply ml-auto text-xs text-gray-600 dark:text-gray-400;
   }
-  /* A list's colour: its heading, a band along the top of its tasks, and its icon in the menu. */
-  .task-view[data-colour="blue"] > h1 {
-    @apply text-blue-700 dark:text-blue-300;
+  .sprint-plan ul li {
+    @apply flex items-center justify-between gap-2 py-1;
   }
-  .task-view[data-colour="blue"] .tasks {
-    @apply border-t-4 border-t-blue-500;
+  .sprint-plan.drop-target {
+    @apply outline-2 -outline-offset-2 outline-blue-500;
   }
-  .sidebar a[data-colour="blue"] > .icon {
-    @apply text-blue-600 dark:text-blue-400;
+  .sprint-off.drop-target {
+    @apply outline-2 -outline-offset-2 outline-blue-500;
   }
-  .task-view[data-colour="green"] > h1 {
-    @apply text-green-700 dark:text-green-300;
+  .sprint-off {
+    @apply rounded-lg border border-dashed border-gray-300 p-2 text-sm text-gray-600 dark:border-gray-600 dark:text-gray-400;
   }
-  .task-view[data-colour="green"] .tasks {
-    @apply border-t-4 border-t-green-500;
+  .sprint-toggle[aria-pressed="true"] {
+    @apply bg-blue-600 text-white;
   }
-  .sidebar a[data-colour="green"] > .icon {
-    @apply text-green-600 dark:text-green-400;
-  }
-  .task-view[data-colour="amber"] > h1 {
-    @apply text-amber-700 dark:text-amber-300;
-  }
-  .task-view[data-colour="amber"] .tasks {
-    @apply border-t-4 border-t-amber-500;
-  }
-  .sidebar a[data-colour="amber"] > .icon {
-    @apply text-amber-600 dark:text-amber-400;
-  }
-  .task-view[data-colour="red"] > h1 {
-    @apply text-red-700 dark:text-red-300;
-  }
-  .task-view[data-colour="red"] .tasks {
-    @apply border-t-4 border-t-red-500;
-  }
-  .sidebar a[data-colour="red"] > .icon {
-    @apply text-red-600 dark:text-red-400;
-  }
-  .task-view[data-colour="purple"] > h1 {
-    @apply text-purple-700 dark:text-purple-300;
-  }
-  .task-view[data-colour="purple"] .tasks {
-    @apply border-t-4 border-t-purple-500;
-  }
-  .sidebar a[data-colour="purple"] > .icon {
-    @apply text-purple-600 dark:text-purple-400;
-  }
-  .task-view[data-colour="teal"] > h1 {
-    @apply text-teal-700 dark:text-teal-300;
-  }
-  .task-view[data-colour="teal"] .tasks {
-    @apply border-t-4 border-t-teal-500;
-  }
-  .sidebar a[data-colour="teal"] > .icon {
-    @apply text-teal-600 dark:text-teal-400;
-  }
-  .task-view[data-colour="pink"] > h1 {
-    @apply text-pink-700 dark:text-pink-300;
-  }
-  .task-view[data-colour="pink"] .tasks {
-    @apply border-t-4 border-t-pink-500;
-  }
-  .sidebar a[data-colour="pink"] > .icon {
-    @apply text-pink-600 dark:text-pink-400;
-  }
-}
+  .steps li button.move {
 >>>>>>> REPLACE
 ```

@@ -36,6 +36,8 @@ export interface TaskViewProps {
   groups?: TaskGroup[]
   /** Sets a task's priority from its row; when given, every row has a Priority drop-down. */
   onPriority?: (taskId: string, priority: Priority) => void
+  /** Lets rows be dragged out, onto a plan or list in the menu, where they cannot be reordered (search results, My Day). */
+  dragTasks?: boolean
 }
 
 export function TaskView(props: TaskViewProps): JSX.Element {
@@ -84,7 +86,7 @@ export function TaskView(props: TaskViewProps): JSX.Element {
     const isLast = open.indexOf(task) === open.length - 1
     
     // Determine if we can drag (need onOrder to be defined)
-    const canDrag = onOrder !== undefined
+    const canDrag = onOrder !== undefined || props.dragTasks === true
     
     return (
       <TaskRow
@@ -107,7 +109,7 @@ export function TaskView(props: TaskViewProps): JSX.Element {
           setMovedId(task.id)
         } : null}
         dragProps={canDrag ? drag.rowProps(task.id) : undefined}
-        dropTarget={canDrag && drag.over === task.id && drag.dragging !== task.id}
+        dropTarget={onOrder !== undefined && drag.over === task.id && drag.dragging !== task.id}
         onPriority={onPriority}
       />
     )

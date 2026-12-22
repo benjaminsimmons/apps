@@ -121,6 +121,8 @@ import type { TaskGroup } from './taskSort.ts'
 
 - **row-priority** ("Set priority on list view"): `onPriority`, when given, goes to every `TaskRow`.
 - **colour** ("Planner: a colour theme for each list"): the optional `colour` is set on the `section.task-view` as `data-colour`, and left off when it is null or missing.
+- **drag-tasks** ("Have a sprint planning mode"): with the optional `dragTasks` true, rows get the drag props even without `onOrder`, so they can be dragged onto a plan or list in the menu; a row shows as a drop target only when `onOrder` is given.
+
 ## Shape
 The drag props on each open row are conditional, exactly so:
 ```tsx
@@ -155,22 +157,22 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import type { DateString, FocusPlan, PlannerList, Priority, Repeat, Task } from './types.ts'
+  onPriority?: (taskId: string, priority: Priority) => void
+}
 =======
-import type { DateString, FocusPlan, ListColour, PlannerList, Priority, Repeat, Task } from './types.ts'
+  onPriority?: (taskId: string, priority: Priority) => void
+  /** Lets rows be dragged out, onto a plan or list in the menu, where they cannot be reordered (search results, My Day). */
+  dragTasks?: boolean
+}
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  title: string
-  subtitle: string
+    const canDrag = onOrder !== undefined
 =======
-  title: string
-  /** The list's colour, set on the page as `data-colour` for the stylesheet; none when left out or null. */
-  colour?: ListColour | null
-  subtitle: string
+    const canDrag = onOrder !== undefined || props.dragTasks === true
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    <section className="task-view" aria-labelledby="view-title">
+        dropTarget={canDrag && drag.over === task.id && drag.dragging !== task.id}
 =======
-    <section className="task-view" aria-labelledby="view-title" data-colour={props.colour ?? undefined}>
+        dropTarget={onOrder !== undefined && drag.over === task.id && drag.dragging !== task.id}
 >>>>>>> REPLACE
 ```

@@ -123,4 +123,17 @@ describe('TaskView', () => {
     expect(within(screen.getByRole('list', { name: 'Shopping' })).getByRole('button', { name: 'Milk' })).toBeTruthy()
     expect(screen.queryByRole('list', { name: 'Tasks to do' })).toBeNull()
   })
+  it('drag-tasks: with dragTasks, rows can be dragged out (to a plan or list in the menu) without being reordered here', () => {
+    // "Have a sprint planning mode"
+    const { container, rerender } = render(<TaskView {...props()} />)
+    expect(container.querySelector('li.task')?.getAttribute('draggable')).toBeNull()
+    rerender(<TaskView {...props({ dragTasks: true })} />)
+    const row = container.querySelector('li.task') as HTMLElement
+    expect(row.getAttribute('draggable')).toBe('true')
+    const setData = vi.fn()
+    fireEvent.dragStart(row, { dataTransfer: { setData, effectAllowed: '' } })
+    expect(setData).toHaveBeenCalledWith('application/x-planner-task', 'a')
+    fireEvent.dragOver(row)
+    expect(row.classList.contains('drop-target')).toBe(false)
+  })
 })

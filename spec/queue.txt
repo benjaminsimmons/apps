@@ -487,3 +487,7 @@ menu-receipt.md
 menu-receiptAi.md
 menu-ReceiptReview.md
 menu-ReceiptView.md
+planner-useTaskDrop.md
+planner-sprintPlanTasks.md
+planner-useSprintMode.md
+planner-SprintPlans.md
