@@ -1,9 +1,9 @@
 import { test, expect, type Page } from '@playwright/test'
-import { addAgentTask, readFile, reviewedWork, useFolder } from './planner-agent-helpers.ts'
+import { addAgentTask, readJson, reviewedWork, useFolder } from './planner-agent-helpers.ts'
 
 // "Planner: a review page with a comment on each line".
 const decisions = async (page: Page, id: string) =>
-  JSON.parse(await readFile(page, 'planner.json')).tasks.find((t: { id: string }) => t.id === id)?.decisions ?? []
+  (await readJson(page, 'planner.json')).tasks.find((t: { id: string }) => t.id === id)?.decisions ?? []
 
 test('Ben comments on one line of a review, with Approve off while he types, and sends it back from the review page', async ({ page }) => {
   await useFolder(page)

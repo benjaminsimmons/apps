@@ -61,4 +61,23 @@ describe('planner WorkToApprove ("Planner: approve or send back from Waiting for
     render(<WorkToApprove items={[{ task: withOld, doc: t.work!.documents[0] }]} onOpen={vi.fn()} onDecide={vi.fn(() => true)} />)
     expect(screen.queryByText('Old steps')).toBeNull()
   })
+  it('written-before-review: the runner writes the walkthrough after the build and before the review, so it shows ("Planner: show the walkthrough on Waiting for Ben when it was written before the review")', () => {
+    const t = reviewedTask()
+    const review = { ...t.work!.documents[0], submittedAt: '2027-03-05T10:02:00.000Z' }
+    const steps = [{ ...t.work!.steps[0], at: '2027-03-05T10:00:00.000Z' }]
+    const walk = { ...doc('walkthrough', 1, 'Open Settings.\nPress Agents.'), submittedAt: '2027-03-05T10:01:00.000Z' }
+    const task = { ...t, work: { ...t.work!, steps, documents: [review, walk] } }
+    render(<WorkToApprove items={[{ task, doc: review }]} onOpen={vi.fn()} onDecide={vi.fn(() => true)} />)
+    expect(screen.getByRole('heading', { name: 'Walkthrough: what to open, what to do, what you should see' })).toBeTruthy()
+    expect(screen.getByText('Press Agents.')).toBeTruthy()
+  })
+  it('after-fix: a walkthrough written before the latest passing fix is from the build before it, so it is not shown', () => {
+    const t = reviewedTask()
+    const steps = [...t.work!.steps, { ...t.work!.steps[0], role: 'fix' as const, agent: 'claude', at: '2027-03-05T11:00:00.000Z' }]
+    const review = { ...doc('build review', 2, 'Fixed', 'gemini'), submittedAt: '2027-03-05T11:02:00.000Z' }
+    const walk = { ...doc('walkthrough', 1, 'Steps before the fix'), submittedAt: '2027-03-05T10:01:00.000Z' }
+    const task = { ...t, work: { ...t.work!, steps, documents: [t.work!.documents[0], walk, review] } }
+    render(<WorkToApprove items={[{ task, doc: review }]} onOpen={vi.fn()} onDecide={vi.fn(() => true)} />)
+    expect(screen.queryByText('Steps before the fix')).toBeNull()
+  })
 })
