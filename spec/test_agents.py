@@ -254,6 +254,20 @@ def test_a_headless_claude_run_loads_only_what_its_step_needs(fakes, tmp_path):
         assert "--bare" not in args                                       # --bare signs in with an API key only, never Ben's plan
 
 
+def test_a_headless_run_may_run_exactly_the_check_commands_and_nothing_else(fakes, tmp_path):
+    agents.get("claude").run(job(role="review", prompt="Review it.", folder=tmp_path))
+    args, _ = fakes["claude"]
+    i = args.index("--allowedTools")
+    allowed = []
+    for a in args[i + 1:]:
+        if a.startswith("--"):
+            break
+        allowed.append(a)
+    assert allowed == ["Bash(npx tsc:*)", "Bash(npx eslint:*)", "Bash(npx vitest:*)", "Bash(npm run build)",
+                       "Bash(python3 spec/provenance.py)"]
+    assert args.count("--allowedTools") == 1 and "--dangerously-skip-permissions" not in args
+
+
 def test_the_house_rules_are_short_and_say_what_ben_asks_of_every_step():
     rules = claude.HOUSE_RULES
     assert len(rules) < 600

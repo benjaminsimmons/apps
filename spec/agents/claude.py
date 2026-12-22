@@ -21,6 +21,9 @@ NAME = "claude"
 PERMISSION_MODE = "acceptEdits"  # Ben's decision, 2026-12-22: a headless build or fix may edit files without asking
 TOOLS = "Read,Edit,Write,Glob,Grep,Bash"   # the built-in tools a step uses; the rest are never loaded
 NO_MCP = '{"mcpServers": {}}'
+# The check commands a step may run without asking, so a review can rerun them; nothing else runs in the shell.
+CHECK_COMMANDS = ["Bash(npx tsc:*)", "Bash(npx eslint:*)", "Bash(npx vitest:*)", "Bash(npm run build)",
+                  "Bash(python3 spec/provenance.py)"]
 HOUSE_RULES = ("House rules for this step: name things by what they do, in plain words. Never use numbered labels or "
                'codes as names, such as "Phase 2", "Step 4" or "F37". Spell out an abbreviation the first time you use '
                "it. Write the closing report with the headings Done, Verified, Not done and Needs your call only when "
@@ -31,7 +34,7 @@ def headless_args(exe, prompt):
     """The command line for one headless run of a step."""
     return [exe, "-p", prompt, "--output-format", "json", "--permission-mode", PERMISSION_MODE,
             "--setting-sources", "project,local", "--strict-mcp-config", "--mcp-config", NO_MCP,
-            "--tools", TOOLS, "--append-system-prompt", HOUSE_RULES]
+            "--tools", TOOLS, "--allowedTools", *CHECK_COMMANDS, "--append-system-prompt", HOUSE_RULES]
 
 
 def version_key(folder):
