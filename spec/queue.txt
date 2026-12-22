@@ -500,3 +500,4 @@ planner-decisions.md
 planner-stage.md
 planner-workText.md
 planner-WorkOrderPanel.md
+planner-agentCopies.md

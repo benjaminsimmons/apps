@@ -35,6 +35,7 @@ import { exportJson, mergeData, parseJson } from '../src/planner/transfer.ts'
 import { liveLists, listTasks } from '../src/planner/views.ts'
 import { liveFields } from '../src/planner/customFields.ts'
 import { CLAUDE_FILE } from '../src/planner/persist.ts'
+import { checkCopyOnly, COPY_ONLY, copyOnly, isCopyFile } from '../src/planner/agentCopies.ts'
 import { layouts } from '../src/planner/layouts.ts'
 import { liveSearches } from '../src/planner/query.ts'
 import { describeProposal, liveProposals } from '../src/planner/proposals.ts'
@@ -123,16 +124,24 @@ export function merged(yoursText: string, claudeText: string | null): PlannerDat
   return claudeText === null ? yours : mergeData(parseJson(claudeText), yours)
 }
 
-/** The text of Claude's next copy: both files merged, then the calls run. Writes nothing. */
+const decisionsOf = (data: PlannerData): string =>
+  JSON.stringify([data.tasks.filter(t => t.decisions !== undefined).map(t => [t.id, t.decisions]).sort(), (data.settings as { agents?: unknown }).agents ?? null])
+
+/** The text of Claude's next copy: both files merged, then the calls run, without Ben's decisions or the agent settings,
+ * which only Planner writes. Refuses calls that change a decision or the agent settings. Writes nothing. */
 export function prepare(yoursText: string, claudeText: string | null, calls: Call[], now: Date = new Date(), newId: () => string = randomUUID): string {
-  return exportJson(runCalls(merged(yoursText, claudeText), calls, now, newId))
+  const before = merged(yoursText, claudeText)
+  const after = runCalls(before, calls, now, newId)
+  if (decisionsOf(after) !== decisionsOf(before)) throw new Error(COPY_ONLY)
+  return exportJson(copyOnly(after))
 }
 
-/** Rewrites Claude's copy in place, so the file keeps its identity in Drive. Refuses any other file. */
+/** Rewrites an agent's copy (Claude's, or another agent's planner-<agent>.json) in place, so the file keeps its identity in Drive.
+ * Refuses any other file, and a draft holding a decision or the agent settings. */
 export function writeClaudeCopy(path: string, text: string): void {
-  if (!basename(path).endsWith(CLAUDE_FILE)) throw new Error(`only Claude's copy (a file ending ${CLAUDE_FILE}) may be written, not ${basename(path)}`)
-  if (!existsSync(path)) throw new Error(`${path} does not exist: press Let Claude edit in Planner's Settings first, so Planner makes it`)
-  parseJson(text)   // never write a draft Planner could not read
+  if (!isCopyFile(basename(path))) throw new Error(`only an agent's copy (a file ending ${CLAUDE_FILE}, or planner-<agent>.json) may be written, not ${basename(path)}`)
+  if (!existsSync(path)) throw new Error(`${path} does not exist: press Let <agent> edit in Planner's Settings first, so Planner makes it`)
+  checkCopyOnly(parseJson(text))   // never write a draft Planner could not read, or one holding Ben's decisions
   writeFileSync(path, text)   // truncates and rewrites the same file; never deletes or renames it
 }
 
@@ -199,7 +208,7 @@ export function writeFiles(draft: string, claude: string, opts: { yoursTime?: st
   const now = opts.yoursTime ?? statSync(check.yours).mtime.toISOString()
   if (now !== check.time) throw new Error(`your file has changed since prepare (${check.time}, now ${now}): read it again and prepare again`)
   const text = readFileSync(draft, 'utf8')
-  parseJson(text)
+  checkCopyOnly(parseJson(text))
   if (existsSync(claude) && basename(claude).endsWith(CLAUDE_FILE)) backupClaudeCopy(claude, opts.backupDir ?? join(tmpdir(), 'planner-claude-backups'), opts.now)
   writeClaudeCopy(claude, text)
 }
