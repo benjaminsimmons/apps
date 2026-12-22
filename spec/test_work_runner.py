@@ -506,3 +506,17 @@ def test_the_sample_work_order_is_built_tested_by_another_agent_reviewed_and_wai
 
     assert [(l["role"], l["agent"], l["passed"]) for l in rig.lines()] == [
         ("build", "qwen", True), ("test", "gemini", True), ("review", "claude", True)]
+
+
+def test_a_claude_build_step_runs_headless_claude_allowed_to_edit(tmp_path, monkeypatch):
+    """Ben's decision, 2026-12-22: Claude's build and fix steps run `claude -p --permission-mode acceptEdits`."""
+    import agents
+    from agents import claude
+    calls = []
+    monkeypatch.setattr(claude, "claude_bin", lambda: "/fake/claude")
+    monkeypatch.setattr(claude, "call", lambda args, cwd: calls.append(args) or (0, json.dumps({"result": "Built."}), ""))
+    task = {"id": "t1", "title": "A made-up task", "work": {"roles": {"build": "claude", "fix": "claude"}, "steps": [],
+            "checks": [], "cost": {"claudeTokens": 0, "geminiTokens": 0, "qwenMinutes": 0}, "documents": []}}
+    for role in ("build", "fix"):
+        work_runner.run_step(task, role, {}, agents.get, lambda cmd, cwd: (True, ""), tmp_path)
+    assert len(calls) == 2 and all(c[c.index("--permission-mode") + 1] == "acceptEdits" for c in calls)

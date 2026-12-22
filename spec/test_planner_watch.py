@@ -179,6 +179,7 @@ def test_the_default_get_agent_is_the_claude_adapter_through_the_contract(tmp_pa
     planner.write_text(json.dumps(sample(decision("send back"))))
     planner_watch.poll(planner, tmp_path / "state.json", tmp_path / "log.jsonl", folder=tmp_path)
     assert len(calls) == 1 and calls[0][:2] == ["/fake/claude", "-p"] and TITLE in calls[0][2]
+    assert calls[0][calls[0].index("--permission-mode") + 1] == "acceptEdits"   # the woken run may edit files
 
 
 # The copies beside Ben's file: the runner writes the documents into planner-claude.json
