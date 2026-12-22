@@ -4,6 +4,7 @@ reads the cards' text and passes it in."""
 import pathlib
 
 import work_cards, work_decisions, work_order, work_trust
+from build_helpers import card_fields
 from work_cards import card_file, cards_of  # noqa: F401  (the runner's other files read them from here)
 
 WALKTHROUGH_PARTS = ("What to open", "What to do", "What you should see")
@@ -45,6 +46,24 @@ def evidence(task, cards):
     return f"\nThe cards:\n{texts or 'none could be read'}\n\nThe trust checks of the last build or fix:\n{checks or 'none ran'}\n"
 
 
+def scope(cards):
+    """What the cards build and nothing more, read from each card's File and Tests lines, for the tester: a card's
+    purpose may name a page that a later card builds, so the walkthrough goes by the files alone."""
+    if not cards:
+        return "\nNo card could be read, so describe nothing the build may not have made.\n"
+    built = [(name, *card_fields(text)[:2]) for name, text in cards.items()]
+    lines = [f"- {name} builds {target or 'no file named'} ({'a screen' if target.endswith('.tsx') else 'logic only, no screen'}), "
+             f"checked by {', '.join(tests) or 'no tests named'}" for name, target, tests in built]
+    text = ("\nWhat this build makes, and nothing else:\n" + "\n".join(lines) + "\nDescribe only what these files do: "
+            "never a page, line or button that no card here builds, even when a card's purpose mentions one.\n")
+    if not any(target.endswith(".tsx") for _, target, _ in built):
+        unit = " ".join(t for _, _, tests in built for t in tests if t.startswith("tests/"))
+        text += (f"No card here builds a screen, so nothing in the app changes yet: say so under What to open. Then "
+                 f"have Ben run the tests, `npx vitest run {unit}`, and under What you should see say what each "
+                 f"test checks and that they pass.\n")
+    return text
+
+
 def provenance(task):
     """For Claude building or fixing: how a file under src/ is changed so spec/provenance.py still passes."""
     names = work_cards.cards_to_build(task)
@@ -74,7 +93,7 @@ def prompt_for(role, task, round_, cards=None, agent=None):
                 f"answered:\n{comments_of(task, round_)}")
     if role == "test":
         parts = "\n".join(f"## {part}" for part in WALKTHROUGH_PARTS)
-        return (f"{head}{evidence(task, cards)}\nYou are the tester: a different agent built this. Check the build "
+        return (f"{head}{evidence(task, cards)}{scope(cards)}\nYou are the tester: a different agent built this. Check the build "
                 f"against its cards and the checks above, then write a walkthrough for Ben to try it himself, in "
                 f"exactly these three parts, each a heading on its own line:\n{parts}\nWhat to open: the page or "
                 f"link. What to do: each thing to press or type, in order. What you should see: what the app shows "
