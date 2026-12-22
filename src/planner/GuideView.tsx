@@ -132,7 +132,8 @@ const GUIDE = [
       "This is optional: you do not need it to use Planner. Claude is an AI assistant, and Claude in Chrome is an extension for the Chrome browser that lets Claude use web pages for you.",
       "With it, you can ask Claude to add tasks it finds in your email. The \"For AI assistants\" page in the menu tells Claude how. Claude only does what you ask, using the same buttons you use.",
       "When Claude or another app changes your saved file, Planner shows the change within a minute, or as soon as you come back to the page. To see it straight away, press \"Refresh\" at the top: it says \"Updated\" when there was a change, \"Up to date\" when there was none, or \"Could not read the file\".",
-      "A task can say when it is finished, in \"Done when\" in its details, such as \"the tests pass\". Anything Claude adds to a task that Planner does not use is kept as it is."
+      "A task can say when it is finished, in \"Done when\" in its details, such as \"the tests pass\". Anything Claude adds to a task that Planner does not use is kept as it is.",
+      "When Claude needs you, it sets \"Waiting for Ben\" on the task: \"Plan to approve\" or \"Build to check\". \"Waiting for Ben\" in the menu lists every task waiting, plans first, with how many beside it. Press \"Approve\" to clear it, or \"Ask for changes\", say what should change and press \"Send back\": that clears it too and adds a line dated today to the task's notes, so Claude sees what to do. The field also shows on the task's row, in its details, as a grid column and as an advanced search condition."
     ]
   }
 ]
