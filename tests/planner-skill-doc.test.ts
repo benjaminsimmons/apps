@@ -1,0 +1,31 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+
+// "List the newer Focus plan actions in Claude's instructions": the skill Claude downloads
+// must show every Focus plan action its tool can run, so Claude never guesses one.
+const skill = readFileSync(new URL('../public/claude/SKILL.md', import.meta.url), 'utf8')
+
+describe("Claude's Planner skill", () => {
+  it.each(['addPlan', 'planDetails', 'planDates', 'finishPlan', 'reopenPlan'])('lists the Focus plan action %s as a call', (action) => {
+    expect(skill).toContain('`' + action + '`, `[')
+  })
+})
+
+describe("the skill's Focus plan calls, run through Claude's tool", () => {
+  it('renames, re-dates, finishes and reopens a plan with the arguments the skill shows', async () => {
+    const { runCalls } = await import('../scripts/planner_edit.ts')
+    const { emptyData } = await import('../src/planner/lists.ts')
+    const { setExtras } = await import('../src/planner/focus.ts')
+    let n = 0
+    const run = (calls: { call: string; args: unknown[] }[]) => runCalls(setExtras(emptyData(new Date('2027-01-04T09:00:00Z')), true), calls, new Date('2027-01-04T09:00:00Z'), () => `id-${++n}`)
+    const base = [
+      { call: 'addPlan', args: ['Spring', 'Tidy up', '2027-03-01', '2027-03-31'] },
+      { call: 'planDetails', args: [{ plan: 'Spring' }, 'Spring clean', 'Tidy the house'] },
+      { call: 'planDates', args: [{ plan: 'Spring clean' }, '2027-03-02', '2027-04-02'] },
+      { call: 'finishPlan', args: [{ plan: 'Spring clean' }] },
+    ]
+    const finished = run(base).plans[0]
+    expect([finished.name, finished.goal, finished.start, finished.end, finished.finished]).toEqual(['Spring clean', 'Tidy the house', '2027-03-02', '2027-04-02', true])
+    expect(run([...base, { call: 'reopenPlan', args: [{ plan: 'Spring clean' }] }]).plans[0].finished).toBe(false)
+  })
+})

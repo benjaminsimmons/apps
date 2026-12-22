@@ -260,3 +260,14 @@ describe('planner actions', () => {
     expect(h.data.tasks.map((t) => [t.id, t.priority, t.due])).toEqual([['a', 'high', '2027-03-05'], ['b', 'high', '2027-03-05'], ['c', '', null]])
   })
 })
+
+describe('planner actions, with a record dated later than now', () => {
+  it('edit-wins: an edit to a task dated ahead of the clock is dated just after it, so it wins a merge', () => {
+    const ahead = new Date(NOW.getTime() + 86400000).toISOString()
+    const start = sampleData([sampleTask('m', 'shop')])
+    const target = start.tasks[0]
+    const { h, a } = harness({ ...start, tasks: start.tasks.map((t) => (t.id === target.id ? { ...t, updatedAt: ahead } : t)) })
+    expect(a.important(target.id)).toBe(true)
+    expect(h.data.tasks.find((t) => t.id === target.id)?.updatedAt).toBe(new Date(Date.parse(ahead) + 1).toISOString())
+  })
+})
