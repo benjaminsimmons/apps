@@ -89,12 +89,13 @@ def test_the_stage_ignores_the_settings_and_a_task_with_no_work_order_has_none()
 
 @pytest.mark.parametrize("t, expected", [
     (task(), "build"), (task(touchesSavedData=True), "cards"),
+    (task(roles={"cards": "claude"}), "cards"), (task(documents=[doc("cards")], roles={"cards": "claude"}), "build"),
     (task(documents=[doc("cards", by="gemini")]), None),
     (task(documents=[doc("cards", by="gemini")], decisions=[decision("cards", answer="send back")]), "cards"),
     (task([step("build")]), "test"), (task(BUILT_AND_TESTED, [REVIEWED[0]]), "review"),
     (task(BUILT_AND_TESTED, REVIEWED), None), (task(BUILT_AND_TESTED, REVIEWED, [decision("build review")]), None),
     (task(decisions=[decision("cards", answer="drop")]), None),
-], ids=["build", "cards", "cards waiting", "cards sent back", "test", "review", "waiting", "approved", "dropped"])
+], ids=["build", "cards", "cards agent named", "cards written, no approval needed", "cards waiting", "cards sent back", "test", "review", "waiting", "approved", "dropped"])
 def test_the_next_step_for_each_stage(t, expected):
     assert wo.next_step(t) == expected
 
