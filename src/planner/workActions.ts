@@ -1,0 +1,35 @@
+import type { Change } from './usePlanner.ts'
+import type { AgentName, Decision, DocumentType, LineComment, WorkOrder } from './workTypes.ts'
+import { addRound } from './rounds.ts'
+import { decide } from './workWaiting.ts'
+import { setWork } from './workWrite.ts'
+import { saveReview } from './geminiReview.ts'
+
+export interface WorkActions {
+  /** Adds a document to the task as its next round ("Planner: documents in rounds, each approval tied to the exact text"). */
+  submitDocument(taskId: string, type: DocumentType, body: string, by: AgentName): boolean
+  /** Records Ben's answer on the latest round of the task's document; Send back needs a comment ("Planner: approve or send back from Waiting for Ben"). */
+  decide(taskId: string, type: DocumentType, answer: Decision['answer'], comments: LineComment[]): boolean
+  /** Saves a runner's work order on the task; steps and sent documents already there never change ("Planner: merge a copy file per agent, not only Claude's"). */
+  setWork(taskId: string, work: WorkOrder): boolean
+  /** Saves Gemini's findings on a task's branch diff onto the task ("Planner: Gemini reviews a task's branch diff"). */
+  geminiReview(taskId: string, branch: string, findings: string): boolean
+}
+
+/** The work-order actions. Each runs one change and says whether it was made. */
+export function workActions(run: (change: Change, replaceUnreadable?: boolean) => boolean): WorkActions {
+  return {
+    submitDocument(taskId, type, body, by) {
+      return run((data, now) => addRound(data, taskId, type, body, by, now))
+    },
+    decide(taskId, type, answer, comments) {
+      return run((data, now) => decide(data, taskId, type, answer, comments, now))
+    },
+    setWork(taskId, work) {
+      return run((data, now) => setWork(data, taskId, work, now))
+    },
+    geminiReview(taskId, branch, findings) {
+      return run((data, now) => saveReview(data, taskId, branch, findings, now))
+    },
+  }
+}

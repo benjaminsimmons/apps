@@ -48,6 +48,7 @@ export function HowItWorksView(): JSX.Element
 - **plain-words**: the page never uses these words: `JSON`, `API`, `OAuth`, `localStorage`, `PWA`.
 - **custom-fields**: custom fields are kept in step like settings, and are never sent to Google; the test of the code holds the text.
 
+- **agent-copies** ("Planner: merge a copy file per agent, not only Claude's"): in "Who can see your tasks", after the paragraph on Claude's copy, a paragraph on the other agents' copies and on answers being written only to the person's own file, worded as in the exact code.
 ## Out of scope
 Links, diagrams.
 
@@ -56,13 +57,9 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "If you press \"Let Claude edit\" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. A change always counts as later than the one it changes, even if a device's clock was ahead when that one was saved. Claude cannot change your settings, task layouts or saved searches through its copy: it can only propose a change, kept in that copy, which Planner shows in Settings under \"Changes Claude proposes\" and makes only when you press Accept. To stop it, delete that file."
-=======
       "If you press \"Let Claude edit\" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. A change always counts as later than the one it changes, even if a device's clock was ahead when that one was saved. Claude cannot change your settings, task layouts or saved searches through its copy: it can only propose a change, kept in that copy, which Planner shows in Settings under \"Proposed changes\" and makes only when you press Accept. To stop it, delete that file."
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      "On the \"Change in bulk\" page, only when you press \"Ask Gemini\" does Planner send Google your request and what is in your lists: each task with all its fields, notes and steps, and the names of your lists, areas, Focus plans and custom fields. Attachment folders are never sent. Gemini only suggests: nothing changes until you tick the changes and press \"Make these changes\", and one Undo reverses them.",
 =======
-      "On the \"Change in bulk\" page, only when you press \"Ask Gemini\" does Planner send Google your request and what is in your lists: each task with all its fields, notes and steps, and the names of your lists, areas, Focus plans and custom fields, and your settings, task layouts and saved searches. Attachment folders are never sent. Gemini only suggests: nothing changes until you tick the changes and press \"Make these changes\", and one Undo reverses them. A setting, task layout or saved search that Gemini suggests is only proposed: it waits in Settings under \"Proposed changes\" until you press Accept. A setting, task layout or saved search that Gemini suggests is only proposed: it waits in Settings under \"Proposed changes\" until you press Accept.",
+      "If you press \"Let Claude edit\" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. A change always counts as later than the one it changes, even if a device's clock was ahead when that one was saved. Claude cannot change your settings, task layouts or saved searches through its copy: it can only propose a change, kept in that copy, which Planner shows in Settings under \"Proposed changes\" and makes only when you press Accept. To stop it, delete that file.",
+      "Other agents, such as Qwen and Gemini, get a copy of their own in the same way, ending planner-qwen.json or planner-gemini.json, made when you press \"Let Qwen edit\" or \"Let Gemini edit\". Planner merges every copy in. Your answers on their work (Approve, Send back) are written only to your own file, when you press the button, each with a short fingerprint of the exact text you answered; Planner drops any answer found in an agent's copy."
 >>>>>>> REPLACE
 ```

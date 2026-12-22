@@ -2,7 +2,7 @@
 
 **File:** `src/planner/persist.ts`
 **Tests:** `tests/planner-persist.test.ts`, `tests/planner-unknownParts.test.ts`
-**Depends on:** `src/shared/storage.ts`, `src/shared/persist.ts`, `src/planner/types.ts`, `src/planner/lists.ts`, `src/planner/transfer.ts`, `src/planner/customFields.ts`
+**Depends on:** `src/planner/agentCopies.ts`, `src/planner/workTypes.ts`, `src/shared/storage.ts`, `src/shared/persist.ts`, `src/planner/types.ts`, `src/planner/lists.ts`, `src/planner/transfer.ts`, `src/planner/customFields.ts`
 
 ## Purpose
 Loads and saves the Planner's data in whichever storage the user chose (this browser, a folder, or Google Drive).
@@ -34,9 +34,9 @@ export function startClaudeCopy(store: TextStore, data: PlannerData): Promise<vo
 ## Rules
 - **load-empty**: when `store.read(DATA_FILE)` gives null, `loadData` resolves to `emptyData(now)`.
 - **load**: otherwise it resolves to `parseJson` of the text; when that throws, `loadData` rejects with the same error.
-- **load-claude**: after the data file is loaded, `loadData` reads `CLAUDE_FILE`. When there is text, it resolves to `mergeShared(plannerFile(now), data, [text])` (from `src/shared/persist.ts`) with `settings: data.settings`, so Claude's copy never changes the person's settings, Claude's newer records win and an unreadable copy is skipped. When the read gives null or throws, it resolves to the data file alone. A broken data file still rejects, whatever Claude's copy holds.
-- **has-claude**: `hasClaudeCopy(store)` resolves to true when `store.read(CLAUDE_FILE)` gives text, false when it gives null or throws.
-- **start-claude**: `startClaudeCopy(store, data)` writes `exportJson(data)` to `CLAUDE_FILE` only when `store.read(CLAUDE_FILE)` gives null; when the copy already exists it writes nothing. A failed read or write rejects.
+- **load-claude** ("Planner: merge a copy file per agent, not only Claude's"): after the data file is loaded, `loadData` reads the copy of each agent in `COPY_AGENTS`, named `copyFile(agent)` (from `./agentCopies.ts`; Claude's is `CLAUDE_FILE`). With no copy it resolves to the data file alone. Otherwise each copy is read with `copyOnly(parseJson(text))`, so it brings no decisions or agent settings, and merged in with `mergeShared` (from `src/shared/persist.ts`); newer records win, and an unreadable copy, or one whose read throws, is skipped. Then `ownParts(data)` puts back the person's settings and `keepDecisions(merged, data)` puts back each task's decisions from the person's file. A broken data file still rejects, whatever the copies hold.
+- **has-claude**: `hasCopy(store, agent)` resolves to true when `store.read(copyFile(agent))` gives text, false when it gives null or throws.
+- **start-claude**: `startCopy(store, data, agent)` writes `exportJson(copyOnly(data))` to `copyFile(agent)` only when the read gives null; when the copy already exists it writes nothing. A failed read or write rejects.
 - **save-new**: when there is no file yet, `saveData` writes `exportJson(data)` to `DATA_FILE` and resolves to `data`.
 - **save-merge**: when there is a file that `parseJson` can read, it writes `exportJson(mergeData(data, stored))` and resolves to the merged data.
 - **save-unreadable**: when the file cannot be read as a backup, `saveData` rejects with `PlannerError(SAVE_BLOCKED)` and writes nothing, so a damaged or newer file is never overwritten. `export const SAVE_BLOCKED = 'Your saved tasks could not be read, so Planner has not saved over them. Restore a backup from Import and export to replace them.'`
@@ -108,15 +108,50 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { exportJson, mergeData, parseJson } from './transfer.ts'
+import { exportJson, mergeData, ownParts, parseJson } from './transfer.ts'
+
 =======
 import { exportJson, mergeData, ownParts, parseJson } from './transfer.ts'
+import { COPY_AGENTS, copyFile, copyOnly, keepDecisions } from './agentCopies.ts'
+import type { AgentName } from './workTypes.ts'
+
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  // Claude's copy brings tasks, lists, areas and plans; the settings stay the person's own.
-  return claude === null ? data : { ...mergeShared(spec, data, [claude]), settings: data.settings }
+async function readClaude(store: TextStore): Promise<string | null> {
 =======
+async function readCopy(store: TextStore, file: string): Promise<string | null> {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    return await store.read(CLAUDE_FILE)
+=======
+    return await store.read(file)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const claude = await readClaude(store)
   // Claude's copy brings tasks, lists, areas, plans and custom fields; the settings stay the person's own.
   return claude === null ? data : { ...mergeShared(spec, data, [claude]), ...ownParts(data) }
+=======
+  const copies = (await Promise.all(COPY_AGENTS.map((a) => readCopy(store, copyFile(a))))).filter((t): t is string => t !== null)
+  if (copies.length === 0) return data
+  // Each agent's copy brings tasks, lists, areas, plans and custom fields, never decisions;
+  // the settings and Ben's decisions stay the person's own.
+  const copySpec = { ...spec, parse: (text: string) => copyOnly(parseJson(text)) }
+  return keepDecisions({ ...mergeShared(copySpec, data, copies), ...ownParts(data) }, data)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+export async function hasClaudeCopy(store: TextStore): Promise<boolean> {
+  return (await readClaude(store)) !== null
+=======
+/** True when the agent's copy is there. */
+export async function hasCopy(store: TextStore, agent: AgentName): Promise<boolean> {
+  return (await readCopy(store, copyFile(agent))) !== null
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+export async function startClaudeCopy(store: TextStore, data: PlannerData): Promise<void> {
+  if ((await store.read(CLAUDE_FILE)) === null) await store.write(CLAUDE_FILE, exportJson(data))
+=======
+/** Makes the agent's copy from the data, without Ben's decisions or the agent settings, unless it is already there. */
+export async function startCopy(store: TextStore, data: PlannerData, agent: AgentName): Promise<void> {
+  if ((await store.read(copyFile(agent))) === null) await store.write(copyFile(agent), exportJson(copyOnly(data)))
 >>>>>>> REPLACE
 ```

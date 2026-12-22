@@ -38,3 +38,5 @@ React files (.tsx):
 - Buttons that do not submit a form have `type="button"`.
 - Do not add `required`, `pattern`, `min` or other browser validation to inputs. The store checks input and returns
   a message the form must show; browser validation would block the submit and hide that message.
+
+Rules learned from fixes (each one is a mistake an earlier build made and a fix had to correct):

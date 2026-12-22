@@ -1,0 +1,70 @@
+# The work order: the one shape both sessions build to (AI development 2026-12-22)
+
+The Planner session owns this shape and commits it as `spec/work-order.md` on `ai-dev-planner`.
+The build queue session builds to this copy until the branches merge. If the Planner session changes a field,
+it writes the change at the end of this file under "Changes", with the time, so the other session can follow it.
+
+## On each task (Planner's `Task`), optional field `work`
+
+```ts
+type AgentName = 'qwen' | 'gemini' | 'claude' | 'claude-cloud' | string   // any adapter name: agents are swappable
+type Role = 'cards' | 'build' | 'test' | 'fix' | 'review'
+
+interface WorkOrder {
+  roles: Partial<Record<Role, AgentName>>          // who does each role on this task; missing = the Agents page default
+  steps: WorkStep[]                                 // appended by runners, never rewritten
+  checks: { name: string; passed: boolean; output?: string; at: string }[]
+  cost: { claudeTokens: number; geminiTokens: number; qwenMinutes: number }
+  documents: WorkDocument[]                         // sent documents are never edited; a correction is a new round
+}
+interface WorkStep { role: Role; agent: AgentName; attempts: number; minutes: number;
+                     result: 'passed' | 'failed' | 'handed off'; at: string; note?: string }
+interface WorkDocument { type: 'plan' | 'cards' | 'build review' | 'walkthrough' | 'result';
+                         round: number; body: string; submittedAt: string; by: AgentName }
+```
+
+## Decisions: written by the app only, on Ben's button press
+
+```ts
+interface Decision { documentType: WorkDocument['type']; round: number;
+                     answer: 'approve' | 'send back' | 'drop';
+                     comments?: { line: number; text: string; comment: string }[];
+                     fingerprint: string;   // short hash of the exact document body approved
+                     at: string }
+// Task.decisions?: Decision[]
+```
+
+- An approval counts only while its fingerprint matches the current round's body. Changed text needs approving again.
+- Approving an earlier document again later makes every later approval of that task need approving again.
+- An agent's copy file (`planner-<agent>.json`, the same shape as `planner-claude.json`) never carries decisions
+  or the control settings: the merge drops them, and `scripts/planner_edit.ts` refuses to write them.
+
+## Stage: worked out, never stored
+
+`stage(task)` is a pure function of `work` and `decisions`, in this order:
+`cards` (no approved cards document when cards need approval) → `build` (no passing build step) →
+`test` (no passing test step by a different agent from the builder) → `review` (no review document) →
+`waiting for Ben` (a build review document with no decision on its round) → `sent back` (latest decision is send back) →
+`approved` → `released` (a check named `released` passed). `drop` ends it at `dropped`.
+Cards need approval when Gemini wrote them, or when the task touches saved data.
+
+## Settings (Planner `settings.agents`), written by the app only
+
+```ts
+interface AgentSettings { roles: Record<Role, AgentName[]>;   // the ladder per role, cheapest first
+                          claudeRunningLow: boolean;          // moves fix to gemini first, and cards to gemini when Claude is out
+                          paused: boolean;                    // no new work starts
+                          waitingLimit: number }              // default 5: no new build while this many wait on Ben
+```
+
+## How runners use it
+
+- The Mac runner reads Ben's file and the merged copies on the Mac (Drive sync), picks tasks whose stage it can act on,
+  respects `paused` and `waitingLimit`, and writes steps, checks, cost and documents to its own copy file through
+  `scripts/planner_edit.ts`.
+- A runner that cannot reach Drive (a Claude cloud session) reads the same work order from a GitHub issue body:
+  a fenced ```json block holding `{ "task": "<exact title>", "work": WorkOrder }`, and reports back as issue comments in the same shape.
+
+## Changes
+- 2026-12-22 23:40 (Planner session): `WorkStep` gains optional `claudeTokens?: number`, the Claude tokens that step spent. The Agents page's monthly cap (`settings.agents.claudeMonthlyCap`) adds them up for the steps dated this UTC month; the task's `cost.claudeTokens` stays the running total. A runner that applies the cap treats Claude as running low when that sum reaches the cap, as it does for `claudeRunningLow`.
+- 2026-12-22 22:27 (Planner session): `WorkOrder` gains optional `touchesSavedData?: boolean`, true when the task changes saved data, so "Cards need approval when … the task touches saved data" can be worked out. The types are in `src/planner/workTypes.ts`; a check is the named type `WorkCheck`, the same shape as before.

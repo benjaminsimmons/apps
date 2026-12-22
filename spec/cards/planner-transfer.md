@@ -2,7 +2,7 @@
 
 **File:** `src/planner/transfer.ts`
 **Tests:** `tests/planner-transfer.test.ts`, `tests/planner-transfer-images.test.ts`
-**Depends on:** `src/planner/types.ts`, `src/planner/dates.ts`, `src/planner/lists.ts`, `src/planner/layouts.ts`, `src/planner/viewSettings.ts`, `src/shared/records.ts`, `src/shared/csv.ts`, `src/planner/customFields.ts`, `src/planner/unknownParts.ts`, `src/planner/proposalShape.ts`, `src/planner/taskImages.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/dates.ts`, `src/planner/lists.ts`, `src/planner/layouts.ts`, `src/planner/viewSettings.ts`, `src/shared/records.ts`, `src/shared/csv.ts`, `src/planner/customFields.ts`, `src/planner/unknownParts.ts`, `src/planner/proposalShape.ts`, `src/planner/taskImages.ts`, `src/planner/workShape.ts`
 
 ## Purpose
 Backups and spreadsheets: the whole Planner as a JSON file (to restore, or to merge with a copy from another device),
@@ -134,6 +134,7 @@ export function parseJson(text: string): PlannerData {
 No `any` anywhere, and no `as` except those in `base` and `cleanTask` above.
 - **task-images** ("Planner: show Claude's screenshots on a task"): a task's `attachments` are `cleanAttachments(r.attachments)` from `./taskImages.ts`; when that is `undefined` the key is left out.
 
+- **work-order** ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"): a task's `work` is `readWork(r.work)` and its `decisions` `readDecisions(r.decisions)`, from `./workShape.ts`; each is left out when that is `undefined`.
 ## Out of scope
 Reading CSV (the paste-in import does that), other file types.
 
@@ -142,21 +143,23 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { readProposal } from './proposalShape.ts'
+import { cleanAttachments } from './taskImages.ts'
 
 =======
-import { readProposal } from './proposalShape.ts'
 import { cleanAttachments } from './taskImages.ts'
+import { readDecisions, readWork } from './workShape.ts'
 
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  if (typeof r.layoutId !== 'string') delete task.layoutId
+  else task.attachments = attachments
   return task
 =======
-  if (typeof r.layoutId !== 'string') delete task.layoutId
-  const attachments = cleanAttachments(r.attachments)
-  if (attachments === undefined) delete task.attachments
   else task.attachments = attachments
+  const [work, decisions] = [readWork(r.work), readDecisions(r.decisions)]
+  if (work === undefined) delete task.work
+  else task.work = work
+  if (decisions === undefined) delete task.decisions
+  else task.decisions = decisions
   return task
 >>>>>>> REPLACE
 ```

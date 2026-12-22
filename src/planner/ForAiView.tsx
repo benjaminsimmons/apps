@@ -12,6 +12,7 @@ export const PAGES: { view: string; name: string }[] = [
   { view: 'how-it-works', name: 'How it works' },
   { view: 'focus', name: 'Focus plans (when planning extras are on)' },
   { view: 'bulk', name: 'Change in bulk (with a Gemini key)' },
+  { view: 'agents', name: 'Agents' },
 ]
 
 export function ForAiView(props: { appUrl: string }): JSX.Element {
@@ -84,6 +85,11 @@ Book a dentist visit,Health,,,no,no`}
         <li><a href={appUrl + 'schemas/menu.schema.json'} target="_blank" rel="noreferrer">Menu planner</a></li>
         <li><a href={appUrl + 'schemas/exercise.schema.json'} target="_blank" rel="noreferrer">Exercise planner</a></li>
       </ul>
+
+      <h2>Work orders and Ben's answers</h2>
+      <p>A task can also have work, its work order: roles (who does cards, build, test, fix and review), steps (each with role, agent, attempts, minutes, result passed, failed or handed off, and at), checks (name, passed, output, at), cost (claudeTokens, geminiTokens, qwenMinutes) and documents (type plan, cards, build review, walkthrough or result, with round, body, submittedAt and by). The shape is in spec/work-order.md in the repository. A sent document is never edited: send a correction as the next round, with the tool's submitDocument call. Its stage is worked out from work and Ben's decisions, never stored. Decisions are written only by Planner when Ben presses a button, each tied to the exact text by a fingerprint; never write one, and the tool refuses a copy that holds one. Each agent works in its own copy, planner-&lt;agent&gt;.json (planner-claude.json, planner-qwen.json, planner-gemini.json). Ben answers on the Waiting for Ben page (#/planner/waiting), or line by line on the review page, #/planner/review/&lt;task id&gt;?doc=&lt;document type&gt;.</p>
+      <p>The Agents page (#/planner/agents) holds the settings every runner reads from the person's file: settings.agents, with roles (for each role, the agents tried in order), claudeRunningLow, paused, waitingLimit and claudeMonthlyCap. Only Planner writes them, never an agent's copy. Change them only when the person asks: choose a role's first choice in its "First choice for" box, tick "Claude running low", press "Pause all new work" or "Resume", or type a number and press its Save button.</p>
+      <p>A runner that cannot reach the person's files reads a task's work order from a GitHub issue. Task details offers "Open it as a new GitHub issue" (the person submits it in GitHub) and "Post as a GitHub issue" (with a token the person pastes for that one post). The issue body holds one fenced json block: task (the exact title), work, and the task's notes, specCards and decisions when it has them. Never paste or ask for a token yourself: posting with one is the person's step.</p>
     </section>
   )
 }

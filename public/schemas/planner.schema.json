@@ -367,6 +367,8 @@
           ],
           "description": "What Claude is waiting for the person to do: plan, a plan to approve; build, a build to check. Left out when nothing waits."
         },
+        "work": {"$ref": "#/$defs/WorkOrder", "description": "The task's work order, written by the agents' runners to their own copies (spec/work-order.md). Left out when it has none."},
+        "decisions": {"type": "array", "items": {"$ref": "#/$defs/Decision"}, "description": "Ben's answers on the task's documents, oldest first, written only by Planner when he presses a button; never in an agent's copy. Left out when there are none."},
         "attachments": {
           "type": "array",
           "items": { "$ref": "#/$defs/TaskImage" },
@@ -530,6 +532,8 @@
       "description": "A short plan: a goal, the dates it runs, and the tasks picked for it (tasks point to it with focusId)."
     },
     "Proposal": {"type": "object", "required": ["id", "updatedAt", "change"], "properties": {"id": {"type": "string"}, "updatedAt": {"type": "string", "description": "When it last changed; the newest change wins when two copies are merged."}, "deleted": {"type": "boolean", "description": "True once the person accepted or dismissed it."}, "why": {"type": "string", "description": "The reason, shown beside it; at most 500 characters."}, "by": {"enum": ["gemini"], "description": "\"gemini\" when Gemini proposed it on Change in bulk; left out when Claude proposed it."}, "change": {"$ref": "#/$defs/ProposalChange"}}, "description": "One change Claude or Gemini proposes."},
+    "WorkOrder": {"type": "object", "required": ["roles", "steps", "checks", "cost", "documents"], "properties": {"roles": {"type": "object", "propertyNames": {"enum": ["cards", "build", "test", "fix", "review"]}, "additionalProperties": {"type": "string"}, "description": "The agent for each role; a role left out uses the Agents page default."}, "steps": {"type": "array", "items": {"type": "object", "required": ["role", "agent", "attempts", "minutes", "result", "at"], "properties": {"role": {"enum": ["cards", "build", "test", "fix", "review"]}, "agent": {"type": "string"}, "attempts": {"type": "number", "minimum": 0}, "minutes": {"type": "number", "minimum": 0}, "result": {"enum": ["passed", "failed", "handed off"]}, "at": {"type": "string"}, "note": {"type": "string"}, "claudeTokens": {"type": "number", "minimum": 0, "description": "The Claude tokens this step spent; the Agents page's monthly cap adds these up by month. May be left out."}}}, "description": "Appended by runners, never rewritten."}, "checks": {"type": "array", "items": {"type": "object", "required": ["name", "passed", "at"], "properties": {"name": {"type": "string"}, "passed": {"type": "boolean"}, "output": {"type": "string"}, "at": {"type": "string"}}}}, "cost": {"type": "object", "properties": {"claudeTokens": {"type": "number", "minimum": 0}, "geminiTokens": {"type": "number", "minimum": 0}, "qwenMinutes": {"type": "number", "minimum": 0}}}, "documents": {"type": "array", "items": {"type": "object", "required": ["type", "round", "body", "submittedAt", "by"], "properties": {"type": {"enum": ["plan", "cards", "build review", "walkthrough", "result"]}, "round": {"type": "number", "minimum": 1}, "body": {"type": "string"}, "submittedAt": {"type": "string"}, "by": {"type": "string"}}}, "description": "Sent documents are never edited; a correction is the next round."}, "touchesSavedData": {"type": "boolean", "description": "True when the task changes saved data, so its cards need Ben's approval."}}},
+    "Decision": {"type": "object", "required": ["documentType", "round", "answer", "fingerprint", "at"], "properties": {"documentType": {"enum": ["plan", "cards", "build review", "walkthrough", "result"]}, "round": {"type": "number"}, "answer": {"enum": ["approve", "send back", "drop"]}, "comments": {"type": "array", "items": {"type": "object", "required": ["line", "text", "comment"], "properties": {"line": {"type": "number", "description": "The line's number, 1 first; 0 for a comment on the whole document."}, "text": {"type": "string"}, "comment": {"type": "string"}}}}, "fingerprint": {"type": "string", "description": "A short hash of the exact document text answered; an approval holds only while it matches."}, "at": {"type": "string"}}},
     "ProposalChange": {"anyOf": [{"type": "object", "required": ["kind", "setting", "value"], "properties": {"kind": {"const": "setting"}, "setting": {"enum": ["extras", "moveButtons"]}, "value": {"type": "boolean"}}, "additionalProperties": false, "description": "Turn the planning extras, or the Move up and Move down buttons, on or off."}, {"type": "object", "required": ["kind", "setting", "value"], "properties": {"kind": {"const": "setting"}, "setting": {"const": "repo"}, "value": {"type": "string", "description": "The GitHub repository as owner/name; blank to stop linking."}}, "additionalProperties": false}, {"type": "object", "required": ["kind", "name", "fields"], "properties": {"kind": {"const": "layout"}, "name": {"type": "string"}, "fields": {"type": "array", "items": {"$ref": "#/$defs/LayoutField"}}, "layoutId": {"type": "string", "description": "The task layout to change; left out to add a new one."}}, "additionalProperties": false}, {"type": "object", "required": ["kind", "name", "done", "groups"], "properties": {"kind": {"const": "search"}, "name": {"type": "string"}, "done": {"enum": ["open", "done", "all"]}, "groups": {"type": "array", "items": {"type": "array", "items": {"$ref": "#/$defs/Condition"}}}, "show": {"enum": ["list", "grid"]}, "layoutId": {"type": ["string", "null"]}, "searchId": {"type": "string", "description": "The saved search to change; left out to save a new one."}}, "additionalProperties": false}]},
     "Settings": {
       "type": "object",
@@ -553,12 +557,25 @@
           "type": "string",
           "description": "The repository a task's spec cards and branch link to: owner/name for GitHub, or dev.azure.com/<organisation>/<project>/_git/<repository> for Azure DevOps; may be left out."
         },
+        "agents": {
+          "type": "object",
+          "description": "The Agents page: who does each role on a task's work, the Claude running low switch, Pause and the waiting limit. Written by Planner only, never in an agent's copy; may be left out (the runner's defaults).",
+          "properties": {
+            "roles": {"type": "object", "properties": {"cards": {"type": "array", "items": {"type": "string"}, "description": "Agent names (qwen, gemini, claude, claude-cloud), tried in this order."}, "build": {"type": "array", "items": {"type": "string"}, "description": "Agent names (qwen, gemini, claude, claude-cloud), tried in this order."}, "test": {"type": "array", "items": {"type": "string"}, "description": "Agent names (qwen, gemini, claude, claude-cloud), tried in this order."}, "fix": {"type": "array", "items": {"type": "string"}, "description": "Agent names (qwen, gemini, claude, claude-cloud), tried in this order."}, "review": {"type": "array", "items": {"type": "string"}, "description": "Agent names (qwen, gemini, claude, claude-cloud), tried in this order."}}, "additionalProperties": false},
+            "claudeRunningLow": {"type": "boolean", "description": "Fixing and card writing go to Gemini first."},
+            "paused": {"type": "boolean", "description": "No new work starts."},
+            "waitingLimit": {"type": "integer", "minimum": 1, "maximum": 99, "description": "No new build starts while this many items wait on Ben."},
+            "claudeMonthlyCap": {"type": "integer", "minimum": 1, "description": "Claude tokens a month after which Claude counts as running low; may be left out."}
+          },
+          "required": ["roles", "claudeRunningLow", "paused", "waitingLimit"],
+          "additionalProperties": false
+        },
         "changed": {
           "type": "object",
           "additionalProperties": {
             "type": "string"
           },
-          "description": "When each part last changed, as ISO 8601 dates and times: extras, moveButtons, repo, and layout:<id> for each task layout, deleted ones too; may be left out."
+          "description": "When each part last changed, as ISO 8601 dates and times: extras, moveButtons, repo, agents, and layout:<id> for each task layout, deleted ones too; may be left out."
         }
       },
       "required": [

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
+import { COPY_ONLY } from '../src/planner/agentCopies.ts'
 import { prepare, prepareFiles, runCalls, summary, writeClaudeCopy, writeFiles, type Call } from '../scripts/planner_edit.ts'
 import { emptyData } from '../src/planner/lists.ts'
 import { exportJson, parseJson } from '../src/planner/transfer.ts'
@@ -108,11 +109,11 @@ describe('scripts/planner_edit.ts, which lets Claude change the Planner file thr
   it('write-only-claude: writing to any file but Claude\'s copy is refused, and the file is untouched', () => {
     for (const name of ['test-a@b.com-planner.json', 'planner.json', 'notes.json']) {
       const path = tempFile('original', name)
-      expect(() => writeClaudeCopy(path, 'new')).toThrow(/only Claude's copy/)
+      expect(() => writeClaudeCopy(path, 'new')).toThrow(/only an agent's copy/)
       expect(readFileSync(path, 'utf8')).toBe('original')
     }
     const missing = join(mkdtempSync(join(tmpdir(), 'planner-edit-')), 'planner-claude.json')
-    expect(() => writeClaudeCopy(missing, 'new')).toThrow(/Let Claude edit/)
+    expect(() => writeClaudeCopy(missing, 'new')).toThrow(/Let <agent> edit/)
     expect(existsSync(missing)).toBe(false)
   })
 
@@ -243,4 +244,32 @@ describe('Claude\'s tool and screenshots ("Planner: show Claude\'s screenshots o
     expect(() => runCalls(data, [{ call: 'attachImage', args: [{ task: 'Fix the menu' }, join(dir, 'gone.png'), 'x'] }], NOW, newId))
       .toThrow('call 1 (attachImage): no image at ' + join(dir, 'gone.png'))
   })
+  it('copy-only: a draft never carries Ben\'s decisions, write refuses a draft that does, and another agent\'s copy may be written', () => {
+    const decided = start()
+    decided.tasks.push({ ...decided.tasks[0] ?? {}, id: 'dd', listId: decided.lists[0].id, title: 'Decided', updatedAt: NOW.toISOString(),
+      decisions: [{ documentType: 'plan', round: 1, answer: 'approve', fingerprint: 'f', at: NOW.toISOString() }] } as never)
+    const draft = prepare(exportJson(decided), null, [], NOW, newId)
+    expect(draft).toContain('"title": "Decided"')
+    expect(draft).not.toContain('decisions')
+    const path = tempFile(exportJson(start()), 'test-a@b.com-planner-qwen.json')
+    expect(() => writeClaudeCopy(path, exportJson(decided))).toThrow(COPY_ONLY)
+    writeClaudeCopy(path, draft)
+    expect(readFileSync(path, 'utf8')).toBe(draft)
+  })
+  it('no-decisions: a call that makes a decision is refused, so Claude never approves its own work', () => {
+    const d = start()
+    const withTask = runCalls(d, [{ call: 'addTask', args: ['list', null, 'x'] }], NOW, newId)
+    const id = withTask.tasks[0].id
+    const reviewed = runCalls(withTask, [{ call: 'submitDocument', args: [id, 'build review', 'Review', 'gemini'] }], NOW, newId)
+    expect(() => prepare(exportJson(reviewed), null, [{ call: 'decide', args: [id, 'build review', 'approve', []] }], NOW, newId)).toThrow(COPY_ONLY)
+  })
+  it('set-work: the runner saves a work order with setWork, naming the task by its title, and the draft carries it', () => {
+    const withTask = runCalls(start(), [{ call: 'addTask', args: ['list', null, 'Add the Agents page'] }], NOW, newId)
+    const w = { roles: { build: 'qwen' }, steps: [{ role: 'build', agent: 'qwen', attempts: 1, minutes: 9, result: 'passed', at: NOW.toISOString() }],
+      checks: [], cost: { claudeTokens: 0, geminiTokens: 0, qwenMinutes: 9 }, documents: [] }
+    const draft = parseJson(prepare(exportJson(withTask), null, [{ call: 'setWork', args: [{ task: 'Add the Agents page' }, w] }], NOW, newId))
+    expect(draft.tasks.find((t) => t.title === 'Add the Agents page')?.work).toEqual(w)
+    expect(() => prepare(exportJson(withTask), null, [{ call: 'setWork', args: [{ task: 'Add the Agents page' }, { ...w, decisions: [] }] }], NOW, newId)).toThrow(/only Planner writes them/)
+  })
 })
+

@@ -161,6 +161,14 @@ export function Sidebar(props: SidebarProps): JSX.Element {
           props.current === 'waiting',
           waitingCount(props.data)
         )}
+        {item(
+          'agents',
+          routeHash({ app: 'planner', view: 'agents' }),
+          'apps',
+          'Agents',
+          props.current === 'agents',
+          0
+        )}
       </ul>
       
       <h2>Lists</h2>

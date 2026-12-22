@@ -2,7 +2,7 @@
 
 **File:** `src/planner/actions.ts`
 **Tests:** `tests/planner-actions.test.ts`
-**Depends on:** `src/planner/usePlanner.ts`, `src/planner/taskActions.ts`, `src/planner/listActions.ts`, `src/planner/planActions.ts`, `src/planner/dataActions.ts`, `src/planner/fieldActions.ts`, `src/planner/layouts.ts`, `src/planner/searchActions.ts`, `src/planner/editTimes.ts`, `src/planner/proposalActions.ts`, `src/planner/waitingActions.ts`, `src/planner/imageActions.ts`
+**Depends on:** `src/planner/usePlanner.ts`, `src/planner/taskActions.ts`, `src/planner/listActions.ts`, `src/planner/planActions.ts`, `src/planner/dataActions.ts`, `src/planner/fieldActions.ts`, `src/planner/layouts.ts`, `src/planner/searchActions.ts`, `src/planner/editTimes.ts`, `src/planner/proposalActions.ts`, `src/planner/waitingActions.ts`, `src/planner/imageActions.ts`, `src/planner/workActions.ts`, `src/planner/agentActions.ts`
 
 ## Purpose
 Every button and form in the Planner screens calls one of these. Each action passes one change to `run`
@@ -28,6 +28,8 @@ export type { View } from './taskActions.ts'
 - **waiting** ("Show what Claude is waiting for me to review and approve"): `Actions` includes `WaitingActions`, and `plannerActions` adds `waitingActions(run)`.
 - **images** ("Planner: show Claude's screenshots on a task"): `Actions` also extends `ImageActions`, and the actions include `...imageActions(run, newId)` from `./imageActions.ts`, after the waiting actions.
 
+- **work** ("Planner: documents in rounds, each approval tied to the exact text"): `Actions` also extends `WorkActions`, and the actions include `...workActions(run)` from `./workActions.ts`, after the image actions.
+- **agent-actions** ("Planner: an Agents page with who does each role, and a Claude running low switch"): the actions include `...agentActions(run)` from `./agentActions.ts`, and `Actions` extends `AgentActions`.
 ## Out of scope
 Saving, error messages (the hook does both), anything shown on screen.
 
@@ -36,21 +38,21 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { waitingActions, type WaitingActions } from './waitingActions.ts'
+import { workActions, type WorkActions } from './workActions.ts'
 import { afterEdit } from './editTimes.ts'
 =======
-import { waitingActions, type WaitingActions } from './waitingActions.ts'
-import { imageActions, type ImageActions } from './imageActions.ts'
+import { workActions, type WorkActions } from './workActions.ts'
+import { agentActions, type AgentActions } from './agentActions.ts'
 import { afterEdit } from './editTimes.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-export interface Actions extends TaskActions, ListActions, PlanActions, DataActions, FieldActions, SearchActions, ProposalActions, WaitingActions {}
+export interface Actions extends TaskActions, ListActions, PlanActions, DataActions, FieldActions, SearchActions, ProposalActions, WaitingActions, ImageActions, WorkActions {}
 =======
-export interface Actions extends TaskActions, ListActions, PlanActions, DataActions, FieldActions, SearchActions, ProposalActions, WaitingActions, ImageActions {}
+export interface Actions extends TaskActions, ListActions, PlanActions, DataActions, FieldActions, SearchActions, ProposalActions, WaitingActions, ImageActions, WorkActions, AgentActions {}
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  return { ...taskActions(run, newId), ...listActions(run, newId), ...planActions(run, newId), ...dataActions(run, newId), ...fieldActions(run, newId), ...searchActions(run), ...proposalActions(run, newId), ...waitingActions(run) }
+  return { ...taskActions(run, newId), ...listActions(run, newId), ...planActions(run, newId), ...dataActions(run, newId), ...fieldActions(run, newId), ...searchActions(run), ...proposalActions(run, newId), ...waitingActions(run), ...imageActions(run, newId), ...workActions(run) }
 =======
-  return { ...taskActions(run, newId), ...listActions(run, newId), ...planActions(run, newId), ...dataActions(run, newId), ...fieldActions(run, newId), ...searchActions(run), ...proposalActions(run, newId), ...waitingActions(run), ...imageActions(run, newId) }
+  return { ...taskActions(run, newId), ...listActions(run, newId), ...planActions(run, newId), ...dataActions(run, newId), ...fieldActions(run, newId), ...searchActions(run), ...proposalActions(run, newId), ...waitingActions(run), ...imageActions(run, newId), ...workActions(run), ...agentActions(run) }
 >>>>>>> REPLACE
 ```

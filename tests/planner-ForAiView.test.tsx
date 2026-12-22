@@ -18,10 +18,11 @@ describe('ForAiView', () => {
       { view: 'guide', name: 'Guide' }, { view: 'how-it-works', name: 'How it works' },
       { view: 'focus', name: 'Focus plans (when planning extras are on)' },
       { view: 'bulk', name: 'Change in bulk (with a Gemini key)' },
+      { view: 'agents', name: 'Agents' },
     ])
     render(<ForAiView appUrl={url} />)
     expect(screen.getByRole('link', { name: 'Summary (plain text)' }).getAttribute('href')).toBe(url + '#/planner/summary')
-    expect(screen.getAllByRole('link')).toHaveLength(17)
+    expect(screen.getAllByRole('link')).toHaveLength(18)
     expect(screen.getByText('To search, open ' + url + '#/planner/search?q= followed by the words.')).toBeTruthy()
   })
   it('bulk-page', () => {
@@ -103,4 +104,21 @@ describe('ForAiView', () => {
       expect(link.getAttribute('rel')).toBe('noreferrer')
     }
   })
+  it('work-orders ("Planner: a review page with a comment on each line"): the page says how work orders, rounds and decisions work, and links the review page', () => {
+    render(<ForAiView appUrl="https://example.org/apps/" />)
+    const text = screen.getByRole('heading', { level: 2, name: 'Work orders and Ben\'s answers' }).nextElementSibling?.textContent ?? ''
+    for (const part of ['spec/work-order.md', 'submitDocument', 'never write one', 'planner-qwen.json', '#/planner/waiting', '#/planner/review/<task id>?doc=<document type>']) expect(text).toContain(part)
+  })
+  it('agents ("Planner: an Agents page with who does each role, and a Claude running low switch"): the page names the Agents settings and that only Planner writes them', () => {
+    render(<ForAiView appUrl={url} />)
+    const text = screen.getByText(/^The Agents page/).textContent ?? ''
+    for (const part of ['settings.agents', 'claudeRunningLow', 'paused', 'waitingLimit', 'claudeMonthlyCap', 'Only Planner writes them']) expect(text).toContain(part)
+    expect(screen.getByRole('link', { name: 'Agents' }).getAttribute('href')).toBe(url + '#/planner/agents')
+  })
+  it('issues ("Planner: post work orders as GitHub issues for runners that cannot reach Drive"): the page says what an issue holds, and that the token is the person\'s step', () => {
+    render(<ForAiView appUrl={url} />)
+    const text = screen.getByText(/^A runner that cannot reach/).textContent ?? ''
+    for (const part of ['fenced json block', 'task (the exact title), work', 'specCards and decisions', 'Never paste or ask for a token yourself']) expect(text).toContain(part)
+  })
 })
+

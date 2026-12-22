@@ -3,6 +3,36 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2142,
+      "time": "2026-12-23T00:30:00+10:00",
+      "versions": {
+        "planner": "1.33.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A task can carry a work order: who builds, tests and reviews it (Qwen, Gemini or Claude), its checks and its cost, with its stage worked out from your decisions. Each agent writes its own copy file, which Planner merges in, never its decisions."
+        },
+        {
+          "app": "planner",
+          "text": "Approve or send back finished work from Waiting for Ben, and review a document line by line on its review page; each approval holds only for the exact text you approved."
+        },
+        {
+          "app": "planner",
+          "text": "A new Agents page sets who does each role, has a Claude running low switch that moves fixing and card writing to Gemini, and Pause all new work."
+        },
+        {
+          "app": "planner",
+          "text": "Gemini can review a task's branch diff, and a task's work order can be posted as a GitHub issue for a runner that cannot reach Drive."
+        },
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the build queue gains adapters for Qwen, Gemini and Claude and a runner that takes work orders from Planner. Nothing runs them on its own yet."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2086,
       "time": "2026-12-22T22:55:00+10:00",
       "versions": {

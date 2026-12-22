@@ -96,6 +96,10 @@ export function GuideView(): JSX.Element
 - **export** ("Export a list to json to email its details"): the Lists section, after Print list, says "Export this list" saves the list and its tasks with notes, steps and fields as a file to attach to an email, opens the share sheet on a phone, and that "Restore a backup" on another device adds the list and its tasks.
 - **screenshots** ("Planner: show Claude's screenshots on a task"): the last paragraph of "Using Planner with Claude" says where Claude's screenshots show, how to open one full size and that only Claude adds them, as the test gives it.
 
+- **work-orders** ("Planner: a review page with a comment on each line"): in "Using Planner with Claude", before the screenshots paragraph, one paragraph on work orders and each agent's own copy, and one on Work to approve, Approve, Send back, the review page and answers tied to the exact text, worded as in the exact code.
+- **agents** ("Planner: an Agents page with who does each role, and a Claude running low switch"): in "Using Planner with Claude", after the Work to approve paragraph, a paragraph on the Agents page: who does each role, Claude running low, the monthly cap, Pause and the waiting limit.
+- **branch-review** ("Planner: Gemini reviews a task's branch diff"): after the Agents paragraph, a paragraph on "Review the branch with Gemini": what is read from GitHub with no sign-in, what Google is sent, and where the findings go.
+- **work-issue** ("Planner: post work orders as GitHub issues for runners that cannot reach Drive"): after the branch review paragraph, a paragraph on "Post for a runner that cannot reach Drive": the link to submit in GitHub, the token used for one post and never saved, and what the issue holds.
 ## Out of scope
 Screenshots, links to other sites.
 
@@ -104,9 +108,11 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "When Claude needs you, it sets \"Waiting for Ben\" on the task: \"Plan to approve\" or \"Build to check\". \"Waiting for Ben\" in the menu lists every task waiting, plans first, with how many beside it. Press \"Approve\" to clear it, or \"Ask for changes\", say what should change and press \"Send back\": that clears it too and adds a line dated today to the task's notes, so Claude sees what to do. The field also shows on the task's row, in its details, as a grid column and as an advanced search condition."
+      "A task with a branch has \"Review the branch with Gemini\" in its details, once your Gemini key and the repository are set in Settings. Planner reads what the branch changes from the public GitHub repository, with no sign-in, and sends it to Gemini with the task's title, notes and \"Done when\". Gemini's findings are saved on the task: as the next build review when it has a work order, otherwise at the end of its notes.",
+      "Claude can put screenshots on a task, such as one before and one after a change. They show under \"Screenshots\" in the task's details, each with its caption and when it was added. Press one to see it full size, and press \"Close\" or Escape to go back. Only Claude adds them, through its copy of your file."
 =======
-      "When Claude needs you, it sets \"Waiting for Ben\" on the task: \"Plan to approve\" or \"Build to check\". \"Waiting for Ben\" in the menu lists every task waiting, plans first, with how many beside it. Press \"Approve\" to clear it, or \"Ask for changes\", say what should change and press \"Send back\": that clears it too and adds a line dated today to the task's notes, so Claude sees what to do. The field also shows on the task's row, in its details, as a grid column and as an advanced search condition.",
+      "A task with a branch has \"Review the branch with Gemini\" in its details, once your Gemini key and the repository are set in Settings. Planner reads what the branch changes from the public GitHub repository, with no sign-in, and sends it to Gemini with the task's title, notes and \"Done when\". Gemini's findings are saved on the task: as the next build review when it has a work order, otherwise at the end of its notes.",
+      "A task with a work order also has \"Post for a runner that cannot reach Drive\" in its details, when the repository in Settings is on GitHub. \"Open it as a new GitHub issue\" opens GitHub with the issue filled in, for you to submit; or paste a GitHub token that can write issues and press \"Post as a GitHub issue\". The token is used for that one post and never saved. The issue holds the work order with the task's notes, spec cards and your decisions, for a runner such as Claude in the cloud.",
       "Claude can put screenshots on a task, such as one before and one after a change. They show under \"Screenshots\" in the task's details, each with its caption and when it was added. Press one to see it full size, and press \"Close\" or Escape to go back. Only Claude adds them, through its copy of your file."
 >>>>>>> REPLACE
 ```

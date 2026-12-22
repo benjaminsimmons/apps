@@ -34,4 +34,9 @@ describe('HowItWorksView', () => {
     const { container } = render(<HowItWorksView />)
     for (const word of ['JSON', 'API', 'OAuth', 'localStorage', 'PWA']) expect(container.textContent ?? '').not.toContain(word)
   })
+  it('agent-copies ("Planner: merge a copy file per agent, not only Claude\'s"): each agent\'s copy, and answers kept in your own file only', () => {
+    render(<HowItWorksView />)
+    expect(screen.getByText(/ending planner-qwen\.json or planner-gemini\.json/).textContent).toContain('Planner drops any answer found in an agent\'s copy.')
+  })
 })
+

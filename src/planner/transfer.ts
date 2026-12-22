@@ -8,6 +8,7 @@ import { mergeSettings, restoreSettings } from './viewSettings.ts'
 import { isRepeatRule, repeatText } from './dates.ts'
 import { readProposal } from './proposalShape.ts'
 import { cleanAttachments } from './taskImages.ts'
+import { readDecisions, readWork } from './workShape.ts'
 
 export const CSV_HEADER = ['Title', 'List', 'Done', 'Due', 'Important', 'My Day', 'Repeat', 'Notes', 'Steps', 'Priority', 'Focus plan', 'Created', 'Completed']
 
@@ -117,6 +118,11 @@ function cleanTask(r: Raw): Task {
   const attachments = cleanAttachments(r.attachments)
   if (attachments === undefined) delete task.attachments
   else task.attachments = attachments
+  const [work, decisions] = [readWork(r.work), readDecisions(r.decisions)]
+  if (work === undefined) delete task.work
+  else task.work = work
+  if (decisions === undefined) delete task.decisions
+  else task.decisions = decisions
   return task
 }
 
