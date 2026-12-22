@@ -481,3 +481,5 @@ shared-SettingsView.md
 useGeminiKey.md
 home-PrivacyPage.md
 menu-variety.md
+menu-shops.md
+menu-ShopsList.md

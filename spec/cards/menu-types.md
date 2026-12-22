@@ -128,6 +128,7 @@ export function emptyMenu(): MenuData
 - **prefs**: `RECIPE_LEVELS`, `RECIPE_LEVEL_LABELS` and `PREFS_ID` are exactly as in the Interface; `emptyMenu()` has no `prefs`, no `extras` and no `pages` (#274 (Menu planner: food preferences, allergies and recipe level, passed to Gemini)).
 - **likes**: `Likes` is exactly as in the Interface, and `emptyMenu()` has no `likes`.
 - **favourite**: `Meal` has the optional `favourite` exactly as in the Interface ("Menu planner: favourite meals").
+- **shops**: `Shop extends Rec` has `name` and `order` (lowest first); `MenuData.shops?: Shop[]` is the household's list of shops, missing until it is first changed ("Menu planner: shop drop-down that suggests as you type, with an editable shop list").
 
 ## Out of scope
 Any logic beyond `emptyMenu`.
@@ -137,12 +138,25 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  tags?: string[]
-}
+
+export interface MenuData {
 =======
-  tags?: string[]
-  /** True for a favourite meal, shown first in the meal list and when picking the week. Left out when it is not one. */
-  favourite?: boolean
+
+/** A shop on the household's list, such as `ALDI`. `order` places it: lowest first. */
+export interface Shop extends Rec {
+  name: string
+  order: number
 }
+
+export interface MenuData {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  extras?: Extra[]
+  /** Web pages Gemini built that were kept, from `../shared/savedPages.ts`. Missing in files saved before pages could be kept. */
+=======
+  extras?: Extra[]
+  /** The household's shops, in the order they set. Missing until the list is first changed; the shops the meals use stand in until then. */
+  shops?: Shop[]
+  /** Web pages Gemini built that were kept, from `../shared/savedPages.ts`. Missing in files saved before pages could be kept. */
 >>>>>>> REPLACE
 ```

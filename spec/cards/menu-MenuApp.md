@@ -64,6 +64,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element
 - **page-change**: an effect on the page and `route.id` calls `api.clearMessage()`, so a message never follows you to another page.
 - **current**: the menu's `current` is the page's name, except that a meal's page is `'meals'`.
 - **fill-week**: the pick page passes `onFill={actions.fillWeek}` to `PickView` ("Menu planner: pick a varied week from the meal list").
+- **shops**: the Shop boxes on the Shopping list and Extra items pages are given `shopNames(data)` (from `./shops.ts`); Settings shows `ShopsList` after `FoodPrefs`, with `shops={shopNames(data)}` and the four shop actions ("Menu planner: shop drop-down that suggests as you type, with an editable shop list").
 
 ## Out of scope
 Choosing the storage (the app does that), the stylesheet.
@@ -73,8 +74,29 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      onToggle={(id) => { actions.togglePick(id) }} onStartWeek={actions.startWeek} />
+import { favouritesFirst, knownShops, liveMeals, planDays } from './views.ts'
 =======
-      onToggle={(id) => { actions.togglePick(id) }} onStartWeek={actions.startWeek} onFill={actions.fillWeek} />
+import { favouritesFirst, liveMeals, planDays } from './views.ts'
+import { shopNames } from './shops.ts'
+import { ShopsList } from './ShopsList.tsx'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    content = <ShoppingView groups={shoppingList(data)} have={haveList(data)} extras={liveExtras(data)} shops={knownShops(data)}
+=======
+    content = <ShoppingView groups={shoppingList(data)} have={haveList(data)} extras={liveExtras(data)} shops={shopNames(data)}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    content = <ExtrasView extras={liveExtras(data)} shops={knownShops(data)} onAdd={actions.addExtra} onUpdate={actions.updateExtra}
+=======
+    content = <ExtrasView extras={liveExtras(data)} shops={shopNames(data)} onAdd={actions.addExtra} onUpdate={actions.updateExtra}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        <FoodPrefs prefs={currentPrefs(data)} onSave={actions.setPrefs} />
+        <SharePanel appName="Menu planner" sharing={sharing} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />
+=======
+        <FoodPrefs prefs={currentPrefs(data)} onSave={actions.setPrefs} />
+        <ShopsList shops={shopNames(data)} onAdd={actions.addShop} onRename={actions.renameShop}
+          onMove={(name, step) => { actions.moveShop(name, step) }} onDelete={(name) => { actions.deleteShop(name) }} />
+        <SharePanel appName="Menu planner" sharing={sharing} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />
 >>>>>>> REPLACE
 ```
