@@ -15,6 +15,16 @@ describe('planner bulkApply', () => {
     expect(after.lists.at(-1)?.name).toBe('Garden')
     expect(before).toEqual(start())
   })
+  it('propose: a proposal is added, marked as Gemini\'s, and the setting itself is not changed', () => {
+    // "Allow Gemini to alter settings"
+    const before = start()
+    const after = applyBulk(before, [{ kind: 'propose', change: { kind: 'setting', setting: 'extras', value: true }, why: 'Asked.' }], () => 'p1', T1)
+    expect(after.settings).toEqual(before.settings)
+    expect(after.proposals).toEqual([{ id: 'p1', updatedAt: T1.toISOString(), why: 'Asked.', by: 'gemini', change: { kind: 'setting', setting: 'extras', value: true } }])
+    const back = undoBulk({ before, after }, after, T2)
+    expect(back.proposals?.map((p) => [p.id, p.deleted])).toEqual([['p1', true]])
+    expect(undoBulk({ before, after: before }, before, T2).proposals).toBeUndefined()
+  })
   it('undo: what the change touched goes back, and later work is kept', () => {
     const before = start()
     const after = applyBulk(before, [{ kind: 'deleteTask', task: 'm' }, { kind: 'addList', name: 'Garden' }], () => 'g', T1)

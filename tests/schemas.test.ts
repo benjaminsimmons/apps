@@ -135,4 +135,14 @@ describe('the Planner schema and proposals', () => {
     file.proposals[0].change.value = 'on'
     expect(checkSchema(schema('planner'), file)).not.toEqual([])
   })
+  it('planner-gemini-proposal-fits: a proposal Gemini made is marked by "gemini", and no other name fits', async () => {
+    // "Allow Gemini to alter settings"
+    const { addProposal } = await import('../src/planner/proposals.ts')
+    const data = addProposal(emptyData(NOW), { kind: 'setting', setting: 'extras', value: true }, 'Why', 'p1', NOW, 'gemini')
+    const file = JSON.parse(exportPlanner(data)) as { proposals: { by: string }[] }
+    expect(file.proposals[0].by).toBe('gemini')
+    expect(checkSchema(schema('planner'), file)).toEqual([])
+    file.proposals[0].by = 'someone'
+    expect(checkSchema(schema('planner'), file)).not.toEqual([])
+  })
 })

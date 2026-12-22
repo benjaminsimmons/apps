@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { acceptProposal, addProposal, describeProposal, dismissProposal, liveProposals, MAX_PROPOSALS } from '../src/planner/proposals.ts'
+import { acceptProposal, addProposal, describeProposal, dismissProposal, liveProposals, MAX_PROPOSALS, proposedBy } from '../src/planner/proposals.ts'
 import { addLayout } from '../src/planner/layouts.ts'
 import { addSearch } from '../src/planner/query.ts'
 import { mergeData, parseJson, exportJson } from '../src/planner/transfer.ts'
@@ -19,6 +19,16 @@ describe('proposals', () => {
     expect(liveProposals(next).map((p) => [p.id, p.why, p.updatedAt])).toEqual([['p1', 'You asked for Focus plans.', NOW.toISOString()]])
     expect(next.settings).toEqual(data.settings)
     expect({ ...next, proposals: undefined }).toEqual({ ...data, proposals: undefined })
+  })
+
+  it('by: a proposal from Gemini says so; one from Claude carries no mark', () => {
+    // "Allow Gemini to alter settings"
+    const data = addProposal(sampleData(), { kind: 'setting', setting: 'extras', value: true }, '', 'c', NOW)
+    const both = addProposal(data, { kind: 'setting', setting: 'moveButtons', value: true }, 'Asked for.', 'g', NOW, 'gemini')
+    expect(liveProposals(both).map((p) => [p.id, p.by])).toEqual([['c', undefined], ['g', 'gemini']])
+    expect(proposedBy(liveProposals(both)[0])).toBe('Claude')
+    expect(proposedBy(liveProposals(both)[1])).toBe('Gemini')
+    expect(parseJson(exportJson(both)).proposals?.map((p) => p.by)).toEqual([undefined, 'gemini'])
   })
 
   it('check: a proposal that could never be accepted is refused when it is made', () => {

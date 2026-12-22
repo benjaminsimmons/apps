@@ -2,7 +2,7 @@
 
 **File:** `src/planner/bulkApply.ts`
 **Tests:** `tests/planner-bulkApply.test.ts`, `tests/planner-customValues.test.ts`
-**Depends on:** `src/planner/types.ts`, `src/planner/bulkTypes.ts`, `src/planner/lists.ts`, `src/planner/tasks.ts`, `src/planner/steps.ts`, `src/shared/records.ts`, `src/planner/customFields.ts`, `src/planner/bulkTaskFields.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/bulkTypes.ts`, `src/planner/lists.ts`, `src/planner/tasks.ts`, `src/planner/steps.ts`, `src/shared/records.ts`, `src/planner/customFields.ts`, `src/planner/bulkTaskFields.ts`, `src/planner/proposals.ts`
 
 ## Purpose
 Makes the ticked bulk changes, and undoes them.
@@ -19,6 +19,7 @@ export function undoBulk(undo: BulkUndo, current: PlannerData, now: Date): Plann
 - **undo**: `undoBulk(undo, current, now)` puts back, in `current`, every list and every task that differs between `undo.before` and `undo.after` (compared with `JSON.stringify`) or that is in `after` only. A record that was in `before` comes back as it was there, with `updatedAt: now.toISOString()` (replacing the one in `current`, or added at the end when `current` no longer has it). A record that is in `after` only (one the bulk change added) gets `deleted: true` and `updatedAt: now.toISOString()` in `current`. Everything else in `current` stays exactly as it is, so changes made since, here or on another device, are kept. The stamped time makes the undo win when copies are merged.
 - **never-mutates**: no function changes its input.
 - **merge-custom**: merging tasks gives the task kept the custom values it does not have from the others.
+- **propose** ("Allow Gemini to alter settings"): a `propose` action calls `addProposal(d, a.change, a.why, newId(), now, 'gemini')`, so nothing but the proposals list changes. `undoBulk` also puts back `proposals`, only when `undo.after.proposals` is defined, so a file without any stays without.
 
 ## Out of scope
 Saving.
@@ -28,25 +29,29 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { addList, deleteList, orderLists, renameList } from './lists.ts'
-import { addTask, deleteTask, editTask, type TaskChanges } from './tasks.ts'
+import { live } from '../shared/records.ts'
+
 =======
-import { addList, deleteList, orderLists, renameList, setListArea } from './lists.ts'
-import { addTask, deleteTask, editTask } from './tasks.ts'
-import { applyTaskFields } from './bulkTaskFields.ts'
+import { live } from '../shared/records.ts'
+import { addProposal } from './proposals.ts'
+
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-        const changes: TaskChanges = {}
-        if (a.title !== undefined) changes.title = a.title
-        if (a.due !== undefined) changes.due = a.due
-        if (a.important !== undefined) changes.important = a.important
-        d = editTask(d, a.task, changes, now)
+      }
+    }
 =======
-        d = applyTaskFields(d, a.task, a, newId, now)
-        break
       }
 
-      case 'setListArea': {
-        d = setListArea(d, a.list, a.area, now)
+      case 'propose': {
+        d = addProposal(d, a.change, a.why, newId(), now, 'gemini')
+        break
+      }
+    }
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    tasks: putBack(undo.before.tasks, undo.after.tasks, current.tasks, stamp)
+=======
+    tasks: putBack(undo.before.tasks, undo.after.tasks, current.tasks, stamp),
+    ...(undo.after.proposals !== undefined && { proposals: putBack(undo.before.proposals ?? [], undo.after.proposals, current.proposals ?? [], stamp) }),
 >>>>>>> REPLACE
 ```

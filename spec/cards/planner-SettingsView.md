@@ -47,7 +47,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element
 - **gemini**: `<h2>` reading `AI helper (optional)`; a `<p>` reading `Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task, using everything in the task, and the rest of its list if you choose. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. It is sent only to Google.`; then the shared `<GeminiKeyForm hasGeminiKey={props.hasGeminiKey} onGeminiKey={props.onGeminiKey} keyInputId="gemini-key" removeClassName="danger" />` ("Planner: use the shared Gemini key form on Planner's Settings page"). The form holds the `Your Gemini key` box (`className="key-form"`), where the key will be kept, the `Keep the key after this visit` tick box, Save key with its `Key saved.` and `Paste your key into the box first.` status lines, and Remove key. `onGeminiKey` is `(key: string, keep?: boolean) => void`.
 - **remove-key**: Remove key is in `GeminiKeyForm`, shown when `hasGeminiKey`, with `className="danger"` like the other delete buttons.
 - **code-links** ("Planner: link a task's spec cards and branch"): when `onRepo` is given, a `<section aria-labelledby="code-title">` with `<h2 id="code-title">` reading `Code links` comes before Ordering (and is in the section menu as `Code links`, before `Ordering`). It has a `<p>` reading `With the planning extras on, a task's details have Spec cards and Branch. Name the repository they are in, on GitHub (owner/name, or its address) or Azure DevOps (its address), and each card and the branch becomes a link that opens it.`, then a `<form className="repo-form">` with `<label htmlFor="repo">` reading `Repository`, `<input id="repo" type="text" autoComplete="off" placeholder="owner/name">` starting with `repo`, and a submit button `Save repository`. Submitting calls `onRepo(text)`; when it returns true, a `<p role="status">` reads `Repository removed.` for blank text and `Repository saved.` otherwise.
-- **proposals** ("Let Claude propose a change to settings, layouts or saved searches, which you accept in the app"): an optional `proposals?: ReactNode` comes straight after `claude`; when given, the section menu has `Changes Claude proposes` (heading id `proposals-title`) after `Claude's own copy`.
+- **proposals** ("Let Claude propose a change to settings, layouts or saved searches, which you accept in the app"): an optional `proposals?: ReactNode` comes straight after `claude`; when given, the section menu has `Proposed changes` ("Allow Gemini to alter settings") (heading id `proposals-title`) after `Claude's own copy`.
 - **jump-to** ("Planner: show a notice outside Settings when Claude has proposed a change"): the optional prop `jumpTo`, a heading's id, focuses that heading on first show and whenever it changes, as the section menu does.
 
 ## Out of scope
@@ -58,26 +58,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { useState } from 'react'
+    ...(props.proposals !== undefined ? [['Changes Claude proposes', 'proposals-title'] as [string, string]] : []),
 =======
-import { useEffect, useState } from 'react'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  layouts?: ReactNode
-  children?: ReactNode
-=======
-  layouts?: ReactNode
-  /** The id of a section's heading to open the page at, for example `proposals-title`. */
-  jumpTo?: string
-  children?: ReactNode
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const [repoStatus, setRepoStatus] = useState('')
-  // Each section's name in the menu and the id of its heading; the Claude, custom fields and task layouts headings come from their own files.
-=======
-  const [repoStatus, setRepoStatus] = useState('')
-  const { jumpTo } = props
-  useEffect(() => { if (jumpTo !== undefined) jump(jumpTo) }, [jumpTo])
-  // Each section's name in the menu and the id of its heading; the Claude, custom fields and task layouts headings come from their own files.
+    ...(props.proposals !== undefined ? [['Proposed changes', 'proposals-title'] as [string, string]] : []),
 >>>>>>> REPLACE
 ```

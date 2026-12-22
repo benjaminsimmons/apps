@@ -41,6 +41,7 @@ export function BulkView(props: BulkViewProps): JSX.Element
 - **none**: when the answer has no changes, a `<p role="status">` reading `Gemini found nothing to change.`
 - **apply**: `Make these changes` calls `onApply` with the ticked changes, in order. When it returns true, the suggestions and the request clear and a `<p role="status">` reads `Made 3 changes.` (`Made 1 change.` for one). When it returns false, the suggestions stay.
 - **undo**: while `canUndo` is true and the last thing done here was a change, a `<button type="button" className="secondary">` reading `Undo` follows that status. It calls `onUndo`; when that returns true, the status reads `Changes undone.` and the Undo button goes.
+- **propose** ("Allow Gemini to alter settings"): the opening paragraph adds that Gemini can also propose a change to a setting, a task layout or a saved search, which waits in Settings; the sent-to-Google hint adds settings, task layouts and saved searches. After Make these changes, the status counts proposals apart: `Made N change(s).` for the rest, then `Proposed N change(s), which wait(s) in Settings under Proposed changes until you press Accept.`, each part only when above 0.
 
 ## Shape
 ```tsx
@@ -68,8 +69,23 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      <p className="hint">Google is sent your request, the names of your lists, and each task's name, list, due date, whether it is done or starred, and when it was done. Notes and steps are not sent.</p>
+      setStatus(`Made ${selected.length} change${selected.length === 1 ? '' : 's'}.`)
 =======
+      const proposed = selected.filter((c) => c.kind === 'propose').length
+      const made = selected.length - proposed
+      setStatus([
+        made > 0 ? `Made ${made} change${made === 1 ? '' : 's'}.` : '',
+        proposed > 0 ? `Proposed ${proposed} change${proposed === 1 ? ', which waits' : 's, which wait'} in Settings under Proposed changes until you press Accept.` : '',
+      ].filter((t) => t !== '').join(' '))
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      <p>Ask for a change across your lists in plain words, such as "merge the Old list into Home" or "delete every done task older than a month". Gemini suggests the changes, and nothing changes until you approve them.</p>
+=======
+      <p>Ask for a change across your lists in plain words, such as "merge the Old list into Home" or "delete every done task older than a month". Gemini suggests the changes, and nothing changes until you approve them. Gemini can also propose a change to a setting, a task layout or a saved search, which then waits in Settings until you accept it. Gemini can also propose a change to a setting, a task layout or a saved search, which then waits in Settings until you accept it.</p>
+>>>>>>> REPLACE
+<<<<<<< SEARCH
       <p className="hint">Google is sent your request and what is in your lists: each task with all its fields, notes and steps, and the names of your lists, areas, Focus plans and custom fields. Attachment folders are not sent.</p>
+=======
+      <p className="hint">Google is sent your request and what is in your lists: each task with all its fields, notes and steps, and the names of your lists, areas, Focus plans and custom fields, and your settings, task layouts and saved searches. Attachment folders are not sent.</p>
 >>>>>>> REPLACE
 ```

@@ -25,6 +25,16 @@ describe('planner bulkReadOne', () => {
     expect(read({ kind: 'setListArea', list: 'shop', area: 'home' })).toEqual({ kind: 'setListArea', list: 'shop', area: 'home' })
     expect(read({ kind: 'setListArea', list: 'away', area: null })).toEqual({ kind: 'setListArea', list: 'away', area: null })
   })
+  it('propose: a change to a setting, a task layout or a saved search is read as a proposal, checked as one', () => {
+    // "Allow Gemini to alter settings"
+    expect(read({ kind: 'propose', change: { kind: 'setting', setting: 'extras', value: true, extra: 1 }, why: ' You asked. ', more: 2 }))
+      .toEqual({ kind: 'propose', change: { kind: 'setting', setting: 'extras', value: true }, why: 'You asked.' })
+    expect(read({ kind: 'propose', change: { kind: 'layout', name: 'Bugs', fields: ['notes'] } })).toEqual({ kind: 'propose', change: { kind: 'layout', name: 'Bugs', fields: ['notes'] }, why: '' })
+    expect(read({ kind: 'propose', change: { kind: 'setting', setting: 'extras', value: 'yes' } })).toBeNull()
+    expect(read({ kind: 'propose', change: { kind: 'layout', name: '', fields: [] } })).toBeNull()
+    expect(read({ kind: 'propose', change: { kind: 'layout', name: 'X', fields: [], layoutId: 'missing' } })).toBeNull()
+    expect(read({ kind: 'propose' })).toBeNull()
+  })
   it('invalid: anything that does not fit the data is null', () => {
     const bad: Record<string, unknown>[] = [
       {}, { kind: 'explode' }, { kind: 'addTask', list: 'gone', title: 'Eggs' }, { kind: 'addTask', list: 'shop', title: ' ' },
