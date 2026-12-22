@@ -70,12 +70,14 @@ def provenance(task):
     cards = ", ".join(f"spec/cards/{n}" for n in names) or "spec/cards/<card>.md"
     card = f"spec/cards/{names[0]}" if names else "spec/cards/<card>.md"
     return (f"\n\nEvery file under src/ is built from its card, never edited by hand: spec/provenance.py checks it. "
-            f"Build every card of this task, in order: {cards}. For each, make and test the change in a scratch copy "
-            f"of the repository, write the card's \"Exact code\" there with `python3 spec/card_code.py {card}` (that "
-            f"card's own path), then apply it here with `python3 spec/qwen_build.py {card}`, which asks no model, and "
-            f"check that `python3 spec/provenance.py` passes. Never edit a file under src/ yourself: the runner runs "
-            f"spec/provenance.py after the build and fails the build when any file under src/ is not its card's last "
-            f"build.")
+            f"Build every card of this task, in order: {cards}. For each, work here in this checkout: change the card's "
+            f"file and test it, then run `python3 spec/card_code.py {card}` (that card's own path), which writes the "
+            f"change into the card's \"Exact code\" section and puts the file back, then `python3 spec/qwen_build.py "
+            f"{card}`, which applies it, asks no model and records the build. You may write the \"Exact code\" section "
+            f"yourself instead of running card_code.py. Make no scratch copy: the runner resets this checkout when "
+            f"the step fails. Check that `python3 spec/provenance.py` passes. Never leave a change under src/ that "
+            f"qwen_build.py did not make: the runner runs spec/provenance.py after the build and fails the build when "
+            f"any file under src/ is not its card's last build.")
 
 
 def work_of_steps(task):

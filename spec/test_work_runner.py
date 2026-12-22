@@ -364,10 +364,15 @@ def test_a_build_whose_src_files_do_not_match_their_cards_fails_and_is_tried_aga
     assert work_order.next_step(rig.task()) == "build"
 
 
-def test_claude_building_is_told_never_to_edit_src_itself():
+def test_claude_building_builds_each_card_here_through_the_card_commands_with_no_scratch_copy():
     t = {"title": TITLE, "specCards": "kitchen-RecipeBox", "work": {}}
-    prompt = work_prompts.prompt_for("build", t, 1, agent="claude")
-    assert "Never edit a file under src/ yourself" in prompt and "fails the build" in prompt
+    for role in ("build", "fix"):
+        prompt = work_prompts.prompt_for(role, t, 1, agent="claude")
+        assert "python3 spec/card_code.py spec/cards/kitchen-RecipeBox.md" in prompt
+        assert "python3 spec/qwen_build.py spec/cards/kitchen-RecipeBox.md" in prompt
+        assert "scratch copy" not in prompt.replace("Make no scratch copy", "")
+        assert "Make no scratch copy" in prompt and "resets this checkout" in prompt
+        assert "Never leave a change under src/ that qwen_build.py did not make" in prompt and "fails the build" in prompt
 
 
 BROKEN = ("kitchen-RecipeBox.md: The card's tests have type errors of their own; fix them before running the model:\n"
