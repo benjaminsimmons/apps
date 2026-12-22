@@ -12,4 +12,16 @@ describe('planner bulkPrompt', () => {
     expect(p).toContain('"notes":"Full cream"')
     expect(p).not.toContain('Gone')
   })
+  it('propose: it holds the settings, task layouts and saved searches, and how to propose a change to one', () => {
+    // "Allow Gemini to alter settings"
+    const d = sampleData()
+    d.settings = { extras: true, repo: 'me/app', layouts: [{ id: 'bug', name: 'Bug', fields: ['notes'] }] }
+    d.searches = [{ id: 's1', name: 'Soon', done: 'open', groups: [], updatedAt: '2027-01-01T00:00:00.000Z' }]
+    const p = bulkPrompt('x', d, '2027-03-02')
+    expect(p).toContain('Their settings, as JSON: {"extras":true,"moveButtons":false,"repo":"me/app"}')
+    expect(p).toContain('{"id":"bug","name":"Bug","fields":["notes"]}')
+    expect(p).toContain('{"id":"s1","name":"Soon","done":"open","groups":[]}')
+    expect(p).toContain('{"kind":"propose","why":"<one sentence>","change":')
+    expect(p).toContain('Settings, task layouts and saved searches cannot be changed directly')
+  })
 })

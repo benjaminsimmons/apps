@@ -2,7 +2,7 @@
 
 **File:** `src/planner/bulkDescribe.ts`
 **Tests:** `tests/planner-bulkDescribe.test.ts`
-**Depends on:** `src/planner/types.ts`, `src/planner/bulkTypes.ts`, `src/shared/records.ts`, `src/planner/bulkTaskFields.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/bulkTypes.ts`, `src/shared/records.ts`, `src/planner/bulkTaskFields.ts`, `src/planner/proposals.ts`
 
 ## Purpose
 Each bulk change in plain words for the person to tick, and whether it starts ticked.
@@ -25,6 +25,7 @@ export function startsTicked(action: BulkAction): boolean
   - `mergeTasks`: `Merge "Milk" and "Bread" into "Shopping run"`: the merged titles joined with `, ` and the last two with ` and `.
   - `orderLists`: `Put the lists in this order: "Home", "Shopping", "Work"`.
 - **ticked**: `startsTicked` is false for `deleteTask` and `deleteList`, so nothing is deleted unless the person ticks it; true for every other kind.
+- **propose** ("Allow Gemini to alter settings"): a `propose` action reads `Propose, to accept in Settings: ` and `describeProposal`'s sentence for it.
 
 ## Out of scope
 The list of boxes, which is in `BulkView.tsx`.
@@ -34,44 +35,22 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { live } from '../shared/records.ts'
-
-=======
-import { live } from '../shared/records.ts'
 import { describeTaskFields } from './bulkTaskFields.ts'
 
+=======
+import { describeTaskFields } from './bulkTaskFields.ts'
+import { describeProposal } from './proposals.ts'
+
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      const parts: string[] = []
-=======
-      const parts = describeTaskFields(action, data)
-      if (parts.length === 0) return ''
-      return `Change "${taskTitle}": ${parts.join(', ')}`
     }
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      if (action.title !== undefined) {
-        parts.push(`rename it "${action.title}"`)
-      }
-
-      if (action.due === null) {
-        parts.push('no due date')
-      } else if (action.due !== undefined) {
-        parts.push(`due ${action.due}`)
-      }
-
-      if (action.important !== undefined) {
-        parts.push(action.important ? 'star it' : 'unstar it')
-      }
-
-      if (parts.length === 0) return ''
-
-      return `Change "${taskTitle}": ${parts.join(', ')}`
+  }
 =======
-    case 'setListArea': {
-      const listName = lists.get(action.list)
-      if (!listName) return ''
-      const area = data.areas.find((a) => a.id === action.area)
-      return action.area === null || !area ? `Take the list "${listName}" out of its area` : `Put the list "${listName}" in the area "${area.name}"`
+    }
+
+    case 'propose': {
+      return 'Propose, to accept in Settings: ' + describeProposal(data, { id: '', updatedAt: '', why: action.why, change: action.change })
+    }
+  }
 >>>>>>> REPLACE
 ```

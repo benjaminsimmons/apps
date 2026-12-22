@@ -31,5 +31,8 @@ describe('proposalShape', () => {
     expect(readProposal({ id: 'p', change })).toBeNull()
     expect(readProposal({ id: 'p', updatedAt: 't', change: { kind: 'x' } })).toBeNull()
     expect(readProposal('p')).toBeNull()
+    // "Allow Gemini to alter settings"
+    expect(readProposal({ id: 'p', updatedAt: 't', change, by: 'gemini' })).toEqual({ id: 'p', updatedAt: 't', why: '', by: 'gemini', change })
+    expect(readProposal({ id: 'p', updatedAt: 't', change, by: 'someone' })).toEqual({ id: 'p', updatedAt: 't', why: '', change })
   })
 })

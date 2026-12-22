@@ -11,6 +11,7 @@ import { listColour } from './listColours.ts'
 import { SprintPlans } from './SprintPlans.tsx'
 import { useSprintMode } from './useSprintMode.ts'
 import { waitingTasks } from './waiting.ts'
+import { liveProposals } from './proposals.ts'
 
 export interface SidebarProps {
   data: PlannerData
@@ -43,6 +44,8 @@ export function Sidebar(props: SidebarProps): JSX.Element {
   const lists = liveLists(props.data)
   const areas = live(props.data.areas)
   const [sprintOn, setSprint] = useSprintMode()
+  // Proposed changes waiting for Accept or Dismiss, counted beside Settings.
+  const proposed = liveProposals(props.data).length
   const sprint = extras && sprintOn
   
   const inArea = (list: PlannerList) => extras && list.areaId != null && areas.some((a) => a.id === list.areaId)
@@ -63,13 +66,14 @@ export function Sidebar(props: SidebarProps): JSX.Element {
   const archived = extras ? areas.filter((a) => a.archived === true && lists.some((l) => l.areaId === a.id)) : []
   
   const item = (key: string, href: string, icon: IconName, name: string, isCurrent: boolean, count: number, area?: string,
-    drag?: DragRowProps, dropTarget?: boolean, colour?: string | null) => (
+    drag?: DragRowProps, dropTarget?: boolean, colour?: string | null, countNote?: string) => (
     <li key={key} className={dropTarget ? 'drop-target' : undefined} {...drag}>
       <a href={href} aria-current={isCurrent ? 'page' : undefined} data-colour={colour ?? undefined} onClick={() => { if (props.onPick) props.onPick() }}>
         <Icon name={icon} />
         <span className="name">{name}</span>
         {area !== undefined && <span className="area">{area}</span>}
         {count > 0 && <span className="count">{count}</span>}
+        {count > 0 && countNote !== undefined && <span className="sr-only">{countNote}</span>}
       </a>
     </li>
   )
@@ -217,11 +221,13 @@ export function Sidebar(props: SidebarProps): JSX.Element {
         )}
         {item(
           'settings',
-          routeHash({ app: 'planner', view: 'settings' }),
+          routeHash({ app: 'planner', view: 'settings', id: proposed > 0 ? 'proposals' : null }),
           'settings',
           'Settings',
           props.current === 'settings',
-          0
+          proposed,
+          undefined, undefined, undefined, undefined,
+          proposed === 1 ? ' proposed change' : ' proposed changes'
         )}
         {item(
           'guide',

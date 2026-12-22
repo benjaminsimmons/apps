@@ -36,5 +36,5 @@ export function cleanChange(c: ProposalChange): ProposalChange {
 /** A proposal read from a file, or null when it is not one. */
 export function readProposal(r: unknown): Proposal | null {
   if (!isRaw(r) || !isText(r.id) || !isText(r.updatedAt) || !isChange(r.change)) return null
-  return { id: r.id, updatedAt: r.updatedAt, ...(r.deleted === true && { deleted: true }), why: isText(r.why) ? r.why : '', change: cleanChange(r.change) }
+  return { id: r.id, updatedAt: r.updatedAt, ...(r.deleted === true && { deleted: true }), why: isText(r.why) ? r.why : '', ...(r.by === 'gemini' && { by: 'gemini' as const }), change: cleanChange(r.change) }
 }

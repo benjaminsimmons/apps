@@ -197,9 +197,11 @@ export type ProposalChange =
   | { kind: 'layout'; name: string; fields: LayoutField[]; layoutId?: string }
   | { kind: 'search'; name: string; done: SearchDone; groups: Condition[][]; show?: 'list' | 'grid'; layoutId?: string | null; searchId?: string }
 
-/** One proposal: the change, and Claude's reason for it. Accepted and dismissed ones are marked deleted. */
+/** One proposal: the change, and the reason for it. Accepted and dismissed ones are marked deleted.
+ * `by` is `'gemini'` for one Gemini suggested on Change in bulk ("Allow Gemini to alter settings"); without it, Claude proposed it. */
 export interface Proposal extends Rec {
   why: string
+  by?: 'gemini'
   change: ProposalChange
 }
 

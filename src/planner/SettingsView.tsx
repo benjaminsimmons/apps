@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { GeminiKeyForm } from '../shared/GeminiKeyForm.tsx'
 import type { JSX, ReactNode } from 'react'
 
@@ -27,6 +27,8 @@ export interface SettingsViewProps {
   proposals?: ReactNode
   /** The task layouts section (`LayoutsEditor.tsx`), shown whether the extras are on or not. */
   layouts?: ReactNode
+  /** The id of a section's heading to open the page at, for example `proposals-title`. */
+  jumpTo?: string
   children?: ReactNode
 }
 
@@ -40,11 +42,13 @@ function jump(id: string): void {
 
 export function SettingsView(props: SettingsViewProps): JSX.Element {
   const [repoStatus, setRepoStatus] = useState('')
+  const { jumpTo } = props
+  useEffect(() => { if (jumpTo !== undefined) jump(jumpTo) }, [jumpTo])
   // Each section's name in the menu and the id of its heading; the Claude, custom fields and task layouts headings come from their own files.
   const sections: [string, string][] = [
     ['Where your tasks are saved', 'store-title'],
     ...(props.claude !== undefined ? [["Claude's own copy", 'claude-copy-title'] as [string, string]] : []),
-    ...(props.proposals !== undefined ? [['Changes Claude proposes', 'proposals-title'] as [string, string]] : []),
+    ...(props.proposals !== undefined ? [['Proposed changes', 'proposals-title'] as [string, string]] : []),
     ['Planning extras', 'extras-title'],
     ...(props.layouts !== undefined ? [['Custom fields', 'fields-title'], ['Task layouts', 'layouts-title']] as [string, string][] : []),
     ...(props.onRepo !== undefined ? [['Code links', 'code-title'] as [string, string]] : []),

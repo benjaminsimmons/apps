@@ -5,6 +5,7 @@ import { addTask, deleteTask, editTask } from './tasks.ts'
 import { applyTaskFields } from './bulkTaskFields.ts'
 import { addStep } from './steps.ts'
 import { live } from '../shared/records.ts'
+import { addProposal } from './proposals.ts'
 
 export function applyBulk(data: PlannerData, actions: BulkAction[], newId: () => string, now: Date): PlannerData {
   let d = data
@@ -104,6 +105,11 @@ export function applyBulk(data: PlannerData, actions: BulkAction[], newId: () =>
         d = orderLists(d, a.lists, now)
         break
       }
+
+      case 'propose': {
+        d = addProposal(d, a.change, a.why, newId(), now, 'gemini')
+        break
+      }
     }
   }
 
@@ -129,6 +135,7 @@ export function undoBulk(undo: BulkUndo, current: PlannerData, now: Date): Plann
   return {
     ...current,
     lists: putBack(undo.before.lists, undo.after.lists, current.lists, stamp),
-    tasks: putBack(undo.before.tasks, undo.after.tasks, current.tasks, stamp)
+    tasks: putBack(undo.before.tasks, undo.after.tasks, current.tasks, stamp),
+    ...(undo.after.proposals !== undefined && { proposals: putBack(undo.before.proposals ?? [], undo.after.proposals, current.proposals ?? [], stamp) }),
   }
 }
