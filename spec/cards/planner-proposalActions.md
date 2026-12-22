@@ -1,7 +1,7 @@
 # planner proposalActions.ts
 
 **File:** `src/planner/proposalActions.ts`
-**Tests:** `tests/planner-edit-script.test.ts`, `tests/planner-SettingsPage.test.tsx`
+**Tests:** `tests/planner-proposalActions.test.ts`
 **Depends on:** `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/proposals.ts`
 
 ## Purpose
