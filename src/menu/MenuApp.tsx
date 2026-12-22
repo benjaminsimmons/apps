@@ -12,7 +12,9 @@ import { AcceptShareView, SharePanel } from '../shared/SharePanel.tsx'
 import { browserListener, type Listener } from './speech.ts'
 import { currentWeek } from './week.ts'
 import { haveList, shoppingList } from './shopping.ts'
-import { favouritesFirst, knownShops, liveMeals, planDays } from './views.ts'
+import { favouritesFirst, liveMeals, planDays } from './views.ts'
+import { shopNames } from './shops.ts'
+import { ShopsList } from './ShopsList.tsx'
 import { useMenu } from './useMenu.ts'
 import { menuActions } from './actions.ts'
 import { MenuTopBar } from './MenuTopBar.tsx'
@@ -95,11 +97,11 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
     content = <MealPage data={data} meal={meal} actions={actions} geminiKey={props.geminiKey} fetchFn={props.fetchFn}
       onDeleted={() => go('#/menu/meals')} />
   } else if (page === 'shopping') {
-    content = <ShoppingView groups={shoppingList(data)} have={haveList(data)} extras={liveExtras(data)} shops={knownShops(data)}
+    content = <ShoppingView groups={shoppingList(data)} have={haveList(data)} extras={liveExtras(data)} shops={shopNames(data)}
       onHave={(key) => { actions.toggleHave(key) }} onAddExtra={actions.addExtraToWeek}
       onRemoveExtra={(id) => { actions.removeExtraFromWeek(id) }} />
   } else if (page === 'extras') {
-    content = <ExtrasView extras={liveExtras(data)} shops={knownShops(data)} onAdd={actions.addExtra} onUpdate={actions.updateExtra}
+    content = <ExtrasView extras={liveExtras(data)} shops={shopNames(data)} onAdd={actions.addExtra} onUpdate={actions.updateExtra}
       onDelete={(id) => { actions.deleteExtra(id) }} />
   } else if (page === 'bulk') {
     content = (
@@ -128,6 +130,8 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
         <MenuSettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
           onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} />
         <FoodPrefs prefs={currentPrefs(data)} onSave={actions.setPrefs} />
+        <ShopsList shops={shopNames(data)} onAdd={actions.addShop} onRename={actions.renameShop}
+          onMove={(name, step) => { actions.moveShop(name, step) }} onDelete={(name) => { actions.deleteShop(name) }} />
         <SharePanel appName="Menu planner" sharing={sharing} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />
       </>
     )
