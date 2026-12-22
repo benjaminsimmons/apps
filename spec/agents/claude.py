@@ -59,6 +59,8 @@ class Claude:
         try:
             code, out, err = call([exe, "-p", contract.prompt_of(job), "--output-format", "json"], job.folder)
             reply = json.loads(out)
+            if not isinstance(reply, dict):
+                raise ValueError(f"the reply is JSON but not an object: {out[:200]}")
         except (OSError, subprocess.TimeoutExpired, ValueError) as e:
             return contract.failed(NAME, job, f"Claude could not run: {e}", contract.minutes_since(start))
         text = str(reply.get("result", ""))

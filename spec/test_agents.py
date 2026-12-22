@@ -267,6 +267,8 @@ def test_claude_not_found_is_a_failed_result_naming_all_three_places(monkeypatch
     (1, json.dumps({"is_error": False, "result": "partial answer", "usage": {}}), ""),
     (0, json.dumps({"is_error": True, "result": "usage limit reached", "usage": {}}), ""),
     (0, "not json", ""),
+    (0, "[]", ""),
+    (0, '"just text"', ""),
 ])
 def test_claude_failures_are_failed_results(monkeypatch, reply):
     monkeypatch.setattr(claude, "call", lambda args, cwd: reply)
