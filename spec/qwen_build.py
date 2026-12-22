@@ -36,6 +36,7 @@ CONTEXT = 65536  # tokens the model holds: the prompt and its reply together
 REPLY_ROOM = 6000
 KEPT = 3
 HANDED_OFF = 4
+TESTS_BROKEN = "The card's tests have type errors of their own"   # the card's fault: work_take sends it back
 
 
 def model_lock_path():
@@ -200,7 +201,7 @@ def build_exact(card_path, target, tests, exact):
 def build_with_model(card_path, card, target, tests, deps, minutes, attempts):
     own = own_type_errors(target, tests) if tests else []
     if own:
-        print("The card's tests have type errors of their own; fix them before running the model:")
+        print(f"{TESTS_BROKEN}; fix them before running the model:")
         print("\n".join(own))
         return 2
     path = ROOT / target

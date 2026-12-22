@@ -275,9 +275,9 @@ def test_the_trust_checks_run_the_projects_own_scripts_in_the_folder_and_keep_th
     scripts = json.loads(PACKAGE.read_text())["scripts"]
     rig = Rig(tmp_path)
     rig.run()
-    assert len(rig.commands) == len(work_runner.TRUST_CHECKS) == 5
+    assert len(rig.commands) == len(work_runner.TRUST_CHECKS) == 6
     for cmd, cwd in rig.commands:
-        assert cmd[:2] == ["npm", "run"] and cmd[2] in scripts and cwd == tmp_path
+        assert (cmd[:2] == ["npm", "run"] and cmd[2] in scripts or cmd == ["python3", "spec/provenance.py"]) and cwd == tmp_path
     outputs = {c["name"]: c["output"] for c in rig.task()["work"]["checks"]}
     assert outputs["tests"] == "test output" and outputs["browser tests"] == "e2e output"
 
@@ -293,7 +293,7 @@ def test_acting_on_decisions_a_sent_back_build_is_fixed_with_bens_comments_trust
     rig.run(act_on_decisions=True)
     (role, name, job), = rig.ran
     assert (role, name, job.round) == ("fix", "claude", 1) and "Make the box blue." in job.prompt
-    assert len(rig.commands) == 5 and rig.task()["work"]["steps"][-1]["result"] == "passed"
+    assert len(rig.commands) == 6 and rig.task()["work"]["steps"][-1]["result"] == "passed"
     rig.run(act_on_decisions=True)
     assert rig.ran[-1][:2] == ("review", "claude") and rig.ran[-1][2].round == 2
     review = [d for d in rig.task()["work"]["documents"] if d["type"] == "build review"]
@@ -350,6 +350,59 @@ def test_the_build_and_fix_prompts_tell_claude_how_to_keep_provenance_and_other_
             assert "spec/card_code.py" in prompt and "spec/qwen_build.py spec/cards/kitchen-RecipeBox.md" in prompt
         assert "card_code.py" not in work_prompts.prompt_for(role, t, 1, agent="qwen")
     assert "card_code.py" not in work_prompts.prompt_for("review", t, 1, agent="claude")
+
+
+def test_a_build_is_trusted_only_when_every_file_under_src_matches_its_card():
+    assert ("provenance", ["python3", "spec/provenance.py"]) in work_runner.TRUST_CHECKS
+
+
+def test_a_build_whose_src_files_do_not_match_their_cards_fails_and_is_tried_again(tmp_path):
+    rig = Rig(tmp_path, failing_commands=("spec/provenance.py",))
+    rig.run()
+    step = rig.task()["work"]["steps"][-1]
+    assert (step["role"], step["result"]) == ("build", "failed") and "provenance" in step["note"]
+    assert work_order.next_step(rig.task()) == "build"
+
+
+def test_claude_building_is_told_never_to_edit_src_itself():
+    t = {"title": TITLE, "specCards": "kitchen-RecipeBox", "work": {}}
+    prompt = work_prompts.prompt_for("build", t, 1, agent="claude")
+    assert "Never edit a file under src/ yourself" in prompt and "fails the build" in prompt
+
+
+BROKEN = ("kitchen-RecipeBox.md: The card's tests have type errors of their own; fix them before running the model:\n"
+          "tests/kitchen-RecipeBox.test.ts(25,37): error TS7006: Parameter 't' implicitly has an 'any' type.")
+
+
+def broken_tests_rig(tmp_path):
+    ben = sample()
+    ben["tasks"][0]["work"]["roles"] = {"cards": "claude", "build": "qwen"}
+    ben["tasks"][0]["work"]["documents"] = [{"type": "cards", "round": 1, "body": CARDS_DOC, "submittedAt": "t", "by": "claude"}]
+    rig = Rig(tmp_path, ben)
+    rig.agent = lambda name: FakeAgent(name, rig.ran, {"cards": CARDS_DOC, "build": BROKEN}, failing=("build",))
+    return rig
+
+
+def test_a_build_stopped_by_the_cards_own_test_errors_goes_back_to_the_cards_author_with_the_error(tmp_path):
+    rig = broken_tests_rig(tmp_path)
+    rig.run()
+    step = rig.task()["work"]["steps"][-1]
+    assert step["role"] == "build" and step["result"] == "failed"
+    assert step["note"].startswith(work_order.BACK_TO_CARDS) and "TS7006" in step["note"]
+    assert work_order.next_step(rig.task()) == "cards"
+    rig.run()
+    role, agent, job = rig.ran[-1]
+    assert (role, agent, job.round) == ("cards", "claude", 2)
+    assert "TS7006" in job.prompt and "every file again" in job.prompt
+    assert [d["round"] for d in rig.task()["work"]["documents"] if d["type"] == "cards"] == [1, 2]
+    assert work_order.next_step(rig.task()) == "build"
+
+
+def test_an_ordinary_build_failure_stays_with_the_build(tmp_path):
+    rig = Rig(tmp_path, failing_roles=("build",))
+    rig.run()
+    assert not rig.task()["work"]["steps"][-1]["note"].startswith(work_order.BACK_TO_CARDS)
+    assert work_order.next_step(rig.task()) == "build"
 
 
 # Documents and prompts
@@ -496,7 +549,7 @@ def test_the_sample_work_order_is_built_tested_by_another_agent_reviewed_and_wai
     assert all(part in walkthrough["body"] for part in work_prompts.WALKTHROUGH_PARTS)
     review = next(d for d in work["documents"] if d["type"] == "build review")
     assert review["by"] == "claude" and review["body"] == "Built and checked." and review["round"] == 1
-    assert len(rig.commands) == 5
+    assert len(rig.commands) == 6
     assert work["cost"] == {"claudeTokens": 10, "geminiTokens": 20, "qwenMinutes": 0.5, "qwenTokens": 0}
 
     assert len(rig.writes) == 3

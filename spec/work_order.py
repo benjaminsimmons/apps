@@ -48,6 +48,16 @@ def cards_awaited(task):
     return bool((work_of(task).get("roles") or {}).get("cards")) and latest_round(task, "cards") is None
 
 
+BACK_TO_CARDS = "back to the cards: "   # a build step's note when the card's own tests stopped it
+
+
+def cards_sent_back_by_build(task):
+    """The last step is a build or fix the card's own tests stopped: the cards author writes the next cards round."""
+    steps = work_of(task).get("steps", [])
+    return bool(steps) and steps[-1]["role"] in ("build", "fix") and steps[-1]["result"] == "failed" and \
+        str(steps[-1].get("note", "")).startswith(BACK_TO_CARDS)
+
+
 def builder_of(task, settings=None):
     """Whoever last passed a build (a fix does not count), else whoever would build it."""
     built = [s for s in work_of(task).get("steps", []) if passed(s, "build")]
@@ -135,6 +145,8 @@ def next_step(task, settings=None, act_on_decisions=False):
         if not act_on_decisions:
             return None
         role = "review" if fix_done(task) else "fix"
+    elif now == "build" and cards_sent_back_by_build(task):
+        role = "cards"
     else:
         role = STEP_FOR_STAGE.get(now)
     return role if role and agent_for(role, task, settings) else None

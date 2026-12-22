@@ -8,7 +8,7 @@ import pathlib, subprocess
 
 import agents
 from agents import contract
-import work_cards, work_order, work_prompts, work_queue, work_step
+import qwen_build, work_cards, work_order, work_prompts, work_queue, work_step
 from work_files import read_cards
 from work_trust import TRUST_CHECKS
 
@@ -57,6 +57,9 @@ def run_step(task, role, settings, get_agent, run, folder, now=contract.now):
     if ok and job.cards:
         work_queue.built(pathlib.Path(folder), [c.name for c in job.cards])   # so the queue lists them and reports IDLE
     step = work["steps"][-1]
+    if role in TRUSTED_ROLES and not ok and qwen_build.TESTS_BROKEN in (result.output or ""):
+        found = [ln for ln in result.output.splitlines() if qwen_build.TESTS_BROKEN in ln or "error TS" in ln]
+        step["note"] = work_order.BACK_TO_CARDS + "\n".join(found)[:1500]
     line = {"time": step["at"], "task": task["title"], "role": role, "agent": name, "passed": ok,
             "result": step["result"], "attempts": step["attempts"], "minutes": step["minutes"],
             "tokens": result.log.get("tokens", 0), "checks": {c["name"]: c["passed"] for c in result.checks + checks}}

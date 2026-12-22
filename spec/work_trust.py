@@ -6,7 +6,8 @@ import work_decisions
 
 TRUST_CHECKS = [("tests", ["npm", "run", "test"]), ("typecheck", ["npm", "run", "typecheck"]),
                 ("lint", ["npm", "run", "lint"]), ("build", ["npm", "run", "build"]),
-                ("browser tests", ["npm", "run", "e2e"])]
+                ("browser tests", ["npm", "run", "e2e"]),
+                ("provenance", ["python3", "spec/provenance.py"])]   # every file under src/ is its card's last build
 TRUST_NAMES = tuple(name for name, _ in TRUST_CHECKS)
 OUTPUT_LIMIT = 1500            # characters kept from the end of each check's output in a prompt
 
