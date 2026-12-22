@@ -36,6 +36,8 @@ export interface Meal extends Rec {
   minutes?: number
   /** Short labels such as `vegetarian` or `quick`, in the order written. Left out when not given. */
   tags?: string[]
+  /** True for a favourite meal, shown first in the meal list and when picking the week. Left out when it is not one. */
+  favourite?: boolean
 }
 
 export interface Week extends Rec {

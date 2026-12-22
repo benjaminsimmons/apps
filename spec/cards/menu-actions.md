@@ -30,6 +30,8 @@ export interface MenuActions {
   addMeal(name: string): string | null
   renameMeal(id: string, name: string): boolean
   setRecipe(id: string, recipe: string): boolean
+  /** Marks the meal as a favourite (true) or not. */
+  setFavourite(id: string, on: boolean): boolean
   deleteMeal(id: string): boolean
   addIngredient(mealId: string, input: IngredientInput): boolean
   updateIngredient(mealId: string, ingredientId: string, input: IngredientInput): boolean
@@ -73,7 +75,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
   ```ts
   import { MenuError, type MenuData } from './types.ts'
   import {
-    addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData,
+    addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData, setFavourite as setFavouriteData,
     addIngredient as addIngredientData, updateIngredient as updateIngredientData, deleteIngredient as deleteIngredientData,
     type IngredientInput,
   } from './meals.ts'
@@ -103,6 +105,8 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
 - **the-rest**: `renameMeal`, `setRecipe`, `deleteMeal`, `updateIngredient`, `deleteIngredient`, `startWeek`, `togglePick`, `moveMeal`, `recordDates`, `sortWeek`, `setPrefs`, `updateExtra`, `deleteExtra`, `removeExtraFromWeek` and `toggleHave` each return what `run` returns, running the data function of the same name (imported as `…Data`) with the same arguments and `now`.
 - **restore**: `restore` is written exactly as in the Shape. `parseJson` throws a `MenuError`, so a bad file shows its message and gives null. It gives the number of meals in the backup that are not deleted when `run` returns true, otherwise null.
 - **restore-wins**: the backup's records, stamped with `now`, are merged first with `mergeData(stamped, d)`, so every meal in the backup comes back as it was, even one deleted or changed here after the backup was taken.
+- **restore-prefs-extras**: the backup's `prefs`, `likes` and `extras`, when it has them, are stamped and merged first the same way, so they come back too; a backup without one leaves what is here as it is ("Menu planner: Restore loads the food preferences and extra items in the file").
+- **set-favourite**: `setFavourite(id, on)` runs `setFavourite` from `./meals.ts` ("Menu planner: favourite meals").
 - **apply-answer**: `applyAnswer` and `undoAnswer` are written exactly as in the Shape. Like `restore`, Gemini's file wins: its meals and weeks, and its `prefs`, `likes` and `extras` when it has them, are stamped with `now` and merged first. `count` is the sum of `changedCount(before, after)` over meals, weeks, prefs and extras. `undoAnswer` runs `putBack` on each of those lists, so what changed goes back and what was added is deleted; prefs and extras only when the applied data had them. Saved pages are never touched.
 - **pages**: `savePage`, `renamePage` and `deletePage` are written exactly as in the Shape: each sets `pages` to the result of the data function from `../shared/savedPages.ts`, run inside `pagesChange`, which rethrows its error as a `MenuError` so `run` shows the message and gives false. `savePage` makes the page's id with `makeId()` before calling `run`.
 - **restore-replaces**: `restore` runs with `run(change, true)`, so it can replace a menu file that could not be read; every other action calls `run` with the change alone.
@@ -122,6 +126,10 @@ restore(text) {
       meals: backup.meals.map((r) => ({ ...r, updatedAt: at })),
       weeks: backup.weeks.map((r) => ({ ...r, updatedAt: at })),
     }
+    // The food preferences, the Preferences text and the extra items come back too, when the backup has them.
+    if (backup.prefs !== undefined) stamped.prefs = stampAll(backup.prefs, at)
+    if (backup.likes !== undefined) stamped.likes = stampAll(backup.likes, at)
+    if (backup.extras !== undefined) stamped.extras = stampAll(backup.extras, at)
     return mergeData(stamped, d)
   }, true)   // true: a restore may replace a menu file that could not be read
   return ok ? count : null
@@ -205,24 +213,28 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-        if (file.prefs !== undefined) stamped.prefs = stampAll(file.prefs, at)
-        if (file.extras !== undefined) stamped.extras = stampAll(file.extras, at)
+  addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData,
 =======
-        if (file.prefs !== undefined) stamped.prefs = stampAll(file.prefs, at)
-        if (file.likes !== undefined) stamped.likes = stampAll(file.likes, at)
-        if (file.extras !== undefined) stamped.extras = stampAll(file.extras, at)
+  addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData, setFavourite as setFavouriteData,
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-          + changedCount(d.prefs ?? [], after.prefs ?? []) + changedCount(d.extras ?? [], after.extras ?? [])
+  setRecipe(id: string, recipe: string): boolean
+  deleteMeal(id: string): boolean
 =======
-          + changedCount(d.prefs ?? [], after.prefs ?? []) + changedCount(d.likes ?? [], after.likes ?? []) + changedCount(d.extras ?? [], after.extras ?? [])
+  setRecipe(id: string, recipe: string): boolean
+  /** Marks the meal as a favourite (true) or not. */
+  setFavourite(id: string, on: boolean): boolean
+  deleteMeal(id: string): boolean
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-        if (after.prefs !== undefined) back.prefs = putBack(before.prefs ?? [], after.prefs, d.prefs ?? [], at)
-        if (after.extras !== undefined) back.extras = putBack(before.extras ?? [], after.extras, d.extras ?? [], at)
+      return run((d, now) => setRecipeData(d, id, recipe, now))
+    },
 =======
-        if (after.prefs !== undefined) back.prefs = putBack(before.prefs ?? [], after.prefs, d.prefs ?? [], at)
-        if (after.likes !== undefined) back.likes = putBack(before.likes ?? [], after.likes, d.likes ?? [], at)
-        if (after.extras !== undefined) back.extras = putBack(before.extras ?? [], after.extras, d.extras ?? [], at)
+      return run((d, now) => setRecipeData(d, id, recipe, now))
+    },
+
+    setFavourite(id, on) {
+      return run((d, now) => setFavouriteData(d, id, on, now))
+    },
 >>>>>>> REPLACE
 ```

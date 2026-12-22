@@ -12,7 +12,7 @@ import { AcceptShareView, SharePanel } from '../shared/SharePanel.tsx'
 import { browserListener, type Listener } from './speech.ts'
 import { currentWeek } from './week.ts'
 import { haveList, shoppingList } from './shopping.ts'
-import { knownShops, liveMeals, planDays } from './views.ts'
+import { favouritesFirst, knownShops, liveMeals, planDays } from './views.ts'
 import { useMenu } from './useMenu.ts'
 import { menuActions } from './actions.ts'
 import { MenuTopBar } from './MenuTopBar.tsx'
@@ -86,7 +86,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
     content = <WeekView days={planDays(data)} hasDates={Object.keys(week?.bestBefore ?? {}).length > 0} byHand={week?.byHand ?? false}
       onMove={(id, step) => { actions.moveMeal(id, step) }} onSort={() => { actions.sortWeek() }} />
   } else if (page === 'pick') {
-    content = <PickView meals={liveMeals(data)} picked={week?.mealIds ?? []} start={week?.start ?? null} today={today}
+    content = <PickView meals={favouritesFirst(liveMeals(data))} picked={week?.mealIds ?? []} start={week?.start ?? null} today={today}
       onToggle={(id) => { actions.togglePick(id) }} onStartWeek={actions.startWeek} />
   } else if (page === 'meals') {
     content = <MealsPage data={data} actions={actions} geminiKey={props.geminiKey} fetchFn={props.fetchFn}

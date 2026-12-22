@@ -26,6 +26,7 @@ export function MenuGuideView(): JSX.Element
     - At the top of the meal's page, "Recipe" shows how to make the meal. Press "Add a recipe" or "Change recipe" to type or paste it in, then "Save recipe". With your own Gemini key in Settings, press "Write with Gemini" in the recipe box to have it written from the meal, its ingredients and your food preferences. The method goes in the box, and any ingredients it uses that the meal does not have yet are listed under "Add these ingredients", all ticked. Untick any you don't want, check the method, then press "Save recipe" to save it and add the ticked ingredients.
   Picking the week:
     - Open "Pick meals" and tick seven meals. They are not tied to days yet.
+    - Press the star beside a meal on the Meals page to make it a favourite, and again to undo it. Favourites come first in the meal list and under "Pick meals", where they are marked "Favourite". Tick "Only favourites" to see just those.
     - When the week is over, open "Start a new week" on the same page, pick its first day and press "Start new week". This clears the picked meals and the dates.
   Shopping:
     - "Shopping list" lists everything the picked meals need, sorted by shop, then by aisle within each shop. The same ingredient from two meals is on one line, with both amounts.
@@ -49,7 +50,7 @@ export function MenuGuideView(): JSX.Element
     - They open the link, sign in to Google Drive in the app with their own account, press "Accept" and choose the one file Google shows them. Their meals are then shared back with you the same way: open the link in Google's email to you and press "Accept" too.
     - From then on each of you sees the other's changes within a minute while the app is open, and straight away when you press "Sync now". If you both change the same meal, the most recent change wins. They can never change your file in Drive, only their own. Press "Stop sharing" beside their address to end it both ways: they no longer see yours, and theirs no longer come in. If they stop sharing, the app notices within two minutes while it is open, ends it on your side too, and shows a note with OK; their meals already here stay.
   Backups and moving to another device:
-    - Open "Import and export" and press "Download backup" now and then. To bring your meals back, or to move them to another phone, choose the file under "Restore a backup" and press "Restore backup".
+    - Open "Import and export" and press "Download backup" now and then. To bring your meals back, or to move them to another phone, choose the file under "Restore a backup" and press "Restore backup". Your food preferences and extra items in the file come back too.
     - At the top of "Import and export", "Ask an AI" helps another AI work with your meals. Write what you want and tick what it may see (your food preferences, meals and this week), then press "Copy prompt" to paste it into any AI, or "Open in Claude". With your own Gemini key you can also press "Ask Gemini here". Nothing is sent until you press one of these. Under "For AI assistants and other apps" is a link to the file format, which an AI or another app can use to write a file this app restores.
     - When Gemini answers in "Ask an AI", its answer opens rather than filling the page. A file it wrote can be saved with "Download Gemini's file", or put straight in with "Apply Gemini's changes"; press "Undo" to put back what it changed. A screen it built opens in a new tab with "Open Gemini's page", and "Save this page" keeps it under "Saved pages", where you can open, rename or delete it. A review in plain words opens in a new tab with "Open Gemini's answer".
     - To have the same meals on your phone and your computer, choose "Use Google Drive" in Settings on each and sign in with the same Google account. That choice is for all the apps. If you keep them in a folder instead, choose the folder once in Settings. It is remembered; if the browser needs your OK again, press Open the folder in the notice at the top.
@@ -66,8 +67,11 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      'Under "Food preferences" in Settings, write the foods you don\'t eat and any allergies, with a comma between each, and choose how simple recipes should be, then press "Save preferences". Gemini is told these when it suggests meals or writes a recipe, and a meal that clashes with them is marked "Clashes with" on the Meals page and on its own page.',
+      'Open "Pick meals" and tick seven meals. They are not tied to days yet.',
+      'When the week is over, open "Start a new week" on the same page, pick its first day and press "Start new week". This clears the picked meals and the dates.'
 =======
-      'Under "Food preferences" in Settings, write the foods you don\'t eat and any allergies, with a comma between each, and choose how simple recipes should be. In the Preferences box, say in your own words what you like, such as "low carb or keto; we like beef, chicken, tuna and salmon; one protein and 3 veg". Then press "Save preferences". Gemini is told these when it suggests meals or writes a recipe, and a meal that clashes with them is marked "Clashes with" on the Meals page and on its own page.',
+      'Open "Pick meals" and tick seven meals. They are not tied to days yet.',
+      'Press the star beside a meal on the Meals page to make it a favourite, and again to undo it. Favourites come first in the meal list and under "Pick meals", where they are marked "Favourite". Tick "Only favourites" to see just those.',
+      'When the week is over, open "Start a new week" on the same page, pick its first day and press "Start new week". This clears the picked meals and the dates.'
 >>>>>>> REPLACE
 ```

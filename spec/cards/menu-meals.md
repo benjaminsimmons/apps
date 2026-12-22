@@ -32,6 +32,7 @@ export function blankIngredient(): IngredientInput
 export function addMeal(data: MenuData, name: string, now: Date, id: string): MenuData
 export function renameMeal(data: MenuData, id: string, name: string, now: Date): MenuData
 export function deleteMeal(data: MenuData, id: string, now: Date): MenuData
+export function setFavourite(data: MenuData, id: string, on: boolean, now: Date): MenuData
 export function setRecipe(data: MenuData, id: string, recipe: string, now: Date): MenuData
 export function addIngredient(data: MenuData, mealId: string, input: IngredientInput, now: Date, id: string): MenuData
 export function updateIngredient(data: MenuData, mealId: string, ingredientId: string, input: IngredientInput, now: Date): MenuData
@@ -56,8 +57,45 @@ export function deleteIngredient(data: MenuData, mealId: string, ingredientId: s
 - **delete-ingredient**: `deleteIngredient` removes the ingredient with that id from the meal's list and touches the meal. An ingredient id not in the meal throws `MenuError(NO_INGREDIENT)`.
 
 - **recipe**: `setRecipe` saves a meal's recipe (#275 (Menu planner: a recipe for each meal, typed in or written by Gemini)). A missing or deleted meal throws `MenuError(NO_MEAL)`. The text is trimmed of spaces and blank lines at both ends;
+- **favourite**: `setFavourite(data, id, on, now)` sets `favourite: true` on the meal when `on`, or leaves the field out when not, and stamps `updatedAt`; when the meal already is as asked the same data is given back. A missing or deleted meal throws `NO_MEAL` ("Menu planner: favourite meals").
   over 10,000 characters throws `MenuError(RECIPE_LONG)`. Blank text removes the `recipe` key from the meal (never `recipe: ''`); otherwise the meal gets `recipe` set to it.
   Either way the meal's `updatedAt` becomes `now.toISOString()`, and no other meal changes. Line breaks inside the recipe are kept.
 
 ## Out of scope
 The week (`week.ts`), sorting and display (`views.ts`).
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+    ingredients: meal.ingredients.filter((_, idx) => idx !== ingredientIndex)
+  }, now)
+  
+  return {
+    ...data,
+    meals: data.meals.map(m => m.id === mealId ? updatedMeal : m)
+  }
+}
+=======
+    ingredients: meal.ingredients.filter((_, idx) => idx !== ingredientIndex)
+  }, now)
+  
+  return {
+    ...data,
+    meals: data.meals.map(m => m.id === mealId ? updatedMeal : m)
+  }
+}
+
+/** Marks a meal as a favourite, or not. The data is given back unchanged when it already is as asked. */
+export function setFavourite(data: MenuData, id: string, on: boolean, now: Date): MenuData {
+  const meal = data.meals.find((m) => m.id === id)
+  if (!meal || meal.deleted) throw new MenuError(NO_MEAL)
+  if ((meal.favourite === true) === on) return data
+  const updated: Meal = { ...meal, updatedAt: now.toISOString() }
+  if (on) updated.favourite = true
+  else delete updated.favourite
+  return { ...data, meals: data.meals.map((m) => (m.id === id ? updated : m)) }
+}
+>>>>>>> REPLACE
+```

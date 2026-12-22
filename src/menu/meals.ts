@@ -211,3 +211,14 @@ export function deleteIngredient(data: MenuData, mealId: string, ingredientId: s
     meals: data.meals.map(m => m.id === mealId ? updatedMeal : m)
   }
 }
+
+/** Marks a meal as a favourite, or not. The data is given back unchanged when it already is as asked. */
+export function setFavourite(data: MenuData, id: string, on: boolean, now: Date): MenuData {
+  const meal = data.meals.find((m) => m.id === id)
+  if (!meal || meal.deleted) throw new MenuError(NO_MEAL)
+  if ((meal.favourite === true) === on) return data
+  const updated: Meal = { ...meal, updatedAt: now.toISOString() }
+  if (on) updated.favourite = true
+  else delete updated.favourite
+  return { ...data, meals: data.meals.map((m) => (m.id === id ? updated : m)) }
+}

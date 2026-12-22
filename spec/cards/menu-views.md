@@ -32,6 +32,7 @@ export interface WeekItem {
 }
 
 export function liveMeals(data: MenuData): Meal[]
+export function favouritesFirst(meals: Meal[]): Meal[]
 export function planDays(data: MenuData): PlanDay[]
 export function weekItems(data: MenuData): WeekItem[]
 export function knownShops(data: MenuData): string[]
@@ -41,6 +42,7 @@ export function ingredientFacts(ingredient: Pick<Ingredient, 'amount' | 'shop' |
 ## Rules
 - **imports**: `AISLE_LABELS` from `./types.ts` (a value import), `live` from `../shared/records.ts`, `addDays` and `dayLabel` from `../shared/dates.ts` (`dayLabel` gives `'Mon 4 Jan'` for `'2027-01-04'`), `ingredientKey` from `./match.ts`, `mealUseBy` from `./order.ts`, `currentWeek` and `weekMeals` from `./week.ts`.
 - **live-meals**: `liveMeals(data)` gives the meals that are not deleted, sorted by their lower-case name.
+- **favourites-first**: `favouritesFirst(meals)` gives the same meals with the ones whose `favourite` is true first, each group keeping its order ("Menu planner: favourite meals").
 - **plan-days**: `planDays(data)` gives one `PlanDay` per meal of `weekMeals(data)`, in that order: the meal at position `i` is eaten on `addDays(week.start, i)`, with `label` `dayLabel(date)`, `useBy` `mealUseBy(meal, week.bestBefore)`, and `late` true only when `useBy` is not null and is before `date` (dates compare as strings). It is `[]` when there is no current week.
 - **week-items**: `weekItems(data)` gives one `WeekItem` per different `ingredientKey(name)` among the ingredients of `weekMeals(data)`, in the order first met (meal by meal, each meal's ingredients in order), with the first name met and `date` `week.bestBefore[key] ?? ''`. It is `[]` when there is no current week.
 - **shops**: `knownShops(data)` gives every shop name that is not `''` among the ingredients of the live meals, each once comparing in lower case (the first spelling met is kept), sorted by lower-case name. It is for the Shop box's suggestions.
@@ -78,6 +80,11 @@ export interface WeekItem {
 
 export function liveMeals(data: MenuData): Meal[] {
   return live(data.meals).slice().sort(byName)
+}
+
+/** The same meals with the favourites first, each group keeping its order. */
+export function favouritesFirst(meals: Meal[]): Meal[] {
+  return [...meals.filter((m) => m.favourite === true), ...meals.filter((m) => m.favourite !== true)]
 }
 
 export function planDays(data: MenuData): PlanDay[] {
@@ -158,3 +165,21 @@ export function ingredientFacts(ingredient: Pick<Ingredient, 'amount' | 'shop' |
 
 ## Out of scope
 Changing data, the shopping list (`shopping.ts`).
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+  return live(data.meals).slice().sort(byName)
+}
+=======
+  return live(data.meals).slice().sort(byName)
+}
+
+/** The same meals with the favourites first, each group keeping its order. */
+export function favouritesFirst(meals: Meal[]): Meal[] {
+  return [...meals.filter((m) => m.favourite === true), ...meals.filter((m) => m.favourite !== true)]
+}
+>>>>>>> REPLACE
+```

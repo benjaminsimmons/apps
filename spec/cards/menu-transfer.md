@@ -31,6 +31,7 @@ export function mergeData(mine: MenuData, theirs: MenuData): MenuData
 - **pages**: kept Gemini pages travel in the backup and merge across devices like meals ("Apps: the Ask an AI panel opens Gemini's answer in a new page, as a file or a checked web page, not as text on the page").
 - **prefs**: food preferences travel in the backup and merge across devices like meals (#274 (Menu planner: food preferences, allergies and recipe level, passed to Gemini)).
 - **likes**: a `likes` record needs string `id`, `updatedAt` and `text` (and a boolean `deleted` when present); anything else, or `likes` that is not an array, throws `BAD_BACKUP`. It merges apart from `prefs`, so the newer preferences text and the newer avoid list are each kept ("Add preferences that Gemini can use in settings along with allergies and avoid list").
+- **favourite**: a meal's `favourite`, when present, must be a boolean ("Menu planner: favourite meals").
 
 ## Shape
 The whole file, exactly:
@@ -63,6 +64,7 @@ function isMeal(value: unknown): boolean {
   if (value.serves !== undefined && (typeof value.serves !== 'number' || value.serves < 1 || !Number.isInteger(value.serves))) return false
   if (value.minutes !== undefined && (typeof value.minutes !== 'number' || value.minutes < 1 || !Number.isInteger(value.minutes))) return false
   if (value.tags !== undefined && (!Array.isArray(value.tags) || !value.tags.every((t) => typeof t === 'string'))) return false
+  if (value.favourite !== undefined && typeof value.favourite !== 'boolean') return false
   return value.ingredients.every((i: unknown) => isObject(i) && typeof i.id === 'string' && typeof i.name === 'string'
     && typeof i.amount === 'string' && typeof i.shop === 'string' && AISLES.some((a) => a === i.aisle))
 }
@@ -134,38 +136,11 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { AISLES, MenuError, RECIPE_LEVELS, type Extra, type Meal, type MenuData, type Prefs, type Week } from './types.ts'
+  if (value.tags !== undefined && (!Array.isArray(value.tags) || !value.tags.every((t) => typeof t === 'string'))) return false
+  return value.ingredients.every((i: unknown) => isObject(i) && typeof i.id === 'string' && typeof i.name === 'string'
 =======
-import { AISLES, MenuError, RECIPE_LEVELS, type Extra, type Likes, type Meal, type MenuData, type Prefs, type Week } from './types.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-
-export function parseJson(text: string): MenuData {
-=======
-
-function isLikes(value: unknown): boolean {
-  return isObject(value) && isRecord(value) && typeof value.text === 'string'
-}
-
-export function parseJson(text: string): MenuData {
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    data.prefs = parsed.prefs as Prefs[]
-  }
-=======
-    data.prefs = parsed.prefs as Prefs[]
-  }
-  if (parsed.likes !== undefined) {
-    if (!Array.isArray(parsed.likes) || !parsed.likes.every(isLikes)) throw new MenuError(BAD_BACKUP)
-    data.likes = parsed.likes as Likes[]
-  }
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  if (mine.prefs !== undefined || theirs.prefs !== undefined) merged.prefs = mergeRecords(mine.prefs ?? [], theirs.prefs ?? [])
-  if (mine.extras !== undefined || theirs.extras !== undefined) merged.extras = mergeRecords(mine.extras ?? [], theirs.extras ?? [])
-=======
-  if (mine.prefs !== undefined || theirs.prefs !== undefined) merged.prefs = mergeRecords(mine.prefs ?? [], theirs.prefs ?? [])
-  if (mine.likes !== undefined || theirs.likes !== undefined) merged.likes = mergeRecords(mine.likes ?? [], theirs.likes ?? [])
-  if (mine.extras !== undefined || theirs.extras !== undefined) merged.extras = mergeRecords(mine.extras ?? [], theirs.extras ?? [])
+  if (value.tags !== undefined && (!Array.isArray(value.tags) || !value.tags.every((t) => typeof t === 'string'))) return false
+  if (value.favourite !== undefined && typeof value.favourite !== 'boolean') return false
+  return value.ingredients.every((i: unknown) => isObject(i) && typeof i.id === 'string' && typeof i.name === 'string'
 >>>>>>> REPLACE
 ```

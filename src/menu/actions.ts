@@ -1,6 +1,6 @@
 import { MenuError, type MenuData } from './types.ts'
 import {
-  addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData,
+  addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData, setFavourite as setFavouriteData,
   addIngredient as addIngredientData, updateIngredient as updateIngredientData, deleteIngredient as deleteIngredientData,
   type IngredientInput,
 } from './meals.ts'
@@ -32,6 +32,8 @@ export interface MenuActions {
   addMeal(name: string): string | null
   renameMeal(id: string, name: string): boolean
   setRecipe(id: string, recipe: string): boolean
+  /** Marks the meal as a favourite (true) or not. */
+  setFavourite(id: string, on: boolean): boolean
   deleteMeal(id: string): boolean
   addIngredient(mealId: string, input: IngredientInput): boolean
   updateIngredient(mealId: string, ingredientId: string, input: IngredientInput): boolean
@@ -91,6 +93,10 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
     
     setRecipe(id, recipe) {
       return run((d, now) => setRecipeData(d, id, recipe, now))
+    },
+
+    setFavourite(id, on) {
+      return run((d, now) => setFavouriteData(d, id, on, now))
     },
     
     deleteMeal(id) {
@@ -196,6 +202,10 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
           meals: backup.meals.map((r) => ({ ...r, updatedAt: at })),
           weeks: backup.weeks.map((r) => ({ ...r, updatedAt: at })),
         }
+        // The food preferences, the Preferences text and the extra items come back too, when the backup has them.
+        if (backup.prefs !== undefined) stamped.prefs = stampAll(backup.prefs, at)
+        if (backup.likes !== undefined) stamped.likes = stampAll(backup.likes, at)
+        if (backup.extras !== undefined) stamped.extras = stampAll(backup.extras, at)
         return mergeData(stamped, d)
       }, true)   // true: a restore may replace a menu file that could not be read
       return ok ? count : null

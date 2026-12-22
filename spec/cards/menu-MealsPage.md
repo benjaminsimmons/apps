@@ -25,6 +25,7 @@ export function MealsPage(props: MealsPageProps): JSX.Element
 - **add**: adding a meal calls `actions.addMeal`; when it gives an id, `onMade` is called with it.
 - **suggest**: `suggest`: with no Gemini key it is null; otherwise it asks Gemini and throws `new Error(SUGGEST_NOTHING)` when the answer holds nothing usable. No `try`/`catch`: other errors pass through, and the view shows them. Adding a suggested meal stays on this page.
 - **clashes**: each meal is marked with `clashes(meal, currentPrefs(data))`.
+- **favourites**: the meals are `favouritesFirst(liveMeals(data))`, and `onFavourite` calls `actions.setFavourite(id, on)` ("Menu planner: favourite meals").
 
 ## Out of scope
 The wording and the boxes, which are in `MealsView.tsx`.
@@ -33,46 +34,15 @@ The wording and the boxes, which are in `MealsView.tsx`.
 Tested in a scratch copy; the runner applies it.
 
 ```
-import type { JSX } from 'react'
-import type { FetchLike } from '../shared/driveStore.ts'
-import { askGemini } from '../shared/gemini.ts'
-import type { MenuData } from './types.ts'
-import type { MenuActions } from './actions.ts'
-import { clashes, currentPrefs } from './prefs.ts'
-import { SUGGEST_NOTHING, parseSuggestReply, suggestPrompt, type SuggestedMeal } from './suggest.ts'
+<<<<<<< SEARCH
 import { liveMeals } from './views.ts'
-import { MealsView } from './MealsView.tsx'
-
-export interface MealsPageProps {
-  data: MenuData
-  actions: MenuActions
-  geminiKey: string
-  fetchFn: FetchLike
-  /** Called with the new meal's id after one is added by hand. */
-  onMade: (id: string) => void
-}
-
-/** Menu planner's list of meals, with Gemini's ideas for new ones. */
-export function MealsPage(props: MealsPageProps): JSX.Element {
-  const { data, actions, geminiKey } = props
-  const prefs = currentPrefs(data)
-  const suggest = geminiKey === '' ? null : async (text: string): Promise<SuggestedMeal[]> => {
-    const answer = await askGemini(props.fetchFn, geminiKey, suggestPrompt(text, data))
-    const found = parseSuggestReply(answer, data)
-    if (found === null) throw new Error(SUGGEST_NOTHING)
-    return found
-  }
-  return (
+=======
+import { favouritesFirst, liveMeals } from './views.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
     <MealsView meals={liveMeals(data)} suggest={suggest} clashes={(meal) => clashes(meal, prefs)}
-      onAdd={(name) => {
-        const id = actions.addMeal(name)
-        if (id !== null) props.onMade(id)
-        return id !== null
-      }}
-      onAddSuggested={(meal) => {
-        actions.addSuggestedMeal(meal)
-        return true
-      }} />
-  )
-}
+=======
+    <MealsView meals={favouritesFirst(liveMeals(data))} suggest={suggest} clashes={(meal) => clashes(meal, prefs)}
+      onFavourite={(id, on) => { actions.setFavourite(id, on) }}
+>>>>>>> REPLACE
 ```

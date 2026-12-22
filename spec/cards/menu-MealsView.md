@@ -24,6 +24,8 @@ export interface MealsViewProps {
   onAddSuggested: (meal: SuggestedMeal) => boolean
   /** The food preferences a meal clashes with (`clashes` in `./prefs.ts`); none are shown when not given. */
   clashes?: (meal: Meal) => string[]
+  /** Marks a meal as a favourite (true) or not; no star buttons when not given. */
+  onFavourite?: (mealId: string, on: boolean) => void
 }
 
 export function MealsView(props: MealsViewProps): JSX.Element
@@ -36,6 +38,7 @@ export function MealsView(props: MealsViewProps): JSX.Element
 - **empty**: with no meals, a `<p className="empty">` reading `No meals yet. Add your first one above.`
 - **list**: otherwise a `<ul className="meal-list">` with one `<li>` per meal, in the order given, holding one link to `'#/menu/meal/' + encodeURIComponent(meal.id)` with `<span className="name">` with the meal's name and `<span className="count">` reading `1 ingredient` or `n ingredients` (`0 ingredients` for none).
 - **clash**: after the count, inside the link, when `props.clashes` is given and gives any entries for the meal, `<span className="clash">` reading `'Clashes with: ' + list.join(', ')`; nothing otherwise.
+- **favourites**: when `onFavourite` is given, each `<li>` ends, after the link, with `<button type="button" className="fav" aria-pressed={favourite} aria-label={'Favourite: ' + name}>` showing `★` for a favourite and `☆` otherwise; pressing it calls `onFavourite(id, !favourite)`. When any meal is a favourite, a `<div className="check">` with a checkbox `only-favourites` labelled `Only favourites` comes before the list; ticked, only the favourites are listed ("Menu planner: favourite meals").
 
 ## Shape
 ```tsx
@@ -71,3 +74,64 @@ and `import { useState, type FormEvent, type JSX } from 'react'`, `import { Sugg
 
 ## Out of scope
 Opening the new meal (the page does that), sorting.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+  clashes?: (meal: Meal) => string[]
+}
+=======
+  clashes?: (meal: Meal) => string[]
+  /** Marks a meal as a favourite (true) or not; no star buttons when not given. */
+  onFavourite?: (mealId: string, on: boolean) => void
+}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const [name, setName] = useState('')
+  
+=======
+  const [name, setName] = useState('')
+  const [onlyFavourites, setOnlyFavourites] = useState(false)
+  const hasFavourites = props.meals.some((m) => m.favourite === true)
+  const shown = hasFavourites && onlyFavourites ? props.meals.filter((m) => m.favourite === true) : props.meals
+  const onFavourite = props.onFavourite
+  
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      ) : (
+        <ul className="meal-list">
+          {props.meals.map((m) => (
+=======
+      ) : (
+        <>
+        {hasFavourites && (
+          <div className="check">
+            <input id="only-favourites" type="checkbox" checked={onlyFavourites} onChange={(e) => setOnlyFavourites(e.target.checked)} />
+            <label htmlFor="only-favourites">Only favourites</label>
+          </div>
+        )}
+        <ul className="meal-list">
+          {shown.map((m) => (
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+              </a>
+            </li>
+=======
+              </a>
+              {onFavourite !== undefined && (
+                <button type="button" className="fav" aria-pressed={m.favourite === true} aria-label={'Favourite: ' + m.name}
+                  onClick={() => onFavourite(m.id, m.favourite !== true)}>{m.favourite === true ? '★' : '☆'}</button>
+              )}
+            </li>
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        </ul>
+      )}
+=======
+        </ul>
+        </>
+      )}
+>>>>>>> REPLACE
+```

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  INGREDIENT_BLANK, MEAL_NAME_BLANK, MEAL_NAME_LONG, MEAL_NAME_TAKEN, NO_INGREDIENT, NO_MEAL, RECIPE_LONG, setRecipe,
+  INGREDIENT_BLANK, MEAL_NAME_BLANK, MEAL_NAME_LONG, MEAL_NAME_TAKEN, NO_INGREDIENT, NO_MEAL, RECIPE_LONG, setRecipe, setFavourite,
   addIngredient, addMeal, blankIngredient, deleteIngredient, deleteMeal, renameMeal, updateIngredient,
 } from '../src/menu/meals.ts'
 import { MenuError, type Meal, type MenuData } from '../src/menu/types.ts'
@@ -102,6 +102,17 @@ describe('menu meals', () => {
     expect(meal(r, 'spag')?.ingredients.map((i) => i.id)).toEqual(['s1', 's3'])
     expect(meal(r, 'spag')?.updatedAt).toBe(NOW.toISOString())
     fails(() => deleteIngredient(sampleData(), 'spag', 'c1', NOW), NO_INGREDIENT)
+  })
+  it('favourite', () => {
+    const d = sampleData()
+    const later = new Date(NOW.getTime() + 60_000)
+    const on = setFavourite(d, 'pizza', true, later)
+    expect(on.meals.find((m: Meal) => m.id === 'pizza')).toMatchObject({ favourite: true, updatedAt: later.toISOString() })
+    expect(d.meals.find((m: Meal) => m.id === 'pizza')?.favourite).toBeUndefined()
+    const off = setFavourite(on, 'pizza', false, later).meals.find((m: Meal) => m.id === 'pizza')
+    expect(off !== undefined && 'favourite' in off, 'left out when not a favourite').toBe(false)
+    expect(setFavourite(d, 'pizza', false, later), 'no change: the same data').toBe(d)
+    fails(() => setFavourite(d, 'gone', true, NOW), NO_MEAL)
   })
   it('recipe', () => {
     const d = sampleData()

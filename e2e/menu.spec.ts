@@ -287,6 +287,31 @@ test('a backup can be downloaded and restored into an empty app, bringing every 
   await expect(planNames(page)).toHaveText(['Spaghetti bolognese', 'Chicken salad', 'Fish and chips'])
 })
 
+test('restoring a backup brings back its food preferences, Preferences text and extra items', async ({ page }, testInfo) => {
+  await openMenuApp(page)
+  const file = testInfo.outputPath('menu-with-prefs.json')
+  const at = '2026-01-01T00:00:00.000Z'
+  writeFileSync(file, JSON.stringify({
+    version: 1, meals: [], weeks: [],
+    prefs: [{ id: 'household', updatedAt: at, avoid: ['onion'], allergies: ['peanuts'], level: 'simple' }],
+    likes: [{ id: 'household', updatedAt: at, text: 'Keto; one protein and 3 veg' }],
+    extras: [{ id: 'e1', updatedAt: at, name: 'Toilet paper', shop: '', aisle: 'other' }],
+  }))
+  await openMenuApp(page, 'settings')
+  await page.getByLabel("Foods we don't eat").fill('garlic')
+  await page.getByRole('button', { name: 'Save preferences' }).click()
+  await openMenuApp(page, 'transfer')
+  await page.getByLabel('Choose a backup file').setInputFiles(file)
+  await page.getByRole('button', { name: 'Restore backup' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Backup restored' })).toBeVisible()
+  await openMenuApp(page, 'settings')
+  await expect(page.getByLabel("Foods we don't eat")).toHaveValue('onion')
+  await expect(page.getByLabel('Allergies')).toHaveValue('peanuts')
+  await expect(page.getByLabel('Preferences', { exact: true })).toHaveValue('Keto; one protein and 3 veg')
+  await openMenuApp(page, 'extras')
+  await expect(page.getByText('Toilet paper').first()).toBeVisible()
+})
+
 test('when the saved meals cannot be read, restoring a backup replaces them and they stay after a reload', async ({ page }, testInfo) => {
   await openMenuApp(page)
   await page.evaluate(() => window.localStorage.setItem('apps:menu.json', 'not a menu file'))
@@ -310,6 +335,24 @@ test('when the saved meals cannot be read, restoring a backup replaces them and 
   await expect(page.getByText('Loading your meals…')).toHaveCount(0)
   await expect(page.locator('ul.meal-list')).toContainText('Pumpkin soup')
   expect(await page.evaluate(() => window.localStorage.getItem('apps:menu.unreadable.json'))).toBe('not a menu file')
+})
+
+test('a meal marked as a favourite comes first in the meal list and when picking, and only favourites can be shown', async ({ page }) => {
+  await threeMealsPicked(page)
+  await openMenuApp(page, 'meals')
+  const names = page.locator('.meal-list .name')
+  const before = await names.allTextContents()
+  const last = before[before.length - 1]
+  await page.getByRole('button', { name: 'Favourite: ' + last }).click()
+  await expect(page.getByRole('button', { name: 'Favourite: ' + last })).toHaveAttribute('aria-pressed', 'true')
+  await expect(names.first()).toHaveText(last)
+  await page.getByLabel('Only favourites').check()
+  await expect(names).toHaveText([last])
+  await page.reload()
+  await expect(page.getByText('Loading your meals…')).toHaveCount(0)
+  await expect(names.first()).toHaveText(last)
+  await openMenuApp(page, 'pick')
+  await expect(page.locator('.pick-list li label').first()).toHaveText(last + ' Favourite')
 })
 
 test('the guide and how-it-works pages open from the menu', async ({ page }) => {

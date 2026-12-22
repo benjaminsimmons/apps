@@ -37,6 +37,7 @@ export function PickView(props: PickViewProps): JSX.Element
   ```
 - **empty**: with no meals, `<p className="empty">` holding `No meals yet. `, then `<a href="#/menu/meals">Add some meals</a>`, then ` first.`
 - **list**: otherwise `<ul className="pick-list">` with one `<li>` per meal in the order given, holding `<input type="checkbox" id={'pick-' + meal.id}>`, checked when `picked` holds the id, whose change calls `onToggle(meal.id)`, then `<label htmlFor={'pick-' + meal.id}>` with the meal's name. No box is ever `disabled`: picking an eighth shows the app's message instead.
+- **favourite-mark**: a favourite meal's label is its name, a space, then `<span className="fav-mark">Favourite</span>` ("Menu planner: favourite meals").
 - **new-week**: last, a `<details className="list-tools">` with `<summary>` reading `Start a new week`, holding a `<form className="list-rename">` with a `<div className="field grow">` holding a visible `<label htmlFor="week-start">` reading `First day` and `<input id="week-start" type="date">` starting at `today`, then `<button type="submit">` reading `Start new week`; then a `<p>` reading `This clears the picked meals and the best-before dates.` Submitting calls `preventDefault()` and `onStartWeek(date)`; when that returns true, a `<p role="status">` reading `New week started.` follows.
 
 ## Shape
@@ -58,3 +59,14 @@ const submit = (event: FormEvent) => { event.preventDefault(); setStarted(props.
 
 ## Out of scope
 Putting the meals on days (the week page does that).
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+            <label htmlFor={'pick-' + m.id}>{m.name}</label>
+=======
+            <label htmlFor={'pick-' + m.id}>{m.name}{m.favourite === true && <> <span className="fav-mark">Favourite</span></>}</label>
+>>>>>>> REPLACE
+```
