@@ -2,7 +2,7 @@
 
 **File:** `src/planner/ListPage.tsx`
 **Tests:** `tests/planner-ListPage.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/actions.ts`, `src/shared/router.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/planner/layouts.ts`, `src/planner/taskSort.ts`, `src/planner/customFields.ts`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/SelectTasks.tsx`, `src/planner/ListFilters.tsx`, `src/planner/listFilter.ts`, `src/planner/listColours.ts`, `src/planner/listShow.ts`, `src/planner/SearchGrid.tsx`
+**Depends on:** `src/planner/types.ts`, `src/planner/actions.ts`, `src/shared/router.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/planner/layouts.ts`, `src/planner/taskSort.ts`, `src/planner/customFields.ts`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/SelectTasks.tsx`, `src/planner/ListFilters.tsx`, `src/planner/listFilter.ts`, `src/planner/listColours.ts`, `src/planner/listShow.ts`, `src/planner/SearchGrid.tsx`, `src/planner/rowFacts.ts`
 
 ## Purpose
 One list's page: its tasks, its options, and the page for changing several of its tasks together.
@@ -42,6 +42,7 @@ export function ListPage(props: ListPageProps): JSX.Element
 - **print** ("Planner: print a list"): `ListTools` gets `onPrint`, which calls `window.print()`.
 - **colour** ("Planner: a colour theme for each list"): `ListTools` gets `onColour`, which calls `actions.listColour(list.id, c)`, and `TaskView` gets `colour={listColour(list)}`.
 - **grid** ("Grid view should be available on all lists"): ListTools gets `onShow`, which calls `actions.listShow(list.id, show)`. When `listShow(list)` is `grid`, TaskView gets `grid`: a `SearchGrid` of the shown tasks still to do, with the list's `layoutId` and `onOpen`.
+- **row-facts** ("In list view the fields displayed should match the chosen layout"): when `listLayout(data, list.id)` is not null, TaskView gets `rowFacts`: `(t) => rowFacts(data, t, list.layoutId, today)`; with no layout it gets none, so the rows look as before.
 ## Out of scope
 Finding the list from the address, and the open task's details: `PlannerApp.tsx` does both.
 
@@ -50,32 +51,17 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { listColour } from './listColours.ts'
-import { listSorts, sortTasks } from './taskSort.ts'
+import { layouts } from './layouts.ts'
 =======
-import { listColour } from './listColours.ts'
-import { listShow } from './listShow.ts'
-import { listSorts, sortTasks } from './taskSort.ts'
+import { layouts, listLayout } from './layouts.ts'
+import { rowFacts } from './rowFacts.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-import { TaskView } from './TaskView.tsx'
-import { ListTools } from './ListTools.tsx'
-=======
-import { TaskView } from './TaskView.tsx'
-import { SearchGrid } from './SearchGrid.tsx'
-import { ListTools } from './ListTools.tsx'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      onColour={(c) => { actions.listColour(list.id, c) }} sorts={sorts}
-=======
-      onColour={(c) => { actions.listColour(list.id, c) }} onShow={(s) => { actions.listShow(list.id, s) }} sorts={sorts}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      onPriority={extras ? (id, priority) => { actions.save(id, { priority }) } : undefined}
-      onToggle={(id) => { actions.toggle(id) }} onImportant={(id) => { actions.important(id) }} onOpen={onOpen} />
-=======
       onPriority={extras ? (id, priority) => { actions.save(id, { priority }) } : undefined}
       grid={listShow(list) === 'grid' ? <SearchGrid data={data} tasks={tasks.filter((t) => !t.done)} layoutId={list.layoutId} onOpen={onOpen} /> : undefined}
-      onToggle={(id) => { actions.toggle(id) }} onImportant={(id) => { actions.important(id) }} onOpen={onOpen} />
+=======
+      onPriority={extras ? (id, priority) => { actions.save(id, { priority }) } : undefined}
+      rowFacts={listLayout(data, list.id) === null ? undefined : (t) => rowFacts(data, t, list.layoutId, today)}
+      grid={listShow(list) === 'grid' ? <SearchGrid data={data} tasks={tasks.filter((t) => !t.done)} layoutId={list.layoutId} onOpen={onOpen} /> : undefined}
 >>>>>>> REPLACE
 ```

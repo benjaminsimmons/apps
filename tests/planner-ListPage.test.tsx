@@ -161,6 +161,17 @@ describe('ListPage', () => {
     expect(Array.from(container.querySelectorAll('.search-grid th')).map((h) => h.textContent)).toEqual(['Title', 'Notes', 'Due date'])
     expect(Array.from(container.querySelectorAll('.search-grid tbody tr:first-child td')).map((c) => c.textContent)).toEqual(['Milk', '', '2027-03-09'])
   })
+  it('row-layout: with a task layout each row shows its fields in order; with none the rows look as before', () => {
+    const d = start()
+    d.tasks = d.tasks.map((t) => (t.id === 'a' ? { ...t, notes: 'Semi-skimmed' } : t))
+    const plain = render(<Page from={d} />)
+    expect(plain.container.querySelector('.task .meta')?.textContent).toBe('9 Mar 2027')
+    plain.unmount()
+    d.settings = { ...d.settings, layouts: [{ id: 'l', name: 'Shop', fields: ['notes', 'due'] }] }
+    d.lists = d.lists.map((l) => (l.id === 'shop' ? { ...l, layoutId: 'l' } : l))
+    const { container } = render(<Page from={d} />)
+    expect(container.querySelector('.task .meta')?.textContent).toBe('Notes: Semi-skimmed · Due date: 9 Mar 2027')
+  })
   it('options', async () => {
     const go = vi.fn()
     render(<Page from={start()} go={go} />)
