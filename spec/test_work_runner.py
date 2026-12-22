@@ -528,6 +528,44 @@ def test_the_cli_does_one_pass_with_the_paths_it_is_given(tmp_path, monkeypatch)
     assert planner == tmp_path / "p.json" and own == tmp_path / "planner-claude.json" and more["log_path"] == tmp_path / "l.jsonl"
 
 
+def built_before_provenance(tmp_path, failing_commands=()):
+    """A task whose build passed before provenance was a trust check: its checks hold the other five only."""
+    ben = sample()
+    t = ben["tasks"][0]
+    t["work"]["steps"] = [{**passed_step("build", "claude"), "at": "2026-12-22T22:54:45Z"}]
+    t["work"]["checks"] = [{"name": name, "passed": True, "at": "2026-12-22T22:54:00Z"} for name in
+                           ("tests", "typecheck", "lint", "build", "browser tests")]
+    return Rig(tmp_path, ben, failing_commands=failing_commands)
+
+
+def test_before_the_test_a_passed_build_is_re_checked_with_the_trust_checks_it_never_ran(tmp_path):
+    rig = built_before_provenance(tmp_path, failing_commands=("spec/provenance.py",))
+    rig.run()
+    assert [cmd for cmd, _ in rig.commands] == [["python3", "spec/provenance.py"]] and rig.ran == []
+    step = rig.task()["work"]["steps"][-1]
+    assert (step["role"], step["agent"], step["result"]) == ("build", "claude", "failed")
+    assert step["note"].startswith(work_order.RECHECK_FAILED) and "provenance" in step["note"]
+    assert rig.task()["work"]["checks"][-1]["name"] == "provenance" and not rig.task()["work"]["checks"][-1]["passed"]
+    assert work_order.stage(rig.task()) == "build" and work_order.next_step(rig.task()) == "build"
+    rig.run()
+    assert [(role, agent) for role, agent, _ in rig.ran] == [("build", "qwen")]
+
+
+def test_a_re_check_that_passes_lets_the_test_go_ahead(tmp_path):
+    rig = built_before_provenance(tmp_path)
+    rig.run()
+    assert [cmd for cmd, _ in rig.commands] == [["python3", "spec/provenance.py"]]
+    assert [role for role, _, _ in rig.ran] == ["test"]
+
+
+def test_a_build_that_ran_every_trust_check_is_not_re_checked(tmp_path):
+    rig = Rig(tmp_path)
+    rig.run()
+    rig.commands.clear()
+    rig.run()
+    assert rig.commands == [] and [role for role, _, _ in rig.ran] == ["build", "test"]
+
+
 # End to end: the sample work order from the fixture, pass after pass
 
 def test_the_sample_work_order_is_built_tested_by_another_agent_reviewed_and_waits_for_ben(tmp_path):

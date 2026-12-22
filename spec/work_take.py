@@ -24,10 +24,10 @@ def run_command(cmd, cwd, limit=1800):
         return 1, str(e)
 
 
-def trust(run, folder):
-    """Every trust check, run in the folder, each recorded with its output."""
+def trust(run, folder, which=TRUST_CHECKS):
+    """Every trust check (or those in `which`), run in the folder, each recorded with its output."""
     checks = []
-    for name, cmd in TRUST_CHECKS:
+    for name, cmd in which:
         code, output = run(cmd, folder)
         checks.append(work_step.check(name, code == 0, output))
     return checks
@@ -75,6 +75,28 @@ def hand_off(task, role):
                   "result": "handed off", "note": step["note"]}
 
 
+def recheck(task, run, folder, now=contract.now):
+    """Before a test or review: the trust checks the standing build never ran (a check added since), run now.
+    None when there are none or they pass; else (the work order with a failed build step, the log line)."""
+    steps, built = task["work"]["steps"], work_order.standing_builds(task)
+    if not built:
+        return None
+    i = max(n for n, st in enumerate(steps) if st is built[-1])
+    since = steps[i - 1]["at"] if i > 0 else ""
+    ran = {c["name"] for c in task["work"].get("checks", []) if c.get("passed") and since < c.get("at", "") <= steps[i]["at"]}
+    missing = [(name, cmd) for name, cmd in TRUST_CHECKS if name not in ran]
+    checks = trust(run, folder, missing) if missing else []
+    failed = [c["name"] for c in checks if not c["passed"]]
+    if not failed:
+        return None
+    at = now()
+    step = {"role": "build", "agent": built[-1]["agent"], "attempts": 1, "minutes": 0, "result": "failed", "at": at,
+            "note": work_order.RECHECK_FAILED + ", ".join(failed)}
+    work = work_step.appended(task["work"], step, checks)
+    return work, {"time": at, "task": task["title"], "role": "build", "agent": step["agent"], "passed": False,
+                  "result": "failed", "note": step["note"], "checks": {c["name"]: c["passed"] for c in checks}}
+
+
 def take_step(task, settings, *, get_agent, run, folder, act_on_decisions=False, allowed=lambda role: True,
               now=contract.now):
     """The task's next step, for every runner: (role, the new work order, the log line), or None when there is no
@@ -84,4 +106,8 @@ def take_step(task, settings, *, get_agent, run, folder, act_on_decisions=False,
         return None
     if work_order.out_of_tries(task, role):
         return (role, *hand_off(task, role))
+    if role in ("test", "review"):
+        undone = recheck(task, run, folder, now)
+        if undone:
+            return ("build", *undone)
     return (role, *run_step(task, role, settings, get_agent, run, folder, now))
