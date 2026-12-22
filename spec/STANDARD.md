@@ -25,7 +25,11 @@ in `spec/findings.html`.
   (the full text after two failures, and always for a stylesheet), and the full text of the tests.
   It writes the reply to the file, runs the tests, the typecheck and lint, and sends any failures back.
   It stops when everything passes, after 8 attempts or 30 minutes for that card, or when it cannot pass:
-  the prompt is too big for the model, or the same failed version came back twice.
+  the prompt is too big for the model, or it was cut off. When the same first failure comes back on two attempts,
+  it hands the card off (exit 4), and the card goes to the next agent on the build ladder (Claude): the build queue
+  (`spec/queue_handoff.py`) and a work order's runner both pass it on. That agent builds it through the card's exact
+  code, and `qwen_build.py` then checks the file again without asking a model. While Claude is running low, the card
+  stays failed for Ben instead.
 - **What the runner needs.** Ollama running on this computer with the model pulled
   (`ollama pull qwen3-coder:30b`), Python 3, and the project's own `npx vitest`, `npx tsc -b` and
   `npx eslint`. To use it on another project, copy `qwen_build.py` and `provenance.py` and change the
