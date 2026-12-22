@@ -3,6 +3,24 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1691,
+      "time": "2026-12-22T12:19:51+10:00",
+      "versions": {
+        "menu": "1.11.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Restoring a backup now brings back its food preferences, Preferences text and extra items too; a backup without them leaves yours as they are."
+        },
+        {
+          "app": "menu",
+          "text": "Mark meals as favourites with the star on the Meals page: they come first in the meal list and when picking the week, and you can show only your favourites."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1649,
       "time": "2026-12-22T09:32:45+10:00",
       "versions": {
