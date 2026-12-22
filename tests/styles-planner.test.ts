@@ -115,6 +115,12 @@ describe('styles-planner.css', () => {
     expect(block(css, '.settings-menu ul')).toMatch(/flex-wrap: wrap/)
     expect(block(css, '.running-plan.drop-target'), 'a task dragged onto the menu\'s Focus plan').toMatch(/outline-style/)
   })
+  it('grid-cells: a grid edited in place has small controls, and its title box sits beside Open', async () => {
+    const css = await built()
+    expect(block(css, '.search-grid .grid-title')).toMatch(/display: flex/)
+    expect(block(css, '.search-grid td > select')).toMatch(/min-height/)
+    expect(block(css, '.search-grid th')).toMatch(/white-space: nowrap/)
+  })
   it('list-colours: each list colour tints the heading, the top of the tasks and the menu icon', async () => {
     const css = await built()
     for (const c of ['blue', 'green', 'amber', 'red', 'purple', 'teal', 'pink']) {

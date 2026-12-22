@@ -26,33 +26,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { DetailPlanFields } from './DetailPlanFields.tsx'
-
-=======
-import { DetailPlanFields } from './DetailPlanFields.tsx'
-import { DetailCodeFields } from './DetailCodeFields.tsx'
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  onFullNotes: () => void
-}
-=======
-  onFullNotes: () => void
   /** The GitHub repository from Settings, for the Spec cards and Branch links. */
-  repo?: string
-}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-export function DetailField({ field, task, draft, set, lists, plans, customFields, onFullNotes }: DetailFieldProps): JSX.Element | null {
 =======
-export function DetailField({ field, task, draft, set, lists, plans, customFields, onFullNotes, repo }: DetailFieldProps): JSX.Element | null {
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    case 'priority': case 'focus': case 'size': case 'tokens': return <DetailPlanFields {...fields} plans={plans} />
-  }
-=======
-    case 'priority': case 'focus': case 'size': case 'tokens': return <DetailPlanFields {...fields} plans={plans} />
-    case 'code': return <DetailCodeFields {...fields} repo={repo} />
-  }
+  /** The repository from Settings, for the Spec cards and Branch links. */
 >>>>>>> REPLACE
 ```

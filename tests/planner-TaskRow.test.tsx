@@ -116,6 +116,13 @@ describe('TaskRow', () => {
     expect(fact?.textContent).toBe('Every 2 weeks on Mon, Sat, Sun')
     expect(fact?.firstElementChild?.tagName.toLowerCase()).toBe('svg')
   })
+  it('layout-facts: given facts, the row shows them in their order in place of its usual facts, a passed due date marked', () => {
+    const task = sampleTask('t1', 'tasks', { due: '2027-03-01', remind: '2027-03-01T09:00' })
+    const facts = [{ field: 'custom:s' as const, label: 'Supplier', text: 'Acme' }, { field: 'due' as const, label: 'Due date', text: 'Mon, 1 Mar', overdue: true }]
+    const { container } = render(<ul><TaskRow {...props({ task, facts })} /></ul>)
+    expect(container.querySelector('.meta')?.textContent).toBe('Supplier: Acme · Due date: Mon, 1 Mar')
+    expect(container.querySelector('.meta .due.overdue')?.textContent).toBe('Due date: Mon, 1 Mar')
+  })
   it('plan-name', () => {
     const { container, rerender } = render(<ul><TaskRow {...props({ planName: 'Spring clean' })} /></ul>)
     expect(container.querySelector('.meta > .plan-name')?.textContent).toBe('Spring clean')

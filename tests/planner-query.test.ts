@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addSearch, cellText, conditionProblem, deleteSearch, editSearch, liveSearches, runSearch, searchFields } from '../src/planner/query.ts'
+import { addSearch, cellText, conditionProblem, gridColumns, deleteSearch, editSearch, liveSearches, runSearch, searchFields } from '../src/planner/query.ts'
 import { exportJson, mergeData, parseJson, restoreData } from '../src/planner/transfer.ts'
 import type { Condition, PlannerData, SavedSearch } from '../src/planner/types.ts'
 import { sampleData, sampleTask, T0, T1 } from './planner-fixtures.ts'
@@ -130,6 +130,17 @@ describe('planner advanced search', () => {
     expect((read.searches?.[1] as unknown as { later: number }).later).toBe(1)
     const restored = restoreData(data(), saved, T2)
     expect(liveSearches(restored).map((s) => [s.name, s.updatedAt])).toEqual([['Bills', T2.toISOString()]])
+  })
+  it('grid-columns: one column for each field of the layout, in its order, Steps too; every field without one; planning fields only with the extras on', () => {
+    const d = sampleData()
+    d.fields = [{ id: 'sup', name: 'Supplier', type: 'text', updatedAt: T0.toISOString() }]
+    d.settings = { ...d.settings, layouts: [{ id: 'l', name: 'Check', fields: ['steps', 'custom:sup', 'priority', 'due'] }] }
+    expect(gridColumns(d, 'l').map((c) => c.label)).toEqual(['Steps', 'Supplier', 'Due date'])
+    d.settings.extras = true
+    expect(gridColumns(d, 'l').map((c) => c.label)).toEqual(['Steps', 'Supplier', 'Priority', 'Due date'])
+    expect(gridColumns(d, null).map((c) => c.field)).toEqual(['list', 'due', 'remind', 'repeat', 'notes', 'doneWhen', 'priority', 'focus', 'size', 'tokens', 'code', 'steps', 'custom:sup'])
+    const t = sampleTask('a', 'tasks', { steps: [{ id: 's1', title: 'One', done: true }, { id: 's2', title: 'Two', done: false }] })
+    expect(cellText(d, t, 'steps')).toBe('1 of 2')
   })
   it('code-cell: a grid cell for Spec cards and branch shows the branch, then the card names', () => {
     // "Planner: link a task's spec cards and branch"

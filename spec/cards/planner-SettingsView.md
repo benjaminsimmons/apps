@@ -56,56 +56,18 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  onMoveButtons?: (on: boolean) => void
-  hasGeminiKey: boolean
-=======
-  onMoveButtons?: (on: boolean) => void
   /** The GitHub repository for task links, as `owner/name`; the Code links section shows only when `onRepo` is given. */
-  repo?: string
-  /** Saves the repository, or removes it when blank; false when it could not be read. */
-  onRepo?: (text: string) => boolean
-  hasGeminiKey: boolean
+=======
+  /** The repository for task links (GitHub or Azure DevOps), as `owner/name`; the Code links section shows only when `onRepo` is given. */
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  const [status, setStatus] = useState<ReactNode>(null)
-  // Each section's name in the menu and the id of its heading; the Claude, custom fields and task layouts headings come from their own files.
+          <p>With the planning extras on, a task's details have Spec cards and Branch. Name the GitHub repository they are in, and each card and the branch becomes a link that opens it.</p>
 =======
-  const [status, setStatus] = useState<ReactNode>(null)
-  const [repoStatus, setRepoStatus] = useState('')
-  // Each section's name in the menu and the id of its heading; the Claude, custom fields and task layouts headings come from their own files.
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    ...(props.layouts !== undefined ? [['Custom fields', 'fields-title'], ['Task layouts', 'layouts-title']] as [string, string][] : []),
-    ...(props.onMoveButtons !== undefined ? [['Ordering', 'ordering-title'] as [string, string]] : []),
-=======
-    ...(props.layouts !== undefined ? [['Custom fields', 'fields-title'], ['Task layouts', 'layouts-title']] as [string, string][] : []),
-    ...(props.onRepo !== undefined ? [['Code links', 'code-title'] as [string, string]] : []),
-    ...(props.onMoveButtons !== undefined ? [['Ordering', 'ordering-title'] as [string, string]] : []),
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      {props.layouts}
-      
-=======
-      {props.layouts}
-      
-      {props.onRepo !== undefined && (
-        <section aria-labelledby="code-title">
-          <h2 id="code-title">Code links</h2>
           <p>With the planning extras on, a task's details have Spec cards and Branch. Name the repository they are in, on GitHub (owner/name, or its address) or Azure DevOps (its address), and each card and the branch becomes a link that opens it.</p>
-          <form className="repo-form" onSubmit={(e) => {
-            e.preventDefault()
-            const input = e.currentTarget.querySelector('input') as HTMLInputElement
-            const text = input.value
-            if (props.onRepo?.(text) === true) setRepoStatus(text.trim() === '' ? 'Repository removed.' : 'Repository saved.')
-            else setRepoStatus('')
-          }}>
+>>>>>>> REPLACE
+<<<<<<< SEARCH
             <label htmlFor="repo">GitHub repository</label>
-            <input id="repo" type="text" autoComplete="off" placeholder="owner/name" defaultValue={props.repo ?? ''} />
-            <button type="submit">Save repository</button>
-            {repoStatus !== '' && <p role="status">{repoStatus}</p>}
-          </form>
-        </section>
-      )}
-      
+=======
+            <label htmlFor="repo">Repository</label>
 >>>>>>> REPLACE
 ```

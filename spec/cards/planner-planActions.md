@@ -41,28 +41,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { setExtras, setMoveButtons, stampSettings } from './viewSettings.ts'
-=======
-import { setExtras, setMoveButtons, setRepo, stampSettings } from './viewSettings.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  moveButtons(on: boolean): boolean
-}
-=======
-  moveButtons(on: boolean): boolean
   /** Sets the GitHub repository for task links; blank text removes it. */
-  repo(text: string): boolean
-}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    },
-  }
 =======
-    },
-
-    repo(text) {
-      return run((data, now) => stampSettings(data, setRepo(data, text), now))
-    },
-  }
+  /** Sets the repository for task links; blank text removes it. */
 >>>>>>> REPLACE
 ```

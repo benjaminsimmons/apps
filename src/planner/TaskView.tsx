@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { JSX, ReactNode } from 'react'
 import type { DateString, FocusPlan, ListColour, PlannerList, Priority, Repeat, Task } from './types.ts'
 import type { TaskGroup } from './taskSort.ts'
+import type { RowFact } from './rowFacts.ts'
 import { splitDone } from './views.ts'
 import { workTotal } from './estimates.ts'
 import { AddTask } from './AddTask.tsx'
@@ -38,6 +39,10 @@ export interface TaskViewProps {
   onPriority?: (taskId: string, priority: Priority) => void
   /** Lets rows be dragged out, onto a plan or list in the menu, where they cannot be reordered (search results, My Day). */
   dragTasks?: boolean
+  /** Shown in place of the open tasks, such as a list's grid; the completed tasks still fold away below it. */
+  grid?: ReactNode
+  /** The fields each row shows, from the list's layout; each row shows its usual facts when left out. */
+  rowFacts?: (task: Task) => RowFact[]
 }
 
 export function TaskView(props: TaskViewProps): JSX.Element {
@@ -60,7 +65,9 @@ export function TaskView(props: TaskViewProps): JSX.Element {
     onOrder,
     plans = [],
     groups,
-    onPriority
+    onPriority,
+    grid,
+    rowFacts
   } = props
 
   const [movedId, setMovedId] = useState<string | null>(null)
@@ -111,6 +118,7 @@ export function TaskView(props: TaskViewProps): JSX.Element {
         dragProps={canDrag ? drag.rowProps(task.id) : undefined}
         dropTarget={onOrder !== undefined && drag.over === task.id && drag.dragging !== task.id}
         onPriority={onPriority}
+        facts={rowFacts?.(task)}
       />
     )
   }
@@ -130,7 +138,7 @@ export function TaskView(props: TaskViewProps): JSX.Element {
       {onAdd !== null && <AddTask onAdd={onAdd} />}
       
       {open.length === 0 && <p className="empty">{emptyText}</p>}
-      {groups === undefined ? (
+      {grid !== undefined ? (open.length > 0 && grid) : groups === undefined ? (
         <ul className="tasks" aria-label="Tasks to do">{open.map(row)}</ul>
       ) : groups.map((g) => (
         <section key={g.id} className="task-group" aria-labelledby={'task-group-' + g.id}>

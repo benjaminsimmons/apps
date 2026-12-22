@@ -15,13 +15,13 @@ const addPlan = async (page: Page, name: string) => {
   await expect(page.getByRole('button', { name: 'Finish ' + name })).toBeVisible()
 }
 
-test('in sprint planning mode the menu lists each Focus plan with its tasks; tasks dragged from a list or search results join a plan, and dragged off leave it', async ({ page }) => {
+test('in sprint planning mode the menu lists each Focus plan with its tasks; tasks dragged from a list, a list\'s grid or search results join a plan, and dragged off leave it', async ({ page }) => {
   await open(page, 'settings')
   await page.getByLabel('Show areas, priorities and Focus plans').check()
   await addPlan(page, 'Spring clean')
   await addPlan(page, 'Garden')
   await open(page, 'list/tasks')
-  for (const title of ['Wash the windows', 'Mow the lawn']) {
+  for (const title of ['Wash the windows', 'Mow the lawn', 'Rake the leaves']) {
     await page.getByLabel('Add a task').fill(title)
     await page.getByLabel('Add a task').press('Enter')
   }
@@ -35,6 +35,13 @@ test('in sprint planning mode the menu lists each Focus plan with its tasks; tas
   // From a list page.
   await page.locator('.task', { hasText: 'Wash the windows' }).dragTo(spring)
   await expect(spring.getByRole('link', { name: 'Wash the windows' })).toBeVisible()
+
+  // From a list's grid, where a row is dragged by its Open button (a drag inside a box selects its text).
+  await page.getByText('List options').click()
+  await page.getByRole('radio', { name: 'Grid' }).check()
+  await page.locator('.search-grid').getByRole('button', { name: 'Open: Rake the leaves' }).dragTo(spring)
+  await expect(spring.getByRole('link', { name: 'Rake the leaves' })).toBeVisible()
+  await page.getByRole('radio', { name: 'List' }).check()
 
   // From search results (the advanced search grid).
   await open(page, 'advanced-search')

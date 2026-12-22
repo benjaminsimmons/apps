@@ -37,61 +37,13 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { unknownParts } from './unknownParts.ts'
-
-=======
-import { unknownParts } from './unknownParts.ts'
-import { PlannerError } from './lists.ts'
-import { repoName } from './codeLinks.ts'
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
-const KNOWN = ['extras', 'moveButtons', 'layouts', 'changed']
-=======
 /** The GitHub repository for task links, read by `repoName`; blank text removes it ("Planner: link a task's spec cards and branch"). */
-export function setRepo(data: PlannerData, text: string): PlannerData {
-  const settings = { ...data.settings }
-  if (text.trim() === '') {
-    delete settings.repo
-    return { ...data, settings }
-  }
-  const repo = repoName(text)
+=======
+/** The repository for task links (GitHub or Azure DevOps), read by `repoName`; blank text removes it ("Planner: link a task's spec cards and branch"). */
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  if (repo === null) throw new PlannerError('Write the repository as owner/name, such as octo-org/planner, or paste its GitHub address.')
+=======
   if (repo === null) throw new PlannerError('Write the repository as owner/name, such as octo-org/planner, or paste its GitHub or Azure DevOps address.')
-  return { ...data, settings: { ...settings, repo } }
-}
-
-const KNOWN = ['extras', 'moveButtons', 'layouts', 'changed', 'repo']
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  if ((a.moveButtons === true) !== (b.moveButtons === true)) keys.push('moveButtons')
-  if (keys.length === 0) return next
-=======
-  if ((a.moveButtons === true) !== (b.moveButtons === true)) keys.push('moveButtons')
-  if (a.repo !== b.repo) keys.push('repo')
-  if (keys.length === 0) return next
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  if (backup.moveButtons === true) keys.add('moveButtons')
-  if (keys.size === 0) return mergeSettings(backup, mine)
-=======
-  if (backup.moveButtons === true) keys.add('moveButtons')
-  if (backup.repo !== undefined) keys.add('repo')
-  if (keys.size === 0) return mergeSettings(backup, mine)
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  return s.changed === undefined && !s.extras && s.moveButtons !== true && (s.layouts ?? []).length === 0
-=======
-  return s.changed === undefined && !s.extras && s.moveButtons !== true && s.repo === undefined && (s.layouts ?? []).length === 0
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  if (moveButtons || mine.moveButtons !== undefined) merged.moveButtons = moveButtons
-  const [m, t] = [byId(mine), byId(theirs)]
-=======
-  if (moveButtons || mine.moveButtons !== undefined) merged.moveButtons = moveButtons
-  // The repository: the side that set or cleared it last; with no times, the one that has it.
-  const repo = pick('repo', mine.repo, theirs.repo, mine.repo ?? theirs.repo)
-  if (repo === undefined) delete merged.repo
-  else merged.repo = repo
-  const [m, t] = [byId(mine), byId(theirs)]
 >>>>>>> REPLACE
 ```

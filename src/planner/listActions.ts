@@ -1,10 +1,11 @@
-import type { LayoutField, ListColour, ListSort } from './types.ts'
+import type { LayoutField, ListColour, ListShow, ListSort } from './types.ts'
 import type { Change } from './usePlanner.ts'
 import { addList, deleteList, renameList, setListArea, setListSort, orderLists } from './lists.ts'
 import { addLayout, editLayout, deleteLayout, setListLayout } from './layouts.ts'
 import { stampSettings } from './viewSettings.ts'
 import { duplicateList } from './listCopy.ts'
 import { setListColour } from './listColours.ts'
+import { setListShow } from './listShow.ts'
 
 export interface ListActions {
   addList(name: string): boolean
@@ -15,6 +16,8 @@ export interface ListActions {
   listArea(listId: string, areaId: string | null): boolean
   /** Gives a list a colour, or takes it off with null. */
   listColour(listId: string, colour: ListColour | null): boolean
+  /** Shows the list's tasks as a list or as a grid, remembered for that list. */
+  listShow(listId: string, show: ListShow): boolean
   /** Saves a new order for the lists, as a drag in the side panel leaves it. */
   orderLists(ids: string[]): boolean
   listSort(listId: string, sort: ListSort | null, reverse?: boolean): boolean
@@ -56,6 +59,10 @@ export function listActions(run: (change: Change, replaceUnreadable?: boolean) =
 
     listColour(listId, colour) {
       return run((data, now) => setListColour(data, listId, colour, now))
+    },
+
+    listShow(listId, show) {
+      return run((data, now) => setListShow(data, listId, show, now))
     },
 
     orderLists(ids) {

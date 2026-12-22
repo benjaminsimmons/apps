@@ -491,6 +491,10 @@ planner-useTaskDrop.md
 planner-sprintPlanTasks.md
 planner-useSprintMode.md
 planner-SprintPlans.md
+planner-listShow.md
+planner-rowFacts.md
+planner-gridCells.md
+planner-GridCell.md
 planner-editTimes.md
 planner-actions.md
 planner-HowItWorksView.md

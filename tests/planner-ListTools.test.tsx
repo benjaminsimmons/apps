@@ -151,6 +151,17 @@ describe('ListTools', () => {
     await userEvent.selectOptions(select, 'No colour')
     expect(onColour.mock.calls).toEqual([['teal'], [null]])
   })
+  it('show: Show as shows only with onShow, starts at the list choice, and passes List or Grid', async () => {
+    const onShow = vi.fn()
+    const { rerender } = render(<ListTools list={list} onRename={() => true} onDelete={() => undefined} />)
+    expect(screen.queryByRole('group', { name: 'Show as' })).toBeNull()
+    rerender(<ListTools list={{ ...list, show: 'grid' }} onRename={() => true} onDelete={() => undefined} onShow={onShow} />)
+    expect(screen.getByRole('radio', { name: 'Grid' })).toHaveProperty('checked', true)
+    await userEvent.click(screen.getByRole('radio', { name: 'List' }))
+    rerender(<ListTools list={list} onRename={() => true} onDelete={() => undefined} onShow={onShow} />)
+    await userEvent.click(screen.getByRole('radio', { name: 'Grid' }))
+    expect(onShow.mock.calls).toEqual([['list'], ['grid']])
+  })
   it('select', async () => {
     const onSelect = vi.fn()
     const { rerender } = render(<ListTools list={list} onRename={() => true} onDelete={() => undefined} />)

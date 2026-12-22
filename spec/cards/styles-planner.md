@@ -122,7 +122,7 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
 - **print** ("Planner: print a list"): an `@media print` block, one selector per rule, hides everything but the page's `.task-view` (the top bar, menu, resizer, panel and `.app-version`), and inside it the list options, filters, add box, totals, a closed Completed, and each row's move buttons, star and priority drop-down; the page is white with black text at full width, and a task row is not split across pages.
 - **list-colours** ("Planner: a colour theme for each list"): for each of the seven colours, `.task-view[data-colour="<c>"] > h1` is `text-<c>-700 dark:text-<c>-300`, `.task-view[data-colour="<c>"] .tasks` is `border-t-4 border-t-<c>-500`, and `.sidebar a[data-colour="<c>"] > .icon` is `text-<c>-600 dark:text-<c>-400`, each written out in full.
 - **sprint-plans** ("Have a sprint planning mode"): `.sprint-plans` is a column with a small gap; each `.sprint-plan` is a rounded, bordered box whose `summary` is a bold row with its `.count` at the far right; `.sprint-plan.drop-target` and `.sprint-off.drop-target` have the blue drop outline (as separate rules); `.sprint-off` is a rounded, dashed box in small grey text; `.sprint-toggle[aria-pressed="true"]` is blue with white text.
-
+- **grid-cells** ("Grid view should allow in place editing of data"): in `.search-grid`, headers do not wrap; text boxes in cells are `min-h-9 min-w-36 px-2 py-1 text-sm`; selects `min-h-9 w-auto min-w-28 px-2 py-1 text-sm`; `.grid-title` is a flex row, at least `min-w-64`, with a small title box and a small Open button.
 ## Shape
 These rules written out in full, then every other rule above in the same form, in the order of the Rules:
 ```css
@@ -221,42 +221,29 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  .running-plan.drop-target {
-    @apply rounded-lg outline-2 -outline-offset-2 outline-blue-500;
   }
-  .steps li button.move {
+  /* Print list: only the page's heading and its tasks, in black on white. */
 =======
-  .running-plan.drop-target {
-    @apply rounded-lg outline-2 -outline-offset-2 outline-blue-500;
   }
-  /* Sprint planning mode: each open plan with its tasks, and a box to drag a task off its plan. */
-  .sprint-plans {
-    @apply flex flex-col gap-2;
+  /* A grid edited in place: small controls, so each column stays readable. */
+  .search-grid th {
+    @apply whitespace-nowrap;
   }
-  .sprint-plan {
-    @apply rounded-lg border border-gray-200 p-2 dark:border-gray-700;
+  .search-grid td > input:not([type="checkbox"]) {
+    @apply min-h-9 min-w-36 px-2 py-1 text-sm;
   }
-  .sprint-plan > summary {
-    @apply flex cursor-pointer items-center gap-2 font-medium;
+  .search-grid td > select {
+    @apply min-h-9 w-auto min-w-28 px-2 py-1 text-sm;
   }
-  .sprint-plan > summary .count {
-    @apply ml-auto text-xs text-gray-600 dark:text-gray-400;
+  .search-grid .grid-title {
+    @apply flex min-w-64 items-center gap-2;
   }
-  .sprint-plan ul li {
-    @apply flex items-center justify-between gap-2 py-1;
+  .search-grid .grid-title input {
+    @apply min-h-9 px-2 py-1 text-sm;
   }
-  .sprint-plan.drop-target {
-    @apply outline-2 -outline-offset-2 outline-blue-500;
+  .search-grid .grid-title button {
+    @apply min-h-9 px-3 text-sm;
   }
-  .sprint-off.drop-target {
-    @apply outline-2 -outline-offset-2 outline-blue-500;
-  }
-  .sprint-off {
-    @apply rounded-lg border border-dashed border-gray-300 p-2 text-sm text-gray-600 dark:border-gray-600 dark:text-gray-400;
-  }
-  .sprint-toggle[aria-pressed="true"] {
-    @apply bg-blue-600 text-white;
-  }
-  .steps li button.move {
+  /* Print list: only the page's heading and its tasks, in black on white. */
 >>>>>>> REPLACE
 ```
