@@ -37,6 +37,13 @@ test("a change Claude proposes in its copy shows in Settings, changes nothing un
   })
   await page.getByRole('button', { name: 'Refresh' }).click()
 
+  // "Planner: show a notice outside Settings when Claude has proposed a change": the menu counts them from any page.
+  await page.goto('./#/planner/my-day')
+  const settingsLink = page.getByRole('navigation', { name: 'Planner' }).locator('a[href="#/planner/settings/proposals"]')
+  await expect(settingsLink).toHaveText('Settings2 proposed changes')
+  await settingsLink.click()
+  await expect(page.locator('#proposals-title')).toBeFocused()
+
   const moveButtons = page.getByLabel('Show move up and down buttons')
   await expect(page.getByText('Turn the Move up and Move down buttons on.')).toBeVisible()
   await expect(page.getByText("Claude's reason: You asked to move tasks without dragging.")).toBeVisible()
@@ -48,6 +55,7 @@ test("a change Claude proposes in its copy shows in Settings, changes nothing un
   await expect(moveButtons).toBeChecked()
   await page.getByRole('button', { name: 'Dismiss: Add the task layout "Bug report", showing Notes, Due date.' }).click()
   await expect(page.getByText(/^Claude has proposed no changes\./)).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Planner' }).locator('a[href="#/planner/settings"]')).toHaveText('Settings')
   await expect.poll(() => readFile(page, 'planner.json')).toContain('"moveButtons": true')
   const saved = JSON.parse(await readFile(page, 'planner.json'))
   expect(saved.settings.layouts ?? []).toEqual([])
