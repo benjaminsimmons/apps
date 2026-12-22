@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import type { JSX } from 'react'
-import type { Area, ListColour, ListSort, PlannerList, TaskLayout } from './types.ts'
+import type { Area, ListColour, ListShow, ListSort, PlannerList, TaskLayout } from './types.ts'
 import { LIST_SORTS } from './taskSort.ts'
 import { LIST_COLOURS, listColour } from './listColours.ts'
+import { listShow } from './listShow.ts'
 
 export interface ListToolsProps {
   list: PlannerList
@@ -26,6 +27,8 @@ export interface ListToolsProps {
   onPrint?: () => void
   /** Saves the list's colour, null for none; Colour shows only when this is given. */
   onColour?: (colour: ListColour | null) => void
+  /** Saves whether the list shows as a list or a grid; Show as shows only when this is given. */
+  onShow?: (show: ListShow) => void
 }
 
 export function ListTools(props: ListToolsProps): JSX.Element {
@@ -73,6 +76,13 @@ export function ListTools(props: ListToolsProps): JSX.Element {
         {name !== savedName && <button type="button" className="secondary" onClick={() => setName(savedName)}>Cancel changes</button>}
       </form>
       {renamed && <p role="status">List renamed.</p>}
+      {props.onShow !== undefined && (
+        <fieldset className="choices">
+          <legend>Show as</legend>
+          <label className="check"><input type="radio" name="list-show" checked={listShow(props.list) === 'list'} onChange={() => props.onShow?.('list')} />List</label>
+          <label className="check"><input type="radio" name="list-show" checked={listShow(props.list) === 'grid'} onChange={() => props.onShow?.('grid')} />Grid</label>
+        </fieldset>
+      )}
       {props.onSort !== undefined && (
         <div className="field">
           <label htmlFor="list-sort">Sort by</label>
