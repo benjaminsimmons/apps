@@ -112,7 +112,7 @@ function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId,
       moveButtons={moveButtons === true} plans={extras ? data.plans : undefined}
       onPriority={extras ? (id, priority) => { actions.save(id, { priority }) } : undefined}
       rowFacts={listLayout(data, list.id) === null ? undefined : (t) => rowFacts(data, t, list.layoutId, today)}
-      grid={listShow(list) === 'grid' ? <SearchGrid data={data} tasks={tasks.filter((t) => !t.done)} layoutId={list.layoutId} onOpen={onOpen} /> : undefined}
+      grid={listShow(list) === 'grid' ? <SearchGrid data={data} tasks={tasks.filter((t) => !t.done)} layoutId={list.layoutId} onOpen={onOpen} onSave={actions.save} /> : undefined}
       onToggle={(id) => { actions.toggle(id) }} onImportant={(id) => { actions.important(id) }} onOpen={onOpen} />
   )
 }
