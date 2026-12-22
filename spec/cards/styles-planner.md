@@ -121,6 +121,7 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
 - **row-priority** ("Set priority on list view"): `.task .meta .row-priority` is `h-6 w-auto min-w-0 rounded border border-gray-300 bg-transparent px-1 py-0 text-xs dark:border-gray-600`, so the drop-down sits small in the row's details line.
 - **print** ("Planner: print a list"): an `@media print` block, one selector per rule, hides everything but the page's `.task-view` (the top bar, menu, resizer, panel and `.app-version`), and inside it the list options, filters, add box, totals, a closed Completed, and each row's move buttons, star and priority drop-down; the page is white with black text at full width, and a task row is not split across pages.
 - **list-colours** ("Planner: a colour theme for each list"): for each of the seven colours, `.task-view[data-colour="<c>"] > h1` is `text-<c>-700 dark:text-<c>-300`, `.task-view[data-colour="<c>"] .tasks` is `border-t-4 border-t-<c>-500`, and `.sidebar a[data-colour="<c>"] > .icon` is `text-<c>-600 dark:text-<c>-400`, each written out in full.
+- **grid-cells** ("Grid view should allow in place editing of data"): in `.search-grid`, headers do not wrap; text boxes in cells are `min-h-9 min-w-36 px-2 py-1 text-sm`; selects `min-h-9 w-auto min-w-28 px-2 py-1 text-sm`; `.grid-title` is a flex row, at least `min-w-64`, with a small title box and a small Open button.
 ## Shape
 These rules written out in full, then every other rule above in the same form, in the order of the Rules:
 ```css
@@ -219,141 +220,29 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-    @apply col-start-2 row-start-2 flex flex-wrap items-center gap-x-1 pb-1 text-xs text-gray-600 dark:text-gray-400;
-  }
-=======
-    @apply col-start-2 row-start-2 flex flex-wrap items-center gap-x-1 pb-1 text-xs text-gray-600 dark:text-gray-400;
-  }
-  .task .meta .row-priority {
-    @apply h-6 w-auto min-w-0 rounded border border-gray-300 bg-transparent px-1 py-0 text-xs dark:border-gray-600;
-  }
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  }
-}
-=======
   }
   /* Print list: only the page's heading and its tasks, in black on white. */
-  @media print {
-    .planner > :not(.planner-body) {
-      @apply hidden!;
-    }
-    .planner-body > :not(.planner-main) {
-      @apply hidden!;
-    }
-    .planner-main > :not(.task-view) {
-      @apply hidden!;
-    }
-    .task-view :where(.list-tools) {
-      @apply hidden!;
-    }
-    .list-filters {
-      @apply hidden!;
-    }
-    .add-task {
-      @apply hidden!;
-    }
-    .totals {
-      @apply hidden!;
-    }
-    .completed:not([open]) {
-      @apply hidden!;
-    }
-    .task .reorder {
-      @apply hidden!;
-    }
-    .task .star {
-      @apply hidden!;
-    }
-    .task .row-priority {
-      @apply hidden!;
-    }
-    html:has(.planner) {
-      @apply bg-white! [color-scheme:light];
-    }
-    body:has(.planner) :where(.app-version) {
-      @apply hidden!;
-    }
-    .planner-body {
-      @apply block!;
-    }
-    .planner-main {
-      @apply w-full! max-w-none! p-0!;
-    }
-    .planner-main .tasks {
-      @apply border-gray-400!;
-    }
-    .planner-main * {
-      @apply bg-transparent! text-black!;
-    }
-    .task {
-      @apply break-inside-avoid;
-    }
+=======
   }
-  /* A list's colour: its heading, a band along the top of its tasks, and its icon in the menu. */
-  .task-view[data-colour="blue"] > h1 {
-    @apply text-blue-700 dark:text-blue-300;
+  /* A grid edited in place: small controls, so each column stays readable. */
+  .search-grid th {
+    @apply whitespace-nowrap;
   }
-  .task-view[data-colour="blue"] .tasks {
-    @apply border-t-4 border-t-blue-500;
+  .search-grid td > input:not([type="checkbox"]) {
+    @apply min-h-9 min-w-36 px-2 py-1 text-sm;
   }
-  .sidebar a[data-colour="blue"] > .icon {
-    @apply text-blue-600 dark:text-blue-400;
+  .search-grid td > select {
+    @apply min-h-9 w-auto min-w-28 px-2 py-1 text-sm;
   }
-  .task-view[data-colour="green"] > h1 {
-    @apply text-green-700 dark:text-green-300;
+  .search-grid .grid-title {
+    @apply flex min-w-64 items-center gap-2;
   }
-  .task-view[data-colour="green"] .tasks {
-    @apply border-t-4 border-t-green-500;
+  .search-grid .grid-title input {
+    @apply min-h-9 px-2 py-1 text-sm;
   }
-  .sidebar a[data-colour="green"] > .icon {
-    @apply text-green-600 dark:text-green-400;
+  .search-grid .grid-title button {
+    @apply min-h-9 px-3 text-sm;
   }
-  .task-view[data-colour="amber"] > h1 {
-    @apply text-amber-700 dark:text-amber-300;
-  }
-  .task-view[data-colour="amber"] .tasks {
-    @apply border-t-4 border-t-amber-500;
-  }
-  .sidebar a[data-colour="amber"] > .icon {
-    @apply text-amber-600 dark:text-amber-400;
-  }
-  .task-view[data-colour="red"] > h1 {
-    @apply text-red-700 dark:text-red-300;
-  }
-  .task-view[data-colour="red"] .tasks {
-    @apply border-t-4 border-t-red-500;
-  }
-  .sidebar a[data-colour="red"] > .icon {
-    @apply text-red-600 dark:text-red-400;
-  }
-  .task-view[data-colour="purple"] > h1 {
-    @apply text-purple-700 dark:text-purple-300;
-  }
-  .task-view[data-colour="purple"] .tasks {
-    @apply border-t-4 border-t-purple-500;
-  }
-  .sidebar a[data-colour="purple"] > .icon {
-    @apply text-purple-600 dark:text-purple-400;
-  }
-  .task-view[data-colour="teal"] > h1 {
-    @apply text-teal-700 dark:text-teal-300;
-  }
-  .task-view[data-colour="teal"] .tasks {
-    @apply border-t-4 border-t-teal-500;
-  }
-  .sidebar a[data-colour="teal"] > .icon {
-    @apply text-teal-600 dark:text-teal-400;
-  }
-  .task-view[data-colour="pink"] > h1 {
-    @apply text-pink-700 dark:text-pink-300;
-  }
-  .task-view[data-colour="pink"] .tasks {
-    @apply border-t-4 border-t-pink-500;
-  }
-  .sidebar a[data-colour="pink"] > .icon {
-    @apply text-pink-600 dark:text-pink-400;
-  }
-}
+  /* Print list: only the page's heading and its tasks, in black on white. */
 >>>>>>> REPLACE
 ```

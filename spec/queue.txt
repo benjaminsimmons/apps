@@ -454,6 +454,10 @@ menu-receipt.md
 menu-receiptAi.md
 menu-ReceiptReview.md
 menu-ReceiptView.md
+planner-listShow.md
+planner-rowFacts.md
+planner-gridCells.md
+planner-GridCell.md
 planner-editTimes.md
 planner-actions.md
 planner-HowItWorksView.md

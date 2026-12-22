@@ -145,6 +145,13 @@
         "sortReverse": {
           "type": "boolean",
           "description": "True when the sort runs the other way; tasks with no value still come last. Left out when not reversed."
+        },
+        "show": {
+          "enum": [
+            "list",
+            "grid"
+          ],
+          "description": "How the list's page shows its tasks: grid is a table with a column for each field of the list's layout; left out for the usual list."
         }
       },
       "required": [

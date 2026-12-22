@@ -39,6 +39,7 @@ export function ForAiView(props: { appUrl: string }): JSX.Element
 - **custom-fields**: a `Custom fields` section before `List order and Focus plan lists`; the test holds its exact text.
 - **bulk-page**: straight after the search `<p>`, a `<p>` telling an assistant how to use the Change in bulk page; the test holds its exact text.
 - **code-fields** ("Planner: link a task's spec cards and branch"): the task fields paragraph names `specCards` and `branch` and `settings.repo`, exactly as the Exact code has it.
+- **list-show** ("Grid view should be available on all lists"): the list paragraph says a list can have `show`: `grid` shows its open tasks as a table with a column for each field of its layout; left out for the usual list.
 
 ## Shape
 The paste example keeps its line breaks only as one template string inside the `<pre>`, exactly:
@@ -59,12 +60,92 @@ Anything interactive besides the links.
 Tested in a scratch copy; the runner applies it.
 
 ```
-<<<<<<< SEARCH
-        <li><a href={appUrl + 'claude/SKILL.md'} download>Download the skill (SKILL.md)</a></li>
+import type { JSX } from 'react'
+import { CSV_HEADER } from './transfer.ts'
+
+export const PAGES: { view: string; name: string }[] = [
+  { view: 'my-day', name: 'My Day' },
+  { view: 'important', name: 'Important' },
+  { view: 'planned', name: 'Planned' },
+  { view: 'summary', name: 'Summary (plain text)' },
+  { view: 'transfer', name: 'Import and export' },
+  { view: 'settings', name: 'Settings' },
+  { view: 'guide', name: 'Guide' },
+  { view: 'how-it-works', name: 'How it works' },
+  { view: 'focus', name: 'Focus plans (when planning extras are on)' },
+  { view: 'bulk', name: 'Change in bulk (with a Gemini key)' },
+]
+
+export function ForAiView(props: { appUrl: string }): JSX.Element {
+  const { appUrl } = props
+  return (
+    <section aria-labelledby="view-title">
+      <h1 id="view-title">Planner: notes for AI assistants</h1>
+      <p>This page tells an AI assistant how to use Planner through its screens, on behalf of the person using it. Use only the screens. Do not change settings unless the person asks.</p>
+
+      <h2>Pages</h2>
+      <ul>
+        {PAGES.map((page) => (
+          <li key={page.view}>
+            <a href={appUrl + '#/planner/' + page.view}>{page.name}</a>
+          </li>
+        ))}
       </ul>
-=======
+      <p>To search, open {appUrl + '#/planner/search?q='} followed by the words.</p>
+      <p>To change many tasks or lists at once from a request in plain words, open Change in bulk. It works only when the person has saved their own Gemini key in Settings. Type the request in the "What should change?" box and press Ask Gemini. Nothing changes yet: Gemini's suggested changes are listed with tick boxes, and deletions start unticked. Untick any change the person does not want, then press Make these changes. Undo puts the last bulk change back.</p>
+
+      <h2>Adding tasks</h2>
+      <p>Open Import and export, paste the tasks into the "Tasks to import" box, check the preview, and press the Import button. To add one task, type it in the "Add a task" box on My Day, Important, Planned or any list and press Enter; choose Repeat beside it first for a repeating task. To give a task a size or token amounts on screen, the person must first tick "Show areas, priorities and Focus plans" in Settings; then Size, Tokens (estimate) and Tokens (actual) appear in the task's details. Tokens can be typed as 200k or 1.5M.</p>
+
+      <h2>Paste format</h2>
+      <p>Either one task per line, or rows with a header row. Columns, in any order: Title, List, Due, Notes, Important, Done, Steps. Dates are YYYY-MM-DD or DD/MM/YYYY. Important and Done take yes or no. Steps holds a task's steps separated by semicolons, each started with [x] when done, as in the spreadsheet download: [x] Passport; [ ] Phone charger. A list that does not exist yet is created.</p>
+      <pre>
+        {`Title,List,Due,Notes,Important,Done
+Pay the water bill,Home,2027-03-14,Check the amount first,yes,no
+Book a dentist visit,Health,,,no,no`}
+      </pre>
+
+      <h2>Backups and spreadsheets</h2>
+      <p>{'Download backup saves a JSON file (version 1, with lists, tasks, areas, plans and custom fields). Download spreadsheet saves a CSV file with these columns: ' + CSV_HEADER.join(', ') + '.'} After them comes one column for each custom field, named as the field.</p>
+
+      <h2>Order, Done when, size and tokens</h2>
+      <p>A task in the backup file can also have rank, a number that sets its place in its list (lower comes first; the person sets it on a list page by dragging a task onto another, or with the up and down buttons if Settings shows them); doneWhen, the "Done when" text in task details; estimate, its size, which is H (more than four hours), M (one to four hours) or L (under an hour); tokenEstimate, the AI tokens it is expected to use; and tokensActual, the AI tokens it really used; specCards, the names of its spec cards in spec/cards/, one per line, and branch, the git branch its work is on, which link into the GitHub repository in settings.repo (owner/name); and importantRank, its place in Important (set there by dragging), which is separate from its place in its own list. Both token fields are whole numbers of 0 or more, such as 200000. Leave out any of these a task does not have.</p>
+
+      <h2>Custom fields</h2>
+      <p>The person's own fields are in fields in the backup file, left out when there are none. Each has id, updatedAt, name, type (text, number, date, choice for a drop-down, check for a check box, or link for a web address, http or https, or a claude:// link that opens the Claude app, or attachment for files kept in a folder for each task), options (a drop-down's options) and rank (its place, lower comes first). A task's values are in its custom, an object from a field's id to its value: text, a number, a date as YYYY-MM-DD, one of the options, true for a ticked box, or for an attachment field the task's folder: its Google Drive link, or its path in the folder the person chose. The files themselves are not in the backup: they are in that folder, inside Planner attachments (test-Planner attachments in the test version), named with the task's title, cleaned and cut to 60 characters, and its id in brackets; a path starts with the chosen folder's name. Planner sets this value itself when files are attached, so never write it. Leave a value out when there is none. A field with deleted true is hidden, and its values stay. A task layout shows the fields in its fields, in that order, after the title; a custom field is custom: followed by its id.</p>
+
+      <h2>Saved searches</h2>
+      <p>Saved advanced searches are in searches in the backup file, left out when there are none. Each has id, updatedAt, name, done (open, done or all) and groups: a list of groups, each a list of conditions; a task matches when it matches every condition of any group. It may have show (list or grid) and layoutId (the layout whose fields the grid shows). A condition has id and field (title, notes, doneWhen, steps, list, area, focus, priority, due, completed, important, or custom: followed by a field's id), then one of: text (contains), from and to (between, as YYYY-MM-DD days or numbers; either may be blank), values (any of: list, area or plan ids; high, medium, low or blank for priority; or a drop-down's options) or yes (true or false).</p>
+
+      <h2>List order and Focus plan lists</h2>
+      <p>A list can have rank too, a number that sets its place in the menu (lower comes first; lists without one come after). The person can also drag lists into order in the menu, which sets the same rank. A list can have sort too: due, importance, title, added, priority, focus, or custom: followed by a custom field's id (text, number, date, drop-down or check box), or null for the person's own order; sortReverse true runs it the other way, with tasks that have no value still last. A list can have colour too: blue, green, amber, red, purple, teal or pink, or null for none; it tints the list's page and its icon in the menu. A list can have show too: grid shows its open tasks as a table with a column for each field of its layout; left out for the usual list. While it has one, the list page shows its tasks in that order and ignores their rank, so set sort to null before putting tasks in order by rank. A Focus plan can have listId, the id of the list it is the plan for; the Focus page shows that list's name. Which tasks are in a plan is still set by each task's focusId.</p>
+
+      <h2>Your own fields and changes to the file</h2>
+      <p>Fields Planner does not know are kept as they are when it saves, so you can add your own. When the saved file changes, Planner shows the change within a minute, or as soon as the person comes back to the page; no reload is needed. To see it at once, press Refresh at the top of the page: it says Updated, Up to date or Could not read the file. If the person pressed Let Claude edit in Settings, work in your own copy instead: the file planner-claude.json beside theirs (in Google Drive it is named with their address, ending -planner-claude.json). Read their file but never write it. Save the whole data, with your changes, to your copy, rewriting that file in place rather than deleting or replacing it, because Planner can only read a file it made. Planner merges your copy in, the most recent change winning.</p>
+
+      <h2>Claude's tool and skill</h2>
+      <p>Claude can change Planner for the person through its own copy, with Planner's own code. This tool and skill match this version of Planner. Settings, task layouts and saved searches stay the person's own: Claude proposes a change to one with the propose call, and the person accepts or dismisses it in Settings, under Changes Claude proposes.</p>
+      <ul>
+        <li><a href={appUrl + 'claude/planner-edit.mjs'} download>Download the tool (planner-edit.mjs)</a></li>
         <li><a href={appUrl + 'claude/SKILL.md'} download>Download the skill (SKILL.md)</a></li>
         <li><a href={appUrl + 'claude/workflow/SKILL.md'} download>Download the way of working with Claude (workflow/SKILL.md, the planner-workflow skill)</a></li>
       </ul>
->>>>>>> REPLACE
+      <ol>
+        <li>In Planner's Settings, press Let Claude edit.</li>
+        <li>Saving to a folder: give Claude that folder.</li>
+        <li>Saving to Google Drive: install Google Drive for desktop, so Claude can rewrite its copy in place, and connect Claude's Google Drive connector, so it reads the latest version of the person's file.</li>
+        <li>Put the skill in Claude's skills folder (for Claude Code, ~/.claude/skills/planner-edit/SKILL.md), and the tool where Claude can run it with Node 22 or later.</li>
+      </ol>
+
+      <h2>File formats</h2>
+      <p>Each app's backup and import file follows a published JSON Schema. Write files to it and the app restores them:</p>
+      <ul>
+        <li><a href={appUrl + 'schemas/planner.schema.json'} target="_blank" rel="noreferrer">Planner</a></li>
+        <li><a href={appUrl + 'schemas/trip.schema.json'} target="_blank" rel="noreferrer">Trip planner</a></li>
+        <li><a href={appUrl + 'schemas/menu.schema.json'} target="_blank" rel="noreferrer">Menu planner</a></li>
+        <li><a href={appUrl + 'schemas/exercise.schema.json'} target="_blank" rel="noreferrer">Exercise planner</a></li>
+      </ul>
+    </section>
+  )
+}
 ```

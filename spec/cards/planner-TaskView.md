@@ -2,7 +2,7 @@
 
 **File:** `src/planner/TaskView.tsx`
 **Tests:** `tests/planner-TaskView.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/estimates.ts`, `src/planner/AddTask.tsx`, `src/planner/TaskRow.tsx`, `src/planner/useDragOrder.ts`, `src/planner/taskSort.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/estimates.ts`, `src/planner/AddTask.tsx`, `src/planner/TaskRow.tsx`, `src/planner/useDragOrder.ts`, `src/planner/taskSort.ts`, `src/planner/rowFacts.ts`
 
 ## Purpose
 The main area of a task screen (My Day, Important, Planned or one list): a heading, the "Add a task" box,
@@ -121,6 +121,8 @@ import type { TaskGroup } from './taskSort.ts'
 
 - **row-priority** ("Set priority on list view"): `onPriority`, when given, goes to every `TaskRow`.
 - **colour** ("Planner: a colour theme for each list"): the optional `colour` is set on the `section.task-view` as `data-colour`, and left off when it is null or missing.
+- **grid** ("Grid view should be available on all lists"): the optional `grid` is shown in place of the open tasks (the one list or the groups) when there are open tasks; the empty text and the Completed section stay as they are.
+- **row-facts** ("In list view the fields displayed should match the chosen layout"): the optional `rowFacts(task)` is passed to each row as `facts`; left out, rows show their usual facts.
 ## Shape
 The drag props on each open row are conditional, exactly so:
 ```tsx
@@ -155,22 +157,34 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import type { DateString, FocusPlan, PlannerList, Priority, Repeat, Task } from './types.ts'
+import type { TaskGroup } from './taskSort.ts'
+import { splitDone } from './views.ts'
 =======
-import type { DateString, FocusPlan, ListColour, PlannerList, Priority, Repeat, Task } from './types.ts'
+import type { TaskGroup } from './taskSort.ts'
+import type { RowFact } from './rowFacts.ts'
+import { splitDone } from './views.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  title: string
-  subtitle: string
+  grid?: ReactNode
+}
 =======
-  title: string
-  /** The list's colour, set on the page as `data-colour` for the stylesheet; none when left out or null. */
-  colour?: ListColour | null
-  subtitle: string
+  grid?: ReactNode
+  /** The fields each row shows, from the list's layout; each row shows its usual facts when left out. */
+  rowFacts?: (task: Task) => RowFact[]
+}
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    <section className="task-view" aria-labelledby="view-title">
+    grid
 =======
-    <section className="task-view" aria-labelledby="view-title" data-colour={props.colour ?? undefined}>
+    grid,
+    rowFacts
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        onPriority={onPriority}
+      />
+=======
+        onPriority={onPriority}
+        facts={rowFacts?.(task)}
+      />
 >>>>>>> REPLACE
 ```

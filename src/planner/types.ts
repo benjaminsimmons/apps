@@ -57,7 +57,12 @@ export interface PlannerList extends Rec {
   sortReverse?: boolean
   /** The list's colour, shown on its page and beside its name in the menu; left out when it has none. */
   colour?: ListColour | null
+  /** How the list's page shows its tasks; left out for the usual list, `grid` for a table with a column for each field of the list's layout. */
+  show?: ListShow
 }
+
+/** How a list's page shows its tasks: the usual list, or a grid. */
+export type ListShow = 'list' | 'grid'
 
 /** The colours a list can have. */
 export type ListColour = 'blue' | 'green' | 'amber' | 'red' | 'purple' | 'teal' | 'pink'

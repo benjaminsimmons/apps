@@ -2,8 +2,7 @@
 
 **File:** `src/planner/listActions.ts`
 **Tests:** `tests/planner-listActions.test.ts`
-**Depends on:** `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/lists.ts`, `src/planner/layouts.ts`, `src/planner/viewSettings.ts`, `src/planner/listCopy.ts`
-**Depends on:** `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/lists.ts`, `src/planner/layouts.ts`, `src/planner/viewSettings.ts`, `src/planner/listColours.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/lists.ts`, `src/planner/layouts.ts`, `src/planner/viewSettings.ts`, `src/planner/listCopy.ts`, `src/planner/listColours.ts`, `src/planner/listShow.ts`
 
 ## Purpose
 The actions on lists and task layouts, for Planner's pages.
@@ -34,6 +33,7 @@ export function listActions(run: (change: Change, replaceUnreadable?: boolean) =
 
 - **duplicate-list** ("Planner: duplicate a list"): `duplicateList(listId)` makes the copy's id with `newId()` before `run`, runs `duplicateList(d, listId, id, newId, now)` from `listCopy.ts`, and gives the id only when the run worked and the data changed; otherwise null.
 - **list-colour** ("Planner: a colour theme for each list"): `listColour(listId, colour)` is `setListColour(d, listId, colour, now)` from `listColours.ts`.
+- **list-show** ("Grid view should be available on all lists"): `listShow(listId, show)` is `setListShow(data, listId, show, now)`.
 ## Out of scope
 Tasks, which are in `taskActions.ts`.
 
@@ -42,25 +42,25 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import type { LayoutField, ListSort } from './types.ts'
-=======
 import type { LayoutField, ListColour, ListSort } from './types.ts'
+=======
+import type { LayoutField, ListColour, ListShow, ListSort } from './types.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-import { duplicateList } from './listCopy.ts'
-
-=======
-import { duplicateList } from './listCopy.ts'
 import { setListColour } from './listColours.ts'
 
+=======
+import { setListColour } from './listColours.ts'
+import { setListShow } from './listShow.ts'
+
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  listArea(listId: string, areaId: string | null): boolean
+  listColour(listId: string, colour: ListColour | null): boolean
   /** Saves a new order for the lists, as a drag in the side panel leaves it. */
 =======
-  listArea(listId: string, areaId: string | null): boolean
-  /** Gives a list a colour, or takes it off with null. */
   listColour(listId: string, colour: ListColour | null): boolean
+  /** Shows the list's tasks as a list or as a grid, remembered for that list. */
+  listShow(listId: string, show: ListShow): boolean
   /** Saves a new order for the lists, as a drag in the side panel leaves it. */
 >>>>>>> REPLACE
 <<<<<<< SEARCH
@@ -68,8 +68,8 @@ import { setListColour } from './listColours.ts'
     orderLists(ids) {
 =======
 
-    listColour(listId, colour) {
-      return run((data, now) => setListColour(data, listId, colour, now))
+    listShow(listId, show) {
+      return run((data, now) => setListShow(data, listId, show, now))
     },
 
     orderLists(ids) {

@@ -7,6 +7,7 @@ import { ConditionRow } from './ConditionRow.tsx'
 import { SearchGrid } from './SearchGrid.tsx'
 import type { SearchActions } from './searchActions.ts'
 import { SelectTasks, type SelectActions } from './SelectTasks.tsx'
+import type { TaskChanges } from './tasks.ts'
 
 type Draft = Pick<SavedSearch, 'done' | 'groups' | 'show' | 'layoutId'>
 const EMPTY: Draft = { done: 'open', groups: [], show: 'list', layoutId: null }
@@ -21,6 +22,8 @@ export interface AdvancedSearchViewProps {
   renderList: (tasks: Task[]) => JSX.Element
   /** What can be done to results ticked after pressing Select; the Select button shows only when this is given. */
   select?: SelectActions
+  /** Saves a change made in a grid cell; when given, the grid's cells are edited in place. */
+  onSave?: (taskId: string, changes: TaskChanges) => boolean
 }
 
 /** Search by conditions on any field, in AND groups joined by OR, and save searches to use again. */
@@ -133,7 +136,7 @@ export function AdvancedSearchView(props: AdvancedSearchViewProps): JSX.Element 
       )}
       {note !== '' && <p role="status">{note}</p>}
       {props.select !== undefined && tasks.length > 0 && <button type="button" className="secondary select-open" onClick={() => setSelecting(true)}>Select</button>}
-      {draft.show === 'grid' ? <SearchGrid data={data} tasks={tasks} layoutId={draft.layoutId} onOpen={props.onOpen} /> : props.renderList(tasks)}
+      {draft.show === 'grid' ? <SearchGrid data={data} tasks={tasks} layoutId={draft.layoutId} onOpen={props.onOpen} onSave={props.onSave} /> : props.renderList(tasks)}
     </section>
   )
 }

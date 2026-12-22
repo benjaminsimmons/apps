@@ -66,6 +66,7 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 | Order a list | `order`, `[{"list": "<list>"}, [{"task": "<title>"}, ...]]`, naming every open task in the list once |
 | Sort a list, or go back to the person's own order | `listSort`, `[{"list": "<list>"}, "due"]` (`due`, `importance`, `title`, `added`, `priority`, `focus`, or `custom:<field id>` (the id `show` lists) for a text, number, date, drop-down or check box field; `null` for their own order). Add `true` as a third item to reverse it, as in `[{"list": "<list>"}, "priority", true]`; tasks with no value stay last. While a list is sorted, `order` changes nothing they can see |
 | Give a list a colour, or take it off | `listColour`, `[{"list": "<list>"}, "green"]` (`blue`, `green`, `amber`, `red`, `purple`, `teal` or `pink`; `null` for none) |
+| Show a list as a grid, or as the usual list | `listShow`, `[{"list": "<list>"}, "grid"]` (`grid` or `list`) |
 | A Focus plan, and a task in it | `addPlan`, `["<name>", "<goal>", "<start>", "<end>"]`; then `save`, `[{"task": "<title>"}, {"focusId": {"plan": "<name>"}}]` |
 | Rename a Focus plan, or change its goal | `planDetails`, `[{"plan": "<name>"}, "<new name>", "<goal>"]` (give both, the same as before for the one that stays) |
 | Change a Focus plan's dates | `planDates`, `[{"plan": "<name>"}, "<start>", "<end>"]`, dates as `2027-01-31` |

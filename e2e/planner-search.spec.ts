@@ -41,7 +41,7 @@ test('an AND and OR search across lists is saved, reloaded, edited, shown as a g
   const grid = page.getByRole('table')
   await expect(grid.getByRole('columnheader').first()).toHaveText('Title')
   await expect(grid.getByRole('row')).toHaveCount(2)
-  await grid.getByRole('button', { name: 'Pay the invoice' }).click()
+  await grid.getByRole('button', { name: 'Open: Pay the invoice' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
 
