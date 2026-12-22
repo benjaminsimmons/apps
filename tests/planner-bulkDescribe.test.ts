@@ -11,6 +11,11 @@ describe('planner bulkDescribe', () => {
     expect(describeBulk({ kind: 'deleteList', list: 'shop' }, data)).toBe('Delete the list "Shopping" and its 1 task')
     expect(describeBulk({ kind: 'mergeLists', from: 'tasks', into: 'shop' }, data)).toBe('Merge the empty list "Tasks" into "Shopping"')
   })
+  it('describe-propose: a proposal reads as the change it proposes, waiting in Settings', () => {
+    // "Allow Gemini to alter settings"
+    expect(describeBulk({ kind: 'propose', change: { kind: 'setting', setting: 'extras', value: true }, why: '' }, data))
+      .toBe('Propose, to accept in Settings: Turn the planning extras on.')
+  })
   it('ticked: nothing that deletes starts ticked', () => {
     expect(startsTicked({ kind: 'deleteTask', task: 'm' })).toBe(false)
     expect(startsTicked({ kind: 'deleteList', list: 'shop' })).toBe(false)

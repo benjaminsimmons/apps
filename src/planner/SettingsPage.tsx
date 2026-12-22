@@ -22,6 +22,8 @@ export interface SettingsPageProps {
   onUseDrive: (() => void) | null
   geminiKey: string
   onGeminiKey: (key: string, keep?: boolean) => void
+  /** The section to open at, from the page's address; `'proposals'` opens at the proposed changes. */
+  section?: string | null
 }
 
 /** Planner's settings, with Claude's own copy, the custom fields, the task layouts and the areas. */
@@ -39,6 +41,7 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
       moveButtons={moveButtons} onMoveButtons={(on) => { actions.moveButtons(on) }}
       repo={data.settings.repo} onRepo={actions.repo}
       hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <ClaudeCopy store={store} data={data} />} proposals={proposals}
+      jumpTo={props.section === 'proposals' && proposals !== undefined ? 'proposals-title' : undefined}
       layouts={<>
         <CustomFieldsEditor fields={fields} onAdd={actions.addField} onEdit={actions.editField} onDelete={actions.deleteField} onOrder={actions.orderFields} />
         <LayoutsEditor layouts={layouts(data)} fields={fields} extras={extras} onAdd={actions.addLayout}

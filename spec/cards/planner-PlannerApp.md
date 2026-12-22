@@ -56,6 +56,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **grid-edit** ("Grid view should allow in place editing of data"): AdvancedSearchView gets `onSave={actions.save}`.
 - **hide-menu** ("Grid view fills the page from the left, and the left panel can collapse"): `PANEL_HIDDEN_KEY` is `planner-panel-hidden`; `useStoredFlag(PANEL_HIDDEN_KEY)` holds whether the menu is hidden. While hidden the outer div has class `panel-hidden` and main starts with a secondary button "Show menu", class `panel-show`, `aria-controls="planner-menu"` and `aria-expanded="false"`. Sidebar gets `onHide`. After either button the other one takes the focus.
 - **waiting** ("Show what Claude is waiting for me to review and approve"): the view `waiting` is known, and shows `WaitingPage` with `onOpen`, `onApprove={actions.approve}` and `onAskForChanges={actions.askForChanges}`.
+- **settings-section** ("Planner: show a notice outside Settings when Claude has proposed a change"): the Settings page gets `section={route.id}`, so `#/planner/settings/proposals` opens it at the proposed changes.
 
 ## Out of scope
 What each page looks like, and any rule about tasks: those are in the other Planner files.
@@ -165,7 +166,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={() => downloadText(document, 'planner-backup-' + today + '.json', exportJson(data), 'application/json')} onExportCsv={() => downloadText(document, 'planner-tasks-' + today + '.csv', exportCsv(data), 'text/csv')} onRestore={actions.restore} onImport={actions.importRows} />
   else if (view === 'summary') content = <SummaryView data={data} today={today} />
   else if (view === 'settings') content = <SettingsPage data={data} store={store} actions={actions} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
-    onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} geminiKey={props.geminiKey} onGeminiKey={props.onGeminiKey} />
+    onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} geminiKey={props.geminiKey} onGeminiKey={props.onGeminiKey} section={route.id} />
   else if (view === 'search') content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', searchTasks(data, query),
     query.trim() === '' ? 'Type in the search box to find a task.' : 'No tasks match your search.', null,
     <p><a href={routeHash({ app: 'planner', view: 'advanced-search' })}>Advanced search</a>: find tasks by any field, and save the search.</p>)

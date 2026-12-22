@@ -44,16 +44,20 @@ describe('planner bulk', () => {
       { id: 'r', list: 'tasks', title: 'Shopping run', done: false, due: null, starred: false, completed: null, notes: 'Saturday' },
       { id: 'o', list: 'old', title: 'Old thing', done: true, due: null, starred: false, completed: '2027-01-05' },
     ])
-    expect(p[7]).toBe('Answer with only a JSON array of changes, and nothing else. Each change is one of these, using the ids above:')
-    expect(p.slice(8, 19).map((l) => /^\{"kind":"(\w+)"/.exec(l)?.[1])).toEqual([
-      'addTask', 'editTask', 'moveTask', 'deleteTask', 'addList', 'renameList', 'setListArea', 'deleteList', 'mergeLists', 'mergeTasks', 'orderLists',
+    // Settings, task layouts and saved searches are sent too, to be proposed ("Allow Gemini to alter settings").
+    expect(p.slice(7, 10)).toEqual(['Their settings, as JSON: {"extras":false,"moveButtons":false,"repo":""}', 'Their task layouts, as JSON: []', 'Their saved searches, as JSON: []'])
+    expect(p[10]).toBe('Answer with only a JSON array of changes, and nothing else. Each change is one of these, using the ids above:')
+    expect(p.slice(11, 23).map((l) => /^\{"kind":"(\w+)"/.exec(l)?.[1])).toEqual([
+      'addTask', 'editTask', 'moveTask', 'deleteTask', 'addList', 'renameList', 'setListArea', 'deleteList', 'mergeLists', 'mergeTasks', 'orderLists', 'propose',
     ])
+    expect(p[23]).toMatch(/^A change to propose is one of: /)
+    expect(p[24]).toMatch(/^Settings, task layouts and saved searches cannot be changed directly/)
     for (const field of ['"title"', '"due"', '"important"', '"done"', '"notes"', '"doneWhen"', '"priority"', '"focus"', '"size"', '"remind"', '"repeat"', '"tokenEstimate"', '"tokensActual"', '"custom"']) {
-      expect(p[9], field).toContain(field)
+      expect(p[12], field).toContain(field)
     }
-    expect(p[19]).toBe('In an editTask, give only the fields that should change. null clears a field, as does "" for notes, doneWhen and priority. Custom field values go under the field\'s id: a choice field takes one of its options, a check field true or false. Steps cannot be changed here.')
-    expect(p[20]).toBe('Make only the changes the request asks for. If nothing should change, answer [].')
-    expect(p).toHaveLength(21)
+    expect(p[25]).toBe('In an editTask, give only the fields that should change. null clears a field, as does "" for notes, doneWhen and priority. Custom field values go under the field\'s id: a choice field takes one of its options, a check field true or false. Steps cannot be changed here.')
+    expect(p[26]).toBe('Make only the changes the request asks for. If nothing should change, answer [].')
+    expect(p).toHaveLength(27)
   })
   it('parse-json', () => {
     expect(parseBulk('Here you go:\n```json\n[{"kind":"deleteTask","task":"b"}]\n```', data())).toEqual([{ kind: 'deleteTask', task: 'b' }])

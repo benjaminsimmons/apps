@@ -51,7 +51,12 @@ export function BulkView(props: BulkViewProps): JSX.Element {
       setChanges([])
       setTicked([])
       setText('')
-      setStatus(`Made ${selected.length} change${selected.length === 1 ? '' : 's'}.`)
+      const proposed = selected.filter((c) => c.kind === 'propose').length
+      const made = selected.length - proposed
+      setStatus([
+        made > 0 ? `Made ${made} change${made === 1 ? '' : 's'}.` : '',
+        proposed > 0 ? `Proposed ${proposed} change${proposed === 1 ? ', which waits' : 's, which wait'} in Settings under Proposed changes until you press Accept.` : '',
+      ].filter((t) => t !== '').join(' '))
     }
   }
 
@@ -90,14 +95,14 @@ export function BulkView(props: BulkViewProps): JSX.Element {
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">Change in bulk</h1>
-      <p>Ask for a change across your lists in plain words, such as "merge the Old list into Home" or "delete every done task older than a month". Gemini suggests the changes, and nothing changes until you approve them.</p>
+      <p>Ask for a change across your lists in plain words, such as "merge the Old list into Home" or "delete every done task older than a month". Gemini suggests the changes, and nothing changes until you approve them. Gemini can also propose a change to a setting, a task layout or a saved search, which then waits in Settings until you accept it. Gemini can also propose a change to a setting, a task layout or a saved search, which then waits in Settings until you accept it.</p>
       
       <form className="bulk-ask" onSubmit={send}>
         <label htmlFor="bulk-request">What should change?</label>
         <textarea id="bulk-request" value={text} onChange={(e) => setText(e.target.value)} />
         <button type="submit" disabled={busy}>{busy ? 'Asking Gemini…' : 'Ask Gemini'}</button>
       </form>
-      <p className="hint">Google is sent your request and what is in your lists: each task with all its fields, notes and steps, and the names of your lists, areas, Focus plans and custom fields. Attachment folders are not sent.</p>
+      <p className="hint">Google is sent your request and what is in your lists: each task with all its fields, notes and steps, and the names of your lists, areas, Focus plans and custom fields, and your settings, task layouts and saved searches. Attachment folders are not sent.</p>
 
       {error && <p role="alert">{error}</p>}
       

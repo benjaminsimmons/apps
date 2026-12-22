@@ -4,6 +4,8 @@ import { liveLists } from './views.ts'
 import { readTaskFields } from './bulkTaskFields.ts'
 import { isValidDate } from '../shared/dates.ts'
 import { live } from '../shared/records.ts'
+import { addProposal } from './proposals.ts'
+import { cleanChange, isChange } from './proposalShape.ts'
 
 function makeValidators(data: PlannerData) {
   const listIds = new Set(liveLists(data).map((l) => l.id))
@@ -113,6 +115,19 @@ export function readBulkAction(obj: Record<string, unknown>, data: PlannerData):
       // Check that all lists are live and that we have exactly the right number of them
       if (lists.length > 0 && lists.every((l) => isList(l)) && new Set(lists).size === lists.length && lists.length === liveLists(data).length) {
         action = { kind: 'orderLists', lists }
+      }
+      break
+    }
+
+    case 'propose': {
+      // Checked by proposing it, so one that could never be accepted is left out now.
+      if (!isChange(obj.change)) break
+      const why = typeof obj.why === 'string' ? obj.why.trim() : ''
+      try {
+        addProposal(data, obj.change, why, 'check', new Date())
+        action = { kind: 'propose', change: cleanChange(obj.change), why }
+      } catch {
+        action = null
       }
       break
     }

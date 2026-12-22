@@ -25,7 +25,7 @@ describe('BulkView', () => {
     render(<BulkView {...props()} />)
     expect(screen.getByRole('heading', { level: 1, name: 'Change in bulk' }).id).toBe('view-title')
     expect(screen.getByText(/^Ask for a change across your lists in plain words/).textContent).toBe(
-      'Ask for a change across your lists in plain words, such as "merge the Old list into Home" or "delete every done task older than a month". Gemini suggests the changes, and nothing changes until you approve them.')
+      'Ask for a change across your lists in plain words, such as "merge the Old list into Home" or "delete every done task older than a month". Gemini suggests the changes, and nothing changes until you approve them. Gemini can also propose a change to a setting, a task layout or a saved search, which then waits in Settings until you accept it. Gemini can also propose a change to a setting, a task layout or a saved search, which then waits in Settings until you accept it.')
   })
   it('no-key', () => {
     render(<BulkView {...props({ hasGeminiKey: false })} />)
@@ -37,7 +37,7 @@ describe('BulkView', () => {
     const { container } = render(<BulkView {...p} />)
     expect(container.querySelector('form.bulk-ask textarea#bulk-request')).not.toBeNull()
     expect(container.querySelector('form.bulk-ask + p.hint')?.textContent).toBe(
-      "Google is sent your request and what is in your lists: each task with all its fields, notes and steps, and the names of your lists, areas, Focus plans and custom fields. Attachment folders are not sent.")
+      "Google is sent your request and what is in your lists: each task with all its fields, notes and steps, and the names of your lists, areas, Focus plans and custom fields, and your settings, task layouts and saved searches. Attachment folders are not sent.")
     await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini' }))
     expect(p.ask).not.toHaveBeenCalled()
     await askFor('tidy my shopping')
@@ -103,6 +103,15 @@ describe('BulkView', () => {
     expect(screen.getByRole('status').textContent).toBe('Made 3 changes.')
     expect(screen.queryByRole('heading', { level: 2, name: 'Gemini suggests' })).toBeNull()
     expect((screen.getByLabelText('What should change?') as HTMLTextAreaElement).value).toBe('')
+  })
+  it('apply-propose: a proposal is counted apart, as waiting in Settings', async () => {
+    // "Allow Gemini to alter settings"
+    const ask = vi.fn(async () => JSON.stringify([{ kind: 'addList', name: 'Garden' }, { kind: 'propose', change: { kind: 'setting', setting: 'extras', value: true } }]))
+    render(<BulkView {...props({ ask })} />)
+    await askFor('add a garden list and the extras')
+    expect(await screen.findByLabelText('Propose, to accept in Settings: Turn the planning extras on.')).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Make these changes' }))
+    expect(screen.getByRole('status').textContent).toBe('Made 1 change. Proposed 1 change, which waits in Settings under Proposed changes until you press Accept.')
   })
   it('apply-one', async () => {
     render(<BulkView {...props({ ask: vi.fn(async () => JSON.stringify([{ kind: 'addList', name: 'Garden' }])) })} />)

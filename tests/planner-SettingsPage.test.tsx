@@ -53,7 +53,7 @@ describe('SettingsPage', () => {
     unmount()
     render(<Page store={store('folder', 'A folder you chose')} />)
     const buttons = within(screen.getByRole('navigation', { name: 'Settings sections' })).getAllByRole('button')
-    expect(buttons.map((b) => b.textContent)).toEqual(['Where your tasks are saved', "Claude's own copy", 'Changes Claude proposes', 'Planning extras', 'Custom fields', 'Task layouts', 'Code links', 'Ordering', 'AI helper'])
+    expect(buttons.map((b) => b.textContent)).toEqual(['Where your tasks are saved', "Claude's own copy", 'Proposed changes', 'Planning extras', 'Custom fields', 'Task layouts', 'Code links', 'Ordering', 'AI helper'])
     for (const b of buttons) {
       await userEvent.click(b)
       expect(document.activeElement?.tagName, b.textContent ?? '').toBe('H2')
@@ -77,12 +77,25 @@ describe('SettingsPage proposals', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Accept: Turn the Move up and Move down buttons on.' }))
     expect(onData.mock.lastCall?.[0].settings.moveButtons).toBe(true)
     expect((screen.getByLabelText('Show move up and down buttons') as HTMLInputElement).checked).toBe(true)
-    expect(screen.getByText(/^Claude has proposed no changes\./)).toBeTruthy()
+    expect(screen.getByText(/^No changes are proposed\./)).toBeTruthy()
+  })
+
+  it('section: given section "proposals", Settings opens at the proposals', async () => {
+    // "Planner: show a notice outside Settings when Claude has proposed a change"
+    const { addProposal } = await import('../src/planner/proposals.ts')
+    const start = addProposal(sampleData(), { kind: 'setting', setting: 'moveButtons', value: true }, '', 'p1', new Date('2027-01-04T09:00:00.000Z'))
+    function AtProposals() {
+      const { data, actions } = usePageData(start)
+      return <SettingsPage data={data} store={store('browser', 'This browser')} actions={actions} canUseFolder={false} onUseBrowser={() => undefined}
+        onUseFolder={() => undefined} onUseDrive={null} geminiKey="" onGeminiKey={() => undefined} section="proposals" />
+    }
+    render(<AtProposals />)
+    expect(document.activeElement?.id).toBe('proposals-title')
   })
 
   it('no-proposals: in this browser, with none waiting, Settings shows no proposals section', () => {
     render(<Page />)
-    expect(screen.queryByRole('heading', { name: 'Changes Claude proposes' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Proposed changes' })).toBeNull()
   })
 })
 

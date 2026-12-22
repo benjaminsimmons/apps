@@ -33,7 +33,7 @@ describe("the skill's Focus plan calls, run through Claude's tool", () => {
 describe("Claude's Planner skill and proposals", () => {
   it('propose: shows a propose call for a setting, a task layout and a saved search, and leaves accepting to the person', () => {
     for (const kind of ['setting', 'layout', 'search']) expect(skill).toContain('`propose`, `[{"kind": "' + kind + '"')
-    expect(skill).toContain('Changes Claude')
+    expect(skill).toContain('**Proposed\nchanges**')
     expect(skill).toContain('Never call `acceptProposal` or `dismissProposal`')
   })
 })

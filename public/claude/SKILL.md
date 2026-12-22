@@ -85,10 +85,11 @@ settings, task layouts, saved searches and the proposals still waiting.
 ## Settings, task layouts and saved searches are proposed
 
 Planner keeps the person's settings and task layouts as their own: changing them in Claude's copy changes
-nothing. Propose the change with `propose` instead. It shows in Planner's Settings under **Changes Claude
-proposes**, in plain words with your reason, and nothing changes until the person presses **Accept** (or
+nothing. Propose the change with `propose` instead. It shows in Planner's Settings under **Proposed
+changes**, in plain words with your reason, and nothing changes until the person presses **Accept** (or
 **Dismiss**). A proposal that could not be made, such as a layout with no name, fails the call. Tell the person
-to open Settings to accept it.
+to open Settings to accept it. A proposal marked `"by": "gemini"` came from Gemini, on Planner's Change in bulk page:
+it is the person's to accept or dismiss, the same as yours.
 
 ## Rules
 
