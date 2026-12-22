@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2172,
+      "time": "2026-12-23T07:18:00+10:00",
+      "versions": {
+        "planner": "1.34.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Work to approve on Waiting for Ben now shows Gemini's walkthrough, which was hidden on every task, and a task waiting both ways shows and counts once. An approval given to an older round of a document no longer counts against the current one."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2162,
       "time": "2026-12-23T07:10:00+10:00",
       "versions": {
