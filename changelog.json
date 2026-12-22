@@ -3,6 +3,32 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1805,
+      "time": "2026-12-22T15:10:00+10:00",
+      "versions": {
+        "planner": "1.25.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Every list can show as a grid. Choose \"Show as\" in List options, and each list remembers its choice."
+        },
+        {
+          "app": "planner",
+          "text": "A list's grid has a column for each field of its task layout, in the layout's order, Steps included."
+        },
+        {
+          "app": "planner",
+          "text": "A list with a task layout shows that layout's fields on each task's row, in its order."
+        },
+        {
+          "app": "planner",
+          "text": "Change a task's title, dates, drop-downs, text, numbers and check boxes right in a grid's cells, on a list or in search results; \"Open\" beside a title opens its details."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1757,
       "time": "2026-12-22T14:30:00+10:00",
       "versions": {
