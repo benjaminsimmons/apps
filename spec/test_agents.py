@@ -1,0 +1,286 @@
+"""Tests for the agent adapters: one contract (a Job in, a Result out) for Qwen, Gemini and Claude.
+Every model call is faked; no Ollama, Gemini or Claude is asked, and the real .env.local is never read.
+Run: python3 -m pytest spec"""
+
+import json, pathlib, subprocess, sys, urllib.error
+
+import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import agents
+from agents import claude, contract, gemini, qwen
+
+FAKE_KEY = "fake-gemini-key-123"
+LOG_FIELDS = {"time", "agent", "role", "task", "passed", "minutes", "tokens"}
+CHECK_FIELDS = {"name", "passed", "output", "at"}
+COST_FIELDS = {"claudeTokens", "geminiTokens", "qwenMinutes"}
+
+
+@pytest.fixture(autouse=True)
+def no_real_calls(tmp_path, monkeypatch):
+    """No test sees a real key or calls a real model: the environment is cleared, .env.local points at an empty
+    folder, and every model call fails the test unless the test fakes it."""
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr(gemini, "ENV_FILE", tmp_path / "no-env" / ".env.local")
+    monkeypatch.setattr(gemini, "post", lambda url, body, key: pytest.fail("Gemini was called"))
+    monkeypatch.setattr(claude, "call", lambda args, cwd: pytest.fail("Claude was called"))
+    monkeypatch.setattr(claude, "claude_bin", lambda: "/fake/claude")
+    monkeypatch.setattr(qwen.qwen_build, "ask", lambda messages: pytest.fail("Qwen was asked"))
+    monkeypatch.setattr(qwen.qwen_build, "build", lambda card: pytest.fail("Qwen built a card"))
+
+
+def job(role="review", prompt="Review this.", **more):
+    return contract.Job(task="Add a recipe box", role=role, round=1, prompt=prompt, **more)
+
+
+def gemini_reply(text="Looks right.", tokens=42):
+    return {"candidates": [{"content": {"parts": [{"text": text}]}}],
+            "usageMetadata": {"promptTokenCount": tokens - 2, "candidatesTokenCount": 2, "totalTokenCount": tokens}}
+
+
+def claude_reply(text="Reviewed.", **usage):
+    usage = usage or {"input_tokens": 100, "output_tokens": 20}
+    return json.dumps({"type": "result", "is_error": False, "result": text, "usage": usage})
+
+
+@pytest.fixture
+def fakes(monkeypatch):
+    """Every agent answers; returns what each was sent."""
+    sent = {}
+    monkeypatch.setenv("GEMINI_API_KEY", FAKE_KEY)
+
+    def ask(messages):
+        sent["qwen"] = messages
+        return "Qwen says fine.", 30, 5
+
+    def post(url, body, key):
+        sent["gemini"] = (url, body, key)
+        return gemini_reply("Gemini says fine.")
+
+    def call(args, cwd):
+        sent["claude"] = (args, cwd)
+        return 0, claude_reply("Claude says fine."), ""
+
+    monkeypatch.setattr(qwen.qwen_build, "ask", ask)
+    monkeypatch.setattr(gemini, "post", post)
+    monkeypatch.setattr(claude, "call", call)
+    return sent
+
+
+# The contract and the registry
+
+def test_every_agent_is_registered_by_name():
+    assert {"qwen", "gemini", "claude"} <= set(agents.names())
+
+
+def test_an_unknown_agent_name_fails_clearly():
+    with pytest.raises(contract.UnknownAgent) as e:
+        agents.get("nobody")
+    assert "nobody" in str(e.value) and "qwen" in str(e.value)
+
+
+def test_an_unknown_role_is_refused():
+    with pytest.raises(ValueError, match="deploy"):
+        job(role="deploy")
+
+
+@pytest.mark.parametrize("name", ["qwen", "gemini", "claude"])
+def test_every_adapter_returns_output_checks_and_a_log_line_through_the_same_contract(fakes, name):
+    result = agents.get(name).run(job())
+    assert isinstance(result, contract.Result)
+    assert result.output.endswith("says fine.") and result.passed
+    assert result.checks and all(set(c) == CHECK_FIELDS for c in result.checks)
+    assert set(result.log) == LOG_FIELDS and set(result.cost) == COST_FIELDS
+    assert result.log["agent"] == name and result.log["role"] == "review" and result.log["task"] == "Add a recipe box"
+    line = contract.log_line(result)
+    assert "\n" not in line and json.loads(line) == result.log
+
+
+def test_swapping_the_name_in_a_lookup_swaps_the_agent(fakes):
+    roles = {"review": "qwen"}
+    assert agents.get(roles["review"]).run(job()).output == "Qwen says fine."
+    roles["review"] = "gemini"
+    assert agents.get(roles["review"]).run(job()).output == "Gemini says fine."
+
+
+def test_anything_with_a_name_and_run_can_be_registered(monkeypatch):
+    monkeypatch.setattr(contract, "REGISTRY", dict(contract.REGISTRY))
+
+    class Echo:
+        name = "echo"
+
+        def run(self, j):
+            return contract.result(self.name, j, j.prompt, [contract.check("echoed", True)])
+
+    agents.register("echo", Echo)
+    assert "echo" in agents.names()
+    result = agents.get("echo").run(job(prompt="hello"))
+    assert (result.output, result.passed, result.log["agent"]) == ("hello", True, "echo")
+
+
+def test_a_result_passes_only_when_it_has_checks_and_every_one_passed():
+    assert not contract.result("x", job(), "", []).passed
+    assert not contract.result("x", job(), "", [contract.check("a", True), contract.check("b", False)]).passed
+    assert contract.result("x", job(), "", [contract.check("a", True)]).passed
+
+
+def test_a_job_without_a_prompt_sends_its_card(tmp_path):
+    card = tmp_path / "a.md"
+    card.write_text("# a card")
+    assert contract.prompt_of(job(prompt="", card=card)) == "# a card"
+    assert contract.prompt_of(job(prompt="Own words.", card=card)) == "Own words."
+
+
+# Qwen
+
+def test_qwen_builds_the_card_and_reports_the_build_as_its_check(monkeypatch, tmp_path):
+    built = []
+
+    def build(card):
+        built.append(card)
+        print("APPLIED the card's exact code, 2s")
+        return 0
+    monkeypatch.setattr(qwen.qwen_build, "build", build)
+    result = agents.get("qwen").run(job(role="build", prompt="", card=tmp_path / "a.md"))
+    assert built == [tmp_path / "a.md"]
+    assert result.passed and "APPLIED" in result.output and "APPLIED" in result.checks[0]["output"]
+    assert result.cost["qwenMinutes"] >= 0 and result.log["minutes"] == result.cost["qwenMinutes"]
+
+
+@pytest.mark.parametrize("code, passed", [(0, True), (3, True), (1, False), (2, False)])
+def test_qwen_exit_codes_zero_and_kept_pass_and_the_rest_fail(monkeypatch, code, passed):
+    monkeypatch.setattr(qwen.qwen_build, "build", lambda card: code)
+    assert agents.get("qwen").run(job(role="fix", card="spec/cards/a.md")).passed is passed
+
+
+def test_qwen_cannot_build_without_a_card():
+    result = agents.get("qwen").run(job(role="build"))
+    assert not result.passed and "card" in result.output
+
+
+def test_qwen_asks_the_model_with_the_prompt_for_other_roles(fakes):
+    result = agents.get("qwen").run(job(role="test", prompt="Write the tests."))
+    assert fakes["qwen"] == [{"role": "user", "content": "Write the tests."}]
+    assert result.log["tokens"] == 35 and result.cost["claudeTokens"] == result.cost["geminiTokens"] == 0
+
+
+def test_qwen_unreachable_is_a_failed_result_not_an_exception(monkeypatch):
+    def down(messages):
+        raise urllib.error.URLError("connection refused")
+    monkeypatch.setattr(qwen.qwen_build, "ask", down)
+    result = agents.get("qwen").run(job())
+    assert not result.passed and "connection refused" in result.output
+
+
+# Gemini
+
+def test_gemini_sends_the_prompt_to_generate_content_and_counts_its_tokens(fakes):
+    result = agents.get("gemini").run(job(prompt="Check the cards."))
+    url, body, key = fakes["gemini"]
+    assert url.endswith(f"/models/{gemini.MODEL}:generateContent") and key == FAKE_KEY
+    assert body["contents"][0]["parts"][0]["text"] == "Check the cards."
+    assert result.cost["geminiTokens"] == 42 and result.log["tokens"] == 42
+
+
+def test_gemini_reads_the_test_key_from_env_local(monkeypatch, tmp_path):
+    env = tmp_path / ".env.local"
+    env.write_text(f"OTHER=1\nGEMINI_TEST_KEY='{FAKE_KEY}'\n")
+    monkeypatch.setattr(gemini, "ENV_FILE", env)
+    keys = []
+    monkeypatch.setattr(gemini, "post", lambda url, body, key: keys.append(key) or gemini_reply())
+    assert agents.get("gemini").run(job()).passed and keys == [FAKE_KEY]
+
+
+def test_gemini_without_a_key_fails_saying_so():
+    result = agents.get("gemini").run(job())
+    assert not result.passed and "key" in result.output.lower()
+
+
+def test_gemini_key_never_appears_in_a_result_or_log_line(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", FAKE_KEY)
+
+    def refused(url, body, key):
+        raise urllib.error.URLError(f"bad request for key {key}")
+    monkeypatch.setattr(gemini, "post", refused)
+    result = agents.get("gemini").run(job())
+    assert not result.passed and "bad request" in result.output
+    assert FAKE_KEY not in repr(result) and FAKE_KEY not in contract.log_line(result)
+
+
+def test_gemini_reply_without_text_fails(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", FAKE_KEY)
+    monkeypatch.setattr(gemini, "post", lambda url, body, key: {"candidates": [], "usageMetadata": {"totalTokenCount": 3}})
+    result = agents.get("gemini").run(job())
+    assert not result.passed and result.cost["geminiTokens"] == 3
+
+
+# Claude
+
+def test_claude_runs_headless_in_the_jobs_folder_and_counts_its_tokens(fakes, tmp_path):
+    result = agents.get("claude").run(job(prompt="Review the build.", folder=tmp_path))
+    args, cwd = fakes["claude"]
+    assert args == ["/fake/claude", "-p", "Review the build.", "--output-format", "json"] and cwd == tmp_path
+    assert result.cost["claudeTokens"] == 120 and result.log["tokens"] == 120
+
+
+def test_claude_counts_cache_tokens_too(monkeypatch):
+    usage = {"input_tokens": 1, "output_tokens": 2, "cache_creation_input_tokens": 3, "cache_read_input_tokens": 4}
+    monkeypatch.setattr(claude, "call", lambda args, cwd: (0, claude_reply(**usage), ""))
+    assert agents.get("claude").run(job()).cost["claudeTokens"] == 10
+
+
+def app_build(base, version, build="b1"):
+    exe = base / version / build / "claude.app/Contents/MacOS/claude"
+    exe.parent.mkdir(parents=True)
+    exe.write_text("")
+    return str(exe)
+
+
+def test_claude_executable_comes_from_env_then_path_then_the_newest_desktop_app_version(monkeypatch, tmp_path):
+    find = claude.find_claude
+    monkeypatch.setattr(claude, "APP_VERSIONS", tmp_path)
+    app_build(tmp_path, "2.1.99")
+    newest = app_build(tmp_path, "2.1.354", "b8af")
+    (tmp_path / "predownload-version").mkdir()
+    (tmp_path / "2.2.0").mkdir()  # a version still downloading, with no executable yet
+    monkeypatch.setattr(claude.shutil, "which", lambda name: "/usr/bin/claude")
+    monkeypatch.setenv("CLAUDE_BIN", "/opt/claude")
+    assert find() == "/opt/claude"            # CLAUDE_BIN beats PATH and the app
+    monkeypatch.delenv("CLAUDE_BIN")
+    assert find() == "/usr/bin/claude"        # PATH beats the app
+    monkeypatch.setattr(claude.shutil, "which", lambda name: None)
+    assert find() == newest                   # the app's newest version, only when neither is there
+
+
+def test_claude_not_found_is_a_failed_result_naming_all_three_places(monkeypatch, tmp_path):
+    monkeypatch.setattr(claude, "claude_bin", claude.find_claude)
+    monkeypatch.setattr(claude, "APP_VERSIONS", tmp_path / "none")
+    monkeypatch.delenv("CLAUDE_BIN", raising=False)
+    monkeypatch.setattr(claude.shutil, "which", lambda name: None)
+    result = agents.get("claude").run(job())
+    assert not result.passed
+    assert all(place in result.output for place in ("CLAUDE_BIN", "PATH", str(tmp_path / "none")))
+
+
+@pytest.mark.parametrize("reply", [
+    (1, "", "not logged in"),
+    (1, json.dumps({"is_error": False, "result": "partial answer", "usage": {}}), ""),
+    (0, json.dumps({"is_error": True, "result": "usage limit reached", "usage": {}}), ""),
+    (0, "not json", ""),
+])
+def test_claude_failures_are_failed_results(monkeypatch, reply):
+    monkeypatch.setattr(claude, "call", lambda args, cwd: reply)
+    assert not agents.get("claude").run(job()).passed
+
+
+def test_claude_missing_or_slow_is_a_failed_result(monkeypatch):
+    def missing(args, cwd):
+        raise FileNotFoundError("no such file: claude")
+    monkeypatch.setattr(claude, "call", missing)
+    assert "no such file" in agents.get("claude").run(job()).output
+
+    def slow(args, cwd):
+        raise subprocess.TimeoutExpired(args, 1)
+    monkeypatch.setattr(claude, "call", slow)
+    assert not agents.get("claude").run(job()).passed
+
