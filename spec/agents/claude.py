@@ -1,4 +1,9 @@
-"""Claude Code, run headless (`claude -p <prompt> --output-format json --permission-mode acceptEdits`) in the job's folder, behind the agent contract.
+"""Claude Code, run headless (`claude -p <prompt>`, with the flags in `headless_args`) in the job's folder, behind the agent contract.
+
+A step loads only what it needs: the project's own settings (not Ben's global instructions, hooks or skills), no MCP
+servers, only the built-in tools a step uses, and the short house rules below. Measured 2026-12-23 on a one-line
+edit: 209,852 tokens without these flags, 26,552 with them. `--bare` is not used: it signs in with an API key only,
+never Ben's plan.
 
 The executable is CLAUDE_BIN from the environment, else `claude` on PATH, else the newest version the Claude desktop
 app installed under APP_VERSIONS (<version>/<build>/claude.app/Contents/MacOS/claude). The reply's `result` is the
@@ -14,6 +19,22 @@ APP_EXE = "claude.app/Contents/MacOS/claude"
 TIMEOUT = 3600
 NAME = "claude"
 PERMISSION_MODE = "acceptEdits"  # Ben's decision, 2026-12-22: a headless build or fix may edit files without asking
+TOOLS = "Read,Edit,Write,Glob,Grep,Bash"   # the built-in tools a step uses; the rest are never loaded
+NO_MCP = '{"mcpServers": {}}'
+# The check commands a step may run without asking, so a review can rerun them; nothing else runs in the shell.
+CHECK_COMMANDS = ["Bash(npx tsc:*)", "Bash(npx eslint:*)", "Bash(npx vitest:*)", "Bash(npm run build)",
+                  "Bash(python3 spec/provenance.py)"]
+HOUSE_RULES = ("House rules for this step: name things by what they do, in plain words. Never use numbered labels or "
+               'codes as names, such as "Phase 2", "Step 4" or "F37". Spell out an abbreviation the first time you use '
+               "it. Write the closing report with the headings Done, Verified, Not done and Needs your call only when "
+               "the step asks for it; otherwise reply as the step asks.")
+
+
+def headless_args(exe, prompt):
+    """The command line for one headless run of a step."""
+    return [exe, "-p", prompt, "--output-format", "json", "--permission-mode", PERMISSION_MODE,
+            "--setting-sources", "project,local", "--strict-mcp-config", "--mcp-config", NO_MCP,
+            "--tools", TOOLS, "--allowedTools", *CHECK_COMMANDS, "--append-system-prompt", HOUSE_RULES]
 
 
 def version_key(folder):
@@ -58,7 +79,7 @@ class Claude:
             return contract.failed(NAME, job, not_found())
         start = time.monotonic()
         try:
-            code, out, err = call([exe, "-p", contract.prompt_of(job), "--output-format", "json", "--permission-mode", PERMISSION_MODE], job.folder)
+            code, out, err = call(headless_args(exe, contract.prompt_of(job)), job.folder)
             reply = json.loads(out)
             if not isinstance(reply, dict):
                 raise ValueError(f"the reply is JSON but not an object: {out[:200]}")

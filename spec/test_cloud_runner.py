@@ -263,7 +263,8 @@ def test_claude_cloud_is_registered_by_the_agents_package_and_counts_claude_toke
         {"result": "Built.", "is_error": False, "usage": {"input_tokens": 30, "output_tokens": 12}}), ""))
     result = agents.get("claude-cloud").run(contract.Job(task=TITLE, role="build", prompt="Build it.", folder=tmp_path))
     assert "claude-cloud" in agents.names() and agents.get("claude-cloud").name == claude_cloud.NAME == "claude-cloud"
-    assert seen == [(["/fake/claude", "-p", "Build it.", "--output-format", "json", "--permission-mode", "acceptEdits"], tmp_path)]
+    assert len(seen) == 1 and seen[0][0][:3] == ["/fake/claude", "-p", "Build it."] and seen[0][1] == tmp_path
+    assert seen[0][0][seen[0][0].index("--permission-mode") + 1] == "acceptEdits"
     assert result.passed and result.log["agent"] == "claude-cloud" and result.cost["claudeTokens"] == 42
 
 
@@ -362,5 +363,5 @@ def test_the_sample_issue_is_built_by_claude_cloud_tested_by_gemini_and_waits_fo
     walkthrough = next(d for d in work["documents"] if d["type"] == "walkthrough")
     assert walkthrough["by"] == "gemini" and all(p in walkthrough["body"] for p in work_prompts.WALKTHROUGH_PARTS)
     assert next(d for d in work["documents"] if d["type"] == "build review")["by"] == "claude-cloud"
-    assert work["cost"] == {"claudeTokens": 20, "geminiTokens": 5, "qwenMinutes": 4.5}
+    assert work["cost"] == {"claudeTokens": 20, "geminiTokens": 5, "qwenMinutes": 4.5, "qwenTokens": 0}
     assert work["roles"] == {"build": "qwen"}

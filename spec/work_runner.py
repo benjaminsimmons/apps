@@ -17,7 +17,7 @@ SPEC = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(SPEC))
 import agents  # noqa: E402
 from agents import contract  # noqa: E402
-import work_order, work_prompts, work_step  # noqa: E402
+import work_cap, work_order, work_prompts, work_step  # noqa: E402
 from work_files import (COPY_NAME, PLANNER_EDIT, WritePathMissing, append_log, default_copies,  # noqa: E402,F401
                         default_copy, missing_actions, planner_edit, preflight, read_cards, read_planner, run_node)
 from work_trust import TRUST_CHECKS  # noqa: E402,F401
@@ -107,8 +107,9 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
     for task in live:
         role = None
         try:
-            role = work_order.next_step(task, settings, act_on_decisions=act_on_decisions)   # named in an error line
-            taken = take_step(task, settings, get_agent=get_agent, run=run_command, folder=folder,
+            now_settings = work_cap.with_cap(settings, tasks, contract.now())   # this month's Claude tokens so far
+            role = work_order.next_step(task, now_settings, act_on_decisions=act_on_decisions)   # named in an error line
+            taken = take_step(task, now_settings, get_agent=get_agent, run=run_command, folder=folder,
                               act_on_decisions=act_on_decisions,
                               allowed=lambda r: not (r == "build" and waiting >= settings["waitingLimit"]))
             if taken is None:
@@ -117,6 +118,7 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
             write_progress([{"call": "setWork", "args": [{"task": task["title"]}, work]}], pathlib.Path(planner),
                            pathlib.Path(own_copy))
             append_log(log_path, line)
+            tasks = [{**t, "work": work} if t is task else t for t in tasks]   # so the next task's cap counts this step
             waiting += work_order.stage({**task, "work": work}) == "waiting for Ben"
             lines.append(line)
         except Exception as e:  # one task's failure is logged; the pass goes on to the next
