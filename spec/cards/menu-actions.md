@@ -40,6 +40,8 @@ export interface MenuActions {
   addSuggestedMeal(meal: SuggestedMeal): boolean
   startWeek(start: string): boolean
   togglePick(mealId: string): boolean
+  /** Fills the week's empty places with a varied choice of meals, keeping the ones already picked. */
+  fillWeek(): boolean
   moveMeal(mealId: string, step: -1 | 1): boolean
   recordDates(entries: DateEntry[]): boolean
   sortWeek(): boolean
@@ -110,6 +112,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
 - **apply-answer**: `applyAnswer` and `undoAnswer` are written exactly as in the Shape. Like `restore`, Gemini's file wins: its meals and weeks, and its `prefs`, `likes` and `extras` when it has them, are stamped with `now` and merged first. `count` is the sum of `changedCount(before, after)` over meals, weeks, prefs and extras. `undoAnswer` runs `putBack` on each of those lists, so what changed goes back and what was added is deleted; prefs and extras only when the applied data had them. Saved pages are never touched.
 - **pages**: `savePage`, `renamePage` and `deletePage` are written exactly as in the Shape: each sets `pages` to the result of the data function from `../shared/savedPages.ts`, run inside `pagesChange`, which rethrows its error as a `MenuError` so `run` shows the message and gives false. `savePage` makes the page's id with `makeId()` before calling `run`.
 - **restore-replaces**: `restore` runs with `run(change, true)`, so it can replace a menu file that could not be read; every other action calls `run` with the change alone.
+- **fill-week**: `fillWeek()` runs `fillWeek` from `./variety.ts` (imported as `fillWeekData`) ("Menu planner: pick a varied week from the meal list").
 
 ## Shape
 ```ts
@@ -213,28 +216,31 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData,
+} from './week.ts'
+import { mergeData, parseJson } from './transfer.ts'
 =======
-  addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData, setFavourite as setFavouriteData,
+} from './week.ts'
+import { fillWeek as fillWeekData } from './variety.ts'
+import { mergeData, parseJson } from './transfer.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  setRecipe(id: string, recipe: string): boolean
-  deleteMeal(id: string): boolean
+  togglePick(mealId: string): boolean
+  moveMeal(mealId: string, step: -1 | 1): boolean
 =======
-  setRecipe(id: string, recipe: string): boolean
-  /** Marks the meal as a favourite (true) or not. */
-  setFavourite(id: string, on: boolean): boolean
-  deleteMeal(id: string): boolean
+  togglePick(mealId: string): boolean
+  /** Fills the week's empty places with a varied choice of meals, keeping the ones already picked. */
+  fillWeek(): boolean
+  moveMeal(mealId: string, step: -1 | 1): boolean
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      return run((d, now) => setRecipeData(d, id, recipe, now))
+      return run((d, now) => togglePickData(d, mealId, now))
     },
 =======
-      return run((d, now) => setRecipeData(d, id, recipe, now))
+      return run((d, now) => togglePickData(d, mealId, now))
     },
-
-    setFavourite(id, on) {
-      return run((d, now) => setFavouriteData(d, id, on, now))
+    
+    fillWeek() {
+      return run((d, now) => fillWeekData(d, now))
     },
 >>>>>>> REPLACE
 ```

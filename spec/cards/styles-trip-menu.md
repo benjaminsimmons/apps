@@ -17,6 +17,7 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
 - **menu-panel**: the Menu planner's hidden left menu ("Menu planner: collapse and show the left panel"), exactly as written out in the Shape: `.nav-hide` and `.nav-show` are not shown on a phone (`hidden`) and shown from `md`; from `md`, `.nav-hidden #menu-nav` is hidden, `.nav-hidden > div` (the page's body) has one column, and `.nav-hidden #main` has no largest width, so the page takes the whole window. The selectors name `#menu-nav` and `#main`, not `.sidebar` and `.planner-main`, so they never match the main stylesheet's `.sidebar {` and `.planner-main {` checks.
 - **menu-favourites**: `.meal-list li` is a flex row so the star `.meal-list .fav` (at least 44 pixels wide, amber) sits beside the link, which takes the rest; `.fav-mark` is a small amber badge ("Menu planner: favourite meals"). Exactly as written out in the Shape.
 - **utilities-only**: every `@apply` uses only Tailwind 4 utilities, and there are no colour codes (`#…`, `rgb(`, `hsl(`).
+- **menu-fill-week**: `.week-mix` is small grey text close under the count; `.fill-week` is a row that wraps (`flex flex-wrap items-center`), holding the button and its hint ("Menu planner: pick a varied week from the meal list").
 
 ## Shape
 The whole file, exactly:
@@ -288,23 +289,16 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  .meal-list li {
-    @apply border-t border-gray-200 first:border-t-0 dark:border-gray-800;
   }
+  .week-plan {
 =======
-  .meal-list li {
-    @apply flex items-center border-t border-gray-200 first:border-t-0 dark:border-gray-800;
   }
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    @apply flex min-h-11 items-center gap-3 px-3 text-gray-900 no-underline hover:bg-gray-100 dark:text-gray-100 dark:hover:bg-gray-800;
-=======
-    @apply flex min-h-11 min-w-0 flex-1 items-center gap-3 px-3 text-gray-900 no-underline hover:bg-gray-100 dark:text-gray-100 dark:hover:bg-gray-800;
+  .week-mix {
+    @apply -mt-2 mb-3 text-sm text-gray-600 dark:text-gray-400;
   }
-  .meal-list .fav {
-    @apply min-w-11 bg-transparent px-2 text-xl text-amber-700 hover:bg-gray-100 dark:text-amber-400 dark:hover:bg-gray-800;
+  .fill-week {
+    @apply mb-4 flex flex-wrap items-center gap-x-3 gap-y-1;
   }
-  .fav-mark {
-    @apply ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200;
+  .week-plan {
 >>>>>>> REPLACE
 ```

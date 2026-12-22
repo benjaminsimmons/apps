@@ -355,6 +355,27 @@ test('a meal marked as a favourite comes first in the meal list and when picking
   await expect(page.locator('.pick-list li label').first()).toHaveText(last + ' Favourite')
 })
 
+test('pick a varied week fills the empty places with a mix of proteins, keeps the meals already ticked, and the picks stay editable', async ({ page }) => {
+  await makeMeal(page, 'Spaghetti bolognese', SPAG)
+  await makeMeal(page, 'Chicken salad', SALAD)
+  await makeMeal(page, 'Fish and chips', FISH)
+  await makeMeal(page, 'Lentil curry', [{ name: 'Red lentils', amount: '1 cup', aisle: 'Pantry' }])
+  await openMenuApp(page, 'pick')
+  await page.getByRole('checkbox', { name: 'Spaghetti bolognese' }).check()
+  await page.getByRole('button', { name: 'Pick a varied week' }).click()
+  await expect(page.getByRole('status')).toHaveText('Meals picked. Untick any you do not want, and tick others in their place.')
+  await expect(page.locator('p.picked-count')).toHaveText('4 of 7 picked')
+  for (const name of ['Spaghetti bolognese', 'Chicken salad', 'Fish and chips', 'Lentil curry']) await expect(page.getByRole('checkbox', { name })).toBeChecked()
+  const mix = page.locator('p.week-mix')
+  for (const part of ['beef 1', 'chicken 1', 'fish 1', 'vegetarian 1']) await expect(mix).toContainText(part)
+  await page.getByRole('checkbox', { name: 'Fish and chips' }).uncheck()
+  await expect(page.locator('p.picked-count')).toHaveText('3 of 7 picked')
+  await page.reload()
+  await expect(page.getByText('Loading your meals…')).toHaveCount(0)
+  await expect(page.locator('p.picked-count')).toHaveText('3 of 7 picked')
+  await expect(page.getByRole('checkbox', { name: 'Fish and chips' })).not.toBeChecked()
+})
+
 test('the guide and how-it-works pages open from the menu', async ({ page }) => {
   await page.setViewportSize(COMPUTER)
   await openMenuApp(page)

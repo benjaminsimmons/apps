@@ -26,11 +26,11 @@ const garlic = { name: 'Garlic', amount: '1 bulb', shop: 'ALDI', aisle: 'veg' as
 describe('menu actions', () => {
   it('imports', () => {
     const source = readFileSync(fileURLToPath(new URL('../src/menu/actions.ts', import.meta.url)), 'utf8')
-    for (const name of ['addMeal', 'renameMeal', 'setRecipe', 'deleteMeal', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'startWeek', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek', 'addSuggestedMeal', 'setPrefs', 'addExtra', 'updateExtra', 'deleteExtra', 'addExtraToWeek', 'removeExtraFromWeek', 'toggleHave', 'applyBulk', 'undoBulk', 'renamePage', 'deletePage']) {
+    for (const name of ['addMeal', 'renameMeal', 'setRecipe', 'deleteMeal', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'startWeek', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek', 'addSuggestedMeal', 'setPrefs', 'addExtra', 'updateExtra', 'deleteExtra', 'addExtraToWeek', 'removeExtraFromWeek', 'toggleHave', 'applyBulk', 'undoBulk', 'renamePage', 'deletePage', 'fillWeek']) {
       expect(source, name).toContain(name + ' as ' + name + 'Data')
     }
     const froms = [...source.matchAll(/ from '([^']+)'/g)].map((m) => m[1])
-    expect([...new Set(froms)].sort()).toEqual(['../shared/answerUndo.ts', '../shared/records.ts', '../shared/savedPages.ts', './bulk.ts', './extras.ts', './meals.ts', './prefs.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './week.ts'])
+    expect([...new Set(froms)].sort()).toEqual(['../shared/answerUndo.ts', '../shared/records.ts', '../shared/savedPages.ts', './bulk.ts', './extras.ts', './meals.ts', './prefs.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './variety.ts', './week.ts'])
     expect(source).toContain('addPage as addPageData')
     const h = harness()
     expect(h.a.togglePick('pizza')).toBe(true)
@@ -142,6 +142,13 @@ describe('menu actions', () => {
     expect(meal(h.data(), 'pizza')?.favourite).toBe(true)
     expect(h.a.setFavourite('gone', true)).toBe(false)
     expect(h.message()).toBe('That meal no longer exists.')
+  })
+  it('fill-week', () => {
+    const h = harness()
+    expect(h.a.fillWeek()).toBe(true)
+    expect(h.data().weeks.find((w) => w.id === 'this-week')?.mealIds).toEqual(['spag', 'stirfry', 'salad', 'fish', 'pizza'])
+    expect(h.a.fillWeek()).toBe(false)
+    expect(h.message()).toBe('Every meal is picked already. Add more meals first.')
   })
   it('set-prefs', () => {
     const h = harness()

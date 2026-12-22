@@ -464,6 +464,16 @@ describe('MenuApp', () => {
     expect(r2.container.querySelector('.pick-list li label')?.textContent).toBe('Homemade pizza Favourite')
     r2.unmount()
   })
+  it('fill-week', async () => {
+    const s = memStore(sampleData())
+    const r = render(<MenuApp {...props('#/menu/pick', { store: s })} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Pick a varied week' }))
+    await waitFor(() => expect(saved(s).weeks.find((w) => w.id === 'this-week')?.mealIds).toEqual(['spag', 'stirfry', 'salad', 'fish', 'pizza']))
+    expect(r.container.querySelector('p.picked-count')?.textContent).toBe('5 of 7 picked')
+    expect(screen.getByRole('status').textContent).toMatch(/^Meals picked\./)
+    r.unmount()
+  })
   it('food-prefs', async () => {
     const s = memStore(sampleData())
     const r = render(<MenuApp {...props('#/menu/settings', { store: s })} />)

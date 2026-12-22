@@ -54,6 +54,11 @@ describe('styles-trip-menu.css', () => {
     expect(block(css, '.meal-list .fav'), 'at least 44 pixels wide').toMatch(/min-width/)
     expect(block(css, '.fav-mark')).toMatch(/--color-amber-50/)
   })
+  it('menu-fill-week', async () => {
+    const css = await built()
+    for (const s of ['.fill-week', '.week-mix']) expect(css, s).toContain(s + ' {')
+    expect(block(css, '.fill-week'), 'the button and its hint sit in a row that wraps').toMatch(/flex-wrap: wrap/)
+  })
   it('menu-panel', async () => {
     const css = await built()
     // Not '.nav-hidden .sidebar': that would also match the whole sheet's '.sidebar {' checks.

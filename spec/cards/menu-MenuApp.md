@@ -63,6 +63,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element
 - **messages**: when `api.message` is not empty and the page is not `transfer` (which shows it under the button pressed), `main` starts with `<p role="alert" className="message">` with it and a `type="button"` button `Dismiss` that calls `api.clearMessage()`. When `api.saveState` is `'failed'`, `<p role="alert" className="message">` reading `Your last change could not be saved. Check where your meals are saved in Settings.`
 - **page-change**: an effect on the page and `route.id` calls `api.clearMessage()`, so a message never follows you to another page.
 - **current**: the menu's `current` is the page's name, except that a meal's page is `'meals'`.
+- **fill-week**: the pick page passes `onFill={actions.fillWeek}` to `PickView` ("Menu planner: pick a varied week from the meal list").
 
 ## Out of scope
 Choosing the storage (the app does that), the stylesheet.
@@ -72,13 +73,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { knownShops, liveMeals, planDays } from './views.ts'
+      onToggle={(id) => { actions.togglePick(id) }} onStartWeek={actions.startWeek} />
 =======
-import { favouritesFirst, knownShops, liveMeals, planDays } from './views.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    content = <PickView meals={liveMeals(data)} picked={week?.mealIds ?? []} start={week?.start ?? null} today={today}
-=======
-    content = <PickView meals={favouritesFirst(liveMeals(data))} picked={week?.mealIds ?? []} start={week?.start ?? null} today={today}
+      onToggle={(id) => { actions.togglePick(id) }} onStartWeek={actions.startWeek} onFill={actions.fillWeek} />
 >>>>>>> REPLACE
 ```

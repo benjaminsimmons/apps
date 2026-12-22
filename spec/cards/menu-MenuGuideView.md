@@ -58,6 +58,7 @@ export function MenuGuideView(): JSX.Element
   More room on a computer:
     - On a computer, press "Hide menu" at the top of the menu on the left to give the page the whole width of the window. Press "Show menu" at the top of the page to bring it back. The app remembers which you chose in this browser. On a phone the menu is always the one the menu button opens.
 - **list-items**: no other elements.
+- **varied-week**: "Picking the week" has, after the favourites paragraph: `Press "Pick a varied week" to fill the empty places for you: it mixes the main proteins, keeps about two nights vegetarian, prefers your favourites and leaves the meals you already ticked. The line under the count shows the mix. Untick any you do not want and tick others in their place.`
 
 ## Out of scope
 Links, pictures.
@@ -67,11 +68,11 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      'Open "Pick meals" and tick seven meals. They are not tied to days yet.',
+      'Press the star beside a meal on the Meals page to make it a favourite, and again to undo it. Favourites come first in the meal list and under "Pick meals", where they are marked "Favourite". Tick "Only favourites" to see just those.',
       'When the week is over, open "Start a new week" on the same page, pick its first day and press "Start new week". This clears the picked meals and the dates.'
 =======
-      'Open "Pick meals" and tick seven meals. They are not tied to days yet.',
       'Press the star beside a meal on the Meals page to make it a favourite, and again to undo it. Favourites come first in the meal list and under "Pick meals", where they are marked "Favourite". Tick "Only favourites" to see just those.',
+      'Press "Pick a varied week" to fill the empty places for you: it mixes the main proteins, keeps about two nights vegetarian, prefers your favourites and leaves the meals you already ticked. The line under the count shows the mix. Untick any you do not want and tick others in their place.',
       'When the week is over, open "Start a new week" on the same page, pick its first day and press "Start new week". This clears the picked meals and the dates.'
 >>>>>>> REPLACE
 ```

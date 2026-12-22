@@ -44,6 +44,7 @@ export function MenuHowItWorksView(): JSX.Element
   Backups:
     - A backup is one file holding every meal and this week's plan. Restoring it brings every meal in it back as it was, and keeps any meals that are not in it.
 - **plain-words**: the page never uses these words: `JSON`, `API`, `OAuth`, `localStorage`, `PWA`.
+- **varied-week**: "How the week is put in order" ends with a paragraph saying "Pick a varied week" is worked out by the app with no Gemini: the main protein comes from the first ingredient that names one or from the meat or fish aisle, vegetarian is a vegetarian or vegan tag or no meat or fish, and meals are added one at a time, a new protein first, then a favourite, then the meal higher in the list, so the same meals always give the same choice.
 
 ## Out of scope
 Links, diagrams.
@@ -53,8 +54,9 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      'Your food preferences are kept with your meals. The app itself checks each meal\'s name and ingredients against them, including related foods, such as cheese for lactose free or prawns for shellfish, and marks a meal that clashes. It may miss a food it does not know, so always check the ingredients yourself for allergies.'
+      'Each meal takes the earliest best-before date among its ingredients. Meals are put on days from the earliest date to the latest, and meals with no dates come last. Meals with the same date stay next to each other.'
 =======
-      'Your food preferences are kept with your meals. The app itself checks each meal\'s name and ingredients against them, including related foods, such as cheese for lactose free or prawns for shellfish, and marks a meal that clashes. It may miss a food it does not know, so always check the ingredients yourself for allergies. The Preferences box, in your own words, is only passed to Gemini: the app does not check meals against it. It is saved apart from the allergies and foods you don\'t eat, so when two devices change them at the same time, the newer change of each is kept.'
+      'Each meal takes the earliest best-before date among its ingredients. Meals are put on days from the earliest date to the latest, and meals with no dates come last. Meals with the same date stay next to each other.',
+      '"Pick a varied week" is worked out by the app itself, with no Gemini. It takes each meal\'s main protein from the first ingredient that names one, such as chicken, beef or salmon, or from an ingredient in the meat or fish aisle. A meal tagged vegetarian or vegan, or with no meat or fish, counts as vegetarian. It then adds meals one at a time, choosing a protein not yet in the week, then a favourite, then the meal higher in your list, so the same meals always give the same choice.'
 >>>>>>> REPLACE
 ```

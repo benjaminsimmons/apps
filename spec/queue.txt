@@ -480,3 +480,4 @@ shared-GeminiKeyForm.md
 shared-SettingsView.md
 useGeminiKey.md
 home-PrivacyPage.md
+menu-variety.md
