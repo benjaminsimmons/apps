@@ -178,6 +178,24 @@ def test_claude_running_low_moves_fix_and_cards_to_gemini_and_leaves_build_alone
     assert wo.agent_for("build", task(), low) == "qwen"
 
 
+def test_claude_running_low_moves_every_claude_step_to_gemini_the_tasks_own_choice_and_the_review_included():
+    low = {"claudeRunningLow": True, "roles": {"review": ["claude"], "build": ["claude-cloud", "qwen"]}}
+    assert wo.agent_for("review", task(), low) == "gemini"
+    assert wo.agent_for("review", task(roles={"review": "claude"}), low) == "gemini"
+    assert wo.agent_for("build", task(), low) == "gemini"
+    assert wo.agent_for("review", task(roles={"review": "claude"}), {"roles": {"review": ["claude"]}}) == "claude"
+
+
+def test_running_low_claude_is_still_the_fallback_once_gemini_hands_off():
+    low = {"claudeRunningLow": True, "roles": {"review": ["claude"]}}
+    assert wo.agent_for("review", task([step("review", "gemini", "handed off")]), low) == "claude"
+
+
+def test_running_low_the_tester_is_still_never_the_builders_model():
+    low = {"claudeRunningLow": True, "roles": {"test": ["claude"]}}
+    assert wo.agent_for("test", task([step("build", "gemini")]), low) == "claude"
+
+
 def test_partial_settings_fall_back_to_the_defaults():
     s = wo.agent_settings({"roles": {"build": ["claude"]}, "paused": True})
     assert s["roles"]["build"] == ["claude"] and s["roles"]["review"] == wo.DEFAULT_ROLES["review"]

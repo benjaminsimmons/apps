@@ -1,10 +1,11 @@
 """Gemini, through its generateContent REST API, behind the agent contract.
 
-The key is GEMINI_API_KEY from the environment, else GEMINI_TEST_KEY in the repository's .env.local. It is sent in
+The key is GEMINI_API_KEY from the environment, else GEMINI_TEST_KEY in this checkout's .env.local, else in the main
+checkout's (found through git, so a worktree or a work order's checkout finds it too). It is sent in
 a header, never in the address, and is scrubbed from any error, so it never reaches a Result or a log line.
 """
 
-import json, os, pathlib, sys, time, urllib.error, urllib.request
+import json, os, pathlib, subprocess, sys, time, urllib.error, urllib.request
 
 from . import contract
 
@@ -19,8 +20,27 @@ ENV_FILE = contract.ROOT / ".env.local"
 NAME = "gemini"
 
 
+def main_checkout_env(root):
+    """The .env.local of the main checkout of the repository `root` belongs to, or None outside a repository."""
+    try:
+        common = subprocess.run(["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                                capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return pathlib.Path(common.stdout.strip()).resolve().parent / ".env.local" if common.returncode == 0 else None
+
+
+main_env = main_checkout_env   # the lookup gemini_key uses; tests replace it
+
+
 def gemini_key():
-    return os.environ.get("GEMINI_API_KEY") or read_env_key(pathlib.Path(ENV_FILE))
+    if os.environ.get("GEMINI_API_KEY"):
+        return os.environ["GEMINI_API_KEY"]
+    for env in (pathlib.Path(ENV_FILE), main_env(contract.ROOT)):
+        key = read_env_key(env) if env is not None else None
+        if key:
+            return key
+    return None
 
 
 def post(url, body, key):

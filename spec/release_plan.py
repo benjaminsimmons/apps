@@ -1,0 +1,100 @@
+"""What a release of an approved work order does, worked out without running anything: the checks, the change log
+entry, the commands that push, open the pull request into integration, merge it and attach Claude's edit tool, and
+the Planner ticks, all in one write. spec/work_release.py runs them. The rules are the apps-release skill's.
+"""
+
+import re
+
+import work_order
+
+APPS = ("planner", "trip", "menu", "exercise")   # the version lines; anything else under src/ is the platform
+BASE = "integration"
+
+
+def approved(tasks):
+    """The live tasks whose work order Ben approved and that are not yet released."""
+    return [t for t in tasks if t.get("work") and not t.get("done") and not t.get("deleted")
+            and work_order.stage(t) == "approved"]
+
+
+def line_of(target):
+    app = target.split("/")[1] if target.startswith("src/") and target.count("/") > 1 else ""
+    return app if app in APPS else "platform"
+
+
+def last_version(changelog, line):
+    return next((r["versions"][line] for r in changelog["releases"] if line in r.get("versions", {})), None)
+
+
+def next_version(version, bump):
+    if version is None:
+        return "1.0.0"
+    major, minor, patch = map(int, version.split("."))
+    return f"{major}.{minor + 1}.0" if bump == "minor" else f"{major}.{minor}.{patch + 1}"
+
+
+def versions(changelog, targets):
+    """Each line the targets change, one step up: minor when it gains a screen (a .tsx file), else patch."""
+    lines = {}
+    for target in targets:
+        bump = "minor" if target.endswith(".tsx") else "patch"
+        line = line_of(target)
+        lines[line] = "minor" if lines.get(line) == "minor" else bump
+    return {line: next_version(last_version(changelog, line), bump) for line, bump in lines.items()}
+
+
+def change_text(task):
+    """The task's title as a change line: without its "Planner: " prefix, starting with a capital, ending in a stop."""
+    text = re.sub(r"^[A-Z][\w ]*: ", "", task["title"]).strip()
+    return text[:1].upper() + text[1:] + ("" if text.endswith(".") else ".")
+
+
+def entry(changelog, task, targets, build, time):
+    found = versions(changelog, targets)
+    return {"edition": "test", "build": build, "time": time, "versions": found,
+            "changes": [{"app": line, "text": change_text(task)} for line in found]}
+
+
+def build_number(count):
+    """The build the version line shows once merged: `git rev-list --count origin/integration HEAD`, before the change
+    log commit, plus that commit and the merge commit."""
+    return count + 2
+
+
+def checks(browser=True):
+    found = [("provenance", ["python3", "spec/provenance.py"]), ("typecheck", ["npx", "tsc", "-b"]),
+             ("lint", ["npx", "eslint", "."]), ("secrets", ["python3", "scripts/check_secrets.py", "--all"]),
+             ("build", ["npm", "run", "build"]), ("unit tests", ["npx", "vitest", "run"]),
+             ("runner tests", ["python3", "-m", "pytest", "spec", "-q"])]
+    return found + ([("browser tests", ["npx", "playwright", "test"])] if browser else [])
+
+
+def unbuilt(cards, state, up_to_date):
+    """The work order's cards the build queue would build again: not recorded as built from their current text."""
+    return [c for c in cards if not up_to_date(c, state.get(c, {}))]
+
+
+def publish(branch, title, build, lines):
+    body = "\n".join(f"- {line}" for line in lines) + f"\n\nTest build {build}, from the approved work order.\n\nPlanner task: {title}"
+    return [("push", ["git", "push", "-u", "origin", branch]),
+            ("pull request", ["gh", "pr", "create", "--base", BASE, "--head", branch, "--title", title, "--body", body]),
+            ("merge", ["gh", "pr", "merge", branch, "--merge"]),
+            ("delete the branch on GitHub", ["git", "push", "origin", "--delete", branch])]   # it stays checked out here
+
+
+def edit_tool_release(build, merge_commit, lines):
+    """Attaches Claude's edit tool to the release, so the tool matches the app version it shipped with."""
+    return ["gh", "release", "create", f"test-build-{build}", "dist-tools/planner-edit.mjs", "public/claude/SKILL.md",
+            "--target", merge_commit, "--title", f"test build {build}", "--notes", "\n".join(lines), "--prerelease"]
+
+
+def ticks(tasks, entry, pr_url, now):
+    """One write for the whole release: each task's released check and note, then every task ticked done at once."""
+    what = ", ".join(f"{line.capitalize()} {v}" for line, v in entry["versions"].items())
+    calls = []
+    for t in tasks:
+        check = {"name": "released", "passed": True, "at": now, "output": f"test build {entry['build']}, {what}: {pr_url}"}
+        note = f"{now[:10]}: released in test build {entry['build']} ({what}, {pr_url})."
+        calls.append({"call": "setWork", "args": [{"task": t["title"]}, {**t["work"], "checks": [*t["work"]["checks"], check]}]})
+        calls.append({"call": "save", "args": [{"task": t["title"]}, {"notes": note + ("\n\n" + t["notes"] if t.get("notes") else "")}]})
+    return calls + [{"call": "completeTasks", "args": [[{"task": t["title"]} for t in tasks]]}]
