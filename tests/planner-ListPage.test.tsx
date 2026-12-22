@@ -141,6 +141,18 @@ describe('ListPage', () => {
     await userEvent.selectOptions(screen.getByLabelText('Colour'), 'Purple')
     expect(container.querySelector('section.task-view')?.getAttribute('data-colour')).toBe('purple')
   })
+  it('grid: choosing Grid shows the open tasks as a table, is saved on the list, and List brings the rows back', async () => {
+    let saved: PlannerData | null = null
+    const { container } = render(<Page from={start()} onData={(d) => { saved = d }} />)
+    await userEvent.click(screen.getByRole('radio', { name: 'Grid' }))
+    const rows = Array.from(container.querySelectorAll('.search-grid tbody tr')).map((r) => r.querySelector('td')?.textContent)
+    expect(rows).toEqual(['Milk', 'Bread'])
+    expect(titles()).toEqual(['Eggs'])
+    expect((saved as PlannerData | null)?.lists.find((l) => l.id === 'shop')?.show).toBe('grid')
+    await userEvent.click(screen.getByRole('radio', { name: 'List' }))
+    expect(container.querySelector('.search-grid')).toBeNull()
+    expect(titles()).toEqual(['Milk', 'Bread', 'Eggs'])
+  })
   it('options', async () => {
     const go = vi.fn()
     render(<Page from={start()} go={go} />)

@@ -487,3 +487,4 @@ menu-receipt.md
 menu-receiptAi.md
 menu-ReceiptReview.md
 menu-ReceiptView.md
+planner-listShow.md
