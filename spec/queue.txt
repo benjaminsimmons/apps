@@ -501,3 +501,5 @@ planner-stage.md
 planner-workText.md
 planner-WorkOrderPanel.md
 planner-agentCopies.md
+planner-rounds.md
+planner-workActions.md

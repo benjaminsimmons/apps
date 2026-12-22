@@ -2,6 +2,7 @@
 import type { Task } from '../src/planner/types.ts'
 import type { Decision, WorkDocument, WorkOrder, WorkStep } from '../src/planner/workTypes.ts'
 import { sampleTask } from './planner-fixtures.ts'
+import { fingerprint } from '../src/planner/decisions.ts'
 
 export const AT = '2027-03-05T10:00:00.000Z'
 
@@ -14,8 +15,9 @@ export const doc = (type: WorkDocument['type'], round: number, body: string, by 
 export const work = (extra: Partial<WorkOrder> = {}): WorkOrder =>
   ({ roles: {}, steps: [], checks: [], cost: { claudeTokens: 0, geminiTokens: 0, qwenMinutes: 0 }, documents: [], ...extra })
 
-export const decision = (d: WorkDocument, answer: Decision['answer'], fingerprint: string, extra: Partial<Decision> = {}): Decision =>
-  ({ documentType: d.type, round: d.round, answer, fingerprint, at: AT, ...extra })
+/** Ben's answer on the document, tied to its text unless another fingerprint is given. */
+export const decision = (d: WorkDocument, answer: Decision['answer'], print: string = fingerprint(d.body), extra: Partial<Decision> = {}): Decision =>
+  ({ documentType: d.type, round: d.round, answer, fingerprint: print, at: AT, ...extra })
 
 /** A task built and tested by two agents, with a build review sent in round 1 and no decision yet. */
 export function reviewedTask(extra: Partial<Task> = {}): Task {

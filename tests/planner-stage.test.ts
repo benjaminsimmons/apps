@@ -23,15 +23,15 @@ describe('planner stage', () => {
     const stored = { stage: 'approved' } as object
     const task = reviewedTask(stored)
     expect(stage(task)).toBe('waiting for Ben')
-    expect(stage({ ...task, decisions: [decision(review, 'send back', 'x')] })).toBe('sent back')
-    expect(stage({ ...task, decisions: [decision(review, 'approve', 'x')] })).toBe('approved')
-    expect(stage({ ...task, decisions: [decision(review, 'drop', 'x')] })).toBe('dropped')
+    expect(stage({ ...task, decisions: [decision(review, 'send back')] })).toBe('sent back')
+    expect(stage({ ...task, decisions: [decision(review, 'approve')] })).toBe('approved')
+    expect(stage({ ...task, decisions: [decision(review, 'drop')] })).toBe('dropped')
     const released = { ...task, work: { ...task.work!, checks: [{ name: 'released', passed: true, at: 'x' }] } }
     expect(stage(released)).toBe('waiting for Ben')
-    expect(stage({ ...released, decisions: [decision(review, 'approve', 'x')] })).toBe('released')
+    expect(stage({ ...released, decisions: [decision(review, 'approve')] })).toBe('released')
   })
   it('new-round: a new round of the build review waits for Ben again, even after the last one was answered', () => {
-    const task = reviewedTask({ decisions: [decision(review, 'send back', 'x')] })
+    const task = reviewedTask({ decisions: [decision(review, 'send back')] })
     const next = { ...task, work: { ...task.work!, documents: [...task.work!.documents, doc('build review', 2, 'Fixed', 'gemini')] } }
     expect(stage(next)).toBe('waiting for Ben')
   })
@@ -40,11 +40,11 @@ describe('planner stage', () => {
     expect(cardsNeedApproval(sampleTask('a', 'tasks', { work: work({ touchesSavedData: true }) }))).toBe(true)
     expect(cardsNeedApproval(sampleTask('a', 'tasks', { work: work({ documents: [doc('cards', 1, 'c', 'claude')] }) }))).toBe(false)
     const cards = doc('cards', 1, 'c', 'gemini')
-    const t = sampleTask('a', 'tasks', { work: work({ documents: [cards] }), decisions: [decision(cards, 'approve', 'x')] })
+    const t = sampleTask('a', 'tasks', { work: work({ documents: [cards] }), decisions: [decision(cards, 'approve')] })
     expect(stage(t)).toBe('build')
   })
   it('saved: the work order and decisions come back from the saved file', () => {
-    const task = reviewedTask({ decisions: [decision(review, 'approve', 'x')] })
+    const task = reviewedTask({ decisions: [decision(review, 'approve')] })
     const back = parseJson(exportJson(sampleData([task]))).tasks[0]
     expect([back.work, back.decisions]).toEqual([task.work, task.decisions])
     expect(stage(back)).toBe('approved')
