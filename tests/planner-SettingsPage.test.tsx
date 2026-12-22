@@ -80,6 +80,19 @@ describe('SettingsPage proposals', () => {
     expect(screen.getByText(/^Claude has proposed no changes\./)).toBeTruthy()
   })
 
+  it('section: given section "proposals", Settings opens at the proposals', async () => {
+    // "Planner: show a notice outside Settings when Claude has proposed a change"
+    const { addProposal } = await import('../src/planner/proposals.ts')
+    const start = addProposal(sampleData(), { kind: 'setting', setting: 'moveButtons', value: true }, '', 'p1', new Date('2027-01-04T09:00:00.000Z'))
+    function AtProposals() {
+      const { data, actions } = usePageData(start)
+      return <SettingsPage data={data} store={store('browser', 'This browser')} actions={actions} canUseFolder={false} onUseBrowser={() => undefined}
+        onUseFolder={() => undefined} onUseDrive={null} geminiKey="" onGeminiKey={() => undefined} section="proposals" />
+    }
+    render(<AtProposals />)
+    expect(document.activeElement?.id).toBe('proposals-title')
+  })
+
   it('no-proposals: in this browser, with none waiting, Settings shows no proposals section', () => {
     render(<Page />)
     expect(screen.queryByRole('heading', { name: 'Changes Claude proposes' })).toBeNull()

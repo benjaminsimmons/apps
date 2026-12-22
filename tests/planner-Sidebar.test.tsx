@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { Sidebar, type SidebarProps } from '../src/planner/Sidebar.tsx'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
+import { addProposal, dismissProposal } from '../src/planner/proposals.ts'
 
 const data = () => {
   const d = sampleData([
@@ -31,6 +32,22 @@ describe('Sidebar', () => {
     render(<Sidebar {...props({ data: d, current: 'waiting' })} />)
     const link = screen.getByRole('link', { name: /^Waiting for Ben/ })
     expect([link.getAttribute('href'), link.getAttribute('aria-current'), link.textContent]).toEqual(['#/planner/waiting', 'page', 'Waiting for Ben2'])
+  })
+  it('proposals: Settings counts the proposed changes waiting and opens Settings at them', () => {
+    // "Planner: show a notice outside Settings when Claude has proposed a change"
+    const now = new Date('2027-01-04T09:00:00.000Z')
+    const settings = () => screen.getByRole('link', { name: /^Settings/ })
+    const { rerender } = render(<Sidebar {...props()} />)
+    expect([settings().getAttribute('href'), settings().textContent]).toEqual(['#/planner/settings', 'Settings'])
+    let d = addProposal(data(), { kind: 'setting', setting: 'extras', value: true }, 'Focus plans.', 'p1', now)
+    rerender(<Sidebar {...props({ data: d })} />)
+    expect([settings().getAttribute('href'), settings().textContent]).toEqual(['#/planner/settings/proposals', 'Settings1 proposed change'])
+    expect(settings().querySelector('.count')?.textContent).toBe('1')
+    d = addProposal(d, { kind: 'setting', setting: 'moveButtons', value: true }, '', 'p2', now)
+    rerender(<Sidebar {...props({ data: d })} />)
+    expect(settings().textContent).toBe('Settings2 proposed changes')
+    rerender(<Sidebar {...props({ data: dismissProposal(dismissProposal(d, 'p1', now), 'p2', now) })} />)
+    expect([settings().getAttribute('href'), settings().textContent]).toEqual(['#/planner/settings', 'Settings'])
   })
   it('hide: Hide menu shows only with onHide, at the top of the menu, and calls it', async () => {
     const onHide = vi.fn()

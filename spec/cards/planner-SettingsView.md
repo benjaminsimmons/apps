@@ -48,6 +48,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element
 - **remove-key**: Remove key is in `GeminiKeyForm`, shown when `hasGeminiKey`, with `className="danger"` like the other delete buttons.
 - **code-links** ("Planner: link a task's spec cards and branch"): when `onRepo` is given, a `<section aria-labelledby="code-title">` with `<h2 id="code-title">` reading `Code links` comes before Ordering (and is in the section menu as `Code links`, before `Ordering`). It has a `<p>` reading `With the planning extras on, a task's details have Spec cards and Branch. Name the repository they are in, on GitHub (owner/name, or its address) or Azure DevOps (its address), and each card and the branch becomes a link that opens it.`, then a `<form className="repo-form">` with `<label htmlFor="repo">` reading `Repository`, `<input id="repo" type="text" autoComplete="off" placeholder="owner/name">` starting with `repo`, and a submit button `Save repository`. Submitting calls `onRepo(text)`; when it returns true, a `<p role="status">` reads `Repository removed.` for blank text and `Repository saved.` otherwise.
 - **proposals** ("Let Claude propose a change to settings, layouts or saved searches, which you accept in the app"): an optional `proposals?: ReactNode` comes straight after `claude`; when given, the section menu has `Changes Claude proposes` (heading id `proposals-title`) after `Claude's own copy`.
+- **jump-to** ("Planner: show a notice outside Settings when Claude has proposed a change"): the optional prop `jumpTo`, a heading's id, focuses that heading on first show and whenever it changes, as the section menu does.
 
 ## Out of scope
 Checking the key works, picking the folder (the parent does that).
@@ -56,145 +57,27 @@ Checking the key works, picking the folder (the parent does that).
 Tested in a scratch copy; the runner applies it.
 
 ```
+<<<<<<< SEARCH
 import { useState } from 'react'
-import { GeminiKeyForm } from '../shared/GeminiKeyForm.tsx'
-import type { JSX, ReactNode } from 'react'
-
-export interface SettingsViewProps {
-  storeLabel: string
-  canUseFolder: boolean
-  onUseBrowser: () => void
-  onUseFolder: () => void
-  /** Null until Google Drive has been set up for these apps; the Drive button is then hidden. */
-  onUseDrive: (() => void) | null
-  extras: boolean
-  onExtras: (on: boolean) => void
-  /** The move buttons setting; the Ordering section shows only when `onMoveButtons` is given. */
-  moveButtons?: boolean
-  onMoveButtons?: (on: boolean) => void
-  /** The repository for task links (GitHub or Azure DevOps), as `owner/name`; the Code links section shows only when `onRepo` is given. */
-  repo?: string
-  /** Saves the repository, or removes it when blank; false when it could not be read. */
-  onRepo?: (text: string) => boolean
-  hasGeminiKey: boolean
-  /** Saves the key; `keep` false uses it for this visit only. `''` removes it. */
-  onGeminiKey: (key: string, keep?: boolean) => void
-  /** Claude's own copy section (`ClaudeCopy.tsx`), shown straight after where tasks are saved. */
-  claude?: ReactNode
-  /** The changes Claude proposes, with Accept and Dismiss; its heading has the id `proposals-title`. */
-  proposals?: ReactNode
-  /** The task layouts section (`LayoutsEditor.tsx`), shown whether the extras are on or not. */
+=======
+import { useEffect, useState } from 'react'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
   layouts?: ReactNode
   children?: ReactNode
-}
-
-/** Moves to a section: its heading takes the focus, which also scrolls it into view. */
-function jump(id: string): void {
-  const heading = document.getElementById(id)
-  if (heading === null) return
-  heading.tabIndex = -1
-  heading.focus()
-}
-
-export function SettingsView(props: SettingsViewProps): JSX.Element {
+=======
+  layouts?: ReactNode
+  /** The id of a section's heading to open the page at, for example `proposals-title`. */
+  jumpTo?: string
+  children?: ReactNode
+>>>>>>> REPLACE
+<<<<<<< SEARCH
   const [repoStatus, setRepoStatus] = useState('')
   // Each section's name in the menu and the id of its heading; the Claude, custom fields and task layouts headings come from their own files.
-  const sections: [string, string][] = [
-    ['Where your tasks are saved', 'store-title'],
-    ...(props.claude !== undefined ? [["Claude's own copy", 'claude-copy-title'] as [string, string]] : []),
-    ...(props.proposals !== undefined ? [['Changes Claude proposes', 'proposals-title'] as [string, string]] : []),
-    ['Planning extras', 'extras-title'],
-    ...(props.layouts !== undefined ? [['Custom fields', 'fields-title'], ['Task layouts', 'layouts-title']] as [string, string][] : []),
-    ...(props.onRepo !== undefined ? [['Code links', 'code-title'] as [string, string]] : []),
-    ...(props.onMoveButtons !== undefined ? [['Ordering', 'ordering-title'] as [string, string]] : []),
-    ['AI helper', 'ai-title'],
-  ]
-  
-  return (
-    <section aria-labelledby="view-title" className="settings-page">
-      <h1 id="view-title">Settings</h1>
-      <nav className="settings-menu" aria-label="Settings sections">
-        <ul>
-          {sections.map(([name, id]) => (
-            <li key={id}><button type="button" className="secondary" onClick={() => { jump(id) }}>{name}</button></li>
-          ))}
-        </ul>
-      </nav>
-      
-      <section aria-labelledby="store-title">
-      <h2 id="store-title">Where your tasks are saved</h2>
-      <p>Saved in: <strong>{props.storeLabel}</strong></p>
-      <p>This browser keeps tasks on this device only. A folder you choose can be inside OneDrive, Dropbox or Google Drive for desktop, so your tasks sync to your other computers. The folder is remembered, so you choose it once. If the browser needs your OK to open it again, press Open the folder in the notice at the top. Google Drive keeps them in your own Drive, so your phone and your computers share them. This choice is for all the apps.</p>
-      
-      <div className="choices">
-        <button type="button" onClick={props.onUseBrowser}>Keep in this browser</button>
-        {props.canUseFolder && <button type="button" onClick={props.onUseFolder}>Use a folder</button>}
-        {props.onUseDrive !== null && <button type="button" onClick={props.onUseDrive}>Use Google Drive</button>}
-      </div>
-      </section>
-      
-      {props.claude}
-      {props.proposals}
-      
-      <section aria-labelledby="extras-title">
-      <h2 id="extras-title">Planning extras</h2>
-      <div className="check">
-        <input 
-          type="checkbox" 
-          id="extras" 
-          checked={props.extras} 
-          onChange={(e) => props.onExtras(e.target.checked)} 
-        />
-        <label htmlFor="extras">Show areas, priorities and Focus plans</label>
-      </div>
-      <p>This also shows a task's size and token boxes in its details, and the Focus plan that is running at the top of the menu.</p>
-      {props.extras && props.children}
-      </section>
-      
-      {props.layouts}
-      
-      {props.onRepo !== undefined && (
-        <section aria-labelledby="code-title">
-          <h2 id="code-title">Code links</h2>
-          <p>With the planning extras on, a task's details have Spec cards and Branch. Name the repository they are in, on GitHub (owner/name, or its address) or Azure DevOps (its address), and each card and the branch becomes a link that opens it.</p>
-          <form className="repo-form" onSubmit={(e) => {
-            e.preventDefault()
-            const input = e.currentTarget.querySelector('input') as HTMLInputElement
-            const text = input.value
-            if (props.onRepo?.(text) === true) setRepoStatus(text.trim() === '' ? 'Repository removed.' : 'Repository saved.')
-            else setRepoStatus('')
-          }}>
-            <label htmlFor="repo">Repository</label>
-            <input id="repo" type="text" autoComplete="off" placeholder="owner/name" defaultValue={props.repo ?? ''} />
-            <button type="submit">Save repository</button>
-            {repoStatus !== '' && <p role="status">{repoStatus}</p>}
-          </form>
-        </section>
-      )}
-      
-      {props.onMoveButtons !== undefined && (
-        <section aria-labelledby="ordering-title">
-          <h2 id="ordering-title">Ordering</h2>
-          <div className="check">
-            <input 
-              type="checkbox" 
-              id="move-buttons" 
-              checked={props.moveButtons} 
-              onChange={(e) => props.onMoveButtons!(e.target.checked)} 
-            />
-            <label htmlFor="move-buttons">Show move up and down buttons</label>
-          </div>
-          <p>Tasks and steps can be dragged into order. These buttons move them one place at a time, without dragging.</p>
-        </section>
-      )}
-      
-      <section aria-labelledby="ai-title">
-      <h2 id="ai-title">AI helper (optional)</h2>
-      <p>Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task, using everything in the task, and the rest of its list if you choose. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. It is sent only to Google.</p>
-      
-      <GeminiKeyForm hasGeminiKey={props.hasGeminiKey} onGeminiKey={props.onGeminiKey} keyInputId="gemini-key" removeClassName="danger" />
-      </section>
-    </section>
-  )
-}
+=======
+  const [repoStatus, setRepoStatus] = useState('')
+  const { jumpTo } = props
+  useEffect(() => { if (jumpTo !== undefined) jump(jumpTo) }, [jumpTo])
+  // Each section's name in the menu and the id of its heading; the Claude, custom fields and task layouts headings come from their own files.
+>>>>>>> REPLACE
 ```

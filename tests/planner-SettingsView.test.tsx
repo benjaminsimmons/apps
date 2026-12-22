@@ -142,6 +142,11 @@ describe('SettingsView', () => {
     await userEvent.click(screen.getByRole('button', { name: 'AI helper' }))
     expect(document.activeElement).toBe(screen.getByRole('heading', { level: 2, name: 'AI helper (optional)' }))
   })
+  it('jump-to: given jumpTo, the page opens with that section heading focused', () => {
+    // "Planner: show a notice outside Settings when Claude has proposed a change"
+    render(<SettingsView {...props({ jumpTo: 'proposals-title', proposals: <section aria-labelledby="proposals-title"><h2 id="proposals-title">Proposed changes</h2></section> })} />)
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 2, name: 'Proposed changes' }))
+  })
   it('sections: every section is its own section element, straight inside the page, with its heading first', () => {
     // "Make settings a consistent ui"
     const { container } = render(<SettingsView {...props({ onMoveButtons: vi.fn() })} />)

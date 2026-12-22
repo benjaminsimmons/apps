@@ -185,6 +185,21 @@ describe('PlannerApp', () => {
     await loaded()
     expect(screen.queryByRole('heading', { level: 2, name: 'Claude\'s own copy' })).toBeNull()
   })
+  it('proposals-notice: a waiting proposal is counted beside Settings, whose link opens Settings at the proposals', async () => {
+    // "Planner: show a notice outside Settings when Claude has proposed a change"
+    const { addProposal } = await import('../src/planner/proposals.ts')
+    const data = addProposal(sampleData(), { kind: 'setting', setting: 'extras', value: true }, '', 'p1', new Date('2027-01-04T09:00:00.000Z'))
+    const store = memStore(exportJson(data))
+    const go = vi.fn()
+    render(<PlannerApp {...props('#/planner/my-day', { store, go })} />)
+    await loaded()
+    const link = await screen.findByRole('link', { name: /^Settings/ })
+    expect([link.getAttribute('href'), link.textContent]).toEqual(['#/planner/settings/proposals', 'Settings1 proposed change'])
+    cleanup()
+    render(<PlannerApp {...props('#/planner/settings/proposals', { store })} />)
+    await loaded()
+    await waitFor(() => expect(document.activeElement?.id).toBe('proposals-title'))
+  })
   it('areas-in-settings', async () => {
     render(<PlannerApp {...props('#/planner/settings')} />)
     await loaded()
