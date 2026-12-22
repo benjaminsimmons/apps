@@ -36,6 +36,7 @@ export function MenuNav(props: MenuNavProps): JSX.Element
 - **current**: the link for the page named by `current` has `aria-current="page"`; no other link does.
 - **pick**: clicking any link calls `onPick()` when it is given, and still follows the link.
 - **hide-button**: when `onHide` is given, the nav starts with `<button type="button" className="nav-hide secondary" aria-controls="menu-nav" aria-expanded="true">` reading `Hide menu`, before `ul.views`, which calls `onHide()`. Without `onHide` there is no button. The stylesheet shows it only on a computer ("Menu planner: collapse and show the left panel").
+- **receipt**: after Shopping list, `item('receipt', '#/menu/receipt', 'ticket', 'Scan a receipt')` ("Menu planner: scan a supermarket receipt to load ingredients").
 
 ## Shape
 ```tsx
@@ -83,22 +84,11 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  onPick?: () => void
-}
+        {item('shopping', '#/menu/shopping', 'list', 'Shopping list')}
+        {item('extras', '#/menu/extras', 'plus', 'Extra items')}
 =======
-  onPick?: () => void
-  /** Hides the menu on a computer; no Hide menu button when not given. */
-  onHide?: () => void
-}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    <nav id="menu-nav" className="sidebar" aria-label="Menu planner">
-      <ul className="views">
-=======
-    <nav id="menu-nav" className="sidebar" aria-label="Menu planner">
-      {props.onHide && (
-        <button type="button" className="nav-hide secondary" aria-controls="menu-nav" aria-expanded="true" onClick={props.onHide}>Hide menu</button>
-      )}
-      <ul className="views">
+        {item('shopping', '#/menu/shopping', 'list', 'Shopping list')}
+        {item('receipt', '#/menu/receipt', 'ticket', 'Scan a receipt')}
+        {item('extras', '#/menu/extras', 'plus', 'Extra items')}
 >>>>>>> REPLACE
 ```

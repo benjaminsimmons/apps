@@ -60,6 +60,12 @@ describe('styles-trip-menu.css', () => {
     expect(block(css, '.shop-list li'), 'the name and its buttons sit in a row that wraps').toMatch(/flex-wrap: wrap/)
     expect(block(css, '.shop-list li'), 'at least 44 pixels tall').toMatch(/min-height/)
   })
+  it('menu-receipt', async () => {
+    const css = await built()
+    for (const s of ['.receipt-rows', '.receipt-rows li', '.receipt-read textarea']) expect(css, s).toContain(s + ' {')
+    expect(block(css, '.receipt-rows li'), 'the name and its choices sit in a row that wraps').toMatch(/flex-wrap: wrap/)
+    expect(block(css, '.receipt-read textarea'), 'the receipt box takes the full width').toMatch(/width: 100%/)
+  })
   it('menu-fill-week', async () => {
     const css = await built()
     for (const s of ['.fill-week', '.week-mix']) expect(css, s).toContain(s + ' {')

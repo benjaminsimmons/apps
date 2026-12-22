@@ -409,6 +409,53 @@ test('the shop list in Settings can be added to, put in order, renamed and trimm
   await expect(names).toHaveText(['Aldi Stores', 'Woolworths', 'Farmers market'])
 })
 
+test('a pasted receipt is read by the app, checked line by line, and ticks off the shopping list and saves new extra items', async ({ page }) => {
+  await threeMealsPicked(page)
+  await nav(page).getByRole('link', { name: 'Scan a receipt' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Scan a receipt' })).toBeVisible()
+  await page.getByLabel('Receipt text').fill('ALDI\nBEEF MINCE 500G    7.99\nMILK 2L    3.10\nTOTAL    11.09\nEFTPOS    11.09')
+  await page.getByRole('button', { name: 'Read the receipt' }).click()
+  await expect(page.getByLabel('Shop', { exact: true })).toHaveValue('ALDI')
+  await expect(page.getByLabel('Line 1', { exact: true })).toHaveValue('Beef mince 500g')
+  await expect(page.getByLabel('What to do with line 1')).toHaveValue('have:beef mince')
+  await expect(page.getByLabel('What to do with line 2')).toHaveValue('extra')
+  await expect(page.getByLabel('Line 3', { exact: true })).toHaveCount(0)
+  await page.getByLabel('Line 2', { exact: true }).fill('Milk')
+  await page.getByLabel('Aisle for line 2').selectOption({ label: 'Dairy and eggs' })
+  await page.getByRole('button', { name: 'Save these' }).click()
+  await expect(page.getByRole('status')).toHaveText('Saved. Ticked off the shopping list: 1. New extra items: 1.')
+  await openMenuApp(page, 'shopping')
+  await expect(page.locator('main')).toContainText('Already at home')
+  await openMenuApp(page, 'extras')
+  await expect(page.locator('ul.extras .name')).toHaveText(['Milk'])
+  await expect(page.locator('ul.extras .facts')).toHaveText(['ALDI, Dairy and eggs'])
+})
+
+test('with a Gemini key a messy receipt is read by Gemini (mocked), sending only its text, and nothing is saved until Save these', async ({ page }) => {
+  const asked: string[] = []
+  await page.route('https://generativelanguage.googleapis.com/**', async (route) => {
+    asked.push(route.request().postData() ?? '')
+    const text = JSON.stringify({ shop: 'Coles', items: ['Chicken thighs', 'Dish soap'] })
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }) })
+  })
+  await threeMealsPicked(page)
+  await openMenuApp(page, 'settings')
+  await page.getByLabel('Your Gemini key').fill('made-up-test-key')
+  await page.getByRole('button', { name: 'Save key' }).click()
+  await openMenuApp(page, 'receipt')
+  await page.getByLabel('Receipt text').fill('CH1CKEN TH1GHS 8.40\nD1SH S0AP 2.20')
+  await page.getByRole('button', { name: 'Read it with Gemini' }).click()
+  await expect(page.getByLabel('Shop', { exact: true })).toHaveValue('Coles')
+  await expect(page.getByLabel('What to do with line 1')).toHaveValue('have:chicken thigh')
+  const prompt = (JSON.parse(asked[0]) as { contents: { parts: { text: string }[] }[] }).contents[0].parts[0].text
+  expect(prompt).toContain('The receipt:\nCH1CKEN TH1GHS 8.40\nD1SH S0AP 2.20')
+  expect(prompt).not.toContain('Spaghetti')
+  await page.reload()
+  await expect(page.getByText('Loading your meals…')).toHaveCount(0)
+  await openMenuApp(page, 'extras')
+  await expect(page.locator('ul.extras')).toHaveCount(0)
+})
+
 test('the guide and how-it-works pages open from the menu', async ({ page }) => {
   await page.setViewportSize(COMPUTER)
   await openMenuApp(page)

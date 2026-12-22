@@ -19,6 +19,7 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
 - **utilities-only**: every `@apply` uses only Tailwind 4 utilities, and there are no colour codes (`#…`, `rgb(`, `hsl(`).
 - **menu-fill-week**: `.week-mix` is small grey text close under the count; `.fill-week` is a row that wraps (`flex flex-wrap items-center`), holding the button and its hint ("Menu planner: pick a varied week from the meal list").
 - **menu-shops**: `.shop-list` is a rounded bordered list like `.ingredients`; `.shop-list li` is a row that wraps, at least 44 pixels tall (`min-h-11`); `.shop-list .name` takes the spare width; `.shop-rename` and `.shop-add` are rows that wrap ("Menu planner: shop drop-down that suggests as you type, with an editable shop list").
+- **menu-receipt**: `.receipt-read textarea` takes the full width; `.receipt-rows` is a rounded bordered list like `.ingredients`, and `.receipt-rows li` a row that wraps, its fields lined up at the bottom ("Menu planner: scan a supermarket receipt to load ingredients").
 
 ## Shape
 The whole file, exactly:
@@ -294,20 +295,14 @@ Tested in a scratch copy; the runner applies it.
   .week-mix {
 =======
   }
-  .shop-list {
+  .receipt-read textarea {
+    @apply w-full;
+  }
+  .receipt-rows {
     @apply m-0 mb-4 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
   }
-  .shop-list li {
-    @apply flex min-h-11 flex-wrap items-center gap-2 border-t border-gray-200 px-3 py-2 first:border-t-0 dark:border-gray-800;
-  }
-  .shop-list .name {
-    @apply min-w-0 flex-1 font-semibold;
-  }
-  .shop-rename {
-    @apply flex w-full flex-wrap items-center gap-2;
-  }
-  .shop-add {
-    @apply flex flex-wrap items-end gap-2;
+  .receipt-rows li {
+    @apply flex flex-wrap items-end gap-x-3 gap-y-2 border-t border-gray-200 px-3 py-2 first:border-t-0 dark:border-gray-800;
   }
   .week-mix {
 >>>>>>> REPLACE

@@ -65,6 +65,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element
 - **current**: the menu's `current` is the page's name, except that a meal's page is `'meals'`.
 - **fill-week**: the pick page passes `onFill={actions.fillWeek}` to `PickView` ("Menu planner: pick a varied week from the meal list").
 - **shops**: the Shop boxes on the Shopping list and Extra items pages are given `shopNames(data)` (from `./shops.ts`); Settings shows `ShopsList` after `FoodPrefs`, with `shops={shopNames(data)}` and the four shop actions ("Menu planner: shop drop-down that suggests as you type, with an editable shop list").
+- **receipt**: the `receipt` page shows `ReceiptView` with `shops={shopNames(data)}`, `toBuy={toBuy(data)}`, `hasGeminiKey`, `ask` sending the prompt with `askGemini(props.fetchFn, props.geminiKey, prompt)`, `rowsFor={(items) => receiptRows(items, data)}` and `onSave={actions.saveReceipt}` ("Menu planner: scan a supermarket receipt to load ingredients").
 
 ## Out of scope
 Choosing the storage (the app does that), the stylesheet.
@@ -74,29 +75,27 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { favouritesFirst, knownShops, liveMeals, planDays } from './views.ts'
-=======
-import { favouritesFirst, liveMeals, planDays } from './views.ts'
-import { shopNames } from './shops.ts'
 import { ShopsList } from './ShopsList.tsx'
+import { useMenu } from './useMenu.ts'
+=======
+import { ShopsList } from './ShopsList.tsx'
+import { ReceiptView } from './ReceiptView.tsx'
+import { receiptRows, toBuy } from './receipt.ts'
+import { useMenu } from './useMenu.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    content = <ShoppingView groups={shoppingList(data)} have={haveList(data)} extras={liveExtras(data)} shops={knownShops(data)}
+  const known = ['pick', 'meals', 'meal', 'shopping', 'extras', 'bulk', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
 =======
-    content = <ShoppingView groups={shoppingList(data)} have={haveList(data)} extras={liveExtras(data)} shops={shopNames(data)}
+  const known = ['pick', 'meals', 'meal', 'shopping', 'receipt', 'extras', 'bulk', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    content = <ExtrasView extras={liveExtras(data)} shops={knownShops(data)} onAdd={actions.addExtra} onUpdate={actions.updateExtra}
+      onRemoveExtra={(id) => { actions.removeExtraFromWeek(id) }} />
+  } else if (page === 'extras') {
 =======
-    content = <ExtrasView extras={liveExtras(data)} shops={shopNames(data)} onAdd={actions.addExtra} onUpdate={actions.updateExtra}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-        <FoodPrefs prefs={currentPrefs(data)} onSave={actions.setPrefs} />
-        <SharePanel appName="Menu planner" sharing={sharing} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />
-=======
-        <FoodPrefs prefs={currentPrefs(data)} onSave={actions.setPrefs} />
-        <ShopsList shops={shopNames(data)} onAdd={actions.addShop} onRename={actions.renameShop}
-          onMove={(name, step) => { actions.moveShop(name, step) }} onDelete={(name) => { actions.deleteShop(name) }} />
-        <SharePanel appName="Menu planner" sharing={sharing} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />
+      onRemoveExtra={(id) => { actions.removeExtraFromWeek(id) }} />
+  } else if (page === 'receipt') {
+    content = <ReceiptView shops={shopNames(data)} toBuy={toBuy(data)} hasGeminiKey={props.geminiKey !== ''}
+      ask={(prompt) => askGemini(props.fetchFn, props.geminiKey, prompt)} rowsFor={(items) => receiptRows(items, data)} onSave={actions.saveReceipt} />
+  } else if (page === 'extras') {
 >>>>>>> REPLACE
 ```

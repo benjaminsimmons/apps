@@ -58,6 +58,7 @@ export interface MenuActions {
   renameShop(from: string, to: string): boolean
   moveShop(name: string, step: -1 | 1): boolean
   deleteShop(name: string): boolean
+  saveReceipt(rows: ReceiptRow[], shop: string): { ticked: number; added: number } | null
   /** Makes the ticked bulk changes as one change; gives what Undo needs, or null when it failed. */
   applyBulk(list: MenuBulkAction[]): MenuBulkUndo | null
   undoBulk(undo: MenuBulkUndo): boolean
@@ -118,6 +119,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
 - **restore-replaces**: `restore` runs with `run(change, true)`, so it can replace a menu file that could not be read; every other action calls `run` with the change alone.
 - **fill-week**: `fillWeek()` runs `fillWeek` from `./variety.ts` (imported as `fillWeekData`) ("Menu planner: pick a varied week from the meal list").
 - **shops**: `addShop(name)`, `renameShop(from, to)`, `moveShop(name, step)` and `deleteShop(name)` run the functions of the same name from `./shops.ts` (imported as `…Data`) with `now` and `makeId`. `addIngredient`, `updateIngredient`, `addExtra`, `updateExtra` and `addExtraToWeek` run their change and then `noteShop` with the input's shop, in the same change, so a shop typed there joins the list. `restore` and `applyAnswer` stamp and merge the file's `shops` like its extra items, count them, and `undoAnswer` puts them back ("Menu planner: shop drop-down that suggests as you type, with an editable shop list").
+- **save-receipt**: `saveReceipt(rows, shop)` runs `saveReceipt` from `./receipt.ts` (imported as `saveReceiptData`) with `now` and `makeId` as one change, and gives `{ ticked, added }`, or null when it failed ("Menu planner: scan a supermarket receipt to load ingredients").
 
 ## Shape
 ```ts
@@ -221,114 +223,37 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { fillWeek as fillWeekData } from './variety.ts'
-import { mergeData, parseJson } from './transfer.ts'
-=======
-import { fillWeek as fillWeekData } from './variety.ts'
-import {
-  addShop as addShopData, renameShop as renameShopData, moveShop as moveShopData, deleteShop as deleteShopData, noteShop,
 } from './shops.ts'
 import { mergeData, parseJson } from './transfer.ts'
+=======
+} from './shops.ts'
+import { saveReceipt as saveReceiptData, type ReceiptRow } from './receipt.ts'
+import { mergeData, parseJson } from './transfer.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  toggleHave(key: string): boolean
-  /** Makes the ticked bulk changes as one change; gives what Undo needs, or null when it failed. */
-=======
-  toggleHave(key: string): boolean
-  /** Changes to the list of shops, by name. Renaming also renames the shop in every ingredient and extra item. */
-  addShop(name: string): boolean
-  renameShop(from: string, to: string): boolean
-  moveShop(name: string, step: -1 | 1): boolean
   deleteShop(name: string): boolean
   /** Makes the ticked bulk changes as one change; gives what Undo needs, or null when it failed. */
+=======
+  deleteShop(name: string): boolean
+  /** Saves the lines checked on a receipt as one change; gives how many shopping list items were ticked off and extra items added, or null when it failed. */
+  saveReceipt(rows: ReceiptRow[], shop: string): { ticked: number; added: number } | null
+  /** Makes the ticked bulk changes as one change; gives what Undo needs, or null when it failed. */
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  const stampAll = <T extends Rec>(list: T[], at: string): T[] => list.map((r) => ({ ...r, updatedAt: at }))
 
-=======
-  const stampAll = <T extends Rec>(list: T[], at: string): T[] => list.map((r) => ({ ...r, updatedAt: at }))
-  /** Runs a change that saves `shop` on an ingredient or extra item, then puts the shop on the list when it is new there. */
-  const withShop = (shop: string, change: Change): boolean => run((d, now) => noteShop(change(d, now), shop, now, makeId))
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      return run((d, now) => addIngredientData(d, mealId, input, now, id))
-=======
-      return withShop(input.shop, (d, now) => addIngredientData(d, mealId, input, now, id))
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      return run((d, now) => updateIngredientData(d, mealId, ingredientId, input, now))
-=======
-      return withShop(input.shop, (d, now) => updateIngredientData(d, mealId, ingredientId, input, now))
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      return run((d, now) => addExtraData(d, input, now, id))
-=======
-      return withShop(input.shop, (d, now) => addExtraData(d, input, now, id))
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      return run((d, now) => updateExtraData(d, id, input, now))
-=======
-      return withShop(input.shop, (d, now) => updateExtraData(d, id, input, now))
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      return run((d, now) => addExtraToWeekData(d, input, now, id))
-=======
-      return withShop(input.shop, (d, now) => addExtraToWeekData(d, input, now, id))
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    
     applyBulk(list) {
 =======
-    
-    addShop(name) {
-      return run((d, now) => addShopData(d, name, now, makeId))
-    },
 
-    renameShop(from, to) {
-      return run((d, now) => renameShopData(d, from, to, now, makeId))
-    },
-
-    moveShop(name, step) {
-      return run((d, now) => moveShopData(d, name, step, now, makeId))
-    },
-
-    deleteShop(name) {
-      return run((d, now) => deleteShopData(d, name, now, makeId))
+    saveReceipt(rows, shop) {
+      let counts = { ticked: 0, added: 0 }
+      const ok = run((d, now) => {
+        const saved = saveReceiptData(d, rows, shop, now, makeId)
+        counts = { ticked: saved.ticked, added: saved.added }
+        return saved.data
+      })
+      return ok ? counts : null
     },
 
     applyBulk(list) {
->>>>>>> REPLACE
-<<<<<<< SEARCH
-        if (backup.extras !== undefined) stamped.extras = stampAll(backup.extras, at)
-        return mergeData(stamped, d)
-=======
-        if (backup.extras !== undefined) stamped.extras = stampAll(backup.extras, at)
-        if (backup.shops !== undefined) stamped.shops = stampAll(backup.shops, at)
-        return mergeData(stamped, d)
->>>>>>> REPLACE
-<<<<<<< SEARCH
-        if (file.extras !== undefined) stamped.extras = stampAll(file.extras, at)
-        const after = mergeData(stamped, d)
-=======
-        if (file.extras !== undefined) stamped.extras = stampAll(file.extras, at)
-        if (file.shops !== undefined) stamped.shops = stampAll(file.shops, at)
-        const after = mergeData(stamped, d)
->>>>>>> REPLACE
-<<<<<<< SEARCH
-          + changedCount(d.prefs ?? [], after.prefs ?? []) + changedCount(d.likes ?? [], after.likes ?? []) + changedCount(d.extras ?? [], after.extras ?? [])
-        result = { count, undo: { before: d, after } }
-=======
-          + changedCount(d.prefs ?? [], after.prefs ?? []) + changedCount(d.likes ?? [], after.likes ?? []) + changedCount(d.extras ?? [], after.extras ?? [])
-          + changedCount(d.shops ?? [], after.shops ?? [])
-        result = { count, undo: { before: d, after } }
->>>>>>> REPLACE
-<<<<<<< SEARCH
-        if (after.extras !== undefined) back.extras = putBack(before.extras ?? [], after.extras, d.extras ?? [], at)
-        return back
-=======
-        if (after.extras !== undefined) back.extras = putBack(before.extras ?? [], after.extras, d.extras ?? [], at)
-        if (after.shops !== undefined) back.shops = putBack(before.shops ?? [], after.shops, d.shops ?? [], at)
-        return back
 >>>>>>> REPLACE
 ```

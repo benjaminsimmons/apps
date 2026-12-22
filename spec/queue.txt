@@ -483,3 +483,7 @@ home-PrivacyPage.md
 menu-variety.md
 menu-shops.md
 menu-ShopsList.md
+menu-receipt.md
+menu-receiptAi.md
+menu-ReceiptReview.md
+menu-ReceiptView.md

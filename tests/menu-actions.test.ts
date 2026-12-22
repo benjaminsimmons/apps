@@ -27,11 +27,11 @@ const garlic = { name: 'Garlic', amount: '1 bulb', shop: 'ALDI', aisle: 'veg' as
 describe('menu actions', () => {
   it('imports', () => {
     const source = readFileSync(fileURLToPath(new URL('../src/menu/actions.ts', import.meta.url)), 'utf8')
-    for (const name of ['addMeal', 'renameMeal', 'setRecipe', 'deleteMeal', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'startWeek', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek', 'addSuggestedMeal', 'setPrefs', 'addExtra', 'updateExtra', 'deleteExtra', 'addExtraToWeek', 'removeExtraFromWeek', 'toggleHave', 'applyBulk', 'undoBulk', 'renamePage', 'deletePage', 'fillWeek', 'addShop', 'renameShop', 'moveShop', 'deleteShop']) {
+    for (const name of ['addMeal', 'renameMeal', 'setRecipe', 'deleteMeal', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'startWeek', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek', 'addSuggestedMeal', 'setPrefs', 'addExtra', 'updateExtra', 'deleteExtra', 'addExtraToWeek', 'removeExtraFromWeek', 'toggleHave', 'applyBulk', 'undoBulk', 'renamePage', 'deletePage', 'fillWeek', 'addShop', 'renameShop', 'moveShop', 'deleteShop', 'saveReceipt']) {
       expect(source, name).toContain(name + ' as ' + name + 'Data')
     }
     const froms = [...source.matchAll(/ from '([^']+)'/g)].map((m) => m[1])
-    expect([...new Set(froms)].sort()).toEqual(['../shared/answerUndo.ts', '../shared/records.ts', '../shared/savedPages.ts', './bulk.ts', './extras.ts', './meals.ts', './prefs.ts', './shops.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './variety.ts', './week.ts'])
+    expect([...new Set(froms)].sort()).toEqual(['../shared/answerUndo.ts', '../shared/records.ts', '../shared/savedPages.ts', './bulk.ts', './extras.ts', './meals.ts', './prefs.ts', './receipt.ts', './shops.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './variety.ts', './week.ts'])
     expect(source).toContain('addPage as addPageData')
     const h = harness()
     expect(h.a.togglePick('pizza')).toBe(true)
@@ -185,6 +185,14 @@ describe('menu actions', () => {
     const plain = harness()
     expect(plain.a.addIngredient('spag', garlic)).toBe(true)
     expect(plain.data().shops, 'a shop already used adds no list').toBeUndefined()
+  })
+  it('save-receipt', () => {
+    const h = harness()
+    expect(h.a.saveReceipt([{ name: 'Broccoli', use: { kind: 'have', key: 'broccoli' } }, { name: 'Milk', use: { kind: 'extra', aisle: 'dairy' } }], 'IGA')).toEqual({ ticked: 1, added: 1 })
+    expect(h.data().weeks[0].have).toEqual(['broccoli'])
+    expect(h.data().extras?.map((x) => x.name + ' ' + x.shop)).toEqual(['Milk IGA'])
+    expect(h.a.saveReceipt([{ name: 'Gum', use: { kind: 'skip' } }], '')).toBeNull()
+    expect(h.message()).toBe('Choose at least one line to save.')
   })
   it('set-prefs', () => {
     const h = harness()

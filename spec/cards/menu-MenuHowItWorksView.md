@@ -45,6 +45,7 @@ export function MenuHowItWorksView(): JSX.Element
     - A backup is one file holding every meal and this week's plan. Restoring it brings every meal in it back as it was, and keeps any meals that are not in it.
 - **plain-words**: the page never uses these words: `JSON`, `API`, `OAuth`, `localStorage`, `PWA`.
 - **varied-week**: "How the week is put in order" ends with a paragraph saying "Pick a varied week" is worked out by the app with no Gemini: the main protein comes from the first ingredient that names one or from the meat or fish aisle, vegetarian is a vegetarian or vegan tag or no meat or fish, and meals are added one at a time, a new protein first, then a favourite, then the meal higher in the list, so the same meals always give the same choice.
+- **receipt**: "The AI helper" has, after the paragraph on where the key is kept, a paragraph saying "Scan a receipt" reads the pasted text with the app's own code (prices, codes, totals and payment lines dropped, lines matched to this week's shopping list by shared words), that "Read it with Gemini" sends only the receipt's text and the names of your shops, and that nothing is saved until "Save these".
 
 ## Out of scope
 Links, diagrams.
@@ -54,9 +55,11 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      'Each meal takes the earliest best-before date among its ingredients. Meals are put on days from the earliest date to the latest, and meals with no dates come last. Meals with the same date stay next to each other.'
+      'The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.',
+      '"Change meals in bulk" sends your request, your food preferences, this week\'s meals and every meal with its ingredients, recipe, tags, how many it serves and how long it takes, only when you press "Ask Gemini". Gemini can only suggest changes the app already knows how to make, and nothing changes until you press "Make these changes".',
 =======
-      'Each meal takes the earliest best-before date among its ingredients. Meals are put on days from the earliest date to the latest, and meals with no dates come last. Meals with the same date stay next to each other.',
-      '"Pick a varied week" is worked out by the app itself, with no Gemini. It takes each meal\'s main protein from the first ingredient that names one, such as chicken, beef or salmon, or from an ingredient in the meat or fish aisle. A meal tagged vegetarian or vegan, or with no meat or fish, counts as vegetarian. It then adds meals one at a time, choosing a protein not yet in the week, then a favourite, then the meal higher in your list, so the same meals always give the same choice.'
+      'The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.',
+      '"Scan a receipt" reads the pasted text with the app\'s own code: it drops prices, codes, totals and payment lines, and matches each line to this week\'s shopping list by the words they share. "Read it with Gemini" sends only the receipt\'s text and the names of your shops, and nothing is saved until you press "Save these".',
+      '"Change meals in bulk" sends your request, your food preferences, this week\'s meals and every meal with its ingredients, recipe, tags, how many it serves and how long it takes, only when you press "Ask Gemini". Gemini can only suggest changes the app already knows how to make, and nothing changes until you press "Make these changes".',
 >>>>>>> REPLACE
 ```

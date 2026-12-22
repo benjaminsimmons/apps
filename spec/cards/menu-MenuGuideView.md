@@ -60,6 +60,7 @@ export function MenuGuideView(): JSX.Element
 - **list-items**: no other elements.
 - **varied-week**: "Picking the week" has, after the favourites paragraph: `Press "Pick a varied week" to fill the empty places for you: it mixes the main proteins, keeps about two nights vegetarian, prefers your favourites and leaves the meals you already ticked. The line under the count shows the mix. Untick any you do not want and tick others in their place.`
 - **shops**: "Adding meals" has, before the paragraph on changing an ingredient: `The Shop box offers your shops, narrowing to the ones that match as you type; a shop you type that is not on the list is added to it. In Settings, under "Shops", add a shop, put them in order with "Up" and "Down", rename one, or remove one. Renaming a shop changes it on every ingredient and extra item that uses it; removing one leaves them as they are.` The restore paragraph ends `Your food preferences, extra items and list of shops in the file come back too.`
+- **receipt**: "Shopping" ends with a paragraph starting `After shopping, open "Scan a receipt" and paste the receipt's text.` that says how to copy the text off a photo on a phone, the two read buttons, how to check each line, and ends `then press "Save these". Each line you tick off leaves this week's list, and each new one is saved as an extra item at the receipt's shop.`
 
 ## Out of scope
 Links, pictures.
@@ -69,16 +70,9 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      'On the meal\'s page, add each ingredient: what it is, how much, the shop you buy it at (such as ALDI or Coles) and its aisle (such as Meat, Fruit and veg or Frozen). Press "Add ingredient" after each one.',
-      'To change an ingredient, press "Change" beside it. To rename or delete the meal, open "Meal options" at the bottom.',
+      '"Extra items" in the menu keeps the things you add this way. There you can add, rename, change the shop or aisle of, or delete each one.'
 =======
-      'On the meal\'s page, add each ingredient: what it is, how much, the shop you buy it at (such as ALDI or Coles) and its aisle (such as Meat, Fruit and veg or Frozen). Press "Add ingredient" after each one.',
-      'The Shop box offers your shops, narrowing to the ones that match as you type; a shop you type that is not on the list is added to it. In Settings, under "Shops", add a shop, put them in order with "Up" and "Down", rename one, or remove one. Renaming a shop changes it on every ingredient and extra item that uses it; removing one leaves them as they are.',
-      'To change an ingredient, press "Change" beside it. To rename or delete the meal, open "Meal options" at the bottom.',
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      'Open "Import and export" and press "Download backup" now and then. To bring your meals back, or to move them to another phone, choose the file under "Restore a backup" and press "Restore backup". Your food preferences and extra items in the file come back too.',
-=======
-      'Open "Import and export" and press "Download backup" now and then. To bring your meals back, or to move them to another phone, choose the file under "Restore a backup" and press "Restore backup". Your food preferences, extra items and list of shops in the file come back too.',
+      '"Extra items" in the menu keeps the things you add this way. There you can add, rename, change the shop or aisle of, or delete each one.',
+      'After shopping, open "Scan a receipt" and paste the receipt\'s text. On a phone, open a photo of the receipt, select its text and copy it (Live Text on an iPhone, Google Lens on Android). Press "Read the receipt", or, with your own Gemini key in Settings, "Read it with Gemini" for a messy one. Check each line: the app guesses which shopping list item it is, or that it is something new. Change the guess, fix the name, choose an aisle, or choose "Leave it out", then press "Save these". Each line you tick off leaves this week\'s list, and each new one is saved as an extra item at the receipt\'s shop.'
 >>>>>>> REPLACE
 ```
