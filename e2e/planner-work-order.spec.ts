@@ -11,7 +11,7 @@ test('a work order a runner writes to its copy shows in Task details, with the s
   await page.goto('./#/planner/list/' + listId)
   await page.getByRole('button', { name: 'Add the Agents page', exact: true }).click()
   const panel = page.getByRole('region', { name: 'Work order' })
-  await expect(panel.getByText('Stage: Waiting for Ben')).toBeVisible()
+  await expect(panel.getByText('Stage: Waiting for you')).toBeVisible()
   await expect(panel.getByRole('definition')).toHaveText(['Qwen', 'Claude'])
   await expect(panel.getByRole('term')).toHaveText(['Typing the code', 'Testing'])
   await expect(panel.getByRole('listitem')).toHaveText([
@@ -20,5 +20,5 @@ test('a work order a runner writes to its copy shows in Task details, with the s
 
   // It is still there when the page loads again and merges the copy in once more; the address keeps the task open.
   await page.reload()
-  await expect(page.getByRole('region', { name: 'Work order' }).getByText('Stage: Waiting for Ben')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Work order' }).getByText('Stage: Waiting for you')).toBeVisible()
 })

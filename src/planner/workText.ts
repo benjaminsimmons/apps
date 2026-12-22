@@ -3,7 +3,7 @@
 import type { AgentName, DocumentType, Role, Stage, WorkCheck, WorkCost, WorkStep } from './workTypes.ts'
 
 export const STAGE_NAMES: Record<Stage, string> = {
-  cards: 'Cards and tests', build: 'Build', test: 'Test', review: 'Review', 'waiting for Ben': 'Waiting for Ben',
+  cards: 'Cards and tests', build: 'Build', test: 'Test', review: 'Review', 'waiting for Ben': 'Waiting for you',
   'sent back': 'Sent back', approved: 'Approved', released: 'Released', dropped: 'Dropped',
 }
 

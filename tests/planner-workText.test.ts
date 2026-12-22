@@ -13,7 +13,7 @@ describe('planner work order words', () => {
   it('check-cost-stage: a check, the cost and the stage names', () => {
     expect([checkText({ name: 'tsc', passed: true, at: '' }), checkText({ name: 'e2e', passed: false, at: '' })]).toEqual(['tsc: passed', 'e2e: failed'])
     expect(costText({ claudeTokens: 1200, geminiTokens: 300, qwenMinutes: 1 })).toBe('Claude 1,200 tokens, Gemini 300 tokens, Qwen 1 minute')
-    expect(STAGE_NAMES['waiting for Ben']).toBe('Waiting for Ben')
+    expect(STAGE_NAMES['waiting for Ben']).toBe('Waiting for you')
   })
   it('lines: a document\'s lines are its text split at each line break', () => {
     expect(documentLines('One\nTwo\r\nThree')).toEqual(['One', 'Two', 'Three'])

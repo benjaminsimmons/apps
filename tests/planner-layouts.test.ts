@@ -21,7 +21,7 @@ describe('planner layouts', () => {
   it('fields', () => {
     expect(LAYOUT_FIELDS.map((f) => [f.field, f.label, f.extras])).toEqual([
       ['list', 'List', false], ['due', 'Due date', false], ['remind', 'Reminder', false], ['repeat', 'Repeat', false],
-      ['notes', 'Notes', false], ['doneWhen', 'Done when', false], ['waiting', 'Waiting for Ben', false], ['priority', 'Priority', true], ['focus', 'Focus plan', true],
+      ['notes', 'Notes', false], ['doneWhen', 'Done when', false], ['waiting', 'Waiting for you', false], ['priority', 'Priority', true], ['focus', 'Focus plan', true],
       ['size', 'Size', true], ['tokens', 'Tokens', true], ['code', 'Spec cards and branch', true], ['steps', 'Steps', false],
     ])
     expect(ALL_FIELDS).toEqual(LAYOUT_FIELDS.map((f) => f.field))

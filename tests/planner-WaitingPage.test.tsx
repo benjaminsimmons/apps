@@ -51,4 +51,9 @@ describe('WaitingPage', () => {
     expect(within(screen.getByRole('region', { name: 'Work to approve (1)' })).getByRole('article', { name: 'Add the Agents page' })).toBeTruthy()
     expect(within(screen.getByRole('region', { name: 'Builds to check (0)' })).getByText('None.')).toBeTruthy()
   })
+  it('no-ben ("Planner: name the waiting page for whoever uses Planner"): the page is "Waiting for you", and with work waiting it never says Ben', () => {
+    const { container } = render(<WaitingPage {...props({ data: sampleData([sampleTask('a', 'tasks', { waiting: 'plan' }), reviewedTask()]) })} />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Waiting for you' })).toBeTruthy()
+    expect(container.textContent).not.toMatch(/\bBen\b/)
+  })
 })

@@ -14,7 +14,7 @@ describe('planner WorkOrderPanel', () => {
   it('shows: the stage, each role and its agent, the steps, the checks and the cost', () => {
     render(<WorkOrderPanel task={reviewedTask()} />)
     const panel = screen.getByRole('region', { name: 'Work order' })
-    expect(within(panel).getByText('Waiting for Ben')).toBeTruthy()
+    expect(within(panel).getByText('Waiting for you')).toBeTruthy()
     expect(within(panel).getByText('Typing the code').nextSibling?.textContent).toBe('Qwen')
     expect(within(panel).getByText('Testing').nextSibling?.textContent).toBe('Claude')
     expect(within(panel).getAllByRole('listitem').map((li) => li.textContent)).toEqual([

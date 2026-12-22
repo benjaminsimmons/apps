@@ -17,7 +17,7 @@ export function isCopyFile(name: string): boolean {
   return COPY_AGENTS.some((a) => name.endsWith(copyFile(a)))
 }
 
-export const COPY_ONLY = 'An agent\'s copy cannot hold Ben\'s decisions or the agent settings: only Planner writes them, when Ben presses a button.'
+export const COPY_ONLY = 'An agent\'s copy cannot hold the person\'s decisions or the agent settings: only Planner writes them, when the person presses a button.'
 
 type WithAgents = Settings & { agents?: unknown }
 

@@ -157,7 +157,7 @@ export function Sidebar(props: SidebarProps): JSX.Element {
           'waiting',
           routeHash({ app: 'planner', view: 'waiting' }),
           'inbox',
-          'Waiting for Ben',
+          'Waiting for you',
           props.current === 'waiting',
           waitingCount(props.data)
         )}

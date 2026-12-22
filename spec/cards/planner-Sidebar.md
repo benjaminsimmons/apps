@@ -54,7 +54,7 @@ export function Sidebar(props: SidebarProps): JSX.Element
 - **colour** ("Planner: a colour theme for each list"): each list's link has `data-colour` set to `listColour(list)`, left off when it is null; other links have none.
 - **sprint-mode** ("Have a sprint planning mode"): `useSprintMode()` from `./useSprintMode.ts` gives the mode; it counts only with `settings.extras` on. With extras on, the first thing in the menu after the Hide menu button (when there is one) is `<button type="button" className="sprint-toggle" aria-pressed={sprint}>Sprint planning</button>`, which flips it. With the mode on, `SprintPlans` (from `./SprintPlans.tsx`, given `onDropPlan`, `onLeavePlan` and `onPick`) takes the place of everything from the Focus plan box down to the New list form; the links at the bottom stay. The new optional prop `onLeavePlan(taskId)` takes a task off its plan.
 - **hide** ("Grid view fills the page from the left, and the left panel can collapse"): with `onHide`, the first thing in the menu is a secondary button "Hide menu", class `panel-hide`, `aria-controls="planner-menu"` and `aria-expanded="true"`, that calls it.
-- **waiting** ("Show what Claude is waiting for me to review and approve"): after Planned, a view link "Waiting for Ben" to `#/planner/waiting`, icon `inbox`, current when `current` is `waiting`, counting the open tasks waiting (plans and builds together).
+- **waiting** ("Show what Claude is waiting for me to review and approve"): after Planned, a view link "Waiting for you" to `#/planner/waiting`, icon `inbox`, current when `current` is `waiting`, counting the open tasks waiting (plans and builds together).
 - **proposals** ("Planner: show a notice outside Settings when Claude has proposed a change"): the Settings link counts `liveProposals(data).length` (from `./proposals.ts`) in its count span, followed by `<span className="sr-only">` reading ` proposed change` (one) or ` proposed changes`; while any wait its href is `routeHash({ app: 'planner', view: 'settings', id: 'proposals' })`, otherwise plain `#/planner/settings`. `item` takes the note as an optional last argument.
 
 ## Shape
@@ -117,7 +117,9 @@ The middle of the nav is exactly:
 `item` returns the whole `<li>`, so each `<ul>` holds only `<li>` elements (call it directly inside the `<ul>`, never wrap it in another `<li>`).
 Links in `more` pass a count of 0, so they show no count.
 
-- **agents** ("Planner: an Agents page with who does each role, and a Claude running low switch"): after Waiting for Ben, a link `Agents` to `#/planner/agents` with the `apps` icon and no count.
+- **agents** ("Planner: an Agents page with who does each role, and a Claude running low switch"): after Waiting for you, a link `Agents` to `#/planner/agents` with the `apps` icon and no count.
+- **waiting-for-you** ("Planner: name the waiting page for whoever uses Planner"): the waiting page's link reads "Waiting for you", with its count as before.
+
 ## Out of scope
 Collapsing the sidebar.
 
@@ -126,18 +128,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-        )}
-      </ul>
+          'Waiting for Ben',
 =======
-        )}
-        {item(
-          'agents',
-          routeHash({ app: 'planner', view: 'agents' }),
-          'apps',
-          'Agents',
-          props.current === 'agents',
-          0
-        )}
-      </ul>
+          'Waiting for you',
 >>>>>>> REPLACE
 ```

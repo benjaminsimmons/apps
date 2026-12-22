@@ -26,7 +26,7 @@ export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onDecide
   const total = groups.plan.length + groups.build.length + work.length
   return (
     <section className="waiting-page" aria-labelledby="view-title">
-      <h1 id="view-title">Waiting for Ben</h1>
+      <h1 id="view-title">Waiting for you</h1>
       <p className="subtitle">{total === 0 ? 'Nothing is waiting for you.' : total === 1 ? '1 task is waiting for you.' : total + ' tasks are waiting for you.'}</p>
       <WorkToApprove items={work} onOpen={onOpen} onDecide={onDecide} />
       {WAITING.map(([kind]) => (

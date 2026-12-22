@@ -26,12 +26,12 @@ describe('Sidebar', () => {
     expect(screen.getByRole('navigation', { name: 'Planner' }).className).toBe('sidebar')
     expect(screen.getByRole('navigation', { name: 'Planner' }).id).toBe('planner-menu')
   })
-  it('waiting: Waiting for Ben links to its page with how many tasks wait', () => {
+  it('waiting: Waiting for you links to its page with how many tasks wait', () => {
     const d = data()
     d.tasks = [...d.tasks, sampleTask('w1', 'tasks', { waiting: 'plan' }), sampleTask('w2', 'tasks', { waiting: 'build' })]
     render(<Sidebar {...props({ data: d, current: 'waiting' })} />)
-    const link = screen.getByRole('link', { name: /^Waiting for Ben/ })
-    expect([link.getAttribute('href'), link.getAttribute('aria-current'), link.textContent]).toEqual(['#/planner/waiting', 'page', 'Waiting for Ben2'])
+    const link = screen.getByRole('link', { name: /^Waiting for you/ })
+    expect([link.getAttribute('href'), link.getAttribute('aria-current'), link.textContent]).toEqual(['#/planner/waiting', 'page', 'Waiting for you2'])
   })
   it('proposals: Settings counts the proposed changes waiting and opens Settings at them', () => {
     // "Planner: show a notice outside Settings when Claude has proposed a change"

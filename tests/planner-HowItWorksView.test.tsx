@@ -43,4 +43,8 @@ describe('HowItWorksView', () => {
     const text = screen.getByText(/^Start work writes a work order/).textContent ?? ''
     for (const part of ['in your own file', 'The task\'s change time moves on', 'Planner itself starts no agent.']) expect(text).toContain(part)
   })
+  it('no-ben ("Planner: name the waiting page for whoever uses Planner"): How it works never says Ben', () => {
+    const { container } = render(<HowItWorksView />)
+    expect(container.textContent).not.toMatch(/\bBen\b/)
+  })
 })

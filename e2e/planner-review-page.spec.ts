@@ -29,7 +29,7 @@ test('Ben comments on one line of a review, with Approve off while he types, and
   await expect(approve).toBeEnabled()
 
   await page.getByRole('button', { name: 'Send back' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Waiting for Ben' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Waiting for you' })).toBeVisible()
   await expect.poll(async () => (await decisions(page, 'a')).map((d: { answer: string, comments: unknown }) => [d.answer, d.comments])).toEqual([
     ['send back', [{ line: 3, text: 'The switch saves at once.', comment: 'It should say Saved when it saves.' }]]])
 })
