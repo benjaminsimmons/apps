@@ -24,7 +24,7 @@ export interface DetailPanelProps {
   inert?: boolean
   /** The task layouts; the Layout switcher shows only when there is at least one. */
   layouts?: TaskLayout[]
-  /** The layout of the task's list, which the panel opens with; null or left out shows all fields. */
+  /** The layout of the task's list, used when the task has none of its own; null or left out shows all fields. */
   layoutId?: string | null
   /** The custom fields, in order. */
   fields?: CustomField[]
@@ -42,14 +42,14 @@ export interface DetailNotesHandle {
 export function DetailPanel(props: DetailPanelProps): JSX.Element {
   const [draft, setDraft] = useState(() => startDraft(props.task))
   const [saved, setSaved] = useState(false)
-  const [layout, setLayout] = useState<string | null>(props.layoutId ?? null)
   const [notesFull, setNotesFull] = useState(false)
 
   const set = (part: Partial<DetailDraft>) => { setDraft((d) => ({ ...d, ...part })); setSaved(false) }
   const changes = (): TaskChanges => draftChanges(draft, props.extras)
 
-  // Determine the layout to use for showing fields
-  const layoutToUse = props.layouts?.find(l => l.id === layout) ?? null
+  // The task's own layout when it is still there, otherwise its list's.
+  const own = props.layouts?.find((l) => l.id === draft.layoutId)
+  const layoutToUse = own ?? props.layouts?.find((l) => l.id === props.layoutId) ?? null
   const shown = [...new Set(shownFields(layoutToUse, props.fields))]
   const extra = (field: LayoutField) => LAYOUT_FIELDS.some((f) => f.field === field && f.extras)
   const order = shown.filter((field) => props.extras || !extra(field))
@@ -144,10 +144,10 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
           <label htmlFor="detail-layout">Layout</label>
           <select
             id="detail-layout"
-            value={layout ?? ''}
-            onChange={(e) => setLayout(e.target.value || null)}
+            value={own?.id ?? ''}
+            onChange={(e) => set({ layoutId: e.target.value })}
           >
-            <option value="">All fields</option>
+            <option value="">The list's layout</option>
             {props.layouts.map((l) => (
               <option key={l.id} value={l.id}>{l.name}</option>
             ))}
