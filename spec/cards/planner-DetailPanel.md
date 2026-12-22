@@ -42,7 +42,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element
 - **close-saves**: `Close` never loses edits. When any field differs from the task (`changed`), `Close` first calls `onSave(changes())` and calls `onClose` only when that returns true (when it returns false the panel stays open and the page shows why). With nothing changed it just calls `onClose`.
 - **no-expand**: there is no Expand or Shrink button and no `expanded` prop: the panel is always the pop-up ("Collapse and shrink tasks doesn't work well. Mayne just pop up a task form that isn't docked").
 - **escape**: pressing Escape anywhere inside the `<aside>` does what `Close` does. Do this with React's `onKeyDown={onKeyDown}` prop on the `<aside>` itself; never with `useEffect`, `document.querySelector` or `addEventListener`.
-- **keyboard** ("Planner: the task details popup does not take the keyboard when it opens"): the panel calls `usePopupFocus<HTMLElement>()` (from `popupFocus.ts`) once, right after the effect that saves on leaving, and the `<aside>` gets `ref={focus.ref}` and `tabIndex={-1}`. `onKeyDown` calls `focus.keepTabInside(event)` after its Escape check. So opening a task puts the keyboard in the panel (Escape works at once), Tab stays inside it, and closing gives the keyboard back to the task's row.
+- **keyboard** ("Planner: the task details popup does not take the keyboard when it opens"): the panel calls `const { ref: popupRef, keepTabInside } = usePopupFocus<HTMLElement>()` (from `popupFocus.ts`) once, right after the effect that saves on leaving, and the `<aside>` gets `ref={popupRef}` and `tabIndex={-1}` (taken apart like this, because reading `.ref` off an object during render breaks the lint rule `react-hooks/refs`). `onKeyDown` calls `keepTabInside(event)` after its Escape check. So opening a task puts the keyboard in the panel (Escape works at once), Tab stays inside it, and closing gives the keyboard back to the task's row.
 - **leave-saves**: leaving the panel any other way never loses edits either. When the panel goes away (another task is opened, another page is picked, a search is made), if any field differs from what was last saved and the title is not blank, it calls `onSave(changes())` once, as it goes. It does not do this after `Close` or `Escape` already saved or closed, after a delete, or when nothing changed.: `savedJson` state, a `finished` ref and a `saveOnLeave` ref kept current by an effect with no dependency list, called from the cleanup of an effect with `[]`.
 - **no-save-button** ("Are save changes buttons required or does close save anyway"): there is no Save changes button: Close, Escape, Enter in the Title box and leaving the panel save. Cancel changes closes without saving. Download reminder saves first, then gives `onReminderFile` the fields as they are now.
 - **notes-full**: `Open notes full screen` shows `DetailNotesFull` over the panel, with the same text.
@@ -71,7 +71,7 @@ import { usePopupFocus } from './popupFocus.ts'
 
 =======
   useEffect(() => () => saveOnLeave.current(), [])
-  const focus = usePopupFocus<HTMLElement>()
+  const { ref: popupRef, keepTabInside } = usePopupFocus<HTMLElement>()
 
 >>>>>>> REPLACE
 <<<<<<< SEARCH
@@ -79,7 +79,7 @@ import { usePopupFocus } from './popupFocus.ts'
   }
 =======
     if (event.key === 'Escape') close()
-    focus.keepTabInside(event)
+    keepTabInside(event)
   }
 >>>>>>> REPLACE
 <<<<<<< SEARCH
@@ -87,7 +87,7 @@ import { usePopupFocus } from './popupFocus.ts'
       onKeyDown={onKeyDown}
 =======
       inert={props.inert === true}
-      ref={focus.ref}
+      ref={popupRef}
       tabIndex={-1}
       onKeyDown={onKeyDown}
 >>>>>>> REPLACE
