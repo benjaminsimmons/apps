@@ -3,6 +3,24 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2068,
+      "time": "2026-12-22T22:30:00+10:00",
+      "versions": {
+        "planner": "1.31.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "When Claude has proposed a change, the menu shows how many beside Settings, and that link opens Settings at them."
+        },
+        {
+          "app": "planner",
+          "text": "On Change in bulk, Gemini can propose a change to a setting, a task layout or a saved search. It waits in Settings under Proposed changes (renamed from Changes Claude proposes), which says whether Claude or Gemini proposed each one, and changes nothing until you press Accept."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2016,
       "time": "2026-12-22T21:50:00+10:00",
       "versions": {
