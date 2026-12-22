@@ -10,6 +10,7 @@ import { liveAreas } from './focus.ts'
 import { listColour } from './listColours.ts'
 import { SprintPlans } from './SprintPlans.tsx'
 import { useSprintMode } from './useSprintMode.ts'
+import { waitingTasks } from './waiting.ts'
 
 export interface SidebarProps {
   data: PlannerData
@@ -27,6 +28,14 @@ export interface SidebarProps {
   onDropPlan?: (taskId: string, planId: string) => void
   /** Takes a task off its Focus plan, in sprint planning mode. */
   onLeavePlan?: (taskId: string) => void
+  /** Hides the menu on a computer; no Hide menu button when not given. */
+  onHide?: () => void
+}
+
+/** How many open tasks wait for Ben, plans and builds together. */
+function waitingCount(data: PlannerData): number {
+  const { plan, build } = waitingTasks(data)
+  return plan.length + build.length
 }
 
 export function Sidebar(props: SidebarProps): JSX.Element {
@@ -103,6 +112,9 @@ export function Sidebar(props: SidebarProps): JSX.Element {
   
   return (
     <nav id="planner-menu" className="sidebar" aria-label="Planner">
+      {props.onHide && (
+        <button type="button" className="panel-hide secondary" aria-controls="planner-menu" aria-expanded="true" onClick={props.onHide}>Hide menu</button>
+      )}
       {extras && (
         <button type="button" className="sprint-toggle" aria-pressed={sprint} onClick={() => { setSprint(!sprint) }}>Sprint planning</button>
       )}
@@ -136,6 +148,14 @@ export function Sidebar(props: SidebarProps): JSX.Element {
           'Planned',
           props.current === 'planned',
           plannedTasks(props.data).length
+        )}
+        {item(
+          'waiting',
+          routeHash({ app: 'planner', view: 'waiting' }),
+          'inbox',
+          'Waiting for Ben',
+          props.current === 'waiting',
+          waitingCount(props.data)
         )}
       </ul>
       

@@ -2,7 +2,7 @@
 
 **File:** `src/planner/Sidebar.tsx`
 **Tests:** `tests/planner-Sidebar.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/shared/router.ts`, `src/shared/records.ts`, `src/shared/Icon.tsx`, `src/planner/RunningPlan.tsx`, `src/planner/useDragOrder.ts`, `src/planner/listColours.ts`, `src/planner/SprintPlans.tsx`, `src/planner/useSprintMode.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/shared/router.ts`, `src/shared/records.ts`, `src/shared/Icon.tsx`, `src/planner/RunningPlan.tsx`, `src/planner/useDragOrder.ts`, `src/planner/listColours.ts`, `src/planner/waiting.ts`, `src/planner/SprintPlans.tsx`, `src/planner/useSprintMode.ts`
 
 ## Purpose
 The side column, as in Microsoft To Do: My Day, Important and Planned, then the person's own lists with how many
@@ -52,8 +52,9 @@ export function Sidebar(props: SidebarProps): JSX.Element
 - **more-links**: last a `<ul className="more">` with links, in this order: `Focus plans` (view `focus`, only when `data.settings.extras` is true), `Import and export` (`transfer`), `Summary` (`summary`), `Change in bulk` (`bulk`) (Planner: bulk changes by asking Gemini, approved before they run), `Settings` (`settings`), `Guide` (`guide`), `How it works` (`how-it-works`), `For AI assistants` (`for-ai`), and `All apps` with `href` `'#/'`.
 
 - **colour** ("Planner: a colour theme for each list"): each list's link has `data-colour` set to `listColour(list)`, left off when it is null; other links have none.
-- **sprint-mode** ("Have a sprint planning mode"): `useSprintMode()` from `./useSprintMode.ts` gives the mode; it counts only with `settings.extras` on. With extras on, the first thing in the menu is `<button type="button" className="sprint-toggle" aria-pressed={sprint}>Sprint planning</button>`, which flips it. With the mode on, `SprintPlans` (from `./SprintPlans.tsx`, given `onDropPlan`, `onLeavePlan` and `onPick`) takes the place of everything from the Focus plan box down to the New list form; the links at the bottom stay. The new optional prop `onLeavePlan(taskId)` takes a task off its plan.
-
+- **sprint-mode** ("Have a sprint planning mode"): `useSprintMode()` from `./useSprintMode.ts` gives the mode; it counts only with `settings.extras` on. With extras on, the first thing in the menu after the Hide menu button (when there is one) is `<button type="button" className="sprint-toggle" aria-pressed={sprint}>Sprint planning</button>`, which flips it. With the mode on, `SprintPlans` (from `./SprintPlans.tsx`, given `onDropPlan`, `onLeavePlan` and `onPick`) takes the place of everything from the Focus plan box down to the New list form; the links at the bottom stay. The new optional prop `onLeavePlan(taskId)` takes a task off its plan.
+- **hide** ("Grid view fills the page from the left, and the left panel can collapse"): with `onHide`, the first thing in the menu is a secondary button "Hide menu", class `panel-hide`, `aria-controls="planner-menu"` and `aria-expanded="true"`, that calls it.
+- **waiting** ("Show what Claude is waiting for me to review and approve"): after Planned, a view link "Waiting for Ben" to `#/planner/waiting`, icon `inbox`, current when `current` is `waiting`, counting the open tasks waiting (plans and builds together).
 ## Shape
 The imports are exactly:
 ```tsx
@@ -122,52 +123,51 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { listColour } from './listColours.ts'
-
-=======
-import { listColour } from './listColours.ts'
-import { SprintPlans } from './SprintPlans.tsx'
 import { useSprintMode } from './useSprintMode.ts'
 
+=======
+import { useSprintMode } from './useSprintMode.ts'
+import { waitingTasks } from './waiting.ts'
+
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  onDropPlan?: (taskId: string, planId: string) => void
-}
-=======
-  onDropPlan?: (taskId: string, planId: string) => void
-  /** Takes a task off its Focus plan, in sprint planning mode. */
   onLeavePlan?: (taskId: string) => void
 }
+=======
+  onLeavePlan?: (taskId: string) => void
+  /** Hides the menu on a computer; no Hide menu button when not given. */
+  onHide?: () => void
+}
+
+/** How many open tasks wait for Ben, plans and builds together. */
+function waitingCount(data: PlannerData): number {
+  const { plan, build } = waitingTasks(data)
+  return plan.length + build.length
+}
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  const areas = live(props.data.areas)
-  
-=======
-  const areas = live(props.data.areas)
-  const [sprintOn, setSprint] = useSprintMode()
-  const sprint = extras && sprintOn
-  
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    <nav id="planner-menu" className="sidebar" aria-label="Planner">
-      <RunningPlan data={props.data} today={props.today} onPick={props.onPick} onDropTask={props.onDropPlan} />
-=======
     <nav id="planner-menu" className="sidebar" aria-label="Planner">
       {extras && (
-        <button type="button" className="sprint-toggle" aria-pressed={sprint} onClick={() => { setSprint(!sprint) }}>Sprint planning</button>
+=======
+    <nav id="planner-menu" className="sidebar" aria-label="Planner">
+      {props.onHide && (
+        <button type="button" className="panel-hide secondary" aria-controls="planner-menu" aria-expanded="true" onClick={props.onHide}>Hide menu</button>
       )}
-      {sprint ? (
-        <SprintPlans data={props.data} onPick={props.onPick}
-          onDropPlan={(taskId, planId) => { props.onDropPlan?.(taskId, planId) }} onLeavePlan={(taskId) => { props.onLeavePlan?.(taskId) }} />
-      ) : (<>
-      <RunningPlan data={props.data} today={props.today} onPick={props.onPick} onDropTask={props.onDropPlan} />
+      {extras && (
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      </form>
-
+          plannedTasks(props.data).length
+        )}
 =======
-      </form>
-      </>)}
-
+          plannedTasks(props.data).length
+        )}
+        {item(
+          'waiting',
+          routeHash({ app: 'planner', view: 'waiting' }),
+          'inbox',
+          'Waiting for Ben',
+          props.current === 'waiting',
+          waitingCount(props.data)
+        )}
 >>>>>>> REPLACE
 ```

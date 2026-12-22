@@ -110,6 +110,7 @@ function cleanTask(r: Raw): Task {
     else delete task[k]
   }
   if (!isRaw(r.custom)) delete task.custom
+  if (r.waiting !== 'plan' && r.waiting !== 'build') delete task.waiting
   return task
 }
 

@@ -9,7 +9,7 @@ describe('planner detailDraft', () => {
   })
   it('changes: empty dates become null, and the extra fields are there only with extras on', () => {
     const draft = startDraft(sampleTask('t', 'shop', { title: 'Milk' }))
-    expect(draftChanges(draft, false)).toEqual({ title: 'Milk', listId: 'shop', due: null, remind: null, repeat: 'none', notes: '', doneWhen: '' })
+    expect(draftChanges(draft, false)).toEqual({ title: 'Milk', listId: 'shop', due: null, remind: null, repeat: 'none', notes: '', doneWhen: '', waiting: null })
     expect(draftChanges(draft, true)).toMatchObject({ priority: '', focusId: null, estimate: null, tokenEstimate: '', tokensActual: '' })
   })
   it('custom: the repeat rule is saved only for a custom repeat', () => {

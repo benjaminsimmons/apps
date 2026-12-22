@@ -21,6 +21,7 @@ export function Icon(props: { name: IconName; className?: string }): JSX.Element
 ## Rules
 - **svg**: `Icon` returns one `<svg>` with `className` `'icon'`, or `'icon '` + `className` when one is given (example: `className="big"` gives `'icon big'`), `viewBox="0 0 24 24"`, `fill="none"`, `stroke="currentColor"`, `strokeWidth={2}`, `strokeLinecap="round"`, `strokeLinejoin="round"`, `aria-hidden="true"` and `focusable="false"`. No `width`, `height` or `<title>`.
 - **paths**: inside the `<svg>`, one `<path d=…>` per string in that icon's entry of `PATHS`, in order, and nothing else. `PATHS` is exactly the table in the Shape (copy every string exactly).
+- **inbox** ("Show what Claude is waiting for me to review and approve"): `inbox`, an in-tray: `M22 12h-6l-2 3h-4l-2-3H2` and `M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z`.
 
 ## Shape
 ```tsx
@@ -67,3 +68,22 @@ export function Icon(props: { name: IconName; className?: string }): JSX.Element
 
 ## Out of scope
 Filled icons, sizes (the stylesheet sets the size), titles for screen readers.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+  | 'plane' | 'bed' | 'train' | 'car' | 'ticket' | 'pin' | 'plus' | 'wand'
+=======
+  | 'plane' | 'bed' | 'train' | 'car' | 'ticket' | 'pin' | 'plus' | 'wand' | 'inbox'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  wand: ['M4 20L14 10', 'M17 3v4M15 5h4', 'M20 10v2M19 11h2'],
+}
+=======
+  wand: ['M4 20L14 10', 'M17 3v4M15 5h4', 'M20 10v2M19 11h2'],
+  inbox: ['M22 12h-6l-2 3h-4l-2-3H2', 'M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z'],
+}
+>>>>>>> REPLACE
+```

@@ -498,4 +498,8 @@ planner-GridCell.md
 planner-editTimes.md
 planner-actions.md
 planner-HowItWorksView.md
+shared-storedFlag.md
+planner-waiting.md
+planner-waitingActions.md
+planner-WaitingPage.md
 planner-popupFocus.md

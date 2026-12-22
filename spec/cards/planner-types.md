@@ -166,6 +166,7 @@ export type ListSort = 'due' | 'importance' | 'title' | 'added'
 
 - **list-colour** ("Planner: a colour theme for each list"): `PlannerList` has optional `colour?: ListColour | null`, and `ListColour` is `'blue' | 'green' | 'amber' | 'red' | 'purple' | 'teal' | 'pink'`.
 - **list-show** ("Grid view should be available on all lists"): `PlannerList` has optional `show?: ListShow`, and `ListShow` is `'list' | 'grid'`; left out means the usual list.
+- **waiting** ("Show what Claude is waiting for me to review and approve"): `Task` has optional `waiting?: Waiting`, and `Waiting` is `'plan' | 'build'`; left out when nothing waits. `LayoutField` includes `'waiting'`.
 ## Out of scope
 Functions, constants, classes and default exports.
 
@@ -174,19 +175,24 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  colour?: ListColour | null
+  custom?: Record<string, CustomValue>
 }
 
-/** The colours a list can have. */
+/** A group of lists, such as Home or Work. */
 =======
-  colour?: ListColour | null
-  /** How the list's page shows its tasks; left out for the usual list, `grid` for a table with a column for each field of the list's layout. */
-  show?: ListShow
+  custom?: Record<string, CustomValue>
+  /** What Claude is waiting for Ben to do with the task: approve its plan, or check its build; left out when nothing is waiting. */
+  waiting?: Waiting
 }
 
-/** How a list's page shows its tasks: the usual list, or a grid. */
-export type ListShow = 'list' | 'grid'
+/** What a task waits for Ben to do: `plan` a plan to approve, `build` a build to check. */
+export type Waiting = 'plan' | 'build'
 
-/** The colours a list can have. */
+/** A group of lists, such as Home or Work. */
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+export type LayoutField = `custom:${string}` | 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'priority' | 'focus' | 'size' | 'tokens' | 'code' | 'steps'
+=======
+export type LayoutField = `custom:${string}` | 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'waiting' | 'priority' | 'focus' | 'size' | 'tokens' | 'code' | 'steps'
 >>>>>>> REPLACE
 ```

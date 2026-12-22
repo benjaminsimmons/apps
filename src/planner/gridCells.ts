@@ -5,6 +5,7 @@ import { liveLists } from './views.ts'
 import { SIZES } from './estimates.ts'
 import { customKey, liveFields, optionsFor, valueText } from './customFields.ts'
 import { cellText } from './query.ts'
+import { WAITING } from './waiting.ts'
 
 /** How a grid cell is changed: a text box, a date, a date and time, a number, a drop-down, a check box, or not at all. */
 export type CellKind = 'text' | 'date' | 'datetime' | 'number' | 'choice' | 'check' | 'none'
@@ -30,6 +31,7 @@ export function cellEditor(data: PlannerData, task: Task, field: LayoutField | '
     case 'repeat': return task.repeat === 'custom' ? NONE : { kind: 'choice', value: task.repeat, options: REPEATS }
     case 'notes': return { kind: 'text', value: task.notes }
     case 'doneWhen': return { kind: 'text', value: task.doneWhen ?? '' }
+    case 'waiting': return { kind: 'choice', value: task.waiting ?? '', options: [{ value: '', label: 'Nothing' }, ...WAITING.map(([value, label]) => ({ value, label }))] }
     case 'priority': return { kind: 'choice', value: task.priority, options: PRIORITY_OPTIONS }
     case 'focus': {
       // Open plans, and the task's own plan even once it has finished, so the cell can show it.
@@ -66,6 +68,7 @@ export function cellChanges(field: LayoutField | 'title', value: string | boolea
     case 'repeat': return { repeat: text as TaskChanges['repeat'] }
     case 'notes': return { notes: text }
     case 'doneWhen': return { doneWhen: text }
+    case 'waiting': return { waiting: orNull as TaskChanges['waiting'] }
     case 'priority': return { priority: text as TaskChanges['priority'] }
     case 'focus': return { focusId: orNull }
     case 'size': return { estimate: orNull as TaskChanges['estimate'] }

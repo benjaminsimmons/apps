@@ -7,7 +7,7 @@ test('a layout put in order, with a custom field, shows in that order in task de
   await page.getByLabel('New layout').fill('Buying')
   await page.getByRole('button', { name: 'Add layout' }).click()
   const form = page.getByRole('group', { name: 'Buying' })
-  for (const name of ['Reminder', 'Repeat', 'Done when']) await form.getByRole('button', { name: 'Remove: ' + name }).click()
+  for (const name of ['Reminder', 'Repeat', 'Done when', 'Waiting for Ben']) await form.getByRole('button', { name: 'Remove: ' + name }).click()
   const order = () => form.getByRole('listitem').evaluateAll((rows) => rows.map((r) => r.querySelector('span')?.textContent))
   await expect.poll(order).toEqual(['List', 'Due date', 'Notes', 'Steps', 'Supplier'])
 

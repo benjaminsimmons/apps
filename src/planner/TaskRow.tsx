@@ -5,6 +5,7 @@ import type { DragRowProps } from './useDragOrder.ts'
 import type { RowFact } from './rowFacts.ts'
 import { formatDue, isOverdue, repeatText } from './dates.ts'
 import { taskTokens } from './estimates.ts'
+import { waitingText } from './waiting.ts'
 import { Icon } from '../shared/Icon.tsx'
 
 export interface TaskRowProps {
@@ -48,6 +49,7 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
   const overdue = isOverdue(task.due, today)
   
   const facts: JSX.Element[] = []
+  if (task.waiting !== undefined) facts.push(<span key="waiting" className="waiting">{waitingText(task)}</span>)
   if (listName !== null) facts.push(<span key="list">{listName}</span>)
   if (task.due !== null) facts.push(
     <span 
