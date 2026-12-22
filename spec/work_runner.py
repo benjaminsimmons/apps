@@ -33,7 +33,7 @@ utc_now = contract.now
 
 def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run_command, write_progress=planner_edit,
              log_path=LOG, folder=ROOT, act_on_decisions=False, workspace=None, commit=None,
-             usage=claude_limits.USAGE):
+             usage=None):
     """One pass over every task: returns the log lines of the steps it ran. Refuses (WritePathMissing) before any
     agent runs when Planner cannot take the write. `workspace(task)` gives the checkout a task's steps run in (by
     default `folder`), and `commit(checkout, title, what)` commits a step that passed there."""

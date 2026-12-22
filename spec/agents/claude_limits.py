@@ -11,16 +11,16 @@ USAGE = pathlib.Path.home() / "Library/Application Support/apps-runner/claude-us
 LIMIT = 0.8
 
 
-def read(path=USAGE):
+def read(path=None):
     """The last reading, {"windows": {name: {utilization, resetsAt[, status]}}, "at": unix seconds}; no windows if none."""
     try:
-        reading = json.loads(pathlib.Path(path).read_text())
+        reading = json.loads(pathlib.Path(path or USAGE).read_text())
         return reading if isinstance(reading.get("windows"), dict) else {"windows": {}}
     except (OSError, ValueError, AttributeError):
         return {"windows": {}}
 
 
-def record(events, path=USAGE, now=None):
+def record(events, path=None, now=None):
     """Adds a run's rate_limit_event lines to the reading, newest per window; writes nothing when there are none."""
     windows = {}
     for e in events:
@@ -33,7 +33,7 @@ def record(events, path=USAGE, now=None):
     if not windows:
         return
     reading = read(path)
-    path = pathlib.Path(path)
+    path = pathlib.Path(path or USAGE)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"windows": {**reading["windows"], **windows}, "at": now}))
 
@@ -52,7 +52,7 @@ def limit_of(settings):
     return percent / 100 if isinstance(percent, (int, float)) and 0 < percent <= 100 else LIMIT
 
 
-def with_limits(settings, now, path=USAGE):
+def with_limits(settings, now, path=None):
     """The Agents settings with Claude running low while the last reading has a window at the limit."""
     if settings.get("claudeRunningLow"):
         return settings
