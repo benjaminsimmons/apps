@@ -3,6 +3,28 @@
   "releases": [
     {
       "edition": "test",
+      "build": 1743,
+      "time": "2026-12-22T12:52:43+10:00",
+      "versions": {
+        "menu": "1.12.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Press Pick a varied week to fill the week with a mix of main proteins and about two vegetarian nights, favourites first; the meals you already ticked stay, and a line shows the week's mix."
+        },
+        {
+          "app": "menu",
+          "text": "Your shops are now a list you can add to, reorder, rename and trim in Settings; the Shop box suggests them as you type, and renaming a shop renames it on every ingredient."
+        },
+        {
+          "app": "menu",
+          "text": "Scan a receipt: paste a receipt's text and the app ticks off what you bought and saves anything new as an extra item, after you check each line; with a Gemini key, Gemini can read a messy one. Reading a photo of the receipt comes later."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 1691,
       "time": "2026-12-22T12:19:51+10:00",
       "versions": {
