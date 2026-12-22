@@ -5,6 +5,7 @@ import { cellText, gridColumns } from './query.ts'
 import { TASK_TYPE } from './useTaskDrop.ts'
 import { cellChanges, cellEditor } from './gridCells.ts'
 import { GridCell } from './GridCell.tsx'
+import { ownLayout } from './layouts.ts'
 
 export interface SearchGridProps {
   data: PlannerData
@@ -15,7 +16,7 @@ export interface SearchGridProps {
   onSave?: (taskId: string, changes: TaskChanges) => boolean
 }
 
-/** The tasks as a table: Title, then a column for each field of the layout. Pressing a title, or Open beside it when the grid can be edited, opens the task; a row can be dragged onto a plan or list in the menu. */
+/** The tasks as a table: Title, then a column for each field of the layout; a task with a layout of its own leaves the cells of the fields it does not show empty. Pressing a title, or Open beside it when the grid can be edited, opens the task; a row can be dragged onto a plan or list in the menu. */
 export function SearchGrid({ data, tasks, layoutId, onOpen, onSave }: SearchGridProps): JSX.Element {
   const columns = gridColumns(data, layoutId)
   const title = (t: Task) => onSave === undefined
@@ -40,7 +41,7 @@ export function SearchGrid({ data, tasks, layoutId, onOpen, onSave }: SearchGrid
               e.dataTransfer.setData(TASK_TYPE, t.id)
             }}>
               <td>{title(t)}</td>
-              {columns.map((c) => (
+              {columns.map((c) => ownLayout(data, t)?.fields.includes(c.field) === false ? <td key={c.field} className="grid-off" /> : (
                 <td key={c.field}>
                   {onSave === undefined ? cellText(data, t, c.field)
                     : <GridCell editor={cellEditor(data, t, c.field)} label={c.label + ': ' + t.title} text={cellText(data, t, c.field)} onSave={(v) => onSave(t.id, cellChanges(c.field, v))} />}

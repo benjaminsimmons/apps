@@ -492,3 +492,5 @@ planner-popupFocus.md
 planner-taskImages.md
 planner-imageActions.md
 planner-TaskScreenshots.md
+planner-listExport.md
+shared-shareFile.md

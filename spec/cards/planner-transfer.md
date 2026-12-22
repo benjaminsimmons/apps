@@ -42,6 +42,7 @@ export function exportCsv(data: PlannerData): string
 - **code-fields** ("Planner: link a task's spec cards and branch"): a task's `specCards` and `branch` are kept only when they are text that is not blank; `settings.repo` only when it is text that is not blank. Otherwise they are left out (no key).
 - **proposals** ("Let Claude propose a change to settings, layouts or saved searches, which you accept in the app"): `parseJson` reads `proposals` when it is a list, keeping each record `readProposal` accepts and leaving out the rest; left out when the file has none, so old files open as before. `mergeData` merges them with `mergeRecords` when either side has some. `proposals` is a known part, and not in `ownParts`, so Claude's copy brings them in.
 - **waiting** ("Show what Claude is waiting for me to review and approve"): a task's `waiting` is kept when it is `plan` or `build`, and left out otherwise.
+- **task-layout** ("Work out how tasks layout can be stick eg does each task store its layout. Default is how list layout or option to show tasks layout."): a task's `layoutId` is kept when it is text, and left out otherwise.
 
 ## Shape
 The settings are read exactly like this, copied line for line: keep the `isField` helper and filter the fields with `.filter(isField)`; never write `ALL_FIELDS.includes(f)` with a plain string, which does not type-check (with `import type { LayoutField, Settings } from './types.ts'` and `import { ALL_FIELDS } from './layouts.ts'`):
@@ -141,21 +142,11 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { readProposal } from './proposalShape.ts'
-
-=======
-import { readProposal } from './proposalShape.ts'
-import { cleanAttachments } from './taskImages.ts'
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
   if (r.waiting !== 'plan' && r.waiting !== 'build') delete task.waiting
   return task
 =======
   if (r.waiting !== 'plan' && r.waiting !== 'build') delete task.waiting
-  const attachments = cleanAttachments(r.attachments)
-  if (attachments === undefined) delete task.attachments
-  else task.attachments = attachments
+  if (typeof r.layoutId !== 'string') delete task.layoutId
   return task
 >>>>>>> REPLACE
 ```

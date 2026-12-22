@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  ALL_FIELDS, LAYOUT_FIELDS, addLayout, deleteLayout, editLayout, layoutFields, layouts, listLayout, placeShown, setListLayout, shownFields,
+  ALL_FIELDS, LAYOUT_FIELDS, addLayout, deleteLayout, editLayout, layoutFields, layouts, listLayout, ownLayout, placeShown, setListLayout, shownFields, taskLayout,
 } from '../src/planner/layouts.ts'
 import { exportJson, mergeData, parseJson } from '../src/planner/transfer.ts'
 import { setMoveButtons, stampSettings } from '../src/planner/viewSettings.ts'
@@ -104,5 +104,14 @@ describe('planner layouts', () => {
   it('shown', () => {
     expect(shownFields(null)).toEqual(ALL_FIELDS)
     expect(shownFields(layouts(withLayouts())[1])).toEqual(['notes', 'steps'])
+  })
+  it("task-layout: a task uses its own layout when it is still there, and otherwise its list's", () => {
+    // "Work out how tasks layout can be stick eg does each task store its layout. Default is how list layout or option to show tasks layout."
+    const d = withLayouts()
+    const task = (layoutId?: string) => ({ ...d.tasks[0], listId: d.lists[1].id, ...(layoutId !== undefined && { layoutId }) })
+    expect([ownLayout(d, task())?.id, taskLayout(d, task())?.id]).toEqual([undefined, 'check'])
+    expect([ownLayout(d, task('dated'))?.id, taskLayout(d, task('dated'))?.id]).toEqual(['dated', 'dated'])
+    expect([ownLayout(d, task('gone')), taskLayout(d, task('gone'))?.id]).toEqual([null, 'check'])
+    expect(taskLayout(d, { ...task(), listId: d.lists[0].id })).toBeNull()
   })
 })

@@ -60,6 +60,7 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 | Fill in the person's custom fields, by field name (`null` takes a value off) | `save`, `[{"task": "<title>"}, {"custom": {"Supplier": "Acme", "Cost": 12.5, "Approved": true}}]` |
 | Add a custom field (`text`, `number`, `date`, `choice`, `check`, `link`, a web address (http, https or claude://), or `attachment`, files kept in a folder for each task, which only the person can add in Task details; options for `choice` only). It stays hidden on lists that use a task layout until the person adds it under "Task layouts" in Settings: tell them so | `addField`, `["<name>", "choice", ["<option>", "<option>"]]` |
 | Ask the person to approve a plan or check a build (it shows on their Waiting for Ben page; `null` takes it off) | `save`, `[{"task": "<title>"}, {"waiting": "plan"}]` (`plan` or `build`). When they answer, it is gone; Ask for changes adds a dated "Changes asked for" line to the notes |
+| Give one task a layout of its own, in place of its list's (`null` goes back to the list's) | `save`, `[{"task": "<title>"}, {"layoutId": {"layout": "<name>"}}]` |
 | One change to several tasks at once, in one save | `editTasks`, `[[{"task": "<title>"}, {"task": "<title>"}], {"priority": "high"}]` (any change `save` takes, such as `{"due": "2027-01-31"}` or `{"focusId": {"plan": "<name>"}}`) |
 | Finish, or unfinish | `toggle`, `[{"task": "<title>"}]` |
 | Star | `important`, `[{"task": "<title>"}]` |

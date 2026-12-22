@@ -125,6 +125,7 @@ import { LIST_SORTS } from './taskSort.ts'
 - **print** ("Planner: print a list"): with `onPrint`, a `<button type="button" className="secondary">` reading `Print list` follows Select tasks and calls it.
 - **colour** ("Planner: a colour theme for each list"): with `onColour`, after Sort by, a `<div className="field">` with `<label htmlFor="list-colour">Colour</label>` and `<select id="list-colour">` set to `listColour(list) ?? ''`: `No colour` (`''`) then each of `LIST_COLOURS`. Changing it calls `onColour(value || null)`.
 - **show** ("Grid view should be available on all lists"): with `onShow`, before Sort by, a `<fieldset className="choices">` with the legend "Show as" and two radios named `list-show`, "List" and "Grid", checked by `listShow(props.list)`; choosing one calls `onShow('list')` or `onShow('grid')`.
+- **export** ("Export a list to json to email its details"): with `onExport`, a secondary button "Export this list" right after Print list calls it.
 ## Shape
 ```tsx
 <details className="list-tools">
@@ -159,39 +160,20 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import type { Area, ListColour, ListSort, PlannerList, TaskLayout } from './types.ts'
+  onPrint?: () => void
+  /** Saves the list's colour, null for none; Colour shows only when this is given. */
 =======
-import type { Area, ListColour, ListShow, ListSort, PlannerList, TaskLayout } from './types.ts'
+  onPrint?: () => void
+  /** Downloads the list and its tasks as a file, or offers it to a phone's share sheet; its button shows only when this is given. */
+  onExport?: () => void
+  /** Saves the list's colour, null for none; Colour shows only when this is given. */
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-import { LIST_COLOURS, listColour } from './listColours.ts'
-
+      {props.onPrint !== undefined && <button type="button" className="secondary" onClick={props.onPrint}>Print list</button>}
+      <div className="list-delete">
 =======
-import { LIST_COLOURS, listColour } from './listColours.ts'
-import { listShow } from './listShow.ts'
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  onColour?: (colour: ListColour | null) => void
-}
-=======
-  onColour?: (colour: ListColour | null) => void
-  /** Saves whether the list shows as a list or a grid; Show as shows only when this is given. */
-  onShow?: (show: ListShow) => void
-}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      {renamed && <p role="status">List renamed.</p>}
-      {props.onSort !== undefined && (
-=======
-      {renamed && <p role="status">List renamed.</p>}
-      {props.onShow !== undefined && (
-        <fieldset className="choices">
-          <legend>Show as</legend>
-          <label className="check"><input type="radio" name="list-show" checked={listShow(props.list) === 'list'} onChange={() => props.onShow?.('list')} />List</label>
-          <label className="check"><input type="radio" name="list-show" checked={listShow(props.list) === 'grid'} onChange={() => props.onShow?.('grid')} />Grid</label>
-        </fieldset>
-      )}
-      {props.onSort !== undefined && (
+      {props.onPrint !== undefined && <button type="button" className="secondary" onClick={props.onPrint}>Print list</button>}
+      {props.onExport !== undefined && <button type="button" className="secondary" onClick={props.onExport}>Export this list</button>}
+      <div className="list-delete">
 >>>>>>> REPLACE
 ```

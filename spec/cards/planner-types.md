@@ -169,6 +169,7 @@ export type ListSort = 'due' | 'importance' | 'title' | 'added'
 - **list-show** ("Grid view should be available on all lists"): `PlannerList` has optional `show?: ListShow`, and `ListShow` is `'list' | 'grid'`; left out means the usual list.
 
 - **waiting** ("Show what Claude is waiting for me to review and approve"): `Task` has optional `waiting?: Waiting`, and `Waiting` is `'plan' | 'build'`; left out when nothing waits. `LayoutField` includes `'waiting'`.
+- **task-layout** ("Work out how tasks layout can be stick eg does each task store its layout. Default is how list layout or option to show tasks layout."): `Task` has optional `layoutId?: string`, the layout it uses in place of its list's; left out to use the list's.
 - **task-images** ("Planner: show Claude's screenshots on a task"): `Task` has optional `attachments?: TaskImage[]`, oldest first, left out when there are none. `TaskImage` has `id`, `kind: 'image'`, `data` (a PNG or JPEG data URL of at most 80 KB), `caption` (`''` for none) and `at` (when it was added, an ISO time).
 ## Out of scope
 Functions, constants, classes and default exports.
@@ -182,17 +183,8 @@ Tested in a scratch copy; the runner applies it.
 }
 =======
   waiting?: Waiting
-  /** Images on the task, such as Claude's before and after screenshots, oldest first; left out when there are none ("Planner: show Claude's screenshots on a task"). */
-  attachments?: TaskImage[]
-}
-
-/** An image on a task: a PNG or JPEG data URL of at most 80 KB, a caption ('' for none) and when it was added, an ISO time. */
-export interface TaskImage {
-  id: string
-  kind: 'image'
-  data: string
-  caption: string
-  at: string
+  /** The task layout this task's details, row and grid cells use, chosen in Task details; left out to use its list's layout. */
+  layoutId?: string
 }
 >>>>>>> REPLACE
 ```

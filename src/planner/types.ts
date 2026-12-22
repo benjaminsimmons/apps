@@ -112,6 +112,8 @@ export interface Task extends Rec {
   custom?: Record<string, CustomValue>
   /** What Claude is waiting for Ben to do with the task: approve its plan, or check its build; left out when nothing is waiting. */
   waiting?: Waiting
+  /** The task layout this task's details, row and grid cells use, chosen in Task details; left out to use its list's layout. */
+  layoutId?: string
   /** Images on the task, such as Claude's before and after screenshots, oldest first; left out when there are none ("Planner: show Claude's screenshots on a task"). */
   attachments?: TaskImage[]
 }
