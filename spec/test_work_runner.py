@@ -419,7 +419,7 @@ def test_what_was_there_is_kept_and_the_cost_and_minutes_add_up(tmp_path):
     work = rig.task()["work"]
     assert work["steps"][0] == old_step and work["documents"][0] == old_doc and work["checks"][0] == old_check
     assert len(work["steps"]) == 2 and work["steps"][1]["minutes"] == 0.5
-    assert work["cost"] == {"claudeTokens": 5, "geminiTokens": 7, "qwenMinutes": 2.0}
+    assert work["cost"] == {"claudeTokens": 5, "geminiTokens": 7, "qwenMinutes": 2.0, "qwenTokens": 0}
 
 
 def test_every_time_is_utc_with_a_z_so_the_checks_sort():
@@ -495,7 +495,7 @@ def test_the_sample_work_order_is_built_tested_by_another_agent_reviewed_and_wai
     review = next(d for d in work["documents"] if d["type"] == "build review")
     assert review["by"] == "claude" and review["body"] == "Built and checked." and review["round"] == 1
     assert len(rig.commands) == 5
-    assert work["cost"] == {"claudeTokens": 10, "geminiTokens": 20, "qwenMinutes": 0.5}
+    assert work["cost"] == {"claudeTokens": 10, "geminiTokens": 20, "qwenMinutes": 0.5, "qwenTokens": 0}
 
     assert len(rig.writes) == 3
     for calls in rig.writes:
@@ -520,3 +520,33 @@ def test_a_claude_build_step_runs_headless_claude_allowed_to_edit(tmp_path, monk
     for role in ("build", "fix"):
         work_runner.run_step(task, role, {}, agents.get, lambda cmd, cwd: (True, ""), tmp_path)
     assert len(calls) == 2 and all(c[c.index("--permission-mode") + 1] == "acceptEdits" for c in calls)
+
+
+def test_over_the_claude_monthly_cap_the_cards_go_to_gemini_and_each_claude_step_counts_towards_it(tmp_path):
+    ben = sample()
+    ben["settings"]["agents"] = {**ben["settings"].get("agents", {}), "claudeMonthlyCap": 30}
+    spent = task_like("Spent this month", steps=[{**passed_step("review", "claude"), "at": contract.now()[:8] + "01T00:00:00Z",
+                                                  "claudeTokens": 30}])
+    spent["done"] = True   # a done task's tokens still count this month, as in the app; the runner does not work on it
+    fresh = task_like("Needs its cards", touchesSavedData=True)
+    fresh["work"]["roles"] = {}
+    fresh["work"]["touchesSavedData"] = True
+    ben["tasks"] = [spent, fresh]
+    rig = Rig(tmp_path, ben)
+    rig.run()
+    assert [(role, name) for role, name, _ in rig.ran] == [("cards", "gemini")]
+
+
+def test_under_the_cap_the_cards_stay_with_claude(tmp_path):
+    ben = sample()
+    ben["settings"]["agents"] = {**ben["settings"].get("agents", {}), "claudeMonthlyCap": 31}
+    spent = task_like("Spent this month", steps=[{**passed_step("review", "claude"), "at": contract.now()[:8] + "01T00:00:00Z",
+                                                  "claudeTokens": 30}])
+    spent["done"] = True   # a done task's tokens still count this month, as in the app; the runner does not work on it
+    fresh = task_like("Needs its cards")
+    fresh["work"]["roles"] = {}
+    fresh["work"]["touchesSavedData"] = True
+    ben["tasks"] = [spent, fresh]
+    rig = Rig(tmp_path, ben)
+    rig.run()
+    assert [(role, name) for role, name, _ in rig.ran] == [("cards", "claude")]

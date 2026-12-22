@@ -13,7 +13,7 @@ from agents import claude, contract, gemini, qwen
 FAKE_KEY = "fake-gemini-key-123"
 LOG_FIELDS = {"time", "agent", "role", "task", "passed", "minutes", "tokens"}
 CHECK_FIELDS = {"name", "passed", "output", "at"}
-COST_FIELDS = {"claudeTokens", "geminiTokens", "qwenMinutes"}
+COST_FIELDS = {"claudeTokens", "geminiTokens", "qwenMinutes", "qwenTokens"}
 
 
 @pytest.fixture(autouse=True)
@@ -145,6 +145,22 @@ def test_qwen_builds_the_card_and_reports_the_build_as_its_check(monkeypatch, tm
     assert built == [tmp_path / "a.md"]
     assert result.passed and "APPLIED" in result.output and "APPLIED" in result.checks[0]["output"]
     assert result.cost["qwenMinutes"] >= 0 and result.log["minutes"] == result.cost["qwenMinutes"]
+
+
+def test_qwens_tokens_for_a_build_come_from_the_runs_it_logged(monkeypatch, tmp_path):
+    log = tmp_path / "runs.jsonl"
+    log.write_text(json.dumps({"card": "a.md", "prompt_tokens": 999, "output_tokens": 1}) + "\n")   # an earlier build
+    monkeypatch.setattr(qwen.qwen_build, "LOG", log)
+
+    def build(card):
+        with log.open("a") as f:
+            for tokens_in, tokens_out in ((5655, 751), (100, 20)):
+                f.write(json.dumps({"card": "a.md", "prompt_tokens": tokens_in, "output_tokens": tokens_out}) + "\n")
+            f.write(json.dumps({"card": "other.md", "prompt_tokens": 7, "output_tokens": 7}) + "\n")
+        return 0
+    monkeypatch.setattr(qwen.qwen_build, "build", build)
+    result = agents.get("qwen").run(job(role="build", prompt="", card=tmp_path / "a.md"))
+    assert result.cost["qwenTokens"] == 5655 + 751 + 100 + 20 and result.log["tokens"] == 6526
 
 
 @pytest.mark.parametrize("code, passed", [(0, True), (3, True), (1, False), (2, False)])

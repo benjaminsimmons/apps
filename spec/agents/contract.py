@@ -38,7 +38,7 @@ class Result:
     checks: list = field(default_factory=list)   # [{name, passed, output, at}]
     log: dict = field(default_factory=dict)      # {time, agent, role, task, passed, minutes, tokens}
     passed: bool = False
-    cost: dict = field(default_factory=dict)     # {claudeTokens, geminiTokens, qwenMinutes}
+    cost: dict = field(default_factory=dict)     # {claudeTokens, geminiTokens, qwenMinutes, qwenTokens}
 
 
 def minutes_since(start):
@@ -57,7 +57,7 @@ def check(name, passed, output=""):
 
 def result(agent, job, output, checks, minutes=0.0, cost=None, tokens=None):
     """The Result for one run: it passes only when it has checks and every one passed."""
-    cost = {"claudeTokens": 0, "geminiTokens": 0, "qwenMinutes": 0, **(cost or {})}
+    cost = {"claudeTokens": 0, "geminiTokens": 0, "qwenMinutes": 0, "qwenTokens": 0, **(cost or {})}
     passed = bool(checks) and all(c["passed"] for c in checks)
     tokens = cost["claudeTokens"] + cost["geminiTokens"] if tokens is None else tokens
     log = {"time": now(), "agent": agent, "role": job.role, "task": job.task, "passed": passed,

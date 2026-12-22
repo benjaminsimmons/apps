@@ -363,5 +363,5 @@ def test_the_sample_issue_is_built_by_claude_cloud_tested_by_gemini_and_waits_fo
     walkthrough = next(d for d in work["documents"] if d["type"] == "walkthrough")
     assert walkthrough["by"] == "gemini" and all(p in walkthrough["body"] for p in work_prompts.WALKTHROUGH_PARTS)
     assert next(d for d in work["documents"] if d["type"] == "build review")["by"] == "claude-cloud"
-    assert work["cost"] == {"claudeTokens": 20, "geminiTokens": 5, "qwenMinutes": 4.5}
+    assert work["cost"] == {"claudeTokens": 20, "geminiTokens": 5, "qwenMinutes": 4.5, "qwenTokens": 0}
     assert work["roles"] == {"build": "qwen"}

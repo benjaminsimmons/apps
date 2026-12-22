@@ -9,7 +9,8 @@ import work_prompts
 from agents import contract
 
 DOCUMENT_FOR_ROLE = {"cards": "cards", "test": "walkthrough", "review": "build review"}
-COST_KEYS = ("claudeTokens", "geminiTokens", "qwenMinutes")
+COST_KEYS = ("claudeTokens", "geminiTokens", "qwenMinutes", "qwenTokens")
+STEP_TOKENS = ("claudeTokens", "qwenTokens")   # what a step records of its own cost, so the monthly cap can count it
 
 
 def empty_work():
@@ -53,6 +54,9 @@ def record(work, *, role, agent, result, trust, attempts, round_, at=None):
             "result": outcome, "at": at}
     if failed:
         step["note"] = "failed: " + ", ".join(failed)
+    for key in STEP_TOKENS:
+        if result.cost.get(key):
+            step[key] = result.cost[key]
     document = None
     if outcome == "passed" and role in DOCUMENT_FOR_ROLE:
         document = {"type": DOCUMENT_FOR_ROLE[role], "round": round_, "body": result.output, "submittedAt": at, "by": agent}
