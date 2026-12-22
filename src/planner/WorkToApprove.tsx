@@ -1,7 +1,8 @@
 /** The work waiting for Ben on the Waiting for Ben page: for each task, the document to answer with its checks,
  * screenshots and walkthrough, and Approve or Send back ("Planner: approve or send back from Waiting for Ben"). */
 import { useState, type JSX } from 'react'
-import type { Decision, DocumentType, LineComment } from './workTypes.ts'
+import type { Task } from './types.ts'
+import type { Decision, DocumentType, LineComment, WorkDocument } from './workTypes.ts'
 import type { WorkToDecide } from './workWaiting.ts'
 import { latestRound } from './decisions.ts'
 import { routeHash } from '../shared/router.ts'
@@ -29,6 +30,14 @@ export function WorkToApprove({ items, onOpen, onDecide }: WorkToApproveProps): 
   )
 }
 
+/** The latest walkthrough, unless it was sent before the latest passing build or fix: then it is from an earlier build.
+ * The runner writes it after the build and before the review, so it is compared with the build, not the review. */
+function currentWalkthrough(task: Task): WorkDocument | undefined {
+  const last = latestRound(task, 'walkthrough')
+  const built = (task.work?.steps ?? []).filter((s) => (s.role === 'build' || s.role === 'fix') && s.result === 'passed').map((s) => s.at).sort().at(-1)
+  return last !== undefined && (built === undefined || last.submittedAt >= built) ? last : undefined
+}
+
 interface WorkItemProps extends Omit<WorkToApproveProps, 'items'> {
   item: WorkToDecide
 }
@@ -39,9 +48,7 @@ function WorkItem({ item: { task, doc }, onOpen, onDecide }: WorkItemProps): JSX
   const [what, setWhat] = useState('')
   const box = 'work-what-' + task.id
   const build = doc.type === 'build review'
-  const last = build ? latestRound(task, 'walkthrough') : undefined
-  // A walkthrough sent before this review is from an earlier build, so it is not shown.
-  const walkthrough = last !== undefined && last.submittedAt >= doc.submittedAt ? last : undefined
+  const walkthrough = build ? currentWalkthrough(task) : undefined
   const checks = build ? task.work?.checks ?? [] : []
   const sendBack = () => onDecide(task.id, doc.type, 'send back', [{ line: 0, text: '', comment: what }])
   return (

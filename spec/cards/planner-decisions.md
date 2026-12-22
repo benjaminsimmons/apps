@@ -24,6 +24,7 @@ export function approved(task: Task, type: DocumentType): boolean
 - **decision-for**: `decisionFor(doc, answer, now, comments)` is a decision on that type and round with `fingerprint(doc.body)`, `at` the ISO time of `now`, and `comments` only when there are some. Only the app makes one, when Ben presses a button.
 - **changed-text**: `approved(task, type)` is true only when the latest round's decision is `approve` and its fingerprint is `fingerprint` of that round's body as it is now, so changed text, or a new round, needs approving again.
 - **earlier-again**: it is false, too, when any document earlier in the order of `DOCUMENT_TYPES` (from `./workShape.ts`) was approved after this approval.
+- **stale-round** ("Planner: an approval counts only for the current round of a document"): only an approval of that earlier document's latest round counts for earlier-again; one given to an earlier round of it is stale and leaves this approval holding.
 
 ## Out of scope
 Writing decisions, which only the app does on Ben's button press.
@@ -33,50 +34,14 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
- * ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"). */
-=======
- * ("Planner: documents in rounds, each approval tied to the exact text"). */
->>>>>>> REPLACE
-<<<<<<< SEARCH
-import type { Decision, DocumentType, WorkDocument } from './workTypes.ts'
-=======
-import type { Decision, DocumentType, LineComment, WorkDocument } from './workTypes.ts'
-import { DOCUMENT_TYPES } from './workShape.ts'
-
-/** A short hash of the exact text, 14 hex digits (cyrb53), so an approval is tied to the text approved. */
-export function fingerprint(body: string): string {
-  let h1 = 0xdeadbeef
-  let h2 = 0x41c6ce57
-  for (let i = 0; i < body.length; i++) {
-    const c = body.charCodeAt(i)
-    h1 = Math.imul(h1 ^ c, 2654435761)
-    h2 = Math.imul(h2 ^ c, 1597334677)
-  }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909)
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909)
-  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, '0')
-}
-
-/** Ben's answer on that round of the document, tied to its exact text. Only the app makes one, when Ben presses a button. */
-export function decisionFor(doc: WorkDocument, answer: Decision['answer'], now: Date, comments?: LineComment[]): Decision {
-  const decision: Decision = { documentType: doc.type, round: doc.round, answer, fingerprint: fingerprint(doc.body), at: now.toISOString() }
-  if (comments !== undefined && comments.length > 0) decision.comments = comments
-  return decision
-}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-/** True when the latest round of `type` has been approved, and the approval still holds. */
-=======
-const place = (type: DocumentType): number => DOCUMENT_TYPES.indexOf(type)
-
-/** True when the latest round of `type` is approved and the approval holds: it was given to this exact text,
  * and no earlier document (in the order the work makes them) was approved after it. */
+=======
+ * and no earlier document's current round (in the order the work makes them) was approved after it. An approval given
+ * to an earlier round of that document is stale and does not count ("Planner: an approval counts only for the current round of a document"). */
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  return doc !== undefined && decisionOn(task, doc)?.answer === 'approve'
-=======
-  const d = doc === undefined ? undefined : decisionOn(task, doc)
-  if (doc === undefined || d === undefined || d.answer !== 'approve' || d.fingerprint !== fingerprint(doc.body)) return false
   return !(task.decisions ?? []).some((e) => e.answer === 'approve' && place(e.documentType) < place(type) && e.at > d.at)
+=======
+  return !(task.decisions ?? []).some((e) => e.answer === 'approve' && place(e.documentType) < place(type) && e.at > d.at && e.round === latestRound(task, e.documentType)?.round)
 >>>>>>> REPLACE
 ```

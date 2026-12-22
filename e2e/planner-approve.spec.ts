@@ -1,9 +1,9 @@
 import { test, expect, type Page } from '@playwright/test'
-import { addAgentTask, readFile, reviewedWork, useFolder } from './planner-agent-helpers.ts'
+import { addAgentTask, readJson, reviewedWork, useFolder } from './planner-agent-helpers.ts'
 
 // "Planner: approve or send back from Waiting for Ben".
 const decisions = async (page: Page, id: string) =>
-  JSON.parse(await readFile(page, 'planner.json')).tasks.find((t: { id: string }) => t.id === id)?.decisions ?? []
+  (await readJson(page, 'planner.json')).tasks.find((t: { id: string }) => t.id === id)?.decisions ?? []
 
 test('Ben approves one finished task and sends another back with a comment, from Waiting for Ben', async ({ page }) => {
   await useFolder(page)

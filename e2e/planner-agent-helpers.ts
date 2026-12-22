@@ -12,6 +12,21 @@ export const readFile = (page: Page, name: string): Promise<string> =>
     }
   }, name)
 
+/** The file's JSON, read again until it is whole: a read while Planner is writing the file can find it empty or cut
+ * short, and a parse that throws inside expect.poll fails the test at once instead of polling again. */
+export async function readJson(page: Page, name: string, timeout = 5_000): Promise<ReturnType<typeof JSON.parse>> {
+  const until = Date.now() + timeout
+  for (;;) {
+    const text = await readFile(page, name)
+    try {
+      return JSON.parse(text)
+    } catch (err) {
+      if (Date.now() > until) throw err
+    }
+    await page.waitForTimeout(50)
+  }
+}
+
 /** Opens Settings, keeps tasks in the private folder, and presses Let <agent> edit for each agent named. */
 export async function useFolder(page: Page, agents: string[] = ['Claude']): Promise<void> {
   await page.addInitScript(() => {

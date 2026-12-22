@@ -18,8 +18,11 @@ const HEADINGS: Record<Waiting, string> = { plan: 'Plans to approve', build: 'Bu
 
 /** Every open task Claude is waiting for Ben to review, as plans to approve and builds to check, each with Approve and Ask for changes. */
 export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onDecide }: WaitingPageProps): JSX.Element {
-  const groups = waitingTasks(data)
   const work = workWaiting(data)
+  // A task with a work order waiting shows once, under Work to approve, even if it still has the older waiting field.
+  const inWork = new Set(work.map((w) => w.task.id))
+  const all = waitingTasks(data)
+  const groups: Record<Waiting, Task[]> = { plan: all.plan.filter((t) => !inWork.has(t.id)), build: all.build.filter((t) => !inWork.has(t.id)) }
   const total = groups.plan.length + groups.build.length + work.length
   return (
     <section className="waiting-page" aria-labelledby="view-title">

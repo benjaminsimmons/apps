@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test'
-import { readFile, useFolder } from './planner-agent-helpers.ts'
+import { readJson, useFolder } from './planner-agent-helpers.ts'
 
 // "Planner: an Agents page with who does each role, and a Claude running low switch".
-const agents = async (page: Page, file = 'planner.json') => JSON.parse(await readFile(page, file)).settings.agents
+const agents = async (page: Page, file = 'planner.json') => (await readJson(page, file)).settings.agents
 
 test('Ben changes who types the code, switches Claude running low on, and pauses all new work, from the Agents page', async ({ page }) => {
   await useFolder(page)

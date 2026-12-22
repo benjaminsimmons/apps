@@ -44,4 +44,11 @@ describe('WaitingPage', () => {
     expect(screen.getByText('2 tasks are waiting for you.')).toBeTruthy()
     expect(within(screen.getByRole('region', { name: 'Work to approve (1)' })).getByRole('article', { name: 'Add the Agents page' })).toBeTruthy()
   })
+  it('once: a task with both the older waiting field and a work order waiting for Ben shows and counts once, under Work to approve ("Planner: a task shows once on Waiting for Ben")', () => {
+    const p = props({ data: sampleData([reviewedTask({ waiting: 'build' })]) })
+    render(<WaitingPage {...p} />)
+    expect(screen.getByText('1 task is waiting for you.')).toBeTruthy()
+    expect(within(screen.getByRole('region', { name: 'Work to approve (1)' })).getByRole('article', { name: 'Add the Agents page' })).toBeTruthy()
+    expect(within(screen.getByRole('region', { name: 'Builds to check (0)' })).getByText('None.')).toBeTruthy()
+  })
 })
