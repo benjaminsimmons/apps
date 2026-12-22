@@ -48,3 +48,30 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element
 
 ## Out of scope
 The wording and the boxes of each part, which are in those files. Updating the merged line's words while the page stays open with nothing else changing.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+import { ProposalsPanel } from './ProposalsPanel.tsx'
+=======
+import { ProposalsPanel } from './ProposalsPanel.tsx'
+import { mergeLine, type CopyMerge } from './copyMerge.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  section?: string | null
+}
+=======
+  section?: string | null
+  /** When Claude's copy was last merged in (`copyMerge` from `usePlanner`); left out before any merge. */
+  copyMerge?: CopyMerge
+}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <>{COPY_AGENTS.map((a) => <ClaudeCopy key={a} agent={a} store={store} data={data} />)}</>} proposals={proposals}
+=======
+      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <>{COPY_AGENTS.map((a) => <ClaudeCopy key={a} agent={a} store={store} data={data}
+        merged={a === 'claude' ? mergeLine(props.copyMerge, new Date()) : undefined} />)}</>} proposals={proposals}
+>>>>>>> REPLACE
+```

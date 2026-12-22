@@ -56,3 +56,70 @@ export function saveData(store: TextStore, data: PlannerData, replaceUnreadable 
 
 ## Out of scope
 Choosing the storage, retrying, locking, deleting Claude's copy (the person deletes the file), counting what Qwen's or Gemini's copy brought.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+import type { AgentName } from './workTypes.ts'
+
+export const DATA_FILE = 'planner.json'
+=======
+import type { AgentName } from './workTypes.ts'
+import { mergeChanges } from './copyMerge.ts'
+
+export const DATA_FILE = 'planner.json'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+export const CLAUDE_FILE = 'planner-claude.json'
+
+async function readCopy(
+=======
+export const CLAUDE_FILE = 'planner-claude.json'
+
+/** The data with every agent's copy merged in, and how many records Claude's copy brought; `claude` is null when Claude's copy was not merged in. */
+export interface Loaded { data: PlannerData; claude: number | null }
+
+async function readCopy(
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+export async function loadData(store: TextStore, now: Date): Promise<PlannerData> {
+  const spec = plannerFile(now)
+  const data = await loadFile(store, spec)
+  const copies = (await Promise.all(COPY_AGENTS.map((a) => readCopy(store, copyFile(a))))).filter((t): t is string => t !== null)
+  if (copies.length === 0) return data
+  // Each agent's copy brings tasks, lists, areas, plans and custom fields, never decisions;
+  // the settings and Ben's decisions stay the person's own.
+  const copySpec = { ...spec, parse: (text: string) => copyOnly(parseJson(text)) }
+  return keepDecisions({ ...mergeShared(copySpec, data, copies), ...ownParts(data) }, data)
+}
+=======
+/** How many records Claude's copy alone brings to `data`, or null when there is none or it cannot be read. */
+function claudeCount(data: PlannerData, text: string | null): number | null {
+  if (text === null) return null
+  try {
+    return mergeChanges(data, mergeData(data, copyOnly(parseJson(text))))
+  } catch {
+    return null
+  }
+}
+
+export async function loadCounted(store: TextStore, now: Date): Promise<Loaded> {
+  const spec = plannerFile(now)
+  const data = await loadFile(store, spec)
+  const texts = await Promise.all(COPY_AGENTS.map((a) => readCopy(store, copyFile(a))))
+  const claude = claudeCount(data, texts[COPY_AGENTS.indexOf('claude')] ?? null)
+  const copies = texts.filter((t): t is string => t !== null)
+  if (copies.length === 0) return { data, claude }
+  // Each agent's copy brings tasks, lists, areas, plans and custom fields, never decisions;
+  // the settings and Ben's decisions stay the person's own.
+  const copySpec = { ...spec, parse: (text: string) => copyOnly(parseJson(text)) }
+  return { data: keepDecisions({ ...mergeShared(copySpec, data, copies), ...ownParts(data) }, data), claude }
+}
+
+export async function loadData(store: TextStore, now: Date): Promise<PlannerData> {
+  return (await loadCounted(store, now)).data
+}
+>>>>>>> REPLACE
+```

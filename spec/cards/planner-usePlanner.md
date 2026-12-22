@@ -68,3 +68,65 @@ the refreshes read with `counted(setCopyMerge)(store, clock())`.
 
 ## Out of scope
 Undo, choosing the storage, debouncing saves, telling the person that the file changed, keeping `copyMerge` after the page closes.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+import { useCallback, useEffect } from 'react'
+=======
+import { useCallback, useEffect, useMemo, useState } from 'react'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+import { loadData, saveData } from './persist.ts'
+import { exportJson, mergeData } from './transfer.ts'
+=======
+import { loadCounted, loadData, saveData } from './persist.ts'
+import { exportJson, mergeData } from './transfer.ts'
+import type { CopyMerge } from './copyMerge.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  refresh(): Promise<string>
+}
+=======
+  refresh(): Promise<string>
+  /** When Claude's copy was last merged in and how many records it brought; undefined until a read merges it in. */
+  copyMerge: CopyMerge | undefined
+}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+/** Planner's data, loaded from `store`, saved after every change, and read again once a minute for changes made elsewhere. */
+export function usePlanner(store: TextStore, clock: () => Date = systemClock): PlannerApi {
+  const { data, loaded, message, saveState, run, clearMessage, current, take, hasLoaded, isSaving, whenSaved } = useSavedData(store, SAVING, clock)
+=======
+/** A load that also records when Claude's copy was merged in, and what it brought. */
+function counted(record: (merge: CopyMerge) => void) {
+  return (store: TextStore, now: Date): Promise<PlannerData> => loadCounted(store, now).then((loaded) => {
+    if (loaded.claude !== null) record({ at: now.toISOString(), changes: loaded.claude })
+    return loaded.data
+  })
+}
+
+/** Planner's data, loaded from `store`, saved after every change, and read again once a minute for changes made elsewhere. */
+export function usePlanner(store: TextStore, clock: () => Date = systemClock): PlannerApi {
+  const [copyMerge, setCopyMerge] = useState<CopyMerge | undefined>(undefined)
+  const saving = useMemo(() => ({ ...SAVING, load: counted(setCopyMerge) }), [])
+  const { data, loaded, message, saveState, run, clearMessage, current, take, hasLoaded, isSaving, whenSaved } = useSavedData(store, saving, clock)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      loadData(store, clock()).then((stored) => {
+=======
+      counted(setCopyMerge)(store, clock()).then((stored) => {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      .then(() => loadData(store, clock()))
+=======
+      .then(() => counted(setCopyMerge)(store, clock()))
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage, refresh }
+=======
+  return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage, refresh, copyMerge }
+>>>>>>> REPLACE
+```

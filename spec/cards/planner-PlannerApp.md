@@ -64,3 +64,14 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **agents-page** ("Planner: an Agents page with who does each role, and a Claude running low switch"): `agents` is a known view, showing `<AgentsPage data={data} now={new Date()} actions={actions} />`.
 ## Out of scope
 What each page looks like, and any rule about tasks: those are in the other Planner files.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+    onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} geminiKey={props.geminiKey} onGeminiKey={props.onGeminiKey} section={route.id} />
+=======
+    onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} geminiKey={props.geminiKey} onGeminiKey={props.onGeminiKey} section={route.id} copyMerge={api.copyMerge} />
+>>>>>>> REPLACE
+```

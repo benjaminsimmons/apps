@@ -49,3 +49,29 @@ The button shows in the `none`, `making` and `failed` states, disabled in `makin
 
 ## Out of scope
 Deleting Claude's copy (the person deletes the file); what Claude writes into it (`scripts/planner_edit.ts`); writing the merged line's words (`copyMerge.ts`).
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+  agent?: AgentName
+}
+=======
+  agent?: AgentName
+  /** The line saying when this copy was last merged in (`mergeLine` from `./copyMerge.ts`); left out for no line. */
+  merged?: string
+}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      )}
+      
+      {state === 'failed' && (
+=======
+      )}
+
+      {state === 'on' && props.merged !== undefined && <p className="copy-merged">{props.merged}</p>}
+
+      {state === 'failed' && (
+>>>>>>> REPLACE
+```

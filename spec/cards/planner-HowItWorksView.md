@@ -52,3 +52,14 @@ export function HowItWorksView(): JSX.Element
 - **copy-merged** ("Planner: show the copy-merged line in Settings"): the paragraph in "Keeping a phone and a computer in step" that starts `While Planner is open` ends with the sentence `Under "Claude's own copy", Settings says when Claude's copy was last merged in and how many changes it brought.` No other paragraph changes.
 ## Out of scope
 Links, diagrams.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+      "While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading. Press Refresh at the top to look straight away.",
+=======
+      "While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading. Press Refresh at the top to look straight away. Under \"Claude's own copy\", Settings says when Claude's copy was last merged in and how many changes it brought.",
+>>>>>>> REPLACE
+```
