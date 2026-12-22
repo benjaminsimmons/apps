@@ -15,6 +15,9 @@ import { SearchGrid } from './SearchGrid.tsx'
 import { ListTools } from './ListTools.tsx'
 import { SelectTasks } from './SelectTasks.tsx'
 import { ListFilters, useListFilter } from './ListFilters.tsx'
+import { listExport, listFileName } from './listExport.ts'
+import { exportJson } from './transfer.ts'
+import { shareOrDownload } from '../shared/shareFile.ts'
 import { filterChoices, filterTasks, isFiltered, NO_FILTER } from './listFilter.ts'
 
 export interface ListPageProps {
@@ -102,7 +105,8 @@ function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId,
       onColour={(c) => { actions.listColour(list.id, c) }} onShow={(s) => { actions.listShow(list.id, s) }} sorts={sorts}
       onSelect={() => go(routeHash({ app: 'planner', view: 'list', id: list.id, params: { select: '1' } }))}
       onDuplicate={() => { const id = actions.duplicateList(list.id); if (id !== null) go(routeHash({ app: 'planner', view: 'list', id })) }}
-      onPrint={() => { window.print() }} />
+      onPrint={() => { window.print() }}
+      onExport={() => { const file = listExport(data, list.id); if (file !== null) void shareOrDownload(window, listFileName(list.name, today), exportJson(file), 'application/json', list.name) }} />
   )
   return (
     <TaskView title={list.name} colour={listColour(list)} subtitle="" tasks={tasks} lists={lists} showList={false} today={today} selectedId={selectedId}
