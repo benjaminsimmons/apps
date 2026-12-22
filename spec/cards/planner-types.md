@@ -168,6 +168,7 @@ export type ListSort = 'due' | 'importance' | 'title' | 'added'
 - **proposals** ("Let Claude propose a change to settings, layouts or saved searches, which you accept in the app"): `ProposalChange` is a `setting` (`extras` or `moveButtons` with a boolean `value`, or `repo` with a text `value`), a `layout` (`name`, `fields`, optional `layoutId`) or a `search` (`name`, `done`, `groups`, optional `show`, `layoutId`, `searchId`); `Proposal` extends `Rec` with `why` and `change`; `PlannerData` has optional `proposals?: Proposal[]`, left out until one is made.
 - **list-show** ("Grid view should be available on all lists"): `PlannerList` has optional `show?: ListShow`, and `ListShow` is `'list' | 'grid'`; left out means the usual list.
 
+- **waiting** ("Show what Claude is waiting for me to review and approve"): `Task` has optional `waiting?: Waiting`, and `Waiting` is `'plan' | 'build'`; left out when nothing waits. `LayoutField` includes `'waiting'`.
 ## Out of scope
 Functions, constants, classes and default exports.
 
@@ -287,7 +288,12 @@ export interface Task extends Rec {
   importantRank?: number
   /** The task's custom field values, by field id; left out when there are none. Values of deleted fields stay. */
   custom?: Record<string, CustomValue>
+  /** What Claude is waiting for Ben to do with the task: approve its plan, or check its build; left out when nothing is waiting. */
+  waiting?: Waiting
 }
+
+/** What a task waits for Ben to do: `plan` a plan to approve, `build` a build to check. */
+export type Waiting = 'plan' | 'build'
 
 /** A group of lists, such as Home or Work. */
 export interface Area extends Rec {
@@ -310,7 +316,7 @@ export interface FocusPlan extends Rec {
 }
 
 /** A field Task details can show or hide; `custom:` and its id for a custom field. */
-export type LayoutField = `custom:${string}` | 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'priority' | 'focus' | 'size' | 'tokens' | 'code' | 'steps'
+export type LayoutField = `custom:${string}` | 'list' | 'due' | 'remind' | 'repeat' | 'notes' | 'doneWhen' | 'waiting' | 'priority' | 'focus' | 'size' | 'tokens' | 'code' | 'steps'
 
 /** A named form: the fields Task details shows, in that order after the title, such as "Checklist" with Notes and Steps. */
 export interface TaskLayout {
@@ -326,7 +332,7 @@ export interface Settings {
   moveButtons?: boolean
   /** The task layouts, in the order they were made; left out until one is made. */
   layouts?: TaskLayout[]
-  /** The GitHub repository a task's spec cards and branch link to, as `owner/name`; left out until set. */
+  /** The repository (GitHub `owner/name` or an Azure DevOps address) a task's spec cards and branch link to, as `owner/name`; left out until set. */
   repo?: string
   /** When each part last changed: `extras`, `moveButtons`, `repo`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
   changed?: Record<string, string>

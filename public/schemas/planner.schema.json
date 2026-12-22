@@ -345,6 +345,13 @@
           "type": "string",
           "description": "The check that says the task is finished, such as \"tests pass\"; left out when there is none."
         },
+        "waiting": {
+          "enum": [
+            "plan",
+            "build"
+          ],
+          "description": "What Claude is waiting for the person to do: plan, a plan to approve; build, a build to check. Left out when nothing waits."
+        },
         "specCards": {
           "type": "string",
           "description": "The names of the task's spec cards in spec/cards/, one per line, such as planner-paste.md; left out when there are none."
@@ -524,7 +531,7 @@
         },
         "repo": {
           "type": "string",
-          "description": "The GitHub repository, as owner/name, that a task's spec cards and branch link to; may be left out."
+          "description": "The repository a task's spec cards and branch link to: owner/name for GitHub, or dev.azure.com/<organisation>/<project>/_git/<repository> for Azure DevOps; may be left out."
         },
         "changed": {
           "type": "object",

@@ -4,6 +4,7 @@ import { openPlans, daysLeft, planProgress } from './focus.ts'
 import { formatDue } from './dates.ts'
 import type { DateString, FocusPlan, PlannerData } from './types.ts'
 import { Icon } from '../shared/Icon.tsx'
+import { useTaskDrop } from './useTaskDrop.ts'
 
 export interface RunningPlanProps {
   data: PlannerData
@@ -14,8 +15,6 @@ export interface RunningPlanProps {
   onDropTask?: (taskId: string, planId: string) => void
 }
 
-const TASK = 'application/x-planner-task'
-
 /** When a plan that has not started begins, such as "starts 24 Dec"; '' once it has started. */
 function starts(plan: FocusPlan, today: DateString): string {
   if (plan.start <= today) return ''
@@ -25,37 +24,19 @@ function starts(plan: FocusPlan, today: DateString): string {
 /** The Focus plan box at the top of the menu, or null when extras are off or no plan is open. */
 export function RunningPlan(props: RunningPlanProps): JSX.Element | null {
   const [picked, setPicked] = useState(() => localStorage.getItem('planner-running-plan') ?? '')
-  const [over, setOver] = useState(false)
   const plans = props.data.settings.extras ? openPlans(props.data) : []
-  if (plans.length === 0) return null
-  const plan = plans.find((p) => p.id === picked) ?? plans[0]
+  const shown = plans.find((p) => p.id === picked) ?? plans[0]
+  const onDropTask = props.onDropTask
+  const drop = useTaskDrop(onDropTask === undefined || shown === undefined ? undefined : (taskId) => { onDropTask(taskId, shown.id) })
+  if (shown === undefined) return null
+  const plan = shown
 
   const progress = planProgress(props.data, plan.id)
   const when = starts(plan, props.today) || daysLeft(plan, props.today)
   const facts = `${when.charAt(0).toUpperCase()}${when.slice(1)} · ${progress.done} of ${progress.total} tasks done`
 
   return (
-    <div
-      className={over ? 'running-plan drop-target' : 'running-plan'}
-      onDragOver={(e) => {
-        if (props.onDropTask === undefined) return
-        const types = Array.from(e.dataTransfer.types)
-        if (!types.includes(TASK)) return
-        e.preventDefault()
-        setOver(true)
-      }}
-      onDragLeave={() => { setOver(false) }}
-      onDrop={(e) => {
-        setOver(false)
-        const types = Array.from(e.dataTransfer.types)
-        if (!types.includes(TASK)) return
-        if (props.onDropTask === undefined) return
-        const taskId = e.dataTransfer.getData(TASK)
-        if (taskId === '') return
-        e.preventDefault()
-        props.onDropTask(taskId, plan.id)
-      }}
-    >
+    <div className={drop.over ? 'running-plan drop-target' : 'running-plan'} {...drop.props}>
       <a className="plan-link" href={routeHash({ app: 'planner', view: 'focus' })} onClick={() => { props.onPick?.() }}>
         <Icon name="target" />
         <span className="name">{plan.name}</span>

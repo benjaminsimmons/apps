@@ -8,6 +8,9 @@ import { Icon, type IconName } from '../shared/Icon.tsx'
 import { live } from '../shared/records.ts'
 import { liveAreas } from './focus.ts'
 import { listColour } from './listColours.ts'
+import { SprintPlans } from './SprintPlans.tsx'
+import { useSprintMode } from './useSprintMode.ts'
+import { waitingTasks } from './waiting.ts'
 
 export interface SidebarProps {
   data: PlannerData
@@ -23,12 +26,24 @@ export interface SidebarProps {
   onDropTask?: (taskId: string, listId: string) => void
   /** Puts a task dragged from a list page into the Focus plan shown at the top of the menu. */
   onDropPlan?: (taskId: string, planId: string) => void
+  /** Takes a task off its Focus plan, in sprint planning mode. */
+  onLeavePlan?: (taskId: string) => void
+  /** Hides the menu on a computer; no Hide menu button when not given. */
+  onHide?: () => void
+}
+
+/** How many open tasks wait for Ben, plans and builds together. */
+function waitingCount(data: PlannerData): number {
+  const { plan, build } = waitingTasks(data)
+  return plan.length + build.length
 }
 
 export function Sidebar(props: SidebarProps): JSX.Element {
   const extras = props.data.settings.extras
   const lists = liveLists(props.data)
   const areas = live(props.data.areas)
+  const [sprintOn, setSprint] = useSprintMode()
+  const sprint = extras && sprintOn
   
   const inArea = (list: PlannerList) => extras && list.areaId != null && areas.some((a) => a.id === list.areaId)
   
@@ -97,6 +112,16 @@ export function Sidebar(props: SidebarProps): JSX.Element {
   
   return (
     <nav id="planner-menu" className="sidebar" aria-label="Planner">
+      {props.onHide && (
+        <button type="button" className="panel-hide secondary" aria-controls="planner-menu" aria-expanded="true" onClick={props.onHide}>Hide menu</button>
+      )}
+      {extras && (
+        <button type="button" className="sprint-toggle" aria-pressed={sprint} onClick={() => { setSprint(!sprint) }}>Sprint planning</button>
+      )}
+      {sprint ? (
+        <SprintPlans data={props.data} onPick={props.onPick}
+          onDropPlan={(taskId, planId) => { props.onDropPlan?.(taskId, planId) }} onLeavePlan={(taskId) => { props.onLeavePlan?.(taskId) }} />
+      ) : (<>
       <RunningPlan data={props.data} today={props.today} onPick={props.onPick} onDropTask={props.onDropPlan} />
       
       <ul className="views">
@@ -124,6 +149,14 @@ export function Sidebar(props: SidebarProps): JSX.Element {
           props.current === 'planned',
           plannedTasks(props.data).length
         )}
+        {item(
+          'waiting',
+          routeHash({ app: 'planner', view: 'waiting' }),
+          'inbox',
+          'Waiting for Ben',
+          props.current === 'waiting',
+          waitingCount(props.data)
+        )}
       </ul>
       
       <h2>Lists</h2>
@@ -147,6 +180,7 @@ export function Sidebar(props: SidebarProps): JSX.Element {
         <input id="new-list" type="text" autoComplete="off" />
         <button type="submit">Add list</button>
       </form>
+      </>)}
 
       <ul className="more">
         {props.data.settings.extras && item(

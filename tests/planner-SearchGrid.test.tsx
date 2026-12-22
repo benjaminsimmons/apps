@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { SearchGrid } from '../src/planner/SearchGrid.tsx'
@@ -38,5 +38,20 @@ describe('SearchGrid', () => {
     ])
     await userEvent.click(screen.getByRole('button', { name: 'Open: Paint' }))
     expect(onOpen).toHaveBeenCalledWith('a')
+  })
+  it('drag-rows: each row, in search results or a list\'s grid, can be dragged onto a plan or list in the menu, but not from inside a box', () => {
+    // "Have a sprint planning mode"
+    const d = sampleData([sampleTask('a', 'tasks', { title: 'Wash the windows' })])
+    const { rerender } = render(<SearchGrid data={d} tasks={d.tasks} layoutId={null} onOpen={vi.fn()} />)
+    const row = screen.getByRole('button', { name: 'Wash the windows' }).closest('tr') as HTMLElement
+    expect(row.getAttribute('draggable')).toBe('true')
+    const setData = vi.fn()
+    fireEvent.dragStart(row, { dataTransfer: { setData, effectAllowed: '' } })
+    expect(setData).toHaveBeenCalledWith('application/x-planner-task', 'a')
+    rerender(<SearchGrid data={d} tasks={d.tasks} layoutId={null} onOpen={vi.fn()} onSave={vi.fn(() => true)} />)
+    const box = screen.getByLabelText('Title: Wash the windows')
+    const inBox = vi.fn()
+    expect(fireEvent.dragStart(box, { dataTransfer: { setData: inBox, effectAllowed: '' } })).toBe(false)
+    expect(inBox).not.toHaveBeenCalled()
   })
 })

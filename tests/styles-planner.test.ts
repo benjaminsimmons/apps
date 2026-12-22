@@ -121,6 +121,19 @@ describe('styles-planner.css', () => {
     expect(block(css, '.search-grid td > select')).toMatch(/min-height/)
     expect(block(css, '.search-grid th')).toMatch(/white-space: nowrap/)
   })
+  it('grid-page: a page with a grid is full width and the grid scrolls inside itself; Hide menu gives the page the whole width', async () => {
+    const css = await built()
+    expect(block(css, '.planner-main:has(.search-grid)')).toMatch(/max-width: none/)
+    expect(block(css, '.search-grid')).toMatch(/overflow: auto/)
+    expect(block(css, '.search-grid thead th')).toMatch(/position: sticky/)
+    for (const name of ['.panel-hide', '.panel-show', '.planner.panel-hidden :where(.sidebar)', '.planner.panel-hidden :where(.list-resizer)', '.planner.panel-hidden :where(.planner-body)']) expect(source, name).toContain('\n  ' + name + ' {')
+  })
+  it('waiting: the Waiting for Ben page lays out each task with its answers, and a row marks what a task waits for', async () => {
+    const css = await built()
+    expect(block(css, '.waiting-task')).toMatch(/display: flex/)
+    expect(block(css, '.waiting-buttons')).toMatch(/margin-left: auto/)
+    expect(block(css, '.task .meta .waiting')).toContain('--color-amber-100')
+  })
   it('list-colours: each list colour tints the heading, the top of the tasks and the menu icon', async () => {
     const css = await built()
     for (const c of ['blue', 'green', 'amber', 'red', 'purple', 'teal', 'pink']) {
@@ -128,5 +141,14 @@ describe('styles-planner.css', () => {
       expect(block(css, `.task-view[data-colour="${c}"] .tasks`), c).toContain(`--color-${c}-500`)
       expect(block(css, `.sidebar a[data-colour="${c}"] > .icon`), c).toContain(`--color-${c}-600`)
     }
+  })
+  it('sprint-plans: in sprint planning mode each plan is a box, highlighted while a task is over it or the take-off box', async () => {
+    // "Have a sprint planning mode"
+    const css = await built()
+    expect(block(css, '.sprint-plan')).toMatch(/border-radius/)
+    expect(block(css, '.sprint-plan.drop-target'), 'a task dragged onto a plan').toMatch(/outline-style/)
+    expect(block(css, '.sprint-off')).toMatch(/border-style: dashed/)
+    expect(block(css, '.sprint-off.drop-target'), 'a task dragged off its plan').toMatch(/outline-style/)
+    expect(block(css, '.sprint-toggle[aria-pressed="true"]')).toMatch(/background-color/)
   })
 })

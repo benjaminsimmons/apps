@@ -2,7 +2,7 @@
 
 **File:** `src/planner/TaskRow.tsx`
 **Tests:** `tests/planner-TaskRow.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/dates.ts`, `src/planner/estimates.ts`, `src/shared/Icon.tsx`, `src/planner/useDragOrder.ts`, `src/planner/rowFacts.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/dates.ts`, `src/planner/estimates.ts`, `src/shared/Icon.tsx`, `src/planner/useDragOrder.ts`, `src/planner/rowFacts.ts`, `src/planner/waiting.ts`
 
 ## Purpose
 One task in a list: a round tick box, the title (which opens the task's details), a line of small facts, and a star for Important.
@@ -95,6 +95,7 @@ const { task, listName, planName = null, today,
 
 - **row-priority** ("Set priority on list view"): with `onPriority`, the `.meta` part always shows and starts with `<select className="row-priority" aria-label={`Priority: ${title}`}>` with the options No priority (`''`), High, Medium and Low, set to the task's priority; choosing one calls `onPriority(task.id, value)`.
 - **layout-facts** ("In list view the fields displayed should match the chosen layout"): with `facts`, the row's meta shows a `<span>` for each, `<label>: <text>`, in their order and joined by ` · `, in place of its usual facts (list, due, steps, repeat, reminder, size and tokens); a due fact has class `due`, and `due overdue` when `overdue`.
+- **waiting** ("Show what Claude is waiting for me to review and approve"): a task waiting for Ben has, first among its usual facts, `<span className="waiting">` with `waitingText(task)`.
 ## Shape
 Build the facts as an array of React nodes, then put `' · '` between them as separate text, never by joining strings
 (joining would turn the due-date `<span>` into `[object Object]`):
@@ -121,46 +122,19 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import type { DragRowProps } from './useDragOrder.ts'
-import { formatDue, isOverdue, repeatText } from './dates.ts'
+import { taskTokens } from './estimates.ts'
+import { Icon } from '../shared/Icon.tsx'
 =======
-import type { DragRowProps } from './useDragOrder.ts'
-import type { RowFact } from './rowFacts.ts'
-import { formatDue, isOverdue, repeatText } from './dates.ts'
+import { taskTokens } from './estimates.ts'
+import { waitingText } from './waiting.ts'
+import { Icon } from '../shared/Icon.tsx'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  onPriority?: (taskId: string, priority: Priority) => void
-}
+  const facts: JSX.Element[] = []
+  if (listName !== null) facts.push(<span key="list">{listName}</span>)
 =======
-  onPriority?: (taskId: string, priority: Priority) => void
-  /** The fields of the list's layout, from `rowFacts`; when given, the row shows these in place of its usual facts. */
-  facts?: RowFact[]
-}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const { task, listName, planName = null, today, selected, onToggle, onImportant, onOpen, moved, onMoveUp, onMoveDown, dragProps, dropTarget, onPriority } = props
-=======
-  const { task, listName, planName = null, today, selected, onToggle, onImportant, onOpen, moved, onMoveUp, onMoveDown, dragProps, dropTarget, onPriority, facts: layoutFacts } = props
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  
-  return (
-=======
-  
-  // A list with a task layout shows its fields in place of the usual facts.
-  const shown = layoutFacts === undefined ? facts
-    : layoutFacts.map((f) => <span key={f.field} className={f.overdue ? 'due overdue' : f.field === 'due' ? 'due' : undefined}>{f.label}: {f.text}</span>)
-
-  return (
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      {(facts.length > 0 || planName !== null || onPriority !== undefined) && (
-=======
-      {(shown.length > 0 || planName !== null || onPriority !== undefined) && (
->>>>>>> REPLACE
-<<<<<<< SEARCH
-          {facts.map((f, i) => (
-=======
-          {shown.map((f, i) => (
+  const facts: JSX.Element[] = []
+  if (task.waiting !== undefined) facts.push(<span key="waiting" className="waiting">{waitingText(task)}</span>)
+  if (listName !== null) facts.push(<span key="list">{listName}</span>)
 >>>>>>> REPLACE
 ```

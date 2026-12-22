@@ -2,7 +2,7 @@
 
 **File:** `src/planner/PlannerApp.tsx`
 **Tests:** `tests/planner-PlannerApp.test.tsx`
-**Depends on:** `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/planActions.ts`, `src/shared/router.ts`, `src/planner/transfer.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/planner/views.ts`, `src/shared/gemini.ts`, `src/planner/TopBar.tsx`, `src/planner/Sidebar.tsx`, `src/planner/ListResizer.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListPage.tsx`, `src/planner/MyDayPicker.tsx`, `src/planner/PlannedPage.tsx`, `src/planner/TaskPanel.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsPage.tsx`, `src/planner/BulkView.tsx`, `src/planner/SummaryView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/types.ts`, `src/shared/storage.ts`, `src/shared/drawer.ts`, `src/shared/driveStore.ts`, `src/planner/bulk.ts`, `src/shared/records.ts`, `src/planner/AdvancedSearchView.tsx`
+**Depends on:** `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/planActions.ts`, `src/shared/router.ts`, `src/planner/transfer.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/planner/views.ts`, `src/shared/gemini.ts`, `src/planner/TopBar.tsx`, `src/planner/Sidebar.tsx`, `src/planner/ListResizer.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListPage.tsx`, `src/planner/MyDayPicker.tsx`, `src/planner/PlannedPage.tsx`, `src/planner/TaskPanel.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsPage.tsx`, `src/planner/BulkView.tsx`, `src/planner/SummaryView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/types.ts`, `src/shared/storage.ts`, `src/shared/drawer.ts`, `src/shared/driveStore.ts`, `src/planner/bulk.ts`, `src/shared/records.ts`, `src/planner/AdvancedSearchView.tsx`, `src/shared/storedFlag.ts`, `src/planner/WaitingPage.tsx`
 
 ## Purpose
 The Planner app: the top bar, the menu, the page named in the web address, messages, and the open task's pop-up,
@@ -52,7 +52,10 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **open-task**: the open task is the live task whose id is `route.params.task`. Opening and closing one keep the page and, on Search, the query.
 - **downloads**: `Download backup` saves `planner-backup-<today>.json` and `Download spreadsheet (CSV)` saves `planner-tasks-<today>.csv`.
 - **bulk**: `onApply` is `actions.bulk(items, setBulkUndo)`. Undo uses the kept `bulkUndo`, then forgets it, so one Undo reverses the last bulk change only.
+- **sprint-mode** ("Have a sprint planning mode"): `Sidebar` gets `onLeavePlan={(taskId) => { actions.save(taskId, { focusId: null }) }}`, and every `taskView` passes `dragTasks={data.settings.extras}`, so My Day, Important and search results can be dragged onto a plan.
 - **grid-edit** ("Grid view should allow in place editing of data"): AdvancedSearchView gets `onSave={actions.save}`.
+- **hide-menu** ("Grid view fills the page from the left, and the left panel can collapse"): `PANEL_HIDDEN_KEY` is `planner-panel-hidden`; `useStoredFlag(PANEL_HIDDEN_KEY)` holds whether the menu is hidden. While hidden the outer div has class `panel-hidden` and main starts with a secondary button "Show menu", class `panel-show`, `aria-controls="planner-menu"` and `aria-expanded="false"`. Sidebar gets `onHide`. After either button the other one takes the focus.
+- **waiting** ("Show what Claude is waiting for me to review and approve"): the view `waiting` is known, and shows `WaitingPage` with `onOpen`, `onApprove={actions.approve}` and `onAskForChanges={actions.askForChanges}`.
 
 ## Out of scope
 What each page looks like, and any rule about tasks: those are in the other Planner files.
@@ -61,7 +64,7 @@ What each page looks like, and any rule about tasks: those are in the other Plan
 Tested in a scratch copy; the runner applies it.
 
 ```
-import { useState, useEffect, useMemo, type CSSProperties, type JSX } from 'react'
+import { useState, useEffect, useMemo, useRef, type CSSProperties, type JSX } from 'react'
 import { usePlanner } from './usePlanner.ts'
 import { plannerActions } from './actions.ts'
 import { routeHash } from '../shared/router.ts'
@@ -87,10 +90,12 @@ import { GuideView } from './GuideView.tsx'
 import { HowItWorksView } from './HowItWorksView.tsx'
 import { ForAiView } from './ForAiView.tsx'
 import { AdvancedSearchView } from './AdvancedSearchView.tsx'
+import { WaitingPage } from './WaitingPage.tsx'
 import type { Repeat, Task } from './types.ts'
 import type { TextStore } from '../shared/storage.ts'
 import type { Route } from '../shared/router.ts'
 import { useDrawer } from '../shared/drawer.ts'
+import { useStoredFlag } from '../shared/storedFlag.ts'
 import type { FetchLike } from '../shared/driveStore.ts'
 import type { BulkUndo } from './bulk.ts'
 import { live } from '../shared/records.ts'
@@ -110,6 +115,9 @@ export interface PlannerAppProps {
   fetchFn: FetchLike
 }
 
+/** Where this browser remembers that Planner's menu on the left is hidden on a computer. */
+export const PANEL_HIDDEN_KEY = 'planner-panel-hidden'
+
 export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const { store, route, go } = props
   const api = usePlanner(store)
@@ -119,8 +127,17 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const [bulkUndo, setBulkUndo] = useState<BulkUndo | null>(null)
   const [listWidth, setListWidth] = useListWidth()
   const drawer = useDrawer(route, 'planner-menu')
+  const [panelHidden, setPanelHidden] = useStoredFlag(PANEL_HIDDEN_KEY)
+  const toggled = useRef(false)
+  // After Hide menu or Show menu, the other button takes the focus, so the keyboard is not lost.
+  useEffect(() => {
+    if (!toggled.current) return
+    toggled.current = false
+    document.querySelector<HTMLElement>(panelHidden ? 'button.panel-show' : 'button.panel-hide')?.focus()
+  }, [panelHidden])
+  const hidePanel = (hidden: boolean) => { toggled.current = true; setPanelHidden(hidden) }
   const query = route.params.q ?? ''
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk']
+  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting']
   const view = known.includes(route.view) ? route.view : 'my-day'
   const lists = liveLists(data)
   const taskId = route.params.task ?? null
@@ -136,7 +153,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     onAdd: ((t: string, r: Repeat) => boolean) | null, tools?: JSX.Element, onOrder?: (ids: string[]) => void) => (
     <TaskView title={title} subtitle={subtitle} tasks={tasks} lists={lists} showList={true} today={today}
       selectedId={taskId} emptyText={emptyText} onAdd={onAdd} tools={tools} onOrder={onOrder}
-      plans={data.settings.extras ? data.plans : undefined} {...rowHandlers} />
+      plans={data.settings.extras ? data.plans : undefined} dragTasks={data.settings.extras} {...rowHandlers} />
   )
 
   let content: JSX.Element
@@ -156,6 +173,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     select={{ lists, today, plans: data.settings.extras ? data.plans.filter((p) => !p.finished && p.deleted !== true) : undefined,
       onComplete: actions.completeTasks, onMove: actions.moveTasks, onDelete: actions.deleteTasks, onChange: actions.editTasks }}
     renderList={(tasks) => taskView('Search results', tasks.length === 1 ? '1 task found.' : tasks.length + ' tasks found.', tasks, 'No tasks match this search.', null)} />
+  else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} />
   else if (view === 'guide') content = <GuideView />
   else if (view === 'how-it-works') content = <HowItWorksView />
   else if (view === 'for-ai') content = <ForAiView appUrl={props.appUrl} />
@@ -175,15 +193,17 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     </>
   )
   return (
-    <div className={drawer.open ? 'planner menu-open' : 'planner'} style={{ '--list-width': listWidth + 'px' } as CSSProperties}>
+    <div className={'planner' + (drawer.open ? ' menu-open' : '') + (panelHidden ? ' panel-hidden' : '')} style={{ '--list-width': listWidth + 'px' } as CSSProperties}>
       <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} query={query} onSearch={search} onRefresh={api.refresh} />
       <div className="planner-body">
       <Sidebar data={data} today={today} current={current} onAddList={actions.addList} onPick={drawer.close}
         onOrderLists={(ids) => { actions.orderLists(ids) }} onDropTask={(taskId, listId) => { actions.save(taskId, { listId }) }}
-        onDropPlan={(taskId, planId) => { actions.save(taskId, { focusId: planId }) }} />
+        onDropPlan={(taskId, planId) => { actions.save(taskId, { focusId: planId }) }} onLeavePlan={(taskId) => { actions.save(taskId, { focusId: null }) }}
+        onHide={() => { hidePanel(true) }} />
       <ListResizer width={listWidth} onChange={setListWidth} />
       {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}
       <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
+        {panelHidden && <button type="button" className="panel-show secondary" aria-controls="planner-menu" aria-expanded="false" onClick={() => { hidePanel(false) }}>Show menu</button>}
         {task === null && messages}
         {api.loaded ? content : <p role="status">Loading your tasks…</p>}
       </main>

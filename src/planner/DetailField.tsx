@@ -17,7 +17,7 @@ export interface DetailFieldProps {
   plans: FocusPlan[]
   customFields: CustomField[]
   onFullNotes: () => void
-  /** The GitHub repository from Settings, for the Spec cards and Branch links. */
+  /** The repository from Settings, for the Spec cards and Branch links. */
   repo?: string
 }
 
@@ -26,7 +26,7 @@ export function DetailField({ field, task, draft, set, lists, plans, customField
   const fields = { draft, set, show: (f: LayoutField) => f === field }
   switch (field) {
     case 'list': case 'due': case 'remind': case 'repeat': return <DetailWhenFields {...fields} lists={lists} />
-    case 'notes': case 'doneWhen': return <DetailNotesFields {...fields} onFull={onFullNotes} />
+    case 'notes': case 'doneWhen': case 'waiting': return <DetailNotesFields {...fields} onFull={onFullNotes} />
     case 'priority': case 'focus': case 'size': case 'tokens': return <DetailPlanFields {...fields} plans={plans} />
     case 'code': return <DetailCodeFields {...fields} repo={repo} />
   }

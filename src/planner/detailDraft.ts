@@ -1,4 +1,4 @@
-import type { LayoutField, RepeatRule, Task } from './types.ts'
+import type { LayoutField, RepeatRule, Task, Waiting } from './types.ts'
 import type { TaskChanges } from './tasks.ts'
 import { formatTokens } from './estimates.ts'
 
@@ -12,6 +12,8 @@ export interface DetailDraft {
   rule: RepeatRule
   notes: string
   doneWhen: string
+  /** What Claude is waiting for, '' for nothing. */
+  waiting: Waiting | ''
   priority: Task['priority']
   focusId: string
   estimate: '' | 'H' | 'M' | 'L'
@@ -36,7 +38,7 @@ export interface DetailFieldsProps {
 export function startDraft(task: Task): DetailDraft {
   return {
     title: task.title, listId: task.listId, due: task.due ?? '', remind: task.remind ?? '', repeat: task.repeat,
-    rule: task.repeatRule ?? { every: 1, unit: 'weeks', days: [] }, notes: task.notes, doneWhen: task.doneWhen ?? '',
+    rule: task.repeatRule ?? { every: 1, unit: 'weeks', days: [] }, notes: task.notes, doneWhen: task.doneWhen ?? '', waiting: task.waiting ?? '',
     priority: task.priority, focusId: task.focusId ?? '', estimate: task.estimate ?? '',
     tokens: task.tokenEstimate !== undefined ? formatTokens(task.tokenEstimate) : '',
     tokensActual: task.tokensActual !== undefined ? formatTokens(task.tokensActual) : '',
@@ -49,7 +51,7 @@ export function startDraft(task: Task): DetailDraft {
 export function draftChanges(draft: DetailDraft, extras: boolean): TaskChanges {
   const c: TaskChanges = {
     title: draft.title, listId: draft.listId, due: draft.due === '' ? null : draft.due, remind: draft.remind === '' ? null : draft.remind,
-    repeat: draft.repeat, notes: draft.notes, doneWhen: draft.doneWhen,
+    repeat: draft.repeat, notes: draft.notes, doneWhen: draft.doneWhen, waiting: draft.waiting === '' ? null : draft.waiting,
   }
   if (draft.repeat === 'custom') c.repeatRule = draft.rule
   if (extras) {

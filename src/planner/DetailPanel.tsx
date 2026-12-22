@@ -7,6 +7,7 @@ import { TitleBox } from './TitleBox.tsx'
 import { DetailButtons } from './DetailButtons.tsx'
 import { DetailField } from './DetailField.tsx'
 import { DetailNotesFull } from './DetailNotesFull.tsx'
+import { usePopupFocus } from './popupFocus.ts'
 
 export interface DetailPanelProps {
   task: Task
@@ -27,7 +28,7 @@ export interface DetailPanelProps {
   layoutId?: string | null
   /** The custom fields, in order. */
   fields?: CustomField[]
-  /** The GitHub repository from Settings, for the Spec cards and Branch links. */
+  /** The repository from Settings, for the Spec cards and Branch links. */
   repo?: string
   /** Lets the page add notes the person accepted from Gemini: after the Notes box's text, saved at once. */
   notesRef?: Ref<DetailNotesHandle>
@@ -79,6 +80,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   })
 
   useEffect(() => () => saveOnLeave.current(), [])
+  const { ref: popupRef, keepTabInside } = usePopupFocus<HTMLElement>()
 
   useImperativeHandle(props.notesRef, () => ({
     addNotes(text: string) {
@@ -115,6 +117,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') close()
+    keepTabInside(event)
   }
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -129,6 +132,8 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
       aria-modal="true"
       aria-labelledby="detail-title"
       inert={props.inert === true}
+      ref={popupRef}
+      tabIndex={-1}
       onKeyDown={onKeyDown}
     >
       <DetailButtons changed={changed} hasReminder={draft.remind !== ''} onCancel={cancel} onClose={close} onReminder={downloadReminder}

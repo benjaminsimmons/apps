@@ -17,6 +17,7 @@ export function DetailField(props: DetailFieldProps): JSX.Element | null
 - **custom**: a `custom:` field is a `CustomFieldInput`. Putting it back to its saved text takes it out of the draft.
 - **unknown**: a field that is deleted, or that this version does not know, shows nothing.
 - **code** ("Planner: link a task's spec cards and branch"): `code` draws `DetailCodeFields` with the `repo` prop.
+- **waiting** ("Show what Claude is waiting for me to review and approve"): `waiting` is drawn by `DetailNotesFields`, as notes and Done when are.
 
 ## Out of scope
 The order, and the steps.
@@ -26,33 +27,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { DetailPlanFields } from './DetailPlanFields.tsx'
-
+    case 'notes': case 'doneWhen': return <DetailNotesFields {...fields} onFull={onFullNotes} />
 =======
-import { DetailPlanFields } from './DetailPlanFields.tsx'
-import { DetailCodeFields } from './DetailCodeFields.tsx'
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  onFullNotes: () => void
-}
-=======
-  onFullNotes: () => void
-  /** The GitHub repository from Settings, for the Spec cards and Branch links. */
-  repo?: string
-}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-export function DetailField({ field, task, draft, set, lists, plans, customFields, onFullNotes }: DetailFieldProps): JSX.Element | null {
-=======
-export function DetailField({ field, task, draft, set, lists, plans, customFields, onFullNotes, repo }: DetailFieldProps): JSX.Element | null {
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    case 'priority': case 'focus': case 'size': case 'tokens': return <DetailPlanFields {...fields} plans={plans} />
-  }
-=======
-    case 'priority': case 'focus': case 'size': case 'tokens': return <DetailPlanFields {...fields} plans={plans} />
-    case 'code': return <DetailCodeFields {...fields} repo={repo} />
-  }
+    case 'notes': case 'doneWhen': case 'waiting': return <DetailNotesFields {...fields} onFull={onFullNotes} />
 >>>>>>> REPLACE
 ```

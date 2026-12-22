@@ -454,6 +454,10 @@ menu-receipt.md
 menu-receiptAi.md
 menu-ReceiptReview.md
 menu-ReceiptView.md
+planner-useTaskDrop.md
+planner-sprintPlanTasks.md
+planner-useSprintMode.md
+planner-SprintPlans.md
 planner-listShow.md
 planner-rowFacts.md
 planner-gridCells.md
@@ -480,3 +484,8 @@ planner-GuideView.md
 planner-HowItWorksView.md
 planner-ForAiView.md
 planner-ForAiView.md
+shared-storedFlag.md
+planner-waiting.md
+planner-waitingActions.md
+planner-WaitingPage.md
+planner-popupFocus.md

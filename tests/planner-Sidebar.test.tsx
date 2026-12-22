@@ -25,6 +25,22 @@ describe('Sidebar', () => {
     expect(screen.getByRole('navigation', { name: 'Planner' }).className).toBe('sidebar')
     expect(screen.getByRole('navigation', { name: 'Planner' }).id).toBe('planner-menu')
   })
+  it('waiting: Waiting for Ben links to its page with how many tasks wait', () => {
+    const d = data()
+    d.tasks = [...d.tasks, sampleTask('w1', 'tasks', { waiting: 'plan' }), sampleTask('w2', 'tasks', { waiting: 'build' })]
+    render(<Sidebar {...props({ data: d, current: 'waiting' })} />)
+    const link = screen.getByRole('link', { name: /^Waiting for Ben/ })
+    expect([link.getAttribute('href'), link.getAttribute('aria-current'), link.textContent]).toEqual(['#/planner/waiting', 'page', 'Waiting for Ben2'])
+  })
+  it('hide: Hide menu shows only with onHide, at the top of the menu, and calls it', async () => {
+    const onHide = vi.fn()
+    const { container, rerender } = render(<Sidebar {...props()} />)
+    expect(screen.queryByRole('button', { name: 'Hide menu' })).toBeNull()
+    rerender(<Sidebar {...props({ onHide })} />)
+    expect(container.querySelector('nav.sidebar')?.firstElementChild?.textContent).toBe('Hide menu')
+    await userEvent.click(screen.getByRole('button', { name: 'Hide menu' }))
+    expect(onHide).toHaveBeenCalledTimes(1)
+  })
   it('link-shape', () => {
     const { container } = render(<Sidebar {...props({ data: { ...data(), settings: { ...data().settings, extras: true } } })} />)
     const icons = (name: string | RegExp) => {
@@ -173,7 +189,9 @@ describe('Sidebar', () => {
     const onPick = vi.fn()
     const view = render(<Sidebar {...props({ data: withPlans(true), onPick })} />)
     const box = view.container.querySelector('nav > div.running-plan')
-    expect(view.container.querySelector('nav')?.firstElementChild).toBe(box)
+    // Second in the menu, after the Sprint planning button ("Have a sprint planning mode").
+    expect(view.container.querySelector('nav')?.firstElementChild?.className).toBe('sprint-toggle')
+    expect(view.container.querySelector('nav')?.children[1]).toBe(box)
     const a = box?.querySelector('a.plan-link')
     expect(a?.getAttribute('href')).toBe('#/planner/focus')
     expect(a?.querySelector('.name')?.textContent).toBe('Probiotic sprint')
@@ -233,5 +251,37 @@ describe('Sidebar', () => {
     fireEvent.dragOver(box, { dataTransfer: task })
     fireEvent.drop(box, { dataTransfer: task })
     expect(onDropPlan).toHaveBeenCalledWith('b', 'p1')
+  })
+  it('sprint-mode: with extras on, Sprint planning swaps the lists for the Focus plans and their tasks, and back', async () => {
+    // "Have a sprint planning mode"
+    localStorage.clear()
+    const d = data()
+    d.settings = { ...d.settings, extras: true }
+    d.tasks[1] = { ...d.tasks[1], focusId: 'p1', title: 'Wash the windows' }
+    d.plans = [{ id: 'p1', name: 'Spring clean', goal: '', start: '2027-03-01', end: '2027-03-31', finished: false, updatedAt: '2027-03-01T00:00:00.000Z' }]
+    const onDropPlan = vi.fn(); const onLeavePlan = vi.fn()
+    render(<Sidebar {...props({ data: d, onDropPlan, onLeavePlan })} />)
+    const toggle = screen.getByRole('button', { name: 'Sprint planning' })
+    expect(toggle.getAttribute('aria-pressed')).toBe('false')
+    await userEvent.click(toggle)
+    expect(toggle.getAttribute('aria-pressed')).toBe('true')
+    expect(screen.queryByRole('link', { name: /^My Day/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: /^Shopping/ })).toBeNull()
+    expect(screen.queryByLabelText('New list')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Wash the windows' })).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Take "Wash the windows" off Spring clean' }))
+    expect(onLeavePlan).toHaveBeenCalledWith('b')
+    fireEvent.drop(screen.getByRole('group', { name: /Spring clean/ }), { dataTransfer: { types: ['application/x-planner-task'], getData: () => 'a' } })
+    expect(onDropPlan).toHaveBeenCalledWith('a', 'p1')
+    expect(screen.getByRole('link', { name: 'Settings' })).toBeTruthy()
+    await userEvent.click(toggle)
+    expect(screen.getByRole('link', { name: /^My Day/ })).toBeTruthy()
+  })
+  it('sprint-extras-only: the Sprint planning button shows only with the planning extras on', () => {
+    localStorage.setItem('planner-sprint-mode', '1')
+    render(<Sidebar {...props()} />)
+    expect(screen.queryByRole('button', { name: 'Sprint planning' })).toBeNull()
+    expect(screen.getByRole('link', { name: /^My Day/ })).toBeTruthy()
+    localStorage.clear()
   })
 })
