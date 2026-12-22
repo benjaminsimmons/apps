@@ -43,7 +43,7 @@ const HOW = [
       "Only when you press \"Write notes and steps with Gemini\" in a task's details does Planner send Google that same task, to write notes and steps from its name. What Gemini writes is shown first and is added only if you press \"Add these notes and steps\".",
       "Only when you press \"Draft a spec card with Gemini\" does Planner send Google that same task, to draft a spec card; it is added to the notes only if you press \"Add to the notes\".",
       "On the \"Change in bulk\" page, only when you press \"Ask Gemini\" does Planner send Google your request and what is in your lists: each task with all its fields, notes and steps, and the names of your lists, areas, Focus plans and custom fields. Attachment folders are never sent. Gemini only suggests: nothing changes until you tick the changes and press \"Make these changes\", and one Undo reverses them.",
-      "The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive. Every request and its answer are listed, with token counts and an estimated cost, on the AI usage page linked at the foot of every page; that list stays in this browser."
+      "The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive. When you save it you can untick \"Keep the key after this visit\": it is then used only until you close or reload the page, and kept in neither place. Every request and its answer are listed, with token counts and an estimated cost, on the AI usage page linked at the foot of every page; that list stays in this browser."
     ]
   },
   {
