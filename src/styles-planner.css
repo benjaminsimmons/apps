@@ -362,6 +362,25 @@
   .search-grid .grid-title button {
     @apply min-h-9 px-3 text-sm;
   }
+  /* The Waiting for Ben page, and what a task waits for on its row. */
+  .waiting-tasks {
+    @apply m-0 flex list-none flex-col gap-2 p-0;
+  }
+  .waiting-task {
+    @apply flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-gray-200 p-3 dark:border-gray-800;
+  }
+  .waiting-list {
+    @apply text-sm text-gray-600 dark:text-gray-400;
+  }
+  .waiting-buttons {
+    @apply ml-auto flex gap-2;
+  }
+  .waiting-ask {
+    @apply flex w-full flex-col items-start gap-2;
+  }
+  .task .meta .waiting {
+    @apply rounded bg-amber-100 px-1 font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100;
+  }
   /* Print list: only the page's heading and its tasks, in black on white. */
   @media print {
     .planner > :not(.planner-body) {
