@@ -42,7 +42,7 @@ export interface PlannerAppProps {
   /** Null until Google Drive has been set up; Settings then hides its button. */
   onUseDrive: (() => void) | null
   geminiKey: string
-  onGeminiKey: (key: string) => void
+  onGeminiKey: (key: string, keep?: boolean) => void
   go: (hash: string) => void
   fetchFn: FetchLike
 }
