@@ -26,7 +26,8 @@ const GUIDE = [
       '"Shopping list" lists everything the picked meals need, sorted by shop, then by aisle within each shop. The same ingredient from two meals is on one line, with both amounts.',
       'Press "Copy list" to paste the list into a note or a message.',
       'Press "Have it" beside anything already at home: it moves to "Already at home" at the bottom, and "Put back" returns it. To add something no meal needs, such as milk or toilet paper, type it under "Add an item", choose its shop and aisle, and press "Add to list". Things you have added before are suggested as you type, with their shop and aisle. "Remove" takes one off this week\'s list. A new week starts with a fresh list.',
-      '"Extra items" in the menu keeps the things you add this way. There you can add, rename, change the shop or aisle of, or delete each one.'
+      '"Extra items" in the menu keeps the things you add this way. There you can add, rename, change the shop or aisle of, or delete each one.',
+      'After shopping, open "Scan a receipt" and paste the receipt\'s text. On a phone, open a photo of the receipt, select its text and copy it (Live Text on an iPhone, Google Lens on Android). Press "Read the receipt", or, with your own Gemini key in Settings, "Read it with Gemini" for a messy one. Check each line: the app guesses which shopping list item it is, or that it is something new. Change the guess, fix the name, choose an aisle, or choose "Leave it out", then press "Save these". Each line you tick off leaves this week\'s list, and each new one is saved as an extra item at the receipt\'s shop.'
     ]
   },
   {
