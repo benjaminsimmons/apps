@@ -204,3 +204,29 @@ describe('scripts/planner_edit.ts, which lets Claude change the Planner file thr
     expect(JSON.parse(run.stdout).lists[0].tasks.map((x: { title: string }) => x.title)).toEqual(['Packed'])
   }, 30000)
 })
+
+describe("Claude's tool and proposals (\"Let Claude propose a change to settings, layouts or saved searches, which you accept in the app\")", () => {
+  it('propose: Claude proposes a setting, a layout change and a search by name; nothing else changes, and show lists them', () => {
+    const base = runCalls(start(), [{ call: 'addLayout', args: ['Checklist'] }], NOW, newId)
+    const calls: Call[] = [
+      { call: 'propose', args: [{ kind: 'setting', setting: 'moveButtons', value: true }, 'For people who cannot drag.'] },
+      { call: 'propose', args: [{ kind: 'layout', name: 'Checklist', fields: ['notes', 'steps'], layoutId: { layout: 'Checklist' } }, ''] },
+      { call: 'propose', args: [{ kind: 'search', name: 'Late', done: 'open', groups: [] }, 'You asked for a late list.'] },
+    ]
+    const d = runCalls(base, calls, NOW, newId)
+    expect(d.settings).toEqual(base.settings)
+    expect(d.searches ?? []).toEqual([])
+    expect(summary(d).proposals.map((p) => p.proposal)).toEqual([
+      'Turn the Move up and Move down buttons on.',
+      'Change the task layout "Checklist", showing Notes, Steps.',
+      'Save the search "Late", with no conditions.',
+    ])
+    expect(summary(d).layouts.map((l) => l.name)).toEqual(['Checklist'])
+    expect(summary(d).settings).toEqual({ extras: true, moveButtons: false, repo: null })
+  })
+
+  it('propose-refused: a proposal that could not be accepted fails the call, so nothing is written', () => {
+    expect(() => runCalls(start(), [{ call: 'propose', args: [{ kind: 'layout', name: '', fields: [] }, ''] }], NOW, newId)).toThrow('call 1 (propose): Give the layout a name.')
+    expect(() => runCalls(start(), [{ call: 'propose', args: [{ kind: 'setting', setting: 'theme', value: 'dark' }, ''] }], NOW, newId)).toThrow('Claude can propose a change to a setting')
+  })
+})

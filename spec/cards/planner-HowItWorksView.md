@@ -28,7 +28,7 @@ export function HowItWorksView(): JSX.Element
     - Only opening Planner for the first time, Google Drive if you choose it (attaching and opening files there included), and the AI helper. Everything else works offline, with no setting up first.
   Who can see your tasks:
     - Only you, and anyone who can use your device, your synced folder or your Google account. The people who make Planner never see them.
-    - If you press "Let Claude edit" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. A change always counts as later than the one it changes, even if a device's clock was ahead when that one was saved. To stop it, delete that file.
+    - If you press "Let Claude edit" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. A change always counts as later than the one it changes, even if a device's clock was ahead when that one was saved. Claude cannot change your settings, task layouts or saved searches through its copy: it can only propose a change, kept in that copy, which Planner shows in Settings under "Changes Claude proposes" and makes only when you press Accept. To stop it, delete that file.
   Keeping a phone and a computer in step:
     - Your phone and your computers can share Google Drive, and two computers can also share a synced folder. When both changed the same task, the most recent change is kept. Each setting and each task layout is kept the same way. If you delete a list on one and change a task in it on the other, the list comes back with that task.
     - While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading. Press Refresh at the top to look straight away.
@@ -56,8 +56,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive. Every request and its answer are listed, with token counts and an estimated cost, on the AI usage page linked at the foot of every page; that list stays in this browser."
+      "If you press \"Let Claude edit\" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. A change always counts as later than the one it changes, even if a device's clock was ahead when that one was saved. To stop it, delete that file."
 =======
-      "The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive. When you save it you can untick \"Keep the key after this visit\": it is then used only until you close or reload the page, and kept in neither place. Every request and its answer are listed, with token counts and an estimated cost, on the AI usage page linked at the foot of every page; that list stays in this browser."
+      "If you press \"Let Claude edit\" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. A change always counts as later than the one it changes, even if a device's clock was ahead when that one was saved. Claude cannot change your settings, task layouts or saved searches through its copy: it can only propose a change, kept in that copy, which Planner shows in Settings under \"Changes Claude proposes\" and makes only when you press Accept. To stop it, delete that file."
 >>>>>>> REPLACE
 ```

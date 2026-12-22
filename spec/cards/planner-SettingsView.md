@@ -47,6 +47,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element
 - **gemini**: `<h2>` reading `AI helper (optional)`; a `<p>` reading `Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task, using everything in the task, and the rest of its list if you choose. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. It is sent only to Google.`; then the shared `<GeminiKeyForm hasGeminiKey={props.hasGeminiKey} onGeminiKey={props.onGeminiKey} keyInputId="gemini-key" removeClassName="danger" />` ("Planner: use the shared Gemini key form on Planner's Settings page"). The form holds the `Your Gemini key` box (`className="key-form"`), where the key will be kept, the `Keep the key after this visit` tick box, Save key with its `Key saved.` and `Paste your key into the box first.` status lines, and Remove key. `onGeminiKey` is `(key: string, keep?: boolean) => void`.
 - **remove-key**: Remove key is in `GeminiKeyForm`, shown when `hasGeminiKey`, with `className="danger"` like the other delete buttons.
 - **code-links** ("Planner: link a task's spec cards and branch"): when `onRepo` is given, a `<section aria-labelledby="code-title">` with `<h2 id="code-title">` reading `Code links` comes before Ordering (and is in the section menu as `Code links`, before `Ordering`). It has a `<p>` reading `With the planning extras on, a task's details have Spec cards and Branch. Name the GitHub repository they are in, and each card and the branch becomes a link that opens it.`, then a `<form className="repo-form">` with `<label htmlFor="repo">` reading `GitHub repository`, `<input id="repo" type="text" autoComplete="off" placeholder="owner/name">` starting with `repo`, and a submit button `Save repository`. Submitting calls `onRepo(text)`; when it returns true, a `<p role="status">` reads `Repository removed.` for blank text and `Repository saved.` otherwise.
+- **proposals** ("Let Claude propose a change to settings, layouts or saved searches, which you accept in the app"): an optional `proposals?: ReactNode` comes straight after `claude`; when given, the section menu has `Changes Claude proposes` (heading id `proposals-title`) after `Claude's own copy`.
 
 ## Out of scope
 Checking the key works, picking the folder (the parent does that).
@@ -56,62 +57,28 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { useState } from 'react'
-import type { JSX, ReactNode } from 'react'
+  claude?: ReactNode
+  /** The task layouts section (`LayoutsEditor.tsx`), shown whether the extras are on or not. */
 =======
-import { useState } from 'react'
-import { GeminiKeyForm } from '../shared/GeminiKeyForm.tsx'
-import type { JSX, ReactNode } from 'react'
+  claude?: ReactNode
+  /** The changes Claude proposes, with Accept and Dismiss; its heading has the id `proposals-title`. */
+  proposals?: ReactNode
+  /** The task layouts section (`LayoutsEditor.tsx`), shown whether the extras are on or not. */
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  onGeminiKey: (key: string) => void
+    ...(props.claude !== undefined ? [["Claude's own copy", 'claude-copy-title'] as [string, string]] : []),
+    ['Planning extras', 'extras-title'],
 =======
-  /** Saves the key; `keep` false uses it for this visit only. `''` removes it. */
-  onGeminiKey: (key: string, keep?: boolean) => void
+    ...(props.claude !== undefined ? [["Claude's own copy", 'claude-copy-title'] as [string, string]] : []),
+    ...(props.proposals !== undefined ? [['Changes Claude proposes', 'proposals-title'] as [string, string]] : []),
+    ['Planning extras', 'extras-title'],
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-export function SettingsView(props: SettingsViewProps): JSX.Element {
-  const [status, setStatus] = useState<ReactNode>(null)
-  const [repoStatus, setRepoStatus] = useState('')
-=======
-export function SettingsView(props: SettingsViewProps): JSX.Element {
-  const [repoStatus, setRepoStatus] = useState('')
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      <p>Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task, using everything in the task, and the rest of its list if you choose. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive, so your other devices have it too. It is sent only to Google.</p>
-=======
-      <p>Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task, using everything in the task, and the rest of its list if you choose. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. It is sent only to Google.</p>
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      <form className="key-form" onSubmit={(e) => {
-        e.preventDefault()
-        const input = e.currentTarget.querySelector('input') as HTMLInputElement
-        const trimmed = input.value.trim()
-        if (trimmed) {
-          props.onGeminiKey(trimmed)
-          input.value = ''
-          setStatus(<p role="status">Key saved.</p>)
-        } else {
-          setStatus(<p role="status">Paste your key into the box first.</p>)
-        }
-      }}>
-        <label htmlFor="gemini-key">Your Gemini key</label>
-        <input 
-          id="gemini-key" 
-          type="password" 
-          autoComplete="off"
-        />
-        <button type="submit">Save key</button>
-        {status}
-      </form>
+      {props.claude}
       
-      {props.hasGeminiKey && (
-        <>
-          <p>A key is saved in this browser, and in your Google Drive when you use it.</p>
-          <button type="button" className="danger" onClick={() => props.onGeminiKey('')}>Remove key</button>
-        </>
-      )}
 =======
-      <GeminiKeyForm hasGeminiKey={props.hasGeminiKey} onGeminiKey={props.onGeminiKey} keyInputId="gemini-key" removeClassName="danger" />
+      {props.claude}
+      {props.proposals}
+      
 >>>>>>> REPLACE
 ```

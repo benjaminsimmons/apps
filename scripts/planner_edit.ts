@@ -19,7 +19,7 @@
  *
  * A call names an action from src/planner/actions.ts and its arguments, for example
  *   { "call": "save", "args": [{ "task": "Fix the queue" }, { "priority": "high" }] }
- * Any argument (or field inside one) written as { "list" | "task" | "area" | "plan" | "field": "<name>" }
+ * Any argument (or field inside one) written as { "list" | "task" | "area" | "plan" | "field" | "layout" | "search": "<name>" }
  * is replaced by that record's id, looked up when the call runs, so a list added by one call
  * can be used by the next. A task's `custom` values are named by field: { "custom": { "Supplier": "Acme" } }. Every call must succeed or no draft is written.
  */
@@ -34,13 +34,16 @@ import { exportJson, mergeData, parseJson } from '../src/planner/transfer.ts'
 import { liveLists, listTasks } from '../src/planner/views.ts'
 import { liveFields } from '../src/planner/customFields.ts'
 import { CLAUDE_FILE } from '../src/planner/persist.ts'
+import { layouts } from '../src/planner/layouts.ts'
+import { liveSearches } from '../src/planner/query.ts'
+import { describeProposal, liveProposals } from '../src/planner/proposals.ts'
 
 export interface Call {
   call: string
   args: unknown[]
 }
 
-const REF_KINDS = ['list', 'task', 'area', 'plan', 'field'] as const
+const REF_KINDS = ['list', 'task', 'area', 'plan', 'field', 'layout', 'search'] as const
 type RefKind = typeof REF_KINDS[number]
 
 function findId(data: PlannerData, kind: RefKind, name: string): string {
@@ -50,6 +53,8 @@ function findId(data: PlannerData, kind: RefKind, name: string): string {
       case 'area': return data.areas.filter(a => !a.deleted && a.name === name)
       case 'field': return liveFields(data).filter(f => f.name === name)
       case 'plan': return data.plans.filter(p => !p.deleted && p.name === name)
+      case 'layout': return layouts(data).filter(l => l.name === name)
+      case 'search': return liveSearches(data).filter(s => s.name === name)
       case 'task': {
         const live = data.tasks.filter(t => !t.deleted && t.title === name)
         const open = live.filter(t => !t.done)
@@ -127,7 +132,7 @@ export function writeClaudeCopy(path: string, text: string): void {
   writeFileSync(path, text)   // truncates and rewrites the same file; never deletes or renames it
 }
 
-/** What Claude reads: custom fields, areas, lists with their open tasks in the app's order, and plans. */
+/** What Claude reads: custom fields, areas, lists with their open tasks in the app's order, plans, the settings, task layouts and saved searches, and the proposals still waiting. */
 export function summary(data: PlannerData) {
   const areaName = new Map(data.areas.map(a => [a.id, a.name]))
   const fields = liveFields(data)
@@ -147,6 +152,10 @@ export function summary(data: PlannerData) {
       })),
     })),
     plans: data.plans.filter(p => !p.deleted).map(p => ({ id: p.id, name: p.name, goal: p.goal, start: p.start, end: p.end, finished: p.finished })),
+    settings: { extras: data.settings.extras, moveButtons: data.settings.moveButtons === true, repo: data.settings.repo ?? null },
+    layouts: layouts(data).map(l => ({ id: l.id, name: l.name, fields: l.fields })),
+    searches: liveSearches(data).map(s => ({ id: s.id, name: s.name, done: s.done, groups: s.groups, show: s.show ?? 'list' })),
+    proposals: liveProposals(data).map(p => ({ id: p.id, proposal: describeProposal(data, p), why: p.why })),
   }
 }
 

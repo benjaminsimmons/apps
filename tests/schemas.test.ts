@@ -122,3 +122,17 @@ describe('the published import and export schemas', () => {
     ])
   })
 })
+
+describe('the Planner schema and proposals', () => {
+  it('planner-proposals-fit: a file with Claude\'s proposals fits the Planner schema, and a wrong one does not', async () => {
+    const { addProposal } = await import('../src/planner/proposals.ts')
+    let data: PlannerData = emptyData(NOW)
+    data = addProposal(data, { kind: 'setting', setting: 'extras', value: true }, 'Why', 'p1', NOW)
+    data = addProposal(data, { kind: 'layout', name: 'Bug', fields: ['notes'] }, '', 'p2', NOW)
+    data = addProposal(data, { kind: 'search', name: 'Late', done: 'open', groups: [[{ id: 'c', field: 'due', to: '2027-01-01' }]] }, '', 'p3', NOW)
+    const file = JSON.parse(exportPlanner(data)) as { proposals: { change: Record<string, unknown> }[] }
+    expect(checkSchema(schema('planner'), file)).toEqual([])
+    file.proposals[0].change.value = 'on'
+    expect(checkSchema(schema('planner'), file)).not.toEqual([])
+  })
+})

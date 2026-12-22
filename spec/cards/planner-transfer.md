@@ -2,7 +2,7 @@
 
 **File:** `src/planner/transfer.ts`
 **Tests:** `tests/planner-transfer.test.ts`
-**Depends on:** `src/planner/types.ts`, `src/planner/dates.ts`, `src/planner/lists.ts`, `src/planner/layouts.ts`, `src/planner/viewSettings.ts`, `src/shared/records.ts`, `src/shared/csv.ts`, `src/planner/customFields.ts`, `src/planner/unknownParts.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/dates.ts`, `src/planner/lists.ts`, `src/planner/layouts.ts`, `src/planner/viewSettings.ts`, `src/shared/records.ts`, `src/shared/csv.ts`, `src/planner/customFields.ts`, `src/planner/unknownParts.ts`, `src/planner/proposalShape.ts`
 
 ## Purpose
 Backups and spreadsheets: the whole Planner as a JSON file (to restore, or to merge with a copy from another device),
@@ -40,6 +40,7 @@ export function exportCsv(data: PlannerData): string
 - **own-parts**: `ownParts(data)` is the settings and the unknown parts that are not records.
 - **csv-fields**: `exportCsv` adds one column per live custom field, in order, after `CSV_HEADER`.
 - **code-fields** ("Planner: link a task's spec cards and branch"): a task's `specCards` and `branch` are kept only when they are text that is not blank; `settings.repo` only when it is text that is not blank. Otherwise they are left out (no key).
+- **proposals** ("Let Claude propose a change to settings, layouts or saved searches, which you accept in the app"): `parseJson` reads `proposals` when it is a list, keeping each record `readProposal` accepts and leaving out the rest; left out when the file has none, so old files open as before. `mergeData` merges them with `mergeRecords` when either side has some. `proposals` is a known part, and not in `ownParts`, so Claude's copy brings them in.
 
 ## Shape
 The settings are read exactly like this, copied line for line: keep the `isField` helper and filter the fields with `.filter(isField)`; never write `ALL_FIELDS.includes(f)` with a plain string, which does not type-check (with `import type { LayoutField, Settings } from './types.ts'` and `import { ALL_FIELDS } from './layouts.ts'`):
@@ -138,28 +139,37 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  else delete task.doneWhen
-  if (!isRaw(r.custom)) delete task.custom
+import { isRepeatRule, repeatText } from './dates.ts'
+
 =======
-  else delete task.doneWhen
-  for (const k of ['specCards', 'branch'] as const) {
-    const v = r[k]
-    if (typeof v === 'string' && v.trim() !== '') task[k] = v
-    else delete task[k]
-  }
-  if (!isRaw(r.custom)) delete task.custom
+import { isRepeatRule, repeatText } from './dates.ts'
+import { readProposal } from './proposalShape.ts'
+
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-const SETTINGS = ['extras', 'moveButtons', 'layouts', 'changed']
+const PARTS = ['version', 'lists', 'tasks', 'areas', 'plans', 'fields', 'searches', 'settings']
 =======
-const SETTINGS = ['extras', 'moveButtons', 'layouts', 'changed', 'repo']
+const PARTS = ['version', 'lists', 'tasks', 'areas', 'plans', 'fields', 'searches', 'proposals', 'settings']
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  if (s.moveButtons === true) settings.moveButtons = true
-  if (Array.isArray(s.layouts)) {
+  const { lists, tasks, areas, plans, fields, searches, settings } = raw   // consts, so the checks below narrow them
 =======
-  if (s.moveButtons === true) settings.moveButtons = true
-  if (typeof s.repo === 'string' && s.repo.trim() !== '') settings.repo = s.repo
-  if (Array.isArray(s.layouts)) {
+  const { lists, tasks, areas, plans, fields, searches, proposals, settings } = raw   // consts, so the checks below narrow them
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    ...(Array.isArray(searches) && { searches: searches.filter((r) => has(r, ['name'])).map(cleanSearch) }),
+    settings: cleanSettings(settings),   // extras, plus layouts when the file has them
+=======
+    ...(Array.isArray(searches) && { searches: searches.filter((r) => has(r, ['name'])).map(cleanSearch) }),
+    ...(Array.isArray(proposals) && { proposals: proposals.map(readProposal).filter((p) => p !== null) }),
+    settings: cleanSettings(settings),   // extras, plus layouts when the file has them
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    ...((mine.searches ?? theirs.searches) && { searches: mergeRecords(mine.searches ?? [], theirs.searches ?? []) }),
+    settings: mergeSettings(mine.settings, theirs.settings),
+=======
+    ...((mine.searches ?? theirs.searches) && { searches: mergeRecords(mine.searches ?? [], theirs.searches ?? []) }),
+    ...((mine.proposals ?? theirs.proposals) && { proposals: mergeRecords(mine.proposals ?? [], theirs.proposals ?? []) }),
+    settings: mergeSettings(mine.settings, theirs.settings),
 >>>>>>> REPLACE
 ```

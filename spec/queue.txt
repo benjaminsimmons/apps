@@ -168,40 +168,7 @@ shared-userSettings.md
 shared-version.md
 App.md
 
-# Shared app parts (branch shared-app-parts): the four shared cards above, and these changed cards,
-# which the queue rebuilds in place above because their card or tests changed. In build order:
-# planner-types.md
-# planner-dates.md
-# planner-persist.md
-# planner-usePlanner.md
-# planner-TopBar.md
-# trip-types.md
-# trip-trips.md
-# trip-bookings.md
-# trip-views.md
-# trip-persist.md
-# trip-useTrips.md
-# trip-emailRead.md
-# trip-TripTopBar.md
-# trip-TripSettingsView.md
-# menu-types.md
-# menu-week.md
-# menu-phrase.md
-# menu-speechAi.md
-# menu-persist.md
-# menu-useMenu.md
-# menu-views.md
-# menu-MenuTopBar.md
-# menu-PickView.md
-# menu-WeekView.md
-# menu-DatesView.md
-# menu-MenuSettingsView.md
 
-# Exercise planner (branch exercise-planner): the 37 exercise cards above, written to use src/shared
-# (dates, TopBar, SettingsView, persist), then these changed cards, rebuilt in place above for the fourth app:
-# home-Launcher.md
-# styles.md
-# App.md
 planner-ForAiView.md
 menu-MenuTransferView.md
 exercise-ExerciseTransferView.md
@@ -495,3 +462,16 @@ planner-SettingsView.md
 planner-SettingsPage.md
 planner-PlannerApp.md
 planner-HowItWorksView.md
+planner-types.md
+planner-proposalShape.md
+planner-transfer.md
+planner-proposals.md
+planner-proposalActions.md
+planner-editTimes.md
+planner-actions.md
+planner-ProposalsPanel.md
+planner-SettingsView.md
+planner-SettingsPage.md
+planner-GuideView.md
+planner-HowItWorksView.md
+planner-ForAiView.md

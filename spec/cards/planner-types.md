@@ -165,6 +165,8 @@ export type ListSort = 'due' | 'importance' | 'title' | 'added'
 - **code-fields** ("Planner: link a task's spec cards and branch"): a task may have `specCards` (spec card names, one per line) and `branch`, both strings left out when there are none; `Settings` may have `repo`, the GitHub repository as `owner/name`, with its change time under `changed.repo`; `LayoutField` includes `'code'`.
 
 - **list-colour** ("Planner: a colour theme for each list"): `PlannerList` has optional `colour?: ListColour | null`, and `ListColour` is `'blue' | 'green' | 'amber' | 'red' | 'purple' | 'teal' | 'pink'`.
+- **proposals** ("Let Claude propose a change to settings, layouts or saved searches, which you accept in the app"): `ProposalChange` is a `setting` (`extras` or `moveButtons` with a boolean `value`, or `repo` with a text `value`), a `layout` (`name`, `fields`, optional `layoutId`) or a `search` (`name`, `done`, `groups`, optional `show`, `layoutId`, `searchId`); `Proposal` extends `Rec` with `why` and `change`; `PlannerData` has optional `proposals?: Proposal[]`, left out until one is made.
+
 ## Out of scope
 Functions, constants, classes and default exports.
 
@@ -173,19 +175,34 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  sortReverse?: boolean
-}
 
-/** The ways a list can be sorted, other than the user's own order: `custom:` and a field's id sorts by that custom field. */
+export interface PlannerData {
 =======
-  sortReverse?: boolean
-  /** The list's colour, shown on its page and beside its name in the menu; left out when it has none. */
-  colour?: ListColour | null
+
+/** A change Claude proposes to a setting, a task layout or a saved search, made only when the person presses Accept
+ * ("Let Claude propose a change to settings, layouts or saved searches, which you accept in the app").
+ * A layout or search with `layoutId` or `searchId` changes that one; without, it is added. */
+export type ProposalChange =
+  | { kind: 'setting'; setting: 'extras' | 'moveButtons'; value: boolean }
+  | { kind: 'setting'; setting: 'repo'; value: string }
+  | { kind: 'layout'; name: string; fields: LayoutField[]; layoutId?: string }
+  | { kind: 'search'; name: string; done: SearchDone; groups: Condition[][]; show?: 'list' | 'grid'; layoutId?: string | null; searchId?: string }
+
+/** One proposal: the change, and Claude's reason for it. Accepted and dismissed ones are marked deleted. */
+export interface Proposal extends Rec {
+  why: string
+  change: ProposalChange
 }
 
-/** The colours a list can have. */
-export type ListColour = 'blue' | 'green' | 'amber' | 'red' | 'purple' | 'teal' | 'pink'
-
-/** The ways a list can be sorted, other than the user's own order: `custom:` and a field's id sorts by that custom field. */
+export interface PlannerData {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  searches?: SavedSearch[]
+  settings: Settings
+=======
+  searches?: SavedSearch[]
+  /** The changes Claude proposes, from Claude's copy; left out until one is made. */
+  proposals?: Proposal[]
+  settings: Settings
 >>>>>>> REPLACE
 ```

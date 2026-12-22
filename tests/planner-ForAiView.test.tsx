@@ -70,7 +70,7 @@ describe('ForAiView', () => {
   it('claude-tools', () => {
     render(<ForAiView appUrl={url} />)
     const heading = screen.getByRole('heading', { level: 2, name: "Claude's tool and skill" })
-    expect(heading.nextElementSibling?.textContent).toBe("Claude can change Planner for the person through its own copy, with Planner's own code. This tool and skill match this version of Planner.")
+    expect(heading.nextElementSibling?.textContent).toBe("Claude can change Planner for the person through its own copy, with Planner's own code. This tool and skill match this version of Planner. Settings, task layouts and saved searches stay the person's own: Claude proposes a change to one with the propose call, and the person accepts or dismisses it in Settings, under Changes Claude proposes.")
     const tool = screen.getByRole('link', { name: 'Download the tool (planner-edit.mjs)' })
     const skill = screen.getByRole('link', { name: 'Download the skill (SKILL.md)' })
     expect(tool.getAttribute('href')).toBe(url + 'claude/planner-edit.mjs')
