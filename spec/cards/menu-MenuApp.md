@@ -63,6 +63,9 @@ export function MenuApp(props: MenuAppProps): JSX.Element
 - **messages**: when `api.message` is not empty and the page is not `transfer` (which shows it under the button pressed), `main` starts with `<p role="alert" className="message">` with it and a `type="button"` button `Dismiss` that calls `api.clearMessage()`. When `api.saveState` is `'failed'`, `<p role="alert" className="message">` reading `Your last change could not be saved. Check where your meals are saved in Settings.`
 - **page-change**: an effect on the page and `route.id` calls `api.clearMessage()`, so a message never follows you to another page.
 - **current**: the menu's `current` is the page's name, except that a meal's page is `'meals'`.
+- **fill-week**: the pick page passes `onFill={actions.fillWeek}` to `PickView` ("Menu planner: pick a varied week from the meal list").
+- **shops**: the Shop boxes on the Shopping list and Extra items pages are given `shopNames(data)` (from `./shops.ts`); Settings shows `ShopsList` after `FoodPrefs`, with `shops={shopNames(data)}` and the four shop actions ("Menu planner: shop drop-down that suggests as you type, with an editable shop list").
+- **receipt**: the `receipt` page shows `ReceiptView` with `shops={shopNames(data)}`, `toBuy={toBuy(data)}`, `hasGeminiKey`, `ask` sending the prompt with `askGemini(props.fetchFn, props.geminiKey, prompt)`, `rowsFor={(items) => receiptRows(items, data)}` and `onSave={actions.saveReceipt}` ("Menu planner: scan a supermarket receipt to load ingredients").
 
 ## Out of scope
 Choosing the storage (the app does that), the stylesheet.
@@ -72,13 +75,27 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { knownShops, liveMeals, planDays } from './views.ts'
+import { ShopsList } from './ShopsList.tsx'
+import { useMenu } from './useMenu.ts'
 =======
-import { favouritesFirst, knownShops, liveMeals, planDays } from './views.ts'
+import { ShopsList } from './ShopsList.tsx'
+import { ReceiptView } from './ReceiptView.tsx'
+import { receiptRows, toBuy } from './receipt.ts'
+import { useMenu } from './useMenu.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    content = <PickView meals={liveMeals(data)} picked={week?.mealIds ?? []} start={week?.start ?? null} today={today}
+  const known = ['pick', 'meals', 'meal', 'shopping', 'extras', 'bulk', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
 =======
-    content = <PickView meals={favouritesFirst(liveMeals(data))} picked={week?.mealIds ?? []} start={week?.start ?? null} today={today}
+  const known = ['pick', 'meals', 'meal', 'shopping', 'receipt', 'extras', 'bulk', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      onRemoveExtra={(id) => { actions.removeExtraFromWeek(id) }} />
+  } else if (page === 'extras') {
+=======
+      onRemoveExtra={(id) => { actions.removeExtraFromWeek(id) }} />
+  } else if (page === 'receipt') {
+    content = <ReceiptView shops={shopNames(data)} toBuy={toBuy(data)} hasGeminiKey={props.geminiKey !== ''}
+      ask={(prompt) => askGemini(props.fetchFn, props.geminiKey, prompt)} rowsFor={(items) => receiptRows(items, data)} onSave={actions.saveReceipt} />
+  } else if (page === 'extras') {
 >>>>>>> REPLACE
 ```

@@ -1,4 +1,4 @@
-import { AISLES, MenuError, RECIPE_LEVELS, type Extra, type Likes, type Meal, type MenuData, type Prefs, type Week } from './types.ts'
+import { AISLES, MenuError, RECIPE_LEVELS, type Extra, type Likes, type Meal, type MenuData, type Prefs, type Shop, type Week } from './types.ts'
 import { mergeRecords } from '../shared/records.ts'
 import { isSavedPage, type SavedPage } from '../shared/savedPages.ts'
 
@@ -43,6 +43,10 @@ function isExtra(value: unknown): boolean {
   return isObject(value) && isRecord(value) && typeof value.name === 'string' && typeof value.shop === 'string' && AISLES.some((a) => a === value.aisle)
 }
 
+function isShop(value: unknown): boolean {
+  return isObject(value) && isRecord(value) && typeof value.name === 'string' && typeof value.order === 'number' && Number.isInteger(value.order)
+}
+
 function isPrefs(value: unknown): boolean {
   return isObject(value) && isRecord(value) && isStrings(value.avoid) && isStrings(value.allergies) && RECIPE_LEVELS.some((l) => l === value.level)
 }
@@ -73,6 +77,10 @@ export function parseJson(text: string): MenuData {
     if (!Array.isArray(parsed.extras) || !parsed.extras.every(isExtra)) throw new MenuError(BAD_BACKUP)
     data.extras = parsed.extras as Extra[]
   }
+  if (parsed.shops !== undefined) {
+    if (!Array.isArray(parsed.shops) || !parsed.shops.every(isShop)) throw new MenuError(BAD_BACKUP)
+    data.shops = parsed.shops as Shop[]
+  }
   if (parsed.pages !== undefined) {
     if (!Array.isArray(parsed.pages) || !parsed.pages.every(isSavedPage)) throw new MenuError(BAD_BACKUP)
     data.pages = parsed.pages as SavedPage[]
@@ -85,6 +93,7 @@ export function mergeData(mine: MenuData, theirs: MenuData): MenuData {
   if (mine.prefs !== undefined || theirs.prefs !== undefined) merged.prefs = mergeRecords(mine.prefs ?? [], theirs.prefs ?? [])
   if (mine.likes !== undefined || theirs.likes !== undefined) merged.likes = mergeRecords(mine.likes ?? [], theirs.likes ?? [])
   if (mine.extras !== undefined || theirs.extras !== undefined) merged.extras = mergeRecords(mine.extras ?? [], theirs.extras ?? [])
+  if (mine.shops !== undefined || theirs.shops !== undefined) merged.shops = mergeRecords(mine.shops ?? [], theirs.shops ?? [])
   if (mine.pages !== undefined || theirs.pages !== undefined) merged.pages = mergeRecords(mine.pages ?? [], theirs.pages ?? [])
   return merged
 }

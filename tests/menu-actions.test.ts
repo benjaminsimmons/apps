@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { menuActions, type MenuActions } from '../src/menu/actions.ts'
 import { deleteMeal } from '../src/menu/meals.ts'
 import { exportJson } from '../src/menu/transfer.ts'
+import { shopNames } from '../src/menu/shops.ts'
 import { MenuError, emptyMenu, type Meal, type MenuData } from '../src/menu/types.ts'
 import type { Change } from '../src/menu/useMenu.ts'
 import { NOW, sampleData, sampleMeal } from './menu-fixtures.ts'
@@ -26,11 +27,11 @@ const garlic = { name: 'Garlic', amount: '1 bulb', shop: 'ALDI', aisle: 'veg' as
 describe('menu actions', () => {
   it('imports', () => {
     const source = readFileSync(fileURLToPath(new URL('../src/menu/actions.ts', import.meta.url)), 'utf8')
-    for (const name of ['addMeal', 'renameMeal', 'setRecipe', 'deleteMeal', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'startWeek', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek', 'addSuggestedMeal', 'setPrefs', 'addExtra', 'updateExtra', 'deleteExtra', 'addExtraToWeek', 'removeExtraFromWeek', 'toggleHave', 'applyBulk', 'undoBulk', 'renamePage', 'deletePage']) {
+    for (const name of ['addMeal', 'renameMeal', 'setRecipe', 'deleteMeal', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'startWeek', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek', 'addSuggestedMeal', 'setPrefs', 'addExtra', 'updateExtra', 'deleteExtra', 'addExtraToWeek', 'removeExtraFromWeek', 'toggleHave', 'applyBulk', 'undoBulk', 'renamePage', 'deletePage', 'fillWeek', 'addShop', 'renameShop', 'moveShop', 'deleteShop', 'saveReceipt']) {
       expect(source, name).toContain(name + ' as ' + name + 'Data')
     }
     const froms = [...source.matchAll(/ from '([^']+)'/g)].map((m) => m[1])
-    expect([...new Set(froms)].sort()).toEqual(['../shared/answerUndo.ts', '../shared/records.ts', '../shared/savedPages.ts', './bulk.ts', './extras.ts', './meals.ts', './prefs.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './week.ts'])
+    expect([...new Set(froms)].sort()).toEqual(['../shared/answerUndo.ts', '../shared/records.ts', '../shared/savedPages.ts', './bulk.ts', './extras.ts', './meals.ts', './prefs.ts', './receipt.ts', './shops.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './variety.ts', './week.ts'])
     expect(source).toContain('addPage as addPageData')
     const h = harness()
     expect(h.a.togglePick('pizza')).toBe(true)
@@ -107,7 +108,9 @@ describe('menu actions', () => {
     backup.prefs = [{ id: 'household', updatedAt: '2026-01-01T00:00:00.000Z', avoid: ['onion'], allergies: ['peanuts'], level: 'simple' }]
     backup.likes = [{ id: 'household', updatedAt: '2026-01-01T00:00:00.000Z', text: 'keto' }]
     backup.extras = [{ id: 'e1', updatedAt: '2026-01-01T00:00:00.000Z', name: 'Milk', shop: 'ALDI', aisle: 'dairy' }]
+    backup.shops = [{ id: 's1', updatedAt: '2026-01-01T00:00:00.000Z', name: 'ALDI', order: 0 }]
     expect(h.a.restore(exportJson(backup))).toBe(5)
+    expect(h.data().shops).toEqual([{ ...backup.shops[0], updatedAt: NOW.toISOString() }])
     expect(h.data().prefs, 'the backup wins, even over a newer change here').toEqual([{ ...backup.prefs[0], updatedAt: NOW.toISOString() }])
     expect(h.data().likes?.[0].text).toBe('keto')
     expect(h.data().extras?.map((e: { name: string }) => e.name)).toEqual(['Milk', 'Bread'])
@@ -117,6 +120,7 @@ describe('menu actions', () => {
     expect(without.data().prefs, 'a backup without them leaves these as they are').toEqual(here.prefs)
     expect(without.data().likes).toEqual(here.likes)
     expect(without.data().extras).toEqual(here.extras)
+    expect(without.data().shops).toBeUndefined()
   })
   it('restore-replaces', () => {
     const flags: (boolean | undefined)[] = []
@@ -142,6 +146,53 @@ describe('menu actions', () => {
     expect(meal(h.data(), 'pizza')?.favourite).toBe(true)
     expect(h.a.setFavourite('gone', true)).toBe(false)
     expect(h.message()).toBe('That meal no longer exists.')
+  })
+  it('fill-week', () => {
+    const h = harness()
+    expect(h.a.fillWeek()).toBe(true)
+    expect(h.data().weeks.find((w) => w.id === 'this-week')?.mealIds).toEqual(['spag', 'stirfry', 'salad', 'fish', 'pizza'])
+    expect(h.a.fillWeek()).toBe(false)
+    expect(h.message()).toBe('Every meal is picked already. Add more meals first.')
+  })
+  it('shops', () => {
+    const h = harness()
+    expect(h.a.addShop('IGA')).toBe(true)
+    expect(h.data().shops?.map((s) => s.name)).toEqual(['ALDI', 'Coles', 'IGA'])
+    expect(h.a.addShop('iga')).toBe(false)
+    expect(h.message()).toBe('That shop is on the list already.')
+    expect(h.a.moveShop('IGA', -1)).toBe(true)
+    expect(h.a.renameShop('ALDI', 'Aldi')).toBe(true)
+    expect(meal(h.data(), 'spag')?.ingredients[0].shop).toBe('Aldi')
+    expect(h.a.deleteShop('Coles')).toBe(true)
+    expect(h.data().shops?.filter((s) => s.deleted !== true).sort((a, b) => a.order - b.order).map((s) => s.name)).toEqual(['Aldi', 'IGA'])
+    expect(h.a.deleteShop('Coles')).toBe(false)
+    expect(h.message()).toBe('That shop is no longer on the list.')
+  })
+  it('new-shop-typed', () => {
+    const h = harness()
+    expect(h.a.deleteShop('Coles')).toBe(true)
+    expect(h.a.addIngredient('spag', { ...garlic, shop: 'coles' })).toBe(true)
+    expect(shopNames(h.data()), 'typing a removed shop brings it back').toEqual(['ALDI', 'coles'])
+    expect(h.a.addIngredient('spag', { ...garlic, shop: 'Farmers market' })).toBe(true)
+    const ing = meal(h.data(), 'spag')?.ingredients[4]
+    expect(h.a.updateIngredient('spag', ing?.id ?? '', { ...garlic, shop: 'IGA' })).toBe(true)
+    expect(h.a.addExtra({ name: 'Milk', shop: 'Corner shop', aisle: 'dairy' })).toBe(true)
+    expect(h.a.startWeek('2027-01-04')).toBe(true)
+    expect(h.a.addExtraToWeek({ name: 'Bread', shop: 'Bakery Co', aisle: 'bakery' })).toBe(true)
+    const extra = h.data().extras?.[0]
+    expect(h.a.updateExtra(extra?.id ?? '', { name: 'Milk', shop: 'Dairy farm', aisle: 'dairy' })).toBe(true)
+    expect(shopNames(h.data())).toEqual(['ALDI', 'coles', 'IGA', 'Dairy farm', 'Bakery Co'])
+    const plain = harness()
+    expect(plain.a.addIngredient('spag', garlic)).toBe(true)
+    expect(plain.data().shops, 'a shop already used adds no list').toBeUndefined()
+  })
+  it('save-receipt', () => {
+    const h = harness()
+    expect(h.a.saveReceipt([{ name: 'Broccoli', use: { kind: 'have', key: 'broccoli' } }, { name: 'Milk', use: { kind: 'extra', aisle: 'dairy' } }], 'IGA')).toEqual({ ticked: 1, added: 1 })
+    expect(h.data().weeks[0].have).toEqual(['broccoli'])
+    expect(h.data().extras?.map((x) => x.name + ' ' + x.shop)).toEqual(['Milk IGA'])
+    expect(h.a.saveReceipt([{ name: 'Gum', use: { kind: 'skip' } }], '')).toBeNull()
+    expect(h.message()).toBe('Choose at least one line to save.')
   })
   it('set-prefs', () => {
     const h = harness()
@@ -186,8 +237,10 @@ describe('menu actions', () => {
     file.extras = [{ id: 'e1', updatedAt: '2026-01-01T00:00:00.000Z', name: 'Milk', shop: '', aisle: 'dairy' }]
     file.prefs = [{ id: 'household', updatedAt: '2026-01-01T00:00:00.000Z', avoid: ['onion'], allergies: [], level: 'simple' }]
     file.likes = [{ id: 'household', updatedAt: '2026-01-01T00:00:00.000Z', text: 'keto' }]
+    file.shops = [{ id: 's1', updatedAt: '2026-01-01T00:00:00.000Z', name: 'ALDI', order: 0 }]
     const applied = h.a.applyAnswer(exportJson(file))
-    expect(applied?.count).toBe(5)
+    expect(applied?.count).toBe(6)
+    expect(h.data().shops?.[0].name).toBe('ALDI')
     expect(h.data().likes?.[0].text).toBe('keto')
     expect(applied?.undo.before).toBe(start)
     expect(applied?.undo.after).toBe(h.data())
@@ -202,6 +255,7 @@ describe('menu actions', () => {
     expect(h.data().extras?.[0].deleted).toBe(true)
     expect(h.data().prefs?.[0].deleted).toBe(true)
     expect(h.data().likes?.[0].deleted).toBe(true)
+    expect(h.data().shops?.[0].deleted).toBe(true)
     expect(h.data().meals.filter((m: Meal) => m.deleted !== true)).toHaveLength(start.meals.filter((m: Meal) => m.deleted !== true).length)
     expect(h.a.applyAnswer('{"meals": "lots"}')).toBeNull()
     expect(h.message()).toBe('This file is not a Menu planner backup.')

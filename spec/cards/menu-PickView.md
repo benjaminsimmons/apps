@@ -23,6 +23,8 @@ export interface PickViewProps {
   onToggle: (mealId: string) => void
   /** True when the new week was started. */
   onStartWeek: (start: DateString) => boolean
+  /** Fills the empty places with a varied choice; true when meals were picked. */
+  onFill: () => boolean
 }
 
 export function PickView(props: PickViewProps): JSX.Element
@@ -39,6 +41,8 @@ export function PickView(props: PickViewProps): JSX.Element
 - **list**: otherwise `<ul className="pick-list">` with one `<li>` per meal in the order given, holding `<input type="checkbox" id={'pick-' + meal.id}>`, checked when `picked` holds the id, whose change calls `onToggle(meal.id)`, then `<label htmlFor={'pick-' + meal.id}>` with the meal's name. No box is ever `disabled`: picking an eighth shows the app's message instead.
 - **favourite-mark**: a favourite meal's label is its name, a space, then `<span className="fav-mark">Favourite</span>` ("Menu planner: favourite meals").
 - **new-week**: last, a `<details className="list-tools">` with `<summary>` reading `Start a new week`, holding a `<form className="list-rename">` with a `<div className="field grow">` holding a visible `<label htmlFor="week-start">` reading `First day` and `<input id="week-start" type="date">` starting at `today`, then `<button type="submit">` reading `Start new week`; then a `<p>` reading `This clears the picked meals and the best-before dates.` Submitting calls `preventDefault()` and `onStartWeek(date)`; when that returns true, a `<p role="status">` reading `New week started.` follows.
+- **fill**: after the count, when fewer than 7 are picked, a `<div className="fill-week">` with `<button type="button" aria-describedby="fill-hint">` reading `Pick a varied week`, whose click calls `onFill()`, and `<p id="fill-hint" className="hint">` reading `Fills the empty places with a mix of main proteins and two vegetarian nights, favourites first. The meals already ticked stay.` When `onFill` returned true, a `<p role="status">` reading `Meals picked. Untick any you do not want, and tick others in their place.` follows the div, and stays once the week is full ("Menu planner: pick a varied week from the meal list").
+- **mix**: between the count and the fill block, when any meal is picked, `<p className="week-mix">` holding `mixLine` (from `./variety.ts`) of the picked meals in list order.
 
 ## Shape
 ```tsx
@@ -65,8 +69,43 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-            <label htmlFor={'pick-' + m.id}>{m.name}</label>
+import { dayLabel } from '../shared/dates.ts'
+import type { DateString, Meal } from './types.ts'
 =======
-            <label htmlFor={'pick-' + m.id}>{m.name}{m.favourite === true && <> <span className="fav-mark">Favourite</span></>}</label>
+import { dayLabel } from '../shared/dates.ts'
+import { mixLine } from './variety.ts'
+import type { DateString, Meal } from './types.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  onStartWeek: (start: DateString) => boolean
+}
+=======
+  onStartWeek: (start: DateString) => boolean
+  /** Fills the empty places with a varied choice; true when meals were picked. */
+  onFill: () => boolean
+}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const count = props.meals.filter((m) => props.picked.includes(m.id)).length
+=======
+  const [filled, setFilled] = useState(false)
+  const chosen = props.meals.filter((m) => props.picked.includes(m.id))
+  const count = chosen.length
+  const mix = mixLine(chosen)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      <p className="picked-count">{count} of 7 picked</p>
+      
+=======
+      <p className="picked-count">{count} of 7 picked</p>
+      {mix !== '' && <p className="week-mix">{mix}</p>}
+      {count < 7 && (
+        <div className="fill-week">
+          <button type="button" aria-describedby="fill-hint" onClick={() => setFilled(props.onFill())}>Pick a varied week</button>
+          <p id="fill-hint" className="hint">Fills the empty places with a mix of main proteins and two vegetarian nights, favourites first. The meals already ticked stay.</p>
+        </div>
+      )}
+      {filled && <p role="status">Meals picked. Untick any you do not want, and tick others in their place.</p>}
+      
 >>>>>>> REPLACE
 ```

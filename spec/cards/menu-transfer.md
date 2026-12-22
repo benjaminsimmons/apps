@@ -32,6 +32,7 @@ export function mergeData(mine: MenuData, theirs: MenuData): MenuData
 - **prefs**: food preferences travel in the backup and merge across devices like meals (#274 (Menu planner: food preferences, allergies and recipe level, passed to Gemini)).
 - **likes**: a `likes` record needs string `id`, `updatedAt` and `text` (and a boolean `deleted` when present); anything else, or `likes` that is not an array, throws `BAD_BACKUP`. It merges apart from `prefs`, so the newer preferences text and the newer avoid list are each kept ("Add preferences that Gemini can use in settings along with allergies and avoid list").
 - **favourite**: a meal's `favourite`, when present, must be a boolean ("Menu planner: favourite meals").
+- **shops**: `shops` is optional; when present every entry needs a record's id and `updatedAt`, a string `name` and a whole-number `order`, else `BAD_BACKUP`. `mergeData` merges `shops` by id like `extras`, and leaves it out when neither side has it ("Menu planner: shop drop-down that suggests as you type, with an editable shop list").
 
 ## Shape
 The whole file, exactly:
@@ -136,11 +137,38 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  if (value.tags !== undefined && (!Array.isArray(value.tags) || !value.tags.every((t) => typeof t === 'string'))) return false
-  return value.ingredients.every((i: unknown) => isObject(i) && typeof i.id === 'string' && typeof i.name === 'string'
+import { AISLES, MenuError, RECIPE_LEVELS, type Extra, type Likes, type Meal, type MenuData, type Prefs, type Week } from './types.ts'
 =======
-  if (value.tags !== undefined && (!Array.isArray(value.tags) || !value.tags.every((t) => typeof t === 'string'))) return false
-  if (value.favourite !== undefined && typeof value.favourite !== 'boolean') return false
-  return value.ingredients.every((i: unknown) => isObject(i) && typeof i.id === 'string' && typeof i.name === 'string'
+import { AISLES, MenuError, RECIPE_LEVELS, type Extra, type Likes, type Meal, type MenuData, type Prefs, type Shop, type Week } from './types.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+
+function isPrefs(value: unknown): boolean {
+=======
+
+function isShop(value: unknown): boolean {
+  return isObject(value) && isRecord(value) && typeof value.name === 'string' && typeof value.order === 'number' && Number.isInteger(value.order)
+}
+
+function isPrefs(value: unknown): boolean {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  }
+  if (parsed.pages !== undefined) {
+=======
+  }
+  if (parsed.shops !== undefined) {
+    if (!Array.isArray(parsed.shops) || !parsed.shops.every(isShop)) throw new MenuError(BAD_BACKUP)
+    data.shops = parsed.shops as Shop[]
+  }
+  if (parsed.pages !== undefined) {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  if (mine.extras !== undefined || theirs.extras !== undefined) merged.extras = mergeRecords(mine.extras ?? [], theirs.extras ?? [])
+  if (mine.pages !== undefined || theirs.pages !== undefined) merged.pages = mergeRecords(mine.pages ?? [], theirs.pages ?? [])
+=======
+  if (mine.extras !== undefined || theirs.extras !== undefined) merged.extras = mergeRecords(mine.extras ?? [], theirs.extras ?? [])
+  if (mine.shops !== undefined || theirs.shops !== undefined) merged.shops = mergeRecords(mine.shops ?? [], theirs.shops ?? [])
+  if (mine.pages !== undefined || theirs.pages !== undefined) merged.pages = mergeRecords(mine.pages ?? [], theirs.pages ?? [])
 >>>>>>> REPLACE
 ```

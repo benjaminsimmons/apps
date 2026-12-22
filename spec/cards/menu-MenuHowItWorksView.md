@@ -44,6 +44,8 @@ export function MenuHowItWorksView(): JSX.Element
   Backups:
     - A backup is one file holding every meal and this week's plan. Restoring it brings every meal in it back as it was, and keeps any meals that are not in it.
 - **plain-words**: the page never uses these words: `JSON`, `API`, `OAuth`, `localStorage`, `PWA`.
+- **varied-week**: "How the week is put in order" ends with a paragraph saying "Pick a varied week" is worked out by the app with no Gemini: the main protein comes from the first ingredient that names one or from the meat or fish aisle, vegetarian is a vegetarian or vegan tag or no meat or fish, and meals are added one at a time, a new protein first, then a favourite, then the meal higher in the list, so the same meals always give the same choice.
+- **receipt**: "The AI helper" has, after the paragraph on where the key is kept, a paragraph saying "Scan a receipt" reads the pasted text with the app's own code (prices, codes, totals and payment lines dropped, lines matched to this week's shopping list by shared words), that "Read it with Gemini" sends only the receipt's text and the names of your shops, and that nothing is saved until "Save these".
 
 ## Out of scope
 Links, diagrams.
@@ -53,8 +55,11 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      'Your food preferences are kept with your meals. The app itself checks each meal\'s name and ingredients against them, including related foods, such as cheese for lactose free or prawns for shellfish, and marks a meal that clashes. It may miss a food it does not know, so always check the ingredients yourself for allergies.'
+      'The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.',
+      '"Change meals in bulk" sends your request, your food preferences, this week\'s meals and every meal with its ingredients, recipe, tags, how many it serves and how long it takes, only when you press "Ask Gemini". Gemini can only suggest changes the app already knows how to make, and nothing changes until you press "Make these changes".',
 =======
-      'Your food preferences are kept with your meals. The app itself checks each meal\'s name and ingredients against them, including related foods, such as cheese for lactose free or prawns for shellfish, and marks a meal that clashes. It may miss a food it does not know, so always check the ingredients yourself for allergies. The Preferences box, in your own words, is only passed to Gemini: the app does not check meals against it. It is saved apart from the allergies and foods you don\'t eat, so when two devices change them at the same time, the newer change of each is kept.'
+      'The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.',
+      '"Scan a receipt" reads the pasted text with the app\'s own code: it drops prices, codes, totals and payment lines, and matches each line to this week\'s shopping list by the words they share. "Read it with Gemini" sends only the receipt\'s text and the names of your shops, and nothing is saved until you press "Save these".',
+      '"Change meals in bulk" sends your request, your food preferences, this week\'s meals and every meal with its ingredients, recipe, tags, how many it serves and how long it takes, only when you press "Ask Gemini". Gemini can only suggest changes the app already knows how to make, and nothing changes until you press "Make these changes".',
 >>>>>>> REPLACE
 ```

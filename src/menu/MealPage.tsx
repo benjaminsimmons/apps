@@ -5,7 +5,7 @@ import type { Meal, MenuData } from './types.ts'
 import type { MenuActions } from './actions.ts'
 import { clashes, currentPrefs } from './prefs.ts'
 import { RECIPE_NOTHING, missingIngredients, parseRecipeReply, recipePrompt, type RecipeReply } from './recipe.ts'
-import { knownShops } from './views.ts'
+import { shopNames } from './shops.ts'
 import { MealEditor } from './MealEditor.tsx'
 import { MealRecipe } from './MealRecipe.tsx'
 import { MealTools } from './MealTools.tsx'
@@ -40,7 +40,7 @@ export function MealPage(props: MealPageProps): JSX.Element {
     return { method: found.method, ingredients: missingIngredients(meal, found.ingredients) }
   }
   return (
-    <MealEditor key={meal.id} meal={meal} shops={knownShops(data)} clashes={clashes(meal, prefs)}
+    <MealEditor key={meal.id} meal={meal} shops={shopNames(data)} clashes={clashes(meal, prefs)}
       onAdd={(input) => actions.addIngredient(meal.id, input)}
       onUpdate={(ingredientId, input) => actions.updateIngredient(meal.id, ingredientId, input)}
       onDelete={(ingredientId) => { actions.deleteIngredient(meal.id, ingredientId) }}

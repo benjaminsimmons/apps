@@ -154,6 +154,36 @@
   .picked-count {
     @apply mb-3 font-semibold;
   }
+  .shop-list {
+    @apply m-0 mb-4 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .shop-list li {
+    @apply flex min-h-11 flex-wrap items-center gap-2 border-t border-gray-200 px-3 py-2 first:border-t-0 dark:border-gray-800;
+  }
+  .shop-list .name {
+    @apply min-w-0 flex-1 font-semibold;
+  }
+  .shop-rename {
+    @apply flex w-full flex-wrap items-center gap-2;
+  }
+  .shop-add {
+    @apply flex flex-wrap items-end gap-2;
+  }
+  .receipt-read textarea {
+    @apply w-full;
+  }
+  .receipt-rows {
+    @apply m-0 mb-4 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .receipt-rows li {
+    @apply flex flex-wrap items-end gap-x-3 gap-y-2 border-t border-gray-200 px-3 py-2 first:border-t-0 dark:border-gray-800;
+  }
+  .week-mix {
+    @apply -mt-2 mb-3 text-sm text-gray-600 dark:text-gray-400;
+  }
+  .fill-week {
+    @apply mb-4 flex flex-wrap items-center gap-x-3 gap-y-1;
+  }
   .week-plan {
     @apply m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
   }

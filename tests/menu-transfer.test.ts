@@ -118,6 +118,18 @@ describe('menu transfer', () => {
     expect(mergeData(sampleData(), { ...sampleData(), extras: [later] }).extras).toEqual([later])
     expect('extras' in mergeData(sampleData(), sampleData())).toBe(false)
   })
+  it('shops', () => {
+    const aldi = { id: 's1', updatedAt: '2027-01-01T00:00:00.000Z', name: 'ALDI', order: 0 }
+    expect('shops' in parseJson(exportJson(sampleData()))).toBe(false)
+    const d = { ...sampleData(), shops: [aldi, { ...aldi, id: 's2', name: 'Gone', order: 1, deleted: true }] }
+    expect(parseJson(exportJson(d))).toEqual(d)
+    for (const wrong of [{ name: 3 }, { order: '1' }, { order: 1.5 }, { id: 7 }]) bad({ ...good(), shops: [{ ...aldi, ...wrong }] })
+    bad({ ...good(), shops: 'ALDI' })
+    const later = { ...aldi, updatedAt: NOW.toISOString(), name: 'Aldi' }
+    expect(mergeData({ ...sampleData(), shops: [aldi] }, { ...sampleData(), shops: [later] }).shops).toEqual([later])
+    expect(mergeData(sampleData(), { ...sampleData(), shops: [later] }).shops).toEqual([later])
+    expect('shops' in mergeData(sampleData(), sampleData())).toBe(false)
+  })
   it('pages', () => {
     const page = { id: 'pg1', updatedAt: '2027-01-01T00:00:00.000Z', name: 'My chart', html: '<html></html>', savedOn: '2027-01-01' }
     expect('pages' in parseJson(exportJson(sampleData()))).toBe(false)
