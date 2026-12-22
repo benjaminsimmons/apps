@@ -231,6 +231,11 @@ describe('planner actions', () => {
     expect(a.listColour('shop', 'pink')).toBe(true)
     expect(h.data.lists[1].colour).toBe('pink')
   })
+  it('list-show', () => {
+    const { h, a } = harness(sampleData())
+    expect(a.listShow('shop', 'grid')).toBe(true)
+    expect(h.data.lists[1].show).toBe('grid')
+  })
   it('list-sort', () => {
     const { h, a } = harness(sampleData())
     expect(a.listSort('shop', 'title')).toBe(true)

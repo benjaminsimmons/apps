@@ -165,6 +165,7 @@ export type ListSort = 'due' | 'importance' | 'title' | 'added'
 - **code-fields** ("Planner: link a task's spec cards and branch"): a task may have `specCards` (spec card names, one per line) and `branch`, both strings left out when there are none; `Settings` may have `repo`, the GitHub repository as `owner/name`, with its change time under `changed.repo`; `LayoutField` includes `'code'`.
 
 - **list-colour** ("Planner: a colour theme for each list"): `PlannerList` has optional `colour?: ListColour | null`, and `ListColour` is `'blue' | 'green' | 'amber' | 'red' | 'purple' | 'teal' | 'pink'`.
+- **list-show** ("Grid view should be available on all lists"): `PlannerList` has optional `show?: ListShow`, and `ListShow` is `'list' | 'grid'`; left out means the usual list.
 ## Out of scope
 Functions, constants, classes and default exports.
 
@@ -173,19 +174,19 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  sortReverse?: boolean
-}
-
-/** The ways a list can be sorted, other than the user's own order: `custom:` and a field's id sorts by that custom field. */
-=======
-  sortReverse?: boolean
-  /** The list's colour, shown on its page and beside its name in the menu; left out when it has none. */
   colour?: ListColour | null
 }
 
 /** The colours a list can have. */
-export type ListColour = 'blue' | 'green' | 'amber' | 'red' | 'purple' | 'teal' | 'pink'
+=======
+  colour?: ListColour | null
+  /** How the list's page shows its tasks; left out for the usual list, `grid` for a table with a column for each field of the list's layout. */
+  show?: ListShow
+}
 
-/** The ways a list can be sorted, other than the user's own order: `custom:` and a field's id sorts by that custom field. */
+/** How a list's page shows its tasks: the usual list, or a grid. */
+export type ListShow = 'list' | 'grid'
+
+/** The colours a list can have. */
 >>>>>>> REPLACE
 ```

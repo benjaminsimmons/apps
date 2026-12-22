@@ -141,6 +141,46 @@ describe('ListPage', () => {
     await userEvent.selectOptions(screen.getByLabelText('Colour'), 'Purple')
     expect(container.querySelector('section.task-view')?.getAttribute('data-colour')).toBe('purple')
   })
+  it('grid: choosing Grid shows the open tasks as a table, is saved on the list, and List brings the rows back', async () => {
+    let saved: PlannerData | null = null
+    const { container } = render(<Page from={start()} onData={(d) => { saved = d }} />)
+    await userEvent.click(screen.getByRole('radio', { name: 'Grid' }))
+    const rows = Array.from(container.querySelectorAll('.search-grid tbody tr')).map((r) => r.querySelector('td input')?.getAttribute('value'))
+    expect(rows).toEqual(['Milk', 'Bread'])
+    expect(titles()).toEqual(['Eggs'])
+    expect((saved as PlannerData | null)?.lists.find((l) => l.id === 'shop')?.show).toBe('grid')
+    await userEvent.click(screen.getByRole('radio', { name: 'List' }))
+    expect(container.querySelector('.search-grid')).toBeNull()
+    expect(titles()).toEqual(['Milk', 'Bread', 'Eggs'])
+  })
+  it('grid-layout: the grid has one column for each field of the list layout, in its order', () => {
+    const d = start()
+    d.settings = { ...d.settings, layouts: [{ id: 'l', name: 'Shop', fields: ['notes', 'due'] }] }
+    d.lists = d.lists.map((l) => (l.id === 'shop' ? { ...l, show: 'grid', layoutId: 'l' } : l))
+    const { container } = render(<Page from={d} />)
+    expect(Array.from(container.querySelectorAll('.search-grid th')).map((h) => h.textContent)).toEqual(['Title', 'Notes', 'Due date'])
+    expect(Array.from(container.querySelectorAll('.search-grid tbody tr:first-child td input')).map((c) => (c as HTMLInputElement).value)).toEqual(['Milk', '', '2027-03-09'])
+  })
+  it('grid-edit: a cell changed in the list grid is saved on the task', async () => {
+    let saved: PlannerData | null = null
+    const d = start()
+    d.settings = { ...d.settings, layouts: [{ id: 'l', name: 'Shop', fields: ['notes', 'due'] }] }
+    d.lists = d.lists.map((l) => (l.id === 'shop' ? { ...l, show: 'grid', layoutId: 'l' } : l))
+    render(<Page from={d} onData={(x) => { saved = x }} />)
+    await userEvent.type(screen.getByLabelText('Notes: Milk'), 'Oat milk{Enter}')
+    expect((saved as PlannerData | null)?.tasks.find((t) => t.id === 'a')?.notes).toBe('Oat milk')
+  })
+  it('row-layout: with a task layout each row shows its fields in order; with none the rows look as before', () => {
+    const d = start()
+    d.tasks = d.tasks.map((t) => (t.id === 'a' ? { ...t, notes: 'Semi-skimmed' } : t))
+    const plain = render(<Page from={d} />)
+    expect(plain.container.querySelector('.task .meta')?.textContent).toBe('9 Mar 2027')
+    plain.unmount()
+    d.settings = { ...d.settings, layouts: [{ id: 'l', name: 'Shop', fields: ['notes', 'due'] }] }
+    d.lists = d.lists.map((l) => (l.id === 'shop' ? { ...l, layoutId: 'l' } : l))
+    const { container } = render(<Page from={d} />)
+    expect(container.querySelector('.task .meta')?.textContent).toBe('Notes: Semi-skimmed · Due date: 9 Mar 2027')
+  })
   it('options', async () => {
     const go = vi.fn()
     render(<Page from={start()} go={go} />)

@@ -146,12 +146,12 @@ export function deleteSearch(data: PlannerData, id: string, now: Date): PlannerD
   return { ...data, searches: data.searches?.map((s) => (s.id === id ? { ...s, deleted: true, updatedAt: now.toISOString() } : s)) }
 }
 
-/** The grid's columns after Title: the fields of the layout chosen, or of every field, without Steps and, with the extras off, without the planning fields. */
+/** The grid's columns after Title: one for each field of the layout chosen, in its order, or for every field; with the extras off, without the planning fields. */
 export function gridColumns(data: PlannerData, layoutId: string | null | undefined): { field: LayoutField; label: string }[] {
   const fields = liveFields(data)
   const all = layoutFields(fields).filter((f) => data.settings.extras || !f.extras)
   const layout = layouts(data).find((l) => l.id === layoutId) ?? null
-  return shownFields(layout, fields).filter((f) => f !== 'steps').flatMap((f) => all.filter((a) => a.field === f))
+  return shownFields(layout, fields).flatMap((f) => all.filter((a) => a.field === f))
 }
 
 /** What a grid cell shows for a task's field. */

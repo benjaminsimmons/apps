@@ -4,11 +4,14 @@ import type { Actions } from './actions.ts'
 import { routeHash } from '../shared/router.ts'
 import { listTasks, liveLists } from './views.ts'
 import { liveAreas } from './focus.ts'
-import { layouts } from './layouts.ts'
+import { layouts, listLayout } from './layouts.ts'
+import { rowFacts } from './rowFacts.ts'
 import { listColour } from './listColours.ts'
+import { listShow } from './listShow.ts'
 import { listSorts, sortTasks } from './taskSort.ts'
 import { liveFields } from './customFields.ts'
 import { TaskView } from './TaskView.tsx'
+import { SearchGrid } from './SearchGrid.tsx'
 import { ListTools } from './ListTools.tsx'
 import { SelectTasks } from './SelectTasks.tsx'
 import { ListFilters, useListFilter } from './ListFilters.tsx'
@@ -96,7 +99,7 @@ function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId,
       layouts={layouts(data)} onLayout={(id) => { actions.setListLayout(list.id, id) }}
       areas={extras ? liveAreas(data) : undefined} onArea={(a) => { actions.listArea(list.id, a) }}
       onSort={(s, reverse) => { actions.listSort(list.id, s, reverse) }}
-      onColour={(c) => { actions.listColour(list.id, c) }} sorts={sorts}
+      onColour={(c) => { actions.listColour(list.id, c) }} onShow={(s) => { actions.listShow(list.id, s) }} sorts={sorts}
       onSelect={() => go(routeHash({ app: 'planner', view: 'list', id: list.id, params: { select: '1' } }))}
       onDuplicate={() => { const id = actions.duplicateList(list.id); if (id !== null) go(routeHash({ app: 'planner', view: 'list', id })) }}
       onPrint={() => { window.print() }} />
@@ -108,6 +111,8 @@ function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId,
       onOrder={list.sort || filtered ? undefined : (ids) => { actions.order(list.id, ids) }}
       moveButtons={moveButtons === true} plans={extras ? data.plans : undefined}
       onPriority={extras ? (id, priority) => { actions.save(id, { priority }) } : undefined}
+      rowFacts={listLayout(data, list.id) === null ? undefined : (t) => rowFacts(data, t, list.layoutId, today)}
+      grid={listShow(list) === 'grid' ? <SearchGrid data={data} tasks={tasks.filter((t) => !t.done)} layoutId={list.layoutId} onOpen={onOpen} onSave={actions.save} /> : undefined}
       onToggle={(id) => { actions.toggle(id) }} onImportant={(id) => { actions.important(id) }} onOpen={onOpen} />
   )
 }

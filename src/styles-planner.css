@@ -317,6 +317,25 @@
   .settings-page > section > section > form {
     @apply flex flex-col items-start gap-2;
   }
+  /* A grid edited in place: small controls, so each column stays readable. */
+  .search-grid th {
+    @apply whitespace-nowrap;
+  }
+  .search-grid td > input:not([type="checkbox"]) {
+    @apply min-h-9 min-w-36 px-2 py-1 text-sm;
+  }
+  .search-grid td > select {
+    @apply min-h-9 w-auto min-w-28 px-2 py-1 text-sm;
+  }
+  .search-grid .grid-title {
+    @apply flex min-w-64 items-center gap-2;
+  }
+  .search-grid .grid-title input {
+    @apply min-h-9 px-2 py-1 text-sm;
+  }
+  .search-grid .grid-title button {
+    @apply min-h-9 px-3 text-sm;
+  }
   /* Print list: only the page's heading and its tasks, in black on white. */
   @media print {
     .planner > :not(.planner-body) {
