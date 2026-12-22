@@ -3,6 +3,32 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2229,
+      "time": "2026-12-23T08:39:00+10:00",
+      "versions": {
+        "planner": "1.35.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A task or a Focus plan has a Start work button, which writes a work order with the agents from the Agents page."
+        },
+        {
+          "app": "planner",
+          "text": "The waiting page is now called Waiting for you."
+        },
+        {
+          "app": "planner",
+          "text": "A Coding with AI switch in Settings, off unless you turn it on. While it is off, Planner hides the Agents page, work orders, Start work, Work to approve and the agent copies. A file that already has a work order is switched on."
+        },
+        {
+          "app": "planner",
+          "text": "A work order's cost shows Qwen's tokens. The Agents page sets a Claude usage limit, a share of Claude's 5-hour or weekly limit, in place of the monthly cap."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2192,
       "time": "2026-12-23T08:19:00+10:00",
       "versions": {
