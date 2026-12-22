@@ -50,7 +50,7 @@ export function MenuGuideView(): JSX.Element
     - They open the link, sign in to Google Drive in the app with their own account, press "Accept" and choose the one file Google shows them. Their meals are then shared back with you the same way: open the link in Google's email to you and press "Accept" too.
     - From then on each of you sees the other's changes within a minute while the app is open, and straight away when you press "Sync now". If you both change the same meal, the most recent change wins. They can never change your file in Drive, only their own. Press "Stop sharing" beside their address to end it both ways: they no longer see yours, and theirs no longer come in. If they stop sharing, the app notices within two minutes while it is open, ends it on your side too, and shows a note with OK; their meals already here stay.
   Backups and moving to another device:
-    - Open "Import and export" and press "Download backup" now and then. To bring your meals back, or to move them to another phone, choose the file under "Restore a backup" and press "Restore backup". Your food preferences and extra items in the file come back too.
+    - Open "Import and export" and press "Download backup" now and then. To bring your meals back, or to move them to another phone, choose the file under "Restore a backup" and press "Restore backup". Your food preferences, extra items and list of shops in the file come back too.
     - At the top of "Import and export", "Ask an AI" helps another AI work with your meals. Write what you want and tick what it may see (your food preferences, meals and this week), then press "Copy prompt" to paste it into any AI, or "Open in Claude". With your own Gemini key you can also press "Ask Gemini here". Nothing is sent until you press one of these. Under "For AI assistants and other apps" is a link to the file format, which an AI or another app can use to write a file this app restores.
     - When Gemini answers in "Ask an AI", its answer opens rather than filling the page. A file it wrote can be saved with "Download Gemini's file", or put straight in with "Apply Gemini's changes"; press "Undo" to put back what it changed. A screen it built opens in a new tab with "Open Gemini's page", and "Save this page" keeps it under "Saved pages", where you can open, rename or delete it. A review in plain words opens in a new tab with "Open Gemini's answer".
     - To have the same meals on your phone and your computer, choose "Use Google Drive" in Settings on each and sign in with the same Google account. That choice is for all the apps. If you keep them in a folder instead, choose the folder once in Settings. It is remembered; if the browser needs your OK again, press Open the folder in the notice at the top.
@@ -58,6 +58,9 @@ export function MenuGuideView(): JSX.Element
   More room on a computer:
     - On a computer, press "Hide menu" at the top of the menu on the left to give the page the whole width of the window. Press "Show menu" at the top of the page to bring it back. The app remembers which you chose in this browser. On a phone the menu is always the one the menu button opens.
 - **list-items**: no other elements.
+- **varied-week**: "Picking the week" has, after the favourites paragraph: `Press "Pick a varied week" to fill the empty places for you: it mixes the main proteins, keeps about two nights vegetarian, prefers your favourites and leaves the meals you already ticked. The line under the count shows the mix. Untick any you do not want and tick others in their place.`
+- **shops**: "Adding meals" has, before the paragraph on changing an ingredient: `The Shop box offers your shops, narrowing to the ones that match as you type; a shop you type that is not on the list is added to it. In Settings, under "Shops", add a shop, put them in order with "Up" and "Down", rename one, or remove one. Renaming a shop changes it on every ingredient and extra item that uses it; removing one leaves them as they are.` The restore paragraph ends `Your food preferences, extra items and list of shops in the file come back too.`
+- **receipt**: "Shopping" ends with a paragraph starting `After shopping, open "Scan a receipt" and paste the receipt's text.` that says how to copy the text off a photo on a phone, the two read buttons, how to check each line, and ends `then press "Save these". Each line you tick off leaves this week's list, and each new one is saved as an extra item at the receipt's shop.`
 
 ## Out of scope
 Links, pictures.
@@ -67,11 +70,9 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      'Open "Pick meals" and tick seven meals. They are not tied to days yet.',
-      'When the week is over, open "Start a new week" on the same page, pick its first day and press "Start new week". This clears the picked meals and the dates.'
+      '"Extra items" in the menu keeps the things you add this way. There you can add, rename, change the shop or aisle of, or delete each one.'
 =======
-      'Open "Pick meals" and tick seven meals. They are not tied to days yet.',
-      'Press the star beside a meal on the Meals page to make it a favourite, and again to undo it. Favourites come first in the meal list and under "Pick meals", where they are marked "Favourite". Tick "Only favourites" to see just those.',
-      'When the week is over, open "Start a new week" on the same page, pick its first day and press "Start new week". This clears the picked meals and the dates.'
+      '"Extra items" in the menu keeps the things you add this way. There you can add, rename, change the shop or aisle of, or delete each one.',
+      'After shopping, open "Scan a receipt" and paste the receipt\'s text. On a phone, open a photo of the receipt, select its text and copy it (Live Text on an iPhone, Google Lens on Android). Press "Read the receipt", or, with your own Gemini key in Settings, "Read it with Gemini" for a messy one. Check each line: the app guesses which shopping list item it is, or that it is something new. Change the guess, fix the name, choose an aisle, or choose "Leave it out", then press "Save these". Each line you tick off leaves this week\'s list, and each new one is saved as an extra item at the receipt\'s shop.'
 >>>>>>> REPLACE
 ```

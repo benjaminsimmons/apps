@@ -114,7 +114,7 @@ describe('MenuApp', () => {
   })
   it('pages', async () => {
     for (const [hash, title] of [['#/menu', 'This week'], ['#/menu/somewhere', 'This week'], ['#/menu/pick', 'Pick meals'], ['#/menu/meals', 'Meals'],
-      ['#/menu/meal/spag', 'Spaghetti bolognese'], ['#/menu/shopping', 'Shopping list'], ['#/menu/extras', 'Extra items'], ['#/menu/bulk', 'Change meals in bulk'], ['#/menu/dates', 'Best-before dates'],
+      ['#/menu/meal/spag', 'Spaghetti bolognese'], ['#/menu/shopping', 'Shopping list'], ['#/menu/receipt', 'Scan a receipt'], ['#/menu/extras', 'Extra items'], ['#/menu/bulk', 'Change meals in bulk'], ['#/menu/dates', 'Best-before dates'],
       ['#/menu/transfer', 'Import and export'], ['#/menu/settings', 'Settings'], ['#/menu/guide', 'Menu planner user guide'],
       ['#/menu/how-it-works', 'How Menu planner works']]) {
       const r = render(<MenuApp {...props(hash)} />)
@@ -463,6 +463,56 @@ describe('MenuApp', () => {
     await loaded()
     expect(r2.container.querySelector('.pick-list li label')?.textContent).toBe('Homemade pizza Favourite')
     r2.unmount()
+  })
+  it('fill-week', async () => {
+    const s = memStore(sampleData())
+    const r = render(<MenuApp {...props('#/menu/pick', { store: s })} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: 'Pick a varied week' }))
+    await waitFor(() => expect(saved(s).weeks.find((w) => w.id === 'this-week')?.mealIds).toEqual(['spag', 'stirfry', 'salad', 'fish', 'pizza']))
+    expect(r.container.querySelector('p.picked-count')?.textContent).toBe('5 of 7 picked')
+    expect(screen.getByRole('status').textContent).toMatch(/^Meals picked\./)
+    r.unmount()
+  })
+  it('shops', async () => {
+    const s = memStore(sampleData())
+    const r = render(<MenuApp {...props('#/menu/settings', { store: s })} />)
+    await loaded()
+    expect(Array.from(r.container.querySelectorAll('ol.shop-list .name')).map((n) => n.textContent)).toEqual(['ALDI', 'Coles'])
+    await userEvent.click(screen.getByRole('button', { name: 'Move Coles up' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Rename ALDI' }))
+    await userEvent.clear(screen.getByLabelText('New name for ALDI'))
+    await userEvent.type(screen.getByLabelText('New name for ALDI'), 'Aldi')
+    await userEvent.click(screen.getByRole('button', { name: 'Save name' }))
+    await waitFor(() => expect(saved(s).meals.find((m) => m.id === 'spag')?.ingredients[0].shop).toBe('Aldi'))
+    expect(Array.from(r.container.querySelectorAll('ol.shop-list .name')).map((n) => n.textContent)).toEqual(['Coles', 'Aldi'])
+    r.unmount()
+    const r2 = render(<MenuApp {...props('#/menu/meal/spag', { store: s })} />)
+    await loaded()
+    expect(Array.from(r2.container.querySelectorAll('datalist option')).slice(0, 2).map((o) => o.getAttribute('value'))).toEqual(['Coles', 'Aldi'])
+    r2.unmount()
+  })
+  it('receipt', async () => {
+    const s = memStore(sampleData())
+    const asked: string[] = []
+    const fetchFn: FetchLike = async (_url, init) => {
+      asked.push(String(init?.body ?? ''))
+      return { ok: true, status: 200, text: async () => '', json: async () => ({ candidates: [{ content: { parts: [{ text: '{"shop": "IGA", "items": ["Broccoli", "Milk"]}' }] } }] }) }
+    }
+    const r = render(<MenuApp {...props('#/menu/receipt', { store: s, geminiKey: 'test-key', fetchFn })} />)
+    await loaded()
+    await userEvent.click(screen.getByLabelText('Receipt text'))
+    await userEvent.paste('BROCCOLI 2.49\nMILK 3.10')
+    await userEvent.click(screen.getByRole('button', { name: 'Read it with Gemini' }))
+    await waitFor(() => expect((screen.getByLabelText('Shop') as HTMLInputElement).value).toBe('IGA'))
+    expect(asked[0]).toContain('BROCCOLI 2.49')
+    expect((screen.getByLabelText('What to do with line 1') as HTMLSelectElement).value).toBe('have:broccoli')
+    expect((screen.getByLabelText('What to do with line 2') as HTMLSelectElement).value).toBe('extra')
+    await userEvent.click(screen.getByRole('button', { name: 'Save these' }))
+    await waitFor(() => expect(saved(s).weeks[0].have).toEqual(['broccoli']))
+    expect(saved(s).extras?.map((x) => x.name + ' ' + x.shop)).toEqual(['Milk IGA'])
+    expect(screen.getByRole('status').textContent).toBe('Saved. Ticked off the shopping list: 1. New extra items: 1.')
+    r.unmount()
   })
   it('food-prefs', async () => {
     const s = memStore(sampleData())

@@ -17,6 +17,9 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
 - **menu-panel**: the Menu planner's hidden left menu ("Menu planner: collapse and show the left panel"), exactly as written out in the Shape: `.nav-hide` and `.nav-show` are not shown on a phone (`hidden`) and shown from `md`; from `md`, `.nav-hidden #menu-nav` is hidden, `.nav-hidden > div` (the page's body) has one column, and `.nav-hidden #main` has no largest width, so the page takes the whole window. The selectors name `#menu-nav` and `#main`, not `.sidebar` and `.planner-main`, so they never match the main stylesheet's `.sidebar {` and `.planner-main {` checks.
 - **menu-favourites**: `.meal-list li` is a flex row so the star `.meal-list .fav` (at least 44 pixels wide, amber) sits beside the link, which takes the rest; `.fav-mark` is a small amber badge ("Menu planner: favourite meals"). Exactly as written out in the Shape.
 - **utilities-only**: every `@apply` uses only Tailwind 4 utilities, and there are no colour codes (`#…`, `rgb(`, `hsl(`).
+- **menu-fill-week**: `.week-mix` is small grey text close under the count; `.fill-week` is a row that wraps (`flex flex-wrap items-center`), holding the button and its hint ("Menu planner: pick a varied week from the meal list").
+- **menu-shops**: `.shop-list` is a rounded bordered list like `.ingredients`; `.shop-list li` is a row that wraps, at least 44 pixels tall (`min-h-11`); `.shop-list .name` takes the spare width; `.shop-rename` and `.shop-add` are rows that wrap ("Menu planner: shop drop-down that suggests as you type, with an editable shop list").
+- **menu-receipt**: `.receipt-read textarea` takes the full width; `.receipt-rows` is a rounded bordered list like `.ingredients`, and `.receipt-rows li` a row that wraps, its fields lined up at the bottom ("Menu planner: scan a supermarket receipt to load ingredients").
 
 ## Shape
 The whole file, exactly:
@@ -288,23 +291,19 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  .meal-list li {
-    @apply border-t border-gray-200 first:border-t-0 dark:border-gray-800;
   }
+  .week-mix {
 =======
-  .meal-list li {
-    @apply flex items-center border-t border-gray-200 first:border-t-0 dark:border-gray-800;
   }
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    @apply flex min-h-11 items-center gap-3 px-3 text-gray-900 no-underline hover:bg-gray-100 dark:text-gray-100 dark:hover:bg-gray-800;
-=======
-    @apply flex min-h-11 min-w-0 flex-1 items-center gap-3 px-3 text-gray-900 no-underline hover:bg-gray-100 dark:text-gray-100 dark:hover:bg-gray-800;
+  .receipt-read textarea {
+    @apply w-full;
   }
-  .meal-list .fav {
-    @apply min-w-11 bg-transparent px-2 text-xl text-amber-700 hover:bg-gray-100 dark:text-amber-400 dark:hover:bg-gray-800;
+  .receipt-rows {
+    @apply m-0 mb-4 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
   }
-  .fav-mark {
-    @apply ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200;
+  .receipt-rows li {
+    @apply flex flex-wrap items-end gap-x-3 gap-y-2 border-t border-gray-200 px-3 py-2 first:border-t-0 dark:border-gray-800;
+  }
+  .week-mix {
 >>>>>>> REPLACE
 ```

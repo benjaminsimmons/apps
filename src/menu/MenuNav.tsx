@@ -33,6 +33,7 @@ export function MenuNav(props: MenuNavProps): JSX.Element {
         {item('week', '#/menu', 'sun', 'This week')}
         {item('pick', '#/menu/pick', 'target', 'Pick meals', props.picked + '/7')}
         {item('shopping', '#/menu/shopping', 'list', 'Shopping list')}
+        {item('receipt', '#/menu/receipt', 'ticket', 'Scan a receipt')}
         {item('extras', '#/menu/extras', 'plus', 'Extra items')}
         {item('dates', '#/menu/dates', 'calendar', 'Best-before dates')}
         {item('meals', '#/menu/meals', 'star', 'Meals', String(props.meals))}

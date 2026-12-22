@@ -42,6 +42,13 @@
       },
       "description": "The saved extra items: things bought that are not in any meal, such as milk, kept so they are quick to add to a week's shopping list. May be left out."
     },
+    "shops": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Shop"
+      },
+      "description": "The household's list of shops, in the order they set; offered in every Shop box. May be left out: until it is first changed, the shops the meals use stand in for it."
+    },
     "pages": {
       "description": "Web pages Gemini built that were kept from the Ask an AI panel. Left out in files saved before pages could be kept.",
       "type": "array",
@@ -384,6 +391,39 @@
         "name",
         "html",
         "savedOn"
+      ],
+      "additionalProperties": false
+    },
+    "Shop": {
+      "type": "object",
+      "description": "A shop on the household's list, such as ALDI.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "name": {
+          "type": "string"
+        },
+        "order": {
+          "type": "integer",
+          "description": "Places the shop on the list: lowest first."
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "name",
+        "order"
       ],
       "additionalProperties": false
     }

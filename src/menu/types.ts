@@ -63,6 +63,12 @@ export interface Extra extends Rec {
   aisle: Aisle
 }
 
+/** A shop on the household's list, such as `ALDI`. `order` places it: lowest first. */
+export interface Shop extends Rec {
+  name: string
+  order: number
+}
+
 export interface MenuData {
   version: 1
   meals: Meal[]
@@ -74,6 +80,8 @@ export interface MenuData {
   likes?: Likes[]
   /** The saved extra items. Missing in files saved before extra items existed. */
   extras?: Extra[]
+  /** The household's shops, in the order they set. Missing until the list is first changed; the shops the meals use stand in until then. */
+  shops?: Shop[]
   /** Web pages Gemini built that were kept, from `../shared/savedPages.ts`. Missing in files saved before pages could be kept. */
   pages?: SavedPage[]
 }

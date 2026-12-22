@@ -54,6 +54,23 @@ describe('styles-trip-menu.css', () => {
     expect(block(css, '.meal-list .fav'), 'at least 44 pixels wide').toMatch(/min-width/)
     expect(block(css, '.fav-mark')).toMatch(/--color-amber-50/)
   })
+  it('menu-shops', async () => {
+    const css = await built()
+    for (const s of ['.shop-list', '.shop-list li', '.shop-list .name', '.shop-rename', '.shop-add']) expect(css, s).toContain(s + ' {')
+    expect(block(css, '.shop-list li'), 'the name and its buttons sit in a row that wraps').toMatch(/flex-wrap: wrap/)
+    expect(block(css, '.shop-list li'), 'at least 44 pixels tall').toMatch(/min-height/)
+  })
+  it('menu-receipt', async () => {
+    const css = await built()
+    for (const s of ['.receipt-rows', '.receipt-rows li', '.receipt-read textarea']) expect(css, s).toContain(s + ' {')
+    expect(block(css, '.receipt-rows li'), 'the name and its choices sit in a row that wraps').toMatch(/flex-wrap: wrap/)
+    expect(block(css, '.receipt-read textarea'), 'the receipt box takes the full width').toMatch(/width: 100%/)
+  })
+  it('menu-fill-week', async () => {
+    const css = await built()
+    for (const s of ['.fill-week', '.week-mix']) expect(css, s).toContain(s + ' {')
+    expect(block(css, '.fill-week'), 'the button and its hint sit in a row that wraps').toMatch(/flex-wrap: wrap/)
+  })
   it('menu-panel', async () => {
     const css = await built()
     // Not '.nav-hidden .sidebar': that would also match the whole sheet's '.sidebar {' checks.

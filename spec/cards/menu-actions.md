@@ -40,6 +40,8 @@ export interface MenuActions {
   addSuggestedMeal(meal: SuggestedMeal): boolean
   startWeek(start: string): boolean
   togglePick(mealId: string): boolean
+  /** Fills the week's empty places with a varied choice of meals, keeping the ones already picked. */
+  fillWeek(): boolean
   moveMeal(mealId: string, step: -1 | 1): boolean
   recordDates(entries: DateEntry[]): boolean
   sortWeek(): boolean
@@ -52,6 +54,11 @@ export interface MenuActions {
   addExtraToWeek(input: ExtraInput): boolean
   removeExtraFromWeek(extraId: string): boolean
   toggleHave(key: string): boolean
+  addShop(name: string): boolean
+  renameShop(from: string, to: string): boolean
+  moveShop(name: string, step: -1 | 1): boolean
+  deleteShop(name: string): boolean
+  saveReceipt(rows: ReceiptRow[], shop: string): { ticked: number; added: number } | null
   /** Makes the ticked bulk changes as one change; gives what Undo needs, or null when it failed. */
   applyBulk(list: MenuBulkAction[]): MenuBulkUndo | null
   undoBulk(undo: MenuBulkUndo): boolean
@@ -110,6 +117,9 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
 - **apply-answer**: `applyAnswer` and `undoAnswer` are written exactly as in the Shape. Like `restore`, Gemini's file wins: its meals and weeks, and its `prefs`, `likes` and `extras` when it has them, are stamped with `now` and merged first. `count` is the sum of `changedCount(before, after)` over meals, weeks, prefs and extras. `undoAnswer` runs `putBack` on each of those lists, so what changed goes back and what was added is deleted; prefs and extras only when the applied data had them. Saved pages are never touched.
 - **pages**: `savePage`, `renamePage` and `deletePage` are written exactly as in the Shape: each sets `pages` to the result of the data function from `../shared/savedPages.ts`, run inside `pagesChange`, which rethrows its error as a `MenuError` so `run` shows the message and gives false. `savePage` makes the page's id with `makeId()` before calling `run`.
 - **restore-replaces**: `restore` runs with `run(change, true)`, so it can replace a menu file that could not be read; every other action calls `run` with the change alone.
+- **fill-week**: `fillWeek()` runs `fillWeek` from `./variety.ts` (imported as `fillWeekData`) ("Menu planner: pick a varied week from the meal list").
+- **shops**: `addShop(name)`, `renameShop(from, to)`, `moveShop(name, step)` and `deleteShop(name)` run the functions of the same name from `./shops.ts` (imported as `…Data`) with `now` and `makeId`. `addIngredient`, `updateIngredient`, `addExtra`, `updateExtra` and `addExtraToWeek` run their change and then `noteShop` with the input's shop, in the same change, so a shop typed there joins the list. `restore` and `applyAnswer` stamp and merge the file's `shops` like its extra items, count them, and `undoAnswer` puts them back ("Menu planner: shop drop-down that suggests as you type, with an editable shop list").
+- **save-receipt**: `saveReceipt(rows, shop)` runs `saveReceipt` from `./receipt.ts` (imported as `saveReceiptData`) with `now` and `makeId` as one change, and gives `{ ticked, added }`, or null when it failed ("Menu planner: scan a supermarket receipt to load ingredients").
 
 ## Shape
 ```ts
@@ -213,28 +223,37 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData,
+} from './shops.ts'
+import { mergeData, parseJson } from './transfer.ts'
 =======
-  addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData, setFavourite as setFavouriteData,
+} from './shops.ts'
+import { saveReceipt as saveReceiptData, type ReceiptRow } from './receipt.ts'
+import { mergeData, parseJson } from './transfer.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  setRecipe(id: string, recipe: string): boolean
-  deleteMeal(id: string): boolean
+  deleteShop(name: string): boolean
+  /** Makes the ticked bulk changes as one change; gives what Undo needs, or null when it failed. */
 =======
-  setRecipe(id: string, recipe: string): boolean
-  /** Marks the meal as a favourite (true) or not. */
-  setFavourite(id: string, on: boolean): boolean
-  deleteMeal(id: string): boolean
+  deleteShop(name: string): boolean
+  /** Saves the lines checked on a receipt as one change; gives how many shopping list items were ticked off and extra items added, or null when it failed. */
+  saveReceipt(rows: ReceiptRow[], shop: string): { ticked: number; added: number } | null
+  /** Makes the ticked bulk changes as one change; gives what Undo needs, or null when it failed. */
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      return run((d, now) => setRecipeData(d, id, recipe, now))
-    },
+
+    applyBulk(list) {
 =======
-      return run((d, now) => setRecipeData(d, id, recipe, now))
+
+    saveReceipt(rows, shop) {
+      let counts = { ticked: 0, added: 0 }
+      const ok = run((d, now) => {
+        const saved = saveReceiptData(d, rows, shop, now, makeId)
+        counts = { ticked: saved.ticked, added: saved.added }
+        return saved.data
+      })
+      return ok ? counts : null
     },
 
-    setFavourite(id, on) {
-      return run((d, now) => setFavouriteData(d, id, on, now))
-    },
+    applyBulk(list) {
 >>>>>>> REPLACE
 ```

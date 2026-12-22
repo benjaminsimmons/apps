@@ -8,6 +8,11 @@ import {
   startWeek as startWeekData, togglePick as togglePickData, moveMeal as moveMealData,
   recordDates as recordDatesData, sortWeek as sortWeekData, type DateEntry,
 } from './week.ts'
+import { fillWeek as fillWeekData } from './variety.ts'
+import {
+  addShop as addShopData, renameShop as renameShopData, moveShop as moveShopData, deleteShop as deleteShopData, noteShop,
+} from './shops.ts'
+import { saveReceipt as saveReceiptData, type ReceiptRow } from './receipt.ts'
 import { mergeData, parseJson } from './transfer.ts'
 import { setPrefs as setPrefsData, type PrefsInput } from './prefs.ts'
 import {
@@ -42,6 +47,8 @@ export interface MenuActions {
   addSuggestedMeal(meal: SuggestedMeal): boolean
   startWeek(start: string): boolean
   togglePick(mealId: string): boolean
+  /** Fills the week's empty places with a varied choice of meals, keeping the ones already picked. */
+  fillWeek(): boolean
   moveMeal(mealId: string, step: -1 | 1): boolean
   recordDates(entries: DateEntry[]): boolean
   sortWeek(): boolean
@@ -54,6 +61,13 @@ export interface MenuActions {
   addExtraToWeek(input: ExtraInput): boolean
   removeExtraFromWeek(extraId: string): boolean
   toggleHave(key: string): boolean
+  /** Changes to the list of shops, by name. Renaming also renames the shop in every ingredient and extra item. */
+  addShop(name: string): boolean
+  renameShop(from: string, to: string): boolean
+  moveShop(name: string, step: -1 | 1): boolean
+  deleteShop(name: string): boolean
+  /** Saves the lines checked on a receipt as one change; gives how many shopping list items were ticked off and extra items added, or null when it failed. */
+  saveReceipt(rows: ReceiptRow[], shop: string): { ticked: number; added: number } | null
   /** Makes the ticked bulk changes as one change; gives what Undo needs, or null when it failed. */
   applyBulk(list: MenuBulkAction[]): MenuBulkUndo | null
   undoBulk(undo: MenuBulkUndo): boolean
@@ -79,6 +93,8 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
     }
   }
   const stampAll = <T extends Rec>(list: T[], at: string): T[] => list.map((r) => ({ ...r, updatedAt: at }))
+  /** Runs a change that saves `shop` on an ingredient or extra item, then puts the shop on the list when it is new there. */
+  const withShop = (shop: string, change: Change): boolean => run((d, now) => noteShop(change(d, now), shop, now, makeId))
 
   return {
     addMeal(name) {
@@ -105,11 +121,11 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
     
     addIngredient(mealId, input) {
       const id = makeId()
-      return run((d, now) => addIngredientData(d, mealId, input, now, id))
+      return withShop(input.shop, (d, now) => addIngredientData(d, mealId, input, now, id))
     },
     
     updateIngredient(mealId, ingredientId, input) {
-      return run((d, now) => updateIngredientData(d, mealId, ingredientId, input, now))
+      return withShop(input.shop, (d, now) => updateIngredientData(d, mealId, ingredientId, input, now))
     },
     
     deleteIngredient(mealId, ingredientId) {
@@ -133,6 +149,10 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
       return run((d, now) => togglePickData(d, mealId, now))
     },
     
+    fillWeek() {
+      return run((d, now) => fillWeekData(d, now))
+    },
+    
     moveMeal(mealId, step) {
       return run((d, now) => moveMealData(d, mealId, step, now))
     },
@@ -151,11 +171,11 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
     
     addExtra(input) {
       const id = makeId()
-      return run((d, now) => addExtraData(d, input, now, id))
+      return withShop(input.shop, (d, now) => addExtraData(d, input, now, id))
     },
     
     updateExtra(id, input) {
-      return run((d, now) => updateExtraData(d, id, input, now))
+      return withShop(input.shop, (d, now) => updateExtraData(d, id, input, now))
     },
     
     deleteExtra(id) {
@@ -164,7 +184,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
     
     addExtraToWeek(input) {
       const id = makeId()
-      return run((d, now) => addExtraToWeekData(d, input, now, id))
+      return withShop(input.shop, (d, now) => addExtraToWeekData(d, input, now, id))
     },
     
     removeExtraFromWeek(extraId) {
@@ -175,6 +195,32 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
       return run((d, now) => toggleHaveData(d, key, now))
     },
     
+    addShop(name) {
+      return run((d, now) => addShopData(d, name, now, makeId))
+    },
+
+    renameShop(from, to) {
+      return run((d, now) => renameShopData(d, from, to, now, makeId))
+    },
+
+    moveShop(name, step) {
+      return run((d, now) => moveShopData(d, name, step, now, makeId))
+    },
+
+    deleteShop(name) {
+      return run((d, now) => deleteShopData(d, name, now, makeId))
+    },
+
+    saveReceipt(rows, shop) {
+      let counts = { ticked: 0, added: 0 }
+      const ok = run((d, now) => {
+        const saved = saveReceiptData(d, rows, shop, now, makeId)
+        counts = { ticked: saved.ticked, added: saved.added }
+        return saved.data
+      })
+      return ok ? counts : null
+    },
+
     applyBulk(list) {
       let undo: MenuBulkUndo | null = null
       const ok = run((d, now) => {
@@ -206,6 +252,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
         if (backup.prefs !== undefined) stamped.prefs = stampAll(backup.prefs, at)
         if (backup.likes !== undefined) stamped.likes = stampAll(backup.likes, at)
         if (backup.extras !== undefined) stamped.extras = stampAll(backup.extras, at)
+        if (backup.shops !== undefined) stamped.shops = stampAll(backup.shops, at)
         return mergeData(stamped, d)
       }, true)   // true: a restore may replace a menu file that could not be read
       return ok ? count : null
@@ -220,9 +267,11 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
         if (file.prefs !== undefined) stamped.prefs = stampAll(file.prefs, at)
         if (file.likes !== undefined) stamped.likes = stampAll(file.likes, at)
         if (file.extras !== undefined) stamped.extras = stampAll(file.extras, at)
+        if (file.shops !== undefined) stamped.shops = stampAll(file.shops, at)
         const after = mergeData(stamped, d)
         const count = changedCount(d.meals, after.meals) + changedCount(d.weeks, after.weeks)
           + changedCount(d.prefs ?? [], after.prefs ?? []) + changedCount(d.likes ?? [], after.likes ?? []) + changedCount(d.extras ?? [], after.extras ?? [])
+          + changedCount(d.shops ?? [], after.shops ?? [])
         result = { count, undo: { before: d, after } }
         return after
       })
@@ -237,6 +286,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
         if (after.prefs !== undefined) back.prefs = putBack(before.prefs ?? [], after.prefs, d.prefs ?? [], at)
         if (after.likes !== undefined) back.likes = putBack(before.likes ?? [], after.likes, d.likes ?? [], at)
         if (after.extras !== undefined) back.extras = putBack(before.extras ?? [], after.extras, d.extras ?? [], at)
+        if (after.shops !== undefined) back.shops = putBack(before.shops ?? [], after.shops, d.shops ?? [], at)
         return back
       })
     },
