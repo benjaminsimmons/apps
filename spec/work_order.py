@@ -48,9 +48,30 @@ def cards_awaited(task):
     return bool((work_of(task).get("roles") or {}).get("cards")) and latest_round(task, "cards") is None
 
 
+BACK_TO_CARDS = "back to the cards: "   # a build step's note when the card's own tests stopped it
+
+
+def cards_sent_back_by_build(task):
+    """The last step is a build or fix the card's own tests stopped: the cards author writes the next cards round."""
+    steps = work_of(task).get("steps", [])
+    return bool(steps) and steps[-1]["role"] in ("build", "fix") and steps[-1]["result"] == "failed" and \
+        str(steps[-1].get("note", "")).startswith(BACK_TO_CARDS)
+
+
+RECHECK_FAILED = "re-checked and failed: "   # a build step's note when a passed build failed a trust check run later
+
+
+def standing_builds(task):
+    """The passed builds since the last one a later re-check failed: a failed re-check undoes the builds before it."""
+    steps = work_of(task).get("steps", [])
+    undone = max((i for i, s in enumerate(steps) if s["role"] == "build" and s["result"] == "failed"
+                  and str(s.get("note", "")).startswith(RECHECK_FAILED)), default=-1)
+    return [s for s in steps[undone + 1:] if passed(s, "build")]
+
+
 def builder_of(task, settings=None):
     """Whoever last passed a build (a fix does not count), else whoever would build it."""
-    built = [s for s in work_of(task).get("steps", []) if passed(s, "build")]
+    built = standing_builds(task)
     return built[-1]["agent"] if built else agent_for("build", task, settings)
 
 
@@ -63,7 +84,7 @@ def stage(task, settings=None):
         return "dropped"
     if cards_awaited(task) or (cards_need_approval(task) and not approved(task, "cards")):
         return "cards"
-    built = [s for s in work.get("steps", []) if passed(s, "build")]
+    built = standing_builds(task)
     if not built:
         return "build"
     if not any(passed(s, "test") and s["agent"] != built[-1]["agent"] for s in work.get("steps", [])):
@@ -135,6 +156,8 @@ def next_step(task, settings=None, act_on_decisions=False):
         if not act_on_decisions:
             return None
         role = "review" if fix_done(task) else "fix"
+    elif now == "build" and cards_sent_back_by_build(task):
+        role = "cards"
     else:
         role = STEP_FOR_STAGE.get(now)
     return role if role and agent_for(role, task, settings) else None

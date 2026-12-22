@@ -73,7 +73,16 @@ def provenance(task):
             f"Build every card of this task, in order: {cards}. For each, make and test the change in a scratch copy "
             f"of the repository, write the card's \"Exact code\" there with `python3 spec/card_code.py {card}` (that "
             f"card's own path), then apply it here with `python3 spec/qwen_build.py {card}`, which asks no model, and "
-            f"check that `python3 spec/provenance.py` passes.")
+            f"check that `python3 spec/provenance.py` passes. Never edit a file under src/ yourself: the runner runs "
+            f"spec/provenance.py after the build and fails the build when any file under src/ is not its card's last "
+            f"build.")
+
+
+def work_of_steps(task):
+    """The error a build sent the cards back with, or "" when the cards were not sent back by a build."""
+    if not work_order.cards_sent_back_by_build(task):
+        return ""
+    return task["work"]["steps"][-1]["note"][len(work_order.BACK_TO_CARDS):]
 
 
 READ_ONLY = ("Reply with the document itself, as your answer. Change no files: read the repository and run the checks "
@@ -87,6 +96,10 @@ def prompt_for(role, task, round_, cards=None, agent=None):
         return prompt_for(role, task, round_, cards) + provenance(task)
     head = about(task)
     if role == "cards":
+        sent = work_of_steps(task)
+        if sent:
+            head += (f"\nThe build stopped on the cards of round {round_ - 1}, because of the cards themselves:\n"
+                     f"{sent}\nWrite every file again, whole and fixed, as round {round_}; the build uses this round only.\n")
         return (f"{head}\nWrite the spec cards for this task, following spec/STANDARD.md: one card per file, "
                 f"each with its rules and its tests. This is round {round_}; Ben approves the cards before any build.\n"
                 f"{work_cards.FORMAT}\n{READ_ONLY}")

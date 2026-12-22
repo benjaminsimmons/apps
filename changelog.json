@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2233,
+      "time": "2026-12-23T09:06:00+10:00",
+      "versions": {
+        "planner": "1.35.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, a work order's build is trusted only when every file matches its card, and is checked again before its test and review. When a card's own tests have errors, the build goes back to whoever wrote the cards."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2229,
       "time": "2026-12-23T08:39:00+10:00",
       "versions": {
