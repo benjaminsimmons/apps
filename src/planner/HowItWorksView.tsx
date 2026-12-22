@@ -19,7 +19,7 @@ const HOW = [
     heading: 'Who can see your tasks',
     paragraphs: [
       "Only you, and anyone who can use your device, your synced folder or your Google account. The people who make Planner never see them.",
-      "If you press \"Let Claude edit\" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. To stop it, delete that file."
+      "If you press \"Let Claude edit\" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. A change always counts as later than the one it changes, even if a device's clock was ahead when that one was saved. To stop it, delete that file."
     ]
   },
   {
