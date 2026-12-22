@@ -216,4 +216,12 @@ describe('planner transfer', () => {
     expect('branch' in odd.tasks[0]).toBe(false)
     expect('repo' in odd.settings).toBe(false)
   })
+  it("task-layout: a task's own layout is kept from a backup, and anything but text is dropped", () => {
+    const d = sampleData([sampleTask('a', 'shop', { layoutId: 'l' }), sampleTask('b', 'shop')])
+    const back = parseJson(exportJson(d))
+    expect([back.tasks[0].layoutId, 'layoutId' in back.tasks[1]]).toEqual(['l', false])
+    const odd = JSON.parse(exportJson(d)) as { tasks: Record<string, unknown>[] }
+    odd.tasks[0].layoutId = 5
+    expect('layoutId' in parseJson(JSON.stringify(odd)).tasks[0]).toBe(false)
+  })
 })

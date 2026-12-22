@@ -42,6 +42,7 @@ export function draftChanges(draft: DetailDraft, extras: boolean): TaskChanges
 - **custom**: `custom` starts `{}` and holds only the fields changed in the panel, as typed. `draftChanges` includes it only when it is not empty.
 - **code-fields** ("Planner: link a task's spec cards and branch"): the draft has `specCards` and `branch`, starting as saved or `''`; `draftChanges` includes both only with `extras` on.
 - **waiting** ("Show what Claude is waiting for me to review and approve"): the draft has `waiting` (`''` for nothing), started from the task; `draftChanges` always gives `waiting`, null for `''`.
+- **task-layout** ("Work out how tasks layout can be stick eg does each task store its layout. Default is how list layout or option to show tasks layout."): the draft has `layoutId` (`''` for the list's layout), started from the task; `draftChanges` always gives `layoutId`, null for `''`.
 
 ## Out of scope
 When to save, which is in `DetailPanel.tsx`.
@@ -51,27 +52,25 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import type { LayoutField, RepeatRule, Task } from './types.ts'
-=======
-import type { LayoutField, RepeatRule, Task, Waiting } from './types.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  doneWhen: string
-  priority: Task['priority']
-=======
-  doneWhen: string
-  /** What Claude is waiting for, '' for nothing. */
   waiting: Waiting | ''
   priority: Task['priority']
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    rule: task.repeatRule ?? { every: 1, unit: 'weeks', days: [] }, notes: task.notes, doneWhen: task.doneWhen ?? '',
 =======
-    rule: task.repeatRule ?? { every: 1, unit: 'weeks', days: [] }, notes: task.notes, doneWhen: task.doneWhen ?? '', waiting: task.waiting ?? '',
+  waiting: Waiting | ''
+  /** The task's own layout, '' for its list's layout. */
+  layoutId: string
+  priority: Task['priority']
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    repeat: draft.repeat, notes: draft.notes, doneWhen: draft.doneWhen,
+    rule: task.repeatRule ?? { every: 1, unit: 'weeks', days: [] }, notes: task.notes, doneWhen: task.doneWhen ?? '', waiting: task.waiting ?? '',
+=======
+    rule: task.repeatRule ?? { every: 1, unit: 'weeks', days: [] }, notes: task.notes, doneWhen: task.doneWhen ?? '', waiting: task.waiting ?? '', layoutId: task.layoutId ?? '',
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    repeat: draft.repeat, notes: draft.notes, doneWhen: draft.doneWhen, waiting: draft.waiting === '' ? null : draft.waiting,
+  }
 =======
     repeat: draft.repeat, notes: draft.notes, doneWhen: draft.doneWhen, waiting: draft.waiting === '' ? null : draft.waiting,
+    layoutId: draft.layoutId === '' ? null : draft.layoutId,
+  }
 >>>>>>> REPLACE
 ```

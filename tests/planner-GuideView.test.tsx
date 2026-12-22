@@ -95,8 +95,8 @@ describe('GuideView', () => {
         [
           "Some lists need dates and reminders and others do not. In Settings, under \"Task layouts\", make a layout, such as \"Checklist\". It starts with every field on its form: press \"Remove\" beside a field to take it off. A field you take off shows under \"Not on the form\", where \"Add\" and its name put it back at the end.",
           "A task's details show the fields in the order you put them in. In Settings, under \"Task layouts\", drag a field to move it, or use its arrows. Title is always first, and Steps can go between other fields. To rename a layout, type a new name in its name box and press \"Rename\".",
-          "To use a layout for a list, open the list, open \"List options\" and choose it under \"Task layout\". Its tasks then open with only those fields, and each task's row in the list shows the ones it has filled in, small under its title, in the layout's order. To see another layout for one task, change \"Layout\" at the top of its details.",
-          "Hiding a field never loses what is in it: switch to \"All fields\" and it is still there."
+          "To use a layout for a list, open the list, open \"List options\" and choose it under \"Task layout\". Its tasks then open with only those fields, and each task's row in the list shows the ones it has filled in, small under its title, in the layout's order. To give one task a layout of its own, change \"Layout\" at the top of its details: the task keeps it, in its details, on its row and in a grid, until you choose \"The list's layout\" again. In a grid, a task with a layout of its own leaves empty the columns its layout does not have.",
+          "Hiding a field never loses what is in it: choose a layout that has the field, or take the list off its layout, and it is still there."
         ]
       ],
       [

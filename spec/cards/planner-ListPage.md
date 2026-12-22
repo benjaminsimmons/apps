@@ -44,6 +44,7 @@ export function ListPage(props: ListPageProps): JSX.Element
 - **grid** ("Grid view should be available on all lists"): ListTools gets `onShow`, which calls `actions.listShow(list.id, show)`. When `listShow(list)` is `grid`, TaskView gets `grid`: a `SearchGrid` of the shown tasks still to do, with the list's `layoutId` and `onOpen`.
 - **row-facts** ("In list view the fields displayed should match the chosen layout"): when `listLayout(data, list.id)` is not null, TaskView gets `rowFacts`: `(t) => rowFacts(data, t, list.layoutId, today)`; with no layout it gets none, so the rows look as before.
 - **grid-edit** ("Grid view should allow in place editing of data"): the list's `SearchGrid` gets `onSave={actions.save}`.
+- **task-layout** ("Work out how tasks layout can be stick eg does each task store its layout. Default is how list layout or option to show tasks layout."): each task's row facts come from `taskLayout(data, task)`: `rowFacts(data, task, layout.id, today)` when it has one, undefined when not.
 ## Out of scope
 Finding the list from the address, and the open task's details: `PlannerApp.tsx` does both.
 
@@ -52,8 +53,13 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      grid={listShow(list) === 'grid' ? <SearchGrid data={data} tasks={tasks.filter((t) => !t.done)} layoutId={list.layoutId} onOpen={onOpen} /> : undefined}
+import { layouts, listLayout } from './layouts.ts'
 =======
-      grid={listShow(list) === 'grid' ? <SearchGrid data={data} tasks={tasks.filter((t) => !t.done)} layoutId={list.layoutId} onOpen={onOpen} onSave={actions.save} /> : undefined}
+import { layouts, taskLayout } from './layouts.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      rowFacts={listLayout(data, list.id) === null ? undefined : (t) => rowFacts(data, t, list.layoutId, today)}
+=======
+      rowFacts={(t) => { const layout = taskLayout(data, t); return layout === null ? undefined : rowFacts(data, t, layout.id, today) }}
 >>>>>>> REPLACE
 ```

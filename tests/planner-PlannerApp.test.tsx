@@ -245,7 +245,7 @@ describe('PlannerApp', () => {
     const store = memStore(exportJson(data))
     const { unmount } = render(<PlannerApp {...props('#/planner/list/shop?task=a', { store })} />)
     await loaded()
-    expect((screen.getByLabelText('Layout') as HTMLSelectElement).value).toBe('check')
+    expect((screen.getByLabelText('Layout') as HTMLSelectElement).value).toBe('')
     expect(screen.queryByLabelText('Due date')).toBeNull()
     expect((screen.getByLabelText('Task layout') as HTMLSelectElement).value).toBe('check')
     await userEvent.selectOptions(screen.getByLabelText('Task layout'), '')

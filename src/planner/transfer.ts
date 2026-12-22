@@ -112,6 +112,7 @@ function cleanTask(r: Raw): Task {
   }
   if (!isRaw(r.custom)) delete task.custom
   if (r.waiting !== 'plan' && r.waiting !== 'build') delete task.waiting
+  if (typeof r.layoutId !== 'string') delete task.layoutId
   return task
 }
 
