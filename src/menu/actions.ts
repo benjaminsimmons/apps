@@ -8,6 +8,7 @@ import {
   startWeek as startWeekData, togglePick as togglePickData, moveMeal as moveMealData,
   recordDates as recordDatesData, sortWeek as sortWeekData, type DateEntry,
 } from './week.ts'
+import { fillWeek as fillWeekData } from './variety.ts'
 import { mergeData, parseJson } from './transfer.ts'
 import { setPrefs as setPrefsData, type PrefsInput } from './prefs.ts'
 import {
@@ -42,6 +43,8 @@ export interface MenuActions {
   addSuggestedMeal(meal: SuggestedMeal): boolean
   startWeek(start: string): boolean
   togglePick(mealId: string): boolean
+  /** Fills the week's empty places with a varied choice of meals, keeping the ones already picked. */
+  fillWeek(): boolean
   moveMeal(mealId: string, step: -1 | 1): boolean
   recordDates(entries: DateEntry[]): boolean
   sortWeek(): boolean
@@ -131,6 +134,10 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
     
     togglePick(mealId) {
       return run((d, now) => togglePickData(d, mealId, now))
+    },
+    
+    fillWeek() {
+      return run((d, now) => fillWeekData(d, now))
     },
     
     moveMeal(mealId, step) {
