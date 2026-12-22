@@ -557,6 +557,10 @@
           "type": "string",
           "description": "The repository a task's spec cards and branch link to: owner/name for GitHub, or dev.azure.com/<organisation>/<project>/_git/<repository> for Azure DevOps; may be left out."
         },
+        "codingWithAi": {
+          "type": "boolean",
+          "description": "The Coding with AI switch in Settings: shows the Agents page, work orders, Start work, Work to approve, Let Qwen edit and Let Gemini edit, and the Gemini branch review. Left out until switched, when a file with a work order counts as on. Written by Planner only, never in an agent's copy."
+        },
         "agents": {
           "type": "object",
           "description": "The Agents page: who does each role on a task's work, the Claude running low switch, Pause and the waiting limit. Written by Planner only, never in an agent's copy; may be left out (the runner's defaults).",
@@ -575,7 +579,7 @@
           "additionalProperties": {
             "type": "string"
           },
-          "description": "When each part last changed, as ISO 8601 dates and times: extras, moveButtons, repo, agents, and layout:<id> for each task layout, deleted ones too; may be left out."
+          "description": "When each part last changed, as ISO 8601 dates and times: extras, moveButtons, repo, agents, codingWithAi, and layout:<id> for each task layout, deleted ones too; may be left out."
         }
       },
       "required": [

@@ -2,7 +2,7 @@
 
 **File:** `src/planner/WaitingPage.tsx`
 **Tests:** `tests/planner-WaitingPage.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/waiting.ts`, `src/planner/workWaiting.ts`, `src/planner/WorkToApprove.tsx`, `src/planner/workTypes.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/waiting.ts`, `src/planner/workWaiting.ts`, `src/planner/WorkToApprove.tsx`, `src/planner/workTypes.ts`, `src/planner/codingSetting.ts`
 
 ## Purpose
 The Waiting for you page ("Show what Claude is waiting for me to review and approve"): every open task Claude is waiting for Ben to review, as plans to approve and builds to check, each with Approve and Ask for changes.
@@ -17,6 +17,7 @@ The Waiting for you page ("Show what Claude is waiting for me to review and appr
 - **once** ("Planner: a task shows once on Waiting for Ben"): a task under Work to approve is left out of Plans to approve and Builds to check, even when it still has the older `waiting` field, so it shows and counts once.
 - **waiting-for-you** ("Planner: name the waiting page for whoever uses Planner"): the heading is "Waiting for you", so the page reads the same for whoever uses Planner; no text on it names Ben.
 
+- **coding** ("Planner: a setting that turns on coding with AI"): Work to approve, and the work waiting counted in the summary, show only while `codingOn(data)` (from `./codingSetting.ts`); with it off the work waiting is empty.
 ## Out of scope
 Answering several tasks at once.
 
@@ -25,8 +26,23 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      <h1 id="view-title">Waiting for Ben</h1>
+import { WorkToApprove } from './WorkToApprove.tsx'
+
 =======
-      <h1 id="view-title">Waiting for you</h1>
+import { WorkToApprove } from './WorkToApprove.tsx'
+import { codingOn } from './codingSetting.ts'
+
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const work = workWaiting(data)
+=======
+  // Work to approve shows only with Coding with AI on ("Planner: a setting that turns on coding with AI").
+  const coding = codingOn(data)
+  const work = coding ? workWaiting(data) : []
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      <WorkToApprove items={work} onOpen={onOpen} onDecide={onDecide} />
+=======
+      {coding && <WorkToApprove items={work} onOpen={onOpen} onDecide={onDecide} />}
 >>>>>>> REPLACE
 ```

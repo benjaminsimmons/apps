@@ -47,4 +47,9 @@ describe('HowItWorksView', () => {
     const { container } = render(<HowItWorksView />)
     expect(container.textContent).not.toMatch(/\bBen\b/)
   })
+  it('coding ("Planner: a setting that turns on coding with AI"): the switch is saved with its own change time, and no agent\'s copy carries it', () => {
+    render(<HowItWorksView />)
+    const text = screen.getByText(/^Coding with AI is a switch/).textContent ?? ''
+    for (const part of ['its own change time', 'already has a work order', 'no agent can switch it']) expect(text).toContain(part)
+  })
 })

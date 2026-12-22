@@ -50,6 +50,7 @@ export function HowItWorksView(): JSX.Element
 
 - **agent-copies** ("Planner: merge a copy file per agent, not only Claude's"): in "Who can see your tasks", after the paragraph on Claude's copy, a paragraph on the other agents' copies and on answers being written only to the person's own file, worded as in the exact code.
 - **start-work** ("Planner: start work on a task or a Focus plan from Planner"): Working with Claude says Start work writes the work order in your own file, the task's change time moves on so the newer task wins the merge, the runner picks it up, and Planner itself starts no agent.
+- **coding** ("Planner: a setting that turns on coding with AI"): the last paragraph of the Claude section: "Coding with AI is a switch saved in your own file, with its own change time, so the setting changed last wins when files are merged. Until you switch it, Planner counts it as on only when your file already has a work order. An agent's copy never carries it, so no agent can switch it for you."
 ## Out of scope
 Links, diagrams.
 
@@ -58,9 +59,9 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "Anything Claude adds to a task that Planner does not use is kept."
-=======
-      "Anything Claude adds to a task that Planner does not use is kept.",
       "Start work writes a work order on the task in your own file, with who does each role taken from the Agents page and the time it started. The task's change time moves on, so the newer task wins when Planner merges the agents' copies, and a runner on your computer picks the work order up from there. Planner itself starts no agent."
+=======
+      "Start work writes a work order on the task in your own file, with who does each role taken from the Agents page and the time it started. The task's change time moves on, so the newer task wins when Planner merges the agents' copies, and a runner on your computer picks the work order up from there. Planner itself starts no agent.",
+      "Coding with AI is a switch saved in your own file, with its own change time, so the setting changed last wins when files are merged. Until you switch it, Planner counts it as on only when your file already has a work order. An agent's copy never carries it, so no agent can switch it for you."
 >>>>>>> REPLACE
 ```

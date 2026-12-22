@@ -25,6 +25,8 @@ export interface SettingsViewProps {
   claude?: ReactNode
   /** The changes Claude proposes, with Accept and Dismiss; its heading has the id `proposals-title`. */
   proposals?: ReactNode
+  /** The Coding with AI section (`CodingSwitch.tsx`), shown before Claude's own copy ("Planner: a setting that turns on coding with AI"). */
+  coding?: ReactNode
   /** The task layouts section (`LayoutsEditor.tsx`), shown whether the extras are on or not. */
   layouts?: ReactNode
   /** The id of a section's heading to open the page at, for example `proposals-title`. */
@@ -44,9 +46,10 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
   const [repoStatus, setRepoStatus] = useState('')
   const { jumpTo } = props
   useEffect(() => { if (jumpTo !== undefined) jump(jumpTo) }, [jumpTo])
-  // Each section's name in the menu and the id of its heading; the Claude, custom fields and task layouts headings come from their own files.
+  // Each section's name in the menu and the id of its heading; the Coding with AI, Claude, custom fields and task layouts headings come from their own files.
   const sections: [string, string][] = [
     ['Where your tasks are saved', 'store-title'],
+    ...(props.coding !== undefined ? [['Coding with AI', 'coding-title'] as [string, string]] : []),
     ...(props.claude !== undefined ? [["Claude's own copy", 'claude-copy-title'] as [string, string]] : []),
     ...(props.proposals !== undefined ? [['Proposed changes', 'proposals-title'] as [string, string]] : []),
     ['Planning extras', 'extras-title'],
@@ -79,6 +82,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       </div>
       </section>
       
+      {props.coding}
       {props.claude}
       {props.proposals}
       

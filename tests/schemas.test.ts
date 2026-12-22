@@ -9,6 +9,7 @@ import { emptyData } from '../src/planner/lists.ts'
 import { addTask } from '../src/planner/tasks.ts'
 import { addField } from '../src/planner/customFields.ts'
 import { startWork } from '../src/planner/startWork.ts'
+import { setCoding } from '../src/planner/codingSetting.ts'
 import { sampleData, NOW, STAMP } from './exercise-fixtures.ts'
 import type { MenuData } from '../src/menu/types.ts'
 import type { TripData } from '../src/trip/types.ts'
@@ -190,6 +191,13 @@ describe('the Planner schema and task images ("Planner: show Claude\'s screensho
     expect(file.tasks[0].work.startedAt).toBe(NOW.toISOString())
     expect(checkSchema(schema('planner'), file)).toEqual([])
     file.tasks[0].work.startedAt = 3
+    expect(checkSchema(schema('planner'), file)).not.toEqual([])
+  })
+  it('planner-coding-fit ("Planner: a setting that turns on coding with AI"): the Coding with AI switch fits the Planner schema, and one that is not true or false does not', () => {
+    const file = JSON.parse(exportPlanner(setCoding(emptyData(NOW), true, NOW))) as { settings: Record<string, unknown> }
+    expect(file.settings.codingWithAi).toBe(true)
+    expect(checkSchema(schema('planner'), file)).toEqual([])
+    file.settings.codingWithAi = 'yes'
     expect(checkSchema(schema('planner'), file)).not.toEqual([])
   })
 })

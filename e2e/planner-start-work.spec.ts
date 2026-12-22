@@ -1,11 +1,12 @@
 import { test, expect, type Page } from '@playwright/test'
-import { addAgentTask, readJson, useFolder } from './planner-agent-helpers.ts'
+import { addAgentTask, readJson, turnOnCoding, useFolder } from './planner-agent-helpers.ts'
 
 // "Planner: start work on a task or a Focus plan from Planner".
 const workOf = async (page: Page, id: string) => (await readJson(page, 'planner.json')).tasks.find((t: { id: string }) => t.id === id)?.work
 
 test('Start work on a Focus plan and on one task writes a work order to Ben\'s own file, with roles from the Agents page', async ({ page }) => {
   await useFolder(page)
+  await turnOnCoding(page)
   await page.getByLabel('Show areas, priorities and Focus plans').check()
   await page.goto('./#/planner/focus')
   const form = page.locator('form').filter({ has: page.getByRole('button', { name: 'Start plan' }) })

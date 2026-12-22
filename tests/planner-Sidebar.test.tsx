@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { Sidebar, type SidebarProps } from '../src/planner/Sidebar.tsx'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 import { addProposal, dismissProposal } from '../src/planner/proposals.ts'
+import { setCoding } from '../src/planner/codingSetting.ts'
 
 const data = () => {
   const d = sampleData([
@@ -300,5 +301,12 @@ describe('Sidebar', () => {
     expect(screen.queryByRole('button', { name: 'Sprint planning' })).toBeNull()
     expect(screen.getByRole('link', { name: /^My Day/ })).toBeTruthy()
     localStorage.clear()
+  })
+  it('coding ("Planner: a setting that turns on coding with AI"): the Agents link shows only with Coding with AI on', () => {
+    const { unmount } = render(<Sidebar {...props()} />)
+    expect(screen.queryByRole('link', { name: /^Agents/ })).toBeNull()
+    unmount()
+    render(<Sidebar {...props({ data: setCoding(data(), true, new Date('2027-03-02T09:00:00.000Z')) })} />)
+    expect(link(/^Agents/).getAttribute('href')).toBe('#/planner/agents')
   })
 })

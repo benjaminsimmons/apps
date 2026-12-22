@@ -130,4 +130,9 @@ describe('ForAiView', () => {
     expect(container.textContent).toContain('Waiting for you page (#/planner/waiting)')
     expect(container.textContent).not.toMatch(/\bBen\b/)
   })
+  it('coding ("Planner: a setting that turns on coding with AI"): the page says what Coding with AI hides, and that only the person switches it', () => {
+    render(<ForAiView appUrl={url} />)
+    const text = screen.getByText(/^All of this shows only while Coding with AI is on/).textContent ?? ''
+    for (const part of ['settings.codingWithAi', 'Let Qwen edit and Let Gemini edit', 'Only the person switches it']) expect(text).toContain(part)
+  })
 })

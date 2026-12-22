@@ -1,6 +1,7 @@
 import type { Change } from './usePlanner.ts'
 import type { AgentName, Role } from './workTypes.ts'
 import { setAgents } from './agentSettings.ts'
+import { setCoding } from './codingSetting.ts'
 
 export interface AgentActions {
   /** Sets the agents for a role, in the order they are tried ("Planner: an Agents page with who does each role, and a Claude running low switch"). */
@@ -13,6 +14,8 @@ export interface AgentActions {
   waitingLimit(limit: number): boolean
   /** Sets the monthly cap on Claude tokens; null for none. */
   claudeMonthlyCap(cap: number | null): boolean
+  /** Switches Coding with AI on or off ("Planner: a setting that turns on coding with AI"). */
+  codingWithAi(on: boolean): boolean
 }
 
 /** The Agents page's actions. Each runs one change and says whether it was made. */
@@ -32,6 +35,9 @@ export function agentActions(run: (change: Change, replaceUnreadable?: boolean) 
     },
     claudeMonthlyCap(cap) {
       return run((data, now) => setAgents(data, { claudeMonthlyCap: cap ?? undefined }, now))
+    },
+    codingWithAi(on) {
+      return run((data, now) => setCoding(data, on, now))
     },
   }
 }

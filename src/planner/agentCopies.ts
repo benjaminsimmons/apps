@@ -21,10 +21,11 @@ export const COPY_ONLY = 'An agent\'s copy cannot hold the person\'s decisions o
 
 type WithAgents = Settings & { agents?: unknown }
 
-/** The data as an agent's copy may hold it: no task's decisions, and no agent settings. */
+/** The data as an agent's copy may hold it: no task's decisions, no agent settings, and no Coding with AI switch. */
 export function copyOnly(data: PlannerData): PlannerData {
   const settings: WithAgents = { ...data.settings }
   delete settings.agents
+  delete settings.codingWithAi
   const tasks = data.tasks.map((t) => {
     if (t.decisions === undefined) return t
     const task: Task = { ...t }

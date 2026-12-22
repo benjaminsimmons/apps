@@ -7,6 +7,8 @@ import type { FetchLike } from '../src/shared/driveStore.ts'
 import type { PlannerData } from '../src/planner/types.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 import { usePageData } from './planner-page-data.ts'
+import { setCoding } from '../src/planner/codingSetting.ts'
+import { reviewedTask } from './planner-work-fixtures.ts'
 
 const from = sampleData([sampleTask('a', 'shop', { title: 'Buy milk', steps: [{ id: 's1', title: 'Find bag', done: false }, { id: 's2', title: 'Walk', done: false }] }),
   sampleTask('b', 'shop', { title: 'Buy eggs' })])
@@ -178,9 +180,21 @@ describe('TaskPanel', () => {
   })
   it('start-work: Start work writes a work order on the open task, and the button goes ("Planner: start work on a task or a Focus plan from Planner")', async () => {
     const onData = vi.fn<(d: PlannerData) => void>()
-    render(<Page onData={onData} />)
+    render(<Page onData={onData} start={setCoding(from, true, new Date('2027-03-06T09:00:00.000Z'))} />)
     await userEvent.click(screen.getByRole('button', { name: 'Start work' }))
     expect(onData.mock.lastCall?.[0].tasks[0].work?.roles.build).toBe('qwen')
+    expect(screen.queryByRole('button', { name: 'Start work' })).toBeNull()
+  })
+  it('coding-off ("Planner: a setting that turns on coding with AI"): with Coding with AI off, a task has no Start work, work order or branch review', () => {
+    const w = reviewedTask({ branch: 'planner-agents' })
+    const { unmount } = render(<Page open="w" start={sampleData([w])} />)
+    expect(screen.getByRole('region', { name: 'Work order' })).toBeTruthy()   // a file with a work order counts as on
+    expect(screen.getByRole('region', { name: "Gemini's review of the branch" })).toBeTruthy()
+    unmount()
+    render(<Page open="w" start={setCoding(sampleData([w]), false, new Date('2027-03-06T09:00:00.000Z'))} />)
+    expect(screen.queryByRole('region', { name: 'Work order' })).toBeNull()
+    expect(screen.queryByRole('region', { name: "Gemini's review of the branch" })).toBeNull()
+    render(<Page />)
     expect(screen.queryByRole('button', { name: 'Start work' })).toBeNull()
   })
 })

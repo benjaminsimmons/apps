@@ -55,6 +55,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element
 - **screenshots** ("Planner: show Claude's screenshots on a task"): after the second form (and so last in the panel, before the full-screen notes), `<TaskScreenshots task={props.task} />` from `./TaskScreenshots.tsx` shows the task's images; it shows nothing when there are none.
 
 - **work-order** ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"): just before the screenshots, `<WorkOrderPanel task={props.task} />` from `./WorkOrderPanel.tsx` shows the task's work order; it shows nothing when there is none.
+- **coding** ("Planner: a setting that turns on coding with AI"): an optional `coding?: boolean` prop, after `task`; `false` hides the work order panel; it shows when left out.
 ## Out of scope
 Validating input (the actions do that and show messages), steps (passed in as children).
 
@@ -63,20 +64,17 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { TaskScreenshots } from './TaskScreenshots.tsx'
-
+  task: Task
+  lists: PlannerList[]
 =======
-import { TaskScreenshots } from './TaskScreenshots.tsx'
-import { WorkOrderPanel } from './WorkOrderPanel.tsx'
-
+  task: Task
+  /** False hides the task's work order, while Coding with AI is off ("Planner: a setting that turns on coding with AI"); shown when left out. */
+  coding?: boolean
+  lists: PlannerList[]
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-
-      <TaskScreenshots task={props.task} />
-=======
-
       <WorkOrderPanel task={props.task} />
-
-      <TaskScreenshots task={props.task} />
+=======
+      {props.coding !== false && <WorkOrderPanel task={props.task} />}
 >>>>>>> REPLACE
 ```

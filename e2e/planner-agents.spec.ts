@@ -1,11 +1,12 @@
 import { test, expect, type Page } from '@playwright/test'
-import { readJson, useFolder } from './planner-agent-helpers.ts'
+import { readJson, turnOnCoding, useFolder } from './planner-agent-helpers.ts'
 
 // "Planner: an Agents page with who does each role, and a Claude running low switch".
 const agents = async (page: Page, file = 'planner.json') => (await readJson(page, file)).settings.agents
 
 test('Ben changes who types the code, switches Claude running low on, and pauses all new work, from the Agents page', async ({ page }) => {
   await useFolder(page)
+  await turnOnCoding(page)
   await page.getByRole('link', { name: 'Agents' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Agents' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Agents' }).getByRole('status')).toHaveText('New work starts as usual.')

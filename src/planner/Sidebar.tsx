@@ -11,6 +11,7 @@ import { listColour } from './listColours.ts'
 import { SprintPlans } from './SprintPlans.tsx'
 import { useSprintMode } from './useSprintMode.ts'
 import { waitingTasks } from './waiting.ts'
+import { codingOn } from './codingSetting.ts'
 import { liveProposals } from './proposals.ts'
 
 export interface SidebarProps {
@@ -161,7 +162,7 @@ export function Sidebar(props: SidebarProps): JSX.Element {
           props.current === 'waiting',
           waitingCount(props.data)
         )}
-        {item(
+        {codingOn(props.data) && item(
           'agents',
           routeHash({ app: 'planner', view: 'agents' }),
           'apps',

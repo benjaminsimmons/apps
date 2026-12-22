@@ -4,13 +4,16 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { AgentsPage } from '../src/planner/AgentsPage.tsx'
 import { setAgents } from '../src/planner/agentSettings.ts'
 import type { AgentActions } from '../src/planner/agentActions.ts'
-import { sampleData } from './planner-fixtures.ts'
+import { sampleData as plainData } from './planner-fixtures.ts'
+import { setCoding } from '../src/planner/codingSetting.ts'
 import { reviewedTask } from './planner-work-fixtures.ts'
 
 const NOW = new Date('2027-03-06T09:00:00.000Z')
+// Coding with AI is on in these tests, as it is once a person turns it on ("Planner: a setting that turns on coding with AI").
+const sampleData = (tasks: Parameters<typeof plainData>[0] = []) => setCoding(plainData(tasks), true, NOW)
 afterEach(cleanup)
 
-const actions = (): AgentActions => ({ setRoleAgents: vi.fn(() => true), claudeRunningLow: vi.fn(() => true), pauseWork: vi.fn(() => true), waitingLimit: vi.fn(() => true), claudeMonthlyCap: vi.fn(() => true) })
+const actions = (): AgentActions => ({ setRoleAgents: vi.fn(() => true), claudeRunningLow: vi.fn(() => true), pauseWork: vi.fn(() => true), waitingLimit: vi.fn(() => true), claudeMonthlyCap: vi.fn(() => true), codingWithAi: vi.fn(() => true) })
 const row = (name: string): string => screen.getByRole('row', { name: new RegExp('^' + name) }).textContent ?? ''
 
 describe('planner AgentsPage ("Planner: an Agents page with who does each role, and a Claude running low switch")', () => {
@@ -50,5 +53,11 @@ describe('planner AgentsPage ("Planner: an Agents page with who does each role, 
     expect(a.waitingLimit).toHaveBeenCalledWith(3)
     fireEvent.click(screen.getByRole('button', { name: 'Save: Monthly cap on Claude tokens' }))
     expect(a.claudeMonthlyCap).toHaveBeenCalledWith(null)
+  })
+  it('coding-off ("Planner: a setting that turns on coding with AI"): with Coding with AI off, the page says where to turn it on and shows no settings', () => {
+    render(<AgentsPage data={plainData([])} now={NOW} actions={actions()} />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Agents' })).toBeTruthy()
+    expect(screen.getByText(/^Coding with AI is off/).textContent).toContain('Turn it on in Settings')
+    expect(screen.queryByRole('button', { name: 'Pause all new work' })).toBeNull()
   })
 })

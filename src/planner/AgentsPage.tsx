@@ -5,6 +5,8 @@ import type { AgentName, Role } from './workTypes.ts'
 import { AGENT_CHOICES, agentsOf, buildsStopped, claudeLow, claudeTokensThisMonth, ladderInUse } from './agentSettings.ts'
 import { ROLES } from './workShape.ts'
 import { agentName, ROLE_NAMES } from './workText.ts'
+import { codingOn } from './codingSetting.ts'
+import { routeHash } from '../shared/router.ts'
 
 export interface AgentsPageProps {
   data: PlannerData
@@ -27,9 +29,20 @@ function NumberSetting(props: { id: string; label: string; value: number | undef
   )
 }
 
+/** The page while Coding with AI is off: where to turn it on ("Planner: a setting that turns on coding with AI"). */
+function CodingOff(): JSX.Element {
+  return (
+    <section className="agents-page" aria-labelledby="view-title">
+      <h1 id="view-title">Agents</h1>
+      <p>Coding with AI is off. Turn it on in <a href={routeHash({ app: 'planner', view: 'settings' })}>Settings</a> to choose which AI agent does each part of a task's work.</p>
+    </section>
+  )
+}
+
 /** Who does each role on a task's work, the Claude running low switch and its monthly cap, Pause and the waiting limit
  * ("Planner: an Agents page with who does each role, and a Claude running low switch"). */
 export function AgentsPage({ data, now, actions }: AgentsPageProps): JSX.Element {
+  if (!codingOn(data)) return <CodingOff />
   const s = agentsOf(data)
   const stopped = buildsStopped(data)
   const low = claudeLow(data, now)

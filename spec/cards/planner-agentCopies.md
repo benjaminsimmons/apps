@@ -28,6 +28,7 @@ export function keepDecisions(merged: PlannerData, mine: PlannerData): PlannerDa
 
 - **waiting-for-you** ("Planner: name the waiting page for whoever uses Planner"): `COPY_ONLY` names "the person", never Ben: `An agent's copy cannot hold the person's decisions or the agent settings: only Planner writes them, when the person presses a button.`
 
+- **no-coding-switch** ("Planner: a setting that turns on coding with AI"): `copyOnly` also leaves out `settings.codingWithAi`, so no agent's copy can switch Coding with AI on or off.
 ## Out of scope
 Reading and writing the files, which `persist.ts` and `scripts/planner_edit.ts` do.
 
@@ -36,8 +37,16 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-export const COPY_ONLY = 'An agent\'s copy cannot hold Ben\'s decisions or the agent settings: only Planner writes them, when Ben presses a button.'
+/** The data as an agent's copy may hold it: no task's decisions, and no agent settings. */
 =======
-export const COPY_ONLY = 'An agent\'s copy cannot hold the person\'s decisions or the agent settings: only Planner writes them, when the person presses a button.'
+/** The data as an agent's copy may hold it: no task's decisions, no agent settings, and no Coding with AI switch. */
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  delete settings.agents
+  const tasks = data.tasks.map((t) => {
+=======
+  delete settings.agents
+  delete settings.codingWithAi
+  const tasks = data.tasks.map((t) => {
 >>>>>>> REPLACE
 ```

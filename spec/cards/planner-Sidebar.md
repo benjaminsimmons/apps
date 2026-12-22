@@ -2,7 +2,7 @@
 
 **File:** `src/planner/Sidebar.tsx`
 **Tests:** `tests/planner-Sidebar.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/shared/router.ts`, `src/shared/records.ts`, `src/shared/Icon.tsx`, `src/planner/RunningPlan.tsx`, `src/planner/useDragOrder.ts`, `src/planner/listColours.ts`, `src/planner/waiting.ts`, `src/planner/SprintPlans.tsx`, `src/planner/useSprintMode.ts`, `src/planner/proposals.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/shared/router.ts`, `src/shared/records.ts`, `src/shared/Icon.tsx`, `src/planner/RunningPlan.tsx`, `src/planner/useDragOrder.ts`, `src/planner/listColours.ts`, `src/planner/waiting.ts`, `src/planner/SprintPlans.tsx`, `src/planner/useSprintMode.ts`, `src/planner/proposals.ts`, `src/planner/codingSetting.ts`
 
 ## Purpose
 The side column, as in Microsoft To Do: My Day, Important and Planned, then the person's own lists with how many
@@ -120,6 +120,7 @@ Links in `more` pass a count of 0, so they show no count.
 - **agents** ("Planner: an Agents page with who does each role, and a Claude running low switch"): after Waiting for you, a link `Agents` to `#/planner/agents` with the `apps` icon and no count.
 - **waiting-for-you** ("Planner: name the waiting page for whoever uses Planner"): the waiting page's link reads "Waiting for you", with its count as before.
 
+- **agents-coding** ("Planner: a setting that turns on coding with AI"): the Agents link shows only while `codingOn(props.data)` (from `./codingSetting.ts`).
 ## Out of scope
 Collapsing the sidebar.
 
@@ -128,8 +129,20 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-          'Waiting for Ben',
+import { waitingTasks } from './waiting.ts'
+import { liveProposals } from './proposals.ts'
 =======
-          'Waiting for you',
+import { waitingTasks } from './waiting.ts'
+import { codingOn } from './codingSetting.ts'
+import { liveProposals } from './proposals.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+        )}
+        {item(
+          'agents',
+=======
+        )}
+        {codingOn(props.data) && item(
+          'agents',
 >>>>>>> REPLACE
 ```

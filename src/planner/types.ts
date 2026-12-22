@@ -177,7 +177,10 @@ export interface Settings {
   /** Who does each role on a task's work, the Claude running low switch, Pause and the waiting limit, set on the Agents page; left out until changed there.
    * Never in an agent's copy ("Planner: an Agents page with who does each role, and a Claude running low switch"). */
   agents?: AgentSettings
-  /** When each part last changed: `extras`, `moveButtons`, `repo`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
+  /** The Coding with AI switch in Settings; left out until switched, when a file with a work order counts as on.
+   * Never in an agent's copy ("Planner: a setting that turns on coding with AI"). */
+  codingWithAi?: boolean
+  /** When each part last changed: `extras`, `moveButtons`, `repo`, `agents`, `codingWithAi`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
   changed?: Record<string, string>
 }
 
