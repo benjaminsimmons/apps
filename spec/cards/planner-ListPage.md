@@ -43,6 +43,7 @@ export function ListPage(props: ListPageProps): JSX.Element
 - **colour** ("Planner: a colour theme for each list"): `ListTools` gets `onColour`, which calls `actions.listColour(list.id, c)`, and `TaskView` gets `colour={listColour(list)}`.
 - **grid** ("Grid view should be available on all lists"): ListTools gets `onShow`, which calls `actions.listShow(list.id, show)`. When `listShow(list)` is `grid`, TaskView gets `grid`: a `SearchGrid` of the shown tasks still to do, with the list's `layoutId` and `onOpen`.
 - **row-facts** ("In list view the fields displayed should match the chosen layout"): when `listLayout(data, list.id)` is not null, TaskView gets `rowFacts`: `(t) => rowFacts(data, t, list.layoutId, today)`; with no layout it gets none, so the rows look as before.
+- **grid-edit** ("Grid view should allow in place editing of data"): the list's `SearchGrid` gets `onSave={actions.save}`.
 ## Out of scope
 Finding the list from the address, and the open task's details: `PlannerApp.tsx` does both.
 
@@ -51,17 +52,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { layouts } from './layouts.ts'
-=======
-import { layouts, listLayout } from './layouts.ts'
-import { rowFacts } from './rowFacts.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      onPriority={extras ? (id, priority) => { actions.save(id, { priority }) } : undefined}
       grid={listShow(list) === 'grid' ? <SearchGrid data={data} tasks={tasks.filter((t) => !t.done)} layoutId={list.layoutId} onOpen={onOpen} /> : undefined}
 =======
-      onPriority={extras ? (id, priority) => { actions.save(id, { priority }) } : undefined}
-      rowFacts={listLayout(data, list.id) === null ? undefined : (t) => rowFacts(data, t, list.layoutId, today)}
-      grid={listShow(list) === 'grid' ? <SearchGrid data={data} tasks={tasks.filter((t) => !t.done)} layoutId={list.layoutId} onOpen={onOpen} /> : undefined}
+      grid={listShow(list) === 'grid' ? <SearchGrid data={data} tasks={tasks.filter((t) => !t.done)} layoutId={list.layoutId} onOpen={onOpen} onSave={actions.save} /> : undefined}
 >>>>>>> REPLACE
 ```

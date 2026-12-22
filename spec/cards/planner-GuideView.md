@@ -88,6 +88,7 @@ export function GuideView(): JSX.Element
 - **list-show** ("Grid view should be available on all lists"): the lists paragraph says "Show as" in List options shows the list as rows or as a grid with a column for each field of its task layout, remembered for each list.
 - **grid-columns** ("In grid view the fields displayed should match the chosen layout"): the lists paragraph says the grid's columns follow the layout's order, every field when the list has none.
 - **row-facts** ("In list view the fields displayed should match the chosen layout"): the Task layouts section says a list's rows show the layout's fields that are filled in, in its order.
+- **grid-edit** ("Grid view should allow in place editing of data"): the lists paragraph says cells change title, dates, drop-downs, text, numbers and check boxes in place, text saving on leaving the box or Enter and Escape putting it back, with Open for the rest; the advanced search paragraph says its grid is edited the same way.
 
 ## Out of scope
 Screenshots, links to other sites.
@@ -97,8 +98,13 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "To use a layout for a list, open the list, open \"List options\" and choose it under \"Task layout\". Its tasks then open with only those fields. To see another layout for one task, change \"Layout\" at the top of its details.",
+      "To rename or delete a list, open it and tap \"List options\" under its name. Choose a \"Colour\" there to tint the list's heading, the top of its tasks and its icon in the menu, so lists are easy to tell apart. \"Show as\" there shows the list as the usual rows or as a grid, a table with a column for each field of the list's task layout, in the layout's order (every field when it has none); each list remembers its choice. Deleting a list deletes its tasks too. \"Duplicate list\" there makes a copy named \"<name> copy\", in the same area and with the same layout and sort, holding a fresh copy of each task still to do, with its steps unticked; files attached to tasks are not copied. \"Print list\" there prints the list's name and its tasks, without the menu, the options or the add box; open \"Completed\" first to print the done tasks too.",
 =======
-      "To use a layout for a list, open the list, open \"List options\" and choose it under \"Task layout\". Its tasks then open with only those fields, and each task's row in the list shows the ones it has filled in, small under its title, in the layout's order. To see another layout for one task, change \"Layout\" at the top of its details.",
+      "To rename or delete a list, open it and tap \"List options\" under its name. Choose a \"Colour\" there to tint the list's heading, the top of its tasks and its icon in the menu, so lists are easy to tell apart. \"Show as\" there shows the list as the usual rows or as a grid, a table with a column for each field of the list's task layout, in the layout's order (every field when it has none); each list remembers its choice. Change a task's title, dates, drop-downs, text, numbers and check boxes right in their cells: text saves when you leave the box or press Enter, and Escape puts it back. Press \"Open\" beside a title for the rest of its details; a custom repeat, Steps, the spec cards and branch, and attachments are changed there. Deleting a list deletes its tasks too. \"Duplicate list\" there makes a copy named \"<name> copy\", in the same area and with the same layout and sort, holding a fresh copy of each task still to do, with its steps unticked; files attached to tasks are not copied. \"Print list\" there prints the list's name and its tasks, without the menu, the options or the add box; open \"Completed\" first to print the done tasks too.",
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      "\"Done\" chooses open tasks, done ones, or both. Drag a condition to move it, within its group or to another, or use its arrows. Show the results as a list, or as a grid with a column for each field of a task layout. Press a task to open it. Press \"Select\" to tick some or all of the results and complete, move, delete, add them to My Day, or set their priority or Focus plan together, as on a list.",
+=======
+      "\"Done\" chooses open tasks, done ones, or both. Drag a condition to move it, within its group or to another, or use its arrows. Show the results as a list, or as a grid with a column for each field of a task layout, whose cells can be changed in place as on a list. Press a task, or \"Open\" beside it in the grid, to open it. Press \"Select\" to tick some or all of the results and complete, move, delete, add them to My Day, or set their priority or Focus plan together, as on a list.",
 >>>>>>> REPLACE
 ```

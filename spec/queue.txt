@@ -489,3 +489,5 @@ menu-ReceiptReview.md
 menu-ReceiptView.md
 planner-listShow.md
 planner-rowFacts.md
+planner-gridCells.md
+planner-GridCell.md

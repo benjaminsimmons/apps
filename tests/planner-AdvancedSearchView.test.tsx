@@ -115,4 +115,11 @@ describe('AdvancedSearchView', () => {
     await userEvent.click(within(table).getByRole('button', { name: 'Buy paint' }))
     expect(p.onOpen).toHaveBeenCalledWith('b')
   })
+  it('grid-edit: with onSave the results grid is edited in place, and the change is passed on', async () => {
+    const onSave = vi.fn(() => true)
+    render(<AdvancedSearchView {...props({ onSave })} />)
+    await userEvent.click(screen.getByLabelText('Grid'))
+    await userEvent.type(screen.getByLabelText('Title: Buy paint'), ' and brushes{Enter}')
+    expect(onSave).toHaveBeenCalledWith('b', { title: 'Buy paint and brushes' })
+  })
 })
