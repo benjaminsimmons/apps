@@ -1,4 +1,4 @@
-"""Claude Code, run headless (`claude -p <prompt> --output-format json`) in the job's folder, behind the agent contract.
+"""Claude Code, run headless (`claude -p <prompt> --output-format json --permission-mode acceptEdits`) in the job's folder, behind the agent contract.
 
 The executable is CLAUDE_BIN from the environment, else `claude` on PATH, else the newest version the Claude desktop
 app installed under APP_VERSIONS (<version>/<build>/claude.app/Contents/MacOS/claude). The reply's `result` is the
@@ -13,6 +13,7 @@ APP_VERSIONS = pathlib.Path.home() / "Library/Application Support/Claude/claude-
 APP_EXE = "claude.app/Contents/MacOS/claude"
 TIMEOUT = 3600
 NAME = "claude"
+PERMISSION_MODE = "acceptEdits"  # Ben's decision, 2026-12-22: a headless build or fix may edit files without asking
 
 
 def version_key(folder):
@@ -57,7 +58,7 @@ class Claude:
             return contract.failed(NAME, job, not_found())
         start = time.monotonic()
         try:
-            code, out, err = call([exe, "-p", contract.prompt_of(job), "--output-format", "json"], job.folder)
+            code, out, err = call([exe, "-p", contract.prompt_of(job), "--output-format", "json", "--permission-mode", PERMISSION_MODE], job.folder)
             reply = json.loads(out)
             if not isinstance(reply, dict):
                 raise ValueError(f"the reply is JSON but not an object: {out[:200]}")

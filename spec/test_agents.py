@@ -219,8 +219,18 @@ def test_gemini_reply_without_text_fails(monkeypatch):
 def test_claude_runs_headless_in_the_jobs_folder_and_counts_its_tokens(fakes, tmp_path):
     result = agents.get("claude").run(job(prompt="Review the build.", folder=tmp_path))
     args, cwd = fakes["claude"]
-    assert args == ["/fake/claude", "-p", "Review the build.", "--output-format", "json"] and cwd == tmp_path
+    assert args == ["/fake/claude", "-p", "Review the build.", "--output-format", "json", "--permission-mode", "acceptEdits"] and cwd == tmp_path
     assert result.cost["claudeTokens"] == 120 and result.log["tokens"] == 120
+
+
+def test_every_headless_claude_run_may_edit_files_without_asking(fakes, tmp_path):
+    """Ben's decision, 2026-12-22: the headless run passes --permission-mode acceptEdits, so a build or fix can edit."""
+    agents.get("claude").run(job(prompt="Fix it.", folder=tmp_path))
+    args, _ = fakes["claude"]
+    assert args[args.index("--permission-mode") + 1] == "acceptEdits"
+    agents.get("claude-cloud").run(job(prompt="Fix it.", folder=tmp_path))
+    args, _ = fakes["claude"]
+    assert args[args.index("--permission-mode") + 1] == "acceptEdits"
 
 
 def test_claude_counts_cache_tokens_too(monkeypatch):

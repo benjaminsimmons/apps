@@ -16,7 +16,7 @@ One adapter per agent, all behind one contract (`contract.py`), so the agent doi
 | --- | --- | --- |
 | `qwen` | Build and fix jobs: `spec/qwen_build.py` on the job's card (exit 0 built, or 3 kept, passes; exit 4, the same first failure twice, fails with `"result": "handed off"` in its log, so the fix can go to the next agent). Other roles: the job's prompt sent to Qwen on Ollama. | `qwenMinutes` |
 | `gemini` | The job's prompt sent to Gemini's `generateContent` REST API (model `gemini-3.5-flash-lite`). | `geminiTokens` |
-| `claude` | `claude -p <prompt> --output-format json`, run headless in the job's folder. | `claudeTokens` |
+| `claude` | `claude -p <prompt> --output-format json --permission-mode acceptEdits`, run headless in the job's folder. `acceptEdits` lets a build or fix edit files without asking (Ben's decision, 2026-12-22); any other tool that needs approval, such as a shell command the folder's settings do not allow, is refused and the run carries on without it. | `claudeTokens` |
 | `claude-cloud` | The `claude` adapter under its own name, for Claude Code inside a Claude cloud session (`spec/cloud_runner.py`, brief in `spec/cloud-runner.md`). It counts as the same model as `claude`, so it never tests what `claude` built. | `claudeTokens` |
 
 **After a fix of a handed-off card.** Whichever agent fixes a file Qwen handed off writes the mistake it corrected
