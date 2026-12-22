@@ -35,3 +35,8 @@ export function checkText(check: WorkCheck): string {
 export function costText(cost: WorkCost): string {
   return 'Claude ' + count(cost.claudeTokens, 'token') + ', Gemini ' + count(cost.geminiTokens, 'token') + ', Qwen ' + count(cost.qwenMinutes, 'minute')
 }
+
+/** A document's lines, as Ben reads and comments on them: its text split at each line break. */
+export function documentLines(body: string): string[] {
+  return body.split(/\r?\n/)
+}

@@ -1,24 +1,31 @@
 import { useState, type JSX } from 'react'
 import type { PlannerData, Task, Waiting } from './types.ts'
 import { WAITING, waitingTasks } from './waiting.ts'
+import type { Decision, DocumentType, LineComment } from './workTypes.ts'
+import { workWaiting } from './workWaiting.ts'
+import { WorkToApprove } from './WorkToApprove.tsx'
 
 export interface WaitingPageProps {
   data: PlannerData
   onOpen: (taskId: string) => void
   onApprove: (taskId: string) => boolean
   onAskForChanges: (taskId: string, what: string) => boolean
+  /** Records Ben's answer on a task's document ("Planner: approve or send back from Waiting for Ben"). */
+  onDecide: (taskId: string, type: DocumentType, answer: Decision['answer'], comments: LineComment[]) => boolean
 }
 
 const HEADINGS: Record<Waiting, string> = { plan: 'Plans to approve', build: 'Builds to check' }
 
 /** Every open task Claude is waiting for Ben to review, as plans to approve and builds to check, each with Approve and Ask for changes. */
-export function WaitingPage({ data, onOpen, onApprove, onAskForChanges }: WaitingPageProps): JSX.Element {
+export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onDecide }: WaitingPageProps): JSX.Element {
   const groups = waitingTasks(data)
-  const total = groups.plan.length + groups.build.length
+  const work = workWaiting(data)
+  const total = groups.plan.length + groups.build.length + work.length
   return (
     <section className="waiting-page" aria-labelledby="view-title">
       <h1 id="view-title">Waiting for Ben</h1>
       <p className="subtitle">{total === 0 ? 'Nothing is waiting for you.' : total === 1 ? '1 task is waiting for you.' : total + ' tasks are waiting for you.'}</p>
+      <WorkToApprove items={work} onOpen={onOpen} onDecide={onDecide} />
       {WAITING.map(([kind]) => (
         <section key={kind} aria-labelledby={'waiting-' + kind}>
           <h2 id={'waiting-' + kind}>{HEADINGS[kind]} ({groups[kind].length})</h2>
@@ -34,7 +41,7 @@ export function WaitingPage({ data, onOpen, onApprove, onAskForChanges }: Waitin
   )
 }
 
-interface WaitingRowProps extends Omit<WaitingPageProps, 'data'> {
+interface WaitingRowProps extends Omit<WaitingPageProps, 'data' | 'onDecide'> {
   task: Task
   list: string
 }

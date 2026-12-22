@@ -256,5 +256,12 @@ describe('Claude\'s tool and screenshots ("Planner: show Claude\'s screenshots o
     writeClaudeCopy(path, draft)
     expect(readFileSync(path, 'utf8')).toBe(draft)
   })
+  it('no-decisions: a call that makes a decision is refused, so Claude never approves its own work', () => {
+    const d = start()
+    const withTask = runCalls(d, [{ call: 'addTask', args: ['list', null, 'x'] }], NOW, newId)
+    const id = withTask.tasks[0].id
+    const reviewed = runCalls(withTask, [{ call: 'submitDocument', args: [id, 'build review', 'Review', 'gemini'] }], NOW, newId)
+    expect(() => prepare(exportJson(reviewed), null, [{ call: 'decide', args: [id, 'build review', 'approve', []] }], NOW, newId)).toThrow(COPY_ONLY)
+  })
 })
 

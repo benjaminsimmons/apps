@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { agentName, checkText, costText, stepText, STAGE_NAMES } from '../src/planner/workText.ts'
+import { agentName, checkText, costText, documentLines, stepText, STAGE_NAMES } from '../src/planner/workText.ts'
 import { step } from './planner-work-fixtures.ts'
 
 describe('planner work order words', () => {
@@ -14,5 +14,8 @@ describe('planner work order words', () => {
     expect([checkText({ name: 'tsc', passed: true, at: '' }), checkText({ name: 'e2e', passed: false, at: '' })]).toEqual(['tsc: passed', 'e2e: failed'])
     expect(costText({ claudeTokens: 1200, geminiTokens: 300, qwenMinutes: 1 })).toBe('Claude 1,200 tokens, Gemini 300 tokens, Qwen 1 minute')
     expect(STAGE_NAMES['waiting for Ben']).toBe('Waiting for Ben')
+  })
+  it('lines: a document\'s lines are its text split at each line break', () => {
+    expect(documentLines('One\nTwo\r\nThree')).toEqual(['One', 'Two', 'Three'])
   })
 })

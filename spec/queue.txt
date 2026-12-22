@@ -503,3 +503,5 @@ planner-WorkOrderPanel.md
 planner-agentCopies.md
 planner-rounds.md
 planner-workActions.md
+planner-workWaiting.md
+planner-WorkToApprove.md

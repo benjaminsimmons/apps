@@ -19,4 +19,12 @@ describe('planner work actions', () => {
     expect(r.get().tasks[0].work!.documents.map((d) => [d.round, d.body])).toEqual([[1, 'The plan'], [2, 'The plan, corrected']])
     expect(a.submitDocument('a', 'plan', ' ', 'claude')).toBe(false)
   })
+  it('decide: decide records Ben\'s answer on the latest round and says whether it did', () => {
+    const r = runner(sampleData([sampleTask('a', 'tasks')]))
+    const a = workActions(r.run)
+    a.submitDocument('a', 'build review', 'Review', 'gemini')
+    expect(a.decide('a', 'build review', 'send back', [{ line: 1, text: 'Review', comment: 'More' }])).toBe(true)
+    expect(r.get().tasks[0].decisions?.map((d) => [d.answer, d.comments])).toEqual([['send back', [{ line: 1, text: 'Review', comment: 'More' }]]])
+    expect(a.decide('a', 'build review', 'send back', [])).toBe(false)
+  })
 })
