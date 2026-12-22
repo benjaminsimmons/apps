@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
-import { render } from '@testing-library/react'
-import { fireEvent } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { usePopupFocus } from '../src/planner/popupFocus.ts'
 
 function Popup() {
-  const focus = usePopupFocus<HTMLDivElement>()
+  const { ref, keepTabInside } = usePopupFocus<HTMLDivElement>()
   return (
-    <div role="dialog" ref={focus.ref} tabIndex={-1} onKeyDown={focus.keepTabInside}>
+    <div role="dialog" ref={ref} tabIndex={-1} onKeyDown={keepTabInside}>
       <button type="button">First</button>
       <button type="button" disabled>Off</button>
       <input aria-label="Middle" />
