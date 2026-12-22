@@ -56,27 +56,29 @@ def ensure_ollama():
         time.sleep(1)
 
 
-def fingerprint(card_path, tests):
+def fingerprint(card_path, tests, root=ROOT):
     """Changes whenever the card or any of its tests change, so an edited card is built again."""
     h = hashlib.sha256(card_path.read_bytes())
     for t in tests:
-        p = ROOT / t
+        p = root / t
         h.update(p.read_bytes() if p.exists() else b"missing")
     return h.hexdigest()
 
 
-def read_queue():
-    if not QUEUE.exists():
+def read_queue(spec=SPEC):
+    queue = spec / QUEUE.name
+    if not queue.exists():
         return []
-    return [l.strip() for l in QUEUE.read_text().splitlines() if l.strip() and not l.startswith("#")]
+    return [l.strip() for l in queue.read_text().splitlines() if l.strip() and not l.startswith("#")]
 
 
-def load_state():
-    return json.loads(STATE.read_text()) if STATE.exists() else {}
+def load_state(spec=SPEC):
+    state = spec / STATE.name
+    return json.loads(state.read_text()) if state.exists() else {}
 
 
-def save_state(state):
-    STATE.write_text(json.dumps(state, indent=1) + "\n")
+def save_state(state, spec=SPEC):
+    (spec / STATE.name).write_text(json.dumps(state, indent=1) + "\n")
 
 
 def git(*args):
@@ -107,9 +109,9 @@ def unmade(deps, file_of):
     return [d for d in deps if d not in made]
 
 
-def write_status(state, queue, idle):
-    missing = sorted({p.name for p in (SPEC / "cards").glob("*.md")} - set(queue))
-    STATUS.write_text("\n".join(status_lines(state, queue, missing, idle)) + "\n")
+def write_status(state, queue, idle, spec=SPEC):
+    missing = sorted({p.name for p in (spec / "cards").glob("*.md")} - set(queue))
+    (spec / STATUS.name).write_text("\n".join(status_lines(state, queue, missing, idle)) + "\n")
 
 
 def outcome(code, prev, card_hash):

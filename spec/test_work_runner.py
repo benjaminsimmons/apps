@@ -574,3 +574,16 @@ def test_with_no_copies_given_the_runner_reads_the_qwen_copy_by_its_drive_name(t
     monkeypatch.setattr(work_runner, "one_pass", lambda planner, copies, own, **k: seen.update(copies=copies, own=own) or [])
     assert work_runner.main(["--once", "--planner", str(tmp_path / DRIVE[0])]) == 0
     assert seen == {"copies": [tmp_path / "test-planner-qwen.json"], "own": tmp_path / DRIVE[1]}
+
+
+def test_a_card_the_runner_builds_goes_into_the_build_queue_and_the_queue_reports_idle(tmp_path):
+    rig = Rig(tmp_path)
+    rig.run()
+    assert (tmp_path / "spec/queue.txt").read_text().splitlines() == ["kitchen-RecipeBox.md"]
+    assert (tmp_path / "spec/queue-status.txt").read_text().splitlines()[-1] == "IDLE"
+
+
+def test_a_build_that_fails_its_checks_adds_nothing_to_the_queue(tmp_path):
+    rig = Rig(tmp_path, failing_commands=("lint",))
+    rig.run()
+    assert not (tmp_path / "spec/queue.txt").exists()

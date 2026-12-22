@@ -17,7 +17,7 @@ SPEC = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(SPEC))
 import agents  # noqa: E402
 from agents import contract  # noqa: E402
-import work_cap, work_order, work_prompts, work_step  # noqa: E402
+import work_cap, work_order, work_prompts, work_queue, work_step  # noqa: E402
 from work_files import (COPY_NAME, PLANNER_EDIT, WritePathMissing, append_log, default_copies,  # noqa: E402,F401
                         default_copy, missing_actions, planner_edit, preflight, read_cards, read_planner, run_node)
 from work_trust import TRUST_CHECKS  # noqa: E402,F401
@@ -65,6 +65,8 @@ def run_step(task, role, settings, get_agent, run, folder, now=contract.now):
     checks = trust(run, folder) if role in TRUSTED_ROLES and result.passed else []
     work, ok = work_step.record(task["work"], role=role, agent=name, result=result, trust=checks,
                                 attempts=work_order.attempts(task, role), round_=round_, at=now())
+    if ok and job.card:
+        work_queue.built(pathlib.Path(folder), [job.card.name])   # so the queue lists it and reports IDLE
     step = work["steps"][-1]
     line = {"time": step["at"], "task": task["title"], "role": role, "agent": name, "passed": ok,
             "result": step["result"], "attempts": step["attempts"], "minutes": step["minutes"],
