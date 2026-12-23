@@ -135,13 +135,15 @@ def main(argv=None):
     p.add_argument("--state", type=pathlib.Path, default=STATE, help=f"the watcher's state (default: {STATE})")
     p.add_argument("--log", type=pathlib.Path, default=LOG, help="the runner log, one line per Claude run")
     p.add_argument("--every", type=float, default=60, help="seconds between polls, without --once")
+    p.add_argument("--folder", type=pathlib.Path, default=work_runner.ROOT,
+                   help="the repository: a sent-back fix runs in the work order's own checkout of it")
     p.add_argument("--once", action="store_true", help="poll once and stop")
     args = p.parse_args(argv)
     try:
         with hold_lock(args.state):
             while True:
                 try:
-                    outcome = poll(args.planner, args.state, args.log)
+                    outcome = poll(args.planner, args.state, args.log, folder=args.folder)
                     print(poll_line(contract.now(), outcome), flush=True)
                 except Exception as e:  # the started decisions are in the state, so nothing runs twice over
                     if args.once:

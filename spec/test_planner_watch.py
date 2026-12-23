@@ -342,9 +342,9 @@ def test_the_cli_polls_once_with_the_paths_it_is_given(tmp_path, monkeypatch):
     polls = []
     monkeypatch.setattr(planner_watch, "poll", lambda *a, **k: polls.append((a, k)) or {"outcome": "unchanged"})
     argv = ["--once", "--planner", str(tmp_path / "p.json"), "--state", str(tmp_path / "s.json"),
-            "--log", str(tmp_path / "l.jsonl"), "--every", "30"]
+            "--log", str(tmp_path / "l.jsonl"), "--every", "30", "--folder", str(tmp_path / "apps")]
     assert planner_watch.main(argv) == 0
-    assert polls == [((tmp_path / "p.json", tmp_path / "s.json", tmp_path / "l.jsonl"), {})]
+    assert polls == [((tmp_path / "p.json", tmp_path / "s.json", tmp_path / "l.jsonl"), {"folder": tmp_path / "apps"})]
 
 
 def test_once_raises_a_failed_poll_but_the_loop_reports_it_and_goes_on(tmp_path, monkeypatch, capsys):
@@ -385,3 +385,15 @@ def test_the_loop_prints_one_flushed_line_for_every_poll_unchanged_ones_too(tmp_
     with pytest.raises(Stop):
         planner_watch.main(["--planner", str(tmp_path / "p.json"), "--state", str(tmp_path / "s.json")])
     assert printed == [("T planner_watch: file unchanged, nothing to run", True)] * 2
+
+
+def test_a_sent_back_fix_runs_in_the_work_orders_own_checkout(tmp_path):
+    """"Build queue: the watcher runs a sent-back fix in the work order's checkout", not in the runner's folder."""
+    import work_branch
+    found = planner_decisions.to_act_on(tasks_of(sample(decision("send back", comments=[{"line": 0, "text": "", "comment": "Change it."}]))))
+    checkout = tmp_path / ".claude" / "worktrees" / work_branch.branch_for(found[0][1])
+    assert planner_decisions.job_for(found, tmp_path).folder == tmp_path   # no checkout yet: the repository
+    checkout.mkdir(parents=True)
+    assert planner_decisions.job_for(found, tmp_path).folder == checkout
+    review = planner_decisions.to_act_on(tasks_of(sample(decision("approve"))))
+    assert planner_decisions.job_for(review, tmp_path).folder == tmp_path
