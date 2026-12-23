@@ -49,10 +49,17 @@ def change_text(task):
     return text[:1].upper() + text[1:] + ("" if text.endswith(".") else ".")
 
 
+def entry_for(changelog, released, build, time):
+    """One change log entry for (task, targets) pairs released together: each line the targets change, one step up,
+    and each task's change line once for every line its own targets change."""
+    found = versions(changelog, [t for _, targets in released for t in targets])
+    changes = [{"app": line, "text": change_text(task)} for task, targets in released
+               for line in dict.fromkeys(line_of(t) for t in targets)]
+    return {"edition": "test", "build": build, "time": time, "versions": found, "changes": changes}
+
+
 def entry(changelog, task, targets, build, time):
-    found = versions(changelog, targets)
-    return {"edition": "test", "build": build, "time": time, "versions": found,
-            "changes": [{"app": line, "text": change_text(task)} for line in found]}
+    return entry_for(changelog, [(task, targets)], build, time)
 
 
 def build_number(count):
@@ -88,8 +95,10 @@ def unbuilt(cards, state, up_to_date):
     return [c for c in cards if not up_to_date(c, state.get(c, {}))]
 
 
-def publish(branch, title, build, lines):
-    body = "\n".join(f"- {line}" for line in lines) + f"\n\nTest build {build}, from the approved work order.\n\nPlanner task: {title}"
+def publish(branch, title, build, lines, titles=None):
+    tasks = "\n".join(f"Planner task: {t}" for t in titles or [title])
+    source = "the approved work order" if len(titles or [title]) == 1 else "the approved work orders"
+    body = "\n".join(f"- {line}" for line in lines) + f"\n\nTest build {build}, from {source}.\n\n{tasks}"
     return [("push", ["git", "push", "-u", "origin", branch]),
             ("pull request", ["gh", "pr", "create", "--base", BASE, "--head", branch, "--title", title, "--body", body]),
             ("merge", ["gh", "pr", "merge", branch, "--merge"]),

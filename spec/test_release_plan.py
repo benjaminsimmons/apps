@@ -97,3 +97,12 @@ def test_the_screens_change_when_a_release_touches_src_e2e_public_or_the_site_bu
     for path in ("src/planner/stage.ts", "e2e/planner-grid.spec.ts", "public/claude/SKILL.md", "index.html",
                  "vite.config.ts", "playwright.config.ts", "package.json", "package-lock.json"):
         assert plan.changes_screens(["spec/x.py", path]), path
+
+
+def test_one_entry_for_several_tasks_names_each_task_once_per_line_it_changes():
+    one, two = approved_task(), approved_task("Build queue: back up the copies")
+    entry = plan.entry_for(CHANGELOG, [(one, ["src/planner/SettingsView.tsx"]), (two, ["spec/work_files.py", "src/App.tsx"])],
+                           2190, "2026-12-24T12:00:00+10:00")
+    assert entry["versions"] == {"planner": "1.35.0", "platform": "1.10.0"}
+    assert entry["changes"] == [{"app": "planner", "text": "Show the copy-merged line in Settings."},
+                                {"app": "platform", "text": "Back up the copies."}]

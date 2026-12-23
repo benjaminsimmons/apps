@@ -44,12 +44,14 @@ def checkout_for(task, repo, base=BASE, setup=npm_ci):
     return path
 
 
-def commit(path, title, what):
-    """Commits every change in the checkout as one step of the task; the commit's hash, or None with nothing to commit."""
+def commit(path, title, what, titles=None):
+    """Commits every change in the checkout as one step of the task (or of `titles`, each named on its own line); the
+    commit's hash, or None with nothing to commit."""
     git(path, "add", "-A")
     if git(path, "diff", "--cached", "--quiet").returncode == 0:
         return None
-    done = git(path, "commit", "-q", "-m", f"{title}: {what}\n\nPlanner task: {title}")
+    tasks = "\n".join(f"Planner task: {t}" for t in titles or [title])
+    done = git(path, "commit", "-q", "-m", f"{title}: {what}\n\n{tasks}")
     if done.returncode != 0:
         raise RuntimeError(f"could not commit {what!r} for {title!r}: {(done.stdout + done.stderr).strip()[-500:]}")
     return git(path, "rev-parse", "--short", "HEAD").stdout.strip()
