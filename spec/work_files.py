@@ -61,12 +61,12 @@ def read_planner(planner, copies=None):
 
 
 def read_cards(task, folder):
-    """{card name: text} for each of the task's cards found in spec/cards/."""
+    """{card name: text} for every card the work order builds, found in spec/cards/: the task's named cards and
+    every card its cards document added, so the tester checks the whole build."""
     found = {}
-    for name in work_prompts.cards_of(task):
-        path = pathlib.Path(folder) / "spec" / "cards" / work_prompts.card_file(name)
+    for path in work_prompts.card_paths(task, folder):
         if path.exists():
-            found[name] = path.read_text()
+            found[path.stem] = path.read_text()
     return found
 
 
