@@ -268,3 +268,12 @@ def test_the_builder_has_the_heading_and_the_command_adds_a_rule(tmp_path, capsy
     assert builder.read_text().endswith(builder_rule.RULES_HEADING + "\n- Never call React.useState; import useState.\n")
     assert builder_rule.main(["Never call React.useState; import useState."], builder) == 0
     assert builder.read_text().count("React.useState") == 1 and "already" in capsys.readouterr().out
+
+
+def test_a_trivial_file_is_the_example_only_when_nothing_bigger_fits():
+    """"Build queue: tidy-up from the AI development run": a three-line file such as src/shared/ids.ts teaches the
+    model little, so a file of at least MIN_EXAMPLE_LINES lines is shown before it, wherever it sits."""
+    real = "\n".join(f"export const n{i} = {i}" for i in range(helpers.MIN_EXAMPLE_LINES))
+    files = {"src/shared/ids.ts": "export const id = () => 1\n", "src/planner/real.ts": real}
+    assert helpers.example_file("src/shared/new.ts", files, lambda path, text: True)[0] == "src/planner/real.ts"
+    assert helpers.example_file("src/shared/new.ts", files, lambda path, text: len(text) < 50)[0] == "src/shared/ids.ts"

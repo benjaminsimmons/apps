@@ -43,13 +43,18 @@ def passing_hashes(log, target):
     return passing_versions(log).get(target, set())
 
 
+MIN_EXAMPLE_LINES = 15   # a shorter example (src/shared/ids.ts is three lines) teaches the model little
+
+
 def example_file(target, files, fits):
     """The passing file to show the model as an example: one in the same language as `target` ({path: text}),
-    from its folder before any other, then with its extension, then the smallest that `fits(path, text)`."""
+    of at least MIN_EXAMPLE_LINES lines before a shorter one, from its folder before any other, then with its
+    extension, then the smallest that `fits(path, text)`."""
     folder, ext = target.rpartition("/")[0], "." + target.rpartition(".")[2]
     language = lambda path: ".ts" if path.endswith((".ts", ".tsx")) else "." + path.rpartition(".")[2]
     same = [p for p in files if p != target and language(p) == language(target)]
-    rank = lambda p: (p.rpartition("/")[0] != folder, not p.endswith(ext), len(files[p]), p)
+    rank = lambda p: (files[p].count("\n") + 1 < MIN_EXAMPLE_LINES, p.rpartition("/")[0] != folder, not p.endswith(ext),
+                      len(files[p]), p)
     return next(((p, files[p]) for p in sorted(same, key=rank) if fits(p, files[p])), None)
 
 
