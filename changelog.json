@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2239,
+      "time": "2026-12-23T10:09:00+10:00",
+      "versions": {
+        "planner": "1.35.3"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the always-on runner and watcher on the Mac write one line to their logs on every pass, so you can see they are running even when there is nothing to do."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2236,
       "time": "2026-12-23T09:45:00+10:00",
       "versions": {

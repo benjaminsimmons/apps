@@ -361,3 +361,27 @@ def test_once_raises_a_failed_poll_but_the_loop_reports_it_and_goes_on(tmp_path,
     with pytest.raises(Stop):
         planner_watch.main(argv)
     assert "poll failed: the file is not JSON" in capsys.readouterr().err
+
+
+def test_a_poll_line_says_when_what_it_found_and_what_it_ran():
+    assert planner_watch.poll_line("T", {"outcome": "unchanged", "decisions": []}) == \
+        "T planner_watch: file unchanged, nothing to run"
+    assert planner_watch.poll_line("T", {"outcome": "nothing new", "decisions": []}) == \
+        "T planner_watch: 0 decisions to act on, nothing to run"
+    assert planner_watch.poll_line("T", {"outcome": "ran", "decisions": ["a", "b"], "passed": True}) == \
+        "T planner_watch: 2 decisions to act on, ran Claude (passed)"
+
+
+def test_the_loop_prints_one_flushed_line_for_every_poll_unchanged_ones_too(tmp_path, monkeypatch):
+    printed, polls = [], []
+    monkeypatch.setattr(planner_watch, "poll", lambda *a, **k: polls.append(1) or {"outcome": "unchanged", "decisions": []})
+    monkeypatch.setattr(planner_watch.contract, "now", lambda: "T")
+    monkeypatch.setattr("builtins.print", lambda *a, **k: printed.append((" ".join(map(str, a)), k.get("flush"))))
+
+    class Stop(Exception):
+        pass
+    sleeps = []
+    monkeypatch.setattr(planner_watch.time, "sleep", lambda s: None if sleeps.append(s) or len(sleeps) < 2 else (_ for _ in ()).throw(Stop()))
+    with pytest.raises(Stop):
+        planner_watch.main(["--planner", str(tmp_path / "p.json"), "--state", str(tmp_path / "s.json")])
+    assert printed == [("T planner_watch: file unchanged, nothing to run", True)] * 2
