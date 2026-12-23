@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the apps get built: Planner, the agents and the runner</title>
+<style>
+  :root {
+    --ink: #1f2a33; --soft: #55636e; --line: #c9d3da; --page: #fbfcfd; --panel: #eef3f6;
+    --planner: #2f6f9f; --claude: #b5652b; --qwen: #6a4fa3; --gemini: #2f8a5b; --python: #8a6d1f; --ben: #b23a48;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #e4ebf0; --soft: #a7b4bd; --line: #3b4750; --page: #151b20; --panel: #1f282f;
+      --planner: #6fb0e0; --claude: #e59a63; --qwen: #a98fe0; --gemini: #6fcf9c; --python: #d8b85a; --ben: #ef7f8c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.55 -apple-system, "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 52rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .5rem; }
+  h2 { font-size: 1.35rem; margin: 2.5rem 0 .6rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 1.6rem 0 .4rem; }
+  p, li { max-width: 46rem; }
+  .lead { font-size: 1.1rem; color: var(--soft); }
+  code { font: .88em/1.4 ui-monospace, "SF Mono", Menlo, monospace; background: var(--panel); padding: .05em .3em; border-radius: 4px; }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .9rem 1rem; overflow-x: auto; }
+  pre code { background: none; padding: 0; font-size: .82rem; }
+  .note { border-left: 4px solid var(--planner); background: var(--panel); padding: .6rem 1rem; border-radius: 0 6px 6px 0; }
+  .warn { border-left-color: var(--ben); }
+  table { border-collapse: collapse; width: 100%; margin: .8rem 0; font-size: .95rem; }
+  th, td { border: 1px solid var(--line); padding: .45rem .6rem; text-align: left; vertical-align: top; }
+  th { background: var(--panel); }
+  nav ol { columns: 2; padding-left: 1.2rem; }
+  svg { width: 100%; height: auto; display: block; margin: 1rem 0; }
+  svg text { fill: var(--ink); font: 13px -apple-system, "Segoe UI", system-ui, sans-serif; }
+  svg .small { font-size: 11px; fill: var(--soft); }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: .05rem .45rem; border-radius: 999px; color: #fff; }
+  .t-planner { background: var(--planner); } .t-claude { background: var(--claude); } .t-qwen { background: var(--qwen); }
+  .t-gemini { background: var(--gemini); } .t-python { background: var(--python); } .t-ben { background: var(--ben); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>How the apps get built: Planner, the agents and the runner</h1>
+<p class="lead">A guide for someone new. It explains, in plain words, how a task in Planner becomes a working change
+on the test site, who does each part, and what to do when something gets stuck.</p>
+
+<nav>
+<ol>
+  <li><a href="#big-picture">The big picture</a></li>
+  <li><a href="#cast">Who does what</a></li>
+  <li><a href="#cards">Cards: the recipe for each file</a></li>
+  <li><a href="#journey">A task's journey, step by step</a></li>
+  <li><a href="#python">The runner's Python, with examples</a></li>
+  <li><a href="#run">Running it day to day</a></li>
+  <li><a href="#maintain">Maintaining it: when something is stuck</a></li>
+  <li><a href="#words">Words used here</a></li>
+</ol>
+</nav>
+
+<h2 id="big-picture">The big picture</h2>
+<p>Every change to the apps starts as a <strong>task</strong> in Planner. When you press <strong>Start work</strong>
+on a task, a small Python program on the Mac, <strong>the runner</strong>, notices. It hands the task to AI agents
+one step at a time: one writes a plan for each file (the <strong>cards</strong>), one writes the code, another tests it,
+and another reviews it. Every step is checked by ordinary tests. When everything passes, the task shows on
+<strong>Waiting for you</strong> in Planner, you approve it, and it is released to the test site.</p>
+
+<svg viewBox="0 0 820 300" role="img" aria-labelledby="flow-title">
+  <title id="flow-title">The flow: Ben presses Start work in Planner; the runner reads Planner's file in Google Drive,
+  runs each step with an agent (Claude writes cards, Qwen or Claude builds, Gemini tests, Claude reviews), runs the checks,
+  writes progress to its own copy, and the task waits for Ben's approval before release.</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke-width="2">
+    <rect x="10" y="20" width="160" height="70" rx="10" stroke="var(--ben)"/>
+    <rect x="10" y="200" width="160" height="70" rx="10" stroke="var(--planner)"/>
+    <rect x="250" y="110" width="170" height="80" rx="10" stroke="var(--python)"/>
+    <rect x="500" y="10" width="140" height="50" rx="10" stroke="var(--claude)"/>
+    <rect x="500" y="75" width="140" height="50" rx="10" stroke="var(--qwen)"/>
+    <rect x="500" y="140" width="140" height="50" rx="10" stroke="var(--gemini)"/>
+    <rect x="500" y="205" width="140" height="50" rx="10" stroke="var(--claude)"/>
+    <rect x="680" y="110" width="130" height="80" rx="10" stroke="var(--python)"/>
+  </g>
+  <text x="90" y="50" text-anchor="middle" font-weight="600">You (Ben)</text>
+  <text x="90" y="70" text-anchor="middle" class="small">Start work, approve</text>
+  <text x="90" y="230" text-anchor="middle" font-weight="600">Planner</text>
+  <text x="90" y="250" text-anchor="middle" class="small">file in Google Drive</text>
+  <text x="335" y="143" text-anchor="middle" font-weight="600">The runner (Python)</text>
+  <text x="335" y="163" text-anchor="middle" class="small">every 5 minutes</text>
+  <text x="570" y="32" text-anchor="middle" font-weight="600">Claude</text>
+  <text x="570" y="49" text-anchor="middle" class="small">writes the cards</text>
+  <text x="570" y="97" text-anchor="middle" font-weight="600">Qwen, then Claude</text>
+  <text x="570" y="114" text-anchor="middle" class="small">builds the code</text>
+  <text x="570" y="162" text-anchor="middle" font-weight="600">Gemini</text>
+  <text x="570" y="179" text-anchor="middle" class="small">tests it</text>
+  <text x="570" y="227" text-anchor="middle" font-weight="600">Claude</text>
+  <text x="570" y="244" text-anchor="middle" class="small">reviews it</text>
+  <text x="745" y="143" text-anchor="middle" font-weight="600">The checks</text>
+  <text x="745" y="163" text-anchor="middle" class="small">tests, lint, build</text>
+  <g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#arrow)" style="color: var(--soft)">
+    <path d="M90 90 L90 196"/>
+    <path d="M172 225 C220 220 230 180 248 165"/>
+    <path d="M422 135 L497 40"/>
+    <path d="M422 145 L497 100"/>
+    <path d="M422 155 L497 165"/>
+    <path d="M422 165 L497 228"/>
+    <path d="M642 150 L677 150"/>
+    <path d="M250 180 C210 230 200 245 174 245"/>
+  </g>
+  <text x="96" y="148" class="small">Start work</text>
+  <text x="186" y="276" class="small">progress written back; Waiting for you</text>
+</svg>
+
+<p class="note">Three rules hold everything together. <strong>Nobody edits the app's code by hand</strong>: every
+file under <code>src/</code> is built from its card. <strong>Every step is checked</strong> by the same tests a
+person would run. <strong>You decide</strong>: nothing reaches the test site until you approve it.</p>
+
+<h2 id="cast">Who does what</h2>
+
+<h3><span class="tag t-planner">Planner</span> the to-do list that drives everything</h3>
+<p>Planner is one of the apps. It is your backlog: each piece of work is a task, with notes, a priority and a
+<em>Done when</em> line saying how you will know it is finished. Planner keeps everything in one file in Google Drive,
+<code>test-simmowebadmin@gmail.com-planner.json</code>. When a task has a <strong>work order</strong> (made by
+Start work), Planner shows its stage, its steps, and anything waiting for your answer.</p>
+<p>The agents never change your file. Each agent writes only <strong>its own copy</strong> beside it (for example
+<code>…-planner-claude.json</code>), and Planner merges the copies in about once a minute, the newest change winning.
+That way nothing an agent does can damage your own data.</p>
+
+<h3><span class="tag t-claude">Claude</span> the planner and the reviewer</h3>
+<p>Claude is the most capable agent, and the most expensive. By default it writes the cards for a task (deciding which
+files change and exactly how), reviews finished work, and takes over a build when Qwen cannot finish it. It runs on the
+Mac as <code>claude -p</code>, with only the tools a step needs.</p>
+
+<h3><span class="tag t-qwen">Qwen</span> the builder that runs on the Mac</h3>
+<p>Qwen is a model that runs locally on the Mac through Ollama, so it costs nothing per use. It builds code from a card,
+one file at a time. It is good at small files and struggles with large screens, so after three failed tries in a row it
+hands the build to the next agent, Claude.</p>
+
+<h3><span class="tag t-gemini">Gemini</span> the tester and the bulk helper</h3>
+<p>Gemini is Google's model. In this process it tests a finished build and writes a walkthrough: what to open, what to
+do, what you should see. Because the tester must never be the same model as the builder, a build Claude made is never
+tested by Claude. Inside the apps, Gemini also powers features such as Change in bulk, using your own key.</p>
+
+<h3><span class="tag t-python">Python</span> the runner and the watcher</h3>
+<p>Two small Python programs in the apps repository's <code>spec/</code> folder do the coordinating. They contain no AI.
+They read Planner's file, decide what happens next, start the right agent, run the checks, and write the result back.</p>
+<table>
+  <tr><th>Program</th><th>How often</th><th>What it does</th></tr>
+  <tr><td><code>spec/work_runner.py</code></td><td>every 5 minutes</td><td>Runs the next step of every task with a work order.</td></tr>
+  <tr><td><code>spec/planner_watch.py</code></td><td>every minute</td><td>Notices your answers (approve, send back, drop) and acts on them.</td></tr>
+  <tr><td><code>spec/work_release.py</code></td><td>when asked</td><td>Releases approved tasks: checks, change log, pull request, merge.</td></tr>
+</table>
+
+<h2 id="cards">Cards: the recipe for each file</h2>
+<p>A <strong>card</strong> is a short Markdown file in <code>spec/cards/</code> that describes one source file:
+what it is for, what it must do, how it is tested, and the exact change to make. There is one card for every file under
+<code>src/</code> (342 of them today). The code is always built <em>from</em> the card, never edited directly, so the card
+is the real source and the code can always be rebuilt from it.</p>
+<p>Why work this way? A card is small enough for a person to read and approve, and precise enough for a cheaper model
+like Qwen to build from. It also means every file can be checked: <code>spec/provenance.py</code> confirms each file
+under <code>src/</code> matches what its card last built.</p>
+
+<h3>The parts of a card</h3>
+<table>
+  <tr><th>Part</th><th>What it says</th></tr>
+  <tr><td><strong>File</strong></td><td>The one source file the card builds.</td></tr>
+  <tr><td><strong>Tests</strong></td><td>The test files that prove it works. The builder may change only these and the file.</td></tr>
+  <tr><td><strong>Depends on</strong></td><td>Other files it uses, so the builder can read them.</td></tr>
+  <tr><td><strong>Purpose</strong></td><td>One or two plain sentences.</td></tr>
+  <tr><td><strong>Interface</strong></td><td>What other code can call: function names and their types.</td></tr>
+  <tr><td><strong>Rules</strong></td><td>Each behaviour, named, with the task it came from in brackets.</td></tr>
+  <tr><td><strong>Out of scope</strong></td><td>What the file deliberately does not do.</td></tr>
+  <tr><td><strong>Exact code</strong></td><td>The change itself, as search-and-replace blocks against the current file.</td></tr>
+</table>
+
+<h3>An example card (shortened)</h3>
+<p>This is the card for the prompt Planner sends Gemini for bulk changes, shortened to fit:</p>
+<pre><code># planner bulkPrompt.ts
+
+**File:** `src/planner/bulkPrompt.ts`
+**Tests:** `tests/planner-bulkPrompt.test.ts`
+**Depends on:** `src/planner/types.ts`, `src/planner/bulkTaskFields.ts`, …
+
+## Purpose
+The request Planner sends Gemini for bulk changes.
+
+## Interface
+```ts
+export function bulkPrompt(request: string, data: PlannerData, today: DateString): string
+```
+
+## Rules
+- **prompt**: the lines joined with a new line. The lists are each list's id, name and area …
+- **waiting** ("Planner: bulk set Waiting for you from search results"): the editTask line has
+  "waiting" straight after "doneWhen" …
+
+## Out of scope
+Sending it.
+
+## Exact code
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; SEARCH
+    '…"doneWhen":"&lt;text&gt;","priority":"&lt;high, medium or low&gt;"…'
+=======
+    '…"doneWhen":"&lt;text&gt;","waiting":"&lt;plan, build or null&gt;","priority":"&lt;high, medium or low&gt;"…'
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; REPLACE</code></pre>
+<p>Read it top to bottom and you know what the file is, why it changed, how it is tested and exactly what changed.
+The rule names (<em>prompt</em>, <em>waiting</em>) also appear in the test names, so a failing test points straight
+back to the rule it checks.</p>
+
+<h3>Building a file from its card</h3>
+<p>Two commands do all of it, run from the repository's top folder in a scratch worktree:</p>
+<pre><code># 1. After changing the file and testing it, write the change into the card's Exact code section.
+#    The file is then put back as it was.
+python3 spec/card_code.py spec/cards/planner-bulkPrompt.md
+
+# 2. Build the file from the card: apply the Exact code, then run the card's tests.
+python3 spec/qwen_build.py spec/cards/planner-bulkPrompt.md
+#    "APPLIED the card's exact code" means it built and its tests passed.
+
+# 3. Check every file still matches its card.
+python3 spec/provenance.py
+#    "342 of 342 files under src/ match their last build from a card."</code></pre>
+
+<h2 id="journey">A task's journey, step by step</h2>
+
+<svg viewBox="0 0 820 170" role="img" aria-labelledby="stages-title">
+  <title id="stages-title">The stages of a work order in order: cards, build, test, review, waiting for Ben, approved,
+  released. A send-back from Ben returns the task to a fix and review.</title>
+  <defs>
+    <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke-width="2">
+    <rect x="5" y="40" width="95" height="50" rx="8" stroke="var(--claude)"/>
+    <rect x="120" y="40" width="95" height="50" rx="8" stroke="var(--qwen)"/>
+    <rect x="235" y="40" width="95" height="50" rx="8" stroke="var(--gemini)"/>
+    <rect x="350" y="40" width="95" height="50" rx="8" stroke="var(--claude)"/>
+    <rect x="465" y="40" width="110" height="50" rx="8" stroke="var(--ben)"/>
+    <rect x="595" y="40" width="95" height="50" rx="8" stroke="var(--ben)"/>
+    <rect x="710" y="40" width="100" height="50" rx="8" stroke="var(--python)"/>
+  </g>
+  <g text-anchor="middle" font-weight="600">
+    <text x="52" y="70">cards</text><text x="167" y="70">build</text><text x="282" y="70">test</text>
+    <text x="397" y="70">review</text><text x="520" y="64">waiting</text><text x="520" y="80">for Ben</text>
+    <text x="642" y="70">approved</text><text x="760" y="70">released</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#arrow2)" style="color: var(--soft)">
+    <path d="M100 65 L118 65"/><path d="M215 65 L233 65"/><path d="M330 65 L348 65"/><path d="M445 65 L463 65"/>
+    <path d="M575 65 L593 65"/><path d="M690 65 L708 65"/>
+    <path d="M520 92 C520 140 400 140 400 94"/>
+  </g>
+  <text x="460" y="150" text-anchor="middle" class="small">you send it back: a fix, then a new review</text>
+  <text x="167" y="28" text-anchor="middle" class="small">3 failed tries, then the next agent</text>
+</svg>
+
+<ol>
+  <li><strong>Start work.</strong> In the task's details panel, with <em>Coding with AI</em> switched on in Settings,
+    press Start work. Planner adds a work order to the task.</li>
+  <li><strong>Cards.</strong> Claude reads the task and the code and writes a cards document: every card to add or
+    change. Some tasks ask for your approval of the cards first; most go straight on.</li>
+  <li><strong>Build.</strong> Qwen builds each card in order. If a card's own tests fail three times in a row, Qwen
+    hands the build to Claude. After each try the runner runs the <strong>trust checks</strong>: unit tests, typecheck,
+    lint, the site build, the browser tests and provenance. A build counts only if all pass.</li>
+  <li><strong>Test.</strong> Gemini (never the model that built it) tests the build and writes the walkthrough.</li>
+  <li><strong>Review.</strong> Claude reviews the change and writes the build review.</li>
+  <li><strong>Waiting for you.</strong> The task shows on <em>Waiting for you</em> with the checks, the walkthrough and
+    the review. Press <strong>Approve</strong>, or <strong>Ask for changes</strong> with a comment (a send-back), or drop it.</li>
+  <li><strong>Release.</strong> Approved tasks are released, one or several together: the checks run once more, a
+    change log entry is added, a pull request is merged into <code>integration</code>, and the test site is published.
+    The task is ticked in Planner and you get an email.</li>
+</ol>
+
+<p class="note">Each step is <strong>committed</strong> on the task's own branch, named after the task (for example
+<code>work-planner-bulk-set-waiting-for-you-from-search-results</code>), in its own folder under
+<code>.claude/worktrees/</code>. Nothing is pushed until the release.</p>
+
+<h2 id="python">The runner's Python, with examples</h2>
+<p>The runner is about 2,900 lines of Python in <code>spec/</code>, split into small files that each do one job.
+Most of it is <strong>pure</strong>: it reads a task and returns an answer, changing nothing, which makes it easy to
+test. These are the parts you will meet first.</p>
+
+<h3>Where is a task? <code>work_order.stage</code></h3>
+<p>The stage is worked out fresh each time from the task's steps and your decisions. Nothing stores "the stage", so it
+can never fall out of step. Planner's screen uses the same rules, in <code>src/planner/stage.ts</code>.</p>
+<pre><code>def stage(task, settings=None):
+    """Where the task's work stands, or None with no work order."""
+    work = task.get("work")
+    if work is None:
+        return None
+    if any(d["answer"] == "drop" for d in task.get("decisions") or []):
+        return "dropped"
+    if cards_awaited(task) or (cards_need_approval(task) and not approved(task, "cards")):
+        return "cards"
+    built = standing_builds(task)
+    if not built:
+        return "build"
+    # tested by a different model from the one that built it?
+    if not any(passed(s, "test") and model_of(s["agent"]) != model_of(built[-1]["agent"])
+               for s in work.get("steps", [])):
+        return "test"
+    ...</code></pre>
+
+<h3>Who does each role? The ladder in <code>work_order.py</code></h3>
+<p>Each role has a <strong>ladder</strong>: the agents to try, cheapest first. An agent that fails three times in a
+row hands the role to the next one. You can change the ladders on Planner's Agents page; these are the defaults.</p>
+<pre><code>DEFAULT_ROLES = {              # the ladder per role, cheapest first
+    "cards": ["claude", "gemini"],
+    "build": ["qwen", "claude"],
+    "test": ["gemini", "qwen", "claude"],
+    "fix": ["claude", "gemini"],
+    "review": ["claude", "gemini"],
+}
+MAX_ATTEMPTS = 3               # failed tries in a row before the agent hands the role on</code></pre>
+
+<h3>Can a build be trusted? The trust checks</h3>
+<p>The runner trusts nothing an agent says about its own work. After a build it runs the project's own scripts,
+exactly as a person would (<code>spec/work_trust.py</code>):</p>
+<pre><code>TRUST_CHECKS = [("tests", ["npm", "run", "test"]), ("typecheck", ["npm", "run", "typecheck"]),
+                ("lint", ["npm", "run", "lint"]), ("build", ["npm", "run", "build"]),
+                ("browser tests", ["npm", "run", "e2e"]),
+                ("provenance", ["python3", "spec/provenance.py"])]   # every file is its card's last build</code></pre>
+
+<h3>Waiting for the browser-test port (<code>work_take.py</code>)</h3>
+<p>The browser tests start a small web server on port 4175, and only one can run at a time. Before running them the
+runner waits up to ten minutes for the port to be free. If it never frees, that try is not counted against the builder.</p>
+<pre><code>PORT, PORT_WAIT, PORT_POLL = 4175, 600, 15
+
+def port_free(port):
+    with socket.socket() as s:
+        s.settimeout(1)
+        return s.connect_ex(("127.0.0.1", port)) != 0   # nothing answered: the port is free
+
+def wait_for_port(port=PORT, wait=PORT_WAIT, poll=PORT_POLL):
+    """True once nothing is serving on the port, looking every `poll` seconds for up to `wait` seconds."""
+    for _ in range(int(wait // poll)):
+        if port_free(port):
+            return True
+        time.sleep(poll)
+    return port_free(port)</code></pre>
+
+<h3>Committing a step (<code>work_branch.py</code>)</h3>
+<p>A step that passed is committed on the task's branch, with a line naming the Planner task, so the history always says
+which task a change was for. Python's cache files are never committed.</p>
+<pre><code>NEVER_COMMIT = (":(exclude,glob)**/__pycache__/**", ":(exclude,glob)**/*.pyc")
+
+def commit(path, title, what, titles=None):
+    git(path, "add", "-A", "--", ".", *NEVER_COMMIT)
+    if git(path, "diff", "--cached", "--quiet").returncode == 0:
+        return None                                   # nothing changed: nothing to commit
+    tasks = "\n".join(f"Planner task: {t}" for t in titles or [title])
+    git(path, "commit", "-q", "-m", f"{title}: {what}\n\n{tasks}")
+    ...</code></pre>
+
+<h3>How each test is written</h3>
+<p>Every rule has a test in <code>spec/test_*.py</code>, run with <code>python3 -m pytest spec</code>. The tests fake
+the agents and the slow commands, so the whole set runs in under ten seconds. A typical one:</p>
+<pre><code>def test_a_build_that_breaks_a_browser_test_no_card_owns_goes_back_to_the_cards_author(tmp_path):
+    rig = other_test_rig(tmp_path, OTHER_TEST_FAILS["browser"])   # a fake build that broke e2e/exercise.spec.ts
+    rig.run()                                                      # one pass of the runner
+    step = rig.task()["work"]["steps"][-1]
+    assert step["note"].startswith(work_order.BACK_TO_CARDS) and "e2e/exercise.spec.ts" in step["note"]
+    assert work_order.next_step(rig.task()) == "cards"             # the cards author goes next, not the builder</code></pre>
+
+<h2 id="run">Running it day to day</h2>
+
+<h3>What runs, and where</h3>
+<p>The runner and the watcher run all the time on the Mac as two background services (macOS LaunchAgents), from their
+own copy of the code at <code>~/dev/apps/.claude/worktrees/runner-service</code>, kept on the latest
+<code>integration</code>.</p>
+<table>
+  <tr><th>Service</th><th>Log to read</th></tr>
+  <tr><td><code>apps.work-runner</code></td><td><code>~/Library/Logs/apps-runner/work-runner.log</code></td></tr>
+  <tr><td><code>apps.planner-watch</code></td><td><code>~/Library/Logs/apps-runner/planner-watch.log</code></td></tr>
+  <tr><td>Every step, as data</td><td><code>~/Library/Application Support/apps-runner/runner-log.jsonl</code></td></tr>
+</table>
+
+<h3>Your part</h3>
+<ol>
+  <li>Write the task in Planner, with a clear <em>Done when</em>.</li>
+  <li>Press <strong>Start work</strong>.</li>
+  <li>When it appears on <strong>Waiting for you</strong>, read the walkthrough and the review, then approve or send it back.</li>
+  <li>Ask Claude to release the approved tasks. You get an email when the test site has them.</li>
+</ol>
+
+<h3>Useful commands</h3>
+<pre><code># What has the runner been doing? (the last few passes)
+tail -5 ~/Library/Logs/apps-runner/work-runner.log
+
+# After a release changes spec/: move the services to the new code and restart them.
+cd ~/dev/apps/.claude/worktrees/runner-service
+git fetch -q origin &amp;&amp; git checkout -q --detach origin/integration
+python3 scripts/launchd/install.py --planner "$HOME/Library/CloudStorage/GoogleDrive-simmowebadmin@gmail.com/My Drive/test-simmowebadmin@gmail.com-planner.json"
+
+# Release every approved task together (dry run first: it only says what it would do).
+python3 spec/work_release.py --planner "&lt;Ben's Planner file&gt;" --together --dry-run
+python3 spec/work_release.py --planner "&lt;Ben's Planner file&gt;" --together</code></pre>
+
+<h2 id="maintain">Maintaining it: when something is stuck</h2>
+<p>Start with the log. A healthy runner logs a line every five minutes. <em>nothing to run</em> means it is waiting for
+you, or that no agent is left for a step. Then look at the task's work order in Planner: each check keeps the end of its
+output, which usually names the problem.</p>
+
+<table>
+  <tr><th>What you see</th><th>What it usually means</th><th>What to do</th></tr>
+  <tr><td>A build failed three times by each agent, then <em>nothing to run</em></td>
+      <td>Every agent on the ladder ran out of tries.</td>
+      <td>Read the failed check's output in the work order. Fix the cards (send them back) or drop the task.</td></tr>
+  <tr><td>A test file the task never touched fails</td>
+      <td>The change broke another card's test, which the builder may not change.</td>
+      <td>It goes back to the cards author, who adds that card or changes the screen.</td></tr>
+  <tr><td><em>port 4175 is in use</em></td>
+      <td>Another browser-test run (often a release) had the port.</td>
+      <td>Nothing: the runner tries again on its next pass.</td></tr>
+  <tr><td>A release says <em>merge of … conflicts in …</em></td>
+      <td>Two approved branches changed the same lines.</td>
+      <td>Combine both sides through their cards (<code>card_code.py</code> then <code>qwen_build.py</code>), then release again.</td></tr>
+  <tr><td><em>Resource deadlock avoided</em></td>
+      <td>Google Drive was saving Planner's file while the runner read it.</td>
+      <td>Nothing: the next pass works.</td></tr>
+</table>
+
+<h3>Changing the runner itself</h3>
+<ol>
+  <li>Make a branch from <code>integration</code> in its own worktree:
+    <code>git worktree add -b &lt;name&gt; .claude/worktrees/&lt;name&gt; origin/integration</code>.</li>
+  <li>Write the test first in <code>spec/test_*.py</code>, and watch it fail.</li>
+  <li>Change the Python in <code>spec/</code> (it is edited directly; only <code>src/</code> goes through cards).</li>
+  <li>Run <code>python3 -m pytest spec</code>, then the app's checks: <code>npx vitest run</code>, <code>npx tsc -b</code>,
+    <code>npx eslint .</code>, <code>npm run build</code>, <code>python3 spec/provenance.py</code>.</li>
+  <li>Commit with a <code>Planner task: &lt;exact title&gt;</code> line, release through a pull request into
+    <code>integration</code>, and restart the services on the new code (above).</li>
+</ol>
+
+<p class="note warn">Never edit Planner's own file (<code>…-planner.json</code>) by hand or from a script: only Planner
+writes it. Agents and scripts write their own copy, and Planner merges it in.</p>
+
+<h2 id="words">Words used here</h2>
+<table>
+  <tr><th>Word</th><th>Meaning</th></tr>
+  <tr><td>Task</td><td>One piece of work in Planner.</td></tr>
+  <tr><td>Work order</td><td>The record on a task of its AI work: its steps, checks and documents. Made by Start work.</td></tr>
+  <tr><td>Card</td><td>The description of one source file, from which that file is built.</td></tr>
+  <tr><td>Cards document</td><td>Claude's plan for a task: the full text of every card it adds or changes.</td></tr>
+  <tr><td>Role</td><td>A kind of step: cards, build, test, fix or review.</td></tr>
+  <tr><td>Ladder</td><td>The agents to try for a role, in order.</td></tr>
+  <tr><td>Trust checks</td><td>The tests, typecheck, lint, build, browser tests and provenance run after every build.</td></tr>
+  <tr><td>Provenance</td><td>The check that every file under <code>src/</code> is exactly what its card last built.</td></tr>
+  <tr><td>Send back</td><td>Your answer asking for changes, with a comment saying what should change.</td></tr>
+  <tr><td>Integration</td><td>The branch the test site is published from. Releases merge into it.</td></tr>
+  <tr><td>Worktree</td><td>A second folder holding one branch of the repository, so tasks never share files.</td></tr>
+</table>
+
+</main>
+</body>
+</html>
