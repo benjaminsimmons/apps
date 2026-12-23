@@ -51,6 +51,11 @@ def commit(path, title, what, titles=None):
     """Commits every change in the checkout as one step of the task (or of `titles`, each named on its own line); the
     commit's hash, or None with nothing to commit. Python cache files are never committed, .gitignore or not."""
     git(path, "add", "-A", "--", ".", *NEVER_COMMIT)
+    return commit_staged(path, title, what, titles)
+
+
+def commit_staged(path, title, what, titles=None):
+    """Commits what is staged, as commit() says."""
     if git(path, "diff", "--cached", "--quiet").returncode == 0:
         return None
     tasks = "\n".join(f"Planner task: {t}" for t in titles or [title])
@@ -67,3 +72,20 @@ def reset(path):
         done = git(path, *args)
         if done.returncode != 0:
             raise RuntimeError(f"could not reset {path}: {done.stderr.strip()[-500:]}")
+
+
+def keep_built(path, title, line):
+    """After a failed build of several cards, commits the cards that built (each card, its file and its tests), so the
+    reset that follows drops only the rest; the commit's hash, or None when no card built."""
+    from build_helpers import card_fields
+    built = [n[len("build "):] for n, ok in (line.get("checks") or {}).items() if ok and n.startswith("build ") and n.endswith(".md")]
+    paths = []
+    for name in built:
+        card = pathlib.Path(path) / "spec" / "cards" / name
+        if card.exists():
+            file, tests, _ = card_fields(card.read_text())
+            paths += [p for p in [f"spec/cards/{name}", file, *tests] if p and (pathlib.Path(path) / p).exists()]
+    if not paths:
+        return None
+    git(path, "add", "--", *paths)
+    return commit_staged(path, title, f"kept the cards that built: {', '.join(built)}")

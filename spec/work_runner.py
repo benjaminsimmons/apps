@@ -32,7 +32,7 @@ utc_now = contract.now
 
 
 def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run_command, write_progress=planner_edit,
-             log_path=LOG, folder=ROOT, act_on_decisions=False, workspace=None, commit=None, reset=None,
+             log_path=LOG, folder=ROOT, act_on_decisions=False, workspace=None, commit=None, reset=None, keep=None,
              usage=None, summary=None):
     """One pass over every task: returns the log lines of the steps it ran, and puts into `summary` (a dict) how many
     work orders it saw, or that Planner is paused. Refuses (WritePathMissing) before any
@@ -63,6 +63,8 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
                 continue
             role, work, line = taken
             if reset and workspace and not line["passed"]:
+                if keep:   # the cards that built stay, so a failed multi-card build loses only the rest
+                    keep(checkout, task["title"], line)
                 reset(checkout)
             if commit and line["passed"]:
                 sha = commit(checkout, task["title"], f"{role} by {line['agent']}, round {round_for(role, task)}")
@@ -113,7 +115,7 @@ def main(argv=None):
             summary = {}
             lines = one_pass(args.planner, copies, own, log_path=args.log, folder=args.folder,
                              workspace=lambda task: work_branch.checkout_for(task, args.folder),
-                             commit=work_branch.commit, reset=work_branch.reset, summary=summary)
+                             commit=work_branch.commit, reset=work_branch.reset, keep=work_branch.keep_built, summary=summary)
             print(pass_line(contract.now(), summary, lines), flush=True)   # the step lines are in runner-log.jsonl
         except Exception as e:  # a half-written file, a Drive hiccup: say so and try again next pass
             if args.once:

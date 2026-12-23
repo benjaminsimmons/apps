@@ -934,3 +934,10 @@ def test_a_build_whose_browser_tests_never_get_the_port_is_not_counted_as_a_try(
     assert [s["role"] for s in rig.task()["work"].get("steps", [])].count("build") == 0
     assert "port 4175" in rig.lines()[-1]["note"] and rig.lines()[-1]["result"] == "waited"
     assert work_order.next_step(rig.task()) == "build"
+
+
+def test_a_failed_build_keeps_the_cards_that_built_before_its_checkout_is_reset(tmp_path):
+    order, rig = [], Rig(tmp_path, failing_roles=("build",))
+    rig.run(workspace=lambda task: tmp_path, commit=lambda *a: None, reset=lambda c: order.append("reset"),
+            keep=lambda c, title, line: order.append(("keep", title, line["passed"])))
+    assert order == [("keep", TITLE, False), "reset"]
