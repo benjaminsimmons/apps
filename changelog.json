@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2282,
+      "time": "2026-12-24T09:27:00+10:00",
+      "versions": {
+        "planner": "1.37.3"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the build queue recovers on its own from seven problems: it stops a browser-test server an earlier run left behind, tries again when Google Drive is saving your file, keeps the cards that built when one card of several fails, gives the tester every card it built and fails a test that does not check each one, runs a long-lived work order's checks with today's scripts, and runs a fix you sent back on the task's own branch."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2273,
       "time": "2026-12-24T08:43:00+10:00",
       "versions": {

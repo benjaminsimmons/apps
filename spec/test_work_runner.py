@@ -8,13 +8,15 @@ import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import work_branch, work_decisions, work_merge, work_order, work_prompts, work_runner, work_take
+import browser_port
 from agents import claude_limits, contract
 
 FIXTURE = pathlib.Path(__file__).resolve().parent / "fixtures" / "planner-sample.json"
 PACKAGE = pathlib.Path(__file__).resolve().parent.parent / "package.json"
 TITLE = "Add a recipe box"
 CARD_TEXT = "# kitchen-RecipeBox\nThe recipe box holds saved recipes."
-WALKTHROUGH = "## What to open\nThe menu page.\n## What to do\nPress Add recipe.\n## What you should see\nA recipe box."
+CHECKED = "\nCards checked: kitchen-RecipeBox"
+WALKTHROUGH = "## What to open\nThe menu page.\n## What to do\nPress Add recipe.\n## What you should see\nA recipe box." + CHECKED
 CARDS_DOC = f"### File: spec/cards/kitchen-RecipeBox.md\n````\n{CARD_TEXT}\n````\n"
 COST = {"qwen": {"qwenMinutes": 0.5}, "gemini": {"geminiTokens": 20}, "claude": {"claudeTokens": 10}}
 
@@ -916,8 +918,8 @@ def test_a_build_that_fails_its_own_cards_test_stays_with_the_builder(tmp_path):
 
 def test_the_browser_tests_wait_for_port_4175_to_free_before_they_run(tmp_path, monkeypatch):
     answers, slept = [False, False, True], []
-    monkeypatch.setattr(work_take, "port_free", lambda port: answers.pop(0) if answers else True)
-    monkeypatch.setattr(work_take.time, "sleep", slept.append)
+    monkeypatch.setattr(browser_port, "port_free", lambda port: answers.pop(0) if answers else True)
+    monkeypatch.setattr(browser_port.time, "sleep", slept.append)
     rig = Rig(tmp_path)
     rig.run()
     assert len(slept) == 2 and ["npm", "run", "e2e"] in [cmd for cmd, _ in rig.commands]
@@ -925,11 +927,36 @@ def test_the_browser_tests_wait_for_port_4175_to_free_before_they_run(tmp_path, 
 
 
 def test_a_build_whose_browser_tests_never_get_the_port_is_not_counted_as_a_try(tmp_path, monkeypatch):
-    monkeypatch.setattr(work_take, "port_free", lambda port: False)
-    monkeypatch.setattr(work_take.time, "sleep", lambda s: None)
+    monkeypatch.setattr(browser_port, "port_free", lambda port: False)
+    monkeypatch.setattr(browser_port.time, "sleep", lambda s: None)
     rig = Rig(tmp_path)
     rig.run()
     assert ["npm", "run", "e2e"] not in [cmd for cmd, _ in rig.commands]
     assert [s["role"] for s in rig.task()["work"].get("steps", [])].count("build") == 0
     assert "port 4175" in rig.lines()[-1]["note"] and rig.lines()[-1]["result"] == "waited"
     assert work_order.next_step(rig.task()) == "build"
+
+
+def test_a_failed_build_keeps_the_cards_that_built_before_its_checkout_is_reset(tmp_path):
+    order, rig = [], Rig(tmp_path, failing_roles=("build",))
+    rig.run(workspace=lambda task: tmp_path, commit=lambda *a: None, reset=lambda c: order.append("reset"),
+            keep=lambda c, title, line: order.append(("keep", title, line["passed"])))
+    assert order == [("keep", TITLE, False), "reset"]
+
+
+def test_a_bare_tester_reply_fails_the_test_step(tmp_path):
+    """"Build queue: the test step checks the build, not only that the tester replied": a walkthrough that does not
+    say it checked every card it was given fails, and no walkthrough is sent."""
+    rig = Rig(tmp_path, with_tasks(task_like(TITLE, [passed_step("build", "qwen")], id=sample()["tasks"][0]["id"])))
+    bare = WALKTHROUGH.replace(CHECKED, "")
+    rig.agent = lambda name: FakeAgent(name, rig.ran, {"test": bare})
+    rig.run()
+    work = rig.task()["work"]
+    assert work["steps"][-1]["result"] == "failed" and "every card it was given" in work["steps"][-1]["note"]
+    assert work["documents"] == [] and "Cards checked:" in rig.ran[-1][2].prompt
+
+
+def test_a_walkthrough_that_names_every_card_checked_passes(tmp_path):
+    rig = Rig(tmp_path, with_tasks(task_like(TITLE, [passed_step("build", "qwen")], id=sample()["tasks"][0]["id"])))
+    rig.run()
+    assert rig.task()["work"]["steps"][-1]["result"] == "passed"
