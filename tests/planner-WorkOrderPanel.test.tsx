@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { WorkOrderPanel } from '../src/planner/WorkOrderPanel.tsx'
 import { sampleTask } from './planner-fixtures.ts'
-import { reviewedTask, work } from './planner-work-fixtures.ts'
+import { doc, reviewedTask, work } from './planner-work-fixtures.ts'
 
 describe('planner WorkOrderPanel', () => {
   afterEach(cleanup)
@@ -26,5 +26,14 @@ describe('planner WorkOrderPanel', () => {
     expect(screen.getByText('The Agents page defaults.')).toBeTruthy()
     expect(screen.getByText('No steps yet.')).toBeTruthy()
     expect(screen.getByText('No checks yet.')).toBeTruthy()
+  })
+  it('cards: the latest cards, by any agent, open on the review page, where they can be approved or sent back', () => {
+    render(<WorkOrderPanel task={sampleTask('a', 'tasks', { work: work({ documents: [doc('cards', 1, 'One card', 'claude'), doc('cards', 2, 'Two cards', 'claude')] }) })} />)
+    const link = screen.getByRole('link', { name: 'Review the cards, round 2: approve or send back' })
+    expect(link.getAttribute('href')).toBe('#/planner/review/a?doc=cards')
+  })
+  it('no cards: no link when the work order has no cards yet', () => {
+    render(<WorkOrderPanel task={reviewedTask()} />)
+    expect(screen.queryByRole('link')).toBeNull()
   })
 })
