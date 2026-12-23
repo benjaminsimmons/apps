@@ -40,35 +40,44 @@ Recording the merge (in usePlanner.ts) and showing the line in Settings: a later
 Tested in a scratch copy; the runner applies it.
 
 ```
-<<<<<<< SEARCH
-function isSameRecord<T extends { id: string; updatedAt: string }>(a: T, b: T): boolean {
-  return a.id === b.id && a.updatedAt === b.updatedAt
+import type { PlannerData } from './types.ts'
+import type { Rec } from '../shared/records.ts'
+import { todayString } from '../shared/dates.ts'
+
+/** When Claude's copy was last merged in, and how many records it changed. */
+export interface CopyMerge { at: string; changes: number }
+
+const PARTS = ['lists', 'tasks', 'areas', 'plans', 'fields', 'searches', 'proposals'] as const
+
+function records(data: PlannerData, part: (typeof PARTS)[number]): Rec[] {
+  return data[part] ?? []
 }
 
-function isNewRecord<T extends { id: string }>(record: T, others: T[]): boolean {
-  return !others.some(other => other.id === record.id)
-=======
-function isSameRecord<T extends { id: string; updatedAt: string }>(a: T, b: T | undefined): boolean {
-  return b !== undefined && a.id === b.id && a.updatedAt === b.updatedAt
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    if (isNewRecord(list, before.lists) || !isSameRecord(list, before.lists.find(l => l.id === list.id)!)) {
-=======
-    if (!isSameRecord(list, before.lists.find(l => l.id === list.id))) {
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    if (isNewRecord(task, before.tasks) || !isSameRecord(task, before.tasks.find(t => t.id === task.id)!)) {
-=======
-    if (!isSameRecord(task, before.tasks.find(t => t.id === task.id))) {
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    if (isNewRecord(area, before.areas) || !isSameRecord(area, before.areas.find(a => a.id === area.id)!)) {
-=======
-    if (!isSameRecord(area, before.areas.find(a => a.id === area.id))) {
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    if (isNewRecord(plan, before.plans) || !isSameRecord(plan, before.plans.find(p => p.id === plan.id)!)) {
-=======
-    if (!isSameRecord(plan, before.plans.find(p => p.id === plan.id))) {
->>>>>>> REPLACE
+export function mergeChanges(before: PlannerData, after: PlannerData): number {
+  let count = 0
+  for (const part of PARTS) {
+    const old = new Map(records(before, part).map((r) => [r.id, r.updatedAt]))
+    for (const r of records(after, part)) if (old.get(r.id) !== r.updatedAt) count += 1
+  }
+  return count
+}
+
+function when(at: string, now: Date): string {
+  const minutes = Math.floor((now.getTime() - new Date(at).getTime()) / 60_000)
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return minutes === 1 ? '1 minute ago' : `${minutes} minutes ago`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return hours === 1 ? '1 hour ago' : `${hours} hours ago`
+  return `on ${todayString(new Date(at))}`
+}
+
+function changes(count: number): string {
+  if (count === 0) return 'no changes'
+  return count === 1 ? '1 change' : `${count} changes`
+}
+
+export function mergeLine(last: CopyMerge | undefined, now: Date): string {
+  if (last === undefined) return "Claude's copy has not been merged in yet."
+  return `Claude's copy last merged in ${when(last.at, now)}, bringing ${changes(last.changes)}.`
+}
 ```

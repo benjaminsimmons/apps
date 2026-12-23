@@ -1,7 +1,7 @@
 # planner HowItWorksView.tsx
 
 **File:** `src/planner/HowItWorksView.tsx`
-**Tests:** `tests/planner-HowItWorksView.test.tsx`
+**Tests:** `tests/planner-HowItWorksView.test.tsx`, `tests/planner-HowItWorksView-copyMerge.test.tsx`
 **Depends on:** none
 
 ## Purpose
@@ -59,9 +59,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "Start work writes a work order on the task in your own file, with who does each role taken from the Agents page and the time it started. The task's change time moves on, so the newer task wins when Planner merges the agents' copies, and a runner on your computer picks the work order up from there. Planner itself starts no agent."
+      "While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading. Press Refresh at the top to look straight away.",
 =======
-      "Start work writes a work order on the task in your own file, with who does each role taken from the Agents page and the time it started. The task's change time moves on, so the newer task wins when Planner merges the agents' copies, and a runner on your computer picks the work order up from there. Planner itself starts no agent.",
-      "Coding with AI is a switch saved in your own file, with its own change time, so the setting changed last wins when files are merged. Until you switch it, Planner counts it as on only when your file already has a work order. An agent's copy never carries it, so no agent can switch it for you."
+      "While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading. Press Refresh at the top to look straight away. Under \"Claude's own copy\", Settings says when Claude's copy was last merged in and how many changes it brought.",
 >>>>>>> REPLACE
 ```

@@ -9,8 +9,8 @@ import { usePageData } from './planner-page-data.ts'
 
 afterEach(cleanup)
 
-const from = sampleData()
-// Every agent's copy is there, so each agent's section shows its on text.
+// Coding with AI on, so Settings shows every agent's copy; every copy is there, so each section shows its on text.
+const from = { ...sampleData(), settings: { ...sampleData().settings, codingWithAi: true } }
 const store: TextStore = { kind: 'folder', label: 'Folder: tasks', read: async () => exportJson(from), write: async () => undefined }
 function Page(extra: Partial<SettingsPageProps>) {
   const { data, actions } = usePageData(from)
