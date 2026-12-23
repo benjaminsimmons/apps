@@ -104,6 +104,10 @@ export function GuideView(): JSX.Element
 - **waiting-for-you** ("Planner: name the waiting page for whoever uses Planner"): the guide calls the waiting page "Waiting for you" and never names Ben.
 
 - **coding** ("Planner: a setting that turns on coding with AI"): the Claude section has, just before the paragraph starting "Agents such as Claude, Qwen and Gemini", the paragraph: "Coding with AI, in Settings, is for building software with AI agents. Switch it on to see the Agents page, Start work and the work orders, Work to approve on \"Waiting for you\", \"Let Qwen edit\" and \"Let Gemini edit\", and the Gemini branch review. It is off unless you switch it on, or your file already has a work order."
+
+- **hide-done** ("Lists filters and search should  should optionally hide completed or not include them including in count totals displayed"): two paragraphs change, and the test holds their exact text.
+  - The Lists paragraph on filters (starting "Above a list's tasks, filter them by due date") ends, after "Drag to reorder only with no filter on.", with: `Switch on "Hide completed tasks" there to leave the list's done tasks out: "Completed" goes from under the list, and "Showing" and the filter choices count only the tasks still to do. Each list keeps that switch on that device, and "Clear filters" leaves it as it is.`
+  - The first Advanced search paragraph reads: `Type words in the search box at the top and press Enter to find tasks by their title or notes. On the page that opens, switch on "Hide completed tasks" to see only the tasks still to do; this device keeps that choice. Press "Advanced search" there to search by any field.`
 ## Out of scope
 Screenshots, links to other sites.
 
@@ -112,8 +116,13 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "\"Agents\" in the menu says who does each role on a task's work, each tried in order, and lets you choose another first choice for any role. Switch on \"Claude running low\" when Claude is running out, and fixing and card writing go to Gemini first; a monthly cap on Claude tokens does the same once this month's tokens reach it. \"Pause all new work\" stops the agents starting anything new until you press Resume, and no new build starts while as many items wait on you as the waiting limit says.",
+      "Above a list's tasks, filter them by due date (no due date, overdue, today or has a due date), and, with the planning extras on, by Focus plan (including tasks with none) and priority. The list follows as tasks change, so a task given a Focus plan leaves a \"No Focus plan\" view at once. Each filter offers only what the list's tasks have, such as the Focus plans they are in, so no choice comes up empty. Each list keeps its filter on that device; press \"Clear filters\" to see every task. Drag to reorder only with no filter on.",
 =======
-      "\"Agents\" in the menu says who does each role on a task's work, each tried in order, and lets you choose another first choice for any role. Switch on \"Claude running low\" when Claude is running out, and every role Claude would take first goes to Gemini first. The runner does the same by itself while Claude's 5-hour or weekly limit is nearly used up, at 80% unless you set another share. \"Pause all new work\" stops the agents starting anything new until you press Resume, and no new build starts while as many items wait on you as the waiting limit says.",
+      "Above a list's tasks, filter them by due date (no due date, overdue, today or has a due date), and, with the planning extras on, by Focus plan (including tasks with none) and priority. The list follows as tasks change, so a task given a Focus plan leaves a \"No Focus plan\" view at once. Each filter offers only what the list's tasks have, such as the Focus plans they are in, so no choice comes up empty. Each list keeps its filter on that device; press \"Clear filters\" to see every task. Drag to reorder only with no filter on. Switch on \"Hide completed tasks\" there to leave the list's done tasks out: \"Completed\" goes from under the list, and \"Showing\" and the filter choices count only the tasks still to do. Each list keeps that switch on that device, and \"Clear filters\" leaves it as it is.",
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      "Type words in the search box at the top and press Enter to find tasks by their title or notes. On the page that opens, press \"Advanced search\" to search by any field.",
+=======
+      "Type words in the search box at the top and press Enter to find tasks by their title or notes. On the page that opens, switch on \"Hide completed tasks\" to see only the tasks still to do; this device keeps that choice. Press \"Advanced search\" there to search by any field.",
 >>>>>>> REPLACE
 ```

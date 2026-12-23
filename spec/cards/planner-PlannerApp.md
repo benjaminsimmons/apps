@@ -1,8 +1,8 @@
 # planner PlannerApp.tsx
 
 **File:** `src/planner/PlannerApp.tsx`
-**Tests:** `tests/planner-PlannerApp.test.tsx`, `tests/planner-PlannerApp-copyMerge.test.tsx`
-**Depends on:** `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/planActions.ts`, `src/shared/router.ts`, `src/planner/transfer.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/planner/views.ts`, `src/shared/gemini.ts`, `src/planner/TopBar.tsx`, `src/planner/Sidebar.tsx`, `src/planner/ListResizer.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListPage.tsx`, `src/planner/MyDayPicker.tsx`, `src/planner/PlannedPage.tsx`, `src/planner/TaskPanel.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsPage.tsx`, `src/planner/BulkView.tsx`, `src/planner/SummaryView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/types.ts`, `src/shared/storage.ts`, `src/shared/drawer.ts`, `src/shared/driveStore.ts`, `src/planner/bulk.ts`, `src/shared/records.ts`, `src/planner/AdvancedSearchView.tsx`, `src/shared/storedFlag.ts`, `src/planner/WaitingPage.tsx`, `src/planner/ReviewPage.tsx`, `src/planner/AgentsPage.tsx`, `src/planner/codingSetting.ts`
+**Tests:** `tests/planner-PlannerApp.test.tsx`, `tests/planner-PlannerApp-copyMerge.test.tsx`, `tests/planner-PlannerApp-hideDone.test.tsx`
+**Depends on:** `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/planActions.ts`, `src/shared/router.ts`, `src/planner/transfer.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/planner/views.ts`, `src/shared/gemini.ts`, `src/planner/TopBar.tsx`, `src/planner/Sidebar.tsx`, `src/planner/ListResizer.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListPage.tsx`, `src/planner/MyDayPicker.tsx`, `src/planner/PlannedPage.tsx`, `src/planner/TaskPanel.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsPage.tsx`, `src/planner/BulkView.tsx`, `src/planner/SummaryView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/types.ts`, `src/shared/storage.ts`, `src/shared/drawer.ts`, `src/shared/driveStore.ts`, `src/planner/bulk.ts`, `src/shared/records.ts`, `src/planner/AdvancedSearchView.tsx`, `src/shared/storedFlag.ts`, `src/planner/WaitingPage.tsx`, `src/planner/ReviewPage.tsx`, `src/planner/AgentsPage.tsx`, `src/planner/codingSetting.ts`, `src/planner/hideDone.ts`, `src/planner/HideDoneSwitch.tsx`
 
 ## Purpose
 The Planner app: the top bar, the menu, the page named in the web address, messages, and the open task's pop-up,
@@ -63,6 +63,23 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **agents-page** ("Planner: an Agents page with who does each role, and a Claude running low switch"): `agents` is a known view, showing `<AgentsPage data={data} actions={actions} />`.
 - **start-work** ("Planner: start work on a task or a Focus plan from Planner"): the Focus view gets `onStartWork={actions.startWork}`.
 - **coding** ("Planner: a setting that turns on coding with AI"): FocusView gets `onStartWork` only while `codingOn(data)` (from `./codingSetting.ts`), so a Focus plan's Start work shows only with Coding with AI on.
+
+- **search-hide-done** ("Lists filters and search should  should optionally hide completed or not include them including in count totals displayed"): `useHideDone(SEARCH_PLACE)` is called with the other hooks at the top of `PlannerApp`, before any return. The Search page's `tools` are its Advanced search paragraph, as now, then `<HideDoneSwitch hide={…} onHide={…} />`. Its tasks are `withoutDone(searchTasks(data, query), hide)`, so while hiding there is no Completed section and no done task shows. Its empty text is checked in this order: a blank query gives `Type in the search box to find a task.`; otherwise, while hiding and `searchTasks` found a task, `No tasks still to do match your search. Completed tasks are hidden.`; otherwise `No tasks match your search.` The Advanced search page does not change: its Done choice already picks open tasks, done ones or both.
+
+## Shape
+```tsx
+const [searchHidesDone, setSearchHidesDone] = useHideDone(SEARCH_PLACE)
+// ...
+else if (view === 'search') {
+  const found = searchTasks(data, query)
+  const emptyText = query.trim() === '' ? 'Type in the search box to find a task.'
+    : searchHidesDone && found.length > 0 ? 'No tasks still to do match your search. Completed tasks are hidden.' : 'No tasks match your search.'
+  content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', withoutDone(found, searchHidesDone), emptyText, null,
+    <><p><a href={routeHash({ app: 'planner', view: 'advanced-search' })}>Advanced search</a>: find tasks by any field, and save the search.</p>
+      <HideDoneSwitch hide={searchHidesDone} onHide={setSearchHidesDone} /></>)
+}
+```
+
 ## Out of scope
 What each page looks like, and any rule about tasks: those are in the other Planner files.
 
@@ -71,8 +88,34 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-    onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} geminiKey={props.geminiKey} onGeminiKey={props.onGeminiKey} section={route.id} />
+import { codingOn } from './codingSetting.ts'
+
 =======
-    onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} geminiKey={props.geminiKey} onGeminiKey={props.onGeminiKey} section={route.id} copyMerge={api.copyMerge} />
+import { codingOn } from './codingSetting.ts'
+import { SEARCH_PLACE, withoutDone } from './hideDone.ts'
+import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
+
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const [panelHidden, setPanelHidden] = useStoredFlag(PANEL_HIDDEN_KEY)
+  const toggled = useRef(false)
+=======
+  const [panelHidden, setPanelHidden] = useStoredFlag(PANEL_HIDDEN_KEY)
+  const [searchHidesDone, setSearchHidesDone] = useHideDone(SEARCH_PLACE)
+  const toggled = useRef(false)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  else if (view === 'search') content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', searchTasks(data, query),
+    query.trim() === '' ? 'Type in the search box to find a task.' : 'No tasks match your search.', null,
+    <p><a href={routeHash({ app: 'planner', view: 'advanced-search' })}>Advanced search</a>: find tasks by any field, and save the search.</p>)
+=======
+  else if (view === 'search') {
+    const found = searchTasks(data, query)
+    const emptyText = query.trim() === '' ? 'Type in the search box to find a task.'
+      : searchHidesDone && found.length > 0 ? 'No tasks still to do match your search. Completed tasks are hidden.' : 'No tasks match your search.'
+    content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', withoutDone(found, searchHidesDone), emptyText, null,
+      <><p><a href={routeHash({ app: 'planner', view: 'advanced-search' })}>Advanced search</a>: find tasks by any field, and save the search.</p>
+        <HideDoneSwitch hide={searchHidesDone} onHide={setSearchHidesDone} /></>)
+  }
 >>>>>>> REPLACE
 ```
