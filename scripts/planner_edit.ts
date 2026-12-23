@@ -121,7 +121,8 @@ export function runCalls(data: PlannerData, calls: Call[], now: Date, newId: () 
 /** The person's data with Claude's copy merged in, newest record winning, as Planner merges it. */
 export function merged(yoursText: string, claudeText: string | null): PlannerData {
   const yours = parseJson(yoursText)
-  return claudeText === null ? yours : mergeData(parseJson(claudeText), yours)
+  // Yours first, so a tie (the same millisecond) keeps your record, as Planner and the runner's spec/work_merge.py do.
+  return claudeText === null ? yours : mergeData(yours, parseJson(claudeText))
 }
 
 const decisionsOf = (data: PlannerData): string =>
