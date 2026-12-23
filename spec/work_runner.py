@@ -114,7 +114,7 @@ def main(argv=None):
         try:
             summary = {}
             lines = one_pass(args.planner, copies, own, log_path=args.log, folder=args.folder,
-                             workspace=lambda task: work_branch.checkout_for(task, args.folder),
+                             workspace=lambda task: work_branch.checkout_for(task, args.folder, scripts_from=args.folder),
                              commit=work_branch.commit, reset=work_branch.reset, keep=work_branch.keep_built, summary=summary)
             print(pass_line(contract.now(), summary, lines), flush=True)   # the step lines are in runner-log.jsonl
         except Exception as e:  # a half-written file, a Drive hiccup: say so and try again next pass
