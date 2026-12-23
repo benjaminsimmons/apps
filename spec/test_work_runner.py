@@ -241,6 +241,51 @@ def test_a_task_that_fails_is_logged_and_the_pass_goes_on(tmp_path):
     assert "the model fell over" in error["error"] and error["role"] == "build"
 
 
+# Each pass says what it did, for the LaunchAgent's log
+
+def test_a_pass_line_says_when_how_many_work_orders_and_nothing_to_run():
+    assert work_runner.pass_line("2026-12-23T01:00:00Z", {"work orders": 3}, []) == \
+        "2026-12-23T01:00:00Z work_runner: 3 work orders, nothing to run"
+
+
+def test_a_pass_line_names_each_step_it_ran():
+    lines = [{"task": "A", "role": "build", "agent": "qwen", "result": "failed"},
+             {"task": "B", "role": "test", "agent": "gemini", "result": "passed"}]
+    assert work_runner.pass_line("T", {"work orders": 2}, lines) == \
+        'T work_runner: 2 work orders, ran build by qwen on "A" (failed); test by gemini on "B" (passed)'
+
+
+def test_a_paused_pass_says_so():
+    assert work_runner.pass_line("T", {"paused": True}, []) == "T work_runner: paused, nothing to run"
+
+
+def test_one_pass_counts_the_work_orders_it_saw(tmp_path):
+    rig, summary = Rig(tmp_path), {}
+    rig.run(summary=summary)
+    assert summary == {"work orders": 1}
+
+
+def test_the_every_loop_prints_one_flushed_line_for_each_pass_even_when_nothing_runs(tmp_path, monkeypatch):
+    printed, passes = [], []
+
+    def one_pass(*a, summary, **k):
+        passes.append(1)
+        summary["work orders"] = 2
+        return []
+
+    class Stop(Exception):
+        pass
+    monkeypatch.setattr(work_runner, "one_pass", one_pass)
+    monkeypatch.setattr(work_runner, "preflight", lambda folder: None)
+    monkeypatch.setattr(work_runner.contract, "now", lambda: "T")
+    monkeypatch.setattr("builtins.print", lambda *a, **k: printed.append((" ".join(map(str, a)), k.get("flush"))))
+    sleeps = []
+    monkeypatch.setattr(work_runner.time, "sleep", lambda s: None if sleeps.append(s) or len(sleeps) < 2 else (_ for _ in ()).throw(Stop()))
+    with pytest.raises(Stop):
+        work_runner.main(["--planner", str(tmp_path / "p.json"), "--log", str(tmp_path / "l.jsonl")])
+    assert printed == [("T work_runner: 2 work orders, nothing to run", True)] * 2
+
+
 def test_the_every_loop_never_dies_on_an_error(tmp_path, monkeypatch, capsys):
     calls = []
 

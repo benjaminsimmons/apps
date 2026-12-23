@@ -119,6 +119,16 @@ def finish(state_path, state, signature, outcome, keys=()):
     return {"outcome": outcome, "decisions": list(keys)}
 
 
+def poll_line(now, outcome):
+    """One plain line for each poll, for the LaunchAgent's log: when, what it found, and what it ran."""
+    if outcome["outcome"] in ("unchanged", "same content", "paused"):
+        found = {"unchanged": "file unchanged", "same content": "file touched, same content", "paused": "paused"}[outcome["outcome"]]
+    else:
+        found = f"{len(outcome.get('decisions', []))} decisions to act on"
+    ran = {"ran": f"ran Claude ({'passed' if outcome.get('passed') else 'failed'})", "gave up": "gave up"}.get(outcome["outcome"], "nothing to run")
+    return f"{now} planner_watch: {found}, {ran}"
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="Wake Claude when Ben's Planner file holds a decision to act on.")
     p.add_argument("--planner", required=True, type=pathlib.Path, help="Ben's Planner file (read only)")
@@ -132,12 +142,11 @@ def main(argv=None):
             while True:
                 try:
                     outcome = poll(args.planner, args.state, args.log)
-                    if outcome["outcome"] != "unchanged":
-                        print(json.dumps(outcome), flush=True)
+                    print(poll_line(contract.now(), outcome), flush=True)
                 except Exception as e:  # the started decisions are in the state, so nothing runs twice over
                     if args.once:
                         raise
-                    print(f"poll failed: {e}", file=sys.stderr, flush=True)
+                    print(f"{contract.now()} planner_watch: poll failed: {e}", file=sys.stderr, flush=True)
                 if args.once:
                     return 0
                 time.sleep(args.every)

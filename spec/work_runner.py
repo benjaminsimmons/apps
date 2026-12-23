@@ -13,7 +13,7 @@ order's branch; nothing is pushed. The step goes to the runner's own copy throug
 then write) and one line to the runner log. A task that fails is logged and the pass goes on.
 """
 
-import argparse, json, pathlib, sys, time
+import argparse, pathlib, sys, time
 
 SPEC = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(SPEC))
@@ -33,17 +33,21 @@ utc_now = contract.now
 
 def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run_command, write_progress=planner_edit,
              log_path=LOG, folder=ROOT, act_on_decisions=False, workspace=None, commit=None, reset=None,
-             usage=None):
-    """One pass over every task: returns the log lines of the steps it ran. Refuses (WritePathMissing) before any
+             usage=None, summary=None):
+    """One pass over every task: returns the log lines of the steps it ran, and puts into `summary` (a dict) how many
+    work orders it saw, or that Planner is paused. Refuses (WritePathMissing) before any
     agent runs when Planner cannot take the write. `workspace(task)` gives the checkout a task's steps run in (by
     default `folder`), `commit(checkout, title, what)` commits a step that passed there, and `reset(checkout)` drops
     the edits of a step that failed or raised there, so a retry never starts on them. The runner's own folder is never
     reset."""
     preflight(folder)
     tasks, settings = read_planner(planner, [*copies, own_copy])
+    summary = {} if summary is None else summary
     if settings["paused"]:
+        summary["paused"] = True
         return []
     live = [t for t in tasks if t.get("work") and not t.get("deleted") and not t.get("done")]
+    summary["work orders"] = len(live)
     waiting = sum(work_order.stage(t) == "waiting for Ben" for t in live)
     lines = []
     for task in live:
@@ -78,6 +82,14 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
     return lines
 
 
+def pass_line(now, summary, lines):
+    """One plain line for each pass, for the LaunchAgent's log: when, how many work orders, and what ran."""
+    seen = "paused" if summary.get("paused") else f"{summary.get('work orders', 0)} work orders"
+    ran = "; ".join(f'{l["role"]} by {l.get("agent")} on "{l["task"]}" ({l.get("result", "passed" if l.get("passed") else "failed")})'
+                    for l in lines)
+    return f"{now} work_runner: {seen}, " + (f"ran {ran}" if ran else "nothing to run")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="Run Planner's work orders on the Mac.")
     p.add_argument("--planner", required=True, type=pathlib.Path, help="Ben's Planner file (read only)")
@@ -98,14 +110,15 @@ def main(argv=None):
         return 2
     while True:
         try:
-            for line in one_pass(args.planner, copies, own, log_path=args.log, folder=args.folder,
-                                 workspace=lambda task: work_branch.checkout_for(task, args.folder),
-                                 commit=work_branch.commit, reset=work_branch.reset):
-                print(json.dumps(line))
+            summary = {}
+            lines = one_pass(args.planner, copies, own, log_path=args.log, folder=args.folder,
+                             workspace=lambda task: work_branch.checkout_for(task, args.folder),
+                             commit=work_branch.commit, reset=work_branch.reset, summary=summary)
+            print(pass_line(contract.now(), summary, lines), flush=True)   # the step lines are in runner-log.jsonl
         except Exception as e:  # a half-written file, a Drive hiccup: say so and try again next pass
             if args.once:
                 raise
-            print(f"work_runner: the pass failed: {type(e).__name__}: {e}", file=sys.stderr)
+            print(f"{contract.now()} work_runner: the pass failed: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
         if args.once:
             return 0
         time.sleep(args.every * 60)
