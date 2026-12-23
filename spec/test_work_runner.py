@@ -8,6 +8,7 @@ import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import work_branch, work_decisions, work_merge, work_order, work_prompts, work_runner, work_take
+import browser_port
 from agents import claude_limits, contract
 
 FIXTURE = pathlib.Path(__file__).resolve().parent / "fixtures" / "planner-sample.json"
@@ -916,8 +917,8 @@ def test_a_build_that_fails_its_own_cards_test_stays_with_the_builder(tmp_path):
 
 def test_the_browser_tests_wait_for_port_4175_to_free_before_they_run(tmp_path, monkeypatch):
     answers, slept = [False, False, True], []
-    monkeypatch.setattr(work_take, "port_free", lambda port: answers.pop(0) if answers else True)
-    monkeypatch.setattr(work_take.time, "sleep", slept.append)
+    monkeypatch.setattr(browser_port, "port_free", lambda port: answers.pop(0) if answers else True)
+    monkeypatch.setattr(browser_port.time, "sleep", slept.append)
     rig = Rig(tmp_path)
     rig.run()
     assert len(slept) == 2 and ["npm", "run", "e2e"] in [cmd for cmd, _ in rig.commands]
@@ -925,8 +926,8 @@ def test_the_browser_tests_wait_for_port_4175_to_free_before_they_run(tmp_path, 
 
 
 def test_a_build_whose_browser_tests_never_get_the_port_is_not_counted_as_a_try(tmp_path, monkeypatch):
-    monkeypatch.setattr(work_take, "port_free", lambda port: False)
-    monkeypatch.setattr(work_take.time, "sleep", lambda s: None)
+    monkeypatch.setattr(browser_port, "port_free", lambda port: False)
+    monkeypatch.setattr(browser_port.time, "sleep", lambda s: None)
     rig = Rig(tmp_path)
     rig.run()
     assert ["npm", "run", "e2e"] not in [cmd for cmd, _ in rig.commands]
