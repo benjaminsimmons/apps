@@ -19,12 +19,6 @@ CARDS_DOC = f"### File: spec/cards/kitchen-RecipeBox.md\n````\n{CARD_TEXT}\n````
 COST = {"qwen": {"qwenMinutes": 0.5}, "gemini": {"geminiTokens": 20}, "claude": {"claudeTokens": 10}}
 
 
-@pytest.fixture(autouse=True)
-def port_4175_free(monkeypatch):
-    """The tests never wait on a real port: each that needs it busy says so."""
-    monkeypatch.setattr(work_take, "port_free", lambda port: True)
-
-
 class FakeAgent:
     """Answers every job with `outputs[role]`, passing unless the role is in `failing`; records what it was sent."""
 
