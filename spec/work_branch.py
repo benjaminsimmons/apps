@@ -44,10 +44,13 @@ def checkout_for(task, repo, base=BASE, setup=npm_ci):
     return path
 
 
+NEVER_COMMIT = (":(exclude,glob)**/__pycache__/**", ":(exclude,glob)**/*.pyc")
+
+
 def commit(path, title, what, titles=None):
     """Commits every change in the checkout as one step of the task (or of `titles`, each named on its own line); the
-    commit's hash, or None with nothing to commit."""
-    git(path, "add", "-A")
+    commit's hash, or None with nothing to commit. Python cache files are never committed, .gitignore or not."""
+    git(path, "add", "-A", "--", ".", *NEVER_COMMIT)
     if git(path, "diff", "--cached", "--quiet").returncode == 0:
         return None
     tasks = "\n".join(f"Planner task: {t}" for t in titles or [title])
