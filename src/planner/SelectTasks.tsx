@@ -1,6 +1,7 @@
 import { useState, type JSX, type ReactNode } from 'react'
-import type { DateString, FocusPlan, PlannerList, Priority, Task } from './types.ts'
+import type { DateString, FocusPlan, PlannerList, Priority, Task, Waiting } from './types.ts'
 import type { TaskChanges } from './tasks.ts'
+import { WAITING } from './waiting.ts'
 
 /** What the selecting page can do to the ticked tasks; Advanced search passes the same. */
 export interface SelectActions {
@@ -13,7 +14,7 @@ export interface SelectActions {
   onComplete: (ids: string[]) => boolean
   onMove: (ids: string[], listId: string) => boolean
   onDelete: (ids: string[]) => boolean
-  /** Makes one change to every ticked task; Add to My Day, Set priority and Add to plan show only when this is given. */
+  /** Makes one change to every ticked task; Add to My Day, Set priority, Add to plan and Set waiting show only when this is given. */
   onChange?: (ids: string[], changes: TaskChanges) => boolean
 }
 
@@ -38,6 +39,7 @@ export function SelectTasks(props: SelectTasksProps): JSX.Element {
   const [target, setTarget] = useState('')
   const [priority, setPriority] = useState<Priority | null>(null)
   const [plan, setPlan] = useState('')
+  const [waiting, setWaiting] = useState<Waiting | 'none' | ''>('')
   const [confirming, setConfirming] = useState(false)
   const ids = props.tasks.filter((t) => ticked.includes(t.id)).map((t) => t.id)
   const others = props.lists.filter((l) => l.id !== props.list?.id)
@@ -97,6 +99,16 @@ export function SelectTasks(props: SelectTasksProps): JSX.Element {
                   {props.plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
                 <button type="button" className="secondary" disabled={none || plan === ''} onClick={() => change({ focusId: plan })}>Add to plan</button>
+              </span>
+            )}
+            {props.onChange !== undefined && (
+              <span className="select-move">
+                <select aria-label="Waiting for you" value={waiting} onChange={(e) => setWaiting(e.target.value as Waiting | 'none' | '')}>
+                  <option value="">Choose what waits</option>
+                  {WAITING.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  <option value="none">Nothing</option>
+                </select>
+                <button type="button" className="secondary" disabled={none || waiting === ''} onClick={() => change({ waiting: waiting === 'none' || waiting === '' ? null : waiting })}>Set waiting</button>
               </span>
             )}
             {others.length > 0 && (

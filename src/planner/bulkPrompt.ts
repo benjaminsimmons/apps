@@ -1,7 +1,8 @@
 import type { DateString, PlannerData } from './types.ts'
 import { liveLists } from './views.ts'
 import { live } from '../shared/records.ts'
-import { bulkFields, taskForPrompt } from './bulkTaskFields.ts'
+import { bulkFields } from './bulkTaskFields.ts'
+import { taskForPrompt } from './bulkTaskPrompt.ts'
 import { layouts } from './layouts.ts'
 import { liveSearches } from './query.ts'
 
@@ -27,7 +28,7 @@ export function bulkPrompt(request: string, data: PlannerData, today: DateString
     'Their saved searches, as JSON: ' + JSON.stringify(searches),
     'Answer with only a JSON array of changes, and nothing else. Each change is one of these, using the ids above:',
     '{"kind":"addTask","list":"<list id>","title":"<title>","due":"<YYYY-MM-DD, optional>"}',
-    '{"kind":"editTask","task":"<task id>","title":"<new title>","due":"<YYYY-MM-DD or null>","important":<true or false>,"done":<true or false>,"notes":"<text>","doneWhen":"<text>","priority":"<high, medium, low or \'\'>","focus":"<Focus plan id or null>","size":"<H, M, L or null>","remind":"<YYYY-MM-DDTHH:MM or null>","repeat":"<none, daily, weekdays, weekly, monthly or yearly>","tokenEstimate":<whole number or null>,"tokensActual":<whole number or null>,"custom":{"<custom field id>":<value or null>}}',
+    '{"kind":"editTask","task":"<task id>","title":"<new title>","due":"<YYYY-MM-DD or null>","important":<true or false>,"done":<true or false>,"notes":"<text>","doneWhen":"<text>","waiting":"<plan, build or null>","priority":"<high, medium, low or \'\'>","focus":"<Focus plan id or null>","size":"<H, M, L or null>","remind":"<YYYY-MM-DDTHH:MM or null>","repeat":"<none, daily, weekdays, weekly, monthly or yearly>","tokenEstimate":<whole number or null>,"tokensActual":<whole number or null>,"custom":{"<custom field id>":<value or null>}}',
     '{"kind":"moveTask","task":"<task id>","list":"<list id>"}',
     '{"kind":"deleteTask","task":"<task id>"}',
     '{"kind":"addList","name":"<name>"}',
@@ -40,7 +41,7 @@ export function bulkPrompt(request: string, data: PlannerData, today: DateString
     '{"kind":"propose","why":"<one sentence>","change":<one change below>}',
     'A change to propose is one of: {"kind":"setting","setting":"extras" or "moveButtons","value":<true or false>}, {"kind":"setting","setting":"repo","value":"<owner/name, or \'\' to stop linking>"}, {"kind":"layout","name":"<name>","fields":["<list, due, remind, repeat, notes, doneWhen, priority, focus, size, tokens, code, steps or custom:<field id>>"],"layoutId":"<layout id, to change that one>"}, {"kind":"search","name":"<name>","done":"<open, done or all>","groups":[[<conditions, as in the saved searches above>]],"searchId":"<saved search id, to change that one>"}.',
     'Settings, task layouts and saved searches cannot be changed directly: propose the change, and the person accepts it in Settings. Leave out layoutId or searchId to add a new one.',
-    'In an editTask, give only the fields that should change. null clears a field, as does "" for notes, doneWhen and priority. Custom field values go under the field\'s id: a choice field takes one of its options, a check field true or false. Steps cannot be changed here.',
+    'In an editTask, give only the fields that should change. null clears a field, as does "" for notes, doneWhen and priority. Custom field values go under the field\'s id: a choice field takes one of its options, a check field true or false. Steps cannot be changed here. The waiting field says what waits for the person: "plan" a plan to approve, "build" a build to check, or null for nothing.',
     'Make only the changes the request asks for. If nothing should change, answer [].',
   ].join('\n')
 }

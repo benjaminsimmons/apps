@@ -1,8 +1,9 @@
-import type { DateString, PlannerData, Priority, Repeat, Size, Task } from './types.ts'
+import type { DateString, PlannerData, Priority, Repeat, Size, Task, Waiting } from './types.ts'
 import type { CustomChanges } from './customFields.ts'
 import { completeTask, editTask, type TaskChanges } from './tasks.ts'
 import { isValidDate } from '../shared/dates.ts'
 import { live } from '../shared/records.ts'
+import { WAITING } from './waiting.ts'
 
 /** The task fields a bulk change can set. Null, or '' for text and priority, clears one. */
 export interface BulkTaskFields {
@@ -12,6 +13,8 @@ export interface BulkTaskFields {
   done?: boolean
   notes?: string
   doneWhen?: string
+  /** What waits for the person: a plan to approve or a build to check; null clears it. */
+  waiting?: Waiting | null
   priority?: Priority
   /** A Focus plan's id. */
   focus?: string | null
@@ -28,6 +31,7 @@ export interface BulkTaskFields {
 const REPEATS = ['none', 'daily', 'weekdays', 'weekly', 'monthly', 'yearly']
 const PRIORITIES = ['', 'high', 'medium', 'low']
 const SIZES = ['H', 'M', 'L']
+const WAITS = ['plan', 'build']
 
 /** The custom fields Gemini may read and set: live ones, never attachments (Planner sets those itself). */
 export function bulkFields(data: PlannerData) {
@@ -42,6 +46,7 @@ function taskChanges(f: BulkTaskFields): TaskChanges {
   if (f.important !== undefined) c.important = f.important
   if (f.notes !== undefined) c.notes = f.notes
   if (f.doneWhen !== undefined) c.doneWhen = f.doneWhen
+  if (f.waiting !== undefined) c.waiting = f.waiting
   if (f.priority !== undefined) c.priority = f.priority
   if (f.focus !== undefined) c.focusId = f.focus
   if (f.size !== undefined) c.estimate = f.size
@@ -75,6 +80,7 @@ export function readTaskFields(obj: Record<string, unknown>, data: PlannerData, 
   if (typeof obj.done === 'boolean' && obj.done !== task.done) found.done = obj.done
   if (typeof obj.notes === 'string') found.notes = obj.notes.trim()
   if (typeof obj.doneWhen === 'string') found.doneWhen = obj.doneWhen.trim()
+  if (obj.waiting === null || (typeof obj.waiting === 'string' && WAITS.includes(obj.waiting))) found.waiting = obj.waiting as Waiting | null
   if (typeof obj.priority === 'string' && PRIORITIES.includes(obj.priority)) found.priority = obj.priority as Priority
   if (obj.focus === null || (typeof obj.focus === 'string' && plans.has(obj.focus))) found.focus = obj.focus
   if (obj.size === null || (typeof obj.size === 'string' && SIZES.includes(obj.size))) found.size = obj.size as Size | null
@@ -113,6 +119,7 @@ export function describeTaskFields(f: BulkTaskFields, data: PlannerData): string
   if (f.done !== undefined) parts.push(f.done ? 'mark it done' : 'mark it not done')
   if (f.notes !== undefined) parts.push(f.notes === '' ? 'clear its notes' : 'notes ' + quoted(f.notes))
   if (f.doneWhen !== undefined) parts.push(f.doneWhen === '' ? 'clear "Done when"' : '"Done when" ' + quoted(f.doneWhen))
+  if (f.waiting !== undefined) parts.push(f.waiting === null ? 'clear "Waiting for you"' : '"Waiting for you" ' + quoted(WAITING.find(([w]) => w === f.waiting)?.[1] ?? f.waiting))
   if (f.priority !== undefined) parts.push(f.priority === '' ? 'no priority' : `priority ${f.priority}`)
   if (f.focus !== undefined) {
     const plan = data.plans.find((p) => p.id === f.focus)
@@ -137,26 +144,4 @@ export function applyTaskFields(data: PlannerData, taskId: string, f: BulkTaskFi
   const task = d.tasks.find((t) => t.id === taskId)
   if (f.done !== undefined && task && task.done !== f.done) d = completeTask(d, taskId, newId(), now)
   return d
-}
-
-/** A task as Gemini reads it: every field it has, leaving out empty ones and attachment folders. */
-export function taskForPrompt(t: Task, data: PlannerData): Record<string, unknown> {
-  const out: Record<string, unknown> = {
-    id: t.id, list: t.listId, title: t.title, done: t.done, due: t.due, starred: t.important,
-    completed: t.completedAt === null ? null : t.completedAt.slice(0, 10),
-  }
-  if (t.notes !== '') out.notes = t.notes
-  if (t.steps.length > 0) out.steps = t.steps.map((s) => ({ title: s.title, done: s.done }))
-  if (t.doneWhen) out.doneWhen = t.doneWhen
-  if (t.priority !== '') out.priority = t.priority
-  if (t.focusId) out.focus = t.focusId
-  if (t.estimate) out.size = t.estimate
-  if (t.remind) out.remind = t.remind
-  if (t.repeat !== 'none') out.repeat = t.repeat
-  if (t.tokenEstimate !== undefined) out.tokenEstimate = t.tokenEstimate
-  if (t.tokensActual !== undefined) out.tokensActual = t.tokensActual
-  const allowed = new Set(bulkFields(data).map((f) => f.id))
-  const custom = Object.fromEntries(Object.entries(t.custom ?? {}).filter(([id]) => allowed.has(id)))
-  if (Object.keys(custom).length > 0) out.custom = custom
-  return out
 }

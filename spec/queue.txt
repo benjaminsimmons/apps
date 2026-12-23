@@ -524,3 +524,4 @@ planner-CodingSwitch.md
 planner-sprintReview.md
 planner-ReleaseNoteForm.md
 planner-SprintReviewView.md
+planner-bulkTaskPrompt.md

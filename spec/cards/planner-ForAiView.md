@@ -1,7 +1,7 @@
 # planner ForAiView.tsx
 
 **File:** `src/planner/ForAiView.tsx`
-**Tests:** `tests/planner-ForAiView.test.tsx`, `tests/planner-ForAiView-sprintReview.test.tsx`
+**Tests:** `tests/planner-ForAiView.test.tsx`
 **Depends on:** `src/planner/transfer.ts`
 
 ## Purpose
@@ -65,24 +65,21 @@ Plain text lines inside `<pre>` lose their breaks in JSX, so never write them wi
 
 - **coding** ("Planner: a setting that turns on coding with AI"): just before the Agents page paragraph, the paragraph: "All of this shows only while Coding with AI is on in Settings: settings.codingWithAi, true or false, left out until switched, when a file with a work order counts as on. While it is off, Planner hides the Agents page, Start work and work orders, Work to approve, Let Qwen edit and Let Gemini edit, and the Gemini branch review. Only the person switches it; an agent's copy never carries it."
 - **qwen-tokens** ("Planner: show Qwen's tokens on a work order"): the work order paragraph lists a step's `claudeTokens and qwenTokens, the tokens that step spent, when it records them` and the cost as `cost (claudeTokens, geminiTokens, qwenMinutes, qwenTokens)`; the Agents page paragraph names `claudeUsageLimit (the share of Claude's 5-hour or weekly limit, as a percentage, at which the runner counts Claude as running low; 80 when left out)` and no monthly cap.
-- **sprint-review** ("Planner: a sprint review page for a Focus plan"): last in the section, after the work orders section, `<h2>` reading `Sprint reviews` and one `<p>`, worded exactly as in the exact code: the address `#/planner/sprint-review/<plan id>` and what it lists, a task's `releaseNote` (one sentence, at most 500 characters, left out when there is none, also written on the review page), and a plan's `carried`, which only Planner writes. It has no link, so the page's link count does not change.
+- **select-page** ("Planner: bulk set Waiting for you from search results"): straight after the Change in bulk `<p>`, a `<p>` telling an assistant how to change several tasks without Gemini through Select tasks on a list and Select on Advanced search (`#/planner/advanced-search`), including Set waiting with the Waiting for you box, and to do it only when the person asks; it is text, not a link, and the test holds its exact text.
 
 ## Out of scope
 Anything interactive besides the links.
 
 ## Exact code
-Not yet run in a scratch copy: the SEARCH was checked to match the current file exactly once. The runner applies it and runs the checks; if they fail, the old file is put back.
+Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-    </section>
-  )
-}
+      <p>To change many tasks or lists at once from a request in plain words, open Change in bulk. It works only when the person has saved their own Gemini key in Settings. Type the request in the "What should change?" box and press Ask Gemini. Nothing changes yet: Gemini's suggested changes are listed with tick boxes, and deletions start unticked. Untick any change the person does not want, then press Make these changes. Undo puts the last bulk change back.</p>
+
 =======
-      <h2>Sprint reviews</h2>
-      <p>Each Focus plan has a sprint review at #/planner/sprint-review/&lt;plan id&gt;: the plan's done tasks, earliest completed first, each with its release note, then what carried over (for a plan not finished yet, its tasks not done). A task can have releaseNote, one sentence on what it changed for the people who use it, at most 500 characters; leave it out when there is none. The person can also write one on the review page, under each task. Finishing a plan writes carried on it: the ids of the tasks still open then, which leave the plan, added to any it carried before. Only Planner writes carried; never write it yourself. A finished plan without carried was finished before Planner kept it.</p>
-    </section>
-  )
-}
+      <p>To change many tasks or lists at once from a request in plain words, open Change in bulk. It works only when the person has saved their own Gemini key in Settings. Type the request in the "What should change?" box and press Ask Gemini. Nothing changes yet: Gemini's suggested changes are listed with tick boxes, and deletions start unticked. Untick any change the person does not want, then press Make these changes. Undo puts the last bulk change back.</p>
+      <p>To change several tasks at once without Gemini, press Select tasks in a list's List options, or Select on Advanced search (#/planner/advanced-search). Tick the tasks, then press Complete, Add to My Day, Move or Delete; with the planning extras on, Set priority and Add to plan are there too. To set or clear Waiting for you on all of them, choose Plan to approve, Build to check or Nothing in the Waiting for you box and press Set waiting. Do this only when the person asks.</p>
+
 >>>>>>> REPLACE
 ```
