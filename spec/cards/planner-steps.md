@@ -34,3 +34,14 @@ export function orderSteps(data: PlannerData, taskId: string, ids: string[], now
 
 ## Out of scope
 Reordering steps, steps inside steps.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+  const updatedSteps = ids.map((id) => stepsMap.get(id)!)
+=======
+  const updatedSteps = ids.flatMap((id) => { const s = stepsMap.get(id); return s === undefined ? [] : [s] })
+>>>>>>> REPLACE
+```

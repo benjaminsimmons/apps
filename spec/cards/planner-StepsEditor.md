@@ -45,8 +45,18 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-          const isDraggable = props.onMove !== undefined
+                      onClick={() => props.onMove!(step.id, 'up')}
 =======
-          const isDraggable = props.onOrder !== undefined
+                      onClick={() => props.onMove?.(step.id, 'up')}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+                      onClick={() => props.onMove!(step.id, 'down')}
+=======
+                      onClick={() => props.onMove?.(step.id, 'down')}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+            onClick={() => props.onSuggest!(useWholeList)}
+=======
+            onClick={() => props.onSuggest?.(useWholeList)}
 >>>>>>> REPLACE
 ```

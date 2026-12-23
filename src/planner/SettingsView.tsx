@@ -130,7 +130,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
               type="checkbox" 
               id="move-buttons" 
               checked={props.moveButtons} 
-              onChange={(e) => props.onMoveButtons!(e.target.checked)} 
+              onChange={(e) => props.onMoveButtons?.(e.target.checked)} 
             />
             <label htmlFor="move-buttons">Show move up and down buttons</label>
           </div>

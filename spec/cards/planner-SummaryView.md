@@ -32,40 +32,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { openPlans, planProgress } from './focus.ts'
-
+                {task.title}, due {formatDue(task.due!, today)}, in {list?.name}
 =======
-import { openPlans, planProgress } from './focus.ts'
-import { FIELD_TYPES, liveFields } from './customFields.ts'
-import { live } from '../shared/records.ts'
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const lists = activeLists(data)
-  
-=======
-  const lists = activeLists(data)
-  const fields = liveFields(data).map((field) => {
-    const type = FIELD_TYPES.find((t) => t.type === field.type)?.label + (field.type === 'choice' ? ': ' + (field.options ?? []).join(', ') : '')
-    const used = live(data.tasks).filter((t) => !t.done && t.custom?.[field.id] !== undefined).length
-    return { id: field.id, text: `${field.name} (${type}): filled in for ${used} ${used === 1 ? 'task' : 'tasks'} to do` }
-  })
-  
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      
-      {data.settings.extras && openPlans(data).length > 0 && (
-=======
-      
-      {fields.length > 0 && (
-        <>
-          <h2>Custom fields</h2>
-          <ul>
-            {fields.map((field) => <li key={field.id}>{field.text}</li>)}
-          </ul>
-        </>
-      )}
-      
-      {data.settings.extras && openPlans(data).length > 0 && (
+                {task.title}, due {task.due === null ? '' : formatDue(task.due, today)}, in {list?.name}
 >>>>>>> REPLACE
 ```

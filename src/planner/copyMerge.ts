@@ -3,12 +3,8 @@ import type { PlannerData } from './types.ts'
 /** When Claude's copy was last merged in, and how many records it changed. */
 export interface CopyMerge { at: string; changes: number }
 
-function isSameRecord<T extends { id: string; updatedAt: string }>(a: T, b: T): boolean {
-  return a.id === b.id && a.updatedAt === b.updatedAt
-}
-
-function isNewRecord<T extends { id: string }>(record: T, others: T[]): boolean {
-  return !others.some(other => other.id === record.id)
+function isSameRecord<T extends { id: string; updatedAt: string }>(a: T, b: T | undefined): boolean {
+  return b !== undefined && a.id === b.id && a.updatedAt === b.updatedAt
 }
 
 export function mergeChanges(before: PlannerData, after: PlannerData): number {
@@ -16,28 +12,28 @@ export function mergeChanges(before: PlannerData, after: PlannerData): number {
 
   // Check lists
   for (const list of after.lists) {
-    if (isNewRecord(list, before.lists) || !isSameRecord(list, before.lists.find(l => l.id === list.id)!)) {
+    if (!isSameRecord(list, before.lists.find(l => l.id === list.id))) {
       count++
     }
   }
 
   // Check tasks
   for (const task of after.tasks) {
-    if (isNewRecord(task, before.tasks) || !isSameRecord(task, before.tasks.find(t => t.id === task.id)!)) {
+    if (!isSameRecord(task, before.tasks.find(t => t.id === task.id))) {
       count++
     }
   }
 
   // Check areas
   for (const area of after.areas) {
-    if (isNewRecord(area, before.areas) || !isSameRecord(area, before.areas.find(a => a.id === area.id)!)) {
+    if (!isSameRecord(area, before.areas.find(a => a.id === area.id))) {
       count++
     }
   }
 
   // Check plans
   for (const plan of after.plans) {
-    if (isNewRecord(plan, before.plans) || !isSameRecord(plan, before.plans.find(p => p.id === plan.id)!)) {
+    if (!isSameRecord(plan, before.plans.find(p => p.id === plan.id))) {
       count++
     }
   }

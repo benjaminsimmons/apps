@@ -35,3 +35,40 @@ export function mergeLine(last: CopyMerge | undefined, now: Date): string
 
 ## Out of scope
 Recording the merge (in usePlanner.ts) and showing the line in Settings: a later card wires these in.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+function isSameRecord<T extends { id: string; updatedAt: string }>(a: T, b: T): boolean {
+  return a.id === b.id && a.updatedAt === b.updatedAt
+}
+
+function isNewRecord<T extends { id: string }>(record: T, others: T[]): boolean {
+  return !others.some(other => other.id === record.id)
+=======
+function isSameRecord<T extends { id: string; updatedAt: string }>(a: T, b: T | undefined): boolean {
+  return b !== undefined && a.id === b.id && a.updatedAt === b.updatedAt
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    if (isNewRecord(list, before.lists) || !isSameRecord(list, before.lists.find(l => l.id === list.id)!)) {
+=======
+    if (!isSameRecord(list, before.lists.find(l => l.id === list.id))) {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    if (isNewRecord(task, before.tasks) || !isSameRecord(task, before.tasks.find(t => t.id === task.id)!)) {
+=======
+    if (!isSameRecord(task, before.tasks.find(t => t.id === task.id))) {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    if (isNewRecord(area, before.areas) || !isSameRecord(area, before.areas.find(a => a.id === area.id)!)) {
+=======
+    if (!isSameRecord(area, before.areas.find(a => a.id === area.id))) {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    if (isNewRecord(plan, before.plans) || !isSameRecord(plan, before.plans.find(p => p.id === plan.id)!)) {
+=======
+    if (!isSameRecord(plan, before.plans.find(p => p.id === plan.id))) {
+>>>>>>> REPLACE
+```

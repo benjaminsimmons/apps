@@ -43,7 +43,7 @@ export function SummaryView(props: { data: PlannerData; today: DateString }): JS
             const list = data.lists.find(l => l.id === task.listId)
             return (
               <li key={task.id}>
-                {task.title}, due {formatDue(task.due!, today)}, in {list?.name}
+                {task.title}, due {task.due === null ? '' : formatDue(task.due, today)}, in {list?.name}
               </li>
             )
           })}

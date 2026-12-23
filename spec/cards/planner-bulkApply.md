@@ -29,29 +29,9 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { live } from '../shared/records.ts'
-
+          const t = d.tasks.find((x) => x.id === id)!
 =======
-import { live } from '../shared/records.ts'
-import { addProposal } from './proposals.ts'
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      }
-    }
-=======
-      }
-
-      case 'propose': {
-        d = addProposal(d, a.change, a.why, newId(), now, 'gemini')
-        break
-      }
-    }
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    tasks: putBack(undo.before.tasks, undo.after.tasks, current.tasks, stamp)
-=======
-    tasks: putBack(undo.before.tasks, undo.after.tasks, current.tasks, stamp),
-    ...(undo.after.proposals !== undefined && { proposals: putBack(undo.before.proposals ?? [], undo.after.proposals, current.proposals ?? [], stamp) }),
+          const t = d.tasks.find((x) => x.id === id)
+          if (t === undefined) continue
 >>>>>>> REPLACE
 ```

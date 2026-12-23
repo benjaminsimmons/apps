@@ -69,7 +69,7 @@ export function StepsEditor(props: StepsEditorProps): JSX.Element {
                       type="button"
                       className="move"
                       aria-label={`Move up: ${step.title}`}
-                      onClick={() => props.onMove!(step.id, 'up')}
+                      onClick={() => props.onMove?.(step.id, 'up')}
                     >
                       ↑
                     </button>
@@ -79,7 +79,7 @@ export function StepsEditor(props: StepsEditorProps): JSX.Element {
                       type="button"
                       className="move"
                       aria-label={`Move down: ${step.title}`}
-                      onClick={() => props.onMove!(step.id, 'down')}
+                      onClick={() => props.onMove?.(step.id, 'down')}
                     >
                       ↓
                     </button>
@@ -113,7 +113,7 @@ export function StepsEditor(props: StepsEditorProps): JSX.Element {
           </label>
           <button
             type="button"
-            onClick={() => props.onSuggest!(useWholeList)}
+            onClick={() => props.onSuggest?.(useWholeList)}
             disabled={props.suggesting}
           >
             {props.suggesting ? 'Asking Gemini…' : 'Suggest steps with Gemini'}

@@ -59,33 +59,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  proposals?: ReactNode
-  /** The task layouts section (`LayoutsEditor.tsx`), shown whether the extras are on or not. */
+              onChange={(e) => props.onMoveButtons!(e.target.checked)} 
 =======
-  proposals?: ReactNode
-  /** The Coding with AI section (`CodingSwitch.tsx`), shown before Claude's own copy ("Planner: a setting that turns on coding with AI"). */
-  coding?: ReactNode
-  /** The task layouts section (`LayoutsEditor.tsx`), shown whether the extras are on or not. */
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  // Each section's name in the menu and the id of its heading; the Claude, custom fields and task layouts headings come from their own files.
-=======
-  // Each section's name in the menu and the id of its heading; the Coding with AI, Claude, custom fields and task layouts headings come from their own files.
->>>>>>> REPLACE
-<<<<<<< SEARCH
-    ['Where your tasks are saved', 'store-title'],
-    ...(props.claude !== undefined ? [["Claude's own copy", 'claude-copy-title'] as [string, string]] : []),
-=======
-    ['Where your tasks are saved', 'store-title'],
-    ...(props.coding !== undefined ? [['Coding with AI', 'coding-title'] as [string, string]] : []),
-    ...(props.claude !== undefined ? [["Claude's own copy", 'claude-copy-title'] as [string, string]] : []),
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      
-      {props.claude}
-=======
-      
-      {props.coding}
-      {props.claude}
+              onChange={(e) => props.onMoveButtons?.(e.target.checked)} 
 >>>>>>> REPLACE
 ```

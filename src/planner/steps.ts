@@ -100,7 +100,7 @@ export function orderSteps(data: PlannerData, taskId: string, ids: string[], now
   if (idsSet.size !== ids.length) throw new PlannerError('Name each step once.')
   
   const stepsMap = new Map(task.steps.map((s) => [s.id, s]))
-  const updatedSteps = ids.map((id) => stepsMap.get(id)!)
+  const updatedSteps = ids.flatMap((id) => { const s = stepsMap.get(id); return s === undefined ? [] : [s] })
   const updatedTask = { ...task, steps: updatedSteps, updatedAt: now.toISOString() }
   
   return {

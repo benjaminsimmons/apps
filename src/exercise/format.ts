@@ -8,8 +8,9 @@ export function amountText(value: number, measure: Measure): string {
 export function setText(set: Amounts, measures: Measure[]): string {
   const parts: string[] = []
   for (const measure of measures) {
-    if (measure in set && typeof set[measure] === 'number') {
-      parts.push(amountText(set[measure]!, measure))
+    const amount = set[measure]
+    if (measure in set && typeof amount === 'number') {
+      parts.push(amountText(amount, measure))
     }
   }
   return parts.join(', ')

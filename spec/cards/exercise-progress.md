@@ -76,3 +76,14 @@ export function trendSummary(points: HistoryPoint[], measures: Measure[]): strin
 
 ## Out of scope
 Drawing the picture (`TrendLine.tsx`), several exercises at once (`views.ts`).
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+    const best = bestSet(byDate.get(date)!, type.measures) ?? {}
+=======
+    const best = bestSet(byDate.get(date) ?? [], type.measures) ?? {}
+>>>>>>> REPLACE
+```

@@ -84,7 +84,8 @@ export function LayoutEditor(props: LayoutEditorProps): JSX.Element {
           <p>On the form, after Title. Drag to reorder.</p>
           <ul className="areas">
             {shown.map((field) => {
-              const offeredField = offered.find((o) => o.field === field)!
+              const offeredField = offered.find((o) => o.field === field)
+              if (offeredField === undefined) return null
               const isDragging = drag.dragging === field
               const isOver = drag.over === field
               const className = isOver && !isDragging ? 'drop-target' : ''
