@@ -473,3 +473,14 @@ def test_claude_missing_or_slow_is_a_failed_result(monkeypatch):
     monkeypatch.setattr(claude, "call", slow)
     assert not agents.get("claude").run(job()).passed
 
+
+
+def test_the_gemini_model_is_read_from_the_apps_one_setting():
+    """"Build queue: tidy-up from the AI development run": the model is named once, in src/shared/gemini.ts (built
+    from spec/cards/gemini.md), and the runner's Gemini adapter and the eval script read it from there."""
+    import re
+    app = (contract.ROOT / "src/shared/gemini.ts").read_text()
+    named = re.search(r"GEMINI_MODEL = '([^']+)'", app).group(1)
+    assert gemini.MODEL == named
+    for script in ("spec/agents/gemini.py", "spec/agents/README.md", "scripts/gemini_eval/run_eval.py"):
+        assert named not in (contract.ROOT / script).read_text(), script
