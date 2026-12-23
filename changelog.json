@@ -3,6 +3,38 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2247,
+      "time": "2026-12-23T14:16:00+10:00",
+      "versions": {
+        "planner": "1.35.4",
+        "exercise": "1.4.3",
+        "menu": "1.12.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A task Claude built and Claude in the cloud then tested now waits for a test by a different model, as the build queue already required; a build that failed a later check goes back to Build."
+        },
+        {
+          "app": "planner",
+          "text": "Behind the scenes, Claude's edit tool keeps your version of a task when you and an agent change it at the same moment, as Planner does, and saves a backup of Qwen's and Gemini's copies before each write."
+        },
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the build queue can release several approved tasks as one test build, and skips the browser tests when a release changes no screen."
+        },
+        {
+          "app": "exercise",
+          "text": "Behind the scenes, a stricter code check; nothing you see changes."
+        },
+        {
+          "app": "menu",
+          "text": "Behind the scenes, a stricter code check; nothing you see changes."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2239,
       "time": "2026-12-23T10:09:00+10:00",
       "versions": {
