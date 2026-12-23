@@ -107,6 +107,8 @@ export interface Task extends Rec {
   specCards?: string
   /** The git branch the task's work is on; left out when there is none. */
   branch?: string
+  /** One sentence on what the task changed for the people who use it, read out at its Focus plan's sprint review; left out when there is none ("Planner: a sprint review page for a Focus plan"). */
+  releaseNote?: string
   /** The task's place in Important, 1 first; separate from its place in its own list. */
   importantRank?: number
   /** The task's custom field values, by field id; left out when there are none. Values of deleted fields stay. */
@@ -153,6 +155,9 @@ export interface FocusPlan extends Rec {
   finished: boolean
   /** The list this plan is the sprint for, when Claude's planner command set one. Optional. */
   listId?: string | null
+  /** The ids of the tasks still open when the plan was finished, which left it then; written by `finishPlan` only, `[]` when none were open.
+   * Left out on a plan never finished, and on one finished before Planner kept it ("Planner: a sprint review page for a Focus plan"). */
+  carried?: string[]
 }
 
 /** A field Task details can show or hide; `custom:` and its id for a custom field. */

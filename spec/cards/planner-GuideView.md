@@ -104,16 +104,20 @@ export function GuideView(): JSX.Element
 - **waiting-for-you** ("Planner: name the waiting page for whoever uses Planner"): the guide calls the waiting page "Waiting for you" and never names Ben.
 
 - **coding** ("Planner: a setting that turns on coding with AI"): the Claude section has, just before the paragraph starting "Agents such as Claude, Qwen and Gemini", the paragraph: "Coding with AI, in Settings, is for building software with AI agents. Switch it on to see the Agents page, Start work and the work orders, Work to approve on \"Waiting for you\", \"Let Qwen edit\" and \"Let Gemini edit\", and the Gemini branch review. It is off unless you switch it on, or your file already has a work order."
+- **sprint-review** ("Planner: a sprint review page for a Focus plan"): "Planning extras" ends with a paragraph on the sprint review: where to open it (a plan's name under "Finished plans", or "Sprint review so far"), what it lists, what carried over means, how to write a release note on it, and that a plan finished before Planner noted what carried over shows none, worded exactly as in the exact code.
 ## Out of scope
 Screenshots, links to other sites.
 
 ## Exact code
-Tested in a scratch copy; the runner applies it.
+Not yet run in a scratch copy: the SEARCH was checked to match the current file exactly once. The runner applies it and runs the checks; if they fail, the old file is put back.
 
 ```
 <<<<<<< SEARCH
-      "\"Agents\" in the menu says who does each role on a task's work, each tried in order, and lets you choose another first choice for any role. Switch on \"Claude running low\" when Claude is running out, and fixing and card writing go to Gemini first; a monthly cap on Claude tokens does the same once this month's tokens reach it. \"Pause all new work\" stops the agents starting anything new until you press Resume, and no new build starts while as many items wait on you as the waiting limit says.",
+      "If you use Claude for work, a task's details also have \"Tokens (estimate)\" and \"Tokens (actual)\", for how much of Claude's work the task should take and did take. Type them as 200k or 1.5M. Each task page then shows \"Open work\" just under the \"Add a task\" box: the sizes and tokens of the tasks still to do. Each Focus plan shows \"Work left\". \"Spec cards\" and \"Branch\" hold the names of the task's spec cards, one per line, and the git branch its work is on; name the GitHub or Azure DevOps repository under \"Code links\" in Settings and each becomes a link that opens it."
+    ]
 =======
-      "\"Agents\" in the menu says who does each role on a task's work, each tried in order, and lets you choose another first choice for any role. Switch on \"Claude running low\" when Claude is running out, and every role Claude would take first goes to Gemini first. The runner does the same by itself while Claude's 5-hour or weekly limit is nearly used up, at 80% unless you set another share. \"Pause all new work\" stops the agents starting anything new until you press Resume, and no new build starts while as many items wait on you as the waiting limit says.",
+      "If you use Claude for work, a task's details also have \"Tokens (estimate)\" and \"Tokens (actual)\", for how much of Claude's work the task should take and did take. Type them as 200k or 1.5M. Each task page then shows \"Open work\" just under the \"Add a task\" box: the sizes and tokens of the tasks still to do. Each Focus plan shows \"Work left\". \"Spec cards\" and \"Branch\" hold the names of the task's spec cards, one per line, and the git branch its work is on; name the GitHub or Azure DevOps repository under \"Code links\" in Settings and each becomes a link that opens it.",
+      "Each Focus plan has a sprint review, ready to read out when its work is over. Press a plan's name under \"Finished plans\", or \"Sprint review so far\" on a plan you have not finished. It lists what was done, earliest first, with each task's release note, and what carried over: the tasks still to do when you pressed \"Finish this plan\", which left the plan then. To write a task's release note, press \"Write a release note\" under it on the review, type a sentence on what changed for the people who use it, and press \"Save release note\". A plan finished before Planner noted what carried over shows no carried-over tasks."
+    ]
 >>>>>>> REPLACE
 ```

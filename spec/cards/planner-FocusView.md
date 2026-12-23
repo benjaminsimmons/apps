@@ -1,8 +1,8 @@
 # planner FocusView.tsx
 
 **File:** `src/planner/FocusView.tsx`
-**Tests:** `tests/planner-FocusView.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/focus.ts`, `src/planner/estimates.ts`, `src/planner/dates.ts`, `src/planner/TaskRow.tsx`, `src/shared/records.ts`, `src/planner/ClearDate.tsx`, `src/planner/StartWorkButtons.tsx`
+**Tests:** `tests/planner-FocusView.test.tsx`, `tests/planner-FocusView-sprintReview.test.tsx`
+**Depends on:** `src/planner/types.ts`, `src/planner/focus.ts`, `src/planner/estimates.ts`, `src/planner/dates.ts`, `src/planner/TaskRow.tsx`, `src/shared/records.ts`, `src/planner/ClearDate.tsx`, `src/planner/StartWorkButtons.tsx`, `src/shared/router.ts`
 
 ## Purpose
 The Focus plans page (a planning extra): every open plan with its goal and progress, a form to start a new plan,
@@ -191,36 +191,29 @@ import { ClearDate } from './ClearDate.tsx'
 - **reopen**: with `onReopen`, each finished plan's line ends with a secondary button "Reopen", aria-label `Reopen <name>`, calling `onReopen(id)`.
 
 - **start-work** ("Planner: start work on a task or a Focus plan from Planner"): an optional prop `onStartWork(taskIds)`; when given, each open plan shows `<PlanStartWork data planId planName onStart={onStartWork} />` (from `./StartWorkButtons.tsx`) after its tasks, before Finish this plan.
+- **sprint-review** ("Planner: a sprint review page for a Focus plan"): in each `Finished plans` line the plan's name is a link, `<a href={routeHash({ app: 'planner', view: 'sprint-review', id: plan.id })} aria-label={plan.name + ': sprint review'}>` showing the name, so the line still reads `name + ': ' + done + ' of ' + total + ' done'`. Each open plan has, after Start work (when it shows) and just before `Finish this plan`, a `<p>` holding `<a href={routeHash({ app: 'planner', view: 'sprint-review', id: plan.id })} aria-label={'Sprint review so far: ' + plan.name}>` reading `Sprint review so far`. `routeHash` comes from `../shared/router.ts`.
 ## Out of scope
-Charts, editing a plan.
+Charts, editing a plan, the sprint review itself (`SprintReviewView.tsx`).
 
 ## Exact code
-Tested in a scratch copy; the runner applies it.
+Not yet run in a scratch copy: each SEARCH was checked to match the current file exactly once. The runner applies it and runs the checks; if they fail, the old file is put back.
 
 ```
 <<<<<<< SEARCH
-import { ClearDate } from './ClearDate.tsx'
-
-=======
-import { ClearDate } from './ClearDate.tsx'
 import { PlanStartWork } from './StartWorkButtons.tsx'
-
+=======
+import { PlanStartWork } from './StartWorkButtons.tsx'
+import { routeHash } from '../shared/router.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  onOpen: (taskId: string) => void
-}
-=======
-  onOpen: (taskId: string) => void
-  /** Starts work on the plan's open tasks with no work order; its button shows only when this is given ("Planner: start work on a task or a Focus plan from Planner"). */
-  onStartWork?: (taskIds: string[]) => boolean
-}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-              </ul>
-              <button
-=======
-              </ul>
               {props.onStartWork !== undefined && <PlanStartWork data={data} planId={plan.id} planName={plan.name} onStart={props.onStartWork} />}
-              <button
+=======
+              {props.onStartWork !== undefined && <PlanStartWork data={data} planId={plan.id} planName={plan.name} onStart={props.onStartWork} />}
+              <p><a href={routeHash({ app: 'planner', view: 'sprint-review', id: plan.id })} aria-label={'Sprint review so far: ' + plan.name}>Sprint review so far</a></p>
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+                    {plan.name}: {progress.done} of {progress.total} done
+=======
+                    <a href={routeHash({ app: 'planner', view: 'sprint-review', id: plan.id })} aria-label={plan.name + ': sprint review'}>{plan.name}</a>: {progress.done} of {progress.total} done
 >>>>>>> REPLACE
 ```

@@ -10,6 +10,7 @@ export const MAX_NOTES = 5000
 export const MAX_DONE_WHEN = 500
 export const MAX_SPEC_CARDS = 2000
 export const MAX_BRANCH = 200
+export const MAX_RELEASE_NOTE = 500
 
 export interface TaskChanges {
   title?: string
@@ -29,6 +30,8 @@ export interface TaskChanges {
   specCards?: string
   /** A git branch; blank removes it. */
   branch?: string
+  /** One sentence for the sprint review of the task's Focus plan; blank removes it ("Planner: a sprint review page for a Focus plan"). */
+  releaseNote?: string
   /** null removes the size. */
   estimate?: Size | null
   /** A number, or text such as `200k` read with `parseTokens`; null or blank text removes it. */
@@ -102,6 +105,11 @@ function checkChanges(data: PlannerData, changes: TaskChanges, task?: Task): Tas
     if (trimmed.length > MAX_BRANCH) throw new PlannerError('Keep "Branch" under 200 characters.')
     out.branch = trimmed
   }
+  if (changes.releaseNote !== undefined) {
+    const trimmed = changes.releaseNote.trim()
+    if (trimmed.length > MAX_RELEASE_NOTE) throw new PlannerError('Keep "Release note" under 500 characters.')
+    out.releaseNote = trimmed
+  }
   if (changes.estimate !== undefined && changes.estimate !== null && !['H', 'M', 'L'].includes(changes.estimate)) {
     throw new PlannerError('Choose a size of H, M or L.')
   }
@@ -149,6 +157,7 @@ function withChanges(task: Task, checked: TaskChanges, updatedAt: string): Task 
   if (next.doneWhen === '') delete next.doneWhen
   if (next.specCards === '') delete next.specCards
   if (next.branch === '') delete next.branch
+  if (next.releaseNote === '') delete next.releaseNote
   if (next.important === false) delete next.importantRank
   if (next.repeat !== 'custom') delete next.repeatRule
   for (const k of ['estimate', 'tokenEstimate', 'tokensActual', 'waiting', 'layoutId'] as const) if (next[k] === null) delete next[k]

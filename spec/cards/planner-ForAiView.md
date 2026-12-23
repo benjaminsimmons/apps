@@ -1,7 +1,7 @@
 # planner ForAiView.tsx
 
 **File:** `src/planner/ForAiView.tsx`
-**Tests:** `tests/planner-ForAiView.test.tsx`
+**Tests:** `tests/planner-ForAiView.test.tsx`, `tests/planner-ForAiView-sprintReview.test.tsx`
 **Depends on:** `src/planner/transfer.ts`
 
 ## Purpose
@@ -65,22 +65,24 @@ Plain text lines inside `<pre>` lose their breaks in JSX, so never write them wi
 
 - **coding** ("Planner: a setting that turns on coding with AI"): just before the Agents page paragraph, the paragraph: "All of this shows only while Coding with AI is on in Settings: settings.codingWithAi, true or false, left out until switched, when a file with a work order counts as on. While it is off, Planner hides the Agents page, Start work and work orders, Work to approve, Let Qwen edit and Let Gemini edit, and the Gemini branch review. Only the person switches it; an agent's copy never carries it."
 - **qwen-tokens** ("Planner: show Qwen's tokens on a work order"): the work order paragraph lists a step's `claudeTokens and qwenTokens, the tokens that step spent, when it records them` and the cost as `cost (claudeTokens, geminiTokens, qwenMinutes, qwenTokens)`; the Agents page paragraph names `claudeUsageLimit (the share of Claude's 5-hour or weekly limit, as a percentage, at which the runner counts Claude as running low; 80 when left out)` and no monthly cap.
+- **sprint-review** ("Planner: a sprint review page for a Focus plan"): last in the section, after the work orders section, `<h2>` reading `Sprint reviews` and one `<p>`, worded exactly as in the exact code: the address `#/planner/sprint-review/<plan id>` and what it lists, a task's `releaseNote` (one sentence, at most 500 characters, left out when there is none, also written on the review page), and a plan's `carried`, which only Planner writes. It has no link, so the page's link count does not change.
 
 ## Out of scope
 Anything interactive besides the links.
 
 ## Exact code
-Tested in a scratch copy; the runner applies it.
+Not yet run in a scratch copy: the SEARCH was checked to match the current file exactly once. The runner applies it and runs the checks; if they fail, the old file is put back.
 
 ```
 <<<<<<< SEARCH
-      <p>A task can also have work, its work order: roles (who does cards, build, test, fix and review), steps (each with role, agent, attempts, minutes, result passed, failed or handed off, and at), checks (name, passed, output, at), cost (claudeTokens, geminiTokens, qwenMinutes) and documents (type plan, cards, build review, walkthrough or result, with round, body, submittedAt and by). The shape is in spec/work-order.md in the repository. A sent document is never edited: send a correction as the next round, with the tool's submitDocument call. Its stage is worked out from work and the person's decisions, never stored. Decisions are written only by Planner when the person presses a button, each tied to the exact text by a fingerprint; never write one, and the tool refuses a copy that holds one. Each agent works in its own copy, planner-&lt;agent&gt;.json (planner-claude.json, planner-qwen.json, planner-gemini.json). The person answers on the Waiting for you page (#/planner/waiting), or line by line on the review page, #/planner/review/&lt;task id&gt;?doc=&lt;document type&gt;. A work order starts when the person presses "Start work" in Task details, or "Start work on" on a Focus plan, for each open task with none: it has the Agents page's first choice for each role, no steps, checks or documents, and startedAt, the time it was written. Press either only when the person asks.</p>
+    </section>
+  )
+}
 =======
-      <p>A task can also have work, its work order: roles (who does cards, build, test, fix and review), steps (each with role, agent, attempts, minutes, result passed, failed or handed off, and at, and claudeTokens and qwenTokens, the tokens that step spent, when it records them), checks (name, passed, output, at), cost (claudeTokens, geminiTokens, qwenMinutes, qwenTokens) and documents (type plan, cards, build review, walkthrough or result, with round, body, submittedAt and by). The shape is in spec/work-order.md in the repository. A sent document is never edited: send a correction as the next round, with the tool's submitDocument call. Its stage is worked out from work and the person's decisions, never stored. Decisions are written only by Planner when the person presses a button, each tied to the exact text by a fingerprint; never write one, and the tool refuses a copy that holds one. Each agent works in its own copy, planner-&lt;agent&gt;.json (planner-claude.json, planner-qwen.json, planner-gemini.json). The person answers on the Waiting for you page (#/planner/waiting), or line by line on the review page, #/planner/review/&lt;task id&gt;?doc=&lt;document type&gt;. A work order starts when the person presses "Start work" in Task details, or "Start work on" on a Focus plan, for each open task with none: it has the Agents page's first choice for each role, no steps, checks or documents, and startedAt, the time it was written. Press either only when the person asks.</p>
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      <p>The Agents page (#/planner/agents) holds the settings every runner reads from the person's file: settings.agents, with roles (for each role, the agents tried in order), claudeRunningLow, paused, waitingLimit and claudeMonthlyCap. Only Planner writes them, never an agent's copy. Change them only when the person asks: choose a role's first choice in its "First choice for" box, tick "Claude running low", press "Pause all new work" or "Resume", or type a number and press its Save button.</p>
-=======
-      <p>The Agents page (#/planner/agents) holds the settings every runner reads from the person's file: settings.agents, with roles (for each role, the agents tried in order), claudeRunningLow, paused, waitingLimit and claudeUsageLimit (the share of Claude's 5-hour or weekly limit, as a percentage, at which the runner counts Claude as running low; 80 when left out). Only Planner writes them, never an agent's copy. Change them only when the person asks: choose a role's first choice in its "First choice for" box, tick "Claude running low", press "Pause all new work" or "Resume", or type a number and press its Save button.</p>
+      <h2>Sprint reviews</h2>
+      <p>Each Focus plan has a sprint review at #/planner/sprint-review/&lt;plan id&gt;: the plan's done tasks, earliest completed first, each with its release note, then what carried over (for a plan not finished yet, its tasks not done). A task can have releaseNote, one sentence on what it changed for the people who use it, at most 500 characters; leave it out when there is none. The person can also write one on the review page, under each task. Finishing a plan writes carried on it: the ids of the tasks still open then, which leave the plan, added to any it carried before. Only Planner writes carried; never write it yourself. A finished plan without carried was finished before Planner kept it.</p>
+    </section>
+  )
+}
 >>>>>>> REPLACE
 ```
