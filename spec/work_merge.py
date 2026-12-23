@@ -1,6 +1,6 @@
 """Ben's Planner file and the copies, merged: for each task the newest record wins (the later `updatedAt`).
-On a tie Ben's record wins here, while scripts/planner_edit.ts gives a tie to the copy; a tie needs the same
-millisecond. Decisions and the Agents settings are Ben's alone, written by the app on his button press, so whatever
+On a tie (the same millisecond) Ben's record wins, here, in scripts/planner_edit.ts and in Planner
+(spec/test_merge_ties.py). Decisions and the Agents settings are Ben's alone, written by the app on his button press, so whatever
 a copy holds of them is dropped. Pure: it takes the files' data, not paths.
 """
 

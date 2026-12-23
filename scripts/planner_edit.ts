@@ -15,7 +15,7 @@
  * refuses if it has changed since, so the person's newer work is never written over. In folder mode
  * the time is the file's own; in Drive mode the downloaded copy's time means nothing, so Claude
  * passes the file's modifiedTime from the Drive connector with --yours-time, at both steps.
- * Before writing, write saves Claude's previous copy in the backup folder and keeps the newest ten.
+ * Before writing, write saves the agent's previous copy in the backup folder and keeps that agent's newest ten.
  *
  * A call names an action from src/planner/actions.ts and its arguments, for example
  *   { "call": "save", "args": [{ "task": "Fix the queue" }, { "priority": "high" }] }
@@ -121,7 +121,8 @@ export function runCalls(data: PlannerData, calls: Call[], now: Date, newId: () 
 /** The person's data with Claude's copy merged in, newest record winning, as Planner merges it. */
 export function merged(yoursText: string, claudeText: string | null): PlannerData {
   const yours = parseJson(yoursText)
-  return claudeText === null ? yours : mergeData(parseJson(claudeText), yours)
+  // Yours first, so a tie (the same millisecond) keeps your record, as Planner and the runner's spec/work_merge.py do.
+  return claudeText === null ? yours : mergeData(yours, parseJson(claudeText))
 }
 
 const decisionsOf = (data: PlannerData): string =>
@@ -178,19 +179,20 @@ export function copyLabel(path: string): string {
   return agent ? agent[0].toUpperCase() + agent.slice(1) + "'s copy" : basename(path)
 }
 
-/** How many backups of Claude's copy write keeps. */
+/** How many backups of each agent's copy write keeps. */
 export const KEEP_BACKUPS = 10
-const BACKUP = /^planner-claude-.+\.json$/
 
 interface Check { yours: string, time: string, drive: boolean }
 const checkPath = (draft: string) => `${draft}.check.json`
 
-/** Saves Claude's current copy in `dir` (made if missing), then keeps only the newest KEEP_BACKUPS. */
-export function backupClaudeCopy(path: string, dir: string, now: Date = new Date()): string {
+/** Saves an agent's current copy in `dir` (made if missing) as planner-<agent>-<time>.json, then keeps only that agent's newest KEEP_BACKUPS. */
+export function backupCopy(path: string, dir: string, now: Date = new Date()): string {
+  const agent = COPY_AGENTS.find((a) => basename(path).endsWith(copyFile(a))) ?? 'claude'
   mkdirSync(dir, { recursive: true })
-  const to = join(dir, `planner-claude-${now.toISOString().replaceAll(':', '-')}.json`)
+  const to = join(dir, `planner-${agent}-${now.toISOString().replaceAll(':', '-')}.json`)
   copyFileSync(path, to)
-  const all = readdirSync(dir).filter(n => BACKUP.test(n)).sort()
+  const mine = new RegExp(`^planner-${agent}-\\d.+\\.json$`)
+  const all = readdirSync(dir).filter(n => mine.test(n)).sort()
   for (const old of all.slice(0, Math.max(0, all.length - KEEP_BACKUPS))) rmSync(join(dir, old))
   return to
 }
@@ -206,7 +208,7 @@ export function prepareFiles(yours: string, claude: string, callsPath: string, d
   return calls.length
 }
 
-/** write, on files: refuses if the person's file changed since prepare, backs up Claude's copy, then writes it in place. */
+/** write, on files: refuses if the person's file changed since prepare, backs up the agent's copy, then writes it in place. */
 export function writeFiles(draft: string, claude: string, opts: { yoursTime?: string, backupDir?: string, now?: Date }): void {
   if (!existsSync(checkPath(draft))) throw new Error(`${draft} has no record from prepare: run prepare first`)
   const check = JSON.parse(readFileSync(checkPath(draft), 'utf8')) as Check
@@ -215,7 +217,7 @@ export function writeFiles(draft: string, claude: string, opts: { yoursTime?: st
   if (now !== check.time) throw new Error(`your file has changed since prepare (${check.time}, now ${now}): read it again and prepare again`)
   const text = readFileSync(draft, 'utf8')
   checkCopyOnly(parseJson(text))
-  if (existsSync(claude) && basename(claude).endsWith(CLAUDE_FILE)) backupClaudeCopy(claude, opts.backupDir ?? join(tmpdir(), 'planner-claude-backups'), opts.now)
+  if (existsSync(claude) && isCopyFile(basename(claude))) backupCopy(claude, opts.backupDir ?? join(tmpdir(), 'planner-claude-backups'), opts.now)
   writeClaudeCopy(claude, text)
 }
 

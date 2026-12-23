@@ -30,17 +30,33 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
- * dropped, cards, build, test (by an agent other than the builder), review, waiting for Ben, sent back, released, approved. */
+import { approved, decisionOn, latestRound } from './decisions.ts'
+
 =======
- * dropped, cards (a cards agent is named and no cards document exists, or the cards need approval), build, test (by an agent other than the builder), review, waiting for Ben, sent back, released, approved. */
+import { approved, decisionOn, latestRound } from './decisions.ts'
+
+/** A build step's note when a passed build failed a trust check run later, as spec/work_order.py writes it. */
+const RECHECK_FAILED = 're-checked and failed: '
+
+/** The model behind an agent: Claude in the cloud is Claude, so it never tests Claude's build (spec/work_order.py MODEL_OF). */
+const modelOf = (agent: string): string => (agent === 'claude-cloud' ? 'claude' : agent)
+
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  if ((task.decisions ?? []).some((d) => d.answer === 'drop')) return 'dropped'
-  if (cardsNeedApproval(task) && !approved(task, 'cards')) return 'cards'
+ * dropped, cards (a cards agent is named and no cards document exists, or the cards need approval), build, test (by an agent other than the builder), review, waiting for Ben, sent back, released, approved. */
 =======
-  if ((task.decisions ?? []).some((d) => d.answer === 'drop')) return 'dropped'
-  // A cards agent named on the work order writes the cards first, as the runner's spec/work_order.py does.
-  if ((work.roles.cards ?? '') !== '' && !work.documents.some((d) => d.type === 'cards')) return 'cards'
-  if (cardsNeedApproval(task) && !approved(task, 'cards')) return 'cards'
+ * dropped, cards (a cards agent is named and no cards document exists, or the cards need approval), build (none passed since the last failed re-check), test (by a model other than the builder's), review, waiting for Ben, sent back, released, approved. */
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const builder = work.steps.filter((s) => s.role === 'build' && s.result === 'passed').at(-1)
+=======
+  // A failed re-check undoes the builds before it.
+  const undone = work.steps.map((s) => s.role === 'build' && s.result === 'failed' && (s.note ?? '').startsWith(RECHECK_FAILED)).lastIndexOf(true)
+  const builder = work.steps.slice(undone + 1).filter((s) => s.role === 'build' && s.result === 'passed').at(-1)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  if (!work.steps.some((s) => s.role === 'test' && s.result === 'passed' && s.agent !== builder.agent)) return 'test'
+=======
+  if (!work.steps.some((s) => s.role === 'test' && s.result === 'passed' && modelOf(s.agent) !== modelOf(builder.agent))) return 'test'
 >>>>>>> REPLACE
 ```

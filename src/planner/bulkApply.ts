@@ -72,7 +72,8 @@ export function applyBulk(data: PlannerData, actions: BulkAction[], newId: () =>
 
         // Process tasks in order to maintain correct step order
         for (const id of a.tasks) {
-          const t = d.tasks.find((x) => x.id === id)!
+          const t = d.tasks.find((x) => x.id === id)
+          if (t === undefined) continue
           d = addStep(d, a.into, t.title, newId(), now)
           for (const st of t.steps) d = addStep(d, a.into, st.title, newId(), now)
 

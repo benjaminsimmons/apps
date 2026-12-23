@@ -108,11 +108,11 @@ export function TaskView(props: TaskViewProps): JSX.Element {
         onOpen={onOpen}
         moved={task.id === movedId}
         onMoveUp={onMove !== undefined && moveButtons && !isFirst ? () => {
-          onMove!(task.id, 'up')
+          onMove?.(task.id, 'up')
           setMovedId(task.id)
         } : null}
         onMoveDown={onMove !== undefined && moveButtons && !isLast ? () => {
-          onMove!(task.id, 'down')
+          onMove?.(task.id, 'down')
           setMovedId(task.id)
         } : null}
         dragProps={canDrag ? drag.rowProps(task.id) : undefined}

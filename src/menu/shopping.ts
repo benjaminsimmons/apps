@@ -73,7 +73,7 @@ function group(all: Line[]): ShopGroup[] {
       aisles: AISLES.filter((a) => aisles.has(a)).map((aisle) => ({
         aisle,
         label: AISLE_LABELS[aisle],
-        items: [...aisles.get(aisle)!.values()].sort(byName),
+        items: [...(aisles.get(aisle)?.values() ?? [])].sort(byName),
       })),
     }))
 }

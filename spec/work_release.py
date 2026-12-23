@@ -1,10 +1,14 @@
 """Releases an approved work order with one script, from its own checkout and branch (spec/work_branch.py):
 
     python3 spec/work_release.py --planner "<Ben's Planner file>" [--copy <runner's copy>] [--task "<title>"]
-                                 [--no-browser-tests] [--dry-run]
+                                 [--together] [--no-browser-tests] [--dry-run]
+
+--together releases every approved task as one test build: their branches merged into one release branch, one run of
+the checks, one change log entry naming them all, one pull request and one Planner write.
 
 For each approved task (or the one named): every card the work order built must be recorded as built from its
-current text, and every check must pass (spec/release_plan.py). Then it adds the change log entry, commits it last,
+current text, and every check must pass (spec/release_plan.py). The browser tests run only when the branch changes a
+file the screens use (src/, e2e/, public/ or the site build); a release of spec/ files alone says it skipped them. Then it adds the change log entry, commits it last,
 pushes the branch, opens the pull request into integration, merges it, deletes the branch on GitHub, attaches
 Claude's edit tool to the release from a clean checkout of the merge, and ticks the task in the runner's copy in one
 write. It stops at the first failure, before anything is written or pushed when a check fails. --dry-run runs only
@@ -33,35 +37,47 @@ def local_time():
     return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
 
 
-def release(task, *, repo, planner, copy, run=run_command, write_progress=planner_edit, dry_run=False, browser=True,
-            now=contract.now, clock=local_time):
-    """Releases one task; the lines it says. Raises nothing: a failure is the last line said."""
-    said, title = [], task["title"]
+def ready(task, repo, run):
+    """(the task's checkout, its cards) when it is approved and every card is built from its current text, else the line
+    saying why not."""
+    title = task["title"]
     if plan.approved([task]) != [task]:
-        return [f"{title}: not approved, so not released"]
-    branch = work_branch.branch_for(task)
-    checkout = pathlib.Path(repo) / ".claude" / "worktrees" / branch
+        return f"{title}: not approved, so not released"
+    checkout = pathlib.Path(repo) / ".claude" / "worktrees" / work_branch.branch_for(task)
     cards = [work_cards.card_file(c) for c in work_cards.cards_to_build(task)]
     left = plan.unbuilt(cards, run_queue.load_state(checkout / "spec"), lambda n, e: work_queue.up_to_date(checkout, n, e))
     if left:
-        return [f"{title}: not built from their current text, so the queue would build them again: {', '.join(left)}"]
+        return f"{title}: not built from their current text, so the queue would build them again: {', '.join(left)}"
+    return checkout, cards
 
-    def step(name, argv, cwd=checkout):
+
+def stepper(said, run, dry_run, default_cwd):
+    def step(name, argv, cwd=default_cwd):
         if dry_run:
             said.append(f"would run {name}: {' '.join(argv)[:200]}")
             return True, ""
         code, out = run(argv, cwd)
         said.append(f"{name} {'passed' if code == 0 else 'failed'}" + ("" if code == 0 else f": {out.strip()[-1000:]}"))
         return code == 0, out.strip()
+    return step
 
+
+def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, run, write_progress, dry_run, browser, now, clock):
+    """From a checkout holding every task's work: the checks once, one change log entry, the pull request, the edit
+    tool, and every task ticked in one write. `cards` is each task's cards, in order."""
+    step = stepper(said, run, dry_run, checkout)
+    changed = plan.changed_files(run(["git", "diff", "--name-only", f"origin/{plan.BASE}...HEAD"], checkout)[1])
+    if browser and not plan.changes_screens(changed):
+        browser = False
+        said.append(f"browser tests skipped: no file the screens use changed (only {', '.join(changed)})")
     for name, argv in plan.checks(browser):
         if not step(name, argv)[0]:
             return said
     changelog = json.loads((checkout / "changelog.json").read_text())
     count = int(run(["git", "rev-list", "--count", f"origin/{plan.BASE}", "HEAD"], checkout)[1].strip())
-    entry = plan.entry(changelog, task, [card_fields((checkout / "spec/cards" / c).read_text())[0] for c in cards],
-                       plan.build_number(count), clock())
-    lines, build = [c["text"] for c in entry["changes"]], entry["build"]
+    targets = [[card_fields((checkout / "spec/cards" / c).read_text())[0] for c in mine] for mine in cards]
+    entry = plan.entry_for(changelog, list(zip(tasks, targets)), plan.build_number(count), clock())
+    lines, build, titles = [c["text"] for c in entry["changes"]], entry["build"], [t["title"] for t in tasks]
     if dry_run:
         said.append(f"would add the change log entry: test build {build}, {entry['versions']}, {lines}")
     else:
@@ -69,8 +85,8 @@ def release(task, *, repo, planner, copy, run=run_command, write_progress=planne
                                                             indent=1, ensure_ascii=False) + "\n")
         if not step("change log test", ["npx", "vitest", "run", "tests/shared-changelog.test.ts"])[0]:
             return said
-        work_branch.commit(checkout, title, f"change log, test build {build}")
-    for name, argv in plan.publish(branch, title, build, lines):
+        work_branch.commit(checkout, title, f"change log, test build {build}", titles)
+    for name, argv in plan.publish(branch, title, build, lines, titles):
         if not step(name, argv)[0]:
             return said
     url = "<the pull request>" if dry_run else run(["gh", "pr", "view", branch, "--json", "url", "-q", ".url"], checkout)[1].strip()
@@ -80,13 +96,54 @@ def release(task, *, repo, planner, copy, run=run_command, write_progress=planne
         said.append(f"would attach the edit tool: {' '.join(plan.edit_tool_release(build, merged, lines))[:200]}")
     elif not attach_edit_tool(repo, build, merged, lines, step):
         return said
-    calls = plan.ticks([task], entry, url, now())
+    calls = plan.ticks(tasks, entry, url, now())
     if dry_run:
         said.append(f"would write {len(calls)} Planner calls to {copy.name}: {', '.join(c['call'] for c in calls)}")
         return said
     write_progress(calls, pathlib.Path(planner), pathlib.Path(copy))
-    said.append(f"released {title} in test build {build}: {url}; ticked in {copy.name}. Email Ben: {' '.join(lines)}")
+    what = title if len(tasks) == 1 else f"{len(tasks)} tasks together ({'; '.join(titles)})"
+    said.append(f"released {what} in test build {build}: {url}; ticked in {copy.name}. Email Ben: {' '.join(lines)}")
     return said
+
+
+def release(task, *, repo, planner, copy, run=run_command, write_progress=planner_edit, dry_run=False, browser=True,
+            now=contract.now, clock=local_time):
+    """Releases one task from its own checkout and branch; the lines it says. Raises nothing: a failure is the last line said."""
+    found = ready(task, repo, run)
+    if isinstance(found, str):
+        return [found]
+    checkout, cards = found
+    return ship([task], [cards], checkout=checkout, branch=work_branch.branch_for(task), title=task["title"], said=[],
+                repo=repo, copy=copy, planner=planner, run=run, write_progress=write_progress, dry_run=dry_run,
+                browser=browser, now=now, clock=clock)
+
+
+def release_together(tasks, *, repo, planner, copy, run=run_command, write_progress=planner_edit, dry_run=False,
+                     browser=True, now=contract.now, clock=local_time, setup=work_branch.npm_ci):
+    """Releases several approved tasks as one test build: their branches merged into one release branch from
+    integration, then one run of the checks, one change log entry naming them all, one pull request, one write."""
+    found = [ready(t, repo, run) for t in tasks]
+    if any(isinstance(f, str) for f in found):
+        return [f for f in found if isinstance(f, str)]
+    branch = f"release-together-{len(tasks)}-tasks"
+    checkout, said = pathlib.Path(repo) / ".claude" / "worktrees" / branch, []
+    step = stepper(said, run, dry_run, checkout)
+    made = [("fetch", ["git", "fetch", "-q", "origin", plan.BASE], repo),
+            ("release branch", ["git", "worktree", "add", "-q", "-b", branch, str(checkout), f"origin/{plan.BASE}"], repo)]
+    made += [(f"merge {work_branch.branch_for(t)}", ["git", "merge", "--no-ff", "--no-edit", work_branch.branch_for(t)], checkout)
+             for t in tasks]
+    for name, argv, cwd in made:
+        if not step(name, argv, cwd)[0]:
+            if argv[1] == "merge" and not dry_run:
+                run(["git", "merge", "--abort"], checkout)
+            return said
+    if dry_run:
+        said.append(f"would run the checks once, add one change log entry for {len(tasks)} tasks, publish, and tick them in one write")
+        return said
+    setup(checkout)
+    return ship(tasks, [cards for _, cards in found], checkout=checkout, branch=branch,
+                title=f"Release {len(tasks)} approved work orders together", said=said, repo=repo, copy=copy,
+                planner=planner, run=run, write_progress=write_progress, dry_run=False, browser=browser, now=now, clock=clock)
 
 
 def attach_edit_tool(repo, build, merged, lines, step):
@@ -109,12 +166,17 @@ def main(argv=None):
     p.add_argument("--copy", type=pathlib.Path, help="the runner's copy the ticks go to (default: the one beside Ben's file)")
     p.add_argument("--task", help="the one task to release (default: every approved one)")
     p.add_argument("--repo", type=pathlib.Path, default=SPEC.parent, help="the repository the work orders' checkouts are in")
+    p.add_argument("--together", action="store_true", help="release every chosen task as one test build, with one set of checks")
     p.add_argument("--no-browser-tests", action="store_true")
     p.add_argument("--dry-run", action="store_true", help="run only the reads, and say every step it would take")
     args = p.parse_args(argv)
     copy = args.copy or default_copy(args.planner)
     tasks, _ = read_planner(args.planner, [copy])
     chosen = [t for t in tasks if t["title"] == args.task] if args.task else plan.approved(tasks)
+    if args.together and len(chosen) > 1:
+        print("\n".join(release_together(chosen, repo=args.repo, planner=args.planner, copy=copy, dry_run=args.dry_run,
+                                         browser=not args.no_browser_tests)))
+        chosen = []
     for task in chosen:
         print("\n".join(release(task, repo=args.repo, planner=args.planner, copy=copy, dry_run=args.dry_run,
                                 browser=not args.no_browser_tests)))

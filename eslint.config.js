@@ -17,6 +17,11 @@ export default tseslint.config(
     },
   },
   {
+    // The builder rules (spec/STANDARD.md) forbid non-null assertions in the code Qwen writes.
+    files: ['src/**/*.{ts,tsx}'],
+    rules: { '@typescript-eslint/no-non-null-assertion': 'error' },
+  },
+  {
     files: ['**/*.{js,mjs}'],
     extends: [js.configs.recommended],
     languageOptions: { globals: { ...globals.node } },

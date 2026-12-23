@@ -194,6 +194,40 @@ describe('scripts/planner_edit.ts, which lets Claude change the Planner file thr
       expect(kept.every(n => n.startsWith('planner-claude-') && n.endsWith('.json'))).toBe(true)
       expect(kept[0]).toContain('09-00-02')
     })
+
+    it.each(['qwen', 'gemini'])('backup-agent: a write to %s\'s copy first saves its previous copy, and keeps only the newest ten', (agent) => {
+      const f = setUp()
+      const copy = join(f.dir, `test-planner-${agent}.json`)
+      writeFileSync(copy, exportJson(start()))
+      const first = readFileSync(copy, 'utf8')
+      for (let i = 0; i < 12; i++) {
+        prepareFiles(f.yours, copy, f.calls, f.draft, {})
+        writeFiles(f.draft, copy, { backupDir: f.backups, now: new Date(NOW.getTime() + i * 1000) })
+        if (i === 0) {
+          const [only] = readdirSync(f.backups)
+          expect(readFileSync(join(f.backups, only), 'utf8')).toBe(first)
+        }
+      }
+      const kept = readdirSync(f.backups).sort()
+      expect(kept).toHaveLength(10)
+      expect(kept.every(n => n.startsWith(`planner-${agent}-`) && n.endsWith('.json'))).toBe(true)
+      expect(kept[0]).toContain('09-00-02')
+    })
+
+    it('backup-separate: each copy keeps its own ten, so many Qwen writes never push out Claude\'s backups', () => {
+      const f = setUp()
+      const qwen = join(f.dir, 'test-planner-qwen.json')
+      writeFileSync(qwen, exportJson(start()))
+      prepareFiles(f.yours, f.claude, f.calls, f.draft, {})
+      writeFiles(f.draft, f.claude, { backupDir: f.backups, now: NOW })
+      for (let i = 1; i <= 12; i++) {
+        prepareFiles(f.yours, qwen, f.calls, f.draft, {})
+        writeFiles(f.draft, qwen, { backupDir: f.backups, now: new Date(NOW.getTime() + i * 1000) })
+      }
+      const kept = readdirSync(f.backups)
+      expect(kept.filter(n => n.startsWith('planner-claude-'))).toHaveLength(1)
+      expect(kept.filter(n => n.startsWith('planner-qwen-'))).toHaveLength(10)
+    })
   })
 
   it('one-file: npm run edit-tool makes one file that runs on plain Node, with no repository beside it', () => {

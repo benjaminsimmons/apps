@@ -87,7 +87,7 @@ def stage(task, settings=None):
     built = standing_builds(task)
     if not built:
         return "build"
-    if not any(passed(s, "test") and s["agent"] != built[-1]["agent"] for s in work.get("steps", [])):
+    if not any(passed(s, "test") and model_of(s["agent"]) != model_of(built[-1]["agent"]) for s in work.get("steps", [])):
         return "test"
     review = latest_round(task, "build review")
     if review is None:

@@ -30,3 +30,17 @@ export function setsText(sets: Amounts[], measures: Measure[]): string
 
 ## Out of scope
 Dates (`dayLabel` from `src/shared/dates.ts` writes those), rounding.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+    if (measure in set && typeof set[measure] === 'number') {
+      parts.push(amountText(set[measure]!, measure))
+=======
+    const amount = set[measure]
+    if (measure in set && typeof amount === 'number') {
+      parts.push(amountText(amount, measure))
+>>>>>>> REPLACE
+```

@@ -173,3 +173,14 @@ export function shoppingText(groups: ShopGroup[]): string {
 
 ## Out of scope
 Ticking items off while shopping, prices, adding up amounts (`500 g + 500 g` stays as it is).
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+        items: [...aisles.get(aisle)!.values()].sort(byName),
+=======
+        items: [...(aisles.get(aisle)?.values() ?? [])].sort(byName),
+>>>>>>> REPLACE
+```

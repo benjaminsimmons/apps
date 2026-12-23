@@ -159,8 +159,13 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  rowFacts?: (task: Task) => RowFact[]
+          onMove!(task.id, 'up')
 =======
-  rowFacts?: (task: Task) => RowFact[] | undefined
+          onMove?.(task.id, 'up')
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+          onMove!(task.id, 'down')
+=======
+          onMove?.(task.id, 'down')
 >>>>>>> REPLACE
 ```
