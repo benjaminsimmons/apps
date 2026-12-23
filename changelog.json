@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2253,
+      "time": "2026-12-23T14:33:00+10:00",
+      "versions": {
+        "planner": "1.36.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Settings says when Claude's copy was last merged in and how many changes it brought, and How it works explains it."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2247,
       "time": "2026-12-23T14:16:00+10:00",
       "versions": {
