@@ -5,62 +5,72 @@
 **Depends on:** `src/planner/types.ts`, `src/planner/listFilter.ts`
 
 ## Purpose
-The quick filters above a list's tasks, kept in this browser for each list. Tested through `ListPage`.
+The quick filters above a list's tasks, kept in this browser for each list. Tested through `ListPage` (`tests/planner-ListPage.test.tsx` and `tests/planner-ListPage-hideDone.test.tsx`).
+
+## Interface
+```ts
+import type { JSX, ReactNode } from 'react'
+import type { FocusPlan } from './types.ts'
+import type { FilterChoices, ListFilter } from './listFilter.ts'
+
+/** A list's filter, kept in this browser for that list. */
+export function useListFilter(listId: string): [ListFilter, (f: ListFilter) => void]
+
+export interface ListFiltersProps {
+  filter: ListFilter
+  onFilter: (f: ListFilter) => void
+  /** The open Focus plans, when the planning extras are on; otherwise only Due date can be filtered. */
+  plans: FocusPlan[] | undefined
+  shown: number
+  total: number
+  /** Only these choices are offered, besides All; every choice is offered when left out. */
+  choices?: FilterChoices
+  /** More controls for the same row, such as the Hide completed tasks switch; shown after Due date. */
+  children?: ReactNode
+}
+
+export function ListFilters(props: ListFiltersProps): JSX.Element
+```
 
 ## Rules
 - **filters**: Focus plan and Priority only with the planning extras on; Due date always; "Showing N of M" and Clear filters while a filter is on.
 
 - **choices** ("Filters on a list should be filled with only options set on the list eg focus filter only includes docs plan entered on tasks on the list"): with `choices`, the Focus plan drop-down lists `choices.plans` and shows No Focus plan only when `choices.noPlan`, and Priority and Due date offer only `choices.priorities` and `choices.dues`, each after All and in the usual order. Without it every choice is offered.
 
+- **row-extra** ("Lists filters and search should  should optionally hide completed or not include them including in count totals displayed"): `children`, when given, shows inside the same `<div className="planned-tools list-filters">`, after the Due date field and before the "Showing N of M" line. Without it nothing more shows. Clear filters still calls `onFilter(NO_FILTER)` and nothing else.
+
+## Out of scope
+Which tasks the filters let through, and what the extra controls do: `listFilter.ts` and the page that passes them.
+
 ## Exact code
 Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { NO_FILTER, isFiltered, readFilters, type ListFilter } from './listFilter.ts'
+import { useState, type JSX } from 'react'
 =======
-import { NO_FILTER, isFiltered, readFilters, type FilterChoices, type ListFilter } from './listFilter.ts'
+import { useState, type JSX, type ReactNode } from 'react'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  total: number
-}
-
-/** The quick filters above a list's tasks. */
-export function ListFilters({ filter, onFilter, plans, shown, total }: ListFiltersProps): JSX.Element {
-=======
-  total: number
-  /** Only these choices are offered, besides All; every choice is offered when left out. */
   choices?: FilterChoices
 }
-
-const PRIORITY_NAMES: [ListFilter['priority'], string][] = [['high', 'High'], ['medium', 'Medium'], ['low', 'Low'], ['none', 'None']]
-const DUE_NAMES: [ListFilter['due'], string][] = [['none', 'No due date'], ['overdue', 'Overdue'], ['today', 'Today'], ['set', 'Has a due date']]
-
-/** The quick filters above a list's tasks. */
+=======
+  choices?: FilterChoices
+  /** More controls for the same row, such as the Hide completed tasks switch; shown after Due date. */
+  children?: ReactNode
+}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
 export function ListFilters({ filter, onFilter, plans, shown, total, choices }: ListFiltersProps): JSX.Element {
-  const planOptions = choices?.plans ?? plans ?? []
-  const priorities = PRIORITY_NAMES.filter(([v]) => choices === undefined || (choices.priorities as string[]).includes(v))
-  const dues = DUE_NAMES.filter(([v]) => choices === undefined || (choices.dues as string[]).includes(v))
+=======
+export function ListFilters({ filter, onFilter, plans, shown, total, choices, children }: ListFiltersProps): JSX.Element {
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-            <option value="none">No Focus plan</option>
-            {plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+      </div>
+      {isFiltered(filter) && (
 =======
-            {(choices === undefined || choices.noPlan) && <option value="none">No Focus plan</option>}
-            {planOptions.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-            <option value="all">All</option><option value="high">High</option><option value="medium">Medium</option>
-            <option value="low">Low</option><option value="none">None</option>
-=======
-            <option value="all">All</option>
-            {priorities.map(([v, name]) => <option key={v} value={v}>{name}</option>)}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-          <option value="all">All</option><option value="none">No due date</option><option value="overdue">Overdue</option>
-          <option value="today">Today</option><option value="set">Has a due date</option>
-=======
-          <option value="all">All</option>
-          {dues.map(([v, name]) => <option key={v} value={v}>{name}</option>)}
+      </div>
+      {children}
+      {isFiltered(filter) && (
 >>>>>>> REPLACE
 ```

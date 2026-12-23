@@ -37,6 +37,8 @@ import type { FetchLike } from '../shared/driveStore.ts'
 import type { BulkUndo } from './bulk.ts'
 import { live } from '../shared/records.ts'
 import { codingOn } from './codingSetting.ts'
+import { SEARCH_PLACE, withoutDone } from './hideDone.ts'
+import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
 
 export interface PlannerAppProps {
   store: TextStore
@@ -66,6 +68,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const [listWidth, setListWidth] = useListWidth()
   const drawer = useDrawer(route, 'planner-menu')
   const [panelHidden, setPanelHidden] = useStoredFlag(PANEL_HIDDEN_KEY)
+  const [searchHidesDone, setSearchHidesDone] = useHideDone(SEARCH_PLACE)
   const toggled = useRef(false)
   // After Hide menu or Show menu, the other button takes the focus, so the keyboard is not lost.
   useEffect(() => {
@@ -104,9 +107,14 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   else if (view === 'summary') content = <SummaryView data={data} today={today} />
   else if (view === 'settings') content = <SettingsPage data={data} store={store} actions={actions} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
     onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} geminiKey={props.geminiKey} onGeminiKey={props.onGeminiKey} section={route.id} copyMerge={api.copyMerge} />
-  else if (view === 'search') content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', searchTasks(data, query),
-    query.trim() === '' ? 'Type in the search box to find a task.' : 'No tasks match your search.', null,
-    <p><a href={routeHash({ app: 'planner', view: 'advanced-search' })}>Advanced search</a>: find tasks by any field, and save the search.</p>)
+  else if (view === 'search') {
+    const found = searchTasks(data, query)
+    const emptyText = query.trim() === '' ? 'Type in the search box to find a task.'
+      : searchHidesDone && found.length > 0 ? 'No tasks still to do match your search. Completed tasks are hidden.' : 'No tasks match your search.'
+    content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', withoutDone(found, searchHidesDone), emptyText, null,
+      <><p><a href={routeHash({ app: 'planner', view: 'advanced-search' })}>Advanced search</a>: find tasks by any field, and save the search.</p>
+        <HideDoneSwitch hide={searchHidesDone} onHide={setSearchHidesDone} /></>)
+  }
   else if (view === 'advanced-search') content = <AdvancedSearchView data={data} actions={actions} newId={newId} onOpen={open} onSave={actions.save}
     select={{ lists, today, plans: data.settings.extras ? data.plans.filter((p) => !p.finished && p.deleted !== true) : undefined,
       onComplete: actions.completeTasks, onMove: actions.moveTasks, onDelete: actions.deleteTasks, onChange: actions.editTasks }}
