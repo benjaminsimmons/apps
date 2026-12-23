@@ -7,7 +7,7 @@ import copy, json, pathlib, re, subprocess, sys, time
 import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import work_branch, work_decisions, work_merge, work_order, work_prompts, work_runner
+import work_branch, work_decisions, work_merge, work_order, work_prompts, work_runner, work_take
 from agents import claude_limits, contract
 
 FIXTURE = pathlib.Path(__file__).resolve().parent / "fixtures" / "planner-sample.json"
@@ -870,3 +870,66 @@ def test_a_real_work_order_branch_holds_the_build_and_its_queue_entry(tmp_path):
     assert git("log", "-1", "--format=%s") == "Add a recipe box: build by qwen, round 1"
     assert git("show", "--name-only", "--format=", "HEAD").splitlines() == ["spec/queue.txt"]
     assert rig.lines()[0]["commit"] == git("rev-parse", "--short", "HEAD")
+
+
+OWNED_CARD = "# kitchen-RecipeBox\n\n**File:** `src/kitchen/RecipeBox.tsx`\n**Tests:** `tests/kitchen-RecipeBox.test.tsx`\n"
+OTHER_TEST_FAILS = {
+    "unit": " FAIL  tests/planner-bulk.test.ts > planner bulk > prompt\n      Tests  1 failed | 2416 passed (2417)",
+    "browser": "  1) e2e/exercise.spec.ts:243:1 › the Exercise planner passes the accessibility scan\n  1 failed",
+    "own": " FAIL  tests/kitchen-RecipeBox.test.tsx > recipe box > adds a recipe\n      Tests  1 failed",
+}
+
+
+def other_test_rig(tmp_path, output):
+    ben = sample()
+    ben["tasks"][0]["work"]["roles"] = {"cards": "claude", "build": "qwen"}
+    doc = f"### File: spec/cards/kitchen-RecipeBox.md\n````\n{OWNED_CARD}\n````\n"
+    ben["tasks"][0]["work"]["documents"] = [{"type": "cards", "round": 1, "body": doc, "submittedAt": "t", "by": "claude"}]
+    rig = Rig(tmp_path, ben)
+    rig.agent = lambda name: FakeAgent(name, rig.ran, {"cards": doc, "build": output}, failing=("build",))
+    return rig
+
+
+def test_a_build_that_fails_only_another_cards_unit_test_goes_back_to_the_cards_author_naming_it(tmp_path):
+    rig = other_test_rig(tmp_path, OTHER_TEST_FAILS["unit"])
+    rig.run()
+    step = rig.task()["work"]["steps"][-1]
+    assert step["result"] == "failed" and step["note"].startswith(work_order.BACK_TO_CARDS)
+    assert "tests/planner-bulk.test.ts" in step["note"] and "no card in this work order" in step["note"]
+    assert work_order.next_step(rig.task()) == "cards"
+
+
+def test_a_build_that_breaks_a_browser_test_no_card_owns_goes_back_to_the_cards_author(tmp_path):
+    rig = other_test_rig(tmp_path, OTHER_TEST_FAILS["browser"])
+    rig.run()
+    step = rig.task()["work"]["steps"][-1]
+    assert step["note"].startswith(work_order.BACK_TO_CARDS) and "e2e/exercise.spec.ts" in step["note"]
+    assert work_order.next_step(rig.task()) == "cards"
+
+
+def test_a_build_that_fails_its_own_cards_test_stays_with_the_builder(tmp_path):
+    rig = other_test_rig(tmp_path, OTHER_TEST_FAILS["own"])
+    rig.run()
+    assert not rig.task()["work"]["steps"][-1].get("note", "").startswith(work_order.BACK_TO_CARDS)
+    assert work_order.next_step(rig.task()) == "build"
+
+
+def test_the_browser_tests_wait_for_port_4175_to_free_before_they_run(tmp_path, monkeypatch):
+    answers, slept = [False, False, True], []
+    monkeypatch.setattr(work_take, "port_free", lambda port: answers.pop(0) if answers else True)
+    monkeypatch.setattr(work_take.time, "sleep", slept.append)
+    rig = Rig(tmp_path)
+    rig.run()
+    assert len(slept) == 2 and ["npm", "run", "e2e"] in [cmd for cmd, _ in rig.commands]
+    assert rig.task()["work"]["steps"][-1]["result"] == "passed"
+
+
+def test_a_build_whose_browser_tests_never_get_the_port_is_not_counted_as_a_try(tmp_path, monkeypatch):
+    monkeypatch.setattr(work_take, "port_free", lambda port: False)
+    monkeypatch.setattr(work_take.time, "sleep", lambda s: None)
+    rig = Rig(tmp_path)
+    rig.run()
+    assert ["npm", "run", "e2e"] not in [cmd for cmd, _ in rig.commands]
+    assert [s["role"] for s in rig.task()["work"].get("steps", [])].count("build") == 0
+    assert "port 4175" in rig.lines()[-1]["note"] and rig.lines()[-1]["result"] == "waited"
+    assert work_order.next_step(rig.task()) == "build"

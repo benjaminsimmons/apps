@@ -135,7 +135,10 @@ def release_together(tasks, *, repo, planner, copy, run=run_command, write_progr
     for name, argv, cwd in made:
         if not step(name, argv, cwd)[0]:
             if argv[1] == "merge" and not dry_run:
+                files = run(["git", "diff", "--name-only", "--diff-filter=U"], checkout)[1].split()
                 run(["git", "merge", "--abort"], checkout)
+                said.append(f"merge of {argv[-1]} conflicts in {', '.join(files) or 'files git did not name'}: "
+                            "nothing was released; combine the branches through their cards, then release again")
             return said
     if dry_run:
         said.append(f"would run the checks once, add one change log entry for {len(tasks)} tasks, publish, and tick them in one write")
@@ -160,6 +163,11 @@ def attach_edit_tool(repo, build, merged, lines, step):
     return True
 
 
+def failed(said):
+    """True unless the last line says the release finished (or, in a dry run, what it would do)."""
+    return not said or not said[-1].startswith(("released ", "would "))
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="Release approved work orders into integration.")
     p.add_argument("--planner", required=True, type=pathlib.Path, help="Ben's Planner file (read only)")
@@ -173,16 +181,15 @@ def main(argv=None):
     copy = args.copy or default_copy(args.planner)
     tasks, _ = read_planner(args.planner, [copy])
     chosen = [t for t in tasks if t["title"] == args.task] if args.task else plan.approved(tasks)
-    if args.together and len(chosen) > 1:
-        print("\n".join(release_together(chosen, repo=args.repo, planner=args.planner, copy=copy, dry_run=args.dry_run,
-                                         browser=not args.no_browser_tests)))
-        chosen = []
-    for task in chosen:
-        print("\n".join(release(task, repo=args.repo, planner=args.planner, copy=copy, dry_run=args.dry_run,
-                                browser=not args.no_browser_tests)))
+    runs = [release_together(chosen, repo=args.repo, planner=args.planner, copy=copy, dry_run=args.dry_run,
+                             browser=not args.no_browser_tests)] if args.together and len(chosen) > 1 else \
+        [release(task, repo=args.repo, planner=args.planner, copy=copy, dry_run=args.dry_run,
+                 browser=not args.no_browser_tests) for task in chosen]
+    for said in runs:
+        print("\n".join(said))
     if not chosen:
         print("No approved work order to release." if not args.task else f"No task {args.task!r}.")
-    return 0
+    return 1 if any(failed(said) for said in runs) else 0
 
 
 if __name__ == "__main__":
