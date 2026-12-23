@@ -82,7 +82,7 @@ def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, ru
         said.append(f"would add the change log entry: test build {build}, {entry['versions']}, {lines}")
     else:
         (checkout / "changelog.json").write_text(json.dumps({**changelog, "releases": [entry, *changelog["releases"]]},
-                                                            indent=1, ensure_ascii=False) + "\n")
+                                                            indent=2, ensure_ascii=False) + "\n")
         if not step("change log test", ["npx", "vitest", "run", "tests/shared-changelog.test.ts"])[0]:
             return said
         work_branch.commit(checkout, title, f"change log, test build {build}", titles)

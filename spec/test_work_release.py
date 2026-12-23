@@ -120,3 +120,17 @@ def test_a_release_that_changes_src_e2e_or_public_runs_the_browser_tests(tmp_pat
         rig = Rig(tmp_path / changed.split("/")[0], changed=("spec/work_runner.py", changed))
         rig.release()
         assert "npx playwright test" in rig.commands(), changed
+
+
+def test_the_change_log_is_written_with_two_space_indents_and_only_the_new_entry_added(tmp_path):
+    """"Build queue: the release tool writes changelog.json with one-space indents": the file's own two-space
+    layout is kept, so the release's diff is the new entry and nothing else."""
+    rig = Rig(tmp_path)
+    before = json.dumps(CHANGELOG, indent=2, ensure_ascii=False) + "\n"
+    (rig.checkout / "changelog.json").write_text(before)
+    rig.release()
+    after = (rig.checkout / "changelog.json").read_text()
+    entry = json.loads(after)["releases"][0]
+    assert after == json.dumps({**CHANGELOG, "releases": [entry, *CHANGELOG["releases"]]}, indent=2, ensure_ascii=False) + "\n"
+    old = before.splitlines()
+    assert all(line in after.splitlines() for line in old)   # every line that was there is still there, unchanged
