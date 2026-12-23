@@ -549,6 +549,11 @@ def test_progress_goes_through_planner_edit_prepare_then_write(tmp_path):
                            str(tmp_path / "planner.json"), str(tmp_path / "planner-claude.json")]
     assert written == calls
     assert write[3] == "write" and write[4] == prepare[7] and write[5] == str(tmp_path / "planner-claude.json")
+    assert write[6:] == ["--backup-dir", str(work_runner.COPY_BACKUPS)]
+
+
+def test_the_runners_copy_backups_are_kept_beside_its_log_not_in_a_temporary_folder():
+    assert work_runner.COPY_BACKUPS == pathlib.Path.home() / "Library" / "Application Support" / "apps-runner" / "copy-backups"
 
 
 def test_a_refused_write_raises(tmp_path):

@@ -21,7 +21,7 @@ import agents  # noqa: E402
 from agents import contract  # noqa: E402
 import work_branch, work_order  # noqa: E402
 from agents import claude_limits  # noqa: E402
-from work_files import (COPY_NAME, PLANNER_EDIT, WritePathMissing, append_log, default_copies,  # noqa: E402,F401
+from work_files import (COPY_BACKUPS, COPY_NAME, PLANNER_EDIT, WritePathMissing, append_log, default_copies,  # noqa: E402,F401
                         default_copy, missing_actions, planner_edit, preflight, read_cards, read_planner, run_node)
 from work_take import TRUSTED_ROLES, hand_off, round_for, run_command, run_step, take_step, trust  # noqa: E402,F401
 from work_trust import TRUST_CHECKS  # noqa: E402,F401

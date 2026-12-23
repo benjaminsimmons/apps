@@ -9,6 +9,8 @@ import work_merge, work_prompts
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PLANNER_EDIT = ROOT / "scripts" / "planner_edit.ts"
+# The previous copy is saved here before each write, ten kept per agent; beside the runner's log, so a restart keeps them.
+COPY_BACKUPS = pathlib.Path.home() / "Library" / "Application Support" / "apps-runner" / "copy-backups"
 COPY_NAME = "planner-claude.json"   # the runner's own copy, unless --copy names another
 COPY_AGENTS = ("claude", "qwen", "gemini")   # the agents with a copy, as COPY_AGENTS in src/planner/agentCopies.ts
 WRITE_ACTIONS = ("setWork",)        # the Planner actions the runner's progress is written with
@@ -91,7 +93,7 @@ def planner_edit(calls, planner, own_copy, run=run_node):
         calls_path.write_text(json.dumps(calls))
         node = ["node", "--experimental-strip-types", str(PLANNER_EDIT)]
         for argv in (node + ["prepare", str(planner), str(own_copy), str(calls_path), str(draft)],
-                     node + ["write", str(draft), str(own_copy)]):
+                     node + ["write", str(draft), str(own_copy), "--backup-dir", str(COPY_BACKUPS)]):
             code, output = run(argv)
             if code != 0:
                 raise RuntimeError(f"planner_edit.ts {argv[3]} failed: {output.strip()}")
