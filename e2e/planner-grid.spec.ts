@@ -22,6 +22,8 @@ test('a list shown as a grid stays a grid after a reload, and other lists keep t
   await page.getByLabel('New list').fill('Garden')
   await page.getByRole('button', { name: 'Add list' }).click()
   await page.locator('nav.sidebar').getByRole('link', { name: /^Garden/ }).click()
+  // Wait for the list to open: a task added before then goes to the grid list, where titles are text boxes getByText cannot see.
+  await expect(page.getByRole('heading', { level: 1, name: 'Garden' })).toBeVisible()
   await addTask(page, 'Rake leaves')
   await expect(page.locator('.search-grid')).toHaveCount(0)
   await expect(page.locator('ul.tasks').getByRole('button', { name: 'Rake leaves', exact: true })).toBeVisible()
