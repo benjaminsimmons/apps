@@ -15,7 +15,8 @@ FIXTURE = pathlib.Path(__file__).resolve().parent / "fixtures" / "planner-sample
 PACKAGE = pathlib.Path(__file__).resolve().parent.parent / "package.json"
 TITLE = "Add a recipe box"
 CARD_TEXT = "# kitchen-RecipeBox\nThe recipe box holds saved recipes."
-WALKTHROUGH = "## What to open\nThe menu page.\n## What to do\nPress Add recipe.\n## What you should see\nA recipe box."
+CHECKED = "\nCards checked: kitchen-RecipeBox"
+WALKTHROUGH = "## What to open\nThe menu page.\n## What to do\nPress Add recipe.\n## What you should see\nA recipe box." + CHECKED
 CARDS_DOC = f"### File: spec/cards/kitchen-RecipeBox.md\n````\n{CARD_TEXT}\n````\n"
 COST = {"qwen": {"qwenMinutes": 0.5}, "gemini": {"geminiTokens": 20}, "claude": {"claudeTokens": 10}}
 
@@ -941,3 +942,21 @@ def test_a_failed_build_keeps_the_cards_that_built_before_its_checkout_is_reset(
     rig.run(workspace=lambda task: tmp_path, commit=lambda *a: None, reset=lambda c: order.append("reset"),
             keep=lambda c, title, line: order.append(("keep", title, line["passed"])))
     assert order == [("keep", TITLE, False), "reset"]
+
+
+def test_a_bare_tester_reply_fails_the_test_step(tmp_path):
+    """"Build queue: the test step checks the build, not only that the tester replied": a walkthrough that does not
+    say it checked every card it was given fails, and no walkthrough is sent."""
+    rig = Rig(tmp_path, with_tasks(task_like(TITLE, [passed_step("build", "qwen")], id=sample()["tasks"][0]["id"])))
+    bare = WALKTHROUGH.replace(CHECKED, "")
+    rig.agent = lambda name: FakeAgent(name, rig.ran, {"test": bare})
+    rig.run()
+    work = rig.task()["work"]
+    assert work["steps"][-1]["result"] == "failed" and "every card it was given" in work["steps"][-1]["note"]
+    assert work["documents"] == [] and "Cards checked:" in rig.ran[-1][2].prompt
+
+
+def test_a_walkthrough_that_names_every_card_checked_passes(tmp_path):
+    rig = Rig(tmp_path, with_tasks(task_like(TITLE, [passed_step("build", "qwen")], id=sample()["tasks"][0]["id"])))
+    rig.run()
+    assert rig.task()["work"]["steps"][-1]["result"] == "passed"

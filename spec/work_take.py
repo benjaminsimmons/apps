@@ -68,7 +68,8 @@ def run_step(task, role, settings, get_agent, run, folder, now=contract.now):
         return task["work"], {"time": now(), "task": task["title"], "role": role, "agent": name, "passed": False,
                               "result": "waited", "note": f"{browser_port.PORT_BUSY}; the {role} runs again next pass, not counted"}
     work, ok = work_step.record(task["work"], role=role, agent=name, result=result, trust=checks,
-                                attempts=work_order.attempts(task, role), round_=round_, at=now())
+                                attempts=work_order.attempts(task, role), round_=round_, at=now(),
+                                cards=list(cards or {}))
     if ok and job.cards:
         work_queue.built(pathlib.Path(folder), [c.name for c in job.cards])   # so the queue lists them and reports IDLE
     step = work["steps"][-1]
