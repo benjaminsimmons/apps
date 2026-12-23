@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2273,
+      "time": "2026-12-24T08:43:00+10:00",
+      "versions": {
+        "planner": "1.37.2"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Cards you send back now always go back to whoever wrote them, even cards that needed no approval, and the new cards give the builders fresh tries, so a task stuck at build can start again."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2270,
       "time": "2026-12-24T07:56:00+10:00",
       "versions": {
