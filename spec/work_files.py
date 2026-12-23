@@ -3,7 +3,7 @@ Planner can take the runner's write at all. Ben's file is only read: the runner'
 through scripts/planner_edit.ts.
 """
 
-import json, pathlib, re, subprocess, tempfile
+import errno, json, pathlib, re, subprocess, tempfile, time
 
 import work_merge, work_prompts
 
@@ -39,11 +39,25 @@ def default_copies(planner, own_copy=None):
     return [p for p in sorted(folder.iterdir()) if p.is_file() and is_copy(p.name) and p not in skip]
 
 
+READ_TRIES, READ_WAIT = 3, 2   # Google Drive refuses a read while it saves the file: tries, and seconds between them
+
+
+def read_json(path):
+    """The file's JSON, read again after a short wait while Drive answers "Resource deadlock avoided" (EDEADLK)."""
+    for tries in range(READ_TRIES, 0, -1):
+        try:
+            return json.loads(pathlib.Path(path).read_text())
+        except OSError as e:
+            if e.errno != errno.EDEADLK or tries == 1:
+                raise
+            time.sleep(READ_WAIT)
+
+
 def read_planner(planner, copies=None):
     """(the merged tasks, Ben's Agents settings), from Ben's file and the copies (by default, every one beside it)."""
-    ben = json.loads(pathlib.Path(planner).read_text())
+    ben = read_json(planner)
     paths = default_copies(planner) if copies is None else list(dict.fromkeys(map(pathlib.Path, copies)))
-    return work_merge.merge(ben, [json.loads(p.read_text()) for p in paths if p.exists()])
+    return work_merge.merge(ben, [read_json(p) for p in paths if p.exists()])
 
 
 def read_cards(task, folder):
