@@ -1,93 +1,40 @@
 import type { PlannerData } from './types.ts'
+import type { Rec } from '../shared/records.ts'
+import { todayString } from '../shared/dates.ts'
 
 /** When Claude's copy was last merged in, and how many records it changed. */
 export interface CopyMerge { at: string; changes: number }
 
-function isSameRecord<T extends { id: string; updatedAt: string }>(a: T, b: T | undefined): boolean {
-  return b !== undefined && a.id === b.id && a.updatedAt === b.updatedAt
+const PARTS = ['lists', 'tasks', 'areas', 'plans', 'fields', 'searches', 'proposals'] as const
+
+function records(data: PlannerData, part: (typeof PARTS)[number]): Rec[] {
+  return data[part] ?? []
 }
 
 export function mergeChanges(before: PlannerData, after: PlannerData): number {
   let count = 0
-
-  // Check lists
-  for (const list of after.lists) {
-    if (!isSameRecord(list, before.lists.find(l => l.id === list.id))) {
-      count++
-    }
+  for (const part of PARTS) {
+    const old = new Map(records(before, part).map((r) => [r.id, r.updatedAt]))
+    for (const r of records(after, part)) if (old.get(r.id) !== r.updatedAt) count += 1
   }
-
-  // Check tasks
-  for (const task of after.tasks) {
-    if (!isSameRecord(task, before.tasks.find(t => t.id === task.id))) {
-      count++
-    }
-  }
-
-  // Check areas
-  for (const area of after.areas) {
-    if (!isSameRecord(area, before.areas.find(a => a.id === area.id))) {
-      count++
-    }
-  }
-
-  // Check plans
-  for (const plan of after.plans) {
-    if (!isSameRecord(plan, before.plans.find(p => p.id === plan.id))) {
-      count++
-    }
-  }
-
   return count
 }
 
-function formatTimeAgo(at: string, now: Date): string {
-  const atDate = new Date(at)
-  const diffMs = now.getTime() - atDate.getTime()
-  
-  if (diffMs < 0) {
-    return 'just now'
-  }
-  
-  const diffMins = Math.floor(diffMs / 60_000)
-  
-  if (diffMins < 1) {
-    return 'just now'
-  }
-  
-  if (diffMins < 60) {
-    return `${diffMins} minute${diffMins === 1 ? '' : 's'} ago`
-  }
-  
-  const diffHours = Math.floor(diffMins / 60)
-  
-  if (diffHours < 24) {
-    return `${diffHours} hour${diffHours === 1 ? '' : 's'} ago`
-  }
-  
-  // Format as YYYY-MM-DD
-  return `on ${atDate.getUTCFullYear()}-${String(atDate.getUTCMonth() + 1).padStart(2, '0')}-${String(atDate.getUTCDate()).padStart(2, '0')}`
+function when(at: string, now: Date): string {
+  const minutes = Math.floor((now.getTime() - new Date(at).getTime()) / 60_000)
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return minutes === 1 ? '1 minute ago' : `${minutes} minutes ago`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return hours === 1 ? '1 hour ago' : `${hours} hours ago`
+  return `on ${todayString(new Date(at))}`
 }
 
-function formatChanges(count: number): string {
-  if (count === 0) {
-    return 'no changes'
-  }
-  
-  if (count === 1) {
-    return '1 change'
-  }
-  
-  return `${count} changes`
+function changes(count: number): string {
+  if (count === 0) return 'no changes'
+  return count === 1 ? '1 change' : `${count} changes`
 }
 
 export function mergeLine(last: CopyMerge | undefined, now: Date): string {
-  if (!last) {
-    return "Claude's copy has not been merged in yet."
-  }
-  
-  const timeAgo = formatTimeAgo(last.at, now)
-  const changes = formatChanges(last.changes)
-  
-  return `Claude's copy last merged in ${timeAgo}, bringing ${changes}.`
+  if (last === undefined) return "Claude's copy has not been merged in yet."
+  return `Claude's copy last merged in ${when(last.at, now)}, bringing ${changes(last.changes)}.`
 }

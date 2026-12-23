@@ -1,12 +1,13 @@
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { TextStore } from '../shared/storage.ts'
 import type { SaveState } from '../shared/TopBar.tsx'
 import { systemClock, useSavedData, type Saving } from '../shared/useSavedData.ts'
 import type { DateString, PlannerData } from './types.ts'
 import { emptyData, PlannerError } from './lists.ts'
 import { todayString } from './dates.ts'
-import { loadData, saveData } from './persist.ts'
+import { loadCounted, loadData, saveData } from './persist.ts'
 import { exportJson, mergeData } from './transfer.ts'
+import type { CopyMerge } from './copyMerge.ts'
 
 export { systemClock }
 
@@ -22,6 +23,8 @@ export interface PlannerApi {
   clearMessage(): void
   /** Reads the file again now, after any save in progress, and says what happened. */
   refresh(): Promise<string>
+  /** When Claude's copy was last merged in and how many records it brought; undefined until a read merges it in. */
+  copyMerge: CopyMerge | undefined
 }
 
 /** How often the file is read again while the page is open: once a minute. */
@@ -32,14 +35,24 @@ const SAVING: Saving<PlannerData> = {
   empty: emptyData, load: loadData, save: saveData, merge: mergeData, errorType: PlannerError, loadFailed: LOAD_FAILED,
 }
 
+/** A load that also records when Claude's copy was merged in, and what it brought. */
+function counted(record: (merge: CopyMerge) => void) {
+  return (store: TextStore, now: Date): Promise<PlannerData> => loadCounted(store, now).then((loaded) => {
+    if (loaded.claude !== null) record({ at: now.toISOString(), changes: loaded.claude })
+    return loaded.data
+  })
+}
+
 /** Planner's data, loaded from `store`, saved after every change, and read again once a minute for changes made elsewhere. */
 export function usePlanner(store: TextStore, clock: () => Date = systemClock): PlannerApi {
-  const { data, loaded, message, saveState, run, clearMessage, current, take, hasLoaded, isSaving, whenSaved } = useSavedData(store, SAVING, clock)
+  const [copyMerge, setCopyMerge] = useState<CopyMerge | undefined>(undefined)
+  const saving = useMemo(() => ({ ...SAVING, load: counted(setCopyMerge) }), [])
+  const { data, loaded, message, saveState, run, clearMessage, current, take, hasLoaded, isSaving, whenSaved } = useSavedData(store, saving, clock)
 
   useEffect(() => {
     const refresh = () => {
       if (!hasLoaded() || isSaving() || document.visibilityState === 'hidden') return
-      loadData(store, clock()).then((stored) => {
+      counted(setCopyMerge)(store, clock()).then((stored) => {
         if (isSaving()) return
         const next = mergeData(current(), stored)
         if (exportJson(next) === exportJson(current())) return
@@ -59,7 +72,7 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
 
   const refresh = useCallback((): Promise<string> =>
     whenSaved()
-      .then(() => loadData(store, clock()))
+      .then(() => counted(setCopyMerge)(store, clock()))
       .then((stored) => {
         const next = mergeData(current(), stored)
         if (exportJson(next) === exportJson(current())) return 'Up to date'
@@ -67,5 +80,5 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
         return 'Updated'
       }, () => 'Could not read the file'), [store, clock, current, take, whenSaved])
 
-  return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage, refresh }
+  return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage, refresh, copyMerge }
 }

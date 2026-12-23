@@ -1,7 +1,7 @@
 # planner SettingsPage.tsx
 
 **File:** `src/planner/SettingsPage.tsx`
-**Tests:** `tests/planner-SettingsPage.test.tsx`
+**Tests:** `tests/planner-SettingsPage.test.tsx`, `tests/planner-SettingsPage-copyMerge.test.tsx`
 **Depends on:** `src/planner/agentCopies.ts`, `src/shared/storage.ts`, `src/planner/types.ts`, `src/planner/actions.ts`, `src/planner/layouts.ts`, `src/planner/SettingsView.tsx`, `src/planner/ClaudeCopy.tsx`, `src/planner/LayoutsEditor.tsx`, `src/planner/AreasEditor.tsx`, `src/planner/customFields.ts`, `src/planner/CustomFieldsEditor.tsx`, `src/planner/ProposalsPanel.tsx`, `src/planner/codingSetting.ts`, `src/planner/CodingSwitch.tsx`
 
 ## Purpose
@@ -44,27 +44,26 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { COPY_AGENTS } from './agentCopies.ts'
-import { CustomFieldsEditor } from './CustomFieldsEditor.tsx'
+import { ProposalsPanel } from './ProposalsPanel.tsx'
+
 =======
-import { COPY_AGENTS } from './agentCopies.ts'
-import { codingOn } from './codingSetting.ts'
-import { CodingSwitch } from './CodingSwitch.tsx'
-import { CustomFieldsEditor } from './CustomFieldsEditor.tsx'
+import { ProposalsPanel } from './ProposalsPanel.tsx'
+import { mergeLine, type CopyMerge } from './copyMerge.ts'
+
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  const moveButtons = data.settings.moveButtons === true
-  const fields = liveFields(data)
+  section?: string | null
+}
 =======
-  const moveButtons = data.settings.moveButtons === true
-  // Let Qwen edit and Let Gemini edit show only with Coding with AI on ("Planner: a setting that turns on coding with AI").
-  const coding = codingOn(data)
-  const fields = liveFields(data)
+  section?: string | null
+  /** When Claude's copy was last merged in (`copyMerge` from `usePlanner`); left out before any merge. */
+  copyMerge?: CopyMerge
+}
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <>{COPY_AGENTS.map((a) => <ClaudeCopy key={a} agent={a} store={store} data={data} />)}</>} proposals={proposals}
-=======
       hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <>{COPY_AGENTS.filter((a) => coding || a === 'claude').map((a) => <ClaudeCopy key={a} agent={a} store={store} data={data} />)}</>} proposals={proposals}
-      coding={<CodingSwitch on={coding} onChange={(on) => { actions.codingWithAi(on) }} />}
+=======
+      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <>{COPY_AGENTS.filter((a) => coding || a === 'claude').map((a) => <ClaudeCopy key={a} agent={a} store={store} data={data}
+        merged={a === 'claude' ? mergeLine(props.copyMerge, new Date()) : undefined} />)}</>} proposals={proposals}
 >>>>>>> REPLACE
 ```

@@ -11,6 +11,8 @@ export interface ClaudeCopyProps {
   data: PlannerData
   /** Whose copy the section is about; Claude when left out ("Planner: merge a copy file per agent, not only Claude's"). */
   agent?: AgentName
+  /** The line saying when this copy was last merged in (`mergeLine` from `./copyMerge.ts`); left out for no line. */
+  merged?: string
 }
 
 /** The section about one agent's copy, or null when tasks are kept in this browser, where Claude cannot reach them. */
@@ -64,7 +66,9 @@ export function ClaudeCopy(props: ClaudeCopyProps): JSX.Element | null {
           {name}'s copy is on. To stop it, delete the file ending {file} from your folder or Google Drive.
         </p>
       )}
-      
+
+      {state === 'on' && props.merged !== undefined && <p className="copy-merged">{props.merged}</p>}
+
       {state === 'failed' && (
         <p role="alert">
           {name}'s copy could not be made. Check that you are still signed in, then try again.
