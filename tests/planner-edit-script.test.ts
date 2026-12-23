@@ -260,6 +260,14 @@ describe("Claude's tool and proposals (\"Let Claude propose a change to settings
     expect(summary(d).settings).toEqual({ extras: true, moveButtons: false, repo: null })
   })
 
+  it('propose-by: show prints by: "gemini" on a waiting proposal Gemini made, and nothing on Claude\'s own', async () => {
+    const { addProposal } = await import('../src/planner/proposals.ts')
+    const mine = runCalls(start(), [{ call: 'propose', args: [{ kind: 'setting', setting: 'moveButtons', value: true }, 'Mine.'] }], NOW, newId)
+    const both = addProposal(mine, { kind: 'setting', setting: 'extras', value: false }, 'Gemini thought so.', 'g1', NOW, 'gemini')
+    expect(summary(both).proposals.map((p) => [p.why, p.by])).toEqual([['Mine.', undefined], ['Gemini thought so.', 'gemini']])
+    expect(JSON.stringify(summary(both))).toContain('"by":"gemini"')
+  })
+
   it('propose-refused: a proposal that could not be accepted fails the call, so nothing is written', () => {
     expect(() => runCalls(start(), [{ call: 'propose', args: [{ kind: 'layout', name: '', fields: [] }, ''] }], NOW, newId)).toThrow('call 1 (propose): Give the layout a name.')
     expect(() => runCalls(start(), [{ call: 'propose', args: [{ kind: 'setting', setting: 'theme', value: 'dark' }, ''] }], NOW, newId)).toThrow('Claude can propose a change to a setting')

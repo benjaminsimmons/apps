@@ -146,7 +146,7 @@ export function writeClaudeCopy(path: string, text: string): void {
   writeFileSync(path, text)   // truncates and rewrites the same file; never deletes or renames it
 }
 
-/** What Claude reads: custom fields, areas, lists with their open tasks in the app's order, plans, the settings, task layouts and saved searches, and the proposals still waiting. */
+/** What Claude reads: custom fields, areas, lists with their open tasks in the app's order, plans, the settings, task layouts and saved searches, and the proposals still waiting, each marked by: "gemini" when Gemini made it. */
 export function summary(data: PlannerData) {
   const areaName = new Map(data.areas.map(a => [a.id, a.name]))
   const fields = liveFields(data)
@@ -169,7 +169,7 @@ export function summary(data: PlannerData) {
     settings: { extras: data.settings.extras, moveButtons: data.settings.moveButtons === true, repo: data.settings.repo ?? null },
     layouts: layouts(data).map(l => ({ id: l.id, name: l.name, fields: l.fields })),
     searches: liveSearches(data).map(s => ({ id: s.id, name: s.name, done: s.done, groups: s.groups, show: s.show ?? 'list' })),
-    proposals: liveProposals(data).map(p => ({ id: p.id, proposal: describeProposal(data, p), why: p.why })),
+    proposals: liveProposals(data).map(p => ({ id: p.id, proposal: describeProposal(data, p), why: p.why, ...(p.by && { by: p.by }) })),
   }
 }
 
