@@ -92,3 +92,34 @@ def test_a_task_not_approved_stops_the_set_before_anything_runs(tmp_path):
     said = rig.release()
     assert not any(c.startswith(("npx", "gh ", "git push", "git merge")) for c in rig.commands()) and rig.writes == []
     assert any("not approved" in line for line in said)
+
+
+def test_a_merge_conflict_names_the_branch_and_files_and_leaves_nothing_half_merged(tmp_path):
+    rig = Rig(tmp_path)
+    clash = rig.repo / ".claude" / "worktrees" / work_branch.branch_for(rig.tasks[1])
+    (clash / TASKS[0][2]).parent.mkdir(parents=True, exist_ok=True)
+    (clash / TASKS[0][2]).write_text("export const built = 'the other side'\n")
+    git(clash, "add", ".")
+    git(clash, "commit", "-q", "-m", "the other side")
+    said = rig.release()
+    release = rig.repo / ".claude" / "worktrees" / "release-together-2-tasks"
+    assert work_release.failed(said)
+    assert f"merge of {work_branch.branch_for(rig.tasks[1])} conflicts in {TASKS[0][2]}" in said[-1]
+    assert git(release, "status", "--porcelain") == "" and rig.writes == []
+    assert not any(c.startswith(("npx", "gh ")) for c in rig.commands())
+
+
+def test_a_release_that_did_not_finish_is_a_failure_and_a_finished_one_is_not():
+    assert work_release.failed(["fetch passed", "npx tsc -b failed: error"])
+    assert work_release.failed(["task X is not approved"])
+    assert not work_release.failed(["fetch passed", "released X in test build 9: https://x; ticked in qwen.json."])
+    assert not work_release.failed(["would run the checks once, add one change log entry for 2 tasks, publish"])
+
+
+def test_main_exits_non_zero_when_a_release_together_fails_and_does_not_say_nothing_was_approved(monkeypatch, capsys):
+    monkeypatch.setattr(work_release, "read_planner", lambda planner, copies: ([{"title": "A"}, {"title": "B"}], None))
+    monkeypatch.setattr(work_release.plan, "approved", lambda tasks: tasks)
+    monkeypatch.setattr(work_release, "release_together", lambda *a, **k: ["merge of work-b conflicts in src/x.ts: nothing was released"])
+    assert work_release.main(["--planner", "ben.json", "--together"]) == 1
+    out = capsys.readouterr().out
+    assert "conflicts in src/x.ts" in out and "No approved work order" not in out
