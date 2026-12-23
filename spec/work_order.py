@@ -61,9 +61,23 @@ def cards_sent_back_by_build(task):
 RECHECK_FAILED = "re-checked and failed: "   # a build step's note when a passed build failed a trust check run later
 
 
+def cards_sent_back(task):
+    """Ben's latest answer on the latest cards round is send back, whoever wrote them and whether or not they needed
+    approval ("Build queue: new cards give the builders fresh tries")."""
+    cards = latest_round(task, "cards")
+    return cards is not None and (decision_on(task, cards) or {}).get("answer") == "send back"
+
+
+def counted_steps(task):
+    """The steps after the last passed cards step, or all of them: a new cards round is a fresh start."""
+    steps = work_of(task).get("steps", [])
+    last = max((i for i, s in enumerate(steps) if passed(s, "cards")), default=-1)
+    return steps[last + 1:]
+
+
 def standing_builds(task):
     """The passed builds since the last one a later re-check failed: a failed re-check undoes the builds before it."""
-    steps = work_of(task).get("steps", [])
+    steps = counted_steps(task)
     undone = max((i for i, s in enumerate(steps) if s["role"] == "build" and s["result"] == "failed"
                   and str(s.get("note", "")).startswith(RECHECK_FAILED)), default=-1)
     return [s for s in steps[undone + 1:] if passed(s, "build")]
@@ -82,12 +96,12 @@ def stage(task, settings=None):
         return None
     if any(d["answer"] == "drop" for d in task.get("decisions") or []):
         return "dropped"
-    if cards_awaited(task) or (cards_need_approval(task) and not approved(task, "cards")):
+    if cards_awaited(task) or cards_sent_back(task) or (cards_need_approval(task) and not approved(task, "cards")):
         return "cards"
     built = standing_builds(task)
     if not built:
         return "build"
-    if not any(passed(s, "test") and model_of(s["agent"]) != model_of(built[-1]["agent"]) for s in work.get("steps", [])):
+    if not any(passed(s, "test") and model_of(s["agent"]) != model_of(built[-1]["agent"]) for s in counted_steps(task)):
         return "test"
     review = latest_round(task, "build review")
     if review is None:
@@ -115,7 +129,8 @@ def current_round(task):
 
 
 def role_steps_since_passing(task, role):
-    steps = [s for s in work_of(task).get("steps", []) if s["role"] == role]
+    """The role's steps since it last passed and since the last passed cards step: new cards give fresh tries."""
+    steps = [s for s in (counted_steps(task) if role != "cards" else work_of(task).get("steps", [])) if s["role"] == role]
     last = max((i for i, s in enumerate(steps) if s["result"] == "passed"), default=-1)
     return steps[last + 1:]
 
