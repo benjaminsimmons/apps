@@ -397,3 +397,21 @@ def test_a_sent_back_fix_runs_in_the_work_orders_own_checkout(tmp_path):
     assert planner_decisions.job_for(found, tmp_path).folder == checkout
     review = planner_decisions.to_act_on(tasks_of(sample(decision("approve"))))
     assert planner_decisions.job_for(review, tmp_path).folder == tmp_path
+
+
+def test_the_watcher_keeps_only_recent_decisions(tmp_path):
+    """"Build queue: tidy-up from the AI development run": a handled decision no longer in Ben's file and older than
+    the keeping time is dropped; one still in his file is kept however old, so it is never acted on twice."""
+    rig = Rig(tmp_path, sample(decision("approve")))
+    rig.poll()
+    standing = planner_decisions.key(sample()["tasks"][0], decision("approve"))
+    old, recent = "2026-01-01T00:00:00Z", contract.now()
+    state = json.loads(rig.state.read_text())
+    state["handled"][standing]["at"] = old
+    state["handled"]["gone-old|build review|1|approve||"] = {"status": "passed", "attempts": 1, "at": old}
+    state["handled"]["gone-recent|build review|1|approve||"] = {"status": "passed", "attempts": 1, "at": recent}
+    rig.state.write_text(json.dumps(state))
+    rig.change(decision("approve"))
+    assert rig.poll()["outcome"] == "nothing new" and len(rig.jobs) == 1
+    kept = json.loads(rig.state.read_text())["handled"]
+    assert set(kept) == {standing, "gone-recent|build review|1|approve||"}
