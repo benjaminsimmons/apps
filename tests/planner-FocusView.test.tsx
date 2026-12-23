@@ -94,7 +94,7 @@ describe('FocusView', () => {
   it('earlier', () => {
     render(<FocusView {...props()} />)
     expect(screen.getByRole('heading', { level: 2, name: 'Finished plans' })).toBeTruthy()
-    expect(screen.getByText('January: 1 of 1 done')).toBeTruthy()
+    expect(screen.getByText((_, el) => el?.tagName === 'LI' && el.textContent === 'January: 1 of 1 done')).toBeTruthy()
   })
   it('plan-dates', async () => {
     const { unmount } = render(<FocusView {...props()} />)

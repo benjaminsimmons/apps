@@ -176,19 +176,31 @@ export type ListSort = 'due' | 'importance' | 'title' | 'added'
 - **work-order** ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"): `Task` has optional `work?: WorkOrder` and `decisions?: Decision[]`, both imported as types from `./workTypes.ts` and left out when there are none.
 - **agents** ("Planner: an Agents page with who does each role, and a Claude running low switch"): `Settings` has an optional `agents: AgentSettings` (from `./workTypes.ts`), written by the Agents page only, never in an agent's copy.
 - **coding-with-ai** ("Planner: a setting that turns on coding with AI"): `Settings` has an optional `codingWithAi?: boolean`, after `agents`: the Coding with AI switch, left out until switched, never in an agent's copy; the `changed` doc lists `extras`, `moveButtons`, `repo`, `agents`, `codingWithAi` and `layout:<id>`.
+- **sprint-review** ("Planner: a sprint review page for a Focus plan"): `Task` has optional `releaseNote?: string`, straight after `branch`: one sentence on what the task changed for the people who use it, read out at its plan's sprint review, left out when there is none. `FocusPlan` has optional `carried?: string[]`, straight after `listId`: the ids of the tasks still open when the plan was finished, written by `finishPlan` only (`[]` when none were open), left out on a plan never finished and on one finished before Planner kept it.
 ## Out of scope
 Functions, constants, classes and default exports.
 
 ## Exact code
-Tested in a scratch copy; the runner applies it.
+Not yet run in a scratch copy: each SEARCH was checked to match the current file exactly once. The runner applies it and runs the checks; if they fail, the old file is put back.
 
 ```
 <<<<<<< SEARCH
-  /** When each part last changed: `extras`, `moveButtons`, `repo`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
+  /** The git branch the task's work is on; left out when there is none. */
+  branch?: string
 =======
-  /** The Coding with AI switch in Settings; left out until switched, when a file with a work order counts as on.
-   * Never in an agent's copy ("Planner: a setting that turns on coding with AI"). */
-  codingWithAi?: boolean
-  /** When each part last changed: `extras`, `moveButtons`, `repo`, `agents`, `codingWithAi`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
+  /** The git branch the task's work is on; left out when there is none. */
+  branch?: string
+  /** One sentence on what the task changed for the people who use it, read out at its Focus plan's sprint review; left out when there is none ("Planner: a sprint review page for a Focus plan"). */
+  releaseNote?: string
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  listId?: string | null
+}
+=======
+  listId?: string | null
+  /** The ids of the tasks still open when the plan was finished, which left it then; written by `finishPlan` only, `[]` when none were open.
+   * Left out on a plan never finished, and on one finished before Planner kept it ("Planner: a sprint review page for a Focus plan"). */
+  carried?: string[]
+}
 >>>>>>> REPLACE
 ```

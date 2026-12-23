@@ -52,4 +52,12 @@ describe('HowItWorksView', () => {
     const text = screen.getByText(/^Coding with AI is a switch/).textContent ?? ''
     for (const part of ['its own change time', 'already has a work order', 'no agent can switch it']) expect(text).toContain(part)
   })
+  it('sprint-review ("Planner: a sprint review page for a Focus plan"): the last paragraph on where tasks are kept explains the carried-over note and where release notes are saved', () => {
+    render(<HowItWorksView />)
+    const para = screen.getByText(/^When you finish a Focus plan, the tasks still to do leave it/)
+    for (const part of ['notes in your file which ones they were', 'lists no carried-over tasks', 'saved with the task in your file']) expect(para.textContent).toContain(part)
+    expect(para.nextElementSibling).toBeNull()
+    expect(para.parentElement?.firstElementChild?.textContent).toBe('Where your tasks are kept')
+    expect(para.parentElement?.nextElementSibling?.firstElementChild?.textContent).toBe('What needs the internet')
+  })
 })

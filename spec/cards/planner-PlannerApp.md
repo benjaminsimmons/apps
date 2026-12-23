@@ -1,8 +1,8 @@
 # planner PlannerApp.tsx
 
 **File:** `src/planner/PlannerApp.tsx`
-**Tests:** `tests/planner-PlannerApp.test.tsx`, `tests/planner-PlannerApp-copyMerge.test.tsx`
-**Depends on:** `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/planActions.ts`, `src/shared/router.ts`, `src/planner/transfer.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/planner/views.ts`, `src/shared/gemini.ts`, `src/planner/TopBar.tsx`, `src/planner/Sidebar.tsx`, `src/planner/ListResizer.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListPage.tsx`, `src/planner/MyDayPicker.tsx`, `src/planner/PlannedPage.tsx`, `src/planner/TaskPanel.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsPage.tsx`, `src/planner/BulkView.tsx`, `src/planner/SummaryView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/types.ts`, `src/shared/storage.ts`, `src/shared/drawer.ts`, `src/shared/driveStore.ts`, `src/planner/bulk.ts`, `src/shared/records.ts`, `src/planner/AdvancedSearchView.tsx`, `src/shared/storedFlag.ts`, `src/planner/WaitingPage.tsx`, `src/planner/ReviewPage.tsx`, `src/planner/AgentsPage.tsx`, `src/planner/codingSetting.ts`
+**Tests:** `tests/planner-PlannerApp.test.tsx`, `tests/planner-PlannerApp-copyMerge.test.tsx`, `tests/planner-PlannerApp-sprintReview.test.tsx`
+**Depends on:** `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/planActions.ts`, `src/shared/router.ts`, `src/planner/transfer.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/planner/views.ts`, `src/shared/gemini.ts`, `src/planner/TopBar.tsx`, `src/planner/Sidebar.tsx`, `src/planner/ListResizer.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListPage.tsx`, `src/planner/MyDayPicker.tsx`, `src/planner/PlannedPage.tsx`, `src/planner/TaskPanel.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsPage.tsx`, `src/planner/BulkView.tsx`, `src/planner/SummaryView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/types.ts`, `src/shared/storage.ts`, `src/shared/drawer.ts`, `src/shared/driveStore.ts`, `src/planner/bulk.ts`, `src/shared/records.ts`, `src/planner/AdvancedSearchView.tsx`, `src/shared/storedFlag.ts`, `src/planner/WaitingPage.tsx`, `src/planner/ReviewPage.tsx`, `src/planner/AgentsPage.tsx`, `src/planner/codingSetting.ts`, `src/planner/SprintReviewView.tsx`
 
 ## Purpose
 The Planner app: the top bar, the menu, the page named in the web address, messages, and the open task's pop-up,
@@ -63,6 +63,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **agents-page** ("Planner: an Agents page with who does each role, and a Claude running low switch"): `agents` is a known view, showing `<AgentsPage data={data} actions={actions} />`.
 - **start-work** ("Planner: start work on a task or a Focus plan from Planner"): the Focus view gets `onStartWork={actions.startWork}`.
 - **coding** ("Planner: a setting that turns on coding with AI"): FocusView gets `onStartWork` only while `codingOn(data)` (from `./codingSetting.ts`), so a Focus plan's Start work shows only with Coding with AI on.
+- **sprint-review** ("Planner: a sprint review page for a Focus plan"): `sprint-review` is a known view; it shows `<SprintReviewView data={data} planId={route.id ?? ''} onReleaseNote={(taskId, note) => actions.save(taskId, { releaseNote: note })} />` (from `./SprintReviewView.tsx`), so `#/planner/sprint-review/<plan id>` opens that plan's review and its release notes save through the same checks as any task change.
 ## Out of scope
 What each page looks like, and any rule about tasks: those are in the other Planner files.
 
@@ -71,8 +72,24 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-    onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} geminiKey={props.geminiKey} onGeminiKey={props.onGeminiKey} section={route.id} />
+import { AgentsPage } from './AgentsPage.tsx'
+import type { Repeat, Task } from './types.ts'
 =======
-    onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} geminiKey={props.geminiKey} onGeminiKey={props.onGeminiKey} section={route.id} copyMerge={api.copyMerge} />
+import { AgentsPage } from './AgentsPage.tsx'
+import { SprintReviewView } from './SprintReviewView.tsx'
+import type { Repeat, Task } from './types.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'review', 'agents']
+=======
+  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'review', 'agents', 'sprint-review']
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  else if (view === 'agents') content = <AgentsPage data={data} actions={actions} />
+  else if (view === 'guide') content = <GuideView />
+=======
+  else if (view === 'agents') content = <AgentsPage data={data} actions={actions} />
+  else if (view === 'sprint-review') content = <SprintReviewView data={data} planId={route.id ?? ''} onReleaseNote={(taskId, note) => actions.save(taskId, { releaseNote: note })} />
+  else if (view === 'guide') content = <GuideView />
 >>>>>>> REPLACE
 ```

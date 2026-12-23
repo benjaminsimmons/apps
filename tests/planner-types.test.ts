@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Area, PlannerList, RepeatRule, Settings, Task, TaskLayout } from '../src/planner/types.ts'
+import type { Area, FocusPlan, PlannerList, RepeatRule, Settings, Task, TaskLayout } from '../src/planner/types.ts'
 import { sampleTask } from './planner-fixtures.ts'
 
 // The type checker is the real test here: a field missing from Task fails to compile.
@@ -32,5 +32,11 @@ describe('planner types', () => {
     const list: PlannerList = { id: 'l', name: 'Home', areaId: null, updatedAt: '2027-03-01T00:00:00.000Z', sort: 'due' }
     const own: PlannerList = { ...list, sort: null }
     expect([list.sort, own.sort]).toEqual(['due', null])
+  })
+  it('sprint-review ("Planner: a sprint review page for a Focus plan"): a task can have a release note, and a finished plan the tasks it carried over', () => {
+    const t: Task = sampleTask('a', 'tasks', { releaseNote: 'The shed has shelves now.' })
+    const plan: FocusPlan = { id: 'p', name: 'Spring clean', goal: '', start: '2027-03-01', end: '2027-03-14', finished: true, carried: ['a'], updatedAt: '2027-03-01T00:00:00.000Z' }
+    const older: FocusPlan = { ...plan, carried: undefined }
+    expect([t.releaseNote, plan.carried, older.carried]).toEqual(['The shed has shelves now.', ['a'], undefined])
   })
 })
