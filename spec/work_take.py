@@ -4,7 +4,7 @@ the trust checks after a build or fix, queue the cards built, and record the ste
 runs and where it is written are the runner's business.
 """
 
-import pathlib, subprocess
+import pathlib, socket, subprocess, time
 
 import agents
 from agents import contract
@@ -24,10 +24,38 @@ def run_command(cmd, cwd, limit=1800):
         return 1, str(e)
 
 
+PORT, PORT_WAIT, PORT_POLL = 4175, 600, 15   # the browser tests' preview server; seconds to wait for it, and between looks
+PORT_BUSY = "port 4175 is in use by another browser-test run"
+
+
+def port_free(port):
+    with socket.socket() as s:
+        s.settimeout(1)
+        return s.connect_ex(("127.0.0.1", port)) != 0
+
+
+def wait_for_port(port=PORT, wait=PORT_WAIT, poll=PORT_POLL):
+    """True once nothing is serving on the port, looking every `poll` seconds for up to `wait` seconds."""
+    for _ in range(int(wait // poll)):
+        if port_free(port):
+            return True
+        time.sleep(poll)
+    return port_free(port)
+
+
+def port_was_busy(checks):
+    return any(c["name"] == "browser tests" and not c["passed"] and (c.get("output") or "").startswith(PORT_BUSY)
+               for c in checks)
+
+
 def trust(run, folder, which=TRUST_CHECKS):
-    """Every trust check (or those in `which`), run in the folder, each recorded with its output."""
+    """Every trust check (or those in `which`), run in the folder, each recorded with its output. The browser tests
+    wait for their port first; if it never frees they are recorded as not run, for the step to be tried again."""
     checks = []
     for name, cmd in which:
+        if name == "browser tests" and not wait_for_port():
+            checks.append(work_step.check(name, False, f"{PORT_BUSY} after {PORT_WAIT // 60} minutes; not run"))
+            continue
         code, output = run(cmd, folder)
         checks.append(work_step.check(name, code == 0, output))
     return checks
@@ -52,6 +80,9 @@ def run_step(task, role, settings, get_agent, run, folder, now=contract.now):
                      cards=work_prompts.card_paths(task, folder) if role in TRUSTED_ROLES else [])
     result = get_agent(name).run(job)
     checks = trust(run, folder) if role in TRUSTED_ROLES and result.passed else []
+    if port_was_busy(checks):   # not the builder's failure: no step is recorded, so it is not counted as a try
+        return task["work"], {"time": now(), "task": task["title"], "role": role, "agent": name, "passed": False,
+                              "result": "waited", "note": f"{PORT_BUSY}; the {role} runs again next pass, not counted"}
     work, ok = work_step.record(task["work"], role=role, agent=name, result=result, trust=checks,
                                 attempts=work_order.attempts(task, role), round_=round_, at=now())
     if ok and job.cards:
