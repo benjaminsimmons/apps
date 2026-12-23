@@ -24,4 +24,10 @@ describe('planner bulkPrompt', () => {
     expect(p).toContain('{"kind":"propose","why":"<one sentence>","change":')
     expect(p).toContain('Settings, task layouts and saved searches cannot be changed directly')
   })
+  it('waiting ("Planner: bulk set Waiting for you from search results"): the editTask line names waiting, a task shows what waits, and a line says what it means', () => {
+    const p = bulkPrompt('x', sampleData([sampleTask('m', 'shop', { title: 'Milk', waiting: 'plan' })]), '2027-03-02')
+    expect(p).toContain('"doneWhen":"<text>","waiting":"<plan, build or null>","priority":')
+    expect(p).toContain('"waiting":"plan"')
+    expect(p).toContain('Steps cannot be changed here. The waiting field says what waits for the person: "plan" a plan to approve, "build" a build to check, or null for nothing.\n')
+  })
 })

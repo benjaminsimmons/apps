@@ -521,3 +521,4 @@ planner-startWork.md
 planner-StartWorkButtons.md
 planner-codingSetting.md
 planner-CodingSwitch.md
+planner-bulkTaskPrompt.md

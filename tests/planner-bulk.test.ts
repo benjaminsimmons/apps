@@ -52,10 +52,10 @@ describe('planner bulk', () => {
     ])
     expect(p[23]).toMatch(/^A change to propose is one of: /)
     expect(p[24]).toMatch(/^Settings, task layouts and saved searches cannot be changed directly/)
-    for (const field of ['"title"', '"due"', '"important"', '"done"', '"notes"', '"doneWhen"', '"priority"', '"focus"', '"size"', '"remind"', '"repeat"', '"tokenEstimate"', '"tokensActual"', '"custom"']) {
+    for (const field of ['"title"', '"due"', '"important"', '"done"', '"notes"', '"doneWhen"', '"waiting"', '"priority"', '"focus"', '"size"', '"remind"', '"repeat"', '"tokenEstimate"', '"tokensActual"', '"custom"']) {
       expect(p[12], field).toContain(field)
     }
-    expect(p[25]).toBe('In an editTask, give only the fields that should change. null clears a field, as does "" for notes, doneWhen and priority. Custom field values go under the field\'s id: a choice field takes one of its options, a check field true or false. Steps cannot be changed here.')
+    expect(p[25]).toBe('In an editTask, give only the fields that should change. null clears a field, as does "" for notes, doneWhen and priority. Custom field values go under the field\'s id: a choice field takes one of its options, a check field true or false. Steps cannot be changed here. The waiting field says what waits for the person: "plan" a plan to approve, "build" a build to check, or null for nothing.')
     expect(p[26]).toBe('Make only the changes the request asks for. If nothing should change, answer [].')
     expect(p).toHaveLength(27)
   })
