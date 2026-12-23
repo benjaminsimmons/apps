@@ -1,8 +1,8 @@
 # planner ListPage.tsx
 
 **File:** `src/planner/ListPage.tsx`
-**Tests:** `tests/planner-ListPage.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/actions.ts`, `src/shared/router.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/planner/layouts.ts`, `src/planner/taskSort.ts`, `src/planner/customFields.ts`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/SelectTasks.tsx`, `src/planner/ListFilters.tsx`, `src/planner/listFilter.ts`, `src/planner/listColours.ts`, `src/planner/listShow.ts`, `src/planner/SearchGrid.tsx`, `src/planner/rowFacts.ts`, `src/planner/listExport.ts`, `src/planner/transfer.ts`, `src/shared/shareFile.ts`
+**Tests:** `tests/planner-ListPage.test.tsx`, `tests/planner-ListPage-hideDone.test.tsx`
+**Depends on:** `src/planner/types.ts`, `src/planner/actions.ts`, `src/shared/router.ts`, `src/planner/views.ts`, `src/planner/focus.ts`, `src/planner/layouts.ts`, `src/planner/taskSort.ts`, `src/planner/customFields.ts`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/SelectTasks.tsx`, `src/planner/ListFilters.tsx`, `src/planner/listFilter.ts`, `src/planner/listColours.ts`, `src/planner/listShow.ts`, `src/planner/SearchGrid.tsx`, `src/planner/rowFacts.ts`, `src/planner/listExport.ts`, `src/planner/transfer.ts`, `src/shared/shareFile.ts`, `src/planner/hideDone.ts`, `src/planner/HideDoneSwitch.tsx`
 
 ## Purpose
 One list's page: its tasks, its options, and the page for changing several of its tasks together.
@@ -46,27 +46,70 @@ export function ListPage(props: ListPageProps): JSX.Element
 - **grid-edit** ("Grid view should allow in place editing of data"): the list's `SearchGrid` gets `onSave={actions.save}`.
 - **task-layout** ("Work out how tasks layout can be stick eg does each task store its layout. Default is how list layout or option to show tasks layout."): each task's row facts come from `taskLayout(data, task)`: `rowFacts(data, task, layout.id, today)` when it has one, undefined when not.
 - **export** ("Export a list to json to email its details"): `onExport` makes `listExport(data, list.id)` and, when there is one, calls `shareOrDownload(window, listFileName(list.name, today), exportJson(file), 'application/json', list.name)`.
+
+- **hide-done** ("Lists filters and search should  should optionally hide completed or not include them including in count totals displayed"): the list's tasks page (`FilteredList`) calls `useHideDone(listPlace(list.id))`. While it is true, the tasks given to `useShown` are `withoutDone(all, true)`, so the filters, `filterChoices`, the `total` in "Showing N of M", `TaskView` and its Completed section all leave the done tasks out. Example: three tasks, one done, with Due date set to "Has a due date" matching one open task and the done one: "Showing 2 of 3 tasks." while showing, "Showing 1 of 2 tasks." while hiding. The page is not remade for each list, and the hook holds every place, so moving to another list shows that list's own choice.
+- **hide-done-switch**: `useShown` takes one more, optional argument, `extra` (a `ReactNode`), and passes it to `ListFilters` as its `children`. The list's tasks page passes `<HideDoneSwitch hide={hideDone} onHide={setHideDone} />`, so the switch sits in the filters row. The page for ticking several tasks (`SelectList`) passes none, so it has no switch: it shows only tasks still to do anyway. Clear filters leaves the switch as it is.
+- **hide-done-empty**: the empty text is checked in this order: while a filter is on, `No tasks match these filters.`; otherwise, while hiding and the list has a done task, `Nothing left to do. Completed tasks are hidden.`; otherwise `No tasks in this list yet.`
+
+## Shape
+```tsx
+function useShown(data: PlannerData, listId: string, all: Task[], today: DateString, extra?: ReactNode) {
+  // ...as now...
+  const filters = <ListFilters filter={filter} onFilter={setFilter} plans={open} shown={tasks.length} total={all.length} choices={choices}>{extra}</ListFilters>
+  return { tasks, open, filters, filtered: isFiltered(filter) }
+}
+
+function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId, actions, go, onOpen }: FilteredListProps): JSX.Element {
+  const [hideDone, setHideDone] = useHideDone(listPlace(list.id))
+  const { tasks, filters, filtered } = useShown(data, list.id, withoutDone(all, hideDone), today, <HideDoneSwitch hide={hideDone} onHide={setHideDone} />)
+  const emptyText = filtered ? 'No tasks match these filters.'
+    : hideDone && all.some((t) => t.done) ? 'Nothing left to do. Completed tasks are hidden.' : 'No tasks in this list yet.'
+  // ...as now, with emptyText={emptyText} on TaskView...
+}
+```
+
 ## Out of scope
-Finding the list from the address, and the open task's details: `PlannerApp.tsx` does both.
+Finding the list from the address, and the open task's details: `PlannerApp.tsx` does both. Keeping the switch's choice: `HideDoneSwitch.tsx`.
 
 ## Exact code
 Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { ListFilters, useListFilter } from './ListFilters.tsx'
+import type { JSX } from 'react'
+=======
+import type { JSX, ReactNode } from 'react'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+import { shareOrDownload } from '../shared/shareFile.ts'
 import { filterChoices, filterTasks, isFiltered, NO_FILTER } from './listFilter.ts'
 =======
-import { ListFilters, useListFilter } from './ListFilters.tsx'
-import { listExport, listFileName } from './listExport.ts'
-import { exportJson } from './transfer.ts'
 import { shareOrDownload } from '../shared/shareFile.ts'
+import { listPlace, withoutDone } from './hideDone.ts'
+import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
 import { filterChoices, filterTasks, isFiltered, NO_FILTER } from './listFilter.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      onPrint={() => { window.print() }} />
+function useShown(data: PlannerData, listId: string, all: Task[], today: DateString) {
 =======
-      onPrint={() => { window.print() }}
-      onExport={() => { const file = listExport(data, list.id); if (file !== null) void shareOrDownload(window, listFileName(list.name, today), exportJson(file), 'application/json', list.name) }} />
+function useShown(data: PlannerData, listId: string, all: Task[], today: DateString, extra?: ReactNode) {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const filters = <ListFilters filter={filter} onFilter={setFilter} plans={open} shown={tasks.length} total={all.length} choices={choices} />
+=======
+  const filters = <ListFilters filter={filter} onFilter={setFilter} plans={open} shown={tasks.length} total={all.length} choices={choices}>{extra}</ListFilters>
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const { tasks, filters, filtered } = useShown(data, list.id, all, today)
+=======
+  const [hideDone, setHideDone] = useHideDone(listPlace(list.id))
+  const { tasks, filters, filtered } = useShown(data, list.id, withoutDone(all, hideDone), today, <HideDoneSwitch hide={hideDone} onHide={setHideDone} />)
+  const emptyText = filtered ? 'No tasks match these filters.'
+    : hideDone && all.some((t) => t.done) ? 'Nothing left to do. Completed tasks are hidden.' : 'No tasks in this list yet.'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      emptyText={filtered ? 'No tasks match these filters.' : 'No tasks in this list yet.'} onAdd={(title, repeat) => actions.addTask('list', list.id, title, repeat)} tools={<>{tools}{filters}</>}
+=======
+      emptyText={emptyText} onAdd={(title, repeat) => actions.addTask('list', list.id, title, repeat)} tools={<>{tools}{filters}</>}
 >>>>>>> REPLACE
 ```

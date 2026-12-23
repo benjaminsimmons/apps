@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyTaskFields, describeTaskFields, readTaskFields, taskForPrompt } from '../src/planner/bulkTaskFields.ts'
+import { applyTaskFields, describeTaskFields, readTaskFields } from '../src/planner/bulkTaskFields.ts'
 import type { PlannerData } from '../src/planner/types.ts'
 import { T1, sampleData, sampleTask } from './planner-fixtures.ts'
 
@@ -73,14 +73,22 @@ describe('planner bulkTaskFields', () => {
     // Custom values not named stay.
     expect(applyTaskFields(data(), 'm', { custom: { f2: 2 } }, () => 'x', T1).tasks[0].custom).toEqual({ f1: 'Aldi', fa: 'Planner attachments/Milk (m)', f2: 2 })
   })
-  it('prompt: a task with every field it has, never an attachment folder; fields it does not have are left out', () => {
+  it('waiting ("Planner: bulk set Waiting for you from search results"): Waiting for you is read, put in words and set, and null clears it', () => {
     const d = data()
-    d.tasks[0] = { ...d.tasks[0], doneWhen: 'Cold', priority: 'low', focusId: 'p1', estimate: 'L', remind: '2027-03-04T08:00', tokenEstimate: 5, tokensActual: 7 }
-    expect(taskForPrompt(d.tasks[0], d)).toEqual({
-      id: 'm', list: 'shop', title: 'Milk', done: false, due: null, starred: false, completed: null,
-      notes: 'Full cream', steps: [{ title: 'Check fridge', done: true }], doneWhen: 'Cold', priority: 'low', focus: 'p1', size: 'L',
-      remind: '2027-03-04T08:00', tokenEstimate: 5, tokensActual: 7, custom: { f1: 'Aldi' },
-    })
-    expect(taskForPrompt(d.tasks[1], d)).toEqual({ id: 'w', list: 'tasks', title: 'Water plants', done: false, due: '2027-03-04', starred: false, completed: null, repeat: 'weekly' })
+    expect(read({ waiting: 'plan' })).toEqual({ waiting: 'plan' })
+    expect(read({ waiting: 'build' })).toEqual({ waiting: 'build' })
+    expect(read({ waiting: null })).toEqual({ waiting: null })
+    expect(read({ waiting: 'review', title: 'Oat milk' })).toEqual({ title: 'Oat milk' })
+    expect(read({ waiting: true })).toBeNull()
+    expect(describeTaskFields(read({ waiting: 'plan' })!, d)).toEqual(['"Waiting for you" "Plan to approve"'])
+    expect(describeTaskFields(read({ waiting: 'build' })!, d)).toEqual(['"Waiting for you" "Build to check"'])
+    expect(describeTaskFields(read({ waiting: null })!, d)).toEqual(['clear "Waiting for you"'])
+    // It comes straight after "Done when".
+    expect(describeTaskFields(read({ priority: 'low', waiting: 'plan', doneWhen: 'Cold' })!, d)).toEqual(['"Done when" "Cold"', '"Waiting for you" "Plan to approve"', 'priority low'])
+    const set = applyTaskFields(d, 'm', read({ waiting: 'build' })!, () => 'x', T1)
+    expect(set.tasks.find((t) => t.id === 'm')?.waiting).toBe('build')
+    const cleared = applyTaskFields(set, 'm', read({ waiting: null })!, () => 'x', T1)
+    expect(cleared.tasks.find((t) => t.id === 'm')?.waiting).toBeUndefined()
+    expect(d.tasks.find((t) => t.id === 'm')?.waiting).toBeUndefined()
   })
 })

@@ -3,6 +3,28 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2261,
+      "time": "2026-12-23T18:37:00+10:00",
+      "versions": {
+        "planner": "1.37.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A finished Focus plan has a sprint review page: what was done with each task's release note, and what carried over."
+        },
+        {
+          "app": "planner",
+          "text": "Select tasks on a list or in search results, then Set waiting to set or clear Waiting for you on all of them."
+        },
+        {
+          "app": "planner",
+          "text": "Lists and search can hide completed tasks, and the counts shown then leave them out."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2253,
       "time": "2026-12-23T14:33:00+10:00",
       "versions": {

@@ -1,7 +1,7 @@
 # planner tasks.ts
 
 **File:** `src/planner/tasks.ts`
-**Tests:** `tests/planner-tasks.test.ts`
+**Tests:** `tests/planner-tasks.test.ts`, `tests/planner-tasks-releaseNote.test.ts`
 **Depends on:** `src/planner/views.ts`, `src/planner/types.ts`, `src/planner/lists.ts`, `src/planner/dates.ts`, `src/planner/estimates.ts`, `src/planner/customFields.ts`
 
 ## Purpose
@@ -17,6 +17,7 @@ export const MAX_NOTES = 5000
 export const MAX_DONE_WHEN = 500
 export const MAX_SPEC_CARDS = 2000
 export const MAX_BRANCH = 200
+export const MAX_RELEASE_NOTE = 500
 
 export interface TaskChanges {
   title?: string
@@ -32,6 +33,8 @@ export interface TaskChanges {
   focusId?: string | null
   myDay?: DateString | null
   doneWhen?: string
+  /** One sentence for the sprint review; blank removes it. */
+  releaseNote?: string
   /** null removes the size. */
   estimate?: Size | null
   /** A number, or text such as `200k` read with `parseTokens`; null or blank text removes it. */
@@ -68,6 +71,7 @@ export function moveTask(data: PlannerData, taskId: string, direction: 'up' | 'd
   only a task whose `rank` changes gets `updatedAt: now.toISOString()`. No other task changes, and `data.tasks` keeps its order.
 - **custom**: `TaskChanges.custom` is checked with `checkCustom` against what the task holds, and merged with `mergeCustom`, so only the fields named change. A task with no values left has no `custom`.
 - **code-fields** ("Planner: link a task's spec cards and branch"): `specCards` is saved one name per line: each line trimmed, blank lines left out, longer than `MAX_SPEC_CARDS` (2000) throws `PlannerError('Keep "Spec cards" under 2,000 characters.')`; `branch` is trimmed, longer than `MAX_BRANCH` (200) throws `PlannerError('Keep "Branch" under 200 characters.')`. Either one blank is removed from the task (no key).
+- **release-note** ("Planner: a sprint review page for a Focus plan"): `TaskChanges` has `releaseNote?: string`. It is trimmed; longer than `MAX_RELEASE_NOTE` (500) throws `PlannerError('Keep "Release note" under 500 characters.')`. This check runs straight after the `branch` check. A blank release note is removed from the task (no key), the same way as a blank `branch`; leaving `releaseNote` out of the changes keeps the task's note.
 - **waiting** ("Show what Claude is waiting for me to review and approve"): `TaskChanges` has `waiting?: Waiting | null`. A value other than `plan`, `build` or null is refused with a `PlannerError` starting "Choose what is waiting"; null leaves the field out.
 - **task-layout** ("Work out how tasks layout can be stick eg does each task store its layout. Default is how list layout or option to show tasks layout."): `TaskChanges` has `layoutId?: string | null`; null leaves the field out. A layout id that is not in `data.settings.layouts` is refused with `PlannerError('That task layout no longer exists.')`, unless it is the one the task already has.
 
@@ -180,37 +184,40 @@ function withChanges(task: Task, checked: TaskChanges, updatedAt: string): Task 
 Steps (another file), lists, sorting.
 
 ## Exact code
-Tested in a scratch copy; the runner applies it.
+Not yet run in a scratch copy: each SEARCH was checked to match the current file exactly once. The runner applies it and runs the checks; if they fail, the old file is put back.
 
 ```
 <<<<<<< SEARCH
-  waiting?: Waiting | null
-}
+export const MAX_BRANCH = 200
 =======
-  waiting?: Waiting | null
-  /** The task's own layout, by id; null goes back to its list's layout. */
-  layoutId?: string | null
-}
+export const MAX_BRANCH = 200
+export const MAX_RELEASE_NOTE = 500
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-    throw new PlannerError('Choose what is waiting: plan for a plan to approve, build for a build to check, or null for nothing.')
-  return out
+  /** A git branch; blank removes it. */
+  branch?: string
 =======
-    throw new PlannerError('Choose what is waiting: plan for a plan to approve, build for a build to check, or null for nothing.')
-  if (changes.layoutId !== undefined && changes.layoutId !== null && changes.layoutId !== task?.layoutId && !(data.settings.layouts ?? []).some((l) => l.id === changes.layoutId))
-    throw new PlannerError('That task layout no longer exists.')
-  return out
+  /** A git branch; blank removes it. */
+  branch?: string
+  /** One sentence for the sprint review of the task's Focus plan; blank removes it ("Planner: a sprint review page for a Focus plan"). */
+  releaseNote?: string
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-type Loose = Omit<Task, 'custom' | 'estimate' | 'tokenEstimate' | 'tokensActual' | 'waiting'> &
-  { custom?: CustomChanges; estimate?: Size | null; tokenEstimate?: number | string | null; tokensActual?: number | string | null; waiting?: Waiting | null }
+    out.branch = trimmed
+  }
 =======
-type Loose = Omit<Task, 'custom' | 'estimate' | 'tokenEstimate' | 'tokensActual' | 'waiting' | 'layoutId'> &
-  { custom?: CustomChanges; estimate?: Size | null; tokenEstimate?: number | string | null; tokensActual?: number | string | null; waiting?: Waiting | null; layoutId?: string | null }
+    out.branch = trimmed
+  }
+  if (changes.releaseNote !== undefined) {
+    const trimmed = changes.releaseNote.trim()
+    if (trimmed.length > MAX_RELEASE_NOTE) throw new PlannerError('Keep "Release note" under 500 characters.')
+    out.releaseNote = trimmed
+  }
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  for (const k of ['estimate', 'tokenEstimate', 'tokensActual', 'waiting'] as const) if (next[k] === null) delete next[k]
+  if (next.branch === '') delete next.branch
 =======
-  for (const k of ['estimate', 'tokenEstimate', 'tokensActual', 'waiting', 'layoutId'] as const) if (next[k] === null) delete next[k]
+  if (next.branch === '') delete next.branch
+  if (next.releaseNote === '') delete next.releaseNote
 >>>>>>> REPLACE
 ```

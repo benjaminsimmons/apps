@@ -1,4 +1,4 @@
-import type { JSX } from 'react'
+import type { JSX, ReactNode } from 'react'
 import type { DateString, ListSort, PlannerData, PlannerList as List, Task } from './types.ts'
 import type { Actions } from './actions.ts'
 import { routeHash } from '../shared/router.ts'
@@ -18,6 +18,8 @@ import { ListFilters, useListFilter } from './ListFilters.tsx'
 import { listExport, listFileName } from './listExport.ts'
 import { exportJson } from './transfer.ts'
 import { shareOrDownload } from '../shared/shareFile.ts'
+import { listPlace, withoutDone } from './hideDone.ts'
+import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
 import { filterChoices, filterTasks, isFiltered, NO_FILTER } from './listFilter.ts'
 
 export interface ListPageProps {
@@ -52,7 +54,7 @@ export function ListPage({ data, today, listId, selecting, selectedId, actions, 
 }
 
 /** The list's filter as chosen on this device, the tasks it leaves, and the open plans when the planning extras are on. */
-function useShown(data: PlannerData, listId: string, all: Task[], today: DateString) {
+function useShown(data: PlannerData, listId: string, all: Task[], today: DateString, extra?: ReactNode) {
   const [chosen, setFilter] = useListFilter(listId)
   const open = data.settings.extras ? data.plans.filter((p) => !p.finished && p.deleted !== true) : undefined
   // A plan that has since finished or gone no longer narrows the list, so a filter never hides tasks unseen.
@@ -60,7 +62,7 @@ function useShown(data: PlannerData, listId: string, all: Task[], today: DateStr
   const filter = data.settings.extras ? { ...chosen, plan } : { ...NO_FILTER, due: chosen.due }
   const tasks = filterTasks(all, filter, today, (open ?? []).map((p) => p.id))
   const choices = filterChoices(all, open ?? [], filter, today)
-  const filters = <ListFilters filter={filter} onFilter={setFilter} plans={open} shown={tasks.length} total={all.length} choices={choices} />
+  const filters = <ListFilters filter={filter} onFilter={setFilter} plans={open} shown={tasks.length} total={all.length} choices={choices}>{extra}</ListFilters>
   return { tasks, open, filters, filtered: isFiltered(filter) }
 }
 
@@ -94,7 +96,10 @@ interface FilteredListProps extends Pick<ListPageProps, 'data' | 'today' | 'sele
 
 /** The list's tasks, narrowed by its quick filters. */
 function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId, actions, go, onOpen }: FilteredListProps): JSX.Element {
-  const { tasks, filters, filtered } = useShown(data, list.id, all, today)
+  const [hideDone, setHideDone] = useHideDone(listPlace(list.id))
+  const { tasks, filters, filtered } = useShown(data, list.id, withoutDone(all, hideDone), today, <HideDoneSwitch hide={hideDone} onHide={setHideDone} />)
+  const emptyText = filtered ? 'No tasks match these filters.'
+    : hideDone && all.some((t) => t.done) ? 'Nothing left to do. Completed tasks are hidden.' : 'No tasks in this list yet.'
   const { extras, moveButtons } = data.settings
   const tools = (
     <ListTools key={list.id} list={{ ...list, layoutId: list.layoutId ?? undefined }} onRename={(n) => actions.renameList(list.id, n)}
@@ -110,7 +115,7 @@ function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId,
   )
   return (
     <TaskView title={list.name} colour={listColour(list)} subtitle="" tasks={tasks} lists={lists} showList={false} today={today} selectedId={selectedId}
-      emptyText={filtered ? 'No tasks match these filters.' : 'No tasks in this list yet.'} onAdd={(title, repeat) => actions.addTask('list', list.id, title, repeat)} tools={<>{tools}{filters}</>}
+      emptyText={emptyText} onAdd={(title, repeat) => actions.addTask('list', list.id, title, repeat)} tools={<>{tools}{filters}</>}
       onMove={list.sort || filtered ? undefined : (id, direction) => { actions.move(id, direction) }}
       onOrder={list.sort || filtered ? undefined : (ids) => { actions.order(list.id, ids) }}
       moveButtons={moveButtons === true} plans={extras ? data.plans : undefined}

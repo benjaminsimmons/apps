@@ -7,6 +7,7 @@ import { formatDue } from './dates.ts'
 import { TaskRow } from './TaskRow.tsx'
 import { ClearDate } from './ClearDate.tsx'
 import { PlanStartWork } from './StartWorkButtons.tsx'
+import { routeHash } from '../shared/router.ts'
 
 export interface FocusViewProps {
   data: PlannerData
@@ -188,6 +189,7 @@ export function FocusView(props: FocusViewProps): JSX.Element {
                 ))}
               </ul>
               {props.onStartWork !== undefined && <PlanStartWork data={data} planId={plan.id} planName={plan.name} onStart={props.onStartWork} />}
+              <p><a href={routeHash({ app: 'planner', view: 'sprint-review', id: plan.id })} aria-label={'Sprint review so far: ' + plan.name}>Sprint review so far</a></p>
               <button
                 type="button"
                 aria-label={`Finish ${plan.name}`}
@@ -261,7 +263,7 @@ export function FocusView(props: FocusViewProps): JSX.Element {
                 const progress = planProgress(data, plan.id)
                 return (
                   <li key={plan.id}>
-                    {plan.name}: {progress.done} of {progress.total} done
+                    <a href={routeHash({ app: 'planner', view: 'sprint-review', id: plan.id })} aria-label={plan.name + ': sprint review'}>{plan.name}</a>: {progress.done} of {progress.total} done
                     {onReopen && (
                       <>
                         {' '}

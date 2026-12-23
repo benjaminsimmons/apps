@@ -521,3 +521,9 @@ planner-startWork.md
 planner-StartWorkButtons.md
 planner-codingSetting.md
 planner-CodingSwitch.md
+planner-sprintReview.md
+planner-ReleaseNoteForm.md
+planner-SprintReviewView.md
+planner-bulkTaskPrompt.md
+planner-hideDone.md
+planner-HideDoneSwitch.md
