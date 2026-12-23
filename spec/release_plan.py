@@ -61,6 +61,20 @@ def build_number(count):
     return count + 2
 
 
+# The files the browser tests exercise: the app, the tests themselves, what is served, and how the site is built.
+SCREENS = ("src/", "e2e/", "public/", "index.html", "vite.config.ts", "playwright.config.ts", "package.json",
+           "package-lock.json")
+
+
+def changes_screens(paths):
+    """True when a changed file is one the browser tests exercise; a release of spec/ files alone does not need them."""
+    return any(path.startswith(SCREENS) for path in paths)
+
+
+def changed_files(diff_output):
+    return [line.strip() for line in diff_output.splitlines() if line.strip()]
+
+
 def checks(browser=True):
     found = [("provenance", ["python3", "spec/provenance.py"]), ("typecheck", ["npx", "tsc", "-b"]),
              ("lint", ["npx", "eslint", "."]), ("secrets", ["python3", "scripts/check_secrets.py", "--all"]),

@@ -12,7 +12,7 @@ NOW = "2026-12-23T02:00:00Z"
 
 
 class Rig:
-    def __init__(self, tmp_path, failing=()):
+    def __init__(self, tmp_path, failing=(), changed=("src/planner/copyMerge.ts", "spec/cards/planner-copyMerge.md")):
         self.repo = tmp_path / "apps"
         self.task = approved_task(specCards="planner-copyMerge")
         self.checkout = self.repo / ".claude" / "worktrees" / work_branch.branch_for(self.task)
@@ -23,12 +23,14 @@ class Rig:
                      ["config", "user.email", "test@example.invalid"], ["add", "."], ["commit", "-q", "-m", "built"]):
             subprocess.run(["git", "-C", str(self.checkout), *args], check=True, capture_output=True)
         work_queue.record_built(self.checkout, "planner-copyMerge.md")
-        self.ran, self.writes, self.failing = [], [], failing
+        self.ran, self.writes, self.failing, self.changed = [], [], failing, changed
 
     def run(self, argv, cwd):
         self.ran.append((argv, pathlib.Path(cwd)))
         if argv[:3] == ["git", "rev-list", "--count"]:
             return 0, "2178\n"
+        if argv[:3] == ["git", "diff", "--name-only"]:
+            return 0, "".join(f"{f}\n" for f in self.changed)
         if argv[:3] == ["gh", "pr", "view"]:
             return 0, ("https://github.com/o/r/pull/80\n" if ".url" in argv else "abc123\n")
         name = next((n for n in self.failing if n in " ".join(argv)), None)
@@ -84,7 +86,7 @@ def test_a_card_the_queue_would_build_again_stops_the_release(tmp_path):
 def test_a_dry_run_says_every_step_and_runs_only_the_reads(tmp_path):
     rig = Rig(tmp_path)
     said = rig.release(dry_run=True)
-    assert [c for c in rig.commands()] == ["git rev-list --count origin/integration HEAD"]
+    assert [c for c in rig.commands()] == ["git diff --name-only origin/integration...HEAD", "git rev-list --count origin/integration HEAD"]
     assert rig.writes == [] and json.loads((rig.checkout / "changelog.json").read_text()) == CHANGELOG
     text = "\n".join(said)
     for step in ("would run provenance", "would run browser tests", "would add the change log entry: test build 2180",
@@ -103,3 +105,18 @@ def test_a_task_that_is_not_approved_is_not_released(tmp_path):
     rig.task["decisions"] = []
     said = rig.release()
     assert rig.ran == [] and any("not approved" in line for line in said)
+
+
+def test_a_release_that_changes_only_spec_files_skips_the_browser_tests_and_says_so(tmp_path):
+    rig = Rig(tmp_path, changed=("spec/work_runner.py", "spec/test_work_runner.py"))
+    said = rig.release()
+    assert "npx playwright test" not in rig.commands()
+    assert "browser tests skipped: no file the screens use changed (only spec/work_runner.py, spec/test_work_runner.py)" in said
+    assert any("pull/80" in line for line in said)
+
+
+def test_a_release_that_changes_src_e2e_or_public_runs_the_browser_tests(tmp_path):
+    for changed in ("src/planner/copyMerge.ts", "e2e/planner-grid.spec.ts", "public/schemas/planner.schema.json"):
+        rig = Rig(tmp_path / changed.split("/")[0], changed=("spec/work_runner.py", changed))
+        rig.release()
+        assert "npx playwright test" in rig.commands(), changed

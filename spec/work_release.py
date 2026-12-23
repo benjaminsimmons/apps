@@ -4,7 +4,8 @@
                                  [--no-browser-tests] [--dry-run]
 
 For each approved task (or the one named): every card the work order built must be recorded as built from its
-current text, and every check must pass (spec/release_plan.py). Then it adds the change log entry, commits it last,
+current text, and every check must pass (spec/release_plan.py). The browser tests run only when the branch changes a
+file the screens use (src/, e2e/, public/ or the site build); a release of spec/ files alone says it skipped them. Then it adds the change log entry, commits it last,
 pushes the branch, opens the pull request into integration, merges it, deletes the branch on GitHub, attaches
 Claude's edit tool to the release from a clean checkout of the merge, and ticks the task in the runner's copy in one
 write. It stops at the first failure, before anything is written or pushed when a check fails. --dry-run runs only
@@ -54,6 +55,10 @@ def release(task, *, repo, planner, copy, run=run_command, write_progress=planne
         said.append(f"{name} {'passed' if code == 0 else 'failed'}" + ("" if code == 0 else f": {out.strip()[-1000:]}"))
         return code == 0, out.strip()
 
+    changed = plan.changed_files(run(["git", "diff", "--name-only", f"origin/{plan.BASE}...HEAD"], checkout)[1])
+    if browser and not plan.changes_screens(changed):
+        browser = False
+        said.append(f"browser tests skipped: no file the screens use changed (only {', '.join(changed)})")
     for name, argv in plan.checks(browser):
         if not step(name, argv)[0]:
             return said
