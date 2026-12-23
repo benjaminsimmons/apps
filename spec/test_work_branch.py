@@ -75,3 +75,23 @@ def test_reset_drops_a_failed_steps_edits_and_new_files_but_keeps_commits_and_ig
     assert (repo / "README.md").read_text() == "apps\n" and not (repo / "src").exists()
     assert (repo / "node_modules" / "kept.js").exists() and git(repo, "status", "--porcelain") == ""
     assert git(repo, "log", "-1", "--format=%s") == "ignore"
+
+
+def test_a_commit_leaves_out_python_cache_files_even_with_no_gitignore_line(repo):
+    (repo / "spec" / "__pycache__").mkdir(parents=True)
+    (repo / "spec" / "__pycache__" / "build_helpers.cpython-315.pyc").write_bytes(b"\x00cache")
+    (repo / "spec" / "stray.pyc").write_bytes(b"\x00cache")
+    (repo / "notes.md").write_text("a real change\n")
+    assert work_branch.commit(repo, ONE, "build by claude, round 1")
+    tracked = git(repo, "ls-files").splitlines()
+    assert "notes.md" in tracked and not [f for f in tracked if f.endswith(".pyc") or "__pycache__" in f]
+
+
+def test_a_checkout_with_only_python_cache_files_changed_has_nothing_to_commit(repo):
+    (repo / "x.pyc").write_bytes(b"\x00")
+    assert work_branch.commit(repo, ONE, "nothing real") is None
+
+
+def test_the_repository_ignores_python_cache_folders():
+    ignore = (pathlib.Path(__file__).resolve().parent.parent / ".gitignore").read_text().splitlines()
+    assert "__pycache__/" in ignore and "*.pyc" in ignore

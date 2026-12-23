@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2270,
+      "time": "2026-12-24T07:56:00+10:00",
+      "versions": {
+        "planner": "1.37.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the build queue no longer stalls on four problems: a build that breaks a test no card in its work order owns goes back to the cards author, the browser tests wait for their port instead of failing the builder's try, a release that hits a merge conflict stops and says which branch and files, and the runner's commits leave out Python cache files. A new guide, docs/runner-guide.html, explains the whole process for someone new."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2261,
       "time": "2026-12-23T18:37:00+10:00",
       "versions": {
