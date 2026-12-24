@@ -115,10 +115,23 @@ def restore_copied_scripts(checkout, run, said):
     said.append(f"took integration's copy of {', '.join(stale)}: scripts the runner had copied in")
 
 
-def on_test(checkout, run):
-    """True when the checkout's work is all on integration already."""
+def on_test(checkout, run, shown=False):
+    """True when the checkout's work is all on integration already. With `shown` (the work order has been on the test
+    site), also when it differs from integration only in spec/ Python: the runner copies its own scripts into the
+    branch each pass (work_branch.current_scripts), which is not the task's work and must not put it up again (the
+    Exercise build went up as test builds 2326 and 2331 on 2026-12-24)."""
     run(["git", "fetch", "-q", "origin", plan.BASE], checkout)
-    return run(["git", "merge-base", "--is-ancestor", "HEAD", f"origin/{plan.BASE}"], checkout)[0] == 0
+    if run(["git", "merge-base", "--is-ancestor", "HEAD", f"origin/{plan.BASE}"], checkout)[0] == 0:
+        return True
+    if not shown:
+        return False
+    code, out = run(["git", "diff", "--name-only", f"origin/{plan.BASE}", "HEAD", "--", ".",
+                     ":(exclude)spec/*.py", ":(exclude)spec/agents/*.py"], checkout)
+    return code == 0 and out.strip() == ""
+
+
+def was_shown(task):
+    return any(c["name"] == ON_TEST and c["passed"] for c in task["work"]["checks"])
 
 
 def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, run, write_progress, dry_run, browser, now, clock,
@@ -216,7 +229,7 @@ def release(task, *, repo, planner, copy, run=run_command, write_progress=planne
     if isinstance(found, str):
         return [found]
     checkout, cards = found
-    if any(c["name"] == ON_TEST and c["passed"] for c in task["work"]["checks"]) and on_test(checkout, run):
+    if was_shown(task) and on_test(checkout, run, shown=True):
         return tick_from_test(task, now(), write_progress, planner, copy, dry_run)
     return ship([task], [cards], checkout=checkout, branch=work_branch.branch_for(task), title=task["title"], said=[],
                 repo=repo, copy=copy, planner=planner, run=run, write_progress=write_progress, dry_run=dry_run,
@@ -230,7 +243,7 @@ def for_review(task, *, repo, planner, copy, run=run_command, write_progress=pla
     if isinstance(found, str):
         return [found]
     checkout, cards = found
-    if on_test(checkout, run):
+    if on_test(checkout, run, shown=was_shown(task)):
         return [f"{task['title']}: already on the test site"]
     return ship([task], [cards], checkout=checkout, branch=work_branch.branch_for(task), title=task["title"], said=[],
                 repo=repo, copy=copy, planner=planner, run=run, write_progress=write_progress, dry_run=dry_run,
