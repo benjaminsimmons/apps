@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2400,
+      "time": "2026-12-25T08:15:57+10:00",
+      "versions": {
+        "planner": "1.47.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A build waits for you, and notifies you, only once it is on the test site to try. Until then its Work order says it is on its way, or why it could not be put there."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2396,
       "time": "2026-12-25T08:07:08+10:00",
       "versions": {

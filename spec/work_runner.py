@@ -108,7 +108,8 @@ def pass_line(now, summary, lines):
 
 
 def publish_reviews(planner, copy, folder):
-    """Every work order waiting on Ben's build review, merged into integration so he can open it on the test site."""
+    """Every work order waiting on Ben's build review, merged into integration so he can open it on the test site, and
+    every one he has approved, released or ticked."""
     import work_release
     return work_release.review_waiting(planner, copy, folder)
 

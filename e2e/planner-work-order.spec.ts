@@ -15,7 +15,7 @@ test('a work order a runner writes to its copy shows in Task details, with the s
   await expect(panel.getByRole('definition')).toHaveText(['Qwen', 'Claude'])
   await expect(panel.getByRole('term')).toHaveText(['Typing the code', 'Testing'])
   await expect(panel.getByRole('listitem')).toHaveText([
-    'Typing the code: Qwen, passed, 2 attempts, 14 minutes', 'Testing: Claude, passed, 1 attempt, 3 minutes', 'vitest: passed'])
+    'Typing the code: Qwen, passed, 2 attempts, 14 minutes', 'Testing: Claude, passed, 1 attempt, 3 minutes', 'vitest: passed', 'on the test site: passed'])
   await expect(panel.getByText('Claude 1,200 tokens, Gemini 300 tokens, Qwen 14 minutes')).toBeVisible()
 
   // It is still there when the page loads again and merges the copy in once more; the address keeps the task open.

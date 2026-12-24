@@ -5,6 +5,7 @@
 import type { JSX } from 'react'
 import type { Task } from './types.ts'
 import { stage } from './stage.ts'
+import { notOnTestYet } from './onTestSite.ts'
 import { latestRound } from './decisions.ts'
 import { routeHash } from '../shared/router.ts'
 import { ROLES } from './workShape.ts'
@@ -23,10 +24,12 @@ export function WorkOrderPanel({ task, claudeLow = false }: WorkOrderPanelProps)
   if (work === undefined || now === null) return null
   const roles = ROLES.filter((r) => work.roles[r] !== undefined)
   const cards = latestRound(task, 'cards')
+  const notYet = notOnTestYet(task)
   return (
     <section className="work-order" aria-label="Work order">
       <h3>Work order</h3>
-      <p className="work-stage">Stage: <strong>{STAGE_NAMES[now]}</strong></p>
+      <p className="work-stage">Stage: <strong>{now === 'waiting for Ben' && notYet !== undefined ? 'Going onto the test site' : STAGE_NAMES[now]}</strong></p>
+      {notYet !== undefined && <p>{notYet}</p>}
       {cards !== undefined && <p><a href={routeHash({ app: 'planner', view: 'review', id: task.id, params: { doc: 'cards' } })}>Review the cards, round {cards.round}: approve or send back</a></p>}
       <h4>Roles</h4>
       {roles.length === 0 ? <p>The Agents page defaults.</p> : (

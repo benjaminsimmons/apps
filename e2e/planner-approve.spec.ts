@@ -17,7 +17,7 @@ test('Ben approves one finished task and sends another back with a comment, from
   await expect(first.getByText('vitest: passed')).toBeVisible()
   await expect(first.getByRole('heading', { name: 'Build review, round 1, by Gemini' })).toBeVisible()
   await expect(first.getByText('The switch saves at once.')).toBeVisible()
-  await expect(first.getByRole('listitem')).toHaveText(['vitest: passed', 'Open Settings.', 'Press Agents.', 'You should see each role.'])
+  await expect(first.getByRole('listitem')).toHaveText(['vitest: passed', 'on the test site: passed', 'Open Settings.', 'Press Agents.', 'You should see each role.'])
 
   // Approve: the decision goes into Ben's own file, tied to the review's text, and the task leaves the list.
   await first.getByRole('button', { name: 'Approve: Add the Agents page' }).click()
