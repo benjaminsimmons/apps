@@ -174,8 +174,21 @@ def test_a_work_order_waiting_for_ben_goes_onto_the_test_site_with_its_checks_an
 def test_a_work_order_already_on_the_test_site_is_not_put_there_again(tmp_path):
     rig = waiting_rig(tmp_path)
     rig.on_test = True
+    shown = {"name": work_release.ON_TEST, "passed": True, "at": NOW, "output": "test build 2179: x"}
+    rig.task["work"] = {**rig.task["work"], "checks": [shown]}
     said = rig.for_review()
     assert not any(c.startswith(("git push", "gh ", "npx")) for c in rig.commands()) and rig.writes == []
+    assert said == [f"{rig.task['title']}: already on the test site"]
+
+
+def test_a_build_already_in_integration_without_its_check_gets_the_check_or_planner_would_never_show_it(tmp_path):
+    """Merged by hand, or a fix that changed no file: Planner lists a build only with a check later than its build."""
+    rig = waiting_rig(tmp_path)
+    rig.on_test = True
+    said = rig.for_review()
+    assert not any(c.startswith(("git push", "gh ", "npx")) for c in rig.commands())
+    check = rig.writes[0][0]["args"][1]["checks"][-1]
+    assert (check["name"], check["passed"], check["at"]) == (work_release.ON_TEST, True, NOW)
     assert said == [f"{rig.task['title']}: already on the test site"]
 
 
@@ -297,3 +310,101 @@ def test_a_work_order_on_the_test_site_with_new_work_of_its_own_goes_up_again(tm
     rig.task = {**rig.task, "work": {**rig.task["work"], "checks": [shown]}}
     rig.for_review()
     assert any(c.startswith("gh pr merge") for c in rig.commands())
+
+
+# "Planner: tell me a build is ready only once it is on the test site, and still ship one I approve early"
+def review_pass(rig, monkeypatch, **more):
+    monkeypatch.setattr(work_release, "read_planner", lambda planner, copies: ([rig.task], {}))
+    return work_release.review_waiting(pathlib.Path("ben.json"), pathlib.Path("qwen.json"), rig.repo, run=rig.run,
+                                       write_progress=lambda calls, planner, copy: rig.writes.append(calls),
+                                       now=lambda: NOW, clock=lambda: "2026-12-23T12:00:00+10:00", **more)
+
+
+def test_a_build_approved_before_it_was_on_the_test_site_is_still_released(tmp_path, monkeypatch):
+    rig = Rig(tmp_path)
+    said = review_pass(rig, monkeypatch)
+    assert any(c.startswith("gh pr merge") for c in rig.commands()) and said[-1].startswith("released")
+    assert [c["call"] for c in rig.writes[0]] == ["setWork", "save", "completeTasks"]
+
+
+def test_a_build_approved_on_the_test_site_is_ticked_by_the_runners_pass(tmp_path, monkeypatch):
+    rig = Rig(tmp_path)
+    rig.task["work"]["checks"] = [{"name": work_release.ON_TEST, "passed": True, "at": NOW, "output": "test build 2179: x"}]
+    rig.on_test = True
+    review_pass(rig, monkeypatch)
+    assert not any(c.startswith(("git push", "gh ", "npx")) for c in rig.commands())
+    assert [c["call"] for c in rig.writes[0]] == ["setWork", "save", "completeTasks"]
+
+
+def test_an_approved_build_already_merged_without_its_check_is_ticked_not_built_again(tmp_path, monkeypatch):
+    rig = Rig(tmp_path)
+    rig.on_test = True
+    review_pass(rig, monkeypatch)
+    assert not any(c.startswith(("git push", "gh ", "npx")) for c in rig.commands())
+    assert [c["call"] for c in rig.writes[0]] == ["setWork", "save", "completeTasks"]
+
+
+def test_a_build_that_cannot_go_up_says_why_in_its_work_order_once(tmp_path, monkeypatch):
+    rig = waiting_rig(tmp_path)
+    rig.failing = ("playwright",)
+    review_pass(rig, monkeypatch)
+    check = rig.writes[0][0]["args"][1]["checks"][-1]
+    assert (check["name"], check["passed"], check["output"]) == (work_release.ON_TEST, False, "browser tests failed")
+    rig.task = {**rig.task, "work": rig.writes[0][0]["args"][1]}
+    review_pass(rig, monkeypatch)
+    assert len(rig.writes) == 1                                   # the same reason is not written again each pass
+    rig.failing = ("eslint",)
+    review_pass(rig, monkeypatch)
+    stuck = [c["output"] for c in rig.writes[1][0]["args"][1]["checks"] if c["name"] == work_release.ON_TEST]
+    assert stuck == ["lint failed"]                               # the new reason takes the old one's place
+    rig.task = {**rig.task, "work": rig.writes[1][0]["args"][1]}
+    rig.failing = ()
+    review_pass(rig, monkeypatch)
+    assert [c["passed"] for c in rig.writes[2][0]["args"][1]["checks"] if c["name"] == work_release.ON_TEST] == [True]
+
+
+def test_a_dry_run_that_stops_writes_nothing(tmp_path, monkeypatch):
+    rig = waiting_rig(tmp_path)
+    (rig.checkout / "spec/cards/planner-copyMerge.md").write_text(CARD + "\nA new rule.\n")
+    review_pass(rig, monkeypatch, dry_run=True)
+    assert rig.writes == []
+
+
+def test_a_pull_request_left_open_by_a_failed_merge_is_used_again(tmp_path):
+    """2026-12-24: GitHub answered one merge with 502, and every later try stopped at "a pull request already exists"."""
+    rig = waiting_rig(tmp_path)
+    real = rig.run
+    rig.run = lambda argv, cwd: (0, "OPEN\n") if argv[:3] == ["gh", "pr", "view"] and ".state" in argv else real(argv, cwd)
+    said = rig.for_review()
+    assert not any(c.startswith("gh pr create") for c in rig.commands()) and any(c.startswith("gh pr merge") for c in rig.commands())
+    assert said[-1].startswith("on the test site")
+
+
+def git(cwd, *args):
+    return subprocess.run(["git", "-C", str(cwd), *args], check=True, capture_output=True, text=True).stdout
+
+
+def test_a_branch_carrying_change_log_entries_of_failed_tries_takes_integrations_change_log(tmp_path):
+    """In real git: the entries conflict with integration's newer one, or merge cleanly beside it; either way they go."""
+    for conflict in (True, False):
+        base, work = tmp_path / f"origin{conflict}", tmp_path / f"work{conflict}"
+        base.mkdir()
+        git(base, "init", "-q", "-b", "integration")
+        for d in (base,):
+            git(d, "config", "user.name", "Test"); git(d, "config", "user.email", "test@example.invalid")
+        (base / "changelog.json").write_text("old\n")
+        git(base, "add", "."); git(base, "commit", "-q", "-m", "start")
+        git(tmp_path, "clone", "-q", str(base), str(work))
+        git(work, "config", "user.name", "Test"); git(work, "config", "user.email", "test@example.invalid")
+        git(work, "checkout", "-q", "-b", "task")
+        (work / "changelog.json").write_text("failed try\nold\n")
+        (work / "task.txt").write_text("the task's work\n")
+        git(work, "add", "."); git(work, "commit", "-q", "-m", "task")
+        if conflict:
+            (base / "changelog.json").write_text("newer release\nold\n")
+            git(base, "commit", "-qam", "release")
+        git(work, "fetch", "-q", "origin", "integration")
+        said = []
+        assert work_release.take_in_integration(work, work_release.run_command, said, work_release.stepper(said, work_release.run_command, False, work))
+        assert (work / "changelog.json").read_text() == git(base, "show", "HEAD:changelog.json"), conflict
+        assert (work / "task.txt").exists() and git(work, "status", "--short") == ""

@@ -5,6 +5,7 @@ import type { Decision, DocumentType, LineComment, WorkDocument } from './workTy
 import { PlannerError } from './lists.ts'
 import { activeTasks } from './views.ts'
 import { stage } from './stage.ts'
+import { onTestSite } from './onTestSite.ts'
 import { decisionFor, decisionOn, latestRound } from './decisions.ts'
 
 /** A task and the round of the document it waits for Ben to answer. */
@@ -25,11 +26,12 @@ export function toDecide(task: Task): WorkDocument | undefined {
   return undefined
 }
 
-/** Every open task waiting for Ben's answer on a document, in Planner's usual order. */
+/** Every open task waiting for Ben's answer on a document, in Planner's usual order; a build only once it is on the
+ * test site, so he can try it when he is told of it. */
 export function workWaiting(data: PlannerData): WorkToDecide[] {
   return activeTasks(data).filter((t) => !t.done).flatMap((task) => {
     const doc = toDecide(task)
-    return doc === undefined ? [] : [{ task, doc }]
+    return doc === undefined || (doc.type === 'build review' && !onTestSite(task)) ? [] : [{ task, doc }]
   })
 }
 

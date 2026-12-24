@@ -17,8 +17,10 @@ the release is left to Claude, since it needs the Gmail connector.
 
 --for-review puts each work order waiting for Ben's build review onto the test site the same way, without ticking it,
 so he can follow its walkthrough on the real screens (Ben's choice, 2026-12-24, for "Build queue: a work order waiting
-for review is built where Ben can open it"); the runner does this after every pass. A work order already on
-integration is left alone, and once approved it is ticked without a second build.
+for review is built where Ben can open it"); the runner does this before every pass. A work order already on
+integration is left alone, and once approved it is ticked without a second build. One approved before it was on the test
+site is released then, and one that cannot go up says why in its work order ("Planner: tell me a build is ready only
+once it is on the test site, and still ship one I approve early": Planner lists a build only with its ON_TEST check).
 """
 
 import argparse, json, pathlib, subprocess, sys
@@ -32,7 +34,8 @@ from build_helpers import card_fields  # noqa: E402
 from work_files import default_copy, planner_edit, read_planner  # noqa: E402
 
 
-ON_TEST = "on the test site"   # the check a work order gets once its build is on the test site for review
+ON_TEST = "on the test site"   # the check a work order gets once its build is on the test site for review; failed, with why, when it could not go up
+CHANGELOG = "changelog.json"
 
 
 def run_command(argv, cwd):
@@ -86,15 +89,29 @@ COPIED = "the runner's current spec/ scripts"   # the subject older runners comm
 
 def settle_copied_scripts(checkout, run, said):
     """True when every conflict of the merge is in a script the runner copied into the branch: integration's copy of
-    those is newer and is not the task's work, so it is taken and the merge committed."""
+    those is newer and is not the task's work, so it is taken and the merge committed. The change log is settled the
+    same way: a task never changes it, only a try at releasing it does, and the release writes its entry again."""
     conflicts = run(["git", "diff", "--name-only", "--diff-filter=U"], checkout)[1].split()
     copied = set(run(["git", "log", f"--grep={COPIED}", "--format=", "--name-only", f"origin/{plan.BASE}..HEAD"], checkout)[1].split())
-    if not conflicts or not set(conflicts) <= copied:
+    if not conflicts or not set(conflicts) <= copied | {CHANGELOG}:
         return False
     for argv in (["git", "checkout", "--theirs", "--", *conflicts], ["git", "add", "--", *conflicts], ["git", "commit", "--no-edit", "-q"]):
         if run(argv, checkout)[0] != 0:
             return False
-    said.append(f"took integration's copy of {', '.join(conflicts)}: scripts the runner had copied in")
+    said.append(f"took integration's copy of {', '.join(conflicts)}: not the task's own work")
+    return True
+
+
+def take_in_integration(checkout, run, said, step):
+    """Merges integration into the work branch, settling what is not the task's work; False when a conflict is left.
+    The branch then has integration's change log exactly: entries from tries that failed after writing one are dropped."""
+    if not step("take in integration", ["git", "merge", "--no-edit", f"origin/{plan.BASE}"])[0] and \
+            not settle_copied_scripts(checkout, run, said):
+        return False
+    if run(["git", "diff", "--quiet", f"origin/{plan.BASE}", "HEAD", "--", CHANGELOG], checkout)[0] == 1:
+        for argv in (["git", "checkout", f"origin/{plan.BASE}", "--", CHANGELOG],
+                     ["git", "commit", "-q", "-m", "Integration's change log: the release writes this branch's entry"]):
+            run(argv, checkout)
     return True
 
 
@@ -135,6 +152,24 @@ def was_shown(task):
     return any(c["name"] == ON_TEST and c["passed"] for c in task["work"]["checks"])
 
 
+def shown_since_built(task):
+    """True when an ON_TEST check is no older than the latest passing build or fix, as src/planner/onTestSite.ts reads it."""
+    built = [when(s["at"]) for s in task["work"].get("steps", []) if s["role"] in ("build", "fix") and s["result"] == "passed"]
+    return any(c["name"] == ON_TEST and c["passed"] and all(when(c["at"]) >= b for b in built) for c in task["work"]["checks"])
+
+
+def when(at):
+    import datetime
+    return datetime.datetime.fromisoformat(at.replace("Z", "+00:00"))
+
+
+def with_check(task, passed, output, at):
+    """The call that gives the work order its ON_TEST check, in place of any failed one before it."""
+    kept = [c for c in task["work"]["checks"] if c["name"] != ON_TEST or c["passed"]]
+    check = {"name": ON_TEST, "passed": passed, "at": at, "output": output}
+    return {"call": "setWork", "args": [{"task": task["title"]}, {**task["work"], "checks": [*kept, check]}]}
+
+
 def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, run, write_progress, dry_run, browser, now, clock,
          review=False, catch_up=False):
     """From a checkout holding every task's work: the checks once, one change log entry, the pull request, the edit
@@ -144,8 +179,8 @@ def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, ru
     step = stepper(said, run, dry_run, checkout)
     if catch_up:
         step("fetch", ["git", "fetch", "-q", "origin", plan.BASE])
-        if not step("take in integration", ["git", "merge", "--no-edit", f"origin/{plan.BASE}"])[0] and \
-                not settle_copied_scripts(checkout, run, said):
+        if not (step("take in integration", ["git", "merge", "--no-edit", f"origin/{plan.BASE}"])[0] if dry_run
+                else take_in_integration(checkout, run, said, step)):
             files = run(["git", "diff", "--name-only", "--diff-filter=U"], checkout)[1].split()
             run(["git", "merge", "--abort"], checkout)
             said.append(f"{title}: its branch conflicts with integration in {', '.join(files) or 'files git did not name'}; "
@@ -174,6 +209,10 @@ def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, ru
             return said
         work_branch.commit(checkout, title, f"change log, test build {build}", titles)
     for name, argv in plan.publish(branch, title, build, lines, titles, review):
+        if name == "pull request" and not dry_run and \
+                run(["gh", "pr", "view", branch, "--json", "state", "-q", ".state"], checkout)[1].strip() == "OPEN":
+            said.append("pull request already open: used again")   # a try whose merge failed left it (GitHub's 502, 2026-12-24)
+            continue
         if not step(name, argv)[0]:
             return said
     url = "<the pull request>" if dry_run else run(["gh", "pr", "view", branch, "--json", "url", "-q", ".url"], checkout)[1].strip()
@@ -197,9 +236,8 @@ def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, ru
 
 def put_on_test(task, entry, url, at, said, write_progress, planner, copy, dry_run, lines):
     """The work order's ON_TEST check and a note: still Ben's to approve, so it is not ticked."""
-    check = {"name": ON_TEST, "passed": True, "at": at, "output": f"test build {entry['build']}: {url}"}
     note = f"{at[:10]}: on the test site in test build {entry['build']} for your review ({url})."
-    calls = [{"call": "setWork", "args": [{"task": task["title"]}, {**task["work"], "checks": [*task["work"]["checks"], check]}]},
+    calls = [with_check(task, True, f"test build {entry['build']}: {url}", at),
              {"call": "save", "args": [{"task": task["title"]}, {"notes": note + ("\n\n" + task["notes"] if task.get("notes") else "")}]}]
     if dry_run:
         said.append(f"would write {len(calls)} Planner calls to {copy.name}: {', '.join(c['call'] for c in calls)}")
@@ -211,7 +249,7 @@ def put_on_test(task, entry, url, at, said, write_progress, planner, copy, dry_r
 
 def tick_from_test(task, at, write_progress, planner, copy, dry_run):
     """An approved work order whose build went onto the test site for review: ticked, naming that build."""
-    shown = [c for c in task["work"]["checks"] if c["name"] == ON_TEST and c["passed"]][-1]["output"]
+    shown = ([c["output"] for c in task["work"]["checks"] if c["name"] == ON_TEST and c["passed"]] or ["an earlier merge"])[-1]
     check = {"name": "released", "passed": True, "at": at, "output": f"{shown} (put on the test site for review)"}
     note = f"{at[:10]}: approved; it went onto the test site for review in {shown}."
     calls = [{"call": "setWork", "args": [{"task": task["title"]}, {**task["work"], "checks": [*task["work"]["checks"], check]}]},
@@ -230,7 +268,7 @@ def release(task, *, repo, planner, copy, run=run_command, write_progress=planne
     if isinstance(found, str):
         return [found]
     checkout, cards = found
-    if was_shown(task) and on_test(checkout, run, shown=True):
+    if on_test(checkout, run, shown=was_shown(task)):
         return tick_from_test(task, now(), write_progress, planner, copy, dry_run)
     return ship([task], [cards], checkout=checkout, branch=work_branch.branch_for(task), title=task["title"], said=[],
                 repo=repo, copy=copy, planner=planner, run=run, write_progress=write_progress, dry_run=dry_run,
@@ -245,6 +283,11 @@ def for_review(task, *, repo, planner, copy, run=run_command, write_progress=pla
         return [found]
     checkout, cards = found
     if on_test(checkout, run, shown=was_shown(task)):
+        if not shown_since_built(task) and not dry_run:
+            # Merged by hand, or a fix that changed no file: without a check later than its build Planner never lists it
+            last = [c["output"] for c in task["work"]["checks"] if c["name"] == ON_TEST and c["passed"]]
+            write_progress([with_check(task, True, last[-1] if last else "its work is already in integration", now())],
+                           pathlib.Path(planner), pathlib.Path(copy))
         return [f"{task['title']}: already on the test site"]
     return ship([task], [cards], checkout=checkout, branch=work_branch.branch_for(task), title=task["title"], said=[],
                 repo=repo, copy=copy, planner=planner, run=run, write_progress=write_progress, dry_run=dry_run,
@@ -252,10 +295,34 @@ def for_review(task, *, repo, planner, copy, run=run_command, write_progress=pla
 
 
 def review_waiting(planner, copy, repo, **more):
-    """Every work order waiting on Ben's build review, put onto the test site; the lines said."""
+    """Every work order waiting on Ben's build review, put onto the test site, and every one he has approved, released
+    (or only ticked, when it is there already); the lines said. One that stops says why in its work order."""
     tasks, _ = read_planner(planner, [copy])
-    return [line for t in tasks if t.get("work") and waiting_build(t)
-            for line in for_review(t, repo=repo, planner=planner, copy=copy, **more)]
+    lines = []
+    for t in tasks:
+        how = for_review if t.get("work") and waiting_build(t) else release if plan.approved([t]) else None
+        if how:
+            said = how(t, repo=repo, planner=planner, copy=copy, **more)
+            say_why_stopped(t, said, planner, copy, **more)
+            lines += said
+    return lines
+
+
+def why_stopped(task, said):
+    """Why a try at the test site stopped, short and the same each time for the same cause; None when it did not stop.
+    A failed step's own output, which differs from run to run, stays in the runner's log."""
+    last = said[-1] if said else ""
+    if last.startswith((ON_TEST, "released ", "would ")) or last.endswith("already on the test site"):
+        return None
+    step, failed_step, _ = last.partition(" failed")
+    return step + failed_step if failed_step else last.removeprefix(task["title"] + ": ").split("\n")[0][:300]
+
+
+def say_why_stopped(task, said, planner, copy, *, write_progress=planner_edit, dry_run=False, now=contract.now, **_):
+    why = why_stopped(task, said)
+    told = [c["output"] for c in task["work"]["checks"] if c["name"] == ON_TEST and not c["passed"]]
+    if why and not dry_run and told[-1:] != [why]:
+        write_progress([with_check(task, False, why, now())], pathlib.Path(planner), pathlib.Path(copy))
 
 
 def release_together(tasks, *, repo, planner, copy, run=run_command, write_progress=planner_edit, dry_run=False,
