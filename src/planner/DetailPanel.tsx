@@ -15,6 +15,8 @@ export interface DetailPanelProps {
   task: Task
   /** False hides the task's work order, while Coding with AI is off ("Planner: a setting that turns on coding with AI"); shown when left out. */
   coding?: boolean
+  /** True while Claude is running low, so the work order shows who takes each role next. */
+  claudeLow?: boolean
   lists: PlannerList[]
   plans: FocusPlan[]
   extras: boolean
@@ -178,7 +180,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
 
       {after.length > 0 && <form className="detail-form" aria-label="More fields" onSubmit={handleSubmit}>{drawn(after)}</form>}
 
-      {props.coding !== false && <WorkOrderPanel task={props.task} />}
+      {props.coding !== false && <WorkOrderPanel task={props.task} claudeLow={props.claudeLow} />}
 
       <TaskScreenshots task={props.task} />
 

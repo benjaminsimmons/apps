@@ -8,14 +8,16 @@ import { stage } from './stage.ts'
 import { latestRound } from './decisions.ts'
 import { routeHash } from '../shared/router.ts'
 import { ROLES } from './workShape.ts'
-import { agentName, checkText, costText, ROLE_NAMES, STAGE_NAMES, stepText } from './workText.ts'
+import { agentName, checkText, costText, roleAgent, ROLE_NAMES, STAGE_NAMES, stepText } from './workText.ts'
 
 export interface WorkOrderPanelProps {
   task: Task
+  /** True while Claude is running low: a role Claude would take next shows Gemini, as the runner picks it. */
+  claudeLow?: boolean
 }
 
 /** The work order, read only; nothing when the task has none. */
-export function WorkOrderPanel({ task }: WorkOrderPanelProps): JSX.Element | null {
+export function WorkOrderPanel({ task, claudeLow = false }: WorkOrderPanelProps): JSX.Element | null {
   const work = task.work
   const now = stage(task)
   if (work === undefined || now === null) return null
@@ -29,7 +31,10 @@ export function WorkOrderPanel({ task }: WorkOrderPanelProps): JSX.Element | nul
       <h4>Roles</h4>
       {roles.length === 0 ? <p>The Agents page defaults.</p> : (
         <dl className="work-roles">
-          {roles.map((r) => <div key={r}><dt>{ROLE_NAMES[r]}</dt><dd>{agentName(work.roles[r] ?? '')}</dd></div>)}
+          {roles.map((r) => {
+            const next = roleAgent(work, r, claudeLow)
+            return <div key={r}><dt>{ROLE_NAMES[r]}</dt><dd>{agentName(next) + (next === work.roles[r] ? '' : ', while Claude is running low')}</dd></div>
+          })}
         </dl>
       )}
       <h4>Steps</h4>

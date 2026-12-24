@@ -1,6 +1,6 @@
 /** The words Planner shows for a work order: stages, roles, agents, steps, checks and cost
  * ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"). */
-import type { AgentName, DocumentType, Role, Stage, WorkCheck, WorkCost, WorkStep } from './workTypes.ts'
+import type { AgentName, DocumentType, Role, Stage, WorkCheck, WorkCost, WorkOrder, WorkStep } from './workTypes.ts'
 
 export const STAGE_NAMES: Record<Stage, string> = {
   cards: 'Cards and tests', build: 'Build', test: 'Test', review: 'Review', 'waiting for Ben': 'Waiting for you',
@@ -16,6 +16,18 @@ const AGENT_NAMES: Record<string, string> = { claude: 'Claude', 'claude-cloud': 
 /** The agent's name as Planner shows it; a name Planner does not know shows as written. */
 export function agentName(agent: AgentName): string {
   return AGENT_NAMES[agent] ?? agent
+}
+
+const modelOf = (agent: AgentName): string => (agent === 'claude-cloud' ? 'claude' : agent)
+
+/** Who takes the role's next step on a started task, as the runner's agent_for picks it: the agent Start work set,
+ * except that while Claude is running low Gemini takes a step Claude would, unless Gemini typed the code and the role
+ * is testing, since the tester is never the builder's model ("Planner: a started task's agents move when Claude runs low"). */
+export function roleAgent(work: Pick<WorkOrder, 'roles' | 'steps'>, role: Role, claudeLow: boolean): AgentName {
+  const own = work.roles[role] ?? ''
+  if (!claudeLow || modelOf(own) !== 'claude') return own
+  const builder = work.steps.filter((s) => s.role === 'build' && s.result === 'passed').at(-1)?.agent
+  return role === 'test' && builder !== undefined && modelOf(builder) === 'gemini' ? own : 'gemini'
 }
 
 const count = (n: number, one: string): string => n.toLocaleString('en-GB') + ' ' + one + (n === 1 ? '' : 's')

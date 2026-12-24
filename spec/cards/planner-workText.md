@@ -9,11 +9,12 @@ The words Planner shows for a work order: stages, roles, agents, steps, checks a
 
 ## Interface
 ```ts
-import type { AgentName, DocumentType, Role, Stage, WorkCheck, WorkCost, WorkStep } from './workTypes.ts'
+import type { AgentName, DocumentType, Role, Stage, WorkCheck, WorkCost, WorkOrder, WorkStep } from './workTypes.ts'
 export const STAGE_NAMES: Record<Stage, string>
 export const ROLE_NAMES: Record<Role, string>
 export const DOCUMENT_NAMES: Record<DocumentType, string>
 export function agentName(agent: AgentName): string
+export function roleAgent(work: Pick<WorkOrder, 'roles' | 'steps'>, role: Role, claudeLow: boolean): AgentName
 export function stepText(step: WorkStep): string
 export function checkText(check: WorkCheck): string
 export function costText(cost: WorkCost): string
@@ -36,19 +37,27 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-/** For example `Typing the code: Qwen, passed, 2 attempts, 14 minutes`, then `: ` and the note when there is one. */
+import type { AgentName, DocumentType, Role, Stage, WorkCheck, WorkCost, WorkStep } from './workTypes.ts'
 =======
-/** For example `Typing the code: Qwen, passed, 2 attempts, 14 minutes`, then the Qwen and Claude tokens it spent when it records them, then `: ` and the note when there is one. */
+import type { AgentName, DocumentType, Role, Stage, WorkCheck, WorkCost, WorkOrder, WorkStep } from './workTypes.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  const text = ROLE_NAMES[step.role] + ': ' + agentName(step.agent) + ', ' + step.result + ', ' + count(step.attempts, 'attempt') + ', ' + count(step.minutes, 'minute')
+  return AGENT_NAMES[agent] ?? agent
+}
 =======
-  const tokens = (step.qwenTokens === undefined ? '' : ', ' + count(step.qwenTokens, 'Qwen token')) + (step.claudeTokens === undefined ? '' : ', ' + count(step.claudeTokens, 'Claude token'))
-  const text = ROLE_NAMES[step.role] + ': ' + agentName(step.agent) + ', ' + step.result + ', ' + count(step.attempts, 'attempt') + ', ' + count(step.minutes, 'minute') + tokens
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  return 'Claude ' + count(cost.claudeTokens, 'token') + ', Gemini ' + count(cost.geminiTokens, 'token') + ', Qwen ' + count(cost.qwenMinutes, 'minute')
-=======
-  return 'Claude ' + count(cost.claudeTokens, 'token') + ', Gemini ' + count(cost.geminiTokens, 'token') + ', Qwen ' + (cost.qwenTokens === undefined ? '' : count(cost.qwenTokens, 'token') + ' and ') + count(cost.qwenMinutes, 'minute')
+  return AGENT_NAMES[agent] ?? agent
+}
+
+const modelOf = (agent: AgentName): string => (agent === 'claude-cloud' ? 'claude' : agent)
+
+/** Who takes the role's next step on a started task, as the runner's agent_for picks it: the agent Start work set,
+ * except that while Claude is running low Gemini takes a step Claude would, unless Gemini typed the code and the role
+ * is testing, since the tester is never the builder's model ("Planner: a started task's agents move when Claude runs low"). */
+export function roleAgent(work: Pick<WorkOrder, 'roles' | 'steps'>, role: Role, claudeLow: boolean): AgentName {
+  const own = work.roles[role] ?? ''
+  if (!claudeLow || modelOf(own) !== 'claude') return own
+  const builder = work.steps.filter((s) => s.role === 'build' && s.result === 'passed').at(-1)?.agent
+  return role === 'test' && builder !== undefined && modelOf(builder) === 'gemini' ? own : 'gemini'
+}
 >>>>>>> REPLACE
 ```
