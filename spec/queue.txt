@@ -534,3 +534,5 @@ planner-HideDoneSwitch.md
 planner-scoreboard.md
 planner-mainRelease.md
 planner-MainReleaseSection.md
+planner-waitingNotice.md
+planner-WaitingNoticeSetting.md

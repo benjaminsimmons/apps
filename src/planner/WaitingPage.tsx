@@ -7,6 +7,7 @@ import { WorkToApprove } from './WorkToApprove.tsx'
 import { codingOn } from './codingSetting.ts'
 import { mainRelease } from './mainRelease.ts'
 import { MainReleaseSection } from './MainReleaseSection.tsx'
+import { WaitingNoticeSetting } from './WaitingNoticeSetting.tsx'
 
 export interface WaitingPageProps {
   data: PlannerData
@@ -35,6 +36,7 @@ export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onDecide
     <section className="waiting-page" aria-labelledby="view-title">
       <h1 id="view-title">Waiting for you</h1>
       <p className="subtitle">{total === 0 ? 'Nothing is waiting for you.' : total === 1 ? '1 task is waiting for you.' : total + ' tasks are waiting for you.'}</p>
+      <WaitingNoticeSetting />
       {coding && <WorkToApprove items={work} onOpen={onOpen} onDecide={onDecide} />}
       {coding && <MainReleaseSection release={mainRelease(data)} onApprove={onApproveMainRelease} />}
       {WAITING.map(([kind]) => (

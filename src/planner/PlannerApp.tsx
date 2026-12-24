@@ -39,6 +39,7 @@ import { live } from '../shared/records.ts'
 import { codingOn } from './codingSetting.ts'
 import { SEARCH_PLACE, withoutDone } from './hideDone.ts'
 import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
+import { useWaitingNotice } from './waitingNotice.ts'
 
 export interface PlannerAppProps {
   store: TextStore
@@ -63,6 +64,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const api = usePlanner(store)
   const { data, today } = api
   const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
+  // "Planner: notify me when something new is waiting for me, while Planner is open".
+  useWaitingNotice(data, api.loaded)
   const [note, setNote] = useState('')
   const [bulkUndo, setBulkUndo] = useState<BulkUndo | null>(null)
   const [listWidth, setListWidth] = useListWidth()

@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2351,
+      "time": "2026-12-24T17:39:06+10:00",
+      "versions": {
+        "planner": "1.42.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Planner can notify you when something new is waiting for you. Press Notify me when something new is waiting on Waiting for you, and allow it. While Planner is open, each new plan, set of cards or build to review shows a notification, and the app icon shows how many are waiting."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2348,
       "time": "2026-12-24T13:20:14+10:00",
       "versions": {

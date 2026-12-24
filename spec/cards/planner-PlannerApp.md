@@ -81,6 +81,7 @@ else if (view === 'search') {
 }
 ```
 - **main-release**: Waiting for you gets `onApproveMainRelease={actions.approveMainRelease}`.
+- **notice** ("Planner: notify me when something new is waiting for me, while Planner is open"): calls `useWaitingNotice(data, api.loaded)`.
 
 ## Out of scope
 What each page looks like, and any rule about tasks: those are in the other Planner files.
@@ -90,8 +91,20 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} onDecide={actions.decide} />
+import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
+
 =======
-  else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} onDecide={actions.decide} onApproveMainRelease={actions.approveMainRelease} />
+import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
+import { useWaitingNotice } from './waitingNotice.ts'
+
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
+  const [note, setNote] = useState('')
+=======
+  const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
+  // "Planner: notify me when something new is waiting for me, while Planner is open".
+  useWaitingNotice(data, api.loaded)
+  const [note, setNote] = useState('')
 >>>>>>> REPLACE
 ```
