@@ -61,7 +61,8 @@ export function useWaitingNotice(data: PlannerData, loaded: boolean, env: Notice
       const fresh = now.filter((i) => !seen.current?.has(i.key))
       if (fresh.length > 0 && env.permission() === 'granted') {
         const { title, body } = noticeText(fresh)
-        env.notify(title, body)
+        // A browser that refuses (some phones only show them from a service worker) must not stop Planner.
+        try { env.notify(title, body) } catch (e) { console.warn('Planner could not show a notification:', e) }
       }
     }
     seen.current = new Set(now.map((i) => i.key))

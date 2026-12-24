@@ -10,7 +10,8 @@ test('Ben switches notifications on, and a plan Claude sends shows a notificatio
     class StandIn {
       static permission: NotificationPermission = 'default'
       static requestPermission(): Promise<NotificationPermission> { StandIn.permission = 'granted'; return Promise.resolve('granted') }
-      constructor(title: string, options: NotificationOptions = {}) { shown.push({ title, body: options.body ?? '' }) }
+      onshow: (() => void) | null = null
+      constructor(title: string, options: NotificationOptions = {}) { shown.push({ title, body: options.body ?? '' }); setTimeout(() => this.onshow?.(), 0) }
     }
     Object.assign(window, { Notification: StandIn })
   })
@@ -24,4 +25,9 @@ test('Ben switches notifications on, and a plan Claude sends shows a notificatio
   await expect(page.getByRole('heading', { name: 'Plans to approve (1)' })).toBeVisible()
   await expect.poll(() => page.evaluate(() => (window as unknown as { shownNotices: unknown[] }).shownNotices))
     .toEqual([{ title: 'Waiting for you in Planner', body: 'Plan to approve: Plan the fence' }])
+
+  await page.getByRole('button', { name: 'Send a test notification' }).click()
+  await expect(page.getByText(/^The browser showed the test notification\./)).toBeVisible()
+  await expect.poll(() => page.evaluate(() => (window as unknown as { shownNotices: { title: string }[] }).shownNotices.map((n) => n.title)))
+    .toEqual(['Waiting for you in Planner', 'Test from Planner'])
 })
