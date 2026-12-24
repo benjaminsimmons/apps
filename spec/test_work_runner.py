@@ -600,6 +600,17 @@ def test_each_pass_first_reads_claudes_usage_so_a_high_figure_moves_claude_steps
     assert seen == [{"claudeRunningLow": True}]
 
 
+def test_each_pass_first_puts_work_orders_waiting_on_bens_build_review_onto_the_test_site(tmp_path, monkeypatch, capsys):
+    """"Build queue: a work order waiting for review is built where Ben can open it"."""
+    seen = []
+    monkeypatch.setattr(work_runner, "publish_reviews", lambda planner, copy, folder: seen.append((planner, copy, folder)) or ["on the test site for review: A task"])
+    monkeypatch.setattr(work_runner, "one_pass", lambda *a, **k: [])
+    monkeypatch.setattr(work_runner, "preflight", lambda folder: None)
+    assert work_runner.main(["--once", "--planner", str(tmp_path / "p.json"), "--folder", str(tmp_path)]) == 0
+    assert seen == [(tmp_path / "p.json", tmp_path / "planner-claude.json", tmp_path)]
+    assert "on the test site for review: A task" in capsys.readouterr().out
+
+
 def built_before_provenance(tmp_path, failing_commands=()):
     """A task whose build passed before provenance was a trust check: its checks hold the other five only."""
     ben = sample()
