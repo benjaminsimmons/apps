@@ -32,6 +32,16 @@ export function addImage(data: PlannerData, taskId: string, image: string, capti
   return { ...data, tasks: data.tasks.map((t) => (t === task ? updated : t)) }
 }
 
+/** The data with that image taken off the task, its change time now, so the removal wins when files merge; the data itself when there is no such task or image. */
+export function withoutImage(data: PlannerData, taskId: string, imageId: string, now: Date): PlannerData {
+  const task = data.tasks.find((t) => t.id === taskId && !t.deleted)
+  if (task === undefined || !(task.attachments ?? []).some((a) => a.id === imageId)) return data
+  const { attachments, ...rest } = task
+  const left = (attachments ?? []).filter((a) => a.id !== imageId)
+  const updated: Task = { ...rest, ...(left.length > 0 && { attachments: left }), updatedAt: now.toISOString() }
+  return { ...data, tasks: data.tasks.map((t) => (t === task ? updated : t)) }
+}
+
 /** A file's attachments: good images, and other kinds as they are, so a later version's survive; undefined when none are left. */
 export function cleanAttachments(raw: unknown): TaskImage[] | undefined {
   if (!Array.isArray(raw)) return undefined

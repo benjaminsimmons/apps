@@ -21,4 +21,17 @@ describe('planner image actions', () => {
     expect(a.attachImage('a', ofLength(IMAGE_LIMIT + 1), 'Too big')).toBe(false)
     expect(data.tasks[0].attachments?.map((i) => i.caption)).toEqual(['Before'])
   })
+
+  it('remove: removeImage runs one change through the actions and says whether it was made', () => {
+    const before = { id: 'i1', kind: 'image' as const, data: PNG + 'AAAA', caption: 'Before', at: '2027-03-05T09:00:00.000Z' }
+    const after = { ...before, id: 'i2', caption: 'After' }
+    let data: PlannerData = sampleData([sampleTask('a', 'shop', { attachments: [before, after] })])
+    let runs = 0
+    const run = (change: Change) => { runs++; data = change(data, NOW); return true }
+    expect(imageActions(run, () => 'unused').removeImage('a', 'i2')).toBe(true)
+    expect(runs).toBe(1)
+    expect(data.tasks[0].attachments).toEqual([before])
+    expect(data.tasks[0].updatedAt).toBe(NOW.toISOString())
+    expect(imageActions(() => false, () => 'unused').removeImage('a', 'i1')).toBe(false)
+  })
 })

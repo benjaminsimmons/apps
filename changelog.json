@@ -3,6 +3,25 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2414,
+      "time": "2026-12-25T09:55:16+10:00",
+      "versions": {
+        "platform": "1.12.4",
+        "planner": "1.49.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "An Add image button in Task details that shrinks the image to fit."
+        },
+        {
+          "app": "planner",
+          "text": "An Add image button in Task details that shrinks the image to fit."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2407,
       "time": "2026-12-25T09:16:57+10:00",
       "versions": {

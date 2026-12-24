@@ -5,11 +5,14 @@ import { imageTime, taskImages } from './taskImages.ts'
 
 export interface TaskScreenshotsProps {
   task: Task
+  /** Takes the image off the task; false when it could not be. Left out, there is no Remove. */
+  onRemove?: (imageId: string) => boolean
 }
 
-/** The task's images as thumbnails, oldest first, each opening full size; nothing when it has none. */
-export function TaskScreenshots({ task }: TaskScreenshotsProps): JSX.Element | null {
+/** The task's images as thumbnails, oldest first, each opening full size and each with Remove, which asks first; nothing when it has none. */
+export function TaskScreenshots({ task, onRemove }: TaskScreenshotsProps): JSX.Element | null {
   const [open, setOpen] = useState<string | null>(null)
+  const [asking, setAsking] = useState<string | null>(null)
   const images = taskImages(task)
   if (images.length === 0) return null
   const name = (i: number) => (images[i].caption === '' ? 'Screenshot ' + (i + 1) : images[i].caption)
@@ -25,6 +28,15 @@ export function TaskScreenshots({ task }: TaskScreenshotsProps): JSX.Element | n
             </button>
             {image.caption !== '' && <p>{image.caption}</p>}
             <p className="task-image-time">{imageTime(image.at)}</p>
+            {onRemove && (asking === image.id ? (
+              <div className="image-remove" role="group" aria-label={'Remove ' + name(i) + '?'}>
+                <p>Remove this image from the task? This cannot be undone.</p>
+                <button type="button" className="danger" onClick={() => { if (onRemove(image.id)) setAsking(null) }}>Yes, remove it</button>
+                <button type="button" className="secondary" autoFocus onClick={() => setAsking(null)}>Keep it</button>
+              </div>
+            ) : (
+              <button type="button" className="secondary" aria-label={'Remove: ' + name(i)} onClick={() => setAsking(image.id)}>Remove</button>
+            ))}
           </li>
         ))}
       </ul>

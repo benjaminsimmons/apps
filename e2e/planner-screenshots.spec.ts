@@ -64,5 +64,5 @@ test("a screenshot Claude puts on a task in its copy shows in Task details after
   // They are still there when the page loads again and merges Claude's copy in once more.
   // The page's address keeps the task open, so its details show again.
   await page.reload()
-  await expect(page.getByRole('region', { name: 'Screenshots' }).getByRole('button')).toHaveCount(2)
+  await expect(page.getByRole('region', { name: 'Screenshots' }).getByRole('button', { name: /^Show full size: / })).toHaveCount(2)
 })
