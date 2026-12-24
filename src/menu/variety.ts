@@ -2,6 +2,7 @@ import { live, touch } from '../shared/records.ts'
 import { todayString } from '../shared/dates.ts'
 import { MenuError, WEEK_ID, WEEK_SIZE } from './types.ts'
 import { WEEK_FULL, currentWeek } from './week.ts'
+import { isActive } from './active.ts'
 import type { Meal, MenuData, Week } from './types.ts'
 
 export const ALL_PICKED = 'Every meal is picked already. Add more meals first.'
@@ -71,7 +72,7 @@ export function pickVaried(meals: Meal[], picked: string[]): string[] {
   const count = (m: Meal) => counts.set(groupOf(m), (counts.get(groupOf(m)) ?? 0) + 1)
   const all = live(meals)
   all.filter((m) => picked.includes(m.id)).forEach(count)
-  const left = all.filter((m) => !picked.includes(m.id))
+  const left = all.filter((m) => !picked.includes(m.id) && isActive(m))
   const chosen: string[] = []
   while (chosen.length + picked.length < WEEK_SIZE && left.length > 0) {
     let best = 0

@@ -27,11 +27,11 @@ const garlic = { name: 'Garlic', amount: '1 bulb', shop: 'ALDI', aisle: 'veg' as
 describe('menu actions', () => {
   it('imports', () => {
     const source = readFileSync(fileURLToPath(new URL('../src/menu/actions.ts', import.meta.url)), 'utf8')
-    for (const name of ['addMeal', 'renameMeal', 'setRecipe', 'deleteMeal', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'startWeek', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek', 'addSuggestedMeal', 'setPrefs', 'addExtra', 'updateExtra', 'deleteExtra', 'addExtraToWeek', 'removeExtraFromWeek', 'toggleHave', 'applyBulk', 'undoBulk', 'renamePage', 'deletePage', 'fillWeek', 'addShop', 'renameShop', 'moveShop', 'deleteShop', 'saveReceipt']) {
+    for (const name of ['addMeal', 'renameMeal', 'setRecipe', 'deleteMeal', 'deleteMeals', 'setActive', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'startWeek', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek', 'addSuggestedMeal', 'setPrefs', 'addExtra', 'updateExtra', 'deleteExtra', 'addExtraToWeek', 'removeExtraFromWeek', 'toggleHave', 'applyBulk', 'undoBulk', 'renamePage', 'deletePage', 'fillWeek', 'addShop', 'renameShop', 'moveShop', 'deleteShop', 'saveReceipt']) {
       expect(source, name).toContain(name + ' as ' + name + 'Data')
     }
     const froms = [...source.matchAll(/ from '([^']+)'/g)].map((m) => m[1])
-    expect([...new Set(froms)].sort()).toEqual(['../shared/answerUndo.ts', '../shared/records.ts', '../shared/savedPages.ts', './bulk.ts', './extras.ts', './meals.ts', './prefs.ts', './receipt.ts', './shops.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './variety.ts', './week.ts'])
+    expect([...new Set(froms)].sort()).toEqual(['../shared/answerUndo.ts', '../shared/records.ts', '../shared/savedPages.ts', './bulk.ts', './extras.ts', './manyMeals.ts', './meals.ts', './prefs.ts', './receipt.ts', './shops.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './variety.ts', './week.ts'])
     expect(source).toContain('addPage as addPageData')
     const h = harness()
     expect(h.a.togglePick('pizza')).toBe(true)
@@ -81,6 +81,23 @@ describe('menu actions', () => {
     expect(h.data().weeks[0]).toMatchObject({ start: '2027-01-11', mealIds: [] })
     expect(h.a.startWeek('soon')).toBe(false)
     expect(h.message()).toBe('Pick the first day of the week.')
+  })
+  it('many-meals', () => {
+    const h = harness()
+    expect(h.a.setActive(['pizza', 'spag'], false)).toBe(true)
+    expect(meal(h.data(), 'pizza')).toMatchObject({ inactive: true, updatedAt: NOW.toISOString() })
+    expect(meal(h.data(), 'spag')?.inactive).toBe(true)
+    expect(h.data().weeks[0].mealIds).toEqual(['stirfry', 'salad', 'fish'])
+    expect(h.a.setActive(['pizza'], true)).toBe(true)
+    expect('inactive' in (meal(h.data(), 'pizza') ?? {})).toBe(false)
+    expect(h.a.deleteMeals(['pizza', 'fish'])).toBe(true)
+    expect(meal(h.data(), 'pizza')?.deleted).toBe(true)
+    expect(meal(h.data(), 'fish')?.deleted).toBe(true)
+    expect(h.data().weeks[0].mealIds).toEqual(['stirfry', 'salad'])
+    expect(h.a.deleteMeals([])).toBe(false)
+    expect(h.message()).toBe('Tick at least one meal first.')
+    expect(h.a.setActive(['fish'], false)).toBe(false)
+    expect(h.message()).toBe('That meal no longer exists.')
   })
   it('restore', () => {
     const backup = sampleData()

@@ -38,6 +38,8 @@ export interface Meal extends Rec {
   tags?: string[]
   /** True for a favourite meal, shown first in the meal list and when picking the week. Left out when it is not one. */
   favourite?: boolean
+  /** True for a meal kept but not in use: left out of picking the week and of Gemini's meal ideas until it is made active again. Left out when the meal is active. */
+  inactive?: boolean
 }
 
 export interface Week extends Rec {

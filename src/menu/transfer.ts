@@ -27,6 +27,7 @@ function isMeal(value: unknown): boolean {
   if (value.minutes !== undefined && (typeof value.minutes !== 'number' || value.minutes < 1 || !Number.isInteger(value.minutes))) return false
   if (value.tags !== undefined && (!Array.isArray(value.tags) || !value.tags.every((t) => typeof t === 'string'))) return false
   if (value.favourite !== undefined && typeof value.favourite !== 'boolean') return false
+  if (value.inactive !== undefined && typeof value.inactive !== 'boolean') return false
   return value.ingredients.every((i: unknown) => isObject(i) && typeof i.id === 'string' && typeof i.name === 'string'
     && typeof i.amount === 'string' && typeof i.shop === 'string' && AISLES.some((a) => a === i.aisle))
 }

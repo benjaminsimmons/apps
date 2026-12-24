@@ -1,10 +1,11 @@
 import { useState, type FormEvent, type JSX } from 'react'
 import { dayLabel } from '../shared/dates.ts'
 import { mixLine } from './variety.ts'
+import { showMeals } from './active.ts'
 import type { DateString, Meal } from './types.ts'
 
 export interface PickViewProps {
-  /** Every live meal, already in order (`liveMeals`). */
+  /** Every live meal, already in order (`liveMeals`), active and inactive alike. */
   meals: Meal[]
   /** The week's picked meal ids. */
   picked: string[]
@@ -22,7 +23,8 @@ export function PickView(props: PickViewProps): JSX.Element {
   const [date, setDate] = useState(props.today)
   const [started, setStarted] = useState(false)
   const [filled, setFilled] = useState(false)
-  const chosen = props.meals.filter((m) => props.picked.includes(m.id))
+  const meals = showMeals(props.meals, 'active')
+  const chosen = meals.filter((m) => props.picked.includes(m.id))
   const count = chosen.length
   const mix = mixLine(chosen)
   const submit = (event: FormEvent) => {
@@ -36,6 +38,16 @@ export function PickView(props: PickViewProps): JSX.Element {
         <h1 id="view-title">Pick meals</h1>
         <p className="subtitle">Pick seven meals for the week. They are not tied to days: after shopping, record the best-before dates and the week is put in order.</p>
         <p className="empty">No meals yet. <a href="#/menu/meals">Add some meals</a> first.</p>
+      </section>
+    )
+  }
+
+  if (meals.length === 0) {
+    return (
+      <section aria-labelledby="view-title">
+        <h1 id="view-title">Pick meals</h1>
+        <p className="subtitle">Pick seven meals for the week. They are not tied to days: after shopping, record the best-before dates and the week is put in order.</p>
+        <p className="empty">Every meal is inactive. <a href="#/menu/meals">Make some active</a> on the Meals page first.</p>
       </section>
     )
   }
@@ -57,7 +69,7 @@ export function PickView(props: PickViewProps): JSX.Element {
       {filled && <p role="status">Meals picked. Untick any you do not want, and tick others in their place.</p>}
       
       <ul className="pick-list">
-        {props.meals.map((m) => (
+        {meals.map((m) => (
           <li key={m.id}>
             <input 
               type="checkbox" 

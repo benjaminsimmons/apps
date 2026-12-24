@@ -1,7 +1,7 @@
 # menu types.ts
 
 **File:** `src/menu/types.ts`
-**Tests:** `tests/menu-types.test.ts`
+**Tests:** `tests/menu-types.test.ts`, `tests/menu-types-inactive.test.ts`
 **Depends on:** `src/shared/records.ts`, `src/shared/dates.ts`, `src/shared/savedPages.ts`
 
 ## Purpose
@@ -50,6 +50,8 @@ export interface Meal extends Rec {
   tags?: string[]
   /** True for a favourite meal, shown first in the meal list and when picking the week. Left out when it is not one. */
   favourite?: boolean
+  /** True for a meal kept but not in use: left out of picking the week and of Gemini's meal ideas until it is made active again. Left out when the meal is active. */
+  inactive?: boolean
 }
 
 export interface Week extends Rec {
@@ -75,6 +77,12 @@ export interface Extra extends Rec {
   aisle: Aisle
 }
 
+/** A shop on the household's list, such as `ALDI`. `order` places it: lowest first. */
+export interface Shop extends Rec {
+  name: string
+  order: number
+}
+
 export interface MenuData {
   version: 1
   meals: Meal[]
@@ -86,6 +94,8 @@ export interface MenuData {
   likes?: Likes[]
   /** The saved extra items. Missing in files saved before extra items existed. */
   extras?: Extra[]
+  /** The household's shops, in the order they set. Missing until the list is first changed; the shops the meals use stand in until then. */
+  shops?: Shop[]
   /** Web pages Gemini built that were kept, from `../shared/savedPages.ts`. Missing in files saved before pages could be kept. */
   pages?: SavedPage[]
 }
@@ -129,34 +139,22 @@ export function emptyMenu(): MenuData
 - **likes**: `Likes` is exactly as in the Interface, and `emptyMenu()` has no `likes`.
 - **favourite**: `Meal` has the optional `favourite` exactly as in the Interface ("Menu planner: favourite meals").
 - **shops**: `Shop extends Rec` has `name` and `order` (lowest first); `MenuData.shops?: Shop[]` is the household's list of shops, missing until it is first changed ("Menu planner: shop drop-down that suggests as you type, with an editable shop list").
+- **inactive**: `Meal` has the optional `inactive?: boolean` exactly as in the Interface, placed after `favourite`; a meal made without it has no `inactive` key ("Menu planner: bulk delete and deactivate meals").
 
 ## Out of scope
-Any logic beyond `emptyMenu`.
+Any logic beyond `emptyMenu`. Which meals count as active (`active.ts`).
 
 ## Exact code
 Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-
-export interface MenuData {
-=======
-
-/** A shop on the household's list, such as `ALDI`. `order` places it: lowest first. */
-export interface Shop extends Rec {
-  name: string
-  order: number
+  favourite?: boolean
 }
-
-export interface MenuData {
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  extras?: Extra[]
-  /** Web pages Gemini built that were kept, from `../shared/savedPages.ts`. Missing in files saved before pages could be kept. */
 =======
-  extras?: Extra[]
-  /** The household's shops, in the order they set. Missing until the list is first changed; the shops the meals use stand in until then. */
-  shops?: Shop[]
-  /** Web pages Gemini built that were kept, from `../shared/savedPages.ts`. Missing in files saved before pages could be kept. */
+  favourite?: boolean
+  /** True for a meal kept but not in use: left out of picking the week and of Gemini's meal ideas until it is made active again. Left out when the meal is active. */
+  inactive?: boolean
+}
 >>>>>>> REPLACE
 ```

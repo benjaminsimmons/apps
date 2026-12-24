@@ -539,3 +539,6 @@ planner-mainRelease.md
 planner-MainReleaseSection.md
 planner-waitingNotice.md
 planner-WaitingNoticeSetting.md
+menu-active.md
+menu-manyMeals.md
+menu-MealSelect.md

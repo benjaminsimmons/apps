@@ -2,6 +2,7 @@ import { AISLES, type MenuData } from './types.ts'
 import { addIngredient, addMeal, type IngredientInput } from './meals.ts'
 import { knownShops, liveMeals } from './views.ts'
 import { currentPrefs, prefsLines } from './prefs.ts'
+import { showMeals } from './active.ts'
 
 export interface SuggestedMeal {
   name: string
@@ -14,13 +15,17 @@ export const SUGGEST_MAX_INGREDIENTS = 20
 
 export function suggestPrompt(text: string, data: MenuData): string {
   const shops = knownShops(data)
-  const meals = liveMeals(data).map((m) => m.name)
+  const all = liveMeals(data)
+  const meals = showMeals(all, 'active').map((m) => m.name)
+  const resting = showMeals(all, 'inactive').map((m) => m.name)
   return [
     'Suggest dinners for a household to cook at home. Reply with only a JSON array, no other text.',
     'Give at most ' + SUGGEST_MAX_MEALS + ' meals, in this shape: [{"name": a short meal name, "ingredients": [{"name": the ingredient, "amount": how much to buy for the meal, such as "500 g" or "2 tins", "shop": where to buy it, "aisle": one of ' + AISLES.join(', ') + '}]}].',
     'List what needs buying for the meal, and leave out salt, pepper, oil and water.',
     shops.length > 0 ? 'For "shop", use one of these shops, or "" when any shop will do: ' + shops.join(', ') + '.' : 'Leave "shop" as "".',
-    meals.length > 0 ? 'They already have these meals, so suggest different ones: ' + meals.join(', ') + '.' : 'They have no meals saved yet.',
+    ...(meals.length > 0 ? ['They already have these meals, so suggest different ones: ' + meals.join(', ') + '.'] : []),
+    ...(resting.length > 0 ? ['They no longer make these, so do not suggest them either: ' + resting.join(', ') + '.'] : []),
+    ...(all.length === 0 ? ['They have no meals saved yet.'] : []),
     ...prefsLines(currentPrefs(data)),
     'What they asked for:',
     text.trim(),
