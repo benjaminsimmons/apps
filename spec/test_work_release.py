@@ -274,13 +274,15 @@ def test_a_branch_whose_copied_scripts_already_match_integration_changes_nothing
 def test_a_work_order_already_on_the_test_site_is_not_put_up_again_when_only_the_runners_copied_scripts_differ(tmp_path):
     """2026-12-24: each pass the runner copied its scripts into the Exercise branch as a new commit, so the branch was
     never on integration and went up again as test builds 2326 and 2331. Once on the test site, a branch that differs
-    from integration only in spec/ Python is not put up again."""
+    from integration only in spec/ Python is not put up again. The diff runs from where the branch left integration
+    (three dots): a plain diff also counts integration's own newer work, such as its change log, and put the Exercise
+    build up again as test build 2339."""
     rig = waiting_rig(tmp_path)
     shown = {"name": work_release.ON_TEST, "passed": True, "at": NOW, "output": "test build 2326: https://github.com/o/r/pull/94"}
     rig.task = {**rig.task, "work": {**rig.task["work"], "checks": [shown]}}
     real = rig.run
     def run(argv, cwd):
-        if argv[:5] == ["git", "diff", "--name-only", "origin/integration", "HEAD"]:
+        if argv[:4] == ["git", "diff", "--name-only", "origin/integration...HEAD"]:
             rig.ran.append((argv, pathlib.Path(cwd)))
             return 0, ""                                   # nothing but copied scripts differs
         return real(argv, cwd)
