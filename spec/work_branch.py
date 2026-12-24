@@ -45,7 +45,7 @@ def checkout_for(task, repo, base=BASE, setup=npm_ci):
     return path
 
 
-NEVER_COMMIT = (":(exclude,glob)**/__pycache__/**", ":(exclude,glob)**/*.pyc")
+NEVER_COMMIT = (":(exclude,glob)**/__pycache__/**", ":(exclude,glob)**/*.pyc", ":(exclude).work-attachments")   # the task's attached files (work_attachments)
 
 
 def commit(path, title, what, titles=None):
