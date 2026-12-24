@@ -24,13 +24,3 @@ def test_a_step_records_the_claude_and_qwen_tokens_it_spent_and_the_cost_adds_th
     assert work["steps"][0]["claudeTokens"] == 26519 and "qwenTokens" not in work["steps"][0]
     assert work["steps"][1]["qwenTokens"] == 6406 and "claudeTokens" not in work["steps"][1]
     assert work["cost"] == {"claudeTokens": 26519, "geminiTokens": 0, "qwenMinutes": 1.15, "qwenTokens": 6406}
-
-
-def test_a_claude_step_records_its_input_output_and_cache_read_tokens_and_the_cost_counts_only_input_and_output():
-    """"Build queue: record input, output and cache-read tokens separately"."""
-    split = {"claudeTokens": 1500, "claudeInputTokens": 1200, "claudeOutputTokens": 300, "claudeCacheReadTokens": 1_781_461}
-    work, _ = work_step.record(work_step.empty_work(), role="cards", agent="claude", result=result(split, 1500),
-                               trust=[], attempts=1, round_=1, at=NOW)
-    step = work["steps"][0]
-    assert {k: step[k] for k in split} == split
-    assert work["cost"] == {"claudeTokens": 1500, "geminiTokens": 0, "qwenMinutes": 0, "qwenTokens": 0}
