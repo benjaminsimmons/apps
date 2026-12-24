@@ -1,11 +1,13 @@
 /** The review page: a document line by line with a comment button on each line, its choices with their defaults,
- * and the decision buttons, so every approval happens in Planner ("Planner: a review page with a comment on each line"). */
+ * and the decision buttons, so every approval happens in Planner ("Planner: a review page with a comment on each line").
+ * Cards open on their short summary ("Planner: the cards approval page leads with a short summary, with the full cards folded away"). */
 import { useState, type JSX } from 'react'
 import type { PlannerData } from './types.ts'
 import type { Decision, DocumentType, LineComment, WorkDocument } from './workTypes.ts'
 import { documentChoices, lineComments, reviewDocument } from './reviewDocument.ts'
 import { decisionOn, fingerprint } from './decisions.ts'
 import { agentName, DOCUMENT_NAMES, documentLines } from './workText.ts'
+import { CardsSummaryBox } from './CardsSummaryBox.tsx'
 
 export interface ReviewPageProps {
   data: PlannerData
@@ -43,32 +45,35 @@ export function ReviewPage({ data, taskId, type, onDecide, onDone }: ReviewPageP
   const open = (n: number) => { setEditing(n); setDraft(saved[n] ?? '') }
   const save = () => { if (editing !== null) setSaved({ ...saved, [editing]: draft }); setEditing(null); setDraft('') }
   const answer = (a: Decision['answer']) => { if (onDecide(task.id, doc.type, a, comments)) onDone() }
+  const list = (
+    <ol className="review-lines" aria-label="The document, line by line">
+      {lines.map((text, i) => {
+        const n = i + 1
+        return (
+          <li key={n}>
+            <span className="review-text">{text}</span>
+            {editing === n ? (
+              <span className="review-comment-box">
+                <textarea aria-label={'Your comment on line ' + n} rows={2} value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus />
+                <button type="button" onClick={save}>Save comment</button>
+                <button type="button" className="secondary" onClick={() => { setEditing(null); setDraft('') }}>Cancel</button>
+              </span>
+            ) : (
+              <button type="button" className="secondary" aria-label={'Comment on line ' + n} disabled={typing} onClick={() => open(n)}>{(saved[n] ?? '').trim() === '' ? 'Comment' : 'Change comment'}</button>
+            )}
+            {editing !== n && (saved[n] ?? '').trim() !== '' && <p className="review-comment">Your comment: {saved[n].trim()}</p>}
+          </li>
+        )
+      })}
+    </ol>
+  )
   return (
     <section className="review-page" aria-labelledby="view-title">
       <h1 id="view-title">Review: {task.title}</h1>
       <p className="subtitle">{DOCUMENT_NAMES[doc.type]}, round {doc.round}, by {agentName(doc.by)}</p>
       {changed && <p role="alert">This document has changed since you opened it: a new round or new text has come in. <button type="button" onClick={showNew}>Show the new version</button></p>}
       {before !== undefined && <p role="status">You have {ANSWERED[before.answer]} this round. A new answer replaces it.</p>}
-      <ol className="review-lines" aria-label="The document, line by line">
-        {lines.map((text, i) => {
-          const n = i + 1
-          return (
-            <li key={n}>
-              <span className="review-text">{text}</span>
-              {editing === n ? (
-                <span className="review-comment-box">
-                  <textarea aria-label={'Your comment on line ' + n} rows={2} value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus />
-                  <button type="button" onClick={save}>Save comment</button>
-                  <button type="button" className="secondary" onClick={() => { setEditing(null); setDraft('') }}>Cancel</button>
-                </span>
-              ) : (
-                <button type="button" className="secondary" aria-label={'Comment on line ' + n} disabled={typing} onClick={() => open(n)}>{(saved[n] ?? '').trim() === '' ? 'Comment' : 'Change comment'}</button>
-              )}
-              {editing !== n && (saved[n] ?? '').trim() !== '' && <p className="review-comment">Your comment: {saved[n].trim()}</p>}
-            </li>
-          )
-        })}
-      </ol>
+      {doc.type === 'cards' ? <CardsSummaryBox body={doc.body} locked={typing}>{list}</CardsSummaryBox> : list}
       {choices.length > 0 && <>
         <h2>Choices</h2>
         <ul className="review-choices">
