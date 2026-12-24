@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2354,
+      "time": "2026-12-24T17:47:39+10:00",
+      "versions": {
+        "planner": "1.42.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Work to approve on Waiting for you now says what Approve does: a build is already on the test site, and approving it adds it to Release to main."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2351,
       "time": "2026-12-24T17:39:06+10:00",
       "versions": {
