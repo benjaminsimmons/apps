@@ -2,13 +2,18 @@
 (`rate_limit_event` lines, from the API's own rate-limit headers), and the adapter keeps the newest reading per window
 in USAGE. The runner counts Claude as running low while either window is at the limit (80% unless the Agents page
 sets `claudeUsageLimit`, a percentage) and has not reset since, which moves every Claude step to Gemini first. A
-refused request counts as high. The monthly cap plays no part.
+refused request counts as high. The monthly cap plays no part. The stream gives no figure until a limit is close, so
+`poll` also asks `claude -p /usage`, which spends no tokens, at most every POLL_EVERY seconds.
 """
 
-import json, pathlib
+import datetime, json, pathlib, re, subprocess
+from zoneinfo import ZoneInfo
 
 USAGE = pathlib.Path.home() / "Library/Application Support/apps-runner/claude-usage.json"   # beside the runner log
 LIMIT = 0.8
+POLL_EVERY = 600
+USAGE_LINES = {"five_hour": r"Current session: (\d+)% used.*?resets (\w{3} \d+) at (\d+(?::\d+)?[ap]m) \(([^)]+)\)",
+               "seven_day": r"Current week \(all models\): (\d+)% used.*?resets (\w{3} \d+) at (\d+(?::\d+)?[ap]m) \(([^)]+)\)"}
 
 
 def read(path=None):
@@ -27,6 +32,8 @@ def record(events, path=None, now=None):
         info = e.get("rate_limit_info") if isinstance(e, dict) and e.get("type") == "rate_limit_event" else None
         if isinstance(info, dict) and info.get("rateLimitType"):
             window = {"utilization": info.get("utilization"), "resetsAt": info.get("resetsAt")}
+            if window["utilization"] is None:   # no figure far from a limit: keep the last one, from /usage
+                window["utilization"] = read(path)["windows"].get(info["rateLimitType"], {}).get("utilization")
             if info.get("status") == "rejected":
                 window["status"] = "rejected"
             windows[info["rateLimitType"]] = window
@@ -35,7 +42,43 @@ def record(events, path=None, now=None):
     reading = read(path)
     path = pathlib.Path(path or USAGE)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"windows": {**reading["windows"], **windows}, "at": now}))
+    path.write_text(json.dumps({**reading, "windows": {**reading["windows"], **windows}, "at": now}))
+
+
+def parse_usage(text, now):
+    """Each window's share used and reset time (unix seconds) from the text of `claude -p /usage`; {} if none."""
+    windows = {}
+    for name, pattern in USAGE_LINES.items():
+        m = re.search(pattern, text)
+        if not m:
+            continue
+        zone, year = ZoneInfo(m[4]), datetime.datetime.fromtimestamp(now, datetime.timezone.utc).year
+        clock = m[3] if ":" in m[3] else m[3][:-2] + ":00" + m[3][-2:]
+        for y in (year, year + 1):   # a reset in early January read in late December
+            at = datetime.datetime.strptime(f"{m[2]} {y} {clock}", "%b %d %Y %I:%M%p").replace(tzinfo=zone).timestamp()
+            if at > now - 86400:
+                break
+        windows[name] = {"utilization": int(m[1]) / 100, "resetsAt": int(at)}
+    return windows
+
+
+def ask_usage(argv):
+    return subprocess.run(argv, capture_output=True, text=True, timeout=60).stdout
+
+
+def poll(path=None, now=None, run=None, claude=None):
+    """Asks `claude -p /usage` for both windows unless asked in the last POLL_EVERY seconds; a failure changes nothing."""
+    reading = read(path)
+    if claude is None or now - reading.get("polledAt", 0) < POLL_EVERY:
+        return
+    try:
+        windows = parse_usage(json.loads((run or ask_usage)([claude, "-p", "/usage", "--output-format", "json"])).get("result", ""), now)
+    except (OSError, ValueError, subprocess.SubprocessError, AttributeError):
+        return
+    if windows:
+        path = pathlib.Path(path or USAGE)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({**reading, "windows": {**reading["windows"], **windows}, "at": now, "polledAt": now}))
 
 
 def high_windows(reading, now, limit=LIMIT):

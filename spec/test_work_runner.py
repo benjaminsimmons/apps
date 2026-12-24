@@ -585,6 +585,21 @@ def test_the_cli_does_one_pass_with_the_paths_it_is_given(tmp_path, monkeypatch)
     assert planner == tmp_path / "p.json" and own == tmp_path / "planner-claude.json" and more["log_path"] == tmp_path / "l.jsonl"
 
 
+def test_each_pass_first_reads_claudes_usage_so_a_high_figure_moves_claude_steps_before_the_stream_says(tmp_path, monkeypatch):
+    """"Build queue: see Claude running low before a limit is near": the pass after the reading sees Claude as low."""
+    from agents import claude_limits
+    text = (pathlib.Path(__file__).parent / "fixtures/claude-usage-command.txt").read_text().replace("35% used", "85% used")
+    monkeypatch.setattr(claude_limits, "ask_usage", lambda argv: json.dumps({"result": text}))
+    monkeypatch.setattr(claude_limits, "USAGE", tmp_path / "claude-usage.json")   # never the Mac's own reading
+    monkeypatch.setattr(work_runner.agents.claude, "find_claude", lambda: "claude")
+    monkeypatch.setattr(work_runner.time, "time", lambda: 1_798_087_200 - 3 * 3600)
+    seen = []
+    monkeypatch.setattr(work_runner, "one_pass", lambda *a, **k: seen.append(claude_limits.with_limits({}, 1_798_087_200 - 3 * 3600)) or [])
+    monkeypatch.setattr(work_runner, "preflight", lambda folder: None)
+    assert work_runner.main(["--once", "--planner", str(tmp_path / "p.json"), "--log", str(tmp_path / "l.jsonl")]) == 0
+    assert seen == [{"claudeRunningLow": True}]
+
+
 def built_before_provenance(tmp_path, failing_commands=()):
     """A task whose build passed before provenance was a trust check: its checks hold the other five only."""
     ben = sample()

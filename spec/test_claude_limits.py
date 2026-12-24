@@ -83,3 +83,57 @@ def test_the_agents_page_may_set_the_limit_as_a_percentage(tmp_path):
 
 def test_the_reading_lives_beside_the_runner_log_outside_the_repository():
     assert "apps-runner" in str(limits.USAGE) and limits.USAGE.name == "claude-usage.json"
+
+
+# "Build queue: see Claude running low before a limit is near": the stream's rate_limit_event has no figure until a
+# limit is close, so the runner also asks `claude -p /usage`, which costs no tokens, at most every ten minutes.
+USAGE_TEXT = (pathlib.Path(__file__).parent / "fixtures/claude-usage-command.txt").read_text()   # recorded 2026-12-24
+AT = 1_798_087_200 - 3 * 3600      # 2026-12-24T11:40+10:00, an hour after the session started
+
+
+def fake_usage(text):
+    calls = []
+    def run(argv):
+        calls.append(argv)
+        return json.dumps({"type": "result", "subtype": "success", "result": text})
+    return run, calls
+
+
+def test_the_usage_commands_text_becomes_both_windows_with_their_reset_times():
+    windows = limits.parse_usage(USAGE_TEXT, AT)
+    assert windows == {"five_hour": {"utilization": 0.35, "resetsAt": 1_798_087_200},     # Dec 24 at 2:40pm Brisbane
+                       "seven_day": {"utilization": 0.2, "resetsAt": 1_798_606_800}}      # Dec 30 at 3pm Brisbane
+
+
+def test_a_recorded_figure_turns_claude_running_low_before_the_stream_says_anything(tmp_path):
+    import work_order
+    path = tmp_path / "usage.json"
+    limits.record([event("five_hour", None)], path, AT)                  # all the stream gives far from a limit
+    assert limits.with_limits({"claudeUsageLimit": 30}, AT, path).get("claudeRunningLow") is not True
+    run, calls = fake_usage(USAGE_TEXT)
+    limits.poll(path, AT, run=run, claude="claude")
+    assert calls == [["claude", "-p", "/usage", "--output-format", "json"]]
+    low = limits.with_limits({"claudeUsageLimit": 30, "roles": {"review": ["claude"]}}, AT, path)   # 35% used, limit 30%
+    assert low["claudeRunningLow"] is True and work_order.agent_for("review", {"work": {}}, low) == "gemini"
+    assert limits.with_limits({}, AT, path).get("claudeRunningLow") is not True                    # 80% by default
+
+
+def test_the_usage_command_runs_at_most_every_ten_minutes_and_a_stream_without_a_figure_keeps_it(tmp_path):
+    path = tmp_path / "usage.json"
+    run, calls = fake_usage(USAGE_TEXT)
+    limits.poll(path, AT, run=run, claude="claude")
+    limits.poll(path, AT + 599, run=run, claude="claude")
+    limits.record([event("five_hour", None, resets_at=1_798_087_200)], path, AT + 60)
+    assert len(calls) == 1 and limits.read(path)["windows"]["five_hour"]["utilization"] == 0.35
+    limits.poll(path, AT + 600, run=run, claude="claude")
+    assert len(calls) == 2
+
+
+def test_a_usage_command_that_fails_or_says_nothing_readable_changes_nothing(tmp_path):
+    path = tmp_path / "usage.json"
+    def broken(argv):
+        raise OSError("no claude")
+    limits.poll(path, AT, run=broken, claude="claude")
+    limits.poll(path, AT + 700, run=fake_usage("Usage is not available")[0], claude="claude")
+    limits.poll(path, AT + 1400, run=fake_usage(USAGE_TEXT)[0], claude=None)
+    assert limits.read(path) == {"windows": {}}

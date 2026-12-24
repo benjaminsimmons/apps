@@ -1,0 +1,4 @@
+You are currently using your subscription to power your Claude Code usage
+
+Current session: 35% used · 1h 2m of 5h · resets Dec 24 at 2:40pm (Australia/Brisbane)
+Current week (all models): 20% used · day 1 of 7 · resets Dec 30 at 3pm (Australia/Brisbane)
