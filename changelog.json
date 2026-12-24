@@ -3,6 +3,25 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2378,
+      "time": "2026-12-25T02:17:08+10:00",
+      "versions": {
+        "platform": "1.12.2",
+        "planner": "1.44.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "A readiness check with Gemini before Start work, in place of the spec card draft."
+        },
+        {
+          "app": "planner",
+          "text": "A readiness check with Gemini before Start work, in place of the spec card draft."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2375,
       "time": "2026-12-25T00:18:08+10:00",
       "versions": {
