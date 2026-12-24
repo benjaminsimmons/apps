@@ -5,7 +5,7 @@ checkout's (found through git, so a worktree or a work order's checkout finds it
 a header, never in the address, and is scrubbed from any error, so it never reaches a Result or a log line.
 """
 
-import json, os, pathlib, subprocess, sys, time, urllib.error, urllib.request
+import json, os, pathlib, re, subprocess, sys, time, urllib.error, urllib.request
 
 from . import contract
 
@@ -14,7 +14,14 @@ if SCRIPTS not in sys.path:
     sys.path.insert(0, SCRIPTS)
 from save_gemini_key_to_drive import read_env_key  # noqa: E402  (the one reader of .env.local)
 
-MODEL = "gemini-3.5-flash-lite"  # the apps' GEMINI_MODEL
+
+
+def app_model(root=contract.ROOT):
+    """The apps' GEMINI_MODEL from src/shared/gemini.ts: the one place the model is named."""
+    return re.search(r"GEMINI_MODEL = '([^']+)'", (pathlib.Path(root) / "src/shared/gemini.ts").read_text()).group(1)
+
+
+MODEL = app_model()
 API = "https://generativelanguage.googleapis.com/v1beta/models"
 ENV_FILE = contract.ROOT / ".env.local"
 NAME = "gemini"

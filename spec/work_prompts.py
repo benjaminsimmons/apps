@@ -8,6 +8,7 @@ from build_helpers import card_fields
 from work_cards import card_file, cards_of  # noqa: F401  (the runner's other files read them from here)
 
 WALKTHROUGH_PARTS = ("What to open", "What to do", "What you should see")
+CARDS_CHECKED = "Cards checked:"   # the tester's last line, naming every card it checked the build against
 CARD_LIMIT = 8000              # characters of each card's text in the tester's prompt
 
 
@@ -116,7 +117,8 @@ def prompt_for(role, task, round_, cards=None, agent=None):
                 f"against its cards and the checks above, then write a walkthrough for Ben to try it himself, in "
                 f"exactly these three parts, each a heading on its own line:\n{parts}\nWhat to open: the page or "
                 f"link. What to do: each thing to press or type, in order. What you should see: what the app shows "
-                f"after each.\n{READ_ONLY}")
+                f"after each.\nLast, once you have checked the build against each card, a line starting "
+                f"\"{CARDS_CHECKED}\" naming every card above by its name.\n{READ_ONLY}")
     if role == "review":
         return (f"{head}\nWrite the build review for round {round_}, for Ben to approve or send back: what was built, "
                 f"what the checks showed, and what to look at.\nThe tester's walkthrough:\n"

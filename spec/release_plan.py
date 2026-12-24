@@ -97,9 +97,11 @@ def unbuilt(cards, state, up_to_date):
     return [c for c in cards if not up_to_date(c, state.get(c, {}))]
 
 
-def publish(branch, title, build, lines, titles=None):
+def publish(branch, title, build, lines, titles=None, review=False):
     tasks = "\n".join(f"Planner task: {t}" for t in titles or [title])
     source = "the approved work order" if len(titles or [title]) == 1 else "the approved work orders"
+    if review:
+        source = "the work order waiting for Ben, put on the test site for his review"
     body = "\n".join(f"- {line}" for line in lines) + f"\n\nTest build {build}, from {source}.\n\n{tasks}"
     return [("push", ["git", "push", "-u", "origin", branch]),
             ("pull request", ["gh", "pr", "create", "--base", BASE, "--head", branch, "--title", title, "--body", body]),
