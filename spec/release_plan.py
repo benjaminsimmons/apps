@@ -4,6 +4,7 @@ the Planner ticks, all in one write. spec/work_release.py runs them. The rules a
 """
 
 import re
+import sys
 
 import work_order
 
@@ -83,10 +84,11 @@ def changed_files(diff_output):
 
 
 def checks(browser=True):
-    found = [("provenance", ["python3", "spec/provenance.py"]), ("typecheck", ["npx", "tsc", "-b"]),
-             ("lint", ["npx", "eslint", "."]), ("secrets", ["python3", "scripts/check_secrets.py", "--all"]),
+    # The runner's own Python, not the first python3 on its service's path, which may have no pytest (2026-12-24).
+    found = [("provenance", [sys.executable, "spec/provenance.py"]), ("typecheck", ["npx", "tsc", "-b"]),
+             ("lint", ["npx", "eslint", "."]), ("secrets", [sys.executable, "scripts/check_secrets.py", "--all"]),
              ("build", ["npm", "run", "build"]), ("unit tests", ["npx", "vitest", "run"]),
-             ("runner tests", ["python3", "-m", "pytest", "spec", "-q"])]
+             ("runner tests", [sys.executable, "-m", "pytest", "spec", "-q"])]
     return found + ([("browser tests", ["npx", "playwright", "test"])] if browser else [])
 
 
@@ -95,9 +97,11 @@ def unbuilt(cards, state, up_to_date):
     return [c for c in cards if not up_to_date(c, state.get(c, {}))]
 
 
-def publish(branch, title, build, lines, titles=None):
+def publish(branch, title, build, lines, titles=None, review=False):
     tasks = "\n".join(f"Planner task: {t}" for t in titles or [title])
     source = "the approved work order" if len(titles or [title]) == 1 else "the approved work orders"
+    if review:
+        source = "the work order waiting for Ben, put on the test site for his review"
     body = "\n".join(f"- {line}" for line in lines) + f"\n\nTest build {build}, from {source}.\n\n{tasks}"
     return [("push", ["git", "push", "-u", "origin", branch]),
             ("pull request", ["gh", "pr", "create", "--base", BASE, "--head", branch, "--title", title, "--body", body]),

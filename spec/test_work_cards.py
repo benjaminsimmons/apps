@@ -92,3 +92,14 @@ def test_the_steps_that_write_a_document_are_told_to_reply_with_it_and_change_no
         assert work_prompts.READ_ONLY in work_prompts.prompt_for(role, task(), 1), role
     assert work_prompts.READ_ONLY in work_prompts.prompt_for("test", task(), 1, cards={})
     assert work_prompts.READ_ONLY not in work_prompts.prompt_for("build", task(), 1)
+
+
+def test_the_tester_reads_every_card_the_cards_document_added_not_only_the_named_one(tmp_path):
+    """"Build queue: the tester reads every card the cards document added": Gemini once saw one card of six."""
+    import work_files
+    (tmp_path / "spec/cards").mkdir(parents=True)
+    for name in ("planner-copyMerge.md", "planner-copyMergeLine.md"):
+        (tmp_path / "spec/cards" / name).write_text(f"# {name}\n")
+    found = work_files.read_cards(task(), tmp_path)
+    assert sorted(found) == ["planner-copyMerge", "planner-copyMergeLine"]
+    assert found["planner-copyMergeLine"] == "# planner-copyMergeLine.md\n"
