@@ -269,3 +269,29 @@ def test_a_branch_whose_copied_scripts_already_match_integration_changes_nothing
     rig = waiting_rig(tmp_path)
     rig.for_review()
     assert not any(c.startswith("git checkout origin/integration") for c in rig.commands())
+
+
+def test_a_work_order_already_on_the_test_site_is_not_put_up_again_when_only_the_runners_copied_scripts_differ(tmp_path):
+    """2026-12-24: each pass the runner copied its scripts into the Exercise branch as a new commit, so the branch was
+    never on integration and went up again as test builds 2326 and 2331. Once on the test site, a branch that differs
+    from integration only in spec/ Python is not put up again."""
+    rig = waiting_rig(tmp_path)
+    shown = {"name": work_release.ON_TEST, "passed": True, "at": NOW, "output": "test build 2326: https://github.com/o/r/pull/94"}
+    rig.task = {**rig.task, "work": {**rig.task["work"], "checks": [shown]}}
+    real = rig.run
+    def run(argv, cwd):
+        if argv[:5] == ["git", "diff", "--name-only", "origin/integration", "HEAD"]:
+            rig.ran.append((argv, pathlib.Path(cwd)))
+            return 0, ""                                   # nothing but copied scripts differs
+        return real(argv, cwd)
+    rig.run = run
+    assert rig.for_review() == [f"{rig.task['title']}: already on the test site"]
+    assert not any(c.startswith(("git push", "gh ", "npx")) for c in rig.commands()) and rig.writes == []
+
+
+def test_a_work_order_on_the_test_site_with_new_work_of_its_own_goes_up_again(tmp_path):
+    rig = waiting_rig(tmp_path)
+    shown = {"name": work_release.ON_TEST, "passed": True, "at": NOW, "output": "test build 2326: x"}
+    rig.task = {**rig.task, "work": {**rig.task["work"], "checks": [shown]}}
+    rig.for_review()
+    assert any(c.startswith("gh pr merge") for c in rig.commands())
