@@ -687,10 +687,10 @@ def test_a_claude_build_step_runs_headless_claude_allowed_to_edit(tmp_path, monk
     assert len(calls) == 2 and all(c[c.index("--permission-mode") + 1] == "acceptEdits" for c in calls)
 
 
-def high_reading(rig, utilization):
-    """A faked reading of Claude's weekly window, as a headless run leaves it."""
+def high_reading(rig, utilization, window="seven_day"):
+    """A faked reading of one of Claude's windows, the weekly one unless named, as a headless run leaves it."""
     claude_limits.record([{"type": "rate_limit_event", "rate_limit_info": {
-        "status": "allowed_warning", "rateLimitType": "seven_day", "utilization": utilization,
+        "status": "allowed_warning", "rateLimitType": window, "utilization": utilization,
         "resetsAt": time.time() + 3600}}], rig.usage, time.time())
 
 
@@ -714,9 +714,24 @@ def test_below_the_limit_claudes_steps_stay_with_claude(tmp_path):
     cards["work"].update(roles={"cards": "claude"}, touchesSavedData=True)
     ben["tasks"] = [cards]
     rig = Rig(tmp_path, ben)
-    high_reading(rig, 0.5)
+    high_reading(rig, 0.5, "five_hour")   # the weekly window has its own day's allowance, tested below
     rig.run()
     assert [(role, name) for role, name, _ in rig.ran] == [("cards", "claude")]
+
+
+def test_once_the_weekly_figure_passes_todays_allowance_claudes_steps_go_to_gemini(tmp_path):
+    """"Planner: allow Claude a share of its weekly limit each day": Ben's figure for today, from the Agents page."""
+    today = time.strftime("%Y-%m-%d", time.localtime())
+    for percent, agent in ((30, "gemini"), (40, "claude")):
+        ben = sample()
+        cards = task_like("Needs its cards")
+        cards["work"].update(roles={"cards": "claude"}, touchesSavedData=True)
+        ben["tasks"] = [cards]
+        ben["settings"]["agents"] = {**(ben["settings"].get("agents") or {}), "claudeDayAllowance": {"date": today, "percent": percent}}
+        rig = Rig(tmp_path / str(percent), ben)
+        high_reading(rig, 0.35)
+        rig.run()
+        assert [(role, name) for role, name, _ in rig.ran] == [("cards", agent)], percent
 
 
 DRIVE = ["test-simmowebadmin@example.com-planner.json", "test-simmowebadmin@example.com-planner-claude.json",

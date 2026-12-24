@@ -137,3 +137,49 @@ def test_a_usage_command_that_fails_or_says_nothing_readable_changes_nothing(tmp
     limits.poll(path, AT + 700, run=fake_usage("Usage is not available")[0], claude="claude")
     limits.poll(path, AT + 1400, run=fake_usage(USAGE_TEXT)[0], claude=None)
     assert limits.read(path) == {"windows": {}}
+
+
+# "Planner: allow Claude a share of its weekly limit each day".
+import datetime as _dt
+
+DAY_CASES = json.loads((pathlib.Path(__file__).parent / "fixtures/day-allowance-cases.json").read_text())["cases"]
+FRIDAY = _dt.datetime(2026, 12, 25, 2, tzinfo=_dt.timezone.utc).timestamp()     # noon in Brisbane, day 3
+WEEK_RESET = _dt.datetime(2026, 12, 30, 5, tzinfo=_dt.timezone.utc).timestamp()  # Wednesday 3pm in Brisbane
+
+
+def seconds(iso):
+    return _dt.datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp()
+
+
+def weekly(tmp_path, used, resets_at=WEEK_RESET):
+    path = tmp_path / "usage.json"
+    limits.record([event("seven_day", used, resets_at=resets_at)], path, FRIDAY)
+    return path
+
+
+def test_the_days_allowance_is_the_day_of_the_week_times_14_or_the_figure_ben_set_for_today():
+    for c in DAY_CASES:
+        settings = {"claudeDayAllowance": c["set"]} if c["set"] else {}
+        assert limits.day_allowance(settings, seconds(c["now"])) == c["expect"], c
+
+
+def test_on_friday_claude_counts_as_low_once_the_weekly_figure_passes_42_percent(tmp_path):
+    assert limits.with_limits({}, FRIDAY, weekly(tmp_path, 0.43))["claudeRunningLow"] is True
+    assert limits.with_limits({}, FRIDAY, weekly(tmp_path, 0.41)).get("claudeRunningLow") is not True
+
+
+def test_bens_80_percent_on_friday_lets_claude_go_on_until_80(tmp_path):
+    bens = {"claudeDayAllowance": {"date": "2026-12-25", "percent": 80}}
+    assert limits.with_limits(bens, FRIDAY, weekly(tmp_path, 0.43)).get("claudeRunningLow") is not True
+    assert limits.with_limits(bens, FRIDAY, weekly(tmp_path, 0.81))["claudeRunningLow"] is True
+    yesterdays = {"claudeDayAllowance": {"date": "2026-12-24", "percent": 80}}
+    assert limits.with_limits(yesterdays, FRIDAY, weekly(tmp_path, 0.43))["claudeRunningLow"] is True
+
+
+def test_with_a_reading_the_day_counts_from_the_weekly_reset_so_wednesday_before_it_is_still_day_7(tmp_path):
+    before = _dt.datetime(2026, 12, 23, 0, tzinfo=_dt.timezone.utc).timestamp()      # Wednesday 10am, reset at 3pm
+    after = _dt.datetime(2026, 12, 23, 6, tzinfo=_dt.timezone.utc).timestamp()       # Wednesday 4pm
+    last_reset = _dt.datetime(2026, 12, 23, 5, tzinfo=_dt.timezone.utc).timestamp()
+    assert limits.day_allowance({}, before, week_resets_at=last_reset) == 98
+    assert limits.day_allowance({}, after, week_resets_at=last_reset + 7 * 86400) == 14
+    assert limits.day_allowance({}, FRIDAY, week_resets_at=WEEK_RESET) == 42

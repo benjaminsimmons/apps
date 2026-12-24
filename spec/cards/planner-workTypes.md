@@ -18,6 +18,7 @@ The types `AgentName`, `Role`, `WorkStep`, `WorkCheck`, `WorkCost`, `DocumentTyp
 - **started-at** ("Planner: start work on a task or a Focus plan from Planner"): `WorkOrder.startedAt?: string`, the ISO time Start work in Planner wrote the work order; left out of one a runner wrote.
 - **qwen-tokens** ("Planner: show Qwen's tokens on a work order"): `WorkStep` has an optional `qwenTokens?: number` after `claudeTokens`, the Qwen tokens that step spent; `WorkCost` has an optional `qwenTokens?: number` after `qwenMinutes`, left out by work orders written before the runner counted them.
 - **claude-split** ("Build queue: record input, output and cache-read tokens separately"): `WorkStep` has optional `claudeInputTokens`, `claudeOutputTokens` and `claudeCacheReadTokens` after `qwenTokens`; input (cache writes included) plus output make up `claudeTokens`, and cache reads are left out of it.
+- **day-allowance** ("Planner: allow Claude a share of its weekly limit each day"): `AgentSettings` has an optional `claudeDayAllowance?: { date: string, percent: number }` after `claudeUsageLimit`.
 
 ## Out of scope
 Values and functions: `workShape.ts` reads these, `stage.ts` works out the stage.
@@ -27,19 +28,13 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  /** The Qwen tokens this step spent, shown on the work order ("Planner: show Qwen's tokens on a work order"); left out for none. */
-  qwenTokens?: number
+  claudeUsageLimit?: number
 }
-
 =======
-  /** The Qwen tokens this step spent, shown on the work order ("Planner: show Qwen's tokens on a work order"); left out for none. */
-  qwenTokens?: number
-  /** Claude's tokens apart ("Build queue: record input, output and cache-read tokens separately"): input, cache writes
-   * included, and output make up claudeTokens; cache reads are kept apart and left out of it. Left out by older steps. */
-  claudeInputTokens?: number
-  claudeOutputTokens?: number
-  claudeCacheReadTokens?: number
+  claudeUsageLimit?: number
+  /** How much of Claude's weekly limit, as a percentage, Claude may have used by the end of `date` (a local YYYY-MM-DD),
+   * the day it was set; any other day uses the default ("Planner: allow Claude a share of its weekly limit each day"). */
+  claudeDayAllowance?: { date: string, percent: number }
 }
-
 >>>>>>> REPLACE
 ```

@@ -3,7 +3,9 @@
 in USAGE. The runner counts Claude as running low while either window is at the limit (80% unless the Agents page
 sets `claudeUsageLimit`, a percentage) and has not reset since, which moves every Claude step to Gemini first. A
 refused request counts as high. The monthly cap plays no part. The stream gives no figure until a limit is close, so
-`poll` also asks `claude -p /usage`, which spends no tokens, at most every POLL_EVERY seconds.
+`poll` also asks `claude -p /usage`, which spends no tokens, at most every POLL_EVERY seconds. Claude also counts as
+running low once the weekly figure passes the day's allowance: the day of the week times DAY_SHARE, counted from the
+weekly reset (Wednesday is day 1), or the figure Ben set on the Agents page for today, until midnight.
 """
 
 import datetime, json, pathlib, re, subprocess
@@ -12,6 +14,7 @@ from zoneinfo import ZoneInfo
 USAGE = pathlib.Path.home() / "Library/Application Support/apps-runner/claude-usage.json"   # beside the runner log
 LIMIT = 0.8
 POLL_EVERY = 600
+DAY_SHARE, WEEK = 14, 7 * 86400   # each day of the week may use 14% more of the weekly limit
 USAGE_LINES = {"five_hour": r"Current session: (\d+)% used.*?resets (\w{3} \d+) at (\d+(?::\d+)?[ap]m) \(([^)]+)\)",
                "seven_day": r"Current week \(all models\): (\d+)% used.*?resets (\w{3} \d+) at (\d+(?::\d+)?[ap]m) \(([^)]+)\)"}
 
@@ -95,8 +98,42 @@ def limit_of(settings):
     return percent / 100 if isinstance(percent, (int, float)) and 0 < percent <= 100 else LIMIT
 
 
+def local_date(seconds):
+    return datetime.datetime.fromtimestamp(seconds).date()
+
+
+def day_allowance(settings, now, week_resets_at=None):
+    """The percentage of the weekly limit Claude may have used by tonight: Ben's figure for today if he set one, else the
+    day of the week times DAY_SHARE, counted from the week's start (its reset, a week before `week_resets_at`), or with no
+    reset known, Wednesday as day 1 ("Planner: allow Claude a share of its weekly limit each day")."""
+    own = settings.get("claudeDayAllowance")
+    if isinstance(own, dict) and own.get("date") == local_date(now).isoformat() and isinstance(own.get("percent"), int) \
+            and 1 <= own["percent"] <= 100:
+        return own["percent"]
+    if isinstance(week_resets_at, (int, float)):
+        start = week_resets_at - WEEK if week_resets_at > now else week_resets_at
+        day = (local_date(now) - local_date(start)).days + 1
+    else:
+        day = (local_date(now).weekday() - 2) % 7 + 1   # Monday is 0, so Wednesday is day 1
+    return min(max(day, 1), 7) * DAY_SHARE
+
+
+def over_the_day(settings, reading, now):
+    """True when the weekly figure, read since the week last reset, passes the day's allowance."""
+    week = reading["windows"].get("seven_day")
+    if not isinstance(week, dict) or not isinstance(week.get("utilization"), (int, float)):
+        return False
+    resets = week.get("resetsAt")
+    if isinstance(resets, (int, float)) and resets <= now:
+        return False   # read before the reset: this week's use is not known yet
+    return week["utilization"] * 100 > day_allowance(settings, now, resets)
+
+
 def with_limits(settings, now, path=None):
-    """The Agents settings with Claude running low while the last reading has a window at the limit."""
+    """The Agents settings with Claude running low while the last reading has a window at the limit, or the weekly
+    figure is past the day's allowance."""
     if settings.get("claudeRunningLow"):
         return settings
-    return {**settings, "claudeRunningLow": True} if high_windows(read(path), now, limit_of(settings)) else settings
+    reading = read(path)
+    low = high_windows(reading, now, limit_of(settings)) or over_the_day(settings, reading, now)
+    return {**settings, "claudeRunningLow": True} if low else settings

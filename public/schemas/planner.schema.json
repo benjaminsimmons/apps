@@ -569,7 +569,8 @@
             "claudeRunningLow": {"type": "boolean", "description": "Every role Claude would take first goes to Gemini first."},
             "paused": {"type": "boolean", "description": "No new work starts."},
             "waitingLimit": {"type": "integer", "minimum": 1, "maximum": 99, "description": "No new build starts while this many items wait on the person."},
-            "claudeUsageLimit": {"type": "integer", "minimum": 1, "maximum": 100, "description": "The share of Claude's 5-hour or weekly limit, as a percentage, at which the runner counts Claude as running low; 80 when left out."}
+            "claudeUsageLimit": {"type": "integer", "minimum": 1, "maximum": 100, "description": "The share of Claude's 5-hour or weekly limit, as a percentage, at which the runner counts Claude as running low; 80 when left out."},
+            "claudeDayAllowance": {"type": "object", "required": ["date", "percent"], "properties": {"date": {"type": "string", "description": "The local day it was set, YYYY-MM-DD."}, "percent": {"type": "integer", "minimum": 1, "maximum": 100}}, "additionalProperties": false, "description": "How much of Claude's weekly limit, as a percentage, Claude may have used by the end of that day; any other day the runner uses the day of the week times 14%, Wednesday being day 1."}
           },
           "required": ["roles", "claudeRunningLow", "paused", "waitingLimit"],
           "additionalProperties": false

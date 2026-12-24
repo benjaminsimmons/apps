@@ -107,4 +107,7 @@ export interface AgentSettings {
   /** The share of Claude's 5-hour or weekly limit, as a whole percentage, at which the runner counts Claude as running low; left out for 80
    * ("Build queue: follow Claude's 5-hour and weekly limits, not a monthly cap"). */
   claudeUsageLimit?: number
+  /** How much of Claude's weekly limit, as a percentage, Claude may have used by the end of `date` (a local YYYY-MM-DD),
+   * the day it was set; any other day uses the default ("Planner: allow Claude a share of its weekly limit each day"). */
+  claudeDayAllowance?: { date: string, percent: number }
 }
