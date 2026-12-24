@@ -268,7 +268,7 @@ def release(task, *, repo, planner, copy, run=run_command, write_progress=planne
     if isinstance(found, str):
         return [found]
     checkout, cards = found
-    if on_test(checkout, run, shown=was_shown(task)):
+    if (was_shown(task) or not dry_run) and on_test(checkout, run, shown=was_shown(task)):
         return tick_from_test(task, now(), write_progress, planner, copy, dry_run)
     return ship([task], [cards], checkout=checkout, branch=work_branch.branch_for(task), title=task["title"], said=[],
                 repo=repo, copy=copy, planner=planner, run=run, write_progress=write_progress, dry_run=dry_run,
