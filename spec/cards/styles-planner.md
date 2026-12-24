@@ -124,6 +124,7 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
 - **sprint-plans** ("Have a sprint planning mode"): `.sprint-plans` is a column with a small gap; each `.sprint-plan` is a rounded, bordered box whose `summary` is a bold row with its `.count` at the far right; `.sprint-plan.drop-target` and `.sprint-off.drop-target` have the blue drop outline (as separate rules); `.sprint-off` is a rounded, dashed box in small grey text; `.sprint-toggle[aria-pressed="true"]` is blue with white text.
 - **grid-cells** ("Grid view should allow in place editing of data"): in `.search-grid`, headers do not wrap; text boxes in cells are `min-h-9 min-w-36 px-2 py-1 text-sm`; selects `min-h-9 w-auto min-w-28 px-2 py-1 text-sm`; `.grid-title` is a flex row, at least `min-w-64`, with a small title box and a small Open button.
 - **grid-page** ("Grid view fills the page from the left, and the left panel can collapse"): `.planner-main:has(.search-grid)` has no maximum width, so a grid page fills the width from the left; `.search-grid` scrolls inside itself (`max-h-[calc(100vh-7rem)] max-w-full overflow-auto`, rounded with a border) and its header cells stick to its top. `.panel-hide` and `.panel-show` show only on a computer; under `.planner.panel-hidden`, `:where(.sidebar)` and `:where(.list-resizer)` are hidden on a computer and `:where(.planner-body)` has one column, `:where()` keeping those rules out of the base stylesheet's tests.
+- **review** ("Planner: build reviews open as a short, structured page"): the review page has bordered parts, two columns where `review-columns` is used, colour and words for the suggestion and each check, lists and tables that never run off the side, and `.review-answer` kept at the bottom of the window; `.work-waiting` titles look like links, so Review is the one button.
 - **waiting** ("Show what Claude is waiting for me to review and approve"): `.waiting-tasks` is an unbulleted column with gaps; `.waiting-task` a wrapping flex row in a rounded bordered box; `.waiting-list` small grey text; `.waiting-buttons` pushed right; `.waiting-ask` a full-width column; `.task .meta .waiting` an amber badge (`bg-amber-100 text-amber-900`, dark `bg-amber-900 text-amber-100`).
 - **sprint-pick**: the Plan a sprint page's styles ("Planner: give the Plan a sprint page a proper layout on the phone"): the source summary in a bordered box, a small grey size line, the filters as one segmented row with the pressed one shaded and bold, divided rows with no bullets, a one-line truncated title, and outlined pill move buttons at least 44 pixels high.
 
@@ -226,60 +227,194 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  .running-plan.drop-target {
-    @apply rounded-lg outline-2 -outline-offset-2 outline-blue-500;
   }
-  /* Sprint planning mode: each open plan with its tasks, and a box to drag a task off its plan. */
+  .task .meta .waiting {
 =======
-  .running-plan.drop-target {
-    @apply rounded-lg outline-2 -outline-offset-2 outline-blue-500;
   }
-  /* The Plan a sprint page, as its wireframes ("Planner: give the Plan a sprint page a proper layout on the phone"). */
-  .sprint-pick {
-    @apply flex max-w-xl flex-col gap-3;
+  .work-waiting article {
+    @apply flex w-full flex-col items-start gap-2;
   }
-  .sprint-pick-source {
-    @apply rounded-lg border border-gray-300 px-3 py-2 dark:border-gray-700;
+  .work-waiting article p {
+    @apply m-0;
   }
-  .sprint-pick-source > summary {
-    @apply cursor-pointer text-gray-700 dark:text-gray-300;
+  .work-waiting .link {
+    @apply min-h-0 bg-transparent p-0 text-left text-lg font-semibold text-inherit underline hover:bg-transparent dark:bg-transparent dark:text-inherit dark:hover:bg-transparent;
   }
-  .sprint-pick-source[open] > summary {
-    @apply mb-2;
+  .review-open {
+    @apply inline-flex min-h-11 items-center rounded-lg bg-blue-600 px-4 font-medium text-white no-underline hover:bg-blue-700;
   }
-  .sprint-pick-size {
-    @apply m-0 text-sm text-gray-600 dark:text-gray-400;
+  /* The review page: short parts first, the rest folded away, and the answer always in reach. */
+  .review-suggests {
+    @apply w-fit rounded bg-gray-100 px-2 py-0.5 text-sm font-medium text-gray-800 dark:bg-gray-800 dark:text-gray-100;
   }
-  .sprint-pick-filters {
-    @apply flex overflow-hidden rounded-lg border border-gray-300 dark:border-gray-700;
+  .review-suggests[data-suggests="approve"] {
+    @apply bg-green-100 text-green-900 dark:bg-green-900 dark:text-green-100;
   }
-  .sprint-pick-filters > button {
-    @apply min-h-11 flex-1 rounded-none bg-transparent px-1 font-normal whitespace-nowrap text-gray-900 hover:bg-gray-100 aria-pressed:bg-gray-200 aria-pressed:font-semibold dark:text-gray-100 dark:hover:bg-gray-800 dark:aria-pressed:bg-gray-700;
+  .review-checks [data-passed="true"] {
+    @apply bg-green-100 text-green-900 dark:bg-green-900 dark:text-green-100;
   }
-  .sprint-pick-list {
-    @apply m-0 list-none divide-y divide-gray-200 p-0 dark:divide-gray-800;
+  .review-suggests[data-suggests="send back"] {
+    @apply bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100;
   }
-  .sprint-pick-list > li {
-    @apply py-3;
+  .review-checks [data-passed="false"] {
+    @apply bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100;
   }
-  .sprint-pick-row {
-    @apply flex items-baseline gap-3;
+  .review-page {
+    @apply flex max-w-5xl flex-col gap-3;
   }
-  .sprint-pick-title {
-    @apply min-h-0 min-w-0 flex-1 justify-start truncate rounded-none bg-transparent p-0 text-left font-normal text-gray-900 hover:bg-transparent hover:underline dark:bg-transparent dark:text-gray-100 dark:hover:bg-transparent;
+  .review-part p {
+    @apply m-0;
   }
-  .sprint-pick-estimate {
-    @apply text-gray-600 dark:text-gray-400;
+  .review-line p {
+    @apply m-0;
   }
-  .sprint-pick-other {
-    @apply m-0 text-sm text-gray-600 dark:text-gray-400;
+  .review-part h3 {
+    @apply m-0 text-sm font-semibold;
   }
-  .sprint-pick-moves {
-    @apply mt-2 flex flex-wrap gap-3;
+  .review-columns {
+    @apply grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-3;
   }
-  .sprint-pick-moves > button {
-    @apply min-h-11 rounded-full border border-gray-400 bg-transparent px-4 font-normal text-gray-900 hover:bg-gray-100 dark:border-gray-600 dark:bg-transparent dark:text-gray-100 dark:hover:bg-gray-800;
+  .review-columns > div {
+    @apply flex min-w-0 flex-col gap-3;
   }
-  /* Sprint planning mode: each open plan with its tasks, and a box to drag a task off its plan. */
+  .review-part {
+    @apply flex min-w-0 flex-col items-start gap-2 rounded-lg border border-gray-200 p-3 dark:border-gray-800;
+  }
+  .review-fold {
+    @apply flex min-w-0 flex-col items-start gap-2 rounded-lg border border-gray-200 p-3 dark:border-gray-800;
+  }
+  .review-other {
+    @apply flex min-w-0 flex-col items-start gap-2 rounded-lg border border-gray-200 p-3 dark:border-gray-800;
+  }
+  .review-part h2 {
+    @apply m-0 text-base font-semibold;
+  }
+  .review-fold h2 {
+    @apply m-0 text-base font-semibold;
+  }
+  .review-page .review-part ol {
+    @apply m-0 w-full list-decimal pl-6;
+  }
+  .review-page .review-fold ol {
+    @apply m-0 w-full list-decimal pl-6;
+  }
+  .review-page .review-document ol {
+    @apply m-0 w-full list-decimal pl-6;
+  }
+  .review-page .review-part ul {
+    @apply m-0 w-full list-disc pl-6;
+  }
+  .review-page .review-fold ul {
+    @apply m-0 w-full list-disc pl-6;
+  }
+  .review-page .review-document ul {
+    @apply m-0 w-full list-disc pl-6;
+  }
+  .review-page .review-part .review-points {
+    @apply list-none pl-0;
+  }
+  .review-page .review-fold .review-checks {
+    @apply list-none pl-0;
+  }
+  .review-page .review-fold .task-images ul {
+    @apply list-none pl-0;
+  }
+  .review-points > li {
+    @apply border-t border-gray-200 py-2 first:border-t-0 dark:border-gray-800;
+  }
+  .review-checks > li {
+    @apply border-t border-gray-200 py-2 first:border-t-0 dark:border-gray-800;
+  }
+  .review-checks > li {
+    @apply flex items-center justify-between gap-3;
+  }
+  .review-checks [data-passed] {
+    @apply rounded px-2 text-sm font-medium;
+  }
+  .review-fold {
+    @apply p-0;
+  }
+  .review-fold h2 {
+    @apply w-full;
+  }
+  .review-fold h2 button {
+    @apply w-full;
+  }
+  .review-fold h2 button {
+    @apply justify-start border-0 bg-transparent text-left dark:bg-transparent;
+  }
+  .review-fold-body {
+    @apply w-full min-w-0 px-3 pb-3;
+  }
+  .review-document {
+    @apply flex min-w-0 flex-col gap-1;
+  }
+  .review-document h3 {
+    @apply mt-3 font-semibold;
+  }
+  .review-document h4 {
+    @apply mt-3 font-semibold;
+  }
+  .review-document h5 {
+    @apply mt-3 font-semibold;
+  }
+  .review-document h6 {
+    @apply mt-3 font-semibold;
+  }
+  .review-document h3 {
+    @apply text-lg;
+  }
+  .review-document li[data-depth="1"] {
+    @apply ml-5;
+  }
+  .review-document li[data-depth="2"] {
+    @apply ml-10;
+  }
+  .review-document li[data-depth="3"] {
+    @apply ml-10;
+  }
+  .review-line {
+    @apply flex flex-wrap items-start justify-between gap-x-3 gap-y-1 py-0.5;
+  }
+  .review-line > :first-child {
+    @apply min-w-0 flex-1 wrap-anywhere;
+  }
+  .review-page code {
+    @apply rounded bg-gray-100 px-1 text-sm dark:bg-gray-800;
+  }
+  .review-code {
+    @apply rounded bg-gray-50 p-2 dark:bg-gray-900;
+  }
+  .review-code code {
+    @apply bg-transparent whitespace-pre-wrap dark:bg-transparent;
+  }
+  .review-table {
+    @apply overflow-x-auto;
+  }
+  .review-table th {
+    @apply border-b border-gray-200 p-2 text-left align-top dark:border-gray-800;
+  }
+  .review-table td {
+    @apply border-b border-gray-200 p-2 text-left align-top dark:border-gray-800;
+  }
+  .review-page .review-comment-button {
+    @apply shrink-0 px-3 text-sm;
+  }
+  .review-comment-box {
+    @apply flex w-full basis-full flex-wrap gap-2;
+  }
+  .review-comment-box textarea {
+    @apply w-full;
+  }
+  .review-other textarea {
+    @apply w-full scroll-mb-28;
+  }
+  .review-comment {
+    @apply w-full basis-full text-sm font-medium text-blue-800 dark:text-blue-200;
+  }
+  .review-answer {
+    @apply sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-gray-200 bg-gray-50 py-3 dark:border-gray-800 dark:bg-gray-950;
+  }
+  .task .meta .waiting {
 >>>>>>> REPLACE
 ```

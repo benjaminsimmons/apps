@@ -36,11 +36,13 @@ export function documentChoices(body: string): Choice[] {
   })
 }
 
-/** Ben's comments, by line number (1 first), as a decision carries them: in line order, each with its line's text, blank ones left out. */
-export function lineComments(body: string, comments: Record<number, string>): LineComment[] {
+/** Ben's comments, by line number (1 first), as a decision carries them: in line order, each with its line's text, blank ones left out,
+ * then `other`, what he says about the whole document, as line 0. */
+export function lineComments(body: string, comments: Record<number, string>, other = ''): LineComment[] {
   const lines = documentLines(body)
-  return Object.entries(comments)
+  const onLines = Object.entries(comments)
     .map(([n, comment]) => ({ line: Number(n), text: lines[Number(n) - 1] ?? '', comment: comment.trim() }))
     .filter((c) => c.comment !== '' && c.line >= 1 && c.line <= lines.length)
     .sort((a, b) => a.line - b.line)
+  return other.trim() === '' ? onLines : [...onLines, { line: 0, text: '', comment: other.trim() }]
 }

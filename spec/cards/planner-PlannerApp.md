@@ -58,7 +58,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **waiting** ("Show what Claude is waiting for me to review and approve"): the view `waiting` is known, and shows `WaitingPage` with `onOpen`, `onApprove={actions.approve}` and `onAskForChanges={actions.askForChanges}`.
 - **settings-section** ("Planner: show a notice outside Settings when Claude has proposed a change"): the Settings page gets `section={route.id}`, so `#/planner/settings/proposals` opens it at the proposed changes.
 
-- **decide** ("Planner: approve or send back from Waiting for Ben"): the Waiting for Ben page gets `onDecide={actions.decide}`.
+- **decide** ("Planner: build reviews open as a short, structured page"): only the review page gets `onDecide={actions.decide}`; Waiting for you links to it.
 - **review** ("Planner: a review page with a comment on each line"): `review` is a known view; it shows `<ReviewPage>` (from `./ReviewPage.tsx`, keyed by `route.id` and `route.params.doc`, so each document opens with no comments) for task `route.id` and document type `route.params.doc`, with `onDecide={actions.decide}`, going to the Waiting for Ben page once an answer is recorded.
 - **agents-page** ("Planner: an Agents page with who does each role, and a Claude running low switch"): `agents` is a known view, showing `<AgentsPage data={data} actions={actions} />`.
 - **start-work** ("Planner: start work on a task or a Focus plan from Planner"): the Focus view gets `onStartWork={actions.startWork}`.
@@ -92,25 +92,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { SprintReviewView } from './SprintReviewView.tsx'
-import type { Repeat, Task } from './types.ts'
+  else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} onDecide={actions.decide} onApproveMainRelease={actions.approveMainRelease} />
 =======
-import { SprintReviewView } from './SprintReviewView.tsx'
-import { SprintPickPage } from './SprintPickPage.tsx'
-import type { Repeat, Task } from './types.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'review', 'agents', 'sprint-review']
-=======
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'review', 'agents', 'sprint-review', 'sprint-pick']
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  else if (view === 'sprint-review') content = <SprintReviewView data={data} planId={route.id ?? ''} onReleaseNote={(taskId, note) => actions.save(taskId, { releaseNote: note })} />
-  else if (view === 'guide') content = <GuideView />
-=======
-  else if (view === 'sprint-review') content = <SprintReviewView data={data} planId={route.id ?? ''} onReleaseNote={(taskId, note) => actions.save(taskId, { releaseNote: note })} />
-  else if (view === 'sprint-pick') content = <SprintPickPage data={data} planId={route.id ?? ''} onPick={(p, t, to) => { actions.pickTask(p, t, to) }}
-    onSearch={(p, s) => { actions.pickSearch(p, s) }} onOpen={open} go={go} />
-  else if (view === 'guide') content = <GuideView />
+  else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} onApproveMainRelease={actions.approveMainRelease} />
 >>>>>>> REPLACE
 ```

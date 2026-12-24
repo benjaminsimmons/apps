@@ -16,14 +16,14 @@ const work = {
   ],
 }
 
-test('a walkthrough the tester wrote before the review shows on Waiting for you', async ({ page }) => {
+test('a walkthrough the tester wrote before the review shows on the review page', async ({ page }) => {
   await useFolder(page)
   await addAgentTask(page, 'planner-claude.json', { id: 'a', title: 'Add the Agents page', work })
   await page.getByRole('button', { name: 'Refresh' }).click()
 
   await page.goto('./#/planner/waiting')
   const item = page.getByRole('region', { name: 'Work to approve (1)' }).getByRole('article', { name: 'Add the Agents page' })
-  await expect(item.getByRole('heading', { name: 'Build review, round 1, by Claude' })).toBeVisible()
-  await expect(item.getByRole('heading', { name: 'Walkthrough: what to open, what to do, what you should see' })).toBeVisible()
-  await expect(item.locator('ol.work-walkthrough li')).toHaveText(['Open Settings.', 'Press Agents.', 'You should see each role.'])
+  await expect(item.getByText('Build review, round 1, by Claude')).toBeVisible()
+  await item.getByRole('link', { name: 'Review: Add the Agents page' }).click()
+  await expect(page.getByRole('region', { name: 'Try it' }).getByRole('listitem')).toHaveText(['Open Settings.', 'Press Agents.', 'You should see each role.'])
 })
