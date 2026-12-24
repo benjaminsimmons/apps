@@ -1,2033 +1,2033 @@
 {
- "about": "What changed in each release, newest first, shown on the What changed page (#/changes). Every release to the test version or the main version adds one entry, in plain words. versions gives the new version of each line the release changes (planner, trip, menu, exercise, or platform for the shared code every app uses): a test release raises each one by one step (patch for fixes, minor for something new, major when saved data must be converted); a main release carries across numbers already given on the test site. Every line in changes has a version, and every version has a change. build is the number on the version line once the release is live; time is when it was merged.",
- "releases": [
-  {
-   "edition": "test",
-   "build": 2371,
-   "time": "2026-12-24T22:35:00+10:00",
-   "versions": {
-    "planner": "1.43.1"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Plan a sprint is laid out for the phone: the filters sit in one row and show which is chosen, the plan and search fold into one line once chosen, and each task is a tidy row with its size and two buttons."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2368,
-   "time": "2026-12-24T20:25:00+10:00",
-   "versions": {
-    "planner": "1.43.0",
-    "platform": "1.12.1"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Plan a sprint: a page made for the phone where you pick a saved search, then tap each task into In plan or Not in plan. Each choice saves at once, and the sprint menu's link opens the plan you were last on."
-    },
-    {
-     "app": "planner",
-     "text": "With Coding with AI on, tick your Development areas in Settings: Start work then shows only on tasks in those areas, so a sprint can hold personal tasks too."
-    },
-    {
-     "app": "planner",
-     "text": "When agents work on a task, they now get its steps and every file attached to it, screenshots and documents included."
-    },
-    {
-     "app": "platform",
-     "text": "The Privacy page says what the agents working on a Planner task are given."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2357,
-   "time": "2026-12-24T18:06:38+10:00",
-   "versions": {
-    "planner": "1.42.2"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "With notifications on, Waiting for you has Send a test notification. It shows one straight away and says whether the browser showed it, so you can tell when a device's own settings are blocking them."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2354,
-   "time": "2026-12-24T17:47:39+10:00",
-   "versions": {
-    "planner": "1.42.1"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Work to approve on Waiting for you now says what Approve does: a build is already on the test site, and approving it adds it to Release to main."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2351,
-   "time": "2026-12-24T17:39:06+10:00",
-   "versions": {
-    "planner": "1.42.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Planner can notify you when something new is waiting for you. Press Notify me when something new is waiting on Waiting for you, and allow it. While Planner is open, each new plan, set of cards or build to review shows a notification, and the app icon shows how many are waiting."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2348,
-   "time": "2026-12-24T13:20:14+10:00",
-   "versions": {
-    "planner": "1.41.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Waiting for you has a new Release to main section. It lists every task released on the test site and not yet on the main site, and one Approve releases them all to the main site on the runner's next pass. It waits while a build is still on the test site for your review."
-    },
-    {
-     "app": "planner",
-     "text": "The scoreboard on the Agents page now counts Gemini's tokens as well as Claude's and Qwen's, and each step on a work order shows them."
-    },
-    {
-     "app": "planner",
-     "text": "Behind the scenes, Qwen stops after three tries on a card and hands it on, and Claude's build step is given only the card, its file, its tests and the last errors, which cuts its tokens from about 1.1 million to about 54,000 a step."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2342,
-   "time": "2026-12-24T12:54:31+10:00",
-   "versions": {
-    "planner": "1.40.4"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Behind the scenes, a build waiting for your review is no longer put on the test site again when other work reaches the test site."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2339,
-   "time": "2026-12-24T12:52:52+10:00",
-   "versions": {
-    "exercise": "1.7.0"
-   },
-   "changes": [
-    {
-     "app": "exercise",
-     "text": "Send a plan to an AI to update, and import its answer."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2334,
-   "time": "2026-12-24T12:45:03+10:00",
-   "versions": {
-    "planner": "1.40.3"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Behind the scenes, a build waiting for your review is put on the test site once, not again on every pass of the runner."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2331,
-   "time": "2026-12-24T12:25:33+10:00",
-   "versions": {
-    "exercise": "1.6.0"
-   },
-   "changes": [
-    {
-     "app": "exercise",
-     "text": "Send a plan to an AI to update, and import its answer."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2326,
-   "time": "2026-12-24T12:18:04+10:00",
-   "versions": {
-    "exercise": "1.5.0"
-   },
-   "changes": [
-    {
-     "app": "exercise",
-     "text": "Send a plan to an AI to update, and import its answer."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2315,
-   "time": "2026-12-24T12:07:38+10:00",
-   "versions": {
-    "planner": "1.40.2"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Behind the scenes, a build put on the test site for your review now takes the latest runner scripts, so its checks pass."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2311,
-   "time": "2026-12-24T11:57:16+10:00",
-   "versions": {
-    "planner": "1.40.1"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Behind the scenes, the runner's checks now run on its own Python, so it can put a build waiting for your review on the test site."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2308,
-   "time": "2026-12-24T11:45:15+10:00",
-   "versions": {
-    "planner": "1.40.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "A task waiting for your build review is now put on the test site first, so you can follow its walkthrough on the real screens; Waiting for you links to it."
-    },
-    {
-     "app": "planner",
-     "text": "Behind the scenes, the runner brings the latest test version into a work order's branch before putting it on the test site, and ticks an approved task without building it again."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2305,
-   "time": "2026-12-24T11:15:00+10:00",
-   "versions": {
-    "planner": "1.39.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "The Agents page has a scoreboard: this month's passes, tries and tokens for each agent in each role."
-    },
-    {
-     "app": "planner",
-     "text": "You can set how much of Claude's weekly limit Claude may use today. Left blank it is 14% for each day of Claude's week, Wednesday being day 1; once Claude passes it, its steps go to Gemini until midnight."
-    },
-    {
-     "app": "planner",
-     "text": "While Claude is running low, a task's work order shows Gemini for the roles Claude would have taken next, and each Claude step shows its input, output and cache-read tokens apart."
-    },
-    {
-     "app": "planner",
-     "text": "Behind the scenes, the runner reads Claude's usage early through Claude's own usage report, cleans up a test server left by a restart, finds tasks that only an agent's copy holds, and reports a work order's build queue as idle once its cards are built."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2295,
-   "time": "2026-12-24T10:03:00+10:00",
-   "versions": {
-    "planner": "1.38.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "A task's work order now has a link to review its latest cards, so you can send back cards that never needed your approval."
-    },
-    {
-     "app": "planner",
-     "text": "Behind the scenes, the build process runs from any worktree: a worktree can run its own build queue and share the main checkout's installed packages, Claude's instructions cover every Planner action and say which proposals Gemini made, releases no longer reformat the change log, and the build scripts are smaller and tidier."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2282,
-   "time": "2026-12-24T09:27:00+10:00",
-   "versions": {
-    "planner": "1.37.3"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Behind the scenes, the build queue recovers on its own from seven problems: it stops a browser-test server an earlier run left behind, tries again when Google Drive is saving your file, keeps the cards that built when one card of several fails, gives the tester every card it built and fails a test that does not check each one, runs a long-lived work order's checks with today's scripts, and runs a fix you sent back on the task's own branch."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2273,
-   "time": "2026-12-24T08:43:00+10:00",
-   "versions": {
-    "planner": "1.37.2"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Cards you send back now always go back to whoever wrote them, even cards that needed no approval, and the new cards give the builders fresh tries, so a task stuck at build can start again."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2270,
-   "time": "2026-12-24T07:56:00+10:00",
-   "versions": {
-    "planner": "1.37.1"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Behind the scenes, the build queue no longer stalls on four problems: a build that breaks a test no card in its work order owns goes back to the cards author, the browser tests wait for their port instead of failing the builder's try, a release that hits a merge conflict stops and says which branch and files, and the runner's commits leave out Python cache files. A new guide, docs/runner-guide.html, explains the whole process for someone new."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2261,
-   "time": "2026-12-23T18:37:00+10:00",
-   "versions": {
-    "planner": "1.37.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "A finished Focus plan has a sprint review page: what was done with each task's release note, and what carried over."
-    },
-    {
-     "app": "planner",
-     "text": "Select tasks on a list or in search results, then Set waiting to set or clear Waiting for you on all of them."
-    },
-    {
-     "app": "planner",
-     "text": "Lists and search can hide completed tasks, and the counts shown then leave them out."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2253,
-   "time": "2026-12-23T14:33:00+10:00",
-   "versions": {
-    "planner": "1.36.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Settings says when Claude's copy was last merged in and how many changes it brought, and How it works explains it."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2247,
-   "time": "2026-12-23T14:16:00+10:00",
-   "versions": {
-    "planner": "1.35.4",
-    "exercise": "1.4.3",
-    "menu": "1.12.1"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "A task Claude built and Claude in the cloud then tested now waits for a test by a different model, as the build queue already required; a build that failed a later check goes back to Build."
-    },
-    {
-     "app": "planner",
-     "text": "Behind the scenes, Claude's edit tool keeps your version of a task when you and an agent change it at the same moment, as Planner does, and saves a backup of Qwen's and Gemini's copies before each write."
-    },
-    {
-     "app": "planner",
-     "text": "Behind the scenes, the build queue can release several approved tasks as one test build, and skips the browser tests when a release changes no screen."
-    },
-    {
-     "app": "exercise",
-     "text": "Behind the scenes, a stricter code check; nothing you see changes."
-    },
-    {
-     "app": "menu",
-     "text": "Behind the scenes, a stricter code check; nothing you see changes."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2239,
-   "time": "2026-12-23T10:09:00+10:00",
-   "versions": {
-    "planner": "1.35.3"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Behind the scenes, the always-on runner and watcher on the Mac write one line to their logs on every pass, so you can see they are running even when there is nothing to do."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2236,
-   "time": "2026-12-23T09:45:00+10:00",
-   "versions": {
-    "planner": "1.35.2"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Behind the scenes, when Claude takes over a work order's build it may now run the commands that build each file from its card, so it no longer edits files by hand. The card check now names the files that failed."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2233,
-   "time": "2026-12-23T09:06:00+10:00",
-   "versions": {
-    "planner": "1.35.1"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Behind the scenes, a work order's build is trusted only when every file matches its card, and is checked again before its test and review. When a card's own tests have errors, the build goes back to whoever wrote the cards."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2229,
-   "time": "2026-12-23T08:39:00+10:00",
-   "versions": {
-    "planner": "1.35.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "A task or a Focus plan has a Start work button, which writes a work order with the agents from the Agents page."
-    },
-    {
-     "app": "planner",
-     "text": "The waiting page is now called Waiting for you."
-    },
-    {
-     "app": "planner",
-     "text": "A Coding with AI switch in Settings, off unless you turn it on. While it is off, Planner hides the Agents page, work orders, Start work, Work to approve and the agent copies. A file that already has a work order is switched on."
-    },
-    {
-     "app": "planner",
-     "text": "A work order's cost shows Qwen's tokens. The Agents page sets a Claude usage limit, a share of Claude's 5-hour or weekly limit, in place of the monthly cap."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2192,
-   "time": "2026-12-23T08:19:00+10:00",
-   "versions": {
-    "planner": "1.34.3"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Behind the scenes, when Claude writes a work order's cards, tests or review it can only read files and reply, and a failed step's changes are cleared before the next try. A cards document may now name screen tests."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2189,
-   "time": "2026-12-23T07:58:00+10:00",
-   "versions": {
-    "planner": "1.34.2"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Behind the scenes, the runner now follows Claude's 5-hour and weekly limits instead of a monthly cap, moving Claude's steps to Gemini when either is nearly used. A card Qwen fails twice is handed to Claude. Gemini finds its key from any checkout. One script releases an approved work order, and the runner and the watcher can run on their own on the Mac."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2180,
-   "time": "2026-12-23T07:47:00+10:00",
-   "versions": {
-    "planner": "1.34.1"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Behind the scenes, a work order that names an agent to write its cards now runs the cards step before the build, in Planner and in the runner."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2172,
-   "time": "2026-12-23T07:18:00+10:00",
-   "versions": {
-    "planner": "1.34.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Work to approve on Waiting for Ben now shows Gemini's walkthrough, which was hidden on every task, and a task waiting both ways shows and counts once. An approval given to an older round of a document no longer counts against the current one."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2162,
-   "time": "2026-12-23T07:10:00+10:00",
-   "versions": {
-    "planner": "1.33.3"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Behind the scenes, a work order now runs with no fixes by hand: the runner finds Qwen's and Gemini's copies by their Drive names, builds every card a task names on its own branch, adds those cards to the build queue, and tells Gemini to describe only what the cards build."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2154,
-   "time": "2026-12-23T06:55:00+10:00",
-   "versions": {
-    "planner": "1.33.2"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Behind the scenes, a work order's Claude steps cost far less: a one-line edit fell from about 210,000 tokens to 26,500 and a review from 326,000 to under 60,000, because headless Claude now loads only what its step needs. Claude's review can rerun the checks itself, every step records its Claude and Qwen tokens, and the runner keeps to your monthly Claude cap."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2148,
-   "time": "2026-12-23T06:30:00+10:00",
-   "versions": {
-    "planner": "1.33.1"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Behind the scenes, Planner can work out how many changes a merge of Claude's copy brought and when; the line in Settings comes in a later release. This is the first change built by Qwen, tested by Gemini and reviewed by Claude through a work order, and approved by you from Waiting for Ben."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2142,
-   "time": "2026-12-23T00:30:00+10:00",
-   "versions": {
-    "planner": "1.33.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "A task can carry a work order: who builds, tests and reviews it (Qwen, Gemini or Claude), its checks and its cost, with its stage worked out from your decisions. Each agent writes its own copy file, which Planner merges in, never its decisions."
-    },
-    {
-     "app": "planner",
-     "text": "Approve or send back finished work from Waiting for Ben, and review a document line by line on its review page; each approval holds only for the exact text you approved."
-    },
-    {
-     "app": "planner",
-     "text": "A new Agents page sets who does each role, has a Claude running low switch that moves fixing and card writing to Gemini, and Pause all new work."
-    },
-    {
-     "app": "planner",
-     "text": "Gemini can review a task's branch diff, and a task's work order can be posted as a GitHub issue for a runner that cannot reach Drive."
-    },
-    {
-     "app": "planner",
-     "text": "Behind the scenes, the build queue gains adapters for Qwen, Gemini and Claude and a runner that takes work orders from Planner. Nothing runs them on its own yet."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2086,
-   "time": "2026-12-22T22:55:00+10:00",
-   "versions": {
-    "planner": "1.32.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Task details shows Claude's before and after screenshots as thumbnails that open full size; Claude adds them through its copy with the edit tool's new attachImage call, which shrinks each to fit 80 KB."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2068,
-   "time": "2026-12-22T22:30:00+10:00",
-   "versions": {
-    "planner": "1.31.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "When Claude has proposed a change, the menu shows how many beside Settings, and that link opens Settings at them."
-    },
-    {
-     "app": "planner",
-     "text": "On Change in bulk, Gemini can propose a change to a setting, a task layout or a saved search. It waits in Settings under Proposed changes (renamed from Changes Claude proposes), which says whether Claude or Gemini proposed each one, and changes nothing until you press Accept."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2016,
-   "time": "2026-12-22T21:50:00+10:00",
-   "versions": {
-    "planner": "1.30.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "\"Export this list\" in List options saves a list and all its tasks, with notes, steps and fields, as a file to attach to an email; on a phone it opens the share sheet."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 2000,
-   "time": "2026-12-22T21:10:00+10:00",
-   "versions": {
-    "planner": "1.29.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "A task can keep a layout of its own: choose it under \"Layout\" in Task details, and its details, its row and the grid follow it until you choose \"The list's layout\" again."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1974,
-   "time": "2026-12-22T19:50:00+10:00",
-   "versions": {
-    "planner": "1.28.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Settings shows where your Gemini key will be kept, with a tick box to use it for this visit only."
-    },
-    {
-     "app": "planner",
-     "text": "Claude can propose a change to a setting, a task layout or a saved search; it waits in Settings under \"Changes Claude proposes\" until you accept it."
-    },
-    {
-     "app": "planner",
-     "text": "The page for AI assistants links the planner-workflow skill, the way of working with Claude, shipped with each release."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1914,
-   "time": "2026-12-22T19:00:00+10:00",
-   "versions": {
-    "planner": "1.27.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Sprint planning mode: the menu shows each Focus plan with its tasks, so you can drag tasks onto a plan from a list, a list's grid or search results, and drag them off again."
-    },
-    {
-     "app": "planner",
-     "text": "Code links work with Azure DevOps: paste a dev.azure.com repository address in Settings and a task's spec cards and branch open there."
-    },
-    {
-     "app": "planner",
-     "text": "Pressing Escape straight after opening a task now always closes its details."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1883,
-   "time": "2026-12-22T18:05:00+10:00",
-   "versions": {
-    "planner": "1.26.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "A grid uses the whole page width and scrolls inside its own box; \"Hide menu\" hides the menu on a computer, and the browser remembers it."
-    },
-    {
-     "app": "planner",
-     "text": "\"Waiting for Ben\" shows every task Claude is waiting on, as plans to approve and builds to check, with Approve and Ask for changes; the field also shows on rows, in details, in grids and in advanced search."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1815,
-   "time": "2026-12-22T17:40:00+10:00",
-   "versions": {
-    "planner": "1.25.1"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Opening a task's details puts the keyboard in the pop-up, so Escape closes it at once, Tab stays inside it, and closing puts the keyboard back on the task."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1805,
-   "time": "2026-12-22T15:10:00+10:00",
-   "versions": {
-    "planner": "1.25.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Every list can show as a grid. Choose \"Show as\" in List options, and each list remembers its choice."
-    },
-    {
-     "app": "planner",
-     "text": "A list's grid has a column for each field of its task layout, in the layout's order, Steps included."
-    },
-    {
-     "app": "planner",
-     "text": "A list with a task layout shows that layout's fields on each task's row, in its order."
-    },
-    {
-     "app": "planner",
-     "text": "Change a task's title, dates, drop-downs, text, numbers and check boxes right in a grid's cells, on a list or in search results; \"Open\" beside a title opens its details."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1757,
-   "time": "2026-12-22T14:30:00+10:00",
-   "versions": {
-    "planner": "1.24.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Claude's instructions now list every Focus plan action: add, rename, change dates, finish and reopen."
-    },
-    {
-     "app": "planner",
-     "text": "A change you make always wins over the version it changed, even when another device's clock was ahead."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1743,
-   "time": "2026-12-22T12:52:43+10:00",
-   "versions": {
-    "menu": "1.12.0"
-   },
-   "changes": [
-    {
-     "app": "menu",
-     "text": "Press Pick a varied week to fill the week with a mix of main proteins and about two vegetarian nights, favourites first; the meals you already ticked stay, and a line shows the week's mix."
-    },
-    {
-     "app": "menu",
-     "text": "Your shops are now a list you can add to, reorder, rename and trim in Settings; the Shop box suggests them as you type, and renaming a shop renames it on every ingredient."
-    },
-    {
-     "app": "menu",
-     "text": "Scan a receipt: paste a receipt's text and the app ticks off what you bought and saves anything new as an extra item, after you check each line; with a Gemini key, Gemini can read a messy one. Reading a photo of the receipt comes later."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1691,
-   "time": "2026-12-22T12:19:51+10:00",
-   "versions": {
-    "menu": "1.11.0"
-   },
-   "changes": [
-    {
-     "app": "menu",
-     "text": "Restoring a backup now brings back its food preferences, Preferences text and extra items too; a backup without them leaves yours as they are."
-    },
-    {
-     "app": "menu",
-     "text": "Mark meals as favourites with the star on the Meals page: they come first in the meal list and when picking the week, and you can show only your favourites."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1649,
-   "time": "2026-12-22T09:32:45+10:00",
-   "versions": {
-    "planner": "1.23.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Drag a task from its list onto the Focus plan at the top of the menu to add it to that plan."
-    },
-    {
-     "app": "planner",
-     "text": "With the planning extras on, a task can name its spec cards and branch, which link straight into the GitHub repository set in Settings."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1618,
-   "time": "2026-12-22T09:17:00+10:00",
-   "versions": {
-    "planner": "1.22.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Select tasks has more actions: Add to My Day, and with the planning extras, Set priority and Add to plan. Select all ticks only the tasks the list's filters show, and Advanced search results have a Select button too."
-    },
-    {
-     "app": "planner",
-     "text": "Each task row on a list has a priority drop-down."
-    },
-    {
-     "app": "planner",
-     "text": "A list's filters offer only the choices its tasks use, such as only the Focus plans on that list."
-    },
-    {
-     "app": "planner",
-     "text": "\"Duplicate list\" in List options copies a list, with its tasks still to do, and opens the copy."
-    },
-    {
-     "app": "planner",
-     "text": "\"Print list\" in List options prints a list's name and tasks on a clean white page."
-    },
-    {
-     "app": "planner",
-     "text": "Choose a Colour in List options to tint a list's heading, its tasks and its icon in the menu."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1550,
-   "time": "2026-12-22T09:05:49+10:00",
-   "versions": {
-    "planner": "1.21.0",
-    "platform": "1.12.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "In a task's details, Gemini can draft a spec card from the task. You see it first, then add it to the task's notes to edit."
-    },
-    {
-     "app": "platform",
-     "text": "Saving a Gemini key in the Menu, Exercise and Trip planners' Settings now says where the key will be kept, with a tick box to keep it or use it only until the page is closed."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1524,
-   "time": "2026-12-22T08:50:59+10:00",
-   "versions": {
-    "planner": "1.20.0",
-    "platform": "1.11.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "In a task's details, Gemini can now write notes and steps from the task's name. You see them first and choose to add or discard them."
-    },
-    {
-     "app": "planner",
-     "text": "Change in bulk can now read and change every task field, including notes, priority, Focus plan, size and your own fields, and can put a list in an area."
-    },
-    {
-     "app": "platform",
-     "text": "A new AI usage page, linked at the foot of every page, lists the last 200 Gemini calls made in this browser: what was sent, the answer or Google's refusal, token counts, totals and an estimated cost. The log can be cleared."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1475,
-   "time": "2026-12-22T08:34:15+10:00",
-   "versions": {
-    "planner": "1.19.0",
-    "menu": "1.10.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Paste import reads a Steps column, so a task's steps come in with it, ticked ones included."
-    },
-    {
-     "app": "planner",
-     "text": "Settings has a menu at the top that jumps to each section, and every section now looks the same."
-    },
-    {
-     "app": "menu",
-     "text": "Settings has a Preferences box where you can say what you like in your own words, such as low carb, the meats you prefer, or one protein and three veg; Gemini is told it with your allergies and foods to avoid."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1449,
-   "time": "2026-12-22T08:16:35+10:00",
-   "versions": {
-    "planner": "1.18.0",
-    "platform": "1.10.2",
-    "menu": "1.9.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Sort a list by priority, Focus plan or any of your custom fields, and switch on Reverse order to run any sort the other way; tasks with nothing in that field always come last."
-    },
-    {
-     "app": "platform",
-     "text": "A list or task added while an app is still loading your data is no longer lost."
-    },
-    {
-     "app": "menu",
-     "text": "On a computer, Hide menu at the top of the left menu gives the page the whole width, and Show menu brings it back; the app remembers your choice."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1420,
-   "time": "2026-12-22T08:02:13+10:00",
-   "versions": {
-    "planner": "1.17.1",
-    "platform": "1.10.1"
-   },
-   "changes": [
-    {
-     "app": "platform",
-     "text": "When Gemini refuses a request, the apps now show Google's own reason under their message, such as a key that isn't allowed in your country."
-    },
-    {
-     "app": "planner",
-     "text": "Restoring a backup now brings back its settings and task layouts, even if you had changed a setting on this device."
-    },
-    {
-     "app": "planner",
-     "text": "The page for AI assistants now links to Change in bulk and says how to use it."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1408,
-   "time": "2026-12-22T07:24:59+10:00",
-   "versions": {
-    "planner": "1.17.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "A Focus plan can now be renamed and given a new goal: on the Focus plans page, press \"Rename or change goal\" under the plan."
-    },
-    {
-     "app": "planner",
-     "text": "A finished plan can be opened again with its Reopen button under \"Finished plans\". Tasks that left the plan when it finished stay out of it."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1399,
-   "time": "2026-12-21T17:52:09+10:00",
-   "versions": {
-    "planner": "1.16.0",
-    "platform": "1.10.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "A new custom field type, Attachments, keeps files with a task. In Task details, choose files and Planner puts them in a folder of their own for that task, named with its title, inside a Planner attachments folder."
-    },
-    {
-     "app": "planner",
-     "text": "The task keeps a link to its folder, so you can open the folder from Task details, the spreadsheet or Google Drive. Renaming the task, or a repeating task coming back, keeps the same folder."
-    },
-    {
-     "app": "platform",
-     "text": "Attached files are kept in your own Google Drive or in the folder you chose for your data; with data kept only in the browser, attaching is turned off and says why."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1357,
-   "time": "2026-12-21T12:36:22+10:00",
-   "versions": {
-    "planner": "1.15.1"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "A Link field can now hold a Claude link, starting claude://. Its Open link opens that session in the Claude app."
-    },
-    {
-     "app": "planner",
-     "text": "Other kinds of address are still refused, so a link can never run anything."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1350,
-   "time": "2026-12-21T12:18:20+10:00",
-   "versions": {
-    "planner": "1.15.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "A new custom field type, Link, holds a web address. Type it with or without https://; Task details shows an Open link beside it that opens the page in a new tab."
-    },
-    {
-     "app": "planner",
-     "text": "Only web page addresses (http and https) are kept and turned into links, so a link can never run anything."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1341,
-   "time": "2026-12-21T11:54:53+10:00",
-   "versions": {
-    "planner": "1.14.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Quick filters on every list: show tasks by due date (none, overdue, today or any), and, with the planning extras on, by Focus plan, including tasks with none, and by priority."
-    },
-    {
-     "app": "planner",
-     "text": "The list follows as you work, so a task you give a Focus plan leaves a No Focus plan view at once. Each list keeps its filter on that device; press Clear filters to see every task."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1330,
-   "time": "2026-12-21T07:16:41+10:00",
-   "versions": {
-    "planner": "1.13.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Advanced search: on the Search page, press Advanced search to find tasks by any field, including your custom fields. Text contains, dates and numbers between, drop-downs any of, and check boxes yes or no."
-    },
-    {
-     "app": "planner",
-     "text": "A task must match every condition in a group; add an OR group to also find tasks that match another. Done chooses open tasks, done ones or both."
-    },
-    {
-     "app": "planner",
-     "text": "Drag conditions within and between groups, or use their arrows. Show the results as a list, or as a grid with the fields of a task layout as columns."
-    },
-    {
-     "app": "planner",
-     "text": "Save a search to use it again on every device, then change, rename or delete it."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1315,
-   "time": "2026-12-21T06:36:14+10:00",
-   "versions": {
-    "planner": "1.12.1"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "The Guide now says that a new task layout starts with every field on its form, so you take off the ones you do not need with Remove."
-    },
-    {
-     "app": "planner",
-     "text": "The Guide now says that you put a layout's fields in order, and rename it, in Settings, under Task layouts."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1308,
-   "time": "2026-12-21T06:13:35+10:00",
-   "versions": {
-    "planner": "1.12.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "You can now design the form a task layout shows. In Settings, under Task layouts, drag the fields into the order you want, or use the arrows. A task's details show them in that order, after the title."
-    },
-    {
-     "app": "planner",
-     "text": "Custom fields and Steps can go anywhere in a layout, between Planner's own fields."
-    },
-    {
-     "app": "planner",
-     "text": "Fields are added to a layout and removed from it with buttons, in place of the tick boxes, and a layout can be renamed."
-    },
-    {
-     "app": "planner",
-     "text": "The layouts you already have keep their fields and their order."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1295,
-   "time": "2026-12-21T05:58:40+10:00",
-   "versions": {
-    "planner": "1.11.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "You can add your own fields to every task. In Settings, under Custom fields, give each a name and a type: Text, Number, Date, Drop-down or Check box. They show in a task's details."
-    },
-    {
-     "app": "planner",
-     "text": "Custom fields can be renamed, put in order and deleted, and a drop-down's options can be changed. Deleting a field hides it and keeps what your tasks have in it in your file."
-    },
-    {
-     "app": "planner",
-     "text": "If a list uses a task layout, tick a new field in that layout in Settings to see it there."
-    },
-    {
-     "app": "planner",
-     "text": "Custom fields are also in the spreadsheet download, in Summary and in your backups."
-    },
-    {
-     "app": "planner",
-     "text": "Planner now keeps parts of your saved file that it does not know, such as those a newer version adds. Reload Planner on every device before you make your first field, because a device still on the version before this one can remove it."
-    },
-    {
-     "app": "planner",
-     "text": "If a number or date in a task's details cannot be saved when you move to another page, your other changes to that task are still saved."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1267,
-   "time": "2026-12-20T17:10:28+10:00",
-   "versions": {
-    "planner": "1.10.4"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Your settings and task layouts are no longer reset when you open your folder again, or choose it on a new device."
-    },
-    {
-     "app": "planner",
-     "text": "With Planner open on two devices, settings and task layouts changed on each are now combined, and the latest change to each one wins."
-    },
-    {
-     "app": "planner",
-     "text": "If a list is deleted on one device while a task in it is changed on another, the list comes back with that task, so no task is hidden."
-    },
-    {
-     "app": "planner",
-     "text": "Restoring a backup into an empty Planner also brings back its settings and task layouts."
-    },
-    {
-     "app": "planner",
-     "text": "How it works now explains how settings are kept on two devices."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1242,
-   "time": "2026-12-20T14:19:43+10:00",
-   "versions": {
-    "platform": "1.9.4"
-   },
-   "changes": [
-    {
-     "app": "platform",
-     "text": "All four apps now load and save your data through the same shared code, instead of a copy in each app. Nothing you see has changed, and your saved data stays as it is."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1234,
-   "time": "2026-12-20T14:06:19+10:00",
-   "versions": {
-    "planner": "1.10.3",
-    "trip": "1.2.1",
-    "menu": "1.8.1",
-    "exercise": "1.4.2",
-    "platform": "1.9.3"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "The guide no longer mentions widening or expanding a task's details, which the app stopped doing some time ago. Nothing else you see has changed."
-    },
-    {
-     "app": "trip",
-     "text": "Settings now says that Ask an AI also sends Google the trip details you leave ticked, not only the email you paste."
-    },
-    {
-     "app": "menu",
-     "text": "Settings now says that changing meals in bulk sends Google every meal with its ingredients and recipe."
-    },
-    {
-     "app": "exercise",
-     "text": "How it works now says you can add your own exercise types; it wrongly said you could change them too."
-    },
-    {
-     "app": "platform",
-     "text": "The Privacy page now lists everything Trip planner and Menu planner send to Google when you press a Gemini button."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1177,
-   "time": "2026-12-20T13:09:48+10:00",
-   "versions": {
-    "planner": "1.10.2"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "A task's steps can always be dragged into order. Before, this worked only with the move up and down buttons turned on in Settings."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1168,
-   "time": "2026-12-20T12:44:56+10:00",
-   "versions": {
-    "planner": "1.10.1",
-    "platform": "1.9.2"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "The Guide is corrected: how to put Important and steps in order, what Planned's \"Show\" and \"Group by\" do, where a task added in My Day goes, how to change a plan's dates, and what Change in bulk sends to Google."
-    },
-    {
-     "app": "planner",
-     "text": "Settings now says that steps can be dragged only while the move up and down buttons are on."
-    },
-    {
-     "app": "planner",
-     "text": "The page for AI assistants and Claude's skill explain how to sort a list."
-    },
-    {
-     "app": "platform",
-     "text": "The Privacy page now says what Planner's Change in bulk sends to Google."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1151,
-   "time": "2026-12-20T10:46:41+10:00",
-   "versions": {
-    "planner": "1.10.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Sort a list by due date, importance, title or date added: open \"List options\" and choose under \"Sort by\". \"My order\" brings back the order you dragged."
-    },
-    {
-     "app": "planner",
-     "text": "Change several tasks together: \"Select tasks\" in \"List options\" lets you complete, move or delete every task you tick."
-    },
-    {
-     "app": "planner",
-     "text": "Planned has a \"Show\" box (Overdue, Today, Tomorrow, This week, Later) and can be grouped by list, or by Focus plan when the planning extras are on."
-    },
-    {
-     "app": "planner",
-     "text": "My Day has \"Add tasks from your lists\": search or filter your tasks, then press \"Add to My Day\" to make one due today."
-    },
-    {
-     "app": "planner",
-     "text": "\"Save changes\" has gone from a task's details, because closing a task saves it. \"Cancel changes\" closes it without saving, and also puts back a list name, area name or plan date you changed by mistake."
-    },
-    {
-     "app": "planner",
-     "text": "Every date and reminder box has a \"Clear\" button."
-    },
-    {
-     "app": "planner",
-     "text": "\"Download reminder\" shows as soon as you fill in a reminder."
-    },
-    {
-     "app": "planner",
-     "text": "With the planning extras on, the menu shows a Focus plan box listing every plan you have not finished, and a task in a plan shows the plan's name on its row."
-    },
-    {
-     "app": "planner",
-     "text": "In Settings, the buttons beside each area are smaller, and Delete is red."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1126,
-   "time": "2026-12-20T07:36:35+10:00",
-   "versions": {
-    "planner": "1.9.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "A task can repeat on your own schedule: open it, choose \"Custom\" under Repeat, then a number and Days, Weeks, Months or Years. For Weeks, tick the days, such as every 2 weeks on Monday, Wednesday and Friday."
-    },
-    {
-     "app": "planner",
-     "text": "Before you set a custom repeat, press Refresh on each device you use Planner on until it shows this version: an older version reads a custom repeat as one that does not repeat."
-    },
-    {
-     "app": "planner",
-     "text": "Long task titles wrap, and the \"Add a task\" and Title boxes grow taller to fit them. Enter still adds or saves."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1110,
-   "time": "2026-12-19T13:29:05+10:00",
-   "versions": {
-    "planner": "1.8.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Areas can be renamed in Settings: change the name in its box and press Rename."
-    },
-    {
-     "app": "planner",
-     "text": "Areas can be put in order: drag them in Settings, or use the move up and down buttons when \"Show move up and down buttons\" is on. The menu shows area groups in that order."
-    },
-    {
-     "app": "planner",
-     "text": "A list can be moved to another area from its List options, with \"Move to area\"."
-    },
-    {
-     "app": "planner",
-     "text": "A Focus plan's start and end dates can be changed: open \"Change dates\" on the Focus plans page."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1090,
-   "time": "2026-12-19T10:09:15+10:00",
-   "versions": {
-    "platform": "1.9.1",
-    "planner": "1.7.0"
-   },
-   "changes": [
-    {
-     "app": "platform",
-     "text": "Every tick box and choice button has its text to its right, on the same line, in every app."
-    },
-    {
-     "app": "planner",
-     "text": "Task details open as a pop-up over the page: the whole screen on a phone, with Close and Delete always at the top, and a page column wide on a computer. Escape or Close shuts it. The Expand button and the width handle are gone."
-    },
-    {
-     "app": "planner",
-     "text": "The Notes box grows with its text up to about 20 lines, then scrolls. \"Open notes full screen\" opens a full-screen editor, with Done to go back."
-    },
-    {
-     "app": "planner",
-     "text": "Lists can always be dragged into order: the Reorder button is gone. To move tasks and steps one place at a time without dragging, tick \"Show move up and down buttons\" in Settings (off at first)."
-    },
-    {
-     "app": "planner",
-     "text": "With the planning extras on, the menu shows lists under their area's name. Tick \"Archived\" beside an area in Settings to fold its lists away under \"Archive\" at the bottom of the menu; their tasks then show only on their own list's page, not in My Day, Important, Planned, search, Focus plans or the Summary. Untick it, or move the list to another area, to bring them back."
-    },
-    {
-     "app": "planner",
-     "text": "Picking a Focus plan in the menu's drop-down opens the Focus plans page with that plan at the top."
-    },
-    {
-     "app": "planner",
-     "text": "Unstarring a task forgets its place in the Important order."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1058,
-   "time": "2026-12-18T19:22:59+10:00",
-   "versions": {
-    "platform": "1.9.0"
-   },
-   "changes": [
-    {
-     "app": "platform",
-     "text": "Ask an AI: when Gemini sends back a changed file, each record it changes or adds is listed under \"Gemini's changes\" with a tick box. Untick any you don't want, and \"Apply Gemini's changes\" applies only the ticked ones. In Trip, Menu and Exercise planner."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1048,
-   "time": "2026-12-18T17:03:06+10:00",
-   "versions": {
-    "platform": "1.8.2"
-   },
-   "changes": [
-    {
-     "app": "platform",
-     "text": "Ask an AI: every prompt now includes the app's file format itself, not just its web address, for Gemini, Copy prompt and Open in Claude alike. Change my data also asks for every field each record needs. So Gemini's files can be read and applied, in Trip planner too."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1039,
-   "time": "2026-12-18T16:13:31+10:00",
-   "versions": {
-    "platform": "1.8.1",
-    "exercise": "1.4.1",
-    "trip": "1.2.0"
-   },
-   "changes": [
-    {
-     "app": "platform",
-     "text": "Ask an AI: when Gemini's answer is not a file or page the app can read, \"Open Gemini's answer\" still shows what it said. \"Change my data\" says when no box under \"What it may see\" is ticked, since Gemini can only change what it can see."
-    },
-    {
-     "app": "exercise",
-     "text": "Ask an AI now has \"Apply Gemini's changes\" with Undo and \"Saved pages\", as build 1019 said; that build had left them out."
-    },
-    {
-     "app": "trip",
-     "text": "Ask an AI on Import and export: tell Gemini about your trips, bookings and to-dos, then download its file or apply its changes with one Undo. A screen it builds opens boxed in, with no internet, and \"Save this page\" keeps it under \"Saved pages\"; saved pages travel in the backup."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 1019,
-   "time": "2026-12-18T13:34:09+10:00",
-   "versions": {
-    "platform": "1.8.0",
-    "menu": "1.8.0",
-    "exercise": "1.4.0"
-   },
-   "changes": [
-    {
-     "app": "platform",
-     "text": "Ask an AI: Gemini's answer no longer fills the page. A file it wrote can be downloaded with \"Download Gemini's file\" or put straight in with \"Apply Gemini's changes\", and one Undo puts back what it changed and removes what it added. A screen it built opens in a new tab with \"Open Gemini's page\", boxed in so it cannot reach the internet or read your data, and \"Save this page\" keeps it under \"Saved pages\" to open, rename or delete later. A review in plain words opens in a new tab."
-    },
-    {
-     "app": "menu",
-     "text": "Write with Gemini puts the method in the recipe box and lists the ingredients it uses that the meal does not have yet under \"Add these ingredients\", all ticked; \"Save recipe\" adds the ticked ones to the meal."
-    },
-    {
-     "app": "menu",
-     "text": "On a phone, each ingredient's name takes the whole row on a meal's page, with its details and buttons below, and words are no longer broken in the middle."
-    },
-    {
-     "app": "menu",
-     "text": "Applying Gemini's changes from Ask an AI also brings in food preferences and extra items, and saved pages travel in the backup."
-    },
-    {
-     "app": "exercise",
-     "text": "Ask an AI can apply Gemini's changes to your plans with Undo, and keep the screens Gemini builds under \"Saved pages\"; saved pages travel in the backup."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 993,
-   "time": "2026-12-18T07:55:16+10:00",
-   "versions": {
-    "menu": "1.7.0"
-   },
-   "changes": [
-    {
-     "app": "menu",
-     "text": "Edit the shopping list: press \"Have it\" beside anything already at home and it moves to \"Already at home\", and \"Put back\" returns it. Add things no meal needs, such as milk, with their shop and aisle; things added before are suggested as you type. Each week starts with a fresh list."
-    },
-    {
-     "app": "menu",
-     "text": "Extra items: a page in the menu to add, rename, change the shop or aisle of, or delete the things you add to the shopping list."
-    },
-    {
-     "app": "menu",
-     "text": "Change meals in bulk: with your Gemini key, say what should change across your meals, such as \"make every meal dairy free\". Gemini is sent your meals with their ingredients and recipes, this week and your food preferences, and lists each change for you to tick (deletions start unticked). The ticked ones are made together, and one Undo puts them all back."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 976,
-   "time": "2026-12-18T06:55:19+10:00",
-   "versions": {
-    "menu": "1.6.0"
-   },
-   "changes": [
-    {
-     "app": "menu",
-     "text": "A meal's recipe now shows at the top of its page, above the ingredients."
-    },
-    {
-     "app": "menu",
-     "text": "Food preferences: in Settings, write the foods you don't eat, any allergies and how simple recipes should be. Gemini is told them when it suggests meals or writes a recipe, and meals that clash with them are marked."
-    },
-    {
-     "app": "menu",
-     "text": "Write with Gemini: with your Gemini key, the recipe box can have Gemini write the recipe from the meal, its ingredients and your food preferences. Check and change it, then save."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 961,
-   "time": "2026-12-17T17:39:20+10:00",
-   "versions": {
-    "planner": "1.6.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "My Day now shows every task due today, from all your lists. To put a task in My Day, give it today's due date; a task added in My Day is due today."
-    },
-    {
-     "app": "planner",
-     "text": "Task layouts: in Settings, make layouts that show only the fields you need, then pick one for each list in List options. Task details has a Layout switcher, and hidden fields keep their values."
-    },
-    {
-     "app": "planner",
-     "text": "Change in bulk: with your Gemini key, say what should change across your lists. Planner lists each change for you to tick (deletions start unticked), makes the ticked ones together, and one Undo puts them all back."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 916,
-   "time": "2026-12-17T08:45:11+10:00",
-   "versions": {
-    "planner": "1.5.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "The page for AI assistants now offers Claude's tool and skill for this version of Planner, with the steps to let Claude work in your lists."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 906,
-   "time": "2026-12-17T07:31:31+10:00",
-   "versions": {
-    "planner": "1.4.1"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "The published Planner file format now accepts fields that Claude and other apps add, so a file carrying them still checks as valid."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 898,
-   "time": "2026-12-17T06:50:00+10:00",
-   "versions": {
-    "planner": "1.4.0",
-    "platform": "1.7.3"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Claude can work in your lists at the same time as you. Press Let Claude edit in Settings: Claude keeps its own copy beside your file, never changes yours, and its changes show within a minute or when you press Refresh."
-    },
-    {
-     "app": "platform",
-     "text": "In Google Drive, Claude's copy of Planner is named with your Google address, like Planner's own file."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 887,
-   "time": "2026-12-17T02:36:44+10:00",
-   "versions": {
-    "planner": "1.3.0",
-    "platform": "1.7.2"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "While reordering a list, drag a task onto another to take its place. The up and down arrows still work."
-    },
-    {
-     "app": "planner",
-     "text": "Drag lists into your own order in the menu."
-    },
-    {
-     "app": "planner",
-     "text": "While reordering, drag a task onto a list in the menu to move it to that list."
-    },
-    {
-     "app": "planner",
-     "text": "Change the order of a task's steps by dragging them, or with their up and down arrows."
-    },
-    {
-     "app": "planner",
-     "text": "Starred tasks can be put in their own order in Important, without changing their order in their lists."
-    },
-    {
-     "app": "planner",
-     "text": "Task details can be made wider by dragging their left edge, or opened large in the middle of the screen with Expand."
-    },
-    {
-     "app": "planner",
-     "text": "The menu can be made wider by dragging its edge, so long list names show in full."
-    },
-    {
-     "app": "planner",
-     "text": "Every open Focus plan shows, and the plan running now shows at the top of the menu, with a choice when more than one is running."
-    },
-    {
-     "app": "planner",
-     "text": "A Refresh button reads your saved file again straight away."
-    },
-    {
-     "app": "planner",
-     "text": "A task can have a size (H, M or L) and, for work done with Claude, the tokens it should take and did take; each task page totals the open work."
-    },
-    {
-     "app": "planner",
-     "text": "Claude can set the order of your lists in the saved file."
-    },
-    {
-     "app": "planner",
-     "text": "Suggest steps with Gemini looks at the whole task, and can look at the rest of the list too."
-    },
-    {
-     "app": "platform",
-     "text": "The Privacy page says exactly which parts of a task Planner sends to Gemini."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 743,
-   "time": "2026-12-15T02:31:00+10:00",
-   "versions": {
-    "planner": "1.2.0",
-    "menu": "1.5.0",
-    "platform": "1.7.1"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Put a list in your own order with Reorder: small up and down arrows appear beside each task, and Done puts the list back to normal. The arrows no longer show all the time."
-    },
-    {
-     "app": "planner",
-     "text": "A task can say when it is finished, in \"Done when\" in its details."
-    },
-    {
-     "app": "planner",
-     "text": "Changes made to your saved file by Claude or another device show within a minute, or when you come back to the page, without reloading. Anything another app adds to a task is kept."
-    },
-    {
-     "app": "menu",
-     "text": "Each meal's page shows its recipe, and you can add or change it there."
-    },
-    {
-     "app": "platform",
-     "text": "Storage wording says \"a folder\" rather than \"a folder on this computer\", since the apps work on any device."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 689,
-   "time": "2026-12-14T19:35:00+10:00",
-   "versions": {
-    "planner": "1.1.0",
-    "trip": "1.1.0",
-    "menu": "1.4.0",
-    "exercise": "1.3.0",
-    "platform": "1.7.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "Put a list's tasks in your own order with Move up and Move down; the order is kept. The For AI assistants page links to the file format of every app."
-    },
-    {
-     "app": "trip",
-     "text": "Import and export links to the file format, for AI assistants and other apps that write trip files."
-    },
-    {
-     "app": "menu",
-     "text": "Ask an AI on Import and export writes a prompt with your meals and preferences for any AI: copy it, open it in Claude, or ask Gemini. Import and export also links to the file format, and meals can keep a recipe, how many it serves, minutes to make and tags."
-    },
-    {
-     "app": "exercise",
-     "text": "Ask an AI on Import and export writes a prompt with your plans, exercises and recent logs for any AI: copy it, open it in Claude, or ask Gemini. Import and export also links to the file format, and exercises, plans and logs can keep more details such as equipment, effort and notes."
-    },
-    {
-     "app": "platform",
-     "text": "The folder you choose is remembered when the page reloads; if the browser needs your OK again, a notice offers Open the folder."
-    }
-   ]
-  },
-  {
-   "edition": "main",
-   "build": 619,
-   "time": "2026-12-13T17:15:00+10:00",
-   "versions": {
-    "planner": "1.0.2",
-    "trip": "1.0.1",
-    "menu": "1.3.0",
-    "exercise": "1.2.1",
-    "platform": "1.6.1"
-   },
-   "changes": [
-    {
-     "app": "menu",
-     "text": "New app: keep a meal list, plan the week's meals, and get a shopping list sorted by shop and aisle. With your own Gemini key it suggests meals with their ingredients. Share your meals with someone through Google Drive: each of you sees the other's changes, and either of you can stop sharing."
-    },
-    {
-     "app": "exercise",
-     "text": "New app: plan your week from an exercise library, log what you did, and see your progress. With your own Gemini key it can draft a plan, write how to do each exercise, and find exercises that suit you."
-    },
-    {
-     "app": "planner",
-     "text": "Task details and Settings are tidier, search clears when you leave it with Back, and the guide is up to date."
-    },
-    {
-     "app": "trip",
-     "text": "The guide and How it works page are up to date."
-    },
-    {
-     "app": "platform",
-     "text": "Keep your data in your own Google Drive, and your Gemini key follows you to your other devices. Each app installs on its own, with an Install page of steps. When a new version is ready, a notice offers Reload. The foot of every page shows the version, and a What changed page lists what is new. The side menu is easier to use on a phone."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 616,
-   "time": "2026-12-13T17:05:00+10:00",
-   "versions": {
-    "menu": "1.3.0",
-    "platform": "1.6.1"
-   },
-   "changes": [
-    {
-     "app": "menu",
-     "text": "If the other person stops sharing, the app notices within two minutes while it is open, ends sharing on your side too, and shows a note with OK. Their meals already here stay. Stop sharing now says that it ends sharing both ways."
-    },
-    {
-     "app": "platform",
-     "text": "The Privacy page explains how sharing ends, and that Remove key has to be pressed on every device that has your Gemini key. The app list says the Exercise planner comes with a bodyweight plan to start from."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 602,
-   "time": "2026-12-13T16:25:00+10:00",
-   "versions": {
-    "menu": "1.2.1"
-   },
-   "changes": [
-    {
-     "app": "menu",
-     "text": "When you press Share or Stop sharing, a line now says it is working while Google Drive takes a few seconds, and the buttons wait until it has finished. Before, nothing changed on screen for several seconds."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 598,
-   "time": "2026-12-13T15:35:00+10:00",
-   "versions": {
-    "menu": "1.2.0",
-    "platform": "1.6.0",
-    "planner": "1.0.2",
-    "trip": "1.0.1",
-    "exercise": "1.2.1"
-   },
-   "changes": [
-    {
-     "app": "menu",
-     "text": "Share your meals with someone through Google Drive. In Settings, type their Google address under Share with someone and press Share: Google emails them a link, they press Accept and choose the file Google shows them, and their meals are shared back with you. Each of you sees the other's changes within a minute while the app is open, or straight away with Sync now. Stop sharing ends it, and nobody can ever change your own file."
-    },
-    {
-     "app": "platform",
-     "text": "Each app can now be installed on its own, with its own name and icon, and the new Install page (at the foot of every page) has the steps for iPhone, Android and computers. When a new version is ready, a notice says so with a Reload button. In Google Drive each app's file now has a clear name with your Google address, such as you@gmail.com-menu-planner.json; older files are renamed the first time they are opened. The Settings and Privacy pages are up to date."
-    },
-    {
-     "app": "planner",
-     "text": "The guide and How it works page are up to date: Google Drive between your devices, where your Gemini key is kept, the Install link and the update notice."
-    },
-    {
-     "app": "trip",
-     "text": "The guide and How it works page are up to date: Google Drive between your devices, where your Gemini key is kept, the Install link and the update notice."
-    },
-    {
-     "app": "exercise",
-     "text": "The guide and How it works page are up to date: Google Drive between your devices, where your Gemini key is kept, changing or deleting an exercise, the Install link and the update notice."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 532,
-   "time": "2026-12-13T09:41:04+10:00",
-   "versions": {
-    "platform": "1.5.0"
-   },
-   "changes": [
-    {
-     "app": "platform",
-     "text": "Each app now has its own version number, such as Menu planner 1.1.0, and the shared parts of every app have one too (Platform). They show at the foot of every page with the build number. The What changed page shows the time of each release and the versions it brought, and can show only the Platform changes."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 525,
-   "time": "2026-12-13T09:00:01+10:00",
-   "versions": {
-    "exercise": "1.2.0"
-   },
-   "changes": [
-    {
-     "app": "exercise",
-     "text": "Find exercises with Gemini: describe what you want, such as a gentler alternative to sit-ups, and get up to five exercises in your own types, each with why it fits and how to do it, to check and add. Needs your own Gemini key."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 507,
-   "time": "2026-12-13T08:41:06+10:00",
-   "versions": {
-    "platform": "1.4.0"
-   },
-   "changes": [
-    {
-     "app": "platform",
-     "text": "A new What changed page lists what is new in each version, newest first. Pick one app or see them all. Find it at the foot of every page and on the app list."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 493,
-   "time": "2026-12-13T07:20:24+10:00",
-   "versions": {
-    "planner": "1.0.1",
-    "platform": "1.3.1"
-   },
-   "changes": [
-    {
-     "app": "platform",
-     "text": "The side menu closes when you change page, including with Back. Escape, or tapping outside it, closes it and puts you back on the menu button."
-    },
-    {
-     "app": "platform",
-     "text": "On a phone, Tab stays inside the open menu instead of reaching the page behind it, and the menu slides away when it closes."
-    },
-    {
-     "app": "planner",
-     "text": "Task details: the heading lines up with the page heading, and Close and Delete task no longer wrap onto their own lines."
-    },
-    {
-     "app": "planner",
-     "text": "Settings: the buttons have even gaps, and the Planning extras tick box is one easy-to-tap row."
-    },
-    {
-     "app": "planner",
-     "text": "The search box clears when you leave search with Back."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 466,
-   "time": "2026-12-13T04:50:41+10:00",
-   "versions": {
-    "menu": "1.1.0"
-   },
-   "changes": [
-    {
-     "app": "menu",
-     "text": "Suggest meals with Gemini: describe what you fancy and get meals with their ingredients, shop and aisle, to check and add to your meal list. Needs your own Gemini key."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 457,
-   "time": "2026-12-12T21:34:05+10:00",
-   "versions": {
-    "platform": "1.3.0"
-   },
-   "changes": [
-    {
-     "app": "platform",
-     "text": "The foot of every page shows the version number and when it was deployed."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 449,
-   "time": "2026-12-12T20:53:59+10:00",
-   "versions": {
-    "exercise": "1.1.0"
-   },
-   "changes": [
-    {
-     "app": "exercise",
-     "text": "Each exercise has a few lines on how to do it. With your own Gemini key, Write with Gemini drafts them for you to check."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 432,
-   "time": "2026-12-12T20:34:32+10:00",
-   "versions": {
-    "platform": "1.2.0"
-   },
-   "changes": [
-    {
-     "app": "platform",
-     "text": "Your Gemini key is kept in your own Google Drive too, so your other devices have it."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 421,
-   "time": "2026-12-12T19:08:38+10:00",
-   "versions": {
-    "exercise": "1.0.0"
-   },
-   "changes": [
-    {
-     "app": "exercise",
-     "text": "New app: plan your week from an exercise library, log what you did, and see your progress. Gemini can draft a plan if you add your own key."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 322,
-   "time": "2026-12-12T14:17:45+10:00",
-   "versions": {
-    "menu": "1.0.0"
-   },
-   "changes": [
-    {
-     "app": "menu",
-     "text": "New app: keep a meal list, plan the week's meals, and get a shopping list by shop and aisle."
-    }
-   ]
-  },
-  {
-   "edition": "test",
-   "build": 262,
-   "time": "2026-12-12T09:09:04+10:00",
-   "versions": {
-    "platform": "1.1.0"
-   },
-   "changes": [
-    {
-     "app": "platform",
-     "text": "Sign in with Google Drive to keep your data in your own Drive."
-    }
-   ]
-  },
-  {
-   "edition": "main",
-   "build": 248,
-   "time": "2026-12-11T17:24:45+10:00",
-   "versions": {
-    "planner": "1.0.0",
-    "trip": "1.0.0",
-    "platform": "1.0.0"
-   },
-   "changes": [
-    {
-     "app": "planner",
-     "text": "A slim top bar, a side menu, task details beside the list, and light and dark modes that follow your device."
-    },
-    {
-     "app": "trip",
-     "text": "New app: plan a trip day by day and keep its bookings together."
-    },
-    {
-     "app": "platform",
-     "text": "A test version at /apps/test/ shows what is coming next, with its saved data kept apart."
-    }
-   ]
-  }
- ]
+  "about": "What changed in each release, newest first, shown on the What changed page (#/changes). Every release to the test version or the main version adds one entry, in plain words. versions gives the new version of each line the release changes (planner, trip, menu, exercise, or platform for the shared code every app uses): a test release raises each one by one step (patch for fixes, minor for something new, major when saved data must be converted); a main release carries across numbers already given on the test site. Every line in changes has a version, and every version has a change. build is the number on the version line once the release is live; time is when it was merged.",
+  "releases": [
+    {
+      "edition": "test",
+      "build": 2372,
+      "time": "2026-12-24T22:40:00+10:00",
+      "versions": {
+        "planner": "1.43.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Plan a sprint is laid out for the phone: the filters sit in one row and show which is chosen, the plan and search fold into one line once chosen, and each task is a tidy row with its size and two buttons."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2368,
+      "time": "2026-12-24T20:25:00+10:00",
+      "versions": {
+        "planner": "1.43.0",
+        "platform": "1.12.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Plan a sprint: a page made for the phone where you pick a saved search, then tap each task into In plan or Not in plan. Each choice saves at once, and the sprint menu's link opens the plan you were last on."
+        },
+        {
+          "app": "planner",
+          "text": "With Coding with AI on, tick your Development areas in Settings: Start work then shows only on tasks in those areas, so a sprint can hold personal tasks too."
+        },
+        {
+          "app": "planner",
+          "text": "When agents work on a task, they now get its steps and every file attached to it, screenshots and documents included."
+        },
+        {
+          "app": "platform",
+          "text": "The Privacy page says what the agents working on a Planner task are given."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2357,
+      "time": "2026-12-24T18:06:38+10:00",
+      "versions": {
+        "planner": "1.42.2"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "With notifications on, Waiting for you has Send a test notification. It shows one straight away and says whether the browser showed it, so you can tell when a device's own settings are blocking them."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2354,
+      "time": "2026-12-24T17:47:39+10:00",
+      "versions": {
+        "planner": "1.42.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Work to approve on Waiting for you now says what Approve does: a build is already on the test site, and approving it adds it to Release to main."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2351,
+      "time": "2026-12-24T17:39:06+10:00",
+      "versions": {
+        "planner": "1.42.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Planner can notify you when something new is waiting for you. Press Notify me when something new is waiting on Waiting for you, and allow it. While Planner is open, each new plan, set of cards or build to review shows a notification, and the app icon shows how many are waiting."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2348,
+      "time": "2026-12-24T13:20:14+10:00",
+      "versions": {
+        "planner": "1.41.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Waiting for you has a new Release to main section. It lists every task released on the test site and not yet on the main site, and one Approve releases them all to the main site on the runner's next pass. It waits while a build is still on the test site for your review."
+        },
+        {
+          "app": "planner",
+          "text": "The scoreboard on the Agents page now counts Gemini's tokens as well as Claude's and Qwen's, and each step on a work order shows them."
+        },
+        {
+          "app": "planner",
+          "text": "Behind the scenes, Qwen stops after three tries on a card and hands it on, and Claude's build step is given only the card, its file, its tests and the last errors, which cuts its tokens from about 1.1 million to about 54,000 a step."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2342,
+      "time": "2026-12-24T12:54:31+10:00",
+      "versions": {
+        "planner": "1.40.4"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, a build waiting for your review is no longer put on the test site again when other work reaches the test site."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2339,
+      "time": "2026-12-24T12:52:52+10:00",
+      "versions": {
+        "exercise": "1.7.0"
+      },
+      "changes": [
+        {
+          "app": "exercise",
+          "text": "Send a plan to an AI to update, and import its answer."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2334,
+      "time": "2026-12-24T12:45:03+10:00",
+      "versions": {
+        "planner": "1.40.3"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, a build waiting for your review is put on the test site once, not again on every pass of the runner."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2331,
+      "time": "2026-12-24T12:25:33+10:00",
+      "versions": {
+        "exercise": "1.6.0"
+      },
+      "changes": [
+        {
+          "app": "exercise",
+          "text": "Send a plan to an AI to update, and import its answer."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2326,
+      "time": "2026-12-24T12:18:04+10:00",
+      "versions": {
+        "exercise": "1.5.0"
+      },
+      "changes": [
+        {
+          "app": "exercise",
+          "text": "Send a plan to an AI to update, and import its answer."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2315,
+      "time": "2026-12-24T12:07:38+10:00",
+      "versions": {
+        "planner": "1.40.2"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, a build put on the test site for your review now takes the latest runner scripts, so its checks pass."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2311,
+      "time": "2026-12-24T11:57:16+10:00",
+      "versions": {
+        "planner": "1.40.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the runner's checks now run on its own Python, so it can put a build waiting for your review on the test site."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2308,
+      "time": "2026-12-24T11:45:15+10:00",
+      "versions": {
+        "planner": "1.40.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A task waiting for your build review is now put on the test site first, so you can follow its walkthrough on the real screens; Waiting for you links to it."
+        },
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the runner brings the latest test version into a work order's branch before putting it on the test site, and ticks an approved task without building it again."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2305,
+      "time": "2026-12-24T11:15:00+10:00",
+      "versions": {
+        "planner": "1.39.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "The Agents page has a scoreboard: this month's passes, tries and tokens for each agent in each role."
+        },
+        {
+          "app": "planner",
+          "text": "You can set how much of Claude's weekly limit Claude may use today. Left blank it is 14% for each day of Claude's week, Wednesday being day 1; once Claude passes it, its steps go to Gemini until midnight."
+        },
+        {
+          "app": "planner",
+          "text": "While Claude is running low, a task's work order shows Gemini for the roles Claude would have taken next, and each Claude step shows its input, output and cache-read tokens apart."
+        },
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the runner reads Claude's usage early through Claude's own usage report, cleans up a test server left by a restart, finds tasks that only an agent's copy holds, and reports a work order's build queue as idle once its cards are built."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2295,
+      "time": "2026-12-24T10:03:00+10:00",
+      "versions": {
+        "planner": "1.38.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A task's work order now has a link to review its latest cards, so you can send back cards that never needed your approval."
+        },
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the build process runs from any worktree: a worktree can run its own build queue and share the main checkout's installed packages, Claude's instructions cover every Planner action and say which proposals Gemini made, releases no longer reformat the change log, and the build scripts are smaller and tidier."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2282,
+      "time": "2026-12-24T09:27:00+10:00",
+      "versions": {
+        "planner": "1.37.3"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the build queue recovers on its own from seven problems: it stops a browser-test server an earlier run left behind, tries again when Google Drive is saving your file, keeps the cards that built when one card of several fails, gives the tester every card it built and fails a test that does not check each one, runs a long-lived work order's checks with today's scripts, and runs a fix you sent back on the task's own branch."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2273,
+      "time": "2026-12-24T08:43:00+10:00",
+      "versions": {
+        "planner": "1.37.2"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Cards you send back now always go back to whoever wrote them, even cards that needed no approval, and the new cards give the builders fresh tries, so a task stuck at build can start again."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2270,
+      "time": "2026-12-24T07:56:00+10:00",
+      "versions": {
+        "planner": "1.37.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the build queue no longer stalls on four problems: a build that breaks a test no card in its work order owns goes back to the cards author, the browser tests wait for their port instead of failing the builder's try, a release that hits a merge conflict stops and says which branch and files, and the runner's commits leave out Python cache files. A new guide, docs/runner-guide.html, explains the whole process for someone new."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2261,
+      "time": "2026-12-23T18:37:00+10:00",
+      "versions": {
+        "planner": "1.37.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A finished Focus plan has a sprint review page: what was done with each task's release note, and what carried over."
+        },
+        {
+          "app": "planner",
+          "text": "Select tasks on a list or in search results, then Set waiting to set or clear Waiting for you on all of them."
+        },
+        {
+          "app": "planner",
+          "text": "Lists and search can hide completed tasks, and the counts shown then leave them out."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2253,
+      "time": "2026-12-23T14:33:00+10:00",
+      "versions": {
+        "planner": "1.36.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Settings says when Claude's copy was last merged in and how many changes it brought, and How it works explains it."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2247,
+      "time": "2026-12-23T14:16:00+10:00",
+      "versions": {
+        "planner": "1.35.4",
+        "exercise": "1.4.3",
+        "menu": "1.12.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A task Claude built and Claude in the cloud then tested now waits for a test by a different model, as the build queue already required; a build that failed a later check goes back to Build."
+        },
+        {
+          "app": "planner",
+          "text": "Behind the scenes, Claude's edit tool keeps your version of a task when you and an agent change it at the same moment, as Planner does, and saves a backup of Qwen's and Gemini's copies before each write."
+        },
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the build queue can release several approved tasks as one test build, and skips the browser tests when a release changes no screen."
+        },
+        {
+          "app": "exercise",
+          "text": "Behind the scenes, a stricter code check; nothing you see changes."
+        },
+        {
+          "app": "menu",
+          "text": "Behind the scenes, a stricter code check; nothing you see changes."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2239,
+      "time": "2026-12-23T10:09:00+10:00",
+      "versions": {
+        "planner": "1.35.3"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the always-on runner and watcher on the Mac write one line to their logs on every pass, so you can see they are running even when there is nothing to do."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2236,
+      "time": "2026-12-23T09:45:00+10:00",
+      "versions": {
+        "planner": "1.35.2"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, when Claude takes over a work order's build it may now run the commands that build each file from its card, so it no longer edits files by hand. The card check now names the files that failed."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2233,
+      "time": "2026-12-23T09:06:00+10:00",
+      "versions": {
+        "planner": "1.35.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, a work order's build is trusted only when every file matches its card, and is checked again before its test and review. When a card's own tests have errors, the build goes back to whoever wrote the cards."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2229,
+      "time": "2026-12-23T08:39:00+10:00",
+      "versions": {
+        "planner": "1.35.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A task or a Focus plan has a Start work button, which writes a work order with the agents from the Agents page."
+        },
+        {
+          "app": "planner",
+          "text": "The waiting page is now called Waiting for you."
+        },
+        {
+          "app": "planner",
+          "text": "A Coding with AI switch in Settings, off unless you turn it on. While it is off, Planner hides the Agents page, work orders, Start work, Work to approve and the agent copies. A file that already has a work order is switched on."
+        },
+        {
+          "app": "planner",
+          "text": "A work order's cost shows Qwen's tokens. The Agents page sets a Claude usage limit, a share of Claude's 5-hour or weekly limit, in place of the monthly cap."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2192,
+      "time": "2026-12-23T08:19:00+10:00",
+      "versions": {
+        "planner": "1.34.3"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, when Claude writes a work order's cards, tests or review it can only read files and reply, and a failed step's changes are cleared before the next try. A cards document may now name screen tests."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2189,
+      "time": "2026-12-23T07:58:00+10:00",
+      "versions": {
+        "planner": "1.34.2"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the runner now follows Claude's 5-hour and weekly limits instead of a monthly cap, moving Claude's steps to Gemini when either is nearly used. A card Qwen fails twice is handed to Claude. Gemini finds its key from any checkout. One script releases an approved work order, and the runner and the watcher can run on their own on the Mac."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2180,
+      "time": "2026-12-23T07:47:00+10:00",
+      "versions": {
+        "planner": "1.34.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, a work order that names an agent to write its cards now runs the cards step before the build, in Planner and in the runner."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2172,
+      "time": "2026-12-23T07:18:00+10:00",
+      "versions": {
+        "planner": "1.34.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Work to approve on Waiting for Ben now shows Gemini's walkthrough, which was hidden on every task, and a task waiting both ways shows and counts once. An approval given to an older round of a document no longer counts against the current one."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2162,
+      "time": "2026-12-23T07:10:00+10:00",
+      "versions": {
+        "planner": "1.33.3"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, a work order now runs with no fixes by hand: the runner finds Qwen's and Gemini's copies by their Drive names, builds every card a task names on its own branch, adds those cards to the build queue, and tells Gemini to describe only what the cards build."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2154,
+      "time": "2026-12-23T06:55:00+10:00",
+      "versions": {
+        "planner": "1.33.2"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, a work order's Claude steps cost far less: a one-line edit fell from about 210,000 tokens to 26,500 and a review from 326,000 to under 60,000, because headless Claude now loads only what its step needs. Claude's review can rerun the checks itself, every step records its Claude and Qwen tokens, and the runner keeps to your monthly Claude cap."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2148,
+      "time": "2026-12-23T06:30:00+10:00",
+      "versions": {
+        "planner": "1.33.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, Planner can work out how many changes a merge of Claude's copy brought and when; the line in Settings comes in a later release. This is the first change built by Qwen, tested by Gemini and reviewed by Claude through a work order, and approved by you from Waiting for Ben."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2142,
+      "time": "2026-12-23T00:30:00+10:00",
+      "versions": {
+        "planner": "1.33.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A task can carry a work order: who builds, tests and reviews it (Qwen, Gemini or Claude), its checks and its cost, with its stage worked out from your decisions. Each agent writes its own copy file, which Planner merges in, never its decisions."
+        },
+        {
+          "app": "planner",
+          "text": "Approve or send back finished work from Waiting for Ben, and review a document line by line on its review page; each approval holds only for the exact text you approved."
+        },
+        {
+          "app": "planner",
+          "text": "A new Agents page sets who does each role, has a Claude running low switch that moves fixing and card writing to Gemini, and Pause all new work."
+        },
+        {
+          "app": "planner",
+          "text": "Gemini can review a task's branch diff, and a task's work order can be posted as a GitHub issue for a runner that cannot reach Drive."
+        },
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the build queue gains adapters for Qwen, Gemini and Claude and a runner that takes work orders from Planner. Nothing runs them on its own yet."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2086,
+      "time": "2026-12-22T22:55:00+10:00",
+      "versions": {
+        "planner": "1.32.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Task details shows Claude's before and after screenshots as thumbnails that open full size; Claude adds them through its copy with the edit tool's new attachImage call, which shrinks each to fit 80 KB."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2068,
+      "time": "2026-12-22T22:30:00+10:00",
+      "versions": {
+        "planner": "1.31.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "When Claude has proposed a change, the menu shows how many beside Settings, and that link opens Settings at them."
+        },
+        {
+          "app": "planner",
+          "text": "On Change in bulk, Gemini can propose a change to a setting, a task layout or a saved search. It waits in Settings under Proposed changes (renamed from Changes Claude proposes), which says whether Claude or Gemini proposed each one, and changes nothing until you press Accept."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2016,
+      "time": "2026-12-22T21:50:00+10:00",
+      "versions": {
+        "planner": "1.30.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "\"Export this list\" in List options saves a list and all its tasks, with notes, steps and fields, as a file to attach to an email; on a phone it opens the share sheet."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2000,
+      "time": "2026-12-22T21:10:00+10:00",
+      "versions": {
+        "planner": "1.29.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A task can keep a layout of its own: choose it under \"Layout\" in Task details, and its details, its row and the grid follow it until you choose \"The list's layout\" again."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1974,
+      "time": "2026-12-22T19:50:00+10:00",
+      "versions": {
+        "planner": "1.28.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Settings shows where your Gemini key will be kept, with a tick box to use it for this visit only."
+        },
+        {
+          "app": "planner",
+          "text": "Claude can propose a change to a setting, a task layout or a saved search; it waits in Settings under \"Changes Claude proposes\" until you accept it."
+        },
+        {
+          "app": "planner",
+          "text": "The page for AI assistants links the planner-workflow skill, the way of working with Claude, shipped with each release."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1914,
+      "time": "2026-12-22T19:00:00+10:00",
+      "versions": {
+        "planner": "1.27.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Sprint planning mode: the menu shows each Focus plan with its tasks, so you can drag tasks onto a plan from a list, a list's grid or search results, and drag them off again."
+        },
+        {
+          "app": "planner",
+          "text": "Code links work with Azure DevOps: paste a dev.azure.com repository address in Settings and a task's spec cards and branch open there."
+        },
+        {
+          "app": "planner",
+          "text": "Pressing Escape straight after opening a task now always closes its details."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1883,
+      "time": "2026-12-22T18:05:00+10:00",
+      "versions": {
+        "planner": "1.26.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A grid uses the whole page width and scrolls inside its own box; \"Hide menu\" hides the menu on a computer, and the browser remembers it."
+        },
+        {
+          "app": "planner",
+          "text": "\"Waiting for Ben\" shows every task Claude is waiting on, as plans to approve and builds to check, with Approve and Ask for changes; the field also shows on rows, in details, in grids and in advanced search."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1815,
+      "time": "2026-12-22T17:40:00+10:00",
+      "versions": {
+        "planner": "1.25.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Opening a task's details puts the keyboard in the pop-up, so Escape closes it at once, Tab stays inside it, and closing puts the keyboard back on the task."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1805,
+      "time": "2026-12-22T15:10:00+10:00",
+      "versions": {
+        "planner": "1.25.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Every list can show as a grid. Choose \"Show as\" in List options, and each list remembers its choice."
+        },
+        {
+          "app": "planner",
+          "text": "A list's grid has a column for each field of its task layout, in the layout's order, Steps included."
+        },
+        {
+          "app": "planner",
+          "text": "A list with a task layout shows that layout's fields on each task's row, in its order."
+        },
+        {
+          "app": "planner",
+          "text": "Change a task's title, dates, drop-downs, text, numbers and check boxes right in a grid's cells, on a list or in search results; \"Open\" beside a title opens its details."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1757,
+      "time": "2026-12-22T14:30:00+10:00",
+      "versions": {
+        "planner": "1.24.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Claude's instructions now list every Focus plan action: add, rename, change dates, finish and reopen."
+        },
+        {
+          "app": "planner",
+          "text": "A change you make always wins over the version it changed, even when another device's clock was ahead."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1743,
+      "time": "2026-12-22T12:52:43+10:00",
+      "versions": {
+        "menu": "1.12.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Press Pick a varied week to fill the week with a mix of main proteins and about two vegetarian nights, favourites first; the meals you already ticked stay, and a line shows the week's mix."
+        },
+        {
+          "app": "menu",
+          "text": "Your shops are now a list you can add to, reorder, rename and trim in Settings; the Shop box suggests them as you type, and renaming a shop renames it on every ingredient."
+        },
+        {
+          "app": "menu",
+          "text": "Scan a receipt: paste a receipt's text and the app ticks off what you bought and saves anything new as an extra item, after you check each line; with a Gemini key, Gemini can read a messy one. Reading a photo of the receipt comes later."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1691,
+      "time": "2026-12-22T12:19:51+10:00",
+      "versions": {
+        "menu": "1.11.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Restoring a backup now brings back its food preferences, Preferences text and extra items too; a backup without them leaves yours as they are."
+        },
+        {
+          "app": "menu",
+          "text": "Mark meals as favourites with the star on the Meals page: they come first in the meal list and when picking the week, and you can show only your favourites."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1649,
+      "time": "2026-12-22T09:32:45+10:00",
+      "versions": {
+        "planner": "1.23.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Drag a task from its list onto the Focus plan at the top of the menu to add it to that plan."
+        },
+        {
+          "app": "planner",
+          "text": "With the planning extras on, a task can name its spec cards and branch, which link straight into the GitHub repository set in Settings."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1618,
+      "time": "2026-12-22T09:17:00+10:00",
+      "versions": {
+        "planner": "1.22.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Select tasks has more actions: Add to My Day, and with the planning extras, Set priority and Add to plan. Select all ticks only the tasks the list's filters show, and Advanced search results have a Select button too."
+        },
+        {
+          "app": "planner",
+          "text": "Each task row on a list has a priority drop-down."
+        },
+        {
+          "app": "planner",
+          "text": "A list's filters offer only the choices its tasks use, such as only the Focus plans on that list."
+        },
+        {
+          "app": "planner",
+          "text": "\"Duplicate list\" in List options copies a list, with its tasks still to do, and opens the copy."
+        },
+        {
+          "app": "planner",
+          "text": "\"Print list\" in List options prints a list's name and tasks on a clean white page."
+        },
+        {
+          "app": "planner",
+          "text": "Choose a Colour in List options to tint a list's heading, its tasks and its icon in the menu."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1550,
+      "time": "2026-12-22T09:05:49+10:00",
+      "versions": {
+        "planner": "1.21.0",
+        "platform": "1.12.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "In a task's details, Gemini can draft a spec card from the task. You see it first, then add it to the task's notes to edit."
+        },
+        {
+          "app": "platform",
+          "text": "Saving a Gemini key in the Menu, Exercise and Trip planners' Settings now says where the key will be kept, with a tick box to keep it or use it only until the page is closed."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1524,
+      "time": "2026-12-22T08:50:59+10:00",
+      "versions": {
+        "planner": "1.20.0",
+        "platform": "1.11.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "In a task's details, Gemini can now write notes and steps from the task's name. You see them first and choose to add or discard them."
+        },
+        {
+          "app": "planner",
+          "text": "Change in bulk can now read and change every task field, including notes, priority, Focus plan, size and your own fields, and can put a list in an area."
+        },
+        {
+          "app": "platform",
+          "text": "A new AI usage page, linked at the foot of every page, lists the last 200 Gemini calls made in this browser: what was sent, the answer or Google's refusal, token counts, totals and an estimated cost. The log can be cleared."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1475,
+      "time": "2026-12-22T08:34:15+10:00",
+      "versions": {
+        "planner": "1.19.0",
+        "menu": "1.10.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Paste import reads a Steps column, so a task's steps come in with it, ticked ones included."
+        },
+        {
+          "app": "planner",
+          "text": "Settings has a menu at the top that jumps to each section, and every section now looks the same."
+        },
+        {
+          "app": "menu",
+          "text": "Settings has a Preferences box where you can say what you like in your own words, such as low carb, the meats you prefer, or one protein and three veg; Gemini is told it with your allergies and foods to avoid."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1449,
+      "time": "2026-12-22T08:16:35+10:00",
+      "versions": {
+        "planner": "1.18.0",
+        "platform": "1.10.2",
+        "menu": "1.9.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Sort a list by priority, Focus plan or any of your custom fields, and switch on Reverse order to run any sort the other way; tasks with nothing in that field always come last."
+        },
+        {
+          "app": "platform",
+          "text": "A list or task added while an app is still loading your data is no longer lost."
+        },
+        {
+          "app": "menu",
+          "text": "On a computer, Hide menu at the top of the left menu gives the page the whole width, and Show menu brings it back; the app remembers your choice."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1420,
+      "time": "2026-12-22T08:02:13+10:00",
+      "versions": {
+        "planner": "1.17.1",
+        "platform": "1.10.1"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "When Gemini refuses a request, the apps now show Google's own reason under their message, such as a key that isn't allowed in your country."
+        },
+        {
+          "app": "planner",
+          "text": "Restoring a backup now brings back its settings and task layouts, even if you had changed a setting on this device."
+        },
+        {
+          "app": "planner",
+          "text": "The page for AI assistants now links to Change in bulk and says how to use it."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1408,
+      "time": "2026-12-22T07:24:59+10:00",
+      "versions": {
+        "planner": "1.17.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A Focus plan can now be renamed and given a new goal: on the Focus plans page, press \"Rename or change goal\" under the plan."
+        },
+        {
+          "app": "planner",
+          "text": "A finished plan can be opened again with its Reopen button under \"Finished plans\". Tasks that left the plan when it finished stay out of it."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1399,
+      "time": "2026-12-21T17:52:09+10:00",
+      "versions": {
+        "planner": "1.16.0",
+        "platform": "1.10.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A new custom field type, Attachments, keeps files with a task. In Task details, choose files and Planner puts them in a folder of their own for that task, named with its title, inside a Planner attachments folder."
+        },
+        {
+          "app": "planner",
+          "text": "The task keeps a link to its folder, so you can open the folder from Task details, the spreadsheet or Google Drive. Renaming the task, or a repeating task coming back, keeps the same folder."
+        },
+        {
+          "app": "platform",
+          "text": "Attached files are kept in your own Google Drive or in the folder you chose for your data; with data kept only in the browser, attaching is turned off and says why."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1357,
+      "time": "2026-12-21T12:36:22+10:00",
+      "versions": {
+        "planner": "1.15.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A Link field can now hold a Claude link, starting claude://. Its Open link opens that session in the Claude app."
+        },
+        {
+          "app": "planner",
+          "text": "Other kinds of address are still refused, so a link can never run anything."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1350,
+      "time": "2026-12-21T12:18:20+10:00",
+      "versions": {
+        "planner": "1.15.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A new custom field type, Link, holds a web address. Type it with or without https://; Task details shows an Open link beside it that opens the page in a new tab."
+        },
+        {
+          "app": "planner",
+          "text": "Only web page addresses (http and https) are kept and turned into links, so a link can never run anything."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1341,
+      "time": "2026-12-21T11:54:53+10:00",
+      "versions": {
+        "planner": "1.14.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Quick filters on every list: show tasks by due date (none, overdue, today or any), and, with the planning extras on, by Focus plan, including tasks with none, and by priority."
+        },
+        {
+          "app": "planner",
+          "text": "The list follows as you work, so a task you give a Focus plan leaves a No Focus plan view at once. Each list keeps its filter on that device; press Clear filters to see every task."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1330,
+      "time": "2026-12-21T07:16:41+10:00",
+      "versions": {
+        "planner": "1.13.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Advanced search: on the Search page, press Advanced search to find tasks by any field, including your custom fields. Text contains, dates and numbers between, drop-downs any of, and check boxes yes or no."
+        },
+        {
+          "app": "planner",
+          "text": "A task must match every condition in a group; add an OR group to also find tasks that match another. Done chooses open tasks, done ones or both."
+        },
+        {
+          "app": "planner",
+          "text": "Drag conditions within and between groups, or use their arrows. Show the results as a list, or as a grid with the fields of a task layout as columns."
+        },
+        {
+          "app": "planner",
+          "text": "Save a search to use it again on every device, then change, rename or delete it."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1315,
+      "time": "2026-12-21T06:36:14+10:00",
+      "versions": {
+        "planner": "1.12.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "The Guide now says that a new task layout starts with every field on its form, so you take off the ones you do not need with Remove."
+        },
+        {
+          "app": "planner",
+          "text": "The Guide now says that you put a layout's fields in order, and rename it, in Settings, under Task layouts."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1308,
+      "time": "2026-12-21T06:13:35+10:00",
+      "versions": {
+        "planner": "1.12.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "You can now design the form a task layout shows. In Settings, under Task layouts, drag the fields into the order you want, or use the arrows. A task's details show them in that order, after the title."
+        },
+        {
+          "app": "planner",
+          "text": "Custom fields and Steps can go anywhere in a layout, between Planner's own fields."
+        },
+        {
+          "app": "planner",
+          "text": "Fields are added to a layout and removed from it with buttons, in place of the tick boxes, and a layout can be renamed."
+        },
+        {
+          "app": "planner",
+          "text": "The layouts you already have keep their fields and their order."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1295,
+      "time": "2026-12-21T05:58:40+10:00",
+      "versions": {
+        "planner": "1.11.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "You can add your own fields to every task. In Settings, under Custom fields, give each a name and a type: Text, Number, Date, Drop-down or Check box. They show in a task's details."
+        },
+        {
+          "app": "planner",
+          "text": "Custom fields can be renamed, put in order and deleted, and a drop-down's options can be changed. Deleting a field hides it and keeps what your tasks have in it in your file."
+        },
+        {
+          "app": "planner",
+          "text": "If a list uses a task layout, tick a new field in that layout in Settings to see it there."
+        },
+        {
+          "app": "planner",
+          "text": "Custom fields are also in the spreadsheet download, in Summary and in your backups."
+        },
+        {
+          "app": "planner",
+          "text": "Planner now keeps parts of your saved file that it does not know, such as those a newer version adds. Reload Planner on every device before you make your first field, because a device still on the version before this one can remove it."
+        },
+        {
+          "app": "planner",
+          "text": "If a number or date in a task's details cannot be saved when you move to another page, your other changes to that task are still saved."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1267,
+      "time": "2026-12-20T17:10:28+10:00",
+      "versions": {
+        "planner": "1.10.4"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Your settings and task layouts are no longer reset when you open your folder again, or choose it on a new device."
+        },
+        {
+          "app": "planner",
+          "text": "With Planner open on two devices, settings and task layouts changed on each are now combined, and the latest change to each one wins."
+        },
+        {
+          "app": "planner",
+          "text": "If a list is deleted on one device while a task in it is changed on another, the list comes back with that task, so no task is hidden."
+        },
+        {
+          "app": "planner",
+          "text": "Restoring a backup into an empty Planner also brings back its settings and task layouts."
+        },
+        {
+          "app": "planner",
+          "text": "How it works now explains how settings are kept on two devices."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1242,
+      "time": "2026-12-20T14:19:43+10:00",
+      "versions": {
+        "platform": "1.9.4"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "All four apps now load and save your data through the same shared code, instead of a copy in each app. Nothing you see has changed, and your saved data stays as it is."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1234,
+      "time": "2026-12-20T14:06:19+10:00",
+      "versions": {
+        "planner": "1.10.3",
+        "trip": "1.2.1",
+        "menu": "1.8.1",
+        "exercise": "1.4.2",
+        "platform": "1.9.3"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "The guide no longer mentions widening or expanding a task's details, which the app stopped doing some time ago. Nothing else you see has changed."
+        },
+        {
+          "app": "trip",
+          "text": "Settings now says that Ask an AI also sends Google the trip details you leave ticked, not only the email you paste."
+        },
+        {
+          "app": "menu",
+          "text": "Settings now says that changing meals in bulk sends Google every meal with its ingredients and recipe."
+        },
+        {
+          "app": "exercise",
+          "text": "How it works now says you can add your own exercise types; it wrongly said you could change them too."
+        },
+        {
+          "app": "platform",
+          "text": "The Privacy page now lists everything Trip planner and Menu planner send to Google when you press a Gemini button."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1177,
+      "time": "2026-12-20T13:09:48+10:00",
+      "versions": {
+        "planner": "1.10.2"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A task's steps can always be dragged into order. Before, this worked only with the move up and down buttons turned on in Settings."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1168,
+      "time": "2026-12-20T12:44:56+10:00",
+      "versions": {
+        "planner": "1.10.1",
+        "platform": "1.9.2"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "The Guide is corrected: how to put Important and steps in order, what Planned's \"Show\" and \"Group by\" do, where a task added in My Day goes, how to change a plan's dates, and what Change in bulk sends to Google."
+        },
+        {
+          "app": "planner",
+          "text": "Settings now says that steps can be dragged only while the move up and down buttons are on."
+        },
+        {
+          "app": "planner",
+          "text": "The page for AI assistants and Claude's skill explain how to sort a list."
+        },
+        {
+          "app": "platform",
+          "text": "The Privacy page now says what Planner's Change in bulk sends to Google."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1151,
+      "time": "2026-12-20T10:46:41+10:00",
+      "versions": {
+        "planner": "1.10.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Sort a list by due date, importance, title or date added: open \"List options\" and choose under \"Sort by\". \"My order\" brings back the order you dragged."
+        },
+        {
+          "app": "planner",
+          "text": "Change several tasks together: \"Select tasks\" in \"List options\" lets you complete, move or delete every task you tick."
+        },
+        {
+          "app": "planner",
+          "text": "Planned has a \"Show\" box (Overdue, Today, Tomorrow, This week, Later) and can be grouped by list, or by Focus plan when the planning extras are on."
+        },
+        {
+          "app": "planner",
+          "text": "My Day has \"Add tasks from your lists\": search or filter your tasks, then press \"Add to My Day\" to make one due today."
+        },
+        {
+          "app": "planner",
+          "text": "\"Save changes\" has gone from a task's details, because closing a task saves it. \"Cancel changes\" closes it without saving, and also puts back a list name, area name or plan date you changed by mistake."
+        },
+        {
+          "app": "planner",
+          "text": "Every date and reminder box has a \"Clear\" button."
+        },
+        {
+          "app": "planner",
+          "text": "\"Download reminder\" shows as soon as you fill in a reminder."
+        },
+        {
+          "app": "planner",
+          "text": "With the planning extras on, the menu shows a Focus plan box listing every plan you have not finished, and a task in a plan shows the plan's name on its row."
+        },
+        {
+          "app": "planner",
+          "text": "In Settings, the buttons beside each area are smaller, and Delete is red."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1126,
+      "time": "2026-12-20T07:36:35+10:00",
+      "versions": {
+        "planner": "1.9.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A task can repeat on your own schedule: open it, choose \"Custom\" under Repeat, then a number and Days, Weeks, Months or Years. For Weeks, tick the days, such as every 2 weeks on Monday, Wednesday and Friday."
+        },
+        {
+          "app": "planner",
+          "text": "Before you set a custom repeat, press Refresh on each device you use Planner on until it shows this version: an older version reads a custom repeat as one that does not repeat."
+        },
+        {
+          "app": "planner",
+          "text": "Long task titles wrap, and the \"Add a task\" and Title boxes grow taller to fit them. Enter still adds or saves."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1110,
+      "time": "2026-12-19T13:29:05+10:00",
+      "versions": {
+        "planner": "1.8.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Areas can be renamed in Settings: change the name in its box and press Rename."
+        },
+        {
+          "app": "planner",
+          "text": "Areas can be put in order: drag them in Settings, or use the move up and down buttons when \"Show move up and down buttons\" is on. The menu shows area groups in that order."
+        },
+        {
+          "app": "planner",
+          "text": "A list can be moved to another area from its List options, with \"Move to area\"."
+        },
+        {
+          "app": "planner",
+          "text": "A Focus plan's start and end dates can be changed: open \"Change dates\" on the Focus plans page."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1090,
+      "time": "2026-12-19T10:09:15+10:00",
+      "versions": {
+        "platform": "1.9.1",
+        "planner": "1.7.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Every tick box and choice button has its text to its right, on the same line, in every app."
+        },
+        {
+          "app": "planner",
+          "text": "Task details open as a pop-up over the page: the whole screen on a phone, with Close and Delete always at the top, and a page column wide on a computer. Escape or Close shuts it. The Expand button and the width handle are gone."
+        },
+        {
+          "app": "planner",
+          "text": "The Notes box grows with its text up to about 20 lines, then scrolls. \"Open notes full screen\" opens a full-screen editor, with Done to go back."
+        },
+        {
+          "app": "planner",
+          "text": "Lists can always be dragged into order: the Reorder button is gone. To move tasks and steps one place at a time without dragging, tick \"Show move up and down buttons\" in Settings (off at first)."
+        },
+        {
+          "app": "planner",
+          "text": "With the planning extras on, the menu shows lists under their area's name. Tick \"Archived\" beside an area in Settings to fold its lists away under \"Archive\" at the bottom of the menu; their tasks then show only on their own list's page, not in My Day, Important, Planned, search, Focus plans or the Summary. Untick it, or move the list to another area, to bring them back."
+        },
+        {
+          "app": "planner",
+          "text": "Picking a Focus plan in the menu's drop-down opens the Focus plans page with that plan at the top."
+        },
+        {
+          "app": "planner",
+          "text": "Unstarring a task forgets its place in the Important order."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1058,
+      "time": "2026-12-18T19:22:59+10:00",
+      "versions": {
+        "platform": "1.9.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Ask an AI: when Gemini sends back a changed file, each record it changes or adds is listed under \"Gemini's changes\" with a tick box. Untick any you don't want, and \"Apply Gemini's changes\" applies only the ticked ones. In Trip, Menu and Exercise planner."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1048,
+      "time": "2026-12-18T17:03:06+10:00",
+      "versions": {
+        "platform": "1.8.2"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Ask an AI: every prompt now includes the app's file format itself, not just its web address, for Gemini, Copy prompt and Open in Claude alike. Change my data also asks for every field each record needs. So Gemini's files can be read and applied, in Trip planner too."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1039,
+      "time": "2026-12-18T16:13:31+10:00",
+      "versions": {
+        "platform": "1.8.1",
+        "exercise": "1.4.1",
+        "trip": "1.2.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Ask an AI: when Gemini's answer is not a file or page the app can read, \"Open Gemini's answer\" still shows what it said. \"Change my data\" says when no box under \"What it may see\" is ticked, since Gemini can only change what it can see."
+        },
+        {
+          "app": "exercise",
+          "text": "Ask an AI now has \"Apply Gemini's changes\" with Undo and \"Saved pages\", as build 1019 said; that build had left them out."
+        },
+        {
+          "app": "trip",
+          "text": "Ask an AI on Import and export: tell Gemini about your trips, bookings and to-dos, then download its file or apply its changes with one Undo. A screen it builds opens boxed in, with no internet, and \"Save this page\" keeps it under \"Saved pages\"; saved pages travel in the backup."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 1019,
+      "time": "2026-12-18T13:34:09+10:00",
+      "versions": {
+        "platform": "1.8.0",
+        "menu": "1.8.0",
+        "exercise": "1.4.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Ask an AI: Gemini's answer no longer fills the page. A file it wrote can be downloaded with \"Download Gemini's file\" or put straight in with \"Apply Gemini's changes\", and one Undo puts back what it changed and removes what it added. A screen it built opens in a new tab with \"Open Gemini's page\", boxed in so it cannot reach the internet or read your data, and \"Save this page\" keeps it under \"Saved pages\" to open, rename or delete later. A review in plain words opens in a new tab."
+        },
+        {
+          "app": "menu",
+          "text": "Write with Gemini puts the method in the recipe box and lists the ingredients it uses that the meal does not have yet under \"Add these ingredients\", all ticked; \"Save recipe\" adds the ticked ones to the meal."
+        },
+        {
+          "app": "menu",
+          "text": "On a phone, each ingredient's name takes the whole row on a meal's page, with its details and buttons below, and words are no longer broken in the middle."
+        },
+        {
+          "app": "menu",
+          "text": "Applying Gemini's changes from Ask an AI also brings in food preferences and extra items, and saved pages travel in the backup."
+        },
+        {
+          "app": "exercise",
+          "text": "Ask an AI can apply Gemini's changes to your plans with Undo, and keep the screens Gemini builds under \"Saved pages\"; saved pages travel in the backup."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 993,
+      "time": "2026-12-18T07:55:16+10:00",
+      "versions": {
+        "menu": "1.7.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Edit the shopping list: press \"Have it\" beside anything already at home and it moves to \"Already at home\", and \"Put back\" returns it. Add things no meal needs, such as milk, with their shop and aisle; things added before are suggested as you type. Each week starts with a fresh list."
+        },
+        {
+          "app": "menu",
+          "text": "Extra items: a page in the menu to add, rename, change the shop or aisle of, or delete the things you add to the shopping list."
+        },
+        {
+          "app": "menu",
+          "text": "Change meals in bulk: with your Gemini key, say what should change across your meals, such as \"make every meal dairy free\". Gemini is sent your meals with their ingredients and recipes, this week and your food preferences, and lists each change for you to tick (deletions start unticked). The ticked ones are made together, and one Undo puts them all back."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 976,
+      "time": "2026-12-18T06:55:19+10:00",
+      "versions": {
+        "menu": "1.6.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "A meal's recipe now shows at the top of its page, above the ingredients."
+        },
+        {
+          "app": "menu",
+          "text": "Food preferences: in Settings, write the foods you don't eat, any allergies and how simple recipes should be. Gemini is told them when it suggests meals or writes a recipe, and meals that clash with them are marked."
+        },
+        {
+          "app": "menu",
+          "text": "Write with Gemini: with your Gemini key, the recipe box can have Gemini write the recipe from the meal, its ingredients and your food preferences. Check and change it, then save."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 961,
+      "time": "2026-12-17T17:39:20+10:00",
+      "versions": {
+        "planner": "1.6.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "My Day now shows every task due today, from all your lists. To put a task in My Day, give it today's due date; a task added in My Day is due today."
+        },
+        {
+          "app": "planner",
+          "text": "Task layouts: in Settings, make layouts that show only the fields you need, then pick one for each list in List options. Task details has a Layout switcher, and hidden fields keep their values."
+        },
+        {
+          "app": "planner",
+          "text": "Change in bulk: with your Gemini key, say what should change across your lists. Planner lists each change for you to tick (deletions start unticked), makes the ticked ones together, and one Undo puts them all back."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 916,
+      "time": "2026-12-17T08:45:11+10:00",
+      "versions": {
+        "planner": "1.5.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "The page for AI assistants now offers Claude's tool and skill for this version of Planner, with the steps to let Claude work in your lists."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 906,
+      "time": "2026-12-17T07:31:31+10:00",
+      "versions": {
+        "planner": "1.4.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "The published Planner file format now accepts fields that Claude and other apps add, so a file carrying them still checks as valid."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 898,
+      "time": "2026-12-17T06:50:00+10:00",
+      "versions": {
+        "planner": "1.4.0",
+        "platform": "1.7.3"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Claude can work in your lists at the same time as you. Press Let Claude edit in Settings: Claude keeps its own copy beside your file, never changes yours, and its changes show within a minute or when you press Refresh."
+        },
+        {
+          "app": "platform",
+          "text": "In Google Drive, Claude's copy of Planner is named with your Google address, like Planner's own file."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 887,
+      "time": "2026-12-17T02:36:44+10:00",
+      "versions": {
+        "planner": "1.3.0",
+        "platform": "1.7.2"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "While reordering a list, drag a task onto another to take its place. The up and down arrows still work."
+        },
+        {
+          "app": "planner",
+          "text": "Drag lists into your own order in the menu."
+        },
+        {
+          "app": "planner",
+          "text": "While reordering, drag a task onto a list in the menu to move it to that list."
+        },
+        {
+          "app": "planner",
+          "text": "Change the order of a task's steps by dragging them, or with their up and down arrows."
+        },
+        {
+          "app": "planner",
+          "text": "Starred tasks can be put in their own order in Important, without changing their order in their lists."
+        },
+        {
+          "app": "planner",
+          "text": "Task details can be made wider by dragging their left edge, or opened large in the middle of the screen with Expand."
+        },
+        {
+          "app": "planner",
+          "text": "The menu can be made wider by dragging its edge, so long list names show in full."
+        },
+        {
+          "app": "planner",
+          "text": "Every open Focus plan shows, and the plan running now shows at the top of the menu, with a choice when more than one is running."
+        },
+        {
+          "app": "planner",
+          "text": "A Refresh button reads your saved file again straight away."
+        },
+        {
+          "app": "planner",
+          "text": "A task can have a size (H, M or L) and, for work done with Claude, the tokens it should take and did take; each task page totals the open work."
+        },
+        {
+          "app": "planner",
+          "text": "Claude can set the order of your lists in the saved file."
+        },
+        {
+          "app": "planner",
+          "text": "Suggest steps with Gemini looks at the whole task, and can look at the rest of the list too."
+        },
+        {
+          "app": "platform",
+          "text": "The Privacy page says exactly which parts of a task Planner sends to Gemini."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 743,
+      "time": "2026-12-15T02:31:00+10:00",
+      "versions": {
+        "planner": "1.2.0",
+        "menu": "1.5.0",
+        "platform": "1.7.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Put a list in your own order with Reorder: small up and down arrows appear beside each task, and Done puts the list back to normal. The arrows no longer show all the time."
+        },
+        {
+          "app": "planner",
+          "text": "A task can say when it is finished, in \"Done when\" in its details."
+        },
+        {
+          "app": "planner",
+          "text": "Changes made to your saved file by Claude or another device show within a minute, or when you come back to the page, without reloading. Anything another app adds to a task is kept."
+        },
+        {
+          "app": "menu",
+          "text": "Each meal's page shows its recipe, and you can add or change it there."
+        },
+        {
+          "app": "platform",
+          "text": "Storage wording says \"a folder\" rather than \"a folder on this computer\", since the apps work on any device."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 689,
+      "time": "2026-12-14T19:35:00+10:00",
+      "versions": {
+        "planner": "1.1.0",
+        "trip": "1.1.0",
+        "menu": "1.4.0",
+        "exercise": "1.3.0",
+        "platform": "1.7.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Put a list's tasks in your own order with Move up and Move down; the order is kept. The For AI assistants page links to the file format of every app."
+        },
+        {
+          "app": "trip",
+          "text": "Import and export links to the file format, for AI assistants and other apps that write trip files."
+        },
+        {
+          "app": "menu",
+          "text": "Ask an AI on Import and export writes a prompt with your meals and preferences for any AI: copy it, open it in Claude, or ask Gemini. Import and export also links to the file format, and meals can keep a recipe, how many it serves, minutes to make and tags."
+        },
+        {
+          "app": "exercise",
+          "text": "Ask an AI on Import and export writes a prompt with your plans, exercises and recent logs for any AI: copy it, open it in Claude, or ask Gemini. Import and export also links to the file format, and exercises, plans and logs can keep more details such as equipment, effort and notes."
+        },
+        {
+          "app": "platform",
+          "text": "The folder you choose is remembered when the page reloads; if the browser needs your OK again, a notice offers Open the folder."
+        }
+      ]
+    },
+    {
+      "edition": "main",
+      "build": 619,
+      "time": "2026-12-13T17:15:00+10:00",
+      "versions": {
+        "planner": "1.0.2",
+        "trip": "1.0.1",
+        "menu": "1.3.0",
+        "exercise": "1.2.1",
+        "platform": "1.6.1"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "New app: keep a meal list, plan the week's meals, and get a shopping list sorted by shop and aisle. With your own Gemini key it suggests meals with their ingredients. Share your meals with someone through Google Drive: each of you sees the other's changes, and either of you can stop sharing."
+        },
+        {
+          "app": "exercise",
+          "text": "New app: plan your week from an exercise library, log what you did, and see your progress. With your own Gemini key it can draft a plan, write how to do each exercise, and find exercises that suit you."
+        },
+        {
+          "app": "planner",
+          "text": "Task details and Settings are tidier, search clears when you leave it with Back, and the guide is up to date."
+        },
+        {
+          "app": "trip",
+          "text": "The guide and How it works page are up to date."
+        },
+        {
+          "app": "platform",
+          "text": "Keep your data in your own Google Drive, and your Gemini key follows you to your other devices. Each app installs on its own, with an Install page of steps. When a new version is ready, a notice offers Reload. The foot of every page shows the version, and a What changed page lists what is new. The side menu is easier to use on a phone."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 616,
+      "time": "2026-12-13T17:05:00+10:00",
+      "versions": {
+        "menu": "1.3.0",
+        "platform": "1.6.1"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "If the other person stops sharing, the app notices within two minutes while it is open, ends sharing on your side too, and shows a note with OK. Their meals already here stay. Stop sharing now says that it ends sharing both ways."
+        },
+        {
+          "app": "platform",
+          "text": "The Privacy page explains how sharing ends, and that Remove key has to be pressed on every device that has your Gemini key. The app list says the Exercise planner comes with a bodyweight plan to start from."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 602,
+      "time": "2026-12-13T16:25:00+10:00",
+      "versions": {
+        "menu": "1.2.1"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "When you press Share or Stop sharing, a line now says it is working while Google Drive takes a few seconds, and the buttons wait until it has finished. Before, nothing changed on screen for several seconds."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 598,
+      "time": "2026-12-13T15:35:00+10:00",
+      "versions": {
+        "menu": "1.2.0",
+        "platform": "1.6.0",
+        "planner": "1.0.2",
+        "trip": "1.0.1",
+        "exercise": "1.2.1"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Share your meals with someone through Google Drive. In Settings, type their Google address under Share with someone and press Share: Google emails them a link, they press Accept and choose the file Google shows them, and their meals are shared back with you. Each of you sees the other's changes within a minute while the app is open, or straight away with Sync now. Stop sharing ends it, and nobody can ever change your own file."
+        },
+        {
+          "app": "platform",
+          "text": "Each app can now be installed on its own, with its own name and icon, and the new Install page (at the foot of every page) has the steps for iPhone, Android and computers. When a new version is ready, a notice says so with a Reload button. In Google Drive each app's file now has a clear name with your Google address, such as you@gmail.com-menu-planner.json; older files are renamed the first time they are opened. The Settings and Privacy pages are up to date."
+        },
+        {
+          "app": "planner",
+          "text": "The guide and How it works page are up to date: Google Drive between your devices, where your Gemini key is kept, the Install link and the update notice."
+        },
+        {
+          "app": "trip",
+          "text": "The guide and How it works page are up to date: Google Drive between your devices, where your Gemini key is kept, the Install link and the update notice."
+        },
+        {
+          "app": "exercise",
+          "text": "The guide and How it works page are up to date: Google Drive between your devices, where your Gemini key is kept, changing or deleting an exercise, the Install link and the update notice."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 532,
+      "time": "2026-12-13T09:41:04+10:00",
+      "versions": {
+        "platform": "1.5.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Each app now has its own version number, such as Menu planner 1.1.0, and the shared parts of every app have one too (Platform). They show at the foot of every page with the build number. The What changed page shows the time of each release and the versions it brought, and can show only the Platform changes."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 525,
+      "time": "2026-12-13T09:00:01+10:00",
+      "versions": {
+        "exercise": "1.2.0"
+      },
+      "changes": [
+        {
+          "app": "exercise",
+          "text": "Find exercises with Gemini: describe what you want, such as a gentler alternative to sit-ups, and get up to five exercises in your own types, each with why it fits and how to do it, to check and add. Needs your own Gemini key."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 507,
+      "time": "2026-12-13T08:41:06+10:00",
+      "versions": {
+        "platform": "1.4.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "A new What changed page lists what is new in each version, newest first. Pick one app or see them all. Find it at the foot of every page and on the app list."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 493,
+      "time": "2026-12-13T07:20:24+10:00",
+      "versions": {
+        "planner": "1.0.1",
+        "platform": "1.3.1"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "The side menu closes when you change page, including with Back. Escape, or tapping outside it, closes it and puts you back on the menu button."
+        },
+        {
+          "app": "platform",
+          "text": "On a phone, Tab stays inside the open menu instead of reaching the page behind it, and the menu slides away when it closes."
+        },
+        {
+          "app": "planner",
+          "text": "Task details: the heading lines up with the page heading, and Close and Delete task no longer wrap onto their own lines."
+        },
+        {
+          "app": "planner",
+          "text": "Settings: the buttons have even gaps, and the Planning extras tick box is one easy-to-tap row."
+        },
+        {
+          "app": "planner",
+          "text": "The search box clears when you leave search with Back."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 466,
+      "time": "2026-12-13T04:50:41+10:00",
+      "versions": {
+        "menu": "1.1.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Suggest meals with Gemini: describe what you fancy and get meals with their ingredients, shop and aisle, to check and add to your meal list. Needs your own Gemini key."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 457,
+      "time": "2026-12-12T21:34:05+10:00",
+      "versions": {
+        "platform": "1.3.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "The foot of every page shows the version number and when it was deployed."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 449,
+      "time": "2026-12-12T20:53:59+10:00",
+      "versions": {
+        "exercise": "1.1.0"
+      },
+      "changes": [
+        {
+          "app": "exercise",
+          "text": "Each exercise has a few lines on how to do it. With your own Gemini key, Write with Gemini drafts them for you to check."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 432,
+      "time": "2026-12-12T20:34:32+10:00",
+      "versions": {
+        "platform": "1.2.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Your Gemini key is kept in your own Google Drive too, so your other devices have it."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 421,
+      "time": "2026-12-12T19:08:38+10:00",
+      "versions": {
+        "exercise": "1.0.0"
+      },
+      "changes": [
+        {
+          "app": "exercise",
+          "text": "New app: plan your week from an exercise library, log what you did, and see your progress. Gemini can draft a plan if you add your own key."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 322,
+      "time": "2026-12-12T14:17:45+10:00",
+      "versions": {
+        "menu": "1.0.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "New app: keep a meal list, plan the week's meals, and get a shopping list by shop and aisle."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 262,
+      "time": "2026-12-12T09:09:04+10:00",
+      "versions": {
+        "platform": "1.1.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Sign in with Google Drive to keep your data in your own Drive."
+        }
+      ]
+    },
+    {
+      "edition": "main",
+      "build": 248,
+      "time": "2026-12-11T17:24:45+10:00",
+      "versions": {
+        "planner": "1.0.0",
+        "trip": "1.0.0",
+        "platform": "1.0.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A slim top bar, a side menu, task details beside the list, and light and dark modes that follow your device."
+        },
+        {
+          "app": "trip",
+          "text": "New app: plan a trip day by day and keep its bookings together."
+        },
+        {
+          "app": "platform",
+          "text": "A test version at /apps/test/ shows what is coming next, with its saved data kept apart."
+        }
+      ]
+    }
+  ]
 }
