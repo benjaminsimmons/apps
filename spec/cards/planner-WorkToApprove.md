@@ -31,6 +31,8 @@ export function WorkToApprove({ items, onOpen, onDecide }: WorkToApproveProps): 
 - **written-before-review** ("Planner: show the walkthrough on Waiting for Ben when it was written before the review"): the runner's order is build, test (which writes the walkthrough), then review, so a walkthrough sent after the build but before the review shows. It is compared with the build, never with the review.
 - **after-fix**: a walkthrough sent before the latest passing fix is from the build before it, so it is not shown.
 - **on the test site** ("Build queue: a work order waiting for review is built where Ben can open it"): under a build's walkthrough, when the work order has a passed check named `on the test site`, a link to `./` opening in a new tab, `Follow the walkthrough on the test site (test build <n>)`, the number read from the check's output `test build <n>: …` and left out when absent; without that check, `This build is not on the test site yet: the runner puts it there on its next pass.`
+- **wording** ("Build queue: a work order waiting for review is built where Ben can open it"): under the heading, `Approve accepts a build that is on the test site, and it joins Release to main; approving cards sends them on to be built. Send back returns it, with what should change, to be fixed.`
+
 ## Out of scope
 Comments on single lines, which the review page has.
 
@@ -39,22 +41,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  const checks = build ? task.work?.checks ?? [] : []
-  const sendBack = () => onDecide(task.id, doc.type, 'send back', [{ line: 0, text: '', comment: what }])
+      <p>Approve sends a build on to be merged into the test version; Send back returns it, with what should change, to be fixed.</p>
 =======
-  const checks = build ? task.work?.checks ?? [] : []
-  // The build goes onto the test site for review ("Build queue: a work order waiting for review is built where Ben can open it").
-  const onTest = checks.filter((c) => c.name === 'on the test site' && c.passed).at(-1)
-  const testBuild = /test build (\d+)/.exec(onTest?.output ?? '')?.[1]
-  const sendBack = () => onDecide(task.id, doc.type, 'send back', [{ line: 0, text: '', comment: what }])
->>>>>>> REPLACE
-<<<<<<< SEARCH
-          <ol className="work-walkthrough">{documentLines(walkthrough.body).map((line, i) => <li key={i}>{line}</li>)}</ol>
-        </>}
-=======
-          <ol className="work-walkthrough">{documentLines(walkthrough.body).map((line, i) => <li key={i}>{line}</li>)}</ol>
-          {onTest === undefined ? <p>This build is not on the test site yet: the runner puts it there on its next pass.</p>
-            : <p><a href="./" target="_blank" rel="noreferrer">{'Follow the walkthrough on the test site' + (testBuild === undefined ? '' : ' (test build ' + testBuild + ')')}</a></p>}
-        </>}
+      <p>Approve accepts a build that is on the test site, and it joins Release to main; approving cards sends them on to be built. Send back returns it, with what should change, to be fixed.</p>
 >>>>>>> REPLACE
 ```

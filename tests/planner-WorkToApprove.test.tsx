@@ -91,3 +91,12 @@ describe('planner WorkToApprove ("Planner: approve or send back from Waiting for
     expect(screen.queryByText('Steps before the fix')).toBeNull()
   })
 })
+
+describe('planner WorkToApprove wording', () => {
+  // "Build queue: a work order waiting for review is built where Ben can open it": an approved build is already on
+  // the test site, so Approve no longer sends it on to be merged there.
+  it('says what Approve and Send back now do', () => {
+    render(<WorkToApprove items={[]} onOpen={() => undefined} onDecide={() => true} />)
+    expect(screen.getByText('Approve accepts a build that is on the test site, and it joins Release to main; approving cards sends them on to be built. Send back returns it, with what should change, to be fixed.')).toBeTruthy()
+  })
+})
