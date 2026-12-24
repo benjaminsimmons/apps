@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2342,
+      "time": "2026-12-24T12:54:31+10:00",
+      "versions": {
+        "planner": "1.40.4"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, a build waiting for your review is no longer put on the test site again when other work reaches the test site."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2339,
       "time": "2026-12-24T12:52:52+10:00",
       "versions": {
