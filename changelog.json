@@ -3,43 +3,20 @@
   "releases": [
     {
       "edition": "test",
-      "build": 2381,
-      "time": "2026-12-25T02:12:29+10:00",
+      "build": 2378,
+      "time": "2026-12-25T02:17:08+10:00",
       "versions": {
-        "menu": "1.13.3"
+        "platform": "1.12.2",
+        "planner": "1.44.0"
       },
       "changes": [
         {
-          "app": "menu",
-          "text": "Use shared useStoredFlag for Hide menu."
-        }
-      ]
-    },
-    {
-      "edition": "test",
-      "build": 2380,
-      "time": "2026-12-25T02:00:57+10:00",
-      "versions": {
-        "menu": "1.13.2"
-      },
-      "changes": [
+          "app": "platform",
+          "text": "A readiness check with Gemini before Start work, in place of the spec card draft."
+        },
         {
-          "app": "menu",
-          "text": "Use shared useStoredFlag for Hide menu."
-        }
-      ]
-    },
-    {
-      "edition": "test",
-      "build": 2379,
-      "time": "2026-12-25T01:50:56+10:00",
-      "versions": {
-        "menu": "1.13.1"
-      },
-      "changes": [
-        {
-          "app": "menu",
-          "text": "Use shared useStoredFlag for Hide menu."
+          "app": "planner",
+          "text": "A readiness check with Gemini before Start work, in place of the spec card draft."
         }
       ]
     },
