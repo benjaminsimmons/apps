@@ -1,0 +1,49 @@
+import { test, expect, type Page } from '@playwright/test'
+
+// "Sprint planning mode for iphone": plan a sprint on a phone-sized screen with taps only, each saved at once.
+test.use({ viewport: { width: 375, height: 812 } })
+
+const open = async (page: Page, view: string) => {
+  await page.goto(`./#/planner/${view}`)
+  await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
+}
+
+test('on a phone, the tasks of a saved search are tapped into In plan or Not in plan, can move back, and stay after a reload', async ({ page }) => {
+  await open(page, 'settings')
+  await page.getByLabel('Show areas, priorities and Focus plans').check()
+  await open(page, 'focus')
+  const form = page.locator('form').filter({ has: page.getByRole('button', { name: 'Start plan' }) })
+  await form.getByLabel('Name').fill('Holiday sprint')
+  await form.getByLabel('Start', { exact: true }).fill('2020-01-01')
+  await form.getByLabel('End', { exact: true }).fill('2099-12-31')
+  await form.getByRole('button', { name: 'Start plan' }).click()
+  await open(page, 'list/tasks')
+  for (const title of ['Book the ferry', 'Do my tax return', 'Pack the car']) {
+    await page.getByLabel('Add a task').fill(title)
+    await page.getByLabel('Add a task').press('Enter')
+  }
+  await open(page, 'advanced-search')
+  await page.getByLabel('Name').fill('Everything open')
+  await page.getByRole('button', { name: 'Save search' }).click()
+  await expect(page.getByText('Search saved.')).toBeVisible()
+
+  await open(page, 'focus')
+  await page.getByRole('link', { name: 'Plan a sprint: Holiday sprint' }).click()
+  await expect(page.getByRole('heading', { name: 'Plan a sprint' })).toBeVisible()
+  await page.getByLabel('Choose from').selectOption({ label: 'Everything open' })
+  await expect(page.getByRole('button', { name: 'Not decided 3', exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: 'In plan: Book the ferry', exact: true }).click()
+  await page.getByRole('button', { name: 'Not in plan: Do my tax return', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Not decided 1', exact: true })).toBeVisible()
+  await expect(page.getByText('In plan: 1 task')).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Not in plan 1', exact: true }).click()
+  await page.getByRole('button', { name: 'In plan: Do my tax return', exact: true }).click()
+  await page.getByRole('button', { name: 'In plan 2', exact: true }).click()
+  await expect(page.getByRole('list', { name: 'In plan' }).getByRole('button', { name: 'Do my tax return', exact: true })).toBeVisible()
+  const width = await page.evaluate(() => document.documentElement.scrollWidth)
+  expect(width).toBeLessThanOrEqual(375)
+})

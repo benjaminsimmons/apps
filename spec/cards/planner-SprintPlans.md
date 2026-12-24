@@ -34,6 +34,7 @@ export function SprintPlans(props: SprintPlansProps): JSX.Element
 - **drag-off**: after the plans (only when there is at least one), `<p className="sprint-off">` (plus ` drop-target` while a task is over it) reads `Drop a task here to take it off its plan.` and spreads `useTaskDrop(props.onLeavePlan).props`.
 - **no-plans**: with no open plan, the section holds `<p className="hint">No open Focus plans. Start one from <a href={routeHash({ app: 'planner', view: 'focus' })}>Focus plans</a>.</p>` (the link's onClick calls `props.onPick?.()`).
 - **one-type** ("Have a sprint planning mode"): `TASK_TYPE` is imported from `./useTaskDrop.ts`, never written out again here; `className` is exactly `sprint-plan` or `sprint-plan drop-target` (and the same for `sprint-off`), with no stray spaces.
+- **plan-link**: the menu starts with a Plan a sprint link to the first plan's page ("Sprint planning mode for iphone").
 
 ## Shape
 Call `useTaskDrop` for the drag-off box at the top of `SprintPlans`, before any early return, so the
@@ -42,3 +43,17 @@ hooks run in the same order every time. `PlanBox` takes `{ plan, tasks, props }`
 
 ## Out of scope
 Reordering tasks within a plan; adding a task from the menu.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+    <section className="sprint-plans" aria-label="Sprint planning">
+      {plans.map(sprintPlan => (
+=======
+    <section className="sprint-plans" aria-label="Sprint planning">
+      <p><a href={routeHash({ app: 'planner', view: 'sprint-pick', id: plans[0].plan.id })} onClick={() => props.onPick?.()}>Plan a sprint</a></p>
+      {plans.map(sprintPlan => (
+>>>>>>> REPLACE
+```

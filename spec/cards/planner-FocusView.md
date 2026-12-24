@@ -192,28 +192,21 @@ import { ClearDate } from './ClearDate.tsx'
 
 - **start-work** ("Planner: start work on a task or a Focus plan from Planner"): an optional prop `onStartWork(taskIds)`; when given, each open plan shows `<PlanStartWork data planId planName onStart={onStartWork} />` (from `./StartWorkButtons.tsx`) after its tasks, before Finish this plan.
 - **sprint-review** ("Planner: a sprint review page for a Focus plan"): in each `Finished plans` line the plan's name is a link, `<a href={routeHash({ app: 'planner', view: 'sprint-review', id: plan.id })} aria-label={plan.name + ': sprint review'}>` showing the name, so the line still reads `name + ': ' + done + ' of ' + total + ' done'`. Each open plan has, after Start work (when it shows) and just before `Finish this plan`, a `<p>` holding `<a href={routeHash({ app: 'planner', view: 'sprint-review', id: plan.id })} aria-label={'Sprint review so far: ' + plan.name}>` reading `Sprint review so far`. `routeHash` comes from `../shared/router.ts`.
+- **plan-link**: each open plan has a Plan a sprint link to its page, before Sprint review so far ("Sprint planning mode for iphone").
+
 ## Out of scope
 Charts, editing a plan, the sprint review itself (`SprintReviewView.tsx`).
 
 ## Exact code
-Not yet run in a scratch copy: each SEARCH was checked to match the current file exactly once. The runner applies it and runs the checks; if they fail, the old file is put back.
+Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { PlanStartWork } from './StartWorkButtons.tsx'
-=======
-import { PlanStartWork } from './StartWorkButtons.tsx'
-import { routeHash } from '../shared/router.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-              {props.onStartWork !== undefined && <PlanStartWork data={data} planId={plan.id} planName={plan.name} onStart={props.onStartWork} />}
-=======
               {props.onStartWork !== undefined && <PlanStartWork data={data} planId={plan.id} planName={plan.name} onStart={props.onStartWork} />}
               <p><a href={routeHash({ app: 'planner', view: 'sprint-review', id: plan.id })} aria-label={'Sprint review so far: ' + plan.name}>Sprint review so far</a></p>
->>>>>>> REPLACE
-<<<<<<< SEARCH
-                    {plan.name}: {progress.done} of {progress.total} done
 =======
-                    <a href={routeHash({ app: 'planner', view: 'sprint-review', id: plan.id })} aria-label={plan.name + ': sprint review'}>{plan.name}</a>: {progress.done} of {progress.total} done
+              {props.onStartWork !== undefined && <PlanStartWork data={data} planId={plan.id} planName={plan.name} onStart={props.onStartWork} />}
+              <p><a href={routeHash({ app: 'planner', view: 'sprint-pick', id: plan.id })} aria-label={'Plan a sprint: ' + plan.name}>Plan a sprint</a></p>
+              <p><a href={routeHash({ app: 'planner', view: 'sprint-review', id: plan.id })} aria-label={'Sprint review so far: ' + plan.name}>Sprint review so far</a></p>
 >>>>>>> REPLACE
 ```

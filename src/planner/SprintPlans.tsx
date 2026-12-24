@@ -78,6 +78,7 @@ export function SprintPlans(props: SprintPlansProps): JSX.Element {
   
   return (
     <section className="sprint-plans" aria-label="Sprint planning">
+      <p><a href={routeHash({ app: 'planner', view: 'sprint-pick', id: plans[0].plan.id })} onClick={() => props.onPick?.()}>Plan a sprint</a></p>
       {plans.map(sprintPlan => (
         <PlanBox 
           key={sprintPlan.plan.id} 

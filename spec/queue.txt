@@ -458,6 +458,9 @@ planner-useTaskDrop.md
 planner-sprintPlanTasks.md
 planner-useSprintMode.md
 planner-SprintPlans.md
+planner-SprintPickPage.md
+planner-sprintPickActions.md
+planner-sprintPick.md
 planner-listShow.md
 planner-rowFacts.md
 planner-gridCells.md
