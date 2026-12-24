@@ -97,6 +97,9 @@ function claudeTool(): Plugin {
 export default defineConfig(({ command, mode }) => ({
   define: { ...devKeyDefine(command, mode), ...versionDefine(mode) },
   base: './',
+  // One React, whatever a worktree's node_modules is: a worktree may link its node_modules to the main checkout's
+  // ("Apps: browser tests in worktrees build two copies of React"), and two copies stop the app starting.
+  resolve: { dedupe: ['react', 'react-dom'] },
   plugins: [
     react(),
     tailwindcss(),

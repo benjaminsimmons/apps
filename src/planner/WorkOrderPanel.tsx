@@ -1,8 +1,12 @@
 /** A task's work order in Task details: its stage, who does each role, the steps taken, the checks and the cost
- * ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"). */
+ * ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"). Its latest cards open on the
+ * review page from here, so cards that needed no approval can still be sent back ("Planner: send back cards that
+ * needed no approval from the task's work order"). */
 import type { JSX } from 'react'
 import type { Task } from './types.ts'
 import { stage } from './stage.ts'
+import { latestRound } from './decisions.ts'
+import { routeHash } from '../shared/router.ts'
 import { ROLES } from './workShape.ts'
 import { agentName, checkText, costText, ROLE_NAMES, STAGE_NAMES, stepText } from './workText.ts'
 
@@ -16,10 +20,12 @@ export function WorkOrderPanel({ task }: WorkOrderPanelProps): JSX.Element | nul
   const now = stage(task)
   if (work === undefined || now === null) return null
   const roles = ROLES.filter((r) => work.roles[r] !== undefined)
+  const cards = latestRound(task, 'cards')
   return (
     <section className="work-order" aria-label="Work order">
       <h3>Work order</h3>
       <p className="work-stage">Stage: <strong>{STAGE_NAMES[now]}</strong></p>
+      {cards !== undefined && <p><a href={routeHash({ app: 'planner', view: 'review', id: task.id, params: { doc: 'cards' } })}>Review the cards, round {cards.round}: approve or send back</a></p>}
       <h4>Roles</h4>
       {roles.length === 0 ? <p>The Agents page defaults.</p> : (
         <dl className="work-roles">

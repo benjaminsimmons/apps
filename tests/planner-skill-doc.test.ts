@@ -52,3 +52,18 @@ describe("Claude's Planner skill and screenshots (\"Planner: show Claude's scree
     expect(skill).toContain('80 KB')
   })
 })
+
+describe("Claude's Planner skill covers every action", () => {
+  // "Planner: Claude's instructions file has a row for setWork": every action Claude's tool can run is either a call
+  // in the table or named on the skill's line of actions left to the person, so none is missing or guessed.
+  it('every Planner action has a row in the table or is named as left to the person', async () => {
+    const { plannerActions } = await import('../src/planner/actions.ts')
+    const leftLine = skill.split('\n').find((line) => line.startsWith('Left to the person')) ?? ''
+    const missing = Object.keys(plannerActions(() => true, () => 'x')).filter((name) => !skill.includes('`' + name + '`, `[') && !leftLine.includes('`' + name + '`'))
+    expect(missing).toEqual([])
+  })
+  it('setWork: shows the call that writes a runner\'s work order, steps only ever added to', () => {
+    expect(skill).toContain('`setWork`, `[{"task": "<title>"}, ')
+    expect(skill).toContain('only ever added to')
+  })
+})
