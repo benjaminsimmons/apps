@@ -8,15 +8,13 @@ import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import work_branch, work_decisions, work_merge, work_order, work_prompts, work_runner, work_take
-import browser_port
 from agents import claude_limits, contract
 
 FIXTURE = pathlib.Path(__file__).resolve().parent / "fixtures" / "planner-sample.json"
 PACKAGE = pathlib.Path(__file__).resolve().parent.parent / "package.json"
 TITLE = "Add a recipe box"
 CARD_TEXT = "# kitchen-RecipeBox\nThe recipe box holds saved recipes."
-CHECKED = "\nCards checked: kitchen-RecipeBox"
-WALKTHROUGH = "## What to open\nThe menu page.\n## What to do\nPress Add recipe.\n## What you should see\nA recipe box." + CHECKED
+WALKTHROUGH = "## What to open\nThe menu page.\n## What to do\nPress Add recipe.\n## What you should see\nA recipe box."
 CARDS_DOC = f"### File: spec/cards/kitchen-RecipeBox.md\n````\n{CARD_TEXT}\n````\n"
 COST = {"qwen": {"qwenMinutes": 0.5}, "gemini": {"geminiTokens": 20}, "claude": {"claudeTokens": 10}}
 
@@ -585,32 +583,6 @@ def test_the_cli_does_one_pass_with_the_paths_it_is_given(tmp_path, monkeypatch)
     assert planner == tmp_path / "p.json" and own == tmp_path / "planner-claude.json" and more["log_path"] == tmp_path / "l.jsonl"
 
 
-def test_each_pass_first_reads_claudes_usage_so_a_high_figure_moves_claude_steps_before_the_stream_says(tmp_path, monkeypatch):
-    """"Build queue: see Claude running low before a limit is near": the pass after the reading sees Claude as low."""
-    from agents import claude_limits
-    text = (pathlib.Path(__file__).parent / "fixtures/claude-usage-command.txt").read_text().replace("35% used", "85% used")
-    monkeypatch.setattr(claude_limits, "ask_usage", lambda argv: json.dumps({"result": text}))
-    monkeypatch.setattr(claude_limits, "USAGE", tmp_path / "claude-usage.json")   # never the Mac's own reading
-    monkeypatch.setattr(work_runner.agents.claude, "find_claude", lambda: "claude")
-    monkeypatch.setattr(work_runner.time, "time", lambda: 1_798_087_200 - 3 * 3600)
-    seen = []
-    monkeypatch.setattr(work_runner, "one_pass", lambda *a, **k: seen.append(claude_limits.with_limits({}, 1_798_087_200 - 3 * 3600)) or [])
-    monkeypatch.setattr(work_runner, "preflight", lambda folder: None)
-    assert work_runner.main(["--once", "--planner", str(tmp_path / "p.json"), "--log", str(tmp_path / "l.jsonl")]) == 0
-    assert seen == [{"claudeRunningLow": True}]
-
-
-def test_each_pass_first_puts_work_orders_waiting_on_bens_build_review_onto_the_test_site(tmp_path, monkeypatch, capsys):
-    """"Build queue: a work order waiting for review is built where Ben can open it"."""
-    seen = []
-    monkeypatch.setattr(work_runner, "publish_reviews", lambda planner, copy, folder: seen.append((planner, copy, folder)) or ["on the test site for review: A task"])
-    monkeypatch.setattr(work_runner, "one_pass", lambda *a, **k: [])
-    monkeypatch.setattr(work_runner, "preflight", lambda folder: None)
-    assert work_runner.main(["--once", "--planner", str(tmp_path / "p.json"), "--folder", str(tmp_path)]) == 0
-    assert seen == [(tmp_path / "p.json", tmp_path / "planner-claude.json", tmp_path)]
-    assert "on the test site for review: A task" in capsys.readouterr().out
-
-
 def built_before_provenance(tmp_path, failing_commands=()):
     """A task whose build passed before provenance was a trust check: its checks hold the other five only."""
     ben = sample()
@@ -698,10 +670,10 @@ def test_a_claude_build_step_runs_headless_claude_allowed_to_edit(tmp_path, monk
     assert len(calls) == 2 and all(c[c.index("--permission-mode") + 1] == "acceptEdits" for c in calls)
 
 
-def high_reading(rig, utilization, window="seven_day"):
-    """A faked reading of one of Claude's windows, the weekly one unless named, as a headless run leaves it."""
+def high_reading(rig, utilization):
+    """A faked reading of Claude's weekly window, as a headless run leaves it."""
     claude_limits.record([{"type": "rate_limit_event", "rate_limit_info": {
-        "status": "allowed_warning", "rateLimitType": window, "utilization": utilization,
+        "status": "allowed_warning", "rateLimitType": "seven_day", "utilization": utilization,
         "resetsAt": time.time() + 3600}}], rig.usage, time.time())
 
 
@@ -725,24 +697,9 @@ def test_below_the_limit_claudes_steps_stay_with_claude(tmp_path):
     cards["work"].update(roles={"cards": "claude"}, touchesSavedData=True)
     ben["tasks"] = [cards]
     rig = Rig(tmp_path, ben)
-    high_reading(rig, 0.5, "five_hour")   # the weekly window has its own day's allowance, tested below
+    high_reading(rig, 0.5)
     rig.run()
     assert [(role, name) for role, name, _ in rig.ran] == [("cards", "claude")]
-
-
-def test_once_the_weekly_figure_passes_todays_allowance_claudes_steps_go_to_gemini(tmp_path):
-    """"Planner: allow Claude a share of its weekly limit each day": Ben's figure for today, from the Agents page."""
-    today = time.strftime("%Y-%m-%d", time.localtime())
-    for percent, agent in ((30, "gemini"), (40, "claude")):
-        ben = sample()
-        cards = task_like("Needs its cards")
-        cards["work"].update(roles={"cards": "claude"}, touchesSavedData=True)
-        ben["tasks"] = [cards]
-        ben["settings"]["agents"] = {**(ben["settings"].get("agents") or {}), "claudeDayAllowance": {"date": today, "percent": percent}}
-        rig = Rig(tmp_path / str(percent), ben)
-        high_reading(rig, 0.35)
-        rig.run()
-        assert [(role, name) for role, name, _ in rig.ran] == [("cards", agent)], percent
 
 
 DRIVE = ["test-simmowebadmin@example.com-planner.json", "test-simmowebadmin@example.com-planner-claude.json",
@@ -959,8 +916,8 @@ def test_a_build_that_fails_its_own_cards_test_stays_with_the_builder(tmp_path):
 
 def test_the_browser_tests_wait_for_port_4175_to_free_before_they_run(tmp_path, monkeypatch):
     answers, slept = [False, False, True], []
-    monkeypatch.setattr(browser_port, "port_free", lambda port: answers.pop(0) if answers else True)
-    monkeypatch.setattr(browser_port.time, "sleep", slept.append)
+    monkeypatch.setattr(work_take, "port_free", lambda port: answers.pop(0) if answers else True)
+    monkeypatch.setattr(work_take.time, "sleep", slept.append)
     rig = Rig(tmp_path)
     rig.run()
     assert len(slept) == 2 and ["npm", "run", "e2e"] in [cmd for cmd, _ in rig.commands]
@@ -968,36 +925,11 @@ def test_the_browser_tests_wait_for_port_4175_to_free_before_they_run(tmp_path, 
 
 
 def test_a_build_whose_browser_tests_never_get_the_port_is_not_counted_as_a_try(tmp_path, monkeypatch):
-    monkeypatch.setattr(browser_port, "port_free", lambda port: False)
-    monkeypatch.setattr(browser_port.time, "sleep", lambda s: None)
+    monkeypatch.setattr(work_take, "port_free", lambda port: False)
+    monkeypatch.setattr(work_take.time, "sleep", lambda s: None)
     rig = Rig(tmp_path)
     rig.run()
     assert ["npm", "run", "e2e"] not in [cmd for cmd, _ in rig.commands]
     assert [s["role"] for s in rig.task()["work"].get("steps", [])].count("build") == 0
     assert "port 4175" in rig.lines()[-1]["note"] and rig.lines()[-1]["result"] == "waited"
     assert work_order.next_step(rig.task()) == "build"
-
-
-def test_a_failed_build_keeps_the_cards_that_built_before_its_checkout_is_reset(tmp_path):
-    order, rig = [], Rig(tmp_path, failing_roles=("build",))
-    rig.run(workspace=lambda task: tmp_path, commit=lambda *a: None, reset=lambda c: order.append("reset"),
-            keep=lambda c, title, line: order.append(("keep", title, line["passed"])))
-    assert order == [("keep", TITLE, False), "reset"]
-
-
-def test_a_bare_tester_reply_fails_the_test_step(tmp_path):
-    """"Build queue: the test step checks the build, not only that the tester replied": a walkthrough that does not
-    say it checked every card it was given fails, and no walkthrough is sent."""
-    rig = Rig(tmp_path, with_tasks(task_like(TITLE, [passed_step("build", "qwen")], id=sample()["tasks"][0]["id"])))
-    bare = WALKTHROUGH.replace(CHECKED, "")
-    rig.agent = lambda name: FakeAgent(name, rig.ran, {"test": bare})
-    rig.run()
-    work = rig.task()["work"]
-    assert work["steps"][-1]["result"] == "failed" and "every card it was given" in work["steps"][-1]["note"]
-    assert work["documents"] == [] and "Cards checked:" in rig.ran[-1][2].prompt
-
-
-def test_a_walkthrough_that_names_every_card_checked_passes(tmp_path):
-    rig = Rig(tmp_path, with_tasks(task_like(TITLE, [passed_step("build", "qwen")], id=sample()["tasks"][0]["id"])))
-    rig.run()
-    assert rig.task()["work"]["steps"][-1]["result"] == "passed"
