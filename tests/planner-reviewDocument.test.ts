@@ -33,4 +33,8 @@ describe('planner review page document ("Planner: a review page with a comment o
       { line: 4, text: 'Ship it.', comment: 'Not yet' },
     ])
   })
+  it('other ("Planner: build reviews open as a short, structured page"): what is said about the whole document comes last, as line 0', () => {
+    expect(lineComments(body, { 1: 'Shorter' }, ' Bigger buttons ')).toEqual([{ line: 1, text: 'Plan the page.', comment: 'Shorter' }, { line: 0, text: '', comment: 'Bigger buttons' }])
+    expect(lineComments(body, {}, '  ')).toEqual([])
+  })
 })

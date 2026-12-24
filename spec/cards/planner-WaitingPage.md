@@ -13,7 +13,7 @@ The Waiting for you page ("Show what Claude is waiting for me to review and appr
 - **row**: each `li.waiting-task` has the title as a `link` button that opens the task, its list name in `span.waiting-list`, and `span.waiting-buttons` with "Approve" (`aria-label` `Approve: <title>`) and a secondary "Ask for changes" (`Ask for changes: <title>`).
 - **ask**: Ask for changes shows `form.waiting-ask` in place of the buttons: a textarea labelled "What should change: <title>", "Send back", which calls `onAskForChanges(id, what)` and closes the form when it returns true, and a secondary "Cancel".
 
-- **work** ("Planner: approve or send back from Waiting for Ben"): a prop `onDecide(taskId, type, answer, comments)`; straight after the subtitle, `<WorkToApprove items={workWaiting(data)} onOpen={onOpen} onDecide={onDecide} />` (from `./WorkToApprove.tsx` and `./workWaiting.ts`), and the count in the subtitle includes those tasks.
+- **work** ("Planner: approve or send back from Waiting for Ben"): straight after the subtitle, `<WorkToApprove items={workWaiting(data)} onOpen={onOpen} />` (from `./WorkToApprove.tsx` and `./workWaiting.ts`), and the count in the subtitle includes those tasks. They are answered on the review page only ("Planner: build reviews open as a short, structured page").
 - **once** ("Planner: a task shows once on Waiting for Ben"): a task under Work to approve is left out of Plans to approve and Builds to check, even when it still has the older `waiting` field, so it shows and counts once.
 - **waiting-for-you** ("Planner: name the waiting page for whoever uses Planner"): the heading is "Waiting for you", so the page reads the same for whoever uses Planner; no text on it names Ben.
 
@@ -29,19 +29,35 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { MainReleaseSection } from './MainReleaseSection.tsx'
-
+import { WAITING, waitingTasks } from './waiting.ts'
+import type { Decision, DocumentType, LineComment } from './workTypes.ts'
+import { workWaiting } from './workWaiting.ts'
 =======
-import { MainReleaseSection } from './MainReleaseSection.tsx'
-import { WaitingNoticeSetting } from './WaitingNoticeSetting.tsx'
-
+import { WAITING, waitingTasks } from './waiting.ts'
+import { workWaiting } from './workWaiting.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      <p className="subtitle">{total === 0 ? 'Nothing is waiting for you.' : total === 1 ? '1 task is waiting for you.' : total + ' tasks are waiting for you.'}</p>
+  onAskForChanges: (taskId: string, what: string) => boolean
+  /** Records Ben's answer on a task's document ("Planner: approve or send back from Waiting for Ben"). */
+  onDecide: (taskId: string, type: DocumentType, answer: Decision['answer'], comments: LineComment[]) => boolean
+  /** Approves releasing integration to main ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"). */
+=======
+  onAskForChanges: (taskId: string, what: string) => boolean
+  /** Approves releasing integration to main ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"). */
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onDecide, onApproveMainRelease }: WaitingPageProps): JSX.Element {
+=======
+export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onApproveMainRelease }: WaitingPageProps): JSX.Element {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
       {coding && <WorkToApprove items={work} onOpen={onOpen} onDecide={onDecide} />}
 =======
-      <p className="subtitle">{total === 0 ? 'Nothing is waiting for you.' : total === 1 ? '1 task is waiting for you.' : total + ' tasks are waiting for you.'}</p>
-      <WaitingNoticeSetting />
-      {coding && <WorkToApprove items={work} onOpen={onOpen} onDecide={onDecide} />}
+      {coding && <WorkToApprove items={work} onOpen={onOpen} />}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+interface WaitingRowProps extends Omit<WaitingPageProps, 'data' | 'onDecide' | 'onApproveMainRelease'> {
+=======
+interface WaitingRowProps extends Omit<WaitingPageProps, 'data' | 'onApproveMainRelease'> {
 >>>>>>> REPLACE
 ```

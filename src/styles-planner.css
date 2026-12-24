@@ -470,6 +470,190 @@
   .waiting-ask {
     @apply flex w-full flex-col items-start gap-2;
   }
+  .work-waiting article {
+    @apply flex w-full flex-col items-start gap-2;
+  }
+  .work-waiting article p {
+    @apply m-0;
+  }
+  .work-waiting .link {
+    @apply min-h-0 bg-transparent p-0 text-left text-lg font-semibold text-inherit underline hover:bg-transparent dark:bg-transparent dark:text-inherit dark:hover:bg-transparent;
+  }
+  .review-open {
+    @apply inline-flex min-h-11 items-center rounded-lg bg-blue-600 px-4 font-medium text-white no-underline hover:bg-blue-700;
+  }
+  /* The review page: short parts first, the rest folded away, and the answer always in reach. */
+  .review-suggests {
+    @apply w-fit rounded bg-gray-100 px-2 py-0.5 text-sm font-medium text-gray-800 dark:bg-gray-800 dark:text-gray-100;
+  }
+  .review-suggests[data-suggests="approve"] {
+    @apply bg-green-100 text-green-900 dark:bg-green-900 dark:text-green-100;
+  }
+  .review-checks [data-passed="true"] {
+    @apply bg-green-100 text-green-900 dark:bg-green-900 dark:text-green-100;
+  }
+  .review-suggests[data-suggests="send back"] {
+    @apply bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100;
+  }
+  .review-checks [data-passed="false"] {
+    @apply bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100;
+  }
+  .review-page {
+    @apply flex max-w-5xl flex-col gap-3;
+  }
+  .review-part p {
+    @apply m-0;
+  }
+  .review-line p {
+    @apply m-0;
+  }
+  .review-part h3 {
+    @apply m-0 text-sm font-semibold;
+  }
+  .review-columns {
+    @apply grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-3;
+  }
+  .review-columns > div {
+    @apply flex min-w-0 flex-col gap-3;
+  }
+  .review-part {
+    @apply flex min-w-0 flex-col items-start gap-2 rounded-lg border border-gray-200 p-3 dark:border-gray-800;
+  }
+  .review-fold {
+    @apply flex min-w-0 flex-col items-start gap-2 rounded-lg border border-gray-200 p-3 dark:border-gray-800;
+  }
+  .review-other {
+    @apply flex min-w-0 flex-col items-start gap-2 rounded-lg border border-gray-200 p-3 dark:border-gray-800;
+  }
+  .review-part h2 {
+    @apply m-0 text-base font-semibold;
+  }
+  .review-fold h2 {
+    @apply m-0 text-base font-semibold;
+  }
+  .review-page .review-part ol {
+    @apply m-0 w-full list-decimal pl-6;
+  }
+  .review-page .review-fold ol {
+    @apply m-0 w-full list-decimal pl-6;
+  }
+  .review-page .review-document ol {
+    @apply m-0 w-full list-decimal pl-6;
+  }
+  .review-page .review-part ul {
+    @apply m-0 w-full list-disc pl-6;
+  }
+  .review-page .review-fold ul {
+    @apply m-0 w-full list-disc pl-6;
+  }
+  .review-page .review-document ul {
+    @apply m-0 w-full list-disc pl-6;
+  }
+  .review-page .review-part .review-points {
+    @apply list-none pl-0;
+  }
+  .review-page .review-fold .review-checks {
+    @apply list-none pl-0;
+  }
+  .review-page .review-fold .task-images ul {
+    @apply list-none pl-0;
+  }
+  .review-points > li {
+    @apply border-t border-gray-200 py-2 first:border-t-0 dark:border-gray-800;
+  }
+  .review-checks > li {
+    @apply border-t border-gray-200 py-2 first:border-t-0 dark:border-gray-800;
+  }
+  .review-checks > li {
+    @apply flex items-center justify-between gap-3;
+  }
+  .review-checks [data-passed] {
+    @apply rounded px-2 text-sm font-medium;
+  }
+  .review-fold {
+    @apply p-0;
+  }
+  .review-fold h2 {
+    @apply w-full;
+  }
+  .review-fold h2 button {
+    @apply w-full;
+  }
+  .review-fold h2 button {
+    @apply justify-start border-0 bg-transparent text-left dark:bg-transparent;
+  }
+  .review-fold-body {
+    @apply w-full min-w-0 px-3 pb-3;
+  }
+  .review-document {
+    @apply flex min-w-0 flex-col gap-1;
+  }
+  .review-document h3 {
+    @apply mt-3 font-semibold;
+  }
+  .review-document h4 {
+    @apply mt-3 font-semibold;
+  }
+  .review-document h5 {
+    @apply mt-3 font-semibold;
+  }
+  .review-document h6 {
+    @apply mt-3 font-semibold;
+  }
+  .review-document h3 {
+    @apply text-lg;
+  }
+  .review-document li[data-depth="1"] {
+    @apply ml-5;
+  }
+  .review-document li[data-depth="2"] {
+    @apply ml-10;
+  }
+  .review-document li[data-depth="3"] {
+    @apply ml-10;
+  }
+  .review-line {
+    @apply flex flex-wrap items-start justify-between gap-x-3 gap-y-1 py-0.5;
+  }
+  .review-line > :first-child {
+    @apply min-w-0 flex-1 wrap-anywhere;
+  }
+  .review-page code {
+    @apply rounded bg-gray-100 px-1 text-sm dark:bg-gray-800;
+  }
+  .review-code {
+    @apply rounded bg-gray-50 p-2 dark:bg-gray-900;
+  }
+  .review-code code {
+    @apply bg-transparent whitespace-pre-wrap dark:bg-transparent;
+  }
+  .review-table {
+    @apply overflow-x-auto;
+  }
+  .review-table th {
+    @apply border-b border-gray-200 p-2 text-left align-top dark:border-gray-800;
+  }
+  .review-table td {
+    @apply border-b border-gray-200 p-2 text-left align-top dark:border-gray-800;
+  }
+  .review-page .review-comment-button {
+    @apply shrink-0 px-3 text-sm;
+  }
+  .review-comment-box {
+    @apply flex w-full basis-full flex-wrap gap-2;
+  }
+  .review-comment-box textarea {
+    @apply w-full;
+  }
+  .review-other textarea {
+    @apply w-full scroll-mb-28;
+  }
+  .review-comment {
+    @apply w-full basis-full text-sm font-medium text-blue-800 dark:text-blue-200;
+  }
+  .review-answer {
+    @apply sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-gray-200 bg-gray-50 py-3 dark:border-gray-800 dark:bg-gray-950;
+  }
   .task .meta .waiting {
     @apply rounded bg-amber-100 px-1 font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100;
   }

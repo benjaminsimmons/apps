@@ -3,6 +3,42 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2404,
+      "time": "2026-12-25T08:57:16+10:00",
+      "versions": {
+        "planner": "1.48.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A build review opens as a short page: a summary, steps to try and what to check before you answer, with a Comment button on each point. The checks, screenshots and full review are folded away."
+        },
+        {
+          "app": "planner",
+          "text": "Waiting for you shows one small box for each build or set of cards. Press Review to open it and answer."
+        },
+        {
+          "app": "planner",
+          "text": "Reviews and cards show with proper headings, tables and bullets."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2400,
+      "time": "2026-12-25T08:15:57+10:00",
+      "versions": {
+        "planner": "1.47.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A build waits for you, and notifies you, only once it is on the test site to try. Until then its Work order says it is on its way, or why it could not be put there."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2396,
       "time": "2026-12-25T08:07:08+10:00",
       "versions": {

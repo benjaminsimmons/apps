@@ -3,7 +3,7 @@ import { decide, SAY_WHAT, toDecide, workWaiting } from '../src/planner/workWait
 import { fingerprint } from '../src/planner/decisions.ts'
 import { stage } from '../src/planner/stage.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
-import { decision, doc, reviewedTask, work } from './planner-work-fixtures.ts'
+import { decision, doc, onTestTask, reviewedTask, work } from './planner-work-fixtures.ts'
 
 const NOW = new Date('2027-03-06T09:00:00.000Z')
 const cards = doc('cards', 1, 'Card one', 'gemini')
@@ -18,8 +18,12 @@ describe('planner work waiting for Ben ("Planner: approve or send back from Wait
     expect(toDecide({ ...cardsTask(), decisions: [decision(cards, 'send back')] })).toBeUndefined()
   })
   it('list: the open tasks waiting, in Planner\'s order, without done or deleted ones', () => {
-    const d = sampleData([reviewedTask(), { ...cardsTask() }, { ...reviewedTask(), id: 'done', done: true }, { ...reviewedTask(), id: 'gone', deleted: true }])
+    const d = sampleData([onTestTask(), { ...cardsTask() }, { ...onTestTask(), id: 'done', done: true }, { ...onTestTask(), id: 'gone', deleted: true }])
     expect(workWaiting(d).map((w) => [w.task.id, w.doc.type])).toEqual([['w', 'build review'], ['c', 'cards']])
+  })
+  it('on-test ("Planner: tell me a build is ready only once it is on the test site, and still ship one I approve early"): a reviewed build waits for Ben only once it is on the test site; cards wait at once', () => {
+    expect(workWaiting(sampleData([reviewedTask(), cardsTask()])).map((w) => w.task.id)).toEqual(['c'])
+    expect(workWaiting(sampleData([onTestTask()])).map((w) => w.doc.type)).toEqual(['build review'])
   })
   it('approve: Approve records a decision on the latest round, tied to its text, and the stage moves on', () => {
     const after = decide(sampleData([reviewedTask()]), 'w', 'build review', 'approve', [], NOW)

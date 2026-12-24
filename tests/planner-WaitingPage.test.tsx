@@ -4,12 +4,12 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { WaitingPage, type WaitingPageProps } from '../src/planner/WaitingPage.tsx'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
-import { reviewedTask, work } from './planner-work-fixtures.ts'
+import { onTestTask, work } from './planner-work-fixtures.ts'
 import { setCoding } from '../src/planner/codingSetting.ts'
 
 const props = (extra: Partial<WaitingPageProps> = {}): WaitingPageProps => ({
   data: sampleData([sampleTask('a', 'shop', { title: 'Plan the shed', waiting: 'plan' }), sampleTask('b', 'tasks', { title: 'Build the shed', waiting: 'build' }), sampleTask('c', 'tasks', { title: 'Paint' })]),
-  onOpen: vi.fn(), onApprove: vi.fn(() => true), onAskForChanges: vi.fn(() => true), onDecide: vi.fn(() => true), onApproveMainRelease: vi.fn(() => true), ...extra,
+  onOpen: vi.fn(), onApprove: vi.fn(() => true), onAskForChanges: vi.fn(() => true), onApproveMainRelease: vi.fn(() => true), ...extra,
 })
 
 describe('WaitingPage', () => {
@@ -41,13 +41,13 @@ describe('WaitingPage', () => {
     expect(screen.queryByRole('region', { name: /^Work to approve/ })).toBeNull()
   })
   it('work: tasks waiting on a document count, and show under Work to approve ("Planner: approve or send back from Waiting for Ben")', () => {
-    const p = props({ data: sampleData([sampleTask('a', 'tasks', { waiting: 'plan' }), reviewedTask()]) })
+    const p = props({ data: sampleData([sampleTask('a', 'tasks', { waiting: 'plan' }), onTestTask()]) })
     render(<WaitingPage {...p} />)
     expect(screen.getByText('2 tasks are waiting for you.')).toBeTruthy()
     expect(within(screen.getByRole('region', { name: 'Work to approve (1)' })).getByRole('article', { name: 'Add the Agents page' })).toBeTruthy()
   })
   it('once: a task with both the older waiting field and a work order waiting for Ben shows and counts once, under Work to approve ("Planner: a task shows once on Waiting for Ben")', () => {
-    const p = props({ data: sampleData([reviewedTask({ waiting: 'build' })]) })
+    const p = props({ data: sampleData([onTestTask({ waiting: 'build' })]) })
     render(<WaitingPage {...p} />)
     expect(screen.getByText('1 task is waiting for you.')).toBeTruthy()
     expect(within(screen.getByRole('region', { name: 'Work to approve (1)' })).getByRole('article', { name: 'Add the Agents page' })).toBeTruthy()
@@ -63,12 +63,12 @@ describe('WaitingPage', () => {
     expect(p.onApproveMainRelease).toHaveBeenCalledOnce()
   })
   it('no-ben ("Planner: name the waiting page for whoever uses Planner"): the page is "Waiting for you", and with work waiting it never says Ben', () => {
-    const { container } = render(<WaitingPage {...props({ data: sampleData([sampleTask('a', 'tasks', { waiting: 'plan' }), reviewedTask()]) })} />)
+    const { container } = render(<WaitingPage {...props({ data: sampleData([sampleTask('a', 'tasks', { waiting: 'plan' }), onTestTask()]) })} />)
     expect(screen.getByRole('heading', { level: 1, name: 'Waiting for you' })).toBeTruthy()
     expect(container.textContent).not.toMatch(/\bBen\b/)
   })
   it('coding-off ("Planner: a setting that turns on coding with AI"): with Coding with AI switched off, Work to approve is hidden and a task waiting on its older field shows', () => {
-    const p = props({ data: setCoding(sampleData([reviewedTask({ waiting: 'build' })]), false, new Date('2027-03-06T09:00:00.000Z')) })
+    const p = props({ data: setCoding(sampleData([onTestTask({ waiting: 'build' })]), false, new Date('2027-03-06T09:00:00.000Z')) })
     render(<WaitingPage {...p} />)
     expect(screen.queryByRole('region', { name: /^Work to approve/ })).toBeNull()
     expect(screen.getByText('1 task is waiting for you.')).toBeTruthy()

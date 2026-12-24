@@ -4,7 +4,7 @@ import { agentsOf, buildsStopped, claudeLow, dayAllowance, DEFAULT_ROLES, ladder
 import { mergeSettings } from '../src/planner/viewSettings.ts'
 import { exportJson, parseJson } from '../src/planner/transfer.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
-import { reviewedTask, step, work } from './planner-work-fixtures.ts'
+import { onTestTask, step, work } from './planner-work-fixtures.ts'
 
 const NOW = new Date('2027-03-06T09:00:00.000Z')
 
@@ -43,7 +43,7 @@ describe('planner agent settings ("Planner: an Agents page with who does each ro
     expect([claudeLow(sampleData([spent])), claudeLow(setAgents(sampleData([spent]), { claudeRunningLow: true }, NOW))]).toEqual([false, true])
   })
   it('stopped: Pause stops all new work, and no new build starts while the waiting limit of items wait on Ben', () => {
-    const one = sampleData([reviewedTask()])
+    const one = sampleData([onTestTask()])
     expect(buildsStopped(one)).toBe('')
     expect(buildsStopped(setAgents(one, { paused: true }, NOW))).toBe('Paused: no new work starts until you press Resume.')
     expect(buildsStopped(setAgents(one, { waitingLimit: 1 }, NOW))).toBe('No new build starts: 1 items wait on you, and the limit is 1.')

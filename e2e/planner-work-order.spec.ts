@@ -15,7 +15,7 @@ test('a work order a runner writes to its copy shows in Task details, with the s
   await expect(panel.getByRole('definition')).toHaveText(['Qwen', 'Claude'])
   await expect(panel.getByRole('term')).toHaveText(['Typing the code', 'Testing'])
   await expect(panel.getByRole('listitem')).toHaveText([
-    'Typing the code: Qwen, passed, 2 attempts, 14 minutes', 'Testing: Claude, passed, 1 attempt, 3 minutes', 'vitest: passed'])
+    'Typing the code: Qwen, passed, 2 attempts, 14 minutes', 'Testing: Claude, passed, 1 attempt, 3 minutes', 'vitest: passed', 'on the test site: passed'])
   await expect(panel.getByText('Claude 1,200 tokens, Gemini 300 tokens, Qwen 14 minutes')).toBeVisible()
 
   // It is still there when the page loads again and merges the copy in once more; the address keeps the task open.
@@ -36,7 +36,7 @@ test('cards Claude wrote, which needed no approval, are sent back from the work 
   const listId = await addAgentTask(page, 'planner-claude.json', { id: 'c', title: 'Add the Agents page', work })
   await page.getByRole('button', { name: 'Refresh' }).click()
   await page.goto('./#/planner/waiting')
-  await expect(page.getByRole('link', { name: 'Review line by line: Add the Agents page' })).toHaveCount(0)   // not waiting on Ben
+  await expect(page.getByRole('link', { name: 'Review: Add the Agents page' })).toHaveCount(0)   // not waiting on Ben
 
   await page.goto('./#/planner/list/' + listId)
   await page.getByRole('button', { name: 'Add the Agents page', exact: true }).click()

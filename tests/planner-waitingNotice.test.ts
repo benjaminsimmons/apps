@@ -4,7 +4,7 @@ import { renderHook } from '@testing-library/react'
 import { newlyWaiting, noticeText, useWaitingNotice, waitingItems, type NoticeEnv, type WaitingItem } from '../src/planner/waitingNotice.ts'
 import type { PlannerData, Task } from '../src/planner/types.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
-import { reviewedTask } from './planner-work-fixtures.ts'
+import { onTestTask, reviewedTask } from './planner-work-fixtures.ts'
 import { setCoding } from '../src/planner/codingSetting.ts'
 
 // "Planner: notify me when something new is waiting for me, while Planner is open".
@@ -38,6 +38,16 @@ describe('noticeText', () => {
 })
 
 describe('useWaitingNotice', () => {
+  it('is quiet for a reviewed build until it is on the test site, then notifies once ("Planner: tell me a build is ready only once it is on the test site, and still ship one I approve early")', () => {
+    const { e, shown } = env()
+    const { rerender } = renderHook(({ d }) => { useWaitingNotice(d, true, e) }, { initialProps: { d: data([]) } })
+    rerender({ d: data([reviewedTask()]) })
+    expect(shown).toEqual([])
+    rerender({ d: data([onTestTask()]) })
+    rerender({ d: data([onTestTask()]) })
+    expect(shown).toEqual([{ title: 'Waiting for you in Planner', body: 'Build to review: Add the Agents page' }])
+  })
+
   it('stays quiet for what was waiting when Planner loaded, then notifies once for each new arrival and keeps the badge at the count', () => {
     const { e, shown, badges } = env()
     const first = data([task('a', 'Shed', 'plan')])
@@ -63,13 +73,13 @@ describe('useWaitingNotice', () => {
 
 describe('waitingItems', () => {
   it('lists a work order waiting for its build review once, as a build to review, keyed by its round', () => {
-    const items = waitingItems(sampleData([reviewedTask({ waiting: 'build' }), task('a', 'Shed', 'plan')]))
+    const items = waitingItems(sampleData([onTestTask({ waiting: 'build' }), task('a', 'Shed', 'plan')]))
     expect(items.map((i) => i.label + ': ' + i.title)).toEqual(['Build to review: Add the Agents page', 'Plan to approve: Shed'])
     expect(items[0].key).toMatch(/^w:build review:\d+$/)
   })
 
   it('with Coding with AI off, the same task counts on its older waiting field instead', () => {
-    const off = setCoding(sampleData([reviewedTask({ waiting: 'build' })]), false, new Date('2027-03-06T09:00:00.000Z'))
+    const off = setCoding(sampleData([onTestTask({ waiting: 'build' })]), false, new Date('2027-03-06T09:00:00.000Z'))
     expect(waitingItems(off).map((i) => i.label)).toEqual(['Build to check'])
   })
 })

@@ -67,14 +67,14 @@ export async function addAgentTask(page: Page, file: string, task: Record<string
   }, { file, task, at: AT })
 }
 
-/** A work order built by Qwen, tested by Claude, with Gemini's build review in round 1. */
+/** A work order built by Qwen, tested by Claude, with Gemini's build review in round 1, on the test site. */
 export const reviewedWork = {
   roles: { build: 'qwen', test: 'claude' },
   steps: [
     { role: 'build', agent: 'qwen', attempts: 2, minutes: 14, result: 'passed', at: AT },
     { role: 'test', agent: 'claude', attempts: 1, minutes: 3, result: 'passed', at: AT },
   ],
-  checks: [{ name: 'vitest', passed: true, at: AT }],
+  checks: [{ name: 'vitest', passed: true, at: AT }, { name: 'on the test site', passed: true, at: AT, output: 'test build 2306: https://github.com/o/r/pull/91' }],
   cost: { claudeTokens: 1200, geminiTokens: 300, qwenMinutes: 14 },
   documents: [
     { type: 'build review', round: 1, body: 'The Agents page lists each role.\nThe switch saves at once.', submittedAt: AT, by: 'gemini' },

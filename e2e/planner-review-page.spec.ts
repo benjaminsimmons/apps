@@ -12,10 +12,9 @@ test('Ben comments on one line of a review, with Approve off while he types, and
   await page.getByRole('button', { name: 'Refresh' }).click()
 
   await page.goto('./#/planner/waiting')
-  await page.getByRole('link', { name: 'Review line by line: Add the Agents page' }).click()
+  await page.getByRole('link', { name: 'Review: Add the Agents page' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Review: Add the Agents page' })).toBeVisible()
-  const lines = page.getByRole('list', { name: 'The document, line by line' })
-  await expect(lines.getByRole('listitem')).toHaveCount(3)
+  await expect(page.getByRole('group', { name: 'The document, line by line' }).getByRole('button')).toHaveCount(3)
   await expect(page.getByText('If you say nothing: at the top')).toBeVisible()
 
   const approve = page.getByRole('button', { name: 'Approve' })
@@ -28,7 +27,7 @@ test('Ben comments on one line of a review, with Approve off while he types, and
   await expect(page.getByText('Your comment: It should say Saved when it saves.')).toBeVisible()
   await expect(approve).toBeEnabled()
 
-  await page.getByRole('button', { name: 'Send back' }).click()
+  await page.getByRole('button', { name: 'Send back with 1 comment' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Waiting for you' })).toBeVisible()
   await expect.poll(async () => (await decisions(page, 'a')).map((d: { answer: string, comments: unknown }) => [d.answer, d.comments])).toEqual([
     ['send back', [{ line: 3, text: 'The switch saves at once.', comment: 'It should say Saved when it saves.' }]]])

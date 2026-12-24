@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { WorkOrderPanel } from '../src/planner/WorkOrderPanel.tsx'
 import { sampleTask } from './planner-fixtures.ts'
-import { doc, reviewedTask, work } from './planner-work-fixtures.ts'
+import { doc, onTestTask, reviewedTask, work } from './planner-work-fixtures.ts'
 
 describe('planner WorkOrderPanel', () => {
   afterEach(cleanup)
@@ -12,14 +12,20 @@ describe('planner WorkOrderPanel', () => {
     expect(container.innerHTML).toBe('')
   })
   it('shows: the stage, each role and its agent, the steps, the checks and the cost', () => {
-    render(<WorkOrderPanel task={reviewedTask()} />)
+    render(<WorkOrderPanel task={onTestTask()} />)
     const panel = screen.getByRole('region', { name: 'Work order' })
     expect(within(panel).getByText('Waiting for you')).toBeTruthy()
     expect(within(panel).getByText('Typing the code').nextSibling?.textContent).toBe('Qwen')
     expect(within(panel).getByText('Testing').nextSibling?.textContent).toBe('Claude')
     expect(within(panel).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      'Typing the code: Qwen, passed, 2 attempts, 14 minutes', 'Testing: Claude, passed, 1 attempt, 3 minutes', 'vitest: passed'])
+      'Typing the code: Qwen, passed, 2 attempts, 14 minutes', 'Testing: Claude, passed, 1 attempt, 3 minutes', 'vitest: passed', expect.stringContaining('on the test site: passed')])
     expect(within(panel).getByText('Claude 1,200 tokens, Gemini 300 tokens, Qwen 14 minutes')).toBeTruthy()
+  })
+  it('on-test ("Planner: tell me a build is ready only once it is on the test site, and still ship one I approve early"): a reviewed build not there yet says so in place of Waiting for you', () => {
+    render(<WorkOrderPanel task={reviewedTask()} />)
+    expect(screen.queryByText('Waiting for you')).toBeNull()
+    expect(screen.getByText('Going onto the test site')).toBeTruthy()
+    expect(screen.getByText('Not on the test site yet: the runner puts it there on its next pass.')).toBeTruthy()
   })
   it('running low: a role Claude would take next shows Gemini, as the runner will pick it', () => {
     render(<WorkOrderPanel task={reviewedTask()} claudeLow />)

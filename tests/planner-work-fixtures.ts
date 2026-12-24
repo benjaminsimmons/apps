@@ -19,6 +19,12 @@ export const work = (extra: Partial<WorkOrder> = {}): WorkOrder =>
 export const decision = (d: WorkDocument, answer: Decision['answer'], print: string = fingerprint(d.body), extra: Partial<Decision> = {}): Decision =>
   ({ documentType: d.type, round: d.round, answer, fingerprint: print, at: AT, ...extra })
 
+/** The reviewed task once the runner has put its build on the test site: only then does it wait for Ben. */
+export function onTestTask(extra: Partial<Task> = {}): Task {
+  const t = reviewedTask(extra)
+  return { ...t, work: { ...t.work!, checks: [...t.work!.checks, { name: 'on the test site', passed: true, at: AT, output: 'test build 2306: https://github.com/o/r/pull/91' }] } }
+}
+
 /** A task built and tested by two agents, with a build review sent in round 1 and no decision yet. */
 export function reviewedTask(extra: Partial<Task> = {}): Task {
   return sampleTask('w', 'tasks', {
