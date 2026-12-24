@@ -13,7 +13,8 @@ from agents import claude, contract, gemini, qwen
 FAKE_KEY = "fake-gemini-key-123"
 LOG_FIELDS = {"time", "agent", "role", "task", "passed", "minutes", "tokens"}
 CHECK_FIELDS = {"name", "passed", "output", "at"}
-COST_FIELDS = {"claudeTokens", "geminiTokens", "qwenMinutes", "qwenTokens"}
+COST_FIELDS = {"claudeTokens", "geminiTokens", "qwenMinutes", "qwenTokens", "claudeInputTokens", "claudeOutputTokens",
+               "claudeCacheReadTokens"}
 
 
 @pytest.fixture(autouse=True)
@@ -410,10 +411,15 @@ def test_a_claude_reply_with_no_result_line_fails_the_step(monkeypatch, tmp_path
     assert not result.passed and "it stopped" in result.checks[0]["output"]
 
 
-def test_claude_counts_cache_tokens_too(monkeypatch):
-    usage = {"input_tokens": 1, "output_tokens": 2, "cache_creation_input_tokens": 3, "cache_read_input_tokens": 4}
+def test_claude_records_input_output_and_cache_read_tokens_apart_and_its_total_leaves_cache_reads_out(monkeypatch):
+    """"Build queue: record input, output and cache-read tokens separately": a read-only step that re-reads its context
+    from the cache 1.7 million times is not 1.7 million tokens of use. Writing to the cache counts as input."""
+    usage = {"input_tokens": 1, "output_tokens": 2, "cache_creation_input_tokens": 3, "cache_read_input_tokens": 4000}
     monkeypatch.setattr(claude, "call", lambda args, cwd: (0, claude_reply(**usage), ""))
-    assert agents.get("claude").run(job()).cost["claudeTokens"] == 10
+    result = agents.get("claude").run(job())
+    assert {k: result.cost[k] for k in ("claudeInputTokens", "claudeOutputTokens", "claudeCacheReadTokens", "claudeTokens")} \
+        == {"claudeInputTokens": 4, "claudeOutputTokens": 2, "claudeCacheReadTokens": 4000, "claudeTokens": 6}
+    assert result.log["tokens"] == 6
 
 
 def app_build(base, version, build="b1"):

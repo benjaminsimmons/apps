@@ -1,6 +1,6 @@
 import type { Change } from './usePlanner.ts'
 import type { AgentName, Role } from './workTypes.ts'
-import { setAgents } from './agentSettings.ts'
+import { localDate, setAgents } from './agentSettings.ts'
 import { setCoding } from './codingSetting.ts'
 
 export interface AgentActions {
@@ -14,6 +14,9 @@ export interface AgentActions {
   waitingLimit(limit: number): boolean
   /** Sets the share of Claude's 5-hour or weekly limit at which the runner counts Claude as running low; null for its 80%. */
   claudeUsageLimit(percent: number | null): boolean
+  /** Sets how much of Claude's weekly limit Claude may use by tonight, for today only; null for the default
+   * ("Planner: allow Claude a share of its weekly limit each day"). */
+  claudeDayAllowance(percent: number | null): boolean
   /** Switches Coding with AI on or off ("Planner: a setting that turns on coding with AI"). */
   codingWithAi(on: boolean): boolean
 }
@@ -35,6 +38,9 @@ export function agentActions(run: (change: Change, replaceUnreadable?: boolean) 
     },
     claudeUsageLimit(percent) {
       return run((data, now) => setAgents(data, { claudeUsageLimit: percent ?? undefined }, now))
+    },
+    claudeDayAllowance(percent) {
+      return run((data, now) => setAgents(data, { claudeDayAllowance: percent === null ? undefined : { date: localDate(now), percent } }, now))
     },
     codingWithAi(on) {
       return run((data, now) => setCoding(data, on, now))

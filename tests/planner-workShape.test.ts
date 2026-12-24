@@ -27,4 +27,10 @@ describe('planner work order shape', () => {
     const bad = readWork({ ...w, steps: [{ ...step('build', 'qwen'), qwenTokens: -1 }], cost: { ...w.cost, qwenTokens: 'many' } })
     expect([bad?.steps[0].qwenTokens, bad?.cost.qwenTokens]).toEqual([undefined, undefined])
   })
+  it('claude-split ("Build queue: record input, output and cache-read tokens separately"): a step\'s Claude input, output and cache-read tokens are read as written; an older step with one total still reads', () => {
+    const split = { claudeTokens: 1500, claudeInputTokens: 1200, claudeOutputTokens: 300, claudeCacheReadTokens: 1781461 }
+    const w = work({ steps: [step('cards', 'claude', 'passed', split), step('review', 'claude', 'passed', { claudeTokens: 26519 })] })
+    expect(readWork(JSON.parse(JSON.stringify(w)))).toEqual(w)
+    expect(readWork({ ...w, steps: [{ ...step('cards', 'claude'), claudeCacheReadTokens: 'lots' }] })?.steps[0].claudeCacheReadTokens).toBeUndefined()
+  })
 })

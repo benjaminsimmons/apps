@@ -23,6 +23,14 @@ One adapter per agent, all behind one contract (`contract.py`), so the agent doi
 as one rule for the next build: `python3 spec/builder_rule.py "<rule>"`. The rule goes under "Rules learned from
 fixes" at the end of `spec/BUILDER.md`, which every model build starts with; a rule already there is not added again.
 
+## Claude's 5-hour and weekly limits
+
+`claude_limits.py` keeps the newest reading of both windows in `claude-usage.json`, beside the runner log.
+A headless run's `rate_limit_event` lines carry no figure until a limit is close, so at the start of each pass the
+runner also runs `claude -p /usage --output-format json`, at most every ten minutes. It spends no tokens and gives
+both figures with their reset times (recorded in `spec/fixtures/claude-usage-command.txt`). Claude counts as running
+low once either window passes the Agents page's limit.
+
 ## Mac setup
 
 **Claude Code.** The `claude` adapter looks for the executable in three places, in this order:

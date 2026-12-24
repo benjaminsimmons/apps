@@ -1,4 +1,5 @@
-"""Shared test setup for spec/: no test waits on the real browser-test port, which a running build may hold."""
+"""Shared test setup for spec/: no test waits on the real browser-test port, which a running build may hold, and no
+test asks the real Claude for its usage."""
 
 import pathlib, sys
 
@@ -6,9 +7,18 @@ import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import browser_port, work_take  # noqa: F401
+from agents import claude_limits
 
 
 @pytest.fixture(autouse=True)
 def port_4175_free(monkeypatch):
     """Port 4175 looks free; a test that needs it busy patches work_take.port_free itself."""
     monkeypatch.setattr(browser_port, "port_free", lambda port: True)
+
+
+@pytest.fixture(autouse=True)
+def no_real_claude_usage(monkeypatch):
+    """The usage command is never run, so no test writes the Mac's own reading through it."""
+    def refuse(argv):
+        raise OSError("tests never run the real claude")
+    monkeypatch.setattr(claude_limits, "ask_usage", refuse)

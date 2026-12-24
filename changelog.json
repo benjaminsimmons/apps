@@ -3,6 +3,32 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2305,
+      "time": "2026-12-24T11:15:00+10:00",
+      "versions": {
+        "planner": "1.39.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "The Agents page has a scoreboard: this month's passes, tries and tokens for each agent in each role."
+        },
+        {
+          "app": "planner",
+          "text": "You can set how much of Claude's weekly limit Claude may use today. Left blank it is 14% for each day of Claude's week, Wednesday being day 1; once Claude passes it, its steps go to Gemini until midnight."
+        },
+        {
+          "app": "planner",
+          "text": "While Claude is running low, a task's work order shows Gemini for the roles Claude would have taken next, and each Claude step shows its input, output and cache-read tokens apart."
+        },
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the runner reads Claude's usage early through Claude's own usage report, cleans up a test server left by a restart, finds tasks that only an agent's copy holds, and reports a work order's build queue as idle once its cards are built."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2295,
       "time": "2026-12-24T10:03:00+10:00",
       "versions": {

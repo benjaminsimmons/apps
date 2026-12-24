@@ -147,6 +147,16 @@ describe('scripts/planner_edit.ts, which lets Claude change the Planner file thr
       return { dir, yours, claude, calls, draft, backups: join(dir, 'backups') }
     }
 
+    it('agent-copy: a task that so far exists only in another agent\'s copy beside Claude\'s is found and changed', () => {
+      const f = setUp()
+      const qwen = runCalls(start(), [{ call: 'addTask', args: ['list', null, 'Built by Qwen'] }], NOW, newId)
+      writeFileSync(join(f.dir, 'planner-qwen.json'), exportJson(qwen))
+      writeFileSync(f.calls, JSON.stringify([{ call: 'save', args: [{ task: 'Built by Qwen' }, { notes: 'Seen by Claude.' }] }]))
+      prepareFiles(f.yours, f.claude, f.calls, f.draft, {})
+      writeFiles(f.draft, f.claude, { backupDir: f.backups })
+      expect(parseJson(readFileSync(f.claude, 'utf8')).tasks.map(t => [t.title, t.notes])).toEqual([['Built by Qwen', 'Seen by Claude.']])
+    })
+
     it('folder-unchanged: in folder mode, write goes ahead when your file has not changed since prepare', () => {
       const f = setUp()
       prepareFiles(f.yours, f.claude, f.calls, f.draft, {})

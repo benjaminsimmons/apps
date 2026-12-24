@@ -24,6 +24,7 @@ export function readDecisions(v: unknown): Decision[] | undefined
 - **step-tokens** ("Planner: an Agents page with who does each role, and a Claude running low switch"): a step's `claudeTokens` is kept when it is a count, as `attempts` is read.
 - **started-at** ("Planner: start work on a task or a Focus plan from Planner"): `readWork` keeps `startedAt` when it is text; an older file without it opens as before.
 - **qwen-tokens** ("Planner: show Qwen's tokens on a work order"): a step's `qwenTokens` and the cost's `qwenTokens` are kept when they are counts; otherwise left out.
+- **claude-split** ("Build queue: record input, output and cache-read tokens separately"): a step's `claudeInputTokens`, `claudeOutputTokens` and `claudeCacheReadTokens` are kept when they are counts; otherwise left out, so an older step with only `claudeTokens` still reads.
 
 ## Out of scope
 Working out the stage.
@@ -33,19 +34,13 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  if (isCount(s.claudeTokens)) step.claudeTokens = s.claudeTokens
-  return [step]
-=======
-  if (isCount(s.claudeTokens)) step.claudeTokens = s.claudeTokens
   if (isCount(s.qwenTokens)) step.qwenTokens = s.qwenTokens
   return [step]
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  }
-  if (v.touchesSavedData === true) work.touchesSavedData = true
 =======
-  }
-  if (isCount(cost.qwenTokens)) work.cost.qwenTokens = cost.qwenTokens
-  if (v.touchesSavedData === true) work.touchesSavedData = true
+  if (isCount(s.qwenTokens)) step.qwenTokens = s.qwenTokens
+  if (isCount(s.claudeInputTokens)) step.claudeInputTokens = s.claudeInputTokens
+  if (isCount(s.claudeOutputTokens)) step.claudeOutputTokens = s.claudeOutputTokens
+  if (isCount(s.claudeCacheReadTokens)) step.claudeCacheReadTokens = s.claudeCacheReadTokens
+  return [step]
 >>>>>>> REPLACE
 ```

@@ -21,6 +21,12 @@ describe('planner WorkOrderPanel', () => {
       'Typing the code: Qwen, passed, 2 attempts, 14 minutes', 'Testing: Claude, passed, 1 attempt, 3 minutes', 'vitest: passed'])
     expect(within(panel).getByText('Claude 1,200 tokens, Gemini 300 tokens, Qwen 14 minutes')).toBeTruthy()
   })
+  it('running low: a role Claude would take next shows Gemini, as the runner will pick it', () => {
+    render(<WorkOrderPanel task={reviewedTask()} claudeLow />)
+    const panel = screen.getByRole('region', { name: 'Work order' })
+    expect(within(panel).getByText('Testing').nextSibling?.textContent).toBe('Gemini, while Claude is running low')
+    expect(within(panel).getByText('Typing the code').nextSibling?.textContent).toBe('Qwen')
+  })
   it('empty: a new work order says the defaults apply and nothing has run', () => {
     render(<WorkOrderPanel task={sampleTask('a', 'tasks', { work: work() })} />)
     expect(screen.getByText('The Agents page defaults.')).toBeTruthy()

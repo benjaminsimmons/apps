@@ -13,6 +13,7 @@ The parent gives it `key={task.id}`, so its fields start again from the task eac
 ```ts
 export interface DetailPanelProps {
   task: Task
+  claudeLow?: boolean
   lists: PlannerList[]
   plans: FocusPlan[]
   extras: boolean
@@ -64,17 +65,17 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  task: Task
+  coding?: boolean
   lists: PlannerList[]
 =======
-  task: Task
-  /** False hides the task's work order, while Coding with AI is off ("Planner: a setting that turns on coding with AI"); shown when left out. */
   coding?: boolean
+  /** True while Claude is running low, so the work order shows who takes each role next. */
+  claudeLow?: boolean
   lists: PlannerList[]
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      <WorkOrderPanel task={props.task} />
-=======
       {props.coding !== false && <WorkOrderPanel task={props.task} />}
+=======
+      {props.coding !== false && <WorkOrderPanel task={props.task} claudeLow={props.claudeLow} />}
 >>>>>>> REPLACE
 ```

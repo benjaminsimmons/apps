@@ -20,6 +20,10 @@ export function claudeLow(data: PlannerData): boolean
 export function ladderInUse(data: PlannerData, role: Role): AgentName[]
 export function buildsStopped(data: PlannerData): string
 export function setAgents(data: PlannerData, change: Partial<AgentSettings>, now: Date): PlannerData
+export const DAY_SHARE: number
+export function localDate(now: Date): string
+export function weekDay(now: Date): number
+export function dayAllowance(data: PlannerData, now: Date): { percent: number, day: number, set: boolean }
 ```
 
 ## Rules
@@ -28,6 +32,7 @@ export function setAgents(data: PlannerData, change: Partial<AgentSettings>, now
 - **running-low** ("Build queue: follow Claude's 5-hour and weekly limits, not a monthly cap"): while `claudeLow`, `ladderInUse` puts Gemini first, once, for any role whose ladder starts with `claude` or `claude-cloud`, as the runner's `agent_for` does; other roles are as set.
 - **usage-limit** ("Build queue: follow Claude's 5-hour and weekly limits, not a monthly cap"): `claudeLow` is true only when the Claude running low switch is on: Claude's 5-hour and weekly use is read by the runner alone, which also counts Claude as running low at `claudeUsageLimit` (80 when left out). There is no monthly cap.
 - **stopped**: `buildsStopped` says `Paused: no new work starts until you press Resume.` while paused, `No new build starts: <n> items wait on you, and the limit is <limit>.` when `workWaiting` holds at least the limit, and `''` otherwise.
+- **day-allowance** ("Planner: allow Claude a share of its weekly limit each day"): `claudeDayAllowance` `{ date, percent }` is kept when `date` is YYYY-MM-DD and `percent` a whole number from 1 to 100; `setAgents` deletes it when the change sets it to undefined and refuses one that is not valid. `DAY_SHARE` is 14; `localDate` is the local YYYY-MM-DD; `weekDay` is 1 on Wednesday to 7 on Tuesday, in local time; `dayAllowance` is the set percent when its date is today, else `weekDay` times `DAY_SHARE`, with the day and whether it was set. The cases are in `spec/fixtures/day-allowance-cases.json`, which the runner is tested against too.
 
 ## Out of scope
 The screen, which is `AgentsPage.tsx`; what the runners do with the settings.
@@ -37,71 +42,60 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-/** The Agents page's settings: who does each role, the Claude running low switch and its monthly cap, Pause and the waiting limit
-=======
-/** The Agents page's settings: who does each role, the Claude running low switch and Claude's usage limit, Pause and the waiting limit
->>>>>>> REPLACE
-<<<<<<< SEARCH
-import { PlannerError } from './lists.ts'
-import { live } from '../shared/records.ts'
-import { ROLES } from './workShape.ts'
-=======
-import { PlannerError } from './lists.ts'
-import { ROLES } from './workShape.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-const isRaw = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v)
 
+/** The settings as saved, every missing or wrong part filled from the defaults. */
 =======
-const isRaw = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v)
-const isPercent = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 100
 
+const isDayAllowance = (v: unknown): v is { date: string, percent: number } =>
+  isRaw(v) && typeof v.date === 'string' && /^\d{4}-\d\d-\d\d$/.test(v.date) && isPercent(v.percent)
+
+/** The settings as saved, every missing or wrong part filled from the defaults. */
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  if (typeof raw.claudeMonthlyCap === 'number' && raw.claudeMonthlyCap > 0) settings.claudeMonthlyCap = raw.claudeMonthlyCap
+  if (isPercent(raw.claudeUsageLimit)) settings.claudeUsageLimit = raw.claudeUsageLimit
+  return settings
 =======
   if (isPercent(raw.claudeUsageLimit)) settings.claudeUsageLimit = raw.claudeUsageLimit
+  if (isDayAllowance(raw.claudeDayAllowance)) settings.claudeDayAllowance = { date: raw.claudeDayAllowance.date, percent: raw.claudeDayAllowance.percent }
+  return settings
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-/** The Claude tokens spent this month (UTC): each live task's steps dated this month, by the tokens each step records. */
-export function claudeTokensThisMonth(data: PlannerData, now: Date): number {
-  const month = now.toISOString().slice(0, 7)
-  return live(data.tasks).flatMap((t) => t.work?.steps ?? []).filter((s) => s.at.startsWith(month)).reduce((sum, s) => sum + (s.claudeTokens ?? 0), 0)
+  else if (next.claudeUsageLimit !== undefined && !isPercent(next.claudeUsageLimit)) throw new PlannerError('The usage limit is a whole percentage from 1 to 100, or blank for 80.')
+  const was = Date.parse(data.settings.changed?.agents ?? '') || 0
 =======
-/** True when the person has switched Claude running low on. Claude's 5-hour and weekly use is read only by the runner, which
- * counts Claude as running low at the usage limit too ("Build queue: follow Claude's 5-hour and weekly limits, not a monthly cap"). */
-export function claudeLow(data: PlannerData): boolean {
-  return agentsOf(data).claudeRunningLow
+  else if (next.claudeUsageLimit !== undefined && !isPercent(next.claudeUsageLimit)) throw new PlannerError('The usage limit is a whole percentage from 1 to 100, or blank for 80.')
+  if ('claudeDayAllowance' in change && change.claudeDayAllowance === undefined) delete next.claudeDayAllowance
+  else if (next.claudeDayAllowance !== undefined && !isDayAllowance(next.claudeDayAllowance)) throw new PlannerError('Today\'s allowance is a whole percentage from 1 to 100, or blank for the default.')
+  const was = Date.parse(data.settings.changed?.agents ?? '') || 0
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-/** True when Ben has switched Claude running low on, or this month's Claude tokens have reached the cap. */
-export function claudeLow(data: PlannerData, now: Date): boolean {
-  const s = agentsOf(data)
-  return s.claudeRunningLow || (s.claudeMonthlyCap !== undefined && claudeTokensThisMonth(data, now) >= s.claudeMonthlyCap)
+  return { ...data, settings: { ...data.settings, agents: next, changed } }
+}
+=======
+  return { ...data, settings: { ...data.settings, agents: next, changed } }
 }
 
-/** The ladder in use for the role: with Claude low, fixing and card writing go to Gemini first, as the runner does it. */
-export function ladderInUse(data: PlannerData, role: Role, now: Date): AgentName[] {
-=======
-/** The ladder in use for the role: with Claude low, a role Claude would take first goes to Gemini first, Claude in the cloud
- * included, as the runner's `agent_for` does it. */
-export function ladderInUse(data: PlannerData, role: Role): AgentName[] {
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  return claudeLow(data, now) && (role === 'fix' || role === 'cards') ? ['gemini', ...ladder.filter((a) => a !== 'gemini')] : ladder
-=======
-  return claudeLow(data) && (ladder[0] === 'claude' || ladder[0] === 'claude-cloud') ? ['gemini', ...ladder.filter((a) => a !== 'gemini')] : ladder
->>>>>>> REPLACE
-<<<<<<< SEARCH
- * A ladder with no agent, a waiting limit that is not a whole number from 1 to 99, and a cap that is not a whole number above 0 are refused. */
-=======
- * A ladder with no agent, a waiting limit that is not a whole number from 1 to 99, and a usage limit that is not a whole percentage from 1 to 100 are refused. */
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  if ('claudeMonthlyCap' in change && change.claudeMonthlyCap === undefined) delete next.claudeMonthlyCap
-  else if (next.claudeMonthlyCap !== undefined && (!Number.isInteger(next.claudeMonthlyCap) || next.claudeMonthlyCap < 1)) throw new PlannerError('The monthly cap is a whole number of tokens above 0, or blank for none.')
-=======
-  if ('claudeUsageLimit' in change && change.claudeUsageLimit === undefined) delete next.claudeUsageLimit
-  else if (next.claudeUsageLimit !== undefined && !isPercent(next.claudeUsageLimit)) throw new PlannerError('The usage limit is a whole percentage from 1 to 100, or blank for 80.')
+/** Each day of the week may use this much more of Claude's weekly limit, as a percentage. */
+export const DAY_SHARE = 14
+
+/** The local date as YYYY-MM-DD. */
+export function localDate(now: Date): string {
+  const pad = (n: number): string => String(n).padStart(2, '0')
+  return String(now.getFullYear()) + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate())
+}
+
+/** The day of Claude's week, 1 to 7, in local time: Wednesday, the day its weekly limit resets, is day 1. */
+export function weekDay(now: Date): number {
+  return ((now.getDay() - 3 + 7) % 7) + 1
+}
+
+/** How much of Claude's weekly limit Claude may have used by tonight: the figure the person set for today, else the day of
+ * the week times DAY_SHARE ("Planner: allow Claude a share of its weekly limit each day"). The runner counts the day from
+ * the weekly reset itself, so before the reset on a Wednesday it is still day 7 there. */
+export function dayAllowance(data: PlannerData, now: Date): { percent: number, day: number, set: boolean } {
+  const own = agentsOf(data).claudeDayAllowance
+  const day = weekDay(now)
+  return own !== undefined && own.date === localDate(now) ? { percent: own.percent, day, set: true } : { percent: day * DAY_SHARE, day, set: false }
+}
 >>>>>>> REPLACE
 ```

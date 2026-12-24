@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { agentName, checkText, costText, documentLines, stepText, STAGE_NAMES } from '../src/planner/workText.ts'
+import { readFileSync } from 'node:fs'
+import { agentName, checkText, costText, documentLines, roleAgent, stepText, STAGE_NAMES } from '../src/planner/workText.ts'
+import type { AgentName, Role } from '../src/planner/workTypes.ts'
 import { step } from './planner-work-fixtures.ts'
 
 describe('planner work order words', () => {
@@ -22,5 +24,18 @@ describe('planner work order words', () => {
     expect(stepText(step('build', 'qwen', 'passed', { attempts: 2, minutes: 14, qwenTokens: 5655 }))).toBe('Typing the code: Qwen, passed, 2 attempts, 14 minutes, 5,655 Qwen tokens')
     expect(stepText(step('fix', 'claude', 'passed', { attempts: 1, minutes: 3, claudeTokens: 1200, note: 'done' }))).toBe('Fixing: Claude, passed, 1 attempt, 3 minutes, 1,200 Claude tokens: done')
     expect(costText({ claudeTokens: 1200, geminiTokens: 300, qwenMinutes: 14, qwenTokens: 6536 })).toBe('Claude 1,200 tokens, Gemini 300 tokens, Qwen 6,536 tokens and 14 minutes')
+  })
+  it('claude-split: a step with Claude\'s three counts shows them after its total, so cache reads are not taken for use', () => {
+    expect(stepText(step('cards', 'claude', 'passed', { claudeTokens: 1500, claudeInputTokens: 1200, claudeOutputTokens: 300, claudeCacheReadTokens: 1781461 })))
+      .toBe('Cards and tests: Claude, passed, 1 attempt, 3 minutes, 1,500 Claude tokens (1,200 in, 300 out, 1,781,461 read from the cache)')
+  })
+  it('running low: a started task\'s roles move as the runner\'s shared cases say (spec/fixtures/running-low-cases.json)', () => {
+    const { cases } = JSON.parse(readFileSync('spec/fixtures/running-low-cases.json', 'utf8')) as { cases: { role: Role, own: AgentName, low: boolean, builtBy: AgentName | null, expect: AgentName }[] }
+    expect(cases.length).toBeGreaterThan(5)
+    for (const c of cases) {
+      const steps = c.builtBy === null ? [] : [step('build', c.builtBy)]
+      const work = { roles: { [c.role]: c.own }, steps, checks: [], cost: { claudeTokens: 0, geminiTokens: 0, qwenMinutes: 0 }, documents: [] }
+      expect([c, roleAgent(work, c.role, c.low)]).toEqual([c, c.expect])
+    }
   })
 })

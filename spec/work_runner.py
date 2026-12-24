@@ -113,6 +113,7 @@ def main(argv=None):
     while True:
         try:
             summary = {}
+            claude_limits.poll(now=time.time(), claude=agents.claude.find_claude())   # Claude's use, before a limit is near
             lines = one_pass(args.planner, copies, own, log_path=args.log, folder=args.folder,
                              workspace=lambda task: work_branch.checkout_for(task, args.folder, scripts_from=args.folder),
                              commit=work_branch.commit, reset=work_branch.reset, keep=work_branch.keep_built, summary=summary)

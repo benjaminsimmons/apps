@@ -227,3 +227,13 @@ def test_cards_sent_back_on_a_task_stuck_at_build_go_back_to_the_cards_author_th
                      [decision("cards", answer="send back")], roles)
     assert wo.next_step(rewritten) == "build" and wo.agent_for("build", rewritten) == "qwen"
     assert wo.attempts(rewritten, "build") == 1 and not wo.handed_off(rewritten, "build")
+
+
+def test_a_started_tasks_agents_move_as_the_shared_running_low_cases_say():
+    """The same cases Planner's work order panel is tested against, so the two never disagree."""
+    import json
+    cases = json.loads((pathlib.Path(__file__).parent / "fixtures/running-low-cases.json").read_text())["cases"]
+    for c in cases:
+        steps = [step("build", c["builtBy"])] if c["builtBy"] else []
+        settings = {"claudeRunningLow": c["low"], "roles": {c["role"]: [c["own"]]}}
+        assert wo.agent_for(c["role"], task(steps, roles={c["role"]: c["own"]}), settings) == c["expect"], c
