@@ -21,6 +21,11 @@ export interface WorkStep {
   claudeTokens?: number
   /** The Qwen tokens this step spent, shown on the work order ("Planner: show Qwen's tokens on a work order"); left out for none. */
   qwenTokens?: number
+  /** Claude's tokens apart ("Build queue: record input, output and cache-read tokens separately"): input, cache writes
+   * included, and output make up claudeTokens; cache reads are kept apart and left out of it. Left out by older steps. */
+  claudeInputTokens?: number
+  claudeOutputTokens?: number
+  claudeCacheReadTokens?: number
 }
 
 /** One check a runner ran, such as `tsc` or `released`. */

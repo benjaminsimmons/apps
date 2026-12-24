@@ -25,6 +25,10 @@ describe('planner work order words', () => {
     expect(stepText(step('fix', 'claude', 'passed', { attempts: 1, minutes: 3, claudeTokens: 1200, note: 'done' }))).toBe('Fixing: Claude, passed, 1 attempt, 3 minutes, 1,200 Claude tokens: done')
     expect(costText({ claudeTokens: 1200, geminiTokens: 300, qwenMinutes: 14, qwenTokens: 6536 })).toBe('Claude 1,200 tokens, Gemini 300 tokens, Qwen 6,536 tokens and 14 minutes')
   })
+  it('claude-split: a step with Claude\'s three counts shows them after its total, so cache reads are not taken for use', () => {
+    expect(stepText(step('cards', 'claude', 'passed', { claudeTokens: 1500, claudeInputTokens: 1200, claudeOutputTokens: 300, claudeCacheReadTokens: 1781461 })))
+      .toBe('Cards and tests: Claude, passed, 1 attempt, 3 minutes, 1,500 Claude tokens (1,200 in, 300 out, 1,781,461 read from the cache)')
+  })
   it('running low: a started task\'s roles move as the runner\'s shared cases say (spec/fixtures/running-low-cases.json)', () => {
     const { cases } = JSON.parse(readFileSync('spec/fixtures/running-low-cases.json', 'utf8')) as { cases: { role: Role, own: AgentName, low: boolean, builtBy: AgentName | null, expect: AgentName }[] }
     expect(cases.length).toBeGreaterThan(5)

@@ -7,7 +7,8 @@ never Ben's plan.
 
 The executable is CLAUDE_BIN from the environment, else `claude` on PATH, else the newest version the Claude desktop
 app installed under APP_VERSIONS (<version>/<build>/claude.app/Contents/MacOS/claude). The reply is a stream of events
-one a line: its result line's `result` is the output and every token count in its `usage` goes into cost.claudeTokens;
+one a line: its result line's `result` is the output, and its `usage` gives the input (cache writes included), output
+and cache-read tokens apart; cost.claudeTokens is input plus output;
 its rate_limit_event lines are Claude's 5-hour and weekly use, kept for the runner by claude_limits at no token cost.
 """
 
@@ -114,10 +115,13 @@ class Claude:
         except (OSError, subprocess.TimeoutExpired, ValueError) as e:
             return contract.failed(NAME, job, f"Claude could not run: {e}", contract.minutes_since(start))
         text = str(reply.get("result", ""))
-        tokens = sum(v for k, v in (reply.get("usage") or {}).items() if k.endswith("_tokens") and isinstance(v, int))
+        usage = {k: v for k, v in (reply.get("usage") or {}).items() if isinstance(v, int)}
+        split = {"claudeInputTokens": usage.get("input_tokens", 0) + usage.get("cache_creation_input_tokens", 0),
+                 "claudeOutputTokens": usage.get("output_tokens", 0), "claudeCacheReadTokens": usage.get("cache_read_input_tokens", 0)}
+        tokens = split["claudeInputTokens"] + split["claudeOutputTokens"]
         ok = code == 0 and not reply.get("is_error") and text.strip()
         checks = [contract.check("claude replied", ok, "" if ok else f"exit {code}: {text or err}"[:1000])]
-        return contract.result(NAME, job, text, checks, contract.minutes_since(start), {"claudeTokens": tokens})
+        return contract.result(NAME, job, text, checks, contract.minutes_since(start), {"claudeTokens": tokens, **split})
 
 
 

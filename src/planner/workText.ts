@@ -32,9 +32,14 @@ export function roleAgent(work: Pick<WorkOrder, 'roles' | 'steps'>, role: Role, 
 
 const count = (n: number, one: string): string => n.toLocaleString('en-GB') + ' ' + one + (n === 1 ? '' : 's')
 
-/** For example `Typing the code: Qwen, passed, 2 attempts, 14 minutes`, then the Qwen and Claude tokens it spent when it records them, then `: ` and the note when there is one. */
+/** For example `Typing the code: Qwen, passed, 2 attempts, 14 minutes`, then the Qwen and Claude tokens it spent when it records them,
+ * with Claude's input, output and cache reads in brackets when the step has them, then `: ` and the note when there is one. */
+const n = (v: number): string => v.toLocaleString('en-GB')
+const claudeSplit = (s: WorkStep): string => (s.claudeInputTokens === undefined || s.claudeOutputTokens === undefined ? ''
+  : ' (' + n(s.claudeInputTokens) + ' in, ' + n(s.claudeOutputTokens) + ' out, ' + n(s.claudeCacheReadTokens ?? 0) + ' read from the cache)')
+
 export function stepText(step: WorkStep): string {
-  const tokens = (step.qwenTokens === undefined ? '' : ', ' + count(step.qwenTokens, 'Qwen token')) + (step.claudeTokens === undefined ? '' : ', ' + count(step.claudeTokens, 'Claude token'))
+  const tokens = (step.qwenTokens === undefined ? '' : ', ' + count(step.qwenTokens, 'Qwen token')) + (step.claudeTokens === undefined ? '' : ', ' + count(step.claudeTokens, 'Claude token') + claudeSplit(step))
   const text = ROLE_NAMES[step.role] + ': ' + agentName(step.agent) + ', ' + step.result + ', ' + count(step.attempts, 'attempt') + ', ' + count(step.minutes, 'minute') + tokens
   return step.note === undefined || step.note === '' ? text : text + ': ' + step.note
 }
