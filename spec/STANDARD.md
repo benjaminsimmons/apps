@@ -24,7 +24,7 @@ in `spec/findings.html`.
   Otherwise it sends the model the builder instructions, the card, what every file under `Depends on` exports
   (the full text after two failures, and always for a stylesheet), and the full text of the tests.
   It writes the reply to the file, runs the tests, the typecheck and lint, and sends any failures back.
-  It stops when everything passes, after 8 attempts or 30 minutes for that card, or when it cannot pass:
+  It stops when everything passes, after 3 attempts (then it hands the card on to the next builder) or 30 minutes for that card, or when it cannot pass:
   the prompt is too big for the model, or it was cut off. When the same first failure comes back on two attempts,
   it hands the card off (exit 4), and the card goes to the next agent on the build ladder (Claude): the build queue
   (`spec/queue_handoff.py`) and a work order's runner both pass it on. That agent builds it through the card's exact

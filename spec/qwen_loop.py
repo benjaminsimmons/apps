@@ -75,5 +75,8 @@ def build_with_model(q, card_path, card, target, tests, deps, minutes, attempts)
             break
     for p in problems:
         print(p[:1500])
+    if stop is None and attempt >= attempts:   # out of tries: the next builder takes it ("Qwen stops after three tries")
+        print(f"HANDED OFF: no pass in {attempt} tries")
+        return q.HANDED_OFF
     print(f"FAILED after {attempt} attempt(s), {round((time.time() - start) / 60, 1)} min" + (f"; stopped: {stop}" if stop else ""))
     return 1
