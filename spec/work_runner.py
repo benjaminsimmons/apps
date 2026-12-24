@@ -92,6 +92,12 @@ def pass_line(now, summary, lines):
     return f"{now} work_runner: {seen}, " + (f"ran {ran}" if ran else "nothing to run")
 
 
+def publish_reviews(planner, copy, folder):
+    """Every work order waiting on Ben's build review, merged into integration so he can open it on the test site."""
+    import work_release
+    return work_release.review_waiting(planner, copy, folder)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="Run Planner's work orders on the Mac.")
     p.add_argument("--planner", required=True, type=pathlib.Path, help="Ben's Planner file (read only)")
@@ -113,6 +119,8 @@ def main(argv=None):
     while True:
         try:
             summary = {}
+            for line in publish_reviews(args.planner, own, args.folder):   # a build waiting on Ben goes onto the test site
+                print(f"{contract.now()} work_runner: {line}", flush=True)
             claude_limits.poll(now=time.time(), claude=agents.claude.find_claude())   # Claude's use, before a limit is near
             lines = one_pass(args.planner, copies, own, log_path=args.log, folder=args.folder,
                              workspace=lambda task: work_branch.checkout_for(task, args.folder, scripts_from=args.folder),

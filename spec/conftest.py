@@ -6,7 +6,7 @@ import pathlib, sys
 import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import browser_port, work_take  # noqa: F401
+import browser_port, work_runner, work_take  # noqa: F401
 from agents import claude_limits
 
 
@@ -22,3 +22,9 @@ def no_real_claude_usage(monkeypatch):
     def refuse(argv):
         raise OSError("tests never run the real claude")
     monkeypatch.setattr(claude_limits, "ask_usage", refuse)
+
+
+@pytest.fixture(autouse=True)
+def no_real_review_release(monkeypatch):
+    """No runner test pushes or merges a work order onto the test site; a test of it patches publish_reviews itself."""
+    monkeypatch.setattr(work_runner, "publish_reviews", lambda planner, copy, folder: [])
