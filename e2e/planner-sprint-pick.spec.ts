@@ -46,6 +46,20 @@ test('on a phone, the tasks of a saved search are tapped into In plan or Not in 
   await expect(page.getByRole('list', { name: 'In plan' }).getByRole('button', { name: 'Do my tax return', exact: true })).toBeVisible()
   const width = await page.evaluate(() => document.documentElement.scrollWidth)
   expect(width).toBeLessThanOrEqual(375)
+
+  // "Planner: give the Plan a sprint page a proper layout on the phone": as its wireframes.
+  const filters = page.getByRole('group', { name: 'Filter' }).getByRole('button')
+  const tops = await filters.evaluateAll((all) => all.map((b) => Math.round(b.getBoundingClientRect().top)))
+  expect(new Set(tops).size).toBe(1)   // one row
+  expect(await page.getByRole('list', { name: 'In plan' }).evaluate((ul) => getComputedStyle(ul).listStyleType)).toBe('none')
+  await expect(page.locator('.sprint-pick-source > summary')).toHaveText('Holiday sprint · from "Everything open"')
+  const { default: AxeBuilder } = await import('@axe-core/playwright')
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme })
+    const { violations } = await new AxeBuilder({ page }).include('.sprint-pick').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+    expect(violations.map((v) => `${scheme}: ${v.id} (${v.nodes.length})`)).toEqual([])
+    await page.screenshot({ path: `test-results/sprint-pick-${scheme}.png`, fullPage: true })
+  }
 })
 
 // "Planner: the sprint menu's Plan a sprint link opens the plan you were last on".

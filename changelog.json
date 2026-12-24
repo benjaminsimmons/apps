@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2372,
+      "time": "2026-12-24T22:40:00+10:00",
+      "versions": {
+        "planner": "1.43.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Plan a sprint is laid out for the phone: the filters sit in one row and show which is chosen, the plan and search fold into one line once chosen, and each task is a tidy row with its size and two buttons."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2368,
       "time": "2026-12-24T20:25:00+10:00",
       "versions": {

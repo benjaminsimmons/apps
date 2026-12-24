@@ -125,6 +125,8 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
 - **grid-cells** ("Grid view should allow in place editing of data"): in `.search-grid`, headers do not wrap; text boxes in cells are `min-h-9 min-w-36 px-2 py-1 text-sm`; selects `min-h-9 w-auto min-w-28 px-2 py-1 text-sm`; `.grid-title` is a flex row, at least `min-w-64`, with a small title box and a small Open button.
 - **grid-page** ("Grid view fills the page from the left, and the left panel can collapse"): `.planner-main:has(.search-grid)` has no maximum width, so a grid page fills the width from the left; `.search-grid` scrolls inside itself (`max-h-[calc(100vh-7rem)] max-w-full overflow-auto`, rounded with a border) and its header cells stick to its top. `.panel-hide` and `.panel-show` show only on a computer; under `.planner.panel-hidden`, `:where(.sidebar)` and `:where(.list-resizer)` are hidden on a computer and `:where(.planner-body)` has one column, `:where()` keeping those rules out of the base stylesheet's tests.
 - **waiting** ("Show what Claude is waiting for me to review and approve"): `.waiting-tasks` is an unbulleted column with gaps; `.waiting-task` a wrapping flex row in a rounded bordered box; `.waiting-list` small grey text; `.waiting-buttons` pushed right; `.waiting-ask` a full-width column; `.task .meta .waiting` an amber badge (`bg-amber-100 text-amber-900`, dark `bg-amber-900 text-amber-100`).
+- **sprint-pick**: the Plan a sprint page's styles ("Planner: give the Plan a sprint page a proper layout on the phone"): the source summary in a bordered box, a small grey size line, the filters as one segmented row with the pressed one shaded and bold, divided rows with no bullets, a one-line truncated title, and outlined pill move buttons at least 44 pixels high.
+
 ## Shape
 These rules written out in full, then every other rule above in the same form, in the order of the Rules:
 ```css
@@ -224,28 +226,60 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-    @apply rounded-lg border border-dashed border-gray-300 p-2 text-sm text-gray-600 dark:border-gray-600 dark:text-gray-400;
+  .running-plan.drop-target {
+    @apply rounded-lg outline-2 -outline-offset-2 outline-blue-500;
   }
+  /* Sprint planning mode: each open plan with its tasks, and a box to drag a task off its plan. */
 =======
-    @apply rounded-lg border border-dashed border-gray-300 p-2 text-sm text-gray-600 dark:border-gray-600 dark:text-gray-400;
+  .running-plan.drop-target {
+    @apply rounded-lg outline-2 -outline-offset-2 outline-blue-500;
   }
-  .task-images ul {
-    @apply flex flex-wrap gap-3;
+  /* The Plan a sprint page, as its wireframes ("Planner: give the Plan a sprint page a proper layout on the phone"). */
+  .sprint-pick {
+    @apply flex max-w-xl flex-col gap-3;
   }
-  .task-images li {
-    @apply w-32 text-xs text-gray-600 dark:text-gray-400;
+  .sprint-pick-source {
+    @apply rounded-lg border border-gray-300 px-3 py-2 dark:border-gray-700;
   }
-  .task-image {
-    @apply block rounded border border-gray-300 bg-white p-0 dark:border-gray-600;
+  .sprint-pick-source > summary {
+    @apply cursor-pointer text-gray-700 dark:text-gray-300;
   }
-  .task-image img {
-    @apply max-h-24 w-full object-contain;
+  .sprint-pick-source[open] > summary {
+    @apply mb-2;
   }
-  .image-full {
-    @apply fixed inset-0 z-[60] flex flex-col items-center gap-3 bg-white p-4 md:p-6 dark:bg-gray-900;
+  .sprint-pick-size {
+    @apply m-0 text-sm text-gray-600 dark:text-gray-400;
   }
-  .image-full img {
-    @apply min-h-0 w-full flex-1 object-contain;
+  .sprint-pick-filters {
+    @apply flex overflow-hidden rounded-lg border border-gray-300 dark:border-gray-700;
   }
+  .sprint-pick-filters > button {
+    @apply min-h-11 flex-1 rounded-none bg-transparent px-1 font-normal whitespace-nowrap text-gray-900 hover:bg-gray-100 aria-pressed:bg-gray-200 aria-pressed:font-semibold dark:text-gray-100 dark:hover:bg-gray-800 dark:aria-pressed:bg-gray-700;
+  }
+  .sprint-pick-list {
+    @apply m-0 list-none divide-y divide-gray-200 p-0 dark:divide-gray-800;
+  }
+  .sprint-pick-list > li {
+    @apply py-3;
+  }
+  .sprint-pick-row {
+    @apply flex items-baseline gap-3;
+  }
+  .sprint-pick-title {
+    @apply min-h-0 min-w-0 flex-1 justify-start truncate rounded-none bg-transparent p-0 text-left font-normal text-gray-900 hover:bg-transparent hover:underline dark:bg-transparent dark:text-gray-100 dark:hover:bg-transparent;
+  }
+  .sprint-pick-estimate {
+    @apply text-gray-600 dark:text-gray-400;
+  }
+  .sprint-pick-other {
+    @apply m-0 text-sm text-gray-600 dark:text-gray-400;
+  }
+  .sprint-pick-moves {
+    @apply mt-2 flex flex-wrap gap-3;
+  }
+  .sprint-pick-moves > button {
+    @apply min-h-11 rounded-full border border-gray-400 bg-transparent px-4 font-normal text-gray-900 hover:bg-gray-100 dark:border-gray-600 dark:bg-transparent dark:text-gray-100 dark:hover:bg-gray-800;
+  }
+  /* Sprint planning mode: each open plan with its tasks, and a box to drag a task off its plan. */
 >>>>>>> REPLACE
 ```
