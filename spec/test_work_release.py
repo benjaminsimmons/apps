@@ -23,10 +23,12 @@ class Rig:
                      ["config", "user.email", "test@example.invalid"], ["add", "."], ["commit", "-q", "-m", "built"]):
             subprocess.run(["git", "-C", str(self.checkout), *args], check=True, capture_output=True)
         work_queue.record_built(self.checkout, "planner-copyMerge.md")
-        self.ran, self.writes, self.failing, self.changed = [], [], failing, changed
+        self.ran, self.writes, self.failing, self.changed, self.on_test = [], [], failing, changed, False
 
     def run(self, argv, cwd):
         self.ran.append((argv, pathlib.Path(cwd)))
+        if argv[:3] == ["git", "merge-base", "--is-ancestor"]:
+            return (0 if self.on_test else 1), ""
         if argv[:3] == ["git", "rev-list", "--count"]:
             return 0, "2178\n"
         if argv[:3] == ["git", "diff", "--name-only"]:
@@ -37,7 +39,13 @@ class Rig:
         return (1, f"{name} broke") if name else (0, "ok")
 
     def release(self, **more):
-        return work_release.release(self.task, repo=self.repo, planner=pathlib.Path("ben.json"), copy=pathlib.Path("qwen.json"),
+        return self.call(work_release.release, **more)
+
+    def for_review(self, **more):
+        return self.call(work_release.for_review, **more)
+
+    def call(self, how, **more):
+        return how(self.task, repo=self.repo, planner=pathlib.Path("ben.json"), copy=pathlib.Path("qwen.json"),
                                     run=self.run, write_progress=lambda calls, planner, copy: self.writes.append(calls),
                                     now=lambda: NOW, clock=lambda: "2026-12-23T12:00:00+10:00", **more)
 
@@ -49,8 +57,8 @@ def test_a_release_runs_the_checks_commits_the_change_log_publishes_and_ticks_th
     rig = Rig(tmp_path)
     said = rig.release()
     commands = rig.commands()
-    checks = ("python3 spec/provenance.py", "npx tsc -b", "npx eslint .", "python3 scripts/check_secrets.py --all",
-              "npm run build", "npx vitest run", "python3 -m pytest spec -q", "npx playwright test")
+    checks = (f"{sys.executable} spec/provenance.py", "npx tsc -b", "npx eslint .", f"{sys.executable} scripts/check_secrets.py --all",
+              "npm run build", "npx vitest run", f"{sys.executable} -m pytest spec -q", "npx playwright test")
     assert set(checks) <= set(commands)
     assert {cwd for argv, cwd in rig.ran if " ".join(argv) in checks} == {rig.checkout}
     clean = {cwd for argv, cwd in rig.ran if argv[:3] in (["npm", "ci", "--no-audit"], ["npm", "run", "edit-tool"], ["gh", "release", "create"])}
@@ -120,3 +128,115 @@ def test_a_release_that_changes_src_e2e_or_public_runs_the_browser_tests(tmp_pat
         rig = Rig(tmp_path / changed.split("/")[0], changed=("spec/work_runner.py", changed))
         rig.release()
         assert "npx playwright test" in rig.commands(), changed
+
+
+def test_the_change_log_is_written_with_two_space_indents_and_only_the_new_entry_added(tmp_path):
+    """"Build queue: the release tool writes changelog.json with one-space indents": the file's own two-space
+    layout is kept, so the release's diff is the new entry and nothing else."""
+    rig = Rig(tmp_path)
+    before = json.dumps(CHANGELOG, indent=2, ensure_ascii=False) + "\n"
+    (rig.checkout / "changelog.json").write_text(before)
+    rig.release()
+    after = (rig.checkout / "changelog.json").read_text()
+    entry = json.loads(after)["releases"][0]
+    assert after == json.dumps({**CHANGELOG, "releases": [entry, *CHANGELOG["releases"]]}, indent=2, ensure_ascii=False) + "\n"
+    old = before.splitlines()
+    assert all(line in after.splitlines() for line in old)   # every line that was there is still there, unchanged
+
+
+# "Build queue: a work order waiting for review is built where Ben can open it": Ben chose, 2026-12-24, that a work order
+# waiting for him is merged into integration, so its build is on the test site while he reviews it.
+def waiting_rig(tmp_path):
+    rig = Rig(tmp_path)
+    rig.task = {**rig.task, "decisions": []}
+    return rig
+
+
+def test_a_work_order_waiting_for_ben_goes_onto_the_test_site_with_its_checks_and_change_log_and_is_not_ticked(tmp_path):
+    import work_order
+    rig = waiting_rig(tmp_path)
+    assert work_order.stage(rig.task) == "waiting for Ben"
+    said = rig.for_review()
+    commands = rig.commands()
+    assert {"npx playwright test", "npx vitest run", f"{sys.executable} -m pytest spec -q"} <= set(commands)
+    assert any(c.startswith("gh pr merge") for c in commands) and any(c.startswith("gh release create test-build-2180") for c in commands)
+    assert json.loads((rig.checkout / "changelog.json").read_text())["releases"][0]["build"] == 2180
+    assert len(rig.writes) == 1 and [c["call"] for c in rig.writes[0]] == ["setWork", "save"]
+    work = rig.writes[0][0]["args"][1]
+    check = work["checks"][-1]
+    assert check["name"] == work_release.ON_TEST and check["passed"] and "test build 2180" in check["output"]
+    assert work_order.stage({**rig.task, "work": work}) == "waiting for Ben"     # still Ben's to approve
+    assert "for your review" in rig.writes[0][1]["args"][1]["notes"] and said[-1].startswith("on the test site")
+
+
+def test_a_work_order_already_on_the_test_site_is_not_put_there_again(tmp_path):
+    rig = waiting_rig(tmp_path)
+    rig.on_test = True
+    said = rig.for_review()
+    assert not any(c.startswith(("git push", "gh ", "npx")) for c in rig.commands()) and rig.writes == []
+    assert said == [f"{rig.task['title']}: already on the test site"]
+
+
+def test_a_work_order_not_waiting_for_ben_is_not_put_on_the_test_site(tmp_path):
+    rig = Rig(tmp_path)                                    # approved: the usual release takes it
+    assert rig.for_review() == [f"{rig.task['title']}: not waiting for Ben, so not put on the test site"] and rig.writes == []
+
+
+def test_once_approved_a_work_order_already_on_the_test_site_is_ticked_without_a_second_build(tmp_path):
+    rig = Rig(tmp_path)
+    on_test = {"name": work_release.ON_TEST, "passed": True, "at": NOW, "output": "test build 2179: https://github.com/o/r/pull/79"}
+    rig.task = {**rig.task, "work": {**rig.task["work"], "checks": [on_test]}}
+    rig.on_test = True
+    said = rig.release()
+    assert not any(c.startswith(("git push", "gh ", "npx")) for c in rig.commands())
+    assert [c["call"] for c in rig.writes[0]] == ["setWork", "save", "completeTasks"]
+    released = rig.writes[0][0]["args"][1]["checks"][-1]
+    assert released["name"] == "released" and "test build 2179" in released["output"]
+    assert said[-1].startswith("released") and "test build 2179" in said[-1]
+
+
+def test_review_waiting_puts_each_waiting_work_order_on_the_test_site(tmp_path, monkeypatch):
+    rig = waiting_rig(tmp_path)
+    seen = []
+    monkeypatch.setattr(work_release, "read_planner", lambda planner, copies: ([rig.task, {"id": "x", "title": "No work"}], {}))
+    monkeypatch.setattr(work_release, "for_review", lambda task, **k: seen.append(task["title"]) or ["on the test site"])
+    assert work_release.review_waiting(pathlib.Path("ben.json"), pathlib.Path("qwen.json"), rig.repo) == ["on the test site"]
+    assert seen == [rig.task["title"]]
+
+
+def test_a_work_branch_takes_in_integration_before_its_checks_so_the_change_log_and_build_number_are_current(tmp_path):
+    rig = waiting_rig(tmp_path)
+    rig.for_review()
+    commands = rig.commands()
+    merge = commands.index("git merge --no-edit origin/integration")
+    assert merge < commands.index("npx tsc -b") and merge < commands.index(f"{sys.executable} spec/provenance.py")
+
+
+def test_a_work_branch_that_conflicts_with_integration_is_not_put_on_the_test_site(tmp_path):
+    rig = waiting_rig(tmp_path)
+    rig.failing = ("merge --no-edit origin/integration",)
+    said = rig.for_review()
+    assert "git merge --abort" in rig.commands() and not any(c.startswith(("git push", "gh ", "npx")) for c in rig.commands())
+    assert rig.writes == [] and "conflicts with integration" in said[-1]
+
+
+def test_a_conflict_only_in_scripts_the_runner_copied_in_takes_integrations_version_and_goes_on(tmp_path):
+    """The runner copies its own spec/ scripts into a long-lived work branch (work_branch.current_scripts); integration's
+    newer copy of those is not the task's work, so it wins. Any other conflict still stops."""
+    rig = waiting_rig(tmp_path)
+    rig.failing = ("merge --no-edit origin/integration",)
+    real = rig.run
+    def run(argv, cwd):
+        if argv[:4] == ["git", "diff", "--name-only", "--diff-filter=U"]:
+            rig.ran.append((argv, pathlib.Path(cwd)))
+            return 0, "spec/work_take.py\nspec/conftest.py\n"
+        if argv[:2] == ["git", "log"] and "--grep=the runner's current spec/ scripts" in argv:
+            rig.ran.append((argv, pathlib.Path(cwd)))
+            return 0, "spec/work_take.py\nspec/conftest.py\nspec/other.py\n"
+        return real(argv, cwd)
+    rig.run = run
+    said = rig.for_review()
+    commands = rig.commands()
+    assert "git checkout --theirs -- spec/work_take.py spec/conftest.py" in commands and "git merge --abort" not in commands
+    assert any(c.startswith("gh pr merge") for c in commands) and said[-1].startswith("on the test site")
+    assert any("took integration's copy of spec/work_take.py, spec/conftest.py" in line for line in said)
