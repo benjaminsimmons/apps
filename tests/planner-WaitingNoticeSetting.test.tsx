@@ -6,7 +6,7 @@ import { NOTIFY, WaitingNoticeSetting, type NoticePermission } from '../src/plan
 
 // "Planner: notify me when something new is waiting for me, while Planner is open".
 const perm = (now: NotificationPermission | 'unsupported', answer: NotificationPermission = 'granted'): NoticePermission =>
-  ({ current: () => now, ask: vi.fn(() => Promise.resolve(answer)) })
+  ({ current: () => now, ask: vi.fn(() => Promise.resolve(answer)), test: vi.fn(() => Promise.resolve('shown')) })
 
 describe('WaitingNoticeSetting', () => {
   it('asks once, then says notifications are on', async () => {
@@ -24,5 +24,23 @@ describe('WaitingNoticeSetting', () => {
     render(<WaitingNoticeSetting permission={perm('unsupported')} />)
     expect(screen.getByText("This browser cannot show Planner's notifications.")).toBeTruthy()
     expect(screen.queryByRole('button')).toBeNull()
+  })
+})
+
+describe('WaitingNoticeSetting test notification', () => {
+  const on = (result: string): NoticePermission => ({ current: () => 'granted', ask: vi.fn(), test: vi.fn(() => Promise.resolve(result)) })
+
+  it('sends one test notification and says the browser showed it', async () => {
+    const p = on('shown')
+    render(<WaitingNoticeSetting permission={p} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Send a test notification' }))
+    expect(p.test).toHaveBeenCalledTimes(1)
+    expect(await screen.findByText(/^The browser showed the test notification\./)).toBeTruthy()
+  })
+
+  it('says what went wrong when the browser could not show it', async () => {
+    render(<WaitingNoticeSetting permission={on('Illegal constructor')} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Send a test notification' }))
+    expect(await screen.findByText('The browser could not show it: Illegal constructor')).toBeTruthy()
   })
 })
