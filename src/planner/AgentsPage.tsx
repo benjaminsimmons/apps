@@ -7,13 +7,30 @@ import { ROLES } from './workShape.ts'
 import { agentName, ROLE_NAMES } from './workText.ts'
 import { codingOn } from './codingSetting.ts'
 import { routeHash } from '../shared/router.ts'
+import { scoreboard } from './scoreboard.ts'
 
 export interface AgentsPageProps {
   data: PlannerData
   actions: AgentActions
+  /** The time the scoreboard's month is taken from; now when left out. */
+  now?: Date
 }
 
 const inOrder = (agents: AgentName[]): string => agents.map(agentName).join(', then ')
+
+const n = (v: number): string => v.toLocaleString('en-GB')
+
+/** This month's passes, tries and tokens per agent and role ("Planner: an agent scoreboard and monthly cost per role from the runners' logs"). */
+function Scoreboard(props: { data: PlannerData; now: Date }): JSX.Element {
+  const rows = scoreboard(props.data, props.now)
+  if (rows.length === 0) return <p>No steps have run this month.</p>
+  return (
+    <table className="agent-scoreboard" aria-label="This month by agent and role">
+      <thead><tr><th>Agent</th><th>Role</th><th>Passes</th><th>Tries</th><th>Tokens</th></tr></thead>
+      <tbody>{rows.map((r) => <tr key={r.role + r.agent}><td>{agentName(r.agent)}</td><td>{ROLE_NAMES[r.role]}</td><td>{n(r.passes)}</td><td>{n(r.tries)}</td><td>{n(r.tokens)}</td></tr>)}</tbody>
+    </table>
+  )
+}
 
 /** A number box with its own Save button, so a half-typed number is never saved. */
 function NumberSetting(props: { id: string; label: string; value: number | undefined; blankIsNone?: boolean; onSave: (n: number | null) => boolean }): JSX.Element {
@@ -40,7 +57,7 @@ function CodingOff(): JSX.Element {
 
 /** Who does each role on a task's work, the Claude running low switch and Claude's usage limit, Pause and the waiting limit
  * ("Planner: an Agents page with who does each role, and a Claude running low switch"). */
-export function AgentsPage({ data, actions }: AgentsPageProps): JSX.Element {
+export function AgentsPage({ data, actions, now }: AgentsPageProps): JSX.Element {
   if (!codingOn(data)) return <CodingOff />
   const s = agentsOf(data)
   const stopped = buildsStopped(data)
@@ -84,6 +101,10 @@ export function AgentsPage({ data, actions }: AgentsPageProps): JSX.Element {
 
       <h2>Waiting on you</h2>
       <NumberSetting id="waiting-limit" label="Stop new builds when this many items wait on you" value={s.waitingLimit} onSave={(n) => n !== null && actions.waitingLimit(n)} />
+
+      <h2>This month's scoreboard</h2>
+      <p>Each agent's passes, tries and tokens this month in each role, from the work orders' steps.</p>
+      <Scoreboard data={data} now={now ?? new Date()} />
     </section>
   )
 }

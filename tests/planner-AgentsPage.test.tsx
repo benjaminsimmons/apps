@@ -57,6 +57,15 @@ describe('planner AgentsPage ("Planner: an Agents page with who does each role, 
     for (const part of ["Claude's 5-hour and weekly limits", 'at 80% unless you set another share', 'Planner cannot see that use']) expect(text).toContain(part)
     expect(text).not.toMatch(/monthly/i)
   })
+  it('scoreboard ("Planner: an agent scoreboard and monthly cost per role from the runners\' logs"): this month\'s passes, tries and tokens per agent and role, from the work orders\' steps', () => {
+    render(<AgentsPage data={sampleData([reviewedTask()])} actions={actions()} now={NOW} />)
+    const board = screen.getByRole('table', { name: 'This month by agent and role' })
+    expect([...board.querySelectorAll('tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))).toEqual([
+      ['Qwen', 'Typing the code', '1', '2', '0'], ['Claude', 'Testing', '1', '1', '0']])
+    cleanup()
+    render(<AgentsPage data={sampleData([reviewedTask()])} actions={actions()} now={new Date('2027-05-01T09:00:00.000Z')} />)
+    expect(screen.getByText('No steps have run this month.')).toBeTruthy()
+  })
   it('coding-off ("Planner: a setting that turns on coding with AI"): with Coding with AI off, the page says where to turn it on and shows no settings', () => {
     render(<AgentsPage data={plainData([])} actions={actions()} />)
     expect(screen.getByRole('heading', { level: 1, name: 'Agents' })).toBeTruthy()
