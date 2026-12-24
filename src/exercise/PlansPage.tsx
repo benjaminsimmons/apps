@@ -2,6 +2,7 @@ import type { JSX } from 'react'
 import type { FetchLike } from '../shared/driveStore.ts'
 import { askGemini } from '../shared/gemini.ts'
 import { live } from '../shared/records.ts'
+import { todayString } from '../shared/dates.ts'
 import type { ExerciseData, Plan } from './types.ts'
 import type { ExerciseActions } from './actions.ts'
 import { DRAFT_NOTHING, draftPrompt, parseDraftReply, type PlanDraft } from './draft.ts'
@@ -10,6 +11,7 @@ import { DraftPlan } from './DraftPlan.tsx'
 import { PlanEditor } from './PlanEditor.tsx'
 import { PlanTools } from './PlanTools.tsx'
 import { PlansView } from './PlansView.tsx'
+import { PlanUpdatePanel } from './PlanUpdatePanel.tsx'
 
 export interface PlansPageProps {
   data: ExerciseData
@@ -18,7 +20,7 @@ export interface PlansPageProps {
   actions: ExerciseActions
   geminiKey: string
   fetchFn: FetchLike
-  /** Called with a plan's id after it is made, drafted or copied. */
+  /** Called with a plan's id after it is made, drafted, copied or saved as a new version. */
   onMade: (id: string) => void
   /** Called after the plan is deleted. */
   onDeleted: () => void
@@ -36,6 +38,14 @@ export function PlansPage(props: PlansPageProps): JSX.Element {
     const found = parseDraftReply(answer, data)
     if (found === null) throw new Error(DRAFT_NOTHING)
     return found
+  }
+  const sendToGemini = geminiKey === '' ? null : (prompt: string): Promise<string> => askGemini(props.fetchFn, geminiKey, prompt)
+  const saveVersion = (old: Plan, draft: PlanDraft): boolean => {
+    const id = actions.saveDraft(draft)
+    if (id === null) return false
+    actions.setPlanActive(old.active ? old.id : id, false)
+    props.onMade(id)
+    return true
   }
   if (planId === null) {
     return (
@@ -62,6 +72,8 @@ export function PlansPage(props: PlansPageProps): JSX.Element {
         onCopy={() => { made(actions.copyPlan(plan.id)) }} onDelete={() => { if (actions.deletePlan(plan.id)) props.onDeleted() }} />
       <DraftPlan draft={draftWith(plan)} adjusting={true} describe={(item) => itemText(data, item)}
         onSave={(draft) => actions.adjustPlan(plan.id, draft)} />
+      <PlanUpdatePanel key={plan.id} data={data} plan={plan} schemaUrl={new URL('schemas/exercise.schema.json', document.baseURI).href}
+        today={todayString()} askGemini={sendToGemini} onSave={(draft) => saveVersion(plan, draft)} />
     </PlanEditor>
   )
 }

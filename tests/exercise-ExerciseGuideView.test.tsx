@@ -11,10 +11,10 @@ describe('ExerciseGuideView', () => {
   })
   it('content', () => {
     expect(EXERCISE_GUIDE_SECTIONS).toEqual(['Before you start', 'Starting from a template', 'Your plans', 'Logging what you did', 'Seeing your progress',
-      'Your own exercises and types', 'Drafting a plan with Gemini', 'Backups and moving to another device'])
+      'Your own exercises and types', 'Drafting a plan with Gemini', 'Updating a plan with an AI', 'Backups and moving to another device'])
     const { container } = render(<ExerciseGuideView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(EXERCISE_GUIDE_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(22)
+    expect(container.querySelectorAll('section > p')).toHaveLength(25)
     const first = screen.getByRole('heading', { level: 2, name: 'Before you start' }).nextElementSibling
     expect(first?.textContent).toBe('Check with your doctor before starting a new exercise routine, especially if you have a heart, joint or balance problem, or have not exercised for a while.')
     expect(first?.nextElementSibling?.textContent).toMatch(/^Exercise planner keeps your plans and records what you did\. It gives no medical advice,/)
@@ -37,5 +37,23 @@ describe('ExerciseGuideView', () => {
   it('answers', () => {
     render(<ExerciseGuideView />)
     expect(screen.getByText(/^When Gemini answers in "Ask an AI", its answer opens rather than filling the page\./).textContent).toContain('"Save this page" keeps it under "Saved pages"')
+  })
+  it('update-with-ai', () => {
+    render(<ExerciseGuideView />)
+    const heading = screen.getByRole('heading', { level: 2, name: 'Updating a plan with an AI' })
+    const first = heading.nextElementSibling
+    expect(first?.textContent).toMatch(/^On a plan's page, open "Update with an AI" and write what should change, or press a ready-made request: "Recovery week", "Swap around an injury or missing equipment", "Fit each session into 30 minutes", "Next week from my logs" or "Add a warm-up and cool-down"\./)
+    expect(first?.nextElementSibling?.textContent).toMatch(/^Press "Copy the prompt" and paste it into any AI, or press "Open in Claude"\. With your own Gemini key you can also press "Send to Gemini"\./)
+    expect(first?.nextElementSibling?.textContent).toContain('press "Read the answer"')
+    const third = first?.nextElementSibling?.nextElementSibling
+    expect(third?.textContent).toMatch(/^You then see each day the answer changes/)
+    expect(third?.textContent).toContain('"Gentle start (version 2)", which takes the old one\'s place on the Today page')
+    expect(third?.nextElementSibling?.tagName).toBe('H2')
+  })
+  it('one-doctor-reminder', () => {
+    const { container } = render(<ExerciseGuideView />)
+    const texts = Array.from(container.querySelectorAll('section > p')).map((p) => p.textContent ?? '')
+    expect(texts.filter((t) => t.startsWith('Check with your doctor before starting a new exercise routine'))).toHaveLength(1)
+    expect(texts.filter((t) => t.includes('It gives no medical advice'))).toHaveLength(1)
   })
 })

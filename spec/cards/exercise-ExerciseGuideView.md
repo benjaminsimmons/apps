@@ -43,6 +43,10 @@ export function ExerciseGuideView(): JSX.Element
   Drafting a plan with Gemini:
     - If you have added your own Gemini key in Settings, open "Draft a plan with Gemini" on the Plans page, or "Change this plan with Gemini" on a plan's page, and write what you would like, such as "three short sessions a week, nothing on the floor".
     - Gemini can only use exercises from your library. You see the draft first, and nothing is saved until you press the button under it. Gemini can make mistakes, so check the plan yourself.
+  Updating a plan with an AI:
+    - On a plan's page, open "Update with an AI" and write what should change, or press a ready-made request: "Recovery week", "Swap around an injury or missing equipment", "Fit each session into 30 minutes", "Next week from my logs" or "Add a warm-up and cool-down". A ready-made request is added to what you wrote, so you can say more, such as which knee is sore.
+    - Press "Copy the prompt" and paste it into any AI, or press "Open in Claude". With your own Gemini key you can also press "Send to Gemini". The prompt holds the plan, your exercises and the last four weeks of logs; open "The prompt" to read it first. Paste the other AI's answer into "The AI's answer" and press "Read the answer".
+    - You then see each day the answer changes, with what you have now and what is new under "Show all". Tick the days you want and press "Import ticked", or press "Import all". They are saved as a new version of the plan, such as "Gentle start (version 2)", which takes the old one's place on the Today page. The old plan keeps its exercises as they were, so you can go back to it from "Plans".
   Backups and moving to another device:
     - Open "Import and export" and press "Download backup" now and then. To bring your plans back, or to move them to another phone, choose the file under "Restore a backup" and press "Restore backup".
     - At the top of "Import and export", "Ask an AI" helps another AI work with your plans. Write what you want and tick what it may see (your plans, exercises and the last four weeks of logs), then press "Copy prompt" to paste it into any AI, or "Open in Claude". With your own Gemini key you can also press "Ask Gemini here". Nothing is sent until you press one of these. Under "For AI assistants and other apps" is a link to the file format, which an AI or another app can use to write a file this app restores.
@@ -50,6 +54,28 @@ export function ExerciseGuideView(): JSX.Element
     - To have the same plans on your phone and your computer, choose "Use Google Drive" in Settings on each and sign in with the same Google account. That choice is for all the apps. If you keep them in a folder instead, choose the folder once in Settings. It is remembered; if the browser needs your OK again, press Open the folder in the notice at the top.
     - The foot of every page shows the app's version and when it was last updated. Press "What changed" there to see what is new, or "Install" for how to put the app on your phone or computer. When a new version is ready, a notice at the top says so: press Reload to start using it.
 - **list-items**: no other elements.
+- **one-doctor-reminder**: only the first paragraph of "Before you start" begins `Check with your doctor before starting a new exercise routine`. Only its second paragraph holds `It gives no medical advice`. The browser test finds each by its text and needs exactly one.
 
 ## Out of scope
 Links, pictures.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+  {
+    heading: 'Backups and moving to another device',
+=======
+  {
+    heading: 'Updating a plan with an AI',
+    paragraphs: [
+      'On a plan\'s page, open "Update with an AI" and write what should change, or press a ready-made request: "Recovery week", "Swap around an injury or missing equipment", "Fit each session into 30 minutes", "Next week from my logs" or "Add a warm-up and cool-down". A ready-made request is added to what you wrote, so you can say more, such as which knee is sore.',
+      'Press "Copy the prompt" and paste it into any AI, or press "Open in Claude". With your own Gemini key you can also press "Send to Gemini". The prompt holds the plan, your exercises and the last four weeks of logs; open "The prompt" to read it first. Paste the other AI\'s answer into "The AI\'s answer" and press "Read the answer".',
+      'You then see each day the answer changes, with what you have now and what is new under "Show all". Tick the days you want and press "Import ticked", or press "Import all". They are saved as a new version of the plan, such as "Gentle start (version 2)", which takes the old one\'s place on the Today page. The old plan keeps its exercises as they were, so you can go back to it from "Plans".'
+    ]
+  },
+  {
+    heading: 'Backups and moving to another device',
+>>>>>>> REPLACE
+```
