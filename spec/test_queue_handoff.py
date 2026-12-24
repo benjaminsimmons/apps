@@ -80,3 +80,15 @@ def test_the_queue_passes_on_only_a_handed_off_build_and_asks_whether_claude_is_
         "rateLimitType": "five_hour", "utilization": 0.99, "resetsAt": 4102444800}}], tmp_path / "claude-usage.json", 0)
     run_queue.passed_on("card.md", HANDED_OFF, FAILURE)
     assert seen[-1][2] is True
+
+
+def test_the_next_agent_is_given_the_cards_file_and_tests_and_told_to_read_nothing_else(tmp_path):
+    """"Build queue: Claude's build step is sent only the failing card and its errors"."""
+    path = card(tmp_path)
+    for name, text in (("src/kitchen/RecipeBox.tsx", "export const box = 1\n"), ("tests/kitchen-RecipeBox.test.ts", "it('two recipes')\n")):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text)
+    ran = []
+    queue_handoff.hand_on(path, FAILURE, get_agent=lambda n: Agent(n, ran), rebuild=lambda: (KEPT, []), low=False)
+    prompt = ran[0][1].prompt
+    assert "export const box = 1" in prompt and "it('two recipes')" in prompt and "Read no other file" in prompt

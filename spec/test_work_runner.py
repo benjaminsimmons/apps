@@ -422,6 +422,24 @@ def test_claude_building_builds_each_card_here_through_the_card_commands_with_no
         assert "Never leave a change under src/ that qwen_build.py did not make" in prompt and "fails the build" in prompt
 
 
+def test_claudes_build_is_given_the_card_its_file_its_tests_and_the_last_errors_and_told_to_read_nothing_else(tmp_path):
+    """"Build queue: Claude's build step is sent only the failing card and its errors": a Claude build step cost about
+    1.1 million tokens, mostly re-reading the repository, so everything it needs is in the prompt."""
+    (tmp_path / "spec/cards").mkdir(parents=True)
+    (tmp_path / "spec/cards/kitchen-RecipeBox.md").write_text(
+        "# kitchen-RecipeBox\n\n**File:** `src/kitchen/RecipeBox.tsx`\n**Tests:** `tests/kitchen-RecipeBox.test.tsx`\n\nShows recipes.\n")
+    for name, text in (("src/kitchen/RecipeBox.tsx", "export const box = 1\n"), ("tests/kitchen-RecipeBox.test.tsx", "it('box', () => {})\n")):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text)
+    failed = {"name": "unit tests", "passed": False, "at": "x", "output": "expected 2, got 1 in tests/kitchen-RecipeBox.test.tsx"}
+    t = {"title": TITLE, "specCards": "kitchen-RecipeBox", "work": {"checks": [failed], "steps": [{"role": "build", "agent": "qwen", "result": "failed"}]}}
+    prompt = work_prompts.prompt_for("build", t, 1, agent="claude", folder=tmp_path)
+    for part in ("Shows recipes.", "export const box = 1", "it('box', () => {})", "expected 2, got 1", "unit tests"):
+        assert part in prompt
+    assert "Read no other file" in prompt
+    assert "Read no other file" not in work_prompts.prompt_for("build", t, 1, agent="qwen", folder=tmp_path)
+
+
 BROKEN = ("kitchen-RecipeBox.md: The card's tests have type errors of their own; fix them before running the model:\n"
           "tests/kitchen-RecipeBox.test.ts(25,37): error TS7006: Parameter 't' implicitly has an 'any' type.")
 
