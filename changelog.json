@@ -3,6 +3,24 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2308,
+      "time": "2026-12-24T12:30:00+10:00",
+      "versions": {
+        "planner": "1.40.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A task waiting for your build review is now put on the test site first, so you can follow its walkthrough on the real screens; Waiting for you links to it."
+        },
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the runner brings the latest test version into a work order's branch before putting it on the test site, and ticks an approved task without building it again."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2305,
       "time": "2026-12-24T11:15:00+10:00",
       "versions": {
