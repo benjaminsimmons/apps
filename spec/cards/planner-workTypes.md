@@ -28,13 +28,12 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  claudeUsageLimit?: number
-}
+  qwenTokens?: number
+  /** Claude's tokens apart ("Build queue: record input, output and cache-read tokens separately"): input, cache writes
 =======
-  claudeUsageLimit?: number
-  /** How much of Claude's weekly limit, as a percentage, Claude may have used by the end of `date` (a local YYYY-MM-DD),
-   * the day it was set; any other day uses the default ("Planner: allow Claude a share of its weekly limit each day"). */
-  claudeDayAllowance?: { date: string, percent: number }
-}
+  qwenTokens?: number
+  /** The Gemini tokens this step spent ("Planner: the scoreboard shows no tokens for Gemini"); left out for none. */
+  geminiTokens?: number
+  /** Claude's tokens apart ("Build queue: record input, output and cache-read tokens separately"): input, cache writes
 >>>>>>> REPLACE
 ```

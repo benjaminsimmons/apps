@@ -24,6 +24,7 @@ function readStep(s: Raw): WorkStep[] {
   if (isText(s.note)) step.note = s.note
   if (isCount(s.claudeTokens)) step.claudeTokens = s.claudeTokens
   if (isCount(s.qwenTokens)) step.qwenTokens = s.qwenTokens
+  if (isCount(s.geminiTokens)) step.geminiTokens = s.geminiTokens
   if (isCount(s.claudeInputTokens)) step.claudeInputTokens = s.claudeInputTokens
   if (isCount(s.claudeOutputTokens)) step.claudeOutputTokens = s.claudeOutputTokens
   if (isCount(s.claudeCacheReadTokens)) step.claudeCacheReadTokens = s.claudeCacheReadTokens

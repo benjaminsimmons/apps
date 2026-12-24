@@ -37,18 +37,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-/** For example `Typing the code: Qwen, passed, 2 attempts, 14 minutes`, then the Qwen and Claude tokens it spent when it records them, then `: ` and the note when there is one. */
-=======
-/** For example `Typing the code: Qwen, passed, 2 attempts, 14 minutes`, then the Qwen and Claude tokens it spent when it records them,
- * with Claude's input, output and cache reads in brackets when the step has them, then `: ` and the note when there is one. */
-const n = (v: number): string => v.toLocaleString('en-GB')
-const claudeSplit = (s: WorkStep): string => (s.claudeInputTokens === undefined || s.claudeOutputTokens === undefined ? ''
-  : ' (' + n(s.claudeInputTokens) + ' in, ' + n(s.claudeOutputTokens) + ' out, ' + n(s.claudeCacheReadTokens ?? 0) + ' read from the cache)')
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const tokens = (step.qwenTokens === undefined ? '' : ', ' + count(step.qwenTokens, 'Qwen token')) + (step.claudeTokens === undefined ? '' : ', ' + count(step.claudeTokens, 'Claude token'))
-=======
   const tokens = (step.qwenTokens === undefined ? '' : ', ' + count(step.qwenTokens, 'Qwen token')) + (step.claudeTokens === undefined ? '' : ', ' + count(step.claudeTokens, 'Claude token') + claudeSplit(step))
+=======
+  const tokens = (step.qwenTokens === undefined ? '' : ', ' + count(step.qwenTokens, 'Qwen token')) + (step.geminiTokens === undefined ? '' : ', ' + count(step.geminiTokens, 'Gemini token')) + (step.claudeTokens === undefined ? '' : ', ' + count(step.claudeTokens, 'Claude token') + claudeSplit(step))
 >>>>>>> REPLACE
 ```

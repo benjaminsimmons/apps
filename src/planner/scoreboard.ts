@@ -12,7 +12,7 @@ export interface ScoreRow {
   passes: number
   /** Attempts across every step, each step counting at least one. */
   tries: number
-  /** Claude and Qwen tokens the steps recorded. */
+  /** Claude, Gemini and Qwen tokens the steps recorded. */
   tokens: number
 }
 
@@ -30,7 +30,7 @@ export function scoreboard(data: PlannerData, now: Date): ScoreRow[] {
       const row = rows.get(key) ?? { role: s.role, agent: s.agent, passes: 0, tries: 0, tokens: 0 }
       row.passes += s.result === 'passed' ? 1 : 0
       row.tries += Math.max(1, s.attempts)
-      row.tokens += (s.claudeTokens ?? 0) + (s.qwenTokens ?? 0)
+      row.tokens += (s.claudeTokens ?? 0) + (s.geminiTokens ?? 0) + (s.qwenTokens ?? 0)
       rows.set(key, row)
     }
   }

@@ -24,6 +24,10 @@ describe('planner scoreboard', () => {
       { role: 'review', agent: 'claude', passes: 1, tries: 1, tokens: 1200 },
     ])
   })
+  it('gemini ("Planner: the scoreboard shows no tokens for Gemini"): a Gemini step\'s tokens count on its row', () => {
+    const a = sampleTask('a', 'tasks', { work: work({ steps: [step('test', 'gemini', 'passed', { geminiTokens: 4321 }), step('test', 'gemini', 'failed', { geminiTokens: 79 })] }) })
+    expect(scoreboard(sampleData([a]), NOW)).toEqual([{ role: 'test', agent: 'gemini', passes: 1, tries: 2, tokens: 4400 }])
+  })
   it('none: no steps this month, or only deleted tasks, gives no rows', () => {
     const gone = sampleTask('a', 'tasks', { deleted: true, work: work({ steps: [step('build', 'qwen')] }) })
     expect(scoreboard(sampleData([gone, sampleTask('b', 'tasks')]), NOW)).toEqual([])
