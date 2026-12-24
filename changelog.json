@@ -3,6 +3,24 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2295,
+      "time": "2026-12-24T10:03:00+10:00",
+      "versions": {
+        "planner": "1.38.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A task's work order now has a link to review its latest cards, so you can send back cards that never needed your approval."
+        },
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the build process runs from any worktree: a worktree can run its own build queue and share the main checkout's installed packages, Claude's instructions cover every Planner action and say which proposals Gemini made, releases no longer reformat the change log, and the build scripts are smaller and tidier."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2282,
       "time": "2026-12-24T09:27:00+10:00",
       "versions": {
