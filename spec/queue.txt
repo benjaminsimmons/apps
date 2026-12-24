@@ -546,3 +546,6 @@ shared-geminiFiles.md
 planner-readiness.md
 planner-checkReadiness.md
 planner-ReadinessCheck.md
+shared-imageFit.md
+shared-imageFile.md
+planner-AddImageButton.md
