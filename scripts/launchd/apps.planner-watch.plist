@@ -24,6 +24,9 @@
 		<key>PATH</key>
 		<string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
 	</dict>
+	<!-- Drive files changed on another device may be placeholders; without this, reading one fails (EDEADLK). -->
+	<key>MaterializeDatalessFiles</key>
+	<true/>
 	<key>RunAtLoad</key>
 	<true/>
 	<key>KeepAlive</key>
