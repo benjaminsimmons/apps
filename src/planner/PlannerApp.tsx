@@ -119,7 +119,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     select={{ lists, today, plans: data.settings.extras ? data.plans.filter((p) => !p.finished && p.deleted !== true) : undefined,
       onComplete: actions.completeTasks, onMove: actions.moveTasks, onDelete: actions.deleteTasks, onChange: actions.editTasks }}
     renderList={(tasks) => taskView('Search results', tasks.length === 1 ? '1 task found.' : tasks.length + ' tasks found.', tasks, 'No tasks match this search.', null)} />
-  else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} onDecide={actions.decide} />
+  else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} onDecide={actions.decide} onApproveMainRelease={actions.approveMainRelease} />
   else if (view === 'review') content = <ReviewPage key={(route.id ?? '') + ':' + (route.params.doc ?? '')} data={data} taskId={route.id ?? ''} type={route.params.doc} onDecide={actions.decide}
     onDone={() => go(routeHash({ app: 'planner', view: 'waiting' }))} />
   else if (view === 'agents') content = <AgentsPage data={data} actions={actions} />

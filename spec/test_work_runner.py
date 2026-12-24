@@ -629,6 +629,16 @@ def test_each_pass_first_puts_work_orders_waiting_on_bens_build_review_onto_the_
     assert "on the test site for review: A task" in capsys.readouterr().out
 
 
+def test_each_pass_releases_to_main_when_ben_has_approved_it(tmp_path, monkeypatch, capsys):
+    """"Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"."""
+    seen = []
+    monkeypatch.setattr(work_runner, "release_to_main", lambda planner, copy, folder: seen.append(folder) or ["released to main: 2 tasks"])
+    monkeypatch.setattr(work_runner, "one_pass", lambda *a, **k: [])
+    monkeypatch.setattr(work_runner, "preflight", lambda folder: None)
+    assert work_runner.main(["--once", "--planner", str(tmp_path / "p.json"), "--folder", str(tmp_path)]) == 0
+    assert seen == [tmp_path] and "released to main: 2 tasks" in capsys.readouterr().out
+
+
 def built_before_provenance(tmp_path, failing_commands=()):
     """A task whose build passed before provenance was a trust check: its checks hold the other five only."""
     ben = sample()

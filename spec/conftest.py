@@ -28,3 +28,9 @@ def no_real_claude_usage(monkeypatch):
 def no_real_review_release(monkeypatch):
     """No runner test pushes or merges a work order onto the test site; a test of it patches publish_reviews itself."""
     monkeypatch.setattr(work_runner, "publish_reviews", lambda planner, copy, folder: [])
+
+
+@pytest.fixture(autouse=True)
+def no_real_main_release(monkeypatch):
+    """No runner test releases to main; a test of it patches release_to_main itself."""
+    monkeypatch.setattr(work_runner, "release_to_main", lambda planner, copy, folder: [])

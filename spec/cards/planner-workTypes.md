@@ -19,6 +19,7 @@ The types `AgentName`, `Role`, `WorkStep`, `WorkCheck`, `WorkCost`, `DocumentTyp
 - **qwen-tokens** ("Planner: show Qwen's tokens on a work order"): `WorkStep` has an optional `qwenTokens?: number` after `claudeTokens`, the Qwen tokens that step spent; `WorkCost` has an optional `qwenTokens?: number` after `qwenMinutes`, left out by work orders written before the runner counted them.
 - **claude-split** ("Build queue: record input, output and cache-read tokens separately"): `WorkStep` has optional `claudeInputTokens`, `claudeOutputTokens` and `claudeCacheReadTokens` after `qwenTokens`; input (cache writes included) plus output make up `claudeTokens`, and cache reads are left out of it.
 - **day-allowance** ("Planner: allow Claude a share of its weekly limit each day"): `AgentSettings` has an optional `claudeDayAllowance?: { date: string, percent: number }` after `claudeUsageLimit`.
+- **main-release** ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"): `AgentSettings` has an optional `mainReleaseApprovedAt` ISO time.
 
 ## Out of scope
 Values and functions: `workShape.ts` reads these, `stage.ts` works out the stage.
@@ -28,12 +29,13 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  qwenTokens?: number
-  /** Claude's tokens apart ("Build queue: record input, output and cache-read tokens separately"): input, cache writes
+  claudeDayAllowance?: { date: string, percent: number }
+}
 =======
-  qwenTokens?: number
-  /** The Gemini tokens this step spent ("Planner: the scoreboard shows no tokens for Gemini"); left out for none. */
-  geminiTokens?: number
-  /** Claude's tokens apart ("Build queue: record input, output and cache-read tokens separately"): input, cache writes
+  claudeDayAllowance?: { date: string, percent: number }
+  /** When the person approved releasing integration to main, an ISO time; the runner releases once, then waits for the next
+   * approval ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"). */
+  mainReleaseApprovedAt?: string
+}
 >>>>>>> REPLACE
 ```

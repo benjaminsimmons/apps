@@ -33,6 +33,7 @@ export function dayAllowance(data: PlannerData, now: Date): { percent: number, d
 - **usage-limit** ("Build queue: follow Claude's 5-hour and weekly limits, not a monthly cap"): `claudeLow` is true only when the Claude running low switch is on: Claude's 5-hour and weekly use is read by the runner alone, which also counts Claude as running low at `claudeUsageLimit` (80 when left out). There is no monthly cap.
 - **stopped**: `buildsStopped` says `Paused: no new work starts until you press Resume.` while paused, `No new build starts: <n> items wait on you, and the limit is <limit>.` when `workWaiting` holds at least the limit, and `''` otherwise.
 - **day-allowance** ("Planner: allow Claude a share of its weekly limit each day"): `claudeDayAllowance` `{ date, percent }` is kept when `date` is YYYY-MM-DD and `percent` a whole number from 1 to 100; `setAgents` deletes it when the change sets it to undefined and refuses one that is not valid. `DAY_SHARE` is 14; `localDate` is the local YYYY-MM-DD; `weekDay` is 1 on Wednesday to 7 on Tuesday, in local time; `dayAllowance` is the set percent when its date is today, else `weekDay` times `DAY_SHARE`, with the day and whether it was set. The cases are in `spec/fixtures/day-allowance-cases.json`, which the runner is tested against too.
+- **main-release** ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"): `mainReleaseApprovedAt` is kept when it is a string that parses as a time, else left out.
 
 ## Out of scope
 The screen, which is `AgentsPage.tsx`; what the runners do with the settings.
@@ -42,60 +43,11 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-
-/** The settings as saved, every missing or wrong part filled from the defaults. */
-=======
-
-const isDayAllowance = (v: unknown): v is { date: string, percent: number } =>
-  isRaw(v) && typeof v.date === 'string' && /^\d{4}-\d\d-\d\d$/.test(v.date) && isPercent(v.percent)
-
-/** The settings as saved, every missing or wrong part filled from the defaults. */
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  if (isPercent(raw.claudeUsageLimit)) settings.claudeUsageLimit = raw.claudeUsageLimit
-  return settings
-=======
-  if (isPercent(raw.claudeUsageLimit)) settings.claudeUsageLimit = raw.claudeUsageLimit
   if (isDayAllowance(raw.claudeDayAllowance)) settings.claudeDayAllowance = { date: raw.claudeDayAllowance.date, percent: raw.claudeDayAllowance.percent }
   return settings
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  else if (next.claudeUsageLimit !== undefined && !isPercent(next.claudeUsageLimit)) throw new PlannerError('The usage limit is a whole percentage from 1 to 100, or blank for 80.')
-  const was = Date.parse(data.settings.changed?.agents ?? '') || 0
 =======
-  else if (next.claudeUsageLimit !== undefined && !isPercent(next.claudeUsageLimit)) throw new PlannerError('The usage limit is a whole percentage from 1 to 100, or blank for 80.')
-  if ('claudeDayAllowance' in change && change.claudeDayAllowance === undefined) delete next.claudeDayAllowance
-  else if (next.claudeDayAllowance !== undefined && !isDayAllowance(next.claudeDayAllowance)) throw new PlannerError('Today\'s allowance is a whole percentage from 1 to 100, or blank for the default.')
-  const was = Date.parse(data.settings.changed?.agents ?? '') || 0
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  return { ...data, settings: { ...data.settings, agents: next, changed } }
-}
-=======
-  return { ...data, settings: { ...data.settings, agents: next, changed } }
-}
-
-/** Each day of the week may use this much more of Claude's weekly limit, as a percentage. */
-export const DAY_SHARE = 14
-
-/** The local date as YYYY-MM-DD. */
-export function localDate(now: Date): string {
-  const pad = (n: number): string => String(n).padStart(2, '0')
-  return String(now.getFullYear()) + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate())
-}
-
-/** The day of Claude's week, 1 to 7, in local time: Wednesday, the day its weekly limit resets, is day 1. */
-export function weekDay(now: Date): number {
-  return ((now.getDay() - 3 + 7) % 7) + 1
-}
-
-/** How much of Claude's weekly limit Claude may have used by tonight: the figure the person set for today, else the day of
- * the week times DAY_SHARE ("Planner: allow Claude a share of its weekly limit each day"). The runner counts the day from
- * the weekly reset itself, so before the reset on a Wednesday it is still day 7 there. */
-export function dayAllowance(data: PlannerData, now: Date): { percent: number, day: number, set: boolean } {
-  const own = agentsOf(data).claudeDayAllowance
-  const day = weekDay(now)
-  return own !== undefined && own.date === localDate(now) ? { percent: own.percent, day, set: true } : { percent: day * DAY_SHARE, day, set: false }
-}
+  if (isDayAllowance(raw.claudeDayAllowance)) settings.claudeDayAllowance = { date: raw.claudeDayAllowance.date, percent: raw.claudeDayAllowance.percent }
+  if (typeof raw.mainReleaseApprovedAt === 'string' && !Number.isNaN(Date.parse(raw.mainReleaseApprovedAt))) settings.mainReleaseApprovedAt = raw.mainReleaseApprovedAt
+  return settings
 >>>>>>> REPLACE
 ```

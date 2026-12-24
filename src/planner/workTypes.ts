@@ -112,4 +112,7 @@ export interface AgentSettings {
   /** How much of Claude's weekly limit, as a percentage, Claude may have used by the end of `date` (a local YYYY-MM-DD),
    * the day it was set; any other day uses the default ("Planner: allow Claude a share of its weekly limit each day"). */
   claudeDayAllowance?: { date: string, percent: number }
+  /** When the person approved releasing integration to main, an ISO time; the runner releases once, then waits for the next
+   * approval ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"). */
+  mainReleaseApprovedAt?: string
 }
