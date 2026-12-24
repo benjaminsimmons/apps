@@ -508,6 +508,15 @@
         "finished": {
           "type": "boolean"
         },
+        "searchId": {
+          "type": ["string", "null"],
+          "description": "The saved search the Plan a sprint page picks this plan's tasks from; null or left out for none (\"Sprint planning mode for iphone\"). Changed with the plan's updatedAt."
+        },
+        "leftOut": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "The ids of the tasks put in Not in plan on the Plan a sprint page, so they leave Not decided; left out until one is (\"Sprint planning mode for iphone\"). Changed with the plan's updatedAt."
+        },
         "listId": {
           "anyOf": [
             {
