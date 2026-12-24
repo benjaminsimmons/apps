@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2331,
+      "time": "2026-12-24T12:25:33+10:00",
+      "versions": {
+        "exercise": "1.6.0"
+      },
+      "changes": [
+        {
+          "app": "exercise",
+          "text": "Send a plan to an AI to update, and import its answer."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2326,
       "time": "2026-12-24T12:18:04+10:00",
       "versions": {
