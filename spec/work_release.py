@@ -98,6 +98,23 @@ def settle_copied_scripts(checkout, run, said):
     return True
 
 
+def restore_copied_scripts(checkout, run, said):
+    """After integration is taken in: every script the runner copied into the branch that still differs from
+    integration's (a copy git merged with no conflict, such as an older spec/start_queue.py) becomes integration's,
+    in one commit. The task's own changes are never in those copies (work_branch.current_scripts keeps them)."""
+    copied = sorted(set(run(["git", "log", f"--grep={COPIED}", "--format=", "--name-only", f"origin/{plan.BASE}..HEAD"], checkout)[1].split()))
+    if not copied:
+        return
+    stale = run(["git", "diff", "--name-only", "--diff-filter=M", f"origin/{plan.BASE}", "HEAD", "--", *copied], checkout)[1].split()
+    if not stale:
+        return
+    for argv in (["git", "checkout", f"origin/{plan.BASE}", "--", *stale],
+                 ["git", "commit", "-q", "-m", f"Integration's copy of the scripts the runner had copied in: {', '.join(stale)}"]):
+        if run(argv, checkout)[0] != 0:
+            return
+    said.append(f"took integration's copy of {', '.join(stale)}: scripts the runner had copied in")
+
+
 def on_test(checkout, run):
     """True when the checkout's work is all on integration already."""
     run(["git", "fetch", "-q", "origin", plan.BASE], checkout)
@@ -120,6 +137,8 @@ def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, ru
             said.append(f"{title}: its branch conflicts with integration in {', '.join(files) or 'files git did not name'}; "
                         "nothing was pushed: fix it through its cards, then try again")
             return said
+        if not dry_run:
+            restore_copied_scripts(checkout, run, said)
     changed = plan.changed_files(run(["git", "diff", "--name-only", f"origin/{plan.BASE}...HEAD"], checkout)[1])
     if browser and not plan.changes_screens(changed):
         browser = False
