@@ -19,6 +19,7 @@ The Waiting for you page ("Show what Claude is waiting for me to review and appr
 
 - **coding** ("Planner: a setting that turns on coding with AI"): Work to approve, and the work waiting counted in the summary, show only while `codingOn(data)` (from `./codingSetting.ts`); with it off the work waiting is empty.
 - **main-release** ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"): with Coding with AI on, after Work to approve, `MainReleaseSection` with `mainRelease(data)` and `onApproveMainRelease`.
+- **notice** ("Planner: notify me when something new is waiting for me, while Planner is open"): under the subtitle, `WaitingNoticeSetting`.
 
 ## Out of scope
 Answering several tasks at once.
@@ -28,39 +29,19 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { codingOn } from './codingSetting.ts'
-
-=======
-import { codingOn } from './codingSetting.ts'
-import { mainRelease } from './mainRelease.ts'
 import { MainReleaseSection } from './MainReleaseSection.tsx'
 
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  onDecide: (taskId: string, type: DocumentType, answer: Decision['answer'], comments: LineComment[]) => boolean
-}
 =======
-  onDecide: (taskId: string, type: DocumentType, answer: Decision['answer'], comments: LineComment[]) => boolean
-  /** Approves releasing integration to main ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"). */
-  onApproveMainRelease: () => boolean
-}
+import { MainReleaseSection } from './MainReleaseSection.tsx'
+import { WaitingNoticeSetting } from './WaitingNoticeSetting.tsx'
+
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onDecide }: WaitingPageProps): JSX.Element {
-=======
-export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onDecide, onApproveMainRelease }: WaitingPageProps): JSX.Element {
->>>>>>> REPLACE
-<<<<<<< SEARCH
+      <p className="subtitle">{total === 0 ? 'Nothing is waiting for you.' : total === 1 ? '1 task is waiting for you.' : total + ' tasks are waiting for you.'}</p>
       {coding && <WorkToApprove items={work} onOpen={onOpen} onDecide={onDecide} />}
-      {WAITING.map(([kind]) => (
 =======
+      <p className="subtitle">{total === 0 ? 'Nothing is waiting for you.' : total === 1 ? '1 task is waiting for you.' : total + ' tasks are waiting for you.'}</p>
+      <WaitingNoticeSetting />
       {coding && <WorkToApprove items={work} onOpen={onOpen} onDecide={onDecide} />}
-      {coding && <MainReleaseSection release={mainRelease(data)} onApprove={onApproveMainRelease} />}
-      {WAITING.map(([kind]) => (
->>>>>>> REPLACE
-<<<<<<< SEARCH
-interface WaitingRowProps extends Omit<WaitingPageProps, 'data' | 'onDecide'> {
-=======
-interface WaitingRowProps extends Omit<WaitingPageProps, 'data' | 'onDecide' | 'onApproveMainRelease'> {
 >>>>>>> REPLACE
 ```
