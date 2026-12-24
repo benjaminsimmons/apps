@@ -92,25 +92,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { SprintReviewView } from './SprintReviewView.tsx'
-import type { Repeat, Task } from './types.ts'
+  else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} onDecide={actions.decide} onApproveMainRelease={actions.approveMainRelease} />
 =======
-import { SprintReviewView } from './SprintReviewView.tsx'
-import { SprintPickPage } from './SprintPickPage.tsx'
-import type { Repeat, Task } from './types.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'review', 'agents', 'sprint-review']
-=======
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'review', 'agents', 'sprint-review', 'sprint-pick']
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  else if (view === 'sprint-review') content = <SprintReviewView data={data} planId={route.id ?? ''} onReleaseNote={(taskId, note) => actions.save(taskId, { releaseNote: note })} />
-  else if (view === 'guide') content = <GuideView />
-=======
-  else if (view === 'sprint-review') content = <SprintReviewView data={data} planId={route.id ?? ''} onReleaseNote={(taskId, note) => actions.save(taskId, { releaseNote: note })} />
-  else if (view === 'sprint-pick') content = <SprintPickPage data={data} planId={route.id ?? ''} onPick={(p, t, to) => { actions.pickTask(p, t, to) }}
-    onSearch={(p, s) => { actions.pickSearch(p, s) }} onOpen={open} go={go} />
-  else if (view === 'guide') content = <GuideView />
+  else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} onApproveMainRelease={actions.approveMainRelease} />
 >>>>>>> REPLACE
 ```

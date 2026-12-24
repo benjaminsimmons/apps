@@ -536,6 +536,22 @@ def test_the_fix_prompt_carries_bens_comments_and_the_review_prompt_the_walkthro
     assert WALKTHROUGH in work_prompts.prompt_for("review", t, 2)
 
 
+def test_the_review_is_asked_for_the_short_parts_planner_lays_out_and_the_walkthrough_for_few_steps():
+    prompt = work_prompts.prompt_for("review", sent_back_task(), 2)
+    assert all(f"## {part}\n" in prompt for part in ("Summary", "Recommendation", "Check before you answer", "What was built", "Details"))
+    assert "at most two plain sentences" in prompt and "at most three bullets" in prompt
+    assert "at most five short steps" in work_prompts.prompt_for("test", sent_back_task(), 1)
+    # Planner finds the parts by these names
+    reader = (pathlib.Path(__file__).parent.parent / "src/planner/buildReview.ts").read_text()
+    assert all(f"'{part.lower()}'" in reader for part in work_prompts.REVIEW_PARTS if part != "Details")
+
+
+def test_a_comment_on_the_whole_build_reaches_the_fixer_as_such():
+    t = sent_back_task()
+    t["decisions"][-1]["comments"] = [{"line": 0, "text": "", "comment": "Bigger buttons."}]
+    assert "- on the whole build: Bigger buttons." in work_prompts.prompt_for("fix", t, 1)
+
+
 def test_cards_sent_back_are_written_again_as_the_next_round(tmp_path):
     t = task_like(TITLE, documents=[{"type": "cards", "round": 1, "body": "C", "submittedAt": "x", "by": "claude"}],
                   id=sample()["tasks"][0]["id"])

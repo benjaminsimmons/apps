@@ -36,7 +36,7 @@ test('cards Claude wrote, which needed no approval, are sent back from the work 
   const listId = await addAgentTask(page, 'planner-claude.json', { id: 'c', title: 'Add the Agents page', work })
   await page.getByRole('button', { name: 'Refresh' }).click()
   await page.goto('./#/planner/waiting')
-  await expect(page.getByRole('link', { name: 'Review line by line: Add the Agents page' })).toHaveCount(0)   // not waiting on Ben
+  await expect(page.getByRole('link', { name: 'Review: Add the Agents page' })).toHaveCount(0)   // not waiting on Ben
 
   await page.goto('./#/planner/list/' + listId)
   await page.getByRole('button', { name: 'Add the Agents page', exact: true }).click()

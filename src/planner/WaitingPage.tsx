@@ -1,7 +1,6 @@
 import { useState, type JSX } from 'react'
 import type { PlannerData, Task, Waiting } from './types.ts'
 import { WAITING, waitingTasks } from './waiting.ts'
-import type { Decision, DocumentType, LineComment } from './workTypes.ts'
 import { workWaiting } from './workWaiting.ts'
 import { WorkToApprove } from './WorkToApprove.tsx'
 import { codingOn } from './codingSetting.ts'
@@ -14,8 +13,6 @@ export interface WaitingPageProps {
   onOpen: (taskId: string) => void
   onApprove: (taskId: string) => boolean
   onAskForChanges: (taskId: string, what: string) => boolean
-  /** Records Ben's answer on a task's document ("Planner: approve or send back from Waiting for Ben"). */
-  onDecide: (taskId: string, type: DocumentType, answer: Decision['answer'], comments: LineComment[]) => boolean
   /** Approves releasing integration to main ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"). */
   onApproveMainRelease: () => boolean
 }
@@ -23,7 +20,7 @@ export interface WaitingPageProps {
 const HEADINGS: Record<Waiting, string> = { plan: 'Plans to approve', build: 'Builds to check' }
 
 /** Every open task Claude is waiting for Ben to review, as plans to approve and builds to check, each with Approve and Ask for changes. */
-export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onDecide, onApproveMainRelease }: WaitingPageProps): JSX.Element {
+export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onApproveMainRelease }: WaitingPageProps): JSX.Element {
   // Work to approve shows only with Coding with AI on ("Planner: a setting that turns on coding with AI").
   const coding = codingOn(data)
   const work = coding ? workWaiting(data) : []
@@ -37,7 +34,7 @@ export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onDecide
       <h1 id="view-title">Waiting for you</h1>
       <p className="subtitle">{total === 0 ? 'Nothing is waiting for you.' : total === 1 ? '1 task is waiting for you.' : total + ' tasks are waiting for you.'}</p>
       <WaitingNoticeSetting />
-      {coding && <WorkToApprove items={work} onOpen={onOpen} onDecide={onDecide} />}
+      {coding && <WorkToApprove items={work} onOpen={onOpen} />}
       {coding && <MainReleaseSection release={mainRelease(data)} onApprove={onApproveMainRelease} />}
       {WAITING.map(([kind]) => (
         <section key={kind} aria-labelledby={'waiting-' + kind}>
@@ -54,7 +51,7 @@ export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onDecide
   )
 }
 
-interface WaitingRowProps extends Omit<WaitingPageProps, 'data' | 'onDecide' | 'onApproveMainRelease'> {
+interface WaitingRowProps extends Omit<WaitingPageProps, 'data' | 'onApproveMainRelease'> {
   task: Task
   list: string
 }
