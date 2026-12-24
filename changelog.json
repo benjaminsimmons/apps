@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2380,
+      "time": "2026-12-25T02:00:57+10:00",
+      "versions": {
+        "menu": "1.13.2"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Use shared useStoredFlag for Hide menu."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2379,
       "time": "2026-12-25T01:50:56+10:00",
       "versions": {
