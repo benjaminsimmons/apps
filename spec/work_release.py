@@ -125,7 +125,8 @@ def on_test(checkout, run, shown=False):
         return True
     if not shown:
         return False
-    code, out = run(["git", "diff", "--name-only", f"origin/{plan.BASE}", "HEAD", "--", ".",
+    # Three dots: only what the branch changed since it left integration, not integration's own newer work.
+    code, out = run(["git", "diff", "--name-only", f"origin/{plan.BASE}...HEAD", "--", ".",
                      ":(exclude)spec/*.py", ":(exclude)spec/agents/*.py"], checkout)
     return code == 0 and out.strip() == ""
 
