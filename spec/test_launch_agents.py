@@ -70,6 +70,14 @@ def test_install_makes_the_service_checkout_of_integration_writes_both_agents_an
     assert FAKE_KEY not in "\n".join(said)
 
 
+def test_both_agents_may_download_a_drive_file_the_mac_holds_only_a_placeholder_for(tmp_path):
+    """Without the key macOS answers a background job's read with "Resource deadlock avoided" (EDEADLK), however often
+    it tries: the watcher failed 68 polls in a row on 2026-12-25."""
+    rig = Rig(tmp_path)
+    la.install(rig.places(), PLANNER, run=rig.run)
+    assert [rig.agent(label).get("MaterializeDatalessFiles") for label in la.LABELS] == [True, True]
+
+
 def test_installing_again_moves_the_checkout_to_the_latest_integration_and_reloads_the_agents(tmp_path):
     rig = Rig(tmp_path, checkout_exists=True)
     la.install(rig.places(), PLANNER, run=rig.run)
