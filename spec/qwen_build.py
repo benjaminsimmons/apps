@@ -1,6 +1,6 @@
 """Build one source file from its spec card, looping until its checks pass.
 
-Usage: python3 spec/qwen_build.py spec/cards/<card>.md [--minutes 30] [--attempts 3]
+Usage: python3 spec/qwen_build.py spec/cards/<card>.md [more cards, built together] [--minutes 30] [--attempts 3]
 
 A card with an "Exact code" section holds edits, or a whole file, that were tested before it was queued: this
 script applies them and runs the checks, and no model is asked. Any other card goes to the local model through
@@ -53,16 +53,21 @@ def run(cmd, limit=180):
 
 def check(target, tests):
     """Runs the card's checks. Typecheck errors are kept only for this file and its tests."""
-    problems = []
+    return check_all([target], tests)
+
+
+def check_all(targets, tests):
+    """Runs the checks once over the files and their tests. Typecheck errors are kept only for those files and tests."""
+    problems, own = [], tuple(targets) + tuple(tests)
     if tests:
         ok, out = run("npx vitest run " + " ".join(tests) + " 2>&1")
         if not ok:
             problems.append("TESTS FAILED:\n" + re.sub(r"\x1b\[[0-9;]*m", "", out)[:MAX_ERROR_CHARS])
     _, out = run("npx tsc -b --pretty false 2>&1")
-    mine = [l for l in out.splitlines() if l.startswith(target) or any(l.startswith(t) for t in tests)]
+    mine = [l for l in out.splitlines() if l.startswith(own)]
     if mine:
         problems.append("TYPE ERRORS:\n" + "\n".join(mine)[:MAX_ERROR_CHARS])
-    ok, out = run(f"npx eslint {target} 2>&1")
+    ok, out = run("npx eslint " + " ".join(targets) + " 2>&1")
     if not ok:
         problems.append("LINT ERRORS:\n" + out[:MAX_ERROR_CHARS])
     return problems
@@ -151,14 +156,67 @@ def build_exact(card_path, target, tests, exact):
     return 0
 
 
+def build_cards(card_paths, minutes=30, attempts=ATTEMPTS):
+    """Builds a work order's cards ("Build queue: build all of a work order's cards, then run the tests once"). Every
+    card's exact code is written first, in order, then the checks run once over them all, so cards that need each other's
+    files pass in one go. A failure names the cards whose files or tests it mentions, and every file is put back. Cards
+    with no exact code are then built by the model one at a time, with the others' files in place."""
+    cards = [pathlib.Path(c) for c in card_paths]
+    if len(cards) == 1:
+        return build(cards[0], minutes, attempts)
+    exact, model = [], []
+    for c in cards:
+        text = c.read_text()
+        target, tests, _ = card_fields(text)
+        code = exact_code(text)
+        (exact if code is not None else model).append((c, target, tests, code))
+    t0, before, problems = time.time(), {}, []
+    for c, target, tests, code in exact:
+        path = ROOT / target
+        before.setdefault(target, path.read_bytes() if path.exists() else None)
+        new, fit = apply_exact(path.read_text() if path.exists() else None, code)
+        if fit:
+            problems.append(f"{c.name}: its exact code does not fit {target}:\n" + "\n".join(fit))
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(new)
+    if exact and not problems:
+        problems = check_all(list(dict.fromkeys(t for _, t, _, _ in exact)), list(dict.fromkeys(x for _, _, ts, _ in exact for x in ts)))
+    seconds = round(time.time() - t0)
+    if problems:
+        text = "\n".join(problems)
+        fault = [c.name for c, target, tests, _ in exact if c.name in text or target in text or any(t in text for t in tests)]
+        for c, target, tests, _ in exact:
+            log_attempt(c, target, 1, problems, seconds, 0, 0, None, by="card")   # none passed: every file is put back
+        for target, old in before.items():
+            path = ROOT / target
+            if old is not None:
+                path.write_bytes(old)
+            elif path.exists():
+                path.unlink()
+        print("\n".join(p[:1500] for p in problems))
+        print("AT FAULT: " + (", ".join(fault) or "no single card; the checks failed with all of them in place"))
+        print("FAILED: the cards' exact code does not fit or does not pass together; fix the card at fault")
+        return 1
+    for c, target, _, _ in exact:
+        log_attempt(c, target, 1, [], seconds, 0, 0, (ROOT / target).read_text(), by="card")
+    if exact:
+        print(f"APPLIED the exact code of {len(exact)} cards together, {seconds}s")
+    for c, *_ in model:
+        code = build(c, minutes, attempts)
+        if code not in (0, KEPT):
+            return code
+    return 0
+
+
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("card")
+    a.add_argument("card", nargs="+")
     a.add_argument("--minutes", type=float, default=30)
     a.add_argument("--attempts", type=int, default=ATTEMPTS)
     args = a.parse_args()
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # so a stopped build still puts the file back
-    return build(args.card, args.minutes, args.attempts)
+    return build_cards(args.card, args.minutes, args.attempts)
 
 
 if __name__ == "__main__":

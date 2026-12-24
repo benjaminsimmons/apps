@@ -143,9 +143,10 @@ def builds(monkeypatch):
     """Fakes running the checkout's own spec/qwen_build.py: {card name: exit code}, default 0; records each run."""
     ran, codes = [], {}
 
-    def run_build(card, folder):
-        ran.append((pathlib.Path(card).name, pathlib.Path(folder)))
-        return codes.get(pathlib.Path(card).name, 0), f"APPLIED {pathlib.Path(card).name}'s exact code, 2s"
+    def run_build(cards, folder):
+        names = [pathlib.Path(c).name for c in cards]
+        ran.append((", ".join(names), pathlib.Path(folder)))
+        return max(codes.get(n, 0) for n in names), f"APPLIED {', '.join(names)}'s exact code, 2s"
     monkeypatch.setattr(qwen, "run_build", run_build)
     return ran, codes
 
@@ -158,16 +159,15 @@ def test_qwen_builds_the_card_in_the_jobs_checkout_and_reports_the_build_as_its_
     assert result.cost["qwenMinutes"] >= 0 and result.log["minutes"] == result.cost["qwenMinutes"]
 
 
-def test_qwen_builds_every_card_in_order_and_stops_at_the_first_that_fails(builds, tmp_path):
+def test_qwen_builds_every_card_together_in_one_build(builds, tmp_path):
+    """"Build queue: build all of a work order's cards, then run the tests once"."""
     ran, codes = builds
     cards = [tmp_path / n for n in ("a.md", "b.md", "c.md")]
     result = agents.get("qwen").run(job(role="build", cards=cards, folder=tmp_path))
-    assert [name for name, _ in ran] == ["a.md", "b.md", "c.md"] and result.passed
-    assert [c["name"] for c in result.checks] == ["build a.md", "build b.md", "build c.md"]
-    ran.clear()
+    assert [name for name, _ in ran] == ["a.md, b.md, c.md"] and result.passed
+    assert [c["name"] for c in result.checks] == ["build a.md, b.md, c.md"]
     codes["b.md"] = 1
-    result = agents.get("qwen").run(job(role="build", cards=cards, folder=tmp_path))
-    assert [name for name, _ in ran] == ["a.md", "b.md"] and not result.passed   # c.md may need b.md's file
+    assert not agents.get("qwen").run(job(role="build", cards=cards, folder=tmp_path)).passed
 
 
 def test_qwen_runs_the_runners_own_qwen_build_against_the_checkout_it_builds_in(monkeypatch, tmp_path):
@@ -190,10 +190,10 @@ def test_qwens_tokens_for_a_build_come_from_the_runs_logged_in_its_checkout(monk
     log.parent.mkdir()
     log.write_text(json.dumps({"card": "a.md", "prompt_tokens": 999, "output_tokens": 1}) + "\n")   # an earlier build
 
-    def run_build(card, folder):
+    def run_build(cards, folder):
         with log.open("a") as f:
             for name, tokens_in, tokens_out in (("a.md", 5655, 751), ("a.md", 100, 20), ("b.md", 7, 3)):
-                if name == pathlib.Path(card).name:
+                if name in [pathlib.Path(c).name for c in cards]:
                     f.write(json.dumps({"card": name, "prompt_tokens": tokens_in, "output_tokens": tokens_out}) + "\n")
         return 0, "built"
     monkeypatch.setattr(qwen, "run_build", run_build)
