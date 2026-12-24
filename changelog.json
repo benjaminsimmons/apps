@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2375,
+      "time": "2026-12-25T00:18:08+10:00",
+      "versions": {
+        "menu": "1.13.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Bulk delete and deactivate meals."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2372,
       "time": "2026-12-24T22:40:00+10:00",
       "versions": {
