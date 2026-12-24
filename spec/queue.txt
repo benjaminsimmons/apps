@@ -546,3 +546,5 @@ shared-geminiFiles.md
 planner-readiness.md
 planner-checkReadiness.md
 planner-ReadinessCheck.md
+planner-cardsSummary.md
+planner-CardsSummaryBox.md
