@@ -88,3 +88,23 @@ export function chooseSearch(data: PlannerData, planId: string, searchId: string
 export function searchOf(data: PlannerData, planId: string): string | null {
   return planOf(data, planId)?.searchId ?? null
 }
+
+/** Where this device keeps the plan the Plan a sprint page last showed ("Planner: the sprint menu's Plan a sprint link
+ * opens the plan you were last on"): a choice for this device only, like sprint planning mode, never in the file. */
+export const LAST_PLAN_SLOT = 'planner-sprint-pick-plan'
+
+type Store = Pick<Storage, 'getItem' | 'setItem'>
+
+/** Remembers the plan the page shows. */
+export function rememberPlan(planId: string, storage: Store): void {
+  storage.setItem(LAST_PLAN_SLOT, planId)
+}
+
+/** The plan the sprint menu's link opens: the one last shown, while it is still open; otherwise the open plan with the
+ * latest start; null with no open plan. */
+export function lastPlanId(data: PlannerData, storage: Store): string | null {
+  const plans = openPlans(data)
+  const last = storage.getItem(LAST_PLAN_SLOT)
+  if (plans.some((p) => p.id === last)) return last
+  return plans.reduce<FocusPlan | null>((latest, p) => (latest === null || p.start > latest.start ? p : latest), null)?.id ?? null
+}

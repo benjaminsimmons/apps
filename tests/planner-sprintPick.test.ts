@@ -60,3 +60,20 @@ describe('planner sprintPick', () => {
     expect(pickRows(mergeData(data(), d), 'p', 'out').map((r) => r.task.id)).toEqual(['b'])
   })
 })
+
+// "Planner: the sprint menu's Plan a sprint link opens the plan you were last on".
+describe('planner sprintPick lastPlan', () => {
+  it('last-plan: the plan last shown, while still open; otherwise the open plan with the latest start', async () => {
+    const { lastPlanId, rememberPlan } = await import('../src/planner/sprintPick.ts')
+    const store = new Map<string, string>()
+    const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v) } }
+    const d = { ...data(), plans: [plan('p', 'Apps'), { ...plan('q', 'Later'), start: '2027-01-05' }] }
+    expect(lastPlanId(d, storage)).toBe('q')
+    rememberPlan('p', storage)
+    expect(lastPlanId(d, storage)).toBe('p')
+    expect(lastPlanId({ ...d, plans: [d.plans[0]!, { ...d.plans[1]!, finished: true }].reverse() }, storage)).toBe('p')
+    rememberPlan('gone', storage)
+    expect(lastPlanId(d, storage)).toBe('q')
+    expect(lastPlanId({ ...d, plans: [] }, storage)).toBeNull()
+  })
+})

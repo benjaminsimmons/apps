@@ -47,3 +47,27 @@ test('on a phone, the tasks of a saved search are tapped into In plan or Not in 
   const width = await page.evaluate(() => document.documentElement.scrollWidth)
   expect(width).toBeLessThanOrEqual(375)
 })
+
+// "Planner: the sprint menu's Plan a sprint link opens the plan you were last on".
+test('after planning one sprint and leaving, the sprint menu\'s Plan a sprint link opens that sprint again', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await open(page, 'settings')
+  await page.getByLabel('Show areas, priorities and Focus plans').check()
+  await open(page, 'focus')
+  const form = page.locator('form').filter({ has: page.getByRole('button', { name: 'Start plan' }) })
+  for (const [name, start] of [['Early sprint', '2020-01-01'], ['Late sprint', '2021-01-01']]) {
+    await form.getByLabel('Name').fill(name)
+    await form.getByLabel('Start', { exact: true }).fill(start)
+    await form.getByLabel('End', { exact: true }).fill('2099-12-31')
+    await form.getByRole('button', { name: 'Start plan' }).click()
+    await expect(page.getByRole('button', { name: 'Finish ' + name })).toBeVisible()
+  }
+  await page.getByRole('link', { name: 'Plan a sprint: Late sprint' }).click()
+  await expect(page.getByLabel('Plan', { exact: true })).toHaveValue(/.+/)
+  const late = await page.getByLabel('Plan', { exact: true }).inputValue()
+  await open(page, 'list/tasks')
+  await page.getByRole('button', { name: 'Sprint planning' }).click()
+  await page.getByRole('navigation', { name: 'Planner' }).getByRole('link', { name: 'Plan a sprint', exact: true }).click()
+  await expect(page.getByLabel('Plan', { exact: true })).toHaveValue(late)
+  await expect(page.getByLabel('Plan', { exact: true }).locator('option:checked')).toHaveText('Late sprint')
+})

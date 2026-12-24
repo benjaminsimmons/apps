@@ -1,12 +1,12 @@
 /** The Plan a sprint page ("Sprint planning mode for iphone"): taps only, for the phone as much as the Mac. Choose the
  * Focus plan and the saved search it picks from, then work down Not decided, putting each task In plan or Not in plan;
  * every row offers the two filters it is not in, so any move is one tap, and each saves at once. */
-import { useState, type JSX } from 'react'
+import { useEffect, useState, type JSX } from 'react'
 import { routeHash } from '../shared/router.ts'
 import type { PlannerData } from './types.ts'
 import { openPlans } from './planViews.ts'
 import { liveSearches } from './query.ts'
-import { FILTERS, pickCounts, pickRows, searchOf, sizeLine, type PickFilter } from './sprintPick.ts'
+import { FILTERS, pickCounts, pickRows, rememberPlan, searchOf, sizeLine, type PickFilter } from './sprintPick.ts'
 
 export interface SprintPickPageProps {
   data: PlannerData
@@ -23,6 +23,8 @@ export function SprintPickPage({ data, planId, onPick, onSearch, onOpen, go }: S
   const [filter, setFilter] = useState<PickFilter>('undecided')
   const plans = openPlans(data)
   const plan = plans.find((p) => p.id === planId) ?? plans[0]
+  const shown = plan?.id
+  useEffect(() => { if (shown !== undefined) rememberPlan(shown, localStorage) }, [shown])
   if (plan === undefined) {
     return (
       <section className="sprint-pick" aria-labelledby="sprint-pick-title">
