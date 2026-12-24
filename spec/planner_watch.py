@@ -33,6 +33,7 @@ from work_files import append_log  # noqa: E402
 STATE = pathlib.Path.home() / "Library/Application Support/apps-runner/watch-state.json"   # never inside the repo
 LOG = work_runner.LOG
 MAX_TRIES = 2                  # a run that never finished is started at most this many times
+KEEP_DAYS = 30                 # a handled decision gone from Ben's file is forgotten after this many days
 
 
 class AlreadyWatching(RuntimeError):
@@ -70,6 +71,13 @@ def save_state(path, state):
     os.replace(part, path)
 
 
+def recent(handled, standing, now=None):
+    """The handled decisions worth keeping: every one still in Ben's file, however old, so none is acted on twice,
+    and the rest handled within KEEP_DAYS. The state file then stays small instead of growing for ever."""
+    cutoff = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime((now or time.time()) - KEEP_DAYS * 86400))
+    return {k: v for k, v in handled.items() if k in standing or v.get("at", "") >= cutoff}
+
+
 def log_run(log_path, result, keys, error=None):
     append_log(log_path, {**result.log, "woken by": "planner_watch", "decisions": keys, **({"error": error} if error else {})})
 
@@ -86,8 +94,9 @@ def poll(planner, state_path=STATE, log_path=LOG, *, get_agent=agents.get, folde
     tasks, settings = work_runner.read_planner(planner)
     if settings["paused"]:
         return finish(state_path, state, signature, "paused")
-    handled = state.setdefault("handled", {})
-    found = [f for f in planner_decisions.to_act_on(tasks) if handled.get(f[0], {}).get("status") in (None, "started")]
+    standing = planner_decisions.to_act_on(tasks)
+    handled = state["handled"] = recent(state.get("handled", {}), {k for k, _, _ in standing})
+    found = [f for f in standing if handled.get(f[0], {}).get("status") in (None, "started")]
     stuck = [f for f in found if handled.get(f[0], {}).get("attempts", 0) >= MAX_TRIES]
     todo = [f for f in found if f not in stuck]
     if stuck:
@@ -135,13 +144,15 @@ def main(argv=None):
     p.add_argument("--state", type=pathlib.Path, default=STATE, help=f"the watcher's state (default: {STATE})")
     p.add_argument("--log", type=pathlib.Path, default=LOG, help="the runner log, one line per Claude run")
     p.add_argument("--every", type=float, default=60, help="seconds between polls, without --once")
+    p.add_argument("--folder", type=pathlib.Path, default=work_runner.ROOT,
+                   help="the repository: a sent-back fix runs in the work order's own checkout of it")
     p.add_argument("--once", action="store_true", help="poll once and stop")
     args = p.parse_args(argv)
     try:
         with hold_lock(args.state):
             while True:
                 try:
-                    outcome = poll(args.planner, args.state, args.log)
+                    outcome = poll(args.planner, args.state, args.log, folder=args.folder)
                     print(poll_line(contract.now(), outcome), flush=True)
                 except Exception as e:  # the started decisions are in the state, so nothing runs twice over
                     if args.once:
