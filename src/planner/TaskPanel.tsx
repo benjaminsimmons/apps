@@ -125,7 +125,8 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null {
     <AttachmentKeyContext.Provider value={{ id: task.id, title: task.title }}>
     <DetailPanel key={task.id} task={task} lists={liveLists(data)} plans={data.plans} fields={liveFields(data)} extras={data.settings.extras} repo={data.settings.repo} inert={props.inert}
       layouts={layouts(data)} layoutId={listLayout(data, task.listId)?.id ?? null} onSave={(changes) => actions.save(task.id, changes)}
-      onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder} notesRef={notesRef} coding={coding} claudeLow={claudeLow(data)}>
+      onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder} notesRef={notesRef} coding={coding} claudeLow={claudeLow(data)}
+      onAddImage={(image, caption) => actions.attachImage(task.id, image, caption)}>
       {props.children}
       {props.geminiKey !== '' && <NotesSuggest suggestion={shown} busy={writing} onAsk={() => { void write() }} onAccept={accept} onDiscard={() => setOffer(null)} />}
       {props.geminiKey !== '' && !devWork && <CardSuggest card={card} busy={drafting} onAsk={() => { void draft() }} onAccept={addCard} onDiscard={() => setCardOffer(null)} />}

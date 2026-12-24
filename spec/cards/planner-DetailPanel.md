@@ -1,8 +1,8 @@
 # planner DetailPanel.tsx
 
 **File:** `src/planner/DetailPanel.tsx`
-**Tests:** `tests/planner-DetailPanel.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/tasks.ts`, `src/planner/layouts.ts`, `src/planner/detailDraft.ts`, `src/planner/TitleBox.tsx`, `src/planner/DetailButtons.tsx`, `src/planner/DetailWhenFields.tsx`, `src/planner/DetailNotesFields.tsx`, `src/planner/DetailPlanFields.tsx`, `src/planner/DetailNotesFull.tsx`, `src/planner/customFields.ts`, `src/planner/CustomFieldInput.tsx`, `src/planner/DetailField.tsx`, `src/planner/popupFocus.ts`, `src/planner/TaskScreenshots.tsx`, `src/planner/WorkOrderPanel.tsx`
+**Tests:** `tests/planner-DetailPanel.test.tsx`, `tests/planner-DetailPanel-image.test.tsx`
+**Depends on:** `src/planner/types.ts`, `src/planner/tasks.ts`, `src/planner/layouts.ts`, `src/planner/detailDraft.ts`, `src/planner/TitleBox.tsx`, `src/planner/DetailButtons.tsx`, `src/planner/DetailWhenFields.tsx`, `src/planner/DetailNotesFields.tsx`, `src/planner/DetailPlanFields.tsx`, `src/planner/DetailNotesFull.tsx`, `src/planner/customFields.ts`, `src/planner/CustomFieldInput.tsx`, `src/planner/DetailField.tsx`, `src/planner/popupFocus.ts`, `src/planner/TaskScreenshots.tsx`, `src/planner/WorkOrderPanel.tsx`, `src/planner/AddImageButton.tsx`
 
 ## Purpose
 The panel that opens beside the list when a task is picked, as in Microsoft To Do: set a due date (a task due today shows in My Day),
@@ -29,6 +29,8 @@ export interface DetailPanelProps {
   layouts?: TaskLayout[]
   /** The layout of the task's list, which the panel opens with; null or left out shows all fields. */
   layoutId?: string | null
+  /** Adds an image the person chose, with its caption, to the task; false when it could not be added. Left out, there is no Add image. */
+  onAddImage?: (image: string, caption: string) => boolean
 }
 export function DetailPanel(props: DetailPanelProps): JSX.Element
 ```
@@ -54,28 +56,41 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element
 - **add-notes**: the optional `notesRef` gets, through `useImperativeHandle`, a `DetailNotesHandle` whose `addNotes(text)` puts `text` after the Notes box's text as typed so far (after a blank line, or alone when the box is empty or only spaces), saves just `{ notes }` with `onSave` at once, and on success sets the box to it and counts the notes as saved, so other unsaved changes stay unsaved and closing never puts the old notes back. It returns false, changing nothing, when `onSave` does. Used for notes accepted from Gemini ("Gemini should be able to write notes").
 - **task-layout** ("Work out how tasks layout can be stick eg does each task store its layout. Default is how list layout or option to show tasks layout."): the Layout select's first option is "The list's layout" (`''`), then each layout; its value is the draft's `layoutId` when that layout is there, else `''`, and choosing sets the draft's `layoutId`, so it is saved with the other fields. The fields shown are the task's own layout's, or else those of `layoutId` (the list's), or else all.
 - **screenshots** ("Planner: show Claude's screenshots on a task"): after the second form (and so last in the panel, before the full-screen notes), `<TaskScreenshots task={props.task} />` from `./TaskScreenshots.tsx` shows the task's images; it shows nothing when there are none.
+- **add-image** ("Planner: an Add image button in Task details that shrinks the image to fit"): an optional `onAddImage?: (image: string, caption: string) => boolean` prop, after `notesRef`. When it is given, `<AddImageButton onAdd={props.onAddImage} />` from `./AddImageButton.tsx` comes straight after `<TaskScreenshots task={props.task} />`, before the full-screen notes. When it is left out there is no Add image. The panel holds no image logic of its own.
 
 - **work-order** ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"): just before the screenshots, `<WorkOrderPanel task={props.task} />` from `./WorkOrderPanel.tsx` shows the task's work order; it shows nothing when there is none.
 - **coding** ("Planner: a setting that turns on coding with AI"): an optional `coding?: boolean` prop, after `task`; `false` hides the work order panel; it shows when left out.
 ## Out of scope
-Validating input (the actions do that and show messages), steps (passed in as children).
+Validating input (the actions do that and show messages), steps (passed in as children), reading or shrinking images (`AddImageButton.tsx`).
 
 ## Exact code
 Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  coding?: boolean
-  lists: PlannerList[]
+import { TaskScreenshots } from './TaskScreenshots.tsx'
+import { WorkOrderPanel } from './WorkOrderPanel.tsx'
 =======
-  coding?: boolean
-  /** True while Claude is running low, so the work order shows who takes each role next. */
-  claudeLow?: boolean
-  lists: PlannerList[]
+import { TaskScreenshots } from './TaskScreenshots.tsx'
+import { AddImageButton } from './AddImageButton.tsx'
+import { WorkOrderPanel } from './WorkOrderPanel.tsx'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      {props.coding !== false && <WorkOrderPanel task={props.task} />}
+  notesRef?: Ref<DetailNotesHandle>
+}
 =======
-      {props.coding !== false && <WorkOrderPanel task={props.task} claudeLow={props.claudeLow} />}
+  notesRef?: Ref<DetailNotesHandle>
+  /** Adds an image the person chose, with its caption, to the task; false when it could not be added. Left out, there is no Add image. */
+  onAddImage?: (image: string, caption: string) => boolean
+}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+
+      {notesFull && <DetailNotesFull notes={draft.notes} onChange={(notes) => set({ notes })} onDone={() => setNotesFull(false)} />}
+=======
+
+      {props.onAddImage && <AddImageButton onAdd={props.onAddImage} />}
+
+      {notesFull && <DetailNotesFull notes={draft.notes} onChange={(notes) => set({ notes })} onDone={() => setNotesFull(false)} />}
 >>>>>>> REPLACE
 ```

@@ -9,6 +9,7 @@ import { DetailField } from './DetailField.tsx'
 import { DetailNotesFull } from './DetailNotesFull.tsx'
 import { usePopupFocus } from './popupFocus.ts'
 import { TaskScreenshots } from './TaskScreenshots.tsx'
+import { AddImageButton } from './AddImageButton.tsx'
 import { WorkOrderPanel } from './WorkOrderPanel.tsx'
 
 export interface DetailPanelProps {
@@ -38,6 +39,8 @@ export interface DetailPanelProps {
   repo?: string
   /** Lets the page add notes the person accepted from Gemini: after the Notes box's text, saved at once. */
   notesRef?: Ref<DetailNotesHandle>
+  /** Adds an image the person chose, with its caption, to the task; false when it could not be added. Left out, there is no Add image. */
+  onAddImage?: (image: string, caption: string) => boolean
 }
 
 export interface DetailNotesHandle {
@@ -183,6 +186,8 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
       {props.coding !== false && <WorkOrderPanel task={props.task} claudeLow={props.claudeLow} />}
 
       <TaskScreenshots task={props.task} />
+
+      {props.onAddImage && <AddImageButton onAdd={props.onAddImage} />}
 
       {notesFull && <DetailNotesFull notes={draft.notes} onChange={(notes) => set({ notes })} onDone={() => setNotesFull(false)} />}
     </aside>
