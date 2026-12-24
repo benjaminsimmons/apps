@@ -66,6 +66,15 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 | Star | `important`, `[{"task": "<title>"}]` |
 | Show a screenshot on a task, such as before and after a fix (a PNG or JPEG; the tool shrinks it to fit 80 KB, or the call fails). It shows in Task details after Refresh; only Claude adds them | `attachImage`, `[{"task": "<title>"}, "<path to png or jpg>", "<caption>"]` |
 | Steps | `addSteps`, `[{"task": "<title>"}, ["first step", "second step"]]` |
+| One step, tick a step, or put the steps in order | `addStep`, `[{"task": "<title>"}, "<step>"]`; `toggleStep`, `[{"task": "<title>"}, "<step id>"]`; `orderSteps`, `[{"task": "<title>"}, ["<step id>", ...]]` (step ids from `show`) |
+| Put a task in My Day, or take it out | `myDay`, `[{"task": "<title>"}]` |
+| Finish, or move, several tasks at once | `completeTasks`, `[[{"task": "<title>"}, ...]]`; `moveTasks`, `[[{"task": "<title>"}, ...], {"list": "<list>"}]` |
+| Rename a list, or put it in an area (`null` takes it out) | `renameList`, `[{"list": "<list>"}, "<new name>"]`; `listArea`, `[{"list": "<list>"}, {"area": "<area>"}]` |
+| Add or rename an area, or archive it (`false` brings it back) | `addArea`, `["<name>"]`; `renameArea`, `[{"area": "<area>"}, "<new name>"]`; `areaArchived`, `[{"area": "<area>"}, true]` |
+| Rename a custom field, or change a choice field's options | `editField`, `[{"field": "<name>"}, {"name": "<new name>", "options": ["a", "b"]}]` |
+| Give a list a task layout (`null` takes it off) | `setListLayout`, `[{"list": "<list>"}, {"layout": "<layout>"}]` |
+| Hand in a document for the person to approve or send back, as an agent (`claude`, `gemini` or `qwen`) | `submitDocument`, `[{"task": "<title>"}, "cards", "<the document>", "claude"]`; the types are `plan`, `cards`, `walkthrough` and `build review` |
+| Write a runner's work order on a task: the whole order, with the steps already there unchanged; steps and sent documents are only ever added to | `setWork`, `[{"task": "<title>"}, {"roles": {...}, "steps": [...], "checks": [...], "cost": {...}, "documents": [...]}]` (read the current order with `show` and add to it) |
 | Order a list | `order`, `[{"list": "<list>"}, [{"task": "<title>"}, ...]]`, naming every open task in the list once |
 | Sort a list, or go back to the person's own order | `listSort`, `[{"list": "<list>"}, "due"]` (`due`, `importance`, `title`, `added`, `priority`, `focus`, or `custom:<field id>` (the id `show` lists) for a text, number, date, drop-down or check box field; `null` for their own order). Add `true` as a third item to reverse it, as in `[{"list": "<list>"}, "priority", true]`; tasks with no value stay last. While a list is sorted, `order` changes nothing they can see |
 | Give a list a colour, or take it off | `listColour`, `[{"list": "<list>"}, "green"]` (`blue`, `green`, `amber`, `red`, `purple`, `teal` or `pink`; `null` for none) |
@@ -98,3 +107,4 @@ it is the person's to accept or dismiss, the same as yours.
   unless they ask for exactly that.
 - Finished tasks are ticked, not deleted.
 - Never call `acceptProposal` or `dismissProposal`: accepting is the person's choice.
+Left to the person or the app, never called from here: `remove`, `move`, `moveStep`, `deleteStep`, `orderImportant`, `deleteTasks`, `deleteList`, `duplicateList`, `orderLists`, `addLayout`, `editLayout`, `deleteLayout`, `deleteArea`, `orderAreas`, `extras`, `moveButtons`, `repo`, `importRows`, `restore`, `bulk`, `undoBulk`, `deleteField`, `orderFields`, `addSearch`, `editSearch`, `deleteSearch`, `acceptProposal`, `dismissProposal`, `approve`, `askForChanges`, `decide`, `geminiReview`, `startWork`, `setRoleAgents`, `claudeRunningLow`, `pauseWork`, `waitingLimit`, `claudeUsageLimit`, `claudeDayAllowance` and `codingWithAi`. Deleting, ordering, restoring and settings are the person's; approving, deciding and starting work are pressed in Planner; task layouts and saved searches are proposed with `propose`.

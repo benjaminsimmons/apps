@@ -118,11 +118,19 @@ export function runCalls(data: PlannerData, calls: Call[], now: Date, newId: () 
   return current
 }
 
-/** The person's data with Claude's copy merged in, newest record winning, as Planner merges it. */
-export function merged(yoursText: string, claudeText: string | null): PlannerData {
-  const yours = parseJson(yoursText)
+/** The person's data with Claude's copy, and any other agents' copies, merged in, newest record winning, as Planner
+ * merges them; so a task an agent has written only to its own copy so far can still be found. */
+export function merged(yoursText: string, claudeText: string | null, otherTexts: string[] = []): PlannerData {
   // Yours first, so a tie (the same millisecond) keeps your record, as Planner and the runner's spec/work_merge.py do.
-  return claudeText === null ? yours : mergeData(yours, parseJson(claudeText))
+  return [claudeText, ...otherTexts].reduce<PlannerData>((data, text) => (text === null ? data : mergeData(data, parseJson(text))), parseJson(yoursText))
+}
+
+/** The other agents' copies beside the one being written (planner-qwen.json beside planner-claude.json), read only. */
+export function otherCopies(copyPath: string): string[] {
+  const own = COPY_AGENTS.find((a) => basename(copyPath).endsWith(copyFile(a)))
+  if (own === undefined) return []
+  return COPY_AGENTS.filter((a) => a !== own).map((a) => copyPath.slice(0, copyPath.length - copyFile(own).length) + copyFile(a))
+    .filter((p) => existsSync(p)).map((p) => readFileSync(p, 'utf8'))
 }
 
 const decisionsOf = (data: PlannerData): string =>
@@ -130,8 +138,8 @@ const decisionsOf = (data: PlannerData): string =>
 
 /** The text of Claude's next copy: both files merged, then the calls run, without Ben's decisions or the agent settings,
  * which only Planner writes. Refuses calls that change a decision or the agent settings. Writes nothing. */
-export function prepare(yoursText: string, claudeText: string | null, calls: Call[], now: Date = new Date(), newId: () => string = randomUUID): string {
-  const before = merged(yoursText, claudeText)
+export function prepare(yoursText: string, claudeText: string | null, calls: Call[], now: Date = new Date(), newId: () => string = randomUUID, otherTexts: string[] = []): string {
+  const before = merged(yoursText, claudeText, otherTexts)
   const after = runCalls(before, calls, now, newId)
   if (decisionsOf(after) !== decisionsOf(before)) throw new Error(COPY_ONLY)
   return exportJson(copyOnly(after))
@@ -146,7 +154,7 @@ export function writeClaudeCopy(path: string, text: string): void {
   writeFileSync(path, text)   // truncates and rewrites the same file; never deletes or renames it
 }
 
-/** What Claude reads: custom fields, areas, lists with their open tasks in the app's order, plans, the settings, task layouts and saved searches, and the proposals still waiting. */
+/** What Claude reads: custom fields, areas, lists with their open tasks in the app's order, plans, the settings, task layouts and saved searches, and the proposals still waiting, each marked by: "gemini" when Gemini made it. */
 export function summary(data: PlannerData) {
   const areaName = new Map(data.areas.map(a => [a.id, a.name]))
   const fields = liveFields(data)
@@ -169,7 +177,7 @@ export function summary(data: PlannerData) {
     settings: { extras: data.settings.extras, moveButtons: data.settings.moveButtons === true, repo: data.settings.repo ?? null },
     layouts: layouts(data).map(l => ({ id: l.id, name: l.name, fields: l.fields })),
     searches: liveSearches(data).map(s => ({ id: s.id, name: s.name, done: s.done, groups: s.groups, show: s.show ?? 'list' })),
-    proposals: liveProposals(data).map(p => ({ id: p.id, proposal: describeProposal(data, p), why: p.why })),
+    proposals: liveProposals(data).map(p => ({ id: p.id, proposal: describeProposal(data, p), why: p.why, ...(p.by && { by: p.by }) })),
   }
 }
 
@@ -200,7 +208,7 @@ export function backupCopy(path: string, dir: string, now: Date = new Date()): s
 /** prepare, on files: writes the draft, and beside it when the person's file last changed. */
 export function prepareFiles(yours: string, claude: string, callsPath: string, draft: string, opts: { yoursTime?: string, now?: Date }): number {
   const calls = JSON.parse(readFileSync(callsPath, 'utf8')) as Call[]
-  writeFileSync(draft, prepare(readFileSync(yours, 'utf8'), readOrNull(claude), calls, opts.now))
+  writeFileSync(draft, prepare(readFileSync(yours, 'utf8'), readOrNull(claude), calls, opts.now, randomUUID, otherCopies(claude)))
   const check: Check = opts.yoursTime !== undefined
     ? { yours: resolvePath(yours), time: opts.yoursTime, drive: true }
     : { yours: resolvePath(yours), time: statSync(yours).mtime.toISOString(), drive: false }

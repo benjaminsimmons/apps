@@ -30,6 +30,7 @@ export function WorkToApprove({ items, onOpen, onDecide }: WorkToApproveProps): 
 - **old-walkthrough**: a walkthrough sent before the latest passing build or fix step (a `work.steps` entry with role `build` or `fix`, result `passed`, by its `at`) is from an earlier build, so it is not shown; with no such step the latest walkthrough shows.
 - **written-before-review** ("Planner: show the walkthrough on Waiting for Ben when it was written before the review"): the runner's order is build, test (which writes the walkthrough), then review, so a walkthrough sent after the build but before the review shows. It is compared with the build, never with the review.
 - **after-fix**: a walkthrough sent before the latest passing fix is from the build before it, so it is not shown.
+- **on the test site** ("Build queue: a work order waiting for review is built where Ben can open it"): under a build's walkthrough, when the work order has a passed check named `on the test site`, a link to `./` opening in a new tab, `Follow the walkthrough on the test site (test build <n>)`, the number read from the check's output `test build <n>: …` and left out when absent; without that check, `This build is not on the test site yet: the runner puts it there on its next pass.`
 ## Out of scope
 Comments on single lines, which the review page has.
 
@@ -38,31 +39,22 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import type { Decision, DocumentType, LineComment } from './workTypes.ts'
+  const checks = build ? task.work?.checks ?? [] : []
+  const sendBack = () => onDecide(task.id, doc.type, 'send back', [{ line: 0, text: '', comment: what }])
 =======
-import type { Task } from './types.ts'
-import type { Decision, DocumentType, LineComment, WorkDocument } from './workTypes.ts'
+  const checks = build ? task.work?.checks ?? [] : []
+  // The build goes onto the test site for review ("Build queue: a work order waiting for review is built where Ben can open it").
+  const onTest = checks.filter((c) => c.name === 'on the test site' && c.passed).at(-1)
+  const testBuild = /test build (\d+)/.exec(onTest?.output ?? '')?.[1]
+  const sendBack = () => onDecide(task.id, doc.type, 'send back', [{ line: 0, text: '', comment: what }])
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-
-interface WorkItemProps extends Omit<WorkToApproveProps, 'items'> {
+          <ol className="work-walkthrough">{documentLines(walkthrough.body).map((line, i) => <li key={i}>{line}</li>)}</ol>
+        </>}
 =======
-
-/** The latest walkthrough, unless it was sent before the latest passing build or fix: then it is from an earlier build.
- * The runner writes it after the build and before the review, so it is compared with the build, not the review. */
-function currentWalkthrough(task: Task): WorkDocument | undefined {
-  const last = latestRound(task, 'walkthrough')
-  const built = (task.work?.steps ?? []).filter((s) => (s.role === 'build' || s.role === 'fix') && s.result === 'passed').map((s) => s.at).sort().at(-1)
-  return last !== undefined && (built === undefined || last.submittedAt >= built) ? last : undefined
-}
-
-interface WorkItemProps extends Omit<WorkToApproveProps, 'items'> {
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const last = build ? latestRound(task, 'walkthrough') : undefined
-  // A walkthrough sent before this review is from an earlier build, so it is not shown.
-  const walkthrough = last !== undefined && last.submittedAt >= doc.submittedAt ? last : undefined
-=======
-  const walkthrough = build ? currentWalkthrough(task) : undefined
+          <ol className="work-walkthrough">{documentLines(walkthrough.body).map((line, i) => <li key={i}>{line}</li>)}</ol>
+          {onTest === undefined ? <p>This build is not on the test site yet: the runner puts it there on its next pass.</p>
+            : <p><a href="./" target="_blank" rel="noreferrer">{'Follow the walkthrough on the test site' + (testBuild === undefined ? '' : ' (test build ' + testBuild + ')')}</a></p>}
+        </>}
 >>>>>>> REPLACE
 ```

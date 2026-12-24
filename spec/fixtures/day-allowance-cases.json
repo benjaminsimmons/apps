@@ -1,0 +1,11 @@
+{
+  "about": "How much of Claude's weekly limit Claude may have used by the end of each day ('Planner: allow Claude a share of its weekly limit each day'). Left blank it is the day of the week times 14%, Wednesday, Claude's reset day, being day 1; a figure Ben sets counts for the day he set it. Times are noon in Brisbane, the same date in UTC. spec/test_claude_limits.py and tests/planner-agentSettings.test.ts both check these.",
+  "cases": [
+    {"now": "2026-12-23T02:00:00Z", "set": null, "day": 1, "expect": 14},
+    {"now": "2026-12-24T02:00:00Z", "set": null, "day": 2, "expect": 28},
+    {"now": "2026-12-25T02:00:00Z", "set": null, "day": 3, "expect": 42},
+    {"now": "2026-12-29T02:00:00Z", "set": null, "day": 7, "expect": 98},
+    {"now": "2026-12-25T02:00:00Z", "set": {"date": "2026-12-25", "percent": 80}, "day": 3, "expect": 80},
+    {"now": "2026-12-26T02:00:00Z", "set": {"date": "2026-12-25", "percent": 80}, "day": 4, "expect": 56}
+  ]
+}

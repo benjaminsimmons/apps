@@ -13,7 +13,7 @@ const NOW = new Date('2027-03-06T09:00:00.000Z')
 const sampleData = (tasks: Parameters<typeof plainData>[0] = []) => setCoding(plainData(tasks), true, NOW)
 afterEach(cleanup)
 
-const actions = (): AgentActions => ({ setRoleAgents: vi.fn(() => true), claudeRunningLow: vi.fn(() => true), pauseWork: vi.fn(() => true), waitingLimit: vi.fn(() => true), claudeUsageLimit: vi.fn(() => true), codingWithAi: vi.fn(() => true) })
+const actions = (): AgentActions => ({ setRoleAgents: vi.fn(() => true), claudeRunningLow: vi.fn(() => true), pauseWork: vi.fn(() => true), waitingLimit: vi.fn(() => true), claudeUsageLimit: vi.fn(() => true), claudeDayAllowance: vi.fn(() => true), codingWithAi: vi.fn(() => true) })
 const row = (name: string): string => screen.getByRole('row', { name: new RegExp('^' + name) }).textContent ?? ''
 
 describe('planner AgentsPage ("Planner: an Agents page with who does each role, and a Claude running low switch")', () => {
@@ -56,6 +56,33 @@ describe('planner AgentsPage ("Planner: an Agents page with who does each role, 
     const text = screen.getByRole('region', { name: 'Agents' }).textContent ?? ''
     for (const part of ["Claude's 5-hour and weekly limits", 'at 80% unless you set another share', 'Planner cannot see that use']) expect(text).toContain(part)
     expect(text).not.toMatch(/monthly/i)
+  })
+  it('day-allowance ("Planner: allow Claude a share of its weekly limit each day"): today\'s allowance shows the default when blank, saves on its Save button, and blank saves the default', () => {
+    const friday = new Date('2026-12-25T02:00:00Z')
+    const a = actions()
+    render(<AgentsPage data={sampleData([])} actions={a} now={friday} />)
+    const label = "Claude may use up to this much of its weekly limit today (%)"
+    expect(screen.getByText("Left blank, Claude may use 42% of its weekly limit by tonight: 14% for each day of its week, and today is day 3, counting Wednesday, its reset day, as day 1.")).toBeTruthy()
+    fireEvent.change(screen.getByLabelText(label), { target: { value: '80' } })
+    expect(a.claudeDayAllowance).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Save: ' + label }))
+    expect(a.claudeDayAllowance).toHaveBeenCalledWith(80)
+    fireEvent.change(screen.getByLabelText(label), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save: ' + label }))
+    expect(a.claudeDayAllowance).toHaveBeenLastCalledWith(null)
+    cleanup()
+    render(<AgentsPage data={setAgents(sampleData([]), { claudeDayAllowance: { date: '2026-12-25', percent: 80 } }, NOW)} actions={a} now={friday} />)
+    expect((screen.getByLabelText(label) as HTMLInputElement).value).toBe('80')
+    expect(screen.getByText('Today Claude may use up to 80% of its weekly limit, as you set it, until midnight; then the default applies again.')).toBeTruthy()
+  })
+  it('scoreboard ("Planner: an agent scoreboard and monthly cost per role from the runners\' logs"): this month\'s passes, tries and tokens per agent and role, from the work orders\' steps', () => {
+    render(<AgentsPage data={sampleData([reviewedTask()])} actions={actions()} now={NOW} />)
+    const board = screen.getByRole('table', { name: 'This month by agent and role' })
+    expect([...board.querySelectorAll('tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))).toEqual([
+      ['Qwen', 'Typing the code', '1', '2', '0'], ['Claude', 'Testing', '1', '1', '0']])
+    cleanup()
+    render(<AgentsPage data={sampleData([reviewedTask()])} actions={actions()} now={new Date('2027-05-01T09:00:00.000Z')} />)
+    expect(screen.getByText('No steps have run this month.')).toBeTruthy()
   })
   it('coding-off ("Planner: a setting that turns on coding with AI"): with Coding with AI off, the page says where to turn it on and shows no settings', () => {
     render(<AgentsPage data={plainData([])} actions={actions()} />)

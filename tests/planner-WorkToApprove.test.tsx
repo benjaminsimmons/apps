@@ -30,6 +30,16 @@ describe('planner WorkToApprove ("Planner: approve or send back from Waiting for
     await userEvent.click(within(item).getByRole('button', { name: 'Add the Agents page' }))
     expect(onOpen).toHaveBeenCalledWith('w')
   })
+  it('on the test site ("Build queue: a work order waiting for review is built where Ben can open it"): once the build is on the test site the walkthrough links to it; before that it says so', () => {
+    const t = walked()
+    const shown = { ...t, work: { ...t.work!, checks: [...t.work!.checks, { name: 'on the test site', passed: true, at: '2027-03-05T10:00:00.000Z', output: 'test build 2306: https://github.com/o/r/pull/91' }] } }
+    render(<WorkToApprove items={[{ task: shown, doc: shown.work.documents[0] }]} onOpen={vi.fn()} onDecide={vi.fn(() => true)} />)
+    const link = screen.getByRole('link', { name: 'Follow the walkthrough on the test site (test build 2306)' })
+    expect(link.getAttribute('href')).toBe('./')
+    cleanup()
+    render(<WorkToApprove items={[{ task: t, doc: t.work!.documents[0] }]} onOpen={vi.fn()} onDecide={vi.fn(() => true)} />)
+    expect(screen.getByText('This build is not on the test site yet: the runner puts it there on its next pass.')).toBeTruthy()
+  })
   it('cards: cards to approve show the cards alone, without checks or walkthrough', () => {
     const cards = doc('cards', 1, 'Card one', 'gemini')
     const t = sampleTask('c', 'tasks', { title: 'Cards', work: work({ documents: [cards] }) })

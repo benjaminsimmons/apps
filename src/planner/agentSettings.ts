@@ -20,6 +20,9 @@ type Raw = Record<string, unknown>
 const isRaw = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isPercent = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 100
 
+const isDayAllowance = (v: unknown): v is { date: string, percent: number } =>
+  isRaw(v) && typeof v.date === 'string' && /^\d{4}-\d\d-\d\d$/.test(v.date) && isPercent(v.percent)
+
 /** The settings as saved, every missing or wrong part filled from the defaults. */
 export function readAgents(v: unknown): AgentSettings {
   const raw = isRaw(v) ? v : {}
@@ -36,6 +39,7 @@ export function readAgents(v: unknown): AgentSettings {
     waitingLimit: typeof limit === 'number' && Number.isInteger(limit) && limit >= 1 ? limit : DEFAULT_WAITING_LIMIT,
   }
   if (isPercent(raw.claudeUsageLimit)) settings.claudeUsageLimit = raw.claudeUsageLimit
+  if (isDayAllowance(raw.claudeDayAllowance)) settings.claudeDayAllowance = { date: raw.claudeDayAllowance.date, percent: raw.claudeDayAllowance.percent }
   return settings
 }
 
@@ -73,7 +77,32 @@ export function setAgents(data: PlannerData, change: Partial<AgentSettings>, now
   if (!Number.isInteger(next.waitingLimit) || next.waitingLimit < 1 || next.waitingLimit > 99) throw new PlannerError('The waiting limit is a whole number from 1 to 99.')
   if ('claudeUsageLimit' in change && change.claudeUsageLimit === undefined) delete next.claudeUsageLimit
   else if (next.claudeUsageLimit !== undefined && !isPercent(next.claudeUsageLimit)) throw new PlannerError('The usage limit is a whole percentage from 1 to 100, or blank for 80.')
+  if ('claudeDayAllowance' in change && change.claudeDayAllowance === undefined) delete next.claudeDayAllowance
+  else if (next.claudeDayAllowance !== undefined && !isDayAllowance(next.claudeDayAllowance)) throw new PlannerError('Today\'s allowance is a whole percentage from 1 to 100, or blank for the default.')
   const was = Date.parse(data.settings.changed?.agents ?? '') || 0
   const changed = { ...data.settings.changed, agents: new Date(Math.max(now.getTime(), was + 1)).toISOString() }
   return { ...data, settings: { ...data.settings, agents: next, changed } }
+}
+
+/** Each day of the week may use this much more of Claude's weekly limit, as a percentage. */
+export const DAY_SHARE = 14
+
+/** The local date as YYYY-MM-DD. */
+export function localDate(now: Date): string {
+  const pad = (n: number): string => String(n).padStart(2, '0')
+  return String(now.getFullYear()) + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate())
+}
+
+/** The day of Claude's week, 1 to 7, in local time: Wednesday, the day its weekly limit resets, is day 1. */
+export function weekDay(now: Date): number {
+  return ((now.getDay() - 3 + 7) % 7) + 1
+}
+
+/** How much of Claude's weekly limit Claude may have used by tonight: the figure the person set for today, else the day of
+ * the week times DAY_SHARE ("Planner: allow Claude a share of its weekly limit each day"). The runner counts the day from
+ * the weekly reset itself, so before the reset on a Wednesday it is still day 7 there. */
+export function dayAllowance(data: PlannerData, now: Date): { percent: number, day: number, set: boolean } {
+  const own = agentsOf(data).claudeDayAllowance
+  const day = weekDay(now)
+  return own !== undefined && own.date === localDate(now) ? { percent: own.percent, day, set: true } : { percent: day * DAY_SHARE, day, set: false }
 }

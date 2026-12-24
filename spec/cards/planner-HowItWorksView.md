@@ -51,6 +51,7 @@ export function HowItWorksView(): JSX.Element
 - **agent-copies** ("Planner: merge a copy file per agent, not only Claude's"): in "Who can see your tasks", after the paragraph on Claude's copy, a paragraph on the other agents' copies and on answers being written only to the person's own file, worded as in the exact code.
 - **start-work** ("Planner: start work on a task or a Focus plan from Planner"): Working with Claude says Start work writes the work order in your own file, the task's change time moves on so the newer task wins the merge, the runner picks it up, and Planner itself starts no agent.
 - **coding** ("Planner: a setting that turns on coding with AI"): the last paragraph of the Claude section: "Coding with AI is a switch saved in your own file, with its own change time, so the setting changed last wins when files are merged. Until you switch it, Planner counts it as on only when your file already has a work order. An agent's copy never carries it, so no agent can switch it for you."
+- **sprint-review** ("Planner: a sprint review page for a Focus plan"): "Where your tasks are kept" ends with a paragraph on the note Planner keeps when a Focus plan is finished, what the sprint review reads from it, plans finished before the note was kept, and where release notes are saved, worded exactly as in the exact code.
 ## Out of scope
 Links, diagrams.
 
@@ -59,8 +60,9 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading. Press Refresh at the top to look straight away.",
+      "Google Drive asks you to sign in again from time to time. When it does, press \"Reconnect Google Drive\"; until then your changes are not saved there."
 =======
-      "While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading. Press Refresh at the top to look straight away. Under \"Claude's own copy\", Settings says when Claude's copy was last merged in and how many changes it brought.",
+      "Google Drive asks you to sign in again from time to time. When it does, press \"Reconnect Google Drive\"; until then your changes are not saved there.",
+      "When you finish a Focus plan, the tasks still to do leave it, so Planner first notes in your file which ones they were. The plan's sprint review reads that note to list what carried over. A plan finished before Planner kept the note has none, so its review lists no carried-over tasks. A task's release note is saved with the task in your file, like its notes, and goes wherever your file goes."
 >>>>>>> REPLACE
 ```

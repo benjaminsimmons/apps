@@ -12,6 +12,8 @@
 		<string>__CHECKOUT__/spec/planner_watch.py</string>
 		<string>--planner</string>
 		<string>__PLANNER__</string>
+		<string>--folder</string>
+		<string>__REPO__</string>
 		<string>--every</string>
 		<string>60</string>
 	</array>

@@ -21,6 +21,11 @@ describe('planner agentActions ("Planner: an Agents page with who does each role
     expect([a.waitingLimit(0), a.setRoleAgents('fix', [])]).toEqual([false, false])
     a.claudeUsageLimit(null)
     expect(agentsOf(r.get()).claudeUsageLimit).toBeUndefined()
+    // "Planner: allow Claude a share of its weekly limit each day": the figure counts for the day it is saved, in local time.
+    expect([a.claudeDayAllowance(80), a.claudeDayAllowance(101)]).toEqual([true, false])
+    expect(agentsOf(r.get()).claudeDayAllowance).toMatchObject({ percent: 80, date: expect.stringMatching(/^\d{4}-\d\d-\d\d$/) as string })
+    a.claudeDayAllowance(null)
+    expect(agentsOf(r.get()).claudeDayAllowance).toBeUndefined()
   })
   it('coding ("Planner: a setting that turns on coding with AI"): codingWithAi switches Coding with AI on and off', () => {
     const r = runner(sampleData())

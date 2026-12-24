@@ -3,6 +3,132 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2308,
+      "time": "2026-12-24T12:30:00+10:00",
+      "versions": {
+        "planner": "1.40.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A task waiting for your build review is now put on the test site first, so you can follow its walkthrough on the real screens; Waiting for you links to it."
+        },
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the runner brings the latest test version into a work order's branch before putting it on the test site, and ticks an approved task without building it again."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2305,
+      "time": "2026-12-24T11:15:00+10:00",
+      "versions": {
+        "planner": "1.39.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "The Agents page has a scoreboard: this month's passes, tries and tokens for each agent in each role."
+        },
+        {
+          "app": "planner",
+          "text": "You can set how much of Claude's weekly limit Claude may use today. Left blank it is 14% for each day of Claude's week, Wednesday being day 1; once Claude passes it, its steps go to Gemini until midnight."
+        },
+        {
+          "app": "planner",
+          "text": "While Claude is running low, a task's work order shows Gemini for the roles Claude would have taken next, and each Claude step shows its input, output and cache-read tokens apart."
+        },
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the runner reads Claude's usage early through Claude's own usage report, cleans up a test server left by a restart, finds tasks that only an agent's copy holds, and reports a work order's build queue as idle once its cards are built."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2295,
+      "time": "2026-12-24T10:03:00+10:00",
+      "versions": {
+        "planner": "1.38.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A task's work order now has a link to review its latest cards, so you can send back cards that never needed your approval."
+        },
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the build process runs from any worktree: a worktree can run its own build queue and share the main checkout's installed packages, Claude's instructions cover every Planner action and say which proposals Gemini made, releases no longer reformat the change log, and the build scripts are smaller and tidier."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2282,
+      "time": "2026-12-24T09:27:00+10:00",
+      "versions": {
+        "planner": "1.37.3"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the build queue recovers on its own from seven problems: it stops a browser-test server an earlier run left behind, tries again when Google Drive is saving your file, keeps the cards that built when one card of several fails, gives the tester every card it built and fails a test that does not check each one, runs a long-lived work order's checks with today's scripts, and runs a fix you sent back on the task's own branch."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2273,
+      "time": "2026-12-24T08:43:00+10:00",
+      "versions": {
+        "planner": "1.37.2"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Cards you send back now always go back to whoever wrote them, even cards that needed no approval, and the new cards give the builders fresh tries, so a task stuck at build can start again."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2270,
+      "time": "2026-12-24T07:56:00+10:00",
+      "versions": {
+        "planner": "1.37.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, the build queue no longer stalls on four problems: a build that breaks a test no card in its work order owns goes back to the cards author, the browser tests wait for their port instead of failing the builder's try, a release that hits a merge conflict stops and says which branch and files, and the runner's commits leave out Python cache files. A new guide, docs/runner-guide.html, explains the whole process for someone new."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2261,
+      "time": "2026-12-23T18:37:00+10:00",
+      "versions": {
+        "planner": "1.37.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A finished Focus plan has a sprint review page: what was done with each task's release note, and what carried over."
+        },
+        {
+          "app": "planner",
+          "text": "Select tasks on a list or in search results, then Set waiting to set or clear Waiting for you on all of them."
+        },
+        {
+          "app": "planner",
+          "text": "Lists and search can hide completed tasks, and the counts shown then leave them out."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2253,
       "time": "2026-12-23T14:33:00+10:00",
       "versions": {

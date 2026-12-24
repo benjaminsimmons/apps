@@ -2,18 +2,49 @@ import { useState, type JSX } from 'react'
 import type { PlannerData } from './types.ts'
 import type { AgentActions } from './agentActions.ts'
 import type { AgentName, Role } from './workTypes.ts'
-import { AGENT_CHOICES, agentsOf, buildsStopped, ladderInUse } from './agentSettings.ts'
+import { AGENT_CHOICES, agentsOf, buildsStopped, dayAllowance, DAY_SHARE, ladderInUse } from './agentSettings.ts'
 import { ROLES } from './workShape.ts'
 import { agentName, ROLE_NAMES } from './workText.ts'
 import { codingOn } from './codingSetting.ts'
 import { routeHash } from '../shared/router.ts'
+import { scoreboard } from './scoreboard.ts'
 
 export interface AgentsPageProps {
   data: PlannerData
   actions: AgentActions
+  /** The time the scoreboard's month is taken from; now when left out. */
+  now?: Date
 }
 
 const inOrder = (agents: AgentName[]): string => agents.map(agentName).join(', then ')
+
+const n = (v: number): string => v.toLocaleString('en-GB')
+
+/** Today's share of Claude's weekly limit: once the weekly figure passes it the runner counts Claude as running low until
+ * midnight ("Planner: allow Claude a share of its weekly limit each day"). */
+function DayAllowance(props: { data: PlannerData; now: Date; onSave: (n: number | null) => boolean }): JSX.Element {
+  const today = dayAllowance(props.data, props.now)
+  return (
+    <>
+      <NumberSetting key={String(today.set) + String(today.percent)} id="claude-day-allowance" label="Claude may use up to this much of its weekly limit today (%)" value={today.set ? today.percent : undefined} blankIsNone onSave={props.onSave} />
+      <p>{today.set
+        ? 'Today Claude may use up to ' + String(today.percent) + '% of its weekly limit, as you set it, until midnight; then the default applies again.'
+        : 'Left blank, Claude may use ' + String(today.percent) + '% of its weekly limit by tonight: ' + String(DAY_SHARE) + '% for each day of its week, and today is day ' + String(today.day) + ', counting Wednesday, its reset day, as day 1.'}</p>
+    </>
+  )
+}
+
+/** This month's passes, tries and tokens per agent and role ("Planner: an agent scoreboard and monthly cost per role from the runners' logs"). */
+function Scoreboard(props: { data: PlannerData; now: Date }): JSX.Element {
+  const rows = scoreboard(props.data, props.now)
+  if (rows.length === 0) return <p>No steps have run this month.</p>
+  return (
+    <table className="agent-scoreboard" aria-label="This month by agent and role">
+      <thead><tr><th>Agent</th><th>Role</th><th>Passes</th><th>Tries</th><th>Tokens</th></tr></thead>
+      <tbody>{rows.map((r) => <tr key={r.role + r.agent}><td>{agentName(r.agent)}</td><td>{ROLE_NAMES[r.role]}</td><td>{n(r.passes)}</td><td>{n(r.tries)}</td><td>{n(r.tokens)}</td></tr>)}</tbody>
+    </table>
+  )
+}
 
 /** A number box with its own Save button, so a half-typed number is never saved. */
 function NumberSetting(props: { id: string; label: string; value: number | undefined; blankIsNone?: boolean; onSave: (n: number | null) => boolean }): JSX.Element {
@@ -40,7 +71,7 @@ function CodingOff(): JSX.Element {
 
 /** Who does each role on a task's work, the Claude running low switch and Claude's usage limit, Pause and the waiting limit
  * ("Planner: an Agents page with who does each role, and a Claude running low switch"). */
-export function AgentsPage({ data, actions }: AgentsPageProps): JSX.Element {
+export function AgentsPage({ data, actions, now }: AgentsPageProps): JSX.Element {
   if (!codingOn(data)) return <CodingOff />
   const s = agentsOf(data)
   const stopped = buildsStopped(data)
@@ -81,9 +112,14 @@ export function AgentsPage({ data, actions }: AgentsPageProps): JSX.Element {
       </p>
       <p>The runner also counts Claude as running low while either of Claude's 5-hour and weekly limits is nearly used up: at 80% unless you set another share here. It reads that use from each Claude run, at no token cost. Planner cannot see that use, so the switch above stays as you set it.</p>
       <NumberSetting id="claude-usage-limit" label="Running low at this share of Claude's limit (%)" value={s.claudeUsageLimit} blankIsNone onSave={(n) => actions.claudeUsageLimit(n)} />
+      <DayAllowance data={data} now={now ?? new Date()} onSave={(n) => actions.claudeDayAllowance(n)} />
 
       <h2>Waiting on you</h2>
       <NumberSetting id="waiting-limit" label="Stop new builds when this many items wait on you" value={s.waitingLimit} onSave={(n) => n !== null && actions.waitingLimit(n)} />
+
+      <h2>This month's scoreboard</h2>
+      <p>Each agent's passes, tries and tokens this month in each role, from the work orders' steps.</p>
+      <Scoreboard data={data} now={now ?? new Date()} />
     </section>
   )
 }

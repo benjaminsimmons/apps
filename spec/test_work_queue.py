@@ -59,3 +59,22 @@ def test_a_card_that_is_not_in_spec_cards_is_left_out_of_the_queue(tmp_path):
     folder = queue_folder(tmp_path)
     assert work_queue.built(folder, ["kitchen-Nowhere"]) == []
     assert (folder / "spec/queue.txt").read_text().splitlines() == ["planner-old.md"]
+
+
+def test_a_fresh_work_checkout_counts_cards_whose_files_match_their_last_build_and_reports_idle(tmp_path):
+    """"Build queue: a work order's checkout shows its queue status as IDLE": spec/queue_state.json is not in git, so a
+    work order's new checkout has none; a card whose file is the version spec/runs.jsonl shows passing counts as built."""
+    from build_helpers import file_hash
+    for d in ("spec/cards", "tests", "src/planner"):
+        (tmp_path / d).mkdir(parents=True)
+    card(tmp_path, "planner-old", "src/planner/old.ts")
+    (tmp_path / "spec/queue.txt").write_text("planner-old.md\n")
+    (tmp_path / "spec/runs.jsonl").write_text(json.dumps({"file": "src/planner/old.ts", "passed": True, "hash": file_hash(b"code")}) + "\n")
+    card(tmp_path, "planner-new", "src/planner/new.ts")
+    work_queue.built(tmp_path, ["planner-new"])
+    assert status(tmp_path)[-1] == "IDLE"
+    card(tmp_path, "planner-changed", "src/planner/changed.ts")
+    (tmp_path / "spec/queue.txt").write_text("planner-old.md\nplanner-changed.md\nplanner-new.md\n")
+    (tmp_path / "src/planner/changed.ts").write_text("edited by hand")   # no passing build of this version
+    work_queue.built(tmp_path, ["planner-new"])
+    assert status(tmp_path)[-1] == "BUILDING"

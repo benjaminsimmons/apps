@@ -1,6 +1,6 @@
 /** The words Planner shows for a work order: stages, roles, agents, steps, checks and cost
  * ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"). */
-import type { AgentName, DocumentType, Role, Stage, WorkCheck, WorkCost, WorkStep } from './workTypes.ts'
+import type { AgentName, DocumentType, Role, Stage, WorkCheck, WorkCost, WorkOrder, WorkStep } from './workTypes.ts'
 
 export const STAGE_NAMES: Record<Stage, string> = {
   cards: 'Cards and tests', build: 'Build', test: 'Test', review: 'Review', 'waiting for Ben': 'Waiting for you',
@@ -18,11 +18,28 @@ export function agentName(agent: AgentName): string {
   return AGENT_NAMES[agent] ?? agent
 }
 
+const modelOf = (agent: AgentName): string => (agent === 'claude-cloud' ? 'claude' : agent)
+
+/** Who takes the role's next step on a started task, as the runner's agent_for picks it: the agent Start work set,
+ * except that while Claude is running low Gemini takes a step Claude would, unless Gemini typed the code and the role
+ * is testing, since the tester is never the builder's model ("Planner: a started task's agents move when Claude runs low"). */
+export function roleAgent(work: Pick<WorkOrder, 'roles' | 'steps'>, role: Role, claudeLow: boolean): AgentName {
+  const own = work.roles[role] ?? ''
+  if (!claudeLow || modelOf(own) !== 'claude') return own
+  const builder = work.steps.filter((s) => s.role === 'build' && s.result === 'passed').at(-1)?.agent
+  return role === 'test' && builder !== undefined && modelOf(builder) === 'gemini' ? own : 'gemini'
+}
+
 const count = (n: number, one: string): string => n.toLocaleString('en-GB') + ' ' + one + (n === 1 ? '' : 's')
 
-/** For example `Typing the code: Qwen, passed, 2 attempts, 14 minutes`, then the Qwen and Claude tokens it spent when it records them, then `: ` and the note when there is one. */
+/** For example `Typing the code: Qwen, passed, 2 attempts, 14 minutes`, then the Qwen and Claude tokens it spent when it records them,
+ * with Claude's input, output and cache reads in brackets when the step has them, then `: ` and the note when there is one. */
+const n = (v: number): string => v.toLocaleString('en-GB')
+const claudeSplit = (s: WorkStep): string => (s.claudeInputTokens === undefined || s.claudeOutputTokens === undefined ? ''
+  : ' (' + n(s.claudeInputTokens) + ' in, ' + n(s.claudeOutputTokens) + ' out, ' + n(s.claudeCacheReadTokens ?? 0) + ' read from the cache)')
+
 export function stepText(step: WorkStep): string {
-  const tokens = (step.qwenTokens === undefined ? '' : ', ' + count(step.qwenTokens, 'Qwen token')) + (step.claudeTokens === undefined ? '' : ', ' + count(step.claudeTokens, 'Claude token'))
+  const tokens = (step.qwenTokens === undefined ? '' : ', ' + count(step.qwenTokens, 'Qwen token')) + (step.claudeTokens === undefined ? '' : ', ' + count(step.claudeTokens, 'Claude token') + claudeSplit(step))
   const text = ROLE_NAMES[step.role] + ': ' + agentName(step.agent) + ', ' + step.result + ', ' + count(step.attempts, 'attempt') + ', ' + count(step.minutes, 'minute') + tokens
   return step.note === undefined || step.note === '' ? text : text + ': ' + step.note
 }

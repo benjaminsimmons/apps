@@ -50,6 +50,9 @@ function WorkItem({ item: { task, doc }, onOpen, onDecide }: WorkItemProps): JSX
   const build = doc.type === 'build review'
   const walkthrough = build ? currentWalkthrough(task) : undefined
   const checks = build ? task.work?.checks ?? [] : []
+  // The build goes onto the test site for review ("Build queue: a work order waiting for review is built where Ben can open it").
+  const onTest = checks.filter((c) => c.name === 'on the test site' && c.passed).at(-1)
+  const testBuild = /test build (\d+)/.exec(onTest?.output ?? '')?.[1]
   const sendBack = () => onDecide(task.id, doc.type, 'send back', [{ line: 0, text: '', comment: what }])
   return (
     <li className="waiting-task work-waiting">
@@ -62,6 +65,8 @@ function WorkItem({ item: { task, doc }, onOpen, onDecide }: WorkItemProps): JSX
         {walkthrough !== undefined && <>
           <h3>Walkthrough: what to open, what to do, what you should see</h3>
           <ol className="work-walkthrough">{documentLines(walkthrough.body).map((line, i) => <li key={i}>{line}</li>)}</ol>
+          {onTest === undefined ? <p>This build is not on the test site yet: the runner puts it there on its next pass.</p>
+            : <p><a href="./" target="_blank" rel="noreferrer">{'Follow the walkthrough on the test site' + (testBuild === undefined ? '' : ' (test build ' + testBuild + ')')}</a></p>}
         </>}
         {asking ? (
           <form className="waiting-ask" onSubmit={(e) => { e.preventDefault(); if (sendBack()) { setAsking(false); setWhat('') } }}>

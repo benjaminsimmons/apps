@@ -42,10 +42,15 @@ export function finishPlan(data: PlannerData, planId: string, now: Date): Planne
   const planIndex = data.plans.findIndex(p => p.id === planId)
   if (planIndex === -1) return data
 
+  const leaving = data.tasks.filter(task => task.focusId === planId && !task.done && !task.deleted).map(task => task.id)
+  const old = data.plans[planIndex].carried
+  const before = Array.isArray(old) ? old.filter(id => typeof id === 'string') : []
+  const carried = [...before, ...leaving.filter(id => !before.includes(id))]
   const updatedPlans = [...data.plans]
   updatedPlans[planIndex] = {
     ...updatedPlans[planIndex],
     finished: true,
+    carried,
     updatedAt: now.toISOString(),
   }
 

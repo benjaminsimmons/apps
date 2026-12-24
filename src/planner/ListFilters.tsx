@@ -1,4 +1,4 @@
-import { useState, type JSX } from 'react'
+import { useState, type JSX, type ReactNode } from 'react'
 import type { FocusPlan } from './types.ts'
 import { NO_FILTER, isFiltered, readFilters, type FilterChoices, type ListFilter } from './listFilter.ts'
 
@@ -25,13 +25,15 @@ export interface ListFiltersProps {
   total: number
   /** Only these choices are offered, besides All; every choice is offered when left out. */
   choices?: FilterChoices
+  /** More controls for the same row, such as the Hide completed tasks switch; shown after Due date. */
+  children?: ReactNode
 }
 
 const PRIORITY_NAMES: [ListFilter['priority'], string][] = [['high', 'High'], ['medium', 'Medium'], ['low', 'Low'], ['none', 'None']]
 const DUE_NAMES: [ListFilter['due'], string][] = [['none', 'No due date'], ['overdue', 'Overdue'], ['today', 'Today'], ['set', 'Has a due date']]
 
 /** The quick filters above a list's tasks. */
-export function ListFilters({ filter, onFilter, plans, shown, total, choices }: ListFiltersProps): JSX.Element {
+export function ListFilters({ filter, onFilter, plans, shown, total, choices, children }: ListFiltersProps): JSX.Element {
   const planOptions = choices?.plans ?? plans ?? []
   const priorities = PRIORITY_NAMES.filter(([v]) => choices === undefined || (choices.priorities as string[]).includes(v))
   const dues = DUE_NAMES.filter(([v]) => choices === undefined || (choices.dues as string[]).includes(v))
@@ -64,6 +66,7 @@ export function ListFilters({ filter, onFilter, plans, shown, total, choices }: 
           {dues.map(([v, name]) => <option key={v} value={v}>{name}</option>)}
         </select>
       </div>
+      {children}
       {isFiltered(filter) && (
         <p>
           {'Showing ' + shown + ' of ' + total + (total === 1 ? ' task.' : ' tasks.')}{' '}

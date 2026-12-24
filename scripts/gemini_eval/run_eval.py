@@ -16,7 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).parent
-MODEL = "gemini-3.5-flash-lite"  # the apps' GEMINI_MODEL
+MODEL = __import__("re").search(r"GEMINI_MODEL = '([^']+)'",
+                                (Path(__file__).resolve().parents[2] / "src/shared/gemini.ts").read_text()).group(1)  # the apps' one setting
 RESULTS = ROOT / "review" / "gemini-results.jsonl"
 
 

@@ -147,6 +147,16 @@ describe('scripts/planner_edit.ts, which lets Claude change the Planner file thr
       return { dir, yours, claude, calls, draft, backups: join(dir, 'backups') }
     }
 
+    it('agent-copy: a task that so far exists only in another agent\'s copy beside Claude\'s is found and changed', () => {
+      const f = setUp()
+      const qwen = runCalls(start(), [{ call: 'addTask', args: ['list', null, 'Built by Qwen'] }], NOW, newId)
+      writeFileSync(join(f.dir, 'planner-qwen.json'), exportJson(qwen))
+      writeFileSync(f.calls, JSON.stringify([{ call: 'save', args: [{ task: 'Built by Qwen' }, { notes: 'Seen by Claude.' }] }]))
+      prepareFiles(f.yours, f.claude, f.calls, f.draft, {})
+      writeFiles(f.draft, f.claude, { backupDir: f.backups })
+      expect(parseJson(readFileSync(f.claude, 'utf8')).tasks.map(t => [t.title, t.notes])).toEqual([['Built by Qwen', 'Seen by Claude.']])
+    })
+
     it('folder-unchanged: in folder mode, write goes ahead when your file has not changed since prepare', () => {
       const f = setUp()
       prepareFiles(f.yours, f.claude, f.calls, f.draft, {})
@@ -258,6 +268,14 @@ describe("Claude's tool and proposals (\"Let Claude propose a change to settings
     ])
     expect(summary(d).layouts.map((l) => l.name)).toEqual(['Checklist'])
     expect(summary(d).settings).toEqual({ extras: true, moveButtons: false, repo: null })
+  })
+
+  it('propose-by: show prints by: "gemini" on a waiting proposal Gemini made, and nothing on Claude\'s own', async () => {
+    const { addProposal } = await import('../src/planner/proposals.ts')
+    const mine = runCalls(start(), [{ call: 'propose', args: [{ kind: 'setting', setting: 'moveButtons', value: true }, 'Mine.'] }], NOW, newId)
+    const both = addProposal(mine, { kind: 'setting', setting: 'extras', value: false }, 'Gemini thought so.', 'g1', NOW, 'gemini')
+    expect(summary(both).proposals.map((p) => [p.why, p.by])).toEqual([['Mine.', undefined], ['Gemini thought so.', 'gemini']])
+    expect(JSON.stringify(summary(both))).toContain('"by":"gemini"')
   })
 
   it('propose-refused: a proposal that could not be accepted fails the call, so nothing is written', () => {

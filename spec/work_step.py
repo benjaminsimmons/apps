@@ -10,7 +10,7 @@ from agents import contract
 
 DOCUMENT_FOR_ROLE = {"cards": "cards", "test": "walkthrough", "review": "build review"}
 COST_KEYS = ("claudeTokens", "geminiTokens", "qwenMinutes", "qwenTokens")
-STEP_TOKENS = ("claudeTokens", "qwenTokens")   # what a step records of its own cost, shown on the work order
+STEP_TOKENS = ("claudeTokens", "qwenTokens", *contract.CLAUDE_SPLIT)   # what a step records of its own cost, shown on the work order
 
 
 def empty_work():
@@ -23,13 +23,18 @@ def check(name, passed, output="", at=None):
     return {**made, "at": at} if at else made
 
 
-def walkthrough_check(role, output):
-    """For the tester only: its output must hold the walkthrough's three parts."""
+def walkthrough_check(role, output, cards=()):
+    """For the tester only: its output must hold the walkthrough's three parts, and a "Cards checked:" line naming
+    every card it was given, so a bare reply never passes as a test of the build."""
     if role != "test":
         return []
     ok = work_prompts.has_parts(output)
     missing = [p for p in work_prompts.WALKTHROUGH_PARTS if p.lower() not in output.lower()]
-    return [check("walkthrough has its three parts", ok, "" if ok else f"missing: {', '.join(missing) or 'headings'}")]
+    said = " ".join(ln for ln in (output or "").splitlines() if ln.strip().lower().startswith(work_prompts.CARDS_CHECKED.lower()))
+    unchecked = [c for c in cards if c not in said]
+    return [check("walkthrough has its three parts", ok, "" if ok else f"missing: {', '.join(missing) or 'headings'}"),
+            check("the tester checked every card it was given", not unchecked,
+                  "" if not unchecked else f"no {work_prompts.CARDS_CHECKED} line naming: {', '.join(unchecked)}")]
 
 
 def appended(work, step, checks=(), cost=None, document=None):
@@ -42,11 +47,11 @@ def appended(work, step, checks=(), cost=None, document=None):
     return new
 
 
-def record(work, *, role, agent, result, trust, attempts, round_, at=None):
+def record(work, *, role, agent, result, trust, attempts, round_, at=None, cards=()):
     """(the work order with this run added, whether it passed). It passes only when the agent passed and every
     extra check passed. An agent whose Result log says "handed off" is recorded as having handed the role off."""
     at = at or contract.now()
-    extra = list(trust) + walkthrough_check(role, result.output)
+    extra = list(trust) + walkthrough_check(role, result.output, cards)
     if role == "cards":
         extra.append({**work_cards.check(result.output), "at": at})   # the runner must be able to write them
     ok = result.passed and all(c["passed"] for c in extra)

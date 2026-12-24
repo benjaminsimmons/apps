@@ -1,29 +1,40 @@
 /** A task's work order in Task details: its stage, who does each role, the steps taken, the checks and the cost
- * ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"). */
+ * ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"). Its latest cards open on the
+ * review page from here, so cards that needed no approval can still be sent back ("Planner: send back cards that
+ * needed no approval from the task's work order"). */
 import type { JSX } from 'react'
 import type { Task } from './types.ts'
 import { stage } from './stage.ts'
+import { latestRound } from './decisions.ts'
+import { routeHash } from '../shared/router.ts'
 import { ROLES } from './workShape.ts'
-import { agentName, checkText, costText, ROLE_NAMES, STAGE_NAMES, stepText } from './workText.ts'
+import { agentName, checkText, costText, roleAgent, ROLE_NAMES, STAGE_NAMES, stepText } from './workText.ts'
 
 export interface WorkOrderPanelProps {
   task: Task
+  /** True while Claude is running low: a role Claude would take next shows Gemini, as the runner picks it. */
+  claudeLow?: boolean
 }
 
 /** The work order, read only; nothing when the task has none. */
-export function WorkOrderPanel({ task }: WorkOrderPanelProps): JSX.Element | null {
+export function WorkOrderPanel({ task, claudeLow = false }: WorkOrderPanelProps): JSX.Element | null {
   const work = task.work
   const now = stage(task)
   if (work === undefined || now === null) return null
   const roles = ROLES.filter((r) => work.roles[r] !== undefined)
+  const cards = latestRound(task, 'cards')
   return (
     <section className="work-order" aria-label="Work order">
       <h3>Work order</h3>
       <p className="work-stage">Stage: <strong>{STAGE_NAMES[now]}</strong></p>
+      {cards !== undefined && <p><a href={routeHash({ app: 'planner', view: 'review', id: task.id, params: { doc: 'cards' } })}>Review the cards, round {cards.round}: approve or send back</a></p>}
       <h4>Roles</h4>
       {roles.length === 0 ? <p>The Agents page defaults.</p> : (
         <dl className="work-roles">
-          {roles.map((r) => <div key={r}><dt>{ROLE_NAMES[r]}</dt><dd>{agentName(work.roles[r] ?? '')}</dd></div>)}
+          {roles.map((r) => {
+            const next = roleAgent(work, r, claudeLow)
+            return <div key={r}><dt>{ROLE_NAMES[r]}</dt><dd>{agentName(next) + (next === work.roles[r] ? '' : ', while Claude is running low')}</dd></div>
+          })}
         </dl>
       )}
       <h4>Steps</h4>
