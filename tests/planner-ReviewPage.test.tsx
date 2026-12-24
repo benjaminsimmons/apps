@@ -3,8 +3,11 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ReviewPage, type ReviewPageProps } from '../src/planner/ReviewPage.tsx'
+import { fingerprint } from '../src/planner/decisions.ts'
+import { decide } from '../src/planner/workWaiting.ts'
 import { sampleData } from './planner-fixtures.ts'
-import { decision, reviewedTask } from './planner-work-fixtures.ts'
+import { AT, decision, reviewedTask } from './planner-work-fixtures.ts'
+import { cardsBody, cardsTask } from './planner-cards-fixtures.ts'
 
 afterEach(cleanup)
 const body = 'Plan the page.\nChoice: Where does the switch go? Default: at the top\nShip it.'
@@ -82,3 +85,23 @@ describe('planner ReviewPage ("Planner: a review page with a comment on each lin
   })
 })
 
+describe('planner ReviewPage cards ("Planner: the cards approval page leads with a short summary, with the full cards folded away")', () => {
+  it('cards-summary: cards open on their summary; the lines show on request and cannot be hidden while a comment is open', async () => {
+    render(<ReviewPage {...props({ data: sampleData([cardsTask()]), taskId: 'c', type: 'cards' })} />)
+    expect(screen.getByRole('group', { name: 'Summary of the cards' })).toBeTruthy()
+    expect(screen.queryByRole('list', { name: 'The document, line by line' })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Show the full cards and tests' }))
+    const lines = screen.getByRole('list', { name: 'The document, line by line' })
+    expect(within(lines).getAllByRole('listitem')).toHaveLength(cardsBody.split('\n').length)
+    await userEvent.click(screen.getByRole('button', { name: 'Comment on line 1' }))
+    expect((screen.getByRole('button', { name: 'Hide the full cards and tests' }) as HTMLButtonElement).disabled).toBe(true)
+  })
+  it('cards-whole: approving from the summary, with the lines never opened, records the fingerprint of the whole document', async () => {
+    const data = sampleData([cardsTask()])
+    let after = data
+    const onDecide: ReviewPageProps['onDecide'] = (id, type, answer, comments) => { after = decide(data, id, type, answer, comments, new Date(AT)); return true }
+    render(<ReviewPage data={data} taskId="c" type="cards" onDecide={onDecide} onDone={vi.fn()} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }))
+    expect(after.tasks.find((t) => t.id === 'c')?.decisions?.at(-1)).toMatchObject({ documentType: 'cards', round: 1, answer: 'approve', fingerprint: fingerprint(cardsBody) })
+  })
+})

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { WorkToApprove } from '../src/planner/WorkToApprove.tsx'
 import { sampleTask } from './planner-fixtures.ts'
 import { doc, reviewedTask, work } from './planner-work-fixtures.ts'
+import { cardsTask, TEST_LINE } from './planner-cards-fixtures.ts'
 
 afterEach(cleanup)
 const walked = () => {
@@ -45,7 +46,20 @@ describe('planner WorkToApprove ("Planner: approve or send back from Waiting for
     const t = sampleTask('c', 'tasks', { title: 'Cards', work: work({ documents: [cards] }) })
     render(<WorkToApprove items={[{ task: t, doc: cards }]} onOpen={vi.fn()} onDecide={vi.fn(() => true)} />)
     expect(screen.getByRole('heading', { name: 'Cards, round 1, by Gemini' })).toBeTruthy()
+    expect(screen.getByText('Card one')).toBeTruthy()
     expect(screen.queryByRole('heading', { name: 'Checks' })).toBeNull()
+  })
+  it('cards-summary ("Planner: the cards approval page leads with a short summary, with the full cards folded away"): cards open on their summary, the full text shows on request, and Approve answers with it folded', async () => {
+    const t = cardsTask()
+    const onDecide = vi.fn(() => true)
+    render(<WorkToApprove items={[{ task: t, doc: t.work!.documents[0] }]} onOpen={vi.fn()} onDecide={onDecide} />)
+    const summary = within(screen.getByRole('article', { name: 'Cards' })).getByRole('group', { name: 'Summary of the cards' })
+    expect(within(summary).getByText('The saved data changes, in planner-types. The cards say older files still open.')).toBeTruthy()
+    expect(screen.queryByText(TEST_LINE)).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Approve: Cards' }))
+    expect(onDecide).toHaveBeenLastCalledWith('c', 'cards', 'approve', [])
+    await userEvent.click(screen.getByRole('button', { name: 'Show the full cards and tests' }))
+    expect(screen.getByText(TEST_LINE)).toBeTruthy()
   })
   it('answers: Approve answers at once; Send back asks what should change, and sends it with the comment', async () => {
     const t = reviewedTask()

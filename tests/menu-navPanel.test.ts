@@ -2,11 +2,23 @@
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NAV_HIDDEN_KEY, useNavHidden } from '../src/menu/navPanel.ts'
+import { useStoredFlag } from '../src/shared/storedFlag.ts'
+
+vi.mock('../src/shared/storedFlag.ts', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../src/shared/storedFlag.ts')>()
+  return { ...real, useStoredFlag: vi.fn(real.useStoredFlag) }
+})
 
 describe('navPanel', () => {
-  beforeEach(() => { localStorage.clear(); vi.restoreAllMocks() })
+  beforeEach(() => { localStorage.clear(); vi.restoreAllMocks(); vi.mocked(useStoredFlag).mockClear() })
   it('key', () => {
     expect(NAV_HIDDEN_KEY).toBe('menu-nav-hidden')
+  })
+  it('shared', () => {
+    const { result } = renderHook(() => useNavHidden())
+    expect(vi.mocked(useStoredFlag)).toHaveBeenCalledWith(NAV_HIDDEN_KEY)
+    act(() => { result.current[1](true) })
+    expect(result.current[0]).toBe(true)
   })
   it('starts-shown', () => {
     const { result } = renderHook(() => useNavHidden())

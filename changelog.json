@@ -3,6 +3,25 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2389,
+      "time": "2026-12-25T07:59:32+10:00",
+      "versions": {
+        "menu": "1.13.1",
+        "planner": "1.45.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Use shared useStoredFlag for Hide menu."
+        },
+        {
+          "app": "planner",
+          "text": "The cards approval page leads with a short summary, with the full cards folded away."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2378,
       "time": "2026-12-25T02:17:08+10:00",
       "versions": {
