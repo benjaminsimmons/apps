@@ -44,6 +44,37 @@ describe('TaskScreenshots', () => {
     expect(outer).not.toHaveBeenCalled()
   })
 
+  it('remove: with onRemove, each image has Remove, which asks first; Keep it leaves the image, Yes, remove it removes that one', () => {
+    const onRemove = vi.fn(() => true)
+    render(<TaskScreenshots task={task} onRemove={onRemove} />)
+    expect(screen.getAllByRole('button', { name: /^Remove: / }).map((b) => [b.getAttribute('aria-label'), b.textContent])).toEqual([['Remove: Before', 'Remove'], ['Remove: Screenshot 2', 'Remove']])
+    fireEvent.click(screen.getByRole('button', { name: 'Remove: Screenshot 2' }))
+    const ask = screen.getByRole('group', { name: 'Remove Screenshot 2?' })
+    expect(ask.textContent).toContain('Remove this image from the task? This cannot be undone.')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep it' }))
+    expect(screen.queryByRole('button', { name: 'Remove: Screenshot 2' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Keep it' }))
+    expect(onRemove).not.toHaveBeenCalled()
+    expect(screen.queryByRole('group')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Remove: Screenshot 2' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, remove it' }))
+    expect(onRemove).toHaveBeenCalledWith('i2')
+    expect(onRemove).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('group')).toBeNull()
+  })
+
+  it('remove-refused: when the removal cannot be saved the question stays, so the page can say why', () => {
+    render(<TaskScreenshots task={task} onRemove={() => false} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Remove: Before' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, remove it' }))
+    expect(screen.getByRole('group', { name: 'Remove Before?' })).toBeTruthy()
+  })
+
+  it('no-remove: without onRemove there is no Remove', () => {
+    render(<TaskScreenshots task={task} />)
+    expect(screen.queryByRole('button', { name: /Remove/ })).toBeNull()
+  })
+
   it('none: a task with no images shows nothing', () => {
     const { container } = render(<TaskScreenshots task={sampleTask('t', 'shop')} />)
     expect(container.innerHTML).toBe('')

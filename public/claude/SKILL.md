@@ -64,7 +64,8 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 | One change to several tasks at once, in one save | `editTasks`, `[[{"task": "<title>"}, {"task": "<title>"}], {"priority": "high"}]` (any change `save` takes, such as `{"due": "2027-01-31"}` or `{"focusId": {"plan": "<name>"}}`) |
 | Finish, or unfinish | `toggle`, `[{"task": "<title>"}]` |
 | Star | `important`, `[{"task": "<title>"}]` |
-| Show a screenshot on a task, such as before and after a fix (a PNG or JPEG; the tool shrinks it to fit 80 KB, or the call fails). It shows in Task details after Refresh; only Claude adds them | `attachImage`, `[{"task": "<title>"}, "<path to png or jpg>", "<caption>"]` |
+| Show a screenshot on a task, such as before and after a fix (a PNG or JPEG; the tool shrinks it to fit 80 KB, or the call fails). It shows in Task details after Refresh; the person can add their own with Add image | `attachImage`, `[{"task": "<title>"}, "<path to png or jpg>", "<caption>"]` |
+| Take an image off a task, by its id from the task's attachments in the file (the person can press Remove under it in Task details instead) | `removeImage`, `[{"task": "<title>"}, "<image id>"]` |
 | Steps | `addSteps`, `[{"task": "<title>"}, ["first step", "second step"]]` |
 | One step, tick a step, or put the steps in order | `addStep`, `[{"task": "<title>"}, "<step>"]`; `toggleStep`, `[{"task": "<title>"}, "<step id>"]`; `orderSteps`, `[{"task": "<title>"}, ["<step id>", ...]]` (step ids from `show`) |
 | Put a task in My Day, or take it out | `myDay`, `[{"task": "<title>"}]` |
