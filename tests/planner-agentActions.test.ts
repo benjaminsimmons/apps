@@ -13,6 +13,11 @@ function runner(start: PlannerData) {
 }
 
 describe('planner agentActions ("Planner: an Agents page with who does each role, and a Claude running low switch")', () => {
+  it('main release ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"): Approve records the time', () => {
+    const r = runner(sampleData([]))
+    expect(agentActions(r.run).approveMainRelease()).toBe(true)
+    expect(agentsOf(r.get()).mainReleaseApprovedAt).toBe(NOW.toISOString())
+  })
   it('each action changes its one setting and says whether it did', () => {
     const r = runner(sampleData([]))
     const a = agentActions(r.run)

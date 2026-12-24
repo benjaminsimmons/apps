@@ -18,6 +18,8 @@ The Waiting for you page ("Show what Claude is waiting for me to review and appr
 - **waiting-for-you** ("Planner: name the waiting page for whoever uses Planner"): the heading is "Waiting for you", so the page reads the same for whoever uses Planner; no text on it names Ben.
 
 - **coding** ("Planner: a setting that turns on coding with AI"): Work to approve, and the work waiting counted in the summary, show only while `codingOn(data)` (from `./codingSetting.ts`); with it off the work waiting is empty.
+- **main-release** ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"): with Coding with AI on, after Work to approve, `MainReleaseSection` with `mainRelease(data)` and `onApproveMainRelease`.
+
 ## Out of scope
 Answering several tasks at once.
 
@@ -26,23 +28,39 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { WorkToApprove } from './WorkToApprove.tsx'
-
-=======
-import { WorkToApprove } from './WorkToApprove.tsx'
 import { codingOn } from './codingSetting.ts'
 
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const work = workWaiting(data)
 =======
-  // Work to approve shows only with Coding with AI on ("Planner: a setting that turns on coding with AI").
-  const coding = codingOn(data)
-  const work = coding ? workWaiting(data) : []
+import { codingOn } from './codingSetting.ts'
+import { mainRelease } from './mainRelease.ts'
+import { MainReleaseSection } from './MainReleaseSection.tsx'
+
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      <WorkToApprove items={work} onOpen={onOpen} onDecide={onDecide} />
+  onDecide: (taskId: string, type: DocumentType, answer: Decision['answer'], comments: LineComment[]) => boolean
+}
+=======
+  onDecide: (taskId: string, type: DocumentType, answer: Decision['answer'], comments: LineComment[]) => boolean
+  /** Approves releasing integration to main ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"). */
+  onApproveMainRelease: () => boolean
+}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onDecide }: WaitingPageProps): JSX.Element {
+=======
+export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onDecide, onApproveMainRelease }: WaitingPageProps): JSX.Element {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      {coding && <WorkToApprove items={work} onOpen={onOpen} onDecide={onDecide} />}
+      {WAITING.map(([kind]) => (
 =======
       {coding && <WorkToApprove items={work} onOpen={onOpen} onDecide={onDecide} />}
+      {coding && <MainReleaseSection release={mainRelease(data)} onApprove={onApproveMainRelease} />}
+      {WAITING.map(([kind]) => (
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+interface WaitingRowProps extends Omit<WaitingPageProps, 'data' | 'onDecide'> {
+=======
+interface WaitingRowProps extends Omit<WaitingPageProps, 'data' | 'onDecide' | 'onApproveMainRelease'> {
 >>>>>>> REPLACE
 ```

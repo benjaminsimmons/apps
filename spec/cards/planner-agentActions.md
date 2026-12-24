@@ -27,24 +27,19 @@ export function agentActions(run: (change: Change, replaceUnreadable?: boolean) 
 
 - **coding** ("Planner: a setting that turns on coding with AI"): `codingWithAi(on)` runs `setCoding(data, on, now)` (from `./codingSetting.ts`) and says whether it was made.
 - **day-allowance** ("Planner: allow Claude a share of its weekly limit each day"): `claudeDayAllowance(percent)` saves `{ date: localDate(now), percent }`, or deletes it for null.
+- **main-release** ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"): `approveMainRelease()` saves `mainReleaseApprovedAt` as the change's time.
 
 ## Exact code
 Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { setAgents } from './agentSettings.ts'
-=======
-import { localDate, setAgents } from './agentSettings.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  claudeUsageLimit(percent: number | null): boolean
+  claudeDayAllowance(percent: number | null): boolean
   /** Switches Coding with AI on or off ("Planner: a setting that turns on coding with AI"). */
 =======
-  claudeUsageLimit(percent: number | null): boolean
-  /** Sets how much of Claude's weekly limit Claude may use by tonight, for today only; null for the default
-   * ("Planner: allow Claude a share of its weekly limit each day"). */
   claudeDayAllowance(percent: number | null): boolean
+  /** Approves releasing integration to main once ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"). */
+  approveMainRelease(): boolean
   /** Switches Coding with AI on or off ("Planner: a setting that turns on coding with AI"). */
 >>>>>>> REPLACE
 <<<<<<< SEARCH
@@ -52,8 +47,8 @@ import { localDate, setAgents } from './agentSettings.ts'
     codingWithAi(on) {
 =======
     },
-    claudeDayAllowance(percent) {
-      return run((data, now) => setAgents(data, { claudeDayAllowance: percent === null ? undefined : { date: localDate(now), percent } }, now))
+    approveMainRelease() {
+      return run((data, now) => setAgents(data, { mainReleaseApprovedAt: now.toISOString() }, now))
     },
     codingWithAi(on) {
 >>>>>>> REPLACE

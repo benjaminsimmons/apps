@@ -40,6 +40,7 @@ export function readAgents(v: unknown): AgentSettings {
   }
   if (isPercent(raw.claudeUsageLimit)) settings.claudeUsageLimit = raw.claudeUsageLimit
   if (isDayAllowance(raw.claudeDayAllowance)) settings.claudeDayAllowance = { date: raw.claudeDayAllowance.date, percent: raw.claudeDayAllowance.percent }
+  if (typeof raw.mainReleaseApprovedAt === 'string' && !Number.isNaN(Date.parse(raw.mainReleaseApprovedAt))) settings.mainReleaseApprovedAt = raw.mainReleaseApprovedAt
   return settings
 }
 

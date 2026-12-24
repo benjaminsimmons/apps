@@ -16,8 +16,8 @@ NEXT = [a for a in work_order.DEFAULT_ROLES["build"] if a != "qwen"]   # after Q
 def prompt(card_path, failure):
     card_path = pathlib.Path(card_path)
     task = {"title": card_path.stem, "specCards": card_path.name}
-    return (f"Qwen handed off this spec card after the same failure on two attempts. Build it.\n\n"
-            f"The card, spec/cards/{card_path.name}:\n{card_path.read_text()}\n\nQwen's last failure:\n"
+    folder = card_path.parent.parent.parent
+    return (f"Qwen handed off this spec card. Build it.\n{work_prompts.build_context(task, folder)}\n\nQwen's last failure:\n"
             + "\n".join(failure[-40:]) + work_prompts.provenance(task))
 
 

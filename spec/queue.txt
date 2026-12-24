@@ -532,3 +532,5 @@ planner-bulkTaskPrompt.md
 planner-hideDone.md
 planner-HideDoneSwitch.md
 planner-scoreboard.md
+planner-mainRelease.md
+planner-MainReleaseSection.md

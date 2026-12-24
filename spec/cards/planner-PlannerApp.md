@@ -80,6 +80,7 @@ else if (view === 'search') {
       <HideDoneSwitch hide={searchHidesDone} onHide={setSearchHidesDone} /></>)
 }
 ```
+- **main-release**: Waiting for you gets `onApproveMainRelease={actions.approveMainRelease}`.
 
 ## Out of scope
 What each page looks like, and any rule about tasks: those are in the other Planner files.
@@ -89,34 +90,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { codingOn } from './codingSetting.ts'
-
+  else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} onDecide={actions.decide} />
 =======
-import { codingOn } from './codingSetting.ts'
-import { SEARCH_PLACE, withoutDone } from './hideDone.ts'
-import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
-
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const [panelHidden, setPanelHidden] = useStoredFlag(PANEL_HIDDEN_KEY)
-  const toggled = useRef(false)
-=======
-  const [panelHidden, setPanelHidden] = useStoredFlag(PANEL_HIDDEN_KEY)
-  const [searchHidesDone, setSearchHidesDone] = useHideDone(SEARCH_PLACE)
-  const toggled = useRef(false)
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  else if (view === 'search') content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', searchTasks(data, query),
-    query.trim() === '' ? 'Type in the search box to find a task.' : 'No tasks match your search.', null,
-    <p><a href={routeHash({ app: 'planner', view: 'advanced-search' })}>Advanced search</a>: find tasks by any field, and save the search.</p>)
-=======
-  else if (view === 'search') {
-    const found = searchTasks(data, query)
-    const emptyText = query.trim() === '' ? 'Type in the search box to find a task.'
-      : searchHidesDone && found.length > 0 ? 'No tasks still to do match your search. Completed tasks are hidden.' : 'No tasks match your search.'
-    content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', withoutDone(found, searchHidesDone), emptyText, null,
-      <><p><a href={routeHash({ app: 'planner', view: 'advanced-search' })}>Advanced search</a>: find tasks by any field, and save the search.</p>
-        <HideDoneSwitch hide={searchHidesDone} onHide={setSearchHidesDone} /></>)
-  }
+  else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} onDecide={actions.decide} onApproveMainRelease={actions.approveMainRelease} />
 >>>>>>> REPLACE
 ```

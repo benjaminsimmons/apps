@@ -98,6 +98,12 @@ def publish_reviews(planner, copy, folder):
     return work_release.review_waiting(planner, copy, folder)
 
 
+def release_to_main(planner, copy, folder):
+    """Integration released to main, when Ben has approved it and nothing holds it (spec/main_release.py)."""
+    import main_release
+    return main_release.release_approved(planner, copy, folder)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="Run Planner's work orders on the Mac.")
     p.add_argument("--planner", required=True, type=pathlib.Path, help="Ben's Planner file (read only)")
@@ -121,6 +127,9 @@ def main(argv=None):
             summary = {}
             for line in publish_reviews(args.planner, own, args.folder):   # a build waiting on Ben goes onto the test site
                 print(f"{contract.now()} work_runner: {line}", flush=True)
+            for line in release_to_main(args.planner, own, args.folder):   # once Ben approves the release on Waiting for you
+                if not line.endswith("not approved"):
+                    print(f"{contract.now()} work_runner: {line}", flush=True)
             claude_limits.poll(now=time.time(), claude=agents.claude.find_claude())   # Claude's use, before a limit is near
             lines = one_pass(args.planner, copies, own, log_path=args.log, folder=args.folder,
                              workspace=lambda task: work_branch.checkout_for(task, args.folder, scripts_from=args.folder),

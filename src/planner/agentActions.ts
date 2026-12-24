@@ -17,6 +17,8 @@ export interface AgentActions {
   /** Sets how much of Claude's weekly limit Claude may use by tonight, for today only; null for the default
    * ("Planner: allow Claude a share of its weekly limit each day"). */
   claudeDayAllowance(percent: number | null): boolean
+  /** Approves releasing integration to main once ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"). */
+  approveMainRelease(): boolean
   /** Switches Coding with AI on or off ("Planner: a setting that turns on coding with AI"). */
   codingWithAi(on: boolean): boolean
 }
@@ -41,6 +43,9 @@ export function agentActions(run: (change: Change, replaceUnreadable?: boolean) 
     },
     claudeDayAllowance(percent) {
       return run((data, now) => setAgents(data, { claudeDayAllowance: percent === null ? undefined : { date: localDate(now), percent } }, now))
+    },
+    approveMainRelease() {
+      return run((data, now) => setAgents(data, { mainReleaseApprovedAt: now.toISOString() }, now))
     },
     codingWithAi(on) {
       return run((data, now) => setCoding(data, on, now))

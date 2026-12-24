@@ -4,12 +4,12 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { WaitingPage, type WaitingPageProps } from '../src/planner/WaitingPage.tsx'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
-import { reviewedTask } from './planner-work-fixtures.ts'
+import { reviewedTask, work } from './planner-work-fixtures.ts'
 import { setCoding } from '../src/planner/codingSetting.ts'
 
 const props = (extra: Partial<WaitingPageProps> = {}): WaitingPageProps => ({
   data: sampleData([sampleTask('a', 'shop', { title: 'Plan the shed', waiting: 'plan' }), sampleTask('b', 'tasks', { title: 'Build the shed', waiting: 'build' }), sampleTask('c', 'tasks', { title: 'Paint' })]),
-  onOpen: vi.fn(), onApprove: vi.fn(() => true), onAskForChanges: vi.fn(() => true), onDecide: vi.fn(() => true), ...extra,
+  onOpen: vi.fn(), onApprove: vi.fn(() => true), onAskForChanges: vi.fn(() => true), onDecide: vi.fn(() => true), onApproveMainRelease: vi.fn(() => true), ...extra,
 })
 
 describe('WaitingPage', () => {
@@ -52,6 +52,15 @@ describe('WaitingPage', () => {
     expect(screen.getByText('1 task is waiting for you.')).toBeTruthy()
     expect(within(screen.getByRole('region', { name: 'Work to approve (1)' })).getByRole('article', { name: 'Add the Agents page' })).toBeTruthy()
     expect(within(screen.getByRole('region', { name: 'Builds to check (0)' })).getByText('None.')).toBeTruthy()
+  })
+  it('main release ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"): released tasks wait for one Approve, only with Coding with AI on', async () => {
+    const done = sampleTask('r', 'tasks', { title: 'Released one', done: true, work: work({ checks: [{ name: 'released', passed: true, at: '2027-03-05T10:00:00.000Z', output: 'x' }] }) })
+    const p = props({ data: sampleData([done]) })
+    render(<WaitingPage {...p} />)
+    const region = screen.getByRole('region', { name: 'Release to main (1)' })
+    expect(within(region).getByText('Released one')).toBeTruthy()
+    await userEvent.click(within(region).getByRole('button', { name: 'Approve the release to main' }))
+    expect(p.onApproveMainRelease).toHaveBeenCalledOnce()
   })
   it('no-ben ("Planner: name the waiting page for whoever uses Planner"): the page is "Waiting for you", and with work waiting it never says Ben', () => {
     const { container } = render(<WaitingPage {...props({ data: sampleData([sampleTask('a', 'tasks', { waiting: 'plan' }), reviewedTask()]) })} />)

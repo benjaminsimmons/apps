@@ -1,6 +1,6 @@
 """Build one source file from its spec card, looping until its checks pass.
 
-Usage: python3 spec/qwen_build.py spec/cards/<card>.md [--minutes 30] [--attempts 8]
+Usage: python3 spec/qwen_build.py spec/cards/<card>.md [--minutes 30] [--attempts 3]
 
 A card with an "Exact code" section holds edits, or a whole file, that were tested before it was queued: this
 script applies them and runs the checks, and no model is asked. Any other card goes to the local model through
@@ -108,7 +108,12 @@ def own_type_errors(target, tests):
             and not (not rebuild and re.search(r"TS70(06|31)", l))]
 
 
-def build(card_path, minutes=30, attempts=8):
+# Tries before the card goes on to the next builder: in December tries four to eight took 22% of Qwen's time for 4% of
+# its passes ("Build queue: Qwen stops after three tries on a card").
+ATTEMPTS = 3
+
+
+def build(card_path, minutes=30, attempts=ATTEMPTS):
     """Builds the card's file. Unless that works, the file is left as it was, even when the build is stopped."""
     card_path = pathlib.Path(card_path)
     card = card_path.read_text()
@@ -150,7 +155,7 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("card")
     a.add_argument("--minutes", type=float, default=30)
-    a.add_argument("--attempts", type=int, default=8)
+    a.add_argument("--attempts", type=int, default=ATTEMPTS)
     args = a.parse_args()
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # so a stopped build still puts the file back
     return build(args.card, args.minutes, args.attempts)

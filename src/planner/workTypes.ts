@@ -21,6 +21,8 @@ export interface WorkStep {
   claudeTokens?: number
   /** The Qwen tokens this step spent, shown on the work order ("Planner: show Qwen's tokens on a work order"); left out for none. */
   qwenTokens?: number
+  /** The Gemini tokens this step spent ("Planner: the scoreboard shows no tokens for Gemini"); left out for none. */
+  geminiTokens?: number
   /** Claude's tokens apart ("Build queue: record input, output and cache-read tokens separately"): input, cache writes
    * included, and output make up claudeTokens; cache reads are kept apart and left out of it. Left out by older steps. */
   claudeInputTokens?: number
@@ -110,4 +112,7 @@ export interface AgentSettings {
   /** How much of Claude's weekly limit, as a percentage, Claude may have used by the end of `date` (a local YYYY-MM-DD),
    * the day it was set; any other day uses the default ("Planner: allow Claude a share of its weekly limit each day"). */
   claudeDayAllowance?: { date: string, percent: number }
+  /** When the person approved releasing integration to main, an ISO time; the runner releases once, then waits for the next
+   * approval ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"). */
+  mainReleaseApprovedAt?: string
 }

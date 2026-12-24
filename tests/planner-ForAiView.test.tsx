@@ -145,7 +145,7 @@ describe('ForAiView', () => {
   it('qwen-tokens ("Planner: show Qwen\'s tokens on a work order"): the work order lists Qwen\'s tokens in the cost and on a step, and the Agents settings name claudeUsageLimit', () => {
     render(<ForAiView appUrl={url} />)
     const work = screen.getByText(/^A task can also have work/).textContent ?? ''
-    for (const part of ['cost (claudeTokens, geminiTokens, qwenMinutes, qwenTokens)', 'claudeTokens and qwenTokens, the tokens that step spent']) expect(work).toContain(part)
+    for (const part of ['cost (claudeTokens, geminiTokens, qwenMinutes, qwenTokens)', 'claudeTokens, geminiTokens and qwenTokens, the tokens that step spent']) expect(work).toContain(part)
     const agents = screen.getByText(/^The Agents page/).textContent ?? ''
     expect(agents).toContain("claudeUsageLimit (the share of Claude's 5-hour or weekly limit, as a percentage, at which the runner counts Claude as running low; 80 when left out)")
     expect(agents).not.toContain('claudeMonthlyCap')

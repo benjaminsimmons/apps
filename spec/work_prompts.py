@@ -92,11 +92,45 @@ READ_ONLY = ("Reply with the document itself, as your answer. Change no files: r
              "if you need to, but never edit, write or delete a file.")
 
 
-def prompt_for(role, task, round_, cards=None, agent=None):
+FILE_LINES = 600   # the most of one file the build context holds
+
+
+def failed_checks(task, lines=60):
+    """The last failed checks of the work order, each with the end of its output: what the last build got wrong."""
+    failed = [c for c in (task.get("work") or {}).get("checks", []) if not c.get("passed")]
+    return "\n\n".join(f"{c['name']} failed:\n" + "\n".join((c.get("output") or "").splitlines()[-lines:]) for c in failed[-3:])
+
+
+def build_context(task, folder):
+    """For Claude building: each card with its file and its tests as they are now, and the last build's errors, so it
+    needs to read nothing else ("Build queue: Claude's build step is sent only the failing card and its errors")."""
+    def text(rel):
+        path = pathlib.Path(folder) / rel
+        if not path.is_file():
+            return f"--- {rel}: not written yet ---"
+        body = path.read_text().splitlines()
+        cut = f"\n(the first {FILE_LINES} of {len(body)} lines)" if len(body) > FILE_LINES else ""
+        return f"--- {rel} ---\n```\n" + "\n".join(body[:FILE_LINES]) + f"\n```{cut}"
+    parts = []
+    for path in card_paths(task, folder):
+        if not path.is_file():
+            continue
+        card = path.read_text()
+        target, tests, deps = card_fields(card)
+        parts += [f"--- spec/cards/{path.name} ---\n{card}", *(text(f) for f in [target, *tests] if f)]
+    errors = failed_checks(task)
+    return ("\nEverything this build needs is below: each card, its file and its tests as they are now"
+            + (", and the errors of the last build" if errors else "") + ". Read no other file, and search nothing: "
+            "if something below is truly missing, read only that one file.\n\n" + "\n\n".join(parts)
+            + (f"\n\nThe last build's errors:\n{errors}" if errors else ""))
+
+
+def prompt_for(role, task, round_, cards=None, agent=None, folder=None):
     """The prompt for one role on one task's round. `cards` ({name: text}) goes to the tester; a build or fix by
-    Claude also says how to keep provenance."""
+    Claude also says how to keep provenance, and a build by Claude gets its cards, files and errors (`folder`)."""
     if role in ("build", "fix") and work_order.model_of(agent) == "claude":
-        return prompt_for(role, task, round_, cards) + provenance(task)
+        context = build_context(task, folder) if role == "build" and folder is not None else ""
+        return prompt_for(role, task, round_, cards) + context + provenance(task)
     head = about(task)
     if role == "cards":
         sent = work_of_steps(task)

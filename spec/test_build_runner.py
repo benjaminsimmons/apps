@@ -117,7 +117,7 @@ def test_the_same_failed_version_twice_hands_off(repo, monkeypatch, capsys):
 
 def test_a_failed_model_build_puts_the_old_file_back(repo, monkeypatch):
     model(monkeypatch, EDIT.format("old", "bad"), EDIT.format("bad", "worse"), EDIT.format("worse", "worst"))
-    assert qwen_build.build(card(repo), attempts=3) == 1
+    assert qwen_build.build(card(repo), attempts=3) == qwen_build.HANDED_OFF
     assert (repo / "src/a.ts").read_text() == "old\n"
 
 
@@ -276,3 +276,11 @@ def test_stopping_the_queue_stops_its_build(tmp_path):
         run_queue.watch([sys.executable, "-c", f"import os, time; open({str(pid)!r}, 'w').write(str(os.getpid())); time.sleep(30)"], "1", stopped, every=0.1)
     with pytest.raises(ProcessLookupError):
         os.kill(int(pid.read_text()), 0)
+
+
+def test_qwen_gets_three_tries_by_default_then_the_card_goes_on(repo, monkeypatch):
+    """"Build queue: Qwen stops after three tries on a card": tries four to eight took 22% of Qwen's time in December
+    for 4% of its passes (spec/runs.jsonl), so a third failed try ends Qwen's turn."""
+    sent = model(monkeypatch, *(EDIT.format(a, b) for a, b in (("old", "b1"), ("b1", "b2"), ("b2", "b3"), ("b3", "b4"), ("b4", "b5"))))
+    assert qwen_build.build(card(repo)) == qwen_build.HANDED_OFF and len(sent) == 3   # handed on, not left failed
+    assert qwen_build.ATTEMPTS == 3 and (repo / "src/a.ts").read_text() == "old\n"

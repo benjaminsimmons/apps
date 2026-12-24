@@ -34,3 +34,10 @@ def test_a_claude_step_records_its_input_output_and_cache_read_tokens_and_the_co
     step = work["steps"][0]
     assert {k: step[k] for k in split} == split
     assert work["cost"] == {"claudeTokens": 1500, "geminiTokens": 0, "qwenMinutes": 0, "qwenTokens": 0}
+
+
+def test_a_gemini_step_records_its_tokens_so_the_scoreboard_can_count_them():
+    """"Planner: the scoreboard shows no tokens for Gemini": the adapter counted them, but no step kept them."""
+    work, _ = work_step.record(work_step.empty_work(), role="test", agent="gemini", result=result({"geminiTokens": 4321}, 4321),
+                               trust=[], attempts=1, round_=1, at=NOW)
+    assert work["steps"][0]["geminiTokens"] == 4321 and work["cost"]["geminiTokens"] == 4321

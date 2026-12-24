@@ -13,7 +13,7 @@ const NOW = new Date('2027-03-06T09:00:00.000Z')
 const sampleData = (tasks: Parameters<typeof plainData>[0] = []) => setCoding(plainData(tasks), true, NOW)
 afterEach(cleanup)
 
-const actions = (): AgentActions => ({ setRoleAgents: vi.fn(() => true), claudeRunningLow: vi.fn(() => true), pauseWork: vi.fn(() => true), waitingLimit: vi.fn(() => true), claudeUsageLimit: vi.fn(() => true), claudeDayAllowance: vi.fn(() => true), codingWithAi: vi.fn(() => true) })
+const actions = (): AgentActions => ({ setRoleAgents: vi.fn(() => true), claudeRunningLow: vi.fn(() => true), pauseWork: vi.fn(() => true), waitingLimit: vi.fn(() => true), claudeUsageLimit: vi.fn(() => true), claudeDayAllowance: vi.fn(() => true), approveMainRelease: vi.fn(() => true), codingWithAi: vi.fn(() => true) })
 const row = (name: string): string => screen.getByRole('row', { name: new RegExp('^' + name) }).textContent ?? ''
 
 describe('planner AgentsPage ("Planner: an Agents page with who does each role, and a Claude running low switch")', () => {

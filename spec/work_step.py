@@ -10,7 +10,7 @@ from agents import contract
 
 DOCUMENT_FOR_ROLE = {"cards": "cards", "test": "walkthrough", "review": "build review"}
 COST_KEYS = ("claudeTokens", "geminiTokens", "qwenMinutes", "qwenTokens")
-STEP_TOKENS = ("claudeTokens", "qwenTokens", *contract.CLAUDE_SPLIT)   # what a step records of its own cost, shown on the work order
+STEP_TOKENS = ("claudeTokens", "geminiTokens", "qwenTokens", *contract.CLAUDE_SPLIT)   # what a step records of its own cost, shown on the work order
 
 
 def empty_work():

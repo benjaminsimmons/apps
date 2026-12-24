@@ -60,7 +60,7 @@ def run_step(task, role, settings, get_agent, run, folder, now=contract.now):
         work_cards.write_approved(task, folder)   # Ben's approved cards go into spec/cards/ before they are built
     cards = read_cards(task, folder) if role == "test" else None
     job = agents.Job(task=task["title"], role=role, round=round_, folder=folder,
-                     prompt=work_prompts.prompt_for(role, task, round_, cards=cards, agent=name),
+                     prompt=work_prompts.prompt_for(role, task, round_, cards=cards, agent=name, folder=folder),
                      cards=work_prompts.card_paths(task, folder) if role in TRUSTED_ROLES else [])
     result = get_agent(name).run(job)
     checks = trust(run, folder) if role in TRUSTED_ROLES and result.passed else []
