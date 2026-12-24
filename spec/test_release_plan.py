@@ -57,13 +57,7 @@ def test_the_checks_are_every_check_a_release_needs_and_the_browser_tests_can_be
     names = [name for name, _ in plan.checks()]
     assert names == ["provenance", "typecheck", "lint", "secrets", "build", "unit tests", "runner tests", "browser tests"]
     assert "browser tests" not in [name for name, _ in plan.checks(browser=False)]
-    assert dict(plan.checks())["secrets"] == [sys.executable, "scripts/check_secrets.py", "--all"]
-
-
-def test_the_python_checks_run_on_the_runners_own_python_not_whatever_python3_is_first_on_the_path():
-    """2026-12-24: the runner's service found a python3 without pytest, so 'runner tests' failed there and nowhere else."""
-    python = [argv for _, argv in plan.checks() if "spec/provenance.py" in argv or "pytest" in argv or "scripts/check_secrets.py" in argv]
-    assert len(python) == 3 and {argv[0] for argv in python} == {sys.executable}
+    assert dict(plan.checks())["secrets"] == ["python3", "scripts/check_secrets.py", "--all"]
 
 
 def test_the_publish_steps_push_the_branch_open_a_pull_request_into_integration_merge_it_and_attach_the_edit_tool():

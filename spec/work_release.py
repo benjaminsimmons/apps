@@ -14,11 +14,6 @@ Claude's edit tool to the release from a clean checkout of the merge, and ticks 
 write. It stops at the first failure, before anything is written or pushed when a check fails. --dry-run runs only
 the reads and says each step it would take. The guides review is the work order's review step; the email after
 the release is left to Claude, since it needs the Gmail connector.
-
---for-review puts each work order waiting for Ben's build review onto the test site the same way, without ticking it,
-so he can follow its walkthrough on the real screens (Ben's choice, 2026-12-24, for "Build queue: a work order waiting
-for review is built where Ben can open it"); the runner does this after every pass. A work order already on
-integration is left alone, and once approved it is ticked without a second build.
 """
 
 import argparse, json, pathlib, subprocess, sys
@@ -32,9 +27,6 @@ from build_helpers import card_fields  # noqa: E402
 from work_files import default_copy, planner_edit, read_planner  # noqa: E402
 
 
-ON_TEST = "on the test site"   # the check a work order gets once its build is on the test site for review
-
-
 def run_command(argv, cwd):
     done = subprocess.run(argv, cwd=cwd, capture_output=True, text=True)
     return done.returncode, done.stdout + done.stderr
@@ -45,24 +37,13 @@ def local_time():
     return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
 
 
-def waiting_build(task):
-    """True when the task waits on Ben's review of a build: its latest document is the build review."""
-    docs = (task.get("work") or {}).get("documents") or []
-    return not task.get("done") and not task.get("deleted") and bool(docs) and docs[-1]["type"] == "build review" \
-        and plan.work_order.stage(task) == "waiting for Ben"
-
-
-def ready(task, repo, run, review=False):
-    """(the task's checkout, its cards) when it is approved (or, for review, waits on Ben's build review) and every card
-    is built from its current text, else the line saying why not."""
+def ready(task, repo, run):
+    """(the task's checkout, its cards) when it is approved and every card is built from its current text, else the line
+    saying why not."""
     title = task["title"]
-    if review and not waiting_build(task):
-        return f"{title}: not waiting for Ben, so not put on the test site"
-    if not review and plan.approved([task]) != [task]:
+    if plan.approved([task]) != [task]:
         return f"{title}: not approved, so not released"
     checkout = pathlib.Path(repo) / ".claude" / "worktrees" / work_branch.branch_for(task)
-    if not checkout.is_dir():
-        return f"{title}: its checkout {checkout} is missing"
     cards = [work_cards.card_file(c) for c in work_cards.cards_to_build(task)]
     left = plan.unbuilt(cards, run_queue.load_state(checkout / "spec"), lambda n, e: work_queue.up_to_date(checkout, n, e))
     if left:
@@ -81,64 +62,10 @@ def stepper(said, run, dry_run, default_cwd):
     return step
 
 
-COPIED = "the runner's current spec/ scripts"   # work_branch.current_scripts commits its copies with this
-
-
-def settle_copied_scripts(checkout, run, said):
-    """True when every conflict of the merge is in a script the runner copied into the branch: integration's copy of
-    those is newer and is not the task's work, so it is taken and the merge committed."""
-    conflicts = run(["git", "diff", "--name-only", "--diff-filter=U"], checkout)[1].split()
-    copied = set(run(["git", "log", f"--grep={COPIED}", "--format=", "--name-only", f"origin/{plan.BASE}..HEAD"], checkout)[1].split())
-    if not conflicts or not set(conflicts) <= copied:
-        return False
-    for argv in (["git", "checkout", "--theirs", "--", *conflicts], ["git", "add", "--", *conflicts], ["git", "commit", "--no-edit", "-q"]):
-        if run(argv, checkout)[0] != 0:
-            return False
-    said.append(f"took integration's copy of {', '.join(conflicts)}: scripts the runner had copied in")
-    return True
-
-
-def restore_copied_scripts(checkout, run, said):
-    """After integration is taken in: every script the runner copied into the branch that still differs from
-    integration's (a copy git merged with no conflict, such as an older spec/start_queue.py) becomes integration's,
-    in one commit. The task's own changes are never in those copies (work_branch.current_scripts keeps them)."""
-    copied = sorted(set(run(["git", "log", f"--grep={COPIED}", "--format=", "--name-only", f"origin/{plan.BASE}..HEAD"], checkout)[1].split()))
-    if not copied:
-        return
-    stale = run(["git", "diff", "--name-only", "--diff-filter=M", f"origin/{plan.BASE}", "HEAD", "--", *copied], checkout)[1].split()
-    if not stale:
-        return
-    for argv in (["git", "checkout", f"origin/{plan.BASE}", "--", *stale],
-                 ["git", "commit", "-q", "-m", f"Integration's copy of the scripts the runner had copied in: {', '.join(stale)}"]):
-        if run(argv, checkout)[0] != 0:
-            return
-    said.append(f"took integration's copy of {', '.join(stale)}: scripts the runner had copied in")
-
-
-def on_test(checkout, run):
-    """True when the checkout's work is all on integration already."""
-    run(["git", "fetch", "-q", "origin", plan.BASE], checkout)
-    return run(["git", "merge-base", "--is-ancestor", "HEAD", f"origin/{plan.BASE}"], checkout)[0] == 0
-
-
-def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, run, write_progress, dry_run, browser, now, clock,
-         review=False, catch_up=False):
+def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, run, write_progress, dry_run, browser, now, clock):
     """From a checkout holding every task's work: the checks once, one change log entry, the pull request, the edit
-    tool, and every task ticked in one write. `cards` is each task's cards, in order. With `catch_up`, a work branch
-    first takes in integration, so the checks run on what will be merged and the change log entry and build number
-    follow the latest release."""
+    tool, and every task ticked in one write. `cards` is each task's cards, in order."""
     step = stepper(said, run, dry_run, checkout)
-    if catch_up:
-        step("fetch", ["git", "fetch", "-q", "origin", plan.BASE])
-        if not step("take in integration", ["git", "merge", "--no-edit", f"origin/{plan.BASE}"])[0] and \
-                not settle_copied_scripts(checkout, run, said):
-            files = run(["git", "diff", "--name-only", "--diff-filter=U"], checkout)[1].split()
-            run(["git", "merge", "--abort"], checkout)
-            said.append(f"{title}: its branch conflicts with integration in {', '.join(files) or 'files git did not name'}; "
-                        "nothing was pushed: fix it through its cards, then try again")
-            return said
-        if not dry_run:
-            restore_copied_scripts(checkout, run, said)
     changed = plan.changed_files(run(["git", "diff", "--name-only", f"origin/{plan.BASE}...HEAD"], checkout)[1])
     if browser and not plan.changes_screens(changed):
         browser = False
@@ -155,11 +82,11 @@ def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, ru
         said.append(f"would add the change log entry: test build {build}, {entry['versions']}, {lines}")
     else:
         (checkout / "changelog.json").write_text(json.dumps({**changelog, "releases": [entry, *changelog["releases"]]},
-                                                            indent=2, ensure_ascii=False) + "\n")
+                                                            indent=1, ensure_ascii=False) + "\n")
         if not step("change log test", ["npx", "vitest", "run", "tests/shared-changelog.test.ts"])[0]:
             return said
         work_branch.commit(checkout, title, f"change log, test build {build}", titles)
-    for name, argv in plan.publish(branch, title, build, lines, titles, review):
+    for name, argv in plan.publish(branch, title, build, lines, titles):
         if not step(name, argv)[0]:
             return said
     url = "<the pull request>" if dry_run else run(["gh", "pr", "view", branch, "--json", "url", "-q", ".url"], checkout)[1].strip()
@@ -169,8 +96,6 @@ def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, ru
         said.append(f"would attach the edit tool: {' '.join(plan.edit_tool_release(build, merged, lines))[:200]}")
     elif not attach_edit_tool(repo, build, merged, lines, step):
         return said
-    if review:
-        return put_on_test(tasks[0], entry, url, now(), said, write_progress, planner, copy, dry_run, lines)
     calls = plan.ticks(tasks, entry, url, now())
     if dry_run:
         said.append(f"would write {len(calls)} Planner calls to {copy.name}: {', '.join(c['call'] for c in calls)}")
@@ -181,34 +106,6 @@ def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, ru
     return said
 
 
-def put_on_test(task, entry, url, at, said, write_progress, planner, copy, dry_run, lines):
-    """The work order's ON_TEST check and a note: still Ben's to approve, so it is not ticked."""
-    check = {"name": ON_TEST, "passed": True, "at": at, "output": f"test build {entry['build']}: {url}"}
-    note = f"{at[:10]}: on the test site in test build {entry['build']} for your review ({url})."
-    calls = [{"call": "setWork", "args": [{"task": task["title"]}, {**task["work"], "checks": [*task["work"]["checks"], check]}]},
-             {"call": "save", "args": [{"task": task["title"]}, {"notes": note + ("\n\n" + task["notes"] if task.get("notes") else "")}]}]
-    if dry_run:
-        said.append(f"would write {len(calls)} Planner calls to {copy.name}: {', '.join(c['call'] for c in calls)}")
-        return said
-    write_progress(calls, pathlib.Path(planner), pathlib.Path(copy))
-    said.append(f"on the test site for review: {task['title']} in test build {entry['build']}: {url}. Email Ben: {' '.join(lines)}")
-    return said
-
-
-def tick_from_test(task, at, write_progress, planner, copy, dry_run):
-    """An approved work order whose build went onto the test site for review: ticked, naming that build."""
-    shown = [c for c in task["work"]["checks"] if c["name"] == ON_TEST and c["passed"]][-1]["output"]
-    check = {"name": "released", "passed": True, "at": at, "output": f"{shown} (put on the test site for review)"}
-    note = f"{at[:10]}: approved; it went onto the test site for review in {shown}."
-    calls = [{"call": "setWork", "args": [{"task": task["title"]}, {**task["work"], "checks": [*task["work"]["checks"], check]}]},
-             {"call": "save", "args": [{"task": task["title"]}, {"notes": note + ("\n\n" + task["notes"] if task.get("notes") else "")}]},
-             {"call": "completeTasks", "args": [[{"task": task["title"]}]]}]
-    if dry_run:
-        return [f"would tick {task['title']}: already on the test site in {shown}"]
-    write_progress(calls, pathlib.Path(planner), pathlib.Path(copy))
-    return [f"released {task['title']} in {shown}, put on the test site for review; ticked in {copy.name}"]
-
-
 def release(task, *, repo, planner, copy, run=run_command, write_progress=planner_edit, dry_run=False, browser=True,
             now=contract.now, clock=local_time):
     """Releases one task from its own checkout and branch; the lines it says. Raises nothing: a failure is the last line said."""
@@ -216,32 +113,9 @@ def release(task, *, repo, planner, copy, run=run_command, write_progress=planne
     if isinstance(found, str):
         return [found]
     checkout, cards = found
-    if any(c["name"] == ON_TEST and c["passed"] for c in task["work"]["checks"]) and on_test(checkout, run):
-        return tick_from_test(task, now(), write_progress, planner, copy, dry_run)
     return ship([task], [cards], checkout=checkout, branch=work_branch.branch_for(task), title=task["title"], said=[],
                 repo=repo, copy=copy, planner=planner, run=run, write_progress=write_progress, dry_run=dry_run,
-                browser=browser, now=now, clock=clock, catch_up=True)
-
-
-def for_review(task, *, repo, planner, copy, run=run_command, write_progress=planner_edit, dry_run=False, browser=True,
-               now=contract.now, clock=local_time):
-    """Puts a work order waiting on Ben's build review onto the test site; the lines it says."""
-    found = ready(task, repo, run, review=True)
-    if isinstance(found, str):
-        return [found]
-    checkout, cards = found
-    if on_test(checkout, run):
-        return [f"{task['title']}: already on the test site"]
-    return ship([task], [cards], checkout=checkout, branch=work_branch.branch_for(task), title=task["title"], said=[],
-                repo=repo, copy=copy, planner=planner, run=run, write_progress=write_progress, dry_run=dry_run,
-                browser=browser, now=now, clock=clock, review=True, catch_up=True)
-
-
-def review_waiting(planner, copy, repo, **more):
-    """Every work order waiting on Ben's build review, put onto the test site; the lines said."""
-    tasks, _ = read_planner(planner, [copy])
-    return [line for t in tasks if t.get("work") and waiting_build(t)
-            for line in for_review(t, repo=repo, planner=planner, copy=copy, **more)]
+                browser=browser, now=now, clock=clock)
 
 
 def release_together(tasks, *, repo, planner, copy, run=run_command, write_progress=planner_edit, dry_run=False,
@@ -303,13 +177,8 @@ def main(argv=None):
     p.add_argument("--together", action="store_true", help="release every chosen task as one test build, with one set of checks")
     p.add_argument("--no-browser-tests", action="store_true")
     p.add_argument("--dry-run", action="store_true", help="run only the reads, and say every step it would take")
-    p.add_argument("--for-review", action="store_true", help="put every work order waiting on Ben's build review onto the test site")
     args = p.parse_args(argv)
     copy = args.copy or default_copy(args.planner)
-    if args.for_review:
-        said = review_waiting(args.planner, copy, args.repo, dry_run=args.dry_run, browser=not args.no_browser_tests)
-        print("\n".join(said) or "No work order is waiting on a build review.")
-        return 1 if any(" failed" in line for line in said) else 0
     tasks, _ = read_planner(args.planner, [copy])
     chosen = [t for t in tasks if t["title"] == args.task] if args.task else plan.approved(tasks)
     runs = [release_together(chosen, repo=args.repo, planner=args.planner, copy=copy, dry_run=args.dry_run,

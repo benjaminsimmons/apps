@@ -65,7 +65,6 @@ def test_install_makes_the_service_checkout_of_integration_writes_both_agents_an
         assert mode == 0o600
         assert ["launchctl", "bootstrap", "gui/501", str(rig.home / f"Library/LaunchAgents/{label}.plist")] in rig.ran
     assert rig.agent("apps.work-runner")["ProgramArguments"][4:6] == ["--folder", str(rig.repo)]
-    assert rig.agent("apps.planner-watch")["ProgramArguments"][4:6] == ["--folder", str(rig.repo)]
     assert (rig.home / "Library/Logs/apps-runner").is_dir()
     assert FAKE_KEY not in "\n".join(said)
 

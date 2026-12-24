@@ -1,15 +1,13 @@
 """Keeps the build queue in step with the runner. Each card a work order builds goes into spec/queue.txt, so the
 queue never reports it missing, and is recorded in spec/queue_state.json as spec/run_queue.py records a passed
 build, so the queue does not build it again. The status file is rewritten by the queue's own rules: IDLE when every
-card in the queue is built from its current card and tests. spec/queue_state.json is not in git, so a work order's
-new checkout starts with none: a card it has no record of counts as built when its file is a version spec/runs.jsonl
-shows passing, as spec/provenance.py checks.
+card in the queue is built from its current card and tests.
 """
 
 import hashlib
 
 import run_queue
-from build_helpers import card_fields, file_hash, passing_versions
+from build_helpers import card_fields
 from work_prompts import card_file
 
 
@@ -45,12 +43,6 @@ def built(folder, names):
     for f in files:
         state = record_built(folder, f)
     queue = run_queue.read_queue(spec)
-    passing = passing_versions(spec / "runs.jsonl")
-    for n in queue:
-        if n not in state and (spec / "cards" / n).exists():
-            target = folder / card_fields((spec / "cards" / n).read_text())[0]
-            if target.is_file() and file_hash(target.read_bytes()) in passing.get(str(target.relative_to(folder)), ()):
-                state = record_built(folder, n)
     idle = all(up_to_date(folder, n, state.get(n, {})) for n in queue)
     run_queue.write_status(state, queue, idle=idle, spec=spec)
     return added

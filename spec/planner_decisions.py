@@ -72,12 +72,8 @@ def prompt_for(found):
 
 
 def job_for(found, folder):
-    """One Job naming every decision: a fix when any is a send back, else a review. `folder` is the repository: a
-    fix runs in the work order's own checkout under it (.claude/worktrees/<its branch>) when there is one, so it
-    changes the task's branch and not the runner's checkout."""
-    import work_branch
+    """One Job naming every decision: a fix when any is a send back, else a review."""
     _, first, first_decision = found[0]
     role = "fix" if any(d["answer"] == "send back" for _, _, d in found) else "review"
-    checkout = pathlib.Path(folder) / ".claude" / "worktrees" / work_branch.branch_for(first)
     return agents.Job(task=first["title"], role=role, round=first_decision["round"], prompt=prompt_for(found),
-                      folder=checkout if role == "fix" and checkout.is_dir() else folder)
+                      folder=folder)
