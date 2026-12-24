@@ -38,7 +38,6 @@ Cards checked: planner-AddImageButton`
 const work = { ...reviewedWork, documents: [{ ...reviewedWork.documents[0], body }, { ...reviewedWork.documents[1], body: walkthrough }] }
 
 async function openReview(page: Page) {
-  await useFolder(page)
   await addAgentTask(page, 'planner-claude.json', { id: 'a', title: 'Add image button in Task details', work })
   await page.getByRole('button', { name: 'Refresh' }).click()
   await page.goto('./#/planner/waiting')
@@ -52,6 +51,7 @@ async function openReview(page: Page) {
 for (const width of [390, 1280]) {
   test(`a build review is laid out ${width === 390 ? 'on a phone' : 'in two columns on a computer'}, nothing runs off the side, and the answers stay in reach`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
+    await useFolder(page)
     await openReview(page)
     await expect(page.getByRole('button', { name: 'Approve' })).toBeInViewport()
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/review-${width}.png`, fullPage: true })
@@ -68,6 +68,7 @@ for (const width of [390, 1280]) {
 }
 
 test('a comment on a point and one on the whole build go back with Send back', async ({ page }) => {
+  await useFolder(page)
   await openReview(page)
   await page.getByRole('button', { name: 'Comment on “An image cannot be removed yet.”' }).click()
   await page.getByRole('textbox', { name: /^Your comment on/ }).fill('Add a Remove button.')

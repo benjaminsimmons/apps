@@ -58,7 +58,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **waiting** ("Show what Claude is waiting for me to review and approve"): the view `waiting` is known, and shows `WaitingPage` with `onOpen`, `onApprove={actions.approve}` and `onAskForChanges={actions.askForChanges}`.
 - **settings-section** ("Planner: show a notice outside Settings when Claude has proposed a change"): the Settings page gets `section={route.id}`, so `#/planner/settings/proposals` opens it at the proposed changes.
 
-- **decide** ("Planner: approve or send back from Waiting for Ben"): the Waiting for Ben page gets `onDecide={actions.decide}`.
+- **decide** ("Planner: build reviews open as a short, structured page"): only the review page gets `onDecide={actions.decide}`; Waiting for you links to it.
 - **review** ("Planner: a review page with a comment on each line"): `review` is a known view; it shows `<ReviewPage>` (from `./ReviewPage.tsx`, keyed by `route.id` and `route.params.doc`, so each document opens with no comments) for task `route.id` and document type `route.params.doc`, with `onDecide={actions.decide}`, going to the Waiting for Ben page once an answer is recorded.
 - **agents-page** ("Planner: an Agents page with who does each role, and a Claude running low switch"): `agents` is a known view, showing `<AgentsPage data={data} actions={actions} />`.
 - **start-work** ("Planner: start work on a task or a Focus plan from Planner"): the Focus view gets `onStartWork={actions.startWork}`.
