@@ -222,7 +222,7 @@ def test_done_and_deleted_tasks_are_left_alone(tmp_path):
     assert rig.ran == [] and rig.writes == []
 
 
-def test_the_mac_runner_leaves_a_sent_back_task_to_the_planner_watcher(tmp_path):
+def test_a_sent_back_task_waits_unless_the_pass_acts_on_decisions(tmp_path):
     rig = Rig(tmp_path, with_tasks(sent_back_task()))
     rig.run()
     assert rig.ran == [] and rig.writes == []
@@ -365,6 +365,32 @@ def test_acting_on_decisions_a_sent_back_build_is_fixed_with_bens_comments_trust
     review = [d for d in rig.task()["work"]["documents"] if d["type"] == "build review"]
     assert [d["round"] for d in review] == [1, 2]
     assert work_order.stage(rig.task()) == "waiting for Ben"
+
+
+def test_the_mac_runner_acts_on_decisions_so_a_sent_back_build_never_gets_stuck(tmp_path, monkeypatch):
+    """"Build queue: a build Ben sends back is fixed, checked and returned to him without getting stuck"."""
+    seen = []
+    monkeypatch.setattr(work_runner, "preflight", lambda folder: None)
+    monkeypatch.setattr(work_runner, "publish_reviews", lambda *a: [])
+    monkeypatch.setattr(work_runner, "release_to_main", lambda *a: [])
+    monkeypatch.setattr(work_runner.claude_limits, "poll", lambda **k: None)
+    monkeypatch.setattr(work_runner, "one_pass", lambda *a, **k: seen.append(k["act_on_decisions"]) or [])
+    assert work_runner.main(["--once", "--planner", str(tmp_path / "planner.json"), "--copies"]) == 0
+    assert seen == [True]
+
+
+def test_a_fix_whose_checks_fail_is_recorded_as_failed(tmp_path):
+    rig = Rig(tmp_path, with_tasks(sent_back_task()), failing_roles=("fix",))
+    rig.run(act_on_decisions=True)
+    assert (rig.task()["work"]["steps"][-1]["role"], rig.task()["work"]["steps"][-1]["result"]) == ("fix", "failed")
+
+
+def test_a_fix_never_puts_the_approved_cards_back_over_an_earlier_fix(tmp_path, monkeypatch):
+    import work_take
+    wrote = []
+    monkeypatch.setattr(work_take.work_cards, "write_approved", lambda task, folder: wrote.append(task["title"]))
+    Rig(tmp_path, with_tasks(sent_back_task())).run(act_on_decisions=True)
+    assert wrote == []
 
 
 # Handing off

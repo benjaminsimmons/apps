@@ -93,8 +93,8 @@ def current_round(task):
 
 
 def next_step(task, settings=None, act_on_decisions=False):
-    """The role to run now, or None when the runner must wait: on Ben, on the Planner watcher (a task sent back,
-    unless `act_on_decisions`, as the cloud runner does), or because no agent on the ladder is left."""
+    """The role to run now, or None when the runner must wait: on Ben (a build sent back too, unless
+    `act_on_decisions`, as the Mac runner and the cloud runner do), or because no agent on the ladder is left."""
     now = stage(task)
     if now == "cards":
         cards = latest_round(task, "cards")

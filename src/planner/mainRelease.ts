@@ -2,12 +2,16 @@
  * release to main, with one approval for the release"): the same rules as the runner's spec/main_release.py. */
 import type { PlannerData, Task } from './types.ts'
 import { agentsOf } from './agentSettings.ts'
+import { onTestSite } from './onTestSite.ts'
+import { stage } from './stage.ts'
 
 export interface MainRelease {
   /** The titles of the tasks released on integration and not yet on main. */
   queued: string[]
-  /** The titles of open work orders on the test site still waiting for review, or sent back: they hold the release. */
+  /** The titles of open work orders on the test site waiting for the person's review: they hold the release. */
   held: string[]
+  /** The titles of those that hold it with nothing for the person to do: being fixed, checked or put on the test site. */
+  fixing: string[]
   /** True when the person's approval is later than the last release to main. */
   approved: boolean
 }
@@ -17,8 +21,9 @@ const passed = (t: Task, name: string) => (t.work?.checks ?? []).filter((c) => c
 export function mainRelease(data: PlannerData): MainRelease {
   const live = data.tasks.filter((t) => t.deleted !== true)
   const queued = live.filter((t) => passed(t, 'released').length > 0 && passed(t, 'on main').length === 0).map((t) => t.title)
-  const held = live.filter((t) => t.done !== true && passed(t, 'on the test site').length > 0 && passed(t, 'released').length === 0).map((t) => t.title)
+  const held = live.filter((t) => t.done !== true && passed(t, 'on the test site').length > 0 && passed(t, 'released').length === 0)
+  const theirs = (t: Task) => stage(t) === 'waiting for Ben' && onTestSite(t)
   const last = live.flatMap((t) => passed(t, 'on main').map((c) => c.at)).sort().at(-1) ?? ''
   const at = agentsOf(data).mainReleaseApprovedAt
-  return { queued, held, approved: at !== undefined && at > last }
+  return { queued, held: held.filter(theirs).map((t) => t.title), fixing: held.filter((t) => !theirs(t)).map((t) => t.title), approved: at !== undefined && at > last }
 }
