@@ -28,6 +28,8 @@ export interface AttachmentStore {
   list(key: AttachmentKey): Promise<AttachmentFolder | null>
   /** Puts the files in the record's folder, making it first if need be, and gives the folder afterwards. */
   add(key: AttachmentKey, files: File[]): Promise<AttachmentFolder>
+  /** The contents of one of the record's files, as `list` gave it; left out by a store that cannot read files back. */
+  read?(key: AttachmentKey, file: AttachedFile): Promise<Blob>
 }
 
 /** The folder every app's attachments go in, such as `Planner attachments`; the test version's start `test-`. */
@@ -59,6 +61,7 @@ export interface UploadReply {
   ok: boolean
   status: number
   json(): Promise<unknown>
+  blob?(): Promise<Blob>
   headers: { get(name: string): string | null }
 }
 export type UploadFetch = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string | Blob }) => Promise<UploadReply>
@@ -71,6 +74,8 @@ const ONE_REQUEST = 5 * 1024 * 1024
 export const driveFolderLink = (id: string): string => 'https://drive.google.com/drive/folders/' + id
 /** The folder id in a Drive folder link, or null. */
 export const driveFolderId = (ref: string | undefined): string | null => /^https:\/\/drive\.google\.com\/drive\/folders\/([\w-]+)$/.exec(ref ?? '')?.[1] ?? null
+/** The file id in a Drive file link, whatever follows it, or null. */
+export const driveFileId = (href: string): string | null => /^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)/.exec(href)?.[1] ?? null
 const quoted = (text: string) => "'" + text.replaceAll('\\', '\\\\').replaceAll("'", "\\'") + "'"
 
 interface DriveFile { id: string; name: string; webViewLink?: string }
@@ -134,6 +139,13 @@ export function driveAttachments(fetchFn: UploadFetch, getToken: () => Promise<s
       if (id === null) throw new Error('Google Drive did not make the folder. Try again.')
       for (const file of files) await upload(id, file)
       return contents(id)
+    },
+    async read(_key, file) {
+      const id = driveFileId(file.href)
+      if (id === null) throw new Error('Google Drive did not send ' + file.name + '.')
+      const reply = await call(FILES + '/' + id + '?alt=media')
+      if (reply.blob === undefined) throw new Error('Google Drive did not send ' + file.name + '.')
+      return reply.blob()
     },
   }
 }
