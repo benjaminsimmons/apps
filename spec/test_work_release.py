@@ -57,8 +57,8 @@ def test_a_release_runs_the_checks_commits_the_change_log_publishes_and_ticks_th
     rig = Rig(tmp_path)
     said = rig.release()
     commands = rig.commands()
-    checks = ("python3 spec/provenance.py", "npx tsc -b", "npx eslint .", "python3 scripts/check_secrets.py --all",
-              "npm run build", "npx vitest run", "python3 -m pytest spec -q", "npx playwright test")
+    checks = (f"{sys.executable} spec/provenance.py", "npx tsc -b", "npx eslint .", f"{sys.executable} scripts/check_secrets.py --all",
+              "npm run build", "npx vitest run", f"{sys.executable} -m pytest spec -q", "npx playwright test")
     assert set(checks) <= set(commands)
     assert {cwd for argv, cwd in rig.ran if " ".join(argv) in checks} == {rig.checkout}
     clean = {cwd for argv, cwd in rig.ran if argv[:3] in (["npm", "ci", "--no-audit"], ["npm", "run", "edit-tool"], ["gh", "release", "create"])}
@@ -158,7 +158,7 @@ def test_a_work_order_waiting_for_ben_goes_onto_the_test_site_with_its_checks_an
     assert work_order.stage(rig.task) == "waiting for Ben"
     said = rig.for_review()
     commands = rig.commands()
-    assert {"npx playwright test", "npx vitest run", "python3 -m pytest spec -q"} <= set(commands)
+    assert {"npx playwright test", "npx vitest run", f"{sys.executable} -m pytest spec -q"} <= set(commands)
     assert any(c.startswith("gh pr merge") for c in commands) and any(c.startswith("gh release create test-build-2180") for c in commands)
     assert json.loads((rig.checkout / "changelog.json").read_text())["releases"][0]["build"] == 2180
     assert len(rig.writes) == 1 and [c["call"] for c in rig.writes[0]] == ["setWork", "save"]
@@ -209,7 +209,7 @@ def test_a_work_branch_takes_in_integration_before_its_checks_so_the_change_log_
     rig.for_review()
     commands = rig.commands()
     merge = commands.index("git merge --no-edit origin/integration")
-    assert merge < commands.index("npx tsc -b") and merge < commands.index("python3 spec/provenance.py")
+    assert merge < commands.index("npx tsc -b") and merge < commands.index(f"{sys.executable} spec/provenance.py")
 
 
 def test_a_work_branch_that_conflicts_with_integration_is_not_put_on_the_test_site(tmp_path):
