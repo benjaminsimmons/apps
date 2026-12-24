@@ -6,10 +6,11 @@ was, because only the build queue changes files under src/.
 """
 
 import difflib, pathlib, re, subprocess, sys
+import os
 
 from build_helpers import apply_exact, card_fields
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(os.environ.get("APPS_CHECKOUT") or pathlib.Path(__file__).resolve().parent.parent).resolve()   # APPS_CHECKOUT: the work order's checkout the runner runs this against
 HEADING = "## Exact code"
 
 

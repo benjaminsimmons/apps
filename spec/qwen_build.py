@@ -26,8 +26,8 @@ from build_helpers import apply_exact, card_fields, exact_code, file_hash
 import qwen_loop
 from qwen_model import CONTEXT, MODEL, ask  # noqa: F401  (tests and the runner read them from here)
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-BUILDER = (ROOT / "spec" / "BUILDER.md").read_text()
+ROOT = pathlib.Path(os.environ.get("APPS_CHECKOUT") or pathlib.Path(__file__).resolve().parent.parent).resolve()   # APPS_CHECKOUT: the work order's checkout the runner runs this against
+BUILDER = (pathlib.Path(__file__).resolve().parent / "BUILDER.md").read_text()   # the script's own instructions, not the checkout's
 LOG = ROOT / "spec" / "runs.jsonl"
 MAX_ERROR_CHARS = 20000  # of each check's output kept; the model sees only first_failure's short part
 KEPT = 3

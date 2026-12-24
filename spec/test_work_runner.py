@@ -11,6 +11,8 @@ import work_branch, work_decisions, work_merge, work_order, work_prompts, work_r
 import browser_port
 from agents import claude_limits, contract
 
+PROVENANCE = dict(work_runner.TRUST_CHECKS)["provenance"]   # the runner's own provenance script, run against the checkout
+
 FIXTURE = pathlib.Path(__file__).resolve().parent / "fixtures" / "planner-sample.json"
 PACKAGE = pathlib.Path(__file__).resolve().parent.parent / "package.json"
 TITLE = "Add a recipe box"
@@ -324,7 +326,7 @@ def test_the_trust_checks_run_the_projects_own_scripts_in_the_folder_and_keep_th
     rig.run()
     assert len(rig.commands) == len(work_runner.TRUST_CHECKS) == 6
     for cmd, cwd in rig.commands:
-        assert (cmd[:2] == ["npm", "run"] and cmd[2] in scripts or cmd == ["python3", "spec/provenance.py"]) and cwd == tmp_path
+        assert (cmd[:2] == ["npm", "run"] and cmd[2] in scripts or cmd == PROVENANCE) and cwd == tmp_path
     outputs = {c["name"]: c["output"] for c in rig.task()["work"]["checks"]}
     assert outputs["tests"] == "test output" and outputs["browser tests"] == "e2e output"
 
@@ -400,11 +402,11 @@ def test_the_build_and_fix_prompts_tell_claude_how_to_keep_provenance_and_other_
 
 
 def test_a_build_is_trusted_only_when_every_file_under_src_matches_its_card():
-    assert ("provenance", ["python3", "spec/provenance.py"]) in work_runner.TRUST_CHECKS
+    assert ("provenance", PROVENANCE) in work_runner.TRUST_CHECKS
 
 
 def test_a_build_whose_src_files_do_not_match_their_cards_fails_and_is_tried_again(tmp_path):
-    rig = Rig(tmp_path, failing_commands=("spec/provenance.py",))
+    rig = Rig(tmp_path, failing_commands=(PROVENANCE[-1],))
     rig.run()
     step = rig.task()["work"]["steps"][-1]
     assert (step["role"], step["result"]) == ("build", "failed") and "provenance" in step["note"]
@@ -650,9 +652,9 @@ def built_before_provenance(tmp_path, failing_commands=()):
 
 
 def test_before_the_test_a_passed_build_is_re_checked_with_the_trust_checks_it_never_ran(tmp_path):
-    rig = built_before_provenance(tmp_path, failing_commands=("spec/provenance.py",))
+    rig = built_before_provenance(tmp_path, failing_commands=(PROVENANCE[-1],))
     rig.run()
-    assert [cmd for cmd, _ in rig.commands] == [["python3", "spec/provenance.py"]] and rig.ran == []
+    assert [cmd for cmd, _ in rig.commands] == [PROVENANCE] and rig.ran == []
     step = rig.task()["work"]["steps"][-1]
     assert (step["role"], step["agent"], step["result"]) == ("build", "claude", "failed")
     assert step["note"].startswith(work_order.RECHECK_FAILED) and "provenance" in step["note"]
@@ -665,7 +667,7 @@ def test_before_the_test_a_passed_build_is_re_checked_with_the_trust_checks_it_n
 def test_a_re_check_that_passes_lets_the_test_go_ahead(tmp_path):
     rig = built_before_provenance(tmp_path)
     rig.run()
-    assert [cmd for cmd, _ in rig.commands] == [["python3", "spec/provenance.py"]]
+    assert [cmd for cmd, _ in rig.commands] == [PROVENANCE]
     assert [role for role, _, _ in rig.ran] == ["test"]
 
 

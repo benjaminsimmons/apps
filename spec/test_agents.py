@@ -170,16 +170,19 @@ def test_qwen_builds_every_card_in_order_and_stops_at_the_first_that_fails(build
     assert [name for name, _ in ran] == ["a.md", "b.md"] and not result.passed   # c.md may need b.md's file
 
 
-def test_qwen_runs_the_qwen_build_of_the_checkout_it_builds_in(monkeypatch, tmp_path):
+def test_qwen_runs_the_runners_own_qwen_build_against_the_checkout_it_builds_in(monkeypatch, tmp_path):
+    """"Build queue: the runner stops copying its own scripts into each work branch": the runner's current
+    spec/qwen_build.py builds in the work order's checkout, named by APPS_CHECKOUT, so nothing is copied there."""
     seen = {}
 
-    def fake_run(argv, cwd, **k):
-        seen.update(argv=argv, cwd=cwd)
+    def fake_run(argv, cwd, env=None, **k):
+        seen.update(argv=argv, cwd=cwd, env=env or {})
         return subprocess.CompletedProcess(argv, 0, "APPLIED", "")
     monkeypatch.setattr(qwen.subprocess, "run", fake_run)
     assert qwen.run_build(tmp_path / "spec/cards/a.md", tmp_path) == (0, "APPLIED")
-    assert seen["argv"][1:] == [str(tmp_path / "spec/qwen_build.py"), str(tmp_path / "spec/cards/a.md")]
-    assert seen["cwd"] == tmp_path
+    runner_spec = pathlib.Path(qwen.__file__).resolve().parent.parent
+    assert seen["argv"][1:] == [str(runner_spec / "qwen_build.py"), str(tmp_path / "spec/cards/a.md")]
+    assert seen["cwd"] == tmp_path and seen["env"]["APPS_CHECKOUT"] == str(tmp_path)
 
 
 def test_qwens_tokens_for_a_build_come_from_the_runs_logged_in_its_checkout(monkeypatch, tmp_path):

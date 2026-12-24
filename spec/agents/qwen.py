@@ -7,6 +7,7 @@ other role asks the model the job's prompt. Its time goes into cost.qwenMinutes 
 """
 
 import json, pathlib, subprocess, sys, time
+import os
 
 from . import contract
 
@@ -63,10 +64,12 @@ class Qwen:
 
 
 def run_build(card, folder):
-    """(exit code, output) of the checkout's own spec/qwen_build.py building the card there, as spec/run_queue.py
-    runs it, so a work order's checkout builds into itself."""
+    """(exit code, output) of the runner's own current spec/qwen_build.py building the card in the work order's
+    checkout, which APPS_CHECKOUT names, so nothing is copied into the checkout ("Build queue: the runner stops
+    copying its own scripts into each work branch")."""
     folder = pathlib.Path(folder)
-    done = subprocess.run([sys.executable, str(folder / "spec" / "qwen_build.py"), str(card)], cwd=folder,
+    script = pathlib.Path(__file__).resolve().parent.parent / "qwen_build.py"
+    done = subprocess.run([sys.executable, str(script), str(card)], cwd=folder, env={**os.environ, "APPS_CHECKOUT": str(folder)},
                           capture_output=True, text=True, timeout=BUILD_LIMIT)
     return done.returncode, done.stdout + done.stderr
 
