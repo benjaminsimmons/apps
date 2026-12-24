@@ -67,8 +67,8 @@ def test_two_approved_branches_are_released_as_one_test_build_after_one_run_of_t
     rig = Rig(tmp_path)
     said = rig.release()
     commands = rig.commands()
-    for check in ("python3 spec/provenance.py", "npx tsc -b", "npx eslint .", "npm run build", "npx vitest run",
-                  "python3 -m pytest spec -q", "npx playwright test"):
+    for check in (f"{sys.executable} spec/provenance.py", "npx tsc -b", "npx eslint .", "npm run build", "npx vitest run",
+                  f"{sys.executable} -m pytest spec -q", "npx playwright test"):
         assert commands.count(check) == 1, check
     release = rig.repo / ".claude" / "worktrees" / "release-together-2-tasks"
     assert {cwd for argv, cwd in rig.ran if argv[:2] == ["npx", "tsc"]} == {release}
