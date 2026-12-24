@@ -1,6 +1,6 @@
 """The Planner watcher: polls Ben's Planner file on the Mac for free, and wakes Claude only when a decision needs
-acting on, so no Claude tokens go on checking. On the Mac it owns acting on Ben's decisions; the runner
-(work_runner.py) leaves sent-back tasks alone.
+acting on, so no Claude tokens go on checking. Answers to cards and build reviews are the runner's (work_runner.py),
+which checks and commits what it does; this acts only on answers to any other document.
 
     python3 spec/planner_watch.py --planner "<Ben's Planner file>" [--state <file>] [--log <file>] [--every <seconds>] [--once]
 

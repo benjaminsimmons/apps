@@ -5,6 +5,10 @@ work_order, so the watcher and the runner cannot disagree about what Ben decided
 - a dropped task (work_order.stage is "dropped") is acted on for its drop alone;
 - otherwise, for each document round Ben decided on, his latest decision on it (work_order.decision_on), and an
   approval only while it holds (work_order.counts). A decision on a document found nowhere is not acted on.
+The runner acts on every answer to cards and to a build review itself (it fixes, builds or releases, with every check),
+so those never wake Claude here: on 2026-12-25 the watcher's Claude wrote a fix it was not allowed to commit, its run
+was logged as passed, and the build stayed stuck ("Build queue: a build Ben sends back is fixed, checked and returned
+to him without getting stuck").
 Done and deleted tasks are left alone. Each decision has a stable key, so the watcher remembers what it acted on.
 
 One change makes one Job, however many tasks it covers: Job.task is the exact title of the task Ben decided on
@@ -16,6 +20,9 @@ import pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import agents  # noqa: E402
 import work_order  # noqa: E402
+
+
+RUNNER_ACTS_ON = ("cards", "build review")   # the documents whose answers spec/work_runner.py acts on
 
 
 def key(task, d):
@@ -40,7 +47,8 @@ def decided(task):
 
 def to_act_on(tasks):
     """[(key, task, decision)] for every standing decision, in the order Ben pressed the buttons."""
-    found = [(key(t, d), t, d) for t in tasks if not t.get("deleted") and not t.get("done") for d in decided(t)]
+    found = [(key(t, d), t, d) for t in tasks if not t.get("deleted") and not t.get("done") for d in decided(t)
+             if d["documentType"] not in RUNNER_ACTS_ON]
     return sorted(found, key=lambda f: f[2].get("at", ""))
 
 
@@ -50,9 +58,6 @@ def what_to_do(d):
     if d["answer"] == "send back":
         return (f"Ben sent it back: fix what his comments say, then send the corrected {d['documentType']} as a new "
                 f"document, round {d['round'] + 1}. A sent document is never edited.")
-    if d["documentType"] == "build review":
-        return ("Ben approved the build review: the work is ready to merge. Merging is the coordinating session's "
-                "job, so report it ready to merge and do not merge it yourself.")
     return f"Ben approved the {d['documentType']}: carry on to the task's next step."
 
 

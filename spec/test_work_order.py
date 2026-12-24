@@ -100,7 +100,7 @@ def test_the_next_step_for_each_stage(t, expected):
     assert wo.next_step(t) == expected
 
 
-def test_the_mac_runner_leaves_a_sent_back_task_to_the_planner_watcher():
+def test_a_sent_back_task_waits_unless_the_runner_acts_on_decisions():
     assert wo.stage(SENT_BACK) == "sent back" and wo.next_step(SENT_BACK) is None
 
 
