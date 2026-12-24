@@ -56,7 +56,7 @@ def run_step(task, role, settings, get_agent, run, folder, now=contract.now):
     """Runs the role on the task: (the new work order, the log line)."""
     name = work_order.agent_for(role, task, settings)
     round_ = round_for(role, task)
-    if role in TRUSTED_ROLES:
+    if role == "build":   # never before a fix: the checkout's cards are built, and an earlier fix may have changed them
         work_cards.write_approved(task, folder)   # Ben's approved cards go into spec/cards/ before they are built
     cards = read_cards(task, folder) if role == "test" else None
     job = agents.Job(task=task["title"], role=role, round=round_, folder=folder,
