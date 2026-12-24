@@ -62,5 +62,15 @@ export function folderAttachments(folder: () => Promise<AttachDirHandle | null>,
       }
       return contents(found.dir, found.path)
     },
+    async read(key, file) {
+      const found = await recordDir(key, false)
+      if (found === null) throw new Error(file.name + ' is no longer in the folder.')
+      try {
+        return await (await found.dir.getFileHandle(file.name)).getFile()
+      } catch (e) {
+        if (e instanceof Error && e.name === 'NotFoundError') throw new Error(file.name + ' is no longer in the folder.', { cause: e })
+        throw e
+      }
+    },
   }
 }

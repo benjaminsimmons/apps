@@ -1,4 +1,4 @@
-import { useRef, useState, type JSX, type ReactNode } from 'react'
+import { useContext, useRef, useState, type JSX, type ReactNode } from 'react'
 import type { FetchLike } from '../shared/driveStore.ts'
 import type { DetailNotesHandle, DetailPanelProps } from './DetailPanel.tsx'
 import type { PlannerData, Task } from './types.ts'
@@ -19,9 +19,12 @@ import { StepsEditor } from './StepsEditor.tsx'
 import { BranchReview } from './BranchReview.tsx'
 import { WorkIssueBox } from './WorkIssueBox.tsx'
 import { StartWorkButton } from './StartWorkButtons.tsx'
-import { codingOn } from './codingSetting.ts'
+import { codingOn, isDevTask } from './codingSetting.ts'
 import { claudeLow } from './agentSettings.ts'
-import { AttachmentKeyContext } from '../shared/attachContext.ts'
+import { AttachmentKeyContext, AttachmentStoreContext } from '../shared/attachContext.ts'
+import { READINESS_MODEL, questionsNotes } from './readiness.ts'
+import { checkReadiness } from './checkReadiness.ts'
+import { ReadinessCheck } from './ReadinessCheck.tsx'
 
 export interface TaskPanelProps {
   /** The open task, or null. Keep the panel on the page when it is null, so it knows Gemini is still answering. */
@@ -48,6 +51,7 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null {
   const notesRef = useRef<DetailNotesHandle>(null)
   const [drafting, setDrafting] = useState(false)
   const [cardOffer, setCardOffer] = useState<{ taskId: string; card: string } | null>(null)
+  const attachmentStore = useContext(AttachmentStoreContext)
   if (task === null) return null
 
   const suggest = async (wholeList: boolean) => {
@@ -112,6 +116,10 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null {
   }
   // Start work, the work order, the branch review and the GitHub issue show only with Coding with AI on.
   const coding = codingOn(data)
+  // On a development task, Gemini checks the task is ready in place of drafting a spec card.
+  const devWork = coding && isDevTask(data, task)
+  const checkReady = () => checkReadiness(task, data, attachmentStore, { id: task.id, title: task.title },
+    (prompt, files) => askGemini(props.fetchFn, props.geminiKey, prompt, READINESS_MODEL, files))
   return (
     // Attachment fields keep their files in a folder named after this task.
     <AttachmentKeyContext.Provider value={{ id: task.id, title: task.title }}>
@@ -120,7 +128,8 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null {
       onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder} notesRef={notesRef} coding={coding} claudeLow={claudeLow(data)}>
       {props.children}
       {props.geminiKey !== '' && <NotesSuggest suggestion={shown} busy={writing} onAsk={() => { void write() }} onAccept={accept} onDiscard={() => setOffer(null)} />}
-      {props.geminiKey !== '' && <CardSuggest card={card} busy={drafting} onAsk={() => { void draft() }} onAccept={addCard} onDiscard={() => setCardOffer(null)} />}
+      {props.geminiKey !== '' && !devWork && <CardSuggest card={card} busy={drafting} onAsk={() => { void draft() }} onAccept={addCard} onDiscard={() => setCardOffer(null)} />}
+      {props.geminiKey !== '' && devWork && <ReadinessCheck onCheck={checkReady} onAddQuestions={(questions) => notesRef.current?.addNotes(questionsNotes(questions)) === true} />}
       {coding && <>
         <StartWorkButton task={task} data={data} onStart={actions.startWork} />
         <BranchReview task={task} repo={data.settings.repo} fetchFn={props.fetchFn} geminiKey={props.geminiKey} onFindings={(branch, findings) => actions.geminiReview(task.id, branch, findings)} />

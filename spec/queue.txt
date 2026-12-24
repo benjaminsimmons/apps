@@ -542,3 +542,7 @@ planner-WaitingNoticeSetting.md
 menu-active.md
 menu-manyMeals.md
 menu-MealSelect.md
+shared-geminiFiles.md
+planner-readiness.md
+planner-checkReadiness.md
+planner-ReadinessCheck.md

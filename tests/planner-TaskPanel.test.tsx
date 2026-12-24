@@ -5,19 +5,28 @@ import { describe, expect, it, vi } from 'vitest'
 import { TaskPanel, type TaskPanelProps } from '../src/planner/TaskPanel.tsx'
 import type { FetchLike } from '../src/shared/driveStore.ts'
 import type { PlannerData } from '../src/planner/types.ts'
+import type { AttachmentStore } from '../src/shared/attachments.ts'
+import { AttachmentStoreContext } from '../src/shared/attachContext.ts'
+import { geminiUrl } from '../src/shared/gemini.ts'
+import { READINESS_MODEL } from '../src/planner/readiness.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 import { usePageData } from './planner-page-data.ts'
-import { setCoding } from '../src/planner/codingSetting.ts'
+import { setCoding, setDevAreas } from '../src/planner/codingSetting.ts'
 import { reviewedTask } from './planner-work-fixtures.ts'
 
 const from = sampleData([sampleTask('a', 'shop', { title: 'Buy milk', steps: [{ id: 's1', title: 'Find bag', done: false }, { id: 's2', title: 'Walk', done: false }] }),
   sampleTask('b', 'shop', { title: 'Buy eggs' })])
 const answer = (text: string): FetchLike => async () => ({ ok: true, status: 200, text: async () => '', json: async () => ({ candidates: [{ content: { parts: [{ text }] } }] }) })
-function Page({ open = 'a', start = from, onData, ...rest }: { open?: string | null; start?: PlannerData; onData?: (d: PlannerData) => void } & Partial<TaskPanelProps>) {
+function Page({ open = 'a', start = from, onData, store = null, ...rest }: { open?: string | null; start?: PlannerData; onData?: (d: PlannerData) => void; store?: AttachmentStore | null } & Partial<TaskPanelProps>) {
   const { data, actions } = usePageData(start, onData)
-  return <TaskPanel task={data.tasks.find((t) => t.id === open) ?? null} data={data} actions={actions} inert={false} geminiKey="" fetchFn={answer('1. Check fridge')}
-    onNote={() => undefined} onClose={() => undefined} {...rest}>{rest.children ?? <p>A message</p>}</TaskPanel>
+  return (
+    <AttachmentStoreContext.Provider value={store}>
+      <TaskPanel task={data.tasks.find((t) => t.id === open) ?? null} data={data} actions={actions} inert={false} geminiKey="" fetchFn={answer('1. Check fridge')}
+        onNote={() => undefined} onClose={() => undefined} {...rest}>{rest.children ?? <p>A message</p>}</TaskPanel>
+    </AttachmentStoreContext.Provider>
+  )
 }
+const coded = setCoding(from, true, new Date('2027-03-06T09:00:00.000Z'))
 
 describe('TaskPanel', () => {
   it('no-task', () => {
@@ -178,9 +187,42 @@ describe('TaskPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Draft a spec card with Gemini' }))
     await waitFor(() => expect(onNote).toHaveBeenCalledWith("Gemini's answer could not be read. Try again."))
   })
+  it('readiness ("Planner: a readiness check with Gemini before Start work, in place of the spec card draft"): on a development task the check replaces the spec card draft, sends the task with its files, and its questions go into the notes', async () => {
+    const onData = vi.fn<(d: PlannerData) => void>()
+    const calls: { url: string; body: string }[] = []
+    const fetchFn: FetchLike = async (url, init) => { calls.push({ url, body: String(init?.body ?? '') }); return answer('- Which shop?')(url, init) }
+    const store: AttachmentStore = {
+      label: 'Google Drive',
+      list: () => Promise.resolve({ ref: 'r', href: null, files: [{ name: 'shop.png', href: 'https://drive.google.com/file/d/f1/view' }] }),
+      add: () => Promise.reject(new Error('not used')),
+      read: () => Promise.resolve(new Blob(['hi'], { type: 'image/png' })),
+    }
+    render(<Page geminiKey="k" start={coded} onData={onData} fetchFn={fetchFn} store={store} />)
+    expect(screen.queryByRole('button', { name: 'Draft a spec card with Gemini' })).toBeNull()
+    const check = screen.getByRole('button', { name: 'Check this task is ready with Gemini' })
+    expect(check.compareDocumentPosition(screen.getByRole('button', { name: 'Start work' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    await userEvent.click(check)
+    expect(await screen.findByText('Which shop?')).toBeTruthy()
+    expect(calls[0].url).toBe(geminiUrl(READINESS_MODEL))
+    expect(calls[0].body).toContain('Task: Buy milk')
+    expect(calls[0].body).toContain('Attached files, sent with this message: shop.png')
+    expect(calls[0].body).toContain('"inlineData":{"mimeType":"image/png","data":"aGk="}')
+    await userEvent.click(screen.getByRole('button', { name: 'Add the questions to the notes' }))
+    expect(onData.mock.lastCall?.[0].tasks[0].notes).toBe('## Open questions from Gemini\n\n- Which shop?')
+    expect((screen.getByLabelText('Notes') as HTMLTextAreaElement).value).toBe('## Open questions from Gemini\n\n- Which shop?')
+  })
+  it('readiness: with Coding with AI off, or on a task outside the development areas, the spec card draft stays and there is no readiness check', () => {
+    const { unmount } = render(<Page geminiKey="k" />)
+    expect(screen.getByRole('button', { name: 'Draft a spec card with Gemini' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Check this task is ready with Gemini' })).toBeNull()
+    unmount()
+    render(<Page geminiKey="k" start={setDevAreas(coded, [], new Date('2027-03-07T09:00:00.000Z'))} />)
+    expect(screen.getByRole('button', { name: 'Draft a spec card with Gemini' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Check this task is ready with Gemini' })).toBeNull()
+  })
   it('start-work: Start work writes a work order on the open task, and the button goes ("Planner: start work on a task or a Focus plan from Planner")', async () => {
     const onData = vi.fn<(d: PlannerData) => void>()
-    render(<Page onData={onData} start={setCoding(from, true, new Date('2027-03-06T09:00:00.000Z'))} />)
+    render(<Page onData={onData} start={coded} />)
     await userEvent.click(screen.getByRole('button', { name: 'Start work' }))
     expect(onData.mock.lastCall?.[0].tasks[0].work?.roles.build).toBe('qwen')
     expect(screen.queryByRole('button', { name: 'Start work' })).toBeNull()
