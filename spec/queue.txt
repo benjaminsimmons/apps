@@ -549,3 +549,5 @@ planner-ReadinessCheck.md
 shared-imageFit.md
 shared-imageFile.md
 planner-AddImageButton.md
+planner-cardsSummary.md
+planner-CardsSummaryBox.md

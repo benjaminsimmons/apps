@@ -7,6 +7,7 @@ import type { WorkToDecide } from './workWaiting.ts'
 import { latestRound } from './decisions.ts'
 import { routeHash } from '../shared/router.ts'
 import { TaskScreenshots } from './TaskScreenshots.tsx'
+import { CardsSummaryBox } from './CardsSummaryBox.tsx'
 import { agentName, checkText, DOCUMENT_NAMES, documentLines } from './workText.ts'
 
 export interface WorkToApproveProps {
@@ -53,6 +54,8 @@ function WorkItem({ item: { task, doc }, onOpen, onDecide }: WorkItemProps): JSX
   // The build goes onto the test site for review ("Build queue: a work order waiting for review is built where Ben can open it").
   const onTest = checks.filter((c) => c.name === 'on the test site' && c.passed).at(-1)
   const testBuild = /test build (\d+)/.exec(onTest?.output ?? '')?.[1]
+  // Cards open on their short summary ("Planner: the cards approval page leads with a short summary, with the full cards folded away").
+  const text = <div className="work-document">{documentLines(doc.body).map((line, i) => <p key={i}>{line}</p>)}</div>
   const sendBack = () => onDecide(task.id, doc.type, 'send back', [{ line: 0, text: '', comment: what }])
   return (
     <li className="waiting-task work-waiting">
@@ -61,7 +64,7 @@ function WorkItem({ item: { task, doc }, onOpen, onDecide }: WorkItemProps): JSX
         {build && <><h3>Checks</h3>{checks.length === 0 ? <p>No checks yet.</p> : <ul className="work-checks">{checks.map((c, i) => <li key={i}>{checkText(c)}</li>)}</ul>}</>}
         {build && <TaskScreenshots task={task} />}
         <h3>{DOCUMENT_NAMES[doc.type]}, round {doc.round}, by {agentName(doc.by)}</h3>
-        <div className="work-document">{documentLines(doc.body).map((line, i) => <p key={i}>{line}</p>)}</div>
+        {doc.type === 'cards' ? <CardsSummaryBox body={doc.body}>{text}</CardsSummaryBox> : text}
         {walkthrough !== undefined && <>
           <h3>Walkthrough: what to open, what to do, what you should see</h3>
           <ol className="work-walkthrough">{documentLines(walkthrough.body).map((line, i) => <li key={i}>{line}</li>)}</ol>
