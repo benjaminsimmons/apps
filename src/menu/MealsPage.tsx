@@ -30,6 +30,8 @@ export function MealsPage(props: MealsPageProps): JSX.Element {
   return (
     <MealsView meals={favouritesFirst(liveMeals(data))} suggest={suggest} clashes={(meal) => clashes(meal, prefs)}
       onFavourite={(id, on) => { actions.setFavourite(id, on) }}
+      onDeleteMeals={(ids) => actions.deleteMeals(ids)}
+      onSetActive={(ids, active) => actions.setActive(ids, active)}
       onAdd={(name) => {
         const id = actions.addMeal(name)
         if (id !== null) props.onMade(id)

@@ -4,6 +4,7 @@ import {
   addIngredient as addIngredientData, updateIngredient as updateIngredientData, deleteIngredient as deleteIngredientData,
   type IngredientInput,
 } from './meals.ts'
+import { deleteMeals as deleteMealsData, setActive as setActiveData } from './manyMeals.ts'
 import {
   startWeek as startWeekData, togglePick as togglePickData, moveMeal as moveMealData,
   recordDates as recordDatesData, sortWeek as sortWeekData, type DateEntry,
@@ -40,6 +41,10 @@ export interface MenuActions {
   /** Marks the meal as a favourite (true) or not. */
   setFavourite(id: string, on: boolean): boolean
   deleteMeal(id: string): boolean
+  /** Deletes the ticked meals as one change, taking them out of this week. */
+  deleteMeals(ids: string[]): boolean
+  /** Makes the ticked meals active (true) or inactive (false) as one change; making them inactive takes them out of this week. */
+  setActive(ids: string[], active: boolean): boolean
   addIngredient(mealId: string, input: IngredientInput): boolean
   updateIngredient(mealId: string, ingredientId: string, input: IngredientInput): boolean
   deleteIngredient(mealId: string, ingredientId: string): boolean
@@ -117,6 +122,14 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
     
     deleteMeal(id) {
       return run((d, now) => deleteMealData(d, id, now))
+    },
+
+    deleteMeals(ids) {
+      return run((d, now) => deleteMealsData(d, ids, now))
+    },
+
+    setActive(ids, active) {
+      return run((d, now) => setActiveData(d, ids, active, now))
     },
     
     addIngredient(mealId, input) {

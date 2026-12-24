@@ -14,7 +14,7 @@ describe('MenuGuideView', () => {
       'Gemini, if you want it', 'Sharing with someone', 'Backups and moving to another device', 'More room on a computer'])
     const { container } = render(<MenuGuideView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_GUIDE_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(33)
+    expect(container.querySelectorAll('section > p')).toHaveLength(34)
     expect(screen.getByText('Press "Copy list" to paste the list into a note or a message.')).toBeTruthy()
     expect(screen.getByText(/^"Shopping list" lists everything the picked meals need/)).toBeTruthy()
     expect(screen.getByText(/^After shopping, open "Best-before dates", press "Speak the dates"/)).toBeTruthy()
@@ -55,5 +55,15 @@ describe('MenuGuideView', () => {
   it('answers', () => {
     render(<MenuGuideView />)
     expect(screen.getByText(/^When Gemini answers in "Ask an AI", its answer opens rather than filling the page\./).textContent).toContain('"Save this page" keeps it under "Saved pages"')
+  })
+  it('select-meals', () => {
+    const { container } = render(<MenuGuideView />)
+    const text = 'To tidy up several meals at once, press "Select meals" on the Meals page and tick them, or press "Select all". Then press "Make inactive", "Make active" or "Delete"; deleting asks you to confirm first. An inactive meal stays saved with its ingredients and recipe, but it is taken out of this week and left out of "Pick meals", "Pick a varied week" and Gemini\'s meal ideas until you make it active again. Once any meal is inactive, choose "Active meals", "Inactive meals" or "All meals" under "Show" to see them.'
+    const paragraph = screen.getByText(text)
+    const adding = Array.from(container.querySelectorAll('h2')).find((h) => h.textContent === 'Adding meals')
+    let last: Element | null = adding ?? null
+    while (last?.nextElementSibling !== null && last?.nextElementSibling?.tagName === 'P') last = last.nextElementSibling
+    expect(last, 'the last paragraph of "Adding meals"').toBe(paragraph)
+    expect(paragraph.previousElementSibling?.textContent).toMatch(/^At the top of the meal's page, "Recipe"/)
   })
 })

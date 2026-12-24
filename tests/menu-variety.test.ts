@@ -36,6 +36,7 @@ describe('menu variety', () => {
       "import { todayString } from '../shared/dates.ts'",
       "import { MenuError, WEEK_ID, WEEK_SIZE } from './types.ts'",
       "import { WEEK_FULL, currentWeek } from './week.ts'",
+      "import { isActive } from './active.ts'",
     ])
   })
   it('protein', () => {
@@ -95,6 +96,16 @@ describe('menu variety', () => {
   it('skips-deleted', () => {
     const meals = MANY.map((m) => (m.id === 'c1' ? { ...m, deleted: true } : m))
     expect(pickVaried(meals, [])).not.toContain('c1')
+  })
+  it('skips-inactive', () => {
+    const meals = MANY.map((m) => (m.id === 'c1' || m.id === 'v1' ? { ...m, inactive: true } : m))
+    const ids = pickVaried(meals, [])
+    expect(ids).not.toContain('c1')
+    expect(ids).not.toContain('v1')
+    expect(pickVaried(meals, ['c1']), 'an inactive meal already picked still counts as chicken').toEqual(['v2', 'v3', 'b1', 'p1', 's1', 'x1'])
+    const resting = MANY.slice(0, 3).map((m) => ({ ...m, inactive: true }))
+    expect(pickVaried(resting, [])).toEqual([])
+    fails(() => fillWeek({ version: 1, meals: resting, weeks: [] }, NOW), ALL_PICKED)
   })
   it('fill', () => {
     const data: MenuData = { version: 1, meals: MANY, weeks: [] }

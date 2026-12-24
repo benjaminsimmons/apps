@@ -12,7 +12,7 @@ describe('MenuHowItWorksView', () => {
     expect(MENU_HOW_SECTIONS).toEqual(['Where your meals are kept', 'Listening for dates', 'How the week is put in order', 'Food preferences', 'What needs the internet', 'The AI helper', 'Backups'])
     const { container } = render(<MenuHowItWorksView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_HOW_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(18)
+    expect(container.querySelectorAll('section > p')).toHaveLength(19)
     expect(screen.getByText(/^The folder is remembered, so you choose it once/)).toBeTruthy()
     expect(screen.getByText(/^"Scan a receipt" reads the pasted text with the app's own code/).textContent).toContain('"Read it with Gemini" sends only the receipt\'s text and the names of your shops')
     expect(screen.getByText(/^"Pick a varied week" is worked out by the app itself, with no Gemini/).textContent).toContain('the same meals always give the same choice')
@@ -43,5 +43,13 @@ describe('MenuHowItWorksView', () => {
   it('answers', () => {
     render(<MenuHowItWorksView />)
     expect(screen.getByText(/^A screen Gemini builds opens in its own tab inside a sealed box: it cannot reach the internet or read your data/)).toBeTruthy()
+  })
+  it('inactive', () => {
+    render(<MenuHowItWorksView />)
+    const text = 'An inactive meal stays in your data file, with its ingredients and recipe, and reaches your other devices like any change, but "Pick meals" and "Pick a varied week" leave it out, and making it inactive takes it out of this week. When you ask Gemini to suggest meals, only your active meals are named as the meals you have, and the inactive ones are named as meals not to suggest. "Change meals in bulk" and "Ask an AI" still include every meal.'
+    const paragraph = screen.getByText(text)
+    expect(paragraph.closest('section')?.querySelector('h2')?.textContent).toBe('How the week is put in order')
+    expect(paragraph.nextElementSibling, 'the last paragraph of its section').toBeNull()
+    expect(paragraph.previousElementSibling?.textContent).toMatch(/^"Pick a varied week" is worked out by the app itself/)
   })
 })
