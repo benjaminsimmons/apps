@@ -53,6 +53,14 @@ const GUIDE = [
     ]
   },
   {
+    heading: 'Updating a plan with an AI',
+    paragraphs: [
+      'On a plan\'s page, open "Update with an AI" and write what should change, or press a ready-made request: "Recovery week", "Swap around an injury or missing equipment", "Fit each session into 30 minutes", "Next week from my logs" or "Add a warm-up and cool-down". A ready-made request is added to what you wrote, so you can say more, such as which knee is sore.',
+      'Press "Copy the prompt" and paste it into any AI, or press "Open in Claude". With your own Gemini key you can also press "Send to Gemini". The prompt holds the plan, your exercises and the last four weeks of logs; open "The prompt" to read it first. Paste the other AI\'s answer into "The AI\'s answer" and press "Read the answer".',
+      'You then see each day the answer changes, with what you have now and what is new under "Show all". Tick the days you want and press "Import ticked", or press "Import all". They are saved as a new version of the plan, such as "Gentle start (version 2)", which takes the old one\'s place on the Today page. The old plan keeps its exercises as they were, so you can go back to it from "Plans".'
+    ]
+  },
+  {
     heading: 'Backups and moving to another device',
     paragraphs: [
       'Open "Import and export" and press "Download backup" now and then. To bring your plans back, or to move them to another phone, choose the file under "Restore a backup" and press "Restore backup".',

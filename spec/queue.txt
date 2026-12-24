@@ -521,6 +521,10 @@ planner-startWork.md
 planner-StartWorkButtons.md
 planner-codingSetting.md
 planner-CodingSwitch.md
+exercise-planUpdate.md
+exercise-planVersion.md
+exercise-PlanUpdateAsk.md
+exercise-PlanUpdatePanel.md
 planner-sprintReview.md
 planner-ReleaseNoteForm.md
 planner-SprintReviewView.md
