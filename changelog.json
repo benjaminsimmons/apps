@@ -3,6 +3,33 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2368,
+      "time": "2026-12-24T20:25:00+10:00",
+      "versions": {
+        "planner": "1.43.0",
+        "platform": "1.12.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Plan a sprint: a page made for the phone where you pick a saved search, then tap each task into In plan or Not in plan. Each choice saves at once, and the sprint menu's link opens the plan you were last on."
+        },
+        {
+          "app": "planner",
+          "text": "With Coding with AI on, tick your Development areas in Settings: Start work then shows only on tasks in those areas, so a sprint can hold personal tasks too."
+        },
+        {
+          "app": "planner",
+          "text": "When agents work on a task, they now get its steps and every file attached to it, screenshots and documents included."
+        },
+        {
+          "app": "platform",
+          "text": "The Privacy page says what the agents working on a Planner task are given."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2357,
       "time": "2026-12-24T18:06:38+10:00",
       "versions": {

@@ -2,6 +2,7 @@ import { type JSX } from 'react'
 import { routeHash } from '../shared/router.ts'
 import type { PlannerData } from './types.ts'
 import { sprintPlans } from './sprintPlanTasks.ts'
+import { lastPlanId } from './sprintPick.ts'
 import { useTaskDrop, TASK_TYPE } from './useTaskDrop.ts'
 import type { FocusPlan, Task } from './types.ts'
 
@@ -78,6 +79,7 @@ export function SprintPlans(props: SprintPlansProps): JSX.Element {
   
   return (
     <section className="sprint-plans" aria-label="Sprint planning">
+      <p><a href={routeHash({ app: 'planner', view: 'sprint-pick', id: lastPlanId(props.data, localStorage) ?? plans[0].plan.id })} onClick={() => props.onPick?.()}>Plan a sprint</a></p>
       {plans.map(sprintPlan => (
         <PlanBox 
           key={sprintPlan.plan.id} 

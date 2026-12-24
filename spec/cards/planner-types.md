@@ -177,30 +177,21 @@ export type ListSort = 'due' | 'importance' | 'title' | 'added'
 - **agents** ("Planner: an Agents page with who does each role, and a Claude running low switch"): `Settings` has an optional `agents: AgentSettings` (from `./workTypes.ts`), written by the Agents page only, never in an agent's copy.
 - **coding-with-ai** ("Planner: a setting that turns on coding with AI"): `Settings` has an optional `codingWithAi?: boolean`, after `agents`: the Coding with AI switch, left out until switched, never in an agent's copy; the `changed` doc lists `extras`, `moveButtons`, `repo`, `agents`, `codingWithAi` and `layout:<id>`.
 - **sprint-review** ("Planner: a sprint review page for a Focus plan"): `Task` has optional `releaseNote?: string`, straight after `branch`: one sentence on what the task changed for the people who use it, read out at its plan's sprint review, left out when there is none. `FocusPlan` has optional `carried?: string[]`, straight after `listId`: the ids of the tasks still open when the plan was finished, written by `finishPlan` only (`[]` when none were open), left out on a plan never finished and on one finished before Planner kept it.
+- **dev-areas**: `Settings.devAreas?: string[]`, the development areas' ids, left out until chosen ("Planner: Start work only on development tasks, so a mixed sprint never sends personal tasks to the runner").
+
 ## Out of scope
 Functions, constants, classes and default exports.
 
 ## Exact code
-Not yet run in a scratch copy: each SEARCH was checked to match the current file exactly once. The runner applies it and runs the checks; if they fail, the old file is put back.
+Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  /** The git branch the task's work is on; left out when there is none. */
-  branch?: string
+  /** When each part last changed: `extras`, `moveButtons`, `repo`, `agents`, `codingWithAi`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
 =======
-  /** The git branch the task's work is on; left out when there is none. */
-  branch?: string
-  /** One sentence on what the task changed for the people who use it, read out at its Focus plan's sprint review; left out when there is none ("Planner: a sprint review page for a Focus plan"). */
-  releaseNote?: string
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  listId?: string | null
-}
-=======
-  listId?: string | null
-  /** The ids of the tasks still open when the plan was finished, which left it then; written by `finishPlan` only, `[]` when none were open.
-   * Left out on a plan never finished, and on one finished before Planner kept it ("Planner: a sprint review page for a Focus plan"). */
-  carried?: string[]
-}
+  /** The areas whose tasks are development work: only they show Start work, and the runner skips work orders on any other.
+   * Left out until chosen, when every area counts. Never in an agent's copy ("Planner: Start work only on development tasks, so a mixed sprint never sends personal tasks to the runner"). */
+  devAreas?: string[]
+  /** When each part last changed: `extras`, `moveButtons`, `repo`, `agents`, `codingWithAi`, `devAreas`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
 >>>>>>> REPLACE
 ```

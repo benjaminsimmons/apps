@@ -1,8 +1,9 @@
 """The local model, Qwen through Ollama's chat API, for spec/qwen_build.py: one worktree's queue at a time."""
 
 import fcntl, json, pathlib, subprocess, urllib.request
+import os
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(os.environ.get("APPS_CHECKOUT") or pathlib.Path(__file__).resolve().parent.parent).resolve()   # APPS_CHECKOUT: the work order's checkout the runner runs this against
 OLLAMA = "http://localhost:11434/api/chat"
 MODEL = "qwen3-coder:30b"
 CONTEXT = 65536  # tokens the model holds: the prompt and its reply together

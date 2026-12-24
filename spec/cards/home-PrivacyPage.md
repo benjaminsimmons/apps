@@ -36,6 +36,7 @@ export function PrivacyPage(): JSX.Element
     - Delete the apps' files from your folder or Google Drive: planner.json, trip.json, menu.json and exercise.json, and any file whose name ends in .unreadable.json. In Google Drive they are named with your address, such as you@gmail.com-menu-planner.json, beside sharing.json, which lists who you share with; the test version's files start with "test-". Files you attached to tasks are in the Planner attachments folder (test-Planner attachments in the test version): delete it to remove them, and empty Google Drive's Bin to remove them for good. Deleting a task leaves its files there.
     - To remove the Gemini key from your Drive, press "Remove key" in Settings while you use Google Drive, on every device that has it: a device that still has the key puts it back in Drive the next time it opens the apps. To remove the hidden settings file itself, open Google Drive's settings, choose Manage apps, then beside this app choose Options and Delete hidden app data.
 - **no-trackers**: the page contains no `<img>`, `<script>` or `<iframe>`.
+- **runner-sends**: the Claude section says what the runner gives an agent working on a task ("Build queue: the runner gives Claude every file attached to a task when it writes the cards").
 
 ## Out of scope
 Cookie banners (there are no cookies).
@@ -45,8 +46,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-          <p>If you use Google Drive, your data and your Gemini key are kept in your own Drive. The key is in a hidden settings file there.</p>
+          <p>If you ask Claude to use the apps, Anthropic's terms apply to what Claude reads.</p>
 =======
-          <p>If you use Google Drive, your data and your Gemini key are kept in your own Drive. The key is in a hidden settings file there. When you save a key you can untick "Keep the key after this visit": it is then used only until you close or reload the page, and saved in neither place.</p>
+          <p>If you ask Claude to use the apps, Anthropic's terms apply to what Claude reads. With Coding with AI on in Planner, the runner on your computer gives the agent working on a task its notes, steps and attached files; Anthropic's terms apply to what Claude is given, and Google's to Gemini.</p>
 >>>>>>> REPLACE
 ```

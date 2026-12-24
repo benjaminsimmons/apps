@@ -122,7 +122,7 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null {
       {props.geminiKey !== '' && <NotesSuggest suggestion={shown} busy={writing} onAsk={() => { void write() }} onAccept={accept} onDiscard={() => setOffer(null)} />}
       {props.geminiKey !== '' && <CardSuggest card={card} busy={drafting} onAsk={() => { void draft() }} onAccept={addCard} onDiscard={() => setCardOffer(null)} />}
       {coding && <>
-        <StartWorkButton task={task} onStart={actions.startWork} />
+        <StartWorkButton task={task} data={data} onStart={actions.startWork} />
         <BranchReview task={task} repo={data.settings.repo} fetchFn={props.fetchFn} geminiKey={props.geminiKey} onFindings={(branch, findings) => actions.geminiReview(task.id, branch, findings)} />
         <WorkIssueBox task={task} repo={data.settings.repo} fetchFn={props.fetchFn} />
       </>}

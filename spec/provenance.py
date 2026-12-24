@@ -6,10 +6,11 @@ passed, or differs from the latest one. Run: python3 spec/provenance.py
 """
 
 import json, pathlib, sys
+import os
 
 from build_helpers import file_hash
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(os.environ.get("APPS_CHECKOUT") or pathlib.Path(__file__).resolve().parent.parent).resolve()   # APPS_CHECKOUT: the work order's checkout the runner runs this against
 
 
 def latest_versions(lines):

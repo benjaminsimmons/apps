@@ -26,6 +26,7 @@ export function copyOnly(data: PlannerData): PlannerData {
   const settings: WithAgents = { ...data.settings }
   delete settings.agents
   delete settings.codingWithAi
+  delete settings.devAreas
   const tasks = data.tasks.map((t) => {
     if (t.decisions === undefined) return t
     const task: Task = { ...t }

@@ -11,6 +11,8 @@ import work_branch, work_decisions, work_merge, work_order, work_prompts, work_r
 import browser_port
 from agents import claude_limits, contract
 
+PROVENANCE = dict(work_runner.TRUST_CHECKS)["provenance"]   # the runner's own provenance script, run against the checkout
+
 FIXTURE = pathlib.Path(__file__).resolve().parent / "fixtures" / "planner-sample.json"
 PACKAGE = pathlib.Path(__file__).resolve().parent.parent / "package.json"
 TITLE = "Add a recipe box"
@@ -171,6 +173,23 @@ def test_paused_skips_everything(tmp_path):
     assert rig.run() == [] and rig.ran == [] and rig.writes == [] and not rig.log.exists()
 
 
+def test_a_work_order_on_a_task_outside_the_development_areas_is_left_alone_and_said_so(tmp_path):
+    """"Planner: Start work only on development tasks, so a mixed sprint never sends personal tasks to the runner"."""
+    ben = sample()
+    ben["lists"] = [{**l, "areaId": "home"} for l in ben["lists"]]
+    ben["settings"]["devAreas"] = ["apps"]
+    rig, summary = Rig(tmp_path, ben), {}
+    assert rig.run(summary=summary) == [] and rig.ran == [] and rig.writes == []
+    assert summary["not development"] == [t["title"] for t in ben["tasks"] if t.get("work")]
+    assert "left alone, not in a development area: " in work_runner.pass_line("now", summary, [])
+
+
+def test_with_no_development_areas_chosen_every_work_order_runs_as_before(tmp_path):
+    rig = Rig(tmp_path, sample())
+    rig.run()
+    assert rig.ran != []
+
+
 def test_no_new_build_starts_while_the_waiting_limit_is_reached_but_other_steps_still_run(tmp_path):
     ben = sample()
     ben["settings"]["agents"]["waitingLimit"] = 2
@@ -324,7 +343,7 @@ def test_the_trust_checks_run_the_projects_own_scripts_in_the_folder_and_keep_th
     rig.run()
     assert len(rig.commands) == len(work_runner.TRUST_CHECKS) == 6
     for cmd, cwd in rig.commands:
-        assert (cmd[:2] == ["npm", "run"] and cmd[2] in scripts or cmd == ["python3", "spec/provenance.py"]) and cwd == tmp_path
+        assert (cmd[:2] == ["npm", "run"] and cmd[2] in scripts or cmd == PROVENANCE) and cwd == tmp_path
     outputs = {c["name"]: c["output"] for c in rig.task()["work"]["checks"]}
     assert outputs["tests"] == "test output" and outputs["browser tests"] == "e2e output"
 
@@ -400,11 +419,11 @@ def test_the_build_and_fix_prompts_tell_claude_how_to_keep_provenance_and_other_
 
 
 def test_a_build_is_trusted_only_when_every_file_under_src_matches_its_card():
-    assert ("provenance", ["python3", "spec/provenance.py"]) in work_runner.TRUST_CHECKS
+    assert ("provenance", PROVENANCE) in work_runner.TRUST_CHECKS
 
 
 def test_a_build_whose_src_files_do_not_match_their_cards_fails_and_is_tried_again(tmp_path):
-    rig = Rig(tmp_path, failing_commands=("spec/provenance.py",))
+    rig = Rig(tmp_path, failing_commands=(PROVENANCE[-1],))
     rig.run()
     step = rig.task()["work"]["steps"][-1]
     assert (step["role"], step["result"]) == ("build", "failed") and "provenance" in step["note"]
@@ -650,9 +669,9 @@ def built_before_provenance(tmp_path, failing_commands=()):
 
 
 def test_before_the_test_a_passed_build_is_re_checked_with_the_trust_checks_it_never_ran(tmp_path):
-    rig = built_before_provenance(tmp_path, failing_commands=("spec/provenance.py",))
+    rig = built_before_provenance(tmp_path, failing_commands=(PROVENANCE[-1],))
     rig.run()
-    assert [cmd for cmd, _ in rig.commands] == [["python3", "spec/provenance.py"]] and rig.ran == []
+    assert [cmd for cmd, _ in rig.commands] == [PROVENANCE] and rig.ran == []
     step = rig.task()["work"]["steps"][-1]
     assert (step["role"], step["agent"], step["result"]) == ("build", "claude", "failed")
     assert step["note"].startswith(work_order.RECHECK_FAILED) and "provenance" in step["note"]
@@ -665,7 +684,7 @@ def test_before_the_test_a_passed_build_is_re_checked_with_the_trust_checks_it_n
 def test_a_re_check_that_passes_lets_the_test_go_ahead(tmp_path):
     rig = built_before_provenance(tmp_path)
     rig.run()
-    assert [cmd for cmd, _ in rig.commands] == [["python3", "spec/provenance.py"]]
+    assert [cmd for cmd, _ in rig.commands] == [PROVENANCE]
     assert [role for role, _, _ in rig.ran] == ["test"]
 
 

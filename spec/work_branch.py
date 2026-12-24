@@ -27,14 +27,12 @@ def npm_ci(path):
         raise RuntimeError(f"npm ci failed in {path}: {(done.stdout + done.stderr)[-500:]}")
 
 
-def checkout_for(task, repo, base=BASE, setup=npm_ci, scripts_from=None):
-    """The work order's own checkout, made (and set up with `setup`) the first time it is needed; with
-    `scripts_from`, an existing checkout first gets that folder's spec/ Python (current_scripts)."""
+def checkout_for(task, repo, base=BASE, setup=npm_ci):
+    """The work order's own checkout, made (and set up with `setup`) the first time it is needed, and otherwise left
+    as it is: the runner runs its own current scripts against it, so none are copied in."""
     branch = branch_for(task)
     path = pathlib.Path(repo) / ".claude" / "worktrees" / branch
     if path.exists():
-        if scripts_from is not None:
-            current_scripts(path, scripts_from, task["title"], base)
         return path
     if base.startswith("origin/"):
         git(repo, "fetch", "-q", "origin", base.split("/", 1)[1])   # a read: integration as it is now
@@ -47,7 +45,7 @@ def checkout_for(task, repo, base=BASE, setup=npm_ci, scripts_from=None):
     return path
 
 
-NEVER_COMMIT = (":(exclude,glob)**/__pycache__/**", ":(exclude,glob)**/*.pyc")
+NEVER_COMMIT = (":(exclude,glob)**/__pycache__/**", ":(exclude,glob)**/*.pyc", ":(exclude).work-attachments")   # the task's attached files (work_attachments)
 
 
 def commit(path, title, what, titles=None):
@@ -92,24 +90,3 @@ def keep_built(path, title, line):
         return None
     git(path, "add", "--", *paths)
     return commit_staged(path, title, f"kept the cards that built: {', '.join(built)}")
-
-
-def current_scripts(path, runner, title, base=BASE):
-    """Copies the runner's spec/ Python (spec/*.py and spec/agents/*.py) into the work order's checkout where it
-    differs, and commits it there, so a long-lived work order runs today's card scripts and checks. A script the
-    work order changed itself since it branched from `base` is kept; cards, src/ and every other file stay too."""
-    fork = git(path, "merge-base", "HEAD", base).stdout.strip()
-    own = set(git(path, "diff", "--name-only", fork, "HEAD").stdout.split()) if fork else set()
-    changed = []
-    for source in sorted([*pathlib.Path(runner, "spec").glob("*.py"), *pathlib.Path(runner, "spec", "agents").glob("*.py")]):
-        target = pathlib.Path(path) / source.relative_to(runner)
-        if str(source.relative_to(runner)) in own:
-            continue
-        if not target.exists() or target.read_bytes() != source.read_bytes():
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(source.read_bytes())
-            changed.append(str(source.relative_to(runner)))
-    if changed:
-        git(path, "add", "--", *changed)
-        commit_staged(path, title, "the runner's current spec/ scripts")
-    return changed

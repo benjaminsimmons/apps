@@ -7,7 +7,7 @@ const HOW = [
       "In this browser on this device, unless you choose a folder or Google Drive in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs to your other computers. There is no Planner server and no account. In Google Drive, Planner's file is named with your Google address, such as you@gmail.com-planner.json. Files you attach to tasks go in a folder called Planner attachments, in your Google Drive or in the folder you chose, with one folder for each task.",
       "The folder is remembered, so you choose it once. If the browser needs your OK to open it again, a notice at the top says so: press Open the folder. The choice is for all the apps, not just Planner.",
       "Google Drive asks you to sign in again from time to time. When it does, press \"Reconnect Google Drive\"; until then your changes are not saved there.",
-      "When you finish a Focus plan, the tasks still to do leave it, so Planner first notes in your file which ones they were. The plan's sprint review reads that note to list what carried over. A plan finished before Planner kept the note has none, so its review lists no carried-over tasks. A task's release note is saved with the task in your file, like its notes, and goes wherever your file goes."
+      "When you finish a Focus plan, the tasks still to do leave it, so Planner first notes in your file which ones they were. The plan's sprint review reads that note to list what carried over. A plan finished before Planner kept the note has none, so its review lists no carried-over tasks. The Plan a sprint page keeps, on each Focus plan in your file, the saved search it chooses from and the tasks you put in \"Not in plan\", so your other devices show the same; the plan it last showed is remembered on this device only. A task's release note is saved with the task in your file, like its notes, and goes wherever your file goes."
     ]
   },
   {
@@ -53,8 +53,8 @@ const HOW = [
     paragraphs: [
       "Claude can use Planner's screens in your browser when you ask it to. It has no other way in.",
       "Anything Claude adds to a task that Planner does not use is kept.",
-      "Start work writes a work order on the task in your own file, with who does each role taken from the Agents page and the time it started. The task's change time moves on, so the newer task wins when Planner merges the agents' copies, and a runner on your computer picks the work order up from there. Planner itself starts no agent.",
-      "Coding with AI is a switch saved in your own file, with its own change time, so the setting changed last wins when files are merged. Until you switch it, Planner counts it as on only when your file already has a work order. An agent's copy never carries it, so no agent can switch it for you."
+      "Start work writes a work order on the task in your own file, with who does each role taken from the Agents page and the time it started. The task's change time moves on, so the newer task wins when Planner merges the agents' copies, and a runner on your computer picks the work order up from there, unless the task is outside the development areas you chose. The runner copies the files attached to the task into the work's folder on your computer, never into the branch, and gives the agent the task's notes, steps and those files. Planner itself starts no agent.",
+      "Coding with AI is a switch saved in your own file, with its own change time, so the setting changed last wins when files are merged. Until you switch it, Planner counts it as on only when your file already has a work order. An agent's copy never carries it, so no agent can switch it for you. The development areas you tick are kept the same way: in your own file, the latest choice winning, and never in an agent's copy."
     ]
   }
 ]

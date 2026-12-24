@@ -81,7 +81,7 @@ def stepper(said, run, dry_run, default_cwd):
     return step
 
 
-COPIED = "the runner's current spec/ scripts"   # work_branch.current_scripts commits its copies with this
+COPIED = "the runner's current spec/ scripts"   # the subject older runners committed their copies under; still settled on old branches
 
 
 def settle_copied_scripts(checkout, run, said):

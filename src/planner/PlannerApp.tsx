@@ -28,6 +28,7 @@ import { WaitingPage } from './WaitingPage.tsx'
 import { ReviewPage } from './ReviewPage.tsx'
 import { AgentsPage } from './AgentsPage.tsx'
 import { SprintReviewView } from './SprintReviewView.tsx'
+import { SprintPickPage } from './SprintPickPage.tsx'
 import type { Repeat, Task } from './types.ts'
 import type { TextStore } from '../shared/storage.ts'
 import type { Route } from '../shared/router.ts'
@@ -81,7 +82,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   }, [panelHidden])
   const hidePanel = (hidden: boolean) => { toggled.current = true; setPanelHidden(hidden) }
   const query = route.params.q ?? ''
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'review', 'agents', 'sprint-review']
+  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'review', 'agents', 'sprint-review', 'sprint-pick']
   const view = known.includes(route.view) ? route.view : 'my-day'
   const lists = liveLists(data)
   const taskId = route.params.task ?? null
@@ -127,6 +128,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     onDone={() => go(routeHash({ app: 'planner', view: 'waiting' }))} />
   else if (view === 'agents') content = <AgentsPage data={data} actions={actions} />
   else if (view === 'sprint-review') content = <SprintReviewView data={data} planId={route.id ?? ''} onReleaseNote={(taskId, note) => actions.save(taskId, { releaseNote: note })} />
+  else if (view === 'sprint-pick') content = <SprintPickPage data={data} planId={route.id ?? ''} onPick={(p, t, to) => { actions.pickTask(p, t, to) }}
+    onSearch={(p, s) => { actions.pickSearch(p, s) }} onOpen={open} go={go} />
   else if (view === 'guide') content = <GuideView />
   else if (view === 'how-it-works') content = <HowItWorksView />
   else if (view === 'for-ai') content = <ForAiView appUrl={props.appUrl} />

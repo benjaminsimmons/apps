@@ -119,34 +119,17 @@ def test_a_failed_build_with_no_card_that_built_keeps_nothing(repo):
     assert work_branch.keep_built(repo, ONE, {"passed": False, "checks": {"claude replied": True}}) is None
 
 
-def test_a_work_orders_checkout_runs_the_runners_current_scripts(repo):
-    """"Build queue: a work order's checks use the runner's current scripts": a long-lived work order's checkout
-    gets the runner's spec/ Python before each step, committed on its branch; its cards and src/ are left alone."""
-    (repo / "spec/agents").mkdir(parents=True)
-    (repo / "spec/provenance.py").write_text("old check\n")
-    (repo / "spec/agents/qwen.py").write_text("old adapter\n")
-    (repo / "spec/cards").mkdir()
-    (repo / "spec/cards/a.md").write_text("card as branched\n")
-    git(repo, "add", ".")
-    git(repo, "commit", "-q", "-m", "scripts")
-    work = work_branch.checkout_for({"title": ONE}, repo, base="integration", setup=lambda p: None)
-    (repo / "spec/provenance.py").write_text("new check\n")      # the runner's own checkout moves on
-    (repo / "spec/agents/qwen.py").write_text("new adapter\n")
-    (repo / "spec/cards/a.md").write_text("card changed on integration\n")
-    assert work_branch.checkout_for({"title": ONE}, repo, base="integration", setup=lambda p: None, scripts_from=repo) == work
-    assert (work / "spec/provenance.py").read_text() == "new check\n" and (work / "spec/agents/qwen.py").read_text() == "new adapter\n"
-    assert (work / "spec/cards/a.md").read_text() == "card as branched\n"
-    assert git(work, "status", "--porcelain") == "" and "the runner's current spec/ scripts" in git(work, "log", "-1", "--format=%s")
-
-
-def test_a_script_the_work_order_changed_itself_is_kept(repo):
+def test_an_existing_work_orders_checkout_is_left_as_it_is(repo):
+    """"Build queue: the runner stops copying its own scripts into each work branch": taking up a work order's
+    checkout again commits nothing, so its branch holds only the task's own work."""
     (repo / "spec").mkdir(exist_ok=True)
-    (repo / "spec/work_order.py").write_text("as branched\n")
+    (repo / "spec/provenance.py").write_text("old check\n")
     git(repo, "add", ".")
     git(repo, "commit", "-q", "-m", "scripts")
     work = work_branch.checkout_for({"title": ONE}, repo, base="integration", setup=lambda p: None)
-    (work / "spec/work_order.py").write_text("the work order's own change\n")
-    git(work, "commit", "-qam", "own change")
-    (repo / "spec/work_order.py").write_text("the runner's\n")
-    work_branch.checkout_for({"title": ONE}, repo, base="integration", setup=lambda p: None, scripts_from=repo)
-    assert (work / "spec/work_order.py").read_text() == "the work order's own change\n"
+    head = git(work, "rev-parse", "HEAD")
+    (repo / "spec/provenance.py").write_text("new check\n")      # the runner's own checkout moves on
+    assert work_branch.checkout_for({"title": ONE}, repo, base="integration", setup=lambda p: None) == work
+    assert git(work, "rev-parse", "HEAD") == head and (work / "spec/provenance.py").read_text() == "old check\n"
+    assert not hasattr(work_branch, "current_scripts")
+

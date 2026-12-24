@@ -189,6 +189,7 @@ export function FocusView(props: FocusViewProps): JSX.Element {
                 ))}
               </ul>
               {props.onStartWork !== undefined && <PlanStartWork data={data} planId={plan.id} planName={plan.name} onStart={props.onStartWork} />}
+              <p><a href={routeHash({ app: 'planner', view: 'sprint-pick', id: plan.id })} aria-label={'Plan a sprint: ' + plan.name}>Plan a sprint</a></p>
               <p><a href={routeHash({ app: 'planner', view: 'sprint-review', id: plan.id })} aria-label={'Sprint review so far: ' + plan.name}>Sprint review so far</a></p>
               <button
                 type="button"

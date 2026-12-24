@@ -52,6 +52,9 @@ export function HowItWorksView(): JSX.Element
 - **start-work** ("Planner: start work on a task or a Focus plan from Planner"): Working with Claude says Start work writes the work order in your own file, the task's change time moves on so the newer task wins the merge, the runner picks it up, and Planner itself starts no agent.
 - **coding** ("Planner: a setting that turns on coding with AI"): the last paragraph of the Claude section: "Coding with AI is a switch saved in your own file, with its own change time, so the setting changed last wins when files are merged. Until you switch it, Planner counts it as on only when your file already has a work order. An agent's copy never carries it, so no agent can switch it for you."
 - **sprint-review** ("Planner: a sprint review page for a Focus plan"): "Where your tasks are kept" ends with a paragraph on the note Planner keeps when a Focus plan is finished, what the sprint review reads from it, plans finished before the note was kept, and where release notes are saved, worded exactly as in the exact code.
+- **dev-areas**: Start work and Coding with AI say how development areas are kept and used ("Planner: Start work only on development tasks, so a mixed sprint never sends personal tasks to the runner"); the runner copies attached files into the work's folder ("Build queue: the runner gives Claude every file attached to a task when it writes the cards").
+- **sprint-pick**: "Where your tasks are kept" says what the Plan a sprint page saves on a plan, and that the last plan shown is kept on the device ("Sprint planning mode for iphone").
+
 ## Out of scope
 Links, diagrams.
 
@@ -60,9 +63,15 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      "Google Drive asks you to sign in again from time to time. When it does, press \"Reconnect Google Drive\"; until then your changes are not saved there."
-=======
-      "Google Drive asks you to sign in again from time to time. When it does, press \"Reconnect Google Drive\"; until then your changes are not saved there.",
       "When you finish a Focus plan, the tasks still to do leave it, so Planner first notes in your file which ones they were. The plan's sprint review reads that note to list what carried over. A plan finished before Planner kept the note has none, so its review lists no carried-over tasks. A task's release note is saved with the task in your file, like its notes, and goes wherever your file goes."
+=======
+      "When you finish a Focus plan, the tasks still to do leave it, so Planner first notes in your file which ones they were. The plan's sprint review reads that note to list what carried over. A plan finished before Planner kept the note has none, so its review lists no carried-over tasks. The Plan a sprint page keeps, on each Focus plan in your file, the saved search it chooses from and the tasks you put in \"Not in plan\", so your other devices show the same; the plan it last showed is remembered on this device only. A task's release note is saved with the task in your file, like its notes, and goes wherever your file goes."
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      "Start work writes a work order on the task in your own file, with who does each role taken from the Agents page and the time it started. The task's change time moves on, so the newer task wins when Planner merges the agents' copies, and a runner on your computer picks the work order up from there. Planner itself starts no agent.",
+      "Coding with AI is a switch saved in your own file, with its own change time, so the setting changed last wins when files are merged. Until you switch it, Planner counts it as on only when your file already has a work order. An agent's copy never carries it, so no agent can switch it for you."
+=======
+      "Start work writes a work order on the task in your own file, with who does each role taken from the Agents page and the time it started. The task's change time moves on, so the newer task wins when Planner merges the agents' copies, and a runner on your computer picks the work order up from there, unless the task is outside the development areas you chose. The runner copies the files attached to the task into the work's folder on your computer, never into the branch, and gives the agent the task's notes, steps and those files. Planner itself starts no agent.",
+      "Coding with AI is a switch saved in your own file, with its own change time, so the setting changed last wins when files are merged. Until you switch it, Planner counts it as on only when your file already has a work order. An agent's copy never carries it, so no agent can switch it for you. The development areas you tick are kept the same way: in your own file, the latest choice winning, and never in an agent's copy."
 >>>>>>> REPLACE
 ```

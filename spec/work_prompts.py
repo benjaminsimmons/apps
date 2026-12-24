@@ -3,7 +3,7 @@ reads the cards' text and passes it in."""
 
 import pathlib
 
-import work_cards, work_decisions, work_order, work_trust
+import work_attachments, work_cards, work_decisions, work_order, work_trust
 from build_helpers import card_fields
 from work_cards import card_file, cards_of  # noqa: F401  (the runner's other files read them from here)
 
@@ -23,9 +23,13 @@ def has_parts(body):
     return all(part.lower() in lines for part in WALKTHROUGH_PARTS)
 
 
-def about(task):
+def about(task, attached=""):
+    """The task as every prompt starts: title, notes, its steps when it has any, its spec cards and the files attached
+    to it (work_attachments.prompt_lines)."""
     cards = ", ".join(work_cards.cards_to_build(task)) or "none yet"
-    return f"Task: {task['title']}\nNotes: {task.get('notes') or 'none'}\nSpec cards: {cards}\n"
+    steps = [f"- {s['title']}" + (" (done)" if s.get("done") else "") for s in task.get("steps") or []]
+    listed = "Steps:\n" + "".join(line + "\n" for line in steps) if steps else ""
+    return f"Task: {task['title']}\nNotes: {task.get('notes') or 'none'}\n{listed}Spec cards: {cards}\n{attached}"
 
 
 def comments_of(task, round_):
@@ -125,13 +129,14 @@ def build_context(task, folder):
             + (f"\n\nThe last build's errors:\n{errors}" if errors else ""))
 
 
-def prompt_for(role, task, round_, cards=None, agent=None, folder=None):
+def prompt_for(role, task, round_, cards=None, agent=None, folder=None, drive_roots=None):
     """The prompt for one role on one task's round. `cards` ({name: text}) goes to the tester; a build or fix by
     Claude also says how to keep provenance, and a build by Claude gets its cards, files and errors (`folder`)."""
     if role in ("build", "fix") and work_order.model_of(agent) == "claude":
         context = build_context(task, folder) if role == "build" and folder is not None else ""
-        return prompt_for(role, task, round_, cards) + context + provenance(task)
-    head = about(task)
+        return prompt_for(role, task, round_, cards, folder=folder, drive_roots=drive_roots) + context + provenance(task)
+    attached = work_attachments.prompt_lines(work_attachments.gather(task, folder, drive_roots)) if folder is not None else ""
+    head = about(task, attached)
     if role == "cards":
         sent = work_of_steps(task)
         if sent:

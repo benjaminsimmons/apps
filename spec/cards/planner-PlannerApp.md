@@ -66,6 +66,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 - **sprint-review** ("Planner: a sprint review page for a Focus plan"): `sprint-review` is a known view; it shows `<SprintReviewView data={data} planId={route.id ?? ''} onReleaseNote={(taskId, note) => actions.save(taskId, { releaseNote: note })} />` (from `./SprintReviewView.tsx`), so `#/planner/sprint-review/<plan id>` opens that plan's review and its release notes save through the same checks as any task change.
 
 - **search-hide-done** ("Lists filters and search should  should optionally hide completed or not include them including in count totals displayed"): `useHideDone(SEARCH_PLACE)` is called with the other hooks at the top of `PlannerApp`, before any return. The Search page's `tools` are its Advanced search paragraph, as now, then `<HideDoneSwitch hide={…} onHide={…} />`. Its tasks are `withoutDone(searchTasks(data, query), hide)`, so while hiding there is no Completed section and no done task shows. Its empty text is checked in this order: a blank query gives `Type in the search box to find a task.`; otherwise, while hiding and `searchTasks` found a task, `No tasks still to do match your search. Completed tasks are hidden.`; otherwise `No tasks match your search.` The Advanced search page does not change: its Done choice already picks open tasks, done ones or both.
+- **sprint-pick**: `#/planner/sprint-pick/<plan id>` shows the Plan a sprint page ("Sprint planning mode for iphone").
 
 ## Shape
 ```tsx
@@ -91,20 +92,25 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
-
+import { SprintReviewView } from './SprintReviewView.tsx'
+import type { Repeat, Task } from './types.ts'
 =======
-import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
-import { useWaitingNotice } from './waitingNotice.ts'
-
+import { SprintReviewView } from './SprintReviewView.tsx'
+import { SprintPickPage } from './SprintPickPage.tsx'
+import type { Repeat, Task } from './types.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
-  const [note, setNote] = useState('')
+  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'review', 'agents', 'sprint-review']
 =======
-  const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
-  // "Planner: notify me when something new is waiting for me, while Planner is open".
-  useWaitingNotice(data, api.loaded)
-  const [note, setNote] = useState('')
+  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'review', 'agents', 'sprint-review', 'sprint-pick']
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  else if (view === 'sprint-review') content = <SprintReviewView data={data} planId={route.id ?? ''} onReleaseNote={(taskId, note) => actions.save(taskId, { releaseNote: note })} />
+  else if (view === 'guide') content = <GuideView />
+=======
+  else if (view === 'sprint-review') content = <SprintReviewView data={data} planId={route.id ?? ''} onReleaseNote={(taskId, note) => actions.save(taskId, { releaseNote: note })} />
+  else if (view === 'sprint-pick') content = <SprintPickPage data={data} planId={route.id ?? ''} onPick={(p, t, to) => { actions.pickTask(p, t, to) }}
+    onSearch={(p, s) => { actions.pickSearch(p, s) }} onOpen={open} go={go} />
+  else if (view === 'guide') content = <GuideView />
 >>>>>>> REPLACE
 ```

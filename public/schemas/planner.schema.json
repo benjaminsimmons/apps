@@ -508,6 +508,15 @@
         "finished": {
           "type": "boolean"
         },
+        "searchId": {
+          "type": ["string", "null"],
+          "description": "The saved search the Plan a sprint page picks this plan's tasks from; null or left out for none (\"Sprint planning mode for iphone\"). Changed with the plan's updatedAt."
+        },
+        "leftOut": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "The ids of the tasks put in Not in plan on the Plan a sprint page, so they leave Not decided; left out until one is (\"Sprint planning mode for iphone\"). Changed with the plan's updatedAt."
+        },
         "listId": {
           "anyOf": [
             {
@@ -561,6 +570,11 @@
           "type": "boolean",
           "description": "The Coding with AI switch in Settings: shows the Agents page, work orders, Start work, Work to approve, Let Qwen edit and Let Gemini edit, and the Gemini branch review. Left out until switched, when a file with a work order counts as on. Written by Planner only, never in an agent's copy."
         },
+        "devAreas": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "The ids of the areas whose tasks are development work: only they show Start work, and the runner skips work orders on any other task. Left out until chosen, when every area counts. Written by Planner only, never in an agent's copy."
+        },
         "agents": {
           "type": "object",
           "description": "The Agents page: who does each role on a task's work, the Claude running low switch, Pause and the waiting limit. Written by Planner only, never in an agent's copy; may be left out (the runner's defaults).",
@@ -580,7 +594,7 @@
           "additionalProperties": {
             "type": "string"
           },
-          "description": "When each part last changed, as ISO 8601 dates and times: extras, moveButtons, repo, agents, codingWithAi, and layout:<id> for each task layout, deleted ones too; may be left out."
+          "description": "When each part last changed, as ISO 8601 dates and times: extras, moveButtons, repo, agents, codingWithAi, devAreas, and layout:<id> for each task layout, deleted ones too; may be left out."
         }
       },
       "required": [

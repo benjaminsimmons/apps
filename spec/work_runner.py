@@ -22,7 +22,7 @@ from agents import contract  # noqa: E402
 import work_branch, work_order  # noqa: E402
 from agents import claude_limits  # noqa: E402
 from work_files import (COPY_BACKUPS, COPY_NAME, PLANNER_EDIT, WritePathMissing, append_log, default_copies,  # noqa: E402,F401
-                        default_copy, missing_actions, planner_edit, preflight, read_cards, read_planner, run_node)
+                        default_copy, missing_actions, planner_edit, preflight, read_cards, read_json, read_planner, run_node)
 from work_take import TRUSTED_ROLES, hand_off, round_for, run_command, run_step, take_step, trust  # noqa: E402,F401
 from work_trust import TRUST_CHECKS  # noqa: E402,F401
 
@@ -47,6 +47,10 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
         summary["paused"] = True
         return []
     live = [t for t in tasks if t.get("work") and not t.get("deleted") and not t.get("done")]
+    outside = not_development(read_json(planner), live)   # "Planner: Start work only on development tasks, ..."
+    if outside:
+        summary["not development"] = [t["title"] for t in outside]
+        live = [t for t in live if t not in outside]
     summary["work orders"] = len(live)
     waiting = sum(work_order.stage(t) == "waiting for Ben" for t in live)
     lines = []
@@ -84,12 +88,23 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
     return lines
 
 
+def not_development(ben, tasks):
+    """The tasks outside the development areas Ben chose in Settings; none until he has chosen."""
+    chosen = (ben.get("settings") or {}).get("devAreas")
+    if chosen is None:
+        return []
+    areas = {l["id"]: l.get("areaId") for l in ben.get("lists", [])}
+    return [t for t in tasks if areas.get(t.get("listId")) not in chosen]
+
+
 def pass_line(now, summary, lines):
     """One plain line for each pass, for the LaunchAgent's log: when, how many work orders, and what ran."""
     seen = "paused" if summary.get("paused") else f"{summary.get('work orders', 0)} work orders"
     ran = "; ".join(f'{l["role"]} by {l.get("agent")} on "{l["task"]}" ({l.get("result", "passed" if l.get("passed") else "failed")})'
                     for l in lines)
-    return f"{now} work_runner: {seen}, " + (f"ran {ran}" if ran else "nothing to run")
+    skipped = summary.get("not development") or []
+    alone = f"; left alone, not in a development area: {', '.join(skipped)}" if skipped else ""
+    return f"{now} work_runner: {seen}, " + (f"ran {ran}" if ran else "nothing to run") + alone
 
 
 def publish_reviews(planner, copy, folder):
@@ -132,7 +147,7 @@ def main(argv=None):
                     print(f"{contract.now()} work_runner: {line}", flush=True)
             claude_limits.poll(now=time.time(), claude=agents.claude.find_claude())   # Claude's use, before a limit is near
             lines = one_pass(args.planner, copies, own, log_path=args.log, folder=args.folder,
-                             workspace=lambda task: work_branch.checkout_for(task, args.folder, scripts_from=args.folder),
+                             workspace=lambda task: work_branch.checkout_for(task, args.folder),
                              commit=work_branch.commit, reset=work_branch.reset, keep=work_branch.keep_built, summary=summary)
             print(pass_line(contract.now(), summary, lines), flush=True)   # the step lines are in runner-log.jsonl
         except Exception as e:  # a half-written file, a Drive hiccup: say so and try again next pass

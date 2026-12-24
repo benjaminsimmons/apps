@@ -30,6 +30,8 @@ export type { View } from './taskActions.ts'
 
 - **work** ("Planner: documents in rounds, each approval tied to the exact text"): `Actions` also extends `WorkActions`, and the actions include `...workActions(run)` from `./workActions.ts`, after the image actions.
 - **agent-actions** ("Planner: an Agents page with who does each role, and a Claude running low switch"): the actions include `...agentActions(run)` from `./agentActions.ts`, and `Actions` extends `AgentActions`.
+- **sprint-pick**: Planner's actions include the Plan a sprint page's (`sprintPickActions`) ("Sprint planning mode for iphone").
+
 ## Out of scope
 Saving, error messages (the hook does both), anything shown on screen.
 
@@ -38,21 +40,21 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { workActions, type WorkActions } from './workActions.ts'
-import { afterEdit } from './editTimes.ts'
-=======
-import { workActions, type WorkActions } from './workActions.ts'
 import { agentActions, type AgentActions } from './agentActions.ts'
 import { afterEdit } from './editTimes.ts'
+=======
+import { agentActions, type AgentActions } from './agentActions.ts'
+import { sprintPickActions, type SprintPickActions } from './sprintPickActions.ts'
+import { afterEdit } from './editTimes.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-export interface Actions extends TaskActions, ListActions, PlanActions, DataActions, FieldActions, SearchActions, ProposalActions, WaitingActions, ImageActions, WorkActions {}
-=======
 export interface Actions extends TaskActions, ListActions, PlanActions, DataActions, FieldActions, SearchActions, ProposalActions, WaitingActions, ImageActions, WorkActions, AgentActions {}
+=======
+export interface Actions extends TaskActions, ListActions, PlanActions, DataActions, FieldActions, SearchActions, ProposalActions, WaitingActions, ImageActions, WorkActions, AgentActions, SprintPickActions {}
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  return { ...taskActions(run, newId), ...listActions(run, newId), ...planActions(run, newId), ...dataActions(run, newId), ...fieldActions(run, newId), ...searchActions(run), ...proposalActions(run, newId), ...waitingActions(run), ...imageActions(run, newId), ...workActions(run) }
-=======
   return { ...taskActions(run, newId), ...listActions(run, newId), ...planActions(run, newId), ...dataActions(run, newId), ...fieldActions(run, newId), ...searchActions(run), ...proposalActions(run, newId), ...waitingActions(run), ...imageActions(run, newId), ...workActions(run), ...agentActions(run) }
+=======
+  return { ...taskActions(run, newId), ...listActions(run, newId), ...planActions(run, newId), ...dataActions(run, newId), ...fieldActions(run, newId), ...searchActions(run), ...proposalActions(run, newId), ...waitingActions(run), ...imageActions(run, newId), ...workActions(run), ...agentActions(run), ...sprintPickActions(run) }
 >>>>>>> REPLACE
 ```

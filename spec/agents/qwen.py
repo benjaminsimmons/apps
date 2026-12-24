@@ -7,6 +7,7 @@ other role asks the model the job's prompt. Its time goes into cost.qwenMinutes 
 """
 
 import json, pathlib, subprocess, sys, time
+import os
 
 from . import contract
 
@@ -39,14 +40,12 @@ class Qwen:
             return contract.failed(NAME, job, "a build or fix job for Qwen needs a card")
         folder, outputs, checks, tokens, code = pathlib.Path(job.folder), [], [], 0, 0
         log = folder / "spec" / "runs.jsonl"
-        for card in map(pathlib.Path, job.cards):
-            before = log_size(log)
-            code, output = run_build(card, folder)
-            outputs.append(output)
-            checks.append(contract.check(f"build {card.name}", code in PASSING, output))
-            tokens += tokens_logged(log, card.name, before)
-            if code not in PASSING:
-                break
+        cards = list(map(pathlib.Path, job.cards))
+        before = log_size(log)
+        code, output = run_build(cards, folder)   # all together ("Build queue: build all of a work order's cards, then run the tests once")
+        outputs.append(output)
+        checks.append(contract.check("build " + ", ".join(c.name for c in cards), code in PASSING, output))
+        tokens += sum(tokens_logged(log, c.name, before) for c in cards)
         spent = contract.minutes_since(start)
         result = contract.result(NAME, job, "\n".join(outputs), checks, spent, {"qwenMinutes": spent, "qwenTokens": tokens},
                                  tokens)
@@ -62,11 +61,14 @@ class Qwen:
                                tokens_in + tokens_out)
 
 
-def run_build(card, folder):
-    """(exit code, output) of the checkout's own spec/qwen_build.py building the card there, as spec/run_queue.py
-    runs it, so a work order's checkout builds into itself."""
+def run_build(cards, folder):
+    """(exit code, output) of the runner's own current spec/qwen_build.py building the cards together in the work
+    order's checkout, which APPS_CHECKOUT names, so nothing is copied into the checkout ("Build queue: the runner stops
+    copying its own scripts into each work branch")."""
     folder = pathlib.Path(folder)
-    done = subprocess.run([sys.executable, str(folder / "spec" / "qwen_build.py"), str(card)], cwd=folder,
+    script = pathlib.Path(__file__).resolve().parent.parent / "qwen_build.py"
+    cards = [cards] if isinstance(cards, (str, pathlib.Path)) else cards
+    done = subprocess.run([sys.executable, str(script), *map(str, cards)], cwd=folder, env={**os.environ, "APPS_CHECKOUT": str(folder)},
                           capture_output=True, text=True, timeout=BUILD_LIMIT)
     return done.returncode, done.stdout + done.stderr
 
