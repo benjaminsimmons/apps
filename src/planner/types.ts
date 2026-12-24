@@ -185,7 +185,10 @@ export interface Settings {
   /** The Coding with AI switch in Settings; left out until switched, when a file with a work order counts as on.
    * Never in an agent's copy ("Planner: a setting that turns on coding with AI"). */
   codingWithAi?: boolean
-  /** When each part last changed: `extras`, `moveButtons`, `repo`, `agents`, `codingWithAi`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
+  /** The areas whose tasks are development work: only they show Start work, and the runner skips work orders on any other.
+   * Left out until chosen, when every area counts. Never in an agent's copy ("Planner: Start work only on development tasks, so a mixed sprint never sends personal tasks to the runner"). */
+  devAreas?: string[]
+  /** When each part last changed: `extras`, `moveButtons`, `repo`, `agents`, `codingWithAi`, `devAreas`, and `layout:<id>` for each task layout, deleted ones too. The newest of each wins when two copies are merged. */
   changed?: Record<string, string>
 }
 

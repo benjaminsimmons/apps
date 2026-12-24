@@ -173,6 +173,23 @@ def test_paused_skips_everything(tmp_path):
     assert rig.run() == [] and rig.ran == [] and rig.writes == [] and not rig.log.exists()
 
 
+def test_a_work_order_on_a_task_outside_the_development_areas_is_left_alone_and_said_so(tmp_path):
+    """"Planner: Start work only on development tasks, so a mixed sprint never sends personal tasks to the runner"."""
+    ben = sample()
+    ben["lists"] = [{**l, "areaId": "home"} for l in ben["lists"]]
+    ben["settings"]["devAreas"] = ["apps"]
+    rig, summary = Rig(tmp_path, ben), {}
+    assert rig.run(summary=summary) == [] and rig.ran == [] and rig.writes == []
+    assert summary["not development"] == [t["title"] for t in ben["tasks"] if t.get("work")]
+    assert "left alone, not in a development area: " in work_runner.pass_line("now", summary, [])
+
+
+def test_with_no_development_areas_chosen_every_work_order_runs_as_before(tmp_path):
+    rig = Rig(tmp_path, sample())
+    rig.run()
+    assert rig.ran != []
+
+
 def test_no_new_build_starts_while_the_waiting_limit_is_reached_but_other_steps_still_run(tmp_path):
     ben = sample()
     ben["settings"]["agents"]["waitingLimit"] = 2

@@ -1,7 +1,7 @@
 import type { Change } from './usePlanner.ts'
 import type { AgentName, Role } from './workTypes.ts'
 import { localDate, setAgents } from './agentSettings.ts'
-import { setCoding } from './codingSetting.ts'
+import { setCoding, setDevAreas } from './codingSetting.ts'
 
 export interface AgentActions {
   /** Sets the agents for a role, in the order they are tried ("Planner: an Agents page with who does each role, and a Claude running low switch"). */
@@ -21,6 +21,8 @@ export interface AgentActions {
   approveMainRelease(): boolean
   /** Switches Coding with AI on or off ("Planner: a setting that turns on coding with AI"). */
   codingWithAi(on: boolean): boolean
+  /** Chooses the development areas ("Planner: Start work only on development tasks, so a mixed sprint never sends personal tasks to the runner"). */
+  devAreas(areaIds: string[]): boolean
 }
 
 /** The Agents page's actions. Each runs one change and says whether it was made. */
@@ -49,6 +51,9 @@ export function agentActions(run: (change: Change, replaceUnreadable?: boolean) 
     },
     codingWithAi(on) {
       return run((data, now) => setCoding(data, on, now))
+    },
+    devAreas(areaIds) {
+      return run((data, now) => setDevAreas(data, areaIds, now))
     },
   }
 }

@@ -8,6 +8,7 @@ import { SettingsView } from './SettingsView.tsx'
 import { ClaudeCopy } from './ClaudeCopy.tsx'
 import { COPY_AGENTS } from './agentCopies.ts'
 import { codingOn } from './codingSetting.ts'
+import { liveAreas } from './areaOrder.ts'
 import { CodingSwitch } from './CodingSwitch.tsx'
 import { CustomFieldsEditor } from './CustomFieldsEditor.tsx'
 import { LayoutsEditor } from './LayoutsEditor.tsx'
@@ -50,7 +51,8 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
       repo={data.settings.repo} onRepo={actions.repo}
       hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <>{COPY_AGENTS.filter((a) => coding || a === 'claude').map((a) => <ClaudeCopy key={a} agent={a} store={store} data={data}
         merged={a === 'claude' ? mergeLine(props.copyMerge, new Date()) : undefined} />)}</>} proposals={proposals}
-      coding={<CodingSwitch on={coding} onChange={(on) => { actions.codingWithAi(on) }} />}
+      coding={<CodingSwitch on={coding} onChange={(on) => { actions.codingWithAi(on) }} areas={liveAreas(data)}
+        devAreas={data.settings.devAreas} onDevAreas={(ids) => { actions.devAreas(ids) }} />}
       jumpTo={props.section === 'proposals' && proposals !== undefined ? 'proposals-title' : undefined}
       layouts={<>
         <CustomFieldsEditor fields={fields} onAdd={actions.addField} onEdit={actions.editField} onDelete={actions.deleteField} onOrder={actions.orderFields} />

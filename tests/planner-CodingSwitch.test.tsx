@@ -19,4 +19,18 @@ describe('planner CodingSwitch', () => {
     rerender(<CodingSwitch on={true} onChange={onChange} />)
     expect((screen.getByLabelText('Turn on coding with AI') as HTMLInputElement).checked).toBe(true)
   })
+  // "Planner: Start work only on development tasks, so a mixed sprint never sends personal tasks to the runner".
+  it('dev-areas: while on, each area has a box; none chosen yet ticks them all, and a change reports the areas ticked', async () => {
+    const onDevAreas = vi.fn()
+    const areas = [{ id: 'apps', name: 'Apps' }, { id: 'home', name: 'Home' }]
+    render(<CodingSwitch on onChange={vi.fn()} areas={areas} onDevAreas={onDevAreas} />)
+    expect(screen.getByRole('group', { name: 'Development areas' })).toBeTruthy()
+    expect((screen.getByLabelText('Home') as HTMLInputElement).checked).toBe(true)
+    await userEvent.click(screen.getByLabelText('Home'))
+    expect(onDevAreas).toHaveBeenCalledWith(['apps'])
+  })
+  it('dev-areas-off: with coding with AI off, no areas are shown', () => {
+    render(<CodingSwitch on={false} onChange={vi.fn()} areas={[{ id: 'apps', name: 'Apps' }]} devAreas={['apps']} />)
+    expect(screen.queryByRole('group', { name: 'Development areas' })).toBeNull()
+  })
 })

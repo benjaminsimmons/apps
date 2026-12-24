@@ -28,28 +28,34 @@ export function agentActions(run: (change: Change, replaceUnreadable?: boolean) 
 - **coding** ("Planner: a setting that turns on coding with AI"): `codingWithAi(on)` runs `setCoding(data, on, now)` (from `./codingSetting.ts`) and says whether it was made.
 - **day-allowance** ("Planner: allow Claude a share of its weekly limit each day"): `claudeDayAllowance(percent)` saves `{ date: localDate(now), percent }`, or deletes it for null.
 - **main-release** ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"): `approveMainRelease()` saves `mainReleaseApprovedAt` as the change's time.
+- **dev-areas**: `devAreas(areaIds)` saves the development areas with `setDevAreas` ("Planner: Start work only on development tasks, so a mixed sprint never sends personal tasks to the runner").
 
 ## Exact code
 Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  claudeDayAllowance(percent: number | null): boolean
-  /** Switches Coding with AI on or off ("Planner: a setting that turns on coding with AI"). */
+import { setCoding } from './codingSetting.ts'
 =======
-  claudeDayAllowance(percent: number | null): boolean
-  /** Approves releasing integration to main once ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"). */
-  approveMainRelease(): boolean
-  /** Switches Coding with AI on or off ("Planner: a setting that turns on coding with AI"). */
+import { setCoding, setDevAreas } from './codingSetting.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  codingWithAi(on: boolean): boolean
+}
+=======
+  codingWithAi(on: boolean): boolean
+  /** Chooses the development areas ("Planner: Start work only on development tasks, so a mixed sprint never sends personal tasks to the runner"). */
+  devAreas(areaIds: string[]): boolean
+}
 >>>>>>> REPLACE
 <<<<<<< SEARCH
     },
-    codingWithAi(on) {
+  }
 =======
     },
-    approveMainRelease() {
-      return run((data, now) => setAgents(data, { mainReleaseApprovedAt: now.toISOString() }, now))
+    devAreas(areaIds) {
+      return run((data, now) => setDevAreas(data, areaIds, now))
     },
-    codingWithAi(on) {
+  }
 >>>>>>> REPLACE
 ```

@@ -46,6 +46,8 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null
 - **work-issue** ("Planner: post work orders as GitHub issues for runners that cannot reach Drive"): after `<BranchReview>`, `<WorkIssueBox>` with the task, `data.settings.repo` and `fetchFn`.
 - **start-work** ("Planner: start work on a task or a Focus plan from Planner"): `<StartWorkButton task={task} onStart={actions.startWork} />` (from `./StartWorkButtons.tsx`) comes just before the branch review.
 - **coding** ("Planner: a setting that turns on coding with AI"): `coding = codingOn(data)` (from `./codingSetting.ts`); Start work, the branch review and the GitHub issue box show only while `coding`, and `DetailPanel` gets `coding={coding}` to hide the work order.
+- **dev-only**: Start work gets the file, so it shows only on development tasks ("Planner: Start work only on development tasks, so a mixed sprint never sends personal tasks to the runner").
+
 ## Out of scope
 Choosing which task is open, and what closing does to the address.
 
@@ -54,16 +56,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { codingOn } from './codingSetting.ts'
-import { AttachmentKeyContext } from '../shared/attachContext.ts'
+        <StartWorkButton task={task} onStart={actions.startWork} />
 =======
-import { codingOn } from './codingSetting.ts'
-import { claudeLow } from './agentSettings.ts'
-import { AttachmentKeyContext } from '../shared/attachContext.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder} notesRef={notesRef} coding={coding}>
-=======
-      onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder} notesRef={notesRef} coding={coding} claudeLow={claudeLow(data)}>
+        <StartWorkButton task={task} data={data} onStart={actions.startWork} />
 >>>>>>> REPLACE
 ```

@@ -36,6 +36,8 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element
 - **section** ("Planner: show a notice outside Settings when Claude has proposed a change"): the optional prop `section` (the address's id); `'proposals'` passes `jumpTo="proposals-title"` to `SettingsView` when the proposals section is shown.
 
 - **coding** ("Planner: a setting that turns on coding with AI"): `coding = codingOn(data)` (from `./codingSetting.ts`); `coding` is `<CodingSwitch on={coding} onChange={(on) => { actions.codingWithAi(on) }} />` (from `./CodingSwitch.tsx`); the agents' copies are `COPY_AGENTS` filtered to Claude alone while `coding` is false, so Let Qwen edit and Let Gemini edit show only with Coding with AI on.
+- **dev-areas**: the Coding with AI section gets the live areas, the chosen development areas and `actions.devAreas` ("Planner: Start work only on development tasks, so a mixed sprint never sends personal tasks to the runner").
+
 ## Out of scope
 The wording and the boxes of each part, which are in those files.
 
@@ -44,26 +46,17 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { ProposalsPanel } from './ProposalsPanel.tsx'
-
+import { codingOn } from './codingSetting.ts'
+import { CodingSwitch } from './CodingSwitch.tsx'
 =======
-import { ProposalsPanel } from './ProposalsPanel.tsx'
-import { mergeLine, type CopyMerge } from './copyMerge.ts'
-
+import { codingOn } from './codingSetting.ts'
+import { liveAreas } from './areaOrder.ts'
+import { CodingSwitch } from './CodingSwitch.tsx'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  section?: string | null
-}
+      coding={<CodingSwitch on={coding} onChange={(on) => { actions.codingWithAi(on) }} />}
 =======
-  section?: string | null
-  /** When Claude's copy was last merged in (`copyMerge` from `usePlanner`); left out before any merge. */
-  copyMerge?: CopyMerge
-}
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <>{COPY_AGENTS.filter((a) => coding || a === 'claude').map((a) => <ClaudeCopy key={a} agent={a} store={store} data={data} />)}</>} proposals={proposals}
-=======
-      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <>{COPY_AGENTS.filter((a) => coding || a === 'claude').map((a) => <ClaudeCopy key={a} agent={a} store={store} data={data}
-        merged={a === 'claude' ? mergeLine(props.copyMerge, new Date()) : undefined} />)}</>} proposals={proposals}
+      coding={<CodingSwitch on={coding} onChange={(on) => { actions.codingWithAi(on) }} areas={liveAreas(data)}
+        devAreas={data.settings.devAreas} onDevAreas={(ids) => { actions.devAreas(ids) }} />}
 >>>>>>> REPLACE
 ```

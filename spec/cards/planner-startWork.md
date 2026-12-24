@@ -24,6 +24,7 @@ export function planTasksToStart(data: PlannerData, planId: string): Task[]
 - **start**: `startWork` gives each task named that can start a `newWork` and its own change time (`touch` from `../shared/records.ts`); every other task stays the same object.
 - **nothing**: when none of the tasks named can start, it throws a `PlannerError` (from `./lists.ts`) with `NOTHING_TO_START` (`Work has already started on these tasks, or they are done.`).
 - **plan**: `planTasksToStart` is the tasks of `activeTasks(data)` (from `./views.ts`) whose `focusId` is the plan's id and that can start, in that order.
+- **dev-only**: `canStart(task, data)` is also false for a task outside the development areas (`isDevTask`), so `startWork` and `planTasksToStart` skip it; without `data` it is as before ("Planner: Start work only on development tasks, so a mixed sprint never sends personal tasks to the runner").
 
 ## Out of scope
 Running the work, which the runner on the person's computer does.
@@ -33,8 +34,33 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-    const first = ladderInUse(data, role, now)[0]
+import { touch } from '../shared/records.ts'
+
 =======
-    const first = ladderInUse(data, role)[0]
+import { touch } from '../shared/records.ts'
+import { isDevTask } from './codingSetting.ts'
+
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+/** True when work can start on the task: it is open, not deleted, and has no work order yet. */
+export function canStart(task: Task): boolean {
+  return task.work === undefined && !task.done && task.deleted !== true
+=======
+/** True when work can start on the task: it is open, not deleted, has no work order yet, and, given the data, is in a
+ * development area ("Planner: Start work only on development tasks, so a mixed sprint never sends personal tasks to the runner"). */
+export function canStart(task: Task, data?: PlannerData): boolean {
+  return task.work === undefined && !task.done && task.deleted !== true && (data === undefined || isDevTask(data, task))
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  if (!data.tasks.some((t) => ids.has(t.id) && canStart(t))) throw new PlannerError(NOTHING_TO_START)
+  return { ...data, tasks: data.tasks.map((t) => (ids.has(t.id) && canStart(t) ? touch({ ...t, work: newWork(data, now) }, now) : t)) }
+=======
+  if (!data.tasks.some((t) => ids.has(t.id) && canStart(t, data))) throw new PlannerError(NOTHING_TO_START)
+  return { ...data, tasks: data.tasks.map((t) => (ids.has(t.id) && canStart(t, data) ? touch({ ...t, work: newWork(data, now) }, now) : t)) }
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  return activeTasks(data).filter((t) => t.focusId === planId && canStart(t))
+=======
+  return activeTasks(data).filter((t) => t.focusId === planId && canStart(t, data))
 >>>>>>> REPLACE
 ```
