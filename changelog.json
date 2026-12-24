@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2315,
+      "time": "2026-12-24T12:07:38+10:00",
+      "versions": {
+        "planner": "1.40.2"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, a build put on the test site for your review now takes the latest runner scripts, so its checks pass."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2311,
       "time": "2026-12-24T11:57:16+10:00",
       "versions": {

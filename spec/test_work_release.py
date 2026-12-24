@@ -31,6 +31,8 @@ class Rig:
             return (0 if self.on_test else 1), ""
         if argv[:3] == ["git", "rev-list", "--count"]:
             return 0, "2178\n"
+        if argv[:2] == ["git", "log"] or argv[:4] == ["git", "diff", "--name-only", "--diff-filter=M"]:
+            return 0, ""                                   # no scripts the runner copied in
         if argv[:3] == ["git", "diff", "--name-only"]:
             return 0, "".join(f"{f}\n" for f in self.changed)
         if argv[:3] == ["gh", "pr", "view"]:
@@ -240,3 +242,30 @@ def test_a_conflict_only_in_scripts_the_runner_copied_in_takes_integrations_vers
     assert "git checkout --theirs -- spec/work_take.py spec/conftest.py" in commands and "git merge --abort" not in commands
     assert any(c.startswith("gh pr merge") for c in commands) and said[-1].startswith("on the test site")
     assert any("took integration's copy of spec/work_take.py, spec/conftest.py" in line for line in said)
+
+
+def test_after_taking_in_integration_every_script_the_runner_copied_in_is_integrations_version_conflict_or_not(tmp_path):
+    """2026-12-24: the Exercise branch kept an old copy of spec/start_queue.py the runner had copied in, with no conflict,
+    and its runner tests failed on it. Integration's copy wins for every such script, not only the ones that conflict."""
+    rig = waiting_rig(tmp_path)
+    real = rig.run
+    def run(argv, cwd):
+        if argv[:2] == ["git", "log"] and f"--grep={work_release.COPIED}" in argv:
+            rig.ran.append((argv, pathlib.Path(cwd)))
+            return 0, "spec/start_queue.py\nspec/work_take.py\n"
+        if argv[:4] == ["git", "diff", "--name-only", "--diff-filter=M"]:
+            rig.ran.append((argv, pathlib.Path(cwd)))
+            return 0, "spec/start_queue.py\n"
+        return real(argv, cwd)
+    rig.run = run
+    said = rig.for_review()
+    commands = rig.commands()
+    restore = commands.index("git checkout origin/integration -- spec/start_queue.py")
+    assert commands.index("git merge --no-edit origin/integration") < restore < commands.index(f"{sys.executable} spec/provenance.py")
+    assert any("took integration's copy of spec/start_queue.py" in line for line in said)
+
+
+def test_a_branch_whose_copied_scripts_already_match_integration_changes_nothing_more(tmp_path):
+    rig = waiting_rig(tmp_path)
+    rig.for_review()
+    assert not any(c.startswith("git checkout origin/integration") for c in rig.commands())
