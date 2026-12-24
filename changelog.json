@@ -3,6 +3,28 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2348,
+      "time": "2026-12-24T13:20:14+10:00",
+      "versions": {
+        "planner": "1.41.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Waiting for you has a new Release to main section. It lists every task released on the test site and not yet on the main site, and one Approve releases them all to the main site on the runner's next pass. It waits while a build is still on the test site for your review."
+        },
+        {
+          "app": "planner",
+          "text": "The scoreboard on the Agents page now counts Gemini's tokens as well as Claude's and Qwen's, and each step on a work order shows them."
+        },
+        {
+          "app": "planner",
+          "text": "Behind the scenes, Qwen stops after three tries on a card and hands it on, and Claude's build step is given only the card, its file, its tests and the last errors, which cuts its tokens from about 1.1 million to about 54,000 a step."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2342,
       "time": "2026-12-24T12:54:31+10:00",
       "versions": {
