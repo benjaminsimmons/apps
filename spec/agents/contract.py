@@ -25,6 +25,7 @@ class Job:
     round: int = 1
     prompt: str = ""
     cards: list = field(default_factory=list)   # the card files a build or fix builds, in order
+    brief: str = ""                # the brief a build works from, in place of cards (spec/work_brief.py)
     folder: pathlib.Path | str = ROOT
 
     def __post_init__(self):

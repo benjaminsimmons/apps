@@ -8,7 +8,7 @@ import pathlib, subprocess
 
 import agents
 from agents import contract
-import browser_port, other_tests, qwen_build, work_branch, work_cards, work_order, work_prompts, work_queue, work_step
+import browser_port, other_tests, qwen_build, work_branch, work_brief, work_cards, work_order, work_prompts, work_queue, work_step
 from work_files import read_cards
 from work_trust import TRUST_CHECKS
 
@@ -46,6 +46,16 @@ def trust(run, folder, which=TRUST_CHECKS):
     return checks
 
 
+def brief_checks(task, brief, agent, run, folder):
+    """After a build or fix from a brief: that it changed only what it may, then, with its files recorded for
+    provenance, every trust check. A stray file fails the step before the slow checks."""
+    files = work_step.check(*work_brief.files_check(folder, brief))
+    if not files["passed"]:
+        return [files]
+    work_brief.record(folder, task["title"], agent)
+    return [files, *trust(run, folder)]
+
+
 def round_for(role, task):
     if role == "cards":
         cards = work_order.latest_round(task, "cards")
@@ -60,13 +70,15 @@ def run_step(task, role, settings, get_agent, run, folder, now=contract.now):
     if role == "build":   # never before a fix: the checkout's cards are built, and an earlier fix may have changed them
         work_cards.write_approved(task, folder)   # Ben's approved cards go into spec/cards/ before they are built
     cards = read_cards(task, folder) if role == "test" else None
+    brief = work_brief.of(task) if role in TRUSTED_ROLES else ""
     job = agents.Job(task=task["title"], role=role, round=round_, folder=folder,
                      prompt=work_prompts.prompt_for(role, task, round_, cards=cards, agent=name, folder=folder),
-                     cards=work_prompts.card_paths(task, folder) if role in TRUSTED_ROLES else [])
+                     cards=work_prompts.card_paths(task, folder) if role in TRUSTED_ROLES else [], brief=brief)
     before = work_branch.files_state(folder) if role == "fix" else None
     result = get_agent(name).run(job)
     idle = result.passed and before is not None and work_branch.files_state(folder) == before
     checks = [work_step.check(FIX_CHANGED, False, "no file was changed")] if idle else \
+        brief_checks(task, brief, name, run, folder) if brief and result.passed else \
         trust(run, folder) if role in TRUSTED_ROLES and result.passed else []
     if port_was_busy(checks):   # not the builder's failure: no step is recorded, so it is not counted as a try
         return task["work"], {"time": now(), "task": task["title"], "role": role, "agent": name, "passed": False,
@@ -82,7 +94,7 @@ def run_step(task, role, settings, get_agent, run, folder, now=contract.now):
     elif role in TRUSTED_ROLES and not ok and qwen_build.TESTS_BROKEN in (result.output or ""):
         found = [ln for ln in result.output.splitlines() if qwen_build.TESTS_BROKEN in ln or "error TS" in ln]
         step["note"] = work_order.BACK_TO_CARDS + "\n".join(found)[:1500]
-    elif role in TRUSTED_ROLES and not ok:
+    elif role in TRUSTED_ROLES and not ok and not brief:   # a brief's builder may change any test, so none is another card's
         said = "\n".join([result.output or ""] + [c.get("output") or "" for c in result.checks + checks if not c["passed"]])
         if broke := other_tests.outside(said, job.cards):
             step["note"] = work_order.BACK_TO_CARDS + other_tests.note(broke)

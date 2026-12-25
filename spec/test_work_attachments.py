@@ -43,7 +43,7 @@ def test_images_on_the_task_and_files_in_its_folder_are_saved_in_the_checkout_an
 
 def test_a_task_with_no_attachments_or_steps_gets_the_prompt_it_got_before(tmp_path):
     t = task()
-    assert work_prompts.about(t) == "Task: Sprint planning mode for iphone\nNotes: The design.\nSpec cards: none yet\n"
+    assert work_prompts.about(t) == "Task: Sprint planning mode for iphone\nNotes: The design.\n"
     assert work_attachments.gather(t, tmp_path, drive_roots=[tmp_path]).files == []
     assert "Attached files" not in work_prompts.prompt_for("cards", t, 1, folder=tmp_path, drive_roots=[tmp_path])
 

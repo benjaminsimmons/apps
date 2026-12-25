@@ -1,0 +1,320 @@
+"""Work orders built from a brief: which tasks get one, what the builder, tester and reviewer are told, what a build may
+change, and how its files are recorded for provenance ("Build queue: Claude writes a short brief, Qwen builds with Qwen
+Code, and Claude reads the change"). Git is real, in a temporary folder; no model is asked."""
+
+import json, subprocess
+
+import pytest
+
+import provenance, qwen_code, work_brief, work_cards, work_order, work_prompts, work_release, work_runner
+from agents import contract
+from agents.qwen import Qwen
+from test_work_runner import CARDS_DOC, TITLE, WALKTHROUGH, FakeAgent, Rig, git_folder, sample
+
+BRIEF = """# Brief: the recipe box counts its recipes
+
+## Why
+Ben wants to see how many there are.
+
+## What to build
+`src/kitchen.ts` exports `count(recipes)`.
+
+## Done when
+- With no recipes it is 0.
+- A deleted recipe is not counted.
+"""
+WITH_TESTS = BRIEF + "\n### File: tests/kitchen.test.ts\n````\nit('counts')\n````\n"
+
+
+def brief_task(body=BRIEF, **work):
+    data = sample()
+    task = data["tasks"][0]
+    task.pop("specCards", None)
+    task["work"] = {"roles": {"cards": "claude", "build": "qwen", "test": "gemini", "review": "claude"}, "steps": [], "checks": [],
+                    "cost": {}, "documents": [], **work}
+    if body:
+        task["work"]["documents"] = [{"type": "cards", "round": 1, "body": body, "submittedAt": "2026-12-26T08:00:00Z", "by": "claude"}]
+    data["tasks"] = [task]
+    return data
+
+
+def repository(path):
+    """A real checkout with one built file and the log that says so."""
+    (path / "README.md").write_text("a kitchen")
+    git_folder(path)
+    (path / "src").mkdir(exist_ok=True)
+    (path / "spec").mkdir(exist_ok=True)
+    (path / "src/kitchen.ts").write_text("export const a = 1\n\n\n\n\n\nexport const z = 1\n")
+    (path / "spec/runs.jsonl").write_text("")
+    work_brief.append_runs(path, [work_brief.entry(path, str(f.relative_to(path)), "card") for f in (path / "src").rglob("*.ts")])
+    save(path, "start")
+    return path
+
+
+def save(path, what):
+    subprocess.run(["git", "-C", str(path), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(path), "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", what], check=True)
+
+
+def unknown(path):
+    """The files provenance refuses."""
+    latest = provenance.latest_versions((path / "spec/runs.jsonl").read_text().splitlines())
+    files = [str(p.relative_to(path)) for p in (path / "src").rglob("*.ts")]
+    return provenance.report(files, latest, lambda f: work_brief.file_hash((path / f).read_bytes()))[1]
+
+
+# The brief itself
+
+def test_a_new_task_gets_a_brief_and_one_that_has_cards_keeps_them():
+    new = brief_task(None)["tasks"][0]
+    assert work_brief.wanted(new)
+    assert not work_brief.wanted({**new, "specCards": "kitchen-RecipeBox"})
+    assert not work_brief.wanted(brief_task(CARDS_DOC)["tasks"][0])
+    assert work_brief.wanted(brief_task()["tasks"][0])   # a brief sent back is written again as a brief
+
+
+def test_the_author_is_asked_for_a_brief_or_for_cards_by_the_same_rule():
+    ask = lambda body: work_prompts.prompt_for("cards", brief_task(body)["tasks"][0], 1)
+    assert "Write a brief, not cards" in ask(None) and "Write the spec cards" not in ask(None)
+    assert "Write the spec cards" in ask(CARDS_DOC) and "Write a brief" not in ask(CARDS_DOC)
+
+
+def test_a_brief_sent_back_is_shown_to_its_author_with_bens_comments():
+    task = brief_task()["tasks"][0]
+    doc = task["work"]["documents"][0]
+    task["decisions"] = [{"documentType": "cards", "round": 1, "answer": "send back", "at": "2026-12-26T09:00:00Z",
+                          "fingerprint": work_order.fingerprint(doc["body"]), "comments": [{"line": 0, "text": "", "comment": "Count drafts too"}]}]
+    said = work_prompts.prompt_for("cards", task, 2)
+    assert "Count drafts too" in said and "A deleted recipe is not counted." in said
+
+
+@pytest.mark.parametrize("body, why", [
+    (BRIEF, ""), (WITH_TESTS, ""),
+    (BRIEF.split("## Done when")[0], "no bullet"),
+    (BRIEF + "word " * work_brief.WORD_LIMIT, "at most"),
+    (BRIEF + CARDS_DOC, "may not give"),
+    (BRIEF + "### File: src/kitchen.ts\n````\ncode\n````\n", "may not give"),
+    (BRIEF + "### File: tests/../src/a.test.ts\n````\ncode\n````\n", "may not give")])
+def test_a_brief_must_be_a_page_with_its_cases_and_may_give_only_tests(body, why):
+    found = work_brief.check(body)
+    assert found["passed"] == (why == "") and why in found["output"]
+
+
+def test_a_brief_waits_for_approval_when_the_task_changes_saved_data():
+    task = brief_task(touchesSavedData=True)["tasks"][0]
+    assert work_order.stage(task) == "cards" and work_brief.of(task) == ""
+    assert work_brief.of(brief_task()["tasks"][0]) == BRIEF
+
+
+# The builder's prompt
+
+def test_the_builder_writes_the_tests_unless_the_brief_gives_them():
+    own, given = work_brief.build_prompt(BRIEF), work_brief.build_prompt(WITH_TESTS)
+    assert "Write the tests too" in own and "A deleted recipe is not counted." in own
+    assert "`tests/kitchen.test.ts` are already written" in given and "it('counts')" not in given
+    assert "cannot be edited" in given and "plainly wrong" in work_brief.build_prompt(WITH_TESTS, own_tests_only=False)
+
+
+def test_the_builder_is_told_what_an_earlier_build_got_wrong():
+    checks = [{"name": "browser tests", "passed": False, "output": "the menu did not open", "at": "2026-12-26T08:30:00Z"}]
+    assert "the menu did not open" in work_prompts.prompt_for("build", brief_task(checks=checks)["tasks"][0], 1, agent="qwen")
+
+
+def test_claude_building_from_a_brief_is_not_sent_to_the_card_commands():
+    said = work_prompts.prompt_for("build", brief_task()["tasks"][0], 1, agent="claude")
+    assert "qwen_build.py" not in said and "card_code.py" not in said
+
+
+# What a build may change, and the record of it
+
+def test_a_stray_file_or_no_change_fails_the_build_and_a_file_the_brief_names_does_not(tmp_path):
+    path = repository(tmp_path)
+    assert work_brief.files_check(path, BRIEF)[1:] == (False, "no file was changed")
+    (path / "src/kitchen.ts").write_text("export const a = 2\n")
+    assert work_brief.files_check(path, BRIEF)[1]
+    (path / "debug.mjs").write_text("x")
+    name, ok, why = work_brief.files_check(path, BRIEF)
+    assert not ok and "debug.mjs" in why
+    assert work_brief.files_check(path, BRIEF + "\nChange `debug.mjs`.")[1]
+
+
+def test_the_files_a_brief_build_changed_are_known_to_provenance_and_named_in_the_change_log(tmp_path):
+    path = repository(tmp_path)
+    (path / "src/kitchen.ts").write_text("export const a = 2\n")
+    (path / "src/new box.ts").write_text("export const b = 1\n")
+    assert unknown(path) == 2
+    assert work_brief.record(path, TITLE, "qwen") == ["src/kitchen.ts", "src/new box.ts"]
+    assert unknown(path) == 0
+    assert work_brief.files_built(path, TITLE) == ["src/kitchen.ts", "src/new box.ts"] and work_brief.files_built(path, "Another") == []
+    (path / "src/kitchen.ts").write_text("export const a = 3\n")
+    assert unknown(path) == 1   # changed by hand after its build
+
+
+def two_builds(path, recorded=True):
+    """A work branch and integration each change a different part of the same file, and git merges them."""
+    repository(path)
+    git = lambda *a: subprocess.run(["git", "-C", str(path), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *a], check=True, capture_output=True)
+    git("branch", "theirs")
+    for branch, old, new in ((None, "a = 1", "a = 2"), ("theirs", "z = 1", "z = 2")):
+        if branch:
+            git("checkout", "-qb", "ours")
+            git("checkout", "-q", branch)
+        (path / "src/kitchen.ts").write_text((path / "src/kitchen.ts").read_text().replace(old, new))
+        if recorded or not branch:
+            work_brief.append_runs(path, [work_brief.entry(path, "src/kitchen.ts", "brief", task=TITLE)])
+        (path / ".gitattributes").write_text("spec/runs.jsonl merge=union\n")
+        save(path, new)
+    git("checkout", "-q", "ours")
+    git("merge", "-q", "--no-edit", "theirs")
+
+
+def test_two_builds_git_merged_cleanly_are_known_to_provenance(tmp_path):
+    two_builds(tmp_path)
+    assert unknown(tmp_path) == 1
+    said = []
+    work_release.keep_merged(tmp_path, TITLE, said)
+    assert unknown(tmp_path) == 0 and said == ["kept both builds' work in src/kitchen.ts"]
+    assert work_brief.record_merged(tmp_path) == []   # once
+
+
+def test_a_merge_with_a_change_no_build_made_is_still_refused(tmp_path):
+    two_builds(tmp_path, recorded=False)
+    assert work_brief.record_merged(tmp_path) == [] and unknown(tmp_path) == 1
+
+
+# A whole work order through the runner
+
+class BriefRig(Rig):
+    """The runner's rig with a real checkout and a builder that changes a file."""
+
+    def __init__(self, tmp_path, leaves="src/kitchen.ts", **more):
+        super().__init__(tmp_path, brief_task(None), **more)
+        self.leaves = leaves
+        (tmp_path / ".gitignore").write_text("planner*.json\nlogs/\n")
+        repository(tmp_path)
+
+    def agent(self, name):
+        rig, given = self, {"cards": BRIEF, "test": WALKTHROUGH, "review": "Built and checked."}
+
+        class Builder(FakeAgent):
+            def run(self, job):
+                if job.role in ("build", "fix"):
+                    target = rig.folder / rig.leaves
+                    target.write_text((target.read_text() if target.exists() else "") + f"// {job.role}\n")
+                return super().run(job)
+        return Builder(name, self.ran, given, self.failing_roles, self.handing_off)
+
+
+def test_a_new_task_goes_from_a_brief_to_bens_review_with_no_card(tmp_path):
+    rig = BriefRig(tmp_path)
+    for _ in range(4):
+        rig.run()
+    assert [(role, who) for role, who, _ in rig.ran] == [("cards", "claude"), ("build", "qwen"), ("test", "gemini"), ("review", "claude")]
+    build = rig.ran[1][2]
+    assert build.brief == BRIEF and build.cards == []
+    assert work_order.stage(rig.task()) == "waiting for Ben"
+    assert unknown(tmp_path) == 0 and work_brief.files_built(tmp_path, TITLE) == ["src/kitchen.ts"]
+
+
+def test_a_stray_file_fails_the_build_before_the_slow_checks_and_nothing_is_recorded(tmp_path):
+    rig = BriefRig(tmp_path, leaves="debug.mjs")
+    rig.run()
+    rig.run()
+    step = rig.task()["work"]["steps"][-1]
+    assert (step["role"], step["result"]) == ("build", "failed") and work_brief.OUTSIDE in step["note"]
+    assert rig.commands == [] and work_brief.files_built(tmp_path, TITLE) == []
+
+
+def test_a_failed_test_never_sends_a_brief_back_to_its_author(tmp_path):
+    rig = BriefRig(tmp_path, failing_commands=("test",))
+    rig.command = lambda cmd, cwd: (1, " FAIL  tests/other.test.ts") if cmd[-1] == "test" else (0, "")
+    rig.run()
+    rig.run()
+    assert not work_order.cards_sent_back_by_build(rig.task()) and work_order.next_step(rig.task()) == "build"
+
+
+def test_when_qwen_hands_off_claude_builds_the_same_brief(tmp_path):
+    rig = BriefRig(tmp_path, handing_off=("build",))
+    rig.run()
+    rig.run()
+    assert work_order.agent_for("build", rig.task()) == "claude"
+
+
+def test_the_tester_and_the_reviewer_are_given_the_brief_and_the_change_itself(monkeypatch, tmp_path):
+    monkeypatch.setattr(work_brief, "change", lambda folder: (["src/kitchen.ts"], "+export const a = 2"))
+    task = brief_task()["tasks"][0]
+    for role in ("test", "review", "fix"):
+        said = work_prompts.prompt_for(role, task, 1, agent="claude", folder=tmp_path)
+        assert "+export const a = 2" in said and "A deleted recipe is not counted." in said and "qwen_build.py" not in said
+    assert "First read the change against the brief" in work_prompts.prompt_for("review", task, 1, folder=tmp_path)
+    assert "No screen changed" in work_prompts.prompt_for("test", task, 1, folder=tmp_path)
+
+
+# Qwen Code
+
+class FakeSession:
+    """Stands in for Qwen Code: each try is `(tokens, replies, words)`."""
+    asked, tries = [], []
+
+    def __init__(self, folder, given):
+        self.folder, self.place, self.given = folder, folder, given
+        (folder / "try-1.err").write_text("connection refused")
+
+    def ask(self, prompt, n):
+        self.asked.append(prompt)
+        return self.tries[n - 1] if n <= len(self.tries) else (10, 1, "done")
+
+
+@pytest.fixture
+def qwen(monkeypatch, tmp_path):
+    (tmp_path / "cli.js").write_text("")
+    monkeypatch.setattr(qwen_code, "cli", lambda: tmp_path / "cli.js")
+    monkeypatch.setattr(qwen_code, "Session", FakeSession)
+    monkeypatch.setattr(FakeSession, "asked", [])
+    monkeypatch.setattr(FakeSession, "tries", [])
+    fails = []
+    monkeypatch.setattr(qwen_code, "still_fails", lambda session, body: fails.pop(0) if fails else "")
+    job = contract.Job(task=TITLE, role="build", prompt="Build it.", brief=BRIEF, folder=tmp_path)
+    return fails, lambda: Qwen().run(job)
+
+
+def test_a_later_try_is_told_what_still_fails_and_passes(qwen):
+    fails, run = qwen
+    fails.append("TYPES:\nsrc/a.ts(1,1): error")
+    result = run()
+    assert result.passed and result.cost["qwenTokens"] == 20 and "2 tries" in result.checks[0]["output"]
+    assert FakeSession.asked[0] == "Build it." and "src/a.ts(1,1): error" in FakeSession.asked[1]
+
+
+def test_out_of_tries_the_build_is_handed_off_with_what_still_fails(qwen):
+    fails, run = qwen
+    fails += ["one", "two", "the last failure"]
+    result = run()
+    assert not result.passed and result.log["result"] == "handed off" and "the last failure" in result.checks[0]["output"]
+    assert len(FakeSession.asked) == qwen_code.TRIES
+
+
+def test_a_model_that_is_not_running_is_a_failed_run_and_not_three_tries(qwen, monkeypatch):
+    monkeypatch.setattr(FakeSession, "tries", [(0, 0, "")])
+    result = qwen[1]()
+    assert not result.passed and "connection refused" in result.output and len(FakeSession.asked) == 1
+    assert result.log.get("result") != "handed off"
+
+
+def test_without_qwen_code_on_the_mac_the_run_fails_and_says_how_to_set_it_up(monkeypatch, tmp_path):
+    monkeypatch.setattr(qwen_code, "cli", lambda: tmp_path / "missing.js")
+    result = Qwen().run(contract.Job(task=TITLE, role="build", brief=BRIEF, folder=tmp_path))
+    assert not result.passed and "not set up" in result.output
+
+
+def test_the_limits_lock_the_given_tests_and_git_and_reach_only_the_model(tmp_path):
+    said = qwen_code.limits(tmp_path / "app", tmp_path / "place", ["tests/kitchen.test.ts"], tmp_path / ".git")
+    allowed, locked = said.index(f'(allow file-write* (subpath "{tmp_path}/app")'), said.index(f'(literal "{tmp_path}/app/tests/kitchen.test.ts")')
+    assert allowed < locked < said.index(f'(deny file-write* (subpath "{tmp_path}/.git"))')
+    assert said.count("(allow network*") == 2 and 'remote ip "localhost:11434"' in said
+
+
+def test_a_sessions_log_gives_its_tokens_replies_and_last_words():
+    lines = [{"type": "system"}, {"type": "assistant", "message": {"usage": {"input_tokens": 5, "output_tokens": 2}, "content": [{"type": "text", "text": "Reading."}]}},
+             {"type": "assistant", "message": {"usage": {"input_tokens": 9, "output_tokens": 1}, "content": [{"type": "tool_use"}]}}]
+    assert qwen_code.used("\n".join(map(json.dumps, lines)) + "\nnot json") == (17, 2, "Reading.")

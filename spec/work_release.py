@@ -29,7 +29,7 @@ import argparse, json, pathlib, subprocess, sys
 SPEC = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(SPEC))
 import release_plan as plan  # noqa: E402
-import run_queue, work_branch, work_cards, work_queue, work_settle  # noqa: E402
+import run_queue, work_branch, work_brief, work_cards, work_queue, work_settle  # noqa: E402
 from agents import contract  # noqa: E402
 from build_helpers import card_fields  # noqa: E402
 from work_files import default_copy, planner_edit, read_planner  # noqa: E402
@@ -192,6 +192,15 @@ def with_check(task, passed, output, at):
     return {"call": "setWork", "args": [{"task": task["title"]}, {**task["work"], "checks": [*kept, check]}]}
 
 
+def keep_merged(checkout, title, said):
+    """Two builds, one from a brief, changed different parts of the same file and git merged them: the merged file is
+    recorded, so provenance knows it. Every check runs on it after this."""
+    merged = work_brief.record_merged(checkout)
+    if merged:
+        work_branch.commit(checkout, title, "recorded the files two builds changed")
+        said.append(f"kept both builds' work in {', '.join(merged)}")
+
+
 def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, run, write_progress, dry_run, browser, now, clock,
          review=False, catch_up=False):
     """From a checkout holding every task's work: the checks once, one change log entry, the pull request, the edit
@@ -209,6 +218,7 @@ def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, ru
                         "nothing was pushed: fix it through its cards, then try again")
             return said
         if not dry_run:
+            keep_merged(checkout, title, said)
             restore_copied_scripts(checkout, run, said)
     changed = plan.changed_files(run(["git", "diff", "--name-only", f"origin/{plan.BASE}...HEAD"], checkout)[1])
     if browser and not plan.changes_screens(changed):
@@ -219,7 +229,8 @@ def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, ru
             return said
     changelog = json.loads((checkout / "changelog.json").read_text())
     count = int(run(["git", "rev-list", "--count", f"origin/{plan.BASE}", "HEAD"], checkout)[1].strip())
-    targets = [[card_fields((checkout / "spec/cards" / c).read_text())[0] for c in mine] for mine in cards]
+    targets = [[card_fields((checkout / "spec/cards" / c).read_text())[0] for c in mine] or work_brief.files_built(checkout, task["title"])
+               for task, mine in zip(tasks, cards)]
     entry = plan.entry_for(changelog, list(zip(tasks, targets)), plan.build_number(count), clock())
     lines, build, titles = [c["text"] for c in entry["changes"]], entry["build"], [t["title"] for t in tasks]
     if dry_run:
@@ -369,6 +380,8 @@ def release_together(tasks, *, repo, planner, copy, run=run_command, write_progr
                 said.append(f"merge of {argv[-1]} conflicts in {', '.join(files) or 'files git did not name'}: "
                             "nothing was released; combine the branches through their cards, then release again")
             return said
+        if argv[1] == "merge" and not dry_run:
+            keep_merged(checkout, f"Release {len(tasks)} approved work orders together", said)
     if dry_run:
         said.append(f"would run the checks once, add one change log entry for {len(tasks)} tasks, publish, and tick them in one write")
         return said
