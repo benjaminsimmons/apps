@@ -2,7 +2,7 @@ import { useState, type JSX } from 'react'
 import type { PlannerData } from './types.ts'
 import type { AgentActions } from './agentActions.ts'
 import type { AgentName, Role } from './workTypes.ts'
-import { AGENT_CHOICES, agentsOf, buildsStopped, dayAllowance, DAY_SHARE, ladderInUse } from './agentSettings.ts'
+import { AGENT_CHOICES, agentsOf, buildsStopped, canDo, dayAllowance, DAY_SHARE, ladderInUse } from './agentSettings.ts'
 import { ROLES } from './workShape.ts'
 import { agentName, ROLE_NAMES } from './workText.ts'
 import { codingOn } from './codingSetting.ts'
@@ -86,7 +86,7 @@ export function AgentsPage({ data, actions, now }: AgentsPageProps): JSX.Element
       </p>
 
       <h2>Who does each role</h2>
-      <p>Each role is tried in order: when one agent hands a role on, the next takes it. The first choice can be changed; the rest keep their order.</p>
+      <p>Each role is tried in order: when one agent hands a role on, the next takes it. The first choice can be changed; the rest keep their order. Gemini cannot change files, so it never types or fixes the code.</p>
       <table>
         <thead><tr><th scope="col">Role</th><th scope="col">First choice</th><th scope="col">Tried in order now</th></tr></thead>
         <tbody>
@@ -95,7 +95,7 @@ export function AgentsPage({ data, actions, now }: AgentsPageProps): JSX.Element
               <th scope="row">{ROLE_NAMES[role]}</th>
               <td>
                 <select aria-label={'First choice for ' + ROLE_NAMES[role]} value={s.roles[role][0]} onChange={(e) => { first(role, e.target.value) }}>
-                  {[...new Set([...AGENT_CHOICES, ...s.roles[role]])].map((a) => <option key={a} value={a}>{agentName(a)}</option>)}
+                  {[...new Set([...AGENT_CHOICES.filter((a) => canDo(a, role)), ...s.roles[role]])].map((a) => <option key={a} value={a}>{agentName(a)}</option>)}
                 </select>
               </td>
               <td>{inOrder(ladderInUse(data, role))}</td>
@@ -110,6 +110,7 @@ export function AgentsPage({ data, actions, now }: AgentsPageProps): JSX.Element
           <input type="checkbox" checked={s.claudeRunningLow} onChange={(e) => { actions.claudeRunningLow(e.target.checked) }} /> Claude running low: every role Claude would take first goes to Gemini first
         </label>
       </p>
+      <p>Typing and fixing the code wait for Claude instead, unless another agent can do them, and the task's work order says so.</p>
       <p>The runner also counts Claude as running low while either of Claude's 5-hour and weekly limits is nearly used up: at 80% unless you set another share here. It reads that use from each Claude run, at no token cost. Planner cannot see that use, so the switch above stays as you set it.</p>
       <NumberSetting id="claude-usage-limit" label="Running low at this share of Claude's limit (%)" value={s.claudeUsageLimit} blankIsNone onSave={(n) => actions.claudeUsageLimit(n)} />
       <DayAllowance data={data} now={now ?? new Date()} onSave={(n) => actions.claudeDayAllowance(n)} />

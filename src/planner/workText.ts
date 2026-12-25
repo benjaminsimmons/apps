@@ -22,12 +22,29 @@ const modelOf = (agent: AgentName): string => (agent === 'claude-cloud' ? 'claud
 
 /** Who takes the role's next step on a started task, as the runner's agent_for picks it: the agent Start work set,
  * except that while Claude is running low Gemini takes a step Claude would, unless Gemini typed the code and the role
- * is testing, since the tester is never the builder's model ("Planner: a started task's agents move when Claude runs low"). */
+ * is testing, since the tester is never the builder's model ("Planner: a started task's agents move when Claude runs low").
+ * Gemini cannot change files, so Claude types and fixes the code, once it is no longer running low. */
 export function roleAgent(work: Pick<WorkOrder, 'roles' | 'steps'>, role: Role, claudeLow: boolean): AgentName {
   const own = work.roles[role] ?? ''
+  if (role === 'build' || role === 'fix') return own === 'gemini' ? 'claude' : own
   if (!claudeLow || modelOf(own) !== 'claude') return own
   const builder = work.steps.filter((s) => s.role === 'build' && s.result === 'passed').at(-1)?.agent
   return role === 'test' && builder !== undefined && modelOf(builder) === 'gemini' ? own : 'gemini'
+}
+
+/** What follows an agent's name in the work order's roles while Claude is running low: that Gemini stands in, or that the step waits. */
+export function lowNote(own: AgentName, next: AgentName, role: Role, claudeLow: boolean): string {
+  if (!claudeLow) return ''
+  if (next === 'gemini' && own !== 'gemini') return ', while Claude is running low'
+  return (role === 'build' || role === 'fix') && modelOf(next) === 'claude' ? ', once it is no longer running low' : ''
+}
+
+/** The check the runner gives a task while its build or fix waits for Claude's limit (WAITING_FOR_CLAUDE in spec/work_order.py). */
+const WAITING_FOR_CLAUDE = 'waiting for Claude'
+
+/** Why the build or fix has not started, when it waits for Claude; undefined when it does not. */
+export function waitingForClaude(work: Pick<WorkOrder, 'checks'>): string | undefined {
+  return work.checks.find((c) => c.name === WAITING_FOR_CLAUDE)?.output
 }
 
 const count = (n: number, one: string): string => n.toLocaleString('en-GB') + ' ' + one + (n === 1 ? '' : 's')

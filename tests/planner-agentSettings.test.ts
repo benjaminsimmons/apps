@@ -24,12 +24,16 @@ describe('planner agent settings ("Planner: an Agents page with who does each ro
     expect(() => setAgents(d, { roles: { fix: [] } as never }, NOW)).toThrow('Choose at least one agent for each role.')
     expect(() => setAgents(d, { waitingLimit: 0 }, NOW)).toThrow('The waiting limit is a whole number from 1 to 99.')
   })
-  it('running-low ("Build queue: follow Claude\'s 5-hour and weekly limits, not a monthly cap"): with Claude running low, every role Claude would take first goes to Gemini first, as the runner does it; the others stay as set', () => {
+  it('running-low ("Build queue: follow Claude\'s 5-hour and weekly limits, not a monthly cap"): with Claude running low, every role Claude would take first goes to Gemini first, as the runner does it, but never build or fix; the others stay as set', () => {
     const d = setAgents(setAgents(sampleData([]), { roles: { build: ['claude', 'qwen'] } as never }, NOW), { claudeRunningLow: true }, NOW)
     expect((['fix', 'cards', 'review', 'build', 'test'] as const).map((r) => ladderInUse(d, r))).toEqual(
-      [['gemini', 'claude'], ['gemini', 'claude'], ['gemini', 'claude'], ['gemini', 'claude', 'qwen'], ['gemini', 'qwen', 'claude']])
-    expect(ladderInUse(setAgents(d, { roles: { fix: ['claude-cloud'] } as never }, NOW), 'fix')).toEqual(['gemini', 'claude-cloud'])
-    expect(ladderInUse(sampleData([]), 'fix')).toEqual(['claude', 'gemini'])
+      [['claude'], ['gemini', 'claude'], ['gemini', 'claude'], ['qwen', 'claude'], ['gemini', 'qwen', 'claude']])
+    expect(ladderInUse(setAgents(d, { roles: { fix: ['claude-cloud'] } as never }, NOW), 'fix')).toEqual(['claude-cloud'])
+    expect(ladderInUse(sampleData([]), 'fix')).toEqual(['claude'])
+  })
+  it('can-do ("Build queue: a build or fix never goes to an agent that cannot change files"): Gemini is left out of build and fix, also in settings saved before', () => {
+    const roles = readAgents({ roles: { build: ['gemini', 'claude'], fix: ['gemini'], review: ['gemini'] } }).roles
+    expect([roles.build, roles.fix, roles.review]).toEqual([['claude'], ['claude'], ['gemini']])
   })
   it('usage-limit ("Build queue: follow Claude\'s 5-hour and weekly limits, not a monthly cap"): the share of Claude\'s 5-hour or weekly limit at which the runner counts Claude as running low is a whole percentage, blank for 80; no monthly cap is kept', () => {
     const d = setAgents(sampleData([]), { claudeUsageLimit: 90 }, NOW)

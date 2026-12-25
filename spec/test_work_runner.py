@@ -393,6 +393,45 @@ def test_a_fix_never_puts_the_approved_cards_back_over_an_earlier_fix(tmp_path, 
     assert wrote == []
 
 
+def test_a_fix_waits_while_claude_is_over_its_limit_says_so_once_and_then_runs(tmp_path):
+    """"Build queue: a build or fix never goes to an agent that cannot change files"."""
+    rig = Rig(tmp_path, with_tasks(sent_back_task()))
+    high_reading(rig, 0.93)
+    rig.run(act_on_decisions=True)
+    rig.run(act_on_decisions=True)
+    said = [c for c in rig.task()["work"]["checks"] if c["name"] == work_order.WAITING_FOR_CLAUDE]
+    assert rig.ran == [] and len(rig.writes) == 1 and len(said) == 1
+    high_reading(rig, 0.01)
+    rig.run(act_on_decisions=True)
+    assert [(role, name) for role, name, _ in rig.ran] == [("fix", "claude")]
+    assert work_order.WAITING_FOR_CLAUDE not in [c["name"] for c in rig.task()["work"]["checks"]]
+
+
+def git_folder(path):
+    for args in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "start"]):
+        subprocess.run(["git", "-C", str(path), *args], check=True)
+
+
+@pytest.mark.parametrize("changes", [False, True])
+def test_a_fix_that_changes_no_file_is_not_passed_and_its_reply_is_kept(tmp_path, changes):
+    """"Build queue: a build or fix never goes to an agent that cannot change files": on 2026-12-25 a fix by Gemini passed with nothing changed, since the old code passed every check."""
+    task = sent_back_task()
+    (tmp_path / "app.txt").write_text("old")
+    git_folder(tmp_path)
+
+    class Fixer:
+        def run(self, job):
+            if changes:
+                (tmp_path / "new.txt").write_text("fixed")
+            return contract.result("claude", job, "Nothing is wrong here.", [contract.check("claude replied", True)], 1, {})
+
+    ran = []
+    work, line = work_runner.run_step(task, "fix", {}, lambda name: Fixer(), lambda cmd, cwd: ran.append(cmd) or (0, ""), tmp_path)
+    assert line["passed"] is changes and bool(ran) is changes
+    if not changes:
+        assert "changed no file" in work["steps"][-1]["note"] and "Nothing is wrong here." in work["steps"][-1]["note"]
+
+
 # Handing off
 
 def test_an_agent_that_hands_off_is_recorded_so_and_the_next_on_the_ladder_takes_over(tmp_path):

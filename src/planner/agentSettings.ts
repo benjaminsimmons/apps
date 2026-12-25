@@ -8,11 +8,17 @@ import { workWaiting } from './workWaiting.ts'
 
 /** The ladder for each role when the Agents page has set none, as the build queue runner has it (`spec/work_order.py`). */
 export const DEFAULT_ROLES: Record<Role, AgentName[]> = {
-  cards: ['claude', 'gemini'], build: ['qwen', 'claude'], test: ['gemini', 'qwen', 'claude'], fix: ['claude', 'gemini'], review: ['claude', 'gemini'],
+  cards: ['claude', 'gemini'], build: ['qwen', 'claude'], test: ['gemini', 'qwen', 'claude'], fix: ['claude'], review: ['claude', 'gemini'],
 }
 
 /** The agents the page offers, cheapest first. */
 export const AGENT_CHOICES: AgentName[] = ['qwen', 'gemini', 'claude', 'claude-cloud']
+
+/** True when the agent can do the role: Gemini only replies with text, so it never builds or fixes, as the runner's
+ * `agent_for` has it ("Build queue: a build or fix never goes to an agent that cannot change files"). */
+export function canDo(agent: AgentName, role: Role): boolean {
+  return agent !== 'gemini' || (role !== 'build' && role !== 'fix')
+}
 
 export const DEFAULT_WAITING_LIMIT = 5
 
@@ -28,7 +34,7 @@ export function readAgents(v: unknown): AgentSettings {
   const raw = isRaw(v) ? v : {}
   const roles = isRaw(raw.roles) ? raw.roles : {}
   const ladder = (r: Role): AgentName[] => {
-    const named = Array.isArray(roles[r]) ? [...new Set((roles[r] as unknown[]).filter((a): a is string => typeof a === 'string' && a.trim() !== ''))] : []
+    const named = Array.isArray(roles[r]) ? [...new Set((roles[r] as unknown[]).filter((a): a is string => typeof a === 'string' && a.trim() !== '' && canDo(a, r)))] : []
     return named.length > 0 ? named : DEFAULT_ROLES[r]
   }
   const limit = raw.waitingLimit
@@ -56,10 +62,14 @@ export function claudeLow(data: PlannerData): boolean {
 }
 
 /** The ladder in use for the role: with Claude low, a role Claude would take first goes to Gemini first, Claude in the cloud
- * included, as the runner's `agent_for` does it. */
+ * included, as the runner's `agent_for` does it. A build or fix goes to another agent that can change files first, and
+ * otherwise waits for Claude. */
 export function ladderInUse(data: PlannerData, role: Role): AgentName[] {
   const ladder = agentsOf(data).roles[role]
-  return claudeLow(data) && (ladder[0] === 'claude' || ladder[0] === 'claude-cloud') ? ['gemini', ...ladder.filter((a) => a !== 'gemini')] : ladder
+  const isClaude = (a: AgentName) => a === 'claude' || a === 'claude-cloud'
+  if (!claudeLow(data) || !isClaude(ladder[0])) return ladder
+  if (!canDo('gemini', role)) return [...ladder.filter((a) => !isClaude(a)), ...ladder.filter(isClaude)]
+  return ['gemini', ...ladder.filter((a) => a !== 'gemini')]
 }
 
 /** Why no new build starts, or '' when builds start as usual. */

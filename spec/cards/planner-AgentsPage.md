@@ -17,8 +17,9 @@ export function AgentsPage(props: AgentsPageProps): JSX.Element
 ```
 
 ## Rules
-- **roles**: a table with one row per role, headed by its `ROLE_NAMES` name: a select labelled `First choice for <name>` offering `AGENT_CHOICES` and any other agent on the ladder, and the ladder in use (`ladderInUse`) written `Qwen, then Claude`. Choosing an agent calls `setRoleAgents(role, [agent, ...the rest in order])`.
+- **roles**: a table with one row per role, headed by its `ROLE_NAMES` name: a select labelled `First choice for <name>` offering the `AGENT_CHOICES` that `canDo` the role and any other agent on the ladder, and the ladder in use (`ladderInUse`) written `Qwen, then Claude`. Choosing an agent calls `setRoleAgents(role, [agent, ...the rest in order])`.
 - **running-low** ("Build queue: follow Claude's 5-hour and weekly limits, not a monthly cap"): a checkbox labelled `Claude running low: every role Claude would take first goes to Gemini first` calls `claudeRunningLow`. Then the paragraph "The runner also counts Claude as running low while either of Claude's 5-hour and weekly limits is nearly used up: at 80% unless you set another share here. It reads that use from each Claude run, at no token cost. Planner cannot see that use, so the switch above stays as you set it.", and a number box `Running low at this share of Claude's limit (%)`, id `claude-usage-limit`, whose own Save button calls `claudeUsageLimit` (blank is the runner's 80%, `null`). The tried-in-order column is `ladderInUse(data, role)`.
+- **can-do** ("Build queue: a build or fix never goes to an agent that cannot change files"): the paragraph above the table ends `Gemini cannot change files, so it never types or fixes the code.`, and under the running low checkbox a paragraph reads `Typing and fixing the code wait for Claude instead, unless another agent can do them, and the task's work order says so.`
 - **pause**: a `role="status"` line says `buildsStopped`, or `New work starts as usual.`; a button `Pause all new work`, or `Resume` while paused (`aria-pressed`), calls `pauseWork` with the opposite.
 - **numbers**: a number box `Stop new builds when this many items wait on you` saves only on its Save button, as does the usage limit; the Save buttons are named `Save: <label>`.
 
@@ -31,37 +32,26 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { AGENT_CHOICES, agentsOf, buildsStopped, ladderInUse } from './agentSettings.ts'
-=======
 import { AGENT_CHOICES, agentsOf, buildsStopped, dayAllowance, DAY_SHARE, ladderInUse } from './agentSettings.ts'
+=======
+import { AGENT_CHOICES, agentsOf, buildsStopped, canDo, dayAllowance, DAY_SHARE, ladderInUse } from './agentSettings.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-const n = (v: number): string => v.toLocaleString('en-GB')
-
+      <p>Each role is tried in order: when one agent hands a role on, the next takes it. The first choice can be changed; the rest keep their order.</p>
 =======
-const n = (v: number): string => v.toLocaleString('en-GB')
-
-/** Today's share of Claude's weekly limit: once the weekly figure passes it the runner counts Claude as running low until
- * midnight ("Planner: allow Claude a share of its weekly limit each day"). */
-function DayAllowance(props: { data: PlannerData; now: Date; onSave: (n: number | null) => boolean }): JSX.Element {
-  const today = dayAllowance(props.data, props.now)
-  return (
-    <>
-      <NumberSetting key={String(today.set) + String(today.percent)} id="claude-day-allowance" label="Claude may use up to this much of its weekly limit today (%)" value={today.set ? today.percent : undefined} blankIsNone onSave={props.onSave} />
-      <p>{today.set
-        ? 'Today Claude may use up to ' + String(today.percent) + '% of its weekly limit, as you set it, until midnight; then the default applies again.'
-        : 'Left blank, Claude may use ' + String(today.percent) + '% of its weekly limit by tonight: ' + String(DAY_SHARE) + '% for each day of its week, and today is day ' + String(today.day) + ', counting Wednesday, its reset day, as day 1.'}</p>
-    </>
-  )
-}
-
+      <p>Each role is tried in order: when one agent hands a role on, the next takes it. The first choice can be changed; the rest keep their order. Gemini cannot change files, so it never types or fixes the code.</p>
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      <NumberSetting id="claude-usage-limit" label="Running low at this share of Claude's limit (%)" value={s.claudeUsageLimit} blankIsNone onSave={(n) => actions.claudeUsageLimit(n)} />
-
+                  {[...new Set([...AGENT_CHOICES, ...s.roles[role]])].map((a) => <option key={a} value={a}>{agentName(a)}</option>)}
 =======
-      <NumberSetting id="claude-usage-limit" label="Running low at this share of Claude's limit (%)" value={s.claudeUsageLimit} blankIsNone onSave={(n) => actions.claudeUsageLimit(n)} />
-      <DayAllowance data={data} now={now ?? new Date()} onSave={(n) => actions.claudeDayAllowance(n)} />
-
+                  {[...new Set([...AGENT_CHOICES.filter((a) => canDo(a, role)), ...s.roles[role]])].map((a) => <option key={a} value={a}>{agentName(a)}</option>)}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      </p>
+      <p>The runner also counts Claude as running low while either of Claude's 5-hour and weekly limits is nearly used up: at 80% unless you set another share here. It reads that use from each Claude run, at no token cost. Planner cannot see that use, so the switch above stays as you set it.</p>
+=======
+      </p>
+      <p>Typing and fixing the code wait for Claude instead, unless another agent can do them, and the task's work order says so.</p>
+      <p>The runner also counts Claude as running low while either of Claude's 5-hour and weekly limits is nearly used up: at 80% unless you set another share here. It reads that use from each Claude run, at no token cost. Planner cannot see that use, so the switch above stays as you set it.</p>
 >>>>>>> REPLACE
 ```
