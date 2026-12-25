@@ -3,6 +3,25 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2437,
+      "time": "2026-12-25T22:53:06+10:00",
+      "versions": {
+        "planner": "1.52.0",
+        "platform": "1.14.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Filtering and searching should be combined and available on each list and an easy way to do advanced searching called rather than pressing enter in search box."
+        },
+        {
+          "app": "platform",
+          "text": "Filtering and searching should be combined and available on each list and an easy way to do advanced searching called rather than pressing enter in search box."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2433,
       "time": "2026-12-25T22:47:11+10:00",
       "versions": {
