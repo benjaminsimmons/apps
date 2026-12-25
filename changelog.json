@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2447,
+      "time": "2026-12-26T09:30:01+10:00",
+      "versions": {
+        "planner": "1.53.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A brief waiting for your approval is called a Brief, and Waiting for you says how many cases it covers."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2437,
       "time": "2026-12-25T22:53:06+10:00",
       "versions": {
