@@ -3,6 +3,53 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2429,
+      "time": "2026-12-25T22:41:36+10:00",
+      "versions": {
+        "platform": "1.13.0",
+        "planner": "1.51.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Folder option not available on iPhone can you store in local files or one drive?."
+        },
+        {
+          "app": "planner",
+          "text": "Folder option not available on iPhone can you store in local files or one drive?."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2426,
+      "time": "2026-12-25T16:20:49+10:00",
+      "versions": {
+        "planner": "1.50.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, when two builds change the same page without clashing, the runner now puts both together itself instead of stopping."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2422,
+      "time": "2026-12-25T16:20:02+10:00",
+      "versions": {
+        "planner": "1.50.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Copy sprint planning layout and method for working through a list or search results to select items then allow actions on selected tasks."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2417,
       "time": "2026-12-25T10:32:54+10:00",
       "versions": {

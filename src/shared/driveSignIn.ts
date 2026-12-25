@@ -2,9 +2,9 @@ import type { KeyValue, TextStore } from './storage.ts'
 
 export const GOOGLE_SIGN_IN = 'https://accounts.google.com/o/oauth2/v2/auth'
 
-/** Where a saved sign-in is kept, under the edition's prefix, for example 'apps:drive-sign-in'. */
+/** Where a saved Google sign-in is kept, under the edition's prefix, for example 'apps:drive-sign-in'. */
 export const SIGN_IN_ITEM = 'drive-sign-in'
-/** Set to 'drive' while Google Drive is the chosen storage, under the edition's prefix. */
+/** Set to 'drive', 'folder' or 'onedrive' while that is the chosen storage, under the edition's prefix. */
 export const STORAGE_ITEM = 'storage'
 
 export type SignInReply =
@@ -55,14 +55,13 @@ export function readSignInReply(hash: string, now: number): SignInReply | null {
   return null
 }
 
-export function saveSignIn(kv: KeyValue, prefix: string, token: string, expiresAt: number): void {
-  const item = JSON.stringify({ token, expiresAt })
-  kv.setItem(prefix + SIGN_IN_ITEM, item)
+export function saveSignIn(kv: KeyValue, prefix: string, token: string, expiresAt: number, item: string = SIGN_IN_ITEM): void {
+  kv.setItem(prefix + item, JSON.stringify({ token, expiresAt }))
 }
 
-export function savedToken(kv: KeyValue, prefix: string, now: number): string {
+export function savedToken(kv: KeyValue, prefix: string, now: number, item: string = SIGN_IN_ITEM): string {
   try {
-    const saved = JSON.parse(kv.getItem(prefix + SIGN_IN_ITEM) ?? '') as { token?: unknown; expiresAt?: unknown }
+    const saved = JSON.parse(kv.getItem(prefix + item) ?? '') as { token?: unknown; expiresAt?: unknown }
     if (typeof saved.token === 'string' && typeof saved.expiresAt === 'number' && now < saved.expiresAt - 60_000) return saved.token
   } catch {
     // nothing readable is saved

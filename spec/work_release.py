@@ -19,7 +19,8 @@ the release is left to Claude, since it needs the Gmail connector.
 so he can follow its walkthrough on the real screens (Ben's choice, 2026-12-24, for "Build queue: a work order waiting
 for review is built where Ben can open it"); the runner does this before every pass. A work order already on
 integration is left alone, and once approved it is ticked without a second build. One approved before it was on the test
-site is released then, and one that cannot go up says why in its work order ("Planner: tell me a build is ready only
+site is released then. A conflict with integration that is only in the cards' Exact code sections is settled by
+rebuilding those cards (spec/work_settle.py); one that cannot go up says why in its work order ("Planner: tell me a build is ready only
 once it is on the test site, and still ship one I approve early": Planner lists a build only with its ON_TEST check).
 """
 
@@ -28,7 +29,7 @@ import argparse, json, pathlib, subprocess, sys
 SPEC = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(SPEC))
 import release_plan as plan  # noqa: E402
-import run_queue, work_branch, work_cards, work_queue  # noqa: E402
+import run_queue, work_branch, work_cards, work_queue, work_settle  # noqa: E402
 from agents import contract  # noqa: E402
 from build_helpers import card_fields  # noqa: E402
 from work_files import default_copy, planner_edit, read_planner  # noqa: E402
@@ -87,11 +88,31 @@ def stepper(said, run, dry_run, default_cwd):
 COPIED = "the runner's current spec/ scripts"   # the subject older runners committed their copies under; still settled on old branches
 
 
+def conflicted(checkout, run):
+    return run(["git", "diff", "--name-only", "--diff-filter=U"], checkout)[1].split()
+
+
+def settle(checkout, run, said, clean):
+    """True when the merge's conflicts are not real clashes and are settled: scripts the runner copied in and the change
+    log take integration's copy, then cards whose Exact code sections alone conflict are rebuilt. The cards need a
+    checkout that was `clean` before the merge, since a failed rebuild puts it back to its last commit."""
+    if settle_copied_scripts(checkout, run, said):
+        return True
+    conflicts = conflicted(checkout, run)
+    if not clean or not any(c.startswith("spec/cards/") for c in conflicts):
+        return False
+    if CHANGELOG in conflicts:   # only a failed try at releasing changes it, and the release writes its entry again
+        conflicts.remove(CHANGELOG)
+        for argv in (["git", "checkout", "--theirs", "--", CHANGELOG], ["git", "add", "--", CHANGELOG]):
+            run(argv, checkout)
+    return work_settle.settle_cards(checkout, conflicts, f"origin/{plan.BASE}", run, said)
+
+
 def settle_copied_scripts(checkout, run, said):
     """True when every conflict of the merge is in a script the runner copied into the branch: integration's copy of
     those is newer and is not the task's work, so it is taken and the merge committed. The change log is settled the
     same way: a task never changes it, only a try at releasing it does, and the release writes its entry again."""
-    conflicts = run(["git", "diff", "--name-only", "--diff-filter=U"], checkout)[1].split()
+    conflicts = conflicted(checkout, run)
     copied = set(run(["git", "log", f"--grep={COPIED}", "--format=", "--name-only", f"origin/{plan.BASE}..HEAD"], checkout)[1].split())
     if not conflicts or not set(conflicts) <= copied | {CHANGELOG}:
         return False
@@ -105,8 +126,9 @@ def settle_copied_scripts(checkout, run, said):
 def take_in_integration(checkout, run, said, step):
     """Merges integration into the work branch, settling what is not the task's work; False when a conflict is left.
     The branch then has integration's change log exactly: entries from tries that failed after writing one are dropped."""
+    clean = run(["git", "status", "--porcelain"], checkout)[1].strip() == ""
     if not step("take in integration", ["git", "merge", "--no-edit", f"origin/{plan.BASE}"])[0] and \
-            not settle_copied_scripts(checkout, run, said):
+            not settle(checkout, run, said, clean):
         return False
     if run(["git", "diff", "--quiet", f"origin/{plan.BASE}", "HEAD", "--", CHANGELOG], checkout)[0] == 1:
         for argv in (["git", "checkout", f"origin/{plan.BASE}", "--", CHANGELOG],
@@ -181,9 +203,9 @@ def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, ru
         step("fetch", ["git", "fetch", "-q", "origin", plan.BASE])
         if not (step("take in integration", ["git", "merge", "--no-edit", f"origin/{plan.BASE}"])[0] if dry_run
                 else take_in_integration(checkout, run, said, step)):
-            files = run(["git", "diff", "--name-only", "--diff-filter=U"], checkout)[1].split()
+            files = conflicted(checkout, run)
             run(["git", "merge", "--abort"], checkout)
-            said.append(f"{title}: its branch conflicts with integration in {', '.join(files) or 'files git did not name'}; "
+            said.append(f"{title}: its branch conflicts with integration in {', '.join(files) or 'cards that could not be rebuilt'}; "
                         "nothing was pushed: fix it through its cards, then try again")
             return said
         if not dry_run:

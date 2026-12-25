@@ -33,11 +33,11 @@ describe('ForAiView', () => {
     expect(search.nextElementSibling?.tagName).toBe('P')
     expect(search.nextElementSibling?.textContent).toBe('To change many tasks or lists at once from a request in plain words, open Change in bulk. It works only when the person has saved their own Gemini key in Settings. Type the request in the "What should change?" box and press Ask Gemini. Nothing changes yet: Gemini\'s suggested changes are listed with tick boxes, and deletions start unticked. Untick any change the person does not want, then press Make these changes. Undo puts the last bulk change back.')
   })
-  it('select-page ("Planner: bulk set Waiting for you from search results"): after the Change in bulk paragraph, one on Select without Gemini, Set waiting included', () => {
+  it('select-page ("Copy sprint planning layout and method for working through a list or search results to select items then allow actions on selected tasks"): after the Change in bulk paragraph, one on Select without Gemini: the three groups and Set field', () => {
     render(<ForAiView appUrl={url} />)
     const bulk = screen.getByText(/^To change many tasks or lists at once from a request in plain words/)
     expect(bulk.nextElementSibling?.tagName).toBe('P')
-    expect(bulk.nextElementSibling?.textContent).toBe("To change several tasks at once without Gemini, press Select tasks in a list's List options, or Select on Advanced search (#/planner/advanced-search). Tick the tasks, then press Complete, Add to My Day, Move or Delete; with the planning extras on, Set priority and Add to plan are there too. To set or clear Waiting for you on all of them, choose Plan to approve, Build to check or Nothing in the Waiting for you box and press Set waiting. Do this only when the person asks.")
+    expect(bulk.nextElementSibling?.textContent).toBe("To change several tasks at once without Gemini, press Select tasks in a list's List options, or Select on Advanced search (#/planner/advanced-search). Each task starts under Not decided: press its Select button (named Select: and the task's title) to put it under Selected, or Leave out to put it under Not selected; Select all selects every task not yet decided. Then press Complete, Add to My Day, Move or Delete, or set one field on every selected task: choose the field in the Field box, choose or type its value in the box named after the field (a blank box clears it), and press Set field. The fields are Due date, Starred, Waiting for you and the custom fields, with Priority, Focus plan and Size when the planning extras are on. Do this only when the person asks.")
     expect(bulk.nextElementSibling?.querySelector('a')).toBeNull()
   })
   it('adding', () => {

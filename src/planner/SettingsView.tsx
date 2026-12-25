@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { GeminiKeyForm } from '../shared/GeminiKeyForm.tsx'
+import { StoreChoices } from '../shared/StoreChoices.tsx'
 import type { JSX, ReactNode } from 'react'
 
 export interface SettingsViewProps {
@@ -71,17 +72,10 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       </nav>
       
       <section aria-labelledby="store-title">
-      <h2 id="store-title">Where your tasks are saved</h2>
-      <p>Saved in: <strong>{props.storeLabel}</strong></p>
-      <p>This browser keeps tasks on this device only. A folder you choose can be inside OneDrive, Dropbox or Google Drive for desktop, so your tasks sync to your other computers. The folder is remembered, so you choose it once. If the browser needs your OK to open it again, press Open the folder in the notice at the top. Google Drive keeps them in your own Drive, so your phone and your computers share them. This choice is for all the apps.</p>
-      
-      <div className="choices">
-        <button type="button" onClick={props.onUseBrowser}>Keep in this browser</button>
-        {props.canUseFolder && <button type="button" onClick={props.onUseFolder}>Use a folder</button>}
-        {props.onUseDrive !== null && <button type="button" onClick={props.onUseDrive}>Use Google Drive</button>}
-      </div>
+        <h2 id="store-title">Where your tasks are saved</h2>
+        <StoreChoices things="tasks" storeLabel={props.storeLabel} canUseFolder={props.canUseFolder}
+          onUseBrowser={props.onUseBrowser} onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} />
       </section>
-      
       {props.coding}
       {props.claude}
       {props.proposals}
