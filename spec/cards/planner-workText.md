@@ -15,6 +15,8 @@ export const ROLE_NAMES: Record<Role, string>
 export const DOCUMENT_NAMES: Record<DocumentType, string>
 export function agentName(agent: AgentName): string
 export function roleAgent(work: Pick<WorkOrder, 'roles' | 'steps'>, role: Role, claudeLow: boolean): AgentName
+export function lowNote(own: AgentName, next: AgentName, role: Role, claudeLow: boolean): string
+export function waitingForClaude(work: Pick<WorkOrder, 'checks'>): string | undefined
 export function stepText(step: WorkStep): string
 export function checkText(check: WorkCheck): string
 export function costText(cost: WorkCost): string
@@ -28,6 +30,7 @@ export function documentLines(body: string): string[]
 
 - **lines** ("Planner: approve or send back from Waiting for Ben"): `documentLines(body)` is the text split at each line break (`\n` or `\r\n`), so Ben reads and comments on it line by line.
 - **waiting-for-you** ("Planner: name the waiting page for whoever uses Planner"): the stage `waiting for Ben` (the value the runner shares, unchanged) shows as "Waiting for you".
+- **waits** ("Build queue: a build or fix never goes to an agent that cannot change files"): for build and fix `roleAgent` is the task's own agent, or Claude in place of Gemini. `lowNote` is `, while Claude is running low` when Gemini stands in, `, once it is no longer running low` for a build or fix by Claude while it is low, else empty. `waitingForClaude` is the output of the check named `waiting for Claude`, which the runner writes (`spec/work_order.py`), or undefined.
 
 ## Out of scope
 Layout, which `WorkOrderPanel.tsx` does.
@@ -37,8 +40,39 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  const tokens = (step.qwenTokens === undefined ? '' : ', ' + count(step.qwenTokens, 'Qwen token')) + (step.claudeTokens === undefined ? '' : ', ' + count(step.claudeTokens, 'Claude token') + claudeSplit(step))
+ * is testing, since the tester is never the builder's model ("Planner: a started task's agents move when Claude runs low"). */
 =======
-  const tokens = (step.qwenTokens === undefined ? '' : ', ' + count(step.qwenTokens, 'Qwen token')) + (step.geminiTokens === undefined ? '' : ', ' + count(step.geminiTokens, 'Gemini token')) + (step.claudeTokens === undefined ? '' : ', ' + count(step.claudeTokens, 'Claude token') + claudeSplit(step))
+ * is testing, since the tester is never the builder's model ("Planner: a started task's agents move when Claude runs low").
+ * Gemini cannot change files, so Claude types and fixes the code, once it is no longer running low. */
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const own = work.roles[role] ?? ''
+  if (!claudeLow || modelOf(own) !== 'claude') return own
+=======
+  const own = work.roles[role] ?? ''
+  if (role === 'build' || role === 'fix') return own === 'gemini' ? 'claude' : own
+  if (!claudeLow || modelOf(own) !== 'claude') return own
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  return role === 'test' && builder !== undefined && modelOf(builder) === 'gemini' ? own : 'gemini'
+}
+=======
+  return role === 'test' && builder !== undefined && modelOf(builder) === 'gemini' ? own : 'gemini'
+}
+
+/** What follows an agent's name in the work order's roles while Claude is running low: that Gemini stands in, or that the step waits. */
+export function lowNote(own: AgentName, next: AgentName, role: Role, claudeLow: boolean): string {
+  if (!claudeLow) return ''
+  if (next === 'gemini' && own !== 'gemini') return ', while Claude is running low'
+  return (role === 'build' || role === 'fix') && modelOf(next) === 'claude' ? ', once it is no longer running low' : ''
+}
+
+/** The check the runner gives a task while its build or fix waits for Claude's limit (WAITING_FOR_CLAUDE in spec/work_order.py). */
+const WAITING_FOR_CLAUDE = 'waiting for Claude'
+
+/** Why the build or fix has not started, when it waits for Claude; undefined when it does not. */
+export function waitingForClaude(work: Pick<WorkOrder, 'checks'>): string | undefined {
+  return work.checks.find((c) => c.name === WAITING_FOR_CLAUDE)?.output
+}
 >>>>>>> REPLACE
 ```

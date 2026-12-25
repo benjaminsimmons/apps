@@ -1,11 +1,13 @@
 {
-  "about": "Who takes a started task's next step for a role, as Start work set it, with and without Claude running low. spec/test_work_order.py checks the runner's agent_for against these, and tests/planner-workText.test.ts checks what the work order panel shows ('Planner: a started task's agents move when Claude runs low').",
+  "about": "Who takes a started task's next step for a role, as Start work set it, with and without Claude running low. spec/test_work_order.py checks the runner's agent_for against these, and tests/planner-workText.test.ts checks what the work order panel shows ('Planner: a started task's agents move when Claude runs low'). An expect of null means nobody takes it yet: a build or fix waits for Claude, since Gemini cannot change files.",
   "cases": [
     {"role": "review", "own": "claude", "low": true, "builtBy": null, "expect": "gemini"},
     {"role": "review", "own": "claude", "low": false, "builtBy": null, "expect": "claude"},
     {"role": "cards", "own": "claude-cloud", "low": true, "builtBy": null, "expect": "gemini"},
     {"role": "build", "own": "qwen", "low": true, "builtBy": null, "expect": "qwen"},
-    {"role": "fix", "own": "gemini", "low": true, "builtBy": null, "expect": "gemini"},
+    {"role": "fix", "own": "claude", "low": true, "builtBy": null, "expect": null},
+    {"role": "build", "own": "claude", "low": true, "builtBy": null, "expect": null},
+    {"role": "fix", "own": "gemini", "low": false, "builtBy": null, "expect": "claude"},
     {"role": "test", "own": "claude", "low": true, "builtBy": "qwen", "expect": "gemini"},
     {"role": "test", "own": "claude", "low": true, "builtBy": "gemini", "expect": "claude"}
   ]

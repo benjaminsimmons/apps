@@ -31,6 +31,11 @@ describe('planner buildReview ("Planner: build reviews open as a short, structur
     expect(currentWalkthrough(walked(at('10:01'), [step('fix', 'claude', 'passed', { at: at('11:00') })]))).toBeUndefined()
     expect(currentWalkthrough(walked(at('10:01'), [step('fix', 'claude', 'failed', { at: at('11:00') })]))?.body).toBe('Steps')
   })
+  it('current ("Planner: a build review shows only the checks of the build you are reviewing"): a failure from before the latest passing build does not count, and one since does', () => {
+    const steps = [step('build', 'qwen', 'failed', { at: at('09:00') }), step('build', 'claude', 'passed', { at: at('11:00') })]
+    const checks = [{ name: 'build all six cards', passed: false, at: at('09:00') }, { name: 'tests', passed: true, at: at('10:59') }, { name: 'on the test site', passed: false, at: at('12:00') }]
+    expect(latestChecks(sampleTask('a', 'tasks', { work: work({ steps, checks }) })).map((c) => c.name)).toEqual(['tests', 'on the test site'])
+  })
   it('checks: only the last result of each check counts, with a count of each', () => {
     const t = sampleTask('a', 'tasks', { work: work({ checks: [{ name: 'lint', passed: false, at: at('10:00') }, { name: 'types', passed: true, at: at('10:00') }, { name: 'lint', passed: true, at: at('11:00') }] }) })
     expect(latestChecks(t).map((c) => [c.name, c.passed])).toEqual([['lint', true], ['types', true]])

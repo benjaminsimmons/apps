@@ -57,18 +57,26 @@ export function tryIt(body: string): TryIt {
   return { open: keep(texts(under(body, 'what to open'))), steps: keep(texts(steps)), see: keep(texts(under(body, 'what you should see'))) }
 }
 
+/** When the latest passing build or fix was recorded. */
+function lastBuilt(task: Task): string | undefined {
+  return (task.work?.steps ?? []).filter((s) => (s.role === 'build' || s.role === 'fix') && s.result === 'passed').map((s) => s.at).sort().at(-1)
+}
+
 /** The latest walkthrough, unless it was sent before the latest passing build or fix: then it is from an earlier build.
  * The runner writes it after the build and before the review, so it is compared with the build, not the review. */
 export function currentWalkthrough(task: Task): WorkDocument | undefined {
   const last = latestRound(task, 'walkthrough')
-  const built = (task.work?.steps ?? []).filter((s) => (s.role === 'build' || s.role === 'fix') && s.result === 'passed').map((s) => s.at).sort().at(-1)
+  const built = lastBuilt(task)
   return last !== undefined && (built === undefined || last.submittedAt >= built) ? last : undefined
 }
 
-/** The last result of each check, in the order they first ran: a check that failed and then passed shows as passed. */
+/** The last result of each check, in the order they first ran: a check that failed and then passed shows as passed. A
+ * failure from before the latest passing build or fix is an earlier try's, so it does not count ("Planner: a build review
+ * shows only the checks of the build you are reviewing"). */
 export function latestChecks(task: Task): WorkCheck[] {
   const last = new Map<string, WorkCheck>()
-  for (const c of task.work?.checks ?? []) last.set(c.name, c)
+  const built = lastBuilt(task)
+  for (const c of task.work?.checks ?? []) if (c.passed || built === undefined || Date.parse(c.at) >= Date.parse(built)) last.set(c.name, c)
   return [...last.values()]
 }
 

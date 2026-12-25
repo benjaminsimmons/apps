@@ -3,6 +3,28 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2417,
+      "time": "2026-12-25T10:32:54+10:00",
+      "versions": {
+        "planner": "1.49.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A build review shows only the checks of the build you are reviewing: failures from earlier tries no longer count."
+        },
+        {
+          "app": "planner",
+          "text": "Typing and fixing the code never go to Gemini, which cannot change files. While Claude is over its limit they wait for it, and the task's work order says so."
+        },
+        {
+          "app": "planner",
+          "text": "A fix that changes no file no longer counts as passed."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2414,
       "time": "2026-12-25T09:55:16+10:00",
       "versions": {
