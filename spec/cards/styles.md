@@ -1,7 +1,7 @@
 # styles.css
 
 **File:** `src/styles.css`
-**Tests:** `tests/styles.test.ts`
+**Tests:** `tests/styles.test.ts`, `tests/styles-search-advanced.test.ts`
 **Depends on:** `src/styles-trip-menu.css`, `src/styles-exercise.css`, `src/styles-planner.css`, `src/planner/PlannerApp.tsx`, `src/planner/TopBar.tsx`, `src/planner/Sidebar.tsx`, `src/planner/AddTask.tsx`, `src/planner/TaskRow.tsx`, `src/planner/TaskView.tsx`, `src/planner/DetailPanel.tsx`, `src/home/Launcher.tsx`
 
 ## Purpose
@@ -31,6 +31,7 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports than the th
 - **topbar**: `.topbar` is `sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-gray-200 bg-white px-2 md:gap-4 md:px-4 dark:border-gray-800 dark:bg-gray-900`. `.topbar .brand` is `px-2 text-lg font-semibold text-gray-900 no-underline hover:no-underline dark:text-gray-100` (its own rule, before the Planner one; keep both). Inside Planner, `.planner .topbar .brand` is `hidden md:block md:w-56` (the name shows on a computer only). Straight after it, its own rule: `.planner .topbar:not(:has(.search)) .brand` is `block min-w-0 flex-1 truncate`, so in the Trip planner, whose bar has no search box, the name `Trip planner` shows on a phone too and fills the space.
 - **menu-button**: `.menu-button` is `min-w-11 bg-transparent p-0 text-gray-700 hover:bg-gray-100 md:hidden dark:text-gray-300 dark:hover:bg-gray-800` (shown on a phone only).
 - **search**: `.search` is `relative flex min-w-0 flex-1 items-center md:max-w-md`; `.search .icon` is `pointer-events-none absolute left-3 size-4 text-gray-600 dark:text-gray-400`; `.search input` is `min-h-10 rounded-full border-transparent bg-gray-100 pl-9 dark:border-transparent dark:bg-gray-800`.
+- **search-advanced** ("Filtering and searching should be combined and available on each list and an easy way to do advanced searching called rather than pressing enter in search box"): straight after the `.search input` rule, `.search .advanced-open` is `ml-2 min-h-10 shrink-0 rounded-full px-3 text-sm`, so the Advanced button sits beside the search box at its height, round like it, and never squeezes smaller than its word; the box takes the space left. Its colours come from `button.secondary`.
 - **save-state**: `.save-state` is `ml-auto hidden text-sm text-gray-600 md:block dark:text-gray-400` (computer only).
 - **all-apps**: `.all-apps` is `inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800`.
 - **body-grid**: `.planner-body` is `relative md:grid md:grid-cols-[var(--list-width,16rem)_minmax(0,1fr)]` (the third column for the details panel is in `src/styles-planner.css`).
@@ -80,6 +81,12 @@ Tailwind CSS. Reply with the CSS in one code block. No other imports than the th
     @apply sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-gray-200 bg-white px-2 md:gap-4 md:px-4 dark:border-gray-800 dark:bg-gray-900;
   }
   /* … the other component rules, in the order of the Rules … */
+  .search input {
+    @apply min-h-10 rounded-full border-transparent bg-gray-100 pl-9 dark:border-transparent dark:bg-gray-800;
+  }
+  .search .advanced-open {
+    @apply ml-2 min-h-10 shrink-0 rounded-full px-3 text-sm;
+  }
   /* The menu's own rules, written out in full: every one of them is needed, or the menu loses its look. */
   .sidebar ul {
     @apply m-0 list-none p-0;
@@ -184,8 +191,13 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-  .ai-log pre {
+    @apply min-h-10 rounded-full border-transparent bg-gray-100 pl-9 dark:border-transparent dark:bg-gray-800;
+  }
 =======
-  .ai-log pre, .card-suggest pre {
+    @apply min-h-10 rounded-full border-transparent bg-gray-100 pl-9 dark:border-transparent dark:bg-gray-800;
+  }
+  .search .advanced-open {
+    @apply ml-2 min-h-10 shrink-0 rounded-full px-3 text-sm;
+  }
 >>>>>>> REPLACE
 ```
