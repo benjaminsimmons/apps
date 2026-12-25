@@ -23,7 +23,7 @@ const props = (extra: Partial<AdvancedSearchViewProps> = {}): AdvancedSearchView
 const results = () => within(screen.getByRole('list', { name: 'Results' })).queryAllByRole('listitem').map((li) => li.textContent)
 
 describe('AdvancedSearchView', () => {
-  it('select: the results can be selected, and the chosen action runs on the ticked ones before the search comes back', async () => {
+  it('select: the results can be selected, and the chosen action runs on the selected ones before the search comes back', async () => {
     const select = {
       lists: sampleData().lists, today: '2027-03-05', plans: undefined,
       onComplete: vi.fn(() => true), onMove: vi.fn(() => true), onDelete: vi.fn(() => true), onChange: vi.fn(() => true),
@@ -36,7 +36,7 @@ describe('AdvancedSearchView', () => {
     await userEvent.type(screen.getByLabelText('Title contains'), 'invoice')
     await userEvent.click(screen.getByRole('button', { name: 'Select' }))
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Select search results')
-    expect(screen.getAllByRole('checkbox').map((c) => c.closest('label')?.textContent)).toEqual(['Pay the invoice'])
+    expect(Array.from(document.querySelectorAll('.sprint-pick-list .sprint-pick-title')).map((e) => e.textContent)).toEqual(['Pay the invoice'])
     await userEvent.click(screen.getByRole('button', { name: 'Select all' }))
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
     await userEvent.click(screen.getByRole('button', { name: 'Yes, delete 1 task' }))
@@ -45,6 +45,21 @@ describe('AdvancedSearchView', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Select' }))
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Advanced search')
+  })
+  it('select-fields: the Set field box on the selected results offers the custom fields', async () => {
+    const select = {
+      lists: sampleData().lists, today: '2027-03-05', plans: undefined,
+      onComplete: vi.fn(() => true), onMove: vi.fn(() => true), onDelete: vi.fn(() => true), onChange: vi.fn(() => true),
+    }
+    render(<AdvancedSearchView {...props({ select })} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Select' }))
+    const field = screen.getByLabelText('Field') as HTMLSelectElement
+    expect(Array.from(field.options).map((o) => o.textContent)).toEqual(['Choose a field', 'Due date', 'Starred', 'Waiting for you', 'Supplier'])
+    await userEvent.click(screen.getByRole('button', { name: 'Select: Buy paint' }))
+    await userEvent.selectOptions(field, 'Supplier')
+    await userEvent.selectOptions(screen.getByLabelText('Supplier'), 'Bunnings')
+    await userEvent.click(screen.getByRole('button', { name: 'Set field' }))
+    expect(select.onChange).toHaveBeenCalledWith(['b'], { custom: { sup: 'Bunnings' } })
   })
   it('conditions: add, fill in, change the field, and OR another group; the results follow', async () => {
     render(<AdvancedSearchView {...props()} />)

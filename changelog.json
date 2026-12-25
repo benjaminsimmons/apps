@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2422,
+      "time": "2026-12-25T16:20:02+10:00",
+      "versions": {
+        "planner": "1.50.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Copy sprint planning layout and method for working through a list or search results to select items then allow actions on selected tasks."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2417,
       "time": "2026-12-25T10:32:54+10:00",
       "versions": {

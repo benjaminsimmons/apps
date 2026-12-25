@@ -8,6 +8,7 @@ import { SearchGrid } from './SearchGrid.tsx'
 import type { SearchActions } from './searchActions.ts'
 import { SelectTasks, type SelectActions } from './SelectTasks.tsx'
 import type { TaskChanges } from './tasks.ts'
+import { liveFields } from './customFields.ts'
 
 type Draft = Pick<SavedSearch, 'done' | 'groups' | 'show' | 'layoutId'>
 const EMPTY: Draft = { done: 'open', groups: [], show: 'list', layoutId: null }
@@ -61,7 +62,7 @@ export function AdvancedSearchView(props: AdvancedSearchViewProps): JSX.Element 
   }
   const over = (e: DragEvent) => { if (dragging !== null) e.preventDefault() }
   if (selecting && props.select !== undefined) {
-    return <SelectTasks {...props.select} title="Select search results" tasks={tasks} onDone={() => setSelecting(false)} />
+    return <SelectTasks {...props.select} title="Select search results" tasks={tasks} customFields={liveFields(data)} onDone={() => setSelecting(false)} />
   }
   const nameBox = <><label htmlFor="search-name">Name</label><input id="search-name" type="text" autoComplete="off" value={name} onChange={(e) => { setName(e.target.value); setNote('') }} /></>
 

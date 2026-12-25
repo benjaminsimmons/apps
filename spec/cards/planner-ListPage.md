@@ -33,7 +33,7 @@ export function ListPage(props: ListPageProps): JSX.Element
 - **sorted**: while the list has a `sort`, neither `onMove` nor `onOrder` is given, so its tasks cannot be dragged or moved. Otherwise they call `actions.move` and `actions.order`, and the move buttons show when the setting is on.
 - **options**: `ListTools` is the page's `tools`. Deleting the list goes to My Day once `actions.deleteList` returns true. `Select tasks` goes to the same list with `select: '1'`.
 - **extras**: only with the planning extras on does the page offer areas and show each task's Focus plan name.
-- **selecting**: when `selecting` is true the page is `SelectTasks`, with the tasks still to do that the list's filters show, the filters above them, today, the open plans with the extras on, and `actions.editTasks` as `onChange`. When it is done it goes back to the list ("Combine filter, search and select to do bulk    Moves").
+- **selecting**: when `selecting` is true the page is `SelectTasks`, with the tasks still to do that the list's filters show, the filters above them, today, the open plans with the extras on, `customFields={liveFields(data)}` ("Copy sprint planning layout and method for working through a list or search results to select items then allow actions on selected tasks", so Set field offers the custom fields), and `actions.editTasks` as `onChange`. When it is done it goes back to the list ("Combine filter, search and select to do bulk    Moves").
 - **fresh-list**: `ListTools` and `SelectTasks` have the list's id as their `key`, so nothing typed or ticked follows you to another list.
 
 - **row-priority** ("Set priority on list view"): with the planning extras on, `TaskView` gets `onPriority`, which saves `{ priority }` with `actions.save`; with them off it gets none.
@@ -72,44 +72,12 @@ function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId,
 Finding the list from the address, and the open task's details: `PlannerApp.tsx` does both. Keeping the switch's choice: `HideDoneSwitch.tsx`.
 
 ## Exact code
-Tested in a scratch copy; the runner applies it.
+Written against the current file; the runner applies it and runs the checks.
 
 ```
 <<<<<<< SEARCH
-import type { JSX } from 'react'
+    <SelectTasks list={list} tasks={tasks} lists={lists} today={today} plans={open}
 =======
-import type { JSX, ReactNode } from 'react'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-import { shareOrDownload } from '../shared/shareFile.ts'
-import { filterChoices, filterTasks, isFiltered, NO_FILTER } from './listFilter.ts'
-=======
-import { shareOrDownload } from '../shared/shareFile.ts'
-import { listPlace, withoutDone } from './hideDone.ts'
-import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
-import { filterChoices, filterTasks, isFiltered, NO_FILTER } from './listFilter.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-function useShown(data: PlannerData, listId: string, all: Task[], today: DateString) {
-=======
-function useShown(data: PlannerData, listId: string, all: Task[], today: DateString, extra?: ReactNode) {
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const filters = <ListFilters filter={filter} onFilter={setFilter} plans={open} shown={tasks.length} total={all.length} choices={choices} />
-=======
-  const filters = <ListFilters filter={filter} onFilter={setFilter} plans={open} shown={tasks.length} total={all.length} choices={choices}>{extra}</ListFilters>
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const { tasks, filters, filtered } = useShown(data, list.id, all, today)
-=======
-  const [hideDone, setHideDone] = useHideDone(listPlace(list.id))
-  const { tasks, filters, filtered } = useShown(data, list.id, withoutDone(all, hideDone), today, <HideDoneSwitch hide={hideDone} onHide={setHideDone} />)
-  const emptyText = filtered ? 'No tasks match these filters.'
-    : hideDone && all.some((t) => t.done) ? 'Nothing left to do. Completed tasks are hidden.' : 'No tasks in this list yet.'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-      emptyText={filtered ? 'No tasks match these filters.' : 'No tasks in this list yet.'} onAdd={(title, repeat) => actions.addTask('list', list.id, title, repeat)} tools={<>{tools}{filters}</>}
-=======
-      emptyText={emptyText} onAdd={(title, repeat) => actions.addTask('list', list.id, title, repeat)} tools={<>{tools}{filters}</>}
+    <SelectTasks list={list} tasks={tasks} lists={lists} today={today} plans={open} customFields={liveFields(data)}
 >>>>>>> REPLACE
 ```

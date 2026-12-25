@@ -7,6 +7,7 @@ import type { PlannerData } from './types.ts'
 import { openPlans } from './planViews.ts'
 import { liveSearches } from './query.ts'
 import { FILTERS, pickCounts, pickRows, rememberPlan, searchOf, sizeLine, type PickFilter } from './sprintPick.ts'
+import { PickList } from './PickList.tsx'
 
 export interface SprintPickPageProps {
   data: PlannerData
@@ -36,8 +37,7 @@ export function SprintPickPage({ data, planId, onPick, onSearch, onOpen, go }: S
   const searches = liveSearches(data)
   const chosenSearch = searches.find((x) => x.id === searchOf(data, plan.id))
   const counts = pickCounts(data, plan.id)
-  const rows = pickRows(data, plan.id, filter)
-  const moves = (['in', 'out', 'undecided'] as PickFilter[]).filter((f) => f !== filter)
+  const rows = pickRows(data, plan.id, filter).map(({ task, otherPlan }) => ({ task, note: otherPlan === null ? null : 'in "' + otherPlan + '"' }))
   return (
     <section className="sprint-pick" aria-labelledby="sprint-pick-title">
       <h1 id="sprint-pick-title">Plan a sprint</h1>
@@ -55,29 +55,8 @@ export function SprintPickPage({ data, planId, onPick, onSearch, onOpen, go }: S
         {searches.length === 0 && <p className="hint">No saved search yet? <a href={routeHash({ app: 'planner', view: 'advanced-search' })}>Make one in Advanced search</a>.</p>}
       </details>
       <p className="sprint-pick-size">{sizeLine(data, plan.id)}</p>
-      <div className="sprint-pick-filters" role="group" aria-label="Filter">
-        {FILTERS.map(({ filter: f, label }) => (
-          <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>{label} {counts[f]}</button>
-        ))}
-      </div>
-      {rows.length === 0 ? <p className="hint">{filter === 'undecided' ? 'Nothing left to decide.' : 'No tasks here.'}</p> : (
-        <ul className="sprint-pick-list" aria-label={FILTERS.find((x) => x.filter === filter)?.label}>
-          {rows.map(({ task, otherPlan }) => (
-            <li key={task.id}>
-              <div className="sprint-pick-row">
-                <button type="button" className="sprint-pick-title" title={task.title} onClick={() => onOpen(task.id)}>{task.title}</button>
-                {task.estimate !== undefined && <span className="sprint-pick-estimate" aria-label={'Size ' + task.estimate}>{task.estimate}</span>}
-              </div>
-              {otherPlan !== null && <p className="sprint-pick-other">in "{otherPlan}"</p>}
-              <div className="sprint-pick-moves">
-                {moves.map((to) => (
-                  <button key={to} type="button" aria-label={MOVE_LABEL[to] + ': ' + task.title} onClick={() => onPick(plan.id, task.id, to)}>{MOVE_LABEL[to]}</button>
-                ))}
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+      <PickList filters={FILTERS} counts={counts} filter={filter} onFilter={setFilter} rows={rows} moves={MOVE_LABEL}
+        onMove={(taskId, to) => onPick(plan.id, taskId, to)} onOpen={onOpen} />
     </section>
   )
 }
