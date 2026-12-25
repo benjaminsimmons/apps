@@ -555,3 +555,9 @@ planner-selectPick.md
 planner-setField.md
 planner-PickList.md
 planner-SetFieldBox.md
+shared-oneDriveSignIn.md
+shared-oneDriveStore.md
+shared-firstMove.md
+shared-tokenGetter.md
+shared-oneDriveChoice.md
+shared-StoreChoices.md

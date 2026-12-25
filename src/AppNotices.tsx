@@ -3,14 +3,17 @@ import type { JSX } from 'react'
 import { EDITION } from './shared/edition.ts'
 import { onUpdateReady, reloadToUpdate, updateReady, UPDATE_READY } from './shared/pwaUpdate.ts'
 import { FOLDER_REOPEN } from './shared/savedFolder.ts'
-import { DRIVE_RECONNECT } from './appConfig.ts'
+import { DRIVE_RECONNECT, ONEDRIVE_RECONNECT } from './appConfig.ts'
 
 export interface AppNoticesProps {
   reconnect: boolean
+  oneDriveReconnect: boolean
   folderAsk: boolean
   /** A line to show once, or `''`. */
   notice: string
   onUseDrive: () => void
+  /** Null when OneDrive is not set up; its notice then never shows. */
+  onUseOneDrive: (() => void) | null
   onOpenFolder: () => void
   onDismiss: () => void
 }
@@ -26,6 +29,12 @@ export function AppNotices(props: AppNoticesProps): JSX.Element {
         <div role="alert" className="notice">
           <p>{DRIVE_RECONNECT}</p>
           <button type="button" onClick={props.onUseDrive}>Reconnect Google Drive</button>
+        </div>
+      )}
+      {props.oneDriveReconnect && props.onUseOneDrive !== null && (
+        <div role="alert" className="notice">
+          <p>{ONEDRIVE_RECONNECT}</p>
+          <button type="button" onClick={props.onUseOneDrive}>Reconnect OneDrive</button>
         </div>
       )}
       {props.folderAsk && (
