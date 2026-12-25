@@ -6,7 +6,7 @@ Before anything runs, it checks that Planner has the action its progress is writ
 without it. Each pass reads Ben's file and the copies, merges them (newest record wins; decisions and the Agents
 settings from Ben's file only), and does nothing while the Agents page is paused. Otherwise, for each open task with
 a work order, it runs the next step (spec/work_take.py): no new build starts while `waitingLimit` tasks wait for
-Ben, and a task sent back is left to the Planner watcher (spec/planner_watch.py). Each work order runs in its own
+Ben, and a build sent back is fixed, checked, committed and reviewed again as the next round (act_on_decisions). Each work order runs in its own
 checkout, on its own branch named for the task (spec/work_branch.py), and every card it names is built. A build or
 fix is trusted only when the agent passed and every trust check passed. A step that passed is committed on the work
 order's branch; nothing is pushed. The step goes to the runner's own copy through scripts/planner_edit.ts (prepare,
@@ -64,6 +64,12 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
                               act_on_decisions=act_on_decisions,
                               allowed=lambda r: not (r == "build" and waiting >= settings["waitingLimit"]))
             if taken is None:
+                waits = work_order.waits_for_claude(task, now_settings, act_on_decisions)
+                told = work_order.told_to_wait(task, waits, contract.now()) if waits else None
+                if told:   # so the task says why nothing happens, once
+                    write_progress([{"call": "setWork", "args": [{"task": task["title"]}, told]}], pathlib.Path(planner),
+                                   pathlib.Path(own_copy))
+                    tasks = [{**t, "work": told} if t is task else t for t in tasks]
                 continue
             role, work, line = taken
             if reset and workspace and not line["passed"]:
@@ -147,7 +153,7 @@ def main(argv=None):
                 if not line.endswith("not approved"):
                     print(f"{contract.now()} work_runner: {line}", flush=True)
             claude_limits.poll(now=time.time(), claude=agents.claude.find_claude())   # Claude's use, before a limit is near
-            lines = one_pass(args.planner, copies, own, log_path=args.log, folder=args.folder,
+            lines = one_pass(args.planner, copies, own, log_path=args.log, folder=args.folder, act_on_decisions=True,
                              workspace=lambda task: work_branch.checkout_for(task, args.folder),
                              commit=work_branch.commit, reset=work_branch.reset, keep=work_branch.keep_built, summary=summary)
             print(pass_line(contract.now(), summary, lines), flush=True)   # the step lines are in runner-log.jsonl

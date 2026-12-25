@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { agentName, checkText, costText, documentLines, roleAgent, stepText, STAGE_NAMES } from '../src/planner/workText.ts'
+import { agentName, checkText, costText, documentLines, lowNote, roleAgent, stepText, STAGE_NAMES } from '../src/planner/workText.ts'
 import type { AgentName, Role } from '../src/planner/workTypes.ts'
 import { step } from './planner-work-fixtures.ts'
 
@@ -30,12 +30,17 @@ describe('planner work order words', () => {
       .toBe('Cards and tests: Claude, passed, 1 attempt, 3 minutes, 1,500 Claude tokens (1,200 in, 300 out, 1,781,461 read from the cache)')
   })
   it('running low: a started task\'s roles move as the runner\'s shared cases say (spec/fixtures/running-low-cases.json)', () => {
-    const { cases } = JSON.parse(readFileSync('spec/fixtures/running-low-cases.json', 'utf8')) as { cases: { role: Role, own: AgentName, low: boolean, builtBy: AgentName | null, expect: AgentName }[] }
+    const { cases } = JSON.parse(readFileSync('spec/fixtures/running-low-cases.json', 'utf8')) as { cases: { role: Role, own: AgentName, low: boolean, builtBy: AgentName | null, expect: AgentName | null }[] }
     expect(cases.length).toBeGreaterThan(5)
     for (const c of cases) {
       const steps = c.builtBy === null ? [] : [step('build', c.builtBy)]
       const work = { roles: { [c.role]: c.own }, steps, checks: [], cost: { claudeTokens: 0, geminiTokens: 0, qwenMinutes: 0 }, documents: [] }
-      expect([c, roleAgent(work, c.role, c.low)]).toEqual([c, c.expect])
+      // Null: nobody takes it yet, and the panel names Claude, which it waits for.
+      expect([c, roleAgent(work, c.role, c.low)]).toEqual([c, c.expect ?? 'claude'])
     }
+  })
+  it('low-note ("Build queue: a build or fix never goes to an agent that cannot change files"): says when Gemini stands in, and when typing or fixing the code waits for Claude', () => {
+    expect([lowNote('claude', 'gemini', 'review', true), lowNote('claude', 'claude', 'fix', true), lowNote('claude', 'claude', 'fix', false), lowNote('qwen', 'qwen', 'build', true)])
+      .toEqual([', while Claude is running low', ', once it is no longer running low', '', ''])
   })
 })

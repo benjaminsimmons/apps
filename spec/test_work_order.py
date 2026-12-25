@@ -100,7 +100,7 @@ def test_the_next_step_for_each_stage(t, expected):
     assert wo.next_step(t) == expected
 
 
-def test_the_mac_runner_leaves_a_sent_back_task_to_the_planner_watcher():
+def test_a_sent_back_task_waits_unless_the_runner_acts_on_decisions():
     assert wo.stage(SENT_BACK) == "sent back" and wo.next_step(SENT_BACK) is None
 
 
@@ -171,19 +171,37 @@ def test_when_the_ladder_runs_out_the_runner_waits_and_never_reaches_beyond_it()
     assert wo.agent_for("build", handed, only_qwen) is None and wo.next_step(handed, only_qwen) is None
 
 
-def test_claude_running_low_moves_fix_and_cards_to_gemini_and_leaves_build_alone():
+def test_claude_running_low_moves_cards_to_gemini_leaves_a_qwen_build_alone_and_makes_a_fix_wait():
     low = {"claudeRunningLow": True, "roles": {"fix": ["claude", "gemini"], "cards": ["claude"], "build": ["qwen"]}}
-    assert wo.agent_for("fix", task(), low) == "gemini"
+    assert wo.agent_for("fix", task(), low) is None
     assert wo.agent_for("cards", task(), low) == "gemini"
     assert wo.agent_for("build", task(), low) == "qwen"
 
 
-def test_claude_running_low_moves_every_claude_step_to_gemini_the_tasks_own_choice_and_the_review_included():
+def test_claude_running_low_moves_a_claude_review_to_gemini_the_tasks_own_choice_included_and_a_build_to_qwen():
     low = {"claudeRunningLow": True, "roles": {"review": ["claude"], "build": ["claude-cloud", "qwen"]}}
     assert wo.agent_for("review", task(), low) == "gemini"
     assert wo.agent_for("review", task(roles={"review": "claude"}), low) == "gemini"
-    assert wo.agent_for("build", task(), low) == "gemini"
+    assert wo.agent_for("build", task(), low) == "qwen"   # never Gemini, which cannot change files
     assert wo.agent_for("review", task(roles={"review": "claude"}), {"roles": {"review": ["claude"]}}) == "claude"
+
+
+def test_gemini_never_builds_or_fixes_whoever_chose_it():
+    """"Build queue: a build or fix never goes to an agent that cannot change files"."""
+    chosen = {"roles": {"build": ["gemini", "claude"], "fix": ["claude", "gemini"]}}
+    assert wo.agent_for("build", task(roles={"build": "gemini"}), chosen) == "claude"
+    assert wo.agent_for("fix", task([step("fix", "claude", "handed off")]), chosen) is None
+    assert wo.agent_for("fix", task(), {"roles": {"fix": ["gemini"]}}) == "claude"
+
+
+def test_a_fix_waits_for_claude_and_the_task_says_so_once():
+    low = {"claudeRunningLow": True}
+    assert wo.waits_for_claude(SENT_BACK, low, True) == "fix"
+    assert wo.waits_for_claude(SENT_BACK, {}, True) is None and wo.waits_for_claude(task(), low, True) is None
+    told = wo.told_to_wait(SENT_BACK, "fix", "T")
+    assert told["checks"][-1]["name"] == wo.WAITING_FOR_CLAUDE and "the fix has not started" in told["checks"][-1]["output"]
+    assert wo.told_to_wait({**SENT_BACK, "work": told}, "fix", "U") is None
+    assert wo.without_waiting(told)["checks"] == SENT_BACK["work"].get("checks", [])
 
 
 def test_running_low_claude_is_still_the_fallback_once_gemini_hands_off():

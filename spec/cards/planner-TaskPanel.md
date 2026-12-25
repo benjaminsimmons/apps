@@ -1,7 +1,7 @@
 # planner TaskPanel.tsx
 
 **File:** `src/planner/TaskPanel.tsx`
-**Tests:** `tests/planner-TaskPanel.test.tsx`, `tests/planner-TaskPanel-image.test.tsx`
+**Tests:** `tests/planner-TaskPanel.test.tsx`, `tests/planner-TaskPanel-image.test.tsx`, `tests/planner-TaskPanel-remove-image.test.tsx`
 **Depends on:** `src/shared/driveStore.ts`, `src/planner/DetailPanel.tsx`, `src/planner/types.ts`, `src/planner/actions.ts`, `src/shared/download.ts`, `src/shared/gemini.ts`, `src/planner/views.ts`, `src/planner/layouts.ts`, `src/planner/ics.ts`, `src/planner/suggest.ts`, `src/planner/suggestNotes.ts`, `src/planner/NotesSuggest.tsx`, `src/planner/suggestCard.ts`, `src/planner/CardSuggest.tsx`, `src/planner/StepsEditor.tsx`, `src/planner/customFields.ts`, `src/shared/attachContext.ts`, `src/planner/BranchReview.tsx`, `src/planner/WorkIssueBox.tsx`, `src/planner/StartWorkButtons.tsx`, `src/planner/codingSetting.ts`, `src/planner/agentSettings.ts`, `src/planner/readiness.ts`, `src/planner/checkReadiness.ts`, `src/planner/ReadinessCheck.tsx`
 
 ## Purpose
@@ -49,12 +49,12 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null
 - **coding** ("Planner: a setting that turns on coding with AI"): `coding = codingOn(data)` (from `./codingSetting.ts`); Start work, the branch review and the GitHub issue box show only while `coding`, and `DetailPanel` gets `coding={coding}` to hide the work order.
 - **dev-only**: Start work gets the file, so it shows only on development tasks ("Planner: Start work only on development tasks, so a mixed sprint never sends personal tasks to the runner").
 - **add-image** ("Planner: an Add image button in Task details that shrinks the image to fit"): `DetailPanel` gets `onAddImage={(image, caption) => actions.attachImage(task.id, image, caption)}`, on every task whatever the settings. So an image the person chooses is saved on the task at once, and a refused one (such as a caption over 200 characters) shows the page's message.
+- **remove-image** ("Planner: an Add image button in Task details that shrinks the image to fit", round 2): `DetailPanel` also gets `onRemoveImage={(imageId) => actions.removeImage(task.id, imageId)}`, on every task whatever the settings. So a removal the person confirms is saved on the task at once, newest change winning, and stays removed after Refresh and on their other devices.
 
 ## Shape
-The new line; everything else in the file stays as it is:
+The last line of the DetailPanel's props, before its `>`; everything else in the file stays as it is:
 ```tsx
-// …the last line of the DetailPanel's props, before its `>`:
-onAddImage={(image, caption) => actions.attachImage(task.id, image, caption)}
+onAddImage={(image, caption) => actions.attachImage(task.id, image, caption)} onRemoveImage={(imageId) => actions.removeImage(task.id, imageId)}
 ```
 
 ## Out of scope
@@ -65,9 +65,8 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-      onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder} notesRef={notesRef} coding={coding} claudeLow={claudeLow(data)}>
-=======
-      onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder} notesRef={notesRef} coding={coding} claudeLow={claudeLow(data)}
       onAddImage={(image, caption) => actions.attachImage(task.id, image, caption)}>
+=======
+      onAddImage={(image, caption) => actions.attachImage(task.id, image, caption)} onRemoveImage={(imageId) => actions.removeImage(task.id, imageId)}>
 >>>>>>> REPLACE
 ```

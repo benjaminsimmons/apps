@@ -9,7 +9,7 @@ import { setCoding } from '../src/planner/codingSetting.ts'
 
 const props = (extra: Partial<WaitingPageProps> = {}): WaitingPageProps => ({
   data: sampleData([sampleTask('a', 'shop', { title: 'Plan the shed', waiting: 'plan' }), sampleTask('b', 'tasks', { title: 'Build the shed', waiting: 'build' }), sampleTask('c', 'tasks', { title: 'Paint' })]),
-  onOpen: vi.fn(), onApprove: vi.fn(() => true), onAskForChanges: vi.fn(() => true), onDecide: vi.fn(() => true), onApproveMainRelease: vi.fn(() => true), ...extra,
+  onOpen: vi.fn(), onApprove: vi.fn(() => true), onAskForChanges: vi.fn(() => true), onApproveMainRelease: vi.fn(() => true), ...extra,
 })
 
 describe('WaitingPage', () => {

@@ -8,11 +8,12 @@ import pathlib, subprocess
 
 import agents
 from agents import contract
-import browser_port, other_tests, qwen_build, work_cards, work_order, work_prompts, work_queue, work_step
+import browser_port, other_tests, qwen_build, work_branch, work_cards, work_order, work_prompts, work_queue, work_step
 from work_files import read_cards
 from work_trust import TRUST_CHECKS
 
 TRUSTED_ROLES = ("build", "fix")
+FIX_CHANGED = "the fix changed a file"
 
 
 def run_command(cmd, cwd, limit=1800):
@@ -56,14 +57,17 @@ def run_step(task, role, settings, get_agent, run, folder, now=contract.now):
     """Runs the role on the task: (the new work order, the log line)."""
     name = work_order.agent_for(role, task, settings)
     round_ = round_for(role, task)
-    if role in TRUSTED_ROLES:
+    if role == "build":   # never before a fix: the checkout's cards are built, and an earlier fix may have changed them
         work_cards.write_approved(task, folder)   # Ben's approved cards go into spec/cards/ before they are built
     cards = read_cards(task, folder) if role == "test" else None
     job = agents.Job(task=task["title"], role=role, round=round_, folder=folder,
                      prompt=work_prompts.prompt_for(role, task, round_, cards=cards, agent=name, folder=folder),
                      cards=work_prompts.card_paths(task, folder) if role in TRUSTED_ROLES else [])
+    before = work_branch.files_state(folder) if role == "fix" else None
     result = get_agent(name).run(job)
-    checks = trust(run, folder) if role in TRUSTED_ROLES and result.passed else []
+    idle = result.passed and before is not None and work_branch.files_state(folder) == before
+    checks = [work_step.check(FIX_CHANGED, False, "no file was changed")] if idle else \
+        trust(run, folder) if role in TRUSTED_ROLES and result.passed else []
     if port_was_busy(checks):   # not the builder's failure: no step is recorded, so it is not counted as a try
         return task["work"], {"time": now(), "task": task["title"], "role": role, "agent": name, "passed": False,
                               "result": "waited", "note": f"{browser_port.PORT_BUSY}; the {role} runs again next pass, not counted"}
@@ -73,7 +77,9 @@ def run_step(task, role, settings, get_agent, run, folder, now=contract.now):
     if ok and job.cards:
         work_queue.built(pathlib.Path(folder), [c.name for c in job.cards])   # so the queue lists them and reports IDLE
     step = work["steps"][-1]
-    if role in TRUSTED_ROLES and not ok and qwen_build.TESTS_BROKEN in (result.output or ""):
+    if idle:   # the old code would pass every check, so an empty fix must not (work_order.ONLY_REPLIES)
+        step["note"] = ("changed no file, so nothing is fixed. It said: " + (result.output or "nothing").strip())[:800]
+    elif role in TRUSTED_ROLES and not ok and qwen_build.TESTS_BROKEN in (result.output or ""):
         found = [ln for ln in result.output.splitlines() if qwen_build.TESTS_BROKEN in ln or "error TS" in ln]
         step["note"] = work_order.BACK_TO_CARDS + "\n".join(found)[:1500]
     elif role in TRUSTED_ROLES and not ok:
@@ -124,6 +130,7 @@ def take_step(task, settings, *, get_agent, run, folder, act_on_decisions=False,
     role = work_order.next_step(task, settings, act_on_decisions=act_on_decisions)
     if role is None or not allowed(role):
         return None
+    task = {**task, "work": work_order.without_waiting(task["work"])}   # it waits no longer
     if work_order.out_of_tries(task, role):
         return (role, *hand_off(task, role))
     if role in ("test", "review"):

@@ -24,14 +24,19 @@ describe('planner AgentsPage ("Planner: an Agents page with who does each role, 
     fireEvent.change(screen.getByLabelText('First choice for Typing the code'), { target: { value: 'claude' } })
     expect(a.setRoleAgents).toHaveBeenCalledWith('build', ['claude', 'qwen'])
   })
-  it('running-low ("Build queue: follow Claude\'s 5-hour and weekly limits, not a monthly cap"): the switch calls claudeRunningLow, and when on, every role with Claude first shows Gemini first', () => {
+  it('running-low ("Build queue: follow Claude\'s 5-hour and weekly limits, not a monthly cap"): the switch calls claudeRunningLow, and when on, every role with Claude first shows Gemini first, but fixing waits for Claude', () => {
     const a = actions()
     const { rerender } = render(<AgentsPage data={sampleData([])} actions={a} />)
     fireEvent.click(screen.getByLabelText(/Claude running low/))
     expect(a.claudeRunningLow).toHaveBeenCalledWith(true)
     rerender(<AgentsPage data={setAgents(sampleData([]), { claudeRunningLow: true }, NOW)} actions={a} />)
-    expect([row('Fixing'), row('Cards and tests'), row('Review')]).toEqual([
-      expect.stringContaining('Gemini, then Claude'), expect.stringContaining('Gemini, then Claude'), expect.stringContaining('Gemini, then Claude')])
+    expect([row('Fixing').includes('Gemini'), row('Cards and tests'), row('Review')]).toEqual([
+      false, expect.stringContaining('Gemini, then Claude'), expect.stringContaining('Gemini, then Claude')])
+  })
+  it('can-do ("Build queue: a build or fix never goes to an agent that cannot change files"): Gemini is not offered for typing or fixing the code', () => {
+    render(<AgentsPage data={sampleData([])} actions={actions()} />)
+    const offered = (name: string) => Array.from((screen.getByLabelText('First choice for ' + name) as HTMLSelectElement).options).map((o) => o.value)
+    expect([offered('Typing the code').includes('gemini'), offered('Fixing').includes('gemini'), offered('Review').includes('gemini')]).toEqual([false, false, true])
   })
   it('pause: Pause all new work pauses, and once paused the page says so and offers Resume', () => {
     const a = actions()

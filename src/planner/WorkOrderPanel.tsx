@@ -9,11 +9,11 @@ import { notOnTestYet } from './onTestSite.ts'
 import { latestRound } from './decisions.ts'
 import { routeHash } from '../shared/router.ts'
 import { ROLES } from './workShape.ts'
-import { agentName, checkText, costText, roleAgent, ROLE_NAMES, STAGE_NAMES, stepText } from './workText.ts'
+import { agentName, checkText, costText, lowNote, roleAgent, ROLE_NAMES, STAGE_NAMES, stepText, waitingForClaude } from './workText.ts'
 
 export interface WorkOrderPanelProps {
   task: Task
-  /** True while Claude is running low: a role Claude would take next shows Gemini, as the runner picks it. */
+  /** True while Claude is running low: a role Claude would take next shows Gemini, or that it waits, as the runner picks it. */
   claudeLow?: boolean
 }
 
@@ -25,25 +25,28 @@ export function WorkOrderPanel({ task, claudeLow = false }: WorkOrderPanelProps)
   const roles = ROLES.filter((r) => work.roles[r] !== undefined)
   const cards = latestRound(task, 'cards')
   const notYet = notOnTestYet(task)
+  const waits = now === 'build' || now === 'sent back' ? waitingForClaude(work) : undefined
+  const checks = work.checks.filter((c) => c.output === undefined || c.output !== waitingForClaude(work))
   return (
     <section className="work-order" aria-label="Work order">
       <h3>Work order</h3>
       <p className="work-stage">Stage: <strong>{now === 'waiting for Ben' && notYet !== undefined ? 'Going onto the test site' : STAGE_NAMES[now]}</strong></p>
       {notYet !== undefined && <p>{notYet}</p>}
+      {waits !== undefined && <p>{waits}</p>}
       {cards !== undefined && <p><a href={routeHash({ app: 'planner', view: 'review', id: task.id, params: { doc: 'cards' } })}>Review the cards, round {cards.round}: approve or send back</a></p>}
       <h4>Roles</h4>
       {roles.length === 0 ? <p>The Agents page defaults.</p> : (
         <dl className="work-roles">
           {roles.map((r) => {
             const next = roleAgent(work, r, claudeLow)
-            return <div key={r}><dt>{ROLE_NAMES[r]}</dt><dd>{agentName(next) + (next === work.roles[r] ? '' : ', while Claude is running low')}</dd></div>
+            return <div key={r}><dt>{ROLE_NAMES[r]}</dt><dd>{agentName(next) + lowNote(work.roles[r] ?? '', next, r, claudeLow)}</dd></div>
           })}
         </dl>
       )}
       <h4>Steps</h4>
       {work.steps.length === 0 ? <p>No steps yet.</p> : <ol className="work-steps">{work.steps.map((s, i) => <li key={i}>{stepText(s)}</li>)}</ol>}
       <h4>Checks</h4>
-      {work.checks.length === 0 ? <p>No checks yet.</p> : <ul className="work-checks">{work.checks.map((c, i) => <li key={i}>{checkText(c)}</li>)}</ul>}
+      {checks.length === 0 ? <p>No checks yet.</p> : <ul className="work-checks">{checks.map((c, i) => <li key={i}>{checkText(c)}</li>)}</ul>}
       <h4>Cost</h4>
       <p>{costText(work.cost)}</p>
     </section>

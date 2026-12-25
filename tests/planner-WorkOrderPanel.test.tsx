@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { WorkOrderPanel } from '../src/planner/WorkOrderPanel.tsx'
 import { sampleTask } from './planner-fixtures.ts'
-import { doc, onTestTask, reviewedTask, work } from './planner-work-fixtures.ts'
+import { AT, decision, doc, onTestTask, reviewedTask, work } from './planner-work-fixtures.ts'
 
 describe('planner WorkOrderPanel', () => {
   afterEach(cleanup)
@@ -26,6 +26,15 @@ describe('planner WorkOrderPanel', () => {
     expect(screen.queryByText('Waiting for you')).toBeNull()
     expect(screen.getByText('Going onto the test site')).toBeTruthy()
     expect(screen.getByText('Not on the test site yet: the runner puts it there on its next pass.')).toBeTruthy()
+  })
+  it('waits ("Build queue: a build or fix never goes to an agent that cannot change files"): a fix that waits for Claude says so under the stage, not as a failed check', () => {
+    const t = reviewedTask()
+    const why = 'Claude is over its limit for now, so the fix has not started.'
+    const review = t.work!.documents.find((d) => d.type === 'build review')!
+    const task = { ...t, decisions: [decision(review, 'send back')], work: { ...t.work!, checks: [...t.work!.checks, { name: 'waiting for Claude', passed: false, at: AT, output: why }] } }
+    render(<WorkOrderPanel task={task} />)
+    expect(screen.getByText(why)).toBeTruthy()
+    expect(screen.queryByText('waiting for Claude: failed')).toBeNull()
   })
   it('running low: a role Claude would take next shows Gemini, as the runner will pick it', () => {
     render(<WorkOrderPanel task={reviewedTask()} claudeLow />)

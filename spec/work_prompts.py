@@ -8,6 +8,7 @@ from build_helpers import card_fields
 from work_cards import card_file, cards_of  # noqa: F401  (the runner's other files read them from here)
 
 WALKTHROUGH_PARTS = ("What to open", "What to do", "What you should see")
+REVIEW_PARTS = ("Summary", "Recommendation", "Check before you answer", "What was built", "Details")   # read by src/planner/buildReview.ts
 CARDS_CHECKED = "Cards checked:"   # the tester's last line, naming every card it checked the build against
 CARD_LIMIT = 8000              # characters of each card's text in the tester's prompt
 
@@ -35,7 +36,8 @@ def about(task, attached=""):
 def comments_of(task, round_):
     doc = work_decisions.document(task, "build review", round_)
     latest = work_decisions.decision_on(task, doc) or {}
-    return "\n".join(f"- line {c['line']} ({c['text']}): {c['comment']}" for c in latest.get("comments", [])) or "- none"
+    return "\n".join(f"- line {c['line']} ({c['text']}): {c['comment']}" if c["line"] else f"- on the whole build: {c['comment']}"
+                     for c in latest.get("comments", [])) or "- none"
 
 
 def latest_body(task, type_):
@@ -155,11 +157,20 @@ def prompt_for(role, task, round_, cards=None, agent=None, folder=None, drive_ro
         return (f"{head}{evidence(task, cards)}{scope(cards)}\nYou are the tester: a different agent built this. Check the build "
                 f"against its cards and the checks above, then write a walkthrough for Ben to try it himself, in "
                 f"exactly these three parts, each a heading on its own line:\n{parts}\nWhat to open: the page or "
-                f"link. What to do: each thing to press or type, in order. What you should see: what the app shows "
-                f"after each.\nLast, once you have checked the build against each card, a line starting "
+                f"link, in one line. What to do: each thing to press or type, in order, as a numbered list of at most "
+                f"five short steps. What you should see: what the app shows, in at most three bullets. Planner lays this "
+                f"out for Ben to read on a phone, so keep every line to one short sentence.\nLast, once you have checked the build against each card, a line starting "
                 f"\"{CARDS_CHECKED}\" naming every card above by its name.\n{READ_ONLY}")
     if role == "review":
-        return (f"{head}\nWrite the build review for round {round_}, for Ben to approve or send back: what was built, "
-                f"what the checks showed, and what to look at.\nThe tester's walkthrough:\n"
+        parts = "\n".join(f"## {part}" for part in REVIEW_PARTS)
+        return (f"{head}\nWrite the build review for round {round_}, for Ben to approve or send back. Planner lays it out "
+                f"as a short page to read on a phone, so write exactly these parts, each a heading on its own line:\n"
+                f"{parts}\nSummary: at most two plain sentences on what Ben can now do, with no file names or code. "
+                f"Recommendation: one line starting \"Approve\" or \"Send back\", with the reason. Check before you "
+                f"answer: at most three bullets, most important first, each one short sentence on something Ben should "
+                f"look at or decide, such as a gap, a choice made for Ben or something no test covers; write \"None.\" "
+                f"when there is nothing. What was built: one bullet per file, one sentence each. Details: anything else "
+                f"worth keeping, at most 200 words; it is folded away. Do not repeat the walkthrough or list the checks "
+                f"that passed: Planner shows both.\nThe tester's walkthrough:\n"
                 f"{latest_body(task, 'walkthrough')}\n{READ_ONLY}")
     raise ValueError(f"unknown role {role!r}")

@@ -171,7 +171,7 @@ def test_a_comment_is_one_short_line_then_the_block_and_parses_back_with_what_it
 
 def test_qwen_and_claude_roles_go_to_claude_cloud():
     settings = cloud_runner.cloud_settings()
-    assert settings["roles"]["build"] == ["claude-cloud"] and settings["roles"]["fix"] == ["claude-cloud", "gemini"]
+    assert settings["roles"]["build"] == ["claude-cloud"] and settings["roles"]["fix"] == ["claude-cloud"]
     assert "qwen" not in sum(settings["roles"].values(), []) and "claude" not in sum(settings["roles"].values(), [])
     task = cloud_runner.cloud_task({"task": TITLE, "work": {"roles": {"build": "qwen", "cards": "claude"}, "steps": []}})
     assert work_order.agent_for("build", task, settings) == "claude-cloud"

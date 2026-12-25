@@ -31,6 +31,8 @@ export interface DetailPanelProps {
   layoutId?: string | null
   /** Adds an image the person chose, with its caption, to the task; false when it could not be added. Left out, there is no Add image. */
   onAddImage?: (image: string, caption: string) => boolean
+  /** Takes an image off the task, after the person has confirmed; false when it could not be. Left out, there is no Remove. */
+  onRemoveImage?: (imageId: string) => boolean
 }
 export function DetailPanel(props: DetailPanelProps): JSX.Element
 ```
@@ -57,6 +59,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element
 - **task-layout** ("Work out how tasks layout can be stick eg does each task store its layout. Default is how list layout or option to show tasks layout."): the Layout select's first option is "The list's layout" (`''`), then each layout; its value is the draft's `layoutId` when that layout is there, else `''`, and choosing sets the draft's `layoutId`, so it is saved with the other fields. The fields shown are the task's own layout's, or else those of `layoutId` (the list's), or else all.
 - **screenshots** ("Planner: show Claude's screenshots on a task"): after the second form (and so last in the panel, before the full-screen notes), `<TaskScreenshots task={props.task} />` from `./TaskScreenshots.tsx` shows the task's images; it shows nothing when there are none.
 - **add-image** ("Planner: an Add image button in Task details that shrinks the image to fit"): an optional `onAddImage?: (image: string, caption: string) => boolean` prop, after `notesRef`. When it is given, `<AddImageButton onAdd={props.onAddImage} />` from `./AddImageButton.tsx` comes straight after `<TaskScreenshots task={props.task} />`, before the full-screen notes. When it is left out there is no Add image. The panel holds no image logic of its own.
+- **remove-image** ("Planner: an Add image button in Task details that shrinks the image to fit", round 2): an optional `onRemoveImage?: (imageId: string) => boolean` prop, after `onAddImage`, passed to the screenshots as `<TaskScreenshots task={props.task} onRemove={props.onRemoveImage} />`, which asks before removing. Left out, there is no Remove. Removing never closes the panel.
 
 - **work-order** ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"): just before the screenshots, `<WorkOrderPanel task={props.task} />` from `./WorkOrderPanel.tsx` shows the task's work order; it shows nothing when there is none.
 - **coding** ("Planner: a setting that turns on coding with AI"): an optional `coding?: boolean` prop, after `task`; `false` hides the work order panel; it shows when left out.
@@ -68,29 +71,17 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { TaskScreenshots } from './TaskScreenshots.tsx'
-import { WorkOrderPanel } from './WorkOrderPanel.tsx'
-=======
-import { TaskScreenshots } from './TaskScreenshots.tsx'
-import { AddImageButton } from './AddImageButton.tsx'
-import { WorkOrderPanel } from './WorkOrderPanel.tsx'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  notesRef?: Ref<DetailNotesHandle>
-}
-=======
-  notesRef?: Ref<DetailNotesHandle>
-  /** Adds an image the person chose, with its caption, to the task; false when it could not be added. Left out, there is no Add image. */
   onAddImage?: (image: string, caption: string) => boolean
 }
+=======
+  onAddImage?: (image: string, caption: string) => boolean
+  /** Takes an image off the task, after the person has confirmed; false when it could not be. Left out, there is no Remove. */
+  onRemoveImage?: (imageId: string) => boolean
+}
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-
-      {notesFull && <DetailNotesFull notes={draft.notes} onChange={(notes) => set({ notes })} onDone={() => setNotesFull(false)} />}
+      <TaskScreenshots task={props.task} />
 =======
-
-      {props.onAddImage && <AddImageButton onAdd={props.onAddImage} />}
-
-      {notesFull && <DetailNotesFull notes={draft.notes} onChange={(notes) => set({ notes })} onDone={() => setNotesFull(false)} />}
+      <TaskScreenshots task={props.task} onRemove={props.onRemoveImage} />
 >>>>>>> REPLACE
 ```

@@ -21,7 +21,8 @@ export function WorkOrderPanel({ task, claudeLow = false }: WorkOrderPanelProps)
 - **cards**: when the work order has a cards document, a paragraph under the stage with a link to the review page for its latest round, `routeHash({ app: 'planner', view: 'review', id: task.id, params: { doc: 'cards' } })`, reading `Review the cards, round <n>: approve or send back`, whichever agent wrote them, so cards that needed no approval can still be sent back ("Planner: send back cards that needed no approval from the task's work order").
 - **on-test** ("Planner: tell me a build is ready only once it is on the test site, and still ship one I approve early"): while `notOnTestYet(task)` gives a line, it shows in a paragraph under the stage, and a stage of `waiting for Ben` reads `Going onto the test site`.
 - **no cards**: no link while there is no cards document.
-- **running low**: with `claudeLow`, each role shows `roleAgent(work, role, true)`; when that is not the agent Start work set, `, while Claude is running low` follows its name ("Planner: a started task's agents move when Claude runs low").
+- **running low**: with `claudeLow`, each role shows `roleAgent(work, role, true)`; then `lowNote`: `, while Claude is running low` when Gemini stands in, or `, once it is no longer running low` for a build or fix that waits for Claude ("Planner: a started task's agents move when Claude runs low").
+- **waits** ("Build queue: a build or fix never goes to an agent that cannot change files"): at the build or sent back stage, the text of `waitingForClaude(work)` shows in a paragraph under the stage; that check is never listed under Checks.
 - **empty**: with no roles set it says `The Agents page defaults.`; with no steps `No steps yet.`; with no checks `No checks yet.`
 
 ## Out of scope
@@ -32,25 +33,40 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-import { stage } from './stage.ts'
-import { latestRound } from './decisions.ts'
+import { agentName, checkText, costText, roleAgent, ROLE_NAMES, STAGE_NAMES, stepText } from './workText.ts'
 =======
-import { stage } from './stage.ts'
-import { notOnTestYet } from './onTestSite.ts'
-import { latestRound } from './decisions.ts'
+import { agentName, checkText, costText, lowNote, roleAgent, ROLE_NAMES, STAGE_NAMES, stepText, waitingForClaude } from './workText.ts'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-  const cards = latestRound(task, 'cards')
-  return (
+  /** True while Claude is running low: a role Claude would take next shows Gemini, as the runner picks it. */
 =======
-  const cards = latestRound(task, 'cards')
+  /** True while Claude is running low: a role Claude would take next shows Gemini, or that it waits, as the runner picks it. */
+>>>>>>> REPLACE
+<<<<<<< SEARCH
   const notYet = notOnTestYet(task)
   return (
+=======
+  const notYet = notOnTestYet(task)
+  const waits = now === 'build' || now === 'sent back' ? waitingForClaude(work) : undefined
+  const checks = work.checks.filter((c) => c.output === undefined || c.output !== waitingForClaude(work))
+  return (
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      <p className="work-stage">Stage: <strong>{STAGE_NAMES[now]}</strong></p>
-=======
-      <p className="work-stage">Stage: <strong>{now === 'waiting for Ben' && notYet !== undefined ? 'Going onto the test site' : STAGE_NAMES[now]}</strong></p>
       {notYet !== undefined && <p>{notYet}</p>}
+      {cards !== undefined && <p><a href={routeHash({ app: 'planner', view: 'review', id: task.id, params: { doc: 'cards' } })}>Review the cards, round {cards.round}: approve or send back</a></p>}
+=======
+      {notYet !== undefined && <p>{notYet}</p>}
+      {waits !== undefined && <p>{waits}</p>}
+      {cards !== undefined && <p><a href={routeHash({ app: 'planner', view: 'review', id: task.id, params: { doc: 'cards' } })}>Review the cards, round {cards.round}: approve or send back</a></p>}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+            return <div key={r}><dt>{ROLE_NAMES[r]}</dt><dd>{agentName(next) + (next === work.roles[r] ? '' : ', while Claude is running low')}</dd></div>
+=======
+            return <div key={r}><dt>{ROLE_NAMES[r]}</dt><dd>{agentName(next) + lowNote(work.roles[r] ?? '', next, r, claudeLow)}</dd></div>
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      {work.checks.length === 0 ? <p>No checks yet.</p> : <ul className="work-checks">{work.checks.map((c, i) => <li key={i}>{checkText(c)}</li>)}</ul>}
+=======
+      {checks.length === 0 ? <p>No checks yet.</p> : <ul className="work-checks">{checks.map((c, i) => <li key={i}>{checkText(c)}</li>)}</ul>}
 >>>>>>> REPLACE
 ```

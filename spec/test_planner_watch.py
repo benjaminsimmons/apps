@@ -16,12 +16,12 @@ REVIEW = "Built and checked."
 EARLY, LATE = "2026-12-22T09:00:00Z", "2026-12-22T10:00:00Z"
 
 
-def decision(answer, type_="build review", round_=1, at=EARLY, body=REVIEW, comments=None):
+def decision(answer, type_="plan", round_=1, at=EARLY, body=REVIEW, comments=None):
     d = {"documentType": type_, "round": round_, "answer": answer, "fingerprint": work_order.fingerprint(body), "at": at}
     return {**d, "comments": comments} if comments else d
 
 
-def doc(type_="build review", round_=1, body=REVIEW):
+def doc(type_="plan", round_=1, body=REVIEW):
     return {"type": type_, "round": round_, "body": body, "submittedAt": "2026-12-22T08:00:00Z", "by": "claude"}
 
 
@@ -131,7 +131,7 @@ def test_one_new_decision_starts_exactly_one_claude_run_and_logs_it(tmp_path):
     assert rig.poll()["outcome"] == "ran" and rig.names == ["claude"] and len(rig.jobs) == 1
     job = rig.jobs[0]
     assert job.task == TITLE and job.role == "fix" and job.round == 1
-    assert all(s in job.prompt for s in (TITLE, "build review", "round 1", "send back", "Say which page.", "A box."))
+    assert all(s in job.prompt for s in (TITLE, "plan", "round 1", "send back", "Say which page.", "A box."))
     [line] = rig.lines()
     key = planner_decisions.key(sample()["tasks"][0], decision("send back"))
     assert line["agent"] == "claude" and line["passed"] is True and line["tokens"] == 42
@@ -141,8 +141,8 @@ def test_one_new_decision_starts_exactly_one_claude_run_and_logs_it(tmp_path):
 def two_tasks(first_at, second_at):
     ben = sample(decision("approve", at=first_at))
     other = copy.deepcopy(ben["tasks"][0])
-    other.update(id="task-two", title="Add a shopping list", decisions=[decision("drop", type_="plan", round_=2, at=second_at)])
-    other["work"]["documents"] = [doc("plan", 2)]
+    other.update(id="task-two", title="Add a shopping list", decisions=[decision("drop", type_="design", round_=2, at=second_at)])
+    other["work"]["documents"] = [doc("design", 2)]
     ben["tasks"].append(other)
     return ben
 
@@ -153,11 +153,11 @@ def test_two_new_decisions_in_one_change_start_one_run_naming_both_with_the_firs
     [job] = rig.jobs
     assert job.task == "Add a shopping list" and job.round == 2 and job.role == "review"
     assert job.prompt.index("Add a shopping list") < job.prompt.index(TITLE)
-    assert "ready to merge" in job.prompt and "stop" in job.prompt and len(rig.lines()[0]["decisions"]) == 2
+    assert "next step" in job.prompt and "stop" in job.prompt and len(rig.lines()[0]["decisions"]) == 2
 
 
 def test_decisions_are_named_in_the_order_ben_pressed_them():
-    ben = sample(decision("approve", at=LATE), decision("send back", type_="plan", at=EARLY), documents=[doc(), doc("plan")])
+    ben = sample(decision("approve", at=LATE), decision("send back", type_="design", at=EARLY), documents=[doc(), doc("design")])
     assert [d["answer"] for _, _, d in planner_decisions.to_act_on(tasks_of(ben))] == ["send back", "approve"]
 
 
@@ -194,7 +194,7 @@ def with_copy(tmp_path, approval_body):
 
 def test_an_approval_of_a_document_only_in_the_runners_copy_wakes_claude(tmp_path):
     rig = with_copy(tmp_path, REVIEW)
-    assert rig.poll()["outcome"] == "ran" and "ready to merge" in rig.jobs[0].prompt
+    assert rig.poll()["outcome"] == "ran" and "next step" in rig.jobs[0].prompt
 
 
 def test_an_approval_of_text_the_runners_copy_has_since_changed_is_not_acted_on(tmp_path):
@@ -285,8 +285,8 @@ def test_an_approval_of_text_that_has_since_changed_is_not_acted_on():
 
 
 def test_a_dropped_task_is_acted_on_only_for_the_drop_even_when_the_drop_is_not_the_latest_on_its_round():
-    ben = sample(decision("drop"), decision("send back", at=LATE), decision("approve", type_="plan", at=LATE),
-                 documents=[doc(), doc("plan")])
+    ben = sample(decision("drop"), decision("send back", at=LATE), decision("approve", type_="design", at=LATE),
+                 documents=[doc(), doc("design")])
     found = planner_decisions.to_act_on(tasks_of(ben))
     assert work_order.stage(tasks_of(ben)[0]) == "dropped" and [d["answer"] for _, _, d in found] == ["drop"]
 
@@ -307,9 +307,16 @@ def test_the_key_holds_the_fingerprint_so_approving_new_text_is_a_new_decision()
 def test_what_to_do_for_each_answer():
     do = planner_decisions.what_to_do
     assert "fix" in do(decision("send back")) and "round 2" in do(decision("send back"))
-    assert "ready to merge" in do(decision("approve")) and "coordinating session" in do(decision("approve"))
-    assert "next step" in do(decision("approve", type_="plan"))
+    assert "next step" in do(decision("approve"))
     assert "stop" in do(decision("drop"))
+
+
+@pytest.mark.parametrize("type_", ["cards", "build review"])
+@pytest.mark.parametrize("answer", ["approve", "send back"])
+def test_answers_the_runner_acts_on_never_wake_claude_here(tmp_path, type_, answer):
+    """"Build queue: a build Ben sends back is fixed, checked and returned to him without getting stuck"."""
+    rig = Rig(tmp_path, sample(decision(answer, type_=type_), documents=[doc(type_)]))
+    assert rig.poll()["outcome"] == "nothing new" and rig.jobs == [] and rig.lines() == []
 
 
 # The state file, the lock and the command line
@@ -408,10 +415,10 @@ def test_the_watcher_keeps_only_recent_decisions(tmp_path):
     old, recent = "2026-01-01T00:00:00Z", contract.now()
     state = json.loads(rig.state.read_text())
     state["handled"][standing]["at"] = old
-    state["handled"]["gone-old|build review|1|approve||"] = {"status": "passed", "attempts": 1, "at": old}
-    state["handled"]["gone-recent|build review|1|approve||"] = {"status": "passed", "attempts": 1, "at": recent}
+    state["handled"]["gone-old|plan|1|approve||"] = {"status": "passed", "attempts": 1, "at": old}
+    state["handled"]["gone-recent|plan|1|approve||"] = {"status": "passed", "attempts": 1, "at": recent}
     rig.state.write_text(json.dumps(state))
     rig.change(decision("approve"))
     assert rig.poll()["outcome"] == "nothing new" and len(rig.jobs) == 1
     kept = json.loads(rig.state.read_text())["handled"]
-    assert set(kept) == {standing, "gone-recent|build review|1|approve||"}
+    assert set(kept) == {standing, "gone-recent|plan|1|approve||"}

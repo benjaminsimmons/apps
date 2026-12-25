@@ -41,6 +41,8 @@ export interface DetailPanelProps {
   notesRef?: Ref<DetailNotesHandle>
   /** Adds an image the person chose, with its caption, to the task; false when it could not be added. Left out, there is no Add image. */
   onAddImage?: (image: string, caption: string) => boolean
+  /** Takes an image off the task, after the person has confirmed; false when it could not be. Left out, there is no Remove. */
+  onRemoveImage?: (imageId: string) => boolean
 }
 
 export interface DetailNotesHandle {
@@ -185,7 +187,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
 
       {props.coding !== false && <WorkOrderPanel task={props.task} claudeLow={props.claudeLow} />}
 
-      <TaskScreenshots task={props.task} />
+      <TaskScreenshots task={props.task} onRemove={props.onRemoveImage} />
 
       {props.onAddImage && <AddImageButton onAdd={props.onAddImage} />}
 

@@ -46,4 +46,19 @@ describe('DetailPanel add image', () => {
     expect(screen.queryByLabelText('Add image')).toBeNull()
     expect(screen.getByRole('region', { name: 'Screenshots' })).toBeTruthy()
   })
+
+  it('remove-image: onRemoveImage goes to the screenshots, so Remove, then Yes, remove it, calls it with the image id, and Task details stays open', async () => {
+    const onRemoveImage = vi.fn(() => true)
+    const onClose = vi.fn()
+    render(<DetailPanel {...props({ onRemoveImage, onClose })} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Remove: Before' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, remove it' }))
+    expect(onRemoveImage).toHaveBeenCalledWith('i1')
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('remove-image: without onRemoveImage there is no Remove', () => {
+    render(<DetailPanel {...props()} />)
+    expect(screen.queryByRole('button', { name: 'Remove: Before' })).toBeNull()
+  })
 })

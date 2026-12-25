@@ -58,3 +58,37 @@ test('a big picture chosen with Add image is made to fit 80 KB, added with its c
   await page.reload()
   await expect(page.getByRole('region', { name: 'Screenshots' }).getByRole('button', { name: 'Show full size: Menu before the fix' })).toBeVisible()
 })
+
+// Round 2: Ben asked for a Remove button that asks first, and a removal that stays after Refresh.
+test('Remove asks first, Keep it leaves the image, and Yes, remove it takes it off for good', async ({ page }) => {
+  await page.goto('./#/planner/list/tasks')
+  await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
+  await page.getByLabel('Add a task').fill('Fix the menu')
+  await page.getByLabel('Add a task').press('Enter')
+  await page.getByRole('button', { name: 'Fix the menu', exact: true }).click()
+  const details = page.getByRole('dialog', { name: 'Task details' })
+  const png = Buffer.from(await bigPicture(page), 'base64')
+  for (const caption of ['Menu before', 'Menu after']) {
+    await details.getByLabel('Add image').setInputFiles({ name: 'menu.png', mimeType: 'image/png', buffer: png })
+    await details.getByLabel('Caption (optional)').fill(caption)
+    await details.getByRole('button', { name: 'Add to task' }).click()
+    await expect(details.getByRole('form', { name: 'New image' })).toHaveCount(0)
+  }
+  const shots = details.getByRole('region', { name: 'Screenshots' })
+  await shots.getByRole('button', { name: 'Remove: Menu before' }).click()
+  await expect(shots.getByText('Remove this image from the task? This cannot be undone.')).toBeVisible()
+  await shots.getByRole('button', { name: 'Keep it' }).click()
+  await expect(shots.getByRole('button', { name: 'Show full size: Menu before' })).toBeVisible()
+
+  await shots.getByRole('button', { name: 'Remove: Menu before' }).click()
+  await shots.getByRole('button', { name: 'Yes, remove it' }).click()
+  await expect(shots.getByRole('button', { name: 'Show full size: Menu before' })).toHaveCount(0)
+  await expect(shots.getByRole('button', { name: 'Show full size: Menu after' })).toBeVisible()
+  await expect(details).toBeVisible()
+
+  // It was saved: after the page loads again only the other image is there.
+  await page.reload()
+  const again = page.getByRole('region', { name: 'Screenshots' })
+  await expect(again.getByRole('button', { name: 'Show full size: Menu after' })).toBeVisible()
+  await expect(again.getByRole('button', { name: /^Show full size/ })).toHaveCount(1)
+})

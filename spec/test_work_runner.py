@@ -222,7 +222,7 @@ def test_done_and_deleted_tasks_are_left_alone(tmp_path):
     assert rig.ran == [] and rig.writes == []
 
 
-def test_the_mac_runner_leaves_a_sent_back_task_to_the_planner_watcher(tmp_path):
+def test_a_sent_back_task_waits_unless_the_pass_acts_on_decisions(tmp_path):
     rig = Rig(tmp_path, with_tasks(sent_back_task()))
     rig.run()
     assert rig.ran == [] and rig.writes == []
@@ -365,6 +365,71 @@ def test_acting_on_decisions_a_sent_back_build_is_fixed_with_bens_comments_trust
     review = [d for d in rig.task()["work"]["documents"] if d["type"] == "build review"]
     assert [d["round"] for d in review] == [1, 2]
     assert work_order.stage(rig.task()) == "waiting for Ben"
+
+
+def test_the_mac_runner_acts_on_decisions_so_a_sent_back_build_never_gets_stuck(tmp_path, monkeypatch):
+    """"Build queue: a build Ben sends back is fixed, checked and returned to him without getting stuck"."""
+    seen = []
+    monkeypatch.setattr(work_runner, "preflight", lambda folder: None)
+    monkeypatch.setattr(work_runner, "publish_reviews", lambda *a: [])
+    monkeypatch.setattr(work_runner, "release_to_main", lambda *a: [])
+    monkeypatch.setattr(work_runner.claude_limits, "poll", lambda **k: None)
+    monkeypatch.setattr(work_runner, "one_pass", lambda *a, **k: seen.append(k["act_on_decisions"]) or [])
+    assert work_runner.main(["--once", "--planner", str(tmp_path / "planner.json"), "--copies"]) == 0
+    assert seen == [True]
+
+
+def test_a_fix_whose_checks_fail_is_recorded_as_failed(tmp_path):
+    rig = Rig(tmp_path, with_tasks(sent_back_task()), failing_roles=("fix",))
+    rig.run(act_on_decisions=True)
+    assert (rig.task()["work"]["steps"][-1]["role"], rig.task()["work"]["steps"][-1]["result"]) == ("fix", "failed")
+
+
+def test_a_fix_never_puts_the_approved_cards_back_over_an_earlier_fix(tmp_path, monkeypatch):
+    import work_take
+    wrote = []
+    monkeypatch.setattr(work_take.work_cards, "write_approved", lambda task, folder: wrote.append(task["title"]))
+    Rig(tmp_path, with_tasks(sent_back_task())).run(act_on_decisions=True)
+    assert wrote == []
+
+
+def test_a_fix_waits_while_claude_is_over_its_limit_says_so_once_and_then_runs(tmp_path):
+    """"Build queue: a build or fix never goes to an agent that cannot change files"."""
+    rig = Rig(tmp_path, with_tasks(sent_back_task()))
+    high_reading(rig, 0.93)
+    rig.run(act_on_decisions=True)
+    rig.run(act_on_decisions=True)
+    said = [c for c in rig.task()["work"]["checks"] if c["name"] == work_order.WAITING_FOR_CLAUDE]
+    assert rig.ran == [] and len(rig.writes) == 1 and len(said) == 1
+    high_reading(rig, 0.01)
+    rig.run(act_on_decisions=True)
+    assert [(role, name) for role, name, _ in rig.ran] == [("fix", "claude")]
+    assert work_order.WAITING_FOR_CLAUDE not in [c["name"] for c in rig.task()["work"]["checks"]]
+
+
+def git_folder(path):
+    for args in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "start"]):
+        subprocess.run(["git", "-C", str(path), *args], check=True)
+
+
+@pytest.mark.parametrize("changes", [False, True])
+def test_a_fix_that_changes_no_file_is_not_passed_and_its_reply_is_kept(tmp_path, changes):
+    """"Build queue: a build or fix never goes to an agent that cannot change files": on 2026-12-25 a fix by Gemini passed with nothing changed, since the old code passed every check."""
+    task = sent_back_task()
+    (tmp_path / "app.txt").write_text("old")
+    git_folder(tmp_path)
+
+    class Fixer:
+        def run(self, job):
+            if changes:
+                (tmp_path / "new.txt").write_text("fixed")
+            return contract.result("claude", job, "Nothing is wrong here.", [contract.check("claude replied", True)], 1, {})
+
+    ran = []
+    work, line = work_runner.run_step(task, "fix", {}, lambda name: Fixer(), lambda cmd, cwd: ran.append(cmd) or (0, ""), tmp_path)
+    assert line["passed"] is changes and bool(ran) is changes
+    if not changes:
+        assert "changed no file" in work["steps"][-1]["note"] and "Nothing is wrong here." in work["steps"][-1]["note"]
 
 
 # Handing off
@@ -534,6 +599,22 @@ def test_the_fix_prompt_carries_bens_comments_and_the_review_prompt_the_walkthro
     assert "Make the box blue." in work_prompts.prompt_for("fix", t, 1)
     t["work"]["documents"].append({"type": "walkthrough", "round": 1, "body": WALKTHROUGH, "submittedAt": "y", "by": "gemini"})
     assert WALKTHROUGH in work_prompts.prompt_for("review", t, 2)
+
+
+def test_the_review_is_asked_for_the_short_parts_planner_lays_out_and_the_walkthrough_for_few_steps():
+    prompt = work_prompts.prompt_for("review", sent_back_task(), 2)
+    assert all(f"## {part}\n" in prompt for part in ("Summary", "Recommendation", "Check before you answer", "What was built", "Details"))
+    assert "at most two plain sentences" in prompt and "at most three bullets" in prompt
+    assert "at most five short steps" in work_prompts.prompt_for("test", sent_back_task(), 1)
+    # Planner finds the parts by these names
+    reader = (pathlib.Path(__file__).parent.parent / "src/planner/buildReview.ts").read_text()
+    assert all(f"'{part.lower()}'" in reader for part in work_prompts.REVIEW_PARTS if part != "Details")
+
+
+def test_a_comment_on_the_whole_build_reaches_the_fixer_as_such():
+    t = sent_back_task()
+    t["decisions"][-1]["comments"] = [{"line": 0, "text": "", "comment": "Bigger buttons."}]
+    assert "- on the whole build: Bigger buttons." in work_prompts.prompt_for("fix", t, 1)
 
 
 def test_cards_sent_back_are_written_again_as_the_next_round(tmp_path):

@@ -15,6 +15,17 @@ def git(folder, *args):
     return subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True)
 
 
+def files_state(folder):
+    """The checkout's commit and every change since, new files included, to tell whether a step changed anything; None
+    when the folder is not a checkout of its own."""
+    top = git(folder, "rev-parse", "--show-toplevel")
+    if top.returncode != 0 or pathlib.Path(top.stdout.strip()).resolve() != pathlib.Path(folder).resolve():
+        return None
+    new = git(folder, "ls-files", "--others", "--exclude-standard").stdout.split("\n")
+    texts = [(n, (pathlib.Path(folder) / n).read_bytes()) for n in new if n and (pathlib.Path(folder) / n).is_file()]
+    return git(folder, "rev-parse", "HEAD").stdout, git(folder, "diff", "HEAD").stdout, texts
+
+
 def branch_for(task):
     """work-<the task's title in lower case, words joined by dashes>, at most NAME_LIMIT characters."""
     words = re.sub(r"[^a-z0-9]+", "-", task["title"].lower()).strip("-")
