@@ -15,6 +15,7 @@ import { SearchGrid } from './SearchGrid.tsx'
 import { ListTools } from './ListTools.tsx'
 import { SelectTasks } from './SelectTasks.tsx'
 import { ListFilters, useListFilter } from './ListFilters.tsx'
+import { FilterNote } from './FilterNote.tsx'
 import { listExport, listFileName } from './listExport.ts'
 import { exportJson } from './transfer.ts'
 import { shareOrDownload } from '../shared/shareFile.ts'
@@ -54,7 +55,7 @@ export function ListPage({ data, today, listId, selecting, selectedId, actions, 
 }
 
 /** The list's filter as chosen on this device, the tasks it leaves, and the open plans when the planning extras are on. */
-function useShown(data: PlannerData, listId: string, all: Task[], today: DateString, extra?: ReactNode) {
+function useShown(data: PlannerData, listId: string, all: Task[], today: DateString, extra?: ReactNode, noteOutside = false) {
   const [chosen, setFilter] = useListFilter(listId)
   const open = data.settings.extras ? data.plans.filter((p) => !p.finished && p.deleted !== true) : undefined
   // A plan that has since finished or gone no longer narrows the list, so a filter never hides tasks unseen.
@@ -62,8 +63,9 @@ function useShown(data: PlannerData, listId: string, all: Task[], today: DateStr
   const filter = data.settings.extras ? { ...chosen, plan } : { ...NO_FILTER, due: chosen.due }
   const tasks = filterTasks(all, filter, today, (open ?? []).map((p) => p.id))
   const choices = filterChoices(all, open ?? [], filter, today)
-  const filters = <ListFilters filter={filter} onFilter={setFilter} plans={open} shown={tasks.length} total={all.length} choices={choices}>{extra}</ListFilters>
-  return { tasks, open, filters, filtered: isFiltered(filter) }
+  const filters = <ListFilters filter={filter} onFilter={setFilter} plans={open} shown={tasks.length} total={all.length} choices={choices} noteOutside={noteOutside}>{extra}</ListFilters>
+  const note = isFiltered(filter) ? <FilterNote shown={tasks.length} total={all.length} onClear={() => setFilter(NO_FILTER)} /> : null
+  return { tasks, open, filters, note, filtered: isFiltered(filter) }
 }
 
 interface SelectListProps extends Pick<ListPageProps, 'data' | 'today' | 'actions'> {
@@ -97,7 +99,7 @@ interface FilteredListProps extends Pick<ListPageProps, 'data' | 'today' | 'sele
 /** The list's tasks, narrowed by its quick filters. */
 function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId, actions, go, onOpen }: FilteredListProps): JSX.Element {
   const [hideDone, setHideDone] = useHideDone(listPlace(list.id))
-  const { tasks, filters, filtered } = useShown(data, list.id, withoutDone(all, hideDone), today, <HideDoneSwitch hide={hideDone} onHide={setHideDone} />)
+  const { tasks, filters, note, filtered } = useShown(data, list.id, withoutDone(all, hideDone), today, <HideDoneSwitch hide={hideDone} onHide={setHideDone} />, true)
   const emptyText = filtered ? 'No tasks match these filters.'
     : hideDone && all.some((t) => t.done) ? 'Nothing left to do. Completed tasks are hidden.' : 'No tasks in this list yet.'
   const { extras, moveButtons } = data.settings
@@ -111,11 +113,13 @@ function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId,
       onSelect={() => go(routeHash({ app: 'planner', view: 'list', id: list.id, params: { select: '1' } }))}
       onDuplicate={() => { const id = actions.duplicateList(list.id); if (id !== null) go(routeHash({ app: 'planner', view: 'list', id })) }}
       onPrint={() => { window.print() }}
-      onExport={() => { const file = listExport(data, list.id); if (file !== null) void shareOrDownload(window, listFileName(list.name, today), exportJson(file), 'application/json', list.name) }} />
+      onExport={() => { const file = listExport(data, list.id); if (file !== null) void shareOrDownload(window, listFileName(list.name, today), exportJson(file), 'application/json', list.name) }}>
+      {filters}
+    </ListTools>
   )
   return (
     <TaskView title={list.name} colour={listColour(list)} subtitle="" tasks={tasks} lists={lists} showList={false} today={today} selectedId={selectedId}
-      emptyText={emptyText} onAdd={(title, repeat) => actions.addTask('list', list.id, title, repeat)} tools={<>{tools}{filters}</>}
+      emptyText={emptyText} onAdd={(title, repeat) => actions.addTask('list', list.id, title, repeat)} tools={<>{tools}{note}</>}
       onMove={list.sort || filtered ? undefined : (id, direction) => { actions.move(id, direction) }}
       onOrder={list.sort || filtered ? undefined : (ids) => { actions.order(list.id, ids) }}
       moveButtons={moveButtons === true} plans={extras ? data.plans : undefined}

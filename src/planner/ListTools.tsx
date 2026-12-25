@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { JSX } from 'react'
+import type { JSX, ReactNode } from 'react'
 import type { Area, ListColour, ListShow, ListSort, PlannerList, TaskLayout } from './types.ts'
 import { LIST_SORTS } from './taskSort.ts'
 import { LIST_COLOURS, listColour } from './listColours.ts'
@@ -31,6 +31,8 @@ export interface ListToolsProps {
   onColour?: (colour: ListColour | null) => void
   /** Saves whether the list shows as a list or a grid; Show as shows only when this is given. */
   onShow?: (show: ListShow) => void
+  /** The list's filters, shown first inside List options, so they fold away with it. */
+  children?: ReactNode
 }
 
 export function ListTools(props: ListToolsProps): JSX.Element {
@@ -64,6 +66,7 @@ export function ListTools(props: ListToolsProps): JSX.Element {
   return (
     <details className="list-tools">
       <summary>List options</summary>
+      {props.children}
       <form className="list-rename" onSubmit={rename}>
         <div className="field grow">
           <label htmlFor="list-name">List name</label>

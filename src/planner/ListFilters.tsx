@@ -1,6 +1,7 @@
 import { useState, type JSX, type ReactNode } from 'react'
 import type { FocusPlan } from './types.ts'
 import { NO_FILTER, isFiltered, readFilters, type FilterChoices, type ListFilter } from './listFilter.ts'
+import { FilterNote } from './FilterNote.tsx'
 
 const ITEM = 'planner-list-filters'
 
@@ -27,13 +28,15 @@ export interface ListFiltersProps {
   choices?: FilterChoices
   /** More controls for the same row, such as the Hide completed tasks switch; shown after Due date. */
   children?: ReactNode
+  /** True when the page shows the Showing line itself, outside this row; the row then leaves it out. */
+  noteOutside?: boolean
 }
 
 const PRIORITY_NAMES: [ListFilter['priority'], string][] = [['high', 'High'], ['medium', 'Medium'], ['low', 'Low'], ['none', 'None']]
 const DUE_NAMES: [ListFilter['due'], string][] = [['none', 'No due date'], ['overdue', 'Overdue'], ['today', 'Today'], ['set', 'Has a due date']]
 
 /** The quick filters above a list's tasks. */
-export function ListFilters({ filter, onFilter, plans, shown, total, choices, children }: ListFiltersProps): JSX.Element {
+export function ListFilters({ filter, onFilter, plans, shown, total, choices, children, noteOutside }: ListFiltersProps): JSX.Element {
   const planOptions = choices?.plans ?? plans ?? []
   const priorities = PRIORITY_NAMES.filter(([v]) => choices === undefined || (choices.priorities as string[]).includes(v))
   const dues = DUE_NAMES.filter(([v]) => choices === undefined || (choices.dues as string[]).includes(v))
@@ -67,12 +70,7 @@ export function ListFilters({ filter, onFilter, plans, shown, total, choices, ch
         </select>
       </div>
       {children}
-      {isFiltered(filter) && (
-        <p>
-          {'Showing ' + shown + ' of ' + total + (total === 1 ? ' task.' : ' tasks.')}{' '}
-          <button type="button" className="secondary" onClick={() => onFilter(NO_FILTER)}>Clear filters</button>
-        </p>
-      )}
+      {isFiltered(filter) && noteOutside !== true && <FilterNote shown={shown} total={total} onClear={() => onFilter(NO_FILTER)} />}
     </div>
   )
 }
