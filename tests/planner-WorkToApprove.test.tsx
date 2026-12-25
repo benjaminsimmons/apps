@@ -52,6 +52,23 @@ describe('planner WorkToApprove ("Planner: build reviews open as a short, struct
     expect(screen.getByText('2 cards to approve before the build. The saved data changes, in planner-types. The cards say older files still open.')).toBeTruthy()
     expect(screen.queryByText(TEST_LINE)).toBeNull()
   })
+  it('cards name: cards are still called Cards, with their count and saved-data sentence word for word', () => {
+    const t = cardsTask()
+    render(<WorkToApprove items={[{ task: t, doc: t.work!.documents[0] }]} onOpen={vi.fn()} />)
+    const item = within(screen.getByRole('article', { name: 'Cards' }))
+    expect(item.getByText('Cards, round 1, by Claude')).toBeTruthy()
+    expect(item.getByText('2 cards to approve before the build. The saved data changes, in planner-types. The cards say older files still open.')).toBeTruthy()
+    expect(item.queryByText(/brief/i)).toBeNull()
+  })
+  it('cards not in the usual form: still called Cards, with no summary', () => {
+    const t = cardsTask()
+    const d = doc('cards', 1, 'Some notes, with no cards in the usual form.\n## Done when\n- not a case')
+    render(<WorkToApprove items={[{ task: t, doc: d }]} onOpen={vi.fn()} />)
+    const item = within(screen.getByRole('article', { name: 'Cards' }))
+    expect(item.getByText('Cards, round 1, by Claude')).toBeTruthy()
+    expect(item.getAllByText(/./, { selector: 'p' })).toHaveLength(1)
+    expect(item.queryByText(/to approve before the build/)).toBeNull()
+  })
   it('brief: a brief with multiple cases shows its case count', () => {
     const { task, doc: d } = briefDoc(['case one', 'case two', 'case three'])
     render(<WorkToApprove items={[{ task, doc: d }]} onOpen={vi.fn()} />)

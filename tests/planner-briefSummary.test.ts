@@ -25,6 +25,14 @@ describe('briefCases', () => {
   it('does not count bullets inside the tests the brief gives', () => {
     expect(briefCases(brief('- one', '### File: tests/x.test.ts\n````\n## Done when\n- inside\n````'))).toEqual(['one'])
   })
+  it('reads only the text before the first file, even when Done when comes after it', () => {
+    expect(briefCases('# Brief: x\n\n### File: tests/x.test.ts\n````\nit()\n````\n\n## Done when\n- after the file')).toEqual([])
+  })
+  it('takes the heading only as a line of its own, and a bullet only with text after it', () => {
+    expect(briefCases('# Brief: x\n\n## Done when  \n- one\n- \n-two')).toEqual(['one'])
+    expect(briefCases('# Brief: x\n\n  ## Done when\n- one')).toEqual([])
+    expect(briefCases('# Brief: x\n\n## Done when, roughly\n- one')).toEqual([])
+  })
   it('gives none with no heading or no bullet', () => {
     expect(briefCases('# Brief: x\n\n## Why\n- not a case')).toEqual([])
     expect(briefCases(brief('Nothing listed.'))).toEqual([])

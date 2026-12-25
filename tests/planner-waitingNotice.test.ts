@@ -4,8 +4,8 @@ import { renderHook } from '@testing-library/react'
 import { newlyWaiting, noticeText, useWaitingNotice, waitingItems, type NoticeEnv, type WaitingItem } from '../src/planner/waitingNotice.ts'
 import type { PlannerData, Task } from '../src/planner/types.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
-import { onTestTask, reviewedTask } from './planner-work-fixtures.ts'
-import { doc } from './planner-work-fixtures.ts'
+import { doc, onTestTask, reviewedTask, work } from './planner-work-fixtures.ts'
+import { cardsBody } from './planner-cards-fixtures.ts'
 import { setCoding } from '../src/planner/codingSetting.ts'
 
 // "Planner: notify me when something new is waiting for me, while Planner is open".
@@ -83,18 +83,23 @@ describe('waitingItems', () => {
     const off = setCoding(sampleData([onTestTask({ waiting: 'build' })]), false, new Date('2027-03-06T09:00:00.000Z'))
     expect(waitingItems(off).map((i) => i.label)).toEqual(['Build to check'])
   })
-  it('brief: a brief document labels Brief to approve', () => {
-    const brief = '# Brief: a made-up change\n\n## Why\nBecause.\n\n## Done when\n- case one\n- case two'
-    const t = reviewedTask()
-    const briefTask = { ...t, work: { ...t.work!, documents: [doc('cards', 1, brief, 'claude')] } }
-    const items = waitingItems(sampleData([briefTask]))
+  // A task whose cards document, round `round`, waits for approval because the task changes saved data.
+  const waitingCards = (body: string, round = 1): Task =>
+    sampleTask('k', 'tasks', { title: 'Made-up change', work: work({ touchesSavedData: true, documents: [doc('cards', round, body)] }) })
+  const brief = '# Brief: a made-up change\n\n## Why\nBecause.\n\n## Done when\n- case one\n- case two'
+
+  it('brief: a brief waiting for approval is a Brief to approve, and the notice says so', () => {
+    const items = waitingItems(sampleData([waitingCards(brief)]))
     expect(items.map((i) => i.label)).toEqual(['Brief to approve'])
+    expect(noticeText(items).body).toBe('Brief to approve: Made-up change')
   })
-  it('cards: a cards document still labels Cards to approve', () => {
-    const cards = '### File: spec/cards/thing.md\n````\n# Thing\n\n**File:** `src/thing.ts`\n\n## Purpose\nShows it.\n\n## Rules\n- **one**: one works.\n````'
-    const t = reviewedTask()
-    const cardsTask = { ...t, work: { ...t.work!, documents: [doc('cards', 1, cards, 'claude')] } }
-    const items = waitingItems(sampleData([cardsTask]))
+  it('cards: cards waiting for approval are still Cards to approve', () => {
+    const items = waitingItems(sampleData([waitingCards(cardsBody)]))
     expect(items.map((i) => i.label)).toEqual(['Cards to approve'])
+    expect(noticeText(items).body).toBe('Cards to approve: Made-up change')
+  })
+  it('key: a brief and cards are keyed alike, by task, document type and round, so only a new round is new', () => {
+    expect(waitingItems(sampleData([waitingCards(brief, 2)]))[0].key).toBe('k:cards:2')
+    expect(waitingItems(sampleData([waitingCards(cardsBody, 2)]))[0].key).toBe('k:cards:2')
   })
 })
