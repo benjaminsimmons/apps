@@ -551,3 +551,7 @@ shared-imageFile.md
 planner-AddImageButton.md
 planner-cardsSummary.md
 planner-CardsSummaryBox.md
+planner-selectPick.md
+planner-setField.md
+planner-PickList.md
+planner-SetFieldBox.md

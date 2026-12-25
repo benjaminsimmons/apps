@@ -78,7 +78,7 @@ interface SelectListProps extends Pick<ListPageProps, 'data' | 'today' | 'action
 function SelectList({ data, today, list, tasks: all, lists, actions, onDone }: SelectListProps): JSX.Element {
   const { tasks, open, filters } = useShown(data, list.id, all, today)
   return (
-    <SelectTasks list={list} tasks={tasks} lists={lists} today={today} plans={open}
+    <SelectTasks list={list} tasks={tasks} lists={lists} today={today} plans={open} customFields={liveFields(data)}
       onComplete={actions.completeTasks} onMove={actions.moveTasks} onDelete={actions.deleteTasks} onChange={actions.editTasks} onDone={onDone}>
       {filters}
     </SelectTasks>
