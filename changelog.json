@@ -3,6 +3,44 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2433,
+      "time": "2026-12-25T22:47:11+10:00",
+      "versions": {
+        "platform": "1.14.0",
+        "menu": "1.14.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Add ask gemini for takeaways. Input current location and suggest restaurants and takeaways near by."
+        },
+        {
+          "app": "menu",
+          "text": "Add ask gemini for takeaways. Input current location and suggest restaurants and takeaways near by."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2429,
+      "time": "2026-12-25T22:41:36+10:00",
+      "versions": {
+        "platform": "1.13.0",
+        "planner": "1.51.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Folder option not available on iPhone can you store in local files or one drive?."
+        },
+        {
+          "app": "planner",
+          "text": "Folder option not available on iPhone can you store in local files or one drive?."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2426,
       "time": "2026-12-25T16:20:49+10:00",
       "versions": {

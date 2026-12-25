@@ -47,6 +47,17 @@ describe('driveSignIn', () => {
     k.items.set('apps:' + SIGN_IN_ITEM, 'not json')
     expect(savedToken(k, 'apps:', 0)).toBe('')
   })
+  it('sign-in-item', () => {
+    const k = kv()
+    saveSignIn(k, 'apps:', 'other-token', 100_000, 'onedrive-sign-in')
+    expect(JSON.parse(k.items.get('apps:onedrive-sign-in') ?? '')).toEqual({ token: 'other-token', expiresAt: 100_000 })
+    expect(k.items.has('apps:' + SIGN_IN_ITEM)).toBe(false)
+    expect(savedToken(k, 'apps:', 0, 'onedrive-sign-in')).toBe('other-token')
+    expect(savedToken(k, 'apps:', 0)).toBe('')
+    saveSignIn(k, 'apps:', 'google-token', 100_000)
+    expect(savedToken(k, 'apps:', 0)).toBe('google-token')
+    expect(savedToken(k, 'apps:', 0, 'onedrive-sign-in')).toBe('other-token')
+  })
   it('named', async () => {
     const base: TextStore = { kind: 'drive', label: 'Google Drive', read: vi.fn(async () => 'text'), write: vi.fn(async () => undefined) }
     const named = namedStore(base, 'test-')

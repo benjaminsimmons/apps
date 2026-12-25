@@ -34,7 +34,7 @@ export function MenuHowItWorksView(): JSX.Element
   Food preferences:
     - Your food preferences are kept with your meals. The app itself checks each meal's name and ingredients against them, including related foods, such as cheese for lactose free or prawns for shellfish, and marks a meal that clashes. It may miss a food it does not know, so always check the ingredients yourself for allergies. The Preferences box, in your own words, is only passed to Gemini: the app does not check meals against it. It is saved apart from the allergies and foods you don't eat, so when two devices change them at the same time, the newer change of each is kept.
   What needs the internet:
-    - Only opening Menu planner for the first time, Google Drive if you choose it, listening in browsers that turn speech into words online, and the AI helper. Everything else works offline.
+    - Only opening Menu planner for the first time, Google Drive if you choose it, listening in browsers that turn speech into words online, the AI helper, and the Google Maps links on "Takeaways nearby". Everything else works offline.
   The AI helper:
     - It is optional and uses your own Gemini key from Google. To suggest meals, what you write, the names of your meals and your shops, and your food preferences are sent, only when you press "Ask Gemini", and nothing is added until you press "Add". To write a recipe, the meal's name, its ingredients, how many it serves, how long it takes and your food preferences are sent, only when you press "Write with Gemini", and nothing is saved until you press "Save recipe". To read dates, only the words you ask it to read, today's date and the names of this week's food are sent, only when you press "Ask Gemini to read it".
     - "Change meals in bulk" sends your request, your food preferences, this week's meals and every meal with its ingredients, recipe, tags, how many it serves and how long it takes, only when you press "Ask Gemini". Gemini can only suggest changes the app already knows how to make, and nothing changes until you press "Make these changes".
@@ -47,18 +47,25 @@ export function MenuHowItWorksView(): JSX.Element
 - **varied-week**: "How the week is put in order" ends with a paragraph saying "Pick a varied week" is worked out by the app with no Gemini: the main protein comes from the first ingredient that names one or from the meat or fish aisle, vegetarian is a vegetarian or vegan tag or no meat or fish, and meals are added one at a time, a new protein first, then a favourite, then the meal higher in the list, so the same meals always give the same choice.
 - **receipt**: "The AI helper" has, after the paragraph on where the key is kept, a paragraph saying "Scan a receipt" reads the pasted text with the app's own code (prices, codes, totals and payment lines dropped, lines matched to this week's shopping list by shared words), that "Read it with Gemini" sends only the receipt's text and the names of your shops, and that nothing is saved until "Save these".
 - **inactive**: "How the week is put in order" ends, after the varied-week paragraph, with exactly: `An inactive meal stays in your data file, with its ingredients and recipe, and reaches your other devices like any change, but "Pick meals" and "Pick a varied week" leave it out, and making it inactive takes it out of this week. When you ask Gemini to suggest meals, only your active meals are named as the meals you have, and the inactive ones are named as meals not to suggest. "Change meals in bulk" and "Ask an AI" still include every meal.` ("Menu planner: bulk delete and deactivate meals").
+- **takeaways**: "The AI helper" has, straight after the receipt paragraph, exactly: `"Takeaways nearby" asks Gemini only when you press "Ask Gemini", sending where you are, what you feel like and your food preferences, and nothing about your meals. "Use my location" asks your browser where this device is, only when you press it, and puts it in the box as two numbers, latitude and longitude, that you can see and change before anything is sent. The app keeps neither the place nor the answer. Gemini answers from what it learned, not from a live map, so a place it names may have closed. "Search on Google Maps" and each "Look up" link open Google Maps with the place in the web address, so Google sees it when that page opens.` ("Menu planner: ask Gemini for takeaways nearby").
+- **maps-internet**: the paragraph in "What needs the internet" names `the AI helper, and the Google Maps links on "Takeaways nearby"` as needing the internet.
 
 ## Out of scope
 Links, diagrams.
 
 ## Exact code
-Tested in a scratch copy; the runner applies it.
+Written against the current file; not yet run in a scratch copy. A block that does not match leaves the file as it was.
 
 ```
 <<<<<<< SEARCH
-      '"Pick a varied week" is worked out by the app itself, with no Gemini. It takes each meal\'s main protein from the first ingredient that names one, such as chicken, beef or salmon, or from an ingredient in the meat or fish aisle. A meal tagged vegetarian or vegan, or with no meat or fish, counts as vegetarian. It then adds meals one at a time, choosing a protein not yet in the week, then a favourite, then the meal higher in your list, so the same meals always give the same choice.'
+listening in browsers that turn speech into words online, and the AI helper. Everything else works offline.'
 =======
-      '"Pick a varied week" is worked out by the app itself, with no Gemini. It takes each meal\'s main protein from the first ingredient that names one, such as chicken, beef or salmon, or from an ingredient in the meat or fish aisle. A meal tagged vegetarian or vegan, or with no meat or fish, counts as vegetarian. It then adds meals one at a time, choosing a protein not yet in the week, then a favourite, then the meal higher in your list, so the same meals always give the same choice.',
-      'An inactive meal stays in your data file, with its ingredients and recipe, and reaches your other devices like any change, but "Pick meals" and "Pick a varied week" leave it out, and making it inactive takes it out of this week. When you ask Gemini to suggest meals, only your active meals are named as the meals you have, and the inactive ones are named as meals not to suggest. "Change meals in bulk" and "Ask an AI" still include every meal.'
+listening in browsers that turn speech into words online, the AI helper, and the Google Maps links on "Takeaways nearby". Everything else works offline.'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+and nothing is saved until you press "Save these".',
+=======
+and nothing is saved until you press "Save these".',
+      '"Takeaways nearby" asks Gemini only when you press "Ask Gemini", sending where you are, what you feel like and your food preferences, and nothing about your meals. "Use my location" asks your browser where this device is, only when you press it, and puts it in the box as two numbers, latitude and longitude, that you can see and change before anything is sent. The app keeps neither the place nor the answer. Gemini answers from what it learned, not from a live map, so a place it names may have closed. "Search on Google Maps" and each "Look up" link open Google Maps with the place in the web address, so Google sees it when that page opens.',
 >>>>>>> REPLACE
 ```
