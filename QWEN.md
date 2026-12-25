@@ -27,4 +27,6 @@ How Qwen Code works in this repository. A React and TypeScript app with no serve
 - Data functions are pure: return new data, never change what was passed in. Unknown IDs change nothing.
 - Component tests start `// @vitest-environment jsdom` and use `afterEach(cleanup)`.
 - Remove any scratch or debug file you made.
+- If a test you just wrote fails, check its setup first: is the sample data in the state the test needs? Never change code
+  the brief does not mention to make your own test pass.
 - If the same test fails twice, re-read the test and the whole function, then rewrite that function.
