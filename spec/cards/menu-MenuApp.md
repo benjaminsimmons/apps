@@ -1,8 +1,8 @@
 # menu MenuApp.tsx
 
 **File:** `src/menu/MenuApp.tsx`
-**Tests:** `tests/menu-MenuApp.test.tsx`
-**Depends on:** `src/shared/driveStore.ts`, `src/shared/router.ts`, `src/shared/drawer.ts`, `src/shared/storage.ts`, `src/shared/ids.ts`, `src/shared/gemini.ts`, `src/shared/records.ts`, `src/shared/sharing.ts`, `src/shared/SharePanel.tsx`, `src/menu/speech.ts`, `src/menu/week.ts`, `src/menu/shopping.ts`, `src/menu/views.ts`, `src/menu/useMenu.ts`, `src/menu/actions.ts`, `src/menu/MenuTopBar.tsx`, `src/menu/MenuNav.tsx`, `src/menu/WeekView.tsx`, `src/menu/PickView.tsx`, `src/menu/MealsPage.tsx`, `src/menu/MealPage.tsx`, `src/menu/ShoppingView.tsx`, `src/menu/DatesPage.tsx`, `src/menu/MenuTransferPage.tsx`, `src/menu/MenuSettingsView.tsx`, `src/menu/MenuGuideView.tsx`, `src/menu/MenuHowItWorksView.tsx`, `src/menu/prefs.ts`, `src/menu/FoodPrefs.tsx`, `src/menu/extras.ts`, `src/menu/bulk.ts`, `src/menu/ExtrasView.tsx`, `src/menu/BulkView.tsx`, `src/menu/navPanel.ts`
+**Tests:** `tests/menu-MenuApp.test.tsx`, `tests/menu-MenuApp-takeaways.test.tsx`
+**Depends on:** `src/shared/driveStore.ts`, `src/shared/router.ts`, `src/shared/drawer.ts`, `src/shared/storage.ts`, `src/shared/ids.ts`, `src/shared/gemini.ts`, `src/shared/records.ts`, `src/shared/sharing.ts`, `src/shared/SharePanel.tsx`, `src/menu/speech.ts`, `src/menu/week.ts`, `src/menu/shopping.ts`, `src/menu/views.ts`, `src/menu/useMenu.ts`, `src/menu/actions.ts`, `src/menu/MenuTopBar.tsx`, `src/menu/MenuNav.tsx`, `src/menu/WeekView.tsx`, `src/menu/PickView.tsx`, `src/menu/MealsPage.tsx`, `src/menu/MealPage.tsx`, `src/menu/ShoppingView.tsx`, `src/menu/DatesPage.tsx`, `src/menu/MenuTransferPage.tsx`, `src/menu/MenuSettingsView.tsx`, `src/menu/MenuGuideView.tsx`, `src/menu/MenuHowItWorksView.tsx`, `src/menu/prefs.ts`, `src/menu/FoodPrefs.tsx`, `src/menu/extras.ts`, `src/menu/bulk.ts`, `src/menu/ExtrasView.tsx`, `src/menu/BulkView.tsx`, `src/menu/navPanel.ts`, `src/menu/TakeawaysPage.tsx`
 
 ## Purpose
 The Menu planner's page: the top bar, the side menu, and the page the address names. It works like the Trip
@@ -44,7 +44,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element
 - **menu**: the menu's state is `const drawer = useDrawer(route, 'menu-nav')` from `../shared/drawer.ts`, which starts closed, closes on every page change and handles Escape. The top bar's button calls `drawer.toggle`, a menu link (`onPick`) calls `drawer.close`, and the backdrop calls `drawer.dismiss`. While it is open, `main` has `inert={drawer.open}`, so Tab never reaches the page behind the menu. `main` also has `tabIndex={-1}`, so dismissing a notice can hand it the keyboard. No `menuOpen` state or Escape handler of its own.
 - **hide-panel**: `const [navHidden, setNavHidden] = useNavHidden()` from `./navPanel.ts`. The root's className is `planner`, then ` menu-open` while the drawer is open, then ` nav-hidden` while the menu is hidden. `MenuNav` gets `onHide`, which hides it. While hidden, `main` starts with `<button type="button" className="nav-show secondary" aria-controls="menu-nav" aria-expanded="false">` reading `Show menu`, which shows it again. After either button is pressed the keyboard moves to the other one (`button.nav-show` or `button.nav-hide`), but not when the page first opens. Only on a computer: the stylesheet hides both buttons on a phone, where the drawer works as before ("Menu planner: collapse and show the left panel").
 - **loading**: until `api.loaded` is true, `main` shows only `<p role="status">` reading `Loading your meals…`.
-- **pages**: `route.view` picks the page: `pick`, `meals`, `meal` (the live meal whose id is `route.id`), `shopping`, `extras`, `bulk`, `dates`, `transfer`, `settings`, `guide`, `how-it-works` or `accept`. Anything else, `''` included, is the week page.
+- **pages**: `route.view` picks the page: `pick`, `meals`, `meal` (the live meal whose id is `route.id`), `shopping`, `receipt`, `takeaways`, `extras`, `bulk`, `dates`, `transfer`, `settings`, `guide`, `how-it-works` or `accept`. Anything else, `''` included, is the week page.
 - **week-page**: `<WeekView days={planDays(data)} hasDates={…} byHand={week?.byHand ?? false} onMove={(id, step) => { actions.moveMeal(id, step) }} onSort={() => { actions.sortWeek() }} />`, where `week` is `currentWeek(data)` and `hasDates` is true when the week has at least one key in `bestBefore`.
 - **pick-page**: `<PickView meals={liveMeals(data)} picked={week?.mealIds ?? []} start={week?.start ?? null} today={today} onToggle={(id) => { actions.togglePick(id) }} onStartWeek={actions.startWeek} />`.
 - **pick-favourites**: the pick page's meals are `favouritesFirst(liveMeals(data))` ("Menu planner: favourite meals").
@@ -66,36 +66,31 @@ export function MenuApp(props: MenuAppProps): JSX.Element
 - **fill-week**: the pick page passes `onFill={actions.fillWeek}` to `PickView` ("Menu planner: pick a varied week from the meal list").
 - **shops**: the Shop boxes on the Shopping list and Extra items pages are given `shopNames(data)` (from `./shops.ts`); Settings shows `ShopsList` after `FoodPrefs`, with `shops={shopNames(data)}` and the four shop actions ("Menu planner: shop drop-down that suggests as you type, with an editable shop list").
 - **receipt**: the `receipt` page shows `ReceiptView` with `shops={shopNames(data)}`, `toBuy={toBuy(data)}`, `hasGeminiKey`, `ask` sending the prompt with `askGemini(props.fetchFn, props.geminiKey, prompt)`, `rowsFor={(items) => receiptRows(items, data)}` and `onSave={actions.saveReceipt}` ("Menu planner: scan a supermarket receipt to load ingredients").
+- **takeaways**: the `takeaways` page shows `<TakeawaysPage prefs={currentPrefs(data)} geminiKey={props.geminiKey} fetchFn={props.fetchFn} />`, with no `geo`, so it uses the browser's own location service ("Menu planner: ask Gemini for takeaways nearby").
 
 ## Out of scope
 Choosing the storage (the app does that), the stylesheet.
 
 ## Exact code
-Tested in a scratch copy; the runner applies it.
+Written against the current file; not yet run in a scratch copy. A block that does not match leaves the file as it was.
 
 ```
 <<<<<<< SEARCH
-import { ShopsList } from './ShopsList.tsx'
-import { useMenu } from './useMenu.ts'
-=======
-import { ShopsList } from './ShopsList.tsx'
 import { ReceiptView } from './ReceiptView.tsx'
-import { receiptRows, toBuy } from './receipt.ts'
-import { useMenu } from './useMenu.ts'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-  const known = ['pick', 'meals', 'meal', 'shopping', 'extras', 'bulk', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
 =======
-  const known = ['pick', 'meals', 'meal', 'shopping', 'receipt', 'extras', 'bulk', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
+import { ReceiptView } from './ReceiptView.tsx'
+import { TakeawaysPage } from './TakeawaysPage.tsx'
 >>>>>>> REPLACE
 <<<<<<< SEARCH
-      onRemoveExtra={(id) => { actions.removeExtraFromWeek(id) }} />
+'shopping', 'receipt', 'extras',
+=======
+'shopping', 'receipt', 'takeaways', 'extras',
+>>>>>>> REPLACE
+<<<<<<< SEARCH
   } else if (page === 'extras') {
 =======
-      onRemoveExtra={(id) => { actions.removeExtraFromWeek(id) }} />
-  } else if (page === 'receipt') {
-    content = <ReceiptView shops={shopNames(data)} toBuy={toBuy(data)} hasGeminiKey={props.geminiKey !== ''}
-      ask={(prompt) => askGemini(props.fetchFn, props.geminiKey, prompt)} rowsFor={(items) => receiptRows(items, data)} onSave={actions.saveReceipt} />
+  } else if (page === 'takeaways') {
+    content = <TakeawaysPage prefs={currentPrefs(data)} geminiKey={props.geminiKey} fetchFn={props.fetchFn} />
   } else if (page === 'extras') {
 >>>>>>> REPLACE
 ```

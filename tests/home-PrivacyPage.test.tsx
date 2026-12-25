@@ -39,4 +39,9 @@ describe('PrivacyPage', () => {
     expect(screen.getByText(/^In Trip planner, Menu planner and Exercise planner, the "Ask an AI" panel on Import and export sends a request to Google only when you press/)).toBeTruthy()
     expect(screen.getByText(/^"Open in Claude" in the "Ask an AI" panel opens claude\.ai/)).toBeTruthy()
   })
+  it('takeaways', () => {
+    render(<PrivacyPage />)
+    const paragraph = screen.getByText(/^If you add a Gemini key, an app sends a request to Google only when you press one of its Gemini buttons\./)
+    expect(paragraph.textContent).toContain('and when you change meals in bulk it sends every meal with its ingredients and recipe. To suggest takeaways nearby, Menu planner sends where you are (what you typed, or the position your browser gave when you pressed "Use my location"), what you feel like and your food preferences. Exercise planner sends')
+  })
 })

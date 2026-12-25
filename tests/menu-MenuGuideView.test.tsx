@@ -10,11 +10,11 @@ describe('MenuGuideView', () => {
     expect(screen.getByText(/^Menu planner keeps your meals and what each one needs/)).toBeTruthy()
   })
   it('content', () => {
-    expect(MENU_GUIDE_SECTIONS).toEqual(['Adding meals', 'Picking the week', 'Shopping', 'Best-before dates', 'The week in order',
+    expect(MENU_GUIDE_SECTIONS).toEqual(['Adding meals', 'Picking the week', 'Shopping', 'Best-before dates', 'The week in order', 'Takeaways nearby',
       'Gemini, if you want it', 'Sharing with someone', 'Backups and moving to another device', 'More room on a computer'])
     const { container } = render(<MenuGuideView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_GUIDE_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(34)
+    expect(container.querySelectorAll('section > p')).toHaveLength(36)
     expect(screen.getByText('Press "Copy list" to paste the list into a note or a message.')).toBeTruthy()
     expect(screen.getByText(/^"Shopping list" lists everything the picked meals need/)).toBeTruthy()
     expect(screen.getByText(/^After shopping, open "Best-before dates", press "Speak the dates"/)).toBeTruthy()
@@ -65,5 +65,15 @@ describe('MenuGuideView', () => {
     while (last?.nextElementSibling !== null && last?.nextElementSibling?.tagName === 'P') last = last.nextElementSibling
     expect(last, 'the last paragraph of "Adding meals"').toBe(paragraph)
     expect(paragraph.previousElementSibling?.textContent).toMatch(/^At the top of the meal's page, "Recipe"/)
+  })
+  it('takeaways', () => {
+    const { container } = render(<MenuGuideView />)
+    const first = 'Open "Takeaways nearby" in the menu and type where you are, such as a suburb, town or street. Or press "Use my location" to have your browser fill it in; it asks you first. Under "What do you feel like?", write what you fancy, such as "cheap Thai" or "somewhere quiet for a family dinner", or leave it empty. Press "Search on Google Maps" to see places on the map; this needs no Gemini key.'
+    const second = 'With your own Gemini key in Settings, press "Ask Gemini" to have it suggest up to 8 restaurants and takeaway shops, each with its food, address, a line on why it suits you and a link to look it up on Google Maps. Gemini is told your food preferences and allergies, but it can name a place that has closed or moved, so check each one on the map before you go or order, and ask the place about allergies yourself. Where you are, what you feel like and your food preferences are sent to Google; nothing is saved.'
+    const heading = Array.from(container.querySelectorAll('h2')).find((h) => h.textContent === 'Takeaways nearby')
+    expect(heading?.nextElementSibling).toBe(screen.getByText(first))
+    expect(screen.getByText(first).nextElementSibling).toBe(screen.getByText(second))
+    expect(screen.getByText(second).nextElementSibling?.tagName).toBe('H2')
+    expect(screen.getByText(/^Under "Food preferences" in Settings, write the foods you don't eat/).textContent).toContain('Gemini is told these when it suggests meals or places to eat, or writes a recipe')
   })
 })
