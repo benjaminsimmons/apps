@@ -100,7 +100,7 @@ test('two tasks selected together are moved to another list, and two more are de
   const select = async (names: string[]) => {
     await page.getByText('List options').click()
     await page.getByRole('button', { name: 'Select tasks' }).click()
-    for (const n of names) await page.getByRole('checkbox', { name: n, exact: true }).check()
+    for (const n of names) await page.getByRole('button', { name: 'Select: ' + n, exact: true }).click()
   }
   await select(['One', 'Three'])
   await page.getByLabel('Move to').selectOption('Garden')
