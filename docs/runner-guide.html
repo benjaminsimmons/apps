@@ -49,7 +49,8 @@ on the test site, who does each part, and what to do when something gets stuck.<
 <ol>
   <li><a href="#big-picture">The big picture</a></li>
   <li><a href="#cast">Who does what</a></li>
-  <li><a href="#cards">Cards: the recipe for each file</a></li>
+  <li><a href="#briefs">Briefs: how new work is described</a></li>
+  <li><a href="#cards">Cards: the older recipe for each file</a></li>
   <li><a href="#journey">A task's journey, step by step</a></li>
   <li><a href="#python">The runner's Python, with examples</a></li>
   <li><a href="#run">Running it day to day</a></li>
@@ -130,14 +131,17 @@ Start work), Planner shows its stage, its steps, and anything waiting for your a
 That way nothing an agent does can damage your own data.</p>
 
 <h3><span class="tag t-claude">Claude</span> the planner and the reviewer</h3>
-<p>Claude is the most capable agent, and the most expensive. By default it writes the cards for a task (deciding which
-files change and exactly how), reviews finished work, and takes over a build when Qwen cannot finish it. It runs on the
+<p>Claude is the most capable agent, and the most expensive. By default it writes a one-page brief for a task
+(what to build, and every case that must work), reads the finished change once, and takes over a build when Qwen cannot finish it. It runs on the
 Mac as <code>claude -p</code>, with only the tools a step needs.</p>
 
 <h3><span class="tag t-qwen">Qwen</span> the builder that runs on the Mac</h3>
-<p>Qwen is a model that runs locally on the Mac through Ollama, so it costs nothing per use. It builds code from a card,
-one file at a time. It is good at small files and struggles with large screens, so after three failed tries in a row it
+<p>Qwen is a model that runs locally on the Mac through Ollama, so it costs nothing per use. It builds from
+Claude's brief with <strong>Qwen Code</strong>, a tool that lets it search the code, edit files and run the tests itself.
+It gets up to three tries of 50 minutes each, and is told what still fails before each new one. If the third fails, it
 hands the build to the next agent, Claude.</p>
+<p>While it works it is shut in: it can change only the task's own folder, cannot change tests Claude wrote, and can reach
+nothing on the network but the model on the Mac. It cannot push, release or touch your Planner file.</p>
 
 <h3><span class="tag t-gemini">Gemini</span> the tester and the bulk helper</h3>
 <p>Gemini is Google's model. In this process it tests a finished build and writes a walkthrough: what to open, what to
@@ -154,7 +158,19 @@ They read Planner's file, decide what happens next, start the right agent, run t
   <tr><td><code>spec/work_release.py</code></td><td>when asked</td><td>Releases approved tasks: checks, change log, pull request, merge.</td></tr>
 </table>
 
-<h2 id="cards">Cards: the recipe for each file</h2>
+<h2 id="briefs">Briefs: how new work is described</h2>
+<p>Since 26 December 2026 a new task gets a <strong>brief</strong>: one page with why, what to build, and a list under
+<em>Done when</em> of every case that must work. It holds no code. Qwen finds the code itself and writes a test for each
+case, so the list matters most: a case left out is a case nobody checks. When a task changes saved data, or its logic is
+easy to get wrong, Claude writes the tests too, and Qwen cannot change them.</p>
+<p>After a build from a brief, one more check runs first: that only files the task may touch have changed, with no scratch
+file left behind. The files it built are then recorded, so <code>spec/provenance.py</code> still proves that nothing under
+<code>src/</code> was changed any other way. The rules are in <code>spec/work_brief.py</code>, and what Qwen is always told
+is in <code>QWEN.md</code>.</p>
+
+<h2 id="cards">Cards: the older recipe for each file</h2>
+<p class="note">Work orders that already had cards still build from them, as this section says. New ones use a brief, and the
+card of a file changed by a brief is not updated, so read the file rather than its card.</p>
 <p>A <strong>card</strong> is a short Markdown file in <code>spec/cards/</code> that describes one source file:
 what it is for, what it must do, how it is tested, and the exact change to make. There is one card for every file under
 <code>src/</code> (342 of them today). The code is always built <em>from</em> the card, never edited directly, so the card
@@ -222,7 +238,7 @@ python3 spec/qwen_build.py spec/cards/planner-bulkPrompt.md
 
 # 3. Check every file still matches its card.
 python3 spec/provenance.py
-#    "342 of 342 files under src/ match their last build from a card."</code></pre>
+#    "342 of 342 files under src/ match their last build."</code></pre>
 
 <h2 id="journey">A task's journey, step by step</h2>
 
@@ -260,13 +276,13 @@ python3 spec/provenance.py
 <ol>
   <li><strong>Start work.</strong> In the task's details panel, with <em>Coding with AI</em> switched on in Settings,
     press Start work. Planner adds a work order to the task.</li>
-  <li><strong>Cards.</strong> Claude reads the task and the code and writes a cards document: every card to add or
-    change. Some tasks ask for your approval of the cards first; most go straight on.</li>
-  <li><strong>Build.</strong> Qwen builds each card in order. If a card's own tests fail three times in a row, Qwen
-    hands the build to Claude. After each try the runner runs the <strong>trust checks</strong>: unit tests, typecheck,
+  <li><strong>Brief.</strong> Claude reads the task and the code and writes the brief. Tasks that change saved data ask
+    for your approval of it first; most go straight on.</li>
+  <li><strong>Build.</strong> Qwen builds the brief and its tests. After three failed tries it hands the build to Claude.
+    When Qwen says it has finished, the runner runs the <strong>trust checks</strong>: unit tests, typecheck,
     lint, the site build, the browser tests and provenance. A build counts only if all pass.</li>
   <li><strong>Test.</strong> Gemini (never the model that built it) tests the build and writes the walkthrough.</li>
-  <li><strong>Review.</strong> Claude reviews the change and writes the build review.</li>
+  <li><strong>Review.</strong> Claude reads the change once against the brief and writes the build review.</li>
   <li><strong>Waiting for you.</strong> The task shows on <em>Waiting for you</em> with the checks, the walkthrough and
     the review. Press <strong>Approve</strong>, or <strong>Ask for changes</strong> with a comment (a send-back), or drop it.</li>
   <li><strong>Release.</strong> Approved tasks are released, one or several together: the checks run once more, a
@@ -408,10 +424,13 @@ output, which usually names the problem.</p>
   <tr><th>What you see</th><th>What it usually means</th><th>What to do</th></tr>
   <tr><td>A build failed three times by each agent, then <em>nothing to run</em></td>
       <td>Every agent on the ladder ran out of tries.</td>
-      <td>Read the failed check's output in the work order. Fix the cards (send them back) or drop the task.</td></tr>
+      <td>Read the failed check's output in the work order. Send the brief or cards back with what to change, or drop the task.</td></tr>
   <tr><td>A test file the task never touched fails</td>
-      <td>The change broke another card's test, which the builder may not change.</td>
+      <td>With cards only: the change broke another card's test, which the builder may not change.</td>
       <td>It goes back to the cards author, who adds that card or changes the screen.</td></tr>
+  <tr><td><em>Qwen Code is not set up on this Mac</em></td>
+      <td>The tool or its model is missing, for example on a new Mac.</td>
+      <td>Run the two commands at the top of <code>spec/qwen_code.py</code>.</td></tr>
   <tr><td><em>port 4175 is in use</em></td>
       <td>Another browser-test run (often a release) had the port.</td>
       <td>Nothing: the runner tries again on its next pass.</td></tr>
@@ -428,7 +447,7 @@ output, which usually names the problem.</p>
   <li>Make a branch from <code>integration</code> in its own worktree:
     <code>git worktree add -b &lt;name&gt; .claude/worktrees/&lt;name&gt; origin/integration</code>.</li>
   <li>Write the test first in <code>spec/test_*.py</code>, and watch it fail.</li>
-  <li>Change the Python in <code>spec/</code> (it is edited directly; only <code>src/</code> goes through cards).</li>
+  <li>Change the Python in <code>spec/</code> (it is edited directly; only <code>src/</code> goes through briefs or cards).</li>
   <li>Run <code>python3 -m pytest spec</code>, then the app's checks: <code>npx vitest run</code>, <code>npx tsc -b</code>,
     <code>npx eslint .</code>, <code>npm run build</code>, <code>python3 spec/provenance.py</code>.</li>
   <li>Commit with a <code>Planner task: &lt;exact title&gt;</code> line, release through a pull request into
@@ -443,12 +462,13 @@ writes it. Agents and scripts write their own copy, and Planner merges it in.</p
   <tr><th>Word</th><th>Meaning</th></tr>
   <tr><td>Task</td><td>One piece of work in Planner.</td></tr>
   <tr><td>Work order</td><td>The record on a task of its AI work: its steps, checks and documents. Made by Start work.</td></tr>
+  <tr><td>Brief</td><td>One page saying what a task must do, from which it is built and tested.</td></tr>
   <tr><td>Card</td><td>The description of one source file, from which that file is built.</td></tr>
   <tr><td>Cards document</td><td>Claude's plan for a task: the full text of every card it adds or changes.</td></tr>
   <tr><td>Role</td><td>A kind of step: cards, build, test, fix or review.</td></tr>
   <tr><td>Ladder</td><td>The agents to try for a role, in order.</td></tr>
   <tr><td>Trust checks</td><td>The tests, typecheck, lint, build, browser tests and provenance run after every build.</td></tr>
-  <tr><td>Provenance</td><td>The check that every file under <code>src/</code> is exactly what its card last built.</td></tr>
+  <tr><td>Provenance</td><td>The check that every file under <code>src/</code> is exactly what was last built, from a brief or a card.</td></tr>
   <tr><td>Send back</td><td>Your answer asking for changes, with a comment saying what should change.</td></tr>
   <tr><td>Integration</td><td>The branch the test site is published from. Releases merge into it.</td></tr>
   <tr><td>Worktree</td><td>A second folder holding one branch of the repository, so tasks never share files.</td></tr>

@@ -53,6 +53,12 @@ describe('planner WorkOrderPanel', () => {
     const link = screen.getByRole('link', { name: 'Review the cards, round 2: approve or send back' })
     expect(link.getAttribute('href')).toBe('#/planner/review/a?doc=cards')
   })
+  it('brief: a brief link says brief, not cards', () => {
+    const brief = '# Brief: a made-up change\n\n## Why\nBecause.\n\n## Done when\n- case one\n- case two'
+    render(<WorkOrderPanel task={sampleTask('a', 'tasks', { work: work({ documents: [doc('cards', 2, brief, 'qwen')] }) })} />)
+    const link = screen.getByRole('link', { name: 'Review the brief, round 2: approve or send back' })
+    expect(link.getAttribute('href')).toBe('#/planner/review/a?doc=cards')
+  })
   it('no cards: no link when the work order has no cards yet', () => {
     render(<WorkOrderPanel task={reviewedTask()} />)
     expect(screen.queryByRole('link')).toBeNull()
