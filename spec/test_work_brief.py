@@ -89,7 +89,7 @@ def test_a_brief_sent_back_is_shown_to_its_author_with_bens_comments():
 
 
 @pytest.mark.parametrize("body, why", [
-    (BRIEF, ""), (WITH_TESTS, ""),
+    (BRIEF, ""), (WITH_TESTS, ""), (BRIEF + "word " * work_brief.WORDS_ASKED, ""),
     (BRIEF.split("## Done when")[0], "no bullet"),
     (BRIEF + "word " * work_brief.WORD_LIMIT, "at most"),
     (BRIEF + CARDS_DOC, "may not give"),

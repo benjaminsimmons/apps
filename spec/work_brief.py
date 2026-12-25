@@ -11,12 +11,12 @@ import work_cards, work_decisions
 from build_helpers import file_hash, passing_versions
 
 HEADING = "# Brief"
-WORD_LIMIT = 700               # about a page; the tests it may give are not counted
+WORDS_ASKED, WORD_LIMIT = 500, 1000   # about a page is asked for; only one far longer is refused, since writing it again costs Claude's tokens
 BUILDS = ("src/", "tests/", "e2e/", "public/")   # where a build may change files; any other only when the brief names it
 OUTSIDE = "only the brief's files changed"
 DIFF_LIMIT = 80000             # characters of the change the reviewer is shown
 
-FORMAT = f"""Write a brief, not cards: at most one page ({WORD_LIMIT} words), in plain words. Another agent builds from it. It
+FORMAT = f"""Write a brief, not cards: at most one page ({WORDS_ASKED} words), in plain words. Another agent builds from it. It
 can search and read the code, so give no code and no line-by-line steps. Start with exactly `{HEADING}: <what changes>`, then:
 
 ## Why
