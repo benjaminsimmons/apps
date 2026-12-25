@@ -23,6 +23,8 @@ export function toDecide(task: Task): WorkDocument | undefined {
   if (now === 'waiting for Ben') return latestRound(task, 'build review')
   const cards = latestRound(task, 'cards')
   if (now === 'cards' && cards !== undefined && decisionOn(task, cards)?.answer !== 'send back') return cards
+  const review = latestRound(task, 'build review')
+  if (now === 'review' && review === undefined && cards !== undefined && decisionOn(task, cards)?.answer !== 'send back') return cards
   return undefined
 }
 

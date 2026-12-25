@@ -168,3 +168,30 @@ describe('planner ReviewPage build reviews ("Planner: build reviews open as a sh
     expect(screen.getByText('For Ben.').tagName).toBe('STRONG')
   })
 })
+
+const briefBody = '# Brief: a made-up change\n\n## Why\nBecause.\n\n## Done when\n- case one\n- case two\n- case three'
+const briefTask = () => {
+  const t = reviewedTask()
+  return { ...t, work: { ...t.work!, documents: [doc('cards', 1, briefBody, 'claude')] } }
+}
+
+describe('planner ReviewPage brief ("a brief waiting for approval is called a brief")', () => {
+  it('brief subtitle: the subtitle says Brief, not Cards', () => {
+    render(<ReviewPage {...props({ data: sampleData([briefTask()]), taskId: 'w', type: 'cards' })} />)
+    expect(screen.getByText('Brief, round 1, by Claude')).toBeTruthy()
+  })
+  it('brief no summary box: a brief does not go through CardsSummaryBox', () => {
+    render(<ReviewPage {...props({ data: sampleData([briefTask()]), taskId: 'w', type: 'cards' })} />)
+    expect(screen.queryByRole('group', { name: 'Summary of the cards' })).toBeNull()
+    expect(screen.queryByText('This document gives no cards in the usual form')).toBeNull()
+  })
+  it('brief every line has a comment button', () => {
+    render(<ReviewPage {...props({ data: sampleData([briefTask()]), taskId: 'w', type: 'cards' })} />)
+    const lines = screen.getByRole('group', { name: 'The document, line by line' })
+    expect(within(lines).getAllByRole('button', { name: /Comment on line/ }).length).toBeGreaterThan(0)
+  })
+  it('cards still open on summary box', () => {
+    render(<ReviewPage {...props({ data: sampleData([cardsTask()]), taskId: 'c', type: 'cards' })} />)
+    expect(screen.getByRole('group', { name: 'Summary of the cards' })).toBeTruthy()
+  })
+})
