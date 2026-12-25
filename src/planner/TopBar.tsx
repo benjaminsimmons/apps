@@ -9,11 +9,14 @@ export interface TopBarProps {
   /** The search being shown, or '' when none. The box starts with this text. */
   query: string
   onSearch: (query: string) => void
+  /** Opens Advanced search with the box's text; the Advanced button shows only when this is given. */
+  onAdvanced?: (query: string) => void
   /** Reads the saved file again now; resolves to a short note such as `Updated`. */
   onRefresh: () => Promise<string>
 }
 
 export function TopBar(props: TopBarProps): JSX.Element {
+  const { onAdvanced } = props
   const [text, setText] = useState(props.query)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
@@ -39,6 +42,9 @@ export function TopBar(props: TopBarProps): JSX.Element {
         <label htmlFor="search" className="sr-only">Search tasks</label>
         <Icon name="search" />
         <input id="search" type="search" autoComplete="off" placeholder="Search tasks" value={text} onChange={(e) => setText(e.target.value)} />
+        {onAdvanced !== undefined && (
+          <button type="button" className="secondary advanced-open" aria-label="Advanced search" onClick={() => onAdvanced(text)}>Advanced</button>
+        )}
       </form>
       <button type="button" className="refresh" onClick={refresh} disabled={busy}>Refresh</button>
       <span className="refresh-note" role="status">{note}</span>

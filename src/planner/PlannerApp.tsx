@@ -41,6 +41,7 @@ import { codingOn } from './codingSetting.ts'
 import { SEARCH_PLACE, withoutDone } from './hideDone.ts'
 import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
 import { useWaitingNotice } from './waitingNotice.ts'
+import { keptParams, readStart, startGroups, startParams } from './searchStart.ts'
 
 export interface PlannerAppProps {
   store: TextStore
@@ -88,8 +89,9 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const taskId = route.params.task ?? null
   const task = live(data.tasks).find((t) => t.id === taskId) ?? null
   const current = view === 'list' ? 'list:' + (route.id ?? '') : view
-  const open = (id: string) => go(routeHash({ app: 'planner', view, id: route.id, params: view === 'search' ? { q: query, task: id } : { task: id } }))
-  const close = () => go(routeHash({ app: 'planner', view, id: route.id, params: view === 'search' ? { q: query } : {} }))
+  const open = (id: string) => go(routeHash({ app: 'planner', view, id: route.id, params: { ...keptParams(view, route.params), task: id } }))
+  const close = () => go(routeHash({ app: 'planner', view, id: route.id, params: keptParams(view, route.params) }))
+  const advanced = (text: string) => { drawer.close(); go(routeHash({ app: 'planner', view: 'advanced-search', params: startParams({ words: text, listIds: [] }) })) }
   const clearMessage = api.clearMessage
   useEffect(() => { clearMessage() }, [view, route.id, clearMessage])
   const search = (text: string) => { drawer.close(); go(routeHash({ app: 'planner', view: 'search', params: { q: text.trim() } })) }
@@ -116,10 +118,11 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     const emptyText = query.trim() === '' ? 'Type in the search box to find a task.'
       : searchHidesDone && found.length > 0 ? 'No tasks still to do match your search. Completed tasks are hidden.' : 'No tasks match your search.'
     content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', withoutDone(found, searchHidesDone), emptyText, null,
-      <><p><a href={routeHash({ app: 'planner', view: 'advanced-search' })}>Advanced search</a>: find tasks by any field, and save the search.</p>
+      <><p><a href={routeHash({ app: 'planner', view: 'advanced-search', params: startParams({ words: query, listIds: [] }) })}>Advanced search</a>: find tasks by any field, and save the search.</p>
         <HideDoneSwitch hide={searchHidesDone} onHide={setSearchHidesDone} /></>)
   }
-  else if (view === 'advanced-search') content = <AdvancedSearchView data={data} actions={actions} newId={newId} onOpen={open} onSave={actions.save}
+  else if (view === 'advanced-search') content = <AdvancedSearchView key={'start:' + (route.params.q ?? '') + '|' + (route.params.lists ?? '')}
+    start={startGroups(readStart(route.params, data), newId)} data={data} actions={actions} newId={newId} onOpen={open} onSave={actions.save}
     select={{ lists, today, plans: data.settings.extras ? data.plans.filter((p) => !p.finished && p.deleted !== true) : undefined,
       onComplete: actions.completeTasks, onMove: actions.moveTasks, onDelete: actions.deleteTasks, onChange: actions.editTasks }}
     renderList={(tasks) => taskView('Search results', tasks.length === 1 ? '1 task found.' : tasks.length + ' tasks found.', tasks, 'No tasks match this search.', null)} />
@@ -150,7 +153,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   )
   return (
     <div className={'planner' + (drawer.open ? ' menu-open' : '') + (panelHidden ? ' panel-hidden' : '')} style={{ '--list-width': listWidth + 'px' } as CSSProperties}>
-      <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} query={query} onSearch={search} onRefresh={api.refresh} />
+      <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} query={query} onSearch={search} onAdvanced={advanced} onRefresh={api.refresh} />
       <div className="planner-body">
       <Sidebar data={data} today={today} current={current} onAddList={actions.addList} onPick={drawer.close}
         onOrderLists={(ids) => { actions.orderLists(ids) }} onDropTask={(taskId, listId) => { actions.save(taskId, { listId }) }}

@@ -23,6 +23,7 @@ export function searchFields(data: PlannerData): SearchField[] {
   return [
     { key: 'title', label: 'Title', kind: 'text' },
     { key: 'notes', label: 'Notes', kind: 'text' },
+    { key: 'words', label: 'Title or notes', kind: 'text' },
     { key: 'doneWhen', label: 'Done when', kind: 'text' },
     { key: 'steps', label: 'Steps', kind: 'text' },
     { key: 'list', label: 'List', kind: 'choice', options: named(liveLists(data)) },
@@ -68,6 +69,7 @@ function valueOf(data: PlannerData, task: Task, key: string): string | number | 
   switch (key) {
     case 'title': return task.title
     case 'notes': return task.notes
+    case 'words': return task.title + '\n' + task.notes
     case 'doneWhen': return task.doneWhen ?? ''
     case 'steps': return task.steps.map((s) => s.title).join('\n')
     case 'list': return [task.listId]

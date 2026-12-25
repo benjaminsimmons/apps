@@ -73,17 +73,16 @@ export function plannedTasks(data: PlannerData): Task[] {
     })
 }
 
+/** True when the task's title or notes hold `words`, ignoring case and the spaces around them; blank words match every task. */
+export function hasWords(task: Task, words: string): boolean {
+  const w = words.trim().toLowerCase()
+  if (w === '') return true
+  return task.title.toLowerCase().includes(w) || task.notes.toLowerCase().includes(w)
+}
+
 export function searchTasks(data: PlannerData, query: string): Task[] {
-  const trimmedQuery = query.trim()
-  if (trimmedQuery === '') return []
-  
-  const tasks = activeTasks(data)
-  const lowerQuery = trimmedQuery.toLowerCase()
-  
-  return tasks.filter(task => 
-    task.title.toLowerCase().includes(lowerQuery) || 
-    task.notes.toLowerCase().includes(lowerQuery)
-  )
+  if (query.trim() === '') return []
+  return activeTasks(data).filter((task) => hasWords(task, query))
 }
 
 export function splitDone(tasks: Task[]): { open: Task[]; done: Task[] } {
