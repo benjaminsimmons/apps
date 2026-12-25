@@ -3,6 +3,7 @@ import type { FetchLike } from './shared/driveStore.ts'
 import { DRIVE_SCOPE } from './shared/googleAuth.ts'
 import { APPDATA_SCOPE } from './shared/userSettings.ts'
 import { readSignInReply, saveSignIn, STORAGE_ITEM, type SignInReply } from './shared/driveSignIn.ts'
+import { ONEDRIVE_SIGN_IN_ITEM, takeSignInFor, type SignInService } from './shared/oneDriveSignIn.ts'
 import { loggingFetch, type LogStore } from './shared/aiLog.ts'
 import { parseHash } from './shared/router.ts'
 
@@ -13,15 +14,21 @@ export function devGeminiKey(): string {
   return typeof key === 'string' ? key.trim() : ''
 }
 
-export function takeSignInReply(): SignInReply | null {
+/** A sign-in reply, with the service it came from. */
+export type TakenSignIn = SignInReply & { service: SignInService }
+
+/** Takes a Google Drive or OneDrive sign-in reply from the address, keeps it, and puts the address back. */
+export function takeSignInReply(): TakenSignIn | null {
   const reply = readSignInReply(window.location.hash, Date.now())
   if (reply === null) return null
+  const service = takeSignInFor(window.localStorage, EDITION.prefix)
   if (reply.kind === 'signed-in') {
-    saveSignIn(window.localStorage, EDITION.prefix, reply.token, reply.expiresAt)
-    window.localStorage.setItem(EDITION.prefix + STORAGE_ITEM, 'drive')
+    if (service === 'onedrive') saveSignIn(window.localStorage, EDITION.prefix, reply.token, reply.expiresAt, ONEDRIVE_SIGN_IN_ITEM)
+    else saveSignIn(window.localStorage, EDITION.prefix, reply.token, reply.expiresAt)
+    window.localStorage.setItem(EDITION.prefix + STORAGE_ITEM, service)
   }
   window.history.replaceState(null, '', window.location.pathname + window.location.search + reply.state)
-  return reply
+  return { ...reply, service }
 }
 
 /** 'apps:gemini-key' in the main version, 'apps-test:gemini-key' in the test version. */
@@ -32,10 +39,14 @@ export const SETTINGS_FILE = EDITION.test ? 'test-settings.json' : 'settings.jso
 export const SIGN_IN_SCOPE = DRIVE_SCOPE + ' ' + APPDATA_SCOPE
 /** The Google sign-in client for Google Drive (the Google Cloud project "Apps"). Public by design, not a secret. */
 export const GOOGLE_CLIENT_ID = '840422606157-jgehf3berpq98g851bgmlinvfja8jieh.apps.googleusercontent.com'
+/** The Microsoft sign-in client for OneDrive. Public by design, not a secret. `''` until it is registered, which hides Use OneDrive. */
+export const MICROSOFT_CLIENT_ID: string = ''
 export const FOLDER_DB = EDITION.prefix + 'folder'
 export const DRIVE_RECONNECT = 'Your Google Drive sign-in has run out. Sign in again to keep saving there.'
 export const DRIVE_SIGN_IN_FAILED = 'Google Drive sign-in did not finish, so your data stays where it was.'
-/** Leaving the page for Google's sign-in. An object, so tests can replace `to`. */
+export const ONEDRIVE_RECONNECT = 'Your OneDrive sign-in has run out. Sign in again to keep saving there.'
+export const ONEDRIVE_SIGN_IN_FAILED = 'OneDrive sign-in did not finish, so your data stays where it was.'
+/** Leaving the page for Google's or Microsoft's sign-in. An object, so tests can replace `to`. */
 export const nav: { to(url: string): void } = { to: (url) => window.location.assign(url) }
 
 /** Where this browser keeps its AI usage log ("Apps: an AI usage log"); the test version keeps its own. */
