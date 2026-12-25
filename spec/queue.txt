@@ -551,3 +551,8 @@ shared-imageFile.md
 planner-AddImageButton.md
 planner-cardsSummary.md
 planner-CardsSummaryBox.md
+shared-replyJson.md
+menu-takeaways.md
+menu-myLocation.md
+menu-TakeawaysView.md
+menu-TakeawaysPage.md

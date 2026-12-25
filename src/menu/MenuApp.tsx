@@ -16,6 +16,7 @@ import { favouritesFirst, liveMeals, planDays } from './views.ts'
 import { shopNames } from './shops.ts'
 import { ShopsList } from './ShopsList.tsx'
 import { ReceiptView } from './ReceiptView.tsx'
+import { TakeawaysPage } from './TakeawaysPage.tsx'
 import { receiptRows, toBuy } from './receipt.ts'
 import { useMenu } from './useMenu.ts'
 import { menuActions } from './actions.ts'
@@ -75,7 +76,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   const hideNav = (hidden: boolean) => { toggled.current = true; setNavHidden(hidden) }
   const [bulkUndo, setBulkUndo] = useState<MenuBulkUndo | null>(null)
   const [listener] = useState<Listener | null>(() => (props.listener !== undefined ? props.listener : browserListener(window)))
-  const known = ['pick', 'meals', 'meal', 'shopping', 'receipt', 'extras', 'bulk', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
+  const known = ['pick', 'meals', 'meal', 'shopping', 'receipt', 'takeaways', 'extras', 'bulk', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
   const page = known.includes(route.view) ? route.view : 'week'
   const week = currentWeek(data)
   const meal = page === 'meal' ? live(data.meals).find((m) => m.id === route.id) ?? null : null
@@ -105,6 +106,8 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   } else if (page === 'receipt') {
     content = <ReceiptView shops={shopNames(data)} toBuy={toBuy(data)} hasGeminiKey={props.geminiKey !== ''}
       ask={(prompt) => askGemini(props.fetchFn, props.geminiKey, prompt)} rowsFor={(items) => receiptRows(items, data)} onSave={actions.saveReceipt} />
+  } else if (page === 'takeaways') {
+    content = <TakeawaysPage prefs={currentPrefs(data)} geminiKey={props.geminiKey} fetchFn={props.fetchFn} />
   } else if (page === 'extras') {
     content = <ExtrasView extras={liveExtras(data)} shops={shopNames(data)} onAdd={actions.addExtra} onUpdate={actions.updateExtra}
       onDelete={(id) => { actions.deleteExtra(id) }} />

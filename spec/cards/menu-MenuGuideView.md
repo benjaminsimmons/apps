@@ -40,9 +40,11 @@ export function MenuGuideView(): JSX.Element
   The week in order:
     - "This week" puts the meals on days so the food that goes off soonest is eaten first. A meal whose food would be past its date by its day is marked "Past its best-before by then".
     - Press "Earlier" or "Later" to move a meal yourself. Press "Sort by best-before dates" to put them back in date order.
+  Takeaways nearby:
+    - (see takeaways)
   Gemini, if you want it:
     - With your own Gemini key in Settings, open "Suggest meals with Gemini" on the Meals page, write what you would like, such as "quick dinners with chicken", and press "Ask Gemini". What you write, the names of your meals and shops, and your food preferences are sent to Google. Check each meal and its ingredients, then press "Add" to put it in your meals. You can change it afterwards like any other meal.
-    - Under "Food preferences" in Settings, write the foods you don't eat and any allergies, with a comma between each, and choose how simple recipes should be. In the Preferences box, say in your own words what you like, such as "low carb or keto; we like beef, chicken, tuna and salmon; one protein and 3 veg". Then press "Save preferences". Gemini is told these when it suggests meals or writes a recipe, and a meal that clashes with them is marked "Clashes with" on the Meals page and on its own page.
+    - Under "Food preferences" in Settings, write the foods you don't eat and any allergies, with a comma between each, and choose how simple recipes should be. In the Preferences box, say in your own words what you like, such as "low carb or keto; we like beef, chicken, tuna and salmon; one protein and 3 veg". Then press "Save preferences". Gemini is told these when it suggests meals or places to eat, or writes a recipe, and a meal that clashes with them is marked "Clashes with" on the Meals page and on its own page.
     - "Change meals in bulk" in the menu takes a change across all your meals in plain words, such as "make every meal dairy free". Gemini suggests the changes, each with a tick box; deletions start unticked. Press "Make these changes" to make the ticked ones, and "Undo" to put them all back. Your request, food preferences, this week's meals and every meal with its ingredients and recipe are sent to Google.
     - If the app cannot read the best-before dates you said, and you have added your own Gemini key in Settings, press "Ask Gemini to read it". Only those words, the date and this week's food names are sent to Google.
   Sharing with someone:
@@ -62,18 +64,37 @@ export function MenuGuideView(): JSX.Element
 - **shops**: "Adding meals" has, before the paragraph on changing an ingredient: `The Shop box offers your shops, narrowing to the ones that match as you type; a shop you type that is not on the list is added to it. In Settings, under "Shops", add a shop, put them in order with "Up" and "Down", rename one, or remove one. Renaming a shop changes it on every ingredient and extra item that uses it; removing one leaves them as they are.` The restore paragraph ends `Your food preferences, extra items and list of shops in the file come back too.`
 - **receipt**: "Shopping" ends with a paragraph starting `After shopping, open "Scan a receipt" and paste the receipt's text.` that says how to copy the text off a photo on a phone, the two read buttons, how to check each line, and ends `then press "Save these". Each line you tick off leaves this week's list, and each new one is saved as an extra item at the receipt's shop.`
 - **select-meals**: "Adding meals" ends, after the recipe paragraph, with exactly: `To tidy up several meals at once, press "Select meals" on the Meals page and tick them, or press "Select all". Then press "Make inactive", "Make active" or "Delete"; deleting asks you to confirm first. An inactive meal stays saved with its ingredients and recipe, but it is taken out of this week and left out of "Pick meals", "Pick a varied week" and Gemini's meal ideas until you make it active again. Once any meal is inactive, choose "Active meals", "Inactive meals" or "All meals" under "Show" to see them.` ("Menu planner: bulk delete and deactivate meals").
+- **takeaways**: a section headed `Takeaways nearby` comes straight after "The week in order", with exactly these two paragraphs ("Menu planner: ask Gemini for takeaways nearby"):
+  - `Open "Takeaways nearby" in the menu and type where you are, such as a suburb, town or street. Or press "Use my location" to have your browser fill it in; it asks you first. Under "What do you feel like?", write what you fancy, such as "cheap Thai" or "somewhere quiet for a family dinner", or leave it empty. Press "Search on Google Maps" to see places on the map; this needs no Gemini key.`
+  - `With your own Gemini key in Settings, press "Ask Gemini" to have it suggest up to 8 restaurants and takeaway shops, each with its food, address, a line on why it suits you and a link to look it up on Google Maps. Gemini is told your food preferences and allergies, but it can name a place that has closed or moved, so check each one on the map before you go or order, and ask the place about allergies yourself. Where you are, what you feel like and your food preferences are sent to Google; nothing is saved.`
+  The food preferences paragraph in "Gemini, if you want it" says `Gemini is told these when it suggests meals or places to eat, or writes a recipe`.
 
 ## Out of scope
 Links, pictures.
 
 ## Exact code
-Tested in a scratch copy; the runner applies it.
+Written against the current file; not yet run in a scratch copy. A block that does not match leaves the file as it was.
 
 ```
 <<<<<<< SEARCH
-      'At the top of the meal\'s page, "Recipe" shows how to make the meal. Press "Add a recipe" or "Change recipe" to type or paste it in, then "Save recipe". With your own Gemini key in Settings, press "Write with Gemini" in the recipe box to have it written from the meal, its ingredients and your food preferences. The method goes in the box, and any ingredients it uses that the meal does not have yet are listed under "Add these ingredients", all ticked. Untick any you don\'t want, check the method, then press "Save recipe" to save it and add the ticked ingredients.'
+      'Press "Earlier" or "Later" to move a meal yourself. Press "Sort by best-before dates" to put them back in date order.'
+    ]
+  },
 =======
-      'At the top of the meal\'s page, "Recipe" shows how to make the meal. Press "Add a recipe" or "Change recipe" to type or paste it in, then "Save recipe". With your own Gemini key in Settings, press "Write with Gemini" in the recipe box to have it written from the meal, its ingredients and your food preferences. The method goes in the box, and any ingredients it uses that the meal does not have yet are listed under "Add these ingredients", all ticked. Untick any you don\'t want, check the method, then press "Save recipe" to save it and add the ticked ingredients.',
-      'To tidy up several meals at once, press "Select meals" on the Meals page and tick them, or press "Select all". Then press "Make inactive", "Make active" or "Delete"; deleting asks you to confirm first. An inactive meal stays saved with its ingredients and recipe, but it is taken out of this week and left out of "Pick meals", "Pick a varied week" and Gemini\'s meal ideas until you make it active again. Once any meal is inactive, choose "Active meals", "Inactive meals" or "All meals" under "Show" to see them.'
+      'Press "Earlier" or "Later" to move a meal yourself. Press "Sort by best-before dates" to put them back in date order.'
+    ]
+  },
+  {
+    heading: 'Takeaways nearby',
+    paragraphs: [
+      'Open "Takeaways nearby" in the menu and type where you are, such as a suburb, town or street. Or press "Use my location" to have your browser fill it in; it asks you first. Under "What do you feel like?", write what you fancy, such as "cheap Thai" or "somewhere quiet for a family dinner", or leave it empty. Press "Search on Google Maps" to see places on the map; this needs no Gemini key.',
+      'With your own Gemini key in Settings, press "Ask Gemini" to have it suggest up to 8 restaurants and takeaway shops, each with its food, address, a line on why it suits you and a link to look it up on Google Maps. Gemini is told your food preferences and allergies, but it can name a place that has closed or moved, so check each one on the map before you go or order, and ask the place about allergies yourself. Where you are, what you feel like and your food preferences are sent to Google; nothing is saved.'
+    ]
+  },
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+Gemini is told these when it suggests meals or writes a recipe, and
+=======
+Gemini is told these when it suggests meals or places to eat, or writes a recipe, and
 >>>>>>> REPLACE
 ```
