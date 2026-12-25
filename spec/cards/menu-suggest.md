@@ -1,8 +1,8 @@
 # menu suggest.ts
 
 **File:** `src/menu/suggest.ts`
-**Tests:** `tests/menu-suggest.test.ts`
-**Depends on:** `src/menu/types.ts`, `src/menu/meals.ts`, `src/menu/views.ts`
+**Tests:** `tests/menu-suggest.test.ts`, `tests/menu-suggest-inactive.test.ts`
+**Depends on:** `src/menu/types.ts`, `src/menu/meals.ts`, `src/menu/views.ts`, `src/menu/prefs.ts`, `src/menu/active.ts`
 
 ## Purpose
 What the Menu planner asks Gemini when someone wants meal ideas, how the reply becomes meals with their
@@ -31,9 +31,10 @@ export function addSuggestedMeal(data: MenuData, meal: SuggestedMeal, now: Date,
 ```
 
 ## Rules
-- **prompt**: `suggestPrompt` gives the lines in the Shape joined with `'\n'`: what to reply with, the JSON shape (with the aisles from `AISLES`), what to leave out, the shops from `knownShops(data)` (or, with none, to leave `shop` as `""`), the names of the live meals from `liveMeals(data)` so Gemini suggests different ones (or that there are none yet), then `What they asked for:` and the trimmed text.
+- **prompt**: `suggestPrompt` gives the lines in the Shape joined with `'\n'`: what to reply with, the JSON shape (with the aisles from `AISLES`), what to leave out, the shops from `knownShops(data)` (or, with none, to leave `shop` as `""`), the names of the active live meals so Gemini suggests different ones (or, with no live meals at all, that there are none yet), then the household's food preferences as `prefsLines(currentPrefs(data))` from `./prefs.ts` (allergies, foods they don't eat, and the recipe level), then `What they asked for:` and the trimmed text.
+- **prompt-inactive**: the meals are split with `showMeals(liveMeals(data), 'active')` and `showMeals(liveMeals(data), 'inactive')` from `./active.ts`. Only active meals are named in `They already have these meals, so suggest different ones: …`; that line is left out when there are no active meals. When any meal is inactive, the next line is `They no longer make these, so do not suggest them either: ` + their names joined with `', '` + `.`. `They have no meals saved yet.` is written only when there are no live meals at all ("Menu planner: bulk delete and deactivate meals").
 - **parse**: `parseSuggestReply` reads the JSON array between the first `[` and the last `]`; when there is none, or it does not parse, or it is not an array, it gives null.
-- **meals**: each entry that is an object with a `name` string, trimmed and cut to 100 characters, not empty, and not the name of a live meal or of an earlier suggestion (ignoring case), becomes a meal, up to `SUGGEST_MAX_MEALS`. An entry left with no usable ingredient is skipped.
+- **meals**: each entry that is an object with a `name` string, trimmed and cut to 100 characters, not empty, and not the name of a live meal (active or inactive) or of an earlier suggestion (ignoring case), becomes a meal, up to `SUGGEST_MAX_MEALS`. An entry left with no usable ingredient is skipped.
 - **ingredients**: each item of its `ingredients` array that is an object with a non-empty trimmed `name` (cut to 100 characters) is kept, up to `SUGGEST_MAX_INGREDIENTS`: `amount` is the trimmed string cut to 40 characters, or `''`; `shop` is the known shop with the same name ignoring case, written as the known shop is, otherwise `''`; `aisle` is the value when it is one of `AISLES`, otherwise `'other'`.
 - **nothing**: when no meal is left, `parseSuggestReply` gives null.
 - **add**: `addSuggestedMeal` calls `addMeal(data, meal.name, now, mealId)`, then `addIngredient` for each ingredient with its id from `ingredientIds`, in order, so the checks in `meals.ts` apply (a name already taken throws its `MenuError`).
@@ -44,6 +45,8 @@ The whole file, exactly:
 import { AISLES, type MenuData } from './types.ts'
 import { addIngredient, addMeal, type IngredientInput } from './meals.ts'
 import { knownShops, liveMeals } from './views.ts'
+import { currentPrefs, prefsLines } from './prefs.ts'
+import { showMeals } from './active.ts'
 
 export interface SuggestedMeal {
   name: string
@@ -56,13 +59,18 @@ export const SUGGEST_MAX_INGREDIENTS = 20
 
 export function suggestPrompt(text: string, data: MenuData): string {
   const shops = knownShops(data)
-  const meals = liveMeals(data).map((m) => m.name)
+  const all = liveMeals(data)
+  const meals = showMeals(all, 'active').map((m) => m.name)
+  const resting = showMeals(all, 'inactive').map((m) => m.name)
   return [
     'Suggest dinners for a household to cook at home. Reply with only a JSON array, no other text.',
     'Give at most ' + SUGGEST_MAX_MEALS + ' meals, in this shape: [{"name": a short meal name, "ingredients": [{"name": the ingredient, "amount": how much to buy for the meal, such as "500 g" or "2 tins", "shop": where to buy it, "aisle": one of ' + AISLES.join(', ') + '}]}].',
     'List what needs buying for the meal, and leave out salt, pepper, oil and water.',
     shops.length > 0 ? 'For "shop", use one of these shops, or "" when any shop will do: ' + shops.join(', ') + '.' : 'Leave "shop" as "".',
-    meals.length > 0 ? 'They already have these meals, so suggest different ones: ' + meals.join(', ') + '.' : 'They have no meals saved yet.',
+    ...(meals.length > 0 ? ['They already have these meals, so suggest different ones: ' + meals.join(', ') + '.'] : []),
+    ...(resting.length > 0 ? ['They no longer make these, so do not suggest them either: ' + resting.join(', ') + '.'] : []),
+    ...(all.length === 0 ? ['They have no meals saved yet.'] : []),
+    ...prefsLines(currentPrefs(data)),
     'What they asked for:',
     text.trim(),
   ].join('\n')
@@ -127,3 +135,31 @@ export function addSuggestedMeal(data: MenuData, meal: SuggestedMeal, now: Date,
 
 ## Out of scope
 Asking Gemini (the app does that with `askGemini`) and the panel that shows the suggestions.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+import { currentPrefs, prefsLines } from './prefs.ts'
+
+=======
+import { currentPrefs, prefsLines } from './prefs.ts'
+import { showMeals } from './active.ts'
+
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const meals = liveMeals(data).map((m) => m.name)
+=======
+  const all = liveMeals(data)
+  const meals = showMeals(all, 'active').map((m) => m.name)
+  const resting = showMeals(all, 'inactive').map((m) => m.name)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    meals.length > 0 ? 'They already have these meals, so suggest different ones: ' + meals.join(', ') + '.' : 'They have no meals saved yet.',
+=======
+    ...(meals.length > 0 ? ['They already have these meals, so suggest different ones: ' + meals.join(', ') + '.'] : []),
+    ...(resting.length > 0 ? ['They no longer make these, so do not suggest them either: ' + resting.join(', ') + '.'] : []),
+    ...(all.length === 0 ? ['They have no meals saved yet.'] : []),
+>>>>>>> REPLACE
+```

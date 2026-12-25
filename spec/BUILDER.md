@@ -3,7 +3,8 @@ You are writing one TypeScript source file for a React 19 + TypeScript + Vite we
 You are given a spec card, the files it depends on, and the tests the file must pass.
 
 Rules:
-- Reply with the whole file in one fenced code block, and nothing else.
+- For a new file, reply with the whole file in one fenced code block, and nothing else. For a file that
+  already exists, reply only with the edit blocks the task describes.
 - Export exactly what the card's Interface section lists, with the same names and types. Add no other exports.
 - Follow every Rule in the card. The tests check them.
 - You may import from the files listed under "Depends on" (you need not use them all), from React, or from the platform. Use no other packages.
@@ -37,3 +38,5 @@ React files (.tsx):
 - Buttons that do not submit a form have `type="button"`.
 - Do not add `required`, `pattern`, `min` or other browser validation to inputs. The store checks input and returns
   a message the form must show; browser validation would block the submit and hide that message.
+
+Rules learned from fixes (each one is a mistake an earlier build made and a fix had to correct):

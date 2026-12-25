@@ -9,16 +9,29 @@ export interface TopBarProps {
   /** The search being shown, or '' when none. The box starts with this text. */
   query: string
   onSearch: (query: string) => void
+  /** Reads the saved file again now; resolves to a short note such as `Updated`. */
+  onRefresh: () => Promise<string>
 }
 
 export function TopBar(props: TopBarProps): JSX.Element {
   const [text, setText] = useState(props.query)
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
   const [seen, setSeen] = useState(props.query)
   if (props.query !== seen) {
     setSeen(props.query)
     setText(props.query)
   }
   const submit = (event: FormEvent) => { event.preventDefault(); props.onSearch(text) }
+  const refresh = () => {
+    setBusy(true)
+    setNote('')
+    props.onRefresh().then((said) => {
+      setBusy(false)
+      setNote(said)
+      window.setTimeout(() => setNote(''), 4000)
+    })
+  }
   return (
     <SharedTopBar menuOpen={props.menuOpen} onMenu={props.onMenu} saveState={props.saveState}
       brand="Planner" brandHref="#/planner/my-day" controls="planner-menu">
@@ -27,6 +40,8 @@ export function TopBar(props: TopBarProps): JSX.Element {
         <Icon name="search" />
         <input id="search" type="search" autoComplete="off" placeholder="Search tasks" value={text} onChange={(e) => setText(e.target.value)} />
       </form>
+      <button type="button" className="refresh" onClick={refresh} disabled={busy}>Refresh</button>
+      <span className="refresh-note" role="status">{note}</span>
     </SharedTopBar>
   )
 }

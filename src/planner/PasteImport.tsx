@@ -10,6 +10,7 @@ export function PasteImport(props: { defaultList: string; onImport: (rows: Paste
   const preview = parsePaste(text, props.defaultList)
   const n = preview.rows.length
   const hasProblems = preview.problems.length > 0
+  const hasSteps = preview.rows.some((row) => row.steps.length > 0)
 
   const handleImport = () => {
     if (preview.rows.length === 0) return
@@ -24,7 +25,8 @@ export function PasteImport(props: { defaultList: string; onImport: (rows: Paste
   return (
     <section aria-labelledby="paste-title">
       <h2 id="paste-title">Paste to import</h2>
-      <p>Paste one task per line, or rows copied from a spreadsheet with a header row: Title, List, Due, Notes, Important, Done.</p>
+      <p>Paste one task per line, or rows copied from a spreadsheet with a header row: Title, List, Due, Notes, Important, Done, Steps.</p>
+      <p>Put a task's steps in its Steps cell, separated by semicolons. Start a step with [x] to mark it done.</p>
       
       <label htmlFor="paste-box">Tasks to import</label>
       <textarea 
@@ -44,6 +46,7 @@ export function PasteImport(props: { defaultList: string; onImport: (rows: Paste
                 <th scope="col">List</th>
                 <th scope="col">Due</th>
                 <th scope="col">Done</th>
+                {hasSteps && <th scope="col">Steps</th>}
               </tr>
             </thead>
             <tbody>
@@ -53,6 +56,7 @@ export function PasteImport(props: { defaultList: string; onImport: (rows: Paste
                   <td>{row.list}</td>
                   <td>{row.due || ''}</td>
                   <td>{row.done ? 'Yes' : 'No'}</td>
+                  {hasSteps && <td>{row.steps.length}</td>}
                 </tr>
               ))}
             </tbody>

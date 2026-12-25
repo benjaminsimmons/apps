@@ -1,102 +1,87 @@
 # planner DetailPanel.tsx
 
 **File:** `src/planner/DetailPanel.tsx`
-**Tests:** `tests/planner-DetailPanel.test.tsx`
-**Depends on:** `src/planner/types.ts`, `src/planner/tasks.ts`
+**Tests:** `tests/planner-DetailPanel.test.tsx`, `tests/planner-DetailPanel-image.test.tsx`
+**Depends on:** `src/planner/types.ts`, `src/planner/tasks.ts`, `src/planner/layouts.ts`, `src/planner/detailDraft.ts`, `src/planner/TitleBox.tsx`, `src/planner/DetailButtons.tsx`, `src/planner/DetailWhenFields.tsx`, `src/planner/DetailNotesFields.tsx`, `src/planner/DetailPlanFields.tsx`, `src/planner/DetailNotesFull.tsx`, `src/planner/customFields.ts`, `src/planner/CustomFieldInput.tsx`, `src/planner/DetailField.tsx`, `src/planner/popupFocus.ts`, `src/planner/TaskScreenshots.tsx`, `src/planner/WorkOrderPanel.tsx`, `src/planner/AddImageButton.tsx`
 
 ## Purpose
-The panel that opens beside the list when a task is picked, as in Microsoft To Do: add it to My Day, set a due date,
+The panel that opens beside the list when a task is picked, as in Microsoft To Do: set a due date (a task due today shows in My Day),
 a reminder and a repeat, move it to another list, write notes, and (with the planning extras) set a priority and a Focus plan.
 The parent gives it `key={task.id}`, so its fields start again from the task each time another task is opened.
 
 ## Interface
 ```ts
-import type { JSX, ReactNode } from 'react'
-import type { DateString, FocusPlan, PlannerList, Task } from './types.ts'
-import type { TaskChanges } from './tasks.ts'
-
 export interface DetailPanelProps {
   task: Task
+  claudeLow?: boolean
   lists: PlannerList[]
   plans: FocusPlan[]
   extras: boolean
-  today: DateString
   onSave: (changes: TaskChanges) => boolean
-  onMyDay: () => void
   onDelete: () => void
   onClose: () => void
-  onReminderFile: () => void
+  /** Makes the calendar file from the fields as they are now; they are already saved. */
+  onReminderFile: (changes: TaskChanges) => void
   children?: ReactNode
   /** True while the phone menu is open over the page, so Tab cannot reach the panel behind it. */
   inert?: boolean
+  /** The task layouts; the Layout switcher shows only when there is at least one. */
+  layouts?: TaskLayout[]
+  /** The layout of the task's list, which the panel opens with; null or left out shows all fields. */
+  layoutId?: string | null
+  /** Adds an image the person chose, with its caption, to the task; false when it could not be added. Left out, there is no Add image. */
+  onAddImage?: (image: string, caption: string) => boolean
+  /** Takes an image off the task, after the person has confirmed; false when it could not be. Left out, there is no Remove. */
+  onRemoveImage?: (imageId: string) => boolean
 }
-
 export function DetailPanel(props: DetailPanelProps): JSX.Element
 ```
 
 ## Rules
-- **panel**: an `<aside className="detail" aria-labelledby="detail-title" inert={props.inert === true}>` starting with `<div className="detail-head">` holding `<h2 id="detail-title">` reading `Task details` and the `Close` button (`type="button"`, `className="secondary"`, calling `close`), so Close sits quietly beside the heading.
-- **buttons**: then a `<div className="detail-buttons">` holding, all `type="button"`: `Add to My Day` (or `Remove from My Day` when `task.myDay` equals `today`) with `className="secondary"` calling `onMyDay`; `Download reminder` with `className="secondary"` calling `onReminderFile`, only when `task.remind` is not null; then `Delete task` with `className="danger"` (or the delete confirmation). `Close` is not in this row; it is in the head, above.
-  Example: `<button type="button" className="secondary" onClick={props.onMyDay}>{inMyDay ? 'Remove from My Day' : 'Add to My Day'}</button>`.
-- **fields**: then a `<form className="detail-form">` with these fields, each with a visible `<label htmlFor>`, each starting from the task's value (null shows as `''`), with no `required` attribute:
-  `Title` (`<input id="detail-title-input" type="text">`), `List` (`<select id="detail-list">`, one `<option value={list.id}>` per list in `lists`, showing its name), `Due date` (`<input id="detail-due" type="date">`), `Reminder` (`<input id="detail-remind" type="datetime-local">`), `Repeat` (`<select id="detail-repeat">` with options `none` `Does not repeat`, `daily` `Every day`, `weekdays` `Every weekday`, `weekly` `Every week`, `monthly` `Every month`, `yearly` `Every year`), `Notes` (`<textarea id="detail-notes">`).
-- **extras-fields**: only when `extras` is true, after Notes: `Priority` (`<select id="detail-priority">`: `''` `No priority`, `high` `High`, `medium` `Medium`, `low` `Low`) and `Focus plan` (`<select id="detail-focus">`: `''` `Not in a Focus plan`, then one option per plan in `plans` that is not finished and not deleted, showing its name).
-- **save**: the form ends with `<button type="submit">` reading `Save changes`. Submitting calls `preventDefault()` and `onSave` with `{ title, listId, due, remind, repeat, notes }` from the fields, where an empty due date or reminder becomes null; when `extras` is true it also includes `priority` and `focusId` (an empty Focus plan becomes null).
-- **children**: `children` (the steps) come after the form.
-- **saved-note**: after `Save changes` when `onSave` returns true, a `<p role="status">` at the end of the form reads `Changes saved.`; it goes again when any field changes.
-- **close-saves**: `Close` never loses edits. When any field differs from the task (compare `JSON.stringify(changes())` with `JSON.stringify(start)` as in the Shape), `Close` first calls `onSave(changes())` and calls `onClose` only when that returns true (when it returns false the panel stays open and the page shows why). With nothing changed it just calls `onClose`.
-- **escape**: pressing Escape anywhere inside the `<aside>` does what `Close` does. Do this with React's `onKeyDown={onKeyDown}` prop on the `<aside>` itself, exactly as in the Shape; never with `useEffect`, `document.querySelector` or `addEventListener`.
-- **leave-saves**: leaving the panel any other way never loses edits either. When the panel goes away (another task is opened, another page is picked, a search is made), if any field differs from what was last saved and the title is not blank, it calls `onSave(changes())` once, as it goes. It does not do this after `Close` or `Escape` already saved or closed, after a delete, or when nothing changed. Built exactly as in the Shape: a `savedJson` ref, a `finished` ref and a `saveOnLeave` ref kept current by an effect with no dependency list, called from the cleanup of an effect with `[]`.
-- **delete-confirm**: `Delete task` does not delete at once. It is replaced by a `<p>` reading `Delete this task? This cannot be undone.`, a `type="button"` button `Yes, delete this task` with `className="danger"` that calls `onDelete`, and a `type="button"` button `Keep it` with `className="secondary"` that brings `Delete task` back.
+- **panel**: a pop-up over the page ("Collapse and shrink tasks doesn't work well. Mayne just pop up a task form that isn't docked") ("Planner: on iPhone, the task details' close button is hidden under the top bar"): an `<aside className="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" inert={props.inert === true}>` starting with `<div className="detail-top">`, which holds the head and the buttons row (below) so they stay at the top while the fields scroll. The head is `<div className="detail-head">` holding `<h2 id="detail-title">` reading `Task details` and the `Close` button (`type="button"`, `className="secondary"`, calling `close`), so Close sits quietly beside the heading.
+- **layout-field-place**: the `<div className="field detail-layout">` is a direct child of the `<aside>`, placed after the `</div>` that closes `<div className="detail-top">` and before `<form className="detail-form">`. It is never inside `detail-top`, which holds only `detail-head` and `detail-buttons`.
+- **layout-switch**: when `layouts` has at least one layout, then (after the buttons, before the form) a `<div className="field detail-layout">` with a visible `<label htmlFor="detail-layout">` reading `Layout` and a `<select id="detail-layout">` with the option `''` reading `All fields`, then one `<option value={layout.id}>` per layout showing its name. It starts from `layoutId` when that names one of `layouts`, else `''`. Changing it changes at once which fields the panel shows; it saves nothing, and the list keeps its own layout (Planner: named task screen layouts you can switch).
+- **shown-fields**: the panel shows the fields in `shownFields(chosen)` (from `layouts.ts`), where `chosen` is the picked layout or null for `All fields`. `Title` always shows. Each other field shows only when its key is in that list: `List` `list`, `Due date` `due`, `Reminder` `remind`, `Repeat` `repeat`, `Notes` `notes`, `Done when` `doneWhen`, `Priority` `priority`, `Focus plan` `focus`, `Size` `size`, and both `Tokens (estimate)` and `Tokens (actual)` `tokens`; the extras fields still need `extras` too. `children` (the steps) show only when `steps` is in the list. A hidden field keeps its value: its state still starts from the task and `changes()` still includes it, exactly as when it shows, so saving never clears it.
+- **title-box** ("Task text box height should expand and wrap text"): the Title field is a `TitleBox` with the id `detail-title-input`, and always shows.
+- **saved-note**: after `Download reminder` has saved changes, a `<p role="status">` at the end of the form reads `Changes saved.`; it goes again when any field changes.
+- **close-saves**: `Close` never loses edits. When any field differs from the task (`changed`), `Close` first calls `onSave(changes())` and calls `onClose` only when that returns true (when it returns false the panel stays open and the page shows why). With nothing changed it just calls `onClose`.
+- **no-expand**: there is no Expand or Shrink button and no `expanded` prop: the panel is always the pop-up ("Collapse and shrink tasks doesn't work well. Mayne just pop up a task form that isn't docked").
+- **escape**: pressing Escape anywhere inside the `<aside>` does what `Close` does. Do this with React's `onKeyDown={onKeyDown}` prop on the `<aside>` itself; never with `useEffect`, `document.querySelector` or `addEventListener`.
+- **keyboard** ("Planner: the task details popup does not take the keyboard when it opens"): the panel calls `const { ref: popupRef, keepTabInside } = usePopupFocus<HTMLElement>()` (from `popupFocus.ts`) once, right after the effect that saves on leaving, and the `<aside>` gets `ref={popupRef}` and `tabIndex={-1}` (taken apart like this, because reading `.ref` off an object during render breaks the lint rule `react-hooks/refs`). `onKeyDown` calls `keepTabInside(event)` after its Escape check. So opening a task puts the keyboard in the panel (Escape works at once), Tab stays inside it, and closing gives the keyboard back to the task's row.
+- **leave-saves**: leaving the panel any other way never loses edits either. When the panel goes away (another task is opened, another page is picked, a search is made), if any field differs from what was last saved and the title is not blank, it calls `onSave(changes())` once, as it goes. It does not do this after `Close` or `Escape` already saved or closed, after a delete, or when nothing changed.: `savedJson` state, a `finished` ref and a `saveOnLeave` ref kept current by an effect with no dependency list, called from the cleanup of an effect with `[]`.
+- **no-save-button** ("Are save changes buttons required or does close save anyway"): there is no Save changes button: Close, Escape, Enter in the Title box and leaving the panel save. Cancel changes closes without saving. Download reminder saves first, then gives `onReminderFile` the fields as they are now.
+- **notes-full**: `Open notes full screen` shows `DetailNotesFull` over the panel, with the same text.
+- **leave-wrong-value**: when leaving saves and the save is refused with custom values in it, the other changes are saved without them, then each custom value on its own, and the wrong ones last so their message shows.
+- **layout-order**: after Title, each field of `shownFields(chosen)` is drawn by `DetailField`, in that order, the extras fields only with `extras`. The steps (`children`) show where `steps` is in the order; the fields after them are in a second `<form className="detail-form" aria-label="More fields">`, because the steps have a form of their own.
+- **repo** ("Planner: link a task's spec cards and branch"): the optional `repo` prop is passed to every `DetailField`.
 
-## Shape
-```tsx
-const changes = (): TaskChanges => {
-  const c: TaskChanges = { title, listId, due: due === '' ? null : due, remind: remind === '' ? null : remind, repeat, notes }
-  if (props.extras) { c.priority = priority; c.focusId = focusId === '' ? null : focusId }
-  return c
-}
-// `start` is worked out once, from the task, exactly as `changes()` would give it before any edit:
-const [start] = useState(() => JSON.stringify(changes()))
-const savedJson = useRef(start)   // what the task holds now, as JSON
-const finished = useRef(false)    // true once Close, Escape or a delete has run
-const saveOnLeave = useRef(() => {})
-useEffect(() => {
-  saveOnLeave.current = () => {
-    const c = changes()
-    if (!finished.current && JSON.stringify(c) !== savedJson.current && c.title.trim() !== '') props.onSave(c)
-  }
-})
-useEffect(() => () => saveOnLeave.current(), [])
-const close = () => {
-  const c = changes()
-  if (JSON.stringify(c) === savedJson.current) { finished.current = true; props.onClose(); return }
-  if (props.onSave(c)) { savedJson.current = JSON.stringify(c); finished.current = true; props.onClose() }
-}
-// On submit, when onSave(changes()) returns true: savedJson.current = JSON.stringify(changes()) and setSaved(true).
-// `Yes, delete this task`: onClick={() => { finished.current = true; props.onDelete() }}
-const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') close() }
-// <aside className="detail" aria-labelledby="detail-title" inert={props.inert === true} onKeyDown={onKeyDown}>
-<div className="detail-head">
-  <h2 id="detail-title">Task details</h2>
-  <button type="button" className="secondary" onClick={close}>Close</button>
-</div>
-<div className="detail-buttons">
-<button type="button" className="secondary" onClick={props.onMyDay}>{inMyDay ? 'Remove from My Day' : 'Add to My Day'}</button>
-{props.task.remind !== null && <button type="button" className="secondary" onClick={props.onReminderFile}>Download reminder</button>}
-{confirming ? (
-  <>
-    <p>Delete this task? This cannot be undone.</p>
-    <button type="button" className="danger" onClick={() => { finished.current = true; props.onDelete() }}>Yes, delete this task</button>
-    <button type="button" className="secondary" onClick={() => setConfirming(false)}>Keep it</button>
-  </>
-) : (
-  <button type="button" className="danger" onClick={() => setConfirming(true)}>Delete task</button>
-)}
-</div>
-```
-`useState` reads `changes()` only on the first render, because the function form runs once; `changes` is declared before it, after the field states.
-Imports from React: `import { useEffect, useRef, useState, type JSX, type KeyboardEvent, type ReactNode } from 'react'`. A saved note uses `const [saved, setSaved] = useState(false)`, set to true when `onSave` returns true on submit and back to false in every field's `onChange`.
+- **add-notes**: the optional `notesRef` gets, through `useImperativeHandle`, a `DetailNotesHandle` whose `addNotes(text)` puts `text` after the Notes box's text as typed so far (after a blank line, or alone when the box is empty or only spaces), saves just `{ notes }` with `onSave` at once, and on success sets the box to it and counts the notes as saved, so other unsaved changes stay unsaved and closing never puts the old notes back. It returns false, changing nothing, when `onSave` does. Used for notes accepted from Gemini ("Gemini should be able to write notes").
+- **task-layout** ("Work out how tasks layout can be stick eg does each task store its layout. Default is how list layout or option to show tasks layout."): the Layout select's first option is "The list's layout" (`''`), then each layout; its value is the draft's `layoutId` when that layout is there, else `''`, and choosing sets the draft's `layoutId`, so it is saved with the other fields. The fields shown are the task's own layout's, or else those of `layoutId` (the list's), or else all.
+- **screenshots** ("Planner: show Claude's screenshots on a task"): after the second form (and so last in the panel, before the full-screen notes), `<TaskScreenshots task={props.task} />` from `./TaskScreenshots.tsx` shows the task's images; it shows nothing when there are none.
+- **add-image** ("Planner: an Add image button in Task details that shrinks the image to fit"): an optional `onAddImage?: (image: string, caption: string) => boolean` prop, after `notesRef`. When it is given, `<AddImageButton onAdd={props.onAddImage} />` from `./AddImageButton.tsx` comes straight after `<TaskScreenshots task={props.task} />`, before the full-screen notes. When it is left out there is no Add image. The panel holds no image logic of its own.
+- **remove-image** ("Planner: an Add image button in Task details that shrinks the image to fit", round 2): an optional `onRemoveImage?: (imageId: string) => boolean` prop, after `onAddImage`, passed to the screenshots as `<TaskScreenshots task={props.task} onRemove={props.onRemoveImage} />`, which asks before removing. Left out, there is no Remove. Removing never closes the panel.
 
+- **work-order** ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"): just before the screenshots, `<WorkOrderPanel task={props.task} />` from `./WorkOrderPanel.tsx` shows the task's work order; it shows nothing when there is none.
+- **coding** ("Planner: a setting that turns on coding with AI"): an optional `coding?: boolean` prop, after `task`; `false` hides the work order panel; it shows when left out.
 ## Out of scope
-Validating input (the actions do that and show messages), steps (passed in as children).
+Validating input (the actions do that and show messages), steps (passed in as children), reading or shrinking images (`AddImageButton.tsx`).
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+  onAddImage?: (image: string, caption: string) => boolean
+}
+=======
+  onAddImage?: (image: string, caption: string) => boolean
+  /** Takes an image off the task, after the person has confirmed; false when it could not be. Left out, there is no Remove. */
+  onRemoveImage?: (imageId: string) => boolean
+}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      <TaskScreenshots task={props.task} />
+=======
+      <TaskScreenshots task={props.task} onRemove={props.onRemoveImage} />
+>>>>>>> REPLACE
+```

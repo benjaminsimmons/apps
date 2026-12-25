@@ -2,7 +2,7 @@
 
 **File:** `src/planner/actions.ts`
 **Tests:** `tests/planner-actions.test.ts`
-**Depends on:** `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/lists.ts`, `src/planner/tasks.ts`, `src/planner/steps.ts`, `src/planner/focus.ts`, `src/planner/views.ts`, `src/planner/dates.ts`, `src/planner/paste.ts`, `src/planner/transfer.ts`
+**Depends on:** `src/planner/usePlanner.ts`, `src/planner/taskActions.ts`, `src/planner/listActions.ts`, `src/planner/planActions.ts`, `src/planner/dataActions.ts`, `src/planner/fieldActions.ts`, `src/planner/layouts.ts`, `src/planner/searchActions.ts`, `src/planner/editTimes.ts`, `src/planner/proposalActions.ts`, `src/planner/waitingActions.ts`, `src/planner/imageActions.ts`, `src/planner/workActions.ts`, `src/planner/agentActions.ts`
 
 ## Purpose
 Every button and form in the Planner screens calls one of these. Each action passes one change to `run`
@@ -10,75 +10,51 @@ Every button and form in the Planner screens calls one of these. Each action pas
 
 ## Interface
 ```ts
-import type { DateString, Repeat } from './types.ts'
-import type { Change } from './usePlanner.ts'
-import type { TaskChanges } from './tasks.ts'
-import type { PasteRow } from './paste.ts'
+export interface Actions extends TaskActions, ListActions, PlanActions, DataActions {}
 
-export type View = 'my-day' | 'important' | 'planned' | 'list'
-
-export interface Actions {
-  addTask(view: View, listId: string | null, title: string, repeat?: Repeat): boolean
-  toggle(taskId: string): boolean
-  important(taskId: string): boolean
-  myDay(taskId: string): boolean
-  remove(taskId: string): boolean
-  save(taskId: string, changes: TaskChanges): boolean
-  addStep(taskId: string, title: string): boolean
-  toggleStep(taskId: string, stepId: string): boolean
-  deleteStep(taskId: string, stepId: string): boolean
-  addSteps(taskId: string, titles: string[]): boolean
-  addList(name: string): boolean
-  renameList(listId: string, name: string): boolean
-  deleteList(listId: string): boolean
-  addArea(name: string): boolean
-  deleteArea(areaId: string): boolean
-  listArea(listId: string, areaId: string | null): boolean
-  addPlan(name: string, goal: string, start: DateString, end: DateString): boolean
-  finishPlan(planId: string): boolean
-  extras(on: boolean): boolean
-  importRows(rows: PasteRow[]): boolean
-  restore(backupText: string): boolean
+export function plannerActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string): Actions {
+  return { ...taskActions(run, newId), ...listActions(run, newId), ...planActions(run, newId), ...dataActions(run, newId) }
 }
-
 export function plannerActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string): Actions
+export type { View } from './taskActions.ts'
 ```
 
 ## Rules
-- **types**: every method's parameter types are exactly as in the Interface: `save(taskId: string, changes: TaskChanges)` takes `TaskChanges` imported from `./tasks.ts`, never `Record` or `Partial<Record<…>>`, because the page passes the task details' `TaskChanges` straight through.
-- **all-actions**: the returned object has every one of the 21 methods in the Interface, in the same order: `addTask`, `toggle`, `important`, `myDay`, `remove`, `save`, `addStep`, `toggleStep`, `deleteStep`, `addSteps`, `addList`, `renameList`, `deleteList`, `addArea`, `deleteArea`, `listArea`, `addPlan`, `finishPlan`, `extras`, `importRows`, `restore`. Keep the `Actions` interface exactly as shown; do not drop a method, even one only the extras use (`addArea` and `deleteArea` are used by the Settings page).
+- **together**: `Actions` is the four groups together, and `plannerActions` gives every action of each.
 - **one-run**: every action calls `run` exactly once, with a change function, and returns what `run` returns. Ids for new records come from `newId()`, called inside the change function.
-- **add-task**: `addTask` adds to `listId` when the view is `'list'` and `listId` is not null; otherwise to the first live list (`liveLists(data)[0].id`). In `'my-day'` the task gets `{ myDay: todayString(now) }`; in `'important'` `{ important: true }`; in `'planned'` `{ due: todayString(now) }`; in `'list'` nothing extra. When `repeat` is given and is not `'none'`, the task also gets `{ repeat }` (example: `addTask('list', 'shop', 'Bins', 'weekly')` adds a weekly task to `shop`); left out or `'none'`, it adds nothing for repeat.
-- **task-actions**: `toggle` is `completeTask(d, taskId, newId(), now)`; `important` flips the task's `important` with `editTask`; `myDay` sets `myDay` to `todayString(now)`, or to null when it already is today; `remove` is `deleteTask`; `save` is `editTask(d, taskId, changes, now)`. When the task is not found, `important` and `myDay` return the data unchanged.
-- **step-actions**: `addStep`, `toggleStep` and `deleteStep` call the functions of the same name in `steps.ts`; `addSteps` adds each title in order with `addStep`, in one change.
-- **list-actions**: `addList(d, name, newId(), now)`, `renameList`, `deleteList`, and `listArea` (which is `setListArea`).
-- **extras-actions**: `addArea(d, name, newId(), now)`, `deleteArea`, `addPlan(d, name, goal, start, end, newId(), now)`, `finishPlan`, and `extras` (which is `setExtras(d, on)`).
-- **import-actions**: `importRows` is `applyPaste(d, rows, newId, now)`; `restore` is `restoreData(d, parseJson(backupText), now)` (from `transfer.ts`), so everything in the backup comes back as it was, and a file that is not a backup shows the message `'This file is not a Planner backup.'`. `restore` alone calls `run(change, true)`, so a restored backup may replace a saved file that could not be read; every other action calls `run(change)` with one argument.
+- **edit-wins**: every change passed to `run` goes through `afterEdit(data, change(data, now), now)` first, so an edit to a record dated later than now still wins a merge ("Planner: a record dated later than today always wins a merge").
+- **field-actions**: `fieldActions` is included, so `Actions` also extends `FieldActions`.
+- **proposal-actions** ("Let Claude propose a change to settings, layouts or saved searches, which you accept in the app"): `proposalActions(run, newId)` is included, so `Actions` also extends `ProposalActions`.
+- **waiting** ("Show what Claude is waiting for me to review and approve"): `Actions` includes `WaitingActions`, and `plannerActions` adds `waitingActions(run)`.
+- **images** ("Planner: show Claude's screenshots on a task"): `Actions` also extends `ImageActions`, and the actions include `...imageActions(run, newId)` from `./imageActions.ts`, after the waiting actions.
 
-## Shape
-- `addTask` is exactly this. The list is chosen inside the change function, from its `data`:
-```ts
-    addTask(view, listId, title, repeat) {
-      return run((data, now) => {
-        const target = view === 'list' && listId !== null ? listId : liveLists(data)[0].id
-        const extra: TaskChanges = {}
-        switch (view) {
-          case 'my-day':
-            extra.myDay = todayString(now)
-            break
-          case 'important':
-            extra.important = true
-            break
-          case 'planned':
-            extra.due = todayString(now)
-            break
-        }
-        if (repeat !== undefined && repeat !== 'none') extra.repeat = repeat
-        return addTask(data, target, title, newId(), now, extra)
-      })
-    },
-```
-- A change that does not need the time takes only `data`, for example `extras(on) { return run((data) => setExtras(data, on)) }` and `restore(text) { return run((data, now) => restoreData(data, parseJson(text), now), true) }`. Never declare a `now` parameter you do not use.
+- **work** ("Planner: documents in rounds, each approval tied to the exact text"): `Actions` also extends `WorkActions`, and the actions include `...workActions(run)` from `./workActions.ts`, after the image actions.
+- **agent-actions** ("Planner: an Agents page with who does each role, and a Claude running low switch"): the actions include `...agentActions(run)` from `./agentActions.ts`, and `Actions` extends `AgentActions`.
+- **sprint-pick**: Planner's actions include the Plan a sprint page's (`sprintPickActions`) ("Sprint planning mode for iphone").
 
 ## Out of scope
 Saving, error messages (the hook does both), anything shown on screen.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+import { agentActions, type AgentActions } from './agentActions.ts'
+import { afterEdit } from './editTimes.ts'
+=======
+import { agentActions, type AgentActions } from './agentActions.ts'
+import { sprintPickActions, type SprintPickActions } from './sprintPickActions.ts'
+import { afterEdit } from './editTimes.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+export interface Actions extends TaskActions, ListActions, PlanActions, DataActions, FieldActions, SearchActions, ProposalActions, WaitingActions, ImageActions, WorkActions, AgentActions {}
+=======
+export interface Actions extends TaskActions, ListActions, PlanActions, DataActions, FieldActions, SearchActions, ProposalActions, WaitingActions, ImageActions, WorkActions, AgentActions, SprintPickActions {}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  return { ...taskActions(run, newId), ...listActions(run, newId), ...planActions(run, newId), ...dataActions(run, newId), ...fieldActions(run, newId), ...searchActions(run), ...proposalActions(run, newId), ...waitingActions(run), ...imageActions(run, newId), ...workActions(run), ...agentActions(run) }
+=======
+  return { ...taskActions(run, newId), ...listActions(run, newId), ...planActions(run, newId), ...dataActions(run, newId), ...fieldActions(run, newId), ...searchActions(run), ...proposalActions(run, newId), ...waitingActions(run), ...imageActions(run, newId), ...workActions(run), ...agentActions(run), ...sprintPickActions(run) }
+>>>>>>> REPLACE
+```

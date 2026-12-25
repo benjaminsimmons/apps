@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_NAME, PlannerError, addList, checkName, deleteList, emptyData, renameList, setListArea } from '../src/planner/lists.ts'
-import type { PlannerData, Task } from '../src/planner/types.ts'
+import { MAX_NAME, PlannerError, addList, checkName, deleteList, emptyData, moveList, orderLists, renameList, setListArea, setListSort } from '../src/planner/lists.ts'
+import type { PlannerData, PlannerList, Task } from '../src/planner/types.ts'
 
 const t0 = new Date('2027-01-01T00:00:00.000Z')
 const t1 = new Date('2027-01-02T00:00:00.000Z')
@@ -14,7 +14,7 @@ describe('planner lists', () => {
   it('empty-data', () => {
     expect(emptyData(t0)).toEqual({
       version: 1,
-      lists: [{ id: 'tasks', name: 'Tasks', areaId: null, updatedAt: t0.toISOString() }],
+      lists: [{ id: 'tasks', name: 'Tasks', areaId: null, updatedAt: new Date(0).toISOString() }],
       tasks: [], areas: [], plans: [], settings: { extras: false },
     })
   })
@@ -52,7 +52,7 @@ describe('planner lists', () => {
     const d = addList(emptyData(t0), 'Home', 'h', t0)
     const r = renameList(d, 'h', 'House', t1)
     expect(r.lists[1].updatedAt).toBe(t1.toISOString())
-    expect(r.lists[0].updatedAt).toBe(t0.toISOString())
+    expect(r.lists[0].updatedAt).toBe(new Date(0).toISOString())
   })
   it('add-list', () => {
     const d = addList(emptyData(t0), '  Shopping ', 's', t1)
@@ -80,5 +80,42 @@ describe('planner lists', () => {
     const r = setListArea(emptyData(t0), 'tasks', 'area1', t1)
     expect(r.lists[0].areaId).toBe('area1')
     expect(setListArea(r, 'tasks', null, t1).lists[0].areaId).toBeNull()
+  })
+  it('order-lists', () => {
+    let d = addList(addList(emptyData(t0), 'B', 'b', t0), 'C', 'c', t0)
+    d = deleteList(addList(d, 'Gone', 'g', t0), 'g', t0)
+    const r = orderLists(d, ['c'], t1)
+    const rank = (x: PlannerData) => x.lists.filter((l: PlannerList) => !l.deleted).map((l: PlannerList) => [l.id, l.rank])
+    expect(rank(r)).toEqual([['tasks', 2], ['b', 3], ['c', 1]])
+    expect(r.lists.every((l: PlannerList) => l.deleted || l.updatedAt === t1.toISOString())).toBe(true)
+    expect(r.lists.find((l: PlannerList) => l.id === 'g')).toEqual(d.lists.find((l: PlannerList) => l.id === 'g'))
+    const again = orderLists(r, ['c', 'tasks'], new Date('2027-01-03T00:00:00.000Z'))
+    expect(again.lists.find((l: PlannerList) => l.id === 'b')?.updatedAt).toBe(t1.toISOString())
+    expect(() => orderLists(d, ['g'], t1)).toThrow('That list no longer exists.')
+    expect(() => orderLists(d, ['zzz'], t1)).toThrow(PlannerError)
+    expect(() => orderLists(d, ['b', 'b'], t1)).toThrow('Name each list once.')
+    expect(d.lists.some((l: PlannerList) => 'rank' in l)).toBe(false)
+  })
+  it('move-list', () => {
+    const d = addList(addList(emptyData(t0), 'B', 'b', t0), 'C', 'c', t0)
+    const r = moveList(d, 'c', 'up', t1)
+    expect(r.lists.map((l: PlannerList) => [l.id, l.rank])).toEqual([['tasks', 1], ['b', 3], ['c', 2]])
+    expect(moveList(d, 'tasks', 'up', t1)).toBe(d)
+    expect(moveList(d, 'c', 'down', t1)).toBe(d)
+    expect(moveList(d, 'zzz', 'down', t1)).toBe(d)
+  })
+  it('list-sort', () => {
+    const d = emptyData(t0)
+    const sorted = setListSort(d, 'tasks', 'importance', t1)
+    expect([sorted.lists[0].sort, sorted.lists[0].updatedAt]).toEqual(['importance', t1.toISOString()])
+    expect(setListSort(sorted, 'tasks', null, t1).lists[0].sort).toBeNull()
+    expect(setListSort(d, 'nope', 'due', t1)).toBe(d)
+  })
+  it('list-sort-reverse: a reversed sort is saved with the sort, and going back to My order drops it', () => {
+    const d = emptyData(t0)
+    const reversed = setListSort(d, 'tasks', 'custom:cost', t1, true)
+    expect([reversed.lists[0].sort, reversed.lists[0].sortReverse]).toEqual(['custom:cost', true])
+    expect(setListSort(reversed, 'tasks', 'due', t1).lists[0].sortReverse).toBeUndefined()
+    expect(setListSort(reversed, 'tasks', null, t1, true).lists[0].sortReverse).toBeUndefined()
   })
 })

@@ -1,33 +1,46 @@
-import { useState, useEffect, useMemo, type JSX } from 'react'
+import { useState, useEffect, useMemo, useRef, type CSSProperties, type JSX } from 'react'
 import { usePlanner } from './usePlanner.ts'
 import { plannerActions } from './actions.ts'
 import { routeHash } from '../shared/router.ts'
 import { exportJson, exportCsv } from './transfer.ts'
 import { downloadText } from '../shared/download.ts'
 import { newId } from '../shared/ids.ts'
-import { liveLists, myDayTasks, importantTasks, plannedTasks, listTasks, searchTasks } from './views.ts'
+import { liveLists, myDayTasks, importantTasks, searchTasks } from './views.ts'
 import { askGemini } from '../shared/gemini.ts'
-import { stepsPrompt, parseSteps } from './suggest.ts'
 import { TopBar } from './TopBar.tsx'
 import { Sidebar } from './Sidebar.tsx'
+import { ListResizer, useListWidth } from './ListResizer.tsx'
 import { TaskView } from './TaskView.tsx'
-import { ListTools } from './ListTools.tsx'
-import { DetailPanel } from './DetailPanel.tsx'
-import { StepsEditor } from './StepsEditor.tsx'
+import { ListPage } from './ListPage.tsx'
+import { MyDayPicker } from './MyDayPicker.tsx'
+import { PlannedPage } from './PlannedPage.tsx'
+import { TaskPanel } from './TaskPanel.tsx'
 import { FocusView } from './FocusView.tsx'
 import { TransferView } from './TransferView.tsx'
-import { SettingsView } from './SettingsView.tsx'
-import { AreasEditor } from './AreasEditor.tsx'
+import { SettingsPage } from './SettingsPage.tsx'
+import { BulkView } from './BulkView.tsx'
 import { SummaryView } from './SummaryView.tsx'
 import { GuideView } from './GuideView.tsx'
 import { HowItWorksView } from './HowItWorksView.tsx'
 import { ForAiView } from './ForAiView.tsx'
-import { reminderIcs } from './ics.ts'
+import { AdvancedSearchView } from './AdvancedSearchView.tsx'
+import { WaitingPage } from './WaitingPage.tsx'
+import { ReviewPage } from './ReviewPage.tsx'
+import { AgentsPage } from './AgentsPage.tsx'
+import { SprintReviewView } from './SprintReviewView.tsx'
+import { SprintPickPage } from './SprintPickPage.tsx'
 import type { Repeat, Task } from './types.ts'
 import type { TextStore } from '../shared/storage.ts'
 import type { Route } from '../shared/router.ts'
 import { useDrawer } from '../shared/drawer.ts'
+import { useStoredFlag } from '../shared/storedFlag.ts'
 import type { FetchLike } from '../shared/driveStore.ts'
+import type { BulkUndo } from './bulk.ts'
+import { live } from '../shared/records.ts'
+import { codingOn } from './codingSetting.ts'
+import { SEARCH_PLACE, withoutDone } from './hideDone.ts'
+import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
+import { useWaitingNotice } from './waitingNotice.ts'
 
 export interface PlannerAppProps {
   store: TextStore
@@ -39,79 +52,94 @@ export interface PlannerAppProps {
   /** Null until Google Drive has been set up; Settings then hides its button. */
   onUseDrive: (() => void) | null
   geminiKey: string
-  onGeminiKey: (key: string) => void
+  onGeminiKey: (key: string, keep?: boolean) => void
   go: (hash: string) => void
   fetchFn: FetchLike
 }
+
+/** Where this browser remembers that Planner's menu on the left is hidden on a computer. */
+export const PANEL_HIDDEN_KEY = 'planner-panel-hidden'
 
 export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const { store, route, go } = props
   const api = usePlanner(store)
   const { data, today } = api
   const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
+  // "Planner: notify me when something new is waiting for me, while Planner is open".
+  useWaitingNotice(data, api.loaded)
   const [note, setNote] = useState('')
-  const [suggesting, setSuggesting] = useState(false)
+  const [bulkUndo, setBulkUndo] = useState<BulkUndo | null>(null)
+  const [listWidth, setListWidth] = useListWidth()
   const drawer = useDrawer(route, 'planner-menu')
+  const [panelHidden, setPanelHidden] = useStoredFlag(PANEL_HIDDEN_KEY)
+  const [searchHidesDone, setSearchHidesDone] = useHideDone(SEARCH_PLACE)
+  const toggled = useRef(false)
+  // After Hide menu or Show menu, the other button takes the focus, so the keyboard is not lost.
+  useEffect(() => {
+    if (!toggled.current) return
+    toggled.current = false
+    document.querySelector<HTMLElement>(panelHidden ? 'button.panel-show' : 'button.panel-hide')?.focus()
+  }, [panelHidden])
+  const hidePanel = (hidden: boolean) => { toggled.current = true; setPanelHidden(hidden) }
   const query = route.params.q ?? ''
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search']
+  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'review', 'agents', 'sprint-review', 'sprint-pick']
   const view = known.includes(route.view) ? route.view : 'my-day'
   const lists = liveLists(data)
-  const list = view === 'list' ? lists.find((l) => l.id === route.id) ?? null : null
   const taskId = route.params.task ?? null
-  const task = data.tasks.find((t) => t.id === taskId && !t.deleted) ?? null
+  const task = live(data.tasks).find((t) => t.id === taskId) ?? null
   const current = view === 'list' ? 'list:' + (route.id ?? '') : view
   const open = (id: string) => go(routeHash({ app: 'planner', view, id: route.id, params: view === 'search' ? { q: query, task: id } : { task: id } }))
   const close = () => go(routeHash({ app: 'planner', view, id: route.id, params: view === 'search' ? { q: query } : {} }))
-  const suggest = async (task: Task) => {
-    setSuggesting(true)
-    try {
-      const answer = await askGemini(props.fetchFn, props.geminiKey, stepsPrompt(task))
-      setNote('')
-      actions.addSteps(task.id, parseSteps(answer))
-    } catch (e) {
-      setNote(e instanceof Error ? e.message : String(e))
-    } finally {
-      setSuggesting(false)
-    }
-  }
   const clearMessage = api.clearMessage
-  useEffect(() => { 
-    clearMessage() 
-  }, [view, route.id, clearMessage])
+  useEffect(() => { clearMessage() }, [view, route.id, clearMessage])
   const search = (text: string) => { drawer.close(); go(routeHash({ app: 'planner', view: 'search', params: { q: text.trim() } })) }
   const rowHandlers = { onToggle: (id: string) => { actions.toggle(id) }, onImportant: (id: string) => { actions.important(id) }, onOpen: open }
-  const taskView = (title: string, subtitle: string, tasks: Task[], showList: boolean, emptyText: string,
-    onAdd: ((t: string, r: Repeat) => boolean) | null, tools?: JSX.Element) => (
-    <TaskView title={title} subtitle={subtitle} tasks={tasks} lists={lists} showList={showList} today={today}
-      selectedId={taskId} emptyText={emptyText} onAdd={onAdd} tools={tools} {...rowHandlers} />
+  const taskView = (title: string, subtitle: string, tasks: Task[], emptyText: string,
+    onAdd: ((t: string, r: Repeat) => boolean) | null, tools?: JSX.Element, onOrder?: (ids: string[]) => void) => (
+    <TaskView title={title} subtitle={subtitle} tasks={tasks} lists={lists} showList={true} today={today}
+      selectedId={taskId} emptyText={emptyText} onAdd={onAdd} tools={tools} onOrder={onOrder}
+      plans={data.settings.extras ? data.plans : undefined} dragTasks={data.settings.extras} {...rowHandlers} />
   )
 
   let content: JSX.Element
-  if (view === 'important') content = taskView('Important', 'Tasks you starred, from every list.', importantTasks(data), true, 'Tasks you star appear here.', (t, r) => actions.addTask('important', null, t, r))
-  else if (view === 'planned') content = taskView('Planned', 'Tasks with a due date, soonest first.', plannedTasks(data), true, 'Tasks with a due date appear here.', (t, r) => actions.addTask('planned', null, t, r))
-  else if (view === 'list') content = list === null
-    ? <section aria-labelledby="view-title"><h1 id="view-title">List not found</h1><p>This list no longer exists.</p></section>
-    : taskView(list.name, '', listTasks(data, list.id), false, 'No tasks in this list yet.', (t, r) => actions.addTask('list', list.id, t, r),
-        <ListTools key={list.id} list={list} onRename={(n) => actions.renameList(list.id, n)}
-          onDelete={() => { if (actions.deleteList(list.id)) go(routeHash({ app: 'planner', view: 'my-day' })) }} />)
-  else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} {...rowHandlers} />
-  else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} 
-      onExportJson={() => downloadText(document, 'planner-backup-' + today + '.json', exportJson(data), 'application/json')}
-      onExportCsv={() => downloadText(document, 'planner-tasks-' + today + '.csv', exportCsv(data), 'text/csv')} 
-      onRestore={actions.restore} onImport={actions.importRows} />
+  if (view === 'important') content = taskView('Important', 'Tasks you starred, from every list.', importantTasks(data), 'Tasks you star appear here.', (t, r) => actions.addTask('important', null, t, r),
+    undefined, (ids) => { actions.orderImportant(ids) })
+  else if (view === 'planned') content = <PlannedPage data={data} today={today} selectedId={taskId} actions={actions} onOpen={open} />
+  else if (view === 'list') content = <ListPage data={data} today={today} listId={route.id} selecting={route.params.select === '1'} selectedId={taskId} actions={actions} go={go} onOpen={open} />
+  else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} onStartWork={codingOn(data) ? actions.startWork : undefined} {...rowHandlers} />
+  else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={() => downloadText(document, 'planner-backup-' + today + '.json', exportJson(data), 'application/json')} onExportCsv={() => downloadText(document, 'planner-tasks-' + today + '.csv', exportCsv(data), 'text/csv')} onRestore={actions.restore} onImport={actions.importRows} />
   else if (view === 'summary') content = <SummaryView data={data} today={today} />
-  else if (view === 'settings') content = <SettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
-      onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} extras={data.settings.extras} onExtras={(on) => { actions.extras(on) }}
-      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey}>
-      <AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={(id) => { actions.deleteArea(id) }} onListArea={(l, a) => { actions.listArea(l, a) }} />
-    </SettingsView>
-  else if (view === 'search') content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', searchTasks(data, query), true,
-    query.trim() === '' ? 'Type in the search box to find a task.' : 'No tasks match your search.', null)
+  else if (view === 'settings') content = <SettingsPage data={data} store={store} actions={actions} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
+    onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} geminiKey={props.geminiKey} onGeminiKey={props.onGeminiKey} section={route.id} copyMerge={api.copyMerge} />
+  else if (view === 'search') {
+    const found = searchTasks(data, query)
+    const emptyText = query.trim() === '' ? 'Type in the search box to find a task.'
+      : searchHidesDone && found.length > 0 ? 'No tasks still to do match your search. Completed tasks are hidden.' : 'No tasks match your search.'
+    content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', withoutDone(found, searchHidesDone), emptyText, null,
+      <><p><a href={routeHash({ app: 'planner', view: 'advanced-search' })}>Advanced search</a>: find tasks by any field, and save the search.</p>
+        <HideDoneSwitch hide={searchHidesDone} onHide={setSearchHidesDone} /></>)
+  }
+  else if (view === 'advanced-search') content = <AdvancedSearchView data={data} actions={actions} newId={newId} onOpen={open} onSave={actions.save}
+    select={{ lists, today, plans: data.settings.extras ? data.plans.filter((p) => !p.finished && p.deleted !== true) : undefined,
+      onComplete: actions.completeTasks, onMove: actions.moveTasks, onDelete: actions.deleteTasks, onChange: actions.editTasks }}
+    renderList={(tasks) => taskView('Search results', tasks.length === 1 ? '1 task found.' : tasks.length + ' tasks found.', tasks, 'No tasks match this search.', null)} />
+  else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} onApproveMainRelease={actions.approveMainRelease} />
+  else if (view === 'review') content = <ReviewPage key={(route.id ?? '') + ':' + (route.params.doc ?? '')} data={data} taskId={route.id ?? ''} type={route.params.doc} onDecide={actions.decide}
+    onDone={() => go(routeHash({ app: 'planner', view: 'waiting' }))} />
+  else if (view === 'agents') content = <AgentsPage data={data} actions={actions} />
+  else if (view === 'sprint-review') content = <SprintReviewView data={data} planId={route.id ?? ''} onReleaseNote={(taskId, note) => actions.save(taskId, { releaseNote: note })} />
+  else if (view === 'sprint-pick') content = <SprintPickPage data={data} planId={route.id ?? ''} onPick={(p, t, to) => { actions.pickTask(p, t, to) }}
+    onSearch={(p, s) => { actions.pickSearch(p, s) }} onOpen={open} go={go} />
   else if (view === 'guide') content = <GuideView />
   else if (view === 'how-it-works') content = <HowItWorksView />
   else if (view === 'for-ai') content = <ForAiView appUrl={props.appUrl} />
-  else content = taskView('My Day', 'Tasks you picked for today.', myDayTasks(data, today), true,
-    'Nothing here yet. Add a task, or open a task and choose Add to My Day. New here? The Guide in the menu shows how Planner works.', (t, r) => actions.addTask('my-day', null, t, r))
+  else if (view === 'bulk') content = <BulkView data={data} today={today} hasGeminiKey={props.geminiKey !== ''}
+    ask={(prompt) => askGemini(props.fetchFn, props.geminiKey, prompt)} onApply={(items) => actions.bulk(items, setBulkUndo)}
+    onUndo={() => { if (bulkUndo === null || !actions.undoBulk(bulkUndo)) return false; setBulkUndo(null); return true }}
+    canUndo={bulkUndo !== null} />
+  else content = taskView('My Day', 'Tasks due today.', myDayTasks(data, today),
+    'Nothing due today. Add a task here, or give a task today\'s due date. New here? The Guide in the menu shows how Planner works.', (t, r) => actions.addTask('my-day', null, t, r),
+    <MyDayPicker data={data} today={today} onAdd={(id) => actions.save(id, { due: today })} />)
 
   const messages = (
     <>
@@ -121,27 +149,24 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     </>
   )
   return (
-    <div className={drawer.open ? 'planner menu-open' : 'planner'}>
-      <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} query={query} onSearch={search} />
+    <div className={'planner' + (drawer.open ? ' menu-open' : '') + (panelHidden ? ' panel-hidden' : '')} style={{ '--list-width': listWidth + 'px' } as CSSProperties}>
+      <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} query={query} onSearch={search} onRefresh={api.refresh} />
       <div className="planner-body">
-      <Sidebar data={data} today={today} current={current} onAddList={actions.addList} onPick={drawer.close} />
+      <Sidebar data={data} today={today} current={current} onAddList={actions.addList} onPick={drawer.close}
+        onOrderLists={(ids) => { actions.orderLists(ids) }} onDropTask={(taskId, listId) => { actions.save(taskId, { listId }) }}
+        onDropPlan={(taskId, planId) => { actions.save(taskId, { focusId: planId }) }} onLeavePlan={(taskId) => { actions.save(taskId, { focusId: null }) }}
+        onHide={() => { hidePanel(true) }} />
+      <ListResizer width={listWidth} onChange={setListWidth} />
       {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}
       <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
+        {panelHidden && <button type="button" className="panel-show secondary" aria-controls="planner-menu" aria-expanded="false" onClick={() => { hidePanel(false) }}>Show menu</button>}
         {task === null && messages}
         {api.loaded ? content : <p role="status">Loading your tasks…</p>}
       </main>
-      {task !== null && (
-        <DetailPanel key={task.id} task={task} lists={lists} plans={data.plans} extras={data.settings.extras} today={today} inert={drawer.open}
-          onSave={(c) => actions.save(task.id, c)} onMyDay={() => { actions.myDay(task.id) }}
-          onDelete={() => { if (actions.remove(task.id)) close() }} onClose={close} onReminderFile={() => {
-            const ics = reminderIcs(task, new Date())
-            if (ics) downloadText(document, 'planner-reminder.ics', ics, 'text/calendar')
-          }}>
-          {messages}
-          <StepsEditor task={task} onAdd={(t) => actions.addStep(task.id, t)} onToggle={(s) => { actions.toggleStep(task.id, s) }}
-            onDelete={(s) => { actions.deleteStep(task.id, s) }} onSuggest={props.geminiKey === '' ? null : () => suggest(task)} suggesting={suggesting} />
-        </DetailPanel>
-      )}
+      <TaskPanel task={task} data={data} actions={actions} inert={drawer.open} geminiKey={props.geminiKey} fetchFn={props.fetchFn}
+        onNote={setNote} onClose={() => { clearMessage(); close() }}>
+        {messages}
+      </TaskPanel>
       </div>
     </div>
   )

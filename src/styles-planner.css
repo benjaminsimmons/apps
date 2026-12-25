@@ -1,0 +1,787 @@
+@layer components {
+  .task[draggable="true"] {
+    @apply cursor-grab active:cursor-grabbing;
+  }
+  .task.drop-target {
+    @apply bg-blue-50 outline-2 -outline-offset-2 outline-blue-500 dark:bg-blue-950;
+  }
+  .topbar .refresh {
+    @apply min-h-9 rounded-full border border-gray-300 bg-transparent px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-60 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800;
+  }
+  .topbar .refresh-note {
+    @apply text-sm text-gray-600 dark:text-gray-400;
+  }
+  .totals {
+    @apply mt-3 mb-0 text-sm text-gray-600 dark:text-gray-400;
+  }
+  .sidebar li.drop-target {
+    @apply rounded-lg outline-2 -outline-offset-2 outline-blue-500;
+  }
+  .steps li.drop-target {
+    @apply rounded-lg outline-2 -outline-offset-2 outline-blue-500;
+  }
+  .running-plan.drop-target {
+    @apply rounded-lg outline-2 -outline-offset-2 outline-blue-500;
+  }
+  /* The Plan a sprint page, as its wireframes ("Planner: give the Plan a sprint page a proper layout on the phone"). */
+  .sprint-pick {
+    @apply flex max-w-xl flex-col gap-3;
+  }
+  .sprint-pick-source {
+    @apply rounded-lg border border-gray-300 px-3 py-2 dark:border-gray-700;
+  }
+  .sprint-pick-source > summary {
+    @apply cursor-pointer text-gray-700 dark:text-gray-300;
+  }
+  .sprint-pick-source[open] > summary {
+    @apply mb-2;
+  }
+  .sprint-pick-size {
+    @apply m-0 text-sm text-gray-600 dark:text-gray-400;
+  }
+  .sprint-pick-filters {
+    @apply flex overflow-hidden rounded-lg border border-gray-300 dark:border-gray-700;
+  }
+  .sprint-pick-filters > button {
+    @apply min-h-11 flex-1 rounded-none bg-transparent px-1 font-normal whitespace-nowrap text-gray-900 hover:bg-gray-100 aria-pressed:bg-gray-200 aria-pressed:font-semibold dark:text-gray-100 dark:hover:bg-gray-800 dark:aria-pressed:bg-gray-700;
+  }
+  .sprint-pick-list {
+    @apply m-0 list-none divide-y divide-gray-200 p-0 dark:divide-gray-800;
+  }
+  .sprint-pick-list > li {
+    @apply py-3;
+  }
+  .sprint-pick-row {
+    @apply flex items-baseline gap-3;
+  }
+  .sprint-pick-title {
+    @apply min-h-0 min-w-0 flex-1 justify-start truncate rounded-none bg-transparent p-0 text-left font-normal text-gray-900 hover:bg-transparent hover:underline dark:bg-transparent dark:text-gray-100 dark:hover:bg-transparent;
+  }
+  .sprint-pick-estimate {
+    @apply text-gray-600 dark:text-gray-400;
+  }
+  .sprint-pick-other {
+    @apply m-0 text-sm text-gray-600 dark:text-gray-400;
+  }
+  .sprint-pick-moves {
+    @apply mt-2 flex flex-wrap gap-3;
+  }
+  .sprint-pick-moves > button {
+    @apply min-h-11 rounded-full border border-gray-400 bg-transparent px-4 font-normal text-gray-900 hover:bg-gray-100 dark:border-gray-600 dark:bg-transparent dark:text-gray-100 dark:hover:bg-gray-800;
+  }
+  /* Sprint planning mode: each open plan with its tasks, and a box to drag a task off its plan. */
+  .sprint-plans {
+    @apply flex flex-col gap-2;
+  }
+  .sprint-plan {
+    @apply rounded-lg border border-gray-200 p-2 dark:border-gray-700;
+  }
+  .sprint-plan > summary {
+    @apply flex cursor-pointer items-center gap-2 font-medium;
+  }
+  .sprint-plan > summary .count {
+    @apply ml-auto text-xs text-gray-600 dark:text-gray-400;
+  }
+  .sprint-plan ul li {
+    @apply flex items-center justify-between gap-2 py-1;
+  }
+  .sprint-plan.drop-target {
+    @apply outline-2 -outline-offset-2 outline-blue-500;
+  }
+  .sprint-off.drop-target {
+    @apply outline-2 -outline-offset-2 outline-blue-500;
+  }
+  .sprint-off {
+    @apply rounded-lg border border-dashed border-gray-300 p-2 text-sm text-gray-600 dark:border-gray-600 dark:text-gray-400;
+  }
+  .task-images ul {
+    @apply flex flex-wrap gap-3;
+  }
+  .task-images li {
+    @apply w-32 text-xs text-gray-600 dark:text-gray-400;
+  }
+  .task-image {
+    @apply block rounded border border-gray-300 bg-white p-0 dark:border-gray-600;
+  }
+  .task-image img {
+    @apply max-h-24 w-full object-contain;
+  }
+  .task-images li > button.secondary {
+    @apply mt-1;
+  }
+  .image-remove {
+    @apply mt-1 flex flex-col gap-1;
+  }
+  .image-full {
+    @apply fixed inset-0 z-[60] flex flex-col items-center gap-3 bg-white p-4 md:p-6 dark:bg-gray-900;
+  }
+  .image-full img {
+    @apply min-h-0 w-full flex-1 object-contain;
+  }
+  .sprint-toggle[aria-pressed="true"] {
+    @apply bg-blue-600 text-white;
+  }
+  .steps li button.move {
+    @apply min-w-8 px-1 text-sm;
+  }
+  .task .reorder .move {
+    @apply flex h-[22px] min-h-0 w-11 items-center justify-center rounded bg-transparent p-0 text-gray-400 hover:bg-gray-100 hover:text-gray-800 focus-visible:text-gray-800 dark:bg-transparent dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-100;
+  }
+  .task .reorder .move-gap {
+    @apply flex h-[22px] min-h-0 w-11 items-center justify-center rounded bg-transparent p-0 text-gray-400 hover:bg-gray-100 hover:text-gray-800 focus-visible:text-gray-800 dark:bg-transparent dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-100;
+  }
+  .task button:disabled {
+    @apply cursor-default opacity-60 hover:no-underline;
+  }
+  .task input:disabled {
+    @apply cursor-default opacity-60 hover:no-underline;
+  }
+  .detail {
+    @apply fixed inset-0 z-50 overflow-y-auto bg-white p-4 md:top-6 md:bottom-6 md:mx-auto md:w-[min(48rem,calc(100vw-2rem))] md:rounded-xl md:border md:border-gray-200 md:p-6 md:shadow-2xl md:outline-solid md:outline-[100vmax] md:outline-black/40 dark:bg-gray-900 dark:md:border-gray-800;
+  }
+  .detail-top {
+    @apply sticky -top-4 z-10 -mx-4 -mt-4 mb-2 border-b border-gray-200 bg-white px-4 pt-4 pb-2 md:-top-6 md:-mx-6 md:-mt-6 md:px-6 md:pt-6 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .detail-form > * {
+    @apply min-w-0 max-w-full;
+  }
+  .detail-buttons {
+    @apply flex flex-wrap gap-2;
+  }
+  .detail-form {
+    @apply mt-4 flex flex-col gap-3;
+  }
+  .detail-head {
+    @apply flex items-center justify-between gap-2;
+  }
+  .detail-head h2 {
+    @apply m-0;
+  }
+  .detail-buttons p {
+    @apply m-0 w-full;
+  }
+  .steps ul {
+    @apply m-0 list-none p-0;
+  }
+  .steps li {
+    @apply flex min-h-11 items-center gap-3;
+  }
+  .steps li label {
+    @apply m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100;
+  }
+  .steps li button {
+    @apply min-w-11 bg-transparent px-2 text-gray-600 hover:bg-gray-100 dark:bg-transparent dark:text-gray-400 dark:hover:bg-gray-800;
+  }
+  .todo-items {
+    @apply m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .todo-items li {
+    @apply flex min-h-11 items-center gap-3 border-t border-gray-200 px-3 first:border-t-0 dark:border-gray-800;
+  }
+  .todo-items li button {
+    @apply min-w-11 bg-transparent px-2 text-gray-600 hover:bg-gray-100 dark:bg-transparent dark:text-gray-400 dark:hover:bg-gray-800;
+  }
+  .todo-items label {
+    @apply m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100;
+  }
+  .todo-items label.done {
+    @apply text-gray-600 line-through dark:text-gray-400;
+  }
+  .add-task {
+    @apply mb-4 flex items-end gap-2;
+  }
+  .add-task .field {
+    @apply flex flex-col;
+  }
+  .add-task .grow {
+    @apply min-w-0 flex-1;
+  }
+  .add-task label {
+    @apply text-xs;
+  }
+  .add-task select {
+    @apply w-auto;
+  }
+  .tasks {
+    @apply m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .tasks:empty {
+    @apply hidden;
+  }
+  .task {
+    @apply grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 border-t border-gray-200 px-3 py-1 first:border-t-0 dark:border-gray-800;
+  }
+  .task > input[type="checkbox"] {
+    @apply col-start-1 row-span-2 row-start-1 size-6 cursor-pointer appearance-none rounded-full border-2 border-gray-500 checked:border-blue-700 checked:bg-blue-700 dark:border-gray-400 dark:checked:border-blue-500 dark:checked:bg-blue-500;
+  }
+  .task .title {
+    @apply col-start-2 row-start-1 min-h-9 justify-start bg-transparent px-0 py-1 text-left font-normal text-gray-900 hover:bg-transparent hover:underline dark:bg-transparent dark:text-gray-100 dark:hover:bg-transparent;
+  }
+  .task .meta {
+    @apply col-start-2 row-start-2 flex flex-wrap items-center gap-x-1 pb-1 text-xs text-gray-600 dark:text-gray-400;
+  }
+  .task .meta .row-priority {
+    @apply h-6 w-auto min-w-0 rounded border border-gray-300 bg-transparent px-1 py-0 text-xs dark:border-gray-600;
+  }
+  .task .star {
+    @apply col-start-3 row-span-2 row-start-1 min-w-11 bg-transparent p-0 text-xl font-normal text-amber-700 hover:bg-gray-100 dark:bg-transparent dark:text-amber-400 dark:hover:bg-gray-800;
+  }
+  .reorder-toggle {
+    @apply ml-auto rounded-full border border-gray-300 bg-transparent px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100 aria-pressed:border-blue-700 aria-pressed:bg-blue-700 aria-pressed:text-white dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-800;
+  }
+  .task .reorder {
+    @apply col-start-4 row-span-2 row-start-1 flex flex-col;
+  }
+  .task:has(> .reorder) {
+    @apply grid-cols-[auto_minmax(0,1fr)_auto_auto];
+  }
+  .task.moved {
+    @apply bg-blue-50 dark:bg-blue-950;
+  }
+  .task.done .title {
+    @apply text-gray-600 line-through dark:text-gray-400;
+  }
+  .task.selected {
+    @apply bg-blue-50 dark:bg-blue-950;
+  }
+  .repeat {
+    @apply inline-flex items-center gap-1;
+  }
+  .repeat .icon {
+    @apply size-3.5;
+  }
+  .due.overdue {
+    @apply font-semibold text-red-700 dark:text-red-400;
+  }
+  .completed {
+    @apply mt-4;
+  }
+  .completed > summary {
+    @apply flex min-h-11 items-center font-semibold text-gray-700 dark:text-gray-300;
+  }
+  .completed .tasks {
+    @apply mt-2;
+  }
+  .notes-box {
+    @apply field-sizing-content min-h-24 max-h-[30rem] overflow-y-auto;
+  }
+  .notes-full {
+    @apply fixed inset-0 z-[60] flex flex-col gap-3 bg-white p-4 md:p-6 dark:bg-gray-900;
+  }
+  .notes-full textarea {
+    @apply min-h-0 flex-1 resize-none;
+  }
+  .notes-full .notes-done {
+    @apply self-end;
+  }
+  .sidebar h3 {
+    @apply mt-3 mb-1 px-3 text-xs font-semibold tracking-wide text-gray-600 uppercase dark:text-gray-400;
+  }
+  .sidebar .archive > summary {
+    @apply mt-3 flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold text-gray-600 dark:text-gray-400;
+  }
+  .date-box {
+    @apply flex items-center gap-2;
+  }
+  .date-box input {
+    @apply min-w-0 flex-1;
+  }
+  .attach-box {
+    @apply flex flex-col items-start gap-2;
+  }
+  .attach-box ul {
+    @apply m-0 list-disc pl-5;
+  }
+  .attach-box a {
+    @apply break-all;
+  }
+  .areas li {
+    @apply flex flex-wrap items-center gap-2 border-t border-gray-200 py-2 first:border-t-0 dark:border-gray-800;
+  }
+  .areas li button {
+    @apply min-h-9 px-3 text-sm;
+  }
+  .field-edit {
+    @apply flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2;
+  }
+  .field-edit input {
+    @apply min-w-0 flex-1;
+  }
+  .field-edit textarea {
+    @apply basis-full;
+  }
+  .area-rename {
+    @apply contents;
+  }
+  .area-rename input {
+    @apply min-w-0 flex-1 basis-full sm:basis-0;
+  }
+  .running-plan .plan-link {
+    @apply flex-wrap;
+  }
+  .running-plan .plan-facts {
+    @apply w-full pl-8 text-xs text-gray-600 dark:text-gray-400;
+  }
+  .head-buttons {
+    @apply flex flex-wrap justify-end gap-2;
+  }
+  .meta .plan-name {
+    @apply ml-auto max-w-full truncate text-right font-medium;
+  }
+  .planned-tools {
+    @apply mb-4 flex flex-wrap items-end gap-3;
+  }
+  .planned-tools .field {
+    @apply min-w-0 flex-1 basis-40;
+  }
+  .task-group h2 {
+    @apply mt-4 mb-2 text-base;
+  }
+  .day-picker {
+    @apply mb-4 rounded-xl border border-gray-200 p-3 dark:border-gray-800;
+  }
+  .day-picker .tasks {
+    @apply max-h-[50vh] overflow-y-auto;
+  }
+  .pick-row {
+    @apply flex min-h-11 items-center gap-3 border-t border-gray-200 px-3 py-1 first:border-t-0 dark:border-gray-800;
+  }
+  .pick-row label {
+    @apply m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100;
+  }
+  .pick-title {
+    @apply min-w-0 flex-1;
+  }
+  .pick-facts {
+    @apply block text-xs text-gray-600 dark:text-gray-400;
+  }
+  .pick-row button {
+    @apply min-h-9 shrink-0 px-3 text-sm;
+  }
+  .select-open {
+    @apply mt-3;
+  }
+  .select-tools {
+    @apply mb-3 flex flex-wrap gap-2;
+  }
+  .select-actions {
+    @apply sticky bottom-0 mt-3 flex flex-wrap items-center gap-2 border-t border-gray-200 bg-white py-3 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .select-actions p {
+    @apply m-0 w-full;
+  }
+  .select-move {
+    @apply flex items-center gap-2;
+  }
+  .select-move select {
+    @apply w-auto max-w-48;
+  }
+  .areas label.archived {
+    @apply mb-0 text-sm font-normal;
+  }
+  .title-box {
+    @apply field-sizing-content w-full resize-none overflow-hidden;
+  }
+  .repeat-custom {
+    @apply flex flex-col gap-2;
+  }
+  .repeat-every {
+    @apply flex items-center gap-2;
+  }
+  .repeat-every input {
+    @apply w-20;
+  }
+  .repeat-every select {
+    @apply w-auto;
+  }
+  .repeat-days {
+    @apply flex flex-wrap gap-x-4 gap-y-1;
+  }
+  .settings-menu ul {
+    @apply m-0 flex list-none flex-wrap gap-2 p-0;
+  }
+  .settings-menu button {
+    @apply min-h-9 rounded-full px-3 text-sm;
+  }
+  .settings-page > section {
+    @apply mt-4 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .settings-page > section > h2 {
+    @apply mt-0 scroll-mt-20 focus:outline-none;
+  }
+  .settings-page > section > form {
+    @apply flex flex-col items-start gap-2;
+  }
+  .settings-page > section > section > form {
+    @apply flex flex-col items-start gap-2;
+  }
+  /* A page with a grid fills the width from the left, and the grid scrolls inside itself, never the page. */
+  .planner-main:has(.search-grid) {
+    @apply max-w-none;
+  }
+  .search-grid {
+    @apply max-h-[calc(100vh-7rem)] max-w-full overflow-auto rounded-lg border border-gray-200 dark:border-gray-800;
+  }
+  .search-grid thead th {
+    @apply sticky top-0 z-10 bg-white dark:bg-gray-950;
+  }
+  /* Planner's menu on the left, hidden on a computer with "Hide menu"; on a phone it is always the drawer. */
+  .panel-hide {
+    @apply mb-2 hidden w-full md:flex;
+  }
+  .panel-show {
+    @apply mb-4 hidden md:inline-flex;
+  }
+  .planner.panel-hidden :where(.sidebar) {
+    @apply md:hidden;
+  }
+  .planner.panel-hidden :where(.list-resizer) {
+    @apply md:hidden;
+  }
+  .planner.panel-hidden :where(.planner-body) {
+    @apply md:grid-cols-[minmax(0,1fr)];
+  }
+  /* A grid edited in place: small controls, so each column stays readable. */
+  .search-grid th {
+    @apply whitespace-nowrap;
+  }
+  .search-grid td > input:not([type="checkbox"]) {
+    @apply min-h-9 min-w-36 px-2 py-1 text-sm;
+  }
+  .search-grid td > select {
+    @apply min-h-9 w-auto min-w-28 px-2 py-1 text-sm;
+  }
+  .search-grid .grid-title {
+    @apply flex min-w-64 items-center gap-2;
+  }
+  .search-grid .grid-title input {
+    @apply min-h-9 px-2 py-1 text-sm;
+  }
+  .search-grid .grid-title button {
+    @apply min-h-9 px-3 text-sm;
+  }
+  /* The Waiting for Ben page, and what a task waits for on its row. */
+  .waiting-tasks {
+    @apply m-0 flex list-none flex-col gap-2 p-0;
+  }
+  .waiting-task {
+    @apply flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-gray-200 p-3 dark:border-gray-800;
+  }
+  .waiting-list {
+    @apply text-sm text-gray-600 dark:text-gray-400;
+  }
+  .waiting-buttons {
+    @apply ml-auto flex gap-2;
+  }
+  .waiting-ask {
+    @apply flex w-full flex-col items-start gap-2;
+  }
+  .work-waiting article {
+    @apply flex w-full flex-col items-start gap-2;
+  }
+  .work-waiting article p {
+    @apply m-0;
+  }
+  .work-waiting .link {
+    @apply min-h-0 bg-transparent p-0 text-left text-lg font-semibold text-inherit underline hover:bg-transparent dark:bg-transparent dark:text-inherit dark:hover:bg-transparent;
+  }
+  .review-open {
+    @apply inline-flex min-h-11 items-center rounded-lg bg-blue-600 px-4 font-medium text-white no-underline hover:bg-blue-700;
+  }
+  /* The review page: short parts first, the rest folded away, and the answer always in reach. */
+  .review-suggests {
+    @apply w-fit rounded bg-gray-100 px-2 py-0.5 text-sm font-medium text-gray-800 dark:bg-gray-800 dark:text-gray-100;
+  }
+  .review-suggests[data-suggests="approve"] {
+    @apply bg-green-100 text-green-900 dark:bg-green-900 dark:text-green-100;
+  }
+  .review-checks [data-passed="true"] {
+    @apply bg-green-100 text-green-900 dark:bg-green-900 dark:text-green-100;
+  }
+  .review-suggests[data-suggests="send back"] {
+    @apply bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100;
+  }
+  .review-checks [data-passed="false"] {
+    @apply bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100;
+  }
+  .review-page {
+    @apply flex max-w-5xl flex-col gap-3;
+  }
+  .review-part p {
+    @apply m-0;
+  }
+  .review-line p {
+    @apply m-0;
+  }
+  .review-part h3 {
+    @apply m-0 text-sm font-semibold;
+  }
+  .review-columns {
+    @apply grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-3;
+  }
+  .review-columns > div {
+    @apply flex min-w-0 flex-col gap-3;
+  }
+  .review-part {
+    @apply flex min-w-0 flex-col items-start gap-2 rounded-lg border border-gray-200 p-3 dark:border-gray-800;
+  }
+  .review-fold {
+    @apply flex min-w-0 flex-col items-start gap-2 rounded-lg border border-gray-200 p-3 dark:border-gray-800;
+  }
+  .review-other {
+    @apply flex min-w-0 flex-col items-start gap-2 rounded-lg border border-gray-200 p-3 dark:border-gray-800;
+  }
+  .review-part h2 {
+    @apply m-0 text-base font-semibold;
+  }
+  .review-fold h2 {
+    @apply m-0 text-base font-semibold;
+  }
+  .review-page .review-part ol {
+    @apply m-0 w-full list-decimal pl-6;
+  }
+  .review-page .review-fold ol {
+    @apply m-0 w-full list-decimal pl-6;
+  }
+  .review-page .review-document ol {
+    @apply m-0 w-full list-decimal pl-6;
+  }
+  .review-page .review-part ul {
+    @apply m-0 w-full list-disc pl-6;
+  }
+  .review-page .review-fold ul {
+    @apply m-0 w-full list-disc pl-6;
+  }
+  .review-page .review-document ul {
+    @apply m-0 w-full list-disc pl-6;
+  }
+  .review-page .review-part .review-points {
+    @apply list-none pl-0;
+  }
+  .review-page .review-fold .review-checks {
+    @apply list-none pl-0;
+  }
+  .review-page .review-fold .task-images ul {
+    @apply list-none pl-0;
+  }
+  .review-points > li {
+    @apply border-t border-gray-200 py-2 first:border-t-0 dark:border-gray-800;
+  }
+  .review-checks > li {
+    @apply border-t border-gray-200 py-2 first:border-t-0 dark:border-gray-800;
+  }
+  .review-checks > li {
+    @apply flex items-center justify-between gap-3;
+  }
+  .review-checks [data-passed] {
+    @apply rounded px-2 text-sm font-medium;
+  }
+  .review-fold {
+    @apply p-0;
+  }
+  .review-fold h2 {
+    @apply w-full;
+  }
+  .review-fold h2 button {
+    @apply w-full;
+  }
+  .review-fold h2 button {
+    @apply justify-start border-0 bg-transparent text-left dark:bg-transparent;
+  }
+  .review-fold-body {
+    @apply w-full min-w-0 px-3 pb-3;
+  }
+  .review-document {
+    @apply flex min-w-0 flex-col gap-1;
+  }
+  .review-document h3 {
+    @apply mt-3 font-semibold;
+  }
+  .review-document h4 {
+    @apply mt-3 font-semibold;
+  }
+  .review-document h5 {
+    @apply mt-3 font-semibold;
+  }
+  .review-document h6 {
+    @apply mt-3 font-semibold;
+  }
+  .review-document h3 {
+    @apply text-lg;
+  }
+  .review-document li[data-depth="1"] {
+    @apply ml-5;
+  }
+  .review-document li[data-depth="2"] {
+    @apply ml-10;
+  }
+  .review-document li[data-depth="3"] {
+    @apply ml-10;
+  }
+  .review-line {
+    @apply flex flex-wrap items-start justify-between gap-x-3 gap-y-1 py-0.5;
+  }
+  .review-line > :first-child {
+    @apply min-w-0 flex-1 wrap-anywhere;
+  }
+  .review-page code {
+    @apply rounded bg-gray-100 px-1 text-sm dark:bg-gray-800;
+  }
+  .review-code {
+    @apply rounded bg-gray-50 p-2 dark:bg-gray-900;
+  }
+  .review-code code {
+    @apply bg-transparent whitespace-pre-wrap dark:bg-transparent;
+  }
+  .review-table {
+    @apply overflow-x-auto;
+  }
+  .review-table th {
+    @apply border-b border-gray-200 p-2 text-left align-top dark:border-gray-800;
+  }
+  .review-table td {
+    @apply border-b border-gray-200 p-2 text-left align-top dark:border-gray-800;
+  }
+  .review-page .review-comment-button {
+    @apply shrink-0 px-3 text-sm;
+  }
+  .review-comment-box {
+    @apply flex w-full basis-full flex-wrap gap-2;
+  }
+  .review-comment-box textarea {
+    @apply w-full;
+  }
+  .review-other textarea {
+    @apply w-full scroll-mb-28;
+  }
+  .review-comment {
+    @apply w-full basis-full text-sm font-medium text-blue-800 dark:text-blue-200;
+  }
+  .review-answer {
+    @apply sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-gray-200 bg-gray-50 py-3 dark:border-gray-800 dark:bg-gray-950;
+  }
+  .task .meta .waiting {
+    @apply rounded bg-amber-100 px-1 font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100;
+  }
+  /* Print list: only the page's heading and its tasks, in black on white. */
+  @media print {
+    .planner > :not(.planner-body) {
+      @apply hidden!;
+    }
+    .planner-body > :not(.planner-main) {
+      @apply hidden!;
+    }
+    .planner-main > :not(.task-view) {
+      @apply hidden!;
+    }
+    .task-view :where(.list-tools) {
+      @apply hidden!;
+    }
+    .list-filters {
+      @apply hidden!;
+    }
+    .add-task {
+      @apply hidden!;
+    }
+    .totals {
+      @apply hidden!;
+    }
+    .completed:not([open]) {
+      @apply hidden!;
+    }
+    .task .reorder {
+      @apply hidden!;
+    }
+    .task .star {
+      @apply hidden!;
+    }
+    .task .row-priority {
+      @apply hidden!;
+    }
+    html:has(.planner) {
+      @apply bg-white! [color-scheme:light];
+    }
+    body:has(.planner) :where(.app-version) {
+      @apply hidden!;
+    }
+    .planner-body {
+      @apply block!;
+    }
+    .planner-main {
+      @apply w-full! max-w-none! p-0!;
+    }
+    .planner-main .tasks {
+      @apply border-gray-400!;
+    }
+    .planner-main * {
+      @apply bg-transparent! text-black!;
+    }
+    .task {
+      @apply break-inside-avoid;
+    }
+  }
+  /* A list's colour: its heading, a band along the top of its tasks, and its icon in the menu. */
+  .task-view[data-colour="blue"] > h1 {
+    @apply text-blue-700 dark:text-blue-300;
+  }
+  .task-view[data-colour="blue"] .tasks {
+    @apply border-t-4 border-t-blue-500;
+  }
+  .sidebar a[data-colour="blue"] > .icon {
+    @apply text-blue-600 dark:text-blue-400;
+  }
+  .task-view[data-colour="green"] > h1 {
+    @apply text-green-700 dark:text-green-300;
+  }
+  .task-view[data-colour="green"] .tasks {
+    @apply border-t-4 border-t-green-500;
+  }
+  .sidebar a[data-colour="green"] > .icon {
+    @apply text-green-600 dark:text-green-400;
+  }
+  .task-view[data-colour="amber"] > h1 {
+    @apply text-amber-700 dark:text-amber-300;
+  }
+  .task-view[data-colour="amber"] .tasks {
+    @apply border-t-4 border-t-amber-500;
+  }
+  .sidebar a[data-colour="amber"] > .icon {
+    @apply text-amber-600 dark:text-amber-400;
+  }
+  .task-view[data-colour="red"] > h1 {
+    @apply text-red-700 dark:text-red-300;
+  }
+  .task-view[data-colour="red"] .tasks {
+    @apply border-t-4 border-t-red-500;
+  }
+  .sidebar a[data-colour="red"] > .icon {
+    @apply text-red-600 dark:text-red-400;
+  }
+  .task-view[data-colour="purple"] > h1 {
+    @apply text-purple-700 dark:text-purple-300;
+  }
+  .task-view[data-colour="purple"] .tasks {
+    @apply border-t-4 border-t-purple-500;
+  }
+  .sidebar a[data-colour="purple"] > .icon {
+    @apply text-purple-600 dark:text-purple-400;
+  }
+  .task-view[data-colour="teal"] > h1 {
+    @apply text-teal-700 dark:text-teal-300;
+  }
+  .task-view[data-colour="teal"] .tasks {
+    @apply border-t-4 border-t-teal-500;
+  }
+  .sidebar a[data-colour="teal"] > .icon {
+    @apply text-teal-600 dark:text-teal-400;
+  }
+  .task-view[data-colour="pink"] > h1 {
+    @apply text-pink-700 dark:text-pink-300;
+  }
+  .task-view[data-colour="pink"] .tasks {
+    @apply border-t-4 border-t-pink-500;
+  }
+  .sidebar a[data-colour="pink"] > .icon {
+    @apply text-pink-600 dark:text-pink-400;
+  }
+}

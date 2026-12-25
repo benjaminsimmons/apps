@@ -1,22 +1,50 @@
-import type { MenuData } from './types.ts'
+import { MenuError, type MenuData } from './types.ts'
 import {
-  addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData,
+  addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData, setFavourite as setFavouriteData,
   addIngredient as addIngredientData, updateIngredient as updateIngredientData, deleteIngredient as deleteIngredientData,
   type IngredientInput,
 } from './meals.ts'
+import { deleteMeals as deleteMealsData, setActive as setActiveData } from './manyMeals.ts'
 import {
   startWeek as startWeekData, togglePick as togglePickData, moveMeal as moveMealData,
   recordDates as recordDatesData, sortWeek as sortWeekData, type DateEntry,
 } from './week.ts'
+import { fillWeek as fillWeekData } from './variety.ts'
+import {
+  addShop as addShopData, renameShop as renameShopData, moveShop as moveShopData, deleteShop as deleteShopData, noteShop,
+} from './shops.ts'
+import { saveReceipt as saveReceiptData, type ReceiptRow } from './receipt.ts'
 import { mergeData, parseJson } from './transfer.ts'
+import { setPrefs as setPrefsData, type PrefsInput } from './prefs.ts'
+import {
+  addExtra as addExtraData, updateExtra as updateExtraData, deleteExtra as deleteExtraData,
+  addExtraToWeek as addExtraToWeekData, removeExtraFromWeek as removeExtraFromWeekData, toggleHave as toggleHaveData,
+  type ExtraInput,
+} from './extras.ts'
+import { applyBulk as applyBulkData, undoBulk as undoBulkData, type MenuBulkAction, type MenuBulkUndo } from './bulk.ts'
 import { addSuggestedMeal as addSuggestedMealData, type SuggestedMeal } from './suggest.ts'
 import type { Change } from './useMenu.ts'
+import type { Rec } from '../shared/records.ts'
+import { addPage as addPageData, renamePage as renamePageData, deletePage as deletePageData, type SavedPage } from '../shared/savedPages.ts'
+import { changedCount, putBack } from '../shared/answerUndo.ts'
+
+export interface MenuAnswerUndo {
+  before: MenuData
+  after: MenuData
+}
 
 export interface MenuActions {
   /** Gives the new meal's id, or null when a check failed. */
   addMeal(name: string): string | null
   renameMeal(id: string, name: string): boolean
+  setRecipe(id: string, recipe: string): boolean
+  /** Marks the meal as a favourite (true) or not. */
+  setFavourite(id: string, on: boolean): boolean
   deleteMeal(id: string): boolean
+  /** Deletes the ticked meals as one change, taking them out of this week. */
+  deleteMeals(ids: string[]): boolean
+  /** Makes the ticked meals active (true) or inactive (false) as one change; making them inactive takes them out of this week. */
+  setActive(ids: string[], active: boolean): boolean
   addIngredient(mealId: string, input: IngredientInput): boolean
   updateIngredient(mealId: string, ingredientId: string, input: IngredientInput): boolean
   deleteIngredient(mealId: string, ingredientId: string): boolean
@@ -24,43 +52,100 @@ export interface MenuActions {
   addSuggestedMeal(meal: SuggestedMeal): boolean
   startWeek(start: string): boolean
   togglePick(mealId: string): boolean
+  /** Fills the week's empty places with a varied choice of meals, keeping the ones already picked. */
+  fillWeek(): boolean
   moveMeal(mealId: string, step: -1 | 1): boolean
   recordDates(entries: DateEntry[]): boolean
   sortWeek(): boolean
+  /** Saves the household's food preferences. */
+  setPrefs(input: PrefsInput): boolean
+  addExtra(input: ExtraInput): boolean
+  updateExtra(id: string, input: ExtraInput): boolean
+  deleteExtra(id: string): boolean
+  /** Puts an item on this week's shopping list, saving it as an extra item first when it is new. */
+  addExtraToWeek(input: ExtraInput): boolean
+  removeExtraFromWeek(extraId: string): boolean
+  toggleHave(key: string): boolean
+  /** Changes to the list of shops, by name. Renaming also renames the shop in every ingredient and extra item. */
+  addShop(name: string): boolean
+  renameShop(from: string, to: string): boolean
+  moveShop(name: string, step: -1 | 1): boolean
+  deleteShop(name: string): boolean
+  /** Saves the lines checked on a receipt as one change; gives how many shopping list items were ticked off and extra items added, or null when it failed. */
+  saveReceipt(rows: ReceiptRow[], shop: string): { ticked: number; added: number } | null
+  /** Makes the ticked bulk changes as one change; gives what Undo needs, or null when it failed. */
+  applyBulk(list: MenuBulkAction[]): MenuBulkUndo | null
+  undoBulk(undo: MenuBulkUndo): boolean
   /** Merges a backup file in. Gives the number of live meals in the backup, or null when it is not a backup. */
   restore(text: string): number | null
+  /** Applies a file Gemini wrote, as `restore` does, with its food preferences and extra items too. Gives how many records changed and what Undo needs, or null when it is not a Menu planner file. */
+  applyAnswer(text: string): { count: number; undo: MenuAnswerUndo } | null
+  /** Puts back what the applied file changed and deletes what it added. */
+  undoAnswer(undo: MenuAnswerUndo): boolean
+  /** Keeps a web page Gemini built, under a name. */
+  savePage(name: string, html: string): boolean
+  renamePage(id: string, name: string): boolean
+  deletePage(id: string): boolean
 }
 
 export function menuActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, makeId: () => string): MenuActions {
+  /** Runs a change to the saved pages, turning its error into one the app shows. */
+  function pagesChange(change: () => SavedPage[]): SavedPage[] {
+    try {
+      return change()
+    } catch (e) {
+      throw new MenuError(e instanceof Error ? e.message : String(e))
+    }
+  }
+  const stampAll = <T extends Rec>(list: T[], at: string): T[] => list.map((r) => ({ ...r, updatedAt: at }))
+  /** Runs a change that saves `shop` on an ingredient or extra item, then puts the shop on the list when it is new there. */
+  const withShop = (shop: string, change: Change): boolean => run((d, now) => noteShop(change(d, now), shop, now, makeId))
+
   return {
-    addMeal(name: string): string | null {
+    addMeal(name) {
       const id = makeId()
       const ok = run((d, now) => addMealData(d, name, now, id))
       return ok ? id : null
     },
-
-    renameMeal(id: string, name: string): boolean {
+    
+    renameMeal(id, name) {
       return run((d, now) => renameMealData(d, id, name, now))
     },
+    
+    setRecipe(id, recipe) {
+      return run((d, now) => setRecipeData(d, id, recipe, now))
+    },
 
-    deleteMeal(id: string): boolean {
+    setFavourite(id, on) {
+      return run((d, now) => setFavouriteData(d, id, on, now))
+    },
+    
+    deleteMeal(id) {
       return run((d, now) => deleteMealData(d, id, now))
     },
 
-    addIngredient(mealId: string, input: IngredientInput): boolean {
+    deleteMeals(ids) {
+      return run((d, now) => deleteMealsData(d, ids, now))
+    },
+
+    setActive(ids, active) {
+      return run((d, now) => setActiveData(d, ids, active, now))
+    },
+    
+    addIngredient(mealId, input) {
       const id = makeId()
-      return run((d, now) => addIngredientData(d, mealId, input, now, id))
+      return withShop(input.shop, (d, now) => addIngredientData(d, mealId, input, now, id))
     },
-
-    updateIngredient(mealId: string, ingredientId: string, input: IngredientInput): boolean {
-      return run((d, now) => updateIngredientData(d, mealId, ingredientId, input, now))
+    
+    updateIngredient(mealId, ingredientId, input) {
+      return withShop(input.shop, (d, now) => updateIngredientData(d, mealId, ingredientId, input, now))
     },
-
-    deleteIngredient(mealId: string, ingredientId: string): boolean {
+    
+    deleteIngredient(mealId, ingredientId) {
       return run((d, now) => deleteIngredientData(d, mealId, ingredientId, now))
     },
-
-    addSuggestedMeal(meal: SuggestedMeal): boolean {
+    
+    addSuggestedMeal(meal) {
       const mealId = makeId()
       const ingredientIds: string[] = []
       for (let i = 0; i < meal.ingredients.length; i++) {
@@ -68,28 +153,102 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
       }
       return run((d, now) => addSuggestedMealData(d, meal, now, mealId, ingredientIds))
     },
-
-    startWeek(start: string): boolean {
+    
+    startWeek(start) {
       return run((d, now) => startWeekData(d, start, now))
     },
-
-    togglePick(mealId: string): boolean {
+    
+    togglePick(mealId) {
       return run((d, now) => togglePickData(d, mealId, now))
     },
-
-    moveMeal(mealId: string, step: -1 | 1): boolean {
+    
+    fillWeek() {
+      return run((d, now) => fillWeekData(d, now))
+    },
+    
+    moveMeal(mealId, step) {
       return run((d, now) => moveMealData(d, mealId, step, now))
     },
-
-    recordDates(entries: DateEntry[]): boolean {
+    
+    recordDates(entries) {
       return run((d, now) => recordDatesData(d, entries, now))
     },
-
-    sortWeek(): boolean {
+    
+    sortWeek() {
       return run((d, now) => sortWeekData(d, now))
     },
+    
+    setPrefs(input) {
+      return run((d, now) => setPrefsData(d, input, now))
+    },
+    
+    addExtra(input) {
+      const id = makeId()
+      return withShop(input.shop, (d, now) => addExtraData(d, input, now, id))
+    },
+    
+    updateExtra(id, input) {
+      return withShop(input.shop, (d, now) => updateExtraData(d, id, input, now))
+    },
+    
+    deleteExtra(id) {
+      return run((d, now) => deleteExtraData(d, id, now))
+    },
+    
+    addExtraToWeek(input) {
+      const id = makeId()
+      return withShop(input.shop, (d, now) => addExtraToWeekData(d, input, now, id))
+    },
+    
+    removeExtraFromWeek(extraId) {
+      return run((d, now) => removeExtraFromWeekData(d, extraId, now))
+    },
+    
+    toggleHave(key) {
+      return run((d, now) => toggleHaveData(d, key, now))
+    },
+    
+    addShop(name) {
+      return run((d, now) => addShopData(d, name, now, makeId))
+    },
 
-    restore(text: string): number | null {
+    renameShop(from, to) {
+      return run((d, now) => renameShopData(d, from, to, now, makeId))
+    },
+
+    moveShop(name, step) {
+      return run((d, now) => moveShopData(d, name, step, now, makeId))
+    },
+
+    deleteShop(name) {
+      return run((d, now) => deleteShopData(d, name, now, makeId))
+    },
+
+    saveReceipt(rows, shop) {
+      let counts = { ticked: 0, added: 0 }
+      const ok = run((d, now) => {
+        const saved = saveReceiptData(d, rows, shop, now, makeId)
+        counts = { ticked: saved.ticked, added: saved.added }
+        return saved.data
+      })
+      return ok ? counts : null
+    },
+
+    applyBulk(list) {
+      let undo: MenuBulkUndo | null = null
+      const ok = run((d, now) => {
+        const after = applyBulkData(d, list, makeId, now)
+        undo = { before: d, after }
+        return after
+      })
+      return ok ? undo : null
+    },
+    
+    undoBulk(undo) {
+      return run((d, now) => undoBulkData(undo, d, now))
+    },
+    
+    restore(text) {
       let count = 0
       const ok = run((d, now) => {
         const backup = parseJson(text)
@@ -102,9 +261,60 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
           meals: backup.meals.map((r) => ({ ...r, updatedAt: at })),
           weeks: backup.weeks.map((r) => ({ ...r, updatedAt: at })),
         }
+        // The food preferences, the Preferences text and the extra items come back too, when the backup has them.
+        if (backup.prefs !== undefined) stamped.prefs = stampAll(backup.prefs, at)
+        if (backup.likes !== undefined) stamped.likes = stampAll(backup.likes, at)
+        if (backup.extras !== undefined) stamped.extras = stampAll(backup.extras, at)
+        if (backup.shops !== undefined) stamped.shops = stampAll(backup.shops, at)
         return mergeData(stamped, d)
       }, true)   // true: a restore may replace a menu file that could not be read
       return ok ? count : null
+    },
+    
+    applyAnswer(text) {
+      let result: { count: number; undo: MenuAnswerUndo } | null = null
+      const ok = run((d, now) => {
+        const file = parseJson(text)
+        const at = now.toISOString()
+        const stamped: MenuData = { version: 1, meals: stampAll(file.meals, at), weeks: stampAll(file.weeks, at) }
+        if (file.prefs !== undefined) stamped.prefs = stampAll(file.prefs, at)
+        if (file.likes !== undefined) stamped.likes = stampAll(file.likes, at)
+        if (file.extras !== undefined) stamped.extras = stampAll(file.extras, at)
+        if (file.shops !== undefined) stamped.shops = stampAll(file.shops, at)
+        const after = mergeData(stamped, d)
+        const count = changedCount(d.meals, after.meals) + changedCount(d.weeks, after.weeks)
+          + changedCount(d.prefs ?? [], after.prefs ?? []) + changedCount(d.likes ?? [], after.likes ?? []) + changedCount(d.extras ?? [], after.extras ?? [])
+          + changedCount(d.shops ?? [], after.shops ?? [])
+        result = { count, undo: { before: d, after } }
+        return after
+      })
+      return ok ? result : null
+    },
+    
+    undoAnswer(undo) {
+      return run((d, now) => {
+        const at = now.toISOString()
+        const { before, after } = undo
+        const back: MenuData = { ...d, meals: putBack(before.meals, after.meals, d.meals, at), weeks: putBack(before.weeks, after.weeks, d.weeks, at) }
+        if (after.prefs !== undefined) back.prefs = putBack(before.prefs ?? [], after.prefs, d.prefs ?? [], at)
+        if (after.likes !== undefined) back.likes = putBack(before.likes ?? [], after.likes, d.likes ?? [], at)
+        if (after.extras !== undefined) back.extras = putBack(before.extras ?? [], after.extras, d.extras ?? [], at)
+        if (after.shops !== undefined) back.shops = putBack(before.shops ?? [], after.shops, d.shops ?? [], at)
+        return back
+      })
+    },
+    
+    savePage(name, html) {
+      const id = makeId()
+      return run((d, now) => ({ ...d, pages: pagesChange(() => addPageData(d.pages, name, html, now, id)) }))
+    },
+    
+    renamePage(id, name) {
+      return run((d, now) => ({ ...d, pages: pagesChange(() => renamePageData(d.pages, id, name, now)) }))
+    },
+    
+    deletePage(id) {
+      return run((d, now) => ({ ...d, pages: pagesChange(() => deletePageData(d.pages, id, now)) }))
     },
   }
 }

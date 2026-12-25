@@ -1,62 +1,38 @@
-"""Build one source file from its spec card with the local Qwen model, looping until its checks pass.
+"""Build one source file from its spec card, looping until its checks pass.
 
-Usage: python3 spec/qwen_build.py spec/cards/<card>.md [--minutes 30] [--attempts 8]
+Usage: python3 spec/qwen_build.py spec/cards/<card>.md [more cards, built together] [--minutes 30] [--attempts 3]
 
-No Claude model is involved: the card, the files it depends on and its tests go straight to the
-local model through Ollama's chat API. The model replies with the whole file; this script writes
-it, runs the card's checks (its tests, the typecheck and lint for that file), and on failure sends
-the code back with the errors. Every attempt is logged to spec/runs.jsonl with a hash of the file,
-which spec/provenance.py uses to prove the file was written by the model.
+A card with an "Exact code" section holds edits, or a whole file, that were tested before it was queued: this
+script applies them and runs the checks, and no model is asked. Any other card goes to the local model through
+Ollama's chat API, with its tests and what the files it depends on export. For a new file the model replies with
+the whole file; for one that exists it replies with edit blocks, so code it does not touch cannot be lost. If the
+existing file is an earlier passing build and still passes the checks, it is kept and the model is not asked.
+
+The prompt also holds one example: the smallest file of the same kind, nearest the target, whose current version
+passed its checks. After each version the card's checks run (its tests, the typecheck and lint for that file), and
+on failure the model gets the code back with only the first failure (failure_message.py). From the third
+attempt it gets the full code of the files it depends on. The build stops early when it cannot pass: the prompt does
+not fit the model, or it was cut off. When the same first failure comes back on two attempts, the build hands off,
+so a runner can give the fix to another agent. A build that fails, hands off or is stopped leaves the file as it was.
+
+Every attempt is logged to spec/runs.jsonl with a hash of the file, which spec/provenance.py uses to prove that
+each file came from its card. Exit codes: 0 built, 1 failed, 2 the card's tests have type errors, 3 file kept,
+4 handed off (the same first failure twice).
 """
 
-import argparse, fcntl, hashlib, json, os, pathlib, re, signal, subprocess, sys, time, urllib.request
+import argparse, json, os, pathlib, re, signal, subprocess, sys, tempfile, time
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-OLLAMA = "http://localhost:11434/api/chat"
-MODEL = "qwen3-coder:30b"
-BUILDER = (ROOT / "spec" / "BUILDER.md").read_text()
+from build_helpers import apply_exact, card_fields, exact_code, file_hash
+import qwen_loop
+from qwen_model import CONTEXT, MODEL, ask  # noqa: F401  (tests and the runner read them from here)
+
+ROOT = pathlib.Path(os.environ.get("APPS_CHECKOUT") or pathlib.Path(__file__).resolve().parent.parent).resolve()   # APPS_CHECKOUT: the work order's checkout the runner runs this against
+BUILDER = (pathlib.Path(__file__).resolve().parent / "BUILDER.md").read_text()   # the script's own instructions, not the checkout's
 LOG = ROOT / "spec" / "runs.jsonl"
-MAX_ERROR_CHARS = 4000
-
-
-def card_fields(text):
-    """The card's header lines: File, Tests and Depends on."""
-    field = lambda name: (re.search(rf"^\*\*{name}:\*\*\s*(.+)$", text, re.M) or [None, ""])[1].strip()
-    paths = lambda s: [p.strip(" `") for p in s.split(",") if p.strip(" `") and p.strip() != "none"]
-    return field("File").strip("`"), paths(field("Tests")), paths(field("Depends on"))
-
-
-def file_hash(data):
-    """SHA-256 in hex with its digits written as the letters g to p, so the log never holds a
-    long run of digits (the repository's commit check reads those as possible tax file numbers)."""
-    return hashlib.sha256(data).hexdigest().translate(str.maketrans("0123456789", "ghijklmnop"))
-
-
-def model_lock_path():
-    """One lock file for every worktree of this repository, in git's shared folder."""
-    common = subprocess.run(["git", "rev-parse", "--git-common-dir"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    return (ROOT / common).resolve() / "qwen-model.lock"
-
-
-def ask(messages):
-    """Asks Qwen. Only one worktree's queue talks to the model at a time: the Mac has room for one copy of it."""
-    with open(model_lock_path(), "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        return ask_unlocked(messages)
-
-
-def ask_unlocked(messages):
-    body = json.dumps({"model": MODEL, "messages": messages, "stream": False,
-                       "options": {"temperature": 0.2, "num_ctx": 65536, "num_predict": 16384}}).encode()
-    req = urllib.request.Request(OLLAMA, body, {"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=1800) as r:
-        out = json.load(r)
-    return out["message"]["content"], out.get("prompt_eval_count", 0), out.get("eval_count", 0)
-
-
-def extract(reply):
-    blocks = re.findall(r"```[a-zA-Z]*\n(.*?)```", reply, re.S)
-    return max(blocks, key=len) if blocks else None
+MAX_ERROR_CHARS = 20000  # of each check's output kept; the model sees only first_failure's short part
+KEPT = 3
+HANDED_OFF = 4
+TESTS_BROKEN = "The card's tests have type errors of their own"   # the card's fault: work_take sends it back
 
 
 def run(cmd, limit=180):
@@ -69,90 +45,178 @@ def run(cmd, limit=180):
         os.killpg(p.pid, signal.SIGKILL)
         out, _ = p.communicate()
         return False, (out or "") + f"\nSTOPPED: the check ran for over {limit} seconds. The code probably has an endless loop."
+    except BaseException:  # the build was stopped: take the check down with it
+        os.killpg(p.pid, signal.SIGKILL)
+        raise
     return p.returncode == 0, out
 
 
 def check(target, tests):
     """Runs the card's checks. Typecheck errors are kept only for this file and its tests."""
-    problems = []
+    return check_all([target], tests)
+
+
+def check_all(targets, tests):
+    """Runs the checks once over the files and their tests. Typecheck errors are kept only for those files and tests."""
+    problems, own = [], tuple(targets) + tuple(tests)
     if tests:
         ok, out = run("npx vitest run " + " ".join(tests) + " 2>&1")
         if not ok:
-            problems.append("TESTS FAILED:\n" + re.sub(r"\x1b\[[0-9;]*m", "", out)[-MAX_ERROR_CHARS:])
+            problems.append("TESTS FAILED:\n" + re.sub(r"\x1b\[[0-9;]*m", "", out)[:MAX_ERROR_CHARS])
     _, out = run("npx tsc -b --pretty false 2>&1")
-    mine = [l for l in out.splitlines() if l.startswith(target) or any(l.startswith(t) for t in tests)]
+    mine = [l for l in out.splitlines() if l.startswith(own)]
     if mine:
         problems.append("TYPE ERRORS:\n" + "\n".join(mine)[:MAX_ERROR_CHARS])
-    ok, out = run(f"npx eslint {target} 2>&1")
+    ok, out = run("npx eslint " + " ".join(targets) + " 2>&1")
     if not ok:
-        problems.append("LINT ERRORS:\n" + out[-MAX_ERROR_CHARS:])
+        problems.append("LINT ERRORS:\n" + out[:MAX_ERROR_CHARS])
     return problems
+
+
+def log_attempt(card_path, target, attempt, problems, seconds, tin, tout, code, kept=False, by="model", handed_off=False):
+    entry = {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "card": card_path.name, "file": target,
+             "attempt": attempt, "passed": not problems, "seconds": seconds,
+             "prompt_tokens": tin, "output_tokens": tout,
+             "hash": file_hash(code.encode()) if code else None,
+             "problems": [p.splitlines()[0] for p in problems]}
+    if by != "model":
+        entry["by"] = by
+    if kept:
+        entry["kept"] = True
+    if handed_off:
+        entry["handed_off"] = True
+    with LOG.open("a") as f:
+        f.write(json.dumps(entry) + "\n")
+    return entry
+
+
+def exports_of(deps):
+    """What each TypeScript file exports (names, types and comments, no bodies), as the compiler writes it."""
+    with tempfile.TemporaryDirectory() as out:
+        run(f"npx tsc -p tsconfig.json --noEmit false --declaration --emitDeclarationOnly --outDir {out} 2>&1")
+        found = {d: (pathlib.Path(out) / d).with_suffix(".d.ts") for d in deps}
+        return {d: f.read_text() for d, f in found.items() if f.exists()}
+
+
+def own_type_errors(target, tests):
+    """Type errors that are the tests' own fault, not the file's."""
+    _, out = run("npx tsc -b --pretty false 2>&1")
+    # When the file already exists, a test's call or assignment mismatch (TS2345, TS2322, TS2339, TS2554)
+    # may be the file's fault, as when a test pins a method's parameter type, and so may a new prop the file
+    # does not take yet (TS2353) or a name it does not export yet (TS2305); the model then sees it in check().
+    # TS2551 and TS2561 are TS2339 and TS2353 when the compiler also suggests a similar name.
+    rebuild = (ROOT / target).exists()
+    return [l for l in out.splitlines() if any(l.startswith(t) for t in tests)
+            and "Cannot find module" not in l and target not in l
+            and not (rebuild and re.search(r"TS(2305|2345|2322|2339|2353|2551|2554|2561)", l))
+            # Before the file exists, values from it have no type, so callbacks over them read as implicit any.
+            and not (not rebuild and re.search(r"TS70(06|31)", l))]
+
+
+# Tries before the card goes on to the next builder: in December tries four to eight took 22% of Qwen's time for 4% of
+# its passes ("Build queue: Qwen stops after three tries on a card").
+ATTEMPTS = 3
+
+
+def build(card_path, minutes=30, attempts=ATTEMPTS):
+    """Builds the card's file. Unless that works, the file is left as it was, even when the build is stopped."""
+    card_path = pathlib.Path(card_path)
+    card = card_path.read_text()
+    target, tests, deps = card_fields(card)
+    path = ROOT / target
+    before = path.read_bytes() if path.exists() else None
+    code = None
+    try:
+        exact = exact_code(card)
+        code = build_exact(card_path, target, tests, exact) if exact is not None else qwen_loop.build_with_model(
+            sys.modules[__name__], card_path, card, target, tests, deps, minutes, attempts)
+        return code
+    finally:
+        if code != 0:
+            if before is not None:
+                path.write_bytes(before)
+            elif path.exists():
+                path.unlink()
+
+
+def build_exact(card_path, target, tests, exact):
+    t0, path = time.time(), ROOT / target
+    old = path.read_text() if path.exists() else None
+    new, problems = apply_exact(old, exact)
+    if not problems:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(new)
+        problems = check(target, tests)
+    log_attempt(card_path, target, 1, problems, round(time.time() - t0), 0, 0, new, by="card")
+    if problems:
+        print("\n".join(p[:1500] for p in problems))
+        print("FAILED: the card's exact code does not fit the file or does not pass; fix the card")
+        return 1
+    print(f"APPLIED the card's exact code, {round(time.time() - t0)}s")
+    return 0
+
+
+def build_cards(card_paths, minutes=30, attempts=ATTEMPTS):
+    """Builds a work order's cards ("Build queue: build all of a work order's cards, then run the tests once"). Every
+    card's exact code is written first, in order, then the checks run once over them all, so cards that need each other's
+    files pass in one go. A failure names the cards whose files or tests it mentions, and every file is put back. Cards
+    with no exact code are then built by the model one at a time, with the others' files in place."""
+    cards = [pathlib.Path(c) for c in card_paths]
+    if len(cards) == 1:
+        return build(cards[0], minutes, attempts)
+    exact, model = [], []
+    for c in cards:
+        text = c.read_text()
+        target, tests, _ = card_fields(text)
+        code = exact_code(text)
+        (exact if code is not None else model).append((c, target, tests, code))
+    t0, before, problems = time.time(), {}, []
+    for c, target, tests, code in exact:
+        path = ROOT / target
+        before.setdefault(target, path.read_bytes() if path.exists() else None)
+        new, fit = apply_exact(path.read_text() if path.exists() else None, code)
+        if fit:
+            problems.append(f"{c.name}: its exact code does not fit {target}:\n" + "\n".join(fit))
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(new)
+    if exact and not problems:
+        problems = check_all(list(dict.fromkeys(t for _, t, _, _ in exact)), list(dict.fromkeys(x for _, _, ts, _ in exact for x in ts)))
+    seconds = round(time.time() - t0)
+    if problems:
+        text = "\n".join(problems)
+        fault = [c.name for c, target, tests, _ in exact if c.name in text or target in text or any(t in text for t in tests)]
+        for c, target, tests, _ in exact:
+            log_attempt(c, target, 1, problems, seconds, 0, 0, None, by="card")   # none passed: every file is put back
+        for target, old in before.items():
+            path = ROOT / target
+            if old is not None:
+                path.write_bytes(old)
+            elif path.exists():
+                path.unlink()
+        print("\n".join(p[:1500] for p in problems))
+        print("AT FAULT: " + (", ".join(fault) or "no single card; the checks failed with all of them in place"))
+        print("FAILED: the cards' exact code does not fit or does not pass together; fix the card at fault")
+        return 1
+    for c, target, _, _ in exact:
+        log_attempt(c, target, 1, [], seconds, 0, 0, (ROOT / target).read_text(), by="card")
+    if exact:
+        print(f"APPLIED the exact code of {len(exact)} cards together, {seconds}s")
+    for c, *_ in model:
+        code = build(c, minutes, attempts)
+        if code not in (0, KEPT):
+            return code
+    return 0
 
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("card")
+    a.add_argument("card", nargs="+")
     a.add_argument("--minutes", type=float, default=30)
-    a.add_argument("--attempts", type=int, default=8)
+    a.add_argument("--attempts", type=int, default=ATTEMPTS)
     args = a.parse_args()
-    card_path = pathlib.Path(args.card)
-    card = card_path.read_text()
-    target, tests, deps = card_fields(card)
-    context = "".join(f"\n\n--- {d} (already written; import from it, do not change it) ---\n{(ROOT / d).read_text()}" for d in deps)
-    test_text = "".join(f"\n\n--- {t} (the tests your file must pass) ---\n{(ROOT / t).read_text()}" for t in tests)
-    # Only real files in tests/: a test may also quote an import line from the source it checks.
-    helpers = sorted({h for t in tests for h in re.findall(r"from '\./([\w.-]+\.ts)'", (ROOT / t).read_text())
-                      if (ROOT / 'tests' / h).is_file()})
-    test_text += "".join(f"\n\n--- tests/{h} (made-up sample data the tests use) ---\n{(ROOT / 'tests' / h).read_text()}" for h in helpers)
-    task = f"Write the file `{target}` described by this spec card.\n\n{card}{context}{test_text}"
-    if tests:
-        _, out = run("npx tsc -b --pretty false 2>&1")
-        # When the file already exists, a test's call or assignment mismatch (TS2345, TS2322, TS2339, TS2554)
-        # may be the file's fault, as when a test pins a method's parameter type, and so may a new prop the file
-        # does not take yet (TS2353) or a name it does not export yet (TS2305); the model then sees it in check().
-        rebuild = (ROOT / target).exists()
-        own = [l for l in out.splitlines() if any(l.startswith(t) for t in tests)
-               and "Cannot find module" not in l and target not in l
-               and not (rebuild and re.search(r"TS(2305|2345|2322|2339|2353|2554)", l))
-               # Before the file exists, values from it have no type, so callbacks over them read as implicit any.
-               and not (not rebuild and re.search(r"TS70(06|31)", l))]
-        if own:
-            print("The card's tests have type errors of their own; fix them before running the model:")
-            print("\n".join(own))
-            return 2
-    start, code, problems = time.time(), None, ["(not yet run)"]
-    for attempt in range(1, args.attempts + 1):
-        if time.time() - start > args.minutes * 60:
-            break
-        prompt = task if code is None else (
-            f"{task}\n\n--- Your previous version of {target} ---\n```\n{code}\n```\n\n"
-            "It failed these checks. Fix the file so every check passes, then reply with the whole file again.\n\n"
-            + "\n\n".join(problems))
-        t0 = time.time()
-        reply, tin, tout = ask([{"role": "system", "content": BUILDER}, {"role": "user", "content": prompt}])
-        new = extract(reply)
-        if new is None:
-            problems = ["Your reply had no code block. Reply with the whole file in one fenced code block."]
-        else:
-            code = new.rstrip() + "\n"
-            (ROOT / target).parent.mkdir(parents=True, exist_ok=True)
-            (ROOT / target).write_text(code)
-            problems = check(target, tests)
-        entry = {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "card": card_path.name, "file": target,
-                 "attempt": attempt, "passed": not problems, "seconds": round(time.time() - t0),
-                 "prompt_tokens": tin, "output_tokens": tout,
-                 "hash": file_hash(code.encode()) if code else None,
-                 "problems": [p.splitlines()[0] for p in problems]}
-        with LOG.open("a") as f:
-            f.write(json.dumps(entry) + "\n")
-        print(f"{card_path.name} attempt {attempt}: {'PASS' if not problems else 'fail: ' + '; '.join(entry['problems'])} ({entry['seconds']}s)", flush=True)
-        if not problems:
-            print(f"PASSED in {attempt} attempt(s), {round((time.time() - start) / 60, 1)} min")
-            return 0
-    print(f"FAILED after {attempt} attempt(s), {round((time.time() - start) / 60, 1)} min")
-    for p in problems:
-        print(p[:1500])
-    return 1
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # so a stopped build still puts the file back
+    return build_cards(args.card, args.minutes, args.attempts)
 
 
 if __name__ == "__main__":

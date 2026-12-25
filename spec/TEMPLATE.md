@@ -23,3 +23,7 @@ export function <name>(<args>): <ReturnType>
 
 ## Out of scope
 <What not to build.>
+
+## Exact code
+<Only when the code is already written and tested in a scratch copy; leave the section out otherwise. Edit blocks
+for a change, or the whole file for a new one. The runner applies it without the model. Replace it with each change.>

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { tripActions, type TripActions } from '../src/trip/actions.ts'
 import { blankBooking } from '../src/trip/bookings.ts'
@@ -83,5 +84,42 @@ describe('trip actions', () => {
     expect(a.restore(exportJson(sampleData()))).toBe(2)
     expect(a.addTodo('lis', 'Pack')).toBe(true)
     expect(flags).toEqual([true, undefined])
+  })
+  it('imports', () => {
+    const lines = readFileSync('src/trip/actions.ts', 'utf8').split('\n').filter((l) => l.startsWith('import '))
+    expect(lines).toContain("import { changedCount, putBack } from '../shared/answerUndo.ts'")
+    expect(lines).toContain("import { TripError, type TripData } from './types.ts'")
+  })
+  it('apply-answer', () => {
+    const start = sampleData()
+    const h = harness(start)
+    const file = sampleData()
+    file.trips = file.trips.map((t) => (t.id === 'lis' ? { ...t, name: 'Lisbon and Porto' } : t))
+    file.todos.push({ id: 'gemini-todo', tripId: 'lis', title: 'Buy a rail pass', done: false, updatedAt: NOW.toISOString() })
+    const applied = h.a.applyAnswer(exportJson(file))
+    expect(applied?.count).toBe(2)
+    expect(applied?.undo.before).toBe(start)
+    expect(h.data().trips.find((t) => t.id === 'lis')?.name).toBe('Lisbon and Porto')
+    expect(h.data().todos.some((t) => t.id === 'gemini-todo')).toBe(true)
+    if (applied === null) throw new Error('not applied')
+    expect(h.a.undoAnswer(applied.undo)).toBe(true)
+    expect(h.data().trips.find((t) => t.id === 'lis')?.name).toBe('Lisbon')
+    expect(h.data().todos.find((t) => t.id === 'gemini-todo')?.deleted).toBe(true)
+    expect(h.a.applyAnswer('junk')).toBeNull()
+    expect(h.message()).toBe('This file is not a Trip planner backup.')
+  })
+  it('pages', () => {
+    const h = harness()
+    const html = '<!DOCTYPE html><html><body>Hi</body></html>'
+    expect(h.a.savePage('  My chart ', html)).toBe(true)
+    expect(h.data().pages).toEqual([{ id: 'id1', updatedAt: NOW.toISOString(), name: 'My chart', html, savedOn: '2027-01-10' }])
+    expect(h.a.renamePage('id1', 'Week chart')).toBe(true)
+    expect(h.data().pages?.[0].name).toBe('Week chart')
+    expect(h.a.renamePage('id1', '  ')).toBe(false)
+    expect(h.message()).toBe('Give the page a name.')
+    expect(h.a.deletePage('id1')).toBe(true)
+    expect(h.data().pages?.[0].deleted).toBe(true)
+    expect(h.a.deletePage('id1')).toBe(false)
+    expect(h.message()).toBe('That page no longer exists.')
   })
 })

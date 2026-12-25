@@ -110,7 +110,7 @@ export function sharingApi(deps: SharingDeps): SharingApi
 - **end**: `endPerson(sharing, email, file)` is `removePerson`, with `email` added at the end of `ended` unless it is there already (ignoring case). `dismissEnded(sharing, email)` drops that address from `ended`, ignoring case, and keeps everything else. An `ended` that becomes empty is left out.
 - **invite-link**: `inviteLink('https://x.io/apps/test/', 'menu', 'F1', 'a@b.com')` is `'https://x.io/apps/test/#/menu/accept?file=F1&from=a%40b.com'`: the base, `#/`, the app, `/accept?file=` and the id, then `&from=` and the address, each through `encodeURIComponent`.
 - **invite-message**: `inviteMessage('a@b.com', 'Menu planner', link)` is `'a@b.com is sharing their Menu planner with you. Open this link on your phone or computer, press Accept, and choose the file Google shows you: '` followed by the link.
-- **clear-name**: `clearName('a@b.com', f)` for `planner.json`, `trip.json`, `menu.json` and `exercise.json` is `'a@b.com-planner.json'`, `'a@b.com-trip-planner.json'`, `'a@b.com-menu-planner.json'` and `'a@b.com-exercise-planner.json'`. Any other name, such as `menu.unreadable.json` or `sharing.json`, is returned unchanged, and so is every name when `email` is empty.
+- **clear-name**: `clearName('a@b.com', f)` for `planner.json`, `planner-claude.json`, `trip.json`, `menu.json` and `exercise.json` is `'a@b.com-planner.json'`, `'a@b.com-planner-claude.json'`, `'a@b.com-trip-planner.json'`, `'a@b.com-menu-planner.json'` and `'a@b.com-exercise-planner.json'`. `planner-claude.json` is Claude's own copy of the Planner file (#361 (Planner: merge Claude's own copy of the file, in a folder or in Drive)). Any other name, such as `menu.unreadable.json` or `sharing.json`, is returned unchanged, and so is every name when `email` is empty.
 - **drive-auth**: every `sharingDrive` request has the header `Authorization` set to `'Bearer '` and the token from `getToken()`. A reply with `ok` false rejects with `Error('Google Drive error ' + status)`, except where a rule below says otherwise.
 - **drive-me**: `myEmail()` GETs `DRIVE_ABOUT + '?fields=user(emailAddress)'` and resolves to `user.emailAddress`.
 - **drive-own**: `ownFileId(name)` GETs `DRIVE_FILES + '?q=' + encodeURIComponent("name='" + name + "' and 'me' in owners and trashed=false") + '&fields=files(id)'`, the same search as `driveStore`, and resolves to the first file's id, or null when there is none.
@@ -232,7 +232,7 @@ export function inviteMessage(from: string, appName: string, link: string): stri
 }
 
 const CLEAR_NAMES: Record<string, string> = {
-  'planner.json': 'planner', 'trip.json': 'trip-planner', 'menu.json': 'menu-planner', 'exercise.json': 'exercise-planner',
+  'planner.json': 'planner', 'planner-claude.json': 'planner-claude', 'trip.json': 'trip-planner', 'menu.json': 'menu-planner', 'exercise.json': 'exercise-planner',
 }
 
 /** The Drive file name for an app's file: `menu.json` for `a@b.com` is `a@b.com-menu-planner.json`. Other names are unchanged. */

@@ -13,9 +13,9 @@ describe('ExerciseHowItWorksView', () => {
       'What needs the internet', 'The AI helper', 'Backups'])
     const { container } = render(<ExerciseHowItWorksView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(EXERCISE_HOW_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(11)
+    expect(container.querySelectorAll('section > p')).toHaveLength(14)
     expect(container.querySelectorAll('section > section')).toHaveLength(6)
-    expect(screen.getByText(/^The folder is forgotten when the page reloads/)).toBeTruthy()
+    expect(screen.getByText(/^The folder is remembered, so you choose it once/)).toBeTruthy()
     expect(screen.getByText(/press "Reconnect Google Drive"/)).toBeTruthy()
     expect(screen.getByText(/in a hidden folder of your own Drive\.$/)).toBeTruthy()
     expect(screen.getByText("Exercise planner keeps its own file, separate from the other apps', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-exercise-planner.json.")).toBeTruthy()
@@ -26,5 +26,20 @@ describe('ExerciseHowItWorksView', () => {
   it('plain-words', () => {
     const { container } = render(<ExerciseHowItWorksView />)
     for (const word of ['JSON', 'API', 'OAuth', 'localStorage', 'PWA']) expect(container.textContent ?? '').not.toContain(word)
+  })
+  it('ask-ai', () => {
+    render(<ExerciseHowItWorksView />)
+    expect(screen.getByText(/^The "Ask an AI" panel on Import and export asks Gemini only when you press/)).toBeTruthy()
+  })
+  it('answers', () => {
+    render(<ExerciseHowItWorksView />)
+    expect(screen.getByText(/^A screen Gemini builds opens in its own tab inside a sealed box: it cannot reach the internet or read your data/)).toBeTruthy()
+  })
+  it('update-with-ai', () => {
+    render(<ExerciseHowItWorksView />)
+    const text = screen.getByText(/^"Update with an AI" on a plan's page sends nothing by itself\./)
+    expect(text.textContent).toContain('"Send to Gemini" sends the prompt you can read under "The prompt": what you wrote, that plan, your exercises with their types, and the last four weeks of logs.')
+    expect(text.textContent).toContain('as a new version of the plan beside the old one.')
+    expect(text.previousElementSibling?.textContent).toMatch(/^The "Ask an AI" panel on Import and export/)
   })
 })

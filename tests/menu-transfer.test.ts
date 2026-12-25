@@ -66,6 +66,19 @@ describe('menu transfer', () => {
     expect(mergeData(sampleData(), { ...sampleData(), prefs: [later] }).prefs).toEqual([later])
     expect('prefs' in mergeData(sampleData(), sampleData())).toBe(false)
   })
+  it('likes', () => {
+    const likes = (over: Record<string, unknown> = {}) => ({ id: 'household', updatedAt: '2027-01-01T00:00:00.000Z', text: 'low carb', ...over })
+    expect('likes' in parseJson(exportJson(sampleData()))).toBe(false)
+    const d = { ...sampleData(), likes: [likes()] }
+    expect(parseJson(exportJson(d))).toEqual(d)
+    for (const wrong of [{ text: 5 }, { text: undefined }, { id: 7 }, { updatedAt: null }]) bad({ ...good(), likes: [{ ...likes(), ...wrong }] })
+    bad({ ...good(), likes: 'none' })
+    const later = likes({ updatedAt: NOW.toISOString(), text: 'keto' })
+    const merged = mergeData({ ...sampleData(), prefs: [prefs({ updatedAt: NOW.toISOString() })], likes: [likes()] }, { ...sampleData(), prefs: [prefs()], likes: [later] })
+    expect(merged.likes, 'the newer preferences text wins').toEqual([later])
+    expect(merged.prefs, 'on its own: the newer avoid list wins too').toEqual([prefs({ updatedAt: NOW.toISOString() })])
+    expect('likes' in mergeData(sampleData(), sampleData())).toBe(false)
+  })
   it('merge', () => {
     const mine = sampleData()
     const theirs = sampleData()
@@ -75,5 +88,58 @@ describe('menu transfer', () => {
     expect(r.version).toBe(1)
     expect(r.meals.map((m) => m.name)).toEqual(['Spag bol', 'Chicken stir-fry', 'Chicken salad', 'Fish and chips', 'Homemade pizza', 'Tacos'])
     expect(r.weeks).toEqual([sampleWeek({ mealIds: ['new'], updatedAt: NOW.toISOString() })])
+  })
+  it('optional-fields', () => {
+    const data = sampleData()
+    data.meals[0] = { ...data.meals[0], recipe: 'Brown the mince.\nAdd the sauce.', serves: 4, minutes: 40, tags: ['family', 'quick'] }
+    expect(parseJson(exportJson(data))).toEqual(data)
+    const withMeal = (extra: Record<string, unknown>) => { const g = good(); (g.meals as Record<string, unknown>[])[0] = { ...(g.meals as Record<string, unknown>[])[0], ...extra }; return g }
+    bad(withMeal({ recipe: 5 }))
+    bad(withMeal({ serves: 0 }))
+    bad(withMeal({ serves: 2.5 }))
+    bad(withMeal({ minutes: '40' }))
+    bad(withMeal({ tags: 'quick' }))
+    bad(withMeal({ tags: [1] }))
+    data.meals[1] = { ...data.meals[1], favourite: true }
+    expect(parseJson(exportJson(data))).toEqual(data)
+    bad(withMeal({ favourite: 'yes' }))
+  })
+  it('extras', () => {
+    const milk = { id: 'e1', updatedAt: '2027-01-01T00:00:00.000Z', name: 'Milk', shop: 'ALDI', aisle: 'dairy' as const }
+    expect('extras' in parseJson(exportJson(sampleData()))).toBe(false)
+    const d = { ...sampleData(), extras: [milk], weeks: [sampleWeek({ have: ['rice'], extras: ['e1'] })] }
+    expect(parseJson(exportJson(d))).toEqual(d)
+    for (const wrong of [{ aisle: 'garden' }, { name: 3 }, { shop: null }, { id: 7 }]) bad({ ...good(), extras: [{ ...milk, ...wrong }] })
+    bad({ ...good(), extras: 'milk' })
+    bad({ ...good(), weeks: [{ ...sampleWeek(), have: 'rice' }] })
+    bad({ ...good(), weeks: [{ ...sampleWeek(), extras: [1] }] })
+    const later = { ...milk, updatedAt: NOW.toISOString(), name: 'Oat milk' }
+    expect(mergeData({ ...sampleData(), extras: [milk] }, { ...sampleData(), extras: [later] }).extras).toEqual([later])
+    expect(mergeData(sampleData(), { ...sampleData(), extras: [later] }).extras).toEqual([later])
+    expect('extras' in mergeData(sampleData(), sampleData())).toBe(false)
+  })
+  it('shops', () => {
+    const aldi = { id: 's1', updatedAt: '2027-01-01T00:00:00.000Z', name: 'ALDI', order: 0 }
+    expect('shops' in parseJson(exportJson(sampleData()))).toBe(false)
+    const d = { ...sampleData(), shops: [aldi, { ...aldi, id: 's2', name: 'Gone', order: 1, deleted: true }] }
+    expect(parseJson(exportJson(d))).toEqual(d)
+    for (const wrong of [{ name: 3 }, { order: '1' }, { order: 1.5 }, { id: 7 }]) bad({ ...good(), shops: [{ ...aldi, ...wrong }] })
+    bad({ ...good(), shops: 'ALDI' })
+    const later = { ...aldi, updatedAt: NOW.toISOString(), name: 'Aldi' }
+    expect(mergeData({ ...sampleData(), shops: [aldi] }, { ...sampleData(), shops: [later] }).shops).toEqual([later])
+    expect(mergeData(sampleData(), { ...sampleData(), shops: [later] }).shops).toEqual([later])
+    expect('shops' in mergeData(sampleData(), sampleData())).toBe(false)
+  })
+  it('pages', () => {
+    const page = { id: 'pg1', updatedAt: '2027-01-01T00:00:00.000Z', name: 'My chart', html: '<html></html>', savedOn: '2027-01-01' }
+    expect('pages' in parseJson(exportJson(sampleData()))).toBe(false)
+    const d = { ...sampleData(), pages: [page, { ...page, id: 'pg2', deleted: true }] }
+    expect(parseJson(exportJson(d))).toEqual(d)
+    for (const wrong of [{ html: 3 }, { name: null }, { savedOn: 1 }, { deleted: 'yes' }]) bad({ ...good(), pages: [{ ...page, ...wrong }] })
+    bad({ ...good(), pages: 'my chart' })
+    const later = { ...page, updatedAt: NOW.toISOString(), name: 'Renamed' }
+    expect(mergeData({ ...sampleData(), pages: [page] }, { ...sampleData(), pages: [later] }).pages).toEqual([later])
+    expect(mergeData(sampleData(), { ...sampleData(), pages: [page] }).pages).toEqual([page])
+    expect('pages' in mergeData(sampleData(), sampleData())).toBe(false)
   })
 })

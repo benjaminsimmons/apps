@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { TextStore } from '../src/shared/storage.ts'
 import { PlannerError, addList, emptyData } from '../src/planner/lists.ts'
 import { DATA_FILE, UNREADABLE_FILE } from '../src/planner/persist.ts'
 import { exportJson, parseJson } from '../src/planner/transfer.ts'
-import { LOAD_FAILED, systemClock, usePlanner, type Change } from '../src/planner/usePlanner.ts'
+import { LOAD_FAILED, REFRESH_MS, systemClock, usePlanner, type Change } from '../src/planner/usePlanner.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 import type { PlannerData } from '../src/planner/types.ts'
 
@@ -38,6 +38,21 @@ describe('usePlanner', () => {
     const { result } = renderHook(() => usePlanner(s2, clock))
     await waitFor(() => expect(result.current.loaded).toBe(true))
     expect(result.current.data).toEqual(d)
+  })
+  it('early-list: a list added before the tasks have loaded is kept, with the saved tasks', async () => {
+    const d = sampleData([sampleTask('a', 'tasks')])
+    const store = memStore(exportJson(d))
+    // Only the first read, the load, waits; the save's own read goes straight through.
+    let release = () => {}
+    let first = true
+    const held: TextStore = { ...store, read: async (name: string) => { const text = store.read(name); if (name === DATA_FILE && first) { first = false; await new Promise<void>((done) => { release = done }) } return text } }
+    const { result } = renderHook(() => usePlanner(held, clock))
+    act(() => { result.current.run((data, now) => addList(data, 'Garden', 'garden', now)) })
+    await act(async () => { release() })
+    await waitFor(() => expect(result.current.loaded).toBe(true))
+    expect(result.current.data.lists.map((l) => l.name)).toEqual(['Tasks', 'Shopping', 'Garden'])
+    expect(result.current.data.tasks.map((t) => t.id)).toEqual(['a'])
+    await waitFor(() => expect(parseJson(store.files.get(DATA_FILE) ?? '').lists.map((l) => l.name)).toContain('Garden'))
   })
   it('load-failed', async () => {
     const s3 = memStore('junk')
@@ -183,5 +198,52 @@ describe('usePlanner', () => {
     const { result, rerender } = renderHook(() => usePlanner(s8))
     rerender()
     expect(result.current.loaded).toBe(false)
+  })
+  it('refresh', async () => {
+    const s = memStore(exportJson(sampleData([sampleTask('a', 'tasks', { title: 'Old title' })])))
+    const timer = vi.spyOn(window, 'setInterval')
+    const { result } = renderHook(() => usePlanner(s))
+    await waitFor(() => expect(result.current.loaded).toBe(true))
+    expect(REFRESH_MS).toBe(60_000)
+    expect(timer.mock.calls.some((c) => c[1] === REFRESH_MS)).toBe(true)
+    // Another app writes a newer copy of the task and a new task into the file.
+    const outside = sampleData([
+      sampleTask('a', 'tasks', { title: 'New title', updatedAt: '2030-01-01T00:00:00.000Z' }),
+      sampleTask('b', 'tasks', { title: 'Added by Claude', updatedAt: '2030-01-01T00:00:00.000Z' }),
+    ])
+    s.files.set(DATA_FILE, exportJson(outside))
+    const writes = s.files.get(DATA_FILE)
+    act(() => { window.dispatchEvent(new Event('focus')) })
+    await waitFor(() => expect(result.current.data.tasks.map((t) => t.title)).toEqual(['New title', 'Added by Claude']))
+    expect(s.files.get(DATA_FILE)).toBe(writes)
+    expect(result.current.saveState).toBe('saved')
+    s.files.set(DATA_FILE, 'not json')
+    act(() => { window.dispatchEvent(new Event('focus')) })
+    await new Promise((r) => setTimeout(r, 20))
+    expect(result.current.message).toBe('')
+    expect(result.current.data.tasks).toHaveLength(2)
+    timer.mockRestore()
+  })
+  it('refresh-now', async () => {
+    const s = memStore(exportJson(sampleData([sampleTask('a', 'tasks', { title: 'Old title' })])))
+    const { result } = renderHook(() => usePlanner(s, clock))
+    await waitFor(() => expect(result.current.loaded).toBe(true))
+    let said = ''
+    await act(async () => { said = await result.current.refresh() })
+    expect(said).toBe('Up to date')
+    const writes = s.files.get(DATA_FILE)
+    s.files.set(DATA_FILE, exportJson(sampleData([sampleTask('a', 'tasks', { title: 'New title', updatedAt: '2030-01-01T00:00:00.000Z' })])))
+    const changed = s.files.get(DATA_FILE)
+    await act(async () => { said = await result.current.refresh() })
+    expect(said).toBe('Updated')
+    expect(result.current.data.tasks[0].title).toBe('New title')
+    expect(s.files.get(DATA_FILE)).toBe(changed)
+    expect(writes).not.toBe(changed)
+    expect(result.current.saveState).toBe('saved')
+    s.files.set(DATA_FILE, 'not json')
+    await act(async () => { said = await result.current.refresh() })
+    expect(said).toBe('Could not read the file')
+    expect(result.current.message).toBe('')
+    expect(result.current.data.tasks[0].title).toBe('New title')
   })
 })

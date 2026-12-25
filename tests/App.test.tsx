@@ -5,6 +5,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { App, devGeminiKey, DRIVE_RECONNECT, DRIVE_SIGN_IN_FAILED, GEMINI_KEY, GOOGLE_CLIENT_ID, nav, SETTINGS_FILE, SIGN_IN_SCOPE } from '../src/App.tsx'
+import { FOLDER_REOPEN } from '../src/shared/savedFolder.ts'
+import { fakeFolder, fakeIdb } from './fake-idb.ts'
 import { GOOGLE_SIGN_IN, SIGN_IN_ITEM, STORAGE_ITEM, saveSignIn } from '../src/shared/driveSignIn.ts'
 
 // A made-up Google Drive: it lists files by name and records which token and names were asked for. No real Google calls.
@@ -67,6 +69,9 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Privacy' })).toBeTruthy()
     await goTo('#/changes')
     expect(screen.getByRole('heading', { level: 1, name: 'What changed' })).toBeTruthy()
+    await goTo('#/ai-usage')
+    expect(screen.getByRole('heading', { level: 1, name: 'AI usage' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'AI usage' }).getAttribute('href')).toBe('#/ai-usage')
     await goTo('#/somewhere-else')
     expect(screen.getByRole('heading', { level: 1, name: 'Apps' })).toBeTruthy()
     await goTo('#/trip/guide')
@@ -128,6 +133,8 @@ describe('App', () => {
     expect(document.title).toBe('Privacy')
     await goTo('#/changes')
     expect(document.title).toBe('What changed')
+    await goTo('#/ai-usage')
+    expect(document.title).toBe('AI usage')
     await goTo('#/trip')
     expect(document.title).toBe('Trip planner')
     await goTo('#/menu')
@@ -164,7 +171,7 @@ describe('App', () => {
     await waitFor(() => expect(window.localStorage.getItem('apps:planner.json') ?? '').toContain('Water plants'))
     await goTo('#/planner/settings')
     expect(screen.getByText('This browser', { selector: 'strong' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Use a folder on this computer' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Use a folder' })).toBeNull()
   })
   it('drive', async () => {
     const to = vi.spyOn(nav, 'to').mockImplementation(() => undefined)
@@ -236,6 +243,75 @@ describe('App', () => {
     await waitFor(() => expect(asked.some((a) => a.url.includes('upload') || a.url.endsWith('/files'))).toBe(true))
     expect(window.localStorage.getItem('apps:trip.json')).toBe(kept)
     vi.unstubAllGlobals()
+  })
+  it('folder-kept', async () => {
+    const files: Record<string, string> = {}
+    const folder = fakeFolder('OneDrive', files)
+    vi.stubGlobal('indexedDB', fakeIdb())
+    vi.stubGlobal('showDirectoryPicker', async () => folder)
+    try {
+      render(<App />)
+      await goTo('#/planner/settings')
+      await userEvent.click(await screen.findByRole('button', { name: 'Use a folder' }))
+      await waitFor(() => expect(window.localStorage.getItem('apps:' + STORAGE_ITEM)).toBe('folder'))
+      await goTo('#/planner/my-day')
+      await userEvent.type(await screen.findByLabelText('Add a task'), 'Water plants{Enter}')
+      await waitFor(() => expect(files['planner.json'] ?? '').toContain('Water plants'))
+      cleanup()
+      render(<App />)
+      await goTo('#/planner/my-day')
+      expect(await screen.findByText('Water plants')).toBeTruthy()
+      expect(screen.queryByText(FOLDER_REOPEN)).toBeNull()
+      cleanup()
+      folder.permission = 'prompt'
+      render(<App />)
+      await goTo('#/planner/my-day')
+      const alert = await screen.findByText(FOLDER_REOPEN)
+      expect(alert.closest('[role="alert"]')?.className).toBe('notice')
+      expect(window.localStorage.getItem('apps:planner.json')).toBeNull()
+      folder.permission = 'granted'
+      await userEvent.click(screen.getByRole('button', { name: 'Open the folder' }))
+      expect(await screen.findByText('Water plants')).toBeTruthy()
+      expect(folder.asked).toBe(1)
+      await waitFor(() => expect(screen.queryByText(FOLDER_REOPEN)).toBeNull())
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+  it('folder-settings-kept: settings and a renamed first list survive a new device, and opening the folder again', async () => {
+    const before = JSON.stringify({ version: 1,
+        lists: [{ id: 'tasks', name: 'Chores', areaId: null, updatedAt: '2026-01-01T00:00:00.000Z' }],
+        tasks: [{ id: 't1', listId: 'tasks', title: 'Water plants', done: false, updatedAt: '2026-01-01T00:00:00.000Z' }],
+        areas: [], plans: [], settings: { extras: true, moveButtons: true, layouts: [{ id: 'l1', name: 'Short', fields: [] }] } })
+    const files: Record<string, string> = { 'planner.json': before }
+    const folder = fakeFolder('OneDrive', files)
+    vi.stubGlobal('indexedDB', fakeIdb())
+    vi.stubGlobal('showDirectoryPicker', async () => folder)
+    const kept = async () => {
+      await screen.findByText('Water plants')
+      await waitFor(() => expect(files['planner.json']).not.toBe(before))
+      const d = JSON.parse(files['planner.json']) as { settings: object; lists: { name: string }[] }
+      expect(d.settings).toMatchObject({ extras: true, moveButtons: true, layouts: [{ id: 'l1', name: 'Short', fields: [] }] })
+      expect(d.lists.map((l) => l.name)).toEqual(['Chores'])
+    }
+    try {
+      render(<App />)
+      await goTo('#/planner/settings')
+      await userEvent.click(await screen.findByRole('button', { name: 'Use a folder' }))
+      await goTo('#/planner/list/tasks')
+      await kept()
+      cleanup()
+      files['planner.json'] = before
+      folder.permission = 'prompt'
+      render(<App />)
+      await goTo('#/planner/list/tasks')
+      await screen.findByText(FOLDER_REOPEN)
+      folder.permission = 'granted'
+      await userEvent.click(screen.getByRole('button', { name: 'Open the folder' }))
+      await kept()
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
   it('reconnect', async () => {
     const asked = fakeDrive()
@@ -378,13 +454,13 @@ describe('App', () => {
       const line = container.querySelector('p.app-version')
       const expected = versionParts(currentVersions(RELEASES, false), 'exercise').join(' · ')
       expect(expected).toMatch(/Platform \d+\.\d+\.\d+$/)
-      expect(line?.textContent).toBe(expected + ' · build 412 (abc1234), deployed Sat 12 Dec 2026 at 8:40 pm · What changed · Install')
+      expect(line?.textContent).toBe(expected + ' · build 412 (abc1234), deployed Sat 12 Dec 2026 at 8:40 pm · What changed · Install · AI usage')
       expect(line?.querySelector('a[href="#/install"]')?.textContent).toBe('Install')
       expect(line?.querySelector('a')?.getAttribute('href')).toBe('#/changes')
       expect(container.lastElementChild).toBe(line)
       await goTo('#/')
       expect(container.lastElementChild?.className).toBe('app-version')
-      expect(container.lastElementChild?.textContent).toBe('Platform ' + currentVersions(RELEASES, false).platform + ' · build 412 (abc1234), deployed Sat 12 Dec 2026 at 8:40 pm · What changed · Install')
+      expect(container.lastElementChild?.textContent).toBe('Platform ' + currentVersions(RELEASES, false).platform + ' · build 412 (abc1234), deployed Sat 12 Dec 2026 at 8:40 pm · What changed · Install · AI usage')
     } finally {
       vi.unstubAllEnvs()
     }

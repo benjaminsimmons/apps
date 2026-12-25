@@ -1,11 +1,15 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { TextStore } from '../shared/storage.ts'
 import type { SaveState } from '../shared/TopBar.tsx'
+import { systemClock, useSavedData, type Saving } from '../shared/useSavedData.ts'
 import type { DateString, PlannerData } from './types.ts'
 import { emptyData, PlannerError } from './lists.ts'
-import { loadData, saveData } from './persist.ts'
-import { mergeData } from './transfer.ts'
-import { todayString } from '../shared/dates.ts'
+import { todayString } from './dates.ts'
+import { loadCounted, loadData, saveData } from './persist.ts'
+import { exportJson, mergeData } from './transfer.ts'
+import type { CopyMerge } from './copyMerge.ts'
+
+export { systemClock }
 
 export type Change = (data: PlannerData, now: Date) => PlannerData
 
@@ -17,80 +21,64 @@ export interface PlannerApi {
   saveState: SaveState
   run(change: Change, replaceUnreadable?: boolean): boolean
   clearMessage(): void
+  /** Reads the file again now, after any save in progress, and says what happened. */
+  refresh(): Promise<string>
+  /** When Claude's copy was last merged in and how many records it brought; undefined until a read merges it in. */
+  copyMerge: CopyMerge | undefined
 }
 
+/** How often the file is read again while the page is open: once a minute. */
+export const REFRESH_MS = 60_000
 export const LOAD_FAILED = 'Your saved tasks could not be read. Restore a backup from Import and export.'
 
-export function systemClock(): Date {
-  return new Date()
+const SAVING: Saving<PlannerData> = {
+  empty: emptyData, load: loadData, save: saveData, merge: mergeData, errorType: PlannerError, loadFailed: LOAD_FAILED,
 }
 
-export function usePlanner(store: TextStore, clock: () => Date = systemClock): PlannerApi {
-  const [data, setData] = useState<PlannerData>(() => emptyData(clock()))
-  const [loaded, setLoaded] = useState(false)
-  const [message, setMessage] = useState('')
-  const [saveState, setSaveState] = useState<SaveState>('saved')
-  const latest = useRef<PlannerData>(data)
-  const hasLoaded = useRef(false)
-  const queue = useRef<Promise<void>>(Promise.resolve())
+/** A load that also records when Claude's copy was merged in, and what it brought. */
+function counted(record: (merge: CopyMerge) => void) {
+  return (store: TextStore, now: Date): Promise<PlannerData> => loadCounted(store, now).then((loaded) => {
+    if (loaded.claude !== null) record({ at: now.toISOString(), changes: loaded.claude })
+    return loaded.data
+  })
+}
 
-  const save = useCallback((replaceUnreadable = false) => {
-    setSaveState('saving')
-    queue.current = queue.current
-      .then(() => saveData(store, latest.current, replaceUnreadable))
-      .then(() => setSaveState('saved'), () => setSaveState('failed'))
-  }, [store])
+/** Planner's data, loaded from `store`, saved after every change, and read again once a minute for changes made elsewhere. */
+export function usePlanner(store: TextStore, clock: () => Date = systemClock): PlannerApi {
+  const [copyMerge, setCopyMerge] = useState<CopyMerge | undefined>(undefined)
+  const saving = useMemo(() => ({ ...SAVING, load: counted(setCopyMerge) }), [])
+  const { data, loaded, message, saveState, run, clearMessage, current, take, hasLoaded, isSaving, whenSaved } = useSavedData(store, saving, clock)
 
   useEffect(() => {
-    let cancelled = false
-    loadData(store, clock()).then(
-      (stored) => {
-        if (cancelled) return
-        const first = !hasLoaded.current
-        hasLoaded.current = true
-        const next = first ? stored : mergeData(latest.current, stored)
-        latest.current = next
-        setData(next)
-        setLoaded(true)
-        if (!first) save()
-      },
-      () => {
-        if (cancelled) return
-        hasLoaded.current = true
-        setLoaded(true)
-        setMessage(LOAD_FAILED)
-      },
-    )
-    return () => { cancelled = true }
-  }, [store, clock, save])
-
-  const run = useCallback((change: Change, replaceUnreadable = false): boolean => {
-    let next: PlannerData
-    try {
-      next = change(latest.current, clock())
-    } catch (e) {
-      if (e instanceof PlannerError) {
-        setMessage(e.message)
-        return false
-      }
-      throw e
+    const refresh = () => {
+      if (!hasLoaded() || isSaving() || document.visibilityState === 'hidden') return
+      counted(setCopyMerge)(store, clock()).then((stored) => {
+        if (isSaving()) return
+        const next = mergeData(current(), stored)
+        if (exportJson(next) === exportJson(current())) return
+        take(next)
+      }, () => undefined)
     }
-    latest.current = next
-    setData(next)
-    setMessage('')
-    save(replaceUnreadable)
-    return true
-  }, [clock, save])
+    const onVisible = () => { if (document.visibilityState === 'visible') refresh() }
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', onVisible)
+    const timer = window.setInterval(refresh, REFRESH_MS)
+    return () => {
+      window.removeEventListener('focus', refresh)
+      document.removeEventListener('visibilitychange', onVisible)
+      window.clearInterval(timer)
+    }
+  }, [store, clock, current, take, hasLoaded, isSaving])
 
-  const clearMessage = useCallback(() => setMessage(''), [])
+  const refresh = useCallback((): Promise<string> =>
+    whenSaved()
+      .then(() => counted(setCopyMerge)(store, clock()))
+      .then((stored) => {
+        const next = mergeData(current(), stored)
+        if (exportJson(next) === exportJson(current())) return 'Up to date'
+        take(next)
+        return 'Updated'
+      }, () => 'Could not read the file'), [store, clock, current, take, whenSaved])
 
-  return { 
-    data, 
-    loaded, 
-    today: todayString(clock()), 
-    message, 
-    saveState, 
-    run, 
-    clearMessage 
-  }
+  return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage, refresh, copyMerge }
 }

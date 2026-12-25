@@ -1,13 +1,14 @@
 # planner PlannerApp.tsx
 
 **File:** `src/planner/PlannerApp.tsx`
-**Tests:** `tests/planner-PlannerApp.test.tsx`
-**Depends on:** `src/shared/storage.ts`, `src/shared/router.ts`, `src/shared/driveStore.ts`, `src/shared/gemini.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/shared/records.ts`, `src/planner/types.ts`, `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/views.ts`, `src/planner/transfer.ts`, `src/planner/ics.ts`, `src/planner/suggest.ts`, `src/planner/Sidebar.tsx`, `src/planner/TopBar.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListTools.tsx`, `src/planner/DetailPanel.tsx`, `src/planner/StepsEditor.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsView.tsx`, `src/planner/AreasEditor.tsx`, `src/planner/SummaryView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`, `src/shared/drawer.ts`
+**Tests:** `tests/planner-PlannerApp.test.tsx`, `tests/planner-PlannerApp-copyMerge.test.tsx`, `tests/planner-PlannerApp-sprintReview.test.tsx`, `tests/planner-PlannerApp-hideDone.test.tsx`
+**Depends on:** `src/planner/usePlanner.ts`, `src/planner/actions.ts`, `src/planner/planActions.ts`, `src/shared/router.ts`, `src/planner/transfer.ts`, `src/shared/download.ts`, `src/shared/ids.ts`, `src/planner/views.ts`, `src/shared/gemini.ts`, `src/planner/TopBar.tsx`, `src/planner/Sidebar.tsx`, `src/planner/ListResizer.tsx`, `src/planner/TaskView.tsx`, `src/planner/ListPage.tsx`, `src/planner/MyDayPicker.tsx`, `src/planner/PlannedPage.tsx`, `src/planner/TaskPanel.tsx`, `src/planner/FocusView.tsx`, `src/planner/TransferView.tsx`, `src/planner/SettingsPage.tsx`, `src/planner/BulkView.tsx`, `src/planner/SummaryView.tsx`, `src/planner/GuideView.tsx`, `src/planner/HowItWorksView.tsx`, `src/planner/ForAiView.tsx`, `src/planner/types.ts`, `src/shared/storage.ts`, `src/shared/drawer.ts`, `src/shared/driveStore.ts`, `src/planner/bulk.ts`, `src/shared/records.ts`, `src/planner/AdvancedSearchView.tsx`, `src/shared/storedFlag.ts`, `src/planner/WaitingPage.tsx`, `src/planner/ReviewPage.tsx`, `src/planner/AgentsPage.tsx`, `src/planner/codingSetting.ts`, `src/planner/SprintReviewView.tsx`, `src/planner/hideDone.ts`, `src/planner/HideDoneSwitch.tsx`
 
 ## Purpose
-The Planner app: the top bar, the menu, the page named in the web address, messages, and the task details panel,
+The Planner app: the top bar, the menu, the page named in the web address, messages, and the open task's pop-up,
 laid out as in `spec/design/DESIGN.md` (Layout: Planner). It also keeps whether the phone menu is open.
-It joins the other Planner files together; it holds no rules of its own.
+It joins the other Planner files together and holds no rules of its own. A page with its own wiring has its own file:
+`ListPage.tsx`, `PlannedPage.tsx`, `SettingsPage.tsx` and `TaskPanel.tsx`.
 
 ## Interface
 ```ts
@@ -26,7 +27,7 @@ export interface PlannerAppProps {
   /** Null until Google Drive has been set up; Settings then hides its button. */
   onUseDrive: (() => void) | null
   geminiKey: string
-  onGeminiKey: (key: string) => void
+  onGeminiKey: (key: string, keep?: boolean) => void  // keep false: this visit only
   go: (hash: string) => void
   fetchFn: FetchLike
 }
@@ -35,161 +36,64 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element
 ```
 
 ## Rules
-- **layout**: a `<div>` whose className is `planner`, plus ` menu-open` while the menu is open. It holds the `TopBar`, then `<div className="planner-body">` holding the `Sidebar`, then (only while the menu is open) `<div className="backdrop" aria-hidden="true">`, then `<main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>`, then the details panel when a task is open.
-- **menu**: the menu's state is `const drawer = useDrawer(route, 'planner-menu')` from `../shared/drawer.ts`, which starts closed, closes on every page change and handles Escape. The top bar's button calls `drawer.toggle`, a menu link (`onPick`) calls `drawer.close`, a search calls `drawer.close()`, and the backdrop calls `drawer.dismiss`. While it is open, `main` has `inert={drawer.open}` and so has the task's `DetailPanel` (`inert={drawer.open}`), so Tab never reaches the page behind the menu. `main` also has `tabIndex={-1}`, so dismissing a notice can hand it the keyboard. No `menuOpen` state or Escape handler of its own.
-- **search**: the top bar's `query` is `route.params.q` (or `''`). The bar has no `key`, so it is not rebuilt by a search and the search box keeps the keyboard focus. Searching goes to `routeHash({ app: 'planner', view: 'search', params: { q: text.trim() } })`. The `search` page is a `TaskView` titled `Search`, with subtitle `Tasks matching "milk".` (the trimmed query in the quotes; `''` when the query is blank), the tasks `searchTasks(data, query)`, list names shown, empty text `No tasks match your search.` (or `Type in the search box to find a task.` when the query is blank), and no add box.
-- **add-repeat**: each add box passes its title and repeat to `actions.addTask`, so a task added with Repeat set to Weekly repeats weekly.
+- **layout**: a `<div>` whose className is `planner`, plus ` menu-open` while the menu is open. It holds `TopBar`, then `<div className="planner-body">` with `Sidebar`, `ListResizer`, the backdrop while the menu is open, `<main id="main" className="planner-main" tabIndex={-1}>`, and `TaskPanel`.
+- **list-width**: the outer `div` has the style `--list-width`, from `useListWidth()`, so the stylesheet can size the list panel.
+- **menu**: the menu's state is `useDrawer(route, 'planner-menu')`. The top bar toggles it, a menu link or a search closes it, the backdrop dismisses it, and `main` and the pop-up are `inert` while it is open.
 - **loading**: until `api.loaded` is true, `main` shows only `<p role="status">` reading `Loading your tasks…`.
-- **pages**: the page is `route.view`, or `my-day` when it is empty or unknown. `my-day`, `important`, `planned` and `list` use `TaskView`; the others use the view of that name. Titles, subtitles and empty texts are exactly as in the Shape.
-- **keep-everything**: change only what these rules change; every page in the Shape stays, including the `list` page's `ListTools`. `actions.save` takes the `TaskChanges` the details panel gives.
-- **list-options**: a `list` page passes `<ListTools key={list.id} list={list} onRename={…} onDelete={…} />` as the `tools` of its `TaskView`, exactly as in the Shape, so `List options` shows under the list's name. Renaming calls `actions.renameList`; deleting calls `actions.deleteList` and, when that returns true, goes to My Day.
-- **areas-in-settings**: the `settings` page passes `<AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={…} onListArea={…} />` as the children of `SettingsView`, exactly as in the Shape, so with the extras on, Settings shows `Areas`.
-- **missing-list**: a `list` page whose id is not a live list shows `<h1 id="view-title">` reading `List not found` and a `<p>` reading `This list no longer exists.`
-- **messages**: when `api.message` is not empty, `main` starts with `<p role="alert" className="message">` showing it and a `type="button"` button `Dismiss` that calls `api.clearMessage()`. When `api.saveState` is `'failed'`, a `<p role="alert" className="message">` reading `Your last change could not be saved. Check where your tasks are saved in Settings.` A `note` (from Gemini) shows in `<p role="status" className="message">` with the note and a `type="button"` button `Dismiss` that clears it.
-- **messages-in-panel**: while a task is open, the three message paragraphs of **messages** (the message with Dismiss, the save failure, the note with Dismiss) are not in `main`; they are the first children of the `DetailPanel`, before `StepsEditor`, so a Gemini error shows beside the steps and is not hidden behind the panel on a phone. Build them once as `const messages = (<>…</>)`, then write `{task === null && messages}` in `main` and `{messages}` inside the `DetailPanel`.
-- **page-change**: an effect on `view` and `route.id` clears the `note` and calls `api.clearMessage()`, so a message never follows you to another page.
-- **first-visit**: My Day's empty text is `Nothing here yet. Add a task, or open a task and choose Add to My Day. New here? The Guide in the menu shows how Planner works.`
-- **important-subtitle**: the Important page's subtitle is `Tasks you starred, from every list.`
-- **open-task**: opening a task calls `go(routeHash({ app: 'planner', view, id: route.id, params: { task: taskId } }))`; on the `search` page the params also keep `q`: `{ q: query, task: taskId }`. The open task is the live task whose id is `route.params.task`; closing calls `go` with the same route and no params (on the `search` page, `{ q: query }`).
-- **downloads**: `Download backup` saves `exportJson(data)` as `'planner-backup-' + today + '.json'` (`application/json`); `Download spreadsheet (CSV)` saves `exportCsv(data)` as `'planner-tasks-' + today + '.csv'` (`text/csv`); `Download reminder` saves `reminderIcs(task, new Date())` as `'planner-reminder.ics'` (`text/calendar`). All use `downloadText(document, …)`.
-- **suggest**: when `geminiKey` is not empty, `StepsEditor` gets `onSuggest`, which asks `askGemini(fetchFn, geminiKey, stepsPrompt(task))`, then adds `parseSteps(answer)` with `actions.addSteps` and clears the `note`; on failure the error's message becomes the `note` (example: a key Google refuses shows `Gemini did not accept your key. Check it in Settings.`). Use `askGemini` from `gemini.ts`; never call `fetchFn` directly here, since `askGemini` already trims the key and checks the reply. When the key is empty, `onSuggest` is null.
+- **pages**: the page is `route.view`, or `my-day` when it is empty or unknown. Important, Search and My Day are a `TaskView` made here; every other page is its own file.
+- **search**: the query is `route.params.q`. The search box keeps the keyboard focus, so `TopBar` has no `key`. Searching goes to the `search` page; its tasks cannot be added to.
+- **search-select** ("Combine filter, search and select to do bulk    Moves"): `AdvancedSearchView` gets `select` with the live lists, today, the open plans when the extras are on, and `completeTasks`, `moveTasks`, `deleteTasks` and `editTasks`.
+- **my-day**: the tasks due today, with `MyDayPicker`, which gives the task picked today's due date.
+- **important-order**: only the Important page gives `onOrder`, calling `actions.orderImportant(ids)`, so starred tasks can be dragged into their own order.
+- **menu-drag**: `Sidebar` gets `onOrderLists`, so lists can be dragged into order, and `onDropTask`, so a task dragged onto a list moves there, and `onDropPlan` as `(taskId, planId) => { actions.save(taskId, { focusId: planId }) }`, so a task dragged onto the Focus plan at the top of the menu joins it ("Planner: drag tasks into a Focus plan").
+- **messages**: the page's messages are `api.message` (an alert with Dismiss), the save failure, and the note from `TaskPanel` (a status with Dismiss).
+- **messages-in-panel**: the messages are in `main`, or in `TaskPanel` while a task is open, so a Gemini error is not hidden behind the pop-up.
+- **page-change**: an effect on `view` and `route.id` calls `api.clearMessage()`, so a message never follows you to another page. Closing a task clears it too.
+- **open-task**: the open task is the live task whose id is `route.params.task`. Opening and closing one keep the page and, on Search, the query.
+- **downloads**: `Download backup` saves `planner-backup-<today>.json` and `Download spreadsheet (CSV)` saves `planner-tasks-<today>.csv`.
+- **bulk**: `onApply` is `actions.bulk(items, setBulkUndo)`. Undo uses the kept `bulkUndo`, then forgets it, so one Undo reverses the last bulk change only.
+- **sprint-mode** ("Have a sprint planning mode"): `Sidebar` gets `onLeavePlan={(taskId) => { actions.save(taskId, { focusId: null }) }}`, and every `taskView` passes `dragTasks={data.settings.extras}`, so My Day, Important and search results can be dragged onto a plan.
+- **grid-edit** ("Grid view should allow in place editing of data"): AdvancedSearchView gets `onSave={actions.save}`.
+- **hide-menu** ("Grid view fills the page from the left, and the left panel can collapse"): `PANEL_HIDDEN_KEY` is `planner-panel-hidden`; `useStoredFlag(PANEL_HIDDEN_KEY)` holds whether the menu is hidden. While hidden the outer div has class `panel-hidden` and main starts with a secondary button "Show menu", class `panel-show`, `aria-controls="planner-menu"` and `aria-expanded="false"`. Sidebar gets `onHide`. After either button the other one takes the focus.
+- **waiting** ("Show what Claude is waiting for me to review and approve"): the view `waiting` is known, and shows `WaitingPage` with `onOpen`, `onApprove={actions.approve}` and `onAskForChanges={actions.askForChanges}`.
+- **settings-section** ("Planner: show a notice outside Settings when Claude has proposed a change"): the Settings page gets `section={route.id}`, so `#/planner/settings/proposals` opens it at the proposed changes.
+
+- **decide** ("Planner: build reviews open as a short, structured page"): only the review page gets `onDecide={actions.decide}`; Waiting for you links to it.
+- **review** ("Planner: a review page with a comment on each line"): `review` is a known view; it shows `<ReviewPage>` (from `./ReviewPage.tsx`, keyed by `route.id` and `route.params.doc`, so each document opens with no comments) for task `route.id` and document type `route.params.doc`, with `onDecide={actions.decide}`, going to the Waiting for Ben page once an answer is recorded.
+- **agents-page** ("Planner: an Agents page with who does each role, and a Claude running low switch"): `agents` is a known view, showing `<AgentsPage data={data} actions={actions} />`.
+- **start-work** ("Planner: start work on a task or a Focus plan from Planner"): the Focus view gets `onStartWork={actions.startWork}`.
+- **coding** ("Planner: a setting that turns on coding with AI"): FocusView gets `onStartWork` only while `codingOn(data)` (from `./codingSetting.ts`), so a Focus plan's Start work shows only with Coding with AI on.
+- **sprint-review** ("Planner: a sprint review page for a Focus plan"): `sprint-review` is a known view; it shows `<SprintReviewView data={data} planId={route.id ?? ''} onReleaseNote={(taskId, note) => actions.save(taskId, { releaseNote: note })} />` (from `./SprintReviewView.tsx`), so `#/planner/sprint-review/<plan id>` opens that plan's review and its release notes save through the same checks as any task change.
+
+- **search-hide-done** ("Lists filters and search should  should optionally hide completed or not include them including in count totals displayed"): `useHideDone(SEARCH_PLACE)` is called with the other hooks at the top of `PlannerApp`, before any return. The Search page's `tools` are its Advanced search paragraph, as now, then `<HideDoneSwitch hide={…} onHide={…} />`. Its tasks are `withoutDone(searchTasks(data, query), hide)`, so while hiding there is no Completed section and no done task shows. Its empty text is checked in this order: a blank query gives `Type in the search box to find a task.`; otherwise, while hiding and `searchTasks` found a task, `No tasks still to do match your search. Completed tasks are hidden.`; otherwise `No tasks match your search.` The Advanced search page does not change: its Done choice already picks open tasks, done ones or both.
+- **sprint-pick**: `#/planner/sprint-pick/<plan id>` shows the Plan a sprint page ("Sprint planning mode for iphone").
 
 ## Shape
-The file starts with exactly these imports; keep every one of them, including the three `import type` lines for the props:
 ```tsx
-import { useState, useEffect, useMemo, type JSX } from 'react'
-import { usePlanner } from './usePlanner.ts'
-import { plannerActions } from './actions.ts'
-import { routeHash } from '../shared/router.ts'
-import { exportJson, exportCsv } from './transfer.ts'
-import { downloadText } from '../shared/download.ts'
-import { newId } from '../shared/ids.ts'
-import { liveLists, myDayTasks, importantTasks, plannedTasks, listTasks, searchTasks } from './views.ts'
-import { askGemini } from '../shared/gemini.ts'
-import { stepsPrompt, parseSteps } from './suggest.ts'
-import { TopBar } from './TopBar.tsx'
-import { Sidebar } from './Sidebar.tsx'
-import { TaskView } from './TaskView.tsx'
-import { ListTools } from './ListTools.tsx'
-import { DetailPanel } from './DetailPanel.tsx'
-import { StepsEditor } from './StepsEditor.tsx'
-import { FocusView } from './FocusView.tsx'
-import { TransferView } from './TransferView.tsx'
-import { SettingsView } from './SettingsView.tsx'
-import { AreasEditor } from './AreasEditor.tsx'
-import { SummaryView } from './SummaryView.tsx'
-import { GuideView } from './GuideView.tsx'
-import { HowItWorksView } from './HowItWorksView.tsx'
-import { ForAiView } from './ForAiView.tsx'
-import { reminderIcs } from './ics.ts'
-import type { Repeat, Task } from './types.ts'
-import type { TextStore } from '../shared/storage.ts'
-import type { Route } from '../shared/router.ts'
-import { useDrawer } from '../shared/drawer.ts'
-import type { FetchLike } from '../shared/driveStore.ts'
-```
-Drop an import only if the finished file never uses it (lint fails on unused imports).
-```tsx
-export function PlannerApp(props: PlannerAppProps): JSX.Element {
-  const { store, route, go } = props
-  const api = usePlanner(store)
-  const { data, today } = api
-  const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
-  const [note, setNote] = useState('')
-  const [suggesting, setSuggesting] = useState(false)
-  const drawer = useDrawer(route, 'planner-menu')
-  const query = route.params.q ?? ''
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search']
-  const view = known.includes(route.view) ? route.view : 'my-day'
-  const lists = liveLists(data)
-  const list = view === 'list' ? lists.find((l) => l.id === route.id) ?? null : null
-  const taskId = route.params.task ?? null
-  const task = live(data.tasks).find((t) => t.id === taskId) ?? null
-  const current = view === 'list' ? 'list:' + (route.id ?? '') : view
-  const open = (id: string) => go(routeHash({ app: 'planner', view, id: route.id, params: view === 'search' ? { q: query, task: id } : { task: id } }))
-  const close = () => go(routeHash({ app: 'planner', view, id: route.id, params: view === 'search' ? { q: query } : {} }))
-  const suggest = async (task: Task) => {
-    setSuggesting(true)
-    try {
-      const answer = await askGemini(props.fetchFn, props.geminiKey, stepsPrompt(task))
-      setNote('')
-      actions.addSteps(task.id, parseSteps(answer))
-    } catch (e) {
-      setNote(e instanceof Error ? e.message : String(e))
-    } finally {
-      setSuggesting(false)
-    }
-  }
-  const clearMessage = api.clearMessage
-  useEffect(() => { setNote(''); clearMessage() }, [view, route.id, clearMessage])
-  const search = (text: string) => { drawer.close(); go(routeHash({ app: 'planner', view: 'search', params: { q: text.trim() } })) }
-  const rowHandlers = { onToggle: (id: string) => { actions.toggle(id) }, onImportant: (id: string) => { actions.important(id) }, onOpen: open }
-  const taskView = (title: string, subtitle: string, tasks: Task[], showList: boolean, emptyText: string,
-    onAdd: ((t: string, r: Repeat) => boolean) | null, tools?: JSX.Element) => (
-    <TaskView title={title} subtitle={subtitle} tasks={tasks} lists={lists} showList={showList} today={today}
-      selectedId={taskId} emptyText={emptyText} onAdd={onAdd} tools={tools} {...rowHandlers} />
-  )
-
-  let content: JSX.Element
-  if (view === 'important') content = taskView('Important', 'Tasks you starred, from every list.', importantTasks(data), true, 'Tasks you star appear here.', (t, r) => actions.addTask('important', null, t, r))
-  else if (view === 'planned') content = taskView('Planned', 'Tasks with a due date, soonest first.', plannedTasks(data), true, 'Tasks with a due date appear here.', (t, r) => actions.addTask('planned', null, t, r))
-  else if (view === 'list') content = list === null
-    ? <section aria-labelledby="view-title"><h1 id="view-title">List not found</h1><p>This list no longer exists.</p></section>
-    : taskView(list.name, '', listTasks(data, list.id), false, 'No tasks in this list yet.', (t, r) => actions.addTask('list', list.id, t, r),
-        <ListTools key={list.id} list={list} onRename={(n) => actions.renameList(list.id, n)}
-          onDelete={() => { if (actions.deleteList(list.id)) go(routeHash({ app: 'planner', view: 'my-day' })) }} />)
-  else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} {...rowHandlers} />
-  else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={...} onExportCsv={...} onRestore={actions.restore} onImport={actions.importRows} />
-  else if (view === 'summary') content = <SummaryView data={data} today={today} />
-  else if (view === 'settings') content = <SettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
-      onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} extras={data.settings.extras} onExtras={(on) => { actions.extras(on) }}
-      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey}>
-      <AreasEditor data={data} onAddArea={actions.addArea} onDeleteArea={(id) => { actions.deleteArea(id) }} onListArea={(l, a) => { actions.listArea(l, a) }} />
-    </SettingsView>
-  else if (view === 'search') content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', searchTasks(data, query), true,
-    query.trim() === '' ? 'Type in the search box to find a task.' : 'No tasks match your search.', null)
-  else if (view === 'guide') content = <GuideView />
-  else if (view === 'how-it-works') content = <HowItWorksView />
-  else if (view === 'for-ai') content = <ForAiView appUrl={props.appUrl} />
-  else content = taskView('My Day', 'Tasks you picked for today.', myDayTasks(data, today), true,
-    'Nothing here yet. Add a task, or open a task and choose Add to My Day. New here? The Guide in the menu shows how Planner works.', (t, r) => actions.addTask('my-day', null, t, r))
-
-  const messages = (
-    <>
-      {api.message !== '' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
-      {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your tasks are saved in Settings.</p>}
-      {note !== '' && <p role="status" className="message">{note} <button type="button" onClick={() => setNote('')}>Dismiss</button></p>}
-    </>
-  )
-  return (
-    <div className={drawer.open ? 'planner menu-open' : 'planner'}>
-      <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} query={query} onSearch={search} />
-      <div className="planner-body">
-      <Sidebar data={data} today={today} current={current} onAddList={actions.addList} onPick={drawer.close} />
-      {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}
-      <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
-        {task === null && messages}
-        {api.loaded ? content : <p role="status">Loading your tasks…</p>}
-      </main>
-      {task !== null && (
-        <DetailPanel key={task.id} task={task} lists={lists} plans={data.plans} extras={data.settings.extras} today={today} inert={drawer.open}
-          onSave={(c) => actions.save(task.id, c)} onMyDay={() => { actions.myDay(task.id) }}
-          onDelete={() => { if (actions.remove(task.id)) close() }} onClose={close} onReminderFile={() => {
-            const ics = reminderIcs(task, new Date())
-            if (ics) downloadText(document, 'planner-reminder.ics', ics, 'text/calendar')
-          }}>
-          {messages}
-          <StepsEditor task={task} onAdd={(t) => actions.addStep(task.id, t)} onToggle={(s) => { actions.toggleStep(task.id, s) }}
-            onDelete={(s) => { actions.deleteStep(task.id, s) }} onSuggest={props.geminiKey === '' ? null : () => suggest(task)} suggesting={suggesting} />
-        </DetailPanel>
-      )}
-      </div>
-    </div>
-  )
+const [searchHidesDone, setSearchHidesDone] = useHideDone(SEARCH_PLACE)
+// ...
+else if (view === 'search') {
+  const found = searchTasks(data, query)
+  const emptyText = query.trim() === '' ? 'Type in the search box to find a task.'
+    : searchHidesDone && found.length > 0 ? 'No tasks still to do match your search. Completed tasks are hidden.' : 'No tasks match your search.'
+  content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', withoutDone(found, searchHidesDone), emptyText, null,
+    <><p><a href={routeHash({ app: 'planner', view: 'advanced-search' })}>Advanced search</a>: find tasks by any field, and save the search.</p>
+      <HideDoneSwitch hide={searchHidesDone} onHide={setSearchHidesDone} /></>)
 }
 ```
-`askGemini` comes from `../shared/gemini.ts` (`import { askGemini } from '../shared/gemini.ts'`); `Repeat` comes from `./types.ts`; `searchTasks` from `./views.ts`.
-When loading is not finished, the main area shows only the loading line (messages above it may still show).
+- **main-release**: Waiting for you gets `onApproveMainRelease={actions.approveMainRelease}`.
+- **notice** ("Planner: notify me when something new is waiting for me, while Planner is open"): calls `useWaitingNotice(data, api.loaded)`.
 
 ## Out of scope
-Choosing the storage (the parent does that), other apps.
+What each page looks like, and any rule about tasks: those are in the other Planner files.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+  else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} onDecide={actions.decide} onApproveMainRelease={actions.approveMainRelease} />
+=======
+  else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} onApproveMainRelease={actions.approveMainRelease} />
+>>>>>>> REPLACE
+```

@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { execSync } from 'node:child_process'
+import { rolldown } from 'rolldown'
 
 // A developer's own Gemini key, from GEMINI_TEST_KEY in the git-ignored .env.local, reaches the
 // code only on the local dev server. A build never reads it, so it can never land in a published
@@ -77,14 +78,33 @@ function appManifests(): Plugin {
   }
 }
 
+// Claude's Planner edit tool, built from scripts/planner_edit.ts into one file that runs on plain Node,
+// and served beside the site as claude/planner-edit.mjs with its skill (public/claude/SKILL.md), so the
+// page for AI assistants always offers the tool for the version being run.
+function claudeTool(): Plugin {
+  return {
+    name: 'claude-tool',
+    async generateBundle() {
+      const bundle = await rolldown({ input: 'scripts/planner_edit.ts', platform: 'node' })
+      const { output } = await bundle.generate({ format: 'esm' })
+      await bundle.close()
+      this.emitFile({ type: 'asset', fileName: 'claude/planner-edit.mjs', source: output[0].code })
+    },
+  }
+}
+
 // The service worker and install manifest come from this config, not from a source file.
 export default defineConfig(({ command, mode }) => ({
   define: { ...devKeyDefine(command, mode), ...versionDefine(mode) },
   base: './',
+  // One React, whatever a worktree's node_modules is: a worktree may link its node_modules to the main checkout's
+  // ("Apps: browser tests in worktrees build two copies of React"), and two copies stop the app starting.
+  resolve: { dedupe: ['react', 'react-dom'] },
   plugins: [
     react(),
     tailwindcss(),
     appManifests(),
+    claudeTool(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,

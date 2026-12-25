@@ -48,7 +48,7 @@ export function history(data: ExerciseData, exerciseId: string): HistoryPoint[] 
     byDate.set(log.date, [...(byDate.get(log.date) ?? []), ...log.sets])
   }
   return [...byDate.keys()].sort().map((date) => {
-    const best = bestSet(byDate.get(date)!, type.measures) ?? {}
+    const best = bestSet(byDate.get(date) ?? [], type.measures) ?? {}
     const value = best[type.measures[0]] ?? 0
     return { date, best, value }
   })

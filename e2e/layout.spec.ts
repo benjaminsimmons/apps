@@ -91,12 +91,11 @@ test('on a computer the menu and the task list sit side by side, and task detail
   expect(Math.abs(nav.y - main.y), 'menu and list start at the same height').toBeLessThan(2)
   await page.getByRole('button', { name: 'Renew the car registration', exact: true }).click()
   await expect(page.getByRole('heading', { level: 2, name: 'Task details' })).toBeVisible()
-  const main2 = await box(page, 'main#main')
   const detail = await box(page, 'aside.detail')
-  expect(detail.x, 'details start right of the list').toBeGreaterThanOrEqual(main2.x + main2.width - 1)
-  expect(detail.x + detail.width).toBeLessThanOrEqual(COMPUTER.width + 1)
-  expect(detail.y).toBeLessThan(main2.y + main2.height)
-  await expect(page.getByRole('list', { name: 'Tasks to do' }).getByRole('button', { name: 'Renew the car registration', exact: true })).toBeVisible()
+  expect(Math.abs(detail.x + detail.width / 2 - COMPUTER.width / 2), 'details pop up in the middle').toBeLessThan(2)
+  expect(detail.width, 'about a page column wide').toBeLessThanOrEqual(768 + 1)
+  expect(detail.y).toBeGreaterThanOrEqual(0)
+  expect(detail.y + detail.height).toBeLessThanOrEqual(COMPUTER.height + 1)
 })
 
 test('the top bar stays visible after scrolling, on a phone and on a computer', async ({ page }) => {
@@ -120,11 +119,11 @@ test('Settings offers Google Drive, and an open task can be closed on a phone', 
   await page.getByRole('link', { name: /^My Day/ }).click()
   await addTask(page, 'Return the library books')
   await page.getByRole('button', { name: 'Return the library books', exact: true }).click()
-  const bar = await box(page, 'header.topbar')
-  expect(Math.abs(bar.y), 'top bar at the top').toBeLessThan(1)
+  const detail = await box(page, 'aside.detail')
+  expect(detail.y, 'the details cover the whole phone screen').toBeLessThan(1)
+  expect(Math.abs(detail.width - PHONE.width)).toBeLessThan(1)
   const close = page.locator('.detail').getByRole('button', { name: 'Close' })
-  const c = await close.boundingBox()
-  expect(c && c.y, 'Close button below the top bar').toBeGreaterThanOrEqual(bar.y + bar.height - 1)
+  await expect(close).toBeInViewport()
   await close.click()
   await expect(page.locator('.detail')).toHaveCount(0)
 })
@@ -229,30 +228,26 @@ for (const app of APPS) {
   })
 }
 
-test('task details: Close sits beside the heading, which lines up with the page heading', async ({ page }) => {
+test('task details: Close sits beside the heading', async ({ page }) => {
   await page.setViewportSize(COMPUTER)
   await openPlanner(page)
   await addTask(page, 'Line up the headings')
   await page.getByRole('button', { name: 'Line up the headings', exact: true }).click()
-  const h1 = await box(page, 'main h1')
   const h2 = await box(page, '#detail-title')
-  expect(Math.abs((h1.y + h1.height / 2) - (h2.y + h2.height / 2)), 'heading centres').toBeLessThanOrEqual(8)
   const close = await box(page, '.detail-head button')
   expect(Math.abs(close.y - h2.y), 'Close on the heading line').toBeLessThanOrEqual(16)
 })
 
-test('on a phone, with a task open, Tab from the open menu never reaches the task details behind it', async ({ page }) => {
+test('on a phone, open task details cover the menu button, and Close brings it back', async ({ page }) => {
   await page.setViewportSize(PHONE)
   await openPlanner(page)
   await addTask(page, 'Behind the menu')
   await page.getByRole('button', { name: 'Behind the menu', exact: true }).click()
   await expect(page.locator('aside.detail')).toBeVisible()
+  const button = await box(page, 'button[aria-label="Open menu"]')
+  expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('.detail') !== null, [button.x + button.width / 2, button.y + button.height / 2])).toBe(true)
+  await page.locator('aside.detail').getByRole('button', { name: 'Close' }).click()
+  await expect(page.locator('aside.detail')).toHaveCount(0)
   await page.getByRole('button', { name: 'Open menu' }).click()
   await expect(menu(page)).toBeVisible()
-  await expect.poll(async () => (await box(page, 'nav.sidebar')).x, { timeout: 3000 }).toBeGreaterThanOrEqual(-1)
-  await menu(page).getByRole('link').last().focus()
-  for (let i = 0; i < 3; i++) {
-    await page.keyboard.press('Tab')
-    expect(await page.evaluate(() => document.activeElement?.closest('main, .detail') === null), `Tab ${i + 1}`).toBe(true)
-  }
 })

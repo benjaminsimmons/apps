@@ -1,7 +1,7 @@
 import { AISLES, AISLE_LABELS, type Aisle, type MenuData } from './types.ts'
 import { ingredientKey } from './match.ts'
-import { weekMeals } from './week.ts'
-import { byName } from '../shared/records.ts'
+import { currentWeek, weekMeals } from './week.ts'
+import { byName, live } from '../shared/records.ts'
 
 export interface ShoppingItem {
   /** `ingredientKey(name)`. */
@@ -11,6 +11,8 @@ export interface ShoppingItem {
   amounts: string[]
   /** The names of the meals that need it, each once. */
   meals: string[]
+  /** The extra item's id when the line came from an extra item on this week's list; left out otherwise. */
+  extraId?: string
 }
 export interface AisleGroup {
   aisle: Aisle
@@ -24,23 +26,45 @@ export interface ShopGroup {
 
 export const ANY_SHOP = 'Any shop'
 
-export function shoppingList(data: MenuData): ShopGroup[] {
+interface Line {
+  shop: string
+  aisle: Aisle
+  name: string
+  amount: string
+  /** The meal's name; null for an extra item. */
+  meal: string | null
+  extraId?: string
+}
+
+function lines(data: MenuData): Line[] {
+  const out: Line[] = []
+  for (const meal of weekMeals(data)) {
+    for (const ing of meal.ingredients) out.push({ shop: ing.shop, aisle: ing.aisle, name: ing.name, amount: ing.amount, meal: meal.name })
+  }
+  const extras = live(data.extras ?? [])
+  for (const id of currentWeek(data)?.extras ?? []) {
+    const extra = extras.find((e) => e.id === id)
+    if (extra !== undefined) out.push({ shop: extra.shop, aisle: extra.aisle, name: extra.name, amount: '', meal: null, extraId: extra.id })
+  }
+  return out
+}
+
+function group(all: Line[]): ShopGroup[] {
   // shop (lower case) -> shown name, and per aisle the items by key
   const shops = new Map<string, { shop: string; aisles: Map<Aisle, Map<string, ShoppingItem>> }>()
-  for (const meal of weekMeals(data)) {
-    for (const ing of meal.ingredients) {
-      const shown = ing.shop.trim() === '' ? ANY_SHOP : ing.shop.trim()
-      const shopKey = shown === ANY_SHOP ? '\uffff' : shown.toLowerCase()
-      let shop = shops.get(shopKey)
-      if (!shop) { shop = { shop: shown, aisles: new Map() }; shops.set(shopKey, shop) }
-      let items = shop.aisles.get(ing.aisle)
-      if (!items) { items = new Map(); shop.aisles.set(ing.aisle, items) }
-      const key = ingredientKey(ing.name)
-      let item = items.get(key)
-      if (!item) { item = { key, name: ing.name.trim(), amounts: [], meals: [] }; items.set(key, item) }
-      if (ing.amount.trim() !== '') item.amounts.push(ing.amount.trim())
-      if (!item.meals.includes(meal.name)) item.meals.push(meal.name)
-    }
+  for (const line of all) {
+    const shown = line.shop.trim() === '' ? ANY_SHOP : line.shop.trim()
+    const shopKey = shown === ANY_SHOP ? '\uffff' : shown.toLowerCase()
+    let shop = shops.get(shopKey)
+    if (!shop) { shop = { shop: shown, aisles: new Map() }; shops.set(shopKey, shop) }
+    let items = shop.aisles.get(line.aisle)
+    if (!items) { items = new Map(); shop.aisles.set(line.aisle, items) }
+    const key = ingredientKey(line.name)
+    let item = items.get(key)
+    if (!item) { item = { key, name: line.name.trim(), amounts: [], meals: [] }; items.set(key, item) }
+    if (line.amount.trim() !== '') item.amounts.push(line.amount.trim())
+    if (line.meal !== null && !item.meals.includes(line.meal)) item.meals.push(line.meal)
+    if (line.extraId !== undefined) item.extraId = line.extraId
   }
   return [...shops.entries()]
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
@@ -49,9 +73,25 @@ export function shoppingList(data: MenuData): ShopGroup[] {
       aisles: AISLES.filter((a) => aisles.has(a)).map((aisle) => ({
         aisle,
         label: AISLE_LABELS[aisle],
-        items: [...aisles.get(aisle)!.values()].sort(byName),
+        items: [...(aisles.get(aisle)?.values() ?? [])].sort(byName),
       })),
     }))
+}
+
+function haveKeys(data: MenuData): string[] {
+  return currentWeek(data)?.have ?? []
+}
+
+/** What is left to buy: the week's meals' ingredients and its extra items, less what is already at home. */
+export function shoppingList(data: MenuData): ShopGroup[] {
+  const have = haveKeys(data)
+  return group(lines(data).filter((l) => !have.includes(ingredientKey(l.name))))
+}
+
+/** The items ticked as already at home, by name. */
+export function haveList(data: MenuData): ShoppingItem[] {
+  const have = haveKeys(data)
+  return group(lines(data).filter((l) => have.includes(ingredientKey(l.name)))).flatMap((s) => s.aisles.flatMap((a) => a.items)).sort(byName)
 }
 
 export function shoppingText(groups: ShopGroup[]): string {

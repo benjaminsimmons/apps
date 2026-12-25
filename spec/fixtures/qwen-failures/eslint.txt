@@ -1,0 +1,10 @@
+
+/Users/someone/dev/apps/src/exercise/ExerciseApp.tsx
+  232:41   error  React Hook "React.useState" is called conditionally. React Hooks must be called in the exact same order in every component render  react-hooks/rules-of-hooks
+  236:404  error  'text' is defined but never used                                                                                                   @typescript-eslint/no-unused-vars
+  241:7    error  'total' is never reassigned. Use 'const' instead                                                                                     prefer-const
+  250:3    error  Calling setState synchronously within an effect can trigger cascading renders                                                       react-hooks/set-state-in-effect
+  260:11   error  'mode' is assigned a value but never used                                                                                            no-useless-assignment
+
+✖ 5 problems (5 errors, 0 warnings)
+  1 error and 0 warnings potentially fixable with the `--fix` option.

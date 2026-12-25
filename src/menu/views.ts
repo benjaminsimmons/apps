@@ -29,6 +29,11 @@ export function liveMeals(data: MenuData): Meal[] {
   return live(data.meals).slice().sort(byName)
 }
 
+/** The same meals with the favourites first, each group keeping its order. */
+export function favouritesFirst(meals: Meal[]): Meal[] {
+  return [...meals.filter((m) => m.favourite === true), ...meals.filter((m) => m.favourite !== true)]
+}
+
 export function planDays(data: MenuData): PlanDay[] {
   const week = currentWeek(data)
   if (!week) return []

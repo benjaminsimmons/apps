@@ -27,11 +27,12 @@ describe('exercise actions', () => {
   it('imports', () => {
     const source = readFileSync(fileURLToPath(new URL('../src/exercise/actions.ts', import.meta.url)), 'utf8')
     for (const name of ['addType', 'deleteType', 'addExercise', 'updateExercise', 'deleteExercise', 'addPlan', 'renamePlan', 'deletePlan', 'copyPlan',
-      'setPlanActive', 'addPlanItem', 'removePlanItem', 'replacePlanItems', 'applyTemplate', 'addLog', 'deleteLog']) {
+      'setPlanActive', 'addPlanItem', 'removePlanItem', 'replacePlanItems', 'applyTemplate', 'addLog', 'deleteLog', 'renamePage', 'deletePage']) {
       expect(source, name).toContain(name + ' as ' + name + 'Data')
     }
     const froms = [...source.matchAll(/ from '([^']+)'/g)].map((m) => m[1])
-    expect([...new Set(froms)].sort()).toEqual(['./draft.ts', './library.ts', './log.ts', './planItems.ts', './plans.ts', './templates.ts', './transfer.ts', './types.ts', './useExercise.ts'])
+    expect([...new Set(froms)].sort()).toEqual(['../shared/answerUndo.ts', '../shared/records.ts', '../shared/savedPages.ts', './draft.ts', './library.ts', './log.ts', './planItems.ts', './plans.ts', './templates.ts', './transfer.ts', './types.ts', './useExercise.ts'])
+    expect(source).toContain('addPage as addPageData')
   })
   it('new-ids', () => {
     const h = harness()
@@ -124,5 +125,38 @@ describe('exercise actions', () => {
     expect(a.renamePlan('plan1', 'Easy')).toBe(true)
     expect(flags).toEqual([true, undefined])
     expect(data.plans).toHaveLength(2)
+  })
+  it('apply-answer', () => {
+    const start = sampleData()
+    const h = harness(start)
+    const file = sampleData()
+    file.plans = file.plans.map((p: Plan) => (p.id === start.plans[0].id ? { ...p, name: 'Stronger knees' } : p))
+    file.exercises.push(sampleExercise('lunge', 'Lunge', 'reps'))
+    const applied = h.a.applyAnswer(exportJson(file))
+    expect(applied?.count).toBe(2)
+    expect(applied?.undo.before).toBe(start)
+    expect(h.data().plans[0].name).toBe('Stronger knees')
+    expect(h.data().exercises.some((e: { id: string }) => e.id === 'lunge')).toBe(true)
+    if (applied === null) throw new Error('not applied')
+    expect(h.a.undoAnswer(applied.undo)).toBe(true)
+    expect(h.data().plans[0].name).toBe(start.plans[0].name)
+    expect(h.data().exercises.find((e: { id: string }) => e.id === 'lunge')?.deleted).toBe(true)
+    expect(h.a.applyAnswer('junk')).toBeNull()
+    expect(h.message()).toBe('This file is not an Exercise planner backup.')
+  })
+  it('pages', () => {
+    const h = harness()
+    const html = '<!DOCTYPE html><html><body>Hi</body></html>'
+    expect(h.a.savePage('  My chart ', html)).toBe(true)
+    expect(h.data().pages).toEqual([{ id: 'id1', updatedAt: NOW.toISOString(), name: 'My chart', html, savedOn: '2027-01-04' }])
+    expect(h.a.renamePage('id1', 'Week chart')).toBe(true)
+    expect(h.data().pages?.[0].name).toBe('Week chart')
+    expect(h.a.renamePage('id1', '  ')).toBe(false)
+    expect(h.message()).toBe('Give the page a name.')
+    expect(h.a.savePage('', html)).toBe(false)
+    expect(h.a.deletePage('id1')).toBe(true)
+    expect(h.data().pages?.[0].deleted).toBe(true)
+    expect(h.a.deletePage('id1')).toBe(false)
+    expect(h.message()).toBe('That page no longer exists.')
   })
 })

@@ -1,158 +1,25 @@
-import type { DateString, Repeat } from './types.ts'
 import type { Change } from './usePlanner.ts'
-import type { TaskChanges } from './tasks.ts'
-import type { PasteRow } from './paste.ts'
-import { addTask, editTask, completeTask, deleteTask } from './tasks.ts'
-import { addStep, toggleStep, deleteStep } from './steps.ts'
-import { addList, renameList, deleteList, setListArea } from './lists.ts'
-import { setExtras, addArea, deleteArea, addPlan, finishPlan } from './focus.ts'
-import { applyPaste } from './paste.ts'
-import { restoreData, parseJson } from './transfer.ts'
-import { liveLists } from './views.ts'
-import { todayString } from './dates.ts'
+import { taskActions, type TaskActions } from './taskActions.ts'
+import { listActions, type ListActions } from './listActions.ts'
+import { planActions, type PlanActions } from './planActions.ts'
+import { dataActions, type DataActions } from './dataActions.ts'
+import { fieldActions, type FieldActions } from './fieldActions.ts'
+import { searchActions, type SearchActions } from './searchActions.ts'
+import { proposalActions, type ProposalActions } from './proposalActions.ts'
+import { waitingActions, type WaitingActions } from './waitingActions.ts'
+import { imageActions, type ImageActions } from './imageActions.ts'
+import { workActions, type WorkActions } from './workActions.ts'
+import { agentActions, type AgentActions } from './agentActions.ts'
+import { sprintPickActions, type SprintPickActions } from './sprintPickActions.ts'
+import { afterEdit } from './editTimes.ts'
 
-export type View = 'my-day' | 'important' | 'planned' | 'list'
+export type { View } from './taskActions.ts'
 
-export interface Actions {
-  addTask(view: View, listId: string | null, title: string, repeat?: Repeat): boolean
-  toggle(taskId: string): boolean
-  important(taskId: string): boolean
-  myDay(taskId: string): boolean
-  remove(taskId: string): boolean
-  save(taskId: string, changes: TaskChanges): boolean
-  addStep(taskId: string, title: string): boolean
-  toggleStep(taskId: string, stepId: string): boolean
-  deleteStep(taskId: string, stepId: string): boolean
-  addSteps(taskId: string, titles: string[]): boolean
-  addList(name: string): boolean
-  renameList(listId: string, name: string): boolean
-  deleteList(listId: string): boolean
-  addArea(name: string): boolean
-  deleteArea(areaId: string): boolean
-  listArea(listId: string, areaId: string | null): boolean
-  addPlan(name: string, goal: string, start: DateString, end: DateString): boolean
-  finishPlan(planId: string): boolean
-  extras(on: boolean): boolean
-  importRows(rows: PasteRow[]): boolean
-  restore(backupText: string): boolean
-}
+/** Everything the pages can do to the data. */
+export interface Actions extends TaskActions, ListActions, PlanActions, DataActions, FieldActions, SearchActions, ProposalActions, WaitingActions, ImageActions, WorkActions, AgentActions, SprintPickActions {}
 
-export function plannerActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string): Actions {
-  return {
-    addTask(view, listId, title, repeat) {
-      return run((data, now) => {
-        const target = view === 'list' && listId !== null ? listId : liveLists(data)[0].id
-        const extra: TaskChanges = {}
-        switch (view) {
-          case 'my-day':
-            extra.myDay = todayString(now)
-            break
-          case 'important':
-            extra.important = true
-            break
-          case 'planned':
-            extra.due = todayString(now)
-            break
-        }
-        if (repeat !== undefined && repeat !== 'none') extra.repeat = repeat
-        return addTask(data, target, title, newId(), now, extra)
-      })
-    },
-
-    toggle(taskId) {
-      return run((data, now) => completeTask(data, taskId, newId(), now))
-    },
-
-    important(taskId) {
-      return run((data, now) => {
-        const task = data.tasks.find(t => t.id === taskId && !t.deleted)
-        if (!task) return data
-        return editTask(data, taskId, { important: !task.important }, now)
-      })
-    },
-
-    myDay(taskId) {
-      return run((data, now) => {
-        const task = data.tasks.find(t => t.id === taskId && !t.deleted)
-        if (!task) return data
-        const today = todayString(now)
-        const myDay = task.myDay === today ? null : today
-        return editTask(data, taskId, { myDay }, now)
-      })
-    },
-
-    remove(taskId) {
-      return run((data, now) => deleteTask(data, taskId, now))
-    },
-
-    save(taskId, changes) {
-      return run((data, now) => editTask(data, taskId, changes, now))
-    },
-
-    addStep(taskId, title) {
-      return run((data, now) => addStep(data, taskId, title, newId(), now))
-    },
-
-    toggleStep(taskId, stepId) {
-      return run((data, now) => toggleStep(data, taskId, stepId, now))
-    },
-
-    deleteStep(taskId, stepId) {
-      return run((data, now) => deleteStep(data, taskId, stepId, now))
-    },
-
-    addSteps(taskId, titles) {
-      return run((data, now) => {
-        let result = data
-        for (const title of titles) {
-          result = addStep(result, taskId, title, newId(), now)
-        }
-        return result
-      })
-    },
-
-    addList(name) {
-      return run((data, now) => addList(data, name, newId(), now))
-    },
-
-    renameList(listId, name) {
-      return run((data, now) => renameList(data, listId, name, now))
-    },
-
-    deleteList(listId) {
-      return run((data, now) => deleteList(data, listId, now))
-    },
-
-    addArea(name) {
-      return run((data, now) => addArea(data, name, newId(), now))
-    },
-
-    deleteArea(areaId) {
-      return run((data, now) => deleteArea(data, areaId, now))
-    },
-
-    listArea(listId, areaId) {
-      return run((data, now) => setListArea(data, listId, areaId, now))
-    },
-
-    addPlan(name, goal, start, end) {
-      return run((data, now) => addPlan(data, name, goal, start, end, newId(), now))
-    },
-
-    finishPlan(planId) {
-      return run((data, now) => finishPlan(data, planId, now))
-    },
-
-    extras(on) {
-      return run((data) => setExtras(data, on))
-    },
-
-    importRows(rows) {
-      return run((data, now) => applyPaste(data, rows, newId, now))
-    },
-
-    restore(backupText) {
-      return run((data, now) => restoreData(data, parseJson(backupText), now), true)
-    },
-  }
+export function plannerActions(runChange: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string): Actions {
+  // An edit always beats the version it changed, even one dated later than now (editTimes.ts).
+  const run = (change: Change, replaceUnreadable?: boolean): boolean => runChange((data, now) => afterEdit(data, change(data, now), now), replaceUnreadable)
+  return { ...taskActions(run, newId), ...listActions(run, newId), ...planActions(run, newId), ...dataActions(run, newId), ...fieldActions(run, newId), ...searchActions(run), ...proposalActions(run, newId), ...waitingActions(run), ...imageActions(run, newId), ...workActions(run), ...agentActions(run), ...sprintPickActions(run) }
 }

@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { TopBar, type TopBarProps } from '../src/planner/TopBar.tsx'
 
 const props = (extra: Partial<TopBarProps> = {}): TopBarProps => ({
-  menuOpen: false, onMenu: vi.fn(), saveState: 'saved', query: '', onSearch: vi.fn(() => undefined), ...extra,
+  menuOpen: false, onMenu: vi.fn(), saveState: 'saved', query: '', onSearch: vi.fn(() => undefined), onRefresh: vi.fn(async () => 'Up to date'), ...extra,
 })
 
 describe('TopBar', () => {
@@ -13,7 +13,7 @@ describe('TopBar', () => {
     const { container } = render(<TopBar {...props()} />)
     const header = container.querySelector('header.topbar')
     expect(header).toBeTruthy()
-    expect(Array.from(header?.children ?? []).map((e) => e.className)).toEqual(['menu-button', 'brand', 'search', 'save-state', 'all-apps'])
+    expect(Array.from(header?.children ?? []).map((e) => e.className)).toEqual(['menu-button', 'brand', 'search', 'refresh', 'refresh-note', 'save-state', 'all-apps'])
   })
   it('menu-button', async () => {
     const onMenu = vi.fn()
@@ -80,5 +80,27 @@ describe('TopBar', () => {
     expect(apps.className).toBe('all-apps')
     expect(apps.getAttribute('href')).toBe('#/')
     expect(apps.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
+  })
+  it('refresh', async () => {
+    let finish: (said: string) => void = () => undefined
+    const onRefresh = vi.fn(() => new Promise<string>((r) => { finish = r }))
+    const timer = vi.spyOn(window, 'setTimeout')
+    render(<TopBar {...props({ onRefresh })} />)
+    const button = screen.getByRole('button', { name: 'Refresh' })
+    expect(button.getAttribute('type')).toBe('button')
+    await userEvent.click(button)
+    expect(onRefresh).toHaveBeenCalledTimes(1)
+    expect((button as HTMLButtonElement).disabled).toBe(true)
+    await act(async () => { finish('Updated') })
+    expect((button as HTMLButtonElement).disabled).toBe(false)
+    expect(screen.getByRole('status').textContent).toBe('Updated')
+    expect(timer.mock.calls.some((c) => c[1] === 4000)).toBe(true)
+    timer.mockRestore()
+  })
+  it('refresh-note', () => {
+    const { container } = render(<TopBar {...props()} />)
+    const note = container.querySelector('span.refresh-note')
+    expect(note?.getAttribute('role')).toBe('status')
+    expect(note?.textContent).toBe('')
   })
 })

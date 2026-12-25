@@ -2,7 +2,8 @@
 
 A way to write down what one source file must do, so that a local model can write the file alone and
 a person can read the spec in two minutes. Claude (or a person) writes the cards and the tests, and
-diagnoses a card that fails; the code itself, and every retry, costs no Claude tokens.
+diagnoses a card that fails. The model's code and its retries cost no Claude tokens; code Claude has already
+written and tested goes in the card's "Exact code" section and is applied as it stands.
 
 **How far this is proven.** It comes from one build: this to-do app, with one model
 (Qwen3-Coder 30B on Ollama, on a Mac). Every file under `src/` (18 files, 1,381 lines) was written
@@ -19,16 +20,22 @@ in `spec/findings.html`.
   this project (React, TypeScript, Vite, and its lint rules), so a new project writes its own,
   taking the lint rules from its own lint config. They hold what is true of every file: reply format, TypeScript and React habits, the lint rules that fail the build,
   and what no file may contain (for example browser validation attributes).
-- **The runner** (`python3 spec/qwen_build.py spec/cards/<file>.md`) sends the model the builder
-  instructions, the card, the full text of every file under `Depends on`, and the full text of the tests.
+- **The runner** (`python3 spec/qwen_build.py spec/cards/<file>.md`) applies the card's exact code when it has any.
+  Otherwise it sends the model the builder instructions, the card, what every file under `Depends on` exports
+  (the full text after two failures, and always for a stylesheet), and the full text of the tests.
   It writes the reply to the file, runs the tests, the typecheck and lint, and sends any failures back.
-  It stops when everything passes, or after 8 attempts or 30 minutes for that card.
+  It stops when everything passes, after 3 attempts (then it hands the card on to the next builder) or 30 minutes for that card, or when it cannot pass:
+  the prompt is too big for the model, or it was cut off. When the same first failure comes back on two attempts,
+  it hands the card off (exit 4), and the card goes to the next agent on the build ladder (Claude): the build queue
+  (`spec/queue_handoff.py`) and a work order's runner both pass it on. That agent builds it through the card's exact
+  code, and `qwen_build.py` then checks the file again without asking a model. While Claude is running low, the card
+  stays failed for Ben instead.
 - **What the runner needs.** Ollama running on this computer with the model pulled
   (`ollama pull qwen3-coder:30b`), Python 3, and the project's own `npx vitest`, `npx tsc -b` and
   `npx eslint`. To use it on another project, copy `qwen_build.py` and `provenance.py` and change the
   commands in its `check` function if that project tests or lints differently.
 - **The run log** (`spec/runs.jsonl`) records every attempt; `python3 spec/provenance.py` proves the
-  files under `src/` are exactly what the model last wrote (it compares file hashes).
+  files under `src/` are exactly what was last built from their cards (it compares file hashes).
 
 ## Start here
 
@@ -77,6 +84,20 @@ keep the two identical; the rule is what the tests check.
 
 **Out of scope.** What not to build, so the model does not add it.
 
+**Exact code** (optional, always the last section). Code that has already been tested in a scratch copy, in one
+fenced block (use four backticks when the code holds three). The runner applies it and runs the checks; the
+model is not asked.
+
+- **A change to a file** is written as edit blocks, each SEARCH matching the current file exactly once:
+  `<<<<<<< SEARCH`, the old lines, `=======`, the new lines, `>>>>>>> REPLACE`.
+- **A new or rewritten file** is the whole file, with no edit blocks.
+- **Do not write it by hand.** Make and test the change in a scratch worktree, then run
+  `python3 spec/card_code.py spec/cards/<file>.md` there: it writes the section and puts the file back.
+- **Replace the section with each change.** It holds the latest change only. Update the Rules too: they say what
+  the file does, and they are what a person reads.
+- **If it fails, the old file is put back** and the card is marked failed. Fix the code in the card.
+- **Leave the section out** to have the local model write the file. Use this when nobody has written the code yet.
+
 ## Tests
 
 - One test per rule, named with the rule's slug (see Rules, above), so a failure names the rule it breaks.
@@ -91,7 +112,7 @@ keep the two identical; the rule is what the tests check.
 
 - Build in dependency order: types, then pure logic, then the hook, then components, then the page.
   A card's dependency files must already exist and pass, because the runner sends them with it.
-- One card per file; files up to about 150 lines. Larger features become several cards with `Depends on`.
+- One card per file; files up to about 150 lines, each with one job; code needed twice goes into one file that both import (the `apps-architecture` skill). Larger features become several cards with `Depends on`.
 - The 18 cards in this build ran from 17 to 78 lines. The store (54 lines) passed first time; the
   state hook (78) passed first time once it had a Shape. Every repeated failure traced to a cause in the table below.
 

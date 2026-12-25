@@ -75,4 +75,18 @@ describe('ExerciseTransferView', () => {
     expect(screen.queryByRole('status')).toBeNull()
     expect(container.querySelector('div.confirm')?.nextElementSibling).toBeNull()
   })
+  it('schema-link', () => {
+    render(<ExerciseTransferView {...props()} />)
+    expect(screen.getByRole('heading', { level: 2, name: 'For AI assistants and other apps' })).toBeTruthy()
+    expect(screen.getByText(/^This app's backup file follows a published format/)).toBeTruthy()
+    const link = screen.getByRole('link', { name: 'The file format (JSON Schema)' })
+    expect(link.getAttribute('href')).toBe('/schemas/exercise.schema.json')
+    expect(link.getAttribute('target')).toBe('_blank')
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    expect(headings.indexOf('For AI assistants and other apps')).toBe(headings.indexOf('Restore a backup') - 1)
+  })
+  it('ai-panel', () => {
+    render(<ExerciseTransferView {...props({ aiPanel: <p>The panel</p> })} />)
+    expect(screen.getByRole('heading', { level: 1 }).nextElementSibling?.textContent).toBe('The panel')
+  })
 })

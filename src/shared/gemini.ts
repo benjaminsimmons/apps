@@ -5,6 +5,12 @@ export const GEMINI_UNREACHABLE = 'Could not reach Gemini. Check your internet c
 export const GEMINI_BAD_KEY = 'Gemini did not accept your key. Check it in Settings.'
 export const GEMINI_BUSY = 'Gemini is busy, or your free allowance is used up. Try again later.'
 
+/** A file sent with the question: its type, such as `image/png`, and its contents in base64 (no `data:` prefix). */
+export interface GeminiFile {
+  mimeType: string
+  data: string
+}
+
 export function geminiUrl(model: string): string {
   return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
 }
@@ -24,7 +30,22 @@ function answerText(body: unknown): string {
   return text
 }
 
-export async function askGemini(fetchFn: FetchLike, apiKey: string, prompt: string, model?: string): Promise<string> {
+/** Google's own reason from an error reply `{ error: { message } }`, trimmed and cut to 300 characters; '' when there is none. */
+async function googleReason(response: FetchReply): Promise<string> {
+  let body: unknown
+  try {
+    body = await response.json()
+  } catch {
+    return ''
+  }
+  if (typeof body !== 'object' || body === null || !('error' in body)) return ''
+  const error: unknown = body.error
+  if (typeof error !== 'object' || error === null || !('message' in error) || typeof error.message !== 'string') return ''
+  const message = error.message.trim()
+  return message.length > 300 ? message.slice(0, 299) + '…' : message
+}
+
+export async function askGemini(fetchFn: FetchLike, apiKey: string, prompt: string, model?: string, files?: GeminiFile[]): Promise<string> {
   const trimmedKey = apiKey.trim()
   if (!trimmedKey) {
     throw new Error('No Gemini key: add your own key in Settings to use this.')
@@ -35,7 +56,8 @@ export async function askGemini(fetchFn: FetchLike, apiKey: string, prompt: stri
     'Content-Type': 'application/json',
     'x-goog-api-key': trimmedKey
   }
-  const body = JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+  const parts = [{ text: prompt }, ...(files ?? []).map((f) => ({ inlineData: { mimeType: f.mimeType, data: f.data } }))]
+  const body = JSON.stringify({ contents: [{ parts }] })
   
   let response: FetchReply
   try {
@@ -46,7 +68,8 @@ export async function askGemini(fetchFn: FetchLike, apiKey: string, prompt: stri
   
   if (!response.ok) {
     if ([400, 401, 403].includes(response.status)) {
-      throw new Error(GEMINI_BAD_KEY)
+      const reason = await googleReason(response)
+      throw new Error(reason === '' ? GEMINI_BAD_KEY : `${GEMINI_BAD_KEY}\nGoogle said: ${reason}`)
     } else if (response.status === 429) {
       throw new Error(GEMINI_BUSY)
     } else {

@@ -1,0 +1,78 @@
+import type { DateString } from './types.ts'
+import type { Change } from './usePlanner.ts'
+import { setAreaArchived, addArea, deleteArea, renameArea, orderAreas, addPlan, finishPlan, reopenPlan, setPlanDates, setPlanDetails } from './focus.ts'
+import { setExtras, setMoveButtons, setRepo, stampSettings } from './viewSettings.ts'
+
+export interface PlanActions {
+  addArea(name: string): boolean
+  deleteArea(areaId: string): boolean
+  renameArea(areaId: string, name: string): boolean
+  orderAreas(ids: string[]): boolean
+  areaArchived(areaId: string, on: boolean): boolean
+  addPlan(name: string, goal: string, start: DateString, end: DateString): boolean
+  finishPlan(planId: string): boolean
+  planDates(planId: string, start: DateString, end: DateString): boolean
+  planDetails(planId: string, name: string, goal: string): boolean
+  reopenPlan(planId: string): boolean
+  extras(on: boolean): boolean
+  moveButtons(on: boolean): boolean
+  /** Sets the repository for task links; blank text removes it. */
+  repo(text: string): boolean
+}
+
+/** The actions on areas, Focus plans and settings. Each runs one change and says whether it was made. */
+export function planActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string): PlanActions {
+  return {
+    addArea(name) {
+      return run((data, now) => addArea(data, name, newId(), now))
+    },
+
+    deleteArea(areaId) {
+      return run((data, now) => deleteArea(data, areaId, now))
+    },
+
+    renameArea(areaId, name) {
+      return run((data, now) => renameArea(data, areaId, name, now))
+    },
+
+    orderAreas(ids) {
+      return run((data, now) => orderAreas(data, ids, now))
+    },
+
+    areaArchived(areaId, on) {
+      return run((data, now) => setAreaArchived(data, areaId, on, now))
+    },
+
+    addPlan(name, goal, start, end) {
+      return run((data, now) => addPlan(data, name, goal, start, end, newId(), now))
+    },
+
+    finishPlan(planId) {
+      return run((data, now) => finishPlan(data, planId, now))
+    },
+
+    planDates(planId, start, end) {
+      return run((data, now) => setPlanDates(data, planId, start, end, now))
+    },
+
+    planDetails(planId, name, goal) {
+      return run((data, now) => setPlanDetails(data, planId, name, goal, now))
+    },
+
+    reopenPlan(planId) {
+      return run((data, now) => reopenPlan(data, planId, now))
+    },
+
+    extras(on) {
+      return run((data, now) => stampSettings(data, setExtras(data, on), now))
+    },
+
+    moveButtons(on) {
+      return run((data, now) => stampSettings(data, setMoveButtons(data, on), now))
+    },
+
+    repo(text) {
+      return run((data, now) => stampSettings(data, setRepo(data, text), now))
+    },
+  }
+}

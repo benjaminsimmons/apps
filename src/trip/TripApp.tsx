@@ -6,24 +6,18 @@ import { tripActions } from './actions.ts'
 import { newId } from '../shared/ids.ts'
 import { routeHash } from '../shared/router.ts'
 import { useDrawer } from '../shared/drawer.ts'
-import type { Trip } from './types.ts'
 import { BookingForm } from './BookingForm.tsx'
-import { TripView } from './TripView.tsx'
+import { TripPage } from './TripPage.tsx'
+import { NewTripPage } from './NewTripPage.tsx'
 import { TripTopBar } from './TripTopBar.tsx'
 import { TripMenu } from './TripMenu.tsx'
-import { TripForm } from './TripForm.tsx'
-import { TripTransferView } from './TripTransferView.tsx'
+import { TripTransferPage } from './TripTransferPage.tsx'
 import { TripSettingsView } from './TripSettingsView.tsx'
 import { TripGuideView } from './TripGuideView.tsx'
 import { TripHowItWorksView } from './TripHowItWorksView.tsx'
-import { TodoList } from './TodoList.tsx'
-import { TripTools } from './TripTools.tsx'
 import { askGemini } from '../shared/gemini.ts'
 import { bookingPrompt, parseBookingReply, NOTHING_FOUND } from './emailRead.ts'
-import { exportJson } from './transfer.ts'
 import { live } from '../shared/records.ts'
-import { downloadText } from '../shared/download.ts'
-import { tripTodos } from './views.ts'
 import type { TextStore } from '../shared/storage.ts'
 import type { FetchLike } from '../shared/driveStore.ts'
 import type { BookingInput } from './bookings.ts'
@@ -58,8 +52,8 @@ export function TripApp(props: TripAppProps): JSX.Element {
   const param = route.params.booking ?? null
   const booking = trip === null || param === null ? null : live(data.bookings).find((b) => b.id === param && b.tripId === trip.id) ?? null
   const formOpen = page === 'trip' && trip !== null && (param === 'new' || booking !== null)
-  const tripHash = (t: Trip, params: Record<string, string> = {}) => routeHash({ app: 'trip', view: 'trip', id: t.id, params })
-  const back = () => { if (trip !== null) go(tripHash(trip)) }
+  const tripHash = (id: string, params: Record<string, string> = {}) => routeHash({ app: 'trip', view: 'trip', id, params })
+  const back = () => { if (trip !== null) go(tripHash(trip.id)) }
   const clearMessage = api.clearMessage
   useEffect(() => { clearMessage() }, [page, trip?.id, clearMessage])
   
@@ -82,69 +76,13 @@ export function TripApp(props: TripAppProps): JSX.Element {
   // every page branch below sets it.
   let content: JSX.Element | null = null
   
-  if (page === 'trip' && trip !== null) {
-    content = (
-      <TripView 
-        data={data} 
-        trip={trip} 
-        today={today} 
-        selectedId={booking?.id ?? null}
-        onAddBooking={(date) => go(tripHash(trip, { booking: 'new', date }))}
-        onOpenBooking={(id) => go(tripHash(trip, { booking: id }))}
-      >
-        <TripTools 
-          key={trip.id} 
-          trip={trip} 
-          onSave={(n, s, e) => actions.updateTrip(trip.id, n, s, e)} 
-          onDelete={() => { if (actions.deleteTrip(trip.id)) go('#/trip') }} 
-        />
-        <TodoList 
-          todos={tripTodos(data, trip.id)} 
-          onAdd={(t) => actions.addTodo(trip.id, t)} 
-          onToggle={(id) => { actions.toggleTodo(id) }} 
-          onDelete={(id) => { actions.deleteTodo(id) }} 
-        />
-      </TripView>
-    )
-  } else if (page === 'trip' && trip === null) {
-    content = (
-      <section aria-labelledby="view-title">
-        <h1 id="view-title">Trip not found</h1>
-        <p>This trip no longer exists.</p>
-      </section>
-    )
+  if (page === 'trip') {
+    content = <TripPage data={data} trip={trip} today={today} actions={actions} selectedId={booking?.id ?? null}
+      onForm={(params) => { if (trip !== null) go(tripHash(trip.id, params)) }} onDeleted={() => go('#/trip')} />
   } else if (page === 'new') {
-    content = (
-      <section aria-labelledby="view-title">
-        <h1 id="view-title">New trip</h1>
-        <p>{trips.length === 0 ? 'Welcome. Make your first trip: give it a name and pick its first and last day.' : 'Give the trip a name and pick its first and last day.'}</p>
-        <TripForm 
-          idPrefix="new-trip" 
-          name="" 
-          start="" 
-          end="" 
-          submitLabel="Make trip" 
-          onSave={(name, start, end) => {
-            const id = actions.addTrip(name, start, end)
-            if (id !== null) go(tripHash({ id, name, start, end, updatedAt: '' } as Trip))
-            return id !== null
-          }} 
-        />
-        <p>New here? <a href="#/trip/guide">Read the guide</a>.</p>
-      </section>
-    )
+    content = <NewTripPage first={trips.length === 0} actions={actions} onMade={(id) => go(tripHash(id))} />
   } else if (page === 'transfer') {
-    content = (
-      <TripTransferView 
-        onExport={() => {
-          const todayStr = today
-          downloadText(document, 'trip-backup-' + todayStr + '.json', exportJson(data), 'application/json')
-        }}
-        onRestore={(text) => actions.restore(text)}
-        onImport={(text) => actions.importTrip(text)}
-        message={api.message}
-      />
-    )
+    content = <TripTransferPage data={data} today={today} actions={actions} message={api.message} geminiKey={props.geminiKey} fetchFn={props.fetchFn} />
   } else if (page === 'settings') {
     content = (
       <TripSettingsView 

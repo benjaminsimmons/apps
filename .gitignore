@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-tools
 dev-dist
 playwright-report
 test-results
@@ -14,3 +15,6 @@ spec/failures/
 spec/QUEUE_CLOSED
 lighthouse-report*
 scripts/drive-scope-test/picker-key.js
+__pycache__/
+*.pyc
+.work-attachments/

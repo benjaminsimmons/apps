@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { icsText, reminderIcs } from '../src/planner/ics.ts'
+import type { Task } from '../src/planner/types.ts'
 import { sampleTask } from './planner-fixtures.ts'
 
 const now = new Date('2027-03-02T09:30:15.123Z')
@@ -29,5 +30,15 @@ describe('planner ics', () => {
     expect(rule('weekly')).toBe('FREQ=WEEKLY')
     expect(rule('monthly')).toBe('FREQ=MONTHLY')
     expect(rule('yearly')).toBe('FREQ=YEARLY')
+  })
+  it('repeat-custom', () => {
+    const base = sampleTask('t', 'tasks', { remind: '2027-03-04T08:05', repeat: 'custom' })
+    const rule = (repeatRule: Task['repeatRule']) => /RRULE:([^\r]*)/.exec(reminderIcs({ ...base, repeatRule }, now) ?? '')?.[1]
+    expect(rule({ every: 2, unit: 'weeks', days: [1, 6, 7] })).toBe('FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,SA,SU')
+    expect(rule({ every: 3, unit: 'weeks', days: [] })).toBe('FREQ=WEEKLY;INTERVAL=3')
+    expect(rule({ every: 10, unit: 'days' })).toBe('FREQ=DAILY;INTERVAL=10')
+    expect(rule({ every: 1, unit: 'months' })).toBe('FREQ=MONTHLY;INTERVAL=1')
+    expect(rule({ every: 4, unit: 'years' })).toBe('FREQ=YEARLY;INTERVAL=4')
+    expect(reminderIcs(base, now)).not.toContain('RRULE')
   })
 })

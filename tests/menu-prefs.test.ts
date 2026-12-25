@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clashes, currentPrefs, NO_PREFS, prefsLines, PREFS_MAX, setPrefs, splitList, type PrefsInput } from '../src/menu/prefs.ts'
+import { clashes, currentPrefs, LIKES_MAX, NO_PREFS, prefsLines, PREFS_MAX, setPrefs, splitList, type PrefsInput } from '../src/menu/prefs.ts'
 import { emptyMenu } from '../src/menu/types.ts'
 import { NOW } from './menu-fixtures.ts'
 
@@ -35,6 +35,40 @@ describe('menu prefs', () => {
       'Keep recipes simple: few ingredients and few steps.',
     ])
     expect(prefsLines(prefs({ level: 'advanced' }))).toEqual(['Recipes can be more involved, with more ingredients and techniques.'])
+  })
+  it('likes', () => {
+    expect(LIKES_MAX).toBe(500)
+    const first = setPrefs(emptyMenu(), prefs({ avoid: ['onion'], likes: '  Low carb. Like beef, chicken, tuna and salmon. One protein and 3 veg.  ' }), NOW)
+    expect(first.likes).toEqual([{ id: 'household', updatedAt: NOW.toISOString(), text: 'Low carb. Like beef, chicken, tuna and salmon. One protein and 3 veg.' }])
+    expect(currentPrefs(first)).toEqual({ avoid: ['onion'], allergies: [], level: 'normal', likes: 'Low carb. Like beef, chicken, tuna and salmon. One protein and 3 veg.' })
+    expect(setPrefs(emptyMenu(), prefs({ likes: 'x'.repeat(600) }), NOW).likes?.[0].text).toHaveLength(LIKES_MAX)
+    expect('likes' in setPrefs(emptyMenu(), prefs(), NOW), 'no likes given: no record').toBe(false)
+    expect('likes' in setPrefs(emptyMenu(), prefs({ likes: '  ' }), NOW), 'blank and nothing saved before: no record').toBe(false)
+  })
+  it('likes-own-time', () => {
+    const later = new Date(NOW.getTime() + 60_000)
+    const first = setPrefs(emptyMenu(), prefs({ avoid: ['onion'], likes: 'keto' }), NOW)
+    const onlyLikes = setPrefs(first, prefs({ avoid: ['onion'], likes: 'keto, salmon' }), later)
+    expect(onlyLikes.likes?.[0]).toEqual({ id: 'household', updatedAt: later.toISOString(), text: 'keto, salmon' })
+    expect(onlyLikes.prefs, 'the allergies and avoid list keep their own time').toBe(first.prefs)
+    const onlyAvoid = setPrefs(first, prefs({ avoid: ['garlic'], likes: 'keto' }), later)
+    expect(onlyAvoid.likes).toBe(first.likes)
+    expect(onlyAvoid.prefs?.[0].updatedAt).toBe(later.toISOString())
+    const cleared = setPrefs(first, prefs({ avoid: ['onion'], likes: '' }), later)
+    expect(cleared.likes?.[0]).toEqual({ id: 'household', updatedAt: later.toISOString(), text: '' })
+    expect(currentPrefs(cleared).likes).toBe('')
+    expect(setPrefs(first, prefs({ avoid: ['onion'] }), later).likes, 'likes not given: left as it was').toBe(first.likes)
+    const gone = { ...first, likes: first.likes?.map((l) => ({ ...l, deleted: true })) }
+    expect('likes' in currentPrefs(gone)).toBe(false)
+  })
+  it('likes-lines', () => {
+    expect(prefsLines(prefs({ allergies: ['peanuts'], avoid: ['onion'], likes: 'low carb; one protein and 3 veg' }))).toEqual([
+      'Allergies in the household: peanuts. Never include these, or anything made from them.',
+      'They do not eat: onion. Leave these out.',
+      'Their preferences, in their own words: "low carb; one protein and 3 veg". Follow these where you can, but never against the allergies or the foods they do not eat.',
+      'Recipes should be everyday home cooking.',
+    ])
+    expect(prefsLines(prefs({ likes: '' }))).toEqual(['Recipes should be everyday home cooking.'])
   })
   it('clashes', () => {
     const p = prefs({ avoid: ['lactose free', 'no onion', 'garlic', 'Tomatoes'], allergies: ['peanuts', 'nuts'] })

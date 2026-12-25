@@ -1,0 +1,53 @@
+import { test, expect } from '@playwright/test'
+
+test('an AND and OR search across lists is saved, reloaded, edited, shown as a grid and deleted', async ({ page }) => {
+  await page.goto('./#/planner/list/tasks')
+  for (const title of ['Pay the invoice', 'Call Mum']) {
+    await page.getByLabel('Add a task').fill(title)
+    await page.getByLabel('Add a task').press('Enter')
+  }
+  await page.getByLabel('New list').fill('Shopping')
+  await page.getByRole('button', { name: 'Add list' }).click()
+  await page.getByRole('link', { name: /^Shopping/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Shopping' })).toBeVisible()
+  await page.getByLabel('Add a task').fill('Buy paint')
+  await page.getByLabel('Add a task').press('Enter')
+
+  await page.goto('./#/planner/search')
+  await page.getByRole('link', { name: 'Advanced search' }).click()
+  const found = page.getByRole('main').getByRole('button', { name: /^(Pay the invoice|Call Mum|Buy paint)$/ })
+  await expect(found).toHaveCount(3)
+  await page.getByRole('button', { name: 'Add condition' }).click()
+  await page.getByLabel('Title contains').fill('invoice')
+  await page.getByRole('button', { name: 'Add OR group' }).click()
+  const second = page.getByRole('group', { name: 'Or match all of these' })
+  await second.getByLabel('Field').selectOption({ label: 'List' })
+  await second.getByLabel('Shopping').check()
+  await expect(found).toHaveCount(2)
+  await page.getByLabel('Name').fill('Bills')
+  await page.getByRole('button', { name: 'Save search' }).click()
+  await expect(page.getByText('Search saved.')).toBeVisible()
+  await expect(page.getByText('Saved', { exact: true }).first()).toBeVisible()
+
+  await page.reload()
+  await page.getByLabel('Saved').selectOption({ label: 'Bills' })
+  await expect(found).toHaveCount(2)
+  await page.getByRole('button', { name: 'Remove: List' }).click()
+  await page.getByLabel('Grid').check()
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(page.getByText('Changes saved.')).toBeVisible()
+
+  await page.reload()
+  await page.getByLabel('Saved').selectOption({ label: 'Bills' })
+  const grid = page.getByRole('table')
+  await expect(grid.getByRole('columnheader').first()).toHaveText('Title')
+  await expect(grid.getByRole('row')).toHaveCount(2)
+  await grid.getByRole('button', { name: 'Open: Pay the invoice' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+
+  await page.getByRole('button', { name: 'Delete search' }).click()
+  await expect(page.getByText('Search deleted.')).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Saved').getByRole('option')).toHaveText(['New search'])
+})

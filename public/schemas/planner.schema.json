@@ -1,0 +1,740 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Planner data",
+  "description": "Planner: to-do lists, My Day, reminders and repeating tasks. The same shape is the app's Export file, its backup and restore file, and the file it keeps in Google Drive (<your Google address>-planner.json). Files attached to tasks are not in this file: an attachment field's value is the task's folder. Lists, tasks, areas and plans may carry fields of your own: the app keeps them as they are when it saves. On import the app fills in missing optional fields, and files written to this schema are read exactly as written. Times are UTC ISO 8601; days are YYYY-MM-DD. The app at https://benjaminsimmons.github.io/apps/.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "The file format version; always 1."
+    },
+    "lists": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PlannerList"
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Task"
+      }
+    },
+    "areas": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Area"
+      },
+      "description": "Groups of lists, such as Home or Work; used only with the planning extras."
+    },
+    "plans": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FocusPlan"
+      },
+      "description": "Focus plans; used only with the planning extras."
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CustomField"
+      },
+      "description": "The person's own fields, shown on every task; left out until one is made."
+    },
+    "searches": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SavedSearch"
+      },
+      "description": "Saved advanced searches; left out until one is saved."
+    },
+    "proposals": {"type": "array", "items": {"$ref": "#/$defs/Proposal"}, "description": "Changes Claude or Gemini proposes to a setting, a task layout or a saved search, written in Claude's copy (<file>-claude.json) by Claude, or into the file from Change in bulk by Gemini, and shown in Settings under \"Proposed changes\"; none is made until the person presses Accept. Accepted and dismissed ones are marked deleted. Left out until one is made; a file without it opens as before."},
+    "settings": {
+      "$ref": "#/$defs/Settings"
+    }
+  },
+  "required": [
+    "version",
+    "lists",
+    "tasks",
+    "areas",
+    "plans",
+    "settings"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "DateString": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "A calendar day, YYYY-MM-DD."
+    },
+    "PlannerList": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "name": {
+          "type": "string"
+        },
+        "areaId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The id of the area the list belongs to, or null."
+        },
+        "rank": {
+          "type": "number",
+          "description": "Its place among the live lists in the menu, 1 first; lists without one come after. Left out until the lists are put in order."
+        },
+        "layoutId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The task layout (an id in settings.layouts) this list's tasks open with, or null; may be left out."
+        },
+        "sort": {
+          "anyOf": [
+            {
+              "enum": [
+                "due",
+                "importance",
+                "title",
+                "added",
+                "priority",
+                "focus",
+                null
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^custom:.+$"
+            }
+          ],
+          "description": "How the list's page sorts its tasks; null or left out is the user's own order (rank). custom: and a field's id sorts by that custom field (text, number, date, drop-down or check box)."
+        },
+        "colour": {
+          "enum": [
+            "blue",
+            "green",
+            "amber",
+            "red",
+            "purple",
+            "teal",
+            "pink",
+            null
+          ],
+          "description": "The list's colour, shown on its page and beside its name in the menu; null or left out for none."
+        },
+        "sortReverse": {
+          "type": "boolean",
+          "description": "True when the sort runs the other way; tasks with no value still come last. Left out when not reversed."
+        },
+        "show": {
+          "enum": [
+            "list",
+            "grid"
+          ],
+          "description": "How the list's page shows its tasks: grid is a table with a column for each field of the list's layout; left out for the usual list."
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "name",
+        "areaId"
+      ]
+    },
+    "TaskImage": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "type": "string", "description": "image for an image; other kinds are kept as they are." },
+        "data": { "type": "string", "pattern": "^data:image/(png|jpeg);base64,[A-Za-z0-9+/]*={0,2}$", "description": "The image as a PNG or JPEG data URL of at most 81,920 characters (80 KB). Claude's edit tool shrinks a screenshot to fit." },
+        "caption": { "type": "string", "description": "What the image shows, at most 200 characters; '' for none." },
+        "at": { "type": "string", "format": "date-time", "description": "When the image was added, ISO 8601." }
+      },
+      "required": ["id", "kind", "data", "caption", "at"]
+    },
+    "Step": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "done": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "done"
+      ],
+      "additionalProperties": false
+    },
+    "Task": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "listId": {
+          "type": "string",
+          "description": "The id of the list the task is in."
+        },
+        "title": {
+          "type": "string"
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "important": {
+          "type": "boolean"
+        },
+        "myDay": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DateString"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The day the task was added to My Day; it shows in My Day only on that day."
+        },
+        "due": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DateString"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The due day, or null."
+        },
+        "remind": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When to be reminded, YYYY-MM-DDTHH:MM in local time, or null."
+        },
+        "repeat": {
+          "type": "string",
+          "enum": [
+            "none",
+            "daily",
+            "weekdays",
+            "weekly",
+            "monthly",
+            "yearly",
+            "custom"
+          ],
+          "description": "How the task comes back after it is completed. custom follows repeatRule."
+        },
+        "repeatRule": {
+          "type": "object",
+          "description": "Only with repeat custom: every so many days, weeks, months or years.",
+          "properties": {
+            "every": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "days",
+                "weeks",
+                "months",
+                "years"
+              ]
+            },
+            "days": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7
+              },
+              "description": "For weeks: the weekdays, 1 Monday to 7 Sunday. Left out or empty means the due date's own weekday."
+            }
+          },
+          "required": [
+            "every",
+            "unit"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Step"
+          }
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "",
+            "high",
+            "medium",
+            "low"
+          ],
+          "description": "Used only with the planning extras; '' means no priority."
+        },
+        "focusId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The id of the Focus plan the task is part of, or null."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the task was added, ISO 8601."
+        },
+        "completedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When the task was completed, ISO 8601, or null."
+        },
+        "rank": {
+          "type": "number",
+          "description": "Its place among the open tasks of its list, 1 first; left out until the task is moved."
+        },
+        "doneWhen": {
+          "type": "string",
+          "description": "The check that says the task is finished, such as \"tests pass\"; left out when there is none."
+        },
+        "layoutId": {
+          "type": "string",
+          "description": "The id of the task layout this task uses in place of its list's; left out to use the list's."
+        },
+        "waiting": {
+          "enum": [
+            "plan",
+            "build"
+          ],
+          "description": "What Claude is waiting for the person to do: plan, a plan to approve; build, a build to check. Left out when nothing waits."
+        },
+        "work": {"$ref": "#/$defs/WorkOrder", "description": "The task's work order, written by the agents' runners to their own copies (spec/work-order.md). Left out when it has none."},
+        "decisions": {"type": "array", "items": {"$ref": "#/$defs/Decision"}, "description": "The person's answers on the task's documents, oldest first, written only by Planner when they press a button; never in an agent's copy. Left out when there are none."},
+        "attachments": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/TaskImage" },
+          "description": "Images on the task, such as Claude's before and after screenshots, oldest first; shown as thumbnails in Task details. Left out when there are none. Attachments of other kinds that a later version adds are kept."
+        },
+        "specCards": {
+          "type": "string",
+          "description": "The names of the task's spec cards in spec/cards/, one per line, such as planner-paste.md; left out when there are none."
+        },
+        "branch": {
+          "type": "string",
+          "description": "The git branch the task's work is on; left out when there is none."
+        },
+        "estimate": {
+          "type": "string",
+          "enum": [
+            "H",
+            "M",
+            "L"
+          ],
+          "description": "How big the task is: H more than four hours, M one to four hours, L under an hour; left out when not sized."
+        },
+        "tokenEstimate": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The AI tokens the task is expected to use, such as 200000; left out when not estimated."
+        },
+        "tokensActual": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The AI tokens the task really used, filled in when it is finished; left out until then."
+        },
+        "importantRank": {
+          "type": "number",
+          "description": "The task's place in Important (lower comes first), separate from its place in its own list."
+        },
+        "custom": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "description": "The task's custom field values, by field id: text, a number, a day as YYYY-MM-DD, the option chosen, true for a ticked box, a web address for a link, or for an attachment the task's folder (its Google Drive link, or its path in the chosen folder). Fields with no value are left out, and so is custom when it is empty."
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "listId",
+        "title",
+        "done",
+        "important",
+        "myDay",
+        "due",
+        "remind",
+        "repeat",
+        "notes",
+        "steps",
+        "priority",
+        "focusId",
+        "createdAt",
+        "completedAt"
+      ]
+    },
+    "Area": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "name": {
+          "type": "string"
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "True when the area is archived: its lists fold away and their tasks show only on their own list's page; may be left out."
+        },
+        "rank": {
+          "type": "number",
+          "description": "Its place among the live areas in the menu and in Settings, 1 first; areas without one come after. Left out until the areas are put in order."
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "name"
+      ],
+      "description": "A group of lists, such as Home or Work."
+    },
+    "FocusPlan": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "name": {
+          "type": "string"
+        },
+        "goal": {
+          "type": "string"
+        },
+        "start": {
+          "$ref": "#/$defs/DateString"
+        },
+        "end": {
+          "$ref": "#/$defs/DateString"
+        },
+        "finished": {
+          "type": "boolean"
+        },
+        "searchId": {
+          "type": ["string", "null"],
+          "description": "The saved search the Plan a sprint page picks this plan's tasks from; null or left out for none (\"Sprint planning mode for iphone\"). Changed with the plan's updatedAt."
+        },
+        "leftOut": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "The ids of the tasks put in Not in plan on the Plan a sprint page, so they leave Not decided; left out until one is (\"Sprint planning mode for iphone\"). Changed with the plan's updatedAt."
+        },
+        "listId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The id of the list this plan is for, or null; shown only. Which tasks are in the plan is still set by each task's focusId."
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "name",
+        "goal",
+        "start",
+        "end",
+        "finished"
+      ],
+      "description": "A short plan: a goal, the dates it runs, and the tasks picked for it (tasks point to it with focusId)."
+    },
+    "Proposal": {"type": "object", "required": ["id", "updatedAt", "change"], "properties": {"id": {"type": "string"}, "updatedAt": {"type": "string", "description": "When it last changed; the newest change wins when two copies are merged."}, "deleted": {"type": "boolean", "description": "True once the person accepted or dismissed it."}, "why": {"type": "string", "description": "The reason, shown beside it; at most 500 characters."}, "by": {"enum": ["gemini"], "description": "\"gemini\" when Gemini proposed it on Change in bulk; left out when Claude proposed it."}, "change": {"$ref": "#/$defs/ProposalChange"}}, "description": "One change Claude or Gemini proposes."},
+    "WorkOrder": {"type": "object", "required": ["roles", "steps", "checks", "cost", "documents"], "properties": {"roles": {"type": "object", "propertyNames": {"enum": ["cards", "build", "test", "fix", "review"]}, "additionalProperties": {"type": "string"}, "description": "The agent for each role; a role left out uses the Agents page default."}, "steps": {"type": "array", "items": {"type": "object", "required": ["role", "agent", "attempts", "minutes", "result", "at"], "properties": {"role": {"enum": ["cards", "build", "test", "fix", "review"]}, "agent": {"type": "string"}, "attempts": {"type": "number", "minimum": 0}, "minutes": {"type": "number", "minimum": 0}, "result": {"enum": ["passed", "failed", "handed off"]}, "at": {"type": "string"}, "note": {"type": "string"}, "claudeTokens": {"type": "number", "minimum": 0, "description": "The Claude tokens this step spent; may be left out."}, "qwenTokens": {"type": "number", "minimum": 0, "description": "The Qwen tokens this step spent, shown on the work order; may be left out."}, "geminiTokens": {"type": "number", "minimum": 0, "description": "The Gemini tokens this step spent; may be left out."}, "claudeInputTokens": {"type": "number", "minimum": 0, "description": "Claude's input tokens, cache writes included; with claudeOutputTokens they make up claudeTokens. May be left out."}, "claudeOutputTokens": {"type": "number", "minimum": 0, "description": "Claude's output tokens; may be left out."}, "claudeCacheReadTokens": {"type": "number", "minimum": 0, "description": "Claude's tokens read from the cache, left out of claudeTokens; may be left out."}}}, "description": "Appended by runners, never rewritten."}, "checks": {"type": "array", "items": {"type": "object", "required": ["name", "passed", "at"], "properties": {"name": {"type": "string"}, "passed": {"type": "boolean"}, "output": {"type": "string"}, "at": {"type": "string"}}}}, "cost": {"type": "object", "properties": {"claudeTokens": {"type": "number", "minimum": 0}, "geminiTokens": {"type": "number", "minimum": 0}, "qwenMinutes": {"type": "number", "minimum": 0}, "qwenTokens": {"type": "number", "minimum": 0, "description": "The Qwen tokens spent so far; may be left out."}}}, "documents": {"type": "array", "items": {"type": "object", "required": ["type", "round", "body", "submittedAt", "by"], "properties": {"type": {"enum": ["plan", "cards", "build review", "walkthrough", "result"]}, "round": {"type": "number", "minimum": 1}, "body": {"type": "string"}, "submittedAt": {"type": "string"}, "by": {"type": "string"}}}, "description": "Sent documents are never edited; a correction is the next round."}, "touchesSavedData": {"type": "boolean", "description": "True when the task changes saved data, so its cards need the person's approval."}, "startedAt": {"type": "string", "description": "When Start work in Planner wrote this work order, an ISO time; left out of one a runner wrote."}}},
+    "Decision": {"type": "object", "required": ["documentType", "round", "answer", "fingerprint", "at"], "properties": {"documentType": {"enum": ["plan", "cards", "build review", "walkthrough", "result"]}, "round": {"type": "number"}, "answer": {"enum": ["approve", "send back", "drop"]}, "comments": {"type": "array", "items": {"type": "object", "required": ["line", "text", "comment"], "properties": {"line": {"type": "number", "description": "The line's number, 1 first; 0 for a comment on the whole document."}, "text": {"type": "string"}, "comment": {"type": "string"}}}}, "fingerprint": {"type": "string", "description": "A short hash of the exact document text answered; an approval holds only while it matches."}, "at": {"type": "string"}}},
+    "ProposalChange": {"anyOf": [{"type": "object", "required": ["kind", "setting", "value"], "properties": {"kind": {"const": "setting"}, "setting": {"enum": ["extras", "moveButtons"]}, "value": {"type": "boolean"}}, "additionalProperties": false, "description": "Turn the planning extras, or the Move up and Move down buttons, on or off."}, {"type": "object", "required": ["kind", "setting", "value"], "properties": {"kind": {"const": "setting"}, "setting": {"const": "repo"}, "value": {"type": "string", "description": "The GitHub repository as owner/name; blank to stop linking."}}, "additionalProperties": false}, {"type": "object", "required": ["kind", "name", "fields"], "properties": {"kind": {"const": "layout"}, "name": {"type": "string"}, "fields": {"type": "array", "items": {"$ref": "#/$defs/LayoutField"}}, "layoutId": {"type": "string", "description": "The task layout to change; left out to add a new one."}}, "additionalProperties": false}, {"type": "object", "required": ["kind", "name", "done", "groups"], "properties": {"kind": {"const": "search"}, "name": {"type": "string"}, "done": {"enum": ["open", "done", "all"]}, "groups": {"type": "array", "items": {"type": "array", "items": {"$ref": "#/$defs/Condition"}}}, "show": {"enum": ["list", "grid"]}, "layoutId": {"type": ["string", "null"]}, "searchId": {"type": "string", "description": "The saved search to change; left out to save a new one."}}, "additionalProperties": false}]},
+    "Settings": {
+      "type": "object",
+      "properties": {
+        "extras": {
+          "type": "boolean",
+          "description": "Shows areas, priorities and Focus plans."
+        },
+        "layouts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TaskLayout"
+          },
+          "description": "Task layouts; may be left out."
+        },
+        "moveButtons": {
+          "type": "boolean",
+          "description": "Shows Move up and Move down buttons on list tasks and steps; may be left out (off)."
+        },
+        "repo": {
+          "type": "string",
+          "description": "The repository a task's spec cards and branch link to: owner/name for GitHub, or dev.azure.com/<organisation>/<project>/_git/<repository> for Azure DevOps; may be left out."
+        },
+        "codingWithAi": {
+          "type": "boolean",
+          "description": "The Coding with AI switch in Settings: shows the Agents page, work orders, Start work, Work to approve, Let Qwen edit and Let Gemini edit, and the Gemini branch review. Left out until switched, when a file with a work order counts as on. Written by Planner only, never in an agent's copy."
+        },
+        "devAreas": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "The ids of the areas whose tasks are development work: only they show Start work, and the runner skips work orders on any other task. Left out until chosen, when every area counts. Written by Planner only, never in an agent's copy."
+        },
+        "agents": {
+          "type": "object",
+          "description": "The Agents page: who does each role on a task's work, the Claude running low switch, Pause and the waiting limit. Written by Planner only, never in an agent's copy; may be left out (the runner's defaults).",
+          "properties": {
+            "roles": {"type": "object", "properties": {"cards": {"type": "array", "items": {"type": "string"}, "description": "Agent names (qwen, gemini, claude, claude-cloud), tried in this order."}, "build": {"type": "array", "items": {"type": "string"}, "description": "Agent names (qwen, gemini, claude, claude-cloud), tried in this order."}, "test": {"type": "array", "items": {"type": "string"}, "description": "Agent names (qwen, gemini, claude, claude-cloud), tried in this order."}, "fix": {"type": "array", "items": {"type": "string"}, "description": "Agent names (qwen, gemini, claude, claude-cloud), tried in this order."}, "review": {"type": "array", "items": {"type": "string"}, "description": "Agent names (qwen, gemini, claude, claude-cloud), tried in this order."}}, "additionalProperties": false},
+            "claudeRunningLow": {"type": "boolean", "description": "Every role Claude would take first goes to Gemini first."},
+            "paused": {"type": "boolean", "description": "No new work starts."},
+            "waitingLimit": {"type": "integer", "minimum": 1, "maximum": 99, "description": "No new build starts while this many items wait on the person."},
+            "claudeUsageLimit": {"type": "integer", "minimum": 1, "maximum": 100, "description": "The share of Claude's 5-hour or weekly limit, as a percentage, at which the runner counts Claude as running low; 80 when left out."},
+            "claudeDayAllowance": {"type": "object", "required": ["date", "percent"], "properties": {"date": {"type": "string", "description": "The local day it was set, YYYY-MM-DD."}, "percent": {"type": "integer", "minimum": 1, "maximum": 100}}, "additionalProperties": false, "description": "How much of Claude's weekly limit, as a percentage, Claude may have used by the end of that day; any other day the runner uses the day of the week times 14%, Wednesday being day 1."}, "mainReleaseApprovedAt": {"type": "string", "description": "When the person approved releasing integration to main, an ISO time; the runner releases once per approval."}
+          },
+          "required": ["roles", "claudeRunningLow", "paused", "waitingLimit"],
+          "additionalProperties": false
+        },
+        "changed": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "When each part last changed, as ISO 8601 dates and times: extras, moveButtons, repo, agents, codingWithAi, devAreas, and layout:<id> for each task layout, deleted ones too; may be left out."
+        }
+      },
+      "required": [
+        "extras"
+      ],
+      "additionalProperties": false
+    },
+    "LayoutField": {
+      "anyOf": [
+        {
+          "enum": [
+            "list",
+            "due",
+            "remind",
+            "repeat",
+            "notes",
+            "doneWhen",
+            "priority",
+            "focus",
+            "size",
+            "tokens",
+            "steps"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^custom:.+$"
+        }
+      ],
+      "description": "A field Task details can show or hide: a built-in one, or custom: and the id of a custom field."
+    },
+    "TaskLayout": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "The layout's name, such as Checklist."
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LayoutField"
+          },
+          "description": "The fields Task details shows with this layout, in that order, after the title; hidden fields keep their values."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "fields"
+      ],
+      "additionalProperties": false,
+      "description": "A named set of the fields Task details shows."
+    },
+    "SavedSearch": {
+      "type": "object",
+      "required": ["id", "updatedAt", "name", "done", "groups"],
+      "properties": {
+        "id": { "type": "string" },
+        "updatedAt": { "type": "string", "description": "When it last changed; the newest change wins when two devices are merged." },
+        "deleted": { "type": "boolean" },
+        "name": { "type": "string", "description": "Unique among saved searches." },
+        "done": { "enum": ["open", "done", "all"], "description": "Open tasks, done ones, or both." },
+        "groups": {
+          "type": "array",
+          "items": { "type": "array", "items": { "$ref": "#/$defs/Condition" } },
+          "description": "A task matches when it matches every condition of any group; no groups finds every task."
+        },
+        "show": { "enum": ["list", "grid"], "description": "How the results show; a list when left out." },
+        "layoutId": { "type": ["string", "null"], "description": "The task layout whose fields the grid shows as columns; every field when left out." }
+      },
+      "description": "A saved advanced search."
+    },
+    "Condition": {
+      "type": "object",
+      "required": ["id", "field"],
+      "properties": {
+        "id": { "type": "string" },
+        "field": { "type": "string", "description": "title, notes, doneWhen, steps, list, area, focus, priority, due, completed, important, or custom: followed by a custom field's id." },
+        "text": { "type": "string", "description": "For a text field: the text it contains, ignoring case." },
+        "from": { "type": "string", "description": "For a date (YYYY-MM-DD) or number: the lowest it can be; blank for no limit." },
+        "to": { "type": "string", "description": "For a date (YYYY-MM-DD) or number: the highest it can be; blank for no limit." },
+        "values": { "type": "array", "items": { "type": "string" }, "description": "For list, area, focus, priority or a drop-down: any of these ids or options." },
+        "yes": { "type": "boolean", "description": "For Starred or a check box: whether it is ticked." }
+      },
+      "description": "One condition of an advanced search."
+    },
+    "CustomField": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True hides the field. It is kept, and so are the tasks' values."
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "text",
+            "number",
+            "date",
+            "choice",
+            "check",
+            "link",
+            "attachment"
+          ],
+          "description": "choice is a drop-down, check a check box, link a web address (http or https) or a claude:// link, attachment a folder of files kept for each task (the value is the folder's Google Drive link, or its path in the folder the person chose). Never changed once the field is made."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A drop-down's options, in order."
+        },
+        "rank": {
+          "type": "number",
+          "description": "Its place among the fields, 1 first; left out until they are put in order."
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "name",
+        "type"
+      ],
+      "description": "A field the person made, such as Supplier or Cost."
+    }
+  }
+}

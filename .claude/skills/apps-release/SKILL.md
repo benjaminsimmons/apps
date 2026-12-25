@@ -30,10 +30,22 @@ update every guide in the app).
 
    Ask it to list every sentence that is now wrong, missing or out of date, with the card, line and
    what the code does instead. Have it write the list to a scratchpad file and read the file.
-2. **Fix each item in its card and test**, never in `src/` (Qwen builds them through the queue as usual).
+2. **Fix each item in its card and test**, never in `src/` (the queue builds them, from exact code where it is written).
    Nothing found is a valid result: say so in the report.
 3. **For a main release**, the review covers everything merged into `integration` since the last
    main release, not only the last branch.
+
+## Plan the guides with the features, not after them
+
+A goal brief or sprint plan for app features lists, under each feature, the in-app wording it changes:
+the app's guide (`*GuideView.md`), How it works (`*HowItWorksView.md`), the page for Claude
+(`planner-ForAiView.md`), Settings help, the Privacy page, and the published file format
+(`public/schemas/*.schema.json`) when the saved data gains a field. Those card and test changes are
+written with the feature's own cards and queued with them, so the release's guides review above is a
+check that finds little, not a second round of work.
+Why: on 2026-12-16 the guides review found 16 out-of-date sentences across five cards, and a file format
+that rejected the new fields, only after all eight features were built (#355 (Apps goal briefs: plan the
+guide and help page changes with each feature)).
 
 ## The change log and version numbers
 
@@ -68,6 +80,19 @@ Run `npx vitest run tests/shared-changelog.test.ts` after editing.
 4. Push, pull request, merge (test version: as the plan approved; main version: only on Ben's word).
 5. **After it is live**, open the site and check that the version line shows the build number and versions in the entry.
    If it does not (something landed in between), correct the entry in the next release.
-6. **After every merge into `integration`, email Ben** once the test site has published: what the release
+6. **Attach Claude's edit tool to the release**, so the tool always matches the app version it shipped with.
+   On the merged commit (`git checkout origin/<base>` in a clean worktree), run `npm run edit-tool`, then
+   `gh release create <edition>-build-<build> dist-tools/planner-edit.mjs public/claude/SKILL.md --target <merge commit> --title "<edition> build <build>"
+   --notes "<the change log lines>"`, adding `--prerelease` for a test release. The file runs on plain Node:
+   `node planner-edit.mjs show|prepare|write ...` (see the top of `scripts/planner_edit.ts`).
+   The site serves the same two files at `claude/planner-edit.mjs` (built by `vite.config.ts`) and
+   `claude/SKILL.md`, linked from the page for AI assistants; after the release, check both download.
+7. **After every merge into `integration`, email Ben** once the test site has published: what the release
    brings (the change log lines), the version number, and the test site link. Pre-approved, no need to ask.
    Ben's rule, 2026-12-13.
+
+## Learnings
+
+- 2026-12-16, sprint "Apps 2026-12-13": the guides review ran after all eight features were built and
+  found 16 out-of-date sentences, plus a published file format that rejected the new fields. Fixing
+  them took a second round of cards and Qwen builds. Hence "Plan the guides with the features" above.

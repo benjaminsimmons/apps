@@ -1,5 +1,6 @@
 import type { Rec } from '../shared/records.ts'
 import type { DateString } from '../shared/dates.ts'
+import type { SavedPage } from '../shared/savedPages.ts'
 
 /** A calendar day written YYYY-MM-DD, declared once in `src/shared/dates.ts` and passed on here. */
 export type { DateString }
@@ -40,6 +41,14 @@ export interface Exercise extends Rec {
   typeId: string
   /** How to do it, in plain words; lines are separated by `\n`. `''` when not written. */
   howTo: string
+  /** What it needs, such as `dumbbells` or `a chair`. Left out when not given. */
+  equipment?: string
+  /** Muscles worked, in the order written, such as `legs`. Left out when not given. */
+  muscles?: string[]
+  /** A link to a video showing how to do it. Left out when not given. */
+  videoUrl?: string
+  /** The person's own notes. Left out when not given. */
+  notes?: string
 }
 
 export interface PlanItem {
@@ -57,6 +66,12 @@ export interface Plan extends Rec {
   /** True when the plan's exercises show on the Today page. Several plans may be in use at once. */
   active: boolean
   items: PlanItem[]
+  /** What the plan is for, such as `stronger knees`. Left out when not given. */
+  goal?: string
+  /** The day the plan starts. Left out when not given. */
+  start?: DateString
+  /** The prompt that built the plan, kept so it can be edited and run again. Left out when the plan was made by hand. */
+  prompt?: string
 }
 
 export interface LogEntry extends Rec {
@@ -64,6 +79,10 @@ export interface LogEntry extends Rec {
   exerciseId: string
   /** One `Amounts` per set done, in order, at least one. */
   sets: Amounts[]
+  /** How hard it felt, a whole number from 1 (very easy) to 10 (as hard as possible). Left out when not given. */
+  effort?: number
+  /** The person's own notes on the session. Left out when not given. */
+  notes?: string
 }
 
 export interface ExerciseData {
@@ -72,6 +91,8 @@ export interface ExerciseData {
   exercises: Exercise[]
   plans: Plan[]
   logs: LogEntry[]
+  /** Web pages Gemini built that were kept, from `../shared/savedPages.ts`. Missing in files saved before pages could be kept. */
+  pages?: SavedPage[]
 }
 
 /** A ready-made plan a user can copy: the types and exercises it needs, and the plan itself. */

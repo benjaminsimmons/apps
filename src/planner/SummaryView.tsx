@@ -1,18 +1,22 @@
 import type { JSX } from 'react'
 import type { DateString, PlannerData } from './types.ts'
-import { myDayTasks, overdueTasks, liveLists, listTasks } from './views.ts'
+import { myDayTasks, overdueTasks, activeLists, listTasks } from './views.ts'
 import { formatDue } from './dates.ts'
-import { currentPlan, planProgress } from './focus.ts'
+import { openPlans, planProgress } from './focus.ts'
+import { FIELD_TYPES, liveFields } from './customFields.ts'
+import { live } from '../shared/records.ts'
 
 export function SummaryView(props: { data: PlannerData; today: DateString }): JSX.Element {
   const { data, today } = props
   
   const myDay = myDayTasks(data, today)
   const overdue = overdueTasks(data, today)
-  const lists = liveLists(data)
-  
-  const plan = data.settings.extras ? currentPlan(data, today) : null
-  const planProgressData = plan ? planProgress(data, plan.id) : null
+  const lists = activeLists(data)
+  const fields = liveFields(data).map((field) => {
+    const type = FIELD_TYPES.find((t) => t.type === field.type)?.label + (field.type === 'choice' ? ': ' + (field.options ?? []).join(', ') : '')
+    const used = live(data.tasks).filter((t) => !t.done && t.custom?.[field.id] !== undefined).length
+    return { id: field.id, text: `${field.name} (${type}): filled in for ${used} ${used === 1 ? 'task' : 'tasks'} to do` }
+  })
   
   return (
     <section aria-labelledby="view-title">
@@ -25,7 +29,6 @@ export function SummaryView(props: { data: PlannerData; today: DateString }): JS
           {myDay.map(task => (
             <li key={task.id}>
               {task.title}
-              {task.due && ` (due ${formatDue(task.due, today)})`}
             </li>
           ))}
         </ul>
@@ -40,7 +43,7 @@ export function SummaryView(props: { data: PlannerData; today: DateString }): JS
             const list = data.lists.find(l => l.id === task.listId)
             return (
               <li key={task.id}>
-                {task.title}, due {formatDue(task.due!, today)}, in {list?.name}
+                {task.title}, due {task.due === null ? '' : formatDue(task.due, today)}, in {list?.name}
               </li>
             )
           })}
@@ -51,22 +54,35 @@ export function SummaryView(props: { data: PlannerData; today: DateString }): JS
       
       <h2>Lists</h2>
       <ul>
-        {lists.map(list => {
-          const tasks = listTasks(data, list.id)
-          return (
-            <li key={list.id}>
-              {list.name}: {tasks.filter(t => !t.done).length} to do
-            </li>
-          )
-        })}
+        {lists.map(list => (
+          <li key={list.id}>
+            {list.name}: {listTasks(data, list.id).filter(t => !t.done).length} to do
+          </li>
+        ))}
       </ul>
       
-      {plan && planProgressData && (
+      {fields.length > 0 && (
         <>
-          <h2>Focus plan</h2>
-          <p>
-            {plan.name}: {planProgressData.done} of {planProgressData.total} done, ends {formatDue(plan.end, today)}.
-          </p>
+          <h2>Custom fields</h2>
+          <ul>
+            {fields.map((field) => <li key={field.id}>{field.text}</li>)}
+          </ul>
+        </>
+      )}
+      
+      {data.settings.extras && openPlans(data).length > 0 && (
+        <>
+          <h2>Focus plans</h2>
+          <ul>
+            {openPlans(data).map((plan) => {
+              const progress = planProgress(data, plan.id)
+              return (
+                <li key={plan.id}>
+                  {plan.name}: {progress.done} of {progress.total} done, ends {formatDue(plan.end, today)}.
+                </li>
+              )
+            })}
+          </ul>
         </>
       )}
     </section>
