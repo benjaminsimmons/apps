@@ -3,6 +3,7 @@ import type { PlannerData } from './types.ts'
 import { WAITING, waitingTasks, waitingText } from './waiting.ts'
 import { workWaiting } from './workWaiting.ts'
 import { codingOn } from './codingSetting.ts'
+import { isBrief } from './briefSummary.ts'
 
 /** What the notice needs from the browser, so tests can stand in for it. */
 export interface NoticeEnv {
@@ -16,6 +17,11 @@ export interface WaitingItem { key: string, label: string, title: string }
 
 const WORK_LABEL: Record<string, string> = { cards: 'Cards to approve', 'build review': 'Build to review' }
 
+const workLabel = (doc: { type: string; body: string }): string => {
+  if (doc.type === 'cards' && isBrief(doc.body)) return 'Brief to approve'
+  return WORK_LABEL[doc.type] ?? 'To review'
+}
+
 /** Everything Waiting for you lists, as there: work orders first (with Coding with AI on), then plans to approve and
  * builds to check, each task once. */
 export function waitingItems(data: PlannerData): WaitingItem[] {
@@ -23,7 +29,7 @@ export function waitingItems(data: PlannerData): WaitingItem[] {
   const inWork = new Set(work.map((w) => w.task.id))
   const all = waitingTasks(data)
   return [
-    ...work.map(({ task, doc }) => ({ key: task.id + ':' + doc.type + ':' + doc.round, label: WORK_LABEL[doc.type] ?? 'To review', title: task.title })),
+    ...work.map(({ task, doc }) => ({ key: task.id + ':' + doc.type + ':' + doc.round, label: workLabel(doc), title: task.title })),
     ...WAITING.flatMap(([kind]) => all[kind]).filter((t) => !inWork.has(t.id))
       .map((t) => ({ key: t.id + ':' + (t.waiting ?? ''), label: waitingText(t), title: t.title })),
   ]

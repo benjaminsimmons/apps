@@ -4,7 +4,8 @@ import { renderHook } from '@testing-library/react'
 import { newlyWaiting, noticeText, useWaitingNotice, waitingItems, type NoticeEnv, type WaitingItem } from '../src/planner/waitingNotice.ts'
 import type { PlannerData, Task } from '../src/planner/types.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
-import { onTestTask, reviewedTask } from './planner-work-fixtures.ts'
+import { doc, onTestTask, reviewedTask, work } from './planner-work-fixtures.ts'
+import { cardsBody } from './planner-cards-fixtures.ts'
 import { setCoding } from '../src/planner/codingSetting.ts'
 
 // "Planner: notify me when something new is waiting for me, while Planner is open".
@@ -81,5 +82,24 @@ describe('waitingItems', () => {
   it('with Coding with AI off, the same task counts on its older waiting field instead', () => {
     const off = setCoding(sampleData([onTestTask({ waiting: 'build' })]), false, new Date('2027-03-06T09:00:00.000Z'))
     expect(waitingItems(off).map((i) => i.label)).toEqual(['Build to check'])
+  })
+  // A task whose cards document, round `round`, waits for approval because the task changes saved data.
+  const waitingCards = (body: string, round = 1): Task =>
+    sampleTask('k', 'tasks', { title: 'Made-up change', work: work({ touchesSavedData: true, documents: [doc('cards', round, body)] }) })
+  const brief = '# Brief: a made-up change\n\n## Why\nBecause.\n\n## Done when\n- case one\n- case two'
+
+  it('brief: a brief waiting for approval is a Brief to approve, and the notice says so', () => {
+    const items = waitingItems(sampleData([waitingCards(brief)]))
+    expect(items.map((i) => i.label)).toEqual(['Brief to approve'])
+    expect(noticeText(items).body).toBe('Brief to approve: Made-up change')
+  })
+  it('cards: cards waiting for approval are still Cards to approve', () => {
+    const items = waitingItems(sampleData([waitingCards(cardsBody)]))
+    expect(items.map((i) => i.label)).toEqual(['Cards to approve'])
+    expect(noticeText(items).body).toBe('Cards to approve: Made-up change')
+  })
+  it('key: a brief and cards are keyed alike, by task, document type and round, so only a new round is new', () => {
+    expect(waitingItems(sampleData([waitingCards(brief, 2)]))[0].key).toBe('k:cards:2')
+    expect(waitingItems(sampleData([waitingCards(cardsBody, 2)]))[0].key).toBe('k:cards:2')
   })
 })
