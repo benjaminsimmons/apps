@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2426,
+      "time": "2026-12-25T16:20:49+10:00",
+      "versions": {
+        "planner": "1.50.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Behind the scenes, when two builds change the same page without clashing, the runner now puts both together itself instead of stopping."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2422,
       "time": "2026-12-25T16:20:02+10:00",
       "versions": {
