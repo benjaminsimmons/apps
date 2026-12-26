@@ -35,7 +35,7 @@ const HOW = [
   {
     heading: 'What needs the internet',
     paragraphs: [
-      'Only opening Menu planner for the first time, Google Drive if you choose it, listening in browsers that turn speech into words online, and the AI helper. Everything else works offline.'
+      'Only opening Menu planner for the first time, Google Drive if you choose it, listening in browsers that turn speech into words online, the AI helper, and the Google Maps links on "Takeaways nearby". Everything else works offline.'
     ]
   },
   {
@@ -45,6 +45,7 @@ const HOW = [
       'The "Ask an AI" panel on Import and export asks Gemini only when you press "Ask Gemini here" or "Improve my wording with Gemini", sending what you wrote and the parts you left ticked (your food preferences, meals and this week). "Copy prompt" sends nothing; "Open in Claude" puts the prompt in a claude.ai address, so it reaches Claude when that page opens.',
       'The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.',
       '"Scan a receipt" reads the pasted text with the app\'s own code: it drops prices, codes, totals and payment lines, and matches each line to this week\'s shopping list by the words they share. "Read it with Gemini" sends only the receipt\'s text and the names of your shops, and nothing is saved until you press "Save these".',
+      '"Takeaways nearby" asks Gemini only when you press "Ask Gemini", sending where you are, what you feel like and your food preferences, and nothing about your meals. "Use my location" asks your browser where this device is, only when you press it, and puts it in the box as two numbers, latitude and longitude, that you can see and change before anything is sent. The app keeps neither the place nor the answer. Gemini answers from what it learned, not from a live map, so a place it names may have closed. "Search on Google Maps" and each "Look up" link open Google Maps with the place in the web address, so Google sees it when that page opens.',
       '"Change meals in bulk" sends your request, your food preferences, this week\'s meals and every meal with its ingredients, recipe, tags, how many it serves and how long it takes, only when you press "Ask Gemini". Gemini can only suggest changes the app already knows how to make, and nothing changes until you press "Make these changes".',
       'A screen Gemini builds opens in its own tab inside a sealed box: it cannot reach the internet or read your data, though it can open a file you choose. Saved pages are kept in your data file with everything else. "Apply Gemini\'s changes" first checks that the answer is a file this app can read, and "Undo" puts back what it changed and removes what it added.'
     ]

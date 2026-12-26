@@ -47,10 +47,17 @@ const GUIDE = [
     ]
   },
   {
+    heading: 'Takeaways nearby',
+    paragraphs: [
+      'Open "Takeaways nearby" in the menu and type where you are, such as a suburb, town or street. Or press "Use my location" to have your browser fill it in; it asks you first. Under "What do you feel like?", write what you fancy, such as "cheap Thai" or "somewhere quiet for a family dinner", or leave it empty. Press "Search on Google Maps" to see places on the map; this needs no Gemini key.',
+      'With your own Gemini key in Settings, press "Ask Gemini" to have it suggest up to 8 restaurants and takeaway shops, each with its food, address, a line on why it suits you and a link to look it up on Google Maps. Gemini is told your food preferences and allergies, but it can name a place that has closed or moved, so check each one on the map before you go or order, and ask the place about allergies yourself. Where you are, what you feel like and your food preferences are sent to Google; nothing is saved.'
+    ]
+  },
+  {
     heading: 'Gemini, if you want it',
     paragraphs: [
       'With your own Gemini key in Settings, open "Suggest meals with Gemini" on the Meals page, write what you would like, such as "quick dinners with chicken", and press "Ask Gemini". What you write, the names of your meals and shops, and your food preferences are sent to Google. Check each meal and its ingredients, then press "Add" to put it in your meals. You can change it afterwards like any other meal.',
-      'Under "Food preferences" in Settings, write the foods you don\'t eat and any allergies, with a comma between each, and choose how simple recipes should be. In the Preferences box, say in your own words what you like, such as "low carb or keto; we like beef, chicken, tuna and salmon; one protein and 3 veg". Then press "Save preferences". Gemini is told these when it suggests meals or writes a recipe, and a meal that clashes with them is marked "Clashes with" on the Meals page and on its own page.',
+      'Under "Food preferences" in Settings, write the foods you don\'t eat and any allergies, with a comma between each, and choose how simple recipes should be. In the Preferences box, say in your own words what you like, such as "low carb or keto; we like beef, chicken, tuna and salmon; one protein and 3 veg". Then press "Save preferences". Gemini is told these when it suggests meals or places to eat, or writes a recipe, and a meal that clashes with them is marked "Clashes with" on the Meals page and on its own page.',
       'If the app cannot read the best-before dates you said, and you have added your own Gemini key in Settings, press "Ask Gemini to read it". Only those words, the date and this week\'s food names are sent to Google.',
       '"Change meals in bulk" in the menu takes a change across all your meals in plain words, such as "make every meal dairy free". Gemini suggests the changes, each with a tick box; deletions start unticked. Press "Make these changes" to make the ticked ones, and "Undo" to put them all back. Your request, food preferences, this week\'s meals and every meal with its ingredients and recipe are sent to Google.'
     ]

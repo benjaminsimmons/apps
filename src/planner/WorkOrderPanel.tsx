@@ -9,6 +9,7 @@ import { notOnTestYet } from './onTestSite.ts'
 import { latestRound } from './decisions.ts'
 import { routeHash } from '../shared/router.ts'
 import { ROLES } from './workShape.ts'
+import { isBrief } from './briefSummary.ts'
 import { agentName, checkText, costText, lowNote, roleAgent, ROLE_NAMES, STAGE_NAMES, stepText, waitingForClaude } from './workText.ts'
 
 export interface WorkOrderPanelProps {
@@ -33,7 +34,7 @@ export function WorkOrderPanel({ task, claudeLow = false }: WorkOrderPanelProps)
       <p className="work-stage">Stage: <strong>{now === 'waiting for Ben' && notYet !== undefined ? 'Going onto the test site' : STAGE_NAMES[now]}</strong></p>
       {notYet !== undefined && <p>{notYet}</p>}
       {waits !== undefined && <p>{waits}</p>}
-      {cards !== undefined && <p><a href={routeHash({ app: 'planner', view: 'review', id: task.id, params: { doc: 'cards' } })}>Review the cards, round {cards.round}: approve or send back</a></p>}
+      {cards !== undefined && <p><a href={routeHash({ app: 'planner', view: 'review', id: task.id, params: { doc: 'cards' } })}>Review the {isBrief(cards.body) ? 'brief' : 'cards'}, round {cards.round}: approve or send back</a></p>}
       <h4>Roles</h4>
       {roles.length === 0 ? <p>The Agents page defaults.</p> : (
         <dl className="work-roles">

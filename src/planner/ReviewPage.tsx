@@ -8,8 +8,9 @@ import type { Decision, DocumentType, LineComment, WorkDocument } from './workTy
 import { routeHash } from '../shared/router.ts'
 import { documentChoices, lineComments, reviewDocument } from './reviewDocument.ts'
 import { decisionOn, fingerprint } from './decisions.ts'
-import { agentName, DOCUMENT_NAMES } from './workText.ts'
+import { agentName } from './workText.ts'
 import { CardsSummaryBox } from './CardsSummaryBox.tsx'
+import { isBrief, documentName } from './briefSummary.ts'
 import { BuildReviewBody } from './BuildReviewBody.tsx'
 import type { Commenting } from './CommentOn.tsx'
 import { DocumentText } from './DocumentText.tsx'
@@ -63,11 +64,11 @@ export function ReviewPage({ data, taskId, type, onDecide, onDone }: ReviewPageP
     <section className="review-page" aria-labelledby="view-title">
       <p><a href={routeHash({ app: 'planner', view: 'waiting' })}>Back to Waiting for you</a></p>
       <h1 id="view-title">Review: {task.title}</h1>
-      <p className="subtitle">{DOCUMENT_NAMES[doc.type]}, round {doc.round}, by {agentName(doc.by)}</p>
+      <p className="subtitle">{documentName(doc)}, round {doc.round}, by {agentName(doc.by)}</p>
       {changed && <p role="alert">This document has changed since you opened it: a new round or new text has come in. <button type="button" onClick={showNew}>Show the new version</button></p>}
       {before !== undefined && <p role="status">You have {ANSWERED[before.answer]} this round. A new answer replaces it.</p>}
       {doc.type === 'build review' ? <BuildReviewBody key={shown(doc)} task={task} doc={doc} commenting={commenting} />
-        : doc.type === 'cards' ? <CardsSummaryBox body={doc.body} locked={typing}>{text}</CardsSummaryBox> : text}
+        : doc.type === 'cards' && !isBrief(doc.body) ? <CardsSummaryBox body={doc.body} locked={typing}>{text}</CardsSummaryBox> : text}
       {choices.length > 0 && <>
         <h2>Choices</h2>
         <ul className="review-choices">

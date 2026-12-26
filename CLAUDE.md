@@ -5,7 +5,12 @@ The design is in the owner's notes (`Computing/_notes/personal-app-platform.md`)
 
 ## How code is written here
 
-- **Every file under `src/` is built from its spec card** in `spec/cards/`, by the build queue, never by hand.
+- **New work is built from a brief** (`spec/work_brief.py`): Claude writes one page saying what to build and every case
+  under "Done when", Qwen builds it and its tests with Qwen Code (`spec/qwen_code.py`), and Claude reads the change once.
+  A step building from a brief edits `src/` directly; the runner records its files, so `python3 spec/provenance.py` still
+  passes. The card of a file a brief changed is not updated: read the file, not its card. Ben's choice, 2026-12-26.
+- **A work order that already has cards still builds from them**, and the rest of this section is about those.
+  Every file under `src/` is then built from its spec card in `spec/cards/`, by the build queue, never by hand.
   A card whose "Exact code" section holds code already tested in a scratch copy has it applied by the runner in
   seconds; any other card is written by the local model (Qwen3-Coder on Ollama). Ben's choice, 2026-12-20.
   `python3 spec/provenance.py` must pass. The method is in `spec/STANDARD.md`.

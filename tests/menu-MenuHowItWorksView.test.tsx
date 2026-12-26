@@ -12,7 +12,7 @@ describe('MenuHowItWorksView', () => {
     expect(MENU_HOW_SECTIONS).toEqual(['Where your meals are kept', 'Listening for dates', 'How the week is put in order', 'Food preferences', 'What needs the internet', 'The AI helper', 'Backups'])
     const { container } = render(<MenuHowItWorksView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_HOW_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(19)
+    expect(container.querySelectorAll('section > p')).toHaveLength(20)
     expect(screen.getByText(/^The folder is remembered, so you choose it once/)).toBeTruthy()
     expect(screen.getByText(/^"Scan a receipt" reads the pasted text with the app's own code/).textContent).toContain('"Read it with Gemini" sends only the receipt\'s text and the names of your shops')
     expect(screen.getByText(/^"Pick a varied week" is worked out by the app itself, with no Gemini/).textContent).toContain('the same meals always give the same choice')
@@ -51,5 +51,18 @@ describe('MenuHowItWorksView', () => {
     expect(paragraph.closest('section')?.querySelector('h2')?.textContent).toBe('How the week is put in order')
     expect(paragraph.nextElementSibling, 'the last paragraph of its section').toBeNull()
     expect(paragraph.previousElementSibling?.textContent).toMatch(/^"Pick a varied week" is worked out by the app itself/)
+  })
+  it('takeaways', () => {
+    render(<MenuHowItWorksView />)
+    const text = '"Takeaways nearby" asks Gemini only when you press "Ask Gemini", sending where you are, what you feel like and your food preferences, and nothing about your meals. "Use my location" asks your browser where this device is, only when you press it, and puts it in the box as two numbers, latitude and longitude, that you can see and change before anything is sent. The app keeps neither the place nor the answer. Gemini answers from what it learned, not from a live map, so a place it names may have closed. "Search on Google Maps" and each "Look up" link open Google Maps with the place in the web address, so Google sees it when that page opens.'
+    const paragraph = screen.getByText(text)
+    expect(paragraph.closest('section')?.querySelector('h2')?.textContent).toBe('The AI helper')
+    expect(paragraph.previousElementSibling?.textContent).toMatch(/^"Scan a receipt" reads the pasted text/)
+  })
+  it('maps-internet', () => {
+    render(<MenuHowItWorksView />)
+    const paragraph = screen.getByText(/^Only opening Menu planner for the first time/)
+    expect(paragraph.textContent).toContain('the AI helper, and the Google Maps links on "Takeaways nearby". Everything else works offline.')
+    expect(paragraph.closest('section')?.querySelector('h2')?.textContent).toBe('What needs the internet')
   })
 })

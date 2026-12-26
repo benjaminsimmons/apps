@@ -1,4 +1,4 @@
-export type StoreKind = 'browser' | 'folder' | 'drive'
+export type StoreKind = 'browser' | 'folder' | 'drive' | 'onedrive'
 
 /** Somewhere an app can read and write named text files. */
 export interface TextStore {

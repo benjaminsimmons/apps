@@ -1,7 +1,6 @@
 import { useState, type JSX, type ReactNode } from 'react'
 import type { FocusPlan } from './types.ts'
 import { NO_FILTER, isFiltered, readFilters, type FilterChoices, type ListFilter } from './listFilter.ts'
-import { FilterNote } from './FilterNote.tsx'
 
 const ITEM = 'planner-list-filters'
 
@@ -28,21 +27,32 @@ export interface ListFiltersProps {
   choices?: FilterChoices
   /** More controls for the same row, such as the Hide completed tasks switch; shown after Due date. */
   children?: ReactNode
-  /** True when the page shows the Showing line itself, outside this row; the row then leaves it out. */
-  noteOutside?: boolean
+  /** The words in the Search this list box; '' when left out. */
+  words?: string
+  /** Called with the box's new text; the box shows only when this is given. */
+  onWords?: (words: string) => void
+  /** Opens Advanced search from this list; its button shows only when this is given. */
+  onAdvanced?: () => void
 }
 
 const PRIORITY_NAMES: [ListFilter['priority'], string][] = [['high', 'High'], ['medium', 'Medium'], ['low', 'Low'], ['none', 'None']]
 const DUE_NAMES: [ListFilter['due'], string][] = [['none', 'No due date'], ['overdue', 'Overdue'], ['today', 'Today'], ['set', 'Has a due date']]
 
-/** The quick filters above a list's tasks. */
-export function ListFilters({ filter, onFilter, plans, shown, total, choices, children, noteOutside }: ListFiltersProps): JSX.Element {
+/** The quick filters and the search box above a list's tasks. */
+export function ListFilters({ filter, onFilter, plans, shown, total, choices, children, words, onWords, onAdvanced }: ListFiltersProps): JSX.Element {
+  const searching = (words ?? '').trim() !== ''
   const planOptions = choices?.plans ?? plans ?? []
   const priorities = PRIORITY_NAMES.filter(([v]) => choices === undefined || (choices.priorities as string[]).includes(v))
   const dues = DUE_NAMES.filter(([v]) => choices === undefined || (choices.dues as string[]).includes(v))
   const set = (part: Partial<ListFilter>) => onFilter({ ...filter, ...part })
   return (
     <div className="planned-tools list-filters">
+      {onWords !== undefined && (
+        <div className="field">
+          <label htmlFor="filter-words">Search this list</label>
+          <input id="filter-words" type="search" autoComplete="off" value={words ?? ''} onChange={(e) => onWords(e.target.value)} />
+        </div>
+      )}
       {plans !== undefined && (
         <div className="field">
           <label htmlFor="filter-plan">Filter: Focus plan</label>
@@ -70,7 +80,13 @@ export function ListFilters({ filter, onFilter, plans, shown, total, choices, ch
         </select>
       </div>
       {children}
-      {isFiltered(filter) && noteOutside !== true && <FilterNote shown={shown} total={total} onClear={() => onFilter(NO_FILTER)} />}
+      {onAdvanced !== undefined && <button type="button" className="secondary" onClick={onAdvanced}>Advanced search on this list</button>}
+      {(isFiltered(filter) || searching) && (
+        <p>
+          {'Showing ' + shown + ' of ' + total + (total === 1 ? ' task.' : ' tasks.')}{' '}
+          <button type="button" className="secondary" onClick={() => { onFilter(NO_FILTER); onWords?.('') }}>Clear filters</button>
+        </p>
+      )}
     </div>
   )
 }

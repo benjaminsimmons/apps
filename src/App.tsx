@@ -20,6 +20,7 @@ import { AI_LOG_KEY, browserStore, fetchFn, takeSignInReply } from './appConfig.
 import { useAppStore } from './useAppStore.ts'
 import { useGeminiKey } from './useGeminiKey.ts'
 import { AttachmentStoreContext } from './shared/attachContext.ts'
+import { OneDriveChoiceContext } from './shared/oneDriveChoice.ts'
 
 export { devGeminiKey, DRIVE_RECONNECT, DRIVE_SIGN_IN_FAILED, GEMINI_KEY, GOOGLE_CLIENT_ID, nav, SETTINGS_FILE, SIGN_IN_SCOPE } from './appConfig.ts'
 
@@ -49,7 +50,7 @@ export function App(): JSX.Element {
   // The snapshot must be the hash string: a new route object on every read loops forever.
   const hash = useSyncExternalStore(subscribe, readHash)
   const route = useMemo(() => parseHash(hash), [hash])
-  const storage = useAppStore(reply?.kind === 'failed')
+  const storage = useAppStore(reply?.kind === 'failed', reply?.service ?? 'drive')
   const { geminiKey, onGeminiKey } = useGeminiKey()
 
   useEffect(() => {
@@ -75,9 +76,11 @@ export function App(): JSX.Element {
 
   return (
     <>
-      <AppNotices reconnect={storage.reconnect} folderAsk={storage.folderAsk} notice={storage.notice}
-        onUseDrive={storage.onUseDrive} onOpenFolder={storage.onOpenFolder} onDismiss={storage.clearNotice} />
-      <AttachmentStoreContext.Provider value={storage.attachments}>{page}</AttachmentStoreContext.Provider>
+      <AppNotices reconnect={storage.reconnect} oneDriveReconnect={storage.oneDriveReconnect} folderAsk={storage.folderAsk} notice={storage.notice}
+        onUseDrive={storage.onUseDrive} onUseOneDrive={storage.onUseOneDrive} onOpenFolder={storage.onOpenFolder} onDismiss={storage.clearNotice} />
+      <AttachmentStoreContext.Provider value={storage.attachments}>
+        <OneDriveChoiceContext.Provider value={storage.onUseOneDrive}>{page}</OneDriveChoiceContext.Provider>
+      </AttachmentStoreContext.Provider>
       <p className="app-version">{appVersion(versionParts(currentVersions(RELEASES, EDITION.test), route.app))} · <a href="#/changes">What changed</a> · <a href="#/install">Install</a> · <a href="#/ai-usage">AI usage</a></p>
     </>
   )

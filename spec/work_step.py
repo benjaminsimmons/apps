@@ -5,7 +5,7 @@ only ever appended.
 
 import copy
 
-import work_cards, work_prompts
+import work_brief, work_cards, work_prompts
 from agents import contract
 
 DOCUMENT_FOR_ROLE = {"cards": "cards", "test": "walkthrough", "review": "build review"}
@@ -53,7 +53,8 @@ def record(work, *, role, agent, result, trust, attempts, round_, at=None, cards
     at = at or contract.now()
     extra = list(trust) + walkthrough_check(role, result.output, cards)
     if role == "cards":
-        extra.append({**work_cards.check(result.output), "at": at})   # the runner must be able to write them
+        found = work_brief.check(result.output) if work_brief.is_brief(result.output) else work_cards.check(result.output)
+        extra.append({**found, "at": at})   # the runner must be able to build from them
     ok = result.passed and all(c["passed"] for c in extra)
     failed = [c["name"] for c in result.checks + extra if not c["passed"]]
     outcome = "handed off" if result.log.get("result") == "handed off" else "passed" if ok else "failed"
