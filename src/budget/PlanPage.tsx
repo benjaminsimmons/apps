@@ -33,7 +33,7 @@ export function PlanPage({ scenario, actions, onAdded }: PlanPageProps): JSX.Ele
       <p className="subtitle">Work out the pay, before tax, that lets you retire when you want to.</p>
       <PlanForm fields={fields} onChange={(next) => { setFields(next); setSaved(false) }} />
       {problem !== '' && <p role="alert" className="message">{problem}</p>}
-      {inputs === null && problem === '' && <p className="empty">Enter your age and yearly spending to see the answer.</p>}
+      {inputs === null && problem === '' && <p className="empty">Enter your age and yearly spending to see the answer. Every change in spending needs an amount and an age.</p>}
       {inputs !== null && (
         <>
           <PlanResults inputs={inputs} />

@@ -99,6 +99,30 @@ test('a partner with two jobs and a stretch are counted, saved and reopened', as
   await expect(page.getByText('Changes saved.')).toBeVisible()
 })
 
+test('spending until retirement, and different spending at different ages', async ({ page }) => {
+  await page.goto('./#/budget')
+  await fill(page, { ...START, 'Spending a year until you retire ($)': '70,000', 'Spending a year in retirement ($)': '100,000' })
+  await expect(page.locator('.budget-parts').first()).toContainText('Spending$70,000')
+  const same = await pay(page).textContent()
+  const more = page.getByRole('button', { name: 'Add a change in spending' })
+  await more.click()
+  await fill(page, { 'Until you are (age, stage 1)': '65', 'Spending a year from 65 ($)': '80,000' })
+  await more.click()
+  await fill(page, { 'Until you are (age, stage 2)': '80', 'Spending a year from 80 ($)': '60,000' })
+  await expect(pay(page)).toBeVisible()
+  expect(await pay(page).textContent()).not.toBe(same)
+  await expect(page.locator('.budget-timeline')).toContainText('Spending changes to $80,000 a year')
+  await page.getByLabel('Scenario name').fill('Slow down')
+  await page.getByRole('button', { name: 'Save scenario' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Slow down' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Spending a year from 80 ($)')).toHaveValue('60,000')
+  await page.getByRole('button', { name: 'Remove spending stage 3' }).click()
+  await expect(page.getByLabel('Until you are (age, stage 2)')).toHaveCount(0)
+  await page.goto('./#/budget/scenarios')
+  await expect(page.locator('.budget-scenarios')).toContainText('spend $100,000 a year until 65, then $80,000 until 80, then $60,000')
+})
+
 test('the bank rate, super growth and inflation each change the answer, and a scenario from before them opens', async ({ page }) => {
   await page.goto('./#/budget')
   await fill(page, START)
@@ -135,7 +159,7 @@ test('export to a spreadsheet and a backup, and restore the backup', async ({ pa
   }
   const sheet = await download('Export to a spreadsheet')
   expect(sheet.name).toMatch(/^budget-scenarios-\d{4}-\d\d-\d\d\.csv$/)
-  expect(readFileSync(sheet.path, 'utf8')).toContain('Stop at 60,40,60,0,200000,60000,0,60000,4.5,6,2.5,95,12,0,,,,,,130700,')
+  expect(readFileSync(sheet.path, 'utf8')).toContain('Stop at 60,40,60,0,200000,60000,"$60,000 a year",0,4.5,6,2.5,95,12,0,,,,,,130700,')
   const backup = await download('Download backup')
 
   await page.goto('./#/budget/scenarios')

@@ -1,5 +1,6 @@
 import type { PlanInputs } from './types.ts'
 import { earners, lasts, monthsToCover, partnerPay, SUPER_AGE, totalPay, workingSpending, type Moment } from './household.ts'
+import { dollars } from './format.ts'
 import { superAdded, takeHome } from './tax.ts'
 
 /** No pay above this is looked at. */
@@ -12,7 +13,7 @@ const targetMonths = (inputs: PlanInputs) => (inputs.retireAge - inputs.age) * 1
 
 /** The same plan with its extras spent every year on top of everything else, now and in retirement. */
 export function withStretch(inputs: PlanInputs): PlanInputs {
-  return { ...inputs, spending: inputs.spending + inputs.stretch, workSpending: workingSpending(inputs) + inputs.stretch, stretch: 0 }
+  return { ...inputs, stages: inputs.stages.map((s) => ({ ...s, spending: s.spending + inputs.stretch })), workSpending: workingSpending(inputs) + inputs.stretch, stretch: 0 }
 }
 
 /** The lowest pay, before tax, that lets the person retire on time with the money lasting; null when no pay does. */
@@ -79,6 +80,10 @@ function timelineOf(inputs: PlanInputs, pay: number): TimelineRow[] {
   const end = monthsToCover(inputs)
   const turns: [number, string][] = [[0, 'Now'], [own.stop, 'You stop work'], [own.unlock, 'Your super unlocks']]
   if (partner !== undefined) turns.push([partner.stop, 'Your partner stops work'], [partner.unlock, 'Your partner\'s super unlocks'])
+  inputs.stages.forEach((s, i) => {
+    const at = s.toAge === null ? end : (s.toAge - inputs.age) * 12
+    if (at > own.stop && at < end) turns.push([at, 'Spending changes to ' + dollars(inputs.stages[i + 1].spending) + ' a year'])
+  })
   turns.push([end, 'The end of the plan'])
   const rows: TimelineRow[] = []
   lasts(inputs, pay, targetMonths(inputs), (month, moment) => {

@@ -1,13 +1,14 @@
-import type { BudgetData, Partner, PlanInputs, Scenario } from './types.ts'
+import type { BudgetData, Partner, PlanInputs, Scenario, Stage } from './types.ts'
 import { BudgetError } from './types.ts'
 import { live, mergeRecords, touch } from '../shared/records.ts'
 import { problemWith, START_RATES } from './form.ts'
-import { totalPay } from './household.ts'
+import { spendingText } from './format.ts'
+import { totalPay, workingSpending } from './household.ts'
 import { payNeeded, planFor, withStretch } from './plan.ts'
 
 export const BAD_BACKUP = 'This file is not a Budget planner backup.'
 
-const NUMBERS: Exclude<keyof PlanInputs, 'workSpending' | 'incomes' | 'partner'>[] = ['age', 'retireAge', 'superSavings', 'savings', 'spending', 'stretch', 'savingsRate', 'superGrowth', 'inflation', 'lastAge', 'superRate']
+const NUMBERS: Exclude<keyof PlanInputs, 'stages' | 'workSpending' | 'incomes' | 'partner'>[] = ['age', 'retireAge', 'superSavings', 'savings', 'stretch', 'savingsRate', 'superGrowth', 'inflation', 'lastAge', 'superRate']
 const PARTNER_NUMBERS: Exclude<keyof Partner, 'incomes'>[] = ['age', 'retireAge', 'superSavings', 'savings']
 const isAmount = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0
 const hasAmounts = (value: unknown, keys: string[]) => typeof value === 'object' && value !== null && keys.every((key) => isAmount((value as Record<string, unknown>)[key]))
@@ -15,21 +16,28 @@ const hasAmounts = (value: unknown, keys: string[]) => typeof value === 'object'
 const areIncomes = (value: unknown) => Array.isArray(value) && value.every((i) => hasAmounts(i, ['pay']) && typeof (i as { name?: unknown }).name === 'string')
 const isPartner = (value: unknown) => hasAmounts(value, PARTNER_NUMBERS) && areIncomes((value as Partner).incomes)
 
+/** At least one, and only the last runs to the end. */
+const areStages = (value: unknown): value is Stage[] => Array.isArray(value) && value.length > 0
+  && value.every((s, i) => hasAmounts(s, ['spending']) && (i === value.length - 1 ? s.toAge === null : isAmount(s.toAge)))
+
 function isInputs(value: unknown): value is PlanInputs {
   if (!hasAmounts(value, NUMBERS)) return false
   const p = value as Record<string, unknown>
-  return (p.workSpending === null || isAmount(p.workSpending)) && areIncomes(p.incomes) && (p.partner === null || isPartner(p.partner)) && problemWith(value as PlanInputs) === ''
+  return areStages(p.stages) && (p.workSpending === null || isAmount(p.workSpending)) && areIncomes(p.incomes) && (p.partner === null || isPartner(p.partner)) && problemWith(value as PlanInputs) === ''
 }
 
 /**
- * A scenario saved when one growth rate, after inflation, stood for both savings and super. A rate the person had typed
- * is kept as the interest on their savings; the rest start where a new plan does.
+ * A scenario as it is kept now. Before, one growth rate, after inflation, stood for both savings and super: a rate the
+ * person had typed is kept as the interest on their savings, and the rest start where a new plan does. Spending in
+ * retirement was one amount, which is now a single stage.
  */
-function withRates(scenario: unknown): unknown {
+function upToDate(scenario: unknown): unknown {
   const inputs = (scenario as { inputs?: Record<string, unknown> } | null)?.inputs
-  if (typeof inputs !== 'object' || inputs === null || !('growth' in inputs)) return scenario
-  const { growth, ...rest } = inputs
-  return { ...(scenario as object), inputs: { ...START_RATES, ...(growth === 3.5 ? {} : { savingsRate: growth }), ...rest } }
+  if (typeof inputs !== 'object' || inputs === null) return scenario
+  const { growth, spending, ...rest } = inputs
+  const rates = growth === undefined ? {} : { ...START_RATES, ...(growth === 3.5 ? {} : { savingsRate: growth }) }
+  const stages = spending === undefined ? {} : { stages: [{ spending, toAge: null }] }
+  return { ...(scenario as object), inputs: { ...rates, ...stages, ...rest } }
 }
 
 function isScenario(value: unknown): value is Scenario {
@@ -52,7 +60,7 @@ export function parseJson(text: string): BudgetData {
   }
   const data = (typeof found === 'object' && found !== null ? found : {}) as Record<string, unknown>
   if (data.version !== 1 || !Array.isArray(data.scenarios)) throw new BudgetError(BAD_BACKUP)
-  const scenarios = data.scenarios.map(withRates)
+  const scenarios = data.scenarios.map(upToDate)
   if (!scenarios.every(isScenario)) throw new BudgetError(BAD_BACKUP)
   return { version: 1, scenarios }
 }
@@ -73,7 +81,7 @@ function cell(value: string | number): string {
 }
 
 const HEADINGS = [
-  'Scenario', 'Age', 'Retirement age', 'Super now', 'Other savings now', 'Spending a year in retirement', 'Extras a year', 'Spending a year until then',
+  'Scenario', 'Age', 'Retirement age', 'Super now', 'Other savings now', 'Spending a year until retirement', 'Spending in retirement', 'Extras a year',
   'Interest on savings (%)', 'Super growth (%)', 'Inflation (%)', 'Money lasts to age', 'Employer super (%)', 'Your pay now before tax', 'Partner age', 'Partner stops work at', 'Partner super now', 'Partner other savings now', 'Partner pay before tax',
   'Pay needed before tax', 'Pay needed with extras', 'Take-home pay', 'Partner take-home pay', 'Saved from pay a year', 'Super added a year',
 ]
@@ -85,7 +93,7 @@ export function exportCsv(data: BudgetData): string {
     const stretchPay = p.stretch > 0 ? payNeeded(withStretch(p)) : null
     const partner = p.partner === null ? ['', '', '', '', ''] : [p.partner.age, p.partner.retireAge, p.partner.superSavings, p.partner.savings, totalPay(p.partner.incomes)]
     const answer = plan === null ? ['', '', '', '', '', ''] : [plan.pay, stretchPay ?? '', ...[plan.takeHome, plan.partnerTakeHome, plan.saving, plan.superEachYear].map(Math.round)]
-    return [name, p.age, p.retireAge, p.superSavings, p.savings, p.spending, p.stretch, p.workSpending ?? p.spending, p.savingsRate, p.superGrowth, p.inflation, p.lastAge, p.superRate, totalPay(p.incomes), ...partner, ...answer]
+    return [name, p.age, p.retireAge, p.superSavings, p.savings, workingSpending(p), spendingText(p.stages), p.stretch, p.savingsRate, p.superGrowth, p.inflation, p.lastAge, p.superRate, totalPay(p.incomes), ...partner, ...answer]
   })
   return [HEADINGS, ...rows].map((row) => row.map(cell).join(',')).join('\r\n') + '\r\n'
 }

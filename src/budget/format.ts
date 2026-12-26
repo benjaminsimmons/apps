@@ -1,9 +1,15 @@
 import type { Band } from './plan.ts'
+import type { Stage } from './types.ts'
 
 const DOLLARS = new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD', maximumFractionDigits: 0 })
 
 export function dollars(amount: number): string {
   return DOLLARS.format(Math.round(amount)).replace('-$0', '$0')
+}
+
+/** `$100,000 a year`, or `$100,000 a year until 65, then $80,000`. */
+export function spendingText(stages: Stage[]): string {
+  return stages.map((s, i) => (i === 0 ? '' : ', then ') + dollars(s.spending) + (i === 0 ? ' a year' : '') + (s.toAge === null ? '' : ' until ' + s.toAge)).join('')
 }
 
 const count = (n: number, one: string) => n + ' ' + one + (n === 1 ? '' : 's')

@@ -1,6 +1,7 @@
 import type { JSX } from 'react'
 import type { PlanBoxes, PlanFields } from './form.ts'
 import { IncomeList } from './IncomeList.tsx'
+import { SpendingStages } from './SpendingStages.tsx'
 
 export interface PlanFormProps {
   fields: PlanFields
@@ -15,7 +16,9 @@ const MAIN: Box[] = [
   { key: 'superSavings', label: 'Super balance now ($)', help: 'Locked until you are 60.' },
   { key: 'savings', label: 'Other savings now ($)', help: 'Money you can use at any time, such as a savings account at the bank.' },
   { key: 'savingsRate', label: 'Interest on other savings (% a year)', help: 'The rate your bank advertises. The app takes off tax and inflation.' },
-  { key: 'spending', label: 'Spending a year in retirement ($)', help: 'In today\'s dollars. For both of you, if you include a partner.' },
+  { key: 'workSpending', label: 'Spending a year until you retire ($)', help: 'Leave empty when it is the same as when you first retire. Leave the extras out.' },
+]
+const EXTRAS: Box[] = [
   { key: 'stretch', label: 'Extras a year ($)', help: 'Optional, on top of your spending every year from now on, for example 20,000 for holidays. You see the pay with and without them.' },
 ]
 const PARTNER: Box[] = [
@@ -25,7 +28,6 @@ const PARTNER: Box[] = [
   { key: 'partnerSavings', label: 'Partner\'s other savings now ($)', help: 'Leave out anything you have already counted as yours.' },
 ]
 const MORE: Box[] = [
-  { key: 'workSpending', label: 'Spending a year until you retire ($)', help: 'Leave empty when it is the same as in retirement. Leave the extras out.' },
   { key: 'superGrowth', label: 'Growth of super (% a year)', help: 'After its fees and tax, before inflation. Your fund shows what it has returned.' },
   { key: 'inflation', label: 'Inflation (% a year)', help: 'How fast prices rise.' },
   { key: 'lastAge', label: 'Age your money lasts to', help: 'For a couple, the age of the younger one.' },
@@ -46,6 +48,8 @@ export function PlanForm({ fields, onChange }: PlanFormProps): JSX.Element {
   return (
     <>
       <div className="budget-fields">{MAIN.map(box)}</div>
+      <SpendingStages stages={fields.stages} onChange={(stages) => onChange({ ...fields, stages })} />
+      <div className="budget-fields">{EXTRAS.map(box)}</div>
       <IncomeList whose="Your" id="budget-income" incomes={fields.incomes} onChange={(incomes) => onChange({ ...fields, incomes })}
         help="Optional: every job you have now, to see when you could retire on what you already earn." />
       <label className="budget-tick">

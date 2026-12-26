@@ -6,7 +6,6 @@ export interface PlanBoxes {
   retireAge: string
   superSavings: string
   savings: string
-  spending: string
   stretch: string
   workSpending: string
   savingsRate: string
@@ -20,6 +19,12 @@ export interface PlanBoxes {
   partnerSavings: string
 }
 
+export interface StageFields {
+  spending: string
+  /** Empty for the last stage. */
+  toAge: string
+}
+
 export interface IncomeFields {
   name: string
   pay: string
@@ -28,6 +33,7 @@ export interface IncomeFields {
 export interface PlanFields extends PlanBoxes {
   /** True when a spouse or partner is counted. */
   partner: boolean
+  stages: StageFields[]
   incomes: IncomeFields[]
   partnerIncomes: IncomeFields[]
 }
@@ -38,7 +44,7 @@ export const START_RATES = { savingsRate: 4.5, superGrowth: 6, inflation: 2.5 }
 const NO_PARTNER = { partner: false, partnerAge: '', partnerRetireAge: '60', partnerSuper: '', partnerSavings: '', partnerIncomes: [{ name: '', pay: '' }] }
 
 export const NEW_FIELDS: PlanFields = {
-  age: '', retireAge: '60', superSavings: '', savings: '', spending: '', stretch: '', workSpending: '', savingsRate: String(START_RATES.savingsRate), superGrowth: String(START_RATES.superGrowth), inflation: String(START_RATES.inflation), lastAge: '95', superRate: '12', incomes: [{ name: '', pay: '' }], ...NO_PARTNER,
+  age: '', retireAge: '60', superSavings: '', savings: '', stages: [{ spending: '', toAge: '' }], stretch: '', workSpending: '', savingsRate: String(START_RATES.savingsRate), superGrowth: String(START_RATES.superGrowth), inflation: String(START_RATES.inflation), lastAge: '95', superRate: '12', incomes: [{ name: '', pay: '' }], ...NO_PARTNER,
 }
 
 const written = (n: number) => n.toLocaleString('en-AU', { maximumFractionDigits: 2 })
@@ -51,7 +57,7 @@ export function fieldsFrom(inputs: PlanInputs): PlanFields {
   const p = inputs.partner
   return {
     age: String(inputs.age), retireAge: String(inputs.retireAge), superSavings: orEmpty(inputs.superSavings), savings: orEmpty(inputs.savings),
-    spending: written(inputs.spending), stretch: orEmpty(inputs.stretch), workSpending: inputs.workSpending === null ? '' : written(inputs.workSpending),
+    stages: inputs.stages.map((s) => ({ spending: written(s.spending), toAge: s.toAge === null ? '' : String(s.toAge) })), stretch: orEmpty(inputs.stretch), workSpending: inputs.workSpending === null ? '' : written(inputs.workSpending),
     savingsRate: String(inputs.savingsRate), superGrowth: String(inputs.superGrowth), inflation: String(inputs.inflation), lastAge: String(inputs.lastAge), superRate: String(inputs.superRate), incomes: incomeFields(inputs.incomes),
     ...(p === null ? NO_PARTNER : {
       partner: true, partnerAge: String(p.age), partnerRetireAge: String(p.retireAge), partnerSuper: orEmpty(p.superSavings), partnerSavings: orEmpty(p.savings), partnerIncomes: incomeFields(p.incomes),
@@ -72,7 +78,9 @@ export function problemWith(p: PlanInputs): string {
   if (!isAge(p.age)) return 'Enter your age in whole years, from 15 to 99.'
   if (!Number.isInteger(p.retireAge) || p.retireAge <= p.age) return 'Your retirement age needs to be above your age now.'
   if (!Number.isInteger(p.lastAge) || p.lastAge <= p.retireAge || p.lastAge > 120) return 'The age your money lasts to needs to be above your retirement age, up to 120.'
-  if (p.spending <= 0) return 'Enter what you plan to spend a year.'
+  if (p.stages.some((s) => s.spending <= 0)) return 'Enter what you plan to spend a year.'
+  const ages = p.stages.slice(0, -1).map((s) => s.toAge ?? 0)
+  if (ages.some((age, i) => !Number.isInteger(age) || age > 120 || age <= (i === 0 ? p.age : ages[i - 1]))) return 'Give each change in spending a whole age that is above the one before it.'
   if (Math.max(p.savingsRate, p.superGrowth, p.inflation) > 15) return 'Interest, super growth and inflation can each be up to 15%.'
   if (p.superRate > 30) return 'Employer super can be up to 30%.'
   if (p.partner !== null && !isAge(p.partner.age)) return 'Enter your partner\'s age in whole years, from 15 to 99.'
@@ -82,7 +90,7 @@ export function problemWith(p: PlanInputs): string {
 
 /** The plan in the form; or what to fix; or neither while the main boxes are still empty. */
 export function readFields(f: PlanFields): { inputs: PlanInputs | null; problem: string } {
-  const needed = [f.age, f.retireAge, f.spending, ...(f.partner ? [f.partnerAge, f.partnerRetireAge] : [])]
+  const needed = [f.age, f.retireAge, ...f.stages.flatMap((s, i) => (i === f.stages.length - 1 ? [s.spending] : [s.spending, s.toAge])), ...(f.partner ? [f.partnerAge, f.partnerRetireAge] : [])]
   if (needed.some((text) => text.trim() === '')) return { inputs: null, problem: '' }
   let wrong = false
   const read = (text: string): number => {
@@ -97,7 +105,8 @@ export function readFields(f: PlanFields): { inputs: PlanInputs | null; problem:
     age: read(f.partnerAge), retireAge: read(f.partnerRetireAge), superSavings: optional(f.partnerSuper), savings: optional(f.partnerSavings), incomes: incomes(f.partnerIncomes),
   }
   const inputs: PlanInputs = {
-    age: read(f.age), retireAge: read(f.retireAge), superSavings: optional(f.superSavings), savings: optional(f.savings), spending: read(f.spending),
+    age: read(f.age), retireAge: read(f.retireAge), superSavings: optional(f.superSavings), savings: optional(f.savings), 
+    stages: f.stages.map((s, i) => ({ spending: read(s.spending), toAge: i === f.stages.length - 1 ? null : read(s.toAge) })),
     stretch: optional(f.stretch), workSpending: f.workSpending.trim() === '' ? null : read(f.workSpending),
     savingsRate: optional(f.savingsRate), superGrowth: optional(f.superGrowth), inflation: optional(f.inflation), lastAge: read(f.lastAge), superRate: optional(f.superRate), incomes: incomes(f.incomes), partner,
   }

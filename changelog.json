@@ -3,12 +3,20 @@
   "releases": [
     {
       "edition": "test",
-      "build": 2467,
+      "build": 2468,
       "time": "2026-12-26T15:23:44+10:00",
       "versions": {
         "budget": "1.1.0"
       },
       "changes": [
+        {
+          "app": "budget",
+          "text": "Spending in retirement can change with age, as many times as you like, for example 100,000 a year until 65, then 80,000 until 80, then 60,000."
+        },
+        {
+          "app": "budget",
+          "text": "Spending a year until you retire is now with the main boxes, not folded away under the assumptions."
+        },
         {
           "app": "budget",
           "text": "Enter the interest your bank advertises, the growth of your super and inflation separately, in place of one growth rate. The app takes tax and inflation off the interest and shows what is left."

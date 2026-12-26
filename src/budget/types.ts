@@ -7,6 +7,12 @@ export interface Income {
   pay: number
 }
 
+/** What a year of retirement costs until the person is `toAge`; null for the last stage, which runs to the end. */
+export interface Stage {
+  spending: number
+  toAge: number | null
+}
+
 /** A spouse or partner whose money is counted together with the person's own. */
 export interface Partner {
   age: number
@@ -26,11 +32,11 @@ export interface PlanInputs {
   superSavings: number
   /** Everything else put away now, which can be used at any time, such as a bank account. */
   savings: number
-  /** What a year costs once retired, for the couple when there is a partner. */
-  spending: number
+  /** What a year costs once retired, for the couple when there is a partner; at least one, in order of age. */
+  stages: Stage[]
   /** Extras a year on top of spending, now and in retirement, such as holidays, that the plan also gives an answer for; 0 for none. */
   stretch: number
-  /** What a year costs until then; null when it is the same as `spending`. */
+  /** What a year costs until then; null when it is the same as the first stage. */
   workSpending: number | null
   /** Interest on money outside super, as a bank advertises it: before tax and inflation. */
   savingsRate: number

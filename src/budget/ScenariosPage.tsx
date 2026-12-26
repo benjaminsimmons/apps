@@ -2,7 +2,7 @@ import { useState, type JSX } from 'react'
 import type { Scenario } from './types.ts'
 import type { BudgetActions } from './scenarios.ts'
 import { payNeeded, withStretch } from './plan.ts'
-import { dollars } from './format.ts'
+import { dollars, spendingText } from './format.ts'
 import { routeHash } from '../shared/router.ts'
 
 export interface ScenariosPageProps {
@@ -30,7 +30,7 @@ export function ScenariosPage({ scenarios, actions, onSpreadsheet }: ScenariosPa
                 <li key={s.id}>
                   <h2><a href={routeHash({ app: 'budget', view: 'scenario', id: s.id })}>{s.name}</a></h2>
                   <p className="budget-pay">{pay === null ? 'No pay is enough' : dollars(pay)}</p>
-                  <p>{'a year before tax to retire at ' + s.inputs.retireAge + ' and spend ' + dollars(s.inputs.spending) + ' a year' + (s.inputs.partner === null ? '' : ' with a partner')}</p>
+                  <p>{'a year before tax to retire at ' + s.inputs.retireAge + ' and spend ' + spendingText(s.inputs.stages) + (s.inputs.partner === null ? '' : ' with a partner')}</p>
                   {stretchPay !== null && <p>{dollars(stretchPay) + ' with extras of ' + dollars(s.inputs.stretch) + ' a year'}</p>}
                   {deleting === s.id ? (
                     <div className="confirm">

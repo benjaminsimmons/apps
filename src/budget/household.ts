@@ -61,7 +61,14 @@ export function monthsToCover(inputs: PlanInputs): number {
 }
 
 export function workingSpending(inputs: PlanInputs): number {
-  return inputs.workSpending ?? inputs.spending
+  return inputs.workSpending ?? inputs.stages[0].spending
+}
+
+/** What a year costs at a month from now, for someone who stops work at `stop`. */
+function spendingAt(inputs: PlanInputs, month: number, stop: number): number {
+  if (month < stop) return workingSpending(inputs)
+  const stage = inputs.stages.find((s) => s.toAge === null || month < (s.toAge - inputs.age) * 12)
+  return (stage ?? inputs.stages[inputs.stages.length - 1]).spending
 }
 
 /** What growth of `rate` per cent a year is worth after inflation, as a share. */
@@ -95,7 +102,7 @@ export function lasts(inputs: PlanInputs, pay: number, stop: number, see?: (mont
   const end = monthsToCover(inputs)
   let savings = totalSavings(inputs)
   for (let month = 0; month <= end; month += 1) {
-    let net = -(month < stop ? workingSpending(inputs) : inputs.spending) / 12
+    let net = -spendingAt(inputs, month, stop) / 12
     for (const p of people) {
       if (month < p.stop) net += p.takeHome
     }
