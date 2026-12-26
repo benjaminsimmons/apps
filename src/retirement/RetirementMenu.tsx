@@ -5,7 +5,7 @@ import { routeHash } from '../shared/router.ts'
 
 export interface RetirementMenuProps {
   scenarios: Scenario[]
-  /** The page shown: 'new', 'scenarios', 'scenario:' and an id, 'transfer', 'settings', 'guide' or 'how-it-works'. */
+  /** The page shown: 'new', 'scenarios', 'scenario:' and an id, 'transfer', 'settings', 'guide', 'how-it-works' or 'checks'. */
   current: string
   /** Called when a link is pressed, so the phone menu can close. */
   onPick: () => void
@@ -33,6 +33,7 @@ export function RetirementMenu({ scenarios, current, onPick }: RetirementMenuPro
         {item('settings', '#/retirement/settings', 'settings', 'Settings')}
         {item('guide', '#/retirement/guide', 'book', 'Guide')}
         {item('how-it-works', '#/retirement/how-it-works', 'info', 'How it works')}
+        {item('checks', '#/retirement/checks', 'search', 'Check the calculations')}
         {item('apps', '#/', 'apps', 'All apps')}
       </ul>
     </nav>

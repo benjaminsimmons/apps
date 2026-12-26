@@ -16,6 +16,7 @@ import { ScenariosPage } from './ScenariosPage.tsx'
 import { RetirementTransferView } from './RetirementTransferView.tsx'
 import { RetirementSettingsView } from './RetirementSettingsView.tsx'
 import { RetirementGuideView } from './RetirementGuideView.tsx'
+import { ChecksPage } from './ChecksPage.tsx'
 import { RetirementHowItWorksView } from './RetirementHowItWorksView.tsx'
 
 export interface RetirementAppProps {
@@ -30,7 +31,7 @@ export interface RetirementAppProps {
   clock?: () => Date
 }
 
-const PAGES = ['scenarios', 'scenario', 'transfer', 'settings', 'guide', 'how-it-works']
+const PAGES = ['scenarios', 'scenario', 'transfer', 'settings', 'guide', 'how-it-works', 'checks']
 
 export function RetirementApp(props: RetirementAppProps): JSX.Element {
   const { store, route, go } = props
@@ -58,6 +59,7 @@ export function RetirementApp(props: RetirementAppProps): JSX.Element {
     )
   } else if (page === 'guide') content = <RetirementGuideView />
   else if (page === 'how-it-works') content = <RetirementHowItWorksView />
+  else if (page === 'checks') content = <ChecksPage scenarios={scenarios} />
   else if (page === 'scenario' && scenario === null) content = <><h1>Scenario</h1><p className="empty">{GONE} <a href="#/retirement/scenarios">See your scenarios</a></p></>
   else content = <PlanPage key={scenario?.id ?? 'new'} scenario={scenario} rates={startRates(data)} actions={actions} onAdded={(id) => go(routeHash({ app: 'retirement', view: 'scenario', id }))} />
 

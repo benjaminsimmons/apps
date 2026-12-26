@@ -274,6 +274,34 @@ test('money from the house is counted, owed and saved', async ({ page }) => {
   await expect(page.getByLabel('Interest on the loan (% a year)')).toHaveValue('3.95')
 })
 
+test('the calculations can be checked, for an example and for a saved scenario', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('./#/retirement')
+  await fill(page, START)
+  await expect(page.getByRole('note')).toContainText('An estimate, not financial advice.')
+  const needed = await pay(page).textContent() as string
+  await page.getByRole('link', { name: 'Check the calculations' }).last().click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Check the calculations' })).toBeVisible()
+  await expect(page.getByRole('note')).toContainText('Rates and rules are as at')
+  await expect(page.getByRole('note')).toContainText('No liability.')
+  await expect(page.getByRole('table', { name: 'Income tax' })).toContainText('$18,201 to $45,00015%')
+  await expect(page.getByRole('table', { name: 'Age Pension' })).toContainText('$1,237.70$933.00')
+  await expect(page.getByLabel('Plan', { exact: true })).toHaveValue('')
+  await expect(page.getByText('All 55 years add up.')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+
+  await page.goto('./#/retirement')
+  await fill(page, START)
+  await page.getByLabel('Scenario name').fill('Mine')
+  await page.getByRole('button', { name: 'Save scenario' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Mine' })).toBeVisible()
+  await page.goto('./#/retirement/checks')
+  await page.reload()
+  await expect(page.getByLabel('Plan', { exact: true }).locator('option:checked')).toHaveText('Mine')
+  await expect(page.getByRole('heading', { name: 'Tax on ' + needed })).toBeVisible()
+  await expect(page.getByRole('table', { name: 'Year by year' }).getByRole('row')).toHaveCount(56)
+})
+
 test('export to a spreadsheet and a backup, and restore the backup', async ({ page }) => {
   await page.goto('./#/retirement')
   await fill(page, START)

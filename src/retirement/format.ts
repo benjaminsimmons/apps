@@ -7,6 +7,17 @@ export function dollars(amount: number): string {
   return DOLLARS.format(Math.round(amount)).replace('-$0', '$0')
 }
 
+const CENTS = new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' })
+
+export function cents(amount: number): string {
+  return CENTS.format(amount)
+}
+
+/** A share as a percentage, for example `3.75%`. */
+export function share(part: number): string {
+  return (part * 100).toLocaleString('en-AU', { maximumFractionDigits: 2 }).replace(/^-0$/, '0') + '%'
+}
+
 /** `$100,000 a year`, or `$100,000 a year until 65, then $80,000`. */
 export function spendingText(stages: Stage[]): string {
   return stages.map((s, i) => (i === 0 ? '' : ', then ') + dollars(s.spending) + (i === 0 ? ' a year' : '') + (s.toAge === null ? '' : ' until ' + s.toAge)).join('')

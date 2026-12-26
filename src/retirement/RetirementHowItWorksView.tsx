@@ -28,7 +28,7 @@ const HOW = [
     'The government\'s Home Equity Access Scheme starts at Age Pension age and limits what you can borrow, and private lenders have their own limits. The app does not check them, and leaves out fees.',
   ] },
   { heading: 'What it is not', paragraphs: [
-    'It is an estimate for comparing plans, not financial advice. For decisions about your own money, talk to a licensed adviser.',
+    'It is an estimate for comparing plans, not financial advice. For decisions about your own money, talk to a licensed adviser. "Check the calculations" in the menu lists every rate and formula, and adds up each year of a plan.',
   ] },
   { heading: 'Where your scenarios are kept', paragraphs: [
     'In this browser on this device, unless you choose a folder or Google Drive in Settings. There is no Retirement planner server and no account. In Google Drive the file is named with your Google address, such as you@gmail.com-retirement-planner.json.',

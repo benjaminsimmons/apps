@@ -43,6 +43,9 @@ const GUIDE = [
     'Give the plan a name and press "Save scenario". Scenarios lists each one with the pay it needs, so you can compare them side by side.',
     'To change one, press Edit, change its numbers or name, then press "Save changes". To keep the old one as well, press "Save as a new scenario". A line says when you have changes that are not saved yet.',
   ] },
+  { heading: 'Check the sums', paragraphs: [
+    '"Check the calculations" in the menu lists the tax rates, pension rates and formulas the app uses, with links to the official pages. Choose a scenario to see its own numbers in the formulas, and every year of it added up.',
+  ] },
   { heading: 'Export, back up and use other devices', paragraphs: [
     '"Export to a spreadsheet" downloads every scenario and its answer for Excel, Numbers or Google Sheets. "Download backup" on Import and export makes a file this app can restore.',
     'To have the same scenarios on your phone and your computer, choose "Use Google Drive" in Settings on each and sign in with the same Google account. That choice is for all the apps. The app works with no internet, and syncs when it is back.',

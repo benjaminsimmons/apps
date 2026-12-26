@@ -3,6 +3,7 @@ import type { Scenario } from './types.ts'
 import type { RetirementActions } from './scenarios.ts'
 import { payNeeded, withoutExtras } from './plan.ts'
 import { dollars, extrasText, houseText, spendingText } from './format.ts'
+import { AdviceWarning } from './AdviceWarning.tsx'
 import { routeHash } from '../shared/router.ts'
 
 export interface ScenariosPageProps {
@@ -49,6 +50,7 @@ export function ScenariosPage({ scenarios, actions, onSpreadsheet }: ScenariosPa
               )
             })}
           </ul>
+          <AdviceWarning />
           <button type="button" onClick={onSpreadsheet}>Export to a spreadsheet</button>
         </>
       )}

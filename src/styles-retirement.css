@@ -24,6 +24,21 @@
   .retirement-answer .retirement-stretch {
     @apply mt-3 pt-3;
   }
+  .retirement-warning {
+    @apply my-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100;
+  }
+  .retirement-warning h2 {
+    @apply mt-0;
+  }
+  .retirement-scroll {
+    @apply mb-4 overflow-x-auto;
+  }
+  .retirement-scroll th:first-child {
+    @apply sticky left-0 bg-gray-50 dark:bg-gray-950;
+  }
+  .retirement-scroll td, .retirement-scroll thead th {
+    @apply min-w-24;
+  }
   .retirement-incomes {
     @apply mx-0 my-3 rounded-lg border border-gray-200 p-3 dark:border-gray-800;
   }
