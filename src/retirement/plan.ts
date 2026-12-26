@@ -1,5 +1,5 @@
 import type { PlanInputs } from './types.ts'
-import { earners, lasts, monthsToCover, partnerPay, SUPER_AGE, totalPay, workingSpending, type Moment } from './household.ts'
+import { earners, extrasStop, lasts, monthsToCover, partnerPay, runsOut, spendingAt, SUPER_AGE, totalPay, type Moment } from './household.ts'
 import { dollars } from './format.ts'
 import { superAdded, takeHome } from './tax.ts'
 
@@ -11,9 +11,9 @@ export const BANDS_EACH_SIDE = 5
 
 const targetMonths = (inputs: PlanInputs) => (inputs.retireAge - inputs.age) * 12
 
-/** The same plan with its extras spent every year on top of everything else, now and in retirement. */
-export function withStretch(inputs: PlanInputs): PlanInputs {
-  return { ...inputs, stages: inputs.stages.map((s) => ({ ...s, spending: s.spending + inputs.stretch })), workSpending: workingSpending(inputs) + inputs.stretch, stretch: 0 }
+/** The same plan with nothing spent on extras. */
+export function withoutExtras(inputs: PlanInputs): PlanInputs {
+  return { ...inputs, stretch: 0 }
 }
 
 /** The lowest pay, before tax, that lets the person retire on time with the money lasting; null when no pay does. */
@@ -61,7 +61,7 @@ export interface Plan {
   pay: number
   takeHome: number
   partnerTakeHome: number
-  /** Kept from pay each year after spending, now; below 0 when savings are drawn on. */
+  /** Kept from pay each year after spending and extras, now; below 0 when savings are drawn on. */
   saving: number
   /** What employers add to super each year, now. */
   superEachYear: number
@@ -80,14 +80,18 @@ function timelineOf(inputs: PlanInputs, pay: number): TimelineRow[] {
   const end = monthsToCover(inputs)
   const turns: [number, string][] = [[0, 'Now'], [own.stop, 'You stop work'], [own.unlock, 'Your super unlocks']]
   if (partner !== undefined) turns.push([partner.stop, 'Your partner stops work'], [partner.unlock, 'Your partner\'s super unlocks'])
-  inputs.stages.forEach((s, i) => {
-    const at = s.toAge === null ? end : (s.toAge - inputs.age) * 12
-    if (at > own.stop && at < end) turns.push([at, 'Spending changes to ' + dollars(inputs.stages[i + 1].spending) + ' a year'])
-  })
+  const changes = new Set(inputs.stages.map((s) => (s.toAge === null ? end : (s.toAge - inputs.age) * 12)).filter((at) => at > own.stop && at < end))
+  const extras = extrasStop(inputs)
+  if (extras !== null && extras < end) {
+    turns.push([extras, 'Extras stop'])
+    // Stopping work changes spending anyway, and has its own row.
+    if (extras !== own.stop) changes.add(extras)
+  }
+  for (const at of changes) turns.push([at, 'Spending changes to ' + dollars(spendingAt(inputs, at, own.stop)) + ' a year'])
   turns.push([end, 'The end of the plan'])
   const rows: TimelineRow[] = []
   let pensioned = false
-  lasts(inputs, pay, targetMonths(inputs), (month, moment) => {
+  runsOut(inputs, pay, targetMonths(inputs), (month, moment) => {
     // What has already happened by now is part of Now.
     const events = turns.filter(([at, what]) => at === month && (month > 0 || what === 'Now')).map(([, what]) => what)
     if (moment.pension > 0 && !pensioned) {
@@ -99,28 +103,43 @@ function timelineOf(inputs: PlanInputs, pay: number): TimelineRow[] {
   return rows
 }
 
+function bandOf(inputs: PlanInputs, pay: number, months: number | null, target: boolean): Band {
+  return {
+    pay, takeHome: takeHome(pay), late: months === null ? null : months - targetMonths(inputs),
+    selfFunded: months === null ? 0 : Math.max(0, (SUPER_AGE - inputs.age) * 12 - months), target,
+  }
+}
+
+/** What the person's pay now would do; null when they have not given it. */
+export function nowBand(inputs: PlanInputs): Band | null {
+  const now = totalPay(inputs.incomes)
+  return now === 0 ? null : bandOf(inputs, now, monthsToRetire(inputs, now), false)
+}
+
+/** The pay that covers extras only until super unlocks, and the month from now the money runs out when super then pays for them; null when that is not a shortfall. */
+export function extrasFromSuper(inputs: PlanInputs): { pay: number; runsOut: number } | null {
+  if (inputs.stretch === 0 || inputs.age >= SUPER_AGE || (inputs.stretchToAge !== null && inputs.stretchToAge <= SUPER_AGE)) return null
+  const pay = payNeeded({ ...inputs, stretchToAge: SUPER_AGE })
+  const out = pay === null ? null : runsOut(inputs, pay, targetMonths(inputs))
+  return pay === null || out === null ? null : { pay, runsOut: out }
+}
+
 /** The pay needed, how the plan plays out, and pay in steps above and below with when each would let the person retire; null when no pay is enough. */
 export function planFor(inputs: PlanInputs, step: number): Plan | null {
   const pay = payNeeded(inputs)
   if (pay === null) return null
   const target = targetMonths(inputs)
-  const selfFunded = (stop: number) => Math.max(0, (SUPER_AGE - inputs.age) * 12 - stop)
-  const band = (each: number, months: number | null, isTarget: boolean): Band => ({
-    pay: each, takeHome: takeHome(each), late: months === null ? null : months - target, selfFunded: months === null ? 0 : selfFunded(months), target: isTarget,
-  })
   const bands: Band[] = []
   for (let i = BANDS_EACH_SIDE; i >= -BANDS_EACH_SIDE; i -= 1) {
     const each = pay + i * step
     if (each < 0) continue
     // The pay needed is rounded up, so it could reach the target a little early; it is shown as on target.
-    bands.push(band(each, i === 0 ? target : monthsToRetire(inputs, each), i === 0))
+    bands.push(bandOf(inputs, each, i === 0 ? target : monthsToRetire(inputs, each), i === 0))
   }
   const partner = partnerPay(inputs)
-  const now = totalPay(inputs.incomes)
   return {
-    pay, takeHome: takeHome(pay), partnerTakeHome: takeHome(partner), saving: takeHome(pay) + takeHome(partner) - workingSpending(inputs),
+    pay, takeHome: takeHome(pay), partnerTakeHome: takeHome(partner), saving: takeHome(pay) + takeHome(partner) - spendingAt(inputs, 0, target),
     superEachYear: superAdded(pay, inputs.superRate) + superAdded(partner, inputs.superRate),
-    selfFunded: selfFunded(target), timeline: timelineOf(inputs, pay), bands,
-    now: now === 0 ? null : band(now, monthsToRetire(inputs, now), false),
+    selfFunded: bandOf(inputs, pay, target, true).selfFunded, timeline: timelineOf(inputs, pay), bands, now: nowBand(inputs),
   }
 }

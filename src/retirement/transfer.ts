@@ -4,11 +4,11 @@ import { live, mergeRecords, touch } from '../shared/records.ts'
 import { problemWith, ratesFit, START_RATES } from './form.ts'
 import { spendingText } from './format.ts'
 import { totalPay, workingSpending } from './household.ts'
-import { payNeeded, planFor, withStretch } from './plan.ts'
+import { payNeeded, planFor, withoutExtras } from './plan.ts'
 
 export const BAD_BACKUP = 'This file is not a Retirement planner backup.'
 
-const NUMBERS: Exclude<keyof PlanInputs, 'stages' | 'workSpending' | 'incomes' | 'partner' | 'agePension'>[] = ['age', 'retireAge', 'superSavings', 'savings', 'stretch', 'savingsRate', 'superGrowth', 'inflation', 'lastAge', 'superRate']
+const NUMBERS: Exclude<keyof PlanInputs, 'stages' | 'stretchToAge' | 'workSpending' | 'incomes' | 'partner' | 'agePension'>[] = ['age', 'retireAge', 'superSavings', 'savings', 'stretch', 'savingsRate', 'superGrowth', 'inflation', 'lastAge', 'superRate']
 const PARTNER_NUMBERS: Exclude<keyof Partner, 'incomes'>[] = ['age', 'retireAge', 'superSavings', 'savings']
 const isAmount = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0
 const hasAmounts = (value: unknown, keys: string[]) => typeof value === 'object' && value !== null && keys.every((key) => isAmount((value as Record<string, unknown>)[key]))
@@ -23,14 +23,14 @@ const areStages = (value: unknown): value is Stage[] => Array.isArray(value) && 
 function isInputs(value: unknown): value is PlanInputs {
   if (!hasAmounts(value, NUMBERS)) return false
   const p = value as Record<string, unknown>
-  return areStages(p.stages) && (p.workSpending === null || isAmount(p.workSpending)) && areIncomes(p.incomes) && (p.partner === null || isPartner(p.partner)) && problemWith(value as PlanInputs) === ''
+  return areStages(p.stages) && (p.stretchToAge === null || isAmount(p.stretchToAge)) && (p.workSpending === null || isAmount(p.workSpending)) && areIncomes(p.incomes) && (p.partner === null || isPartner(p.partner)) && problemWith(value as PlanInputs) === ''
 }
 
 /**
  * A scenario as it is kept now. Before, one growth rate, after inflation, stood for both savings and super: a rate the
  * person had typed is kept as the interest on their savings, and the rest start where a new plan does. Spending in
  * retirement was one amount, which is now a single stage. The Age Pension was left out; it is now counted, with the lower
- * limit of someone who owns their home, and the answer without it is always shown too.
+ * limit of someone who owns their home, and the answer without it is always shown too. Extras used to go on to the end.
  */
 function upToDate(scenario: unknown): unknown {
   const inputs = (scenario as { inputs?: Record<string, unknown> } | null)?.inputs
@@ -38,7 +38,7 @@ function upToDate(scenario: unknown): unknown {
   const { growth, spending, ...rest } = inputs
   const rates = growth === undefined ? {} : { ...START_RATES, ...(growth === 3.5 ? {} : { savingsRate: growth }) }
   const stages = spending === undefined ? {} : { stages: [{ spending, toAge: null }] }
-  return { ...(scenario as object), inputs: { ...rates, ...stages, ...rest, agePension: rest.agePension ?? 'homeowner' } }
+  return { ...(scenario as object), inputs: { ...rates, ...stages, ...rest, agePension: rest.agePension ?? 'homeowner', stretchToAge: rest.stretchToAge ?? null } }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -86,7 +86,7 @@ function cell(value: string | number): string {
 }
 
 const HEADINGS = [
-  'Scenario', 'Age', 'Retirement age', 'Super now', 'Other savings now', 'Spending a year until retirement', 'Spending in retirement', 'Extras a year',
+  'Scenario', 'Age', 'Retirement age', 'Super now', 'Other savings now', 'Spending a year until retirement', 'Spending in retirement', 'Extras a year', 'Extras until age',
   'Interest on savings (%)', 'Super growth (%)', 'Inflation (%)', 'Money lasts to age', 'Employer super (%)', 'Your pay now before tax', 'Partner age', 'Partner stops work at', 'Partner super now', 'Partner other savings now', 'Partner pay before tax', 'Age Pension',
   'Pay needed before tax', 'Pay needed with extras', 'Pay needed without Age Pension', 'Take-home pay', 'Partner take-home pay', 'Saved from pay a year', 'Super added a year',
 ]
@@ -96,11 +96,12 @@ const PENSION_WORDS = { homeowner: 'Counted as homeowner', 'non-homeowner': 'Cou
 /** Every scenario with its answer, one row each, for a spreadsheet. */
 export function exportCsv(data: RetirementData): string {
   const rows = live(data.scenarios).map(({ name, inputs: p }) => {
-    const plan = planFor(p, 10_000)
-    const stretchPay = p.stretch > 0 ? payNeeded(withStretch(p)) : null
+    const base = withoutExtras(p)
+    const plan = planFor(base, 10_000)
+    const stretchPay = p.stretch > 0 ? payNeeded(p) : null
     const partner = p.partner === null ? ['', '', '', '', ''] : [p.partner.age, p.partner.retireAge, p.partner.superSavings, p.partner.savings, totalPay(p.partner.incomes)]
-    const answer = plan === null ? ['', '', '', '', '', '', ''] : [plan.pay, stretchPay ?? '', payNeeded({ ...p, agePension: 'none' }) ?? '', ...[plan.takeHome, plan.partnerTakeHome, plan.saving, plan.superEachYear].map(Math.round)]
-    return [name, p.age, p.retireAge, p.superSavings, p.savings, workingSpending(p), spendingText(p.stages), p.stretch, p.savingsRate, p.superGrowth, p.inflation, p.lastAge, p.superRate, totalPay(p.incomes), ...partner, PENSION_WORDS[p.agePension], ...answer]
+    const answer = plan === null ? ['', '', '', '', '', '', ''] : [plan.pay, stretchPay ?? '', payNeeded({ ...base, agePension: 'none' }) ?? '', ...[plan.takeHome, plan.partnerTakeHome, plan.saving, plan.superEachYear].map(Math.round)]
+    return [name, p.age, p.retireAge, p.superSavings, p.savings, workingSpending(p), spendingText(p.stages), p.stretch, p.stretchToAge ?? '', p.savingsRate, p.superGrowth, p.inflation, p.lastAge, p.superRate, totalPay(p.incomes), ...partner, PENSION_WORDS[p.agePension], ...answer]
   })
   return [HEADINGS, ...rows].map((row) => row.map(cell).join(',')).join('\r\n') + '\r\n'
 }

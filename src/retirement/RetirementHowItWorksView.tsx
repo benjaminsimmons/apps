@@ -8,7 +8,7 @@ const HOW = [
     'It keeps two kinds of money apart: money you can use, and super that is still locked. Spending comes out of savings first, then out of super once it has unlocked. A plan works when the money you can use never runs out. The answer is the lowest pay that works, rounded up to the next $100.',
     'Super unlocks at 60 if you have stopped work, or when you stop after that, and at 65 whatever you do. Until then only what employers pay goes into it; everything you save yourself stays outside.',
     'With a partner, all the money is shared. Each of you is taxed on your own pay, with all of one person\'s jobs added together, each super unlocks at its owner\'s age, and the money has to last until the younger one reaches the last age. Spending does not drop when one of you dies.',
-    'For each band of pay, the app looks for the first month you could stop work with the money lasting. Extras are worked out the same way, added on top of your spending every year from now to the end.',
+    'For each band of pay, the app looks for the first month you could stop work with the money lasting. Extras are worked out the same way, added on top of your spending every year from now to the age you say they stop, or to the end. Your pay and savings cover them until 60, then super does once other savings are used up, so your pay has to leave enough super for both.',
   ] },
   { heading: 'What it assumes', paragraphs: [
     'Everything is in today\'s dollars. Your pay and spending rise with prices, and so do the tax bands. Growth is counted after inflation, so 5% interest with prices rising 2.5% is worth about 2.4%.',

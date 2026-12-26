@@ -22,6 +22,7 @@ const MAIN: Box[] = [
 ]
 const EXTRAS: Box[] = [
   { key: 'stretch', label: 'Extras a year ($)', help: 'Optional, on top of your spending every year from now on, for example 20,000 for holidays. You see the pay with and without them.' },
+  { key: 'stretchToAge', label: 'Extras until age', help: 'Optional: your age when they stop, for example 75. Leave empty to keep them to the end of the plan.' },
 ]
 const PARTNER: Box[] = [
   { key: 'partnerAge', label: 'Partner\'s age now' },

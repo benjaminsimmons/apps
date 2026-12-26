@@ -49,6 +49,8 @@ export interface PlanInputs extends Rates {
   stages: Stage[]
   /** Extras a year on top of spending, now and in retirement, such as holidays, that the plan also gives an answer for; 0 for none. */
   stretch: number
+  /** The person's age when the extras stop; null when they go on to the end. */
+  stretchToAge: number | null
   /** What a year costs until then; null when it is the same as the first stage. */
   workSpending: number | null
   /** The age the money has to last to, for the younger of a couple. */

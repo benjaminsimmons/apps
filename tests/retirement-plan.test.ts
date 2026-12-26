@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { ageText, bandAge, compared, dollars, span, spendingText } from '../src/retirement/format.ts'
 import { amount, fieldsFrom, NEW_FIELDS, readFields } from '../src/retirement/form.ts'
-import { growthNow, lasts } from '../src/retirement/household.ts'
-import { monthsToRetire, payNeeded, planFor, withStretch } from '../src/retirement/plan.ts'
+import { growthNow, runsOut } from '../src/retirement/household.ts'
+import { monthsToRetire, payNeeded, planFor, extrasFromSuper, withoutExtras } from '../src/retirement/plan.ts'
 import { superAdded, takeHome, taxOn, taxOnInterest } from '../src/retirement/tax.ts'
 import type { Partner, PlanInputs } from '../src/retirement/types.ts'
 
 const flat = (spending: number) => [{ spending, toAge: null }]
 const plan = (extra: Partial<PlanInputs> = {}): PlanInputs => ({
-  age: 40, retireAge: 60, superSavings: 0, savings: 200_000, stages: flat(60_000), stretch: 0, workSpending: null, savingsRate: 4.5, superGrowth: 6, inflation: 2.5, lastAge: 95, superRate: 12, incomes: [], partner: null, agePension: 'none', ...extra,
+  age: 40, retireAge: 60, superSavings: 0, savings: 200_000, stages: flat(60_000), stretch: 0, stretchToAge: null, workSpending: null, savingsRate: 4.5, superGrowth: 6, inflation: 2.5, lastAge: 95, superRate: 12, incomes: [], partner: null, agePension: 'none', ...extra,
 })
 const FLAT = { savingsRate: 0, superGrowth: 0, inflation: 0 }
 const partner = (extra: Partial<Partner> = {}): Partner => ({ age: 38, retireAge: 60, superSavings: 80_000, savings: 10_000, incomes: [{ name: 'Shop', pay: 30_000 }, { name: 'School', pay: 25_000 }], ...extra })
@@ -82,11 +82,32 @@ describe('the pay needed', () => {
   })
   it('extras: are spent on top of everything every year, and need more pay', () => {
     const p = plan({ stretch: 20_000 })
-    expect(withStretch(p)).toMatchObject({ stages: flat(80_000), workSpending: 80_000, stretch: 0 })
-    expect(withStretch({ ...p, workSpending: 50_000 })).toMatchObject({ stages: flat(80_000), workSpending: 70_000 })
-    expect(payNeeded(withStretch(p))).toBe(payNeeded(plan({ stages: flat(80_000) })))
-    expect(payNeeded(p)).toBe(payNeeded(plan()))
-    expect(payNeeded(withStretch(p))).toBeGreaterThan(payNeeded(p) as number)
+    expect(payNeeded(p)).toBe(payNeeded(plan({ stages: flat(80_000) })))
+    expect(payNeeded({ ...p, workSpending: 50_000 })).toBe(payNeeded(plan({ stages: flat(80_000), workSpending: 70_000 })))
+    expect(payNeeded(withoutExtras(p))).toBe(payNeeded(plan()))
+    expect(payNeeded(p)).toBeGreaterThan(payNeeded(withoutExtras(p)) as number)
+    expect(planFor(p, 10_000)?.saving).toBeCloseTo(takeHome(payNeeded(p) as number) - 80_000)
+  })
+  it('extras until an age: cost only the years up to it, before or after stopping work', () => {
+    const until = (stretchToAge: number | null) => payNeeded(plan({ stretch: 20_000, stretchToAge })) as number
+    expect(until(75)).toBe(payNeeded(plan({ workSpending: 80_000, stages: [{ spending: 80_000, toAge: 75 }, { spending: 60_000, toAge: null }] })))
+    expect(until(60)).toBe(payNeeded(plan({ workSpending: 80_000 })))
+    expect(until(95)).toBe(until(null))
+    expect([payNeeded(plan()) as number, until(50), until(60), until(75), until(null)]).toEqual([payNeeded(plan()) as number, until(50), until(60), until(75), until(null)].sort((a, b) => a - b))
+    // With no growth, 10 years of extras while working are 10 lots of 20,000 out of 20 years of pay.
+    const p = plan({ ...FLAT, stretch: 20_000, stretchToAge: 50 })
+    const left = (pay: number) => addUp(p, pay).left - 10 * 20_000
+    expect(left(payNeeded(p) as number)).toBeGreaterThan(-1)
+    expect(left((payNeeded(p) as number) - 100)).toBeLessThan(0)
+  })
+  it('extras paid from super after 60: the money runs out when the sums say it does', () => {
+    // At 60 there is 35 years of 60,000, which lasts 26 years and 3 months at 80,000.
+    const short = extrasFromSuper(plan({ ...FLAT, stretch: 20_000 }))
+    expect(short?.pay).toBe(payNeeded(plan({ ...FLAT, workSpending: 80_000 })))
+    expect([46 * 12 + 3, 46 * 12 + 4]).toContain(short?.runsOut)
+    expect(extrasFromSuper(plan())).toBeNull()
+    expect(extrasFromSuper(plan({ stretch: 20_000, stretchToAge: 60 }))).toBeNull()
+    expect(extrasFromSuper(plan({ stretch: 20_000, age: 61, retireAge: 65 }))).toBeNull()
   })
 })
 
@@ -106,7 +127,10 @@ describe('spending that changes with age', () => {
   it('timeline: shows each change, with extras in it', () => {
     const events = (p: PlanInputs) => planFor(p, 10_000)?.timeline.map((r) => [40 + r.month / 12, ...r.events])
     expect(events(plan({ stages }))?.slice(2)).toEqual([[65, 'Spending changes to $80,000 a year'], [80, 'Spending changes to $50,000 a year'], [95, 'The end of the plan']])
-    expect(events(withStretch(plan({ stages, stretch: 20_000 })))?.[2]).toEqual([65, 'Spending changes to $100,000 a year'])
+    expect(events(plan({ stages, stretch: 20_000 }))?.[2]).toEqual([65, 'Spending changes to $100,000 a year'])
+    expect(events(plan({ stages, stretch: 20_000, stretchToAge: 70 }))?.[3]).toEqual([70, 'Extras stop', 'Spending changes to $80,000 a year'])
+    expect(events(plan({ stages, stretch: 20_000, stretchToAge: 65 }))?.[2]).toEqual([65, 'Extras stop', 'Spending changes to $80,000 a year'])
+    expect(events(plan({ stretch: 20_000, stretchToAge: 50 }))?.[1]).toEqual([50, 'Extras stop', 'Spending changes to $60,000 a year'])
   })
   it('words', () => {
     expect(spendingText(stages)).toBe('$100,000 a year until 65, then $80,000 until 80, then $50,000')
@@ -126,7 +150,7 @@ describe('interest on savings', () => {
   const afterYear = (extra: Partial<PlanInputs>, pay: number) => {
     let left = 0
     const p = plan({ savings: 100_000, savingsRate: 5, superGrowth: 0, inflation: 0, stages: flat(takeHome(pay) || 1e-6), ...extra })
-    lasts(p, pay, 240, (month, moment) => { if (month === 12) left = moment.savings })
+    runsOut(p, pay, 240, (month, moment) => { if (month === 12) left = moment.savings })
     return left
   }
   it('taxed: at the person\'s own rate, on top of pay', () => {
@@ -256,7 +280,7 @@ describe('the form', () => {
     expect(readFields({ ...NEW_FIELDS, age: '40', stages: [{ spending: '60,000', toAge: '' }] }).inputs).toEqual(plan({ savings: 0, agePension: 'homeowner' }))
   })
   it('back: a saved plan fills the form and reads back the same', () => {
-    for (const p of [plan(), plan({ agePension: 'non-homeowner', workSpending: 0, savings: 0, superSavings: 1_234.5, stretch: 20_000, incomes: [{ name: 'Office', pay: 70_000 }], partner: partner() })]) expect(readFields(fieldsFrom(p)).inputs).toEqual(p)
+    for (const p of [plan(), plan({ agePension: 'non-homeowner', workSpending: 0, savings: 0, superSavings: 1_234.5, stretch: 20_000, stretchToAge: 75, incomes: [{ name: 'Office', pay: 70_000 }], partner: partner() })]) expect(readFields(fieldsFrom(p)).inputs).toEqual(p)
   })
   it('problems', () => {
     const bad = (extra: Partial<typeof NEW_FIELDS>) => readFields({ ...NEW_FIELDS, age: '40', stages: [{ spending: '60000', toAge: '' }], ...extra }).problem
@@ -272,6 +296,7 @@ describe('the form', () => {
     expect(bad({ stages: [{ spending: '0', toAge: '' }] })).toContain('plan to spend')
     expect(bad({ lastAge: '60' })).toContain('above your retirement age')
     expect(bad({ inflation: '16' })).toContain('up to 15%')
+    for (const age of ['40', '75.5', '121']) expect(bad({ stretchToAge: age })).toContain('extras stop')
     expect(bad({ superRate: '31' })).toContain('up to 30%')
   })
 })

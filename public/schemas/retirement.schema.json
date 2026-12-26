@@ -133,6 +133,14 @@
           "minimum": 0,
           "description": "Extras a year on top of spending, now and in retirement, such as holidays, that the app also gives an answer for; 0 for none."
         },
+        "stretchToAge": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "maximum": 120,
+          "description": "The person's age when the extras stop, above age; null when they go on to the end."
+        },
         "partner": {
           "anyOf": [
             {
@@ -173,6 +181,7 @@
         "lastAge",
         "superRate",
         "stretch",
+        "stretchToAge",
         "partner",
         "incomes",
         "agePension"

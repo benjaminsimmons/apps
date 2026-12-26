@@ -1,8 +1,8 @@
 import { useState, type JSX } from 'react'
 import type { Scenario } from './types.ts'
 import type { RetirementActions } from './scenarios.ts'
-import { payNeeded, withStretch } from './plan.ts'
-import { dollars, spendingText } from './format.ts'
+import { payNeeded, withoutExtras } from './plan.ts'
+import { dollars, extrasText, spendingText } from './format.ts'
 import { routeHash } from '../shared/router.ts'
 
 export interface ScenariosPageProps {
@@ -24,14 +24,14 @@ export function ScenariosPage({ scenarios, actions, onSpreadsheet }: ScenariosPa
         <>
           <ul className="retirement-scenarios">
             {scenarios.map((s) => {
-              const pay = payNeeded(s.inputs)
-              const stretchPay = s.inputs.stretch > 0 ? payNeeded(withStretch(s.inputs)) : null
+              const pay = payNeeded(withoutExtras(s.inputs))
+              const stretchPay = s.inputs.stretch > 0 ? payNeeded(s.inputs) : null
               return (
                 <li key={s.id}>
                   <h2><a href={routeHash({ app: 'retirement', view: 'scenario', id: s.id })}>{s.name}</a></h2>
                   <p className="retirement-pay">{pay === null ? 'No pay is enough' : dollars(pay)}</p>
                   <p>{'a year before tax to retire at ' + s.inputs.retireAge + ' and spend ' + spendingText(s.inputs.stages) + (s.inputs.partner === null ? '' : ' with a partner')}</p>
-                  {stretchPay !== null && <p>{dollars(stretchPay) + ' with extras of ' + dollars(s.inputs.stretch) + ' a year'}</p>}
+                  {stretchPay !== null && <p>{dollars(stretchPay) + ' with ' + extrasText(s.inputs)}</p>}
                   {deleting === s.id ? (
                     <div className="confirm">
                       <p>{'Delete ' + s.name + '?'}</p>
