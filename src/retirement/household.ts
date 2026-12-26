@@ -67,11 +67,17 @@ export function workingSpending(inputs: PlanInputs): number {
   return inputs.workSpending ?? inputs.stages[0].spending
 }
 
-/** What a year costs at a month from now, for someone who stops work at `stop`. */
-function spendingAt(inputs: PlanInputs, month: number, stop: number): number {
-  if (month < stop) return workingSpending(inputs)
+/** The month from now the extras stop; null when there are none, or they go on to the end. */
+export function extrasStop(inputs: PlanInputs): number | null {
+  return inputs.stretch === 0 || inputs.stretchToAge === null ? null : (inputs.stretchToAge - inputs.age) * 12
+}
+
+/** What a year costs at a month from now, with the extras, for someone who stops work at `stop`. */
+export function spendingAt(inputs: PlanInputs, month: number, stop: number): number {
+  const extras = month < (extrasStop(inputs) ?? Infinity) ? inputs.stretch : 0
+  if (month < stop) return workingSpending(inputs) + extras
   const stage = inputs.stages.find((s) => s.toAge === null || month < (s.toAge - inputs.age) * 12)
-  return (stage ?? inputs.stages[inputs.stages.length - 1]).spending
+  return (stage ?? inputs.stages[inputs.stages.length - 1]).spending + extras
 }
 
 /** What growth of `rate` per cent a year is worth after inflation, as a share. */
@@ -94,11 +100,11 @@ function totalSavings(inputs: PlanInputs): number {
 }
 
 /**
- * Lives the plan a month at a time: true when the money that can be used never runs out. Money needed is taken out at
+ * Lives the plan a month at a time: the month from now the money that can be used runs out, or null when it never does. Money needed is taken out at
  * the start of a month, from savings first and then from super that has unlocked, and money saved goes in at the end of it.
  * Interest on savings is taxed as it is earned; the Age Pension is not, as offsets cover the tax on it. `see` is told what there is at the start of each month.
  */
-export function lasts(inputs: PlanInputs, pay: number, stop: number, see?: (month: number, moment: Moment) => void): boolean {
+export function runsOut(inputs: PlanInputs, pay: number, stop: number, see?: (month: number, moment: Moment) => void): number | null {
   const people = earners(inputs, pay, stop)
   const savingsGrow = (1 + real(inputs, inputs.savingsRate)) ** (1 / 12)
   const superGrow = (1 + real(inputs, inputs.superGrowth)) ** (1 / 12)
@@ -124,8 +130,13 @@ export function lasts(inputs: PlanInputs, pay: number, stop: number, see?: (mont
     const tax = taxOnInterest(people.map((p) => (month < p.stop ? p.pay : 0)), (savings * inputs.savingsRate) / 100) / 12
     savings = savings * savingsGrow - tax + Math.max(0, net)
     for (const p of people) if (month >= p.unlock) p.super = spendFrom(p.super)
-    if (owed > CENT) return false
+    if (owed > CENT) return month
     for (const p of people) p.super = p.super * superGrow + (month < p.stop ? p.superAdded : 0)
   }
-  return true
+  return null
+}
+
+/** True when the money that can be used never runs out. */
+export function lasts(inputs: PlanInputs, pay: number, stop: number): boolean {
+  return runsOut(inputs, pay, stop) === null
 }

@@ -23,7 +23,8 @@ const GUIDE = [
     '"How it plays out" shows what you have left each time it changes.',
   ] },
   { heading: 'Add extras', paragraphs: [
-    'Put things you would like but could do without under "Extras a year", such as 20,000 for holidays. They are added on top of your spending every year, now and in retirement. The answer shows the pay you need with and without them.',
+    'Put things you would like but could do without under "Extras a year", such as 20,000 for holidays. They are added on top of your spending every year, now and in retirement. Put an age under "Extras until age" if they will stop, such as 75.',
+    'The answer shows the pay you need with the extras, and when you could retire on what you earn now. It also shows how long the money would last if your pay covered them only until 60 and super paid for them after that.',
     'Tick "Show everything below with extras" to see the rest of the page with them included.',
   ] },
   { heading: 'Retire before 60', paragraphs: [
