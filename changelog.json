@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2452,
+      "time": "2026-12-26T11:32:05+10:00",
+      "versions": {
+        "planner": "1.54.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Filters should be included in the expandable and collapsible list option to save space on screen."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2447,
       "time": "2026-12-26T09:30:01+10:00",
       "versions": {
