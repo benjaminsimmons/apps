@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Budget planner data",
+  "description": "Budget planner: saved scenarios for retiring at a chosen age. The app works out the pay each needs, so answers are not kept here. The same shape is the app's backup and restore file and the file it keeps in Google Drive (<your Google address>-budget-planner.json). Money is in today's Australian dollars. Times are UTC ISO 8601. The app at https://benjaminsimmons.github.io/apps/.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "The file format version; always 1."
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Scenario"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "scenarios"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Scenario": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "name": {
+          "type": "string"
+        },
+        "inputs": {
+          "$ref": "#/$defs/Inputs"
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "name",
+        "inputs"
+      ],
+      "additionalProperties": false
+    },
+    "Inputs": {
+      "type": "object",
+      "properties": {
+        "age": {
+          "type": "integer",
+          "minimum": 15,
+          "maximum": 99,
+          "description": "The person's age now."
+        },
+        "retireAge": {
+          "type": "integer",
+          "description": "The age they want to retire; above age."
+        },
+        "savings": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Everything put away outside super now, which can be used at any time, such as a bank account."
+        },
+        "superSavings": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The super balance now, which cannot be used until 60; not part of savings."
+        },
+        "spending": {
+          "type": "number",
+          "minimum": 0,
+          "description": "What a year costs once retired, for the couple when there is a partner; above 0."
+        },
+        "workSpending": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "What a year costs until retiring; null when it is the same as spending."
+        },
+        "growth": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Growth of savings a year, after inflation, fees and tax, in per cent.",
+          "maximum": 15
+        },
+        "lastAge": {
+          "type": "integer",
+          "maximum": 120,
+          "description": "The age the money has to last to, for the younger of a couple; above retireAge."
+        },
+        "superRate": {
+          "type": "number",
+          "minimum": 0,
+          "description": "What an employer pays into super on top of pay, in per cent.",
+          "maximum": 30
+        },
+        "stretch": {
+          "type": "number",
+          "minimum": 0,
+          "description": "An extra a year in retirement, such as holidays, that the app also gives an answer for; 0 for none."
+        },
+        "partner": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Partner"
+            }
+          ],
+          "description": "A spouse or partner whose money is counted too; null for none."
+        },
+        "incomes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Income"
+          },
+          "description": "What the person earns now, to compare with the pay needed; empty when not given."
+        }
+      },
+      "required": [
+        "age",
+        "retireAge",
+        "savings",
+        "superSavings",
+        "spending",
+        "workSpending",
+        "growth",
+        "lastAge",
+        "superRate",
+        "stretch",
+        "partner",
+        "incomes"
+      ],
+      "additionalProperties": false
+    },
+    "Partner": {
+      "type": "object",
+      "properties": {
+        "age": {
+          "type": "integer",
+          "minimum": 15,
+          "maximum": 99,
+          "description": "Their age now."
+        },
+        "retireAge": {
+          "type": "integer",
+          "minimum": 15,
+          "maximum": 99,
+          "description": "The age they stop work; at or below age when they already have."
+        },
+        "superSavings": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Their super balance now, which cannot be used until they are 60."
+        },
+        "savings": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Their other savings now."
+        },
+        "incomes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Income"
+          },
+          "description": "What they earn until they stop work, taxed together."
+        }
+      },
+      "required": [
+        "age",
+        "retireAge",
+        "superSavings",
+        "savings",
+        "incomes"
+      ],
+      "additionalProperties": false
+    },
+    "Income": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "What it is, such as a job; can be empty."
+        },
+        "pay": {
+          "type": "number",
+          "minimum": 0,
+          "description": "A year, before tax."
+        }
+      },
+      "required": [
+        "name",
+        "pay"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

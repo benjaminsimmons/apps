@@ -1,0 +1,66 @@
+import type { JSX } from 'react'
+import type { PlanBoxes, PlanFields } from './form.ts'
+import { IncomeList } from './IncomeList.tsx'
+
+export interface PlanFormProps {
+  fields: PlanFields
+  onChange: (fields: PlanFields) => void
+}
+
+interface Box { key: keyof PlanBoxes; label: string; help?: string }
+
+const MAIN: Box[] = [
+  { key: 'age', label: 'Your age now' },
+  { key: 'retireAge', label: 'Age you want to retire' },
+  { key: 'superSavings', label: 'Super balance now ($)', help: 'Locked until you are 60.' },
+  { key: 'savings', label: 'Other savings now ($)', help: 'Money you can use at any time, such as a savings account at the bank.' },
+  { key: 'spending', label: 'Spending a year in retirement ($)', help: 'In today\'s dollars. For both of you, if you include a partner.' },
+  { key: 'stretch', label: 'Stretch: extra a year in retirement ($)', help: 'Optional, for example 20,000 for holidays. You see the pay with and without it.' },
+]
+const PARTNER: Box[] = [
+  { key: 'partnerAge', label: 'Partner\'s age now' },
+  { key: 'partnerRetireAge', label: 'Age your partner stops work', help: 'Use their age now if they do not work.' },
+  { key: 'partnerSuper', label: 'Partner\'s super balance now ($)', help: 'Locked until they are 60.' },
+  { key: 'partnerSavings', label: 'Partner\'s other savings now ($)', help: 'Leave out anything you have already counted as yours.' },
+]
+const MORE: Box[] = [
+  { key: 'workSpending', label: 'Spending a year until you retire ($)', help: 'Leave empty when it is the same as in retirement, without the stretch.' },
+  { key: 'growth', label: 'Growth of savings a year (%)', help: 'After inflation, fees and tax.' },
+  { key: 'lastAge', label: 'Age your money lasts to', help: 'For a couple, the age of the younger one.' },
+  { key: 'superRate', label: 'Employer super (%)', help: 'Paid on top of pay. Use 0 if nobody pays it for you.' },
+]
+
+/** The numbers a plan is worked out from; the ones most people leave alone are folded away. */
+export function PlanForm({ fields, onChange }: PlanFormProps): JSX.Element {
+  const box = ({ key, label, help }: Box) => (
+    <div key={key}>
+      <label htmlFor={'budget-' + key}>{label}</label>
+      <input id={'budget-' + key} type="text" inputMode="decimal" autoComplete="off" value={fields[key]}
+        aria-describedby={help === undefined ? undefined : 'budget-' + key + '-help'}
+        onChange={(event) => onChange({ ...fields, [key]: event.target.value })} />
+      {help !== undefined && <p className="budget-help" id={'budget-' + key + '-help'}>{help}</p>}
+    </div>
+  )
+  return (
+    <>
+      <div className="budget-fields">{MAIN.map(box)}</div>
+      <IncomeList whose="Your" id="budget-income" incomes={fields.incomes} onChange={(incomes) => onChange({ ...fields, incomes })}
+        help="Optional: every job you have now, to see when you could retire on what you already earn." />
+      <label className="budget-tick">
+        <input type="checkbox" checked={fields.partner} onChange={(event) => onChange({ ...fields, partner: event.target.checked })} />
+        Include my spouse or partner
+      </label>
+      {fields.partner && (
+        <>
+          <div className="budget-fields">{PARTNER.map(box)}</div>
+          <IncomeList whose="Partner's" id="budget-partner-income" incomes={fields.partnerIncomes} onChange={(partnerIncomes) => onChange({ ...fields, partnerIncomes })}
+            help="Every job they have. They are added together and taxed as one, as they are at tax time." />
+        </>
+      )}
+      <details className="list-tools">
+        <summary>Assumptions you can change</summary>
+        <div className="budget-fields">{MORE.map(box)}</div>
+      </details>
+    </>
+  )
+}

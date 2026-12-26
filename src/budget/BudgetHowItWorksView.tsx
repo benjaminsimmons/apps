@@ -1,0 +1,35 @@
+import type { JSX } from 'react'
+import { TAX_YEAR } from './tax.ts'
+
+const HOW = [
+  { heading: 'How the answer is worked out', paragraphs: [
+    'The app lives your plan a month at a time, from now until the last age you chose. Each month, take-home pay comes in, spending goes out, and what is left is saved or what is missing is taken from savings. Then everything grows a little.',
+    'It keeps two kinds of money apart: money you can use, and super that is still locked. A plan works when the money you can use never runs out. The answer is the lowest pay that works, rounded up to the next $100.',
+    'Super unlocks at 60 if you have stopped work, or when you stop after that, and at 65 whatever you do. Until then only what employers pay goes into it; everything you save yourself stays outside.',
+    'With a partner, all the money is shared. Each of you is taxed on your own pay, with all of one person\'s jobs added together, each super unlocks at its owner\'s age, and the money has to last until the younger one reaches the last age. Spending does not drop when one of you dies.',
+    'For each band of pay, the app looks for the first month you could stop work with the money lasting. A stretch is worked out the same way, with the extra added to every year after you stop.',
+  ] },
+  { heading: 'What it assumes', paragraphs: [
+    'Everything is in today\'s dollars. Your pay and spending rise with prices, and so do the tax bands. Growth is what is left after inflation, fees and tax; 3.5% a year is only a starting point, and real markets go up and down.',
+    'Tax is for an Australian resident at the ' + TAX_YEAR + ' rates: income tax, the low income tax offset and the 2% Medicare levy. It leaves out deductions, other offsets, the Medicare levy surcharge, study loans, family payments and tax cuts still to come.',
+    'Employer super is paid on top of your pay, up to the ' + TAX_YEAR + ' limit, and loses 15% tax on the way in. If your pay is quoted with super included, take the super off first. Super cannot be used before 60.',
+    'It leaves out the Age Pension, your home, debts, and any tax on savings beyond what your growth figure allows for.',
+    'It is an estimate for comparing plans, not financial advice. For decisions about your own money, talk to a licensed adviser.',
+  ] },
+  { heading: 'Where your scenarios are kept', paragraphs: [
+    'In this browser on this device, unless you choose a folder or Google Drive in Settings. There is no Budget planner server and no account. In Google Drive the file is named with your Google address, such as you@gmail.com-budget-planner.json.',
+    'With a folder or Google Drive, each device also keeps its own copy, saves to it first and syncs by itself when it can.',
+  ] },
+  { heading: 'Who can see your numbers', paragraphs: [
+    'Only you, and anyone who can use your device, your folder or your Google account. Every sum is done on your device. This app has no AI features and sends your numbers nowhere else.',
+  ] },
+]
+
+export function BudgetHowItWorksView(): JSX.Element {
+  return (
+    <section aria-labelledby="view-title">
+      <h1 id="view-title">How it works</h1>
+      {HOW.map((s) => <div key={s.heading}><h2>{s.heading}</h2>{s.paragraphs.map((p) => <p key={p}>{p}</p>)}</div>)}
+    </section>
+  )
+}

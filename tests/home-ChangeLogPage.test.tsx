@@ -28,7 +28,7 @@ describe('ChangeLogPage', () => {
     const select = screen.getByLabelText('Show changes for') as HTMLSelectElement
     expect(select.id).toBe('changes-app')
     expect(select.closest('div.field')).toBeTruthy()
-    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['All apps', 'Planner', 'Trip planner', 'Menu planner', 'Exercise planner', 'Platform (all apps)'])
+    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['All apps', 'Planner', 'Trip planner', 'Menu planner', 'Exercise planner', 'Budget planner', 'Platform (all apps)'])
     expect(select.value).toBe('all')
     unmount()
     render(<ChangeLogPage test={true} releases={releases} />)

@@ -10,6 +10,7 @@ import { PlannerApp } from './planner/PlannerApp.tsx'
 import { TripApp } from './trip/TripApp.tsx'
 import { MenuApp } from './menu/MenuApp.tsx'
 import { ExerciseApp } from './exercise/ExerciseApp.tsx'
+import { BudgetApp } from './budget/BudgetApp.tsx'
 import { Launcher } from './home/Launcher.tsx'
 import { PrivacyPage } from './home/PrivacyPage.tsx'
 import { ChangeLogPage } from './home/ChangeLogPage.tsx'
@@ -61,7 +62,7 @@ export function App(): JSX.Element {
   })
 
   useEffect(() => {
-    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'privacy' ? 'Privacy' : route.app === 'changes' ? 'What changed' : route.app === 'install' ? 'Install as an app' : route.app === 'ai-usage' ? 'AI usage' : 'Apps'
+    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'budget' ? 'Budget planner' : route.app === 'privacy' ? 'Privacy' : route.app === 'changes' ? 'What changed' : route.app === 'install' ? 'Install as an app' : route.app === 'ai-usage' ? 'AI usage' : 'Apps'
     document.title = EDITION.test ? EDITION.label + ' - ' + name : name
     setInstallLinks(document, route.app, EDITION.test)
   }, [route.app])
@@ -75,6 +76,7 @@ export function App(): JSX.Element {
   else if (route.app === 'trip') page = <TripApp {...shared} />
   else if (route.app === 'menu') page = <MenuApp {...shared} sharing={storage.menuSharing} />
   else if (route.app === 'exercise') page = <ExerciseApp {...shared} />
+  else if (route.app === 'budget') page = <BudgetApp {...shared} />
   else if (route.app === 'privacy') page = <PrivacyPage />
   else if (route.app === 'changes') page = <ChangeLogPage test={EDITION.test} releases={RELEASES} />
   else if (route.app === 'install') page = <InstallPage />

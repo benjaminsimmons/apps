@@ -191,12 +191,13 @@ test('dark mode follows the device, and the pages pass the accessibility scan in
   }
 })
 
-// The menu fixes from the restyle code review, in all four apps (src/shared/drawer.ts).
+// The menu fixes from the restyle code review, in every app (src/shared/drawer.ts).
 const APPS = [
   { name: 'Planner', start: '#/planner/my-day', link: /^Important/ },
   { name: 'Trip planner', start: '#/trip', link: /^Guide/ },
   { name: 'Menu planner', start: '#/menu', link: /^Guide/ },
   { name: 'Exercise planner', start: '#/exercise', link: /^Guide/ },
+  { name: 'Budget planner', start: '#/budget', link: /^Guide/ },
 ]
 for (const app of APPS) {
   test(`${app.name}: Back closes the menu, Escape returns to the menu button, Tab stays out of the page behind`, async ({ page }) => {

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./styles-trip-menu.css";
 @import "./styles-exercise.css";
+@import "./styles-budget.css";
 @import "./styles-planner.css";
 
 @layer base {

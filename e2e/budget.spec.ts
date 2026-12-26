@@ -1,0 +1,147 @@
+import { readFileSync } from 'node:fs'
+import { test, expect, type Page } from '@playwright/test'
+
+const fill = async (page: Page, boxes: Record<string, string>) => {
+  for (const [label, value] of Object.entries(boxes)) await page.getByLabel(label, { exact: true }).fill(value)
+}
+const START = { 'Your age now': '40', 'Other savings now ($)': '$200,000', 'Spending a year in retirement ($)': '60,000' }
+const pay = (page: Page) => page.locator('.budget-answer .budget-pay')
+
+test('work out a plan, save it, change it, keep both, and delete one', async ({ page }) => {
+  await page.goto('./#/')
+  await page.getByRole('link', { name: 'Budget planner' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'What do I need to earn?' })).toBeVisible()
+  await expect(page).toHaveTitle('Budget planner')
+  await expect(page.getByText('Enter your age and yearly spending to see the answer.')).toBeVisible()
+  await fill(page, START)
+  await expect(pay(page)).toHaveText('$101,400')
+
+  const rows = page.getByRole('table', { name: 'If you earn more or less' }).getByRole('row')
+  await expect(rows).toHaveCount(12)
+  await expect(rows.nth(1)).toContainText('earlier')
+  await expect(rows.nth(6)).toContainText('On target')
+  await expect(rows.nth(7)).toContainText('later')
+  await expect(rows.nth(11)).toContainText('Never enough to retire')
+  await page.getByLabel('Show pay in steps of').selectOption('5000')
+  await expect(rows.nth(5)).toContainText('$106,400')
+
+  await page.getByRole('button', { name: 'Save scenario' }).click()
+  await expect(page.getByRole('alert')).toContainText('Give the scenario a name first.')
+  await page.getByLabel('Scenario name').fill('Stop at 60')
+  await page.getByRole('button', { name: 'Save scenario' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Stop at 60' })).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+
+  await page.getByLabel('Age you want to retire').fill('65')
+  await expect(page.getByText('You have changes that are not saved yet.')).toBeVisible()
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(page.getByText('Changes saved.')).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Age you want to retire')).toHaveValue('65')
+
+  await page.getByLabel('Scenario name').fill('Spend less')
+  await page.getByLabel('Spending a year in retirement ($)').fill('50,000')
+  await page.getByRole('button', { name: 'Save as a new scenario' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Spend less' })).toBeVisible()
+
+  await page.goto('./#/budget/scenarios')
+  await expect(page.locator('.budget-scenarios > li')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Delete Spend less' }).click()
+  await page.getByRole('button', { name: 'Delete scenario' }).click()
+  await expect(page.locator('.budget-scenarios > li')).toHaveCount(1)
+  await page.getByRole('link', { name: 'Edit Stop at 60' }).click()
+  await expect(page.getByLabel('Spending a year in retirement ($)')).toHaveValue('60,000')
+})
+
+test('retiring before 60 shows the self-funded years', async ({ page }) => {
+  await page.goto('./#/budget')
+  await fill(page, { ...START, 'Super balance now ($)': '150,000' })
+  const own = page.getByText('You are self-funded for 5 years, until your super unlocks at 60.')
+  await expect(pay(page)).toBeVisible()
+  await expect(own).toHaveCount(0)
+  await page.getByLabel('Age you want to retire').fill('55')
+  await expect(own).toBeVisible()
+  await expect(page.locator('.on-target')).toContainText('5 years self-funded')
+})
+
+test('a partner with two jobs and a stretch are counted, saved and reopened', async ({ page }) => {
+  await page.goto('./#/budget')
+  await fill(page, START)
+  const alone = await pay(page).textContent()
+  await page.getByLabel('Include my spouse or partner').check()
+  await fill(page, { 'Partner\'s age now': '38', 'Partner\'s super balance now ($)': '80,000', 'Partner\'s income 1: what it is': 'Shop', 'Partner\'s income 1: a year before tax ($)': '30000' })
+  await page.getByRole('button', { name: 'Add another of your partner\'s incomes' }).click()
+  await fill(page, { 'Partner\'s income 2: a year before tax ($)': '25,000', 'Your income 1: a year before tax ($)': '70,000' })
+  await expect(page.locator('.budget-answer')).toContainText('With your partner\'s $55,000, that is')
+  await expect(page.locator('.budget-answer')).toContainText('On the $70,000 you earn now, you could retire at')
+  expect(await pay(page).textContent()).not.toBe(alone)
+  await fill(page, { 'Stretch: extra a year in retirement ($)': '20,000' })
+  await expect(page.locator('.budget-stretch')).toContainText('With the extra $20,000 a year:')
+  const target = page.locator('.on-target')
+  const before = await target.textContent()
+  await page.getByLabel('Show everything below with the extra $20,000 a year').check()
+  await expect(target).not.toHaveText(before ?? '')
+
+  await page.getByLabel('Scenario name').fill('Both of us')
+  await page.getByRole('button', { name: 'Save scenario' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Both of us' })).toBeVisible()
+  await expect(page.getByText('You have changes that are not saved yet.')).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByLabel('Partner\'s income 2: a year before tax ($)')).toHaveValue('25,000')
+  await page.getByRole('button', { name: 'Remove Partner\'s income 1' }).click()
+  await expect(page.locator('.budget-answer')).toContainText('With your partner\'s $25,000, that is')
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(page.getByText('Changes saved.')).toBeVisible()
+})
+
+test('export to a spreadsheet and a backup, and restore the backup', async ({ page }) => {
+  await page.goto('./#/budget')
+  await fill(page, START)
+  await page.getByLabel('Scenario name').fill('Stop at 60')
+  await page.getByRole('button', { name: 'Save scenario' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Stop at 60' })).toBeVisible()
+  await page.goto('./#/budget/transfer')
+  const download = async (name: string) => {
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name }).click()])
+    return { name: file.suggestedFilename(), path: await file.path() }
+  }
+  const sheet = await download('Export to a spreadsheet')
+  expect(sheet.name).toMatch(/^budget-scenarios-\d{4}-\d\d-\d\d\.csv$/)
+  expect(readFileSync(sheet.path, 'utf8')).toContain('Stop at 60,40,60,0,200000,60000,0,60000,3.5,95,12,0,,,,,,101400,')
+  const backup = await download('Download backup')
+
+  await page.goto('./#/budget/scenarios')
+  await page.getByRole('button', { name: 'Delete Stop at 60' }).click()
+  await page.getByRole('button', { name: 'Delete scenario' }).click()
+  await expect(page.getByText('No scenarios yet.')).toBeVisible()
+  await page.goto('./#/budget/transfer')
+  await page.getByLabel('Choose a backup file').setInputFiles(backup.path)
+  await page.getByRole('button', { name: 'Restore backup' }).click()
+  await expect(page.getByText('Backup restored: 1 scenario.')).toBeVisible()
+  await page.getByLabel('Choose a backup file').setInputFiles({ name: 'other.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
+  await page.getByRole('button', { name: 'Restore backup' }).click()
+  await expect(page.getByRole('alert')).toContainText('This file is not a Budget planner backup.')
+})
+
+for (const scheme of ['light', 'dark'] as const) {
+  test(`fits a phone in ${scheme} mode`, async ({ page }, info) => {
+    await page.emulateMedia({ colorScheme: scheme })
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto('./#/budget')
+    await fill(page, START)
+    await page.getByText('Assumptions you can change').click()
+    await page.getByLabel('Include my spouse or partner').check()
+    await fill(page, { 'Partner\'s age now': '38', 'Partner\'s income 1: a year before tax ($)': '55,000', 'Stretch: extra a year in retirement ($)': '20,000', 'Your income 1: a year before tax ($)': '70,000' })
+    await page.getByRole('button', { name: 'Add another of your partner\'s incomes' }).click()
+    await page.getByLabel('Scenario name').fill('A scenario with quite a long name to see it wrap')
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    expect(await fits()).toBe(true)
+    await page.screenshot({ path: info.outputPath('plan.png'), fullPage: true })
+    await page.getByRole('button', { name: 'Save scenario' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: /quite a long name/ })).toBeVisible()
+    await page.goto('./#/budget/scenarios')
+    await expect(page.locator('.budget-scenarios > li')).toHaveCount(1)
+    expect(await fits()).toBe(true)
+    await page.screenshot({ path: info.outputPath('scenarios.png'), fullPage: true })
+  })
+}

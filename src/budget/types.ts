@@ -1,0 +1,61 @@
+import type { Rec } from '../shared/records.ts'
+
+/** A job or other income; the name can be empty. */
+export interface Income {
+  name: string
+  /** A year, before tax. */
+  pay: number
+}
+
+/** A spouse or partner whose money is counted together with the person's own. */
+export interface Partner {
+  age: number
+  /** The age they stop work; at or below `age` when they already have. */
+  retireAge: number
+  superSavings: number
+  savings: number
+  /** What they earn until they stop work, taxed together. */
+  incomes: Income[]
+}
+
+/** What a plan is worked out from. Money is in today's dollars, and rates are per cent a year. */
+export interface PlanInputs {
+  age: number
+  retireAge: number
+  /** The super balance now, which cannot be used until 60. */
+  superSavings: number
+  /** Everything else put away now, which can be used at any time, such as a bank account. */
+  savings: number
+  /** What a year costs once retired, for the couple when there is a partner. */
+  spending: number
+  /** An extra a year in retirement, such as holidays, that the plan also gives an answer for; 0 for none. */
+  stretch: number
+  /** What a year costs until then; null when it is the same as `spending`. */
+  workSpending: number | null
+  /** Growth of savings a year, after inflation, fees and tax. */
+  growth: number
+  /** The age the money has to last to, for the younger of a couple. */
+  lastAge: number
+  /** What an employer pays into super on top of pay. */
+  superRate: number
+  /** What the person earns now, to compare with the pay needed; empty when not given. */
+  incomes: Income[]
+  partner: Partner | null
+}
+
+export interface Scenario extends Rec {
+  name: string
+  inputs: PlanInputs
+}
+
+export interface BudgetData {
+  version: 1
+  scenarios: Scenario[]
+}
+
+/** An error whose message is shown to the user as it is. */
+export class BudgetError extends Error {}
+
+export function emptyBudget(): BudgetData {
+  return { version: 1, scenarios: [] }
+}
