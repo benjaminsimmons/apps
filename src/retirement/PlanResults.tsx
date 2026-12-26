@@ -1,9 +1,10 @@
 import { useMemo, useState, type JSX } from 'react'
 import type { PlanInputs } from './types.ts'
-import { extrasFromSuper, nowBand, payNeeded, planFor, withoutExtras } from './plan.ts'
+import { extrasCost, extrasFromSuper, nowBand, payNeeded, planFor, withoutExtras } from './plan.ts'
 import { growthNow, workingSpending } from './household.ts'
 import { bandAge, compared, dollars, span } from './format.ts'
 import { PlanAnswer } from './PlanAnswer.tsx'
+import { PlanExtras } from './PlanExtras.tsx'
 import { PlanTimeline } from './PlanTimeline.tsx'
 
 const STEPS = [5_000, 10_000, 20_000]
@@ -37,6 +38,7 @@ export function PlanResults({ inputs }: PlanResultsProps): JSX.Element {
   return (
     <>
       <PlanAnswer inputs={inputs} pay={base.pay} extras={extras} unaided={unaided} now={base.now} />
+      {extras !== null && extras.pay !== null && <PlanExtras cost={extrasCost(inputs, base.pay, extras.pay)} each={inputs.stretch} payMonths={(inputs.retireAge - inputs.age) * 12} />}
       {covered && (
         <label className="retirement-tick">
           <input type="checkbox" checked={stretched} onChange={(event) => setStretched(event.target.checked)} />
