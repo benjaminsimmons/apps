@@ -3,6 +3,40 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2460,
+      "time": "2026-12-26T12:51:06+10:00",
+      "versions": {
+        "platform": "1.16.0",
+        "planner": "1.55.0",
+        "menu": "1.16.0",
+        "exercise": "1.8.0",
+        "trip": "1.3.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Every app keeps its own copy of your data on each device, and says when there is no internet, when changes are waiting to sync, and when your sign-in has run out."
+        },
+        {
+          "app": "planner",
+          "text": "The app now works with no internet: it opens from a copy on this device, saves every change there first, and syncs to your folder or Google Drive by itself when it can. The Sync button at the top, in place of Refresh, does it at once."
+        },
+        {
+          "app": "menu",
+          "text": "The app now works with no internet: it opens from a copy on this device, saves every change there first, and syncs to your folder or Google Drive by itself when it can. A Sync button at the top does it at once."
+        },
+        {
+          "app": "exercise",
+          "text": "The app now works with no internet: it opens from a copy on this device, saves every change there first, and syncs to your folder or Google Drive by itself when it can. A Sync button at the top does it at once."
+        },
+        {
+          "app": "trip",
+          "text": "The app now works with no internet: it opens from a copy on this device, saves every change there first, and syncs to your folder or Google Drive by itself when it can. A Sync button at the top does it at once."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2456,
       "time": "2026-12-26T11:43:25+10:00",
       "versions": {
