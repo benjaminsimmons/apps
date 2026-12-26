@@ -1,0 +1,42 @@
+import type { JSX } from 'react'
+
+const GUIDE = [
+  { heading: 'Work out what to earn', paragraphs: [
+    'On New plan, enter your age, the age you want to retire, your super balance, your other savings and what you plan to spend a year in retirement. The answer shows as you type: what you need to earn a year, before tax, every year until then.',
+    'If you like, add every job you have now under "Your incomes". The app adds them together and says when you could retire on what you already earn.',
+    'Use today\'s dollars for everything. The app allows for prices rising, so there is no need to guess what things will cost later.',
+    'Under "Assumptions you can change" you can spend a different amount until you retire, and change how fast savings grow, the age your money lasts to, and what employers pay into super.',
+  ] },
+  { heading: 'Plan with a spouse or partner', paragraphs: [
+    'Tick "Include my spouse or partner" and enter their age, when they stop work, their super and their other savings. Add each of their jobs as its own income, for example two part-time jobs. Spending is then for both of you.',
+    'The answer is still what you need to earn, now allowing for everything they bring, and shows the two pays added together.',
+  ] },
+  { heading: 'Add a stretch', paragraphs: [
+    'Put something you would like but could do without in the stretch box, such as 20,000 a year for holidays. The answer shows the pay you need with and without it.',
+    'Tick "Show everything below with the extra" to see the rest of the page with the stretch included. The stretch is only for retirement; for holidays before then, change what you spend until you retire.',
+  ] },
+  { heading: 'Retire before 60', paragraphs: [
+    'Super is locked until 60, so if you stop earlier you pay for those years yourself, from money you can use: other savings, and what you save from your pay. The pay the app gives allows for this.',
+    '"How it plays out" shows how much you can use and how much is locked in super when you stop work, when each super unlocks, and at the end.',
+  ] },
+  { heading: 'See what earning more or less does', paragraphs: [
+    '"If you earn more or less" lists pay above and below the answer, with the age each would let you retire and how much earlier or later that is than your target. Your partner\'s pay stays the same. Choose how far apart the amounts are with "Show pay in steps of".',
+  ] },
+  { heading: 'Save, change and compare scenarios', paragraphs: [
+    'Give the plan a name and press "Save scenario". Scenarios lists each one with the pay it needs, so you can compare them side by side.',
+    'To change one, press Edit, change its numbers or name, then press "Save changes". To keep the old one as well, press "Save as a new scenario". A line says when you have changes that are not saved yet.',
+  ] },
+  { heading: 'Export, back up and use other devices', paragraphs: [
+    '"Export to a spreadsheet" downloads every scenario and its answer for Excel, Numbers or Google Sheets. "Download backup" on Import and export makes a file this app can restore.',
+    'To have the same scenarios on your phone and your computer, choose "Use Google Drive" in Settings on each and sign in with the same Google account. That choice is for all the apps. The app works with no internet, and syncs when it is back.',
+  ] },
+]
+
+export function BudgetGuideView(): JSX.Element {
+  return (
+    <section aria-labelledby="view-title">
+      <h1 id="view-title">Budget planner user guide</h1>
+      {GUIDE.map((s) => <div key={s.heading}><h2>{s.heading}</h2>{s.paragraphs.map((p) => <p key={p}>{p}</p>)}</div>)}
+    </section>
+  )
+}

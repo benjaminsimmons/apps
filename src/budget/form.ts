@@ -1,0 +1,101 @@
+import type { Income, Partner, PlanInputs } from './types.ts'
+
+/** The form's boxes as typed. */
+export interface PlanBoxes {
+  age: string
+  retireAge: string
+  superSavings: string
+  savings: string
+  spending: string
+  stretch: string
+  workSpending: string
+  growth: string
+  lastAge: string
+  superRate: string
+  partnerAge: string
+  partnerRetireAge: string
+  partnerSuper: string
+  partnerSavings: string
+}
+
+export interface IncomeFields {
+  name: string
+  pay: string
+}
+
+export interface PlanFields extends PlanBoxes {
+  /** True when a spouse or partner is counted. */
+  partner: boolean
+  incomes: IncomeFields[]
+  partnerIncomes: IncomeFields[]
+}
+
+const NO_PARTNER = { partner: false, partnerAge: '', partnerRetireAge: '60', partnerSuper: '', partnerSavings: '', partnerIncomes: [{ name: '', pay: '' }] }
+
+export const NEW_FIELDS: PlanFields = {
+  age: '', retireAge: '60', superSavings: '', savings: '', spending: '', stretch: '', workSpending: '', growth: '3.5', lastAge: '95', superRate: '12', incomes: [{ name: '', pay: '' }], ...NO_PARTNER,
+}
+
+const written = (n: number) => n.toLocaleString('en-AU', { maximumFractionDigits: 2 })
+const orEmpty = (n: number) => (n === 0 ? '' : written(n))
+
+/** At least one row, so there is always a box to type in. */
+const incomeFields = (incomes: Income[]) => (incomes.length === 0 ? [{ name: '', pay: '' }] : incomes.map((i) => ({ name: i.name, pay: written(i.pay) })))
+
+export function fieldsFrom(inputs: PlanInputs): PlanFields {
+  const p = inputs.partner
+  return {
+    age: String(inputs.age), retireAge: String(inputs.retireAge), superSavings: orEmpty(inputs.superSavings), savings: orEmpty(inputs.savings),
+    spending: written(inputs.spending), stretch: orEmpty(inputs.stretch), workSpending: inputs.workSpending === null ? '' : written(inputs.workSpending),
+    growth: String(inputs.growth), lastAge: String(inputs.lastAge), superRate: String(inputs.superRate), incomes: incomeFields(inputs.incomes),
+    ...(p === null ? NO_PARTNER : {
+      partner: true, partnerAge: String(p.age), partnerRetireAge: String(p.retireAge), partnerSuper: orEmpty(p.superSavings), partnerSavings: orEmpty(p.savings), partnerIncomes: incomeFields(p.incomes),
+    }),
+  }
+}
+
+/** The number in a box such as `$60,000`, `60 000` or `3.5%`; null when it is not one, or is below 0. */
+export function amount(text: string): number | null {
+  const plain = text.replace(/[$,%\s]/g, '')
+  return /^\d+(\.\d+)?$|^\.\d+$/.test(plain) ? Number(plain) : null
+}
+
+const isAge = (n: number) => Number.isInteger(n) && n >= 15 && n <= 99
+
+/** What is wrong with a plan's numbers, or '' when nothing is. Also used on files that are restored. */
+export function problemWith(p: PlanInputs): string {
+  if (!isAge(p.age)) return 'Enter your age in whole years, from 15 to 99.'
+  if (!Number.isInteger(p.retireAge) || p.retireAge <= p.age) return 'Your retirement age needs to be above your age now.'
+  if (!Number.isInteger(p.lastAge) || p.lastAge <= p.retireAge || p.lastAge > 120) return 'The age your money lasts to needs to be above your retirement age, up to 120.'
+  if (p.spending <= 0) return 'Enter what you plan to spend a year.'
+  if (p.growth > 15) return 'Growth after inflation can be up to 15%.'
+  if (p.superRate > 30) return 'Employer super can be up to 30%.'
+  if (p.partner !== null && !isAge(p.partner.age)) return 'Enter your partner\'s age in whole years, from 15 to 99.'
+  if (p.partner !== null && !isAge(p.partner.retireAge)) return 'Enter the age your partner stops work in whole years, from 15 to 99.'
+  return ''
+}
+
+/** The plan in the form; or what to fix; or neither while the main boxes are still empty. */
+export function readFields(f: PlanFields): { inputs: PlanInputs | null; problem: string } {
+  const needed = [f.age, f.retireAge, f.spending, ...(f.partner ? [f.partnerAge, f.partnerRetireAge] : [])]
+  if (needed.some((text) => text.trim() === '')) return { inputs: null, problem: '' }
+  let wrong = false
+  const read = (text: string): number => {
+    const n = amount(text)
+    if (n === null) wrong = true
+    return n ?? 0
+  }
+  const optional = (text: string) => (text.trim() === '' ? 0 : read(text))
+  // A row with no amount is one not filled in yet.
+  const incomes = (rows: IncomeFields[]) => rows.filter((r) => r.pay.trim() !== '').map((r) => ({ name: r.name.trim(), pay: read(r.pay) }))
+  const partner: Partner | null = !f.partner ? null : {
+    age: read(f.partnerAge), retireAge: read(f.partnerRetireAge), superSavings: optional(f.partnerSuper), savings: optional(f.partnerSavings), incomes: incomes(f.partnerIncomes),
+  }
+  const inputs: PlanInputs = {
+    age: read(f.age), retireAge: read(f.retireAge), superSavings: optional(f.superSavings), savings: optional(f.savings), spending: read(f.spending),
+    stretch: optional(f.stretch), workSpending: f.workSpending.trim() === '' ? null : read(f.workSpending),
+    growth: read(f.growth), lastAge: read(f.lastAge), superRate: optional(f.superRate), incomes: incomes(f.incomes), partner,
+  }
+  const problem = wrong ? 'Use numbers only, for example 60,000.' : problemWith(inputs)
+  return { inputs: problem === '' ? inputs : null, problem }
+}

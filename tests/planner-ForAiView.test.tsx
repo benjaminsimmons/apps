@@ -23,7 +23,7 @@ describe('ForAiView', () => {
     ])
     render(<ForAiView appUrl={url} />)
     expect(screen.getByRole('link', { name: 'Summary (plain text)' }).getAttribute('href')).toBe(url + '#/planner/summary')
-    expect(screen.getAllByRole('link')).toHaveLength(19)
+    expect(screen.getAllByRole('link')).toHaveLength(20)
     expect(screen.getByText('To search, open ' + url + '#/planner/search?q= followed by the words.')).toBeTruthy()
   })
   it('bulk-page', () => {
@@ -113,7 +113,7 @@ describe('ForAiView', () => {
   it('schemas', () => {
     render(<ForAiView appUrl={url} />)
     expect(screen.getByRole('heading', { level: 2, name: 'File formats' })).toBeTruthy()
-    for (const [name, app] of [['Planner', 'planner'], ['Trip planner', 'trip'], ['Menu planner', 'menu'], ['Exercise planner', 'exercise']]) {
+    for (const [name, app] of [['Planner', 'planner'], ['Trip planner', 'trip'], ['Menu planner', 'menu'], ['Exercise planner', 'exercise'], ['Budget planner', 'budget']]) {
       const link = screen.getByRole('link', { name })
       expect(link.getAttribute('href')).toBe(url + 'schemas/' + app + '.schema.json')
       expect(link.getAttribute('rel')).toBe('noreferrer')

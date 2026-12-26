@@ -99,7 +99,7 @@ export function inviteMessage(from: string, appName: string, link: string): stri
 }
 
 const CLEAR_NAMES: Record<string, string> = {
-  'planner.json': 'planner', 'planner-claude.json': 'planner-claude', 'trip.json': 'trip-planner', 'menu.json': 'menu-planner', 'exercise.json': 'exercise-planner',
+  'planner.json': 'planner', 'planner-claude.json': 'planner-claude', 'trip.json': 'trip-planner', 'menu.json': 'menu-planner', 'exercise.json': 'exercise-planner', 'budget.json': 'budget-planner',
 }
 
 /** The Drive file name for an app's file: `menu.json` for `a@b.com` is `a@b.com-menu-planner.json`. Other names are unchanged. */

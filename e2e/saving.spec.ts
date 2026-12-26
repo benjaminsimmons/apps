@@ -8,7 +8,7 @@ const open = async (page: Page, address: string, heading: string) => {
 const saved = (page: Page, file: string, text: string) =>
   expect.poll(() => page.evaluate((name) => window.localStorage.getItem('apps:' + name) ?? '', file)).toContain(text)
 
-test('a change in each of the four apps is kept after a reload', async ({ page }) => {
+test('a change in every app is kept after a reload', async ({ page }) => {
   await open(page, 'planner/list/tasks', 'Tasks')
   await page.getByLabel('Add a task').fill('Water the plants')
   await page.getByLabel('Add a task').press('Enter')
@@ -31,6 +31,13 @@ test('a change in each of the four apps is kept after a reload', async ({ page }
   await page.getByRole('button', { name: 'Make plan' }).click()
   await saved(page, 'exercise.json', 'Gentle mornings')
 
+  await page.goto('./#/budget')
+  await page.getByLabel('Your age now').fill('40')
+  await page.getByLabel('Spending a year in retirement ($)').fill('60,000')
+  await page.getByLabel('Scenario name').fill('Stop at 60')
+  await page.getByRole('button', { name: 'Save scenario' }).click()
+  await saved(page, 'budget.json', 'Stop at 60')
+
   await page.goto('./#/planner/list/tasks')
   await page.reload()
   await expect(page.getByRole('button', { name: 'Water the plants', exact: true })).toBeVisible()
@@ -43,4 +50,7 @@ test('a change in each of the four apps is kept after a reload', async ({ page }
   await page.goto('./#/exercise/plans')
   await page.reload()
   await expect(page.locator('main').getByText('Gentle mornings').first()).toBeVisible()
+  await page.goto('./#/budget/scenarios')
+  await page.reload()
+  await expect(page.locator('main').getByText('Stop at 60').first()).toBeVisible()
 })

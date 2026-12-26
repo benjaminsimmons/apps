@@ -1,0 +1,19 @@
+import type { TextStore } from '../shared/storage.ts'
+import { todayString } from '../shared/dates.ts'
+import { systemClock, useSavedData, type Saving } from '../shared/useSavedData.ts'
+import { BudgetError, emptyBudget, type BudgetData } from './types.ts'
+import { exportJson, mergeData, parseJson } from './transfer.ts'
+import { DATA_FILE, loadData, saveData } from './persist.ts'
+
+export const LOAD_FAILED = 'Your saved scenarios could not be read. Restore a backup from Import and export.'
+
+const SAVING: Saving<BudgetData> = {
+  file: DATA_FILE, parse: parseJson, serialise: exportJson,
+  empty: emptyBudget, load: loadData, save: saveData, merge: mergeData, errorType: BudgetError, loadFailed: LOAD_FAILED,
+}
+
+/** Budget planner's scenarios, loaded from `store` and saved after every change. */
+export function useBudget(store: TextStore, clock: () => Date = systemClock) {
+  const { data, loaded, message, saveState, run, clearMessage } = useSavedData(store, SAVING, clock)
+  return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage }
+}

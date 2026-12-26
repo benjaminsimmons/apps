@@ -27,6 +27,11 @@ export const APPS: AppInfo[] = [
     description: 'A library of exercises, weekly plans built from them, the sets you do each day, and your progress over time. Comes with a gentle bodyweight plan to start from.',
     href: '#/exercise',
   },
+  {
+    name: 'Budget planner',
+    description: 'Work out what you need to earn to retire when you want to, see what earning more or less would do, and save scenarios to compare.',
+    href: '#/budget',
+  },
 ]
 
 export function Launcher(): JSX.Element {

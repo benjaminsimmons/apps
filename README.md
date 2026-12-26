@@ -14,8 +14,9 @@ foot of every page) has the steps. When a new version is ready, a notice with a 
   It can be shared with another person through Google Drive (Settings, "Share with someone"):
   each of you keeps your own copy, and changes merge both ways.
 - **Exercise planner:** an exercise library, weekly plans, logged sets and progress.
+- **Budget planner:** the pay needed to retire at a chosen age, what earning more or less does, and saved scenarios.
 
-Where your data is kept is one choice in Settings for all four apps. A folder you pick is
+Where your data is kept is one choice in Settings for every app. A folder you pick is
 remembered; after a reload the browser may ask you to open it again.
 
 ## Using it

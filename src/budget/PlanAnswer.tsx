@@ -1,0 +1,37 @@
+import type { JSX } from 'react'
+import type { PlanInputs } from './types.ts'
+import type { Band } from './plan.ts'
+import { partnerPay } from './household.ts'
+import { bandAge, compared, dollars } from './format.ts'
+
+export interface PlanAnswerProps {
+  inputs: PlanInputs
+  pay: number
+  /** The pay that also covers the stretch; null when no pay does. */
+  stretchPay: number | null
+  /** What the person's pay now would do, or null when they have not given it. */
+  now: Band | null
+}
+
+/** The pay needed, with a partner's added to it, and what the stretch would take. */
+export function PlanAnswer({ inputs, pay, stretchPay, now }: PlanAnswerProps): JSX.Element {
+  const theirs = partnerPay(inputs)
+  const together = (own: number) => (theirs === 0 ? '' : ' With your partner\'s ' + dollars(theirs) + ', that is ' + dollars(own + theirs) + ' a year together.')
+  return (
+    <div className="budget-answer" role="status">
+      <p>{'To retire at ' + inputs.retireAge + ' you need to earn about'}</p>
+      <p className="budget-pay">{dollars(pay)}</p>
+      <p>{'a year before tax, every year until then.' + together(pay)}</p>
+      {pay === 0 && <p>What you already have{theirs === 0 ? '' : ', with your partner\'s pay,'} is enough.</p>}
+      {now !== null && (
+        <p>{'On the ' + dollars(now.pay) + ' you earn now, you ' + (now.late === null ? 'would never have enough to retire.' : 'could retire at ' + bandAge(now, inputs.retireAge) + (now.late === 0 ? ', on target.' : ', ' + compared(now) + ' than your target.'))}</p>
+      )}
+      {inputs.stretch > 0 && (
+        <p className="budget-stretch">
+          {stretchPay === null ? 'No amount of pay reaches the extra ' + dollars(inputs.stretch) + ' a year.'
+            : <>{'With the extra ' + dollars(inputs.stretch) + ' a year: '}<strong>{dollars(stretchPay)}</strong>{', which is ' + dollars(stretchPay - pay) + ' more.' + together(stretchPay)}</>}
+        </p>
+      )}
+    </div>
+  )
+}
