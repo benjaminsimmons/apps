@@ -1,4 +1,5 @@
 import type { Rec } from '../shared/records.ts'
+import type { PensionChoice } from './agePension.ts'
 
 /** A job or other income; the name can be empty. */
 export interface Income {
@@ -57,6 +58,8 @@ export interface PlanInputs extends Rates {
   /** What the person earns now, to compare with the pay needed; empty when not given. */
   incomes: Income[]
   partner: Partner | null
+  /** Whether the Age Pension is counted from 67, and as a homeowner or not. */
+  agePension: PensionChoice
 }
 
 export interface Scenario extends Rec {

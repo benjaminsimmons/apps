@@ -17,10 +17,12 @@ export function PlanResults({ inputs }: PlanResultsProps): JSX.Element {
   const [step, setStep] = useState(STEPS[1])
   const [stretched, setStretched] = useState(false)
   const key = JSON.stringify(inputs)
-  const { base, stretchPay, plan } = useMemo(() => {
+  const { base, stretchPay, unaided, plan } = useMemo(() => {
     const p = JSON.parse(key) as PlanInputs
     const extra = p.stretch > 0 ? payNeeded(withStretch(p)) : null
-    return { base: planFor(p, step), stretchPay: extra, plan: planFor(stretched && extra !== null ? withStretch(p) : p, step) }
+    const alone: PlanInputs = { ...p, agePension: 'none' }
+    const without = p.agePension === 'none' ? null : { pay: payNeeded(alone), stretchPay: p.stretch > 0 ? payNeeded(withStretch(alone)) : null }
+    return { base: planFor(p, step), stretchPay: extra, unaided: without, plan: planFor(stretched && extra !== null ? withStretch(p) : p, step) }
   }, [key, step, stretched])
   if (base === null || plan === null) return <p role="status" className="message">No amount of pay reaches this plan. Try a later retirement age or less spending.</p>
   const parts: [string, number][] = [['Your take-home pay', plan.takeHome]]
@@ -32,7 +34,7 @@ export function PlanResults({ inputs }: PlanResultsProps): JSX.Element {
   const percent = (n: number) => (Math.round(n * 10) / 10).toFixed(1).replace('-0.0', '0.0') + '%'
   return (
     <>
-      <PlanAnswer inputs={inputs} pay={base.pay} stretchPay={stretchPay} now={base.now} />
+      <PlanAnswer inputs={inputs} pay={base.pay} stretchPay={stretchPay} unaided={unaided} now={base.now} />
       {stretchPay !== null && (
         <label className="retirement-tick">
           <input type="checkbox" checked={stretched} onChange={(event) => setStretched(event.target.checked)} />
@@ -62,7 +64,7 @@ export function PlanResults({ inputs }: PlanResultsProps): JSX.Element {
           ))}
         </tbody>
       </table>
-      <p className="retirement-help">An estimate to compare plans, not financial advice. It leaves out the Age Pension. How it works lists what it assumes.</p>
+      <p className="retirement-help">An estimate to compare plans, not financial advice. {inputs.agePension === 'none' ? 'It leaves out the Age Pension.' : 'The Age Pension is worked out from today\'s rules, which can change.'} How it works lists what it assumes.</p>
     </>
   )
 }

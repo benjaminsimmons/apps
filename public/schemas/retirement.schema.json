@@ -150,6 +150,14 @@
             "$ref": "#/$defs/Income"
           },
           "description": "What the person earns now, to compare with the pay needed; empty when not given."
+        },
+        "agePension": {
+          "enum": [
+            "homeowner",
+            "non-homeowner",
+            "none"
+          ],
+          "description": "Whether the Age Pension is counted from 67, with the assets limit of a homeowner or not; none leaves it out."
         }
       },
       "required": [
@@ -166,7 +174,8 @@
         "superRate",
         "stretch",
         "partner",
-        "incomes"
+        "incomes",
+        "agePension"
       ],
       "additionalProperties": false
     },

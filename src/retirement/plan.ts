@@ -86,9 +86,14 @@ function timelineOf(inputs: PlanInputs, pay: number): TimelineRow[] {
   })
   turns.push([end, 'The end of the plan'])
   const rows: TimelineRow[] = []
+  let pensioned = false
   lasts(inputs, pay, targetMonths(inputs), (month, moment) => {
     // What has already happened by now is part of Now.
     const events = turns.filter(([at, what]) => at === month && (month > 0 || what === 'Now')).map(([, what]) => what)
+    if (moment.pension > 0 && !pensioned) {
+      pensioned = true
+      if (month > 0) events.push('Age Pension starts')
+    }
     if (events.length > 0) rows.push({ month, events, ...moment })
   })
   return rows

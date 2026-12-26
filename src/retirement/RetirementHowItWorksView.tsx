@@ -1,4 +1,5 @@
 import type { JSX } from 'react'
+import { PENSION_RATES_FROM } from './agePension.ts'
 import { TAX_YEAR } from './tax.ts'
 
 const HOW = [
@@ -14,7 +15,14 @@ const HOW = [
     'Savings outside super earn the interest rate you give. That interest is taxed each year on top of pay, at each person\'s own rate, shared equally by a couple. Super grows at its own rate, which is already after the fees and tax inside it. The rates are only a starting point: banks change theirs, and super can fall as well as rise.',
     'Tax is for an Australian resident at the ' + TAX_YEAR + ' rates: income tax, the low income tax offset and the 2% Medicare levy. It leaves out deductions, other offsets, the Medicare levy surcharge, study loans, family payments and tax cuts still to come.',
     'Employer super is paid on top of your pay, up to the ' + TAX_YEAR + ' limit, and loses 15% tax on the way in. If your pay is quoted with super included, take the super off first. Super cannot be used before 60.',
-    'It leaves out the Age Pension, your home and debts.',
+    'It leaves out your home and debts.',
+  ] },
+  { heading: 'How the Age Pension is counted', paragraphs: [
+    'If you count it, each of you can get it from 67, worked out again every month from what you have left. The app uses the full rates, the assets test and the income test on the Services Australia website from ' + PENSION_RATES_FROM + ', and takes whichever test gives less. It assumes those rules stay the same and keep up with prices; governments can change them.',
+    'Your assets are your savings and any super you can use. Your income is any pay, plus what the rules take your savings and super to earn. The answer always shows the pay you would need without it too.',
+    'It leaves out the value of cars, contents and other property, which would lower it, and the Work Bonus and Rent Assistance, which would raise it. It assumes you meet the residence rules, and counts no tax on it.',
+  ] },
+  { heading: 'What it is not', paragraphs: [
     'It is an estimate for comparing plans, not financial advice. For decisions about your own money, talk to a licensed adviser.',
   ] },
   { heading: 'Where your scenarios are kept', paragraphs: [
