@@ -15,13 +15,13 @@ export interface IncomeListProps {
 export function IncomeList({ whose, id, incomes, help, onChange }: IncomeListProps): JSX.Element {
   const change = (at: number, part: Partial<IncomeFields>) => onChange(incomes.map((income, i) => (i === at ? { ...income, ...part } : income)))
   return (
-    <fieldset className="budget-incomes">
+    <fieldset className="retirement-incomes">
       <legend>{whose + ' incomes'}</legend>
-      <p className="budget-help">{help}</p>
+      <p className="retirement-help">{help}</p>
       {incomes.map((income, i) => {
         const name = whose + ' income ' + (i + 1)
         return (
-          <div className="budget-income" key={i}>
+          <div className="retirement-income" key={i}>
             <div>
               <label htmlFor={id + '-name-' + i}>{name + ': what it is'}</label>
               <input id={id + '-name-' + i} type="text" autoComplete="off" maxLength={100} value={income.name} onChange={(event) => change(i, { name: event.target.value })} />

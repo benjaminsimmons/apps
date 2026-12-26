@@ -1,7 +1,7 @@
 import { useMemo, useState, type JSX } from 'react'
 import type { PlanInputs } from './types.ts'
 import { payNeeded, planFor, withStretch } from './plan.ts'
-import { workingSpending } from './household.ts'
+import { growthNow, workingSpending } from './household.ts'
 import { bandAge, compared, dollars, span } from './format.ts'
 import { PlanAnswer } from './PlanAnswer.tsx'
 import { PlanTimeline } from './PlanTimeline.tsx'
@@ -28,26 +28,29 @@ export function PlanResults({ inputs }: PlanResultsProps): JSX.Element {
   parts.push(['Spending', workingSpending(inputs)])
   if (stretched && stretchPay !== null) parts.push(['Extras', inputs.stretch])
   parts.push(plan.saving < 0 ? ['Taken from savings', -plan.saving] : ['Left to save', plan.saving], ['Added to super by employers, after tax', plan.superEachYear])
+  const growth = growthNow(inputs, plan.pay)
+  const percent = (n: number) => (Math.round(n * 10) / 10).toFixed(1).replace('-0.0', '0.0') + '%'
   return (
     <>
       <PlanAnswer inputs={inputs} pay={base.pay} stretchPay={stretchPay} now={base.now} />
       {stretchPay !== null && (
-        <label className="budget-tick">
+        <label className="retirement-tick">
           <input type="checkbox" checked={stretched} onChange={(event) => setStretched(event.target.checked)} />
           {'Show everything below with extras of ' + dollars(inputs.stretch) + ' a year'}
         </label>
       )}
       <h2>Where the money goes each year now</h2>
-      <dl className="budget-parts">{parts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{dollars(value)}</dd></div>)}</dl>
+      <dl className="retirement-parts">{parts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{dollars(value)}</dd></div>)}</dl>
+      <p className="retirement-help">{'After inflation, and tax on the interest, your savings now grow ' + percent(growth.savings) + ' a year and super grows ' + percent(growth.super) + '.'}</p>
       <PlanTimeline rows={plan.timeline} age={inputs.age} partnerAge={inputs.partner?.age ?? null} selfFunded={plan.selfFunded} />
-      <h2 id="budget-bands">If you earn more or less</h2>
-      <div className="budget-step">
-        <label htmlFor="budget-step">Show pay in steps of</label>
-        <select id="budget-step" value={step} onChange={(event) => setStep(Number(event.target.value))}>
+      <h2 id="retirement-bands">If you earn more or less</h2>
+      <div className="retirement-step">
+        <label htmlFor="retirement-step">Show pay in steps of</label>
+        <select id="retirement-step" value={step} onChange={(event) => setStep(Number(event.target.value))}>
           {STEPS.map((s) => <option key={s} value={s}>{dollars(s)}</option>)}
         </select>
       </div>
-      <table className="budget-bands" aria-labelledby="budget-bands">
+      <table className="retirement-bands" aria-labelledby="retirement-bands">
         <thead><tr><th scope="col">Your pay before tax</th><th scope="col">Retire at</th><th scope="col">{'Compared with ' + inputs.retireAge}</th></tr></thead>
         <tbody>
           {plan.bands.map((b) => (
@@ -59,7 +62,7 @@ export function PlanResults({ inputs }: PlanResultsProps): JSX.Element {
           ))}
         </tbody>
       </table>
-      <p className="budget-help">An estimate to compare plans, not financial advice. It leaves out the Age Pension. How it works lists what it assumes.</p>
+      <p className="retirement-help">An estimate to compare plans, not financial advice. It leaves out the Age Pension. How it works lists what it assumes.</p>
     </>
   )
 }

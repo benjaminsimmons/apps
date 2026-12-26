@@ -11,7 +11,7 @@ import { addField } from '../src/planner/customFields.ts'
 import { startWork } from '../src/planner/startWork.ts'
 import { setCoding } from '../src/planner/codingSetting.ts'
 import { setAgents } from '../src/planner/agentSettings.ts'
-import { exportJson as exportBudget } from '../src/budget/transfer.ts'
+import { exportJson as exportRetirement } from '../src/retirement/transfer.ts'
 import { sampleData, NOW, STAMP } from './exercise-fixtures.ts'
 import type { MenuData } from '../src/menu/types.ts'
 import type { TripData } from '../src/trip/types.ts'
@@ -38,7 +38,7 @@ const trip: TripData = {
 
 describe('the published import and export schemas', () => {
   it('schemas-served: each app has a schema in public/schemas, so the site serves it', () => {
-    for (const app of ['planner', 'trip', 'menu', 'exercise', 'budget']) expect(existsSync(`public/schemas/${app}.schema.json`)).toBe(true)
+    for (const app of ['planner', 'trip', 'menu', 'exercise', 'retirement']) expect(existsSync(`public/schemas/${app}.schema.json`)).toBe(true)
   })
 
   it('menu-export-fits: a fresh Menu planner export fits its schema', () => {
@@ -49,12 +49,12 @@ describe('the published import and export schemas', () => {
     expect(checkSchema(schema('exercise'), JSON.parse(exportExercise(sampleData())))).toEqual([])
   })
 
-  it('budget-export-fits: a fresh Budget planner export fits its schema, and a wrong one does not', () => {
-    const inputs = { age: 40, retireAge: 60, savings: 1, superSavings: 0, spending: 60_000, stretch: 0, workSpending: null, growth: 3.5, lastAge: 95, superRate: 12, incomes: [], partner: null }
+  it('retirement-export-fits: a fresh Retirement planner export fits its schema, and a wrong one does not', () => {
+    const inputs = { age: 40, retireAge: 60, savings: 1, superSavings: 0, stages: [{ spending: 60_000, toAge: null }], stretch: 0, workSpending: null, savingsRate: 4.5, superGrowth: 6, inflation: 2.5, lastAge: 95, superRate: 12, incomes: [], partner: null }
     const scenario = { id: 'b1', name: 'Stop at 60', updatedAt: STAMP, inputs }
-    const file = JSON.parse(exportBudget({ version: 1, scenarios: [scenario, { ...scenario, id: 'b2', deleted: true, inputs: { ...inputs, workSpending: 5, partner: { age: 38, retireAge: 60, superSavings: 1, savings: 2, incomes: [{ name: 'Shop', pay: 3 }] } } }] }))
-    expect(checkSchema(schema('budget'), file)).toEqual([])
-    expect(checkSchema(schema('budget'), { ...file, scenarios: [{ ...scenario, inputs: { ...inputs, growth: 16 } }] })).toHaveLength(1)
+    const file = JSON.parse(exportRetirement({ version: 1, defaults: [{ id: 'defaults', updatedAt: STAMP, savingsRate: 5, superGrowth: 6, inflation: 3 }], scenarios: [scenario, { ...scenario, id: 'b2', deleted: true, inputs: { ...inputs, workSpending: 5, partner: { age: 38, retireAge: 60, superSavings: 1, savings: 2, incomes: [{ name: 'Shop', pay: 3 }] } } }] }))
+    expect(checkSchema(schema('retirement'), file)).toEqual([])
+    expect(checkSchema(schema('retirement'), { ...file, scenarios: [{ ...scenario, inputs: { ...inputs, inflation: 16 } }] })).toHaveLength(1)
   })
 
   it('trip-export-fits: a fresh Trip planner export fits its schema', () => {

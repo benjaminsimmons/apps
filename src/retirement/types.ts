@@ -7,6 +7,12 @@ export interface Income {
   pay: number
 }
 
+/** What a year of retirement costs until the person is `toAge`; null for the last stage, which runs to the end. */
+export interface Stage {
+  spending: number
+  toAge: number | null
+}
+
 /** A spouse or partner whose money is counted together with the person's own. */
 export interface Partner {
   age: number
@@ -18,22 +24,32 @@ export interface Partner {
   incomes: Income[]
 }
 
+/** Rates in per cent a year. */
+export interface Rates {
+  /** Interest on money outside super, as a bank advertises it: before tax and inflation. */
+  savingsRate: number
+  /** Growth of super, after the fees and tax inside it, before inflation. */
+  superGrowth: number
+  inflation: number
+}
+
+/** The rates the person wants new plans to start with; one record, so it keeps its own change time. */
+export interface RateDefaults extends Rec, Rates {}
+
 /** What a plan is worked out from. Money is in today's dollars, and rates are per cent a year. */
-export interface PlanInputs {
+export interface PlanInputs extends Rates {
   age: number
   retireAge: number
   /** The super balance now, which cannot be used until 60. */
   superSavings: number
   /** Everything else put away now, which can be used at any time, such as a bank account. */
   savings: number
-  /** What a year costs once retired, for the couple when there is a partner. */
-  spending: number
+  /** What a year costs once retired, for the couple when there is a partner; at least one, in order of age. */
+  stages: Stage[]
   /** Extras a year on top of spending, now and in retirement, such as holidays, that the plan also gives an answer for; 0 for none. */
   stretch: number
-  /** What a year costs until then; null when it is the same as `spending`. */
+  /** What a year costs until then; null when it is the same as the first stage. */
   workSpending: number | null
-  /** Growth of savings a year, after inflation, fees and tax. */
-  growth: number
   /** The age the money has to last to, for the younger of a couple. */
   lastAge: number
   /** What an employer pays into super on top of pay. */
@@ -48,14 +64,16 @@ export interface Scenario extends Rec {
   inputs: PlanInputs
 }
 
-export interface BudgetData {
+export interface RetirementData {
   version: 1
   scenarios: Scenario[]
+  /** None until the person sets them. */
+  defaults: RateDefaults[]
 }
 
 /** An error whose message is shown to the user as it is. */
-export class BudgetError extends Error {}
+export class RetirementError extends Error {}
 
-export function emptyBudget(): BudgetData {
-  return { version: 1, scenarios: [] }
+export function emptyRetirement(): RetirementData {
+  return { version: 1, scenarios: [], defaults: [] }
 }

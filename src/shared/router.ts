@@ -8,6 +8,14 @@ export interface Route {
   params: Record<string, string>
 }
 
+/** Apps whose address has changed, old to new. */
+const MOVED: Record<string, string> = { budget: 'retirement' }
+
+/** The address to use for one that may be from before its app moved, with the rest of it kept. */
+export function currentHash(hash: string): string {
+  return hash.replace(/^#\/([^/?]+)/, (whole, app: string) => (Object.hasOwn(MOVED, app) ? '#/' + MOVED[app] : whole))
+}
+
 export function parseHash(hash: string): Route {
   if (!hash || hash === '#' || hash === '#/') {
     return { app: '', view: '', id: null, params: {} }

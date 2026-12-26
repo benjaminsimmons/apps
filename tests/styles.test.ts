@@ -13,7 +13,7 @@ describe('styles.css', () => {
   })
   it('split', () => {
     const lines = source.split('\n')
-    expect(lines.slice(1, 5).map((l) => l.trim())).toEqual(['@import "./styles-trip-menu.css";', '@import "./styles-exercise.css";', '@import "./styles-budget.css";', '@import "./styles-planner.css";'])
+    expect(lines.slice(1, 5).map((l) => l.trim())).toEqual(['@import "./styles-trip-menu.css";', '@import "./styles-exercise.css";', '@import "./styles-retirement.css";', '@import "./styles-planner.css";'])
     expect(source).not.toContain('.detail {')
     expect(source).not.toContain('.trip-head')
     expect(source).not.toContain('.today-items')

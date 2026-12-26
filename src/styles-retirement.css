@@ -1,114 +1,114 @@
 @layer components {
-  /* Budget planner's own rules. */
-  .budget-fields {
+  /* Retirement planner's own rules. */
+  .retirement-fields {
     @apply mb-4 grid items-start gap-4 md:grid-cols-2;
   }
-  .budget-help {
+  .retirement-help {
     @apply mt-1 mb-0 text-sm text-gray-600 dark:text-gray-400;
   }
-  .budget-answer {
+  .retirement-answer {
     @apply rounded-xl border border-blue-200 bg-blue-50 p-4 text-center dark:border-blue-900 dark:bg-blue-950;
   }
-  .budget-answer p {
+  .retirement-answer p {
     @apply m-0;
   }
-  .budget-pay {
+  .retirement-pay {
     @apply my-1 text-2xl font-semibold tabular-nums;
   }
-  .budget-answer .budget-pay {
+  .retirement-answer .retirement-pay {
     @apply text-4xl;
   }
-  .budget-stretch {
+  .retirement-stretch {
     @apply border-t border-blue-200 dark:border-blue-900;
   }
-  .budget-answer .budget-stretch {
+  .retirement-answer .retirement-stretch {
     @apply mt-3 pt-3;
   }
-  .budget-incomes {
+  .retirement-incomes {
     @apply mx-0 my-3 rounded-lg border border-gray-200 p-3 dark:border-gray-800;
   }
-  .budget-incomes legend {
+  .retirement-incomes legend {
     @apply px-1 text-sm font-semibold text-gray-700 dark:text-gray-300;
   }
-  .budget-income {
+  .retirement-income {
     @apply my-3 flex flex-wrap items-end gap-2;
   }
-  .budget-income > div {
+  .retirement-income > div {
     @apply min-w-56 flex-1;
   }
-  .budget-tick {
+  .retirement-tick {
     @apply my-3 min-h-11 text-base text-gray-900 dark:text-gray-100;
   }
-  .budget-parts {
+  .retirement-parts {
     @apply m-0;
   }
-  .budget-parts > div {
+  .retirement-parts > div {
     @apply flex justify-between gap-4 border-b border-gray-200 py-2 dark:border-gray-800;
   }
-  .budget-parts dd {
+  .retirement-parts dd {
     @apply m-0 font-semibold tabular-nums;
   }
-  .budget-total {
+  .retirement-total {
     @apply border-b-0 font-semibold;
   }
-  .budget-timeline {
+  .retirement-timeline {
     @apply m-0 grid list-none gap-3 p-0;
   }
-  .budget-timeline > li {
+  .retirement-timeline > li {
     @apply rounded-xl border border-gray-200 bg-white px-4 pt-3 pb-1 dark:border-gray-800 dark:bg-gray-900;
   }
-  .budget-timeline h3 {
+  .retirement-timeline h3 {
     @apply m-0;
   }
-  .budget-step {
+  .retirement-step {
     @apply mb-3 flex flex-wrap items-center gap-2;
   }
-  .budget-step label {
+  .retirement-step label {
     @apply mb-0;
   }
-  .budget-step select {
+  .retirement-step select {
     @apply w-auto;
   }
-  .budget-bands {
+  .retirement-bands {
     @apply w-full border-collapse text-left tabular-nums;
   }
-  .budget-bands th, .budget-bands td {
+  .retirement-bands th, .retirement-bands td {
     @apply border-b border-gray-200 px-2 py-2 align-top dark:border-gray-800;
   }
-  .budget-bands thead th {
+  .retirement-bands thead th {
     @apply text-sm font-semibold text-gray-600 dark:text-gray-400;
   }
-  .budget-bands th span, .budget-bands td span {
+  .retirement-bands th span, .retirement-bands td span {
     @apply block text-sm font-normal text-gray-600 dark:text-gray-400;
   }
-  .budget-bands .on-target {
+  .retirement-bands .on-target {
     @apply bg-blue-50 font-semibold dark:bg-blue-950;
   }
-  .budget-bands .earlier td:last-child {
+  .retirement-bands .earlier td:last-child {
     @apply text-green-800 dark:text-green-300;
   }
-  .budget-bands .later td:last-child {
+  .retirement-bands .later td:last-child {
     @apply text-amber-800 dark:text-amber-300;
   }
-  .budget-save {
+  .retirement-save {
     @apply flex flex-wrap items-end gap-2;
   }
-  .budget-save > div {
+  .retirement-save > div {
     @apply min-w-56 flex-1;
   }
-  .budget-scenarios {
+  .retirement-scenarios {
     @apply m-0 mb-4 grid list-none gap-4 p-0 md:grid-cols-2;
   }
-  .budget-scenarios > li {
+  .retirement-scenarios > li {
     @apply rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900;
   }
-  .budget-scenarios h2 {
+  .retirement-scenarios h2 {
     @apply mt-0 break-words;
   }
-  .budget-row {
+  .retirement-row {
     @apply mt-3 flex items-center gap-2;
   }
-  .budget-edit {
+  .retirement-edit {
     @apply inline-flex min-h-11 items-center rounded-lg bg-blue-700 px-4 font-semibold text-white no-underline hover:bg-blue-800 hover:no-underline;
   }
 }

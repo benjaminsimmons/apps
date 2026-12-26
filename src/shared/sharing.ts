@@ -1,3 +1,4 @@
+import { oldName } from './oldNames.ts'
 import { DRIVE_FILES, type FetchLike } from './driveStore.ts'
 import type { TextStore } from './storage.ts'
 
@@ -99,7 +100,7 @@ export function inviteMessage(from: string, appName: string, link: string): stri
 }
 
 const CLEAR_NAMES: Record<string, string> = {
-  'planner.json': 'planner', 'planner-claude.json': 'planner-claude', 'trip.json': 'trip-planner', 'menu.json': 'menu-planner', 'exercise.json': 'exercise-planner', 'budget.json': 'budget-planner',
+  'planner.json': 'planner', 'planner-claude.json': 'planner-claude', 'trip.json': 'trip-planner', 'menu.json': 'menu-planner', 'exercise.json': 'exercise-planner', 'retirement.json': 'retirement-planner', 'budget.json': 'budget-planner',
 }
 
 /** The Drive file name for an app's file: `menu.json` for `a@b.com` is `a@b.com-menu-planner.json`. Other names are unchanged. */
@@ -193,7 +194,10 @@ export function clearNameStore(store: TextStore, drive: SharingDrive, prefix: st
       const clear = clearName(await email(), name)
       const text = await store.read(clear)
       if (text !== null || clear === name) return text
-      return (await drive.rename(prefix + name, prefix + clear)) ? store.read(clear) : null
+      const old = oldName(name)
+      const renamed = (await drive.rename(prefix + name, prefix + clear))
+        || (old !== null && (await drive.rename(prefix + clearName(await email(), old), prefix + clear)))
+      return renamed ? store.read(clear) : null
     },
     async write(name, text) {
       await store.write(clearName(await email(), name), text)

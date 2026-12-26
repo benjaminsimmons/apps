@@ -197,7 +197,7 @@ const APPS = [
   { name: 'Trip planner', start: '#/trip', link: /^Guide/ },
   { name: 'Menu planner', start: '#/menu', link: /^Guide/ },
   { name: 'Exercise planner', start: '#/exercise', link: /^Guide/ },
-  { name: 'Budget planner', start: '#/budget', link: /^Guide/ },
+  { name: 'Retirement planner', start: '#/retirement', link: /^Guide/ },
 ]
 for (const app of APPS) {
   test(`${app.name}: Back closes the menu, Escape returns to the menu button, Tab stays out of the page behind`, async ({ page }) => {

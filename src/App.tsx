@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useSyncExternalStore } from 'react'
 import type { JSX } from 'react'
 import { EDITION } from './shared/edition.ts'
-import { parseHash } from './shared/router.ts'
+import { currentHash, parseHash } from './shared/router.ts'
 import { canPickFolder } from './shared/folderStore.ts'
 import { appVersion } from './shared/version.ts'
 import { RELEASES, currentVersions, versionParts } from './shared/changelog.ts'
@@ -10,7 +10,7 @@ import { PlannerApp } from './planner/PlannerApp.tsx'
 import { TripApp } from './trip/TripApp.tsx'
 import { MenuApp } from './menu/MenuApp.tsx'
 import { ExerciseApp } from './exercise/ExerciseApp.tsx'
-import { BudgetApp } from './budget/BudgetApp.tsx'
+import { RetirementApp } from './retirement/RetirementApp.tsx'
 import { Launcher } from './home/Launcher.tsx'
 import { PrivacyPage } from './home/PrivacyPage.tsx'
 import { ChangeLogPage } from './home/ChangeLogPage.tsx'
@@ -51,7 +51,10 @@ const go = (hash: string) => {
 export function App(): JSX.Element {
   const [reply] = useState(takeSignInReply)
   // The snapshot must be the hash string: a new route object on every read loops forever.
-  const hash = useSyncExternalStore(subscribe, readHash)
+  const address = useSyncExternalStore(subscribe, readHash)
+  const hash = currentHash(address)
+  // An old address is put right in the address bar too, so what is copied or saved from it is the new one.
+  useEffect(() => { if (hash !== address) window.history.replaceState(null, '', hash) }, [hash, address])
   const route = useMemo(() => parseHash(hash), [hash])
   const storage = useAppStore(reply?.kind === 'failed', reply?.service ?? 'drive')
   const { geminiKey, onGeminiKey } = useGeminiKey()
@@ -62,7 +65,7 @@ export function App(): JSX.Element {
   })
 
   useEffect(() => {
-    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'budget' ? 'Budget planner' : route.app === 'privacy' ? 'Privacy' : route.app === 'changes' ? 'What changed' : route.app === 'install' ? 'Install as an app' : route.app === 'ai-usage' ? 'AI usage' : 'Apps'
+    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'retirement' ? 'Retirement planner' : route.app === 'privacy' ? 'Privacy' : route.app === 'changes' ? 'What changed' : route.app === 'install' ? 'Install as an app' : route.app === 'ai-usage' ? 'AI usage' : 'Apps'
     document.title = EDITION.test ? EDITION.label + ' - ' + name : name
     setInstallLinks(document, route.app, EDITION.test)
   }, [route.app])
@@ -76,7 +79,7 @@ export function App(): JSX.Element {
   else if (route.app === 'trip') page = <TripApp {...shared} />
   else if (route.app === 'menu') page = <MenuApp {...shared} sharing={storage.menuSharing} />
   else if (route.app === 'exercise') page = <ExerciseApp {...shared} />
-  else if (route.app === 'budget') page = <BudgetApp {...shared} />
+  else if (route.app === 'retirement') page = <RetirementApp {...shared} />
   else if (route.app === 'privacy') page = <PrivacyPage />
   else if (route.app === 'changes') page = <ChangeLogPage test={EDITION.test} releases={RELEASES} />
   else if (route.app === 'install') page = <InstallPage />

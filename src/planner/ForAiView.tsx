@@ -87,7 +87,7 @@ Book a dentist visit,Health,,,no,no`}
         <li><a href={appUrl + 'schemas/trip.schema.json'} target="_blank" rel="noreferrer">Trip planner</a></li>
         <li><a href={appUrl + 'schemas/menu.schema.json'} target="_blank" rel="noreferrer">Menu planner</a></li>
         <li><a href={appUrl + 'schemas/exercise.schema.json'} target="_blank" rel="noreferrer">Exercise planner</a></li>
-        <li><a href={appUrl + 'schemas/budget.schema.json'} target="_blank" rel="noreferrer">Budget planner</a></li>
+        <li><a href={appUrl + 'schemas/retirement.schema.json'} target="_blank" rel="noreferrer">Retirement planner</a></li>
       </ul>
 
       <h2>Work orders and the person's answers</h2>

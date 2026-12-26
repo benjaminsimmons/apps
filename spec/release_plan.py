@@ -8,7 +8,7 @@ import sys
 
 import work_order
 
-APPS = ("planner", "trip", "menu", "exercise", "budget")   # the version lines; anything else under src/ is the platform
+APPS = ("planner", "trip", "menu", "exercise", "retirement")   # the version lines; anything else under src/ is the platform
 BASE = "integration"
 
 

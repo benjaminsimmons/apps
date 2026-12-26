@@ -237,6 +237,25 @@ describe('clear names in Drive', () => {
     expect(d.done).toEqual(['rename test-menu.json test-me@example.com-menu-planner.json'])
   })
 
+  it('clear-store: a file from before its app was renamed is renamed too, and reads as itself', async () => {
+    const s = mem()
+    const d = fakeDrive({})
+    const [was, now] = ['me@example.com-budget-planner.json', 'me@example.com-retirement-planner.json']
+    s.m.set(was, 'KEPT')
+    d.drive.rename = (from, to) => {
+      d.done.push(`rename ${from} ${to}`)
+      if (from !== 'test-' + was) return Promise.resolve(false)
+      s.m.set(now, s.m.get(was) ?? '')
+      s.m.delete(was)
+      return Promise.resolve(true)
+    }
+    const store = clearNameStore(s.store, d.drive, 'test-')
+    expect(await store.read('retirement.json')).toBe('KEPT')
+    expect(d.done).toEqual(['rename test-retirement.json test-' + now, 'rename test-' + was + ' test-' + now])
+    expect(await store.read('budget.json')).toBeNull()
+    expect(await store.read('retirement.json')).toBe('KEPT')
+  })
+
   it('clear-store: no file under either name reads as null', async () => {
     const s = mem()
     const d = fakeDrive({})
