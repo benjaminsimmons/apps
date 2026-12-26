@@ -2,13 +2,16 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { mapsLink, searchLink, type FoodPlace } from '../src/menu/takeaways.ts'
+import { mapsLink, searchLink, type FoodPlace, type TakeawayFind } from '../src/menu/takeaways.ts'
+import { searchUrl } from '../src/shared/geminiSources.ts'
 import {
-  TAKEAWAY_CAUTION, TAKEAWAY_NO_KEY, TAKEAWAY_WHERE_FIRST, TakeawaysView, type TakeawaysViewProps,
+  TAKEAWAY_CAUTION, TAKEAWAY_NO_KEY, TAKEAWAY_SOURCES, TAKEAWAY_UNCHECKED, TAKEAWAY_WHERE_FIRST, TakeawaysView, type TakeawaysViewProps,
 } from '../src/menu/TakeawaysView.tsx'
 
 const spice: FoodPlace = { name: 'Spice House', kind: 'takeaway', food: 'Thai', address: '1 Made Up St', note: 'Quick and cheap' }
 const corner: FoodPlace = { name: 'Corner Kitchen', kind: 'both', food: '', address: '', note: '' }
+/** A search that found these places and named no sources. */
+const only = (places: FoodPlace[]): TakeawayFind => ({ places, sources: [], searches: [] })
 const props = (extra: Partial<TakeawaysViewProps> = {}): TakeawaysViewProps => ({ find: null, locate: null, ...extra })
 const whereBox = (): HTMLInputElement => screen.getByLabelText('Where are you?')
 
@@ -23,7 +26,7 @@ describe('TakeawaysView', () => {
     const { container } = render(<TakeawaysView {...props()} />)
     expect(screen.getByRole('heading', { level: 1, name: 'Takeaways nearby' }).id).toBe('view-title')
     expect(container.querySelector('section')?.getAttribute('aria-labelledby')).toBe('view-title')
-    expect(container.querySelector('p.subtitle')?.textContent).toBe('Say where you are and what you feel like, then search Google Maps, or have Gemini suggest restaurants and takeaway shops nearby.')
+    expect(container.querySelector('p.subtitle')?.textContent).toBe('Say where you are and what you feel like, then search Google Maps, or have Gemini look up restaurants and takeaway shops nearby on Google.')
   })
   it('where-box', () => {
     const { container } = render(<TakeawaysView {...props()} />)
@@ -67,7 +70,7 @@ describe('TakeawaysView', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
   it('ask', async () => {
-    const wait = later<FoodPlace[]>()
+    const wait = later<TakeawayFind>()
     const find = vi.fn(() => wait.promise)
     const { container } = render(<TakeawaysView {...props({ find })} />)
     await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini' }))
@@ -83,15 +86,15 @@ describe('TakeawaysView', () => {
     await userEvent.click(button)
     expect(find).toHaveBeenCalledWith('Newtown', 'cheap Thai')
     expect((screen.getByRole('button', { name: 'Asking Gemini…' }) as HTMLButtonElement).disabled).toBe(true)
-    wait.resolve([spice])
+    wait.resolve(only([spice]))
     expect(await screen.findByRole('heading', { level: 3, name: 'Spice House' })).toBeTruthy()
     expect(screen.queryByText(TAKEAWAY_NO_KEY)).toBeNull()
   })
   it('ask-error and ask-again', async () => {
-    const find = vi.fn<(where: string, wanted: string) => Promise<FoodPlace[]>>()
-      .mockResolvedValueOnce([spice])
+    const find = vi.fn<(where: string, wanted: string) => Promise<TakeawayFind>>()
+      .mockResolvedValueOnce(only([spice]))
       .mockRejectedValueOnce(new Error('Gemini is busy.'))
-      .mockResolvedValueOnce([corner])
+      .mockResolvedValueOnce(only([corner]))
     render(<TakeawaysView {...props({ find })} />)
     await userEvent.type(whereBox(), 'Newtown')
     await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini' }))
@@ -125,7 +128,7 @@ describe('TakeawaysView', () => {
     expect(link.closest('form')).toBeTruthy()
   })
   it('results', async () => {
-    const { container } = render(<TakeawaysView {...props({ find: async () => [spice, corner] })} />)
+    const { container } = render(<TakeawaysView {...props({ find: async () => only([spice, corner]) })} />)
     await userEvent.type(whereBox(), ' Newtown ')
     await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini' }))
     expect(await screen.findByRole('heading', { level: 2, name: 'Places near Newtown' })).toBeTruthy()
@@ -140,5 +143,37 @@ describe('TakeawaysView', () => {
     expect(look.getAttribute('rel')).toBe('noreferrer')
     expect(screen.getByRole('link', { name: 'Look up Corner Kitchen on Google Maps' }).getAttribute('href')).toBe(mapsLink(corner, 'Newtown'))
     expect(container.querySelector('form ol')).toBeNull()
+  })
+  it('sources', async () => {
+    const find = async (): Promise<TakeawayFind> => ({
+      places: [spice],
+      sources: [{ title: 'example.com', uri: 'https://example.com/spice' }],
+      searches: ['thai takeaway near Newtown'],
+    })
+    render(<TakeawaysView {...props({ find })} />)
+    await userEvent.type(whereBox(), 'Newtown')
+    await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini' }))
+    expect(await screen.findByRole('heading', { level: 2, name: 'Google sources' })).toBeTruthy()
+    expect(screen.getByText(TAKEAWAY_SOURCES).className).toBe('hint')
+    expect(screen.queryByText(TAKEAWAY_UNCHECKED)).toBeNull()
+    const page = screen.getByRole('link', { name: 'example.com' })
+    expect(page.getAttribute('href')).toBe('https://example.com/spice')
+    expect(page.getAttribute('target')).toBe('_blank')
+    expect(page.getAttribute('rel')).toBe('noreferrer')
+    expect(page.closest('ul')?.getAttribute('aria-label')).toBe('Pages Gemini used')
+    expect(screen.getByText('What Gemini searched Google for:')).toBeTruthy()
+    const search = screen.getByRole('link', { name: 'thai takeaway near Newtown' })
+    expect(search.getAttribute('href')).toBe(searchUrl('thai takeaway near Newtown'))
+    expect(search.closest('ul')?.getAttribute('aria-label')).toBe('Searches Gemini made')
+  })
+  it('sources-none', async () => {
+    render(<TakeawaysView {...props({ find: async () => only([spice]) })} />)
+    await userEvent.type(whereBox(), 'Newtown')
+    await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini' }))
+    expect(await screen.findByRole('heading', { level: 2, name: 'Google sources' })).toBeTruthy()
+    expect(screen.getByText(TAKEAWAY_UNCHECKED).className).toBe('hint')
+    expect(screen.queryByText(TAKEAWAY_SOURCES)).toBeNull()
+    expect(screen.queryByRole('list', { name: 'Pages Gemini used' })).toBeNull()
+    expect(TAKEAWAY_UNCHECKED).toBe('Gemini did not search Google this time, so these places come from its memory and may not be real. Check each one on Google Maps.')
   })
 })

@@ -50,7 +50,7 @@ const GUIDE = [
     heading: 'Takeaways nearby',
     paragraphs: [
       'Open "Takeaways nearby" in the menu and type where you are, such as a suburb, town or street. Or press "Use my location" to have your browser fill it in; it asks you first. Under "What do you feel like?", write what you fancy, such as "cheap Thai" or "somewhere quiet for a family dinner", or leave it empty. Press "Search on Google Maps" to see places on the map; this needs no Gemini key.',
-      'With your own Gemini key in Settings, press "Ask Gemini" to have it suggest up to 8 restaurants and takeaway shops, each with its food, address, a line on why it suits you and a link to look it up on Google Maps. Gemini is told your food preferences and allergies, but it can name a place that has closed or moved, so check each one on the map before you go or order, and ask the place about allergies yourself. Where you are, what you feel like and your food preferences are sent to Google; nothing is saved.'
+      'With your own Gemini key in Settings, press "Ask Gemini" to have it search Google for up to 8 restaurants and takeaway shops near you, each with its food, address, a line on why it suits you and a link to look it up on Google Maps. Under "Google sources" are the pages Gemini used and what it searched for, so you can check them. Gemini is told your food preferences and allergies, but Google can be out of date, so check each place on the map before you go or order, and ask the place about allergies yourself. If live Google search is not available on your key, the page says so; use "Search on Google Maps" instead. Where you are, what you feel like and your food preferences are sent to Google; nothing is saved.'
     ]
   },
   {

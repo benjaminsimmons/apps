@@ -1,5 +1,7 @@
 import { prefsLines, type PrefsInput } from './prefs.ts'
+import { isPosition } from './myLocation.ts'
 import { arrayIn, isObject, textOf } from '../shared/replyJson.ts'
+import type { GeminiGrounding } from '../shared/geminiSources.ts'
 
 /** Whether a place is for eating in, takeaway, or both. */
 export type PlaceKind = 'restaurant' | 'takeaway' | 'both'
@@ -21,17 +23,24 @@ export interface FoodPlace {
   note: string
 }
 
+/** What one search found: the places, and the Google sources and searches Gemini used to find them. */
+export interface TakeawayFind extends GeminiGrounding {
+  places: FoodPlace[]
+}
+
 export const PLACES_MAX = 8
-export const TAKEAWAY_NOTHING = 'Gemini did not name any places near there. Try a nearby suburb or town, or ask another way.'
+export const TAKEAWAY_NOTHING = 'Gemini found no places near there on Google. Try a nearby suburb or town, or use Search on Google Maps below.'
+export const TAKEAWAY_TRY_MAPS = 'Use Search on Google Maps below instead: it needs no key.'
 export const MAPS_SEARCH = 'https://www.google.com/maps/search/?api=1&query='
 
 export function takeawayPrompt(where: string, wanted: string, prefs: PrefsInput): string {
   const want = wanted.trim()
   return [
-    'Suggest restaurants and takeaway shops near a place, for a household deciding where to eat. Reply with only a JSON array, no other text.',
+    'Search Google for restaurants and takeaway shops near a place, for a household deciding where to eat. Reply with only a JSON array, no other text.',
     'Give at most ' + PLACES_MAX + ' places, nearest first, in this shape: [{"name": the place\'s name, "kind": "restaurant", "takeaway" or "both", "food": the kind of food in a few words, such as "Thai" or "wood-fired pizza", "address": its street address, "note": one short line on why it suits them}].',
-    'Name only places you are confident are real and still open for business near there. Leave out any you are unsure of: an empty array [] is better than a guess.',
+    'Name only places your search found near there that are open for business. Leave out any you did not find: an empty array [] is better than a guess.',
     'Where they are (a place name, or a latitude and longitude): ' + where.trim(),
+    ...(isPosition(where) ? ['That is where their phone is. Work out the suburb or town at those coordinates, and search for places near it.'] : []),
     ...prefsLines(prefs).slice(0, -1),
     ...(prefs.allergies.length > 0 ? ['For any allergies, prefer places known to cater for them, and say so in "note".'] : []),
     ...(want === '' ? ['They have not said what they feel like, so give a mix.'] : ['What they feel like:', want]),

@@ -22,6 +22,11 @@ export function positionText(latitude: number, longitude: number): string {
   return latitude.toFixed(4) + ', ' + longitude.toFixed(4)
 }
 
+/** Whether the text is a latitude and longitude, as `positionText` writes them, rather than a place name. */
+export function isPosition(text: string): boolean {
+  return /^\s*-?\d{1,3}(\.\d+)?\s*,\s*-?\d{1,3}(\.\d+)?\s*$/.test(text)
+}
+
 /** Where this device is, as `positionText`; rejects with one of the messages above. */
 export function findHere(geo: GeoLike | null): Promise<string> {
   if (geo === null) return Promise.reject(new Error(HERE_UNAVAILABLE))
