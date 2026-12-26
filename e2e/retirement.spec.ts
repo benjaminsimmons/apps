@@ -251,6 +251,29 @@ test('an address from when it was Budget planner opens the same page, with its s
   await expect(page).toHaveTitle('Retirement planner')
 })
 
+test('money from the house is counted, owed and saved', async ({ page }) => {
+  await page.goto('./#/retirement')
+  await fill(page, START)
+  const before = await pay(page).textContent()
+  await page.getByLabel('Money from your house', { exact: true }).selectOption('sell')
+  await fill(page, { 'Money you keep ($)': '300,000', 'Your age when you get it': '65' })
+  const answer = page.locator('.retirement-answer')
+  await expect(answer).toContainText('This counts $300,000 from selling your house at 65. Without it: ' + before + '.')
+  await expect(pay(page)).not.toHaveText(before ?? '')
+  await expect(answer).not.toContainText('you would owe')
+  await page.getByLabel('Money from your house', { exact: true }).selectOption('borrow-yearly')
+  await fill(page, { 'Amount you borrow a year ($)': '10,000', 'Your age when it starts': '75', 'Borrow until age': '85' })
+  await expect(answer).toContainText('At the end of the plan you would owe about $')
+  await expect(page.locator('.retirement-timeline')).toContainText('You start borrowing $10,000 a year against your house')
+  await expect(page.locator('.retirement-timeline')).toContainText('Owed on your house')
+  await page.getByLabel('Scenario name').fill('Borrow later')
+  await page.getByRole('button', { name: 'Save scenario' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Borrow later' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Borrow until age')).toHaveValue('85')
+  await expect(page.getByLabel('Interest on the loan (% a year)')).toHaveValue('3.95')
+})
+
 test('export to a spreadsheet and a backup, and restore the backup', async ({ page }) => {
   await page.goto('./#/retirement')
   await fill(page, START)
@@ -264,7 +287,7 @@ test('export to a spreadsheet and a backup, and restore the backup', async ({ pa
   }
   const sheet = await download('Export to a spreadsheet')
   expect(sheet.name).toMatch(/^retirement-scenarios-\d{4}-\d\d-\d\d\.csv$/)
-  expect(readFileSync(sheet.path, 'utf8')).toContain('Stop at 60,40,60,0,200000,60000,"$60,000 a year",0,,4.5,6,2.5,95,12,0,,,,,,Counted as homeowner,103200,,130700,')
+  expect(readFileSync(sheet.path, 'utf8')).toContain('Stop at 60,40,60,0,200000,60000,"$60,000 a year",0,,4.5,6,2.5,95,12,0,,,,,,Counted as homeowner,,103200,,130700,,')
   const backup = await download('Download backup')
 
   await page.goto('./#/retirement/scenarios')

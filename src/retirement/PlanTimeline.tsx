@@ -34,6 +34,7 @@ export function PlanTimeline({ rows, age, partnerAge, selfFunded }: PlanTimeline
                 <div key={whose[i]}><dt>{whose[i]}<span className="retirement-help">{s.locked ? ' (locked)' : ' (can be used)'}</span></dt><dd>{dollars(s.balance)}</dd></div>
               ))}
               <div className="retirement-total"><dt>Total</dt><dd>{dollars(r.savings + r.supers.reduce((sum, s) => sum + s.balance, 0))}</dd></div>
+              {r.debt > 0 && <div><dt>Owed on your house</dt><dd>{dollars(r.debt)}</dd></div>}
               {r.pension > 0 && <div><dt>Age Pension a year from here</dt><dd>{dollars(r.pension)}</dd></div>}
             </dl>
           </li>

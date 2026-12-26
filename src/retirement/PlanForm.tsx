@@ -1,6 +1,7 @@
 import type { JSX } from 'react'
 import type { PlanBoxes, PlanFields } from './form.ts'
 import type { PensionChoice } from './agePension.ts'
+import type { HouseKind } from './types.ts'
 import { IncomeList } from './IncomeList.tsx'
 import { SpendingStages } from './SpendingStages.tsx'
 
@@ -30,6 +31,16 @@ const PARTNER: Box[] = [
   { key: 'partnerSuper', label: 'Partner\'s super balance now ($)', help: 'Locked until they are 60.' },
   { key: 'partnerSavings', label: 'Partner\'s other savings now ($)', help: 'Leave out anything you have already counted as yours.' },
 ]
+const HOUSE_AGE: Box = { key: 'houseAge', label: 'Your age when you get it' }
+const LOAN_RATE: Box = { key: 'houseRate', label: 'Interest on the loan (% a year)', help: 'Added to what you owe; you pay nothing until the house is sold. 3.95 is the government scheme\'s rate; private lenders usually charge more.' }
+const HOUSE: Record<HouseKind, Box[]> = {
+  sell: [{ key: 'houseAmount', label: 'Money you keep ($)', help: 'What is left after buying the next home and the costs of selling and moving.' }, HOUSE_AGE],
+  'borrow-once': [{ key: 'houseAmount', label: 'Amount you borrow ($)' }, HOUSE_AGE, LOAN_RATE],
+  'borrow-yearly': [
+    { key: 'houseAmount', label: 'Amount you borrow a year ($)' }, { key: 'houseAge', label: 'Your age when it starts', help: 'The government scheme starts at 67.' },
+    { key: 'houseToAge', label: 'Borrow until age', help: 'Optional. Leave empty to go on to the end of the plan.' }, LOAN_RATE,
+  ],
+}
 const MORE: Box[] = [
   { key: 'superGrowth', label: 'Growth of super (% a year)', help: 'After its fees and tax, before inflation. Your fund shows what it has returned.' },
   { key: 'lastAge', label: 'Age your money lasts to', help: 'For a couple, the age of the younger one.' },
@@ -76,6 +87,20 @@ export function PlanForm({ fields, onChange }: PlanFormProps): JSX.Element {
           </select>
           <p className="retirement-help" id="retirement-agePension-help">Worked out from your savings, super and pay as the plan goes on. You see the pay with and without it.</p>
         </div>
+      </div>
+      <div className="retirement-fields">
+        <div>
+          <label htmlFor="retirement-house">Money from your house</label>
+          <select id="retirement-house" value={fields.house} aria-describedby="retirement-house-help"
+            onChange={(event) => onChange({ ...fields, house: event.target.value as PlanFields['house'] })}>
+            <option value="none">Leave it out</option>
+            <option value="sell">Sell, and buy something cheaper</option>
+            <option value="borrow-once">Borrow once against it</option>
+            <option value="borrow-yearly">Borrow some every year</option>
+          </select>
+          <p className="retirement-help" id="retirement-house-help">In today's dollars. You see the pay with and without it, and what you would owe.</p>
+        </div>
+        {fields.house !== 'none' && HOUSE[fields.house].map(box)}
       </div>
       <details className="list-tools">
         <summary>Assumptions you can change</summary>

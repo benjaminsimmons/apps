@@ -1,6 +1,6 @@
 import type { PlanInputs } from './types.ts'
 import { earners, extrasStop, lasts, monthsToCover, partnerPay, runsOut, spendingAt, SUPER_AGE, totalPay, type Moment } from './household.ts'
-import { dollars } from './format.ts'
+import { dollars, houseEvents } from './format.ts'
 import { superAdded, takeHome } from './tax.ts'
 
 /** No pay above this is looked at. */
@@ -87,6 +87,7 @@ function timelineOf(inputs: PlanInputs, pay: number): TimelineRow[] {
     // Stopping work changes spending anyway, and has its own row.
     if (extras !== own.stop) changes.add(extras)
   }
+  for (const [age, what] of houseEvents(inputs.house)) if ((age - inputs.age) * 12 < end) turns.push([(age - inputs.age) * 12, what])
   for (const at of changes) turns.push([at, 'Spending changes to ' + dollars(spendingAt(inputs, at, own.stop)) + ' a year'])
   turns.push([end, 'The end of the plan'])
   const rows: TimelineRow[] = []

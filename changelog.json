@@ -3,6 +3,24 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2480,
+      "time": "2026-12-26T19:02:19+10:00",
+      "versions": {
+        "retirement": "1.5.0"
+      },
+      "changes": [
+        {
+          "app": "retirement",
+          "text": "A plan can count money from your house: sell and buy something cheaper, borrow once against it, or borrow some every year. The pay you would need without it is always shown too."
+        },
+        {
+          "app": "retirement",
+          "text": "For a loan, How it plays out shows what you owe on the house as the interest adds up."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2478,
       "time": "2026-12-26T18:29:18+10:00",
       "versions": {

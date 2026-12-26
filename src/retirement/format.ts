@@ -1,5 +1,5 @@
 import type { Band } from './plan.ts'
-import type { PlanInputs, Stage } from './types.ts'
+import type { House, PlanInputs, Stage } from './types.ts'
 
 const DOLLARS = new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD', maximumFractionDigits: 0 })
 
@@ -15,6 +15,24 @@ export function spendingText(stages: Stage[]): string {
 /** `extras of $20,000 a year until 75`, or without the age when they go on to the end. */
 export function extrasText(inputs: PlanInputs): string {
   return 'extras of ' + dollars(inputs.stretch) + ' a year' + (inputs.stretchToAge === null ? '' : ' until ' + inputs.stretchToAge)
+}
+
+/** What the home brings, for example `$300,000 from selling your house at 65`. */
+export function houseText(house: House): string {
+  const amount = dollars(house.amount)
+  if (house.kind === 'sell') return amount + ' from selling your house at ' + house.age
+  if (house.kind === 'borrow-once') return amount + ' borrowed against your house at ' + house.age
+  return amount + ' a year borrowed against your house from ' + house.age + (house.toAge === null ? '' : ' until ' + house.toAge)
+}
+
+/** The ages at which something happens with the home, for the timeline. */
+export function houseEvents(house: House | null): [number, string][] {
+  if (house === null) return []
+  const amount = dollars(house.amount)
+  if (house.kind === 'sell') return [[house.age, 'You sell your house and keep ' + amount]]
+  if (house.kind === 'borrow-once') return [[house.age, 'You borrow ' + amount + ' against your house']]
+  const start: [number, string] = [house.age, 'You start borrowing ' + amount + ' a year against your house']
+  return house.toAge === null ? [start] : [start, [house.toAge, 'You stop borrowing against your house']]
 }
 
 const count = (n: number, one: string) => n + ' ' + one + (n === 1 ? '' : 's')

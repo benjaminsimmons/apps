@@ -18,13 +18,15 @@ export function PlanResults({ inputs }: PlanResultsProps): JSX.Element {
   const [step, setStep] = useState(STEPS[1])
   const [stretched, setStretched] = useState(false)
   const key = JSON.stringify(inputs)
-  const { base, extras, unaided, plan } = useMemo(() => {
+  const { base, extras, unaided, houseless, plan } = useMemo(() => {
     const p = JSON.parse(key) as PlanInputs
     const bare = withoutExtras(p)
     const found = p.stretch > 0 ? { pay: payNeeded(p), now: nowBand(p), fromSuper: extrasFromSuper(p) } : null
     const alone: PlanInputs = { ...p, agePension: 'none' }
     const without = p.agePension === 'none' ? null : { pay: payNeeded(withoutExtras(alone)), stretchPay: p.stretch > 0 ? payNeeded(alone) : null }
-    return { base: planFor(bare, step), extras: found, unaided: without, plan: planFor(stretched && found !== null && found.pay !== null ? p : bare, step) }
+    const kept: PlanInputs = { ...p, house: null }
+    const noHouse = p.house === null ? null : { pay: payNeeded(withoutExtras(kept)), stretchPay: p.stretch > 0 ? payNeeded(kept) : null }
+    return { base: planFor(bare, step), extras: found, unaided: without, houseless: noHouse, plan: planFor(stretched && found !== null && found.pay !== null ? p : bare, step) }
   }, [key, step, stretched])
   if (base === null || plan === null) return <p role="status" className="message">No amount of pay reaches this plan. Try a later retirement age or less spending.</p>
   const covered = extras !== null && extras.pay !== null
@@ -37,7 +39,7 @@ export function PlanResults({ inputs }: PlanResultsProps): JSX.Element {
   const percent = (n: number) => (Math.round(n * 10) / 10).toFixed(1).replace('-0.0', '0.0') + '%'
   return (
     <>
-      <PlanAnswer inputs={inputs} pay={base.pay} extras={extras} unaided={unaided} now={base.now} />
+      <PlanAnswer inputs={inputs} pay={base.pay} extras={extras} unaided={unaided} house={houseless === null ? null : { ...houseless, debt: plan.timeline[plan.timeline.length - 1].debt }} now={base.now} />
       {extras !== null && extras.pay !== null && <PlanExtras cost={extrasCost(inputs, base.pay, extras.pay)} each={inputs.stretch} payMonths={(inputs.retireAge - inputs.age) * 12} />}
       {covered && (
         <label className="retirement-tick">

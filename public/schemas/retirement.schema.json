@@ -166,6 +166,17 @@
             "none"
           ],
           "description": "Whether the Age Pension is counted from 67, with the assets limit of a homeowner or not; none leaves it out."
+        },
+        "house": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/House"
+            }
+          ],
+          "description": "Money taken out of the family home; null when it is left out."
         }
       },
       "required": [
@@ -184,7 +195,8 @@
         "stretchToAge",
         "partner",
         "incomes",
-        "agePension"
+        "agePension",
+        "house"
       ],
       "additionalProperties": false
     },
@@ -227,6 +239,51 @@
         "superSavings",
         "savings",
         "incomes"
+      ],
+      "additionalProperties": false
+    },
+    "House": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "sell",
+            "borrow-once",
+            "borrow-yearly"
+          ],
+          "description": "sell keeps money from selling and buying something cheaper; the others borrow against the home."
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0,
+          "description": "All at once, or a year for borrow-yearly; above 0."
+        },
+        "age": {
+          "type": "integer",
+          "maximum": 120,
+          "description": "The person's age when it comes, or starts; above their age now."
+        },
+        "toAge": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "maximum": 120,
+          "description": "For borrow-yearly, their age when it stops; null when it goes on to the end, and for the others."
+        },
+        "rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20,
+          "description": "Interest a year on what is borrowed, before inflation, in per cent; 0 for sell."
+        }
+      },
+      "required": [
+        "kind",
+        "amount",
+        "age",
+        "toAge",
+        "rate"
       ],
       "additionalProperties": false
     },
