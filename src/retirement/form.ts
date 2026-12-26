@@ -1,5 +1,5 @@
 import { PENSION_CHOICES, type PensionChoice } from './agePension.ts'
-import type { Income, Partner, PlanInputs, Rates } from './types.ts'
+import type { House, HouseKind, Income, Partner, PlanInputs, Rates } from './types.ts'
 
 /** The form's boxes as typed. */
 export interface PlanBoxes {
@@ -19,6 +19,10 @@ export interface PlanBoxes {
   partnerRetireAge: string
   partnerSuper: string
   partnerSavings: string
+  houseAmount: string
+  houseAge: string
+  houseToAge: string
+  houseRate: string
 }
 
 export interface StageFields {
@@ -36,6 +40,7 @@ export interface PlanFields extends PlanBoxes {
   /** True when a spouse or partner is counted. */
   partner: boolean
   agePension: PensionChoice
+  house: HouseKind | 'none'
   stages: StageFields[]
   incomes: IncomeFields[]
   partnerIncomes: IncomeFields[]
@@ -46,6 +51,11 @@ export const START_RATES: Rates = { savingsRate: 4.5, superGrowth: 6, inflation:
 
 const NO_PARTNER = { partner: false, partnerAge: '', partnerRetireAge: '60', partnerSuper: '', partnerSavings: '', partnerIncomes: [{ name: '', pay: '' }] }
 
+/** What the government's Home Equity Access Scheme charged in December 2026. */
+const LOAN_RATE = '3.95'
+const NO_HOUSE = { house: 'none' as const, houseAmount: '', houseAge: '', houseToAge: '', houseRate: LOAN_RATE }
+export const HOUSE_KINDS: HouseKind[] = ['sell', 'borrow-once', 'borrow-yearly']
+
 export type RateFields = Record<keyof Rates, string>
 
 export function rateFields(rates: Rates): RateFields {
@@ -53,7 +63,7 @@ export function rateFields(rates: Rates): RateFields {
 }
 
 export const NEW_FIELDS: PlanFields = {
-  age: '', retireAge: '60', superSavings: '', savings: '', stages: [{ spending: '', toAge: '' }], stretch: '', stretchToAge: '', workSpending: '', ...rateFields(START_RATES), lastAge: '95', superRate: '12', incomes: [{ name: '', pay: '' }], agePension: 'homeowner', ...NO_PARTNER,
+  age: '', retireAge: '60', superSavings: '', savings: '', stages: [{ spending: '', toAge: '' }], stretch: '', stretchToAge: '', workSpending: '', ...rateFields(START_RATES), lastAge: '95', superRate: '12', incomes: [{ name: '', pay: '' }], agePension: 'homeowner', ...NO_PARTNER, ...NO_HOUSE,
 }
 
 const written = (n: number) => n.toLocaleString('en-AU', { maximumFractionDigits: 2 })
@@ -64,6 +74,7 @@ const incomeFields = (incomes: Income[]) => (incomes.length === 0 ? [{ name: '',
 
 export function fieldsFrom(inputs: PlanInputs): PlanFields {
   const p = inputs.partner
+  const h = inputs.house
   return {
     age: String(inputs.age), retireAge: String(inputs.retireAge), superSavings: orEmpty(inputs.superSavings), savings: orEmpty(inputs.savings),
     stages: inputs.stages.map((s) => ({ spending: written(s.spending), toAge: s.toAge === null ? '' : String(s.toAge) })), stretch: orEmpty(inputs.stretch), stretchToAge: inputs.stretchToAge === null ? '' : String(inputs.stretchToAge), workSpending: inputs.workSpending === null ? '' : written(inputs.workSpending),
@@ -71,6 +82,7 @@ export function fieldsFrom(inputs: PlanInputs): PlanFields {
     ...(p === null ? NO_PARTNER : {
       partner: true, partnerAge: String(p.age), partnerRetireAge: String(p.retireAge), partnerSuper: orEmpty(p.superSavings), partnerSavings: orEmpty(p.savings), partnerIncomes: incomeFields(p.incomes),
     }),
+    ...(h === null ? NO_HOUSE : { house: h.kind, houseAmount: written(h.amount), houseAge: String(h.age), houseToAge: h.toAge === null ? '' : String(h.toAge), houseRate: h.kind === 'sell' ? LOAN_RATE : String(h.rate) }),
   }
 }
 
@@ -94,6 +106,14 @@ export function readRates(f: RateFields): Rates | null {
 
 const isAge = (n: number) => Number.isInteger(n) && n >= 15 && n <= 99
 
+function houseProblem(h: House, age: number): string {
+  const later = (n: number, than: number) => Number.isInteger(n) && n > than && n <= 120
+  if (h.amount <= 0) return 'Enter how much money comes from your house.'
+  if (!later(h.age, age)) return 'The age you get money from your house needs to be a whole age above your age now, up to 120.'
+  if (h.toAge !== null && !later(h.toAge, h.age)) return 'The age you stop borrowing needs to be a whole age above the age you start, up to 120.'
+  return h.rate > 20 ? 'Interest on the loan can be up to 20%.' : ''
+}
+
 /** What is wrong with a plan's numbers, or '' when nothing is. Also used on files that are restored. */
 export function problemWith(p: PlanInputs): string {
   if (!isAge(p.age)) return 'Enter your age in whole years, from 15 to 99.'
@@ -108,12 +128,13 @@ export function problemWith(p: PlanInputs): string {
   if (p.superRate > 30) return 'Employer super can be up to 30%.'
   if (p.partner !== null && !isAge(p.partner.age)) return 'Enter your partner\'s age in whole years, from 15 to 99.'
   if (p.partner !== null && !isAge(p.partner.retireAge)) return 'Enter the age your partner stops work in whole years, from 15 to 99.'
-  return ''
+  return p.house === null ? '' : houseProblem(p.house, p.age)
 }
 
 /** The plan in the form; or what to fix; or neither while the main boxes are still empty. */
 export function readFields(f: PlanFields): { inputs: PlanInputs | null; problem: string } {
-  const needed = [f.age, f.retireAge, ...f.stages.flatMap((s, i) => (i === f.stages.length - 1 ? [s.spending] : [s.spending, s.toAge])), ...(f.partner ? [f.partnerAge, f.partnerRetireAge] : [])]
+  const needed = [f.age, f.retireAge, ...f.stages.flatMap((s, i) => (i === f.stages.length - 1 ? [s.spending] : [s.spending, s.toAge])), ...(f.partner ? [f.partnerAge, f.partnerRetireAge] : []),
+    ...(f.house === 'none' ? [] : [f.houseAmount, f.houseAge]), ...(f.house === 'none' || f.house === 'sell' ? [] : [f.houseRate])]
   if (needed.some((text) => text.trim() === '')) return { inputs: null, problem: '' }
   let wrong = false
   const read = (text: string): number => {
@@ -127,11 +148,14 @@ export function readFields(f: PlanFields): { inputs: PlanInputs | null; problem:
   const partner: Partner | null = !f.partner ? null : {
     age: read(f.partnerAge), retireAge: read(f.partnerRetireAge), superSavings: optional(f.partnerSuper), savings: optional(f.partnerSavings), incomes: incomes(f.partnerIncomes),
   }
+  const house: House | null = f.house === 'none' ? null : {
+    kind: f.house, amount: read(f.houseAmount), age: read(f.houseAge), toAge: f.house !== 'borrow-yearly' || f.houseToAge.trim() === '' ? null : read(f.houseToAge), rate: f.house === 'sell' ? 0 : read(f.houseRate),
+  }
   const inputs: PlanInputs = {
     age: read(f.age), retireAge: read(f.retireAge), superSavings: optional(f.superSavings), savings: optional(f.savings), 
     stages: f.stages.map((s, i) => ({ spending: read(s.spending), toAge: i === f.stages.length - 1 ? null : read(s.toAge) })),
     stretch: optional(f.stretch), stretchToAge: f.stretchToAge.trim() === '' ? null : read(f.stretchToAge), workSpending: f.workSpending.trim() === '' ? null : read(f.workSpending),
-    savingsRate: optional(f.savingsRate), superGrowth: optional(f.superGrowth), inflation: optional(f.inflation), lastAge: read(f.lastAge), superRate: optional(f.superRate), incomes: incomes(f.incomes), partner, agePension: f.agePension,
+    savingsRate: optional(f.savingsRate), superGrowth: optional(f.superGrowth), inflation: optional(f.inflation), lastAge: read(f.lastAge), superRate: optional(f.superRate), incomes: incomes(f.incomes), partner, agePension: f.agePension, house,
   }
   const problem = wrong ? 'Use numbers only, for example 60,000.' : problemWith(inputs)
   return { inputs: problem === '' ? inputs : null, problem }

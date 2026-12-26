@@ -25,6 +25,21 @@ export interface Partner {
   incomes: Income[]
 }
 
+/** Money taken out of the family home: kept from selling and buying something cheaper, or borrowed against it. */
+export type HouseKind = 'sell' | 'borrow-once' | 'borrow-yearly'
+
+export interface House {
+  kind: HouseKind
+  /** In today's dollars: all at once, or a year for `borrow-yearly`. */
+  amount: number
+  /** The person's age when it comes, or starts. */
+  age: number
+  /** For `borrow-yearly`, their age when it stops; null when it goes on to the end, and for the others. */
+  toAge: number | null
+  /** Interest on what is borrowed, before inflation; 0 for `sell`. */
+  rate: number
+}
+
 /** Rates in per cent a year. */
 export interface Rates {
   /** Interest on money outside super, as a bank advertises it: before tax and inflation. */
@@ -62,6 +77,8 @@ export interface PlanInputs extends Rates {
   partner: Partner | null
   /** Whether the Age Pension is counted from 67, and as a homeowner or not. */
   agePension: PensionChoice
+  /** Null when the home is left out. */
+  house: House | null
 }
 
 export interface Scenario extends Rec {

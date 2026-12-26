@@ -11,6 +11,10 @@ const GUIDE = [
   { heading: 'Count the Age Pension', paragraphs: [
     'Under "Age Pension from 67", choose whether you own your home, or leave the pension out. The app works out how much you could get as your savings and super go down, and "How it plays out" shows when it starts. The pay you would need without it is always shown under the answer.',
   ] },
+  { heading: 'Use money from your house', paragraphs: [
+    'Under "Money from your house", say whether you would sell and buy something cheaper, borrow once, or borrow some every year. Enter the amount in today\'s dollars and your age when you get it. The pay you would need without it is always shown under the answer.',
+    'For a loan, enter the interest rate. "How it plays out" shows what you owe as it grows. The app does not know what your home is worth or how much a lender would let you borrow, so check both.',
+  ] },
   { heading: 'Set your own defaults', paragraphs: [
     'In Settings, under "Defaults for new plans", choose the inflation, bank interest and super growth that every new plan starts with. Inflation starts at 2.5% until you change it. Each plan keeps its own figures, so changing a default never changes a scenario you have saved.',
   ] },

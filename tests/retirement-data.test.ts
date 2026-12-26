@@ -4,7 +4,7 @@ import { BAD_BACKUP, exportCsv, exportJson, mergeData, parseJson } from '../src/
 import { START_RATES } from '../src/retirement/form.ts'
 import { emptyRetirement, type RetirementData, type PlanInputs } from '../src/retirement/types.ts'
 
-const inputs: PlanInputs = { age: 40, retireAge: 60, savings: 200_000, superSavings: 0, stages: [{ spending: 60_000, toAge: null }], stretch: 0, stretchToAge: null, workSpending: null, savingsRate: 4.5, superGrowth: 6, inflation: 2.5, lastAge: 95, superRate: 12, incomes: [], partner: null, agePension: 'none' }
+const inputs: PlanInputs = { age: 40, retireAge: 60, savings: 200_000, superSavings: 0, stages: [{ spending: 60_000, toAge: null }], stretch: 0, stretchToAge: null, house: null, workSpending: null, savingsRate: 4.5, superGrowth: 6, inflation: 2.5, lastAge: 95, superRate: 12, incomes: [], partner: null, agePension: 'none' }
 const NOW = new Date('2027-01-04T00:00:00.000Z')
 const LATER = new Date('2027-01-05T00:00:00.000Z')
 const one = (name = 'Stop at 60') => addScenario(emptyRetirement(), 'a', name, inputs, NOW)
@@ -96,15 +96,15 @@ describe('the backup file', () => {
 describe('the spreadsheet', () => {
   it('has a heading row, then each scenario with its answer', () => {
     const [head, row, end] = exportCsv(one()).split('\r\n')
-    expect(head.split(',')).toHaveLength(28)
-    expect(row).toMatch(/^Stop at 60,40,60,0,200000,60000,"\$60,000 a year",0,,4.5,6,2.5,95,12,0,,,,,,Left out,130700,,130700,\d+,0,\d+,\d+$/)
+    expect(head.split(',')).toHaveLength(30)
+    expect(row).toMatch(/^Stop at 60,40,60,0,200000,60000,"\$60,000 a year",0,,4.5,6,2.5,95,12,0,,,,,,Left out,,130700,,130700,,\d+,0,\d+,\d+$/)
     expect(end).toBe('')
   })
   it('partner: their jobs added together, and the stretch\'s own answer', () => {
     const both = { ...inputs, stretch: 20_000, partner: { age: 38, retireAge: 60, superSavings: 1, savings: 2, incomes: [{ name: 'Shop', pay: 30_000 }, { name: 'School', pay: 25_000 }] } }
     const cells = exportCsv(addScenario(emptyRetirement(), 'a', 'Both', both, NOW)).split('\r\n')[1].replace('"$60,000 a year"', '').split(',')
     expect(cells.slice(15, 20)).toEqual(['38', '60', '1', '2', '55000'])
-    expect(Number(cells[22])).toBeGreaterThan(Number(cells[21]))
+    expect(Number(cells[23])).toBeGreaterThan(Number(cells[22]))
   })
   it('names: quoted when they need it, and never run as a formula', () => {
     expect(exportCsv(one('Me, "early"'))).toContain('\r\n"Me, ""early""",40')

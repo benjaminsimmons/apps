@@ -38,6 +38,8 @@ export interface Moment {
   supers: { balance: number; locked: boolean }[]
   /** The Age Pension they get a year, at this month's rate. */
   pension: number
+  /** What is owed on the home, in today's dollars. */
+  debt: number
 }
 
 function earner(age: number, stop: number, balance: number, pay: number, superRate: number): Earner {
@@ -80,6 +82,16 @@ export function spendingAt(inputs: PlanInputs, month: number, stop: number): num
   return (stage ?? inputs.stages[inputs.stages.length - 1]).spending + extras
 }
 
+/** What the home brings in a month: `lump` all at once, and `flow` as borrowing that is paid out. */
+function fromHouse(inputs: PlanInputs, month: number): { lump: number; flow: number } {
+  const h = inputs.house
+  if (h === null) return { lump: 0, flow: 0 }
+  const from = (h.age - inputs.age) * 12
+  if (h.kind !== 'borrow-yearly') return { lump: month === from ? h.amount : 0, flow: 0 }
+  const to = h.toAge === null ? Infinity : (h.toAge - inputs.age) * 12
+  return { lump: 0, flow: month >= from && month < to ? h.amount / 12 : 0 }
+}
+
 /** What growth of `rate` per cent a year is worth after inflation, as a share. */
 function real(inputs: PlanInputs, rate: number): number {
   return (1 + rate / 100) / (1 + inputs.inflation / 100) - 1
@@ -102,7 +114,7 @@ function totalSavings(inputs: PlanInputs): number {
 /**
  * Lives the plan a month at a time: the month from now the money that can be used runs out, or null when it never does. Money needed is taken out at
  * the start of a month, from savings first and then from super that has unlocked, and money saved goes in at the end of it.
- * Interest on savings is taxed as it is earned; the Age Pension is not, as offsets cover the tax on it. `see` is told what there is at the start of each month.
+ * Interest on savings is taxed as it is earned; the Age Pension is not, as offsets cover the tax on it. Money from the home is not income, but counts as savings once it is there. `see` is told what there is at the start of each month.
  */
 export function runsOut(inputs: PlanInputs, pay: number, stop: number, see?: (month: number, moment: Moment) => void): number | null {
   const people = earners(inputs, pay, stop)
@@ -110,9 +122,14 @@ export function runsOut(inputs: PlanInputs, pay: number, stop: number, see?: (mo
   const superGrow = (1 + real(inputs, inputs.superGrowth)) ** (1 / 12)
   const ages = inputs.partner === null ? [inputs.age] : [inputs.age, inputs.partner.age]
   const end = monthsToCover(inputs)
+  const debtGrows = (1 + real(inputs, inputs.house?.rate ?? 0)) ** (1 / 12)
   let savings = totalSavings(inputs)
+  let debt = 0
   for (let month = 0; month <= end; month += 1) {
-    let net = -spendingAt(inputs, month, stop) / 12
+    const house = fromHouse(inputs, month)
+    savings += house.lump
+    if (inputs.house?.kind === 'borrow-once') debt += house.lump
+    let net = house.flow - spendingAt(inputs, month, stop) / 12
     for (const p of people) {
       if (month < p.stop) net += p.takeHome
     }
@@ -122,8 +139,9 @@ export function runsOut(inputs: PlanInputs, pay: number, stop: number, see?: (mo
       assets: usable({ savings, supers }), pay: people.reduce((sum, p) => sum + (month < p.stop ? p.pay : 0), 0),
     })
     net += pension / 12
-    see?.(month, { savings, supers, pension })
+    see?.(month, { savings, supers, pension, debt })
     if (month === end) break
+    debt = (debt + house.flow) * debtGrows
     let owed = Math.max(0, -net)
     const spendFrom = (balance: number) => { const taken = Math.min(balance, owed); owed -= taken; return balance - taken }
     savings = spendFrom(savings)

@@ -8,7 +8,7 @@ import type { Partner, PlanInputs } from '../src/retirement/types.ts'
 
 const flat = (spending: number) => [{ spending, toAge: null }]
 const plan = (extra: Partial<PlanInputs> = {}): PlanInputs => ({
-  age: 40, retireAge: 60, superSavings: 0, savings: 200_000, stages: flat(60_000), stretch: 0, stretchToAge: null, workSpending: null, savingsRate: 4.5, superGrowth: 6, inflation: 2.5, lastAge: 95, superRate: 12, incomes: [], partner: null, agePension: 'none', ...extra,
+  age: 40, retireAge: 60, superSavings: 0, savings: 200_000, stages: flat(60_000), stretch: 0, stretchToAge: null, house: null, workSpending: null, savingsRate: 4.5, superGrowth: 6, inflation: 2.5, lastAge: 95, superRate: 12, incomes: [], partner: null, agePension: 'none', ...extra,
 })
 const FLAT = { savingsRate: 0, superGrowth: 0, inflation: 0 }
 const partner = (extra: Partial<Partner> = {}): Partner => ({ age: 38, retireAge: 60, superSavings: 80_000, savings: 10_000, incomes: [{ name: 'Shop', pay: 30_000 }, { name: 'School', pay: 25_000 }], ...extra })
