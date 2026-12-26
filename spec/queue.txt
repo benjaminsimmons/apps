@@ -560,6 +560,8 @@ planner-selectPick.md
 planner-setField.md
 planner-PickList.md
 planner-SetFieldBox.md
+planner-FilterNote.md
+planner-ListSearch.md
 planner-searchStart.md
 shared-oneDriveSignIn.md
 shared-oneDriveStore.md

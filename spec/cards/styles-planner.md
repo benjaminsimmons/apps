@@ -120,6 +120,7 @@ Tailwind CSS. Reply with the CSS in one code block. The file is exactly one `@la
 - **settings-sections** ("Tidy up the settings page with a menu for different sections", "Make settings a consistent ui"): `.settings-menu ul` is `m-0 flex list-none flex-wrap gap-2 p-0`; `.settings-menu button` is `min-h-9 rounded-full px-3 text-sm`; `.settings-page > section` is `mt-4 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900`; `.settings-page > section > h2` is `mt-0 scroll-mt-20 focus:outline-none`; `.settings-page > section > form` and `.settings-page > section > section > form`, each its own rule, are `flex flex-col items-start gap-2`.
 - **row-priority** ("Set priority on list view"): `.task .meta .row-priority` is `h-6 w-auto min-w-0 rounded border border-gray-300 bg-transparent px-1 py-0 text-xs dark:border-gray-600`, so the drop-down sits small in the row's details line.
 - **print** ("Planner: print a list"): an `@media print` block, one selector per rule, hides everything but the page's `.task-view` (the top bar, menu, resizer, panel and `.app-version`), and inside it the list options, filters, add box, totals, a closed Completed, and each row's move buttons, star and priority drop-down; the page is white with black text at full width, and a task row is not split across pages.
+- **print-search** ("Filters should be included in the expandable and collapsible list option to save space on screen"): the same `@media print` block also hides `.list-search` (the search box) and `.filter-note` (the Showing line), each in its own rule, straight after `.list-filters`.
 - **list-colours** ("Planner: a colour theme for each list"): for each of the seven colours, `.task-view[data-colour="<c>"] > h1` is `text-<c>-700 dark:text-<c>-300`, `.task-view[data-colour="<c>"] .tasks` is `border-t-4 border-t-<c>-500`, and `.sidebar a[data-colour="<c>"] > .icon` is `text-<c>-600 dark:text-<c>-400`, each written out in full.
 - **sprint-plans** ("Have a sprint planning mode"): `.sprint-plans` is a column with a small gap; each `.sprint-plan` is a rounded, bordered box whose `summary` is a bold row with its `.count` at the far right; `.sprint-plan.drop-target` and `.sprint-off.drop-target` have the blue drop outline (as separate rules); `.sprint-off` is a rounded, dashed box in small grey text; `.sprint-toggle[aria-pressed="true"]` is blue with white text.
 - **grid-cells** ("Grid view should allow in place editing of data"): in `.search-grid`, headers do not wrap; text boxes in cells are `min-h-9 min-w-36 px-2 py-1 text-sm`; selects `min-h-9 w-auto min-w-28 px-2 py-1 text-sm`; `.grid-title` is a flex row, at least `min-w-64`, with a small title box and a small Open button.
@@ -227,16 +228,16 @@ Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-    @apply max-h-24 w-full object-contain;
-  }
+    }
+    .add-task {
 =======
-    @apply max-h-24 w-full object-contain;
-  }
-  .task-images li > button.secondary {
-    @apply mt-1;
-  }
-  .image-remove {
-    @apply mt-1 flex flex-col gap-1;
-  }
+    }
+    .list-search {
+      @apply hidden!;
+    }
+    .filter-note {
+      @apply hidden!;
+    }
+    .add-task {
 >>>>>>> REPLACE
 ```
