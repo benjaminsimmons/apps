@@ -680,6 +680,12 @@
     .list-filters {
       @apply hidden!;
     }
+    .list-search {
+      @apply hidden!;
+    }
+    .filter-note {
+      @apply hidden!;
+    }
     .add-task {
       @apply hidden!;
     }

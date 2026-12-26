@@ -5,8 +5,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { WorkToApprove } from '../src/planner/WorkToApprove.tsx'
 import { doc, reviewedTask } from './planner-work-fixtures.ts'
 import { cardsTask, TEST_LINE } from './planner-cards-fixtures.ts'
+import type { WorkDocument } from '../src/planner/workTypes.ts'
 
 afterEach(cleanup)
+const briefBody = (cases: string[]): string =>
+  ['# Brief: a made-up change', '', '## Why', 'Because.', '', '## Done when', ...cases.map((c) => '- ' + c)].join('\n')
+const briefDoc = (cases: string[]): { task: ReturnType<typeof reviewedTask>; doc: WorkDocument } => {
+  const t = reviewedTask()
+  const d = doc('cards', 1, briefBody(cases), 'claude')
+  return { task: { ...t, work: { ...t.work!, documents: [d] } }, doc: d }
+}
 const review = (body: string) => {
   const t = reviewedTask()
   const d = doc('build review', 1, body, 'gemini')
@@ -43,5 +51,40 @@ describe('planner WorkToApprove ("Planner: build reviews open as a short, struct
     render(<WorkToApprove items={[{ task: t, doc: t.work!.documents[0] }]} onOpen={vi.fn()} />)
     expect(screen.getByText('2 cards to approve before the build. The saved data changes, in planner-types. The cards say older files still open.')).toBeTruthy()
     expect(screen.queryByText(TEST_LINE)).toBeNull()
+  })
+  it('cards name: cards are still called Cards, with their count and saved-data sentence word for word', () => {
+    const t = cardsTask()
+    render(<WorkToApprove items={[{ task: t, doc: t.work!.documents[0] }]} onOpen={vi.fn()} />)
+    const item = within(screen.getByRole('article', { name: 'Cards' }))
+    expect(item.getByText('Cards, round 1, by Claude')).toBeTruthy()
+    expect(item.getByText('2 cards to approve before the build. The saved data changes, in planner-types. The cards say older files still open.')).toBeTruthy()
+    expect(item.queryByText(/brief/i)).toBeNull()
+  })
+  it('cards not in the usual form: still called Cards, with no summary', () => {
+    const t = cardsTask()
+    const d = doc('cards', 1, 'Some notes, with no cards in the usual form.\n## Done when\n- not a case')
+    render(<WorkToApprove items={[{ task: t, doc: d }]} onOpen={vi.fn()} />)
+    const item = within(screen.getByRole('article', { name: 'Cards' }))
+    expect(item.getByText('Cards, round 1, by Claude')).toBeTruthy()
+    expect(item.getAllByText(/./, { selector: 'p' })).toHaveLength(1)
+    expect(item.queryByText(/to approve before the build/)).toBeNull()
+  })
+  it('brief: a brief with multiple cases shows its case count', () => {
+    const { task, doc: d } = briefDoc(['case one', 'case two', 'case three'])
+    render(<WorkToApprove items={[{ task, doc: d }]} onOpen={vi.fn()} />)
+    expect(screen.getByText('Brief, round 1, by Claude')).toBeTruthy()
+    expect(screen.getByText('A brief to approve before the build: it covers 3 cases.')).toBeTruthy()
+  })
+  it('brief singular: a brief with one case says case', () => {
+    const { task, doc: d } = briefDoc(['the only case'])
+    render(<WorkToApprove items={[{ task, doc: d }]} onOpen={vi.fn()} />)
+    expect(screen.getByText('A brief to approve before the build: it covers 1 case.')).toBeTruthy()
+  })
+  it('brief no cases: a brief with no Done-when bullets says so', () => {
+    const t = reviewedTask()
+    const d = doc('cards', 1, '# Brief: empty\n\n## Why\nBecause.\n\n## Done when\nNothing listed.', 'claude')
+    render(<WorkToApprove items={[{ task: t, doc: d }]} onOpen={vi.fn()} />)
+    expect(screen.getByText('Brief, round 1, by Claude')).toBeTruthy()
+    expect(screen.getByText('A brief to approve before the build: it gives no cases under Done when.')).toBeTruthy()
   })
 })
