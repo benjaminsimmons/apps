@@ -4,7 +4,7 @@
  */
 export const PENSION_RATES_FROM = '20 September 2026'
 export const PENSION_AGE = 67
-const FORTNIGHTS = 26
+export const FORTNIGHTS = 26
 
 /** Whether the plan counts the Age Pension, and whether the household owns its home, which lowers the assets limit. */
 export type PensionChoice = 'none' | 'homeowner' | 'non-homeowner'
@@ -23,10 +23,10 @@ interface Rules {
   /** Savings and super up to this are taken to earn the lower rate, and the rest the higher. */
   deemedLow: number
 }
-const SINGLE: Rules = { most: 1_237.7, assets: { homeowner: 333_000, 'non-homeowner': 600_000 }, perThousand: 3, income: 226, perDollar: 0.5, deemedLow: 66_800 }
-const COUPLE: Rules = { most: 933, assets: { homeowner: 499_000, 'non-homeowner': 766_000 }, perThousand: 1.5, income: 396, perDollar: 0.25, deemedLow: 110_600 }
-const DEEMED_LOW = 0.0175
-const DEEMED_HIGH = 0.0375
+export const SINGLE: Rules = { most: 1_237.7, assets: { homeowner: 333_000, 'non-homeowner': 600_000 }, perThousand: 3, income: 226, perDollar: 0.5, deemedLow: 66_800 }
+export const COUPLE: Rules = { most: 933, assets: { homeowner: 499_000, 'non-homeowner': 766_000 }, perThousand: 1.5, income: 396, perDollar: 0.25, deemedLow: 110_600 }
+export const DEEMED_LOW = 0.0175
+export const DEEMED_HIGH = 0.0375
 
 export interface Household {
   couple: boolean

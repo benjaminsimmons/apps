@@ -4,7 +4,7 @@ import { superAdded, takeHome, taxOnInterest } from './tax.ts'
 
 /** Super can be used from this age once stopped work, and from `SUPER_AGE_WORKING` even while working. */
 export const SUPER_AGE = 60
-const SUPER_AGE_WORKING = 65
+export const SUPER_AGE_WORKING = 65
 /** A cent, so rounding inside the sums never decides an answer. */
 const CENT = 0.01
 
@@ -83,7 +83,7 @@ export function spendingAt(inputs: PlanInputs, month: number, stop: number): num
 }
 
 /** What the home brings in a month: `lump` all at once, and `flow` as borrowing that is paid out. */
-function fromHouse(inputs: PlanInputs, month: number): { lump: number; flow: number } {
+export function fromHouse(inputs: PlanInputs, month: number): { lump: number; flow: number } {
   const h = inputs.house
   if (h === null) return { lump: 0, flow: 0 }
   const from = (h.age - inputs.age) * 12
@@ -92,8 +92,22 @@ function fromHouse(inputs: PlanInputs, month: number): { lump: number; flow: num
   return { lump: 0, flow: month >= from && month < to ? h.amount / 12 : 0 }
 }
 
+/** What comes in and goes out during a month, in today's dollars. */
+export interface Flows {
+  takeHome: number
+  superAdded: number
+  pension: number
+  house: number
+  spending: number
+  /** Interest on savings after inflation, before tax, and the tax on it. */
+  interest: number
+  interestTax: number
+  /** Growth of super after inflation. */
+  superGrowth: number
+}
+
 /** What growth of `rate` per cent a year is worth after inflation, as a share. */
-function real(inputs: PlanInputs, rate: number): number {
+export function real(inputs: PlanInputs, rate: number): number {
   return (1 + rate / 100) / (1 + inputs.inflation / 100) - 1
 }
 
@@ -114,9 +128,9 @@ function totalSavings(inputs: PlanInputs): number {
 /**
  * Lives the plan a month at a time: the month from now the money that can be used runs out, or null when it never does. Money needed is taken out at
  * the start of a month, from savings first and then from super that has unlocked, and money saved goes in at the end of it.
- * Interest on savings is taxed as it is earned; the Age Pension is not, as offsets cover the tax on it. Money from the home is not income, but counts as savings once it is there. `see` is told what there is at the start of each month.
+ * Interest on savings is taxed as it is earned; the Age Pension is not, as offsets cover the tax on it. Money from the home is not income, but counts as savings once it is there. `see` is told what there is at the start of each month, and `flowed` what came in and went out during it.
  */
-export function runsOut(inputs: PlanInputs, pay: number, stop: number, see?: (month: number, moment: Moment) => void): number | null {
+export function runsOut(inputs: PlanInputs, pay: number, stop: number, see?: (month: number, moment: Moment) => void, flowed?: (month: number, flows: Flows) => void): number | null {
   const people = earners(inputs, pay, stop)
   const savingsGrow = (1 + real(inputs, inputs.savingsRate)) ** (1 / 12)
   const superGrow = (1 + real(inputs, inputs.superGrowth)) ** (1 / 12)
@@ -148,10 +162,18 @@ export function runsOut(inputs: PlanInputs, pay: number, stop: number, see?: (mo
     const spendFrom = (balance: number) => { const taken = Math.min(balance, owed); owed -= taken; return balance - taken }
     savings = spendFrom(savings)
     const tax = taxOnInterest(people.map((p) => (month < p.stop ? p.pay : 0)), (savings * inputs.savingsRate) / 100) / 12
-    savings = savings * savingsGrow - tax + Math.max(0, net)
+    const interest = savings * (savingsGrow - 1)
+    savings += interest - tax + Math.max(0, net)
     for (const p of people) if (month >= p.unlock) p.super = spendFrom(p.super)
     if (owed > CENT) return month
+    const superGrowth = people.reduce((sum, p) => sum + p.super * (superGrow - 1), 0)
     for (const p of people) p.super = p.super * superGrow + (month < p.stop ? p.superAdded : 0)
+    if (flowed === undefined) continue
+    const working = people.filter((p) => month < p.stop)
+    flowed(month, {
+      takeHome: working.reduce((sum, p) => sum + p.takeHome, 0), superAdded: working.reduce((sum, p) => sum + p.superAdded, 0),
+      pension: pension / 12, house: house.lump + house.flow, spending: spendingAt(inputs, month, stop) / 12, interest, interestTax: tax, superGrowth,
+    })
   }
   return null
 }

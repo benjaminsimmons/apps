@@ -3,6 +3,7 @@ import type { PlanInputs } from './types.ts'
 import { extrasCost, extrasFromSuper, nowBand, payNeeded, planFor, withoutExtras } from './plan.ts'
 import { growthNow, workingSpending } from './household.ts'
 import { bandAge, compared, dollars, span } from './format.ts'
+import { AdviceWarning } from './AdviceWarning.tsx'
 import { PlanAnswer } from './PlanAnswer.tsx'
 import { PlanExtras } from './PlanExtras.tsx'
 import { PlanTimeline } from './PlanTimeline.tsx'
@@ -40,6 +41,7 @@ export function PlanResults({ inputs }: PlanResultsProps): JSX.Element {
   return (
     <>
       <PlanAnswer inputs={inputs} pay={base.pay} extras={extras} unaided={unaided} house={houseless === null ? null : { ...houseless, debt: plan.timeline[plan.timeline.length - 1].debt }} now={base.now} />
+      <AdviceWarning />
       {extras !== null && extras.pay !== null && <PlanExtras cost={extrasCost(inputs, base.pay, extras.pay)} each={inputs.stretch} payMonths={(inputs.retireAge - inputs.age) * 12} />}
       {covered && (
         <label className="retirement-tick">
@@ -70,7 +72,7 @@ export function PlanResults({ inputs }: PlanResultsProps): JSX.Element {
           ))}
         </tbody>
       </table>
-      <p className="retirement-help">An estimate to compare plans, not financial advice. {inputs.agePension === 'none' ? 'It leaves out the Age Pension.' : 'The Age Pension is worked out from today\'s rules, which can change.'} How it works lists what it assumes.</p>
+      <p className="retirement-help">{inputs.agePension === 'none' ? 'It leaves out the Age Pension.' : 'The Age Pension is worked out from today\'s rules, which can change.'} How it works lists what it assumes.</p>
     </>
   )
 }

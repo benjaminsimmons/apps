@@ -3,6 +3,24 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2484,
+      "time": "2026-12-26T20:04:10+10:00",
+      "versions": {
+        "retirement": "1.6.0"
+      },
+      "changes": [
+        {
+          "app": "retirement",
+          "text": "Check the calculations, in the menu, lists every tax rate, pension rate, assumption and formula with links to the official pages. It adds up each year of a plan so you can check it."
+        },
+        {
+          "app": "retirement",
+          "text": "A clearer warning beside every answer: it is an estimate and not financial advice, with the date the rates were checked."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2482,
       "time": "2026-12-26T19:49:15+10:00",
       "versions": {
