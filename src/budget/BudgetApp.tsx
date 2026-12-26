@@ -43,12 +43,12 @@ export function BudgetApp(props: BudgetAppProps): JSX.Element {
   const scenario = page === 'scenario' ? scenarios.find((s) => s.id === route.id) ?? null : null
   useEffect(() => { clearMessage() }, [page, route.id, clearMessage])
 
-  const spreadsheet = () => downloadText(document, 'budget-scenarios-' + today + '.csv', '\uFEFF' + exportCsv(data), 'text/csv')
+  const spreadsheet = () => downloadText(document, 'retirement-scenarios-' + today + '.csv', '\uFEFF' + exportCsv(data), 'text/csv')
   let content: JSX.Element
   if (page === 'scenarios') content = <ScenariosPage scenarios={scenarios} actions={actions} onSpreadsheet={spreadsheet} />
   else if (page === 'transfer') {
     content = <BudgetTransferView onSpreadsheet={spreadsheet} onRestore={actions.restore} message={api.message}
-      onBackup={() => downloadText(document, 'budget-backup-' + today + '.json', exportJson(data), 'application/json')} />
+      onBackup={() => downloadText(document, 'retirement-backup-' + today + '.json', exportJson(data), 'application/json')} />
   } else if (page === 'settings') {
     content = (
       <BudgetSettingsView rates={startRates(data)} onSave={actions.setRates}>
@@ -63,7 +63,7 @@ export function BudgetApp(props: BudgetAppProps): JSX.Element {
 
   return (
     <div className={drawer.open ? 'planner menu-open' : 'planner'}>
-      <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} brand="Budget planner" brandHref="#/budget" controls="budget-menu" />
+      <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} brand="Retirement planner" brandHref="#/budget" controls="budget-menu" />
       <div className="planner-body">
         <BudgetMenu scenarios={scenarios} current={scenario !== null ? 'scenario:' + scenario.id : page} onPick={drawer.close} />
         {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}

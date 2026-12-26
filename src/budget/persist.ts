@@ -6,7 +6,7 @@ import { exportJson, mergeData, parseJson } from './transfer.ts'
 export const DATA_FILE = 'budget.json'
 /** Where an unreadable file is kept, unchanged, when a restored backup replaces it. */
 export const UNREADABLE_FILE = 'budget.unreadable.json'
-export const SAVE_BLOCKED = 'Your saved scenarios could not be read, so Budget planner has not saved over them. Restore a backup from Import and export.'
+export const SAVE_BLOCKED = 'Your saved scenarios could not be read, so Retirement planner has not saved over them. Restore a backup from Import and export.'
 
 const BUDGET_FILE: DataFile<BudgetData> = {
   file: DATA_FILE, unreadableFile: UNREADABLE_FILE, empty: emptyBudget, parse: parseJson, serialise: exportJson, merge: mergeData,

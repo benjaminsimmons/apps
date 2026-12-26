@@ -21,7 +21,7 @@ export function BudgetMenu({ scenarios, current, onPick }: BudgetMenuProps): JSX
     </li>
   )
   return (
-    <nav id="budget-menu" className="sidebar" aria-label="Budget planner">
+    <nav id="budget-menu" className="sidebar" aria-label="Retirement planner">
       <ul className="views">
         {item('new', '#/budget', 'plus', 'New plan')}
         {item('scenarios', '#/budget/scenarios', 'chart', 'Scenarios')}

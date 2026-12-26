@@ -43,7 +43,7 @@ const GUIDE = [
 export function BudgetGuideView(): JSX.Element {
   return (
     <section aria-labelledby="view-title">
-      <h1 id="view-title">Budget planner user guide</h1>
+      <h1 id="view-title">Retirement planner user guide</h1>
       {GUIDE.map((s) => <div key={s.heading}><h2>{s.heading}</h2>{s.paragraphs.map((p) => <p key={p}>{p}</p>)}</div>)}
     </section>
   )

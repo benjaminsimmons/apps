@@ -49,7 +49,7 @@ describe('the published import and export schemas', () => {
     expect(checkSchema(schema('exercise'), JSON.parse(exportExercise(sampleData())))).toEqual([])
   })
 
-  it('budget-export-fits: a fresh Budget planner export fits its schema, and a wrong one does not', () => {
+  it('budget-export-fits: a fresh Retirement planner export fits its schema, and a wrong one does not', () => {
     const inputs = { age: 40, retireAge: 60, savings: 1, superSavings: 0, stages: [{ spending: 60_000, toAge: null }], stretch: 0, workSpending: null, savingsRate: 4.5, superGrowth: 6, inflation: 2.5, lastAge: 95, superRate: 12, incomes: [], partner: null }
     const scenario = { id: 'b1', name: 'Stop at 60', updatedAt: STAMP, inputs }
     const file = JSON.parse(exportBudget({ version: 1, defaults: [{ id: 'defaults', updatedAt: STAMP, savingsRate: 5, superGrowth: 6, inflation: 3 }], scenarios: [scenario, { ...scenario, id: 'b2', deleted: true, inputs: { ...inputs, workSpending: 5, partner: { age: 38, retireAge: 60, superSavings: 1, savings: 2, incomes: [{ name: 'Shop', pay: 3 }] } } }] }))

@@ -62,7 +62,7 @@ export function App(): JSX.Element {
   })
 
   useEffect(() => {
-    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'budget' ? 'Budget planner' : route.app === 'privacy' ? 'Privacy' : route.app === 'changes' ? 'What changed' : route.app === 'install' ? 'Install as an app' : route.app === 'ai-usage' ? 'AI usage' : 'Apps'
+    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'budget' ? 'Retirement planner' : route.app === 'privacy' ? 'Privacy' : route.app === 'changes' ? 'What changed' : route.app === 'install' ? 'Install as an app' : route.app === 'ai-usage' ? 'AI usage' : 'Apps'
     document.title = EDITION.test ? EDITION.label + ' - ' + name : name
     setInstallLinks(document, route.app, EDITION.test)
   }, [route.app])

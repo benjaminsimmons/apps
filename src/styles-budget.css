@@ -1,5 +1,5 @@
 @layer components {
-  /* Budget planner's own rules. */
+  /* Retirement planner's own rules. */
   .budget-fields {
     @apply mb-4 grid items-start gap-4 md:grid-cols-2;
   }

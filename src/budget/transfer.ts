@@ -6,7 +6,7 @@ import { spendingText } from './format.ts'
 import { totalPay, workingSpending } from './household.ts'
 import { payNeeded, planFor, withStretch } from './plan.ts'
 
-export const BAD_BACKUP = 'This file is not a Budget planner backup.'
+export const BAD_BACKUP = 'This file is not a Retirement planner backup.'
 
 const NUMBERS: Exclude<keyof PlanInputs, 'stages' | 'workSpending' | 'incomes' | 'partner'>[] = ['age', 'retireAge', 'superSavings', 'savings', 'stretch', 'savingsRate', 'superGrowth', 'inflation', 'lastAge', 'superRate']
 const PARTNER_NUMBERS: Exclude<keyof Partner, 'incomes'>[] = ['age', 'retireAge', 'superSavings', 'savings']

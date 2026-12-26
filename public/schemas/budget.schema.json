@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Budget planner data",
-  "description": "Budget planner: saved scenarios for retiring at a chosen age. The app works out the pay each needs, so answers are not kept here. The same shape is the app's backup and restore file and the file it keeps in Google Drive (<your Google address>-budget-planner.json). Money is in today's Australian dollars. Times are UTC ISO 8601. The app at https://benjaminsimmons.github.io/apps/.",
+  "title": "Retirement planner data",
+  "description": "Retirement planner: saved scenarios for retiring at a chosen age. The app works out the pay each needs, so answers are not kept here. The same shape is the app's backup and restore file and the file it keeps in Google Drive (<your Google address>-budget-planner.json). Money is in today's Australian dollars. Times are UTC ISO 8601. The app at https://benjaminsimmons.github.io/apps/.",
   "type": "object",
   "properties": {
     "version": {

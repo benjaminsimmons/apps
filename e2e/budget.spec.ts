@@ -9,9 +9,9 @@ const pay = (page: Page) => page.locator('.budget-answer .budget-pay')
 
 test('work out a plan, save it, change it, keep both, and delete one', async ({ page }) => {
   await page.goto('./#/')
-  await page.getByRole('link', { name: 'Budget planner' }).click()
+  await page.getByRole('link', { name: 'Retirement planner' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'What do I need to earn?' })).toBeVisible()
-  await expect(page).toHaveTitle('Budget planner')
+  await expect(page).toHaveTitle('Retirement planner')
   await expect(page.getByText('Enter your age and yearly spending to see the answer.')).toBeVisible()
   await fill(page, START)
   await expect(pay(page)).toHaveText('$130,700')
@@ -187,7 +187,7 @@ test('export to a spreadsheet and a backup, and restore the backup', async ({ pa
     return { name: file.suggestedFilename(), path: await file.path() }
   }
   const sheet = await download('Export to a spreadsheet')
-  expect(sheet.name).toMatch(/^budget-scenarios-\d{4}-\d\d-\d\d\.csv$/)
+  expect(sheet.name).toMatch(/^retirement-scenarios-\d{4}-\d\d-\d\d\.csv$/)
   expect(readFileSync(sheet.path, 'utf8')).toContain('Stop at 60,40,60,0,200000,60000,"$60,000 a year",0,4.5,6,2.5,95,12,0,,,,,,130700,')
   const backup = await download('Download backup')
 
@@ -201,7 +201,7 @@ test('export to a spreadsheet and a backup, and restore the backup', async ({ pa
   await expect(page.getByText('Backup restored: 1 scenario.')).toBeVisible()
   await page.getByLabel('Choose a backup file').setInputFiles({ name: 'other.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
   await page.getByRole('button', { name: 'Restore backup' }).click()
-  await expect(page.getByRole('alert')).toContainText('This file is not a Budget planner backup.')
+  await expect(page.getByRole('alert')).toContainText('This file is not a Retirement planner backup.')
 })
 
 for (const scheme of ['light', 'dark'] as const) {

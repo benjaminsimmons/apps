@@ -12,7 +12,7 @@ const SAVING: Saving<BudgetData> = {
   empty: emptyBudget, load: loadData, save: saveData, merge: mergeData, errorType: BudgetError, loadFailed: LOAD_FAILED,
 }
 
-/** Budget planner's scenarios, loaded from `store` and saved after every change. */
+/** Retirement planner's scenarios, loaded from `store` and saved after every change. */
 export function useBudget(store: TextStore, clock: () => Date = systemClock) {
   const { data, loaded, message, saveState, run, clearMessage } = useSavedData(store, SAVING, clock)
   return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage }

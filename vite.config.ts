@@ -44,9 +44,9 @@ const INSTALL_APPS: Record<string, { name: string; description: string }> = {
   trip: { name: 'Trip planner', description: 'Plan a trip day by day and keep its bookings together.' },
   menu: { name: 'Menu planner', description: "Plan the week's meals and get the shopping list by shop and aisle." },
   exercise: { name: 'Exercise planner', description: 'Plan your exercise week, log what you did and see your progress.' },
-  budget: { name: 'Budget planner', description: 'Work out what to earn to retire when you want to, and compare scenarios.' },
+  budget: { name: 'Retirement planner', description: 'Work out what to earn to retire when you want to, and compare scenarios.' },
 }
-const APPS_DESCRIPTION = 'Free apps that keep your data on your device or in your own storage: Planner, Trip planner, Menu planner, Exercise planner and Budget planner.'
+const APPS_DESCRIPTION = 'Free apps that keep your data on your device or in your own storage: Planner, Trip planner, Menu planner, Exercise planner and Retirement planner.'
 
 function manifestFor(id: string, name: string, description: string, startUrl: string, icon: string) {
   return {

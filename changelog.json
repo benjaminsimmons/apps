@@ -3,12 +3,16 @@
   "releases": [
     {
       "edition": "test",
-      "build": 2469,
+      "build": 2470,
       "time": "2026-12-26T15:23:44+10:00",
       "versions": {
         "budget": "1.1.0"
       },
       "changes": [
+        {
+          "app": "budget",
+          "text": "Budget planner is now called Retirement planner. Your scenarios and links are not affected."
+        },
         {
           "app": "budget",
           "text": "Spending in retirement can change with age, as many times as you like, for example 100,000 a year until 65, then 80,000 until 80, then 60,000."
