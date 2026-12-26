@@ -124,6 +124,42 @@ export function extrasFromSuper(inputs: PlanInputs): { pay: number; runsOut: num
   return pay === null || out === null ? null : { pay, runsOut: out }
 }
 
+/** What the extras add up to, and where the higher pay that covers them goes, in today's dollars. */
+export interface ExtrasCost {
+  /** Months of extras before and after stopping work, and what each costs altogether. */
+  workingMonths: number
+  retiredMonths: number
+  working: number
+  retired: number
+  total: number
+  /** Everything from here is a year, while the person works: the total shared over those years, */
+  share: number
+  /** the pay needed on top of the pay without extras, before tax, */
+  pay: number
+  tax: number
+  takeHome: number
+  /** what employers add to super on that pay, after its tax, */
+  superAdded: number
+  /** and the take-home pay and super together. */
+  kept: number
+}
+
+/** `without` and `pay` are the pay needed without and with the extras. */
+export function extrasCost(inputs: PlanInputs, without: number, pay: number): ExtrasCost {
+  const stop = targetMonths(inputs)
+  const end = monthsToCover(inputs)
+  const months = Math.min(extrasStop(inputs) ?? end, end)
+  const workingMonths = Math.min(months, stop)
+  const total = (months / 12) * inputs.stretch
+  const home = takeHome(pay) - takeHome(without)
+  const inSuper = superAdded(pay, inputs.superRate) - superAdded(without, inputs.superRate)
+  return {
+    workingMonths, retiredMonths: months - workingMonths,
+    working: (workingMonths / 12) * inputs.stretch, retired: ((months - workingMonths) / 12) * inputs.stretch, total,
+    share: total / (stop / 12), pay: pay - without, tax: pay - without - home, takeHome: home, superAdded: inSuper, kept: home + inSuper,
+  }
+}
+
 /** The pay needed, how the plan plays out, and pay in steps above and below with when each would let the person retire; null when no pay is enough. */
 export function planFor(inputs: PlanInputs, step: number): Plan | null {
   const pay = payNeeded(inputs)

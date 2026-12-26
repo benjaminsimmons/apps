@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ageText, bandAge, compared, dollars, span, spendingText } from '../src/retirement/format.ts'
 import { amount, fieldsFrom, NEW_FIELDS, readFields } from '../src/retirement/form.ts'
 import { growthNow, runsOut } from '../src/retirement/household.ts'
-import { monthsToRetire, payNeeded, planFor, extrasFromSuper, withoutExtras } from '../src/retirement/plan.ts'
+import { monthsToRetire, payNeeded, planFor, extrasCost, extrasFromSuper, withoutExtras } from '../src/retirement/plan.ts'
 import { superAdded, takeHome, taxOn, taxOnInterest } from '../src/retirement/tax.ts'
 import type { Partner, PlanInputs } from '../src/retirement/types.ts'
 
@@ -99,6 +99,17 @@ describe('the pay needed', () => {
     const left = (pay: number) => addUp(p, pay).left - 10 * 20_000
     expect(left(payNeeded(p) as number)).toBeGreaterThan(-1)
     expect(left((payNeeded(p) as number) - 100)).toBeLessThan(0)
+  })
+  it('extras cost: adds up the years before and after stopping work, and where the extra pay goes', () => {
+    const p = plan({ ...FLAT, stretch: 20_000, stretchToAge: 70 })
+    const [without, pay] = [payNeeded(withoutExtras(p)) as number, payNeeded(p) as number]
+    const cost = extrasCost(p, without, pay)
+    expect(cost).toMatchObject({ workingMonths: 240, retiredMonths: 120, working: 400_000, retired: 200_000, total: 600_000, share: 30_000, pay: pay - without, takeHome: takeHome(pay) - takeHome(without) })
+    expect(cost.pay - cost.tax + cost.superAdded).toBeCloseTo(cost.kept)
+    // With no growth and no pension, what is kept pays for the extras and nothing else, give or take rounding the pay to 100.
+    expect(Math.abs(cost.kept - cost.share)).toBeLessThan(100)
+    expect(extrasCost({ ...p, stretchToAge: 50 }, 0, 0)).toMatchObject({ workingMonths: 120, retiredMonths: 0, total: 200_000 })
+    for (const stretchToAge of [null, 110]) expect(extrasCost({ ...p, stretchToAge }, 0, 0).total).toBe(55 * 20_000)
   })
   it('extras paid from super after 60: the money runs out when the sums say it does', () => {
     // At 60 there is 35 years of 60,000, which lasts 26 years and 3 months at 80,000.
