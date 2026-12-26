@@ -10,7 +10,7 @@ Google Drive. Agents and other apps can use them to read these files or build on
 | Trip planner | `trip.schema.json` | `<Google address>-trip-planner.json` |
 | Menu planner | `menu.schema.json` | `<Google address>-menu-planner.json` |
 | Exercise planner | `exercise.schema.json` | `<Google address>-exercise-planner.json` |
-| Retirement planner | `budget.schema.json` | `<Google address>-budget-planner.json` |
+| Retirement planner | `retirement.schema.json` | `<Google address>-budget-planner.json` |
 
 The test version (https://benjaminsimmons.github.io/apps/test/) keeps its own files, named with
 `test-` in front.

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { bandAge, compared, dollars, span, spendingText } from '../src/budget/format.ts'
-import { amount, fieldsFrom, NEW_FIELDS, readFields } from '../src/budget/form.ts'
-import { growthNow, lasts } from '../src/budget/household.ts'
-import { monthsToRetire, payNeeded, planFor, withStretch } from '../src/budget/plan.ts'
-import { superAdded, takeHome, taxOn, taxOnInterest } from '../src/budget/tax.ts'
-import type { Partner, PlanInputs } from '../src/budget/types.ts'
+import { bandAge, compared, dollars, span, spendingText } from '../src/retirement/format.ts'
+import { amount, fieldsFrom, NEW_FIELDS, readFields } from '../src/retirement/form.ts'
+import { growthNow, lasts } from '../src/retirement/household.ts'
+import { monthsToRetire, payNeeded, planFor, withStretch } from '../src/retirement/plan.ts'
+import { superAdded, takeHome, taxOn, taxOnInterest } from '../src/retirement/tax.ts'
+import type { Partner, PlanInputs } from '../src/retirement/types.ts'
 
 const flat = (spending: number) => [{ spending, toAge: null }]
 const plan = (extra: Partial<PlanInputs> = {}): PlanInputs => ({

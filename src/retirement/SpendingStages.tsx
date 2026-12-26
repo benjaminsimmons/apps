@@ -13,19 +13,19 @@ export function SpendingStages({ stages, onChange }: SpendingStagesProps): JSX.E
   const remove = (at: number) => onChange(stages.filter((_, i) => i !== at).map((s, i, left) => (i === left.length - 1 ? { ...s, toAge: '' } : s)))
   const from = (i: number) => (stages[i - 1].toAge.trim() === '' ? 'then' : stages[i - 1].toAge.trim())
   return (
-    <fieldset className="budget-incomes">
+    <fieldset className="retirement-incomes">
       <legend>Spending in retirement</legend>
-      <p className="budget-help">In today's dollars, before any extras. For both of you, if you include a partner. Add a change if you expect to spend less, or more, from some age.</p>
+      <p className="retirement-help">In today's dollars, before any extras. For both of you, if you include a partner. Add a change if you expect to spend less, or more, from some age.</p>
       {stages.map((stage, i) => (
-        <div className="budget-income" key={i}>
+        <div className="retirement-income" key={i}>
           <div>
-            <label htmlFor={'budget-stage-' + i}>{i === 0 ? 'Spending a year in retirement ($)' : 'Spending a year from ' + from(i) + ' ($)'}</label>
-            <input id={'budget-stage-' + i} type="text" inputMode="decimal" autoComplete="off" value={stage.spending} onChange={(event) => change(i, { spending: event.target.value })} />
+            <label htmlFor={'retirement-stage-' + i}>{i === 0 ? 'Spending a year in retirement ($)' : 'Spending a year from ' + from(i) + ' ($)'}</label>
+            <input id={'retirement-stage-' + i} type="text" inputMode="decimal" autoComplete="off" value={stage.spending} onChange={(event) => change(i, { spending: event.target.value })} />
           </div>
           {i < stages.length - 1 && (
             <div>
-              <label htmlFor={'budget-stage-to-' + i}>{'Until you are (age, stage ' + (i + 1) + ')'}</label>
-              <input id={'budget-stage-to-' + i} type="text" inputMode="numeric" autoComplete="off" value={stage.toAge} onChange={(event) => change(i, { toAge: event.target.value })} />
+              <label htmlFor={'retirement-stage-to-' + i}>{'Until you are (age, stage ' + (i + 1) + ')'}</label>
+              <input id={'retirement-stage-to-' + i} type="text" inputMode="numeric" autoComplete="off" value={stage.toAge} onChange={(event) => change(i, { toAge: event.target.value })} />
             </div>
           )}
           {stages.length > 1 && <button type="button" className="secondary" aria-label={'Remove spending stage ' + (i + 1)} onClick={() => remove(i)}>Remove</button>}

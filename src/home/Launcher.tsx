@@ -30,7 +30,7 @@ export const APPS: AppInfo[] = [
   {
     name: 'Retirement planner',
     description: 'Work out what you need to earn to retire when you want to, see what earning more or less would do, and save scenarios to compare.',
-    href: '#/budget',
+    href: '#/retirement',
   },
 ]
 

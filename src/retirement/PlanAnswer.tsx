@@ -18,16 +18,16 @@ export function PlanAnswer({ inputs, pay, stretchPay, now }: PlanAnswerProps): J
   const theirs = partnerPay(inputs)
   const together = (own: number) => (theirs === 0 ? '' : ' With your partner\'s ' + dollars(theirs) + ', that is ' + dollars(own + theirs) + ' a year together.')
   return (
-    <div className="budget-answer" role="status">
+    <div className="retirement-answer" role="status">
       <p>{'To retire at ' + inputs.retireAge + ' you need to earn about'}</p>
-      <p className="budget-pay">{dollars(pay)}</p>
+      <p className="retirement-pay">{dollars(pay)}</p>
       <p>{'a year before tax, every year until then.' + together(pay)}</p>
       {pay === 0 && <p>What you already have{theirs === 0 ? '' : ', with your partner\'s pay,'} is enough.</p>}
       {now !== null && (
         <p>{'On the ' + dollars(now.pay) + ' you earn now, you ' + (now.late === null ? 'would never have enough to retire.' : 'could retire at ' + bandAge(now, inputs.retireAge) + (now.late === 0 ? ', on target.' : ', ' + compared(now) + ' than your target.'))}</p>
       )}
       {inputs.stretch > 0 && (
-        <p className="budget-stretch">
+        <p className="retirement-stretch">
           {stretchPay === null ? 'No amount of pay covers the extras of ' + dollars(inputs.stretch) + ' a year.'
             : <>{'With extras of ' + dollars(inputs.stretch) + ' a year: '}<strong>{dollars(stretchPay)}</strong>{', which is ' + dollars(stretchPay - pay) + ' more.' + together(stretchPay)}</>}
         </p>

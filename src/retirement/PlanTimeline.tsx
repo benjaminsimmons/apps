@@ -23,22 +23,22 @@ export function PlanTimeline({ rows, age, partnerAge, selfFunded }: PlanTimeline
       {selfFunded > 0 && stop !== undefined && unlock !== undefined && (
         <p>{'You are self-funded for ' + span(selfFunded) + ', until your super unlocks at ' + SUPER_AGE + '. The money you can use goes from ' + dollars(usable(stop)) + ' when you stop work to ' + dollars(usable(unlock) - unlock.supers[0].balance) + ' just before then.'}</p>
       )}
-      <ol className="budget-timeline">
+      <ol className="retirement-timeline">
         {rows.map((r) => (
           <li key={r.month}>
             <h3>{r.events.map((e, i) => (i === 0 ? e : e[0].toLowerCase() + e.slice(1))).join(', ')}</h3>
-            <p className="budget-help">{at(r)}</p>
-            <dl className="budget-parts">
+            <p className="retirement-help">{at(r)}</p>
+            <dl className="retirement-parts">
               <div><dt>Savings outside super</dt><dd>{dollars(r.savings)}</dd></div>
               {r.supers.map((s, i) => (
-                <div key={whose[i]}><dt>{whose[i]}<span className="budget-help">{s.locked ? ' (locked)' : ' (can be used)'}</span></dt><dd>{dollars(s.balance)}</dd></div>
+                <div key={whose[i]}><dt>{whose[i]}<span className="retirement-help">{s.locked ? ' (locked)' : ' (can be used)'}</span></dt><dd>{dollars(s.balance)}</dd></div>
               ))}
-              <div className="budget-total"><dt>Total</dt><dd>{dollars(r.savings + r.supers.reduce((sum, s) => sum + s.balance, 0))}</dd></div>
+              <div className="retirement-total"><dt>Total</dt><dd>{dollars(r.savings + r.supers.reduce((sum, s) => sum + s.balance, 0))}</dd></div>
             </dl>
           </li>
         ))}
       </ol>
-      <p className="budget-help">Spending comes out of savings first, then out of super once it has unlocked.</p>
+      <p className="retirement-help">Spending comes out of savings first, then out of super once it has unlocked.</p>
     </>
   )
 }

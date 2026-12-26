@@ -1,5 +1,5 @@
-import type { BudgetData, PlanInputs, Rates, Scenario } from './types.ts'
-import { BudgetError } from './types.ts'
+import type { RetirementData, PlanInputs, Rates, Scenario } from './types.ts'
+import { RetirementError } from './types.ts'
 import { byName, live, touch } from '../shared/records.ts'
 import { START_RATES } from './form.ts'
 import { parseJson, restoreData } from './transfer.ts'
@@ -7,35 +7,35 @@ import { parseJson, restoreData } from './transfer.ts'
 export const NAME_NEEDED = 'Give the scenario a name first.'
 export const GONE = 'That scenario is no longer here.'
 
-export function liveScenarios(data: BudgetData): Scenario[] {
+export function liveScenarios(data: RetirementData): Scenario[] {
   return live(data.scenarios).sort(byName)
 }
 
 function named(name: string): string {
   const clean = name.trim()
-  if (clean === '') throw new BudgetError(NAME_NEEDED)
+  if (clean === '') throw new RetirementError(NAME_NEEDED)
   return clean
 }
 
-export function addScenario(data: BudgetData, id: string, name: string, inputs: PlanInputs, now: Date): BudgetData {
+export function addScenario(data: RetirementData, id: string, name: string, inputs: PlanInputs, now: Date): RetirementData {
   return { ...data, scenarios: [...data.scenarios, touch({ id, updatedAt: '', name: named(name), inputs }, now)] }
 }
 
-function change(data: BudgetData, id: string, make: (s: Scenario) => Scenario, now: Date): BudgetData {
-  if (!live(data.scenarios).some((s) => s.id === id)) throw new BudgetError(GONE)
+function change(data: RetirementData, id: string, make: (s: Scenario) => Scenario, now: Date): RetirementData {
+  if (!live(data.scenarios).some((s) => s.id === id)) throw new RetirementError(GONE)
   return { ...data, scenarios: data.scenarios.map((s) => (s.id === id ? touch(make(s), now) : s)) }
 }
 
 /** What a new plan starts with: the person's own rates once they have set them. */
-export function startRates(data: BudgetData): Rates {
+export function startRates(data: RetirementData): Rates {
   const { savingsRate, superGrowth, inflation } = live(data.defaults)[0] ?? START_RATES
   return { savingsRate, superGrowth, inflation }
 }
 
-export type Change = (data: BudgetData, now: Date) => BudgetData
+export type Change = (data: RetirementData, now: Date) => RetirementData
 
 /** Every change the screens can make. Each gives false, or null, when it was refused; the app then shows why. */
-export function budgetActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string) {
+export function retirementActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string) {
   return {
     /** The new scenario's id. */
     add(name: string, inputs: PlanInputs): string | null {
@@ -59,4 +59,4 @@ export function budgetActions(run: (change: Change, replaceUnreadable?: boolean)
   }
 }
 
-export type BudgetActions = ReturnType<typeof budgetActions>
+export type RetirementActions = ReturnType<typeof retirementActions>

@@ -40,7 +40,7 @@ const GUIDE = [
   ] },
 ]
 
-export function BudgetGuideView(): JSX.Element {
+export function RetirementGuideView(): JSX.Element {
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">Retirement planner user guide</h1>

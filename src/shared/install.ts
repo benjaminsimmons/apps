@@ -1,6 +1,6 @@
 /** The apps that install on their own, by their address after `#/`. */
 export const INSTALL_APPS: Record<string, string> = {
-  planner: 'Planner', trip: 'Trip planner', menu: 'Menu planner', exercise: 'Exercise planner', budget: 'Retirement planner',
+  planner: 'Planner', trip: 'Trip planner', menu: 'Menu planner', exercise: 'Exercise planner', retirement: 'Retirement planner',
 }
 
 function isInstallApp(app: string): boolean {

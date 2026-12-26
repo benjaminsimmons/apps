@@ -26,7 +26,7 @@ const HOW = [
   ] },
 ]
 
-export function BudgetHowItWorksView(): JSX.Element {
+export function RetirementHowItWorksView(): JSX.Element {
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">How it works</h1>

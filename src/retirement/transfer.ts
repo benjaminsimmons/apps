@@ -1,5 +1,5 @@
-import type { BudgetData, Partner, PlanInputs, RateDefaults, Scenario, Stage } from './types.ts'
-import { BudgetError } from './types.ts'
+import type { RetirementData, Partner, PlanInputs, RateDefaults, Scenario, Stage } from './types.ts'
+import { RetirementError } from './types.ts'
 import { live, mergeRecords, touch } from '../shared/records.ts'
 import { problemWith, ratesFit, START_RATES } from './form.ts'
 import { spendingText } from './format.ts'
@@ -49,32 +49,32 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 const isScenario = (value: unknown): value is Scenario => isRecord(value) && typeof value.name === 'string' && isInputs(value.inputs)
 const isDefaults = (value: unknown): value is RateDefaults => isRecord(value) && hasAmounts(value, ['savingsRate', 'superGrowth', 'inflation']) && ratesFit(value as unknown as RateDefaults)
 
-export function exportJson(data: BudgetData): string {
+export function exportJson(data: RetirementData): string {
   return JSON.stringify(data, null, 2)
 }
 
-export function parseJson(text: string): BudgetData {
+export function parseJson(text: string): RetirementData {
   let found: unknown
   try {
     found = JSON.parse(text)
   } catch {
-    throw new BudgetError(BAD_BACKUP)
+    throw new RetirementError(BAD_BACKUP)
   }
   const data = (typeof found === 'object' && found !== null ? found : {}) as Record<string, unknown>
-  if (data.version !== 1 || !Array.isArray(data.scenarios)) throw new BudgetError(BAD_BACKUP)
+  if (data.version !== 1 || !Array.isArray(data.scenarios)) throw new RetirementError(BAD_BACKUP)
   const scenarios = data.scenarios.map(upToDate)
   // Files from before the person could set defaults have none.
   const defaults = data.defaults ?? []
-  if (!scenarios.every(isScenario) || !Array.isArray(defaults) || !defaults.every(isDefaults)) throw new BudgetError(BAD_BACKUP)
+  if (!scenarios.every(isScenario) || !Array.isArray(defaults) || !defaults.every(isDefaults)) throw new RetirementError(BAD_BACKUP)
   return { version: 1, scenarios, defaults }
 }
 
-export function mergeData(mine: BudgetData, theirs: BudgetData): BudgetData {
+export function mergeData(mine: RetirementData, theirs: RetirementData): RetirementData {
   return { version: 1, scenarios: mergeRecords(mine.scenarios, theirs.scenarios), defaults: mergeRecords(mine.defaults, theirs.defaults) }
 }
 
 /** The data with everything in the backup back as it was; what is not in the backup is kept. */
-export function restoreData(mine: BudgetData, backup: BudgetData, now: Date): BudgetData {
+export function restoreData(mine: RetirementData, backup: RetirementData, now: Date): RetirementData {
   return mergeData({ version: 1, scenarios: backup.scenarios.map((s) => touch(s, now)), defaults: backup.defaults.map((d) => touch(d, now)) }, mine)
 }
 
@@ -91,7 +91,7 @@ const HEADINGS = [
 ]
 
 /** Every scenario with its answer, one row each, for a spreadsheet. */
-export function exportCsv(data: BudgetData): string {
+export function exportCsv(data: RetirementData): string {
   const rows = live(data.scenarios).map(({ name, inputs: p }) => {
     const plan = planFor(p, 10_000)
     const stretchPay = p.stretch > 0 ? payNeeded(withStretch(p)) : null

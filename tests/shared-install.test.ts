@@ -7,7 +7,7 @@ const href = (sel: string) => document.head.querySelector(sel)?.getAttribute('hr
 describe('shared install', () => {
   beforeEach(() => { document.head.innerHTML = '' })
   it('apps', () => {
-    expect(INSTALL_APPS).toEqual({ planner: 'Planner', trip: 'Trip planner', menu: 'Menu planner', exercise: 'Exercise planner', budget: 'Retirement planner' })
+    expect(INSTALL_APPS).toEqual({ planner: 'Planner', trip: 'Trip planner', menu: 'Menu planner', exercise: 'Exercise planner', retirement: 'Retirement planner' })
   })
   it('manifest', () => {
     expect(manifestFor('menu')).toBe('manifest-menu.webmanifest')

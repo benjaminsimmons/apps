@@ -1,37 +1,42 @@
 {
-  "about": "What changed in each release, newest first, shown on the What changed page (#/changes). Every release to the test version or the main version adds one entry, in plain words. versions gives the new version of each line the release changes (planner, trip, menu, exercise, budget, or platform for the shared code every app uses): a test release raises each one by one step (patch for fixes, minor for something new, major when saved data must be converted); a main release carries across numbers already given on the test site. Every line in changes has a version, and every version has a change. build is the number on the version line once the release is live; time is when it was merged.",
+  "about": "What changed in each release, newest first, shown on the What changed page (#/changes). Every release to the test version or the main version adds one entry, in plain words. versions gives the new version of each line the release changes (planner, trip, menu, exercise, retirement, or platform for the shared code every app uses): a test release raises each one by one step (patch for fixes, minor for something new, major when saved data must be converted); a main release carries across numbers already given on the test site. Every line in changes has a version, and every version has a change. build is the number on the version line once the release is live; time is when it was merged.",
   "releases": [
     {
       "edition": "test",
-      "build": 2470,
+      "build": 2471,
       "time": "2026-12-26T15:23:44+10:00",
       "versions": {
-        "budget": "1.1.0"
+        "retirement": "1.1.0",
+        "platform": "1.18.0"
       },
       "changes": [
         {
-          "app": "budget",
-          "text": "Budget planner is now called Retirement planner. Your scenarios and links are not affected."
+          "app": "retirement",
+          "text": "Budget planner is now called Retirement planner, at #/retirement. Links and home screen icons with the old address still open it, and your scenarios are not affected."
         },
         {
-          "app": "budget",
+          "app": "retirement",
           "text": "Spending in retirement can change with age, as many times as you like, for example 100,000 a year until 65, then 80,000 until 80, then 60,000."
         },
         {
-          "app": "budget",
+          "app": "retirement",
           "text": "Spending a year until you retire is now with the main boxes, not folded away under the assumptions."
         },
         {
-          "app": "budget",
+          "app": "retirement",
           "text": "Enter the interest your bank advertises, the growth of your super and inflation separately, in place of one growth rate. The app takes tax and inflation off the interest and shows what is left."
         },
         {
-          "app": "budget",
+          "app": "retirement",
           "text": "Scenarios you saved before keep their growth rate as the interest on savings, unless you had not changed it. Check them, as the pay they need will be different."
         },
         {
-          "app": "budget",
+          "app": "retirement",
           "text": "In Settings, choose the inflation, bank interest and super growth that new plans start with. Inflation starts at 2.5%."
+        },
+        {
+          "app": "platform",
+          "text": "Retirement planner has its new name on the list of apps, and its old address opens the new one."
         }
       ]
     },
@@ -40,15 +45,15 @@
       "build": 2465,
       "time": "2026-12-26T15:20:42+10:00",
       "versions": {
-        "budget": "1.0.1"
+        "retirement": "1.0.1"
       },
       "changes": [
         {
-          "app": "budget",
+          "app": "retirement",
           "text": "How it plays out now lists your savings, your super and your partner's super separately at each step, and says whether each super is locked or can be used."
         },
         {
-          "app": "budget",
+          "app": "retirement",
           "text": "The stretch is now called extras, and is added on top of your spending every year from now on, not only in retirement."
         }
       ]
@@ -58,32 +63,32 @@
       "build": 2462,
       "time": "2026-12-26T13:20:38+10:00",
       "versions": {
-        "budget": "1.0.0",
+        "retirement": "1.0.0",
         "platform": "1.17.0"
       },
       "changes": [
         {
-          "app": "budget",
+          "app": "retirement",
           "text": "A new app that works out what you need to earn a year, before tax, to retire at the age you choose, from your age, super, other savings and yearly spending."
         },
         {
-          "app": "budget",
+          "app": "retirement",
           "text": "Include a spouse or partner's age, super, savings and pay to plan for both of you together, with as many jobs each as you have."
         },
         {
-          "app": "budget",
+          "app": "retirement",
           "text": "Add an optional stretch, such as 20,000 a year for holidays, and see the pay you need with and without it."
         },
         {
-          "app": "budget",
+          "app": "retirement",
           "text": "Retire before 60: the pay allows for super being locked until then, and the page shows how much you can use and how much is locked at each step."
         },
         {
-          "app": "budget",
+          "app": "retirement",
           "text": "See how many years and months earlier or later you could retire if you earned more or less."
         },
         {
-          "app": "budget",
+          "app": "retirement",
           "text": "Save plans as scenarios to compare, change them later, and export them to a spreadsheet or a backup file."
         },
         {

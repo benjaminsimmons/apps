@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type JSX } from 'react'
 import type { PlanInputs, Rates, Scenario } from './types.ts'
-import type { BudgetActions } from './scenarios.ts'
+import type { RetirementActions } from './scenarios.ts'
 import { fieldsFrom, NEW_FIELDS, rateFields, readFields } from './form.ts'
 import { PlanForm } from './PlanForm.tsx'
 import { PlanResults } from './PlanResults.tsx'
@@ -10,7 +10,7 @@ export interface PlanPageProps {
   scenario: Scenario | null
   /** What a new plan starts with. */
   rates: Rates
-  actions: BudgetActions
+  actions: RetirementActions
   /** Called with a scenario's id once it has been added. */
   onAdded: (id: string) => void
 }
@@ -40,10 +40,10 @@ export function PlanPage({ scenario, rates, actions, onAdded }: PlanPageProps): 
         <>
           <PlanResults inputs={inputs} />
           <h2>{scenario === null ? 'Save as a scenario' : 'Save your changes'}</h2>
-          <form className="budget-save" onSubmit={submit}>
+          <form className="retirement-save" onSubmit={submit}>
             <div>
-              <label htmlFor="budget-name">Scenario name</label>
-              <input id="budget-name" type="text" autoComplete="off" maxLength={100} value={name} onChange={(event) => { setName(event.target.value); setSaved(false) }} />
+              <label htmlFor="retirement-name">Scenario name</label>
+              <input id="retirement-name" type="text" autoComplete="off" maxLength={100} value={name} onChange={(event) => { setName(event.target.value); setSaved(false) }} />
             </div>
             <button type="submit">{scenario === null ? 'Save scenario' : 'Save changes'}</button>
             {scenario !== null && <button type="button" className="secondary" onClick={() => add(inputs, name.trim() === scenario.name ? name.trim() + ' (copy)' : name)}>Save as a new scenario</button>}

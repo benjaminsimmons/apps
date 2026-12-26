@@ -13,9 +13,9 @@ const order = (releases: unknown[]) => () => parseChangelog({ releases })
 
 describe('shared changelog', () => {
   it('names', () => {
-    expect(LINES).toEqual(['planner', 'trip', 'menu', 'exercise', 'budget', 'platform'])
+    expect(LINES).toEqual(['planner', 'trip', 'menu', 'exercise', 'retirement', 'platform'])
     expect(LINE_NAMES.platform).toBe('Platform')
-    expect(CHANGE_FILTERS).toEqual(['all', 'planner', 'trip', 'menu', 'exercise', 'budget', 'platform'])
+    expect(CHANGE_FILTERS).toEqual(['all', 'planner', 'trip', 'menu', 'exercise', 'retirement', 'platform'])
     expect(CHANGE_FILTER_LABELS.all).toBe('All apps')
     expect(CHANGE_FILTER_LABELS.platform).toBe('Platform (all apps)')
   })

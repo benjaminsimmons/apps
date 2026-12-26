@@ -64,7 +64,7 @@ export interface Scenario extends Rec {
   inputs: PlanInputs
 }
 
-export interface BudgetData {
+export interface RetirementData {
   version: 1
   scenarios: Scenario[]
   /** None until the person sets them. */
@@ -72,8 +72,8 @@ export interface BudgetData {
 }
 
 /** An error whose message is shown to the user as it is. */
-export class BudgetError extends Error {}
+export class RetirementError extends Error {}
 
-export function emptyBudget(): BudgetData {
+export function emptyRetirement(): RetirementData {
   return { version: 1, scenarios: [], defaults: [] }
 }

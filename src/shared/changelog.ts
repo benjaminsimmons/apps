@@ -1,12 +1,12 @@
 import changelog from '../../changelog.json'
 
 /** A version line: one per app, and `platform` for the shared code every app uses. */
-export type Line = 'planner' | 'trip' | 'menu' | 'exercise' | 'budget' | 'platform'
+export type Line = 'planner' | 'trip' | 'menu' | 'exercise' | 'retirement' | 'platform'
 
-export const LINES: Line[] = ['planner', 'trip', 'menu', 'exercise', 'budget', 'platform']
+export const LINES: Line[] = ['planner', 'trip', 'menu', 'exercise', 'retirement', 'platform']
 
 export const LINE_NAMES: Record<Line, string> = {
-  planner: 'Planner', trip: 'Trip planner', menu: 'Menu planner', exercise: 'Exercise planner', budget: 'Retirement planner', platform: 'Platform',
+  planner: 'Planner', trip: 'Trip planner', menu: 'Menu planner', exercise: 'Exercise planner', retirement: 'Retirement planner', platform: 'Platform',
 }
 
 /** What the What changed page can show: everything, or one line. */
@@ -15,7 +15,7 @@ export type ChangeFilter = 'all' | Line
 export const CHANGE_FILTERS: ChangeFilter[] = ['all', ...LINES]
 
 export const CHANGE_FILTER_LABELS: Record<ChangeFilter, string> = {
-  all: 'All apps', planner: 'Planner', trip: 'Trip planner', menu: 'Menu planner', exercise: 'Exercise planner', budget: 'Retirement planner', platform: 'Platform (all apps)',
+  all: 'All apps', planner: 'Planner', trip: 'Trip planner', menu: 'Menu planner', exercise: 'Exercise planner', retirement: 'Retirement planner', platform: 'Platform (all apps)',
 }
 
 export interface Change { app: Line; text: string }

@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type JSX } from 'react'
 
-export interface BudgetTransferViewProps {
+export interface RetirementTransferViewProps {
   onBackup: () => void
   onSpreadsheet: () => void
   /** The number of scenarios restored, or null when the file is not a backup (`message` then says why). */
@@ -8,7 +8,7 @@ export interface BudgetTransferViewProps {
   message: string
 }
 
-export function BudgetTransferView(props: BudgetTransferViewProps): JSX.Element {
+export function RetirementTransferView(props: RetirementTransferViewProps): JSX.Element {
   const [waiting, setWaiting] = useState<{ name: string; text: string } | null>(null)
   const [restored, setRestored] = useState<number | null>(null)
   const pick = (event: ChangeEvent<HTMLInputElement>) => {
@@ -34,8 +34,8 @@ export function BudgetTransferView(props: BudgetTransferViewProps): JSX.Element 
       <button type="button" onClick={props.onBackup}>Download backup</button>
       <h2>Restore a backup</h2>
       <p>Every scenario in the backup comes back as it was. Scenarios you have here that are not in the backup are kept.</p>
-      <label htmlFor="budget-restore-file">Choose a backup file</label>
-      <input id="budget-restore-file" type="file" accept=".json,application/json" onChange={pick} />
+      <label htmlFor="retirement-restore-file">Choose a backup file</label>
+      <input id="retirement-restore-file" type="file" accept=".json,application/json" onChange={pick} />
       {waiting !== null && (
         <div className="confirm">
           <p>{'Restore the scenarios in ' + waiting.name + '?'}</p>
@@ -47,7 +47,7 @@ export function BudgetTransferView(props: BudgetTransferViewProps): JSX.Element 
       {restored !== null && <p role="status">{'Backup restored: ' + restored + (restored === 1 ? ' scenario.' : ' scenarios.')}</p>}
       <h2>For AI assistants and other apps</h2>
       <p>This app's backup file follows a published format, so an AI assistant or another app can write a file that this app restores. Give it this link:</p>
-      <a href={import.meta.env.BASE_URL + 'schemas/budget.schema.json'} target="_blank" rel="noreferrer">The file format (JSON Schema)</a>
+      <a href={import.meta.env.BASE_URL + 'schemas/retirement.schema.json'} target="_blank" rel="noreferrer">The file format (JSON Schema)</a>
     </section>
   )
 }

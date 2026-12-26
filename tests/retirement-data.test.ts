@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { addScenario, budgetActions, GONE, liveScenarios, NAME_NEEDED, startRates } from '../src/budget/scenarios.ts'
-import { BAD_BACKUP, exportCsv, exportJson, mergeData, parseJson } from '../src/budget/transfer.ts'
-import { START_RATES } from '../src/budget/form.ts'
-import { emptyBudget, type BudgetData, type PlanInputs } from '../src/budget/types.ts'
+import { addScenario, retirementActions, GONE, liveScenarios, NAME_NEEDED, startRates } from '../src/retirement/scenarios.ts'
+import { BAD_BACKUP, exportCsv, exportJson, mergeData, parseJson } from '../src/retirement/transfer.ts'
+import { START_RATES } from '../src/retirement/form.ts'
+import { emptyRetirement, type RetirementData, type PlanInputs } from '../src/retirement/types.ts'
 
 const inputs: PlanInputs = { age: 40, retireAge: 60, savings: 200_000, superSavings: 0, stages: [{ spending: 60_000, toAge: null }], stretch: 0, workSpending: null, savingsRate: 4.5, superGrowth: 6, inflation: 2.5, lastAge: 95, superRate: 12, incomes: [], partner: null }
 const NOW = new Date('2027-01-04T00:00:00.000Z')
 const LATER = new Date('2027-01-05T00:00:00.000Z')
-const one = (name = 'Stop at 60') => addScenario(emptyBudget(), 'a', name, inputs, NOW)
+const one = (name = 'Stop at 60') => addScenario(emptyRetirement(), 'a', name, inputs, NOW)
 
 /** The actions over data held here, with refusals kept as the app would show them. */
-function harness(data: BudgetData = emptyBudget()) {
+function harness(data: RetirementData = emptyRetirement()) {
   const at = { data, message: '' }
   let n = 0
-  const actions = budgetActions((change) => {
+  const actions = retirementActions((change) => {
     try { at.data = change(at.data, LATER); return true } catch (error) { at.message = (error as Error).message; return false }
   }, () => 'new' + (n += 1))
   return { at, actions }
@@ -80,7 +80,7 @@ describe('the backup file', () => {
   })
   it('merge: the later change to a scenario wins, and both devices\' scenarios are kept', () => {
     const mine = addScenario(one(), 'b', 'Mine', inputs, NOW)
-    const theirs = addScenario(emptyBudget(), 'a', 'Renamed', inputs, LATER)
+    const theirs = addScenario(emptyRetirement(), 'a', 'Renamed', inputs, LATER)
     expect(liveScenarios(mergeData(mine, theirs)).map((s) => s.name)).toEqual(['Mine', 'Renamed'])
   })
   it('restore: brings back a scenario deleted or changed since, and keeps the others', () => {
@@ -102,7 +102,7 @@ describe('the spreadsheet', () => {
   })
   it('partner: their jobs added together, and the stretch\'s own answer', () => {
     const both = { ...inputs, stretch: 20_000, partner: { age: 38, retireAge: 60, superSavings: 1, savings: 2, incomes: [{ name: 'Shop', pay: 30_000 }, { name: 'School', pay: 25_000 }] } }
-    const cells = exportCsv(addScenario(emptyBudget(), 'a', 'Both', both, NOW)).split('\r\n')[1].replace('"$60,000 a year"', '').split(',')
+    const cells = exportCsv(addScenario(emptyRetirement(), 'a', 'Both', both, NOW)).split('\r\n')[1].replace('"$60,000 a year"', '').split(',')
     expect(cells.slice(14, 19)).toEqual(['38', '60', '1', '2', '55000'])
     expect(Number(cells[20])).toBeGreaterThan(Number(cells[19]))
   })

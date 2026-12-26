@@ -38,34 +38,34 @@ const MORE: Box[] = [
 export function PlanForm({ fields, onChange }: PlanFormProps): JSX.Element {
   const box = ({ key, label, help }: Box) => (
     <div key={key}>
-      <label htmlFor={'budget-' + key}>{label}</label>
-      <input id={'budget-' + key} type="text" inputMode="decimal" autoComplete="off" value={fields[key]}
-        aria-describedby={help === undefined ? undefined : 'budget-' + key + '-help'}
+      <label htmlFor={'retirement-' + key}>{label}</label>
+      <input id={'retirement-' + key} type="text" inputMode="decimal" autoComplete="off" value={fields[key]}
+        aria-describedby={help === undefined ? undefined : 'retirement-' + key + '-help'}
         onChange={(event) => onChange({ ...fields, [key]: event.target.value })} />
-      {help !== undefined && <p className="budget-help" id={'budget-' + key + '-help'}>{help}</p>}
+      {help !== undefined && <p className="retirement-help" id={'retirement-' + key + '-help'}>{help}</p>}
     </div>
   )
   return (
     <>
-      <div className="budget-fields">{MAIN.map(box)}</div>
+      <div className="retirement-fields">{MAIN.map(box)}</div>
       <SpendingStages stages={fields.stages} onChange={(stages) => onChange({ ...fields, stages })} />
-      <div className="budget-fields">{EXTRAS.map(box)}</div>
-      <IncomeList whose="Your" id="budget-income" incomes={fields.incomes} onChange={(incomes) => onChange({ ...fields, incomes })}
+      <div className="retirement-fields">{EXTRAS.map(box)}</div>
+      <IncomeList whose="Your" id="retirement-income" incomes={fields.incomes} onChange={(incomes) => onChange({ ...fields, incomes })}
         help="Optional: every job you have now, to see when you could retire on what you already earn." />
-      <label className="budget-tick">
+      <label className="retirement-tick">
         <input type="checkbox" checked={fields.partner} onChange={(event) => onChange({ ...fields, partner: event.target.checked })} />
         Include my spouse or partner
       </label>
       {fields.partner && (
         <>
-          <div className="budget-fields">{PARTNER.map(box)}</div>
-          <IncomeList whose="Partner's" id="budget-partner-income" incomes={fields.partnerIncomes} onChange={(partnerIncomes) => onChange({ ...fields, partnerIncomes })}
+          <div className="retirement-fields">{PARTNER.map(box)}</div>
+          <IncomeList whose="Partner's" id="retirement-partner-income" incomes={fields.partnerIncomes} onChange={(partnerIncomes) => onChange({ ...fields, partnerIncomes })}
             help="Every job they have. They are added together and taxed as one, as they are at tax time." />
         </>
       )}
       <details className="list-tools">
         <summary>Assumptions you can change</summary>
-        <div className="budget-fields">{MORE.map(box)}</div>
+        <div className="retirement-fields">{MORE.map(box)}</div>
       </details>
     </>
   )

@@ -113,7 +113,7 @@ describe('ForAiView', () => {
   it('schemas', () => {
     render(<ForAiView appUrl={url} />)
     expect(screen.getByRole('heading', { level: 2, name: 'File formats' })).toBeTruthy()
-    for (const [name, app] of [['Planner', 'planner'], ['Trip planner', 'trip'], ['Menu planner', 'menu'], ['Exercise planner', 'exercise'], ['Retirement planner', 'budget']]) {
+    for (const [name, app] of [['Planner', 'planner'], ['Trip planner', 'trip'], ['Menu planner', 'menu'], ['Exercise planner', 'exercise'], ['Retirement planner', 'retirement']]) {
       const link = screen.getByRole('link', { name })
       expect(link.getAttribute('href')).toBe(url + 'schemas/' + app + '.schema.json')
       expect(link.getAttribute('rel')).toBe('noreferrer')

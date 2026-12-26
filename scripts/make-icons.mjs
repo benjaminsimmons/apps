@@ -25,7 +25,7 @@ const APP_ICONS = {
   // A dumbbell.
   exercise: { bg: [109, 40, 217], shapes: [rect(0.3, 0.46, 0.7, 0.54, WHITE), rect(0.2, 0.32, 0.3, 0.68, WHITE), rect(0.7, 0.32, 0.8, 0.68, WHITE), rect(0.13, 0.4, 0.2, 0.6, WHITE), rect(0.8, 0.4, 0.87, 0.6, WHITE)] },
   // Rising bars with a coin above the lowest.
-  budget: { bg: [21, 128, 61], shapes: [rect(0.22, 0.58, 0.38, 0.78, WHITE), rect(0.42, 0.44, 0.58, 0.78, WHITE), rect(0.62, 0.28, 0.78, 0.78, WHITE), circle(0.32, 0.36, 0.12, [255, 196, 61])] },
+  retirement: { bg: [21, 128, 61], shapes: [rect(0.22, 0.58, 0.38, 0.78, WHITE), rect(0.42, 0.44, 0.58, 0.78, WHITE), rect(0.62, 0.28, 0.78, 0.78, WHITE), circle(0.32, 0.36, 0.12, [255, 196, 61])] },
 }
 
 const crcTable = Array.from({ length: 256 }, (_, n) => {
