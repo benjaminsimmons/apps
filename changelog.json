@@ -3,6 +3,24 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2467,
+      "time": "2026-12-26T15:23:44+10:00",
+      "versions": {
+        "budget": "1.1.0"
+      },
+      "changes": [
+        {
+          "app": "budget",
+          "text": "Enter the interest your bank advertises, the growth of your super and inflation separately, in place of one growth rate. The app takes tax and inflation off the interest and shows what is left."
+        },
+        {
+          "app": "budget",
+          "text": "Scenarios you saved before keep their growth rate as the interest on savings, unless you had not changed it. Check them, as the pay they need will be different."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2465,
       "time": "2026-12-26T15:20:42+10:00",
       "versions": {

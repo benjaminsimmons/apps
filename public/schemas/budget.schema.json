@@ -88,11 +88,23 @@
           "minimum": 0,
           "description": "What a year costs until retiring; null when it is the same as spending."
         },
-        "growth": {
+        "savingsRate": {
           "type": "number",
           "minimum": 0,
-          "description": "Growth of savings a year, after inflation, fees and tax, in per cent.",
-          "maximum": 15
+          "maximum": 15,
+          "description": "Interest a year on money outside super, before tax and inflation, in per cent."
+        },
+        "superGrowth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 15,
+          "description": "Growth of super a year, after the fees and tax inside it and before inflation, in per cent."
+        },
+        "inflation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 15,
+          "description": "How fast prices rise a year, in per cent."
         },
         "lastAge": {
           "type": "integer",
@@ -136,7 +148,9 @@
         "superSavings",
         "spending",
         "workSpending",
-        "growth",
+        "savingsRate",
+        "superGrowth",
+        "inflation",
         "lastAge",
         "superRate",
         "stretch",

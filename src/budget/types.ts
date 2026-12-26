@@ -32,8 +32,11 @@ export interface PlanInputs {
   stretch: number
   /** What a year costs until then; null when it is the same as `spending`. */
   workSpending: number | null
-  /** Growth of savings a year, after inflation, fees and tax. */
-  growth: number
+  /** Interest on money outside super, as a bank advertises it: before tax and inflation. */
+  savingsRate: number
+  /** Growth of super, after the fees and tax inside it, before inflation. */
+  superGrowth: number
+  inflation: number
   /** The age the money has to last to, for the younger of a couple. */
   lastAge: number
   /** What an employer pays into super on top of pay. */

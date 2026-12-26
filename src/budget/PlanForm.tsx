@@ -14,6 +14,7 @@ const MAIN: Box[] = [
   { key: 'retireAge', label: 'Age you want to retire' },
   { key: 'superSavings', label: 'Super balance now ($)', help: 'Locked until you are 60.' },
   { key: 'savings', label: 'Other savings now ($)', help: 'Money you can use at any time, such as a savings account at the bank.' },
+  { key: 'savingsRate', label: 'Interest on other savings (% a year)', help: 'The rate your bank advertises. The app takes off tax and inflation.' },
   { key: 'spending', label: 'Spending a year in retirement ($)', help: 'In today\'s dollars. For both of you, if you include a partner.' },
   { key: 'stretch', label: 'Extras a year ($)', help: 'Optional, on top of your spending every year from now on, for example 20,000 for holidays. You see the pay with and without them.' },
 ]
@@ -25,7 +26,8 @@ const PARTNER: Box[] = [
 ]
 const MORE: Box[] = [
   { key: 'workSpending', label: 'Spending a year until you retire ($)', help: 'Leave empty when it is the same as in retirement. Leave the extras out.' },
-  { key: 'growth', label: 'Growth of savings a year (%)', help: 'After inflation, fees and tax.' },
+  { key: 'superGrowth', label: 'Growth of super (% a year)', help: 'After its fees and tax, before inflation. Your fund shows what it has returned.' },
+  { key: 'inflation', label: 'Inflation (% a year)', help: 'How fast prices rise.' },
   { key: 'lastAge', label: 'Age your money lasts to', help: 'For a couple, the age of the younger one.' },
   { key: 'superRate', label: 'Employer super (%)', help: 'Paid on top of pay. Use 0 if nobody pays it for you.' },
 ]

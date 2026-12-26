@@ -14,16 +14,16 @@ test('work out a plan, save it, change it, keep both, and delete one', async ({ 
   await expect(page).toHaveTitle('Budget planner')
   await expect(page.getByText('Enter your age and yearly spending to see the answer.')).toBeVisible()
   await fill(page, START)
-  await expect(pay(page)).toHaveText('$101,400')
+  await expect(pay(page)).toHaveText('$130,700')
 
   const rows = page.getByRole('table', { name: 'If you earn more or less' }).getByRole('row')
   await expect(rows).toHaveCount(12)
   await expect(rows.nth(1)).toContainText('earlier')
   await expect(rows.nth(6)).toContainText('On target')
   await expect(rows.nth(7)).toContainText('later')
-  await expect(rows.nth(11)).toContainText('Never enough to retire')
+  await expect(rows.nth(11)).toContainText('later')
   await page.getByLabel('Show pay in steps of').selectOption('5000')
-  await expect(rows.nth(5)).toContainText('$106,400')
+  await expect(rows.nth(5)).toContainText('$135,700')
 
   await page.getByRole('button', { name: 'Save scenario' }).click()
   await expect(page.getByRole('alert')).toContainText('Give the scenario a name first.')
@@ -99,6 +99,29 @@ test('a partner with two jobs and a stretch are counted, saved and reopened', as
   await expect(page.getByText('Changes saved.')).toBeVisible()
 })
 
+test('the bank rate, super growth and inflation each change the answer, and a scenario from before them opens', async ({ page }) => {
+  await page.goto('./#/budget')
+  await fill(page, START)
+  await expect(pay(page)).toHaveText('$130,700')
+  await expect(page.getByText(/your savings now grow 0\.\d% a year and super grows 3\.4%/)).toBeVisible()
+  await page.getByLabel('Interest on other savings (% a year)').fill('5.3')
+  await expect(pay(page)).not.toHaveText('$130,700')
+  await page.getByText('Assumptions you can change').click()
+  const higher = await pay(page).textContent()
+  await page.getByLabel('Inflation (% a year)').fill('4')
+  await expect(pay(page)).not.toHaveText(higher ?? '')
+
+  const inputs = { age: 52, retireAge: 60, superSavings: 890000, savings: 125000, spending: 100000, stretch: 0, workSpending: null, growth: 5.3, lastAge: 95, superRate: 12, incomes: [], partner: null }
+  const old = { version: 1, scenarios: [{ id: 'old', name: 'From before', updatedAt: '2026-12-26T04:00:00.000Z', inputs }] }
+  await page.goto('./#/budget/transfer')
+  await page.getByLabel('Choose a backup file').setInputFiles({ name: 'old.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(old)) })
+  await page.getByRole('button', { name: 'Restore backup' }).click()
+  await expect(page.getByText('Backup restored: 1 scenario.')).toBeVisible()
+  await page.goto('./#/budget/scenario/old')
+  await expect(page.getByLabel('Interest on other savings (% a year)')).toHaveValue('5.3')
+  await expect(page.locator('.budget-answer')).toBeVisible()
+})
+
 test('export to a spreadsheet and a backup, and restore the backup', async ({ page }) => {
   await page.goto('./#/budget')
   await fill(page, START)
@@ -112,7 +135,7 @@ test('export to a spreadsheet and a backup, and restore the backup', async ({ pa
   }
   const sheet = await download('Export to a spreadsheet')
   expect(sheet.name).toMatch(/^budget-scenarios-\d{4}-\d\d-\d\d\.csv$/)
-  expect(readFileSync(sheet.path, 'utf8')).toContain('Stop at 60,40,60,0,200000,60000,0,60000,3.5,95,12,0,,,,,,101400,')
+  expect(readFileSync(sheet.path, 'utf8')).toContain('Stop at 60,40,60,0,200000,60000,0,60000,4.5,6,2.5,95,12,0,,,,,,130700,')
   const backup = await download('Download backup')
 
   await page.goto('./#/budget/scenarios')

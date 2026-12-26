@@ -1,5 +1,5 @@
 import type { Income, PlanInputs } from './types.ts'
-import { superAdded, takeHome } from './tax.ts'
+import { superAdded, takeHome, taxOnInterest } from './tax.ts'
 
 /** Super can be used from this age once stopped work, and from `SUPER_AGE_WORKING` even while working. */
 export const SUPER_AGE = 60
@@ -21,6 +21,8 @@ interface Earner {
   /** The month from now they stop work, and the month their super can be used. */
   stop: number
   unlock: number
+  /** A year, before tax, while working. */
+  pay: number
   /** Each month while working. */
   takeHome: number
   superAdded: number
@@ -38,7 +40,7 @@ export interface Moment {
 function earner(age: number, stop: number, balance: number, pay: number, superRate: number): Earner {
   const stopAge = age * 12 + stop
   const unlockAge = Math.min(Math.max(SUPER_AGE * 12, stopAge), SUPER_AGE_WORKING * 12)
-  return { stop, unlock: Math.max(0, unlockAge - age * 12), takeHome: takeHome(pay) / 12, superAdded: superAdded(pay, superRate) / 12, super: balance }
+  return { stop, unlock: Math.max(0, unlockAge - age * 12), pay, takeHome: takeHome(pay) / 12, superAdded: superAdded(pay, superRate) / 12, super: balance }
 }
 
 /** The person first, then their partner if there is one. */
@@ -62,16 +64,36 @@ export function workingSpending(inputs: PlanInputs): number {
   return inputs.workSpending ?? inputs.spending
 }
 
+/** What growth of `rate` per cent a year is worth after inflation, as a share. */
+function real(inputs: PlanInputs, rate: number): number {
+  return (1 + rate / 100) / (1 + inputs.inflation / 100) - 1
+}
+
+/** How much savings and super grow a year in today's dollars, per cent, with savings after tax at what the couple earns now. */
+export function growthNow(inputs: PlanInputs, pay: number): { savings: number; super: number } {
+  const savings = totalSavings(inputs)
+  const pays = inputs.partner === null ? [pay] : [pay, partnerPay(inputs)]
+  // With nothing saved yet, the rate the first dollar would grow at.
+  const base = savings === 0 ? 1 : savings
+  const tax = taxOnInterest(pays, (base * inputs.savingsRate) / 100) / base
+  return { savings: (real(inputs, inputs.savingsRate) - tax) * 100, super: real(inputs, inputs.superGrowth) * 100 }
+}
+
+function totalSavings(inputs: PlanInputs): number {
+  return inputs.savings + (inputs.partner?.savings ?? 0)
+}
+
 /**
  * Lives the plan a month at a time: true when the money that can be used never runs out. Money needed is taken out at
- * the start of a month, from savings first and then from
- * super that has unlocked, and money saved goes in at the end of it. `see` is told what there is at the start of each month.
+ * the start of a month, from savings first and then from super that has unlocked, and money saved goes in at the end of it.
+ * Interest on savings is taxed as it is earned. `see` is told what there is at the start of each month.
  */
 export function lasts(inputs: PlanInputs, pay: number, stop: number, see?: (month: number, moment: Moment) => void): boolean {
   const people = earners(inputs, pay, stop)
-  const grow = (1 + inputs.growth / 100) ** (1 / 12)
+  const savingsGrow = (1 + real(inputs, inputs.savingsRate)) ** (1 / 12)
+  const superGrow = (1 + real(inputs, inputs.superGrowth)) ** (1 / 12)
   const end = monthsToCover(inputs)
-  let savings = inputs.savings + (inputs.partner?.savings ?? 0)
+  let savings = totalSavings(inputs)
   for (let month = 0; month <= end; month += 1) {
     let net = -(month < stop ? workingSpending(inputs) : inputs.spending) / 12
     for (const p of people) {
@@ -80,11 +102,13 @@ export function lasts(inputs: PlanInputs, pay: number, stop: number, see?: (mont
     see?.(month, { savings, supers: people.map((p) => ({ balance: p.super, locked: month < p.unlock })) })
     if (month === end) break
     let owed = Math.max(0, -net)
-    const pay = (balance: number) => { const taken = Math.min(balance, owed); owed -= taken; return balance - taken }
-    savings = pay(savings) * grow + Math.max(0, net)
-    for (const p of people) if (month >= p.unlock) p.super = pay(p.super)
+    const spendFrom = (balance: number) => { const taken = Math.min(balance, owed); owed -= taken; return balance - taken }
+    savings = spendFrom(savings)
+    const tax = taxOnInterest(people.map((p) => (month < p.stop ? p.pay : 0)), (savings * inputs.savingsRate) / 100) / 12
+    savings = savings * savingsGrow - tax + Math.max(0, net)
+    for (const p of people) if (month >= p.unlock) p.super = spendFrom(p.super)
     if (owed > CENT) return false
-    for (const p of people) p.super = p.super * grow + (month < p.stop ? p.superAdded : 0)
+    for (const p of people) p.super = p.super * superGrow + (month < p.stop ? p.superAdded : 0)
   }
   return true
 }

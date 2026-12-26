@@ -9,7 +9,9 @@ export interface PlanBoxes {
   spending: string
   stretch: string
   workSpending: string
-  growth: string
+  savingsRate: string
+  superGrowth: string
+  inflation: string
   lastAge: string
   superRate: string
   partnerAge: string
@@ -30,10 +32,13 @@ export interface PlanFields extends PlanBoxes {
   partnerIncomes: IncomeFields[]
 }
 
+/** Where the rates start, per cent a year; also used for scenarios saved before there were three. */
+export const START_RATES = { savingsRate: 4.5, superGrowth: 6, inflation: 2.5 }
+
 const NO_PARTNER = { partner: false, partnerAge: '', partnerRetireAge: '60', partnerSuper: '', partnerSavings: '', partnerIncomes: [{ name: '', pay: '' }] }
 
 export const NEW_FIELDS: PlanFields = {
-  age: '', retireAge: '60', superSavings: '', savings: '', spending: '', stretch: '', workSpending: '', growth: '3.5', lastAge: '95', superRate: '12', incomes: [{ name: '', pay: '' }], ...NO_PARTNER,
+  age: '', retireAge: '60', superSavings: '', savings: '', spending: '', stretch: '', workSpending: '', savingsRate: String(START_RATES.savingsRate), superGrowth: String(START_RATES.superGrowth), inflation: String(START_RATES.inflation), lastAge: '95', superRate: '12', incomes: [{ name: '', pay: '' }], ...NO_PARTNER,
 }
 
 const written = (n: number) => n.toLocaleString('en-AU', { maximumFractionDigits: 2 })
@@ -47,7 +52,7 @@ export function fieldsFrom(inputs: PlanInputs): PlanFields {
   return {
     age: String(inputs.age), retireAge: String(inputs.retireAge), superSavings: orEmpty(inputs.superSavings), savings: orEmpty(inputs.savings),
     spending: written(inputs.spending), stretch: orEmpty(inputs.stretch), workSpending: inputs.workSpending === null ? '' : written(inputs.workSpending),
-    growth: String(inputs.growth), lastAge: String(inputs.lastAge), superRate: String(inputs.superRate), incomes: incomeFields(inputs.incomes),
+    savingsRate: String(inputs.savingsRate), superGrowth: String(inputs.superGrowth), inflation: String(inputs.inflation), lastAge: String(inputs.lastAge), superRate: String(inputs.superRate), incomes: incomeFields(inputs.incomes),
     ...(p === null ? NO_PARTNER : {
       partner: true, partnerAge: String(p.age), partnerRetireAge: String(p.retireAge), partnerSuper: orEmpty(p.superSavings), partnerSavings: orEmpty(p.savings), partnerIncomes: incomeFields(p.incomes),
     }),
@@ -68,7 +73,7 @@ export function problemWith(p: PlanInputs): string {
   if (!Number.isInteger(p.retireAge) || p.retireAge <= p.age) return 'Your retirement age needs to be above your age now.'
   if (!Number.isInteger(p.lastAge) || p.lastAge <= p.retireAge || p.lastAge > 120) return 'The age your money lasts to needs to be above your retirement age, up to 120.'
   if (p.spending <= 0) return 'Enter what you plan to spend a year.'
-  if (p.growth > 15) return 'Growth after inflation can be up to 15%.'
+  if (Math.max(p.savingsRate, p.superGrowth, p.inflation) > 15) return 'Interest, super growth and inflation can each be up to 15%.'
   if (p.superRate > 30) return 'Employer super can be up to 30%.'
   if (p.partner !== null && !isAge(p.partner.age)) return 'Enter your partner\'s age in whole years, from 15 to 99.'
   if (p.partner !== null && !isAge(p.partner.retireAge)) return 'Enter the age your partner stops work in whole years, from 15 to 99.'
@@ -94,7 +99,7 @@ export function readFields(f: PlanFields): { inputs: PlanInputs | null; problem:
   const inputs: PlanInputs = {
     age: read(f.age), retireAge: read(f.retireAge), superSavings: optional(f.superSavings), savings: optional(f.savings), spending: read(f.spending),
     stretch: optional(f.stretch), workSpending: f.workSpending.trim() === '' ? null : read(f.workSpending),
-    growth: read(f.growth), lastAge: read(f.lastAge), superRate: optional(f.superRate), incomes: incomes(f.incomes), partner,
+    savingsRate: optional(f.savingsRate), superGrowth: optional(f.superGrowth), inflation: optional(f.inflation), lastAge: read(f.lastAge), superRate: optional(f.superRate), incomes: incomes(f.incomes), partner,
   }
   const problem = wrong ? 'Use numbers only, for example 60,000.' : problemWith(inputs)
   return { inputs: problem === '' ? inputs : null, problem }

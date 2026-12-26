@@ -25,6 +25,12 @@ export function taxOn(pay: number): number {
   return Math.max(0, income - lowIncomeOffset(pay)) + medicare
 }
 
+/** The extra tax a year on interest shared equally by people on these pays: it is taxed on top of each one's pay. */
+export function taxOnInterest(pays: number[], interest: number): number {
+  const share = interest / pays.length
+  return pays.reduce((tax, pay) => tax + taxOn(pay + share) - taxOn(pay), 0)
+}
+
 export function takeHome(pay: number): number {
   return pay - taxOn(pay)
 }

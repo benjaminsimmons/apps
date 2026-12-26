@@ -3,7 +3,7 @@ import { addScenario, budgetActions, GONE, liveScenarios, NAME_NEEDED } from '..
 import { BAD_BACKUP, exportCsv, exportJson, mergeData, parseJson } from '../src/budget/transfer.ts'
 import { emptyBudget, type BudgetData, type PlanInputs } from '../src/budget/types.ts'
 
-const inputs: PlanInputs = { age: 40, retireAge: 60, savings: 200_000, superSavings: 0, spending: 60_000, stretch: 0, workSpending: null, growth: 3.5, lastAge: 95, superRate: 12, incomes: [], partner: null }
+const inputs: PlanInputs = { age: 40, retireAge: 60, savings: 200_000, superSavings: 0, spending: 60_000, stretch: 0, workSpending: null, savingsRate: 4.5, superGrowth: 6, inflation: 2.5, lastAge: 95, superRate: 12, incomes: [], partner: null }
 const NOW = new Date('2027-01-04T00:00:00.000Z')
 const LATER = new Date('2027-01-05T00:00:00.000Z')
 const one = (name = 'Stop at 60') => addScenario(emptyBudget(), 'a', name, inputs, NOW)
@@ -41,9 +41,19 @@ describe('the backup file', () => {
   it('round trip', () => { expect(parseJson(exportJson(one()))).toEqual(one()) })
   it('refuses anything that is not a backup, or holds numbers the app would not take', () => {
     const wrong = (extra: object) => exportJson({ version: 1, scenarios: [{ ...one().scenarios[0], inputs: { ...inputs, ...extra } }] })
-    for (const text of ['', 'null', '[]', '{}', '{"version":2,"scenarios":[]}', '{"version":1,"scenarios":[{"id":"a"}]}', wrong({ age: 70 }), wrong({ savings: -1 }), wrong({ growth: '3' }), wrong({ workSpending: 'x' }), wrong({ partner: { age: 40 } }), wrong({ incomes: [{ pay: 5 }] })]) {
+    for (const text of ['', 'null', '[]', '{}', '{"version":2,"scenarios":[]}', '{"version":1,"scenarios":[{"id":"a"}]}', wrong({ age: 70 }), wrong({ savings: -1 }), wrong({ inflation: '3' }), wrong({ workSpending: 'x' }), wrong({ partner: { age: 40 } }), wrong({ incomes: [{ pay: 5 }] })]) {
       expect(() => parseJson(text), text).toThrow(BAD_BACKUP)
     }
+  })
+  it('older files: one growth rate becomes the interest on savings, unless it was never changed', () => {
+    const old = (growth: number) => {
+      const rest: Partial<PlanInputs> = { ...inputs }
+      for (const rate of ['savingsRate', 'superGrowth', 'inflation'] as const) delete rest[rate]
+      return parseJson(JSON.stringify({ version: 1, scenarios: [{ ...one().scenarios[0], inputs: { ...rest, growth } }] })).scenarios[0]
+    }
+    expect(old(5.3).inputs).toEqual({ ...inputs, savingsRate: 5.3 })
+    expect(old(3.5)).toEqual(one().scenarios[0])
+    expect(() => old(-1)).toThrow(BAD_BACKUP)
   })
   it('merge: the later change to a scenario wins, and both devices\' scenarios are kept', () => {
     const mine = addScenario(one(), 'b', 'Mine', inputs, NOW)
@@ -63,15 +73,15 @@ describe('the backup file', () => {
 describe('the spreadsheet', () => {
   it('has a heading row, then each scenario with its answer', () => {
     const [head, row, end] = exportCsv(one()).split('\r\n')
-    expect(head.split(',')).toHaveLength(23)
-    expect(row).toMatch(/^Stop at 60,40,60,0,200000,60000,0,60000,3.5,95,12,0,,,,,,101400,,\d+,0,\d+,\d+$/)
+    expect(head.split(',')).toHaveLength(25)
+    expect(row).toMatch(/^Stop at 60,40,60,0,200000,60000,0,60000,4.5,6,2.5,95,12,0,,,,,,130700,,\d+,0,\d+,\d+$/)
     expect(end).toBe('')
   })
   it('partner: their jobs added together, and the stretch\'s own answer', () => {
     const both = { ...inputs, stretch: 20_000, partner: { age: 38, retireAge: 60, superSavings: 1, savings: 2, incomes: [{ name: 'Shop', pay: 30_000 }, { name: 'School', pay: 25_000 }] } }
     const cells = exportCsv(addScenario(emptyBudget(), 'a', 'Both', both, NOW)).split('\r\n')[1].split(',')
-    expect(cells.slice(12, 17)).toEqual(['38', '60', '1', '2', '55000'])
-    expect(Number(cells[18])).toBeGreaterThan(Number(cells[17]))
+    expect(cells.slice(14, 19)).toEqual(['38', '60', '1', '2', '55000'])
+    expect(Number(cells[20])).toBeGreaterThan(Number(cells[19]))
   })
   it('names: quoted when they need it, and never run as a formula', () => {
     expect(exportCsv(one('Me, "early"'))).toContain('\r\n"Me, ""early""",40')

@@ -4,8 +4,9 @@ const GUIDE = [
   { heading: 'Work out what to earn', paragraphs: [
     'On New plan, enter your age, the age you want to retire, your super balance, your other savings and what you plan to spend a year in retirement. The answer shows as you type: what you need to earn a year, before tax, every year until then.',
     'If you like, add every job you have now under "Your incomes". The app adds them together and says when you could retire on what you already earn.',
+    'For the interest on your other savings, enter the rate your bank advertises. The app takes off tax and inflation for you, and says what is left.',
     'Use today\'s dollars for everything. The app allows for prices rising, so there is no need to guess what things will cost later.',
-    'Under "Assumptions you can change" you can spend a different amount until you retire, and change how fast savings grow, the age your money lasts to, and what employers pay into super.',
+    'Under "Assumptions you can change" you can spend a different amount until you retire, and change how fast super grows, inflation, the age your money lasts to, and what employers pay into super.',
   ] },
   { heading: 'Plan with a spouse or partner', paragraphs: [
     'Tick "Include my spouse or partner" and enter their age, when they stop work, their super and their other savings. Add each of their jobs as its own income, for example two part-time jobs. Spending is then for both of you.',

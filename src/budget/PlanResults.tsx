@@ -1,7 +1,7 @@
 import { useMemo, useState, type JSX } from 'react'
 import type { PlanInputs } from './types.ts'
 import { payNeeded, planFor, withStretch } from './plan.ts'
-import { workingSpending } from './household.ts'
+import { growthNow, workingSpending } from './household.ts'
 import { bandAge, compared, dollars, span } from './format.ts'
 import { PlanAnswer } from './PlanAnswer.tsx'
 import { PlanTimeline } from './PlanTimeline.tsx'
@@ -28,6 +28,8 @@ export function PlanResults({ inputs }: PlanResultsProps): JSX.Element {
   parts.push(['Spending', workingSpending(inputs)])
   if (stretched && stretchPay !== null) parts.push(['Extras', inputs.stretch])
   parts.push(plan.saving < 0 ? ['Taken from savings', -plan.saving] : ['Left to save', plan.saving], ['Added to super by employers, after tax', plan.superEachYear])
+  const growth = growthNow(inputs, plan.pay)
+  const percent = (n: number) => (Math.round(n * 10) / 10).toFixed(1).replace('-0.0', '0.0') + '%'
   return (
     <>
       <PlanAnswer inputs={inputs} pay={base.pay} stretchPay={stretchPay} now={base.now} />
@@ -39,6 +41,7 @@ export function PlanResults({ inputs }: PlanResultsProps): JSX.Element {
       )}
       <h2>Where the money goes each year now</h2>
       <dl className="budget-parts">{parts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{dollars(value)}</dd></div>)}</dl>
+      <p className="budget-help">{'After inflation, and tax on the interest, your savings now grow ' + percent(growth.savings) + ' a year and super grows ' + percent(growth.super) + '.'}</p>
       <PlanTimeline rows={plan.timeline} age={inputs.age} partnerAge={inputs.partner?.age ?? null} selfFunded={plan.selfFunded} />
       <h2 id="budget-bands">If you earn more or less</h2>
       <div className="budget-step">
