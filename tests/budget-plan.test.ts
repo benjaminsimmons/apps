@@ -77,9 +77,11 @@ describe('the pay needed', () => {
   it('impossible: spending no pay could cover gives no answer', () => {
     expect(planFor(plan({ spending: 90_000_000 }), 10_000)).toBeNull()
   })
-  it('stretch: is spent only in retirement, and needs more pay', () => {
+  it('extras: are spent on top of everything every year, and need more pay', () => {
     const p = plan({ stretch: 20_000 })
-    expect(withStretch(p)).toMatchObject({ spending: 80_000, workSpending: 60_000, stretch: 0 })
+    expect(withStretch(p)).toMatchObject({ spending: 80_000, workSpending: 80_000, stretch: 0 })
+    expect(withStretch({ ...p, workSpending: 50_000 })).toMatchObject({ spending: 80_000, workSpending: 70_000 })
+    expect(payNeeded(withStretch(p))).toBe(payNeeded(plan({ spending: 80_000 })))
     expect(payNeeded(p)).toBe(payNeeded(plan()))
     expect(payNeeded(withStretch(p))).toBeGreaterThan(payNeeded(p) as number)
   })

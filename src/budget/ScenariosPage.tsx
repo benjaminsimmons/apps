@@ -31,7 +31,7 @@ export function ScenariosPage({ scenarios, actions, onSpreadsheet }: ScenariosPa
                   <h2><a href={routeHash({ app: 'budget', view: 'scenario', id: s.id })}>{s.name}</a></h2>
                   <p className="budget-pay">{pay === null ? 'No pay is enough' : dollars(pay)}</p>
                   <p>{'a year before tax to retire at ' + s.inputs.retireAge + ' and spend ' + dollars(s.inputs.spending) + ' a year' + (s.inputs.partner === null ? '' : ' with a partner')}</p>
-                  {stretchPay !== null && <p>{dollars(stretchPay) + ' with an extra ' + dollars(s.inputs.stretch) + ' a year'}</p>}
+                  {stretchPay !== null && <p>{dollars(stretchPay) + ' with extras of ' + dollars(s.inputs.stretch) + ' a year'}</p>}
                   {deleting === s.id ? (
                     <div className="confirm">
                       <p>{'Delete ' + s.name + '?'}</p>

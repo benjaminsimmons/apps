@@ -10,9 +10,9 @@ export const BANDS_EACH_SIDE = 5
 
 const targetMonths = (inputs: PlanInputs) => (inputs.retireAge - inputs.age) * 12
 
-/** The same plan with its stretch spent every year of retirement; what is spent until then does not change. */
+/** The same plan with its extras spent every year on top of everything else, now and in retirement. */
 export function withStretch(inputs: PlanInputs): PlanInputs {
-  return { ...inputs, spending: inputs.spending + inputs.stretch, workSpending: workingSpending(inputs), stretch: 0 }
+  return { ...inputs, spending: inputs.spending + inputs.stretch, workSpending: workingSpending(inputs) + inputs.stretch, stretch: 0 }
 }
 
 /** The lowest pay, before tax, that lets the person retire on time with the money lasting; null when no pay does. */

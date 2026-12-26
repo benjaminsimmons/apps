@@ -11,9 +11,9 @@ const GUIDE = [
     'Tick "Include my spouse or partner" and enter their age, when they stop work, their super and their other savings. Add each of their jobs as its own income, for example two part-time jobs. Spending is then for both of you.',
     'The answer is still what you need to earn, now allowing for everything they bring, and shows the two pays added together.',
   ] },
-  { heading: 'Add a stretch', paragraphs: [
-    'Put something you would like but could do without in the stretch box, such as 20,000 a year for holidays. The answer shows the pay you need with and without it.',
-    'Tick "Show everything below with the extra" to see the rest of the page with the stretch included. The stretch is only for retirement; for holidays before then, change what you spend until you retire.',
+  { heading: 'Add extras', paragraphs: [
+    'Put things you would like but could do without under "Extras a year", such as 20,000 for holidays. They are added on top of your spending every year, now and in retirement. The answer shows the pay you need with and without them.',
+    'Tick "Show everything below with extras" to see the rest of the page with them included.',
   ] },
   { heading: 'Retire before 60', paragraphs: [
     'Super is locked until 60, so if you stop earlier you pay for those years yourself, from money you can use: other savings, and what you save from your pay. The pay the app gives allows for this.',

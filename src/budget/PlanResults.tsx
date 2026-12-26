@@ -25,14 +25,16 @@ export function PlanResults({ inputs }: PlanResultsProps): JSX.Element {
   if (base === null || plan === null) return <p role="status" className="message">No amount of pay reaches this plan. Try a later retirement age or less spending.</p>
   const parts: [string, number][] = [['Your take-home pay', plan.takeHome]]
   if (inputs.partner !== null) parts.push(['Your partner\'s take-home pay', plan.partnerTakeHome])
-  parts.push(['Spending', workingSpending(inputs)], plan.saving < 0 ? ['Taken from savings', -plan.saving] : ['Left to save', plan.saving], ['Added to super by employers, after tax', plan.superEachYear])
+  parts.push(['Spending', workingSpending(inputs)])
+  if (stretched && stretchPay !== null) parts.push(['Extras', inputs.stretch])
+  parts.push(plan.saving < 0 ? ['Taken from savings', -plan.saving] : ['Left to save', plan.saving], ['Added to super by employers, after tax', plan.superEachYear])
   return (
     <>
       <PlanAnswer inputs={inputs} pay={base.pay} stretchPay={stretchPay} now={base.now} />
       {stretchPay !== null && (
         <label className="budget-tick">
           <input type="checkbox" checked={stretched} onChange={(event) => setStretched(event.target.checked)} />
-          {'Show everything below with the extra ' + dollars(inputs.stretch) + ' a year'}
+          {'Show everything below with extras of ' + dollars(inputs.stretch) + ' a year'}
         </label>
       )}
       <h2>Where the money goes each year now</h2>

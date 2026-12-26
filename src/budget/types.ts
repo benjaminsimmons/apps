@@ -28,7 +28,7 @@ export interface PlanInputs {
   savings: number
   /** What a year costs once retired, for the couple when there is a partner. */
   spending: number
-  /** An extra a year in retirement, such as holidays, that the plan also gives an answer for; 0 for none. */
+  /** Extras a year on top of spending, now and in retirement, such as holidays, that the plan also gives an answer for; 0 for none. */
   stretch: number
   /** What a year costs until then; null when it is the same as `spending`. */
   workSpending: number | null
