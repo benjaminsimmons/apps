@@ -9,7 +9,7 @@ test('Ben approves one finished task and sends another back with a comment, from
   await useFolder(page)
   await addAgentTask(page, 'planner-claude.json', { id: 'a', title: 'Add the Agents page', work: reviewedWork })
   const listId = await addAgentTask(page, 'planner-claude.json', { id: 'b', title: 'Add the low switch', work: reviewedWork })
-  await page.getByRole('button', { name: 'Refresh' }).click()
+  await page.getByRole('button', { name: 'Sync now' }).click()
 
   await page.goto('./#/planner/waiting')
   const work = page.getByRole('region', { name: 'Work to approve (2)' })

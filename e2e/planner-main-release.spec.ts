@@ -10,7 +10,7 @@ test('Ben approves the release to main once, for every task released on the test
   await turnOnCoding(page)
   await addAgentTask(page, 'planner-claude.json', { id: 'r1', title: 'First released task', done: true, completedAt: '2027-03-05T10:00:00.000Z', work: RELEASED })
   await addAgentTask(page, 'planner-claude.json', { id: 'r2', title: 'Second released task', done: true, completedAt: '2027-03-05T10:00:00.000Z', work: RELEASED })
-  await page.getByRole('button', { name: 'Refresh' }).click()
+  await page.getByRole('button', { name: 'Sync now' }).click()
   await page.goto('./#/planner/waiting')
 
   const region = page.getByRole('region', { name: 'Release to main (2)' })

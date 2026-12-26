@@ -20,7 +20,7 @@ describe('SettingsView', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Where your tasks are saved' })).toBeTruthy()
     expect(container.querySelector('strong')?.textContent).toBe('This browser')
     expect(screen.getByText(/^This browser keeps tasks on this device only\./)).toBeTruthy()
-    expect(screen.getByText(/The folder is remembered, so you choose it once\. If the browser needs your OK to open it again, press Open the folder in the notice at the top\. Google Drive keeps them in your own Drive, so your phone and your computers share them\. This choice is for all the apps\.$/)).toBeTruthy()
+    expect(screen.getByText(/The folder is remembered, so you choose it once\. If the browser needs your OK to open it again, press Open the folder in the notice at the top\. Google Drive keeps them in your own Drive, so your phone and your computers share them\. With a folder or Google Drive, each device also keeps its own copy, so the app works with no internet and syncs when it is back\. This choice is for all the apps\.$/)).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'Keep in this browser' }))
     await userEvent.click(screen.getByRole('button', { name: 'Use a folder' }))
     await userEvent.click(screen.getByRole('button', { name: 'Use Google Drive' }))

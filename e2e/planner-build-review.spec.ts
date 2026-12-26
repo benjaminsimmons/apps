@@ -39,7 +39,7 @@ const work = { ...reviewedWork, documents: [{ ...reviewedWork.documents[0], body
 
 async function openReview(page: Page) {
   await addAgentTask(page, 'planner-claude.json', { id: 'a', title: 'Add image button in Task details', work })
-  await page.getByRole('button', { name: 'Refresh' }).click()
+  await page.getByRole('button', { name: 'Sync now' }).click()
   await page.goto('./#/planner/waiting')
   const item = page.getByRole('article', { name: 'Add image button in Task details' })
   await expect(item.getByText('Reviewer suggests: approve')).toBeVisible()

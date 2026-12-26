@@ -9,7 +9,7 @@ test('A new file shows none of the coding with AI screens, and switching Coding 
   await page.getByLabel('Repository', { exact: true }).fill('octo-org/planner')
   await page.getByRole('button', { name: 'Save repository' }).click()
   const listId = await addAgentTask(page, 'planner-claude.json', { id: 'b', title: 'Tidy the menu', branch: 'tidy-menu' })
-  await page.getByRole('button', { name: 'Refresh' }).click()
+  await page.getByRole('button', { name: 'Sync now' }).click()
   await page.goto('./#/planner/list/' + listId)
   await expect(page.getByRole('button', { name: 'Tidy the menu', exact: true })).toBeVisible()
 

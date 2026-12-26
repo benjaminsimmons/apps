@@ -5,8 +5,8 @@ import { todayString } from '../shared/dates.ts'
 import { systemClock, useSavedData, type Saving } from '../shared/useSavedData.ts'
 import { MenuError, emptyMenu } from './types.ts'
 import type { DateString, MenuData } from './types.ts'
-import { exportJson, mergeData } from './transfer.ts'
-import { loadData, mergeOthers, saveData } from './persist.ts'
+import { exportJson, mergeData, parseJson } from './transfer.ts'
+import { DATA_FILE, loadData, mergeOthers, saveData } from './persist.ts'
 
 export { systemClock }
 
@@ -30,6 +30,7 @@ export interface MenuApi {
 export const LOAD_FAILED = 'Your saved meals could not be read. Restore a backup from Import and export.'
 
 const SAVING: Saving<MenuData> = {
+  file: DATA_FILE, parse: parseJson, serialise: exportJson,
   empty: emptyMenu, load: loadData, save: saveData, merge: mergeData, errorType: MenuError, loadFailed: LOAD_FAILED,
 }
 

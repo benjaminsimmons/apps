@@ -12,7 +12,7 @@ test('Ben sees this month\'s passes, tries and tokens per agent and role on the 
     steps: [step('build', 'qwen', 'failed', { attempts: 2, qwenTokens: 4000 }), step('build', 'qwen', 'passed', { qwenTokens: 2500 }),
       step('review', 'claude', 'passed', { claudeTokens: 1500, claudeInputTokens: 1200, claudeOutputTokens: 300, claudeCacheReadTokens: 90000 })],
   } })
-  await page.getByRole('button', { name: 'Refresh' }).click()
+  await page.getByRole('button', { name: 'Sync now' }).click()
   await page.goto('./#/planner/agents')
   const board = page.getByRole('table', { name: 'This month by agent and role' })
   await expect(board.locator('tbody tr')).toHaveText([/^QwenTyping the code136,500$/, /^ClaudeReview111,500$/])

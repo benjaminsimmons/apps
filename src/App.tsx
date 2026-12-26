@@ -19,6 +19,8 @@ import { AppNotices } from './AppNotices.tsx'
 import { AI_LOG_KEY, browserStore, fetchFn, takeSignInReply } from './appConfig.ts'
 import { useAppStore } from './useAppStore.ts'
 import { useGeminiKey } from './useGeminiKey.ts'
+import { setSyncSignIn } from './shared/syncStatus.ts'
+import { SyncLine } from './shared/SyncLine.tsx'
 import { AttachmentStoreContext } from './shared/attachContext.ts'
 import { OneDriveChoiceContext } from './shared/oneDriveChoice.ts'
 
@@ -53,6 +55,11 @@ export function App(): JSX.Element {
   const storage = useAppStore(reply?.kind === 'failed', reply?.service ?? 'drive')
   const { geminiKey, onGeminiKey } = useGeminiKey()
 
+  // Sync signs in, or opens the folder, first when that is what stands in the way.
+  useEffect(() => {
+    setSyncSignIn(storage.reconnect ? storage.onUseDrive : storage.oneDriveReconnect ? storage.onUseOneDrive : storage.folderAsk ? storage.onOpenFolder : null)
+  })
+
   useEffect(() => {
     const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'privacy' ? 'Privacy' : route.app === 'changes' ? 'What changed' : route.app === 'install' ? 'Install as an app' : route.app === 'ai-usage' ? 'AI usage' : 'Apps'
     document.title = EDITION.test ? EDITION.label + ' - ' + name : name
@@ -82,6 +89,7 @@ export function App(): JSX.Element {
         <OneDriveChoiceContext.Provider value={storage.onUseOneDrive}>{page}</OneDriveChoiceContext.Provider>
       </AttachmentStoreContext.Provider>
       <p className="app-version">{appVersion(versionParts(currentVersions(RELEASES, EDITION.test), route.app))} · <a href="#/changes">What changed</a> · <a href="#/install">Install</a> · <a href="#/ai-usage">AI usage</a></p>
+      <SyncLine asked={storage.reconnect || storage.oneDriveReconnect || storage.folderAsk} />
     </>
   )
 }

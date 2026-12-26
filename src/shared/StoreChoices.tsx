@@ -19,7 +19,7 @@ export function StoreChoices(props: StoreChoicesProps): JSX.Element {
   return (
     <>
       <p>Saved in: <strong>{props.storeLabel}</strong></p>
-      <p>{'This browser keeps ' + t + ' on this device only. A folder you choose can be inside OneDrive, Dropbox or Google Drive for desktop, so your ' + t + ' sync to your other computers. The folder is remembered, so you choose it once. If the browser needs your OK to open it again, press Open the folder in the notice at the top. Google Drive keeps them in your own Drive, so your phone and your computers share them. This choice is for all the apps.'}</p>
+      <p>{'This browser keeps ' + t + ' on this device only. A folder you choose can be inside OneDrive, Dropbox or Google Drive for desktop, so your ' + t + ' sync to your other computers. The folder is remembered, so you choose it once. If the browser needs your OK to open it again, press Open the folder in the notice at the top. Google Drive keeps them in your own Drive, so your phone and your computers share them. With a folder or Google Drive, each device also keeps its own copy, so the app works with no internet and syncs when it is back. This choice is for all the apps.'}</p>
       {onUseOneDrive !== null && <p>{"OneDrive keeps them in the apps' own folder in your OneDrive, so your iPhone and your computers share them. You sign in with your Microsoft account."}</p>}
       {!props.canUseFolder && <p>{'This browser cannot use a folder, as on an iPhone or iPad. To keep a copy of your ' + t + ' in the Files app, press Download backup on Import and export: it goes to Downloads in Files, and from there you can move it to On My iPhone or OneDrive. Restore a backup there brings it back.'}</p>}
       <div className="choices">

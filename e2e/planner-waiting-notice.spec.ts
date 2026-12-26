@@ -21,7 +21,7 @@ test('Ben switches notifications on, and a plan Claude sends shows a notificatio
   await expect(page.getByText('Planner notifies you here when something new is waiting, while Planner is open.')).toBeVisible()
 
   await addAgentTask(page, 'planner-claude.json', { id: 'n', title: 'Plan the fence', waiting: 'plan' })
-  await page.getByRole('button', { name: 'Refresh' }).click()
+  await page.getByRole('button', { name: 'Sync now' }).click()
   await expect(page.getByRole('heading', { name: 'Plans to approve (1)' })).toBeVisible()
   await expect.poll(() => page.evaluate(() => (window as unknown as { shownNotices: unknown[] }).shownNotices))
     .toEqual([{ title: 'Waiting for you in Planner', body: 'Plan to approve: Plan the fence' }])

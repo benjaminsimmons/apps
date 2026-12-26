@@ -4,8 +4,8 @@ import { todayString } from '../shared/dates.ts'
 import { systemClock, useSavedData, type Saving } from '../shared/useSavedData.ts'
 import { TripError, emptyTrips } from './types.ts'
 import type { DateString, TripData } from './types.ts'
-import { mergeData } from './transfer.ts'
-import { loadData, saveData } from './persist.ts'
+import { exportJson, mergeData, parseJson } from './transfer.ts'
+import { DATA_FILE, loadData, saveData } from './persist.ts'
 
 export { systemClock }
 
@@ -25,6 +25,7 @@ export interface TripsApi {
 export const LOAD_FAILED = 'Your saved trips could not be read. Restore a backup from Import and export.'
 
 const SAVING: Saving<TripData> = {
+  file: DATA_FILE, parse: parseJson, serialise: exportJson,
   empty: emptyTrips, load: loadData, save: saveData, merge: mergeData, errorType: TripError, loadFailed: LOAD_FAILED,
 }
 

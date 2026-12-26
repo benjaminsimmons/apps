@@ -12,7 +12,7 @@ description: >-
 
 Planner keeps the person's lists in one file. Claude never writes that file. Claude writes its own
 copy beside it, `planner-claude.json`, and Planner merges that copy in on load, about once a minute,
-and when the person presses Refresh, the newest change to each task winning.
+and when the person presses Sync, the newest change to each task winning.
 
 ## Before the first change
 
@@ -43,7 +43,7 @@ through Google Drive for desktop, which uploads it within about a minute.
    adding `--yours-time <the modifiedTime now>` in Drive (look it up again). If the person's file
    changed since step 1, the tool refuses: start again at step 1. It keeps the last ten backups of
    Claude's copy.
-5. Tell the person to press **Refresh** in Planner if it is open.
+5. Tell the person to press **Sync** in Planner if it is open.
 
 ## Calls
 
@@ -64,7 +64,7 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 | One change to several tasks at once, in one save | `editTasks`, `[[{"task": "<title>"}, {"task": "<title>"}], {"priority": "high"}]` (any change `save` takes, such as `{"due": "2027-01-31"}` or `{"focusId": {"plan": "<name>"}}`) |
 | Finish, or unfinish | `toggle`, `[{"task": "<title>"}]` |
 | Star | `important`, `[{"task": "<title>"}]` |
-| Show a screenshot on a task, such as before and after a fix (a PNG or JPEG; the tool shrinks it to fit 80 KB, or the call fails). It shows in Task details after Refresh; the person can add their own with Add image | `attachImage`, `[{"task": "<title>"}, "<path to png or jpg>", "<caption>"]` |
+| Show a screenshot on a task, such as before and after a fix (a PNG or JPEG; the tool shrinks it to fit 80 KB, or the call fails). It shows in Task details after Sync; the person can add their own with Add image | `attachImage`, `[{"task": "<title>"}, "<path to png or jpg>", "<caption>"]` |
 | Take an image off a task, by its id from the task's attachments in the file (the person can press Remove under it in Task details instead) | `removeImage`, `[{"task": "<title>"}, "<image id>"]` |
 | Steps | `addSteps`, `[{"task": "<title>"}, ["first step", "second step"]]` |
 | One step, tick a step, or put the steps in order | `addStep`, `[{"task": "<title>"}, "<step>"]`; `toggleStep`, `[{"task": "<title>"}, "<step id>"]`; `orderSteps`, `[{"task": "<title>"}, ["<step id>", ...]]` (step ids from `show`) |

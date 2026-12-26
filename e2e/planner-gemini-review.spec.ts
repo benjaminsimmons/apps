@@ -28,7 +28,7 @@ test('Gemini reviews a task\'s branch diff read from public GitHub with no token
   await page.getByLabel('Your Gemini key').fill('made-up-test-key')
   await page.getByRole('button', { name: 'Save key' }).click()
   const listId = await addAgentTask(page, 'planner-claude.json', { id: 'w', title: 'Add the Agents page', branch: 'ai-dev-planner', work: reviewedWork })
-  await page.getByRole('button', { name: 'Refresh' }).click()
+  await page.getByRole('button', { name: 'Sync now' }).click()
 
   await page.goto('./#/planner/list/' + listId)
   await page.getByRole('button', { name: 'Add the Agents page', exact: true }).click()

@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { OneDriveChoiceContext } from '../src/shared/oneDriveChoice.ts'
 import { StoreChoices, type StoreChoicesProps } from '../src/shared/StoreChoices.tsx'
 
-const STORAGE_TEXT = 'This browser keeps widgets on this device only. A folder you choose can be inside OneDrive, Dropbox or Google Drive for desktop, so your widgets sync to your other computers. The folder is remembered, so you choose it once. If the browser needs your OK to open it again, press Open the folder in the notice at the top. Google Drive keeps them in your own Drive, so your phone and your computers share them. This choice is for all the apps.'
+const STORAGE_TEXT = 'This browser keeps widgets on this device only. A folder you choose can be inside OneDrive, Dropbox or Google Drive for desktop, so your widgets sync to your other computers. The folder is remembered, so you choose it once. If the browser needs your OK to open it again, press Open the folder in the notice at the top. Google Drive keeps them in your own Drive, so your phone and your computers share them. With a folder or Google Drive, each device also keeps its own copy, so the app works with no internet and syncs when it is back. This choice is for all the apps.'
 const ONEDRIVE_TEXT = "OneDrive keeps them in the apps' own folder in your OneDrive, so your iPhone and your computers share them. You sign in with your Microsoft account."
 const NO_FOLDER_TEXT = 'This browser cannot use a folder, as on an iPhone or iPad. To keep a copy of your widgets in the Files app, press Download backup on Import and export: it goes to Downloads in Files, and from there you can move it to On My iPhone or OneDrive. Restore a backup there brings it back.'
 

@@ -25,6 +25,7 @@ function slowStore(text: string | null) {
   return { s, store }
 }
 const SAVING: Saving<string[]> = {
+  file: 'list', parse: (text) => text.split(','), serialise: (data) => data.join(','),
   empty: () => [],
   load: async (store) => {
     const text = await store.read('list')
