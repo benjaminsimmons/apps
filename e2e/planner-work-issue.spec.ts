@@ -13,7 +13,7 @@ test('a task\'s work order is posted as a GitHub issue with a token used for tha
   await page.getByLabel('Repository', { exact: true }).fill('octo-org/planner')
   await page.getByRole('button', { name: 'Save repository' }).click()
   const listId = await addAgentTask(page, 'planner-claude.json', { id: 'w', title: 'Add the Agents page', notes: 'Use the defaults.', work: reviewedWork })
-  await page.getByRole('button', { name: 'Refresh' }).click()
+  await page.getByRole('button', { name: 'Sync now' }).click()
 
   await page.goto('./#/planner/list/' + listId)
   await page.getByRole('button', { name: 'Add the Agents page', exact: true }).click()

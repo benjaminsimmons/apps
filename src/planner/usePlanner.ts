@@ -5,8 +5,8 @@ import { systemClock, useSavedData, type Saving } from '../shared/useSavedData.t
 import type { DateString, PlannerData } from './types.ts'
 import { emptyData, PlannerError } from './lists.ts'
 import { todayString } from './dates.ts'
-import { loadCounted, loadData, saveData } from './persist.ts'
-import { exportJson, mergeData } from './transfer.ts'
+import { DATA_FILE, loadCounted, loadData, saveData } from './persist.ts'
+import { exportJson, mergeData, parseJson } from './transfer.ts'
 import type { CopyMerge } from './copyMerge.ts'
 
 export { systemClock }
@@ -32,6 +32,7 @@ export const REFRESH_MS = 60_000
 export const LOAD_FAILED = 'Your saved tasks could not be read. Restore a backup from Import and export.'
 
 const SAVING: Saving<PlannerData> = {
+  file: DATA_FILE, parse: parseJson, serialise: exportJson,
   empty: emptyData, load: loadData, save: saveData, merge: mergeData, errorType: PlannerError, loadFailed: LOAD_FAILED,
 }
 
@@ -47,9 +48,10 @@ function counted(record: (merge: CopyMerge) => void) {
 export function usePlanner(store: TextStore, clock: () => Date = systemClock): PlannerApi {
   const [copyMerge, setCopyMerge] = useState<CopyMerge | undefined>(undefined)
   const saving = useMemo(() => ({ ...SAVING, load: counted(setCopyMerge) }), [])
-  const { data, loaded, message, saveState, run, clearMessage, current, take, hasLoaded, isSaving, whenSaved } = useSavedData(store, saving, clock)
+  const { data, loaded, message, saveState, run, clearMessage, current, take, hasLoaded, isSaving, whenSaved, syncNow } = useSavedData(store, saving, clock)
 
   useEffect(() => {
+    if (store.device !== undefined) return   // the sync engine reads it again
     const refresh = () => {
       if (!hasLoaded() || isSaving() || document.visibilityState === 'hidden') return
       counted(setCopyMerge)(store, clock()).then((stored) => {
@@ -71,14 +73,14 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
   }, [store, clock, current, take, hasLoaded, isSaving])
 
   const refresh = useCallback((): Promise<string> =>
-    whenSaved()
+    syncNow() ?? whenSaved()
       .then(() => counted(setCopyMerge)(store, clock()))
       .then((stored) => {
         const next = mergeData(current(), stored)
         if (exportJson(next) === exportJson(current())) return 'Up to date'
         take(next)
         return 'Updated'
-      }, () => 'Could not read the file'), [store, clock, current, take, whenSaved])
+      }, () => 'Could not read the file'), [store, clock, current, take, whenSaved, syncNow])
 
   return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage, refresh, copyMerge }
 }

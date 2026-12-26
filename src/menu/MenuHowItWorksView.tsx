@@ -6,7 +6,7 @@ const HOW = [
     paragraphs: [
       'In this browser on this device, unless you choose a folder or Google Drive in Settings. There is no Menu planner server and no account.',
       'The folder is remembered, so you choose it once. If the browser needs your OK to open it again, a notice at the top says so: press Open the folder. The choice is for all the apps, not just this one.',
-      'Google Drive asks you to sign in again from time to time. When it does, press "Reconnect Google Drive"; until then your changes are not saved there.',
+      'Google Drive asks you to sign in again from time to time. When it does, press "Reconnect Google Drive"; until then your changes are saved on this device, and they sync once you have signed in.',
       'Menu planner keeps its own file, separate from the other apps\', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-menu-planner.json.',
       'When you share with someone, each of you keeps your own file in your own Google Drive. Each app reads the other person\'s file, merges any newer changes into yours and saves them, so both files end up the same. A small file in your own Drive, sharing.json, lists who you share with, and anyone who stopped sharing until you press OK on the note about it. If the other person\'s file cannot be found on two checks a minute apart, they have stopped sharing, so the app takes their access to your file away too; Google Drive saying it is too busy does not count. Nothing is kept anywhere else.'
     ]
@@ -35,7 +35,7 @@ const HOW = [
   {
     heading: 'What needs the internet',
     paragraphs: [
-      'Only opening Menu planner for the first time, Google Drive if you choose it, listening in browsers that turn speech into words online, the AI helper, and the Google Maps links on "Takeaways nearby". Everything else works offline.'
+      'Only opening Menu planner for the first time, syncing with Google Drive if you choose it, listening in browsers that turn speech into words online, the AI helper, and the Google Maps links on "Takeaways nearby". Everything else works offline: with a folder or Google Drive too, each device keeps its own copy, opens from it, saves to it first and syncs by itself when it can.'
     ]
   },
   {

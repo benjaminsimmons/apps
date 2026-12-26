@@ -35,7 +35,7 @@ test("a change Claude proposes in its copy shows in Settings, changes nothing un
     await writable.write(JSON.stringify(data))
     await writable.close()
   })
-  await page.getByRole('button', { name: 'Refresh' }).click()
+  await page.getByRole('button', { name: 'Sync now' }).click()
 
   // "Planner: show a notice outside Settings when Claude has proposed a change": the menu counts them from any page.
   await page.goto('./#/planner/my-day')
@@ -62,6 +62,6 @@ test("a change Claude proposes in its copy shows in Settings, changes nothing un
   expect(saved.proposals.map((p: { id: string; deleted?: boolean }) => [p.id, p.deleted])).toEqual([['p1', true], ['p2', true]])
 
   // Claude's copy still holds both proposals as they were; the person's closed ones stay closed after another merge.
-  await page.getByRole('button', { name: 'Refresh' }).click()
+  await page.getByRole('button', { name: 'Sync now' }).click()
   await expect(page.getByText(/^No changes are proposed\./)).toBeVisible()
 })

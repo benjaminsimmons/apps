@@ -6,14 +6,14 @@ const HOW = [
     paragraphs: [
       'In this browser on this device, unless you choose a folder or Google Drive in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs your trips to your other computers. There is no Trip planner server and no account.',
       'The folder is remembered, so you choose it once. If the browser needs your OK to open it again, a notice at the top says so: press Open the folder. The choice is for all the apps, not just this one.',
-      'Google Drive asks you to sign in again from time to time. When it does, press "Reconnect Google Drive"; until then your changes are not saved there.',
+      'Google Drive asks you to sign in again from time to time. When it does, press "Reconnect Google Drive"; until then your changes are saved on this device, and they sync once you have signed in.',
       'Trip planner keeps its own file, separate from the other apps\', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-trip-planner.json.'
     ]
   },
   {
     heading: 'What needs the internet',
     paragraphs: [
-      'Only opening Trip planner for the first time, Google Drive if you choose it, and the AI helper. Everything else works offline.'
+      'Only opening Trip planner for the first time, syncing with Google Drive if you choose it, and the AI helper. Everything else works offline: with a folder or Google Drive too, each device keeps its own copy, opens from it, saves to it first and syncs by itself when it can.'
     ]
   },
   {

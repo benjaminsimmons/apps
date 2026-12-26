@@ -21,7 +21,7 @@ test('Start work on a Focus plan and on one task writes a work order to Ben\'s o
   await addAgentTask(page, 'planner-claude.json', { id: 'a', title: 'Add Start work', focusId: planId })
   await addAgentTask(page, 'planner-claude.json', { id: 'b', title: 'Rename the waiting page', focusId: planId })
   const listId = await addAgentTask(page, 'planner-claude.json', { id: 'c', title: 'Show Qwen\'s tokens' })
-  await page.getByRole('button', { name: 'Refresh' }).click()
+  await page.getByRole('button', { name: 'Sync now' }).click()
 
   // The Focus plan starts both of its tasks.
   await page.goto('./#/planner/focus')

@@ -9,7 +9,7 @@ test('Ben comments on one line of a review, with Approve off while he types, and
   await useFolder(page)
   const review = { ...reviewedWork.documents[0], body: 'The Agents page lists each role.\nChoice: Where does the switch go? Default: at the top\nThe switch saves at once.' }
   await addAgentTask(page, 'planner-claude.json', { id: 'a', title: 'Add the Agents page', work: { ...reviewedWork, documents: [review, reviewedWork.documents[1]] } })
-  await page.getByRole('button', { name: 'Refresh' }).click()
+  await page.getByRole('button', { name: 'Sync now' }).click()
 
   await page.goto('./#/planner/waiting')
   await page.getByRole('link', { name: 'Review: Add the Agents page' }).click()

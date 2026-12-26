@@ -8,6 +8,9 @@
   .topbar .refresh {
     @apply min-h-9 rounded-full border border-gray-300 bg-transparent px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-60 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800;
   }
+  .topbar .refresh.waiting {
+    @apply border-amber-500 bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100;
+  }
   .topbar .refresh-note {
     @apply text-sm text-gray-600 dark:text-gray-400;
   }

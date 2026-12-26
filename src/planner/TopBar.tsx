@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type JSX } from 'react'
 import { Icon } from '../shared/Icon.tsx'
 import { TopBar as SharedTopBar, type SaveState } from '../shared/TopBar.tsx'
+import { useSyncStatus } from '../shared/syncStatus.ts'
 
 export interface TopBarProps {
   menuOpen: boolean
@@ -17,6 +18,8 @@ export interface TopBarProps {
 
 export function TopBar(props: TopBarProps): JSX.Element {
   const { onAdvanced } = props
+  // With a folder, Google Drive or OneDrive the shared bar shows Sync, which also reads the file again.
+  const syncs = useSyncStatus().sync !== null
   const [text, setText] = useState(props.query)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
@@ -46,8 +49,8 @@ export function TopBar(props: TopBarProps): JSX.Element {
           <button type="button" className="secondary advanced-open" aria-label="Advanced search" onClick={() => onAdvanced(text)}>Advanced</button>
         )}
       </form>
-      <button type="button" className="refresh" onClick={refresh} disabled={busy}>Refresh</button>
-      <span className="refresh-note" role="status">{note}</span>
+      {!syncs && <button type="button" className="refresh" onClick={refresh} disabled={busy}>Refresh</button>}
+      {!syncs && <span className="refresh-note" role="status">{note}</span>}
     </SharedTopBar>
   )
 }

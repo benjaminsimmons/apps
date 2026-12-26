@@ -7,7 +7,7 @@ test('a reviewed build waits for Ben only once it is on the test site; until the
   await useFolder(page)
   await addAgentTask(page, 'planner-claude.json', { id: 'there', title: 'Build on the test site', work: reviewedWork })
   const listId = await addAgentTask(page, 'planner-claude.json', { id: 'stuck', title: 'Build not there yet', work: { ...reviewedWork, checks: [failed] } })
-  await page.getByRole('button', { name: 'Refresh' }).click()
+  await page.getByRole('button', { name: 'Sync now' }).click()
 
   await page.goto('./#/planner/waiting')
   const waiting = page.getByRole('region', { name: 'Work to approve (1)' })

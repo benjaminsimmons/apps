@@ -4,8 +4,8 @@ import { todayString } from '../shared/dates.ts'
 import { systemClock, useSavedData, type Saving } from '../shared/useSavedData.ts'
 import { ExerciseError, emptyExerciseData } from './types.ts'
 import type { DateString, ExerciseData } from './types.ts'
-import { mergeData } from './transfer.ts'
-import { loadData, saveData } from './persist.ts'
+import { exportJson, mergeData, parseJson } from './transfer.ts'
+import { DATA_FILE, loadData, saveData } from './persist.ts'
 
 export { systemClock }
 
@@ -25,6 +25,7 @@ export interface ExerciseApi {
 export const LOAD_FAILED = 'Your saved exercise plans could not be read. Restore a backup from Import and export.'
 
 const SAVING: Saving<ExerciseData> = {
+  file: DATA_FILE, parse: parseJson, serialise: exportJson,
   empty: emptyExerciseData, load: loadData, save: saveData, merge: mergeData, errorType: ExerciseError, loadFailed: LOAD_FAILED,
 }
 

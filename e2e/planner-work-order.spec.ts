@@ -6,7 +6,7 @@ test('a work order a runner writes to its copy shows in Task details, with the s
   await useFolder(page)
   // A stage written on the task is ignored: Planner works it out.
   const listId = await addAgentTask(page, 'planner-claude.json', { id: 'w', title: 'Add the Agents page', stage: 'approved', work: reviewedWork })
-  await page.getByRole('button', { name: 'Refresh' }).click()
+  await page.getByRole('button', { name: 'Sync now' }).click()
 
   await page.goto('./#/planner/list/' + listId)
   await page.getByRole('button', { name: 'Add the Agents page', exact: true }).click()
@@ -34,7 +34,7 @@ test('cards Claude wrote, which needed no approval, are sent back from the work 
     documents: [{ type: 'cards', round: 1, body: 'The card for the Agents page.\nIts tests check each role.', submittedAt: at, by: 'claude' }],
   }
   const listId = await addAgentTask(page, 'planner-claude.json', { id: 'c', title: 'Add the Agents page', work })
-  await page.getByRole('button', { name: 'Refresh' }).click()
+  await page.getByRole('button', { name: 'Sync now' }).click()
   await page.goto('./#/planner/waiting')
   await expect(page.getByRole('link', { name: 'Review: Add the Agents page' })).toHaveCount(0)   // not waiting on Ben
 

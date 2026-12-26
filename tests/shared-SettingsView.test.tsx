@@ -22,7 +22,7 @@ describe('shared SettingsView', () => {
     const { container, rerender } = render(<SettingsView {...p} />)
     expect(screen.getByRole('heading', { level: 2, name: 'Where your widgets are saved' })).toBeTruthy()
     expect(container.querySelector('strong')?.textContent).toBe('This browser')
-    expect(screen.getByText('This browser keeps widgets on this device only. A folder you choose can be inside OneDrive, Dropbox or Google Drive for desktop, so your widgets sync to your other computers. The folder is remembered, so you choose it once. If the browser needs your OK to open it again, press Open the folder in the notice at the top. Google Drive keeps them in your own Drive, so your phone and your computers share them. This choice is for all the apps.')).toBeTruthy()
+    expect(screen.getByText('This browser keeps widgets on this device only. A folder you choose can be inside OneDrive, Dropbox or Google Drive for desktop, so your widgets sync to your other computers. The folder is remembered, so you choose it once. If the browser needs your OK to open it again, press Open the folder in the notice at the top. Google Drive keeps them in your own Drive, so your phone and your computers share them. With a folder or Google Drive, each device also keeps its own copy, so the app works with no internet and syncs when it is back. This choice is for all the apps.')).toBeTruthy()
     expect(container.querySelectorAll('div.choices > button')).toHaveLength(3)
     for (const b of Array.from(container.querySelectorAll('div.choices > button'))) expect(b.getAttribute('type')).toBe('button')
     await userEvent.click(screen.getByRole('button', { name: 'Keep in this browser' }))

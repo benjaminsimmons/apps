@@ -19,7 +19,7 @@ export function PrivacyPage(): JSX.Element {
         </section>
         <section>
           <h2>Where your data is</h2>
-          <p>Your data lives in your browser, in a folder you choose, or in your own Google Drive. We cannot see it. Files you attach to tasks in Planner go in a Planner attachments folder in your own Drive or the folder you chose. In Google Drive, the apps can open only the files they made there.</p>
+          <p>Your data lives in your browser, in a folder you choose, or in your own Google Drive. With a folder or Google Drive, each device you use also keeps a copy in its browser, so the apps work offline. We cannot see it. Files you attach to tasks in Planner go in a Planner attachments folder in your own Drive or the folder you chose. In Google Drive, the apps can open only the files they made there.</p>
         </section>
         <section>
           <h2>Google</h2>

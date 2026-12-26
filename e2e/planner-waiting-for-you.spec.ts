@@ -10,7 +10,7 @@ test('the waiting page is "Waiting for you", and no Planner screen says "Ben", w
   await page.getByLabel('Show areas, priorities and Focus plans').check()
   const listId = await addAgentTask(page, 'planner-claude.json', { id: 'a', title: 'Add the Agents page', waiting: 'build', work: reviewedWork })
   await addAgentTask(page, 'planner-claude.json', { id: 'b', title: 'Plan the shed', waiting: 'plan' })
-  await page.getByRole('button', { name: 'Refresh' }).click()
+  await page.getByRole('button', { name: 'Sync now' }).click()
 
   const menu = page.getByRole('navigation', { name: 'Planner' })
   await expect(menu.getByRole('link', { name: /^Waiting for you/ })).toContainText('2')

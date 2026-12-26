@@ -243,6 +243,17 @@ describe('clear names in Drive', () => {
     expect(await clearNameStore(s.store, d.drive, '').read('menu.json')).toBeNull()
   })
 
+  it('clear-store: an address that could not be read is asked for again, so syncing carries on once the internet is back', async () => {
+    const s = mem()
+    const d = fakeDrive({})
+    const answers = [() => Promise.reject(new Error('no internet')), () => Promise.resolve('me@example.com')]
+    d.drive.myEmail = () => (answers.shift() ?? (() => Promise.reject(new Error('asked too often'))))()
+    const store = clearNameStore(s.store, d.drive, '')
+    await expect(store.read('menu.json')).rejects.toThrow('no internet')
+    expect(await store.read('menu.json')).toBeNull()
+    expect(await store.owner?.()).toBe('me@example.com')
+  })
+
   it('clear-store: other names pass straight through, with no rename', async () => {
     const s = mem()
     s.m.set('sharing.json', 'S')

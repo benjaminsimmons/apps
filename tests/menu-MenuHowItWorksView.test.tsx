@@ -62,7 +62,7 @@ describe('MenuHowItWorksView', () => {
   it('maps-internet', () => {
     render(<MenuHowItWorksView />)
     const paragraph = screen.getByText(/^Only opening Menu planner for the first time/)
-    expect(paragraph.textContent).toContain('the AI helper, and the Google Maps links on "Takeaways nearby". Everything else works offline.')
+    expect(paragraph.textContent).toContain('the AI helper, and the Google Maps links on "Takeaways nearby". Everything else works offline: with a folder or Google Drive too, each device keeps its own copy, opens from it, saves to it first and syncs by itself when it can.')
     expect(paragraph.closest('section')?.querySelector('h2')?.textContent).toBe('What needs the internet')
   })
 })

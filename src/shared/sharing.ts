@@ -183,10 +183,12 @@ export function sharingDrive(fetchFn: FetchLike, getToken: () => Promise<string>
 /** Gives an app's Drive files their clear names, renaming a file saved under the old name the first time it is read. */
 export function clearNameStore(store: TextStore, drive: SharingDrive, prefix: string): TextStore {
   let me: Promise<string> | null = null
-  const email = () => (me ??= drive.myEmail())
+  // A failed lookup is not kept: with no internet when the app opens, it is asked again once there is.
+  const email = () => (me ??= drive.myEmail().catch((e: unknown) => { me = null; throw e }))
   return {
     kind: store.kind,
     label: store.label,
+    owner: email,
     async read(name) {
       const clear = clearName(await email(), name)
       const text = await store.read(clear)
