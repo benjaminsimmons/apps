@@ -17,7 +17,7 @@ const GUIDE = [
   ] },
   { heading: 'Retire before 60', paragraphs: [
     'Super is locked until 60, so if you stop earlier you pay for those years yourself, from money you can use: other savings, and what you save from your pay. The pay the app gives allows for this.',
-    '"How it plays out" shows how much you can use and how much is locked in super when you stop work, when each super unlocks, and at the end.',
+    '"How it plays out" shows your savings and each super balance, and whether it is locked, now, when each of you stops work, when each super unlocks, and at the end.',
   ] },
   { heading: 'See what earning more or less does', paragraphs: [
     '"If you earn more or less" lists pay above and below the answer, with the age each would let you retire and how much earlier or later that is than your target. Your partner\'s pay stays the same. Choose how far apart the amounts are with "Show pay in steps of".',

@@ -62,6 +62,10 @@ test('retiring before 60 shows the self-funded years', async ({ page }) => {
   await page.getByLabel('Age you want to retire').fill('55')
   await expect(own).toBeVisible()
   await expect(page.locator('.on-target')).toContainText('5 years self-funded')
+  const steps = page.locator('.budget-timeline > li')
+  await expect(steps.nth(0)).toContainText('Your super (locked)$150,000')
+  await expect(steps.nth(1)).toContainText('Your super (locked)')
+  await expect(steps.nth(2)).toContainText('Your super (can be used)')
 })
 
 test('a partner with two jobs and a stretch are counted, saved and reopened', async ({ page }) => {

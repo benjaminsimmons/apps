@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2464,
+      "time": "2026-12-26T14:13:25+10:00",
+      "versions": {
+        "budget": "1.0.1"
+      },
+      "changes": [
+        {
+          "app": "budget",
+          "text": "How it plays out now lists your savings, your super and your partner's super separately at each step, and says whether each super is locked or can be used."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2462,
       "time": "2026-12-26T13:20:38+10:00",
       "versions": {

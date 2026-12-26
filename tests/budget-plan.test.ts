@@ -110,10 +110,22 @@ describe('a partner', () => {
   it('timeline: a row for each turning point, with their super locked until they are 60', () => {
     const rows = planFor(plan({ retireAge: 55, partner: partner({ retireAge: 58 }) }), 10_000)?.timeline ?? []
     expect(rows.map((r) => [r.month / 12, ...r.events])).toEqual([[0, 'Now'], [15, 'You stop work'], [20, 'Your super unlocks', 'Your partner stops work'], [22, 'Your partner\'s super unlocks'], [57, 'The end of the plan']])
-    expect(rows[0]).toMatchObject({ usable: 210_000, locked: 80_000 })
-    expect(rows[2].usable).toBeGreaterThan(rows[2].before)
-    expect(rows[2].locked).toBeGreaterThan(0)
-    expect(rows[3].locked).toBe(0)
+    expect(rows[0]).toMatchObject({ savings: 210_000, supers: [{ balance: 0, locked: true }, { balance: 80_000, locked: true }] })
+    expect(rows.map((r) => r.supers.map((s) => s.locked))).toEqual([[true, true], [true, true], [false, true], [false, false], [false, false]])
+  })
+  it('balances: super stays in its own balance when it unlocks, and is used only after savings', () => {
+    // No growth and no pay needed: $60,000 a year out of $100,000 of savings, then super.
+    const p = plan({ age: 59, retireAge: 60, savings: 160_000, superSavings: 3_000_000, growth: 0, partner: { ...partner(), age: 58, retireAge: 58, savings: 0, incomes: [], superSavings: 500_000 } })
+    const rows = planFor(p, 10_000)?.timeline ?? []
+    expect(rows[1].events).toEqual(['You stop work', 'Your super unlocks'])
+    expect(rows[1].savings).toBeCloseTo(100_000)
+    expect(rows[1].supers[0]).toMatchObject({ balance: 3_000_000, locked: false })
+    // A year on, $60,000 has come out of savings and neither super has been touched.
+    expect(rows[2].savings).toBeCloseTo(40_000)
+    expect(rows[2].supers.map((s) => s.balance)).toEqual([3_000_000, 500_000])
+    const end = rows.at(-1)!
+    expect(end.savings).toBe(0)
+    expect(end.supers.reduce((sum, s) => sum + s.balance, 0)).toBeCloseTo(3_660_000 - 37 * 60_000)
   })
 })
 

@@ -48,6 +48,18 @@
   .budget-parts dd {
     @apply m-0 font-semibold tabular-nums;
   }
+  .budget-total {
+    @apply border-b-0 font-semibold;
+  }
+  .budget-timeline {
+    @apply m-0 grid list-none gap-3 p-0;
+  }
+  .budget-timeline > li {
+    @apply rounded-xl border border-gray-200 bg-white px-4 pt-3 pb-1 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .budget-timeline h3 {
+    @apply m-0;
+  }
   .budget-step {
     @apply mb-3 flex flex-wrap items-center gap-2;
   }
