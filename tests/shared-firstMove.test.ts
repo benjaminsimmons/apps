@@ -25,6 +25,12 @@ describe('withFirstMove', () => {
     expect(remote.files.get('trip.json')).toBe('x')
     expect(local.store.write).not.toHaveBeenCalled()
   })
+  it('first-move-old-name: a file under an old name is read, not copied', async () => {
+    const remote = memory('drive', 'Somewhere far', {})
+    const local = memory('browser', 'This browser', { 'budget.json': 'near copy' })
+    expect(await withFirstMove(remote.store, local.store).read('budget.json')).toBe('near copy')
+    expect(remote.files.size).toBe(0)
+  })
   it('first-move-remote', async () => {
     const remote = memory('drive', 'Somewhere far', { 'trip.json': 'far copy' })
     const local = memory('browser', 'This browser', { 'trip.json': 'near copy' })

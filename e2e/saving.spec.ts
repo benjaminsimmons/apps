@@ -36,7 +36,7 @@ test('a change in every app is kept after a reload', async ({ page }) => {
   await page.getByLabel('Spending a year in retirement ($)').fill('60,000')
   await page.getByLabel('Scenario name').fill('Stop at 60')
   await page.getByRole('button', { name: 'Save scenario' }).click()
-  await saved(page, 'budget.json', 'Stop at 60')
+  await saved(page, 'retirement.json', 'Stop at 60')
 
   await page.goto('./#/planner/list/tasks')
   await page.reload()

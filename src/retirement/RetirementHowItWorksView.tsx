@@ -18,7 +18,7 @@ const HOW = [
     'It is an estimate for comparing plans, not financial advice. For decisions about your own money, talk to a licensed adviser.',
   ] },
   { heading: 'Where your scenarios are kept', paragraphs: [
-    'In this browser on this device, unless you choose a folder or Google Drive in Settings. There is no Retirement planner server and no account. In Google Drive the file is named with your Google address, such as you@gmail.com-budget-planner.json, from the app\'s first name, Budget planner.',
+    'In this browser on this device, unless you choose a folder or Google Drive in Settings. There is no Retirement planner server and no account. In Google Drive the file is named with your Google address, such as you@gmail.com-retirement-planner.json.',
     'With a folder or Google Drive, each device also keeps its own copy, saves to it first and syncs by itself when it can.',
   ] },
   { heading: 'Who can see your numbers', paragraphs: [

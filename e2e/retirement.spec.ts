@@ -175,6 +175,24 @@ test('a default inflation set in Settings starts new plans, and leaves saved one
   await expect(inflation).toHaveValue('2.5')
 })
 
+test('scenarios saved when it was Budget planner open, and are saved under the new name', async ({ page }) => {
+  await page.goto('./#/retirement')
+  await fill(page, START)
+  await page.getByLabel('Scenario name').fill('Stop at 60')
+  await page.getByRole('button', { name: 'Save scenario' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Stop at 60' })).toBeVisible()
+  const file = (name: string) => page.evaluate((key) => window.localStorage.getItem(key) ?? '', 'apps:' + name)
+  await expect.poll(() => file('retirement.json')).toContain('Stop at 60')
+  await page.evaluate(() => {
+    window.localStorage.setItem('apps:budget.json', window.localStorage.getItem('apps:retirement.json') ?? '')
+    window.localStorage.removeItem('apps:retirement.json')
+  })
+  await page.goto('./#/retirement/scenarios')
+  await page.reload()
+  await expect(page.locator('main').getByText('Stop at 60').first()).toBeVisible()
+  await expect.poll(() => file('retirement.json')).toContain('Stop at 60')
+})
+
 test('an address from when it was Budget planner opens the same page, with its scenarios', async ({ page }) => {
   await page.goto('./#/retirement')
   await fill(page, START)

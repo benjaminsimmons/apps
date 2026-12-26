@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { EDITION } from './shared/edition.ts'
 import { browserStore, type TextStore } from './shared/storage.ts'
 import { deviceCopy } from './shared/deviceCopy.ts'
+import { movedCopies } from './shared/oldNames.ts'
 import { folderStore, canPickFolder } from './shared/folderStore.ts'
 import { loadFolder, reopenFolder, saveFolder, savedFolderStore, type SavedFolderHandle } from './shared/savedFolder.ts'
 import { driveStore } from './shared/driveStore.ts'
@@ -53,7 +54,7 @@ export function useAppStore(signInFailed: boolean, failedService: SignInService 
   const driveToken = tokenGetter(window.localStorage, EDITION.prefix, SIGN_IN_ITEM, Date.now, () => setReconnect(true), DRIVE_RECONNECT)
   const oneDriveToken = tokenGetter(window.localStorage, EDITION.prefix, ONEDRIVE_SIGN_IN_ITEM, Date.now, () => setOneDriveReconnect(true), ONEDRIVE_RECONNECT)
   // Every place but this browser also gets a copy on this device, so the apps work with no internet.
-  const kept = (s: TextStore): TextStore => (window.indexedDB === undefined ? s : { ...s, device: deviceCopy(window.indexedDB, EDITION.prefix + 'device-' + s.kind) })
+  const kept = (s: TextStore): TextStore => (window.indexedDB === undefined ? s : { ...s, device: movedCopies(deviceCopy(window.indexedDB, EDITION.prefix + 'device-' + s.kind)) })
   const driveFor = (): TextStore => withFirstMove(clearNameStore(namedStore(driveStore(fetchFn, driveToken), DRIVE_PREFIX), sharingDrive(fetchFn, driveToken), DRIVE_PREFIX), local())
   const oneDriveFor = (): TextStore => withFirstMove(namedStore(oneDriveStore(fetchFn, oneDriveToken), DRIVE_PREFIX), local())
   const [folderAsk, setFolderAsk] = useState(false)
