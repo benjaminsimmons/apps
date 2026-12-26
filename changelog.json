@@ -3,6 +3,24 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2465,
+      "time": "2026-12-26T15:20:42+10:00",
+      "versions": {
+        "budget": "1.0.1"
+      },
+      "changes": [
+        {
+          "app": "budget",
+          "text": "How it plays out now lists your savings, your super and your partner's super separately at each step, and says whether each super is locked or can be used."
+        },
+        {
+          "app": "budget",
+          "text": "The stretch is now called extras, and is added on top of your spending every year from now on, not only in retirement."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2462,
       "time": "2026-12-26T13:20:38+10:00",
       "versions": {

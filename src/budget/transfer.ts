@@ -60,9 +60,9 @@ function cell(value: string | number): string {
 }
 
 const HEADINGS = [
-  'Scenario', 'Age', 'Retirement age', 'Super now', 'Other savings now', 'Spending a year in retirement', 'Stretch a year in retirement', 'Spending a year until then',
+  'Scenario', 'Age', 'Retirement age', 'Super now', 'Other savings now', 'Spending a year in retirement', 'Extras a year', 'Spending a year until then',
   'Growth after inflation (%)', 'Money lasts to age', 'Employer super (%)', 'Your pay now before tax', 'Partner age', 'Partner stops work at', 'Partner super now', 'Partner other savings now', 'Partner pay before tax',
-  'Pay needed before tax', 'Pay needed with the stretch', 'Take-home pay', 'Partner take-home pay', 'Saved from pay a year', 'Super added a year',
+  'Pay needed before tax', 'Pay needed with extras', 'Take-home pay', 'Partner take-home pay', 'Saved from pay a year', 'Super added a year',
 ]
 
 /** Every scenario with its answer, one row each, for a spreadsheet. */

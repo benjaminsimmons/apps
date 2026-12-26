@@ -7,13 +7,13 @@ import { bandAge, compared, dollars } from './format.ts'
 export interface PlanAnswerProps {
   inputs: PlanInputs
   pay: number
-  /** The pay that also covers the stretch; null when no pay does. */
+  /** The pay that also covers the extras; null when no pay does. */
   stretchPay: number | null
   /** What the person's pay now would do, or null when they have not given it. */
   now: Band | null
 }
 
-/** The pay needed, with a partner's added to it, and what the stretch would take. */
+/** The pay needed, with a partner's added to it, and what the extras would take. */
 export function PlanAnswer({ inputs, pay, stretchPay, now }: PlanAnswerProps): JSX.Element {
   const theirs = partnerPay(inputs)
   const together = (own: number) => (theirs === 0 ? '' : ' With your partner\'s ' + dollars(theirs) + ', that is ' + dollars(own + theirs) + ' a year together.')
@@ -28,8 +28,8 @@ export function PlanAnswer({ inputs, pay, stretchPay, now }: PlanAnswerProps): J
       )}
       {inputs.stretch > 0 && (
         <p className="budget-stretch">
-          {stretchPay === null ? 'No amount of pay reaches the extra ' + dollars(inputs.stretch) + ' a year.'
-            : <>{'With the extra ' + dollars(inputs.stretch) + ' a year: '}<strong>{dollars(stretchPay)}</strong>{', which is ' + dollars(stretchPay - pay) + ' more.' + together(stretchPay)}</>}
+          {stretchPay === null ? 'No amount of pay covers the extras of ' + dollars(inputs.stretch) + ' a year.'
+            : <>{'With extras of ' + dollars(inputs.stretch) + ' a year: '}<strong>{dollars(stretchPay)}</strong>{', which is ' + dollars(stretchPay - pay) + ' more.' + together(stretchPay)}</>}
         </p>
       )}
     </div>

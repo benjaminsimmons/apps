@@ -1,6 +1,6 @@
 import type { JSX } from 'react'
 import type { TimelineRow } from './plan.ts'
-import { SUPER_AGE } from './household.ts'
+import { SUPER_AGE, usable } from './household.ts'
 import { dollars, span } from './format.ts'
 
 export interface PlanTimelineProps {
@@ -11,29 +11,34 @@ export interface PlanTimelineProps {
   selfFunded: number
 }
 
-/** What there is to use, and what is locked in super, each time something changes. */
+/** What is in savings and in each person's super every time something changes. */
 export function PlanTimeline({ rows, age, partnerAge, selfFunded }: PlanTimelineProps): JSX.Element {
   const stop = rows.find((r) => r.events.includes('You stop work'))
   const unlock = rows.find((r) => r.events.includes('Your super unlocks'))
   const at = (r: TimelineRow) => 'You are ' + (age + r.month / 12) + (partnerAge === null ? '' : ', partner ' + (partnerAge + r.month / 12))
+  const whose = ['Your super', 'Partner\'s super']
   return (
     <>
-      <h2 id="budget-timeline">How it plays out</h2>
+      <h2>How it plays out</h2>
       {selfFunded > 0 && stop !== undefined && unlock !== undefined && (
-        <p>{'You are self-funded for ' + span(selfFunded) + ', until your super unlocks at ' + SUPER_AGE + '. The money you can use goes from ' + dollars(stop.usable) + ' when you stop work to ' + dollars(unlock.before) + ' just before then.'}</p>
+        <p>{'You are self-funded for ' + span(selfFunded) + ', until your super unlocks at ' + SUPER_AGE + '. The money you can use goes from ' + dollars(usable(stop)) + ' when you stop work to ' + dollars(usable(unlock) - unlock.supers[0].balance) + ' just before then.'}</p>
       )}
-      <table className="budget-bands" aria-labelledby="budget-timeline">
-        <thead><tr><th scope="col">When</th><th scope="col">You can use</th><th scope="col">Locked in super</th></tr></thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.month}>
-              <th scope="row">{r.events.map((e, i) => (i === 0 ? e : e[0].toLowerCase() + e.slice(1))).join(', ')}<span>{at(r)}</span></th>
-              <td>{dollars(r.usable)}</td>
-              <td>{dollars(r.locked)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <ol className="budget-timeline">
+        {rows.map((r) => (
+          <li key={r.month}>
+            <h3>{r.events.map((e, i) => (i === 0 ? e : e[0].toLowerCase() + e.slice(1))).join(', ')}</h3>
+            <p className="budget-help">{at(r)}</p>
+            <dl className="budget-parts">
+              <div><dt>Savings outside super</dt><dd>{dollars(r.savings)}</dd></div>
+              {r.supers.map((s, i) => (
+                <div key={whose[i]}><dt>{whose[i]}<span className="budget-help">{s.locked ? ' (locked)' : ' (can be used)'}</span></dt><dd>{dollars(s.balance)}</dd></div>
+              ))}
+              <div className="budget-total"><dt>Total</dt><dd>{dollars(r.savings + r.supers.reduce((sum, s) => sum + s.balance, 0))}</dd></div>
+            </dl>
+          </li>
+        ))}
+      </ol>
+      <p className="budget-help">Spending comes out of savings first, then out of super once it has unlocked.</p>
     </>
   )
 }

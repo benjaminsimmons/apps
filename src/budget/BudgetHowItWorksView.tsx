@@ -4,10 +4,10 @@ import { TAX_YEAR } from './tax.ts'
 const HOW = [
   { heading: 'How the answer is worked out', paragraphs: [
     'The app lives your plan a month at a time, from now until the last age you chose. Each month, take-home pay comes in, spending goes out, and what is left is saved or what is missing is taken from savings. Then everything grows a little.',
-    'It keeps two kinds of money apart: money you can use, and super that is still locked. A plan works when the money you can use never runs out. The answer is the lowest pay that works, rounded up to the next $100.',
+    'It keeps two kinds of money apart: money you can use, and super that is still locked. Spending comes out of savings first, then out of super once it has unlocked. A plan works when the money you can use never runs out. The answer is the lowest pay that works, rounded up to the next $100.',
     'Super unlocks at 60 if you have stopped work, or when you stop after that, and at 65 whatever you do. Until then only what employers pay goes into it; everything you save yourself stays outside.',
     'With a partner, all the money is shared. Each of you is taxed on your own pay, with all of one person\'s jobs added together, each super unlocks at its owner\'s age, and the money has to last until the younger one reaches the last age. Spending does not drop when one of you dies.',
-    'For each band of pay, the app looks for the first month you could stop work with the money lasting. A stretch is worked out the same way, with the extra added to every year after you stop.',
+    'For each band of pay, the app looks for the first month you could stop work with the money lasting. Extras are worked out the same way, added on top of your spending every year from now to the end.',
   ] },
   { heading: 'What it assumes', paragraphs: [
     'Everything is in today\'s dollars. Your pay and spending rise with prices, and so do the tax bands. Growth is what is left after inflation, fees and tax; 3.5% a year is only a starting point, and real markets go up and down.',

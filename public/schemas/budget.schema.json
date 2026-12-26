@@ -108,7 +108,7 @@
         "stretch": {
           "type": "number",
           "minimum": 0,
-          "description": "An extra a year in retirement, such as holidays, that the app also gives an answer for; 0 for none."
+          "description": "Extras a year on top of spending, now and in retirement, such as holidays, that the app also gives an answer for; 0 for none."
         },
         "partner": {
           "anyOf": [
