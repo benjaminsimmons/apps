@@ -8,12 +8,13 @@ import { useDrawer } from '../shared/drawer.ts'
 import { StoreChoices } from '../shared/StoreChoices.tsx'
 import { TopBar } from '../shared/TopBar.tsx'
 import { useBudget } from './useBudget.ts'
-import { budgetActions, GONE, liveScenarios } from './scenarios.ts'
+import { budgetActions, GONE, liveScenarios, startRates } from './scenarios.ts'
 import { exportCsv, exportJson } from './transfer.ts'
 import { BudgetMenu } from './BudgetMenu.tsx'
 import { PlanPage } from './PlanPage.tsx'
 import { ScenariosPage } from './ScenariosPage.tsx'
 import { BudgetTransferView } from './BudgetTransferView.tsx'
+import { BudgetSettingsView } from './BudgetSettingsView.tsx'
 import { BudgetGuideView } from './BudgetGuideView.tsx'
 import { BudgetHowItWorksView } from './BudgetHowItWorksView.tsx'
 
@@ -50,17 +51,15 @@ export function BudgetApp(props: BudgetAppProps): JSX.Element {
       onBackup={() => downloadText(document, 'budget-backup-' + today + '.json', exportJson(data), 'application/json')} />
   } else if (page === 'settings') {
     content = (
-      <section aria-labelledby="view-title">
-        <h1 id="view-title">Settings</h1>
-        <h2>Where your scenarios are saved</h2>
+      <BudgetSettingsView rates={startRates(data)} onSave={actions.setRates}>
         <StoreChoices things="scenarios" storeLabel={store.label} canUseFolder={props.canUseFolder}
           onUseBrowser={props.onUseBrowser} onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} />
-      </section>
+      </BudgetSettingsView>
     )
   } else if (page === 'guide') content = <BudgetGuideView />
   else if (page === 'how-it-works') content = <BudgetHowItWorksView />
   else if (page === 'scenario' && scenario === null) content = <><h1>Scenario</h1><p className="empty">{GONE} <a href="#/budget/scenarios">See your scenarios</a></p></>
-  else content = <PlanPage key={scenario?.id ?? 'new'} scenario={scenario} actions={actions} onAdded={(id) => go(routeHash({ app: 'budget', view: 'scenario', id }))} />
+  else content = <PlanPage key={scenario?.id ?? 'new'} scenario={scenario} rates={startRates(data)} actions={actions} onAdded={(id) => go(routeHash({ app: 'budget', view: 'scenario', id }))} />
 
   return (
     <div className={drawer.open ? 'planner menu-open' : 'planner'}>

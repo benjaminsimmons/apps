@@ -1,21 +1,23 @@
 import { useState, type FormEvent, type JSX } from 'react'
-import type { PlanInputs, Scenario } from './types.ts'
+import type { PlanInputs, Rates, Scenario } from './types.ts'
 import type { BudgetActions } from './scenarios.ts'
-import { fieldsFrom, NEW_FIELDS, readFields } from './form.ts'
+import { fieldsFrom, NEW_FIELDS, rateFields, readFields } from './form.ts'
 import { PlanForm } from './PlanForm.tsx'
 import { PlanResults } from './PlanResults.tsx'
 
 export interface PlanPageProps {
   /** The scenario being edited, or null for a new plan. Give the page a `key`, so each scenario starts afresh. */
   scenario: Scenario | null
+  /** What a new plan starts with. */
+  rates: Rates
   actions: BudgetActions
   /** Called with a scenario's id once it has been added. */
   onAdded: (id: string) => void
 }
 
 /** The numbers, the answer as they are typed, and saving them as a scenario. */
-export function PlanPage({ scenario, actions, onAdded }: PlanPageProps): JSX.Element {
-  const [fields, setFields] = useState(() => (scenario === null ? NEW_FIELDS : fieldsFrom(scenario.inputs)))
+export function PlanPage({ scenario, rates, actions, onAdded }: PlanPageProps): JSX.Element {
+  const [fields, setFields] = useState(() => (scenario === null ? { ...NEW_FIELDS, ...rateFields(rates) } : fieldsFrom(scenario.inputs)))
   const [name, setName] = useState(scenario?.name ?? '')
   const [saved, setSaved] = useState(false)
   const { inputs, problem } = readFields(fields)

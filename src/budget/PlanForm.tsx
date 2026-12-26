@@ -16,6 +16,7 @@ const MAIN: Box[] = [
   { key: 'superSavings', label: 'Super balance now ($)', help: 'Locked until you are 60.' },
   { key: 'savings', label: 'Other savings now ($)', help: 'Money you can use at any time, such as a savings account at the bank.' },
   { key: 'savingsRate', label: 'Interest on other savings (% a year)', help: 'The rate your bank advertises. The app takes off tax and inflation.' },
+  { key: 'inflation', label: 'Inflation (% a year)', help: 'How fast prices rise. Set your own default in Settings.' },
   { key: 'workSpending', label: 'Spending a year until you retire ($)', help: 'Leave empty when it is the same as when you first retire. Leave the extras out.' },
 ]
 const EXTRAS: Box[] = [
@@ -29,7 +30,6 @@ const PARTNER: Box[] = [
 ]
 const MORE: Box[] = [
   { key: 'superGrowth', label: 'Growth of super (% a year)', help: 'After its fees and tax, before inflation. Your fund shows what it has returned.' },
-  { key: 'inflation', label: 'Inflation (% a year)', help: 'How fast prices rise.' },
   { key: 'lastAge', label: 'Age your money lasts to', help: 'For a couple, the age of the younger one.' },
   { key: 'superRate', label: 'Employer super (%)', help: 'Paid on top of pay. Use 0 if nobody pays it for you.' },
 ]

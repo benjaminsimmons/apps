@@ -3,7 +3,7 @@
   "releases": [
     {
       "edition": "test",
-      "build": 2468,
+      "build": 2469,
       "time": "2026-12-26T15:23:44+10:00",
       "versions": {
         "budget": "1.1.0"
@@ -24,6 +24,10 @@
         {
           "app": "budget",
           "text": "Scenarios you saved before keep their growth rate as the interest on savings, unless you had not changed it. Check them, as the pay they need will be different."
+        },
+        {
+          "app": "budget",
+          "text": "In Settings, choose the inflation, bank interest and super growth that new plans start with. Inflation starts at 2.5%."
         }
       ]
     },

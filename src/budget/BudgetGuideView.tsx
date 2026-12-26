@@ -6,7 +6,10 @@ const GUIDE = [
     'If you like, add every job you have now under "Your incomes". The app adds them together and says when you could retire on what you already earn.',
     'For the interest on your other savings, enter the rate your bank advertises. The app takes off tax and inflation for you, and says what is left.',
     'Use today\'s dollars for everything. The app allows for prices rising, so there is no need to guess what things will cost later.',
-    'Under "Assumptions you can change" you can change how fast super grows, inflation, the age your money lasts to, and what employers pay into super.',
+    'Under "Assumptions you can change" you can change how fast super grows, the age your money lasts to, and what employers pay into super.',
+  ] },
+  { heading: 'Set your own defaults', paragraphs: [
+    'In Settings, under "Defaults for new plans", choose the inflation, bank interest and super growth that every new plan starts with. Inflation starts at 2.5% until you change it. Each plan keeps its own figures, so changing a default never changes a scenario you have saved.',
   ] },
   { heading: 'Plan with a spouse or partner', paragraphs: [
     'Tick "Include my spouse or partner" and enter their age, when they stop work, their super and their other savings. Add each of their jobs as its own income, for example two part-time jobs. Spending is then for both of you.',

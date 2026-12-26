@@ -1,7 +1,7 @@
-import type { BudgetData, Partner, PlanInputs, Scenario, Stage } from './types.ts'
+import type { BudgetData, Partner, PlanInputs, RateDefaults, Scenario, Stage } from './types.ts'
 import { BudgetError } from './types.ts'
 import { live, mergeRecords, touch } from '../shared/records.ts'
-import { problemWith, START_RATES } from './form.ts'
+import { problemWith, ratesFit, START_RATES } from './form.ts'
 import { spendingText } from './format.ts'
 import { totalPay, workingSpending } from './household.ts'
 import { payNeeded, planFor, withStretch } from './plan.ts'
@@ -40,12 +40,14 @@ function upToDate(scenario: unknown): unknown {
   return { ...(scenario as object), inputs: { ...rates, ...stages, ...rest } }
 }
 
-function isScenario(value: unknown): value is Scenario {
+function isRecord(value: unknown): value is Record<string, unknown> {
   if (typeof value !== 'object' || value === null) return false
-  const s = value as Record<string, unknown>
-  return typeof s.id === 'string' && typeof s.name === 'string' && typeof s.updatedAt === 'string'
-    && (s.deleted === undefined || typeof s.deleted === 'boolean') && isInputs(s.inputs)
+  const r = value as Record<string, unknown>
+  return typeof r.id === 'string' && typeof r.updatedAt === 'string' && (r.deleted === undefined || typeof r.deleted === 'boolean')
 }
+
+const isScenario = (value: unknown): value is Scenario => isRecord(value) && typeof value.name === 'string' && isInputs(value.inputs)
+const isDefaults = (value: unknown): value is RateDefaults => isRecord(value) && hasAmounts(value, ['savingsRate', 'superGrowth', 'inflation']) && ratesFit(value as unknown as RateDefaults)
 
 export function exportJson(data: BudgetData): string {
   return JSON.stringify(data, null, 2)
@@ -61,17 +63,19 @@ export function parseJson(text: string): BudgetData {
   const data = (typeof found === 'object' && found !== null ? found : {}) as Record<string, unknown>
   if (data.version !== 1 || !Array.isArray(data.scenarios)) throw new BudgetError(BAD_BACKUP)
   const scenarios = data.scenarios.map(upToDate)
-  if (!scenarios.every(isScenario)) throw new BudgetError(BAD_BACKUP)
-  return { version: 1, scenarios }
+  // Files from before the person could set defaults have none.
+  const defaults = data.defaults ?? []
+  if (!scenarios.every(isScenario) || !Array.isArray(defaults) || !defaults.every(isDefaults)) throw new BudgetError(BAD_BACKUP)
+  return { version: 1, scenarios, defaults }
 }
 
 export function mergeData(mine: BudgetData, theirs: BudgetData): BudgetData {
-  return { version: 1, scenarios: mergeRecords(mine.scenarios, theirs.scenarios) }
+  return { version: 1, scenarios: mergeRecords(mine.scenarios, theirs.scenarios), defaults: mergeRecords(mine.defaults, theirs.defaults) }
 }
 
 /** The data with everything in the backup back as it was; what is not in the backup is kept. */
 export function restoreData(mine: BudgetData, backup: BudgetData, now: Date): BudgetData {
-  return mergeData({ version: 1, scenarios: backup.scenarios.map((s) => touch(s, now)) }, mine)
+  return mergeData({ version: 1, scenarios: backup.scenarios.map((s) => touch(s, now)), defaults: backup.defaults.map((d) => touch(d, now)) }, mine)
 }
 
 /** A cell, quoted when it has to be; a name a spreadsheet would run as a formula gets a ' in front. */

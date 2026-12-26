@@ -52,7 +52,7 @@ describe('the published import and export schemas', () => {
   it('budget-export-fits: a fresh Budget planner export fits its schema, and a wrong one does not', () => {
     const inputs = { age: 40, retireAge: 60, savings: 1, superSavings: 0, stages: [{ spending: 60_000, toAge: null }], stretch: 0, workSpending: null, savingsRate: 4.5, superGrowth: 6, inflation: 2.5, lastAge: 95, superRate: 12, incomes: [], partner: null }
     const scenario = { id: 'b1', name: 'Stop at 60', updatedAt: STAMP, inputs }
-    const file = JSON.parse(exportBudget({ version: 1, scenarios: [scenario, { ...scenario, id: 'b2', deleted: true, inputs: { ...inputs, workSpending: 5, partner: { age: 38, retireAge: 60, superSavings: 1, savings: 2, incomes: [{ name: 'Shop', pay: 3 }] } } }] }))
+    const file = JSON.parse(exportBudget({ version: 1, defaults: [{ id: 'defaults', updatedAt: STAMP, savingsRate: 5, superGrowth: 6, inflation: 3 }], scenarios: [scenario, { ...scenario, id: 'b2', deleted: true, inputs: { ...inputs, workSpending: 5, partner: { age: 38, retireAge: 60, superSavings: 1, savings: 2, incomes: [{ name: 'Shop', pay: 3 }] } } }] }))
     expect(checkSchema(schema('budget'), file)).toEqual([])
     expect(checkSchema(schema('budget'), { ...file, scenarios: [{ ...scenario, inputs: { ...inputs, inflation: 16 } }] })).toHaveLength(1)
   })

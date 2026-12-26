@@ -1,6 +1,7 @@
-import type { BudgetData, PlanInputs, Scenario } from './types.ts'
+import type { BudgetData, PlanInputs, Rates, Scenario } from './types.ts'
 import { BudgetError } from './types.ts'
 import { byName, live, touch } from '../shared/records.ts'
+import { START_RATES } from './form.ts'
 import { parseJson, restoreData } from './transfer.ts'
 
 export const NAME_NEEDED = 'Give the scenario a name first.'
@@ -25,6 +26,12 @@ function change(data: BudgetData, id: string, make: (s: Scenario) => Scenario, n
   return { ...data, scenarios: data.scenarios.map((s) => (s.id === id ? touch(make(s), now) : s)) }
 }
 
+/** What a new plan starts with: the person's own rates once they have set them. */
+export function startRates(data: BudgetData): Rates {
+  const { savingsRate, superGrowth, inflation } = live(data.defaults)[0] ?? START_RATES
+  return { savingsRate, superGrowth, inflation }
+}
+
 export type Change = (data: BudgetData, now: Date) => BudgetData
 
 /** Every change the screens can make. Each gives false, or null, when it was refused; the app then shows why. */
@@ -37,6 +44,8 @@ export function budgetActions(run: (change: Change, replaceUnreadable?: boolean)
     },
     save: (id: string, name: string, inputs: PlanInputs) => run((data, now) => change(data, id, (s) => ({ ...s, name: named(name), inputs }), now)),
     remove: (id: string) => run((data, now) => change(data, id, (s) => ({ ...s, deleted: true }), now)),
+    /** Changes what new plans start with. There is one record, so two devices never keep one each. */
+    setRates: (rates: Rates) => run((data, now) => ({ ...data, defaults: [touch({ id: 'defaults', updatedAt: '', ...rates }, now)] })),
     /** How many scenarios the backup brought back. */
     restore(text: string): number | null {
       let count = 0

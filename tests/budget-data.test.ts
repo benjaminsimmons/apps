@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { addScenario, budgetActions, GONE, liveScenarios, NAME_NEEDED } from '../src/budget/scenarios.ts'
+import { addScenario, budgetActions, GONE, liveScenarios, NAME_NEEDED, startRates } from '../src/budget/scenarios.ts'
 import { BAD_BACKUP, exportCsv, exportJson, mergeData, parseJson } from '../src/budget/transfer.ts'
+import { START_RATES } from '../src/budget/form.ts'
 import { emptyBudget, type BudgetData, type PlanInputs } from '../src/budget/types.ts'
 
 const inputs: PlanInputs = { age: 40, retireAge: 60, savings: 200_000, superSavings: 0, stages: [{ spending: 60_000, toAge: null }], stretch: 0, workSpending: null, savingsRate: 4.5, superGrowth: 6, inflation: 2.5, lastAge: 95, superRate: 12, incomes: [], partner: null }
@@ -37,10 +38,32 @@ describe('scenarios', () => {
   })
 })
 
+describe('defaults for new plans', () => {
+  const mine = { savingsRate: 5.3, superGrowth: 7, inflation: 3 }
+  it('set: the app\'s own until the person sets theirs, and saved scenarios do not change', () => {
+    const { at, actions } = harness(one())
+    expect(startRates(at.data)).toEqual(START_RATES)
+    expect(actions.setRates(mine)).toBe(true)
+    expect(actions.setRates({ ...mine, inflation: 4 })).toBe(true)
+    expect(at.data.defaults).toEqual([{ id: 'defaults', updatedAt: LATER.toISOString(), ...mine, inflation: 4 }])
+    expect(startRates(at.data).inflation).toBe(4)
+    expect(at.data.scenarios).toEqual(one().scenarios)
+  })
+  it('kept: in the file, with the later change winning, and none in older files', () => {
+    const with3 = { ...one(), defaults: [{ id: 'defaults', updatedAt: NOW.toISOString(), ...mine }] }
+    const with4 = { ...one(), defaults: [{ id: 'defaults', updatedAt: LATER.toISOString(), ...mine, inflation: 4 }] }
+    expect(parseJson(exportJson(with3))).toEqual(with3)
+    expect(startRates(mergeData(with4, with3)).inflation).toBe(4)
+    expect(startRates(mergeData(with3, with4)).inflation).toBe(4)
+    expect(parseJson(JSON.stringify({ version: 1, scenarios: one().scenarios })).defaults).toEqual([])
+    expect(() => parseJson(JSON.stringify({ ...with3, defaults: [{ ...with3.defaults[0], inflation: 99 }] }))).toThrow(BAD_BACKUP)
+  })
+})
+
 describe('the backup file', () => {
   it('round trip', () => { expect(parseJson(exportJson(one()))).toEqual(one()) })
   it('refuses anything that is not a backup, or holds numbers the app would not take', () => {
-    const wrong = (extra: object) => exportJson({ version: 1, scenarios: [{ ...one().scenarios[0], inputs: { ...inputs, ...extra } }] })
+    const wrong = (extra: object) => exportJson({ version: 1, defaults: [], scenarios: [{ ...one().scenarios[0], inputs: { ...inputs, ...extra } }] })
     for (const text of ['', 'null', '[]', '{}', '{"version":2,"scenarios":[]}', '{"version":1,"scenarios":[{"id":"a"}]}', wrong({ age: 70 }), wrong({ savings: -1 }), wrong({ inflation: '3' }), wrong({ workSpending: 'x' }), wrong({ stages: [] }), wrong({ stages: [{ spending: 5, toAge: 65 }] }), wrong({ stages: [{ spending: 5, toAge: null }, { spending: 5, toAge: null }] }), wrong({ partner: { age: 40 } }), wrong({ incomes: [{ pay: 5 }] })]) {
       expect(() => parseJson(text), text).toThrow(BAD_BACKUP)
     }

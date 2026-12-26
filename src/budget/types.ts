@@ -24,8 +24,20 @@ export interface Partner {
   incomes: Income[]
 }
 
+/** Rates in per cent a year. */
+export interface Rates {
+  /** Interest on money outside super, as a bank advertises it: before tax and inflation. */
+  savingsRate: number
+  /** Growth of super, after the fees and tax inside it, before inflation. */
+  superGrowth: number
+  inflation: number
+}
+
+/** The rates the person wants new plans to start with; one record, so it keeps its own change time. */
+export interface RateDefaults extends Rec, Rates {}
+
 /** What a plan is worked out from. Money is in today's dollars, and rates are per cent a year. */
-export interface PlanInputs {
+export interface PlanInputs extends Rates {
   age: number
   retireAge: number
   /** The super balance now, which cannot be used until 60. */
@@ -38,11 +50,6 @@ export interface PlanInputs {
   stretch: number
   /** What a year costs until then; null when it is the same as the first stage. */
   workSpending: number | null
-  /** Interest on money outside super, as a bank advertises it: before tax and inflation. */
-  savingsRate: number
-  /** Growth of super, after the fees and tax inside it, before inflation. */
-  superGrowth: number
-  inflation: number
   /** The age the money has to last to, for the younger of a couple. */
   lastAge: number
   /** What an employer pays into super on top of pay. */
@@ -60,11 +67,13 @@ export interface Scenario extends Rec {
 export interface BudgetData {
   version: 1
   scenarios: Scenario[]
+  /** None until the person sets them. */
+  defaults: RateDefaults[]
 }
 
 /** An error whose message is shown to the user as it is. */
 export class BudgetError extends Error {}
 
 export function emptyBudget(): BudgetData {
-  return { version: 1, scenarios: [] }
+  return { version: 1, scenarios: [], defaults: [] }
 }

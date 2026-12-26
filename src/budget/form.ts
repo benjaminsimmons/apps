@@ -1,4 +1,4 @@
-import type { Income, Partner, PlanInputs } from './types.ts'
+import type { Income, Partner, PlanInputs, Rates } from './types.ts'
 
 /** The form's boxes as typed. */
 export interface PlanBoxes {
@@ -38,13 +38,19 @@ export interface PlanFields extends PlanBoxes {
   partnerIncomes: IncomeFields[]
 }
 
-/** Where the rates start, per cent a year; also used for scenarios saved before there were three. */
-export const START_RATES = { savingsRate: 4.5, superGrowth: 6, inflation: 2.5 }
+/** Where the rates start until the person sets their own; also used for scenarios saved before there were three. */
+export const START_RATES: Rates = { savingsRate: 4.5, superGrowth: 6, inflation: 2.5 }
 
 const NO_PARTNER = { partner: false, partnerAge: '', partnerRetireAge: '60', partnerSuper: '', partnerSavings: '', partnerIncomes: [{ name: '', pay: '' }] }
 
+export type RateFields = Record<keyof Rates, string>
+
+export function rateFields(rates: Rates): RateFields {
+  return { savingsRate: String(rates.savingsRate), superGrowth: String(rates.superGrowth), inflation: String(rates.inflation) }
+}
+
 export const NEW_FIELDS: PlanFields = {
-  age: '', retireAge: '60', superSavings: '', savings: '', stages: [{ spending: '', toAge: '' }], stretch: '', workSpending: '', savingsRate: String(START_RATES.savingsRate), superGrowth: String(START_RATES.superGrowth), inflation: String(START_RATES.inflation), lastAge: '95', superRate: '12', incomes: [{ name: '', pay: '' }], ...NO_PARTNER,
+  age: '', retireAge: '60', superSavings: '', savings: '', stages: [{ spending: '', toAge: '' }], stretch: '', workSpending: '', ...rateFields(START_RATES), lastAge: '95', superRate: '12', incomes: [{ name: '', pay: '' }], ...NO_PARTNER,
 }
 
 const written = (n: number) => n.toLocaleString('en-AU', { maximumFractionDigits: 2 })
@@ -58,7 +64,7 @@ export function fieldsFrom(inputs: PlanInputs): PlanFields {
   return {
     age: String(inputs.age), retireAge: String(inputs.retireAge), superSavings: orEmpty(inputs.superSavings), savings: orEmpty(inputs.savings),
     stages: inputs.stages.map((s) => ({ spending: written(s.spending), toAge: s.toAge === null ? '' : String(s.toAge) })), stretch: orEmpty(inputs.stretch), workSpending: inputs.workSpending === null ? '' : written(inputs.workSpending),
-    savingsRate: String(inputs.savingsRate), superGrowth: String(inputs.superGrowth), inflation: String(inputs.inflation), lastAge: String(inputs.lastAge), superRate: String(inputs.superRate), incomes: incomeFields(inputs.incomes),
+    ...rateFields(inputs), lastAge: String(inputs.lastAge), superRate: String(inputs.superRate), incomes: incomeFields(inputs.incomes),
     ...(p === null ? NO_PARTNER : {
       partner: true, partnerAge: String(p.age), partnerRetireAge: String(p.retireAge), partnerSuper: orEmpty(p.superSavings), partnerSavings: orEmpty(p.savings), partnerIncomes: incomeFields(p.incomes),
     }),
@@ -71,6 +77,18 @@ export function amount(text: string): number | null {
   return /^\d+(\.\d+)?$|^\.\d+$/.test(plain) ? Number(plain) : null
 }
 
+export function ratesFit(r: Rates): boolean {
+  return Math.min(r.savingsRate, r.superGrowth, r.inflation) >= 0 && Math.max(r.savingsRate, r.superGrowth, r.inflation) <= 15
+}
+
+/** The rates typed in Settings, or null when one is not a number from 0 to 15. */
+export function readRates(f: RateFields): Rates | null {
+  const [savingsRate, superGrowth, inflation] = [f.savingsRate, f.superGrowth, f.inflation].map(amount)
+  if (savingsRate === null || superGrowth === null || inflation === null) return null
+  const rates = { savingsRate, superGrowth, inflation }
+  return ratesFit(rates) ? rates : null
+}
+
 const isAge = (n: number) => Number.isInteger(n) && n >= 15 && n <= 99
 
 /** What is wrong with a plan's numbers, or '' when nothing is. Also used on files that are restored. */
@@ -81,7 +99,7 @@ export function problemWith(p: PlanInputs): string {
   if (p.stages.some((s) => s.spending <= 0)) return 'Enter what you plan to spend a year.'
   const ages = p.stages.slice(0, -1).map((s) => s.toAge ?? 0)
   if (ages.some((age, i) => !Number.isInteger(age) || age > 120 || age <= (i === 0 ? p.age : ages[i - 1]))) return 'Give each change in spending a whole age that is above the one before it.'
-  if (Math.max(p.savingsRate, p.superGrowth, p.inflation) > 15) return 'Interest, super growth and inflation can each be up to 15%.'
+  if (!ratesFit(p)) return 'Interest, super growth and inflation can each be up to 15%.'
   if (p.superRate > 30) return 'Employer super can be up to 30%.'
   if (p.partner !== null && !isAge(p.partner.age)) return 'Enter your partner\'s age in whole years, from 15 to 99.'
   if (p.partner !== null && !isAge(p.partner.retireAge)) return 'Enter the age your partner stops work in whole years, from 15 to 99.'
