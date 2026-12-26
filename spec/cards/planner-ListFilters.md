@@ -66,3 +66,51 @@ The row, top to bottom, with the extras on and everything given:
 
 ## Out of scope
 Which tasks the filters and the words let through, and what the extra controls do: `listFilter.ts`, `views.ts` (`hasWords`) and the page that passes them. Where the row and the outside line show: `ListPage.tsx`. The line's wording: `FilterNote.tsx`.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+import { NO_FILTER, isFiltered, readFilters, type FilterChoices, type ListFilter } from './listFilter.ts'
+
+=======
+import { NO_FILTER, isFiltered, readFilters, type FilterChoices, type ListFilter } from './listFilter.ts'
+import { FilterNote } from './FilterNote.tsx'
+import { ListSearch } from './ListSearch.tsx'
+
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  /** Opens Advanced search from this list; its button shows only when this is given. */
+  onAdvanced?: () => void
+=======
+  /** True when the page shows the Showing line itself, outside this row; the row then leaves it out. */
+  noteOutside?: boolean
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+export function ListFilters({ filter, onFilter, plans, shown, total, choices, children, words, onWords, onAdvanced }: ListFiltersProps): JSX.Element {
+=======
+export function ListFilters({ filter, onFilter, plans, shown, total, choices, children, words, onWords, noteOutside }: ListFiltersProps): JSX.Element {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      {onWords !== undefined && (
+        <div className="field">
+          <label htmlFor="filter-words">Search this list</label>
+          <input id="filter-words" type="search" autoComplete="off" value={words ?? ''} onChange={(e) => onWords(e.target.value)} />
+        </div>
+      )}
+=======
+      {onWords !== undefined && <ListSearch words={words ?? ''} onWords={onWords} />}
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      {onAdvanced !== undefined && <button type="button" className="secondary" onClick={onAdvanced}>Advanced search on this list</button>}
+      {(isFiltered(filter) || searching) && (
+        <p>
+          {'Showing ' + shown + ' of ' + total + (total === 1 ? ' task.' : ' tasks.')}{' '}
+          <button type="button" className="secondary" onClick={() => { onFilter(NO_FILTER); onWords?.('') }}>Clear filters</button>
+        </p>
+=======
+      {(isFiltered(filter) || searching) && noteOutside !== true && (
+        <FilterNote shown={shown} total={total} onClear={() => { onFilter(NO_FILTER); onWords?.('') }} />
+>>>>>>> REPLACE
+```

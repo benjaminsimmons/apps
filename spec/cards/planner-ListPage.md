@@ -102,3 +102,83 @@ function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId,
 
 ## Out of scope
 Finding the list from the address, and the open task's details: `PlannerApp.tsx` does both. Keeping the switch's choice: `HideDoneSwitch.tsx`. The Showing line's wording: `FilterNote.tsx`. Which tasks hold the words: `hasWords` in `views.ts`. The words are not kept when the page is left.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+import { ListFilters, useListFilter } from './ListFilters.tsx'
+import { listExport, listFileName } from './listExport.ts'
+=======
+import { ListFilters, useListFilter } from './ListFilters.tsx'
+import { ListSearch } from './ListSearch.tsx'
+import { FilterNote } from './FilterNote.tsx'
+import { listExport, listFileName } from './listExport.ts'
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+/** The list's filter as chosen on this device, the tasks it leaves, and the open plans when the planning extras are on. */
+function useShown(data: PlannerData, listId: string, all: Task[], today: DateString, words: string, onWords: (w: string) => void, extra?: ReactNode, onAdvanced?: () => void) {
+=======
+/** The list's filter as chosen on this device, the tasks it leaves, and the open plans when the planning extras are on.
+ * `folded`: the filters go inside List options, so the search box and the Showing line (`note`) are left for the page to show in sight. */
+function useShown(data: PlannerData, listId: string, all: Task[], today: DateString, words: string, onWords: (w: string) => void, extra?: ReactNode, folded = false) {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const searching = words.trim() !== ''
+  const choices = filterChoices(all, open ?? [], filter, today)
+=======
+  const searching = words.trim() !== ''
+  const filtered = isFiltered(filter) || searching
+  const choices = filterChoices(all, open ?? [], filter, today)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    words={words} onWords={onWords} onAdvanced={onAdvanced}>{extra}</ListFilters>
+  return { tasks, open, filters, filtered: isFiltered(filter) || searching, searching }
+=======
+    words={words} onWords={folded ? undefined : onWords} noteOutside={folded}>{extra}</ListFilters>
+  const note = filtered ? <FilterNote shown={tasks.length} total={all.length} onClear={() => { setFilter(NO_FILTER); onWords('') }} /> : null
+  return { tasks, open, filters, note, filtered, searching }
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  const { tasks, filters, filtered, searching } = useShown(data, list.id, withoutDone(all, hideDone), today, words, onWords,
+    <HideDoneSwitch hide={hideDone} onHide={setHideDone} />, advanced)
+=======
+  const { tasks, filters, note, filtered, searching } = useShown(data, list.id, withoutDone(all, hideDone), today, words, onWords,
+    <HideDoneSwitch hide={hideDone} onHide={setHideDone} />, true)
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+    <ListTools key={list.id} list={{ ...list, layoutId: list.layoutId ?? undefined }} onRename={(n) => actions.renameList(list.id, n)}
+      onDelete={() => { if (actions.deleteList(list.id)) go(routeHash({ app: 'planner', view: 'my-day' })) }}
+      layouts={layouts(data)} onLayout={(id) => { actions.setListLayout(list.id, id) }}
+      areas={extras ? liveAreas(data) : undefined} onArea={(a) => { actions.listArea(list.id, a) }}
+      onSort={(s, reverse) => { actions.listSort(list.id, s, reverse) }}
+      onColour={(c) => { actions.listColour(list.id, c) }} onShow={(s) => { actions.listShow(list.id, s) }} sorts={sorts}
+      onSelect={() => go(routeHash({ app: 'planner', view: 'list', id: list.id, params: { select: '1' } }))}
+      onDuplicate={() => { const id = actions.duplicateList(list.id); if (id !== null) go(routeHash({ app: 'planner', view: 'list', id })) }}
+      onPrint={() => { window.print() }}
+      onExport={() => { const file = listExport(data, list.id); if (file !== null) void shareOrDownload(window, listFileName(list.name, today), exportJson(file), 'application/json', list.name) }} />
+=======
+    <>
+      <div className="planned-tools list-search"><ListSearch words={words} onWords={onWords} onAdvanced={advanced} /></div>
+      <ListTools key={list.id} list={{ ...list, layoutId: list.layoutId ?? undefined }} onRename={(n) => actions.renameList(list.id, n)}
+        onDelete={() => { if (actions.deleteList(list.id)) go(routeHash({ app: 'planner', view: 'my-day' })) }}
+        layouts={layouts(data)} onLayout={(id) => { actions.setListLayout(list.id, id) }}
+        areas={extras ? liveAreas(data) : undefined} onArea={(a) => { actions.listArea(list.id, a) }}
+        onSort={(s, reverse) => { actions.listSort(list.id, s, reverse) }}
+        onColour={(c) => { actions.listColour(list.id, c) }} onShow={(s) => { actions.listShow(list.id, s) }} sorts={sorts}
+        onSelect={() => go(routeHash({ app: 'planner', view: 'list', id: list.id, params: { select: '1' } }))}
+        onDuplicate={() => { const id = actions.duplicateList(list.id); if (id !== null) go(routeHash({ app: 'planner', view: 'list', id })) }}
+        onPrint={() => { window.print() }}
+        onExport={() => { const file = listExport(data, list.id); if (file !== null) void shareOrDownload(window, listFileName(list.name, today), exportJson(file), 'application/json', list.name) }}>
+        {filters}
+      </ListTools>
+      {note}
+    </>
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+      emptyText={emptyText} onAdd={(title, repeat) => actions.addTask('list', list.id, title, repeat)} tools={<>{tools}{filters}</>}
+=======
+      emptyText={emptyText} onAdd={(title, repeat) => actions.addTask('list', list.id, title, repeat)} tools={tools}
+>>>>>>> REPLACE
+```

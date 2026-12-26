@@ -136,3 +136,14 @@ export function GuideView(): JSX.Element
 
 ## Out of scope
 Screenshots, links to other sites.
+
+## Exact code
+Tested in a scratch copy; the runner applies it.
+
+```
+<<<<<<< SEARCH
+      "Above a list's tasks, filter them by due date (no due date, overdue, today or has a due date), and, with the planning extras on, by Focus plan (including tasks with none) and priority. The list follows as tasks change, so a task given a Focus plan leaves a \"No Focus plan\" view at once. Each filter offers only what the list's tasks have, such as the Focus plans they are in, so no choice comes up empty. Each list keeps its filter on that device; press \"Clear filters\" to see every task. Drag to reorder only with no filter on. Switch on \"Hide completed tasks\" there to leave the list's done tasks out: \"Completed\" goes from under the list, and \"Showing\" and the filter choices count only the tasks still to do. Each list keeps that switch on that device, and \"Clear filters\" leaves it as it is.",
+=======
+      "To filter a list, open \"List options\" under its name: the filters come first there, so they stay folded away until you need them. Filter by due date (no due date, overdue, today or has a due date), and, with the planning extras on, by Focus plan (including tasks with none) and priority. While a filter is on, a line under \"List options\" says how many tasks it shows, such as \"Showing 2 of 5 tasks.\", even with the options closed; press \"Clear filters\" beside it to see every task. The list follows as tasks change, so a task given a Focus plan leaves a \"No Focus plan\" view at once. Each filter offers only what the list's tasks have, such as the Focus plans they are in, so no choice comes up empty. Each list keeps its filter on that device. Drag to reorder only with no filter on. Switch on \"Hide completed tasks\" there to leave the list's done tasks out: \"Completed\" goes from under the list, and \"Showing\" and the filter choices count only the tasks still to do. Each list keeps that switch on that device, and \"Clear filters\" leaves it as it is.",
+>>>>>>> REPLACE
+```

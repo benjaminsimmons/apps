@@ -25,7 +25,7 @@ describe('ListFilters: search this list', () => {
     expect(onWords).toHaveBeenLastCalledWith('milk')
     expect(box.value).toBe('milk')
   })
-  it('words-box: without onWords there is no box, and without onAdvanced no Advanced search button', () => {
+  it('words-box: without onWords there is no box, and the row never has the Advanced search button', () => {
     render(<ListFilters {...base()} />)
     expect(screen.queryByLabelText('Search this list')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Advanced search on this list' })).toBeNull()
@@ -41,17 +41,5 @@ describe('ListFilters: search this list', () => {
     expect(onWords).toHaveBeenCalledWith('')
     rerender(<ListFilters {...base({ onFilter, shown: 3, total: 3 })} words="   " onWords={onWords} />)
     expect(screen.queryByText(/^Showing/)).toBeNull()
-  })
-  it('advanced-button: Advanced search on this list comes after the extra controls and before the Showing line', async () => {
-    const onAdvanced = vi.fn()
-    const { container } = render(
-      <ListFilters {...base({ shown: 1, total: 3 })} words="milk" onWords={vi.fn()} onAdvanced={onAdvanced}><span>Extra</span></ListFilters>,
-    )
-    const button = screen.getByRole('button', { name: 'Advanced search on this list' })
-    expect([button.getAttribute('type'), button.className]).toEqual(['button', 'secondary'])
-    const row = Array.from(container.querySelector('.list-filters')?.children ?? [])
-    expect(row.map((e) => e.tagName)).toEqual(['DIV', 'DIV', 'SPAN', 'BUTTON', 'P'])
-    await userEvent.click(button)
-    expect(onAdvanced).toHaveBeenCalledTimes(1)
   })
 })
