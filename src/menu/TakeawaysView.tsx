@@ -1,16 +1,19 @@
 import { useState, type FormEvent, type JSX } from 'react'
-import { PLACE_KIND_LABELS, mapsLink, searchLink, type FoodPlace } from './takeaways.ts'
+import { searchUrl } from '../shared/geminiSources.ts'
+import { PLACE_KIND_LABELS, mapsLink, searchLink, type TakeawayFind } from './takeaways.ts'
 
 export interface TakeawaysViewProps {
-  /** Asks Gemini for places near `where`. Null when there is no Gemini key. Rejects with a message to show. */
-  find: ((where: string, wanted: string) => Promise<FoodPlace[]>) | null
+  /** Asks Gemini, with Google Search, for places near `where`. Null when there is no Gemini key. Rejects with a message to show. */
+  find: ((where: string, wanted: string) => Promise<TakeawayFind>) | null
   /** Asks the browser where this device is, as text for the box. Null when the browser cannot. Rejects with a message to show. */
   locate: (() => Promise<string>) | null
 }
 
 export const TAKEAWAY_WHERE_FIRST = 'Write where you are first.'
-export const TAKEAWAY_NO_KEY = 'With your own Gemini key in Settings, Gemini can suggest places and say why each one suits you.'
-export const TAKEAWAY_CAUTION = 'Gemini can name a place that has closed or moved, or get its details wrong. Check each one on the map before you go or order, and ask the place about allergies yourself.'
+export const TAKEAWAY_NO_KEY = 'With your own Gemini key in Settings, Gemini can look up places on Google and say why each one suits you.'
+export const TAKEAWAY_CAUTION = "Google can be out of date, and Gemini can get a place's details wrong. Check each one on the map before you go or order, and ask the place about allergies yourself."
+export const TAKEAWAY_SOURCES = 'Gemini found these places with Google Search. These are the pages it used.'
+export const TAKEAWAY_UNCHECKED = 'Gemini did not search Google this time, so these places come from its memory and may not be real. Check each one on Google Maps.'
 
 export function TakeawaysView(props: TakeawaysViewProps): JSX.Element {
   const [where, setWhere] = useState('')
@@ -18,7 +21,7 @@ export function TakeawaysView(props: TakeawaysViewProps): JSX.Element {
   const [error, setError] = useState('')
   const [asking, setAsking] = useState(false)
   const [locating, setLocating] = useState(false)
-  const [found, setFound] = useState<{ asked: string; places: FoodPlace[] } | null>(null)
+  const [found, setFound] = useState<(TakeawayFind & { asked: string }) | null>(null)
 
   const locate = async () => {
     if (props.locate === null) return
@@ -44,8 +47,7 @@ export function TakeawaysView(props: TakeawaysViewProps): JSX.Element {
     setAsking(true)
     setError('')
     try {
-      const places = await props.find(asked, wanted.trim())
-      setFound({ asked, places })
+      setFound({ ...(await props.find(asked, wanted.trim())), asked })
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -56,7 +58,7 @@ export function TakeawaysView(props: TakeawaysViewProps): JSX.Element {
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">Takeaways nearby</h1>
-      <p className="subtitle">Say where you are and what you feel like, then search Google Maps, or have Gemini suggest restaurants and takeaway shops nearby.</p>
+      <p className="subtitle">Say where you are and what you feel like, then search Google Maps, or have Gemini look up restaurants and takeaway shops nearby on Google.</p>
       <form onSubmit={(e) => { void ask(e) }}>
         <div className="field">
           <label htmlFor="takeaway-where">Where are you?</label>
@@ -101,6 +103,31 @@ export function TakeawaysView(props: TakeawaysViewProps): JSX.Element {
               </li>
             ))}
           </ol>
+          <h2>Google sources</h2>
+          {found.sources.length === 0 && found.searches.length === 0 ? (
+            <p className="hint">{TAKEAWAY_UNCHECKED}</p>
+          ) : (
+            <>
+              <p className="hint">{TAKEAWAY_SOURCES}</p>
+              {found.sources.length > 0 && (
+                <ul aria-label="Pages Gemini used">
+                  {found.sources.map((source) => (
+                    <li key={source.uri}><a href={source.uri} target="_blank" rel="noreferrer">{source.title}</a></li>
+                  ))}
+                </ul>
+              )}
+              {found.searches.length > 0 && (
+                <>
+                  <p>What Gemini searched Google for:</p>
+                  <ul aria-label="Searches Gemini made">
+                    {found.searches.map((query) => (
+                      <li key={query}><a href={searchUrl(query)} target="_blank" rel="noreferrer">{query}</a></li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </>
+          )}
         </>
       )}
     </section>

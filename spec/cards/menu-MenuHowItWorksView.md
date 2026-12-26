@@ -47,25 +47,19 @@ export function MenuHowItWorksView(): JSX.Element
 - **varied-week**: "How the week is put in order" ends with a paragraph saying "Pick a varied week" is worked out by the app with no Gemini: the main protein comes from the first ingredient that names one or from the meat or fish aisle, vegetarian is a vegetarian or vegan tag or no meat or fish, and meals are added one at a time, a new protein first, then a favourite, then the meal higher in the list, so the same meals always give the same choice.
 - **receipt**: "The AI helper" has, after the paragraph on where the key is kept, a paragraph saying "Scan a receipt" reads the pasted text with the app's own code (prices, codes, totals and payment lines dropped, lines matched to this week's shopping list by shared words), that "Read it with Gemini" sends only the receipt's text and the names of your shops, and that nothing is saved until "Save these".
 - **inactive**: "How the week is put in order" ends, after the varied-week paragraph, with exactly: `An inactive meal stays in your data file, with its ingredients and recipe, and reaches your other devices like any change, but "Pick meals" and "Pick a varied week" leave it out, and making it inactive takes it out of this week. When you ask Gemini to suggest meals, only your active meals are named as the meals you have, and the inactive ones are named as meals not to suggest. "Change meals in bulk" and "Ask an AI" still include every meal.` ("Menu planner: bulk delete and deactivate meals").
-- **takeaways**: "The AI helper" has, straight after the receipt paragraph, exactly: `"Takeaways nearby" asks Gemini only when you press "Ask Gemini", sending where you are, what you feel like and your food preferences, and nothing about your meals. "Use my location" asks your browser where this device is, only when you press it, and puts it in the box as two numbers, latitude and longitude, that you can see and change before anything is sent. The app keeps neither the place nor the answer. Gemini answers from what it learned, not from a live map, so a place it names may have closed. "Search on Google Maps" and each "Look up" link open Google Maps with the place in the web address, so Google sees it when that page opens.` ("Menu planner: ask Gemini for takeaways nearby").
+- **takeaways**: "The AI helper" has, straight after the receipt paragraph, exactly: `"Takeaways nearby" asks Gemini only when you press "Ask Gemini", sending where you are, what you feel like and your food preferences, and nothing about your meals. "Use my location" asks your browser where this device is, only when you press it, and puts it in the box as two numbers, latitude and longitude, that you can see and change before anything is sent. The app keeps neither the place nor the answer. Gemini looks the places up with live Google Search, working out the suburb first when the box holds a latitude and longitude, and the page lists the pages and searches it used under "Google sources". If your key cannot use live search, the page says so and points you to "Search on Google Maps". "Search on Google Maps" and each "Look up" link open Google Maps with the place in the web address, so Google sees it when that page opens.` ("Menu planner: ask Gemini for takeaways nearby").
 - **maps-internet**: the paragraph in "What needs the internet" names `the AI helper, and the Google Maps links on "Takeaways nearby"` as needing the internet.
 
 ## Out of scope
 Links, diagrams.
 
 ## Exact code
-Written against the current file; not yet run in a scratch copy. A block that does not match leaves the file as it was.
+Tested in a scratch copy; the runner applies it.
 
 ```
 <<<<<<< SEARCH
-listening in browsers that turn speech into words online, and the AI helper. Everything else works offline.'
-=======
-listening in browsers that turn speech into words online, the AI helper, and the Google Maps links on "Takeaways nearby". Everything else works offline.'
->>>>>>> REPLACE
-<<<<<<< SEARCH
-and nothing is saved until you press "Save these".',
-=======
-and nothing is saved until you press "Save these".',
       '"Takeaways nearby" asks Gemini only when you press "Ask Gemini", sending where you are, what you feel like and your food preferences, and nothing about your meals. "Use my location" asks your browser where this device is, only when you press it, and puts it in the box as two numbers, latitude and longitude, that you can see and change before anything is sent. The app keeps neither the place nor the answer. Gemini answers from what it learned, not from a live map, so a place it names may have closed. "Search on Google Maps" and each "Look up" link open Google Maps with the place in the web address, so Google sees it when that page opens.',
+=======
+      '"Takeaways nearby" asks Gemini only when you press "Ask Gemini", sending where you are, what you feel like and your food preferences, and nothing about your meals. "Use my location" asks your browser where this device is, only when you press it, and puts it in the box as two numbers, latitude and longitude, that you can see and change before anything is sent. The app keeps neither the place nor the answer. Gemini looks the places up with live Google Search, working out the suburb first when the box holds a latitude and longitude, and the page lists the pages and searches it used under "Google sources". If your key cannot use live search, the page says so and points you to "Search on Google Maps". "Search on Google Maps" and each "Look up" link open Google Maps with the place in the web address, so Google sees it when that page opens.',
 >>>>>>> REPLACE
 ```

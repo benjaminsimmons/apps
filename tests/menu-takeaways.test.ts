@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { NO_PREFS, prefsLines, type PrefsInput } from '../src/menu/prefs.ts'
 import {
-  MAPS_SEARCH, PLACES_MAX, mapsLink, parseTakeawayReply, searchLink, takeawayPrompt, type FoodPlace,
+  MAPS_SEARCH, PLACES_MAX, TAKEAWAY_NOTHING, TAKEAWAY_TRY_MAPS, mapsLink, parseTakeawayReply, searchLink, takeawayPrompt, type FoodPlace,
 } from '../src/menu/takeaways.ts'
 
 const HEAD = [
-  'Suggest restaurants and takeaway shops near a place, for a household deciding where to eat. Reply with only a JSON array, no other text.',
+  'Search Google for restaurants and takeaway shops near a place, for a household deciding where to eat. Reply with only a JSON array, no other text.',
   'Give at most 8 places, nearest first, in this shape: [{"name": the place\'s name, "kind": "restaurant", "takeaway" or "both", "food": the kind of food in a few words, such as "Thai" or "wood-fired pizza", "address": its street address, "note": one short line on why it suits them}].',
-  'Name only places you are confident are real and still open for business near there. Leave out any you are unsure of: an empty array [] is better than a guess.',
+  'Name only places your search found near there that are open for business. Leave out any you did not find: an empty array [] is better than a guess.',
   'Where they are (a place name, or a latitude and longitude): Newtown, Sydney',
 ]
+const PHONE = 'That is where their phone is. Work out the suburb or town at those coordinates, and search for places near it.'
 const MIX = 'They have not said what they feel like, so give a mix.'
 const CATER = 'For any allergies, prefer places known to cater for them, and say so in "note".'
 const place = (over: Partial<FoodPlace> = {}): FoodPlace => ({ name: 'Spice House', kind: 'takeaway', food: 'Thai', address: '1 Made Up St', note: '', ...over })
@@ -18,6 +19,15 @@ describe('takeaways', () => {
   it('prompt', () => {
     expect(takeawayPrompt(' Newtown, Sydney ', ' cheap Thai ', NO_PREFS)).toBe([...HEAD, 'What they feel like:', 'cheap Thai'].join('\n'))
     expect(takeawayPrompt('Newtown, Sydney', '   ', NO_PREFS)).toBe([...HEAD, MIX].join('\n'))
+    expect(takeawayPrompt('Newtown, Sydney', '', NO_PREFS)).not.toContain(PHONE)
+  })
+  it('prompt-position', () => {
+    const lines = takeawayPrompt(' -33.8688, 151.2093 ', '', NO_PREFS).split('\n')
+    expect(lines.slice(3)).toEqual(['Where they are (a place name, or a latitude and longitude): -33.8688, 151.2093', PHONE, MIX])
+  })
+  it('messages', () => {
+    expect(TAKEAWAY_NOTHING).toBe('Gemini found no places near there on Google. Try a nearby suburb or town, or use Search on Google Maps below.')
+    expect(TAKEAWAY_TRY_MAPS).toBe('Use Search on Google Maps below instead: it needs no key.')
   })
   it('prompt-prefs', () => {
     const prefs: PrefsInput = { avoid: ['onion'], allergies: ['peanuts'], level: 'simple', likes: 'we like spicy food' }
