@@ -19,7 +19,7 @@ const HOW = [
   ] },
   { heading: 'How the Age Pension is counted', paragraphs: [
     'If you count it, each of you can get it from 67, worked out again every month from what you have left. The app uses the full rates, the assets test and the income test on the Services Australia website from ' + PENSION_RATES_FROM + ', and takes whichever test gives less. It assumes those rules stay the same and keep up with prices; governments can change them.',
-    'Your assets are your savings and any super you can use. Your income is any pay, plus what the rules take your savings and super to earn. The answer always shows the pay you would need without it too.',
+    'Your assets are your savings, and the super of each of you who has reached 67. Before that, super is left out, as long as the fund is not paying a regular pension from it; the app assumes you take out only what you need. If one of you starts a regular pension from super before 67, it counts straight away, and the other could get less than the app shows. Your income is any pay, plus what the rules take your savings and super to earn. The answer always shows the pay you would need without it too.',
     'It leaves out the value of cars, contents and other property, which would lower it, and the Work Bonus and Rent Assistance, which would raise it. It assumes you meet the residence rules, and counts no tax on it.',
   ] },
   { heading: 'How money from your house is counted', paragraphs: [

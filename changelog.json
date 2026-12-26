@@ -3,6 +3,24 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2482,
+      "time": "2026-12-26T19:49:15+10:00",
+      "versions": {
+        "retirement": "1.5.1"
+      },
+      "changes": [
+        {
+          "app": "retirement",
+          "text": "The Age Pension no longer counts the super of a partner under 67, which follows the Services Australia rules. If your partner is younger than you, your pension can be higher and the pay you need lower."
+        },
+        {
+          "app": "retirement",
+          "text": "How it plays out shows when you are both old enough for the Age Pension."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2480,
       "time": "2026-12-26T19:02:19+10:00",
       "versions": {

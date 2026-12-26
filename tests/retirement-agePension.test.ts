@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { agePension, type Household } from '../src/retirement/agePension.ts'
-import { lasts } from '../src/retirement/household.ts'
+import { lasts, runsOut } from '../src/retirement/household.ts'
 import { payNeeded, planFor } from '../src/retirement/plan.ts'
 import { takeHome } from '../src/retirement/tax.ts'
 import type { PlanInputs } from '../src/retirement/types.ts'
@@ -64,6 +64,23 @@ describe('a plan with the Age Pension', () => {
       const stop = (p.retireAge - p.age) * 12
       for (let pay = 0; pay <= 400_000; pay += 2_500) expect(lasts(p, pay, stop), String(pay)).toBe(pay >= need)
     }
+  })
+  it('partner under 67: their super is left out until they reach it, even though they can use it', () => {
+    // The person is 67 and has stopped; the partner is 63 with super that unlocked at 60.
+    const p = plan({ age: 66, retireAge: 67, superSavings: 0, savings: 0, superRate: 0, savingsRate: 0, superGrowth: 0, inflation: 0, workSpending: takeHome(60_000), stages: [{ spending: 933 * 26, toAge: null }], partner: { age: 62, retireAge: 62, superSavings: 800_000, savings: 0, incomes: [] } })
+    const pensions: number[] = []
+    runsOut(p, 60_000, 12, (_, moment) => { pensions.push(moment.pension) })
+    expect(pensions[11]).toBe(0)
+    // Until the partner is 67 the person gets a full single share, and nothing has to be taken out of super.
+    for (const month of [12, 59]) expect(pensions[month]).toBeCloseTo(933 * 26)
+    expect(pensions[60]).toBeCloseTo(agePension('homeowner', two({ assets: 800_000 })))
+    expect(pensions[60]).toBeLessThan(1_866 * 26)
+  })
+  it('timeline: says when a couple are both old enough, and only for a couple who count it', () => {
+    const both = (p: PlanInputs) => (planFor(p, 10_000)?.timeline ?? []).filter((r) => r.events.includes('You are both old enough for the Age Pension')).map((r) => r.month / 12)
+    expect(both(plan())).toEqual([22])
+    expect(both(plan({ partner: null }))).toEqual([])
+    expect(both(plan({ agePension: 'none' }))).toEqual([])
   })
   it('timeline: starts once, when it is first paid, and rises as savings are spent', () => {
     const rows = planFor(plan({ stages: [{ spending: 90_000, toAge: 85 }, { spending: 70_000, toAge: null }] }), 10_000)?.timeline ?? []

@@ -1,5 +1,6 @@
 import type { PlanInputs } from './types.ts'
 import { earners, extrasStop, lasts, monthsToCover, partnerPay, runsOut, spendingAt, SUPER_AGE, totalPay, type Moment } from './household.ts'
+import { PENSION_AGE } from './agePension.ts'
 import { dollars, houseEvents } from './format.ts'
 import { superAdded, takeHome } from './tax.ts'
 
@@ -88,6 +89,8 @@ function timelineOf(inputs: PlanInputs, pay: number): TimelineRow[] {
     if (extras !== own.stop) changes.add(extras)
   }
   for (const [age, what] of houseEvents(inputs.house)) if ((age - inputs.age) * 12 < end) turns.push([(age - inputs.age) * 12, what])
+  const both = (PENSION_AGE - Math.min(inputs.age, inputs.partner?.age ?? PENSION_AGE)) * 12
+  if (inputs.agePension !== 'none' && inputs.partner !== null && both < end) turns.push([both, 'You are both old enough for the Age Pension'])
   for (const at of changes) turns.push([at, 'Spending changes to ' + dollars(spendingAt(inputs, at, own.stop)) + ' a year'])
   turns.push([end, 'The end of the plan'])
   const rows: TimelineRow[] = []

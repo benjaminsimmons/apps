@@ -32,7 +32,7 @@ export interface Household {
   couple: boolean
   /** How many of them have reached the pension age. */
   eligible: number
-  /** Savings, and super that can be used. */
+  /** Savings, and the super of anyone who has reached the pension age. */
   assets: number
   /** What they earn from work a year, before tax. */
   pay: number
