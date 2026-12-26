@@ -3,6 +3,24 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2474,
+      "time": "2026-12-26T16:28:06+10:00",
+      "versions": {
+        "retirement": "1.2.0"
+      },
+      "changes": [
+        {
+          "app": "retirement",
+          "text": "The Age Pension can be counted from 67, for you and a partner. It is worked out each month from your savings, super and pay with the Services Australia rules, and the pay you would need without it is shown too."
+        },
+        {
+          "app": "retirement",
+          "text": "Scenarios you saved before now count the Age Pension as a homeowner, so the pay they need can be much lower. Choose Leave it out under Age Pension from 67 to go back."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2472,
       "time": "2026-12-26T15:43:17+10:00",
       "versions": {

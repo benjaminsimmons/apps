@@ -5,7 +5,7 @@ import { exportJson } from '../src/retirement/transfer.ts'
 import { emptyRetirement, type PlanInputs } from '../src/retirement/types.ts'
 import type { TextStore } from '../src/shared/storage.ts'
 
-const inputs: PlanInputs = { age: 40, retireAge: 60, savings: 200_000, superSavings: 0, stages: [{ spending: 60_000, toAge: null }], stretch: 0, workSpending: null, savingsRate: 4.5, superGrowth: 6, inflation: 2.5, lastAge: 95, superRate: 12, incomes: [], partner: null }
+const inputs: PlanInputs = { age: 40, retireAge: 60, savings: 200_000, superSavings: 0, stages: [{ spending: 60_000, toAge: null }], stretch: 0, workSpending: null, savingsRate: 4.5, superGrowth: 6, inflation: 2.5, lastAge: 95, superRate: 12, incomes: [], partner: null, agePension: 'none' }
 const NOW = new Date('2027-01-04T00:00:00.000Z')
 const LATER = new Date('2027-01-05T00:00:00.000Z')
 const one = addScenario(emptyRetirement(), 'a', 'First', inputs, NOW)

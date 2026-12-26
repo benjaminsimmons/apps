@@ -14,6 +14,7 @@ test('work out a plan, save it, change it, keep both, and delete one', async ({ 
   await expect(page).toHaveTitle('Retirement planner')
   await expect(page.getByText('Enter your age and yearly spending to see the answer.')).toBeVisible()
   await fill(page, START)
+  await page.getByLabel('Age Pension from 67').selectOption('none')
   await expect(pay(page)).toHaveText('$130,700')
 
   const rows = page.getByRole('table', { name: 'If you earn more or less' }).getByRole('row')
@@ -80,7 +81,7 @@ test('a partner with two jobs and a stretch are counted, saved and reopened', as
   await expect(page.locator('.retirement-answer')).toContainText('On the $70,000 you earn now, you could retire at')
   expect(await pay(page).textContent()).not.toBe(alone)
   await fill(page, { 'Extras a year ($)': '20,000' })
-  await expect(page.locator('.retirement-stretch')).toContainText('With extras of $20,000 a year:')
+  await expect(page.locator('.retirement-stretch').first()).toContainText('With extras of $20,000 a year:')
   const target = page.locator('.on-target')
   const before = await target.textContent()
   await page.getByLabel('Show everything below with extras of $20,000 a year').check()
@@ -126,6 +127,7 @@ test('spending until retirement, and different spending at different ages', asyn
 test('the bank rate, super growth and inflation each change the answer, and a scenario from before them opens', async ({ page }) => {
   await page.goto('./#/retirement')
   await fill(page, START)
+  await page.getByLabel('Age Pension from 67').selectOption('none')
   await expect(pay(page)).toHaveText('$130,700')
   await expect(page.getByText(/your savings now grow 0\.\d% a year and super grows 3\.4%/)).toBeVisible()
   await page.getByLabel('Interest on other savings (% a year)').fill('5.3')
@@ -134,15 +136,39 @@ test('the bank rate, super growth and inflation each change the answer, and a sc
   await page.getByLabel('Inflation (% a year)').fill('4')
   await expect(pay(page)).not.toHaveText(higher ?? '')
 
-  const inputs = { age: 52, retireAge: 60, superSavings: 890000, savings: 125000, spending: 100000, stretch: 0, workSpending: null, growth: 5.3, lastAge: 95, superRate: 12, incomes: [], partner: null }
+  const inputs = { age: 45, retireAge: 60, superSavings: 300000, savings: 50000, spending: 70000, stretch: 0, workSpending: null, growth: 5, lastAge: 95, superRate: 12, incomes: [], partner: null }
   const old = { version: 1, scenarios: [{ id: 'old', name: 'From before', updatedAt: '2026-12-26T04:00:00.000Z', inputs }] }
   await page.goto('./#/retirement/transfer')
   await page.getByLabel('Choose a backup file').setInputFiles({ name: 'old.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(old)) })
   await page.getByRole('button', { name: 'Restore backup' }).click()
   await expect(page.getByText('Backup restored: 1 scenario.')).toBeVisible()
   await page.goto('./#/retirement/scenario/old')
-  await expect(page.getByLabel('Interest on other savings (% a year)')).toHaveValue('5.3')
+  await expect(page.getByLabel('Interest on other savings (% a year)')).toHaveValue('5')
   await expect(page.locator('.retirement-answer')).toBeVisible()
+})
+
+test('the Age Pension lowers the pay needed, shows when it starts, and can be left out', async ({ page }) => {
+  await page.goto('./#/retirement')
+  await fill(page, { ...START, 'Extras a year ($)': '10,000' })
+  const answer = page.locator('.retirement-answer')
+  await expect(answer).toContainText('This counts the Age Pension from 67. Without it: $130,700, or $')
+  const amount = async () => Number((await pay(page).textContent())?.replace(/\D/g, ''))
+  const owner = await amount()
+  expect(owner).toBeLessThan(130_700)
+  await expect(page.locator('.retirement-timeline')).toContainText('Age Pension starts')
+  await expect(page.locator('.retirement-timeline')).toContainText('Age Pension a year from here')
+  const choice = page.getByLabel('Age Pension from 67')
+  await choice.selectOption('non-homeowner')
+  await expect.poll(amount).toBeLessThan(owner)
+  await choice.selectOption('none')
+  await expect(pay(page)).toHaveText('$130,700')
+  await expect(answer).not.toContainText('Age Pension')
+  await expect(page.locator('.retirement-timeline')).not.toContainText('Age Pension')
+  await page.getByLabel('Scenario name').fill('No pension')
+  await page.getByRole('button', { name: 'Save scenario' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'No pension' })).toBeVisible()
+  await page.reload()
+  await expect(choice).toHaveValue('none')
 })
 
 test('a default inflation set in Settings starts new plans, and leaves saved ones alone', async ({ page }) => {
@@ -222,7 +248,7 @@ test('export to a spreadsheet and a backup, and restore the backup', async ({ pa
   }
   const sheet = await download('Export to a spreadsheet')
   expect(sheet.name).toMatch(/^retirement-scenarios-\d{4}-\d\d-\d\d\.csv$/)
-  expect(readFileSync(sheet.path, 'utf8')).toContain('Stop at 60,40,60,0,200000,60000,"$60,000 a year",0,4.5,6,2.5,95,12,0,,,,,,130700,')
+  expect(readFileSync(sheet.path, 'utf8')).toContain('Stop at 60,40,60,0,200000,60000,"$60,000 a year",0,4.5,6,2.5,95,12,0,,,,,,Counted as homeowner,103200,,130700,')
   const backup = await download('Download backup')
 
   await page.goto('./#/retirement/scenarios')

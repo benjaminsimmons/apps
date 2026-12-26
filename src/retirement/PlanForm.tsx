@@ -1,5 +1,6 @@
 import type { JSX } from 'react'
 import type { PlanBoxes, PlanFields } from './form.ts'
+import type { PensionChoice } from './agePension.ts'
 import { IncomeList } from './IncomeList.tsx'
 import { SpendingStages } from './SpendingStages.tsx'
 
@@ -63,6 +64,18 @@ export function PlanForm({ fields, onChange }: PlanFormProps): JSX.Element {
             help="Every job they have. They are added together and taxed as one, as they are at tax time." />
         </>
       )}
+      <div className="retirement-fields">
+        <div>
+          <label htmlFor="retirement-agePension">Age Pension from 67</label>
+          <select id="retirement-agePension" value={fields.agePension} aria-describedby="retirement-agePension-help"
+            onChange={(event) => onChange({ ...fields, agePension: event.target.value as PensionChoice })}>
+            <option value="homeowner">Count it: I own my home</option>
+            <option value="non-homeowner">Count it: I do not own my home</option>
+            <option value="none">Leave it out</option>
+          </select>
+          <p className="retirement-help" id="retirement-agePension-help">Worked out from your savings, super and pay as the plan goes on. You see the pay with and without it.</p>
+        </div>
+      </div>
       <details className="list-tools">
         <summary>Assumptions you can change</summary>
         <div className="retirement-fields">{MORE.map(box)}</div>

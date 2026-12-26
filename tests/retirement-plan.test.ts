@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bandAge, compared, dollars, span, spendingText } from '../src/retirement/format.ts'
+import { ageText, bandAge, compared, dollars, span, spendingText } from '../src/retirement/format.ts'
 import { amount, fieldsFrom, NEW_FIELDS, readFields } from '../src/retirement/form.ts'
 import { growthNow, lasts } from '../src/retirement/household.ts'
 import { monthsToRetire, payNeeded, planFor, withStretch } from '../src/retirement/plan.ts'
@@ -8,7 +8,7 @@ import type { Partner, PlanInputs } from '../src/retirement/types.ts'
 
 const flat = (spending: number) => [{ spending, toAge: null }]
 const plan = (extra: Partial<PlanInputs> = {}): PlanInputs => ({
-  age: 40, retireAge: 60, superSavings: 0, savings: 200_000, stages: flat(60_000), stretch: 0, workSpending: null, savingsRate: 4.5, superGrowth: 6, inflation: 2.5, lastAge: 95, superRate: 12, incomes: [], partner: null, ...extra,
+  age: 40, retireAge: 60, superSavings: 0, savings: 200_000, stages: flat(60_000), stretch: 0, workSpending: null, savingsRate: 4.5, superGrowth: 6, inflation: 2.5, lastAge: 95, superRate: 12, incomes: [], partner: null, agePension: 'none', ...extra,
 })
 const FLAT = { savingsRate: 0, superGrowth: 0, inflation: 0 }
 const partner = (extra: Partial<Partner> = {}): Partner => ({ age: 38, retireAge: 60, superSavings: 80_000, savings: 10_000, incomes: [{ name: 'Shop', pay: 30_000 }, { name: 'School', pay: 25_000 }], ...extra })
@@ -146,8 +146,8 @@ describe('interest on savings', () => {
     expect(taxOnInterest([100_000, 0], 5_000)).toBeCloseTo(800)
   })
   it('shown: what is left of each rate now', () => {
-    const now = growthNow(plan({ savings: 125_000, savingsRate: 5.3 }), 100_000)
-    expect(now.savings).toBeCloseTo((1.053 / 1.025 - 1) * 100 - 5.3 * 0.32, 5)
+    const now = growthNow(plan({ savings: 100_000, savingsRate: 5 }), 100_000)
+    expect(now.savings).toBeCloseTo((1.05 / 1.025 - 1) * 100 - 5 * 0.32, 5)
     expect(now.super).toBeCloseTo((1.06 / 1.025 - 1) * 100, 5)
     expect(growthNow(plan({ savings: 0, ...FLAT }), 100_000)).toEqual({ savings: 0, super: 0 })
   })
@@ -241,16 +241,22 @@ describe('bands of pay', () => {
   })
 })
 
+describe('ages', () => {
+  it('whole years, or years and months', () => {
+    expect([ageText(804), ageText(805), ageText(821)]).toEqual(['67', '67 and 1 month', '68 and 5 months'])
+  })
+})
+
 describe('the form', () => {
   it('amount: reads money as people type it', () => {
     expect(['$60,000', ' 60 000 ', '3.5%', '.5', '', '-5', '6o', '1.2.3'].map(amount)).toEqual([60_000, 60_000, 3.5, 0.5, null, null, null, null])
   })
   it('read: only the age and spending have to be filled in; the rest starts filled or counts as none', () => {
     expect(readFields(NEW_FIELDS)).toEqual({ inputs: null, problem: '' })
-    expect(readFields({ ...NEW_FIELDS, age: '40', stages: [{ spending: '60,000', toAge: '' }] }).inputs).toEqual(plan({ savings: 0 }))
+    expect(readFields({ ...NEW_FIELDS, age: '40', stages: [{ spending: '60,000', toAge: '' }] }).inputs).toEqual(plan({ savings: 0, agePension: 'homeowner' }))
   })
   it('back: a saved plan fills the form and reads back the same', () => {
-    for (const p of [plan(), plan({ workSpending: 0, savings: 0, superSavings: 1_234.5, stretch: 20_000, incomes: [{ name: 'Office', pay: 70_000 }], partner: partner() })]) expect(readFields(fieldsFrom(p)).inputs).toEqual(p)
+    for (const p of [plan(), plan({ agePension: 'non-homeowner', workSpending: 0, savings: 0, superSavings: 1_234.5, stretch: 20_000, incomes: [{ name: 'Office', pay: 70_000 }], partner: partner() })]) expect(readFields(fieldsFrom(p)).inputs).toEqual(p)
   })
   it('problems', () => {
     const bad = (extra: Partial<typeof NEW_FIELDS>) => readFields({ ...NEW_FIELDS, age: '40', stages: [{ spending: '60000', toAge: '' }], ...extra }).problem

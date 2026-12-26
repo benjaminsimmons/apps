@@ -28,10 +28,14 @@ export function compared(band: Band): string {
   return span(Math.abs(band.late)) + (band.late < 0 ? ' earlier' : ' later')
 }
 
+/** An age in months as `57` or `57 and 9 months`. */
+export function ageText(months: number): string {
+  const rest = months % 12
+  return Math.floor(months / 12) + (rest === 0 ? '' : ' and ' + count(rest, 'month'))
+}
+
 /** The age a band would retire at: `57` or `57 and 9 months`. */
 export function bandAge(band: Band, retireAge: number): string {
   if (band.late === null) return '–'
-  const months = retireAge * 12 + band.late
-  const rest = months % 12
-  return Math.floor(months / 12) + (rest === 0 ? '' : ' and ' + count(rest, 'month'))
+  return ageText(retireAge * 12 + band.late)
 }

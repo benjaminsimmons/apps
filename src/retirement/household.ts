@@ -1,3 +1,4 @@
+import { agePension, PENSION_AGE } from './agePension.ts'
 import type { Income, PlanInputs } from './types.ts'
 import { superAdded, takeHome, taxOnInterest } from './tax.ts'
 
@@ -35,6 +36,8 @@ export interface Moment {
   savings: number
   /** Each person's super, theirs after the person's own. */
   supers: { balance: number; locked: boolean }[]
+  /** The Age Pension they get a year, at this month's rate. */
+  pension: number
 }
 
 function earner(age: number, stop: number, balance: number, pay: number, superRate: number): Earner {
@@ -51,7 +54,7 @@ export function earners(inputs: PlanInputs, pay: number, stop: number): Earner[]
 }
 
 /** The savings and any super that has unlocked. */
-export function usable(moment: Moment): number {
+export function usable(moment: Pick<Moment, 'savings' | 'supers'>): number {
   return moment.supers.reduce((sum, s) => sum + (s.locked ? 0 : s.balance), moment.savings)
 }
 
@@ -93,12 +96,13 @@ function totalSavings(inputs: PlanInputs): number {
 /**
  * Lives the plan a month at a time: true when the money that can be used never runs out. Money needed is taken out at
  * the start of a month, from savings first and then from super that has unlocked, and money saved goes in at the end of it.
- * Interest on savings is taxed as it is earned. `see` is told what there is at the start of each month.
+ * Interest on savings is taxed as it is earned; the Age Pension is not, as offsets cover the tax on it. `see` is told what there is at the start of each month.
  */
 export function lasts(inputs: PlanInputs, pay: number, stop: number, see?: (month: number, moment: Moment) => void): boolean {
   const people = earners(inputs, pay, stop)
   const savingsGrow = (1 + real(inputs, inputs.savingsRate)) ** (1 / 12)
   const superGrow = (1 + real(inputs, inputs.superGrowth)) ** (1 / 12)
+  const ages = inputs.partner === null ? [inputs.age] : [inputs.age, inputs.partner.age]
   const end = monthsToCover(inputs)
   let savings = totalSavings(inputs)
   for (let month = 0; month <= end; month += 1) {
@@ -106,7 +110,13 @@ export function lasts(inputs: PlanInputs, pay: number, stop: number, see?: (mont
     for (const p of people) {
       if (month < p.stop) net += p.takeHome
     }
-    see?.(month, { savings, supers: people.map((p) => ({ balance: p.super, locked: month < p.unlock })) })
+    const supers = people.map((p) => ({ balance: p.super, locked: month < p.unlock }))
+    const pension = agePension(inputs.agePension, {
+      couple: people.length > 1, eligible: ages.filter((age) => age * 12 + month >= PENSION_AGE * 12).length,
+      assets: usable({ savings, supers }), pay: people.reduce((sum, p) => sum + (month < p.stop ? p.pay : 0), 0),
+    })
+    net += pension / 12
+    see?.(month, { savings, supers, pension })
     if (month === end) break
     let owed = Math.max(0, -net)
     const spendFrom = (balance: number) => { const taken = Math.min(balance, owed); owed -= taken; return balance - taken }

@@ -8,6 +8,9 @@ const GUIDE = [
     'Use today\'s dollars for everything. The app allows for prices rising, so there is no need to guess what things will cost later.',
     'Under "Assumptions you can change" you can change how fast super grows, the age your money lasts to, and what employers pay into super.',
   ] },
+  { heading: 'Count the Age Pension', paragraphs: [
+    'Under "Age Pension from 67", choose whether you own your home, or leave the pension out. The app works out how much you could get as your savings and super go down, and "How it plays out" shows when it starts. The pay you would need without it is always shown under the answer.',
+  ] },
   { heading: 'Set your own defaults', paragraphs: [
     'In Settings, under "Defaults for new plans", choose the inflation, bank interest and super growth that every new plan starts with. Inflation starts at 2.5% until you change it. Each plan keeps its own figures, so changing a default never changes a scenario you have saved.',
   ] },

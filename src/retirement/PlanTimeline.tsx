@@ -1,7 +1,7 @@
 import type { JSX } from 'react'
 import type { TimelineRow } from './plan.ts'
 import { SUPER_AGE, usable } from './household.ts'
-import { dollars, span } from './format.ts'
+import { ageText, dollars, span } from './format.ts'
 
 export interface PlanTimelineProps {
   rows: TimelineRow[]
@@ -15,7 +15,7 @@ export interface PlanTimelineProps {
 export function PlanTimeline({ rows, age, partnerAge, selfFunded }: PlanTimelineProps): JSX.Element {
   const stop = rows.find((r) => r.events.includes('You stop work'))
   const unlock = rows.find((r) => r.events.includes('Your super unlocks'))
-  const at = (r: TimelineRow) => 'You are ' + (age + r.month / 12) + (partnerAge === null ? '' : ', partner ' + (partnerAge + r.month / 12))
+  const at = (r: TimelineRow) => 'You are ' + ageText(age * 12 + r.month) + (partnerAge === null ? '' : ', partner ' + ageText(partnerAge * 12 + r.month))
   const whose = ['Your super', 'Partner\'s super']
   return (
     <>
@@ -34,11 +34,12 @@ export function PlanTimeline({ rows, age, partnerAge, selfFunded }: PlanTimeline
                 <div key={whose[i]}><dt>{whose[i]}<span className="retirement-help">{s.locked ? ' (locked)' : ' (can be used)'}</span></dt><dd>{dollars(s.balance)}</dd></div>
               ))}
               <div className="retirement-total"><dt>Total</dt><dd>{dollars(r.savings + r.supers.reduce((sum, s) => sum + s.balance, 0))}</dd></div>
+              {r.pension > 0 && <div><dt>Age Pension a year from here</dt><dd>{dollars(r.pension)}</dd></div>}
             </dl>
           </li>
         ))}
       </ol>
-      <p className="retirement-help">Spending comes out of savings first, then out of super once it has unlocked.</p>
+      <p className="retirement-help">Spending comes out of savings first, then out of super once it has unlocked.{rows.some((r) => r.pension > 0) && ' The Age Pension goes up as your savings and super go down.'}</p>
     </>
   )
 }
