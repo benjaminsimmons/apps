@@ -9,7 +9,7 @@ const GUIDE = [
     'Under "Assumptions you can change" you can change how fast super grows, the age your money lasts to, and what employers pay into super.',
   ] },
   { heading: 'Count the Age Pension', paragraphs: [
-    'Under "Age Pension from 67", choose whether you own your home, or leave the pension out. The app works out how much you could get as your savings and super go down, and "How it plays out" shows when it starts. The pay you would need without it is always shown under the answer.',
+    'Under "Age Pension from 67", choose whether you own your home, or leave the pension out. The app works out how much you could get as your savings and super go down, and "How it plays out" shows when it starts and, with a partner, when you are both old enough for it. The pay you would need without it is always shown under the answer.',
   ] },
   { heading: 'Use money from your house', paragraphs: [
     'Under "Money from your house", say whether you would sell and buy something cheaper, borrow once, or borrow some every year. Enter the amount in today\'s dollars and your age when you get it. The pay you would need without it is always shown under the answer.',

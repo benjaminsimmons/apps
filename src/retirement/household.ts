@@ -134,9 +134,11 @@ export function runsOut(inputs: PlanInputs, pay: number, stop: number, see?: (mo
       if (month < p.stop) net += p.takeHome
     }
     const supers = people.map((p) => ({ balance: p.super, locked: month < p.unlock }))
+    const oldEnough = ages.map((age) => age * 12 + month >= PENSION_AGE * 12)
     const pension = agePension(inputs.agePension, {
-      couple: people.length > 1, eligible: ages.filter((age) => age * 12 + month >= PENSION_AGE * 12).length,
-      assets: usable({ savings, supers }), pay: people.reduce((sum, p) => sum + (month < p.stop ? p.pay : 0), 0),
+      couple: people.length > 1, eligible: oldEnough.filter((old) => old).length,
+      // Super is left out until its owner reaches the pension age, even once they can use it.
+      assets: people.reduce((sum, p, i) => sum + (oldEnough[i] ? p.super : 0), savings), pay: people.reduce((sum, p) => sum + (month < p.stop ? p.pay : 0), 0),
     })
     net += pension / 12
     see?.(month, { savings, supers, pension, debt })
