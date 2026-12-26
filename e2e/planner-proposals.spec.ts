@@ -57,9 +57,14 @@ test("a change Claude proposes in its copy shows in Settings, changes nothing un
   await expect(page.getByText(/^No changes are proposed\./)).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Planner' }).locator('a[href="#/planner/settings"]')).toHaveText('Settings')
   await expect.poll(() => readFile(page, 'planner.json')).toContain('"moveButtons": true')
-  const saved = JSON.parse(await readFile(page, 'planner.json'))
-  expect(saved.settings.layouts ?? []).toEqual([])
-  expect(saved.proposals.map((p: { id: string; deleted?: boolean }) => [p.id, p.deleted])).toEqual([['p1', true], ['p2', true]])
+  // Each answer is saved on its own, so wait for the second; a read while the file is being replaced gives '' and is tried again.
+  type Saved = { settings: { layouts?: unknown[] }; proposals: { id: string; deleted?: boolean }[] }
+  await expect.poll(async () => {
+    const text = await readFile(page, 'planner.json')
+    if (text === '') return null
+    const saved = JSON.parse(text) as Saved
+    return { layouts: saved.settings.layouts ?? [], closed: saved.proposals.map((p) => [p.id, p.deleted]) }
+  }).toEqual({ layouts: [], closed: [['p1', true], ['p2', true]] })
 
   // Claude's copy still holds both proposals as they were; the person's closed ones stay closed after another merge.
   await page.getByRole('button', { name: 'Sync now' }).click()
