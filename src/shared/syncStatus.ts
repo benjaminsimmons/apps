@@ -43,6 +43,18 @@ export function syncSignIn(): (() => void) | null {
   return signIn
 }
 
+let unkept: (() => boolean) | null = null
+
+/** What tells whether the page holds a change this device has not kept yet; null when no app is open. */
+export function setUnkept(next: (() => boolean) | null): void {
+  unkept = next
+}
+
+/** True while leaving the page would lose a change. */
+export function unkeptChange(): boolean {
+  return unkept !== null && unkept()
+}
+
 export function useSyncStatus(): SyncStatus {
   return useSyncExternalStore((onChange) => { listeners.add(onChange); return () => { listeners.delete(onChange) } }, syncStatus)
 }

@@ -56,7 +56,7 @@ export function App(): JSX.Element {
   // An old address is put right in the address bar too, so what is copied or saved from it is the new one.
   useEffect(() => { if (hash !== address) window.history.replaceState(null, '', hash) }, [hash, address])
   const route = useMemo(() => parseHash(hash), [hash])
-  const storage = useAppStore(reply?.kind === 'failed', reply?.service ?? 'drive')
+  const storage = useAppStore(reply?.kind === 'failed' && !reply.renewal, reply?.service ?? 'drive', reply !== null)
   const { geminiKey, onGeminiKey } = useGeminiKey()
 
   // Sync signs in, or opens the folder, first when that is what stands in the way.
@@ -88,13 +88,13 @@ export function App(): JSX.Element {
 
   return (
     <>
-      <AppNotices reconnect={storage.reconnect} oneDriveReconnect={storage.oneDriveReconnect} folderAsk={storage.folderAsk} notice={storage.notice}
+      <AppNotices reconnect={storage.reconnect} renewing={storage.renewing} oneDriveReconnect={storage.oneDriveReconnect} folderAsk={storage.folderAsk} notice={storage.notice}
         onUseDrive={storage.onUseDrive} onUseOneDrive={storage.onUseOneDrive} onOpenFolder={storage.onOpenFolder} onDismiss={storage.clearNotice} />
       <AttachmentStoreContext.Provider value={storage.attachments}>
         <OneDriveChoiceContext.Provider value={storage.onUseOneDrive}>{page}</OneDriveChoiceContext.Provider>
       </AttachmentStoreContext.Provider>
       <p className="app-version">{appVersion(versionParts(currentVersions(RELEASES, EDITION.test), route.app))} · <a href="#/changes">What changed</a> · <a href="#/install">Install</a> · <a href="#/ai-usage">AI usage</a></p>
-      <SyncLine asked={storage.reconnect || storage.oneDriveReconnect || storage.folderAsk} />
+      <SyncLine asked={storage.renewing || storage.reconnect || storage.oneDriveReconnect || storage.folderAsk} />
     </>
   )
 }

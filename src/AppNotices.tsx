@@ -4,10 +4,12 @@ import { EDITION } from './shared/edition.ts'
 import { onUpdateReady, reloadToUpdate, updateReady, UPDATE_READY } from './shared/pwaUpdate.ts'
 import { FOLDER_REOPEN } from './shared/savedFolder.ts'
 import { useSyncStatus } from './shared/syncStatus.ts'
-import { DRIVE_RECONNECT, ONEDRIVE_RECONNECT } from './appConfig.ts'
+import { DRIVE_RECONNECT, DRIVE_RENEWING, ONEDRIVE_RECONNECT } from './appConfig.ts'
 
 export interface AppNoticesProps {
   reconnect: boolean
+  /** True while the app renews the Drive sign-in by itself; Reconnect Google Drive then waits. */
+  renewing?: boolean
   oneDriveReconnect: boolean
   folderAsk: boolean
   /** A line to show once, or `''`. */
@@ -33,7 +35,8 @@ export function AppNotices(props: AppNoticesProps): JSX.Element {
   return (
     <>
       {EDITION.test && <p className="edition-banner">Test version. What you save here is kept apart from the main version.</p>}
-      {props.reconnect && !offline && (
+      {props.renewing === true && <div role="status" className="notice"><p>{DRIVE_RENEWING}</p></div>}
+      {props.reconnect && props.renewing !== true && !offline && (
         <div role="alert" className="notice">
           <p>{DRIVE_RECONNECT + kept}</p>
           <button type="button" onClick={props.onUseDrive}>Reconnect Google Drive</button>
