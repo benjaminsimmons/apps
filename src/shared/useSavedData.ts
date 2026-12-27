@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TextStore } from './storage.ts'
 import type { SaveState } from './TopBar.tsx'
 import { startSync, type SyncEngine } from './syncEngine.ts'
-import { clearSyncStatus, setSyncStatus } from './syncStatus.ts'
+import { clearSyncStatus, setSyncStatus, setUnkept } from './syncStatus.ts'
 
 /** How one app's data is read, saved and merged. Make it once, outside the component. */
 export interface Saving<D> {
@@ -106,8 +106,10 @@ export function useSavedData<D>(store: TextStore, saving: Saving<D>, clock: () =
       // The last change is on the page only until this device has kept it.
       const leaving = (event: BeforeUnloadEvent) => { if (started.unkept()) event.preventDefault() }
       window.addEventListener('beforeunload', leaving)
+      setUnkept(() => started.unkept())
       return () => {
         window.removeEventListener('beforeunload', leaving)
+        setUnkept(null)
         started.stop()
         engine.current = null
         clearSyncStatus()

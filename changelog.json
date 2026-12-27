@@ -3,6 +3,24 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2486,
+      "time": "2026-12-28T05:47:59+10:00",
+      "versions": {
+        "platform": "1.19.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Google Drive reconnects by itself. When your sign-in has run out, the app goes to Google and comes straight back when you open it, or when you move to another page. You press Reconnect Google Drive only when Google needs an answer from you. The first time on each device, you may need to press it once more."
+        },
+        {
+          "app": "platform",
+          "text": "The page never leaves to reconnect while you are typing, or while a change is not yet saved on your device."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2484,
       "time": "2026-12-26T20:04:10+10:00",
       "versions": {

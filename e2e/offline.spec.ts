@@ -103,3 +103,55 @@ test('when the sign-in has run out, changes wait on this device and Sync signs i
   await page.getByRole('button', { name: 'Sync now' }).click()
   await page.waitForURL(/accounts\.google\.com/)
 })
+
+test('a sign-in that has run out renews itself: on opening, and at the next page after typing, with nothing lost', async ({ page, context }) => {
+  const drive = await fakeDrive(context)
+  const asked: URL[] = []
+  let refuse = false
+  await context.route(/accounts\.google\.com/, (route) => {
+    const url = new URL(route.request().url())
+    asked.push(url)
+    const answer = refuse ? 'error=interaction_required' : 'access_token=renewed&token_type=Bearer&expires_in=3599'
+    return route.fulfill({ status: 302, headers: { location: (url.searchParams.get('redirect_uri') ?? '') + '#' + answer + '&state=' + encodeURIComponent(url.searchParams.get('state') ?? '') } })
+  })
+  const runOut = () => page.evaluate(() => { window.localStorage.setItem('apps:drive-sign-in', JSON.stringify({ token: 'made-up', expiresAt: Date.now() - 1000 })) })
+  await page.goto('./#/privacy')
+  await page.evaluate(() => {
+    window.localStorage.setItem('apps:storage', 'drive')
+    window.localStorage.setItem('apps:drive-account', 'me@example.com')
+  })
+  await runOut()
+  await page.goto('./#/planner/list/tasks')
+  await page.reload()
+  await expect.poll(() => asked.length).toBe(1)
+  await expect(page).toHaveURL(/#\/planner\/list\/tasks$/)
+  expect(asked[0].searchParams.get('prompt')).toBe('none')
+  await expect(page.getByRole('button', { name: 'Reconnect Google Drive' })).toHaveCount(0)
+  await add(page, 'After opening')
+  await expect.poll(() => drive.files.get(FILE) ?? '').toContain('After opening')
+
+  // It runs out in the middle of an edit: the page stays while the box holds something typed.
+  await runOut()
+  await add(page, 'While run out')
+  await page.getByLabel('Add a task').fill('Half typed')
+  await page.waitForTimeout(1500)
+  expect(asked).toHaveLength(1)
+  await expect(page.getByLabel('Add a task')).toHaveValue('Half typed')
+  await page.getByLabel('Add a task').press('Enter')
+  await page.goto('./#/planner/settings')
+  await expect.poll(() => asked.length).toBe(2)
+  await expect(page).toHaveURL(/#\/planner\/settings$/)
+  await expect.poll(() => drive.files.get(FILE) ?? '').toContain('Half typed')
+  expect(drive.files.get(FILE)).toContain('While run out')
+
+  // Google needs an answer: the button shows, and nothing goes round.
+  refuse = true
+  await runOut()
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Reconnect Google Drive' })).toBeVisible()
+  expect(asked).toHaveLength(3)
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Reconnect Google Drive' })).toBeVisible()
+  await page.waitForTimeout(1000)
+  expect(asked).toHaveLength(3)
+})
