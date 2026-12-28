@@ -4,6 +4,7 @@ import type { DateString } from './types.ts'
 import type { TodayItem } from './views.ts'
 import type { LogInput } from './log.ts'
 import { LogForm } from './LogForm.tsx'
+import { ExerciseLinks } from './ExerciseLinks.tsx'
 
 export interface TodayViewProps {
   today: DateString
@@ -64,6 +65,7 @@ export function TodayView(props: TodayViewProps): JSX.Element {
               >
                 Log
               </button>
+              <ExerciseLinks exercise={t.exercise} />
             </div>
             {open === t.key && (
               <LogForm 

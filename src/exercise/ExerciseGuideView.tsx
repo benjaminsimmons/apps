@@ -41,8 +41,9 @@ const GUIDE = [
     heading: 'Your own exercises and types',
     paragraphs: [
       'Open "Exercises" to add your own, with a few lines on how to do it. With your own Gemini key, "Write with Gemini" writes them for you to check before you save, and "Find exercises with Gemini" suggests up to five new ones from what you describe, such as a gentler alternative to sit-ups, each with why it fits and how to do it; nothing is added until you press "Add" under one. Gemini does not know your health, so ask your doctor or physiotherapist if you are unsure. Each exercise has a type, which says what you count: reps, seconds, kilograms or kilometres.',
+      'An exercise can have links to web pages, such as a video showing how to do it. Press "Add a link" while adding the exercise, or under "Change this exercise", paste the address and give it a name if you like. Each link is a button on the exercise, in your plans and on the "Today" page, and opens in a new tab.',
       'Open "Exercise types" to make a type of your own, such as "Weights", counted in reps and kilograms.',
-      'To rename an exercise, change its type or how-to, or delete it, open it and choose "Change this exercise". Deleting an exercise keeps the sets you logged.'
+      'To rename an exercise, change its type, how-to or links, or delete it, open it and choose "Change this exercise". Deleting an exercise keeps the sets you logged.'
     ]
   },
   {

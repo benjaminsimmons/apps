@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type JSX } from 'react'
 import type { ExerciseType } from './types.ts'
 import type { ExerciseInput } from './library.ts'
+import { LinkFields } from './LinkFields.tsx'
 
 export interface ExerciseFormProps {
   /** Starts every field id, so two forms on one page never share ids. Example: `new-exercise`. */
@@ -74,6 +75,7 @@ export function ExerciseForm(props: ExerciseFormProps): JSX.Element {
         )}
         {note !== '' && <p role="status">{note}</p>}
       </div>
+      <LinkFields idPrefix={p} links={fields.links ?? []} onChange={(links) => setFields((current) => ({ ...current, links }))} />
       <button type="submit">{props.submitLabel}</button>
     </form>
   )

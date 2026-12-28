@@ -1,6 +1,7 @@
 import { touch } from '../shared/records.ts'
 import { ExerciseError, MEASURES } from './types.ts'
-import type { ExerciseData, Measure } from './types.ts'
+import type { ExerciseData, ExerciseLink, Measure } from './types.ts'
+import { withLinks } from './links.ts'
 
 /** What the exercise type form gives. */
 export interface TypeInput {
@@ -13,6 +14,8 @@ export interface ExerciseInput {
   name: string
   typeId: string
   howTo: string
+  /** Its links as typed. Left out to leave them as they are. */
+  links?: ExerciseLink[]
 }
 
 export const TYPE_NAME_BLANK = 'Give the type a name.'
@@ -98,13 +101,13 @@ export function addExercise(data: ExerciseData, input: ExerciseInput, now: Date,
     throw new ExerciseError(NO_TYPE)
   }
 
-  const newExercise = {
+  const newExercise = withLinks({
     id,
     name: trimmedName,
     typeId: input.typeId,
     howTo: input.howTo.trim(),
     updatedAt: now.toISOString(),
-  }
+  }, input.links)
 
   return {
     ...data,
@@ -137,12 +140,12 @@ export function updateExercise(data: ExerciseData, id: string, input: ExerciseIn
     throw new ExerciseError(NO_TYPE)
   }
 
-  const updatedExercise = {
+  const updatedExercise = withLinks({
     ...data.exercises[exerciseIndex],
     name: trimmedName,
     typeId: input.typeId,
     howTo: input.howTo.trim(),
-  }
+  }, input.links)
 
   const touchedExercise = touch(updatedExercise, now)
 

@@ -98,6 +98,7 @@ describe('the published import and export schemas', () => {
     expect(checkSchema(schema('menu'), JSON.parse(exportMenu(withMeal)))).toEqual([])
     const data = sampleData()
     data.exercises[0] = { ...data.exercises[0], equipment: 'a chair', muscles: ['legs'], videoUrl: 'https://example.test/v', notes: 'Slow.' }
+    data.exercises[1] = { ...data.exercises[1], links: [{ name: 'How to', url: 'https://example.test/a' }, { url: 'http://example.test/b' }] }
     data.plans[0] = { ...data.plans[0], goal: 'stronger knees', start: '2027-01-04', prompt: 'Three sessions a week.' }
     data.logs[0] = { ...data.logs[0], effort: 7, notes: 'Good.' }
     expect(checkSchema(schema('exercise'), JSON.parse(exportExercise(data)))).toEqual([])

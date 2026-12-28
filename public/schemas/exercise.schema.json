@@ -162,9 +162,31 @@
           },
           "description": "Muscles worked, in the order written. May be left out."
         },
+        "links": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "A web address in full, starting https:// or http://. Any other kind is not shown."
+              },
+              "name": {
+                "type": "string",
+                "description": "What to call it, for example 'How to do it'. May be left out; the website's name shows instead."
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Web pages about it, such as a video showing how to do it, in the order added. May be left out."
+        },
         "videoUrl": {
           "type": "string",
-          "description": "A link to a video showing how to do it. May be left out."
+          "description": "The older way to give one link, to a video. Use links instead: this is ignored when links is there. May be left out."
         },
         "notes": {
           "type": "string",
