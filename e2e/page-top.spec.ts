@@ -56,3 +56,21 @@ test('opening and closing a task keeps the place on the list', async ({ page }) 
   expect(await page.evaluate(() => window.location.hash)).toBe(before)
   expect(await scrollY(page)).toBe(300)
 })
+
+test('opening a page writes nothing to the browser history, which would cancel a move to another page already on its way', async ({ page }) => {
+  await page.addInitScript(() => {
+    const counted = window as unknown as { writes: number }
+    counted.writes = 0
+    for (const name of ['pushState', 'replaceState'] as const) {
+      const real = history[name].bind(history)
+      history[name] = (...args) => { counted.writes += 1; real(...args) }
+    }
+  })
+  await page.goto('./#/planner/guide')
+  for (const hash of ['#/', '#/menu/guide', '#/retirement']) {
+    await page.evaluate((h) => { window.location.hash = h }, hash)
+    await expect(page.locator('h1').first()).toBeVisible()
+  }
+  await expect(page).toHaveTitle('Retirement planner')
+  expect(await page.evaluate(() => (window as unknown as { writes: number }).writes)).toBe(0)
+})

@@ -1,33 +1,41 @@
 import { describe, expect, it, vi } from 'vitest'
-import { openAtTop, pageKey } from '../src/shared/pageTop.ts'
+import { pageKey, pageOpener } from '../src/shared/pageTop.ts'
 import { parseHash } from '../src/shared/router.ts'
 
-function fakeWindow(scrollY: number, state: unknown = null) {
-  const win = {
-    scrollY, scrollTo: vi.fn(),
-    history: { state, replaceState: vi.fn((next: unknown) => { win.history.state = next }) },
+function fakeWindow(keys: string[] | null) {
+  const entries = (keys ?? []).map((key) => ({ key }))
+  const navigation = { currentEntry: entries.at(-1) ?? null, entries: () => entries }
+  const win = { scrollY: 0, scrollTo: vi.fn(), ...(keys === null ? {} : { navigation }) }
+  const opened = pageOpener(win as unknown as Window)
+  /** The page opens at a history entry, with the window scrolled this far down. */
+  const open = (key: string, scrollY: number) => {
+    navigation.currentEntry = { key }
+    win.scrollY = scrollY
+    win.scrollTo.mockClear()
+    opened()
+    return win.scrollTo.mock.calls
   }
-  return win
+  return open
 }
-const open = (win: ReturnType<typeof fakeWindow>) => openAtTop(win as unknown as Window)
 
 describe('pageTop', () => {
-  it('a new page opens at its top', () => {
-    const win = fakeWindow(900)
-    open(win)
-    expect(win.scrollTo).toHaveBeenCalledWith(0, 0)
+  it('a new page opens at its top, and one reached again is left alone', () => {
+    const open = fakeWindow(['a'])
+    expect(open('a', 900)).toEqual([])
+    expect(open('b', 900)).toEqual([[0, 0]])
+    expect(open('a', 900)).toEqual([])
+    expect(open('b', 900)).toEqual([])
+    expect(open('c', 0)).toEqual([])
   })
-  it('a page reached again with Back is left where the browser puts it', () => {
-    const win = fakeWindow(0)
-    open(win)
-    win.scrollY = 900
-    open(win)
-    expect(win.scrollTo).not.toHaveBeenCalled()
+  it('after a reload, Back to a page from before it is left alone', () => {
+    const open = fakeWindow(['a', 'b'])
+    open('b', 0)
+    expect(open('a', 900)).toEqual([])
   })
-  it('anything else kept in the history entry stays', () => {
-    const win = fakeWindow(0, { other: 1 })
-    open(win)
-    expect(win.history.state).toEqual({ other: 1, pageSeen: true })
+  it('a browser without history entries opens every later page at its top', () => {
+    const open = fakeWindow(null)
+    expect(open('a', 900)).toEqual([])
+    expect(open('b', 900)).toEqual([[0, 0]])
   })
   it('the page is the app, the screen and the item, not what is open on it', () => {
     const key = (hash: string) => pageKey(parseHash(hash))

@@ -2,7 +2,7 @@ import { useState, useEffect, useLayoutEffect, useMemo, useSyncExternalStore } f
 import type { JSX } from 'react'
 import { EDITION } from './shared/edition.ts'
 import { currentHash, parseHash } from './shared/router.ts'
-import { openAtTop, pageKey } from './shared/pageTop.ts'
+import { pageKey, pageOpener } from './shared/pageTop.ts'
 import { canPickFolder } from './shared/folderStore.ts'
 import { appVersion } from './shared/version.ts'
 import { RELEASES, currentVersions, versionParts } from './shared/changelog.ts'
@@ -55,11 +55,12 @@ export function App(): JSX.Element {
   const address = useSyncExternalStore(subscribe, readHash)
   const hash = currentHash(address)
   // An old address is put right in the address bar too, so what is copied or saved from it is the new one.
-  useEffect(() => { if (hash !== address) window.history.replaceState(window.history.state, '', hash) }, [hash, address])
+  useEffect(() => { if (hash !== address) window.history.replaceState(null, '', hash) }, [hash, address])
   const route = useMemo(() => parseHash(hash), [hash])
   // Before the page's own effects, so a link to one section of a page still ends at that section.
   const page = pageKey(route)
-  useLayoutEffect(() => { openAtTop(window) }, [page])
+  const [opened] = useState(() => pageOpener(window))
+  useLayoutEffect(() => { opened() }, [page, opened])
   const storage = useAppStore(reply?.kind === 'failed' && !reply.renewal, reply?.service ?? 'drive', reply !== null)
   const { geminiKey, onGeminiKey } = useGeminiKey()
 
