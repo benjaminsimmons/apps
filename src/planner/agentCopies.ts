@@ -12,9 +12,14 @@ export function copyFile(agent: AgentName): string {
   return 'planner-' + agent + '.json'
 }
 
-/** True when `name` ends with the name of an agent's copy, as it does in Drive, where the file name starts with the person's address. */
+/** The copy a Claude cloud session keeps in a private GitHub repository, which Planner reads with a token
+ * ("Planner: merge a cloud session's copy from a private GitHub repo"). */
+export const CLOUD_FILE = 'planner-cloud.json'
+
+/** True when `name` ends with the name of an agent's copy, as it does in Drive, where the file name starts with the person's address,
+ * or with the cloud session's copy. */
 export function isCopyFile(name: string): boolean {
-  return COPY_AGENTS.some((a) => name.endsWith(copyFile(a)))
+  return name.endsWith(CLOUD_FILE) || COPY_AGENTS.some((a) => name.endsWith(copyFile(a)))
 }
 
 export const COPY_ONLY = 'An agent\'s copy cannot hold the person\'s decisions or the agent settings: only Planner writes them, when the person presses a button.'

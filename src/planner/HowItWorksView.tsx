@@ -13,7 +13,7 @@ const HOW = [
   {
     heading: 'What needs the internet',
     paragraphs: [
-      "Only opening Planner for the first time, syncing with Google Drive if you choose it (attaching and opening files there included), and the AI helper. Everything else works offline: with a folder or Google Drive too, each device keeps its own copy, opens from it, saves to it first and syncs by itself when it can. An iPhone or iPad syncs only while the app is open; install it on the Home Screen, because Safari can clear a website's copy after a week without a visit."
+      "Only opening Planner for the first time, syncing with Google Drive if you choose it (attaching and opening files there included), reading Claude's cloud copy from GitHub if you set it up, and the AI helper. Everything else works offline: with a folder or Google Drive too, each device keeps its own copy, opens from it, saves to it first and syncs by itself when it can. An iPhone or iPad syncs only while the app is open; install it on the Home Screen, because Safari can clear a website's copy after a week without a visit."
     ]
   },
   {
@@ -21,6 +21,7 @@ const HOW = [
     paragraphs: [
       "Only you, and anyone who can use your device, your synced folder or your Google account. The people who make Planner never see them.",
       "If you press \"Let Claude edit\" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. A change always counts as later than the one it changes, even if a device's clock was ahead when that one was saved. Claude cannot change your settings, task layouts or saved searches through its copy: it can only propose a change, kept in that copy, which Planner shows in Settings under \"Proposed changes\" and makes only when you press Accept. To stop it, delete that file.",
+      "If you fill in \"Claude in the cloud\" in Settings, Planner also reads planner-cloud.json, the copy a Claude cloud session keeps, from the private GitHub repository you name, and merges it in the same way. The token you give is kept in this browser only and is sent only to GitHub. Planner never writes to that repository. To stop it, press Remove there.",
       "Other agents, such as Qwen and Gemini, get a copy of their own in the same way, ending planner-qwen.json or planner-gemini.json, made when you press \"Let Qwen edit\" or \"Let Gemini edit\". Planner merges every copy in. Your answers on their work (Approve, Send back) are written only to your own file, when you press the button, each with a short fingerprint of the exact text you answered; Planner drops any answer found in an agent's copy."
     ]
   },

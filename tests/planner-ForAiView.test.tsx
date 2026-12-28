@@ -104,6 +104,7 @@ describe('ForAiView', () => {
       "In Planner's Settings, press Let Claude edit.",
       'Saving to a folder: give Claude that folder.',
       "Saving to Google Drive: install Google Drive for desktop, so Claude can rewrite its copy in place, and connect Claude's Google Drive connector, so it reads the latest version of the person's file.",
+      "Claude in a cloud session, which cannot write the person's Drive files: keep the copy as planner-cloud.json at the top of a private GitHub repository, read the person's file through the Google Drive connector, write the copy with the tool as Claude's copy, and push it. The person enters the repository and a read-only token under Claude in the cloud in Settings.",
       "Put the skill in Claude's skills folder (for Claude Code, ~/.claude/skills/planner-edit/SKILL.md), and the tool where Claude can run it with Node 22 or later.",
     ])
     const order = [...document.querySelectorAll('h2')].map(h => h.textContent)

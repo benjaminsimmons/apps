@@ -3,7 +3,7 @@ import { loadFile, mergeShared, saveFile, type DataFile } from '../shared/persis
 import type { PlannerData } from './types.ts'
 import { emptyData, PlannerError } from './lists.ts'
 import { exportJson, mergeData, ownParts, parseJson } from './transfer.ts'
-import { COPY_AGENTS, copyFile, copyOnly, keepDecisions } from './agentCopies.ts'
+import { CLOUD_FILE, COPY_AGENTS, copyFile, copyOnly, keepDecisions } from './agentCopies.ts'
 import type { AgentName } from './workTypes.ts'
 import { mergeChanges } from './copyMerge.ts'
 
@@ -51,7 +51,8 @@ export async function loadCounted(store: TextStore, now: Date): Promise<Loaded> 
   const data = await loadFile(store, spec)
   const texts = await Promise.all(COPY_AGENTS.map((a) => readCopy(store, copyFile(a))))
   const claude = claudeCount(data, texts[COPY_AGENTS.indexOf('claude')] ?? null)
-  const copies = texts.filter((t): t is string => t !== null)
+  // The cloud session's copy, served by the store `cloudStore` wraps in; any other store has none.
+  const copies = [...texts, await readCopy(store, CLOUD_FILE)].filter((t): t is string => t !== null)
   if (copies.length === 0) return { data, claude }
   // Each agent's copy brings tasks, lists, areas, plans and custom fields, never decisions;
   // the settings and Ben's decisions stay the person's own.

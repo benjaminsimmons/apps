@@ -15,6 +15,8 @@ import { LayoutsEditor } from './LayoutsEditor.tsx'
 import { AreasEditor } from './AreasEditor.tsx'
 import { ProposalsPanel } from './ProposalsPanel.tsx'
 import { mergeLine, type CopyMerge } from './copyMerge.ts'
+import { CloudCopyBox } from './CloudCopyBox.tsx'
+import type { CloudCopySettings } from './cloudCopy.ts'
 
 export interface SettingsPageProps {
   data: PlannerData
@@ -31,6 +33,9 @@ export interface SettingsPageProps {
   section?: string | null
   /** When Claude's copy was last merged in (`copyMerge` from `usePlanner`); left out before any merge. */
   copyMerge?: CopyMerge
+  /** Where the Claude cloud session's copy is read from (`cloudCopy.ts`); with `onCloud` left out the section is not shown. */
+  cloud?: CloudCopySettings | null
+  onCloud?: (settings: CloudCopySettings | null) => void
 }
 
 /** Planner's settings, with Claude's own copy, the custom fields, the task layouts and the areas. */
@@ -50,7 +55,8 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
       moveButtons={moveButtons} onMoveButtons={(on) => { actions.moveButtons(on) }}
       repo={data.settings.repo} onRepo={actions.repo}
       hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <>{COPY_AGENTS.filter((a) => coding || a === 'claude').map((a) => <ClaudeCopy key={a} agent={a} store={store} data={data}
-        merged={a === 'claude' ? mergeLine(props.copyMerge, new Date()) : undefined} />)}</>} proposals={proposals}
+        merged={a === 'claude' ? mergeLine(props.copyMerge, new Date()) : undefined} />)}
+        {props.onCloud !== undefined && <CloudCopyBox settings={props.cloud ?? null} onSave={props.onCloud} />}</>} proposals={proposals}
       coding={<CodingSwitch on={coding} onChange={(on) => { actions.codingWithAi(on) }} areas={liveAreas(data)}
         devAreas={data.settings.devAreas} onDevAreas={(ids) => { actions.devAreas(ids) }} />}
       jumpTo={props.section === 'proposals' && proposals !== undefined ? 'proposals-title' : undefined}

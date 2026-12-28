@@ -77,6 +77,7 @@ Book a dentist visit,Health,,,no,no`}
         <li>In Planner's Settings, press Let Claude edit.</li>
         <li>Saving to a folder: give Claude that folder.</li>
         <li>Saving to Google Drive: install Google Drive for desktop, so Claude can rewrite its copy in place, and connect Claude's Google Drive connector, so it reads the latest version of the person's file.</li>
+        <li>Claude in a cloud session, which cannot write the person's Drive files: keep the copy as planner-cloud.json at the top of a private GitHub repository, read the person's file through the Google Drive connector, write the copy with the tool as Claude's copy, and push it. The person enters the repository and a read-only token under Claude in the cloud in Settings.</li>
         <li>Put the skill in Claude's skills folder (for Claude Code, ~/.claude/skills/planner-edit/SKILL.md), and the tool where Claude can run it with Node 22 or later.</li>
       </ol>
 

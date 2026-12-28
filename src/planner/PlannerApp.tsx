@@ -34,6 +34,7 @@ import type { TextStore } from '../shared/storage.ts'
 import type { Route } from '../shared/router.ts'
 import { useDrawer } from '../shared/drawer.ts'
 import { useStoredFlag } from '../shared/storedFlag.ts'
+import { cloudStore, loadCloud, saveCloud, type CloudCopySettings } from './cloudCopy.ts'
 import type { FetchLike } from '../shared/driveStore.ts'
 import type { BulkUndo } from './bulk.ts'
 import { live } from '../shared/records.ts'
@@ -63,7 +64,11 @@ export const PANEL_HIDDEN_KEY = 'planner-panel-hidden'
 
 export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const { store, route, go } = props
-  const api = usePlanner(store)
+  // The Claude cloud session's copy, read from GitHub when Settings has its repository and token.
+  const [cloud, setCloud] = useState<CloudCopySettings | null>(() => loadCloud(window.localStorage))
+  const onCloud = (settings: CloudCopySettings | null) => { saveCloud(window.localStorage, settings); setCloud(settings) }
+  const planStore = useMemo(() => cloudStore(store, cloud, props.fetchFn), [store, cloud, props.fetchFn])
+  const api = usePlanner(planStore)
   const { data, today } = api
   const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
   // "Planner: notify me when something new is waiting for me, while Planner is open".
@@ -111,7 +116,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} onStartWork={codingOn(data) ? actions.startWork : undefined} {...rowHandlers} />
   else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={() => downloadText(document, 'planner-backup-' + today + '.json', exportJson(data), 'application/json')} onExportCsv={() => downloadText(document, 'planner-tasks-' + today + '.csv', exportCsv(data), 'text/csv')} onRestore={actions.restore} onImport={actions.importRows} />
   else if (view === 'summary') content = <SummaryView data={data} today={today} />
-  else if (view === 'settings') content = <SettingsPage data={data} store={store} actions={actions} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
+  else if (view === 'settings') content = <SettingsPage data={data} store={store} actions={actions} cloud={cloud} onCloud={store.kind === 'browser' ? undefined : onCloud} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
     onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} geminiKey={props.geminiKey} onGeminiKey={props.onGeminiKey} section={route.id} copyMerge={api.copyMerge} />
   else if (view === 'search') {
     const found = searchTasks(data, query)

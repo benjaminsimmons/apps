@@ -32,6 +32,7 @@ export function PrivacyPage(): JSX.Element {
         </section>
         <section>
           <h2>Claude</h2>
+          <p>If you fill in "Claude in the cloud" in Planner's Settings, Planner reads the file planner-cloud.json from the GitHub repository you name, with the token you give. The token is kept in this browser only, and sent only to GitHub. Press Remove there to forget it.</p>
           <p>If you ask Claude to use the apps, Anthropic's terms apply to what Claude reads. With Coding with AI on in Planner, the runner on your computer gives the agent working on a task its notes, steps and attached files; Anthropic's terms apply to what Claude is given, and Google's to Gemini.</p>
           <p>"Open in Claude" in the "Ask an AI" panel opens claude.ai with your request and the parts you left ticked written into the web address, so they reach Claude when that page opens. "Copy prompt" only copies it to your clipboard.</p>
         </section>
