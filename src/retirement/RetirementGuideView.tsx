@@ -1,3 +1,4 @@
+import { sharingGuide } from '../shared/sharingGuide.ts'
 import type { JSX } from 'react'
 
 const GUIDE = [
@@ -46,11 +47,9 @@ const GUIDE = [
   { heading: 'Check the sums', paragraphs: [
     '"Check the calculations" in the menu lists the tax rates, pension rates and formulas the app uses, with links to the official pages. Choose a scenario to see its own numbers in the formulas, and every year of it added up.',
   ] },
-  { heading: 'Share with someone', paragraphs: [
-    'To plan together with your partner, or show someone your plans, save your scenarios in Google Drive (Settings, "Use Google Drive"), then type the other person\'s Google address under "Share with someone" in Settings and press "Share". Google emails them a link. They see every scenario and all the numbers in it, such as ages, savings and pay, so share it only with someone you trust with those. Your defaults for new plans are shared too.',
-    'They open the link, sign in to Google Drive in the app with their own account, press "Accept" and choose the one file Google shows them. Their scenarios are then shared back with you the same way: open the link in Google\'s email to you and press "Accept" too.',
-    'From then on each of you sees the other\'s changes within a minute while the app is open, and straight away when you press "Sync now". If you both change the same thing, the most recent change wins. A scenario one of you deletes goes for both. They can never change your file in Drive, only their own. Press "Stop sharing" beside their address to end it both ways. Stopping never takes back what is already shared: what each of you already has stays in your own file, and anyone else you share with sees it too. If they stop sharing, the app notices within two minutes while it is open, ends it on your side too, and shows a note with OK. Each app is shared on its own.',
-  ] },
+  sharingGuide({
+    why: 'To plan together with your partner, or show someone your plans', ticks: 'Tick the scenarios to share. They see all the numbers in a scenario you share, such as ages, savings and pay.', apart: 'Your defaults for new plans are shared only when you tick them.',
+  }),
   { heading: 'Export, back up and use other devices', paragraphs: [
     '"Export to a spreadsheet" downloads every scenario and its answer for Excel, Numbers or Google Sheets. "Download backup" on Import and export makes a file this app can restore.',
     'To have the same scenarios on your phone and your computer, choose "Use Google Drive" in Settings on each and sign in with the same Google account. That choice is for all the apps. The app works with no internet, and syncs when it is back.',

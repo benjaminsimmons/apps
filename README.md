@@ -16,9 +16,9 @@ foot of every page) has the steps. When a new version is ready, a notice with a 
 - **Exercise planner:** an exercise library, weekly plans, logged sets and progress.
 - **Retirement planner:** the pay needed to retire at a chosen age, what earning more or less does, and saved scenarios.
 
-Trip planner, Menu planner and Retirement planner can each be shared with another person through
-Google Drive (Settings, "Share with someone"): each of you keeps your own copy, and changes merge
-both ways.
+Every app can share chosen parts with another person through Google Drive (Settings, "Share with
+someone"): you tick the lists, meals, plans, trips or scenarios each person gets, and they get a file
+holding only those. Changes go both ways: the newest wins, or one person accepts or refuses them.
 
 Where your data is kept is one choice in Settings for every app. A folder you pick is
 remembered; after a reload the browser may ask you to open it again.

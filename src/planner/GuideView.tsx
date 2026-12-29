@@ -1,3 +1,4 @@
+import { sharingGuide } from '../shared/sharingGuide.ts'
 import type { JSX } from 'react'
 
 const GUIDE = [
@@ -140,6 +141,10 @@ const GUIDE = [
       "Claude can put screenshots on a task, such as one before and one after a change. They show under \"Screenshots\" in the task's details, each with its caption and when it was added. Press one to see it full size, and press \"Close\" or Escape to go back. Claude adds them through its copy of your file; to add your own, press \"Add image\", and to take any of them off, press \"Remove\" under it (see \"Steps, due dates and notes\")."
     ]
   },
+  sharingGuide({
+    why: 'To share a list with someone', ticks: 'Tick the lists to share: the tasks in a list go with it.', apart: '',
+    also: ['My Day, Focus plans, reminders, custom fields, attached files and AI work orders are never shared, so each of you keeps your own. Everyone has a first list called Tasks, so tick it on both sides if you want to share that one.'],
+  }),
   {
     heading: "Building apps",
     paragraphs: [

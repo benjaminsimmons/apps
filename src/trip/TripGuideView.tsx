@@ -1,3 +1,4 @@
+import { sharingGuide } from '../shared/sharingGuide.ts'
 import type { JSX } from 'react'
 
 const GUIDE = [
@@ -38,14 +39,7 @@ const GUIDE = [
       "\"Ask an AI\", at the top of \"Import and export\", writes a request about your trips for any AI. With your Gemini key, press \"Ask Gemini here\": its answer opens rather than filling the page. A file it wrote can be saved with \"Download Gemini's file\", or put straight in with \"Apply Gemini's changes\"; press \"Undo\" to put back what it changed. A screen it built opens in a new tab with \"Open Gemini's page\", and \"Save this page\" keeps it under \"Saved pages\", where you can open, rename or delete it."
     ]
   },
-  {
-    heading: "Sharing with someone",
-    paragraphs: [
-      "To plan trips together, save your trips in Google Drive (Settings, \"Use Google Drive\"), then type the other person's Google address under \"Share with someone\" in Settings and press \"Share\". Google emails them a link. They see every trip, and your saved pages, not just one trip.",
-      "They open the link, sign in to Google Drive in the app with their own account, press \"Accept\" and choose the one file Google shows them. Their trips are then shared back with you the same way: open the link in Google's email to you and press \"Accept\" too.",
-      "From then on each of you sees the other's changes within a minute while the app is open, and straight away when you press \"Sync now\". If you both change the same thing, the most recent change wins. A trip one of you deletes goes for both. They can never change your file in Drive, only their own. Press \"Stop sharing\" beside their address to end it both ways. Stopping never takes back what is already shared: what each of you already has stays in your own file, and anyone else you share with sees it too. If they stop sharing, the app notices within two minutes while it is open, ends it on your side too, and shows a note with OK. Each app is shared on its own."
-    ]
-  },
+  sharingGuide({ why: 'To plan trips together', ticks: 'Tick the trips to share: the bookings and to-dos of a trip go with it.', apart: 'Your saved pages are shared only when you tick them.' }),
   {
     heading: "Backups and moving to another device",
     paragraphs: [

@@ -10,7 +10,7 @@ describe('HowItWorksView', () => {
   })
   it('sections', () => {
     expect(HOW_SECTIONS).toEqual([
-      'Where your tasks are kept', 'What needs the internet', 'Who can see your tasks', 'Keeping a phone and a computer in step',
+      'Where your tasks are kept', 'What needs the internet', 'Who can see your tasks', 'Sharing lists with someone', 'Keeping a phone and a computer in step',
       'Reminders', 'The AI helper', 'Working with Claude',
     ])
     render(<HowItWorksView />)

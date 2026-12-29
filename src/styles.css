@@ -228,6 +228,9 @@
   .changes {
     @apply list-none p-0;
   }
+  .changes .buttons, .share-person > button, .person-share + button {
+    @apply mt-2;
+  }
   .changes > li {
     @apply border-t border-gray-200 py-3 dark:border-gray-800;
   }

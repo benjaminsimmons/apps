@@ -1,3 +1,4 @@
+import { SHARING_WORKS } from '../shared/sharingGuide.ts'
 import type { JSX } from 'react'
 import { PENSION_RATES_FROM } from './agePension.ts'
 import { TAX_YEAR } from './tax.ts'
@@ -33,7 +34,7 @@ const HOW = [
   { heading: 'Where your scenarios are kept', paragraphs: [
     'In this browser on this device, unless you choose a folder or Google Drive in Settings. There is no Retirement planner server and no account. In Google Drive the file is named with your Google address, such as you@gmail.com-retirement-planner.json.',
     'With a folder or Google Drive, each device also keeps its own copy, saves to it first and syncs by itself when it can.',
-    'When you share with someone, each of you keeps your own file in your own Google Drive. Each app reads the other person\'s file, merges any newer changes into yours and saves them, so both files end up the same. A small file in your own Drive, sharing.json, lists who you share each app with, and anyone who stopped sharing until you press OK on the note about it. If the other person\'s file cannot be found on checks about a minute apart, they have stopped sharing, so the app takes their access to your file away too. Nothing is kept anywhere else.',
+    SHARING_WORKS,
   ] },
   { heading: 'Who can see your numbers', paragraphs: [
     'Only you, anyone who can use your device, your folder or your Google account, and anyone you share with. What someone already has from you stays in their file after you stop sharing, and anyone they share with sees it too. Every sum is done on your device. This app has no AI features and sends your numbers nowhere else.',
