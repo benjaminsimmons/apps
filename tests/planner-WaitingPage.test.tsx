@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { WaitingPage, type WaitingPageProps } from '../src/planner/WaitingPage.tsx'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
-import { onTestTask } from './planner-work-fixtures.ts'
+import { onTestTask, work } from './planner-work-fixtures.ts'
 import { setCoding } from '../src/planner/codingSetting.ts'
 
 const props = (extra: Partial<WaitingPageProps> = {}): WaitingPageProps => ({
@@ -45,6 +45,11 @@ describe('WaitingPage', () => {
     expect(screen.getByText('1 task is waiting for you.')).toBeTruthy()
     expect(within(screen.getByRole('region', { name: 'Builds to check (0)' })).getByText('None.')).toBeTruthy()
     expect(screen.getByRole('link', { name: '1 piece of work waits for you in App Builder' }).getAttribute('href')).toBe('#/builder/waiting')
+  })
+  it('release: a release to main that waits only for approval has its own line to App Builder', () => {
+    const done = sampleTask('r', 'tasks', { done: true, work: work({ checks: [{ name: 'released', passed: true, at: '2027-03-05T10:00:00.000Z', output: 'x' }] }) })
+    render(<WaitingPage {...props({ data: sampleData([done]) })} />)
+    expect(screen.getByRole('link', { name: 'A release to main waits for you in App Builder' }).getAttribute('href')).toBe('#/builder/waiting')
   })
   it('no-ben ("Planner: name the waiting page for whoever uses Planner"): the page is "Waiting for you", and with work waiting it never says Ben', () => {
     const { container } = render(<WaitingPage {...props({ data: sampleData([sampleTask('a', 'tasks', { waiting: 'plan' }), onTestTask()]) })} />)

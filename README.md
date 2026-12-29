@@ -39,7 +39,7 @@ Open the apps' web address, pick an app, and start. Each app has a user guide an
 ## No warranty
 
 These apps are provided as they are, with no warranty. Keep your own backups with
-"Download backup" on each app's "Import and export" page. See [LICENSE](LICENSE).
+"Download backup" on each app's "Import and export" page (App Builder's tasks are in Planner's backup). See [LICENSE](LICENSE).
 
 ## Where it is published
 

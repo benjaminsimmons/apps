@@ -2,7 +2,7 @@
 import type { JSX } from 'react'
 import type { PlannerData } from '../planner/types.ts'
 import { codingOn } from '../planner/codingSetting.ts'
-import { mainRelease } from '../planner/mainRelease.ts'
+import { mainRelease, releaseWaits } from '../planner/mainRelease.ts'
 import { plainWaiting, workWaiting } from '../planner/workWaiting.ts'
 import { WaitingNoticeSetting } from '../planner/WaitingNoticeSetting.tsx'
 import { routeHash } from '../shared/router.ts'
@@ -22,14 +22,18 @@ export function BuilderWaitingPage({ data, onOpen, onApproveMainRelease }: Build
   const work = workWaiting(data)
   const { plan, build } = plainWaiting(data)
   const others = plan.length + build.length
+  const release = mainRelease(data)
+  const parts = [...(work.length > 0 ? [work.length === 1 ? '1 task' : work.length + ' tasks'] : []), ...(releaseWaits(release) ? ['a release to main'] : [])]
+  const summary = parts.length === 0 ? 'No work is waiting for you.'
+    : (parts.join(' and ') + (parts.length === 1 && work.length < 2 ? ' is' : ' are') + ' waiting for you.').replace(/^a/, 'A')
   return (
     <section className="waiting-page" aria-labelledby="view-title">
       <h1 id="view-title">Waiting for you</h1>
-      <p className="subtitle">{work.length === 0 ? 'No work is waiting for you.' : work.length === 1 ? '1 task is waiting for you.' : work.length + ' tasks are waiting for you.'}</p>
+      <p className="subtitle">{summary}</p>
       {others > 0 && <p><a href={routeHash({ app: 'planner', view: 'waiting' })}>{others === 1 ? '1 other task waits' : others + ' other tasks wait'} for you in Planner</a></p>}
       <WaitingNoticeSetting />
       <WorkToApprove items={work} onOpen={onOpen} />
-      <MainReleaseSection release={mainRelease(data)} onApprove={onApproveMainRelease} />
+      <MainReleaseSection release={release} onApprove={onApproveMainRelease} />
     </section>
   )
 }

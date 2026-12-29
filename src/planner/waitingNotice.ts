@@ -59,9 +59,9 @@ export const browserNotice: NoticeEnv = {
 }
 
 /** After Planner has loaded, notifies once for each item that starts waiting for the person (only when they have
- * allowed notifications), and keeps the app icon's badge at the number waiting in that app. What was waiting at load is not new.
+ * allowed notifications), and keeps the app icon's badge at the number waiting in both apps. What was waiting at load is not new.
  * Planner and App Builder both notify for everything, so one open is enough; both open show one, as they share its tag. */
-export function useWaitingNotice(data: PlannerData, loaded: boolean, env: NoticeEnv = browserNotice, app = 'planner'): void {
+export function useWaitingNotice(data: PlannerData, loaded: boolean, env: NoticeEnv = browserNotice): void {
   const seen = useRef<Set<string> | null>(null)
   useEffect(() => {
     if (!loaded) return
@@ -75,6 +75,6 @@ export function useWaitingNotice(data: PlannerData, loaded: boolean, env: Notice
       }
     }
     seen.current = new Set(now.map((i) => i.key))
-    env.badge(now.filter((i) => i.app === app).length)
-  }, [data, loaded, app, env])
+    env.badge(now.length)
+  }, [data, loaded, env])
 }

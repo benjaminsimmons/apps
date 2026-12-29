@@ -12,7 +12,7 @@ import type { SidebarProps } from './Sidebar.tsx'
 import type { Area, PlannerList } from './types.ts'
 
 export type ListMenuProps = Pick<SidebarProps, 'data' | 'current' | 'onAddList' | 'onPick' | 'onOrderLists' | 'onDropTask'> & {
-  /** Only these areas' lists show; the rest fold away under Other lists. Every list shows when left out, or with the planning extras off. */
+  /** Only these areas' lists show; those of other areas fold away under Other lists, and a list with no area, such as a new one, stays in sight. Every list shows when left out, or with the planning extras off. */
   areaIds?: string[]
 }
 
@@ -58,7 +58,7 @@ export function ListMenu(props: ListMenuProps): JSX.Element {
   const archived = extras ? areas.filter((a) => a.archived === true && lists.some((l) => l.areaId === a.id)) : []
   const chosen = extras && areaIds !== undefined ? open.filter((a) => areaIds.includes(a.id)) : null
   const rest = chosen === null ? [] : open.filter((a) => !chosen.includes(a))
-  const hidesCurrent = [...loose, ...lists.filter((l) => rest.some((a) => a.id === l.areaId))].some((l) => current === 'list:' + l.id)
+  const hidesCurrent = lists.filter((l) => rest.some((a) => a.id === l.areaId)).some((l) => current === 'list:' + l.id)
   return (
     <>
       <h2>Lists</h2>
@@ -66,11 +66,11 @@ export function ListMenu(props: ListMenuProps): JSX.Element {
         <ul className="lists">{loose.map(listItem)}</ul>
         {open.map(group)}
       </> : <>
+        {loose.length > 0 && <ul className="lists">{loose.map(listItem)}</ul>}
         {chosen.map(group)}
-        {(loose.length > 0 || rest.length > 0) && (
+        {rest.some((a) => lists.some((l) => l.areaId === a.id)) && (
           <details className="archive" open={hidesCurrent}>
             <summary>Other lists</summary>
-            {loose.length > 0 && <ul className="lists">{loose.map(listItem)}</ul>}
             {rest.map(group)}
           </details>
         )}

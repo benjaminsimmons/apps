@@ -25,7 +25,7 @@ describe('planner workIssue ("Planner: post work orders as GitHub issues for run
     expect([sent[0].url, sent[0].init?.method, sent[0].init?.headers?.Authorization]).toEqual(['https://api.github.com/repos/octo-org/planner/issues', 'POST', 'Bearer made-up-token'])
     const issue = JSON.parse(sent[0].init!.body!) as { title: string; body: string }
     expect(issue.title).toBe('Work order: Add the Agents page')
-    expect(issue.body.startsWith('The work order for the Planner task "Add the Agents page", posted from Planner for a runner that cannot reach Drive.')).toBe(true)
+    expect(issue.body.startsWith('The work order for the Planner task "Add the Agents page", posted from App Builder for a runner that cannot reach Drive.')).toBe(true)
     expect(block(issue.body)).toEqual({ task: 'Add the Agents page', notes: t.notes, specCards: t.specCards, decisions: t.decisions, work: t.work })
   })
   it('optional: notes, cards and decisions are left out when the task has none; a task with no work order is no issue', () => {

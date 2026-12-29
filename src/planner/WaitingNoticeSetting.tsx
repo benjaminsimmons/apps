@@ -12,7 +12,7 @@ export interface NoticePermission {
 function testNotice(): Promise<string> {
   return new Promise((resolve) => {
     try {
-      const n = new Notification('Test from Planner', { body: 'Notifications from Planner work on this device.' })
+      const n = new Notification('Test notification', { body: 'Notifications from Planner and App Builder work on this device.' })
       const timer = setTimeout(() => resolve('it gave no answer within 5 seconds'), 5000)
       n.onshow = () => { clearTimeout(timer); resolve('shown') }
       n.onerror = () => { clearTimeout(timer); resolve('it reported an error') }
@@ -37,7 +37,7 @@ const SHOWN = "The browser showed the test notification. If you did not see it, 
 export function WaitingNoticeSetting({ permission = browserPermission }: { permission?: NoticePermission }): JSX.Element {
   const [state, setState] = useState(permission.current())
   const [tested, setTested] = useState('')
-  if (state === 'unsupported') return <p className="waiting-notice">This browser cannot show Planner's notifications.</p>
+  if (state === 'unsupported') return <p className="waiting-notice">This browser cannot show notifications.</p>
   if (state === 'granted') return (
     <div className="waiting-notice">
       <p>You are notified here when something new is waiting, while Planner or App Builder is open.</p>
@@ -47,7 +47,7 @@ export function WaitingNoticeSetting({ permission = browserPermission }: { permi
       {tested !== '' && <p role="status">{tested}</p>}
     </div>
   )
-  if (state === 'denied') return <p className="waiting-notice">Notifications from Planner are blocked in this browser's settings.</p>
+  if (state === 'denied') return <p className="waiting-notice">Notifications from Planner and App Builder are blocked in this browser's settings.</p>
   return (
     <p className="waiting-notice">
       <button type="button" className="secondary" onClick={() => { void permission.ask().then(setState) }}>{NOTIFY}</button>

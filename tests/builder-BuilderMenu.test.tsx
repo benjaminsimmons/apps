@@ -46,8 +46,8 @@ describe('BuilderMenu', () => {
     render(inBuilder({ data: d }))
     const others = screen.getByText('Other lists').closest('details') as HTMLDetailsElement
     expect(others.open).toBe(false)
-    expect(within(others).getAllByRole('link', { hidden: true }).map((a) => a.querySelector('.name')?.textContent)).toEqual(['Tasks', 'Shopping'])
-    expect(others.contains(screen.getByRole('link', { name: /^Code/ }))).toBe(false)
+    expect(within(others).getAllByRole('link', { hidden: true }).map((a) => a.querySelector('.name')?.textContent)).toEqual(['Shopping'])
+    for (const name of [/^Code/, /^Tasks/]) expect(others.contains(screen.getByRole('link', { name }))).toBe(false)   // a list with no area, such as a new one, stays in sight
   })
   it('sprint-mode: with extras on, Sprint planning swaps the lists for the Focus plans and their tasks, and back', async () => {
     // "Have a sprint planning mode"

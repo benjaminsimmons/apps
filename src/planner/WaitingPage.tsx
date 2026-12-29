@@ -3,6 +3,7 @@ import type { PlannerData, Task, Waiting } from './types.ts'
 import { WAITING } from './waiting.ts'
 import { plainWaiting, workWaiting } from './workWaiting.ts'
 import { codingOn } from './codingSetting.ts'
+import { mainRelease, releaseWaits } from './mainRelease.ts'
 import { routeHash } from '../shared/router.ts'
 import { WaitingNoticeSetting } from './WaitingNoticeSetting.tsx'
 
@@ -20,11 +21,13 @@ export function WaitingPage({ data, onOpen, onApprove, onAskForChanges }: Waitin
   const groups = plainWaiting(data)
   const total = groups.plan.length + groups.build.length
   const work = codingOn(data) ? workWaiting(data).length : 0
+  const release = codingOn(data) && releaseWaits(mainRelease(data))
   return (
     <section className="waiting-page" aria-labelledby="view-title">
       <h1 id="view-title">Waiting for you</h1>
       <p className="subtitle">{total === 0 ? 'Nothing is waiting for you.' : total === 1 ? '1 task is waiting for you.' : total + ' tasks are waiting for you.'}</p>
       {work > 0 && <p><a href={routeHash({ app: 'builder', view: 'waiting' })}>{work === 1 ? '1 piece of work waits' : work + ' pieces of work wait'} for you in App Builder</a></p>}
+      {release && <p><a href={routeHash({ app: 'builder', view: 'waiting' })}>A release to main waits for you in App Builder</a></p>}
       <WaitingNoticeSetting />
       {WAITING.map(([kind]) => (
         <section key={kind} aria-labelledby={'waiting-' + kind}>

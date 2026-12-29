@@ -27,3 +27,8 @@ export function mainRelease(data: PlannerData): MainRelease {
   const at = agentsOf(data).mainReleaseApprovedAt
   return { queued, held: held.filter(theirs).map((t) => t.title), fixing: held.filter((t) => !theirs(t)).map((t) => t.title), approved: at !== undefined && at > last }
 }
+
+/** True when the release waits only for the person to approve it. */
+export function releaseWaits({ queued, held, fixing, approved }: MainRelease): boolean {
+  return queued.length > 0 && held.length === 0 && fixing.length === 0 && !approved
+}

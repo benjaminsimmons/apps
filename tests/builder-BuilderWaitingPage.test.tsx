@@ -26,6 +26,7 @@ describe('BuilderWaitingPage', () => {
     const done = sampleTask('r', 'tasks', { title: 'Released one', done: true, work: work({ checks: [{ name: 'released', passed: true, at: '2027-03-05T10:00:00.000Z', output: 'x' }] }) })
     const p = props(sampleData([done]))
     render(<BuilderWaitingPage {...p} />)
+    expect(screen.getByText('A release to main is waiting for you.')).toBeTruthy()
     const region = screen.getByRole('region', { name: 'Release to main (1)' })
     await userEvent.click(within(region).getByRole('button', { name: 'Approve the release to main' }))
     expect(p.onApproveMainRelease).toHaveBeenCalledOnce()

@@ -29,5 +29,5 @@ test('Ben switches notifications on, and a plan Claude sends shows a notificatio
   await page.getByRole('button', { name: 'Send a test notification' }).click()
   await expect(page.getByText(/^The browser showed the test notification\./)).toBeVisible()
   await expect.poll(() => page.evaluate(() => (window as unknown as { shownNotices: { title: string }[] }).shownNotices.map((n) => n.title)))
-    .toEqual(['Waiting for you in Planner', 'Test from Planner'])
+    .toEqual(['Waiting for you in Planner', 'Test notification'])
 })

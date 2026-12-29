@@ -81,7 +81,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   useFinishedWork(store, api.loaded, data, api.message, api.run)
   const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
   // "Planner: notify me when something new is waiting for me, while Planner is open".
-  useWaitingNotice(data, api.loaded, undefined, app)
+  useWaitingNotice(data, api.loaded)
   const [note, setNote] = useState('')
   const [bulkUndo, setBulkUndo] = useState<BulkUndo | null>(null)
   const [listWidth, setListWidth] = useListWidth()

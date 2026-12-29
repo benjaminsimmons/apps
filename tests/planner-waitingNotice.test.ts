@@ -66,12 +66,11 @@ describe('useWaitingNotice', () => {
     expect(badges.slice(0, 2)).toEqual([1, 2])
   })
 
-  it('badge: each app keeps its badge at what its own Waiting for you page lists', () => {
-    const planner = env(); const builder = env()
+  it('badge: the badge counts what waits in both apps', () => {
+    const { e, badges } = env()
     const d = data([task('a', 'Shed', 'plan'), task('b', 'Fence', 'build'), onTestTask()])
-    renderHook(() => { useWaitingNotice(d, true, planner.e) })
-    renderHook(() => { useWaitingNotice(d, true, builder.e, 'builder') })
-    expect([planner.badges.at(-1), builder.badges.at(-1)]).toEqual([2, 1])
+    renderHook(() => { useWaitingNotice(d, true, e) })
+    expect(badges.at(-1)).toBe(3)
   })
 
   it('shows no notification unless the person has allowed them, but still keeps the badge', () => {

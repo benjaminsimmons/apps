@@ -101,7 +101,7 @@ export function AgentsPage({ data, actions, now }: AgentsPageProps): JSX.Element
         </label>
       </p>
       <p>Typing and fixing the code wait for Claude instead, unless another agent can do them, and the task's work order says so.</p>
-      <p>The runner also counts Claude as running low while either of Claude's 5-hour and weekly limits is nearly used up: at 80% unless you set another share here. It reads that use from each Claude run, at no token cost. Planner cannot see that use, so the switch above stays as you set it.</p>
+      <p>The runner also counts Claude as running low while either of Claude's 5-hour and weekly limits is nearly used up: at 80% unless you set another share here. It reads that use from each Claude run, at no token cost. App Builder cannot see that use, so the switch above stays as you set it.</p>
       <NumberSetting id="claude-usage-limit" label="Running low at this share of Claude's limit (%)" value={s.claudeUsageLimit} blankIsNone onSave={(n) => actions.claudeUsageLimit(n)} />
       <DayAllowance data={data} now={now ?? new Date()} onSave={(n) => actions.claudeDayAllowance(n)} />
 

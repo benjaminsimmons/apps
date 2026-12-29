@@ -59,7 +59,7 @@ describe('planner AgentsPage ("Planner: an Agents page with who does each role, 
     fireEvent.click(screen.getByRole('button', { name: "Save: Running low at this share of Claude's limit (%)" }))
     expect(a.claudeUsageLimit).toHaveBeenCalledWith(null)
     const text = screen.getByRole('region', { name: 'Agents' }).textContent ?? ''
-    for (const part of ["Claude's 5-hour and weekly limits", 'at 80% unless you set another share', 'Planner cannot see that use']) expect(text).toContain(part)
+    for (const part of ["Claude's 5-hour and weekly limits", 'at 80% unless you set another share', 'App Builder cannot see that use']) expect(text).toContain(part)
     expect(text).not.toMatch(/monthly/i)
   })
   it('day-allowance ("Planner: allow Claude a share of its weekly limit each day"): today\'s allowance shows the default when blank, saves on its Save button, and blank saves the default', () => {

@@ -19,10 +19,10 @@ describe('WaitingNoticeSetting', () => {
 
   it('says when the browser blocks them or cannot show them, with no button', () => {
     const { unmount } = render(<WaitingNoticeSetting permission={perm('denied')} />)
-    expect(screen.getByText("Notifications from Planner are blocked in this browser's settings.")).toBeTruthy()
+    expect(screen.getByText("Notifications from Planner and App Builder are blocked in this browser's settings.")).toBeTruthy()
     unmount()
     render(<WaitingNoticeSetting permission={perm('unsupported')} />)
-    expect(screen.getByText("This browser cannot show Planner's notifications.")).toBeTruthy()
+    expect(screen.getByText("This browser cannot show notifications.")).toBeTruthy()
     expect(screen.queryByRole('button')).toBeNull()
   })
 })

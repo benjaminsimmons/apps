@@ -8,6 +8,7 @@ import { MenuLink } from '../planner/MenuLink.tsx'
 import { RunningPlan } from '../planner/RunningPlan.tsx'
 import { useSprintMode } from '../planner/useSprintMode.ts'
 import { codingOn } from '../planner/codingSetting.ts'
+import { mainRelease, releaseWaits } from '../planner/mainRelease.ts'
 import { workWaiting } from '../planner/workWaiting.ts'
 import { lastPlanId } from '../planner/sprintPick.ts'
 import { SprintPlans } from './SprintPlans.tsx'
@@ -34,7 +35,7 @@ export function BuilderMenu(props: SidebarProps): JSX.Element {
       ) : <>
         <RunningPlan data={data} today={today} onPick={onPick} onDropTask={props.onDropPlan} />
         <ul className="views">
-          {page('waiting', 'inbox', 'Waiting for you', codingOn(data) ? workWaiting(data).length : 0)}
+          {page('waiting', 'inbox', 'Waiting for you', codingOn(data) ? workWaiting(data).length + (releaseWaits(mainRelease(data)) ? 1 : 0) : 0)}
           {page('agents', 'sparkle', 'Agents')}
           {extras && page('sprint-pick', 'target', 'Plan a sprint', 0, lastPlanId(data, localStorage))}
         </ul>

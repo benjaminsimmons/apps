@@ -3,8 +3,8 @@ import type { JSX } from 'react'
 const GUIDE: { heading: string; paragraphs: string[] }[] = [
   { heading: "Getting started", paragraphs: [
     "App Builder is for building software with AI agents. It shows the same tasks as Planner, from the same file: a change in one shows in the other. If you only want lists, use Planner and leave this app alone.",
-    "Coding with AI must be on. It is off unless you switch it on in Settings, or your file already has a work order.",
-    "While it is on, tick the \"Development areas\" in Settings whose tasks are software work: Start work then shows only on tasks in those areas, and the runner leaves work orders on other tasks alone, so a sprint can hold personal tasks too. Until you untick one, every area counts. With the planning extras on, the menu shows the lists in the areas you ticked, and folds the rest under \"Other lists\". Areas and the planning extras are set up in Planner's Settings.",
+    "Start work, the work to approve, Agents, the readiness check and the branch review need Coding with AI on. It is off unless you switch it on in Settings, or your file already has a work order.",
+    "While it is on, tick the \"Development areas\" in Settings whose tasks are software work: Start work then shows only on tasks in those areas, and the runner leaves work orders on other tasks alone, so a sprint can hold personal tasks too. Until you untick one, every area counts. With the planning extras on, the menu shows the lists in the areas you ticked, and folds the lists of other areas under \"Other lists\". Areas and the planning extras are set up in Planner's Settings.",
     "A task goes through these stages: press \"Start work\" on it, approve the cards or brief if you are asked to, try the build on the test site, then approve it or send it back. Builds you approve wait for one release to main.",
   ] },
   { heading: "Tasks, lists and search", paragraphs: [
@@ -32,7 +32,7 @@ const GUIDE: { heading: string; paragraphs: string[] }[] = [
   ] },
   { heading: "Branches and GitHub", paragraphs: [
     "Name the GitHub or Azure DevOps repository under \"Code links\" in Settings, and each of a task's \"Spec cards\" and its \"Branch\" becomes a link that opens it. Those two fields show with the planning extras on.",
-    "A task with a branch has \"Review the branch with Gemini\" in its details, once your Gemini key and the repository are set in Settings. Planner reads what the branch changes from the public GitHub repository, with no sign-in, and sends it to Gemini with the task's title, notes and \"Done when\". Gemini's findings are saved on the task: as the next build review when it has a work order, otherwise at the end of its notes.",
+    "A task with a branch has \"Review the branch with Gemini\" in its details, once your Gemini key and the repository are set in Settings. App Builder reads what the branch changes from the public GitHub repository, with no sign-in, and sends it to Gemini with the task's title, notes and \"Done when\". Gemini's findings are saved on the task: as the next build review when it has a work order, otherwise at the end of its notes.",
     "A task with a work order also has \"Post for a runner that cannot reach Drive\" in its details, when the repository in Settings is on GitHub. \"Open it as a new GitHub issue\" opens GitHub with the issue filled in, for you to submit; or paste a GitHub token that can write issues and press \"Post as a GitHub issue\". The token is used for that one post and never saved. The issue holds the work order with the task's notes, spec cards and your decisions, for a runner such as Claude in the cloud.",
   ] },
 ]
