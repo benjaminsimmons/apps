@@ -1,0 +1,81 @@
+/** Which of an app's records one other person gets, and which of theirs may come in
+ * ("Apps: choose what is shared with each person"). Pure: no screen, no Drive. */
+import { mergeRecords, type Rec } from './records.ts'
+
+/** An app's records by collection, for example `trips` and `bookings`. */
+export type Records = Record<string, Rec[]>
+
+/** One thing that can be ticked: a trip, a scenario, a list. */
+export interface ShareItem { key: string; label: string }
+
+/** How one app's data is split into things that can be ticked. */
+export interface Shareable<D> {
+  /** What can be ticked, in the order shown. Things that start unticked under "Everything" too are in `extras`. */
+  items(data: D): ShareItem[]
+  extras: ShareItem[]
+  /** The key of the thing a record belongs to, or null for one that is never shared. */
+  keyOf(collection: string, record: Rec, data: D): string | null
+  toRecords(data: D): Records
+  /** The app's data with these records, everything else as it was. */
+  withRecords(data: D, records: Records): D
+}
+
+/** What one person gets: every item now and later, or only `keys`. Extras are always in `keys` when ticked. */
+export interface Choice { all: boolean; keys: string[] }
+
+const isExtra = <D>(app: Shareable<D>, key: string): boolean => app.extras.some((e) => e.key === key)
+
+export function isChosen<D>(app: Shareable<D>, choice: Choice, key: string | null): boolean {
+  return key !== null && (choice.keys.includes(key) || (choice.all && !isExtra(app, key)))
+}
+
+/** Only the records this person gets, deleted ones included so a deletion reaches them. */
+export function chosenRecords<D>(app: Shareable<D>, data: D, choice: Choice): Records {
+  return Object.fromEntries(Object.entries(app.toRecords(data)).map(([name, records]) =>
+    [name, records.filter((r) => isChosen(app, choice, app.keyOf(name, r, data)))]))
+}
+
+/** One record of theirs that is newer than mine, or that I do not have. */
+export interface Incoming { collection: string; key: string; theirs: Rec; mine: Rec | null }
+
+/** Their newer records that may come in. One that belongs to something of mine they were not given is left out, so nobody
+ * can change what they cannot see. `both` is my data with theirs, to find what a new record of theirs belongs to. */
+export function incoming<D>(app: Shareable<D>, data: D, theirs: Records, choice: Choice): Incoming[] {
+  const mine = app.toRecords(data)
+  const both = app.withRecords(data, mergeAll(mine, theirs))
+  // Everything of mine, deleted things too, so a private one is never opened to them by being deleted.
+  const known = new Set([...app.extras.map((e) => e.key), ...Object.entries(mine).flatMap(([name, records]) => records.map((r) => app.keyOf(name, r, data)))])
+  return Object.entries(theirs).flatMap(([collection, records]) => !(collection in mine) ? [] : records.flatMap((record): Incoming[] => {
+    const own = mine[collection].find((r) => r.id === record.id) ?? null
+    if (own !== null && record.updatedAt <= own.updatedAt) return []
+    if (own === null && record.deleted === true) return []
+    const allowed = (key: string | null) => key !== null && (isChosen(app, choice, key) || !known.has(key))
+    const key = app.keyOf(collection, record, both)
+    if (key === null || !allowed(key) || (own !== null && !allowed(app.keyOf(collection, own, data)))) return []
+    return [{ collection, key, theirs: record, mine: own }]
+  }))
+}
+
+function mergeAll(mine: Records, theirs: Records): Records {
+  return Object.fromEntries(Object.entries(mine).map(([name, records]) => [name, mergeRecords(records, theirs[name] ?? [])]))
+}
+
+/** The data with these records of theirs taken in. */
+export function takeIn<D>(app: Shareable<D>, data: D, changes: Incoming[]): D {
+  if (changes.length === 0) return data
+  const theirs: Records = {}
+  for (const c of changes) (theirs[c.collection] ??= []).push(c.theirs)
+  return app.withRecords(data, mergeAll(app.toRecords(data), theirs))
+}
+
+/** The data with my version of each refused record saved again, later than theirs, so both copies go back to it. A refused
+ * record I never had is left out here: it stays with them. */
+export function putBack<D>(app: Shareable<D>, data: D, refused: Incoming[], now: Date): D {
+  const records = app.toRecords(data)
+  const later = (at: string) => new Date(Math.max(now.getTime(), Date.parse(at) + 1)).toISOString()
+  const next = Object.fromEntries(Object.entries(records).map(([name, list]) => [name, list.map((r) => {
+    const no = refused.find((c) => c.collection === name && c.mine !== null && c.theirs.id === r.id)
+    return no === undefined ? r : { ...r, updatedAt: later(no.theirs.updatedAt) }
+  })]))
+  return refused.some((c) => c.mine !== null) ? app.withRecords(data, next) : data
+}
