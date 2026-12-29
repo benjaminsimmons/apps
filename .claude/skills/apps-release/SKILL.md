@@ -55,8 +55,8 @@ The entries live in `changelog.json` at the top of the repository and show on th
 - `edition` `test` or `main`.
 - `time`: when it merges, an ISO time with its offset, for example `2026-12-13T09:00:01+10:00`.
   Write the time just before the merge, and correct it in the next release if it is far out.
-- `versions`: the new version of each line the release changes. The lines are `planner`, `trip`, `menu`,
-  `exercise`, and `platform` (the shared code every app uses: the app list, storage, Google Drive, the menu and
+- `versions`: the new version of each line the release changes. The lines are `planner`, `builder`, `trip`, `menu`,
+  `exercise`, `retirement`, and `platform` (the shared code every app uses: the app list, storage, Google Drive, the menu and
   layout, the change log page). A test release raises each changed line by exactly one step from its last version:
   - **patch** for fixes and wording (1.1.0 to 1.1.1);
   - **minor** for something new the user can do (1.1.1 to 1.2.0);

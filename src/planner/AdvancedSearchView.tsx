@@ -25,12 +25,14 @@ export interface AdvancedSearchViewProps {
   select?: SelectActions
   /** Saves a change made in a grid cell; when given, the grid's cells are edited in place. */
   onSave?: (taskId: string, changes: TaskChanges) => boolean
+  /** The conditions the page starts with, such as the words typed and the list searched from; none when left out. */
+  start?: Condition[][]
 }
 
 /** Search by conditions on any field, in AND groups joined by OR, and save searches to use again. */
 export function AdvancedSearchView(props: AdvancedSearchViewProps): JSX.Element {
-  const { data, actions } = props
-  const [draft, setDraft] = useState<Draft>(EMPTY)
+  const { data, actions, start } = props
+  const [draft, setDraft] = useState<Draft>(() => ({ ...EMPTY, groups: start ?? [] }))
   const [savedId, setSavedId] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [note, setNote] = useState('')

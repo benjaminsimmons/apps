@@ -160,5 +160,10 @@ describe('styles-planner.css', () => {
     expect(block(css, '.image-full')).toMatch(/position: fixed/)
     expect(block(css, '.image-full img')).toMatch(/object-fit: contain/)
   })
-
+  it('print-search: a printed list leaves out the search box and the Showing line, as it does the filters', async () => {
+    // "Filters should be included in the expandable and collapsible list option to save space on screen"
+    const css = await built()
+    const print = css.slice(css.indexOf('@media print'))
+    for (const part of ['list-search', 'filter-note']) expect(print, part).toMatch(new RegExp('\\.' + part + '\\s*\\{\\s*display: none !important'))
+  })
 })

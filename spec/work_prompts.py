@@ -3,7 +3,7 @@ reads the cards' text and passes it in."""
 
 import pathlib
 
-import work_attachments, work_cards, work_decisions, work_order, work_trust
+import work_attachments, work_brief, work_cards, work_decisions, work_order, work_trust
 from build_helpers import card_fields
 from work_cards import card_file, cards_of  # noqa: F401  (the runner's other files read them from here)
 
@@ -24,17 +24,34 @@ def has_parts(body):
     return all(part.lower() in lines for part in WALKTHROUGH_PARTS)
 
 
+TESTER = ("You are the tester: a different agent built this. Check the build against {against} and the checks above, then "
+          "write a walkthrough for Ben to try it himself, in exactly these three parts, each a heading on its own line:\n"
+          + "\n".join(f"## {part}" for part in WALKTHROUGH_PARTS) + "\nWhat to open: the page or link, in one line. What to do: "
+          "each thing to press or type, in order, as a numbered list of at most five short steps. What you should see: what "
+          "the app shows, in at most three bullets. Planner lays this out for Ben to read on a phone, so keep every line to "
+          "one short sentence.{last}")
+REVIEWER = ("Write the build review for round {round}, for Ben to approve or send back. Planner lays it out as a short page to "
+            "read on a phone, so write exactly these parts, each a heading on its own line:\n"
+            + "\n".join(f"## {part}" for part in REVIEW_PARTS) + "\nSummary: at most two plain sentences on what Ben can now do, "
+            "with no file names or code. Recommendation: one line starting \"Approve\" or \"Send back\", with the reason. Check "
+            "before you answer: at most three bullets, most important first, each one short sentence on something Ben should "
+            "look at or decide, such as a gap, a choice made for Ben or something no test covers; write \"None.\" when there is "
+            "nothing. What was built: one bullet per file, one sentence each. Details: anything else worth keeping, at most "
+            "200 words; it is folded away. Do not repeat the walkthrough or list the checks that passed: Planner shows both.\n"
+            "The tester's walkthrough:\n{walkthrough}")
+
+
 def about(task, attached=""):
     """The task as every prompt starts: title, notes, its steps when it has any, its spec cards and the files attached
     to it (work_attachments.prompt_lines)."""
-    cards = ", ".join(work_cards.cards_to_build(task)) or "none yet"
+    named = "" if work_brief.wanted(task) else f"Spec cards: {', '.join(work_cards.cards_to_build(task)) or 'none yet'}\n"
     steps = [f"- {s['title']}" + (" (done)" if s.get("done") else "") for s in task.get("steps") or []]
     listed = "Steps:\n" + "".join(line + "\n" for line in steps) if steps else ""
-    return f"Task: {task['title']}\nNotes: {task.get('notes') or 'none'}\n{listed}Spec cards: {cards}\n{attached}"
+    return f"Task: {task['title']}\nNotes: {task.get('notes') or 'none'}\n{listed}{named}{attached}"
 
 
-def comments_of(task, round_):
-    doc = work_decisions.document(task, "build review", round_)
+def comments_of(task, round_, type_="build review"):
+    doc = work_decisions.document(task, type_, round_)
     latest = work_decisions.decision_on(task, doc) or {}
     return "\n".join(f"- line {c['line']} ({c['text']}): {c['comment']}" if c["line"] else f"- on the whole build: {c['comment']}"
                      for c in latest.get("comments", [])) or "- none"
@@ -45,12 +62,12 @@ def latest_body(task, type_):
     return doc["body"] if doc else "none yet"
 
 
-def evidence(task, cards):
-    """The cards' text and the last build or fix's trust-check results, for the tester."""
+def evidence(task, cards, named=True):
+    """The cards' text (unless not `named`) and the last build or fix's trust-check results, for the tester."""
     texts = "\n\n".join(f"### Card {name}\n{work_trust.trimmed(text, CARD_LIMIT)}" for name, text in (cards or {}).items())
     checks = "\n\n".join(f"### {name}: {'passed' if ok else 'FAILED'}\n{output}"
                          for name, ok, output in work_trust.latest_results(task))
-    return f"\nThe cards:\n{texts or 'none could be read'}\n\nThe trust checks of the last build or fix:\n{checks or 'none ran'}\n"
+    return (f"\nThe cards:\n{texts or 'none could be read'}\n" if named else "") + f"\nThe trust checks of the last build or fix:\n{checks or 'none ran'}\n"
 
 
 def scope(cards):
@@ -131,9 +148,38 @@ def build_context(task, folder):
             + (f"\n\nThe last build's errors:\n{errors}" if errors else ""))
 
 
+def brief_prompt(role, task, round_, brief, agent, folder, head):
+    """The prompt of a step on a work order built from a brief: the builder gets the brief; whoever fixes, tests or
+    reviews also gets the change itself, so nobody has to look for it."""
+    if role == "build":
+        return work_brief.build_prompt(brief, failed_checks(task), own_tests_only=work_order.model_of(agent) != "claude")
+    names, diff = work_brief.change(folder) if folder is not None else ([], "")
+    made = (f"{head}\nIt was built from this brief:\n\n{work_brief.text_only(brief)}\n\nThe files changed: "
+            f"{', '.join(names) or 'none could be read'}\n\nThe change:\n```diff\n{diff}\n```\n")
+    if role == "fix":
+        return (f"{made}\nBen sent the build review of round {round_} back. Change the code so each comment is answered, and "
+                f"add or update the tests for it:\n{comments_of(task, round_)}\n\nThis work order has no spec cards: edit the "
+                "files under src/ directly, and never spec/. Change only src/, tests/, e2e/ and public/, and leave no scratch "
+                "file behind. Finish when the tests, types and lint pass.")
+    if role == "test":
+        screens = [n for n in names if n.endswith(".tsx") and n.startswith("src/")]
+        no_screen = "" if screens else (" No screen changed, so say so under What to open, and have Ben run the tests: `npx vitest run "
+                                        + " ".join(n for n in names if n.startswith("tests/")) + "`.")
+        return f"{made}{evidence(task, None, named=False)}\n" + TESTER.format(against="the brief", last="") + no_screen + f"\n{READ_ONLY}"
+    return (f"{made}\nFirst read the change against the brief, once. The tests pass, and in the trials they still missed real "
+            "mistakes, so look for: a case under Done when that the code gets wrong or no test covers, the wrong thing "
+            "saved or shown when something is missing, code written twice, and changes the brief did not ask for. "
+            f"Recommend \"Send back\" for any real mistake, and name it with its file under Check before you answer.\n"
+            f"{REVIEWER.format(round=round_, walkthrough=latest_body(task, 'walkthrough'))}\n{READ_ONLY}")
+
+
 def prompt_for(role, task, round_, cards=None, agent=None, folder=None, drive_roots=None):
     """The prompt for one role on one task's round. `cards` ({name: text}) goes to the tester; a build or fix by
     Claude also says how to keep provenance, and a build by Claude gets its cards, files and errors (`folder`)."""
+    brief = work_brief.of(task)
+    if brief and role != "cards":
+        attached = work_attachments.prompt_lines(work_attachments.gather(task, folder, drive_roots)) if folder is not None else ""
+        return brief_prompt(role, task, round_, brief, agent, folder, about(task, attached))
     if role in ("build", "fix") and work_order.model_of(agent) == "claude":
         context = build_context(task, folder) if role == "build" and folder is not None else ""
         return prompt_for(role, task, round_, cards, folder=folder, drive_roots=drive_roots) + context + provenance(task)
@@ -144,6 +190,11 @@ def prompt_for(role, task, round_, cards=None, agent=None, folder=None, drive_ro
         if sent:
             head += (f"\nThe build stopped on the cards of round {round_ - 1}, because of the cards themselves:\n"
                      f"{sent}\nWrite every file again, whole and fixed, as round {round_}; the build uses this round only.\n")
+        if work_brief.wanted(task):
+            old = work_decisions.latest_round(task, "cards")
+            said = "" if old is None else (f"\nThe last brief, which was sent back:\n\n{old['body']}\n\nWhat to change in it:\n"
+                                           f"{comments_of(task, old['round'], 'cards')}\n")
+            return f"{head}{said}\n{work_brief.FORMAT}\n{READ_ONLY}"
         return (f"{head}\nWrite the spec cards for this task, following spec/STANDARD.md: one card per file, "
                 f"each with its rules and its tests. This is round {round_}; Ben approves the cards before any build.\n"
                 f"{work_cards.FORMAT}\n{READ_ONLY}")
@@ -153,24 +204,9 @@ def prompt_for(role, task, round_, cards=None, agent=None, folder=None, drive_ro
         return (f"{head}\nBen sent the build review of round {round_} back. Fix the build so each comment is "
                 f"answered:\n{comments_of(task, round_)}")
     if role == "test":
-        parts = "\n".join(f"## {part}" for part in WALKTHROUGH_PARTS)
-        return (f"{head}{evidence(task, cards)}{scope(cards)}\nYou are the tester: a different agent built this. Check the build "
-                f"against its cards and the checks above, then write a walkthrough for Ben to try it himself, in "
-                f"exactly these three parts, each a heading on its own line:\n{parts}\nWhat to open: the page or "
-                f"link, in one line. What to do: each thing to press or type, in order, as a numbered list of at most "
-                f"five short steps. What you should see: what the app shows, in at most three bullets. Planner lays this "
-                f"out for Ben to read on a phone, so keep every line to one short sentence.\nLast, once you have checked the build against each card, a line starting "
-                f"\"{CARDS_CHECKED}\" naming every card above by its name.\n{READ_ONLY}")
+        last = (f"\nLast, once you have checked the build against each card, a line starting \"{CARDS_CHECKED}\" naming every "
+                "card above by its name.")
+        return f"{head}{evidence(task, cards)}{scope(cards)}\n{TESTER.format(against='its cards', last=last)}\n{READ_ONLY}"
     if role == "review":
-        parts = "\n".join(f"## {part}" for part in REVIEW_PARTS)
-        return (f"{head}\nWrite the build review for round {round_}, for Ben to approve or send back. Planner lays it out "
-                f"as a short page to read on a phone, so write exactly these parts, each a heading on its own line:\n"
-                f"{parts}\nSummary: at most two plain sentences on what Ben can now do, with no file names or code. "
-                f"Recommendation: one line starting \"Approve\" or \"Send back\", with the reason. Check before you "
-                f"answer: at most three bullets, most important first, each one short sentence on something Ben should "
-                f"look at or decide, such as a gap, a choice made for Ben or something no test covers; write \"None.\" "
-                f"when there is nothing. What was built: one bullet per file, one sentence each. Details: anything else "
-                f"worth keeping, at most 200 words; it is folded away. Do not repeat the walkthrough or list the checks "
-                f"that passed: Planner shows both.\nThe tester's walkthrough:\n"
-                f"{latest_body(task, 'walkthrough')}\n{READ_ONLY}")
+        return f"{head}\n{REVIEWER.format(round=round_, walkthrough=latest_body(task, 'walkthrough'))}\n{READ_ONLY}"
     raise ValueError(f"unknown role {role!r}")

@@ -16,7 +16,7 @@ import argparse, json, os, pathlib, subprocess, sys, tempfile
 SPEC = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(SPEC))
 import agents  # noqa: E402
-import cloud_issue, work_order, work_runner  # noqa: E402
+import cloud_issue, work_decisions, work_order, work_runner  # noqa: E402
 
 ROOT = SPEC.parent
 CLOUD = "claude-cloud"
@@ -79,6 +79,10 @@ def one_pass(read, post, *, trusted=frozenset(), owner=None, get_agent=None, run
         say_once(issue, post, line, line + "\n")
         return {"ran": False, "summary": line, "problems": problems, "line": None}
     title, task, settings, more = order["task"], cloud_task(order), cloud_settings(), cloud_issue.carried(order)
+    if work_decisions.text_moved(task):   # opened again and posted before Planner put its documents back: no brief to work from
+        line = cloud_issue.one_line(f"Waiting: the text of its documents is not on this issue. Open the task in Planner, wait for it to come back, and post it again.{ignored}")
+        say_once(issue, post, line, cloud_issue.comment_body(title, order["work"], line, more))
+        return {"ran": False, "summary": line, "problems": problems, "line": None}
     taken = work_runner.take_step(task, settings, get_agent=get_agent or agents.get, folder=folder,
                                   run=run_command or work_runner.run_command, act_on_decisions=True,
                                   allowed=lambda role: can_run(work_order.agent_for(role, task, settings)))

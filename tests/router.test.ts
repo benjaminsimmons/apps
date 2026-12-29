@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseHash, routeHash, type Route } from '../src/shared/router.ts'
+import { parseHash, routeHash, type Route, currentHash } from '../src/shared/router.ts'
 
 describe('router', () => {
   it('home', () => {
@@ -31,5 +31,22 @@ describe('router', () => {
       { app: '', view: '', id: null, params: {} },
     ]
     for (const r of routes) expect(parseHash(routeHash(r))).toEqual(r)
+  })
+})
+
+describe('currentHash', () => {
+  it('sends the address of an app that has moved to its new one, with the rest kept', () => {
+    expect(currentHash('#/budget')).toBe('#/retirement')
+    expect(currentHash('#/budget/scenario/a%2Fb?x=1')).toBe('#/retirement/scenario/a%2Fb?x=1')
+    expect(currentHash('#/budget?x=1')).toBe('#/retirement?x=1')
+  })
+  it('sends the pages Planner no longer has to App Builder, with the rest kept', () => {
+    expect(currentHash('#/planner/agents')).toBe('#/builder/agents')
+    expect(currentHash('#/planner/review/a%2Fb?doc=build%20review')).toBe('#/builder/review/a%2Fb?doc=build%20review')
+    expect(currentHash('#/planner/sprint-review/p1')).toBe('#/builder/sprint-review/p1')
+    for (const hash of ['#/planner/waiting', '#/planner/reviews', '#/planner/list/agents']) expect(currentHash(hash)).toBe(hash)
+  })
+  it('leaves every other address alone', () => {
+    for (const hash of ['', '#/', '#/retirement/guide', '#/planner/list/budget', '#/budgeting', '#/toString']) expect(currentHash(hash)).toBe(hash)
   })
 })

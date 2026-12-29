@@ -1,0 +1,43 @@
+import { test, expect } from '@playwright/test'
+
+// "Exercise planner: add web links to an activity, such as a how-to video". All exercises and links are made up.
+
+test('a link added to an exercise shows on it and in its plan, and opens in a new tab', async ({ page, context }) => {
+  const asked: string[] = []
+  await context.route('**/*', (route) => {
+    const url = new URL(route.request().url())
+    if (url.hostname === 'localhost') return route.continue()
+    asked.push(url.href)
+    return route.fulfill({ contentType: 'text/html', body: '<h1>A made-up page</h1>' })
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('./#/exercise/templates')
+  await page.getByRole('button', { name: 'Use this template' }).click()
+  await expect(page.locator('.plan-items .name').first()).toBeVisible()
+  const plan = page.url()
+  const name = await page.locator('.plan-items .name').first().innerText()
+  await page.goto('./#/exercise/library')
+  await page.getByRole('link', { name }).first().click()
+  await page.getByText('Change this exercise', { exact: true }).click()
+  await page.getByRole('button', { name: 'Add a link' }).click()
+  await page.getByLabel('Web address 1').fill('javascript:alert(1)')
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(page.getByText('Write each link as a web address, such as https://example.com.')).toBeVisible()
+  await page.getByLabel('Web address 1').fill('example.com/how-to')
+  await page.getByLabel('Name 1 (optional)').fill('How to do it')
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(page.getByText('Changes saved.')).toBeVisible()
+  await page.screenshot({ path: 'test-results/exercise-links-form.png', fullPage: true })
+  await page.reload()
+  const link = page.getByRole('link', { name: `How to do it, for ${name} (opens in a new tab)` })
+  await expect(link).toBeVisible()
+  await page.goto(plan)
+  await expect(link.first()).toBeVisible()
+  await page.screenshot({ path: 'test-results/exercise-links-plan.png' })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  expect(asked, 'nothing is fetched before the link is pressed').toEqual([])
+  const opened = context.waitForEvent('page')
+  await link.first().click()
+  expect((await opened).url()).toBe('https://example.com/how-to')
+  await expect(page).toHaveURL(plan)
+})

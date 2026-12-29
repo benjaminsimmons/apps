@@ -18,9 +18,12 @@ export function fingerprint(body: string): string {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, '0')
 }
 
+/** The document's fingerprint: of its text, or the one kept when a finished task's text was moved out of Planner's file. */
+export const fingerprintOf = (doc: WorkDocument): string => doc.moved?.fingerprint ?? fingerprint(doc.body)
+
 /** Ben's answer on that round of the document, tied to its exact text. Only the app makes one, when Ben presses a button. */
 export function decisionFor(doc: WorkDocument, answer: Decision['answer'], now: Date, comments?: LineComment[]): Decision {
-  const decision: Decision = { documentType: doc.type, round: doc.round, answer, fingerprint: fingerprint(doc.body), at: now.toISOString() }
+  const decision: Decision = { documentType: doc.type, round: doc.round, answer, fingerprint: fingerprintOf(doc), at: now.toISOString() }
   if (comments !== undefined && comments.length > 0) decision.comments = comments
   return decision
 }
@@ -43,6 +46,6 @@ const place = (type: DocumentType): number => DOCUMENT_TYPES.indexOf(type)
 export function approved(task: Task, type: DocumentType): boolean {
   const doc = latestRound(task, type)
   const d = doc === undefined ? undefined : decisionOn(task, doc)
-  if (doc === undefined || d === undefined || d.answer !== 'approve' || d.fingerprint !== fingerprint(doc.body)) return false
+  if (doc === undefined || d === undefined || d.answer !== 'approve' || d.fingerprint !== fingerprintOf(doc)) return false
   return !(task.decisions ?? []).some((e) => e.answer === 'approve' && place(e.documentType) < place(type) && e.at > d.at && e.round === latestRound(task, e.documentType)?.round)
 }

@@ -11,10 +11,10 @@ describe('TripGuideView', () => {
   })
   it('content', () => {
     expect(TRIP_GUIDE_SECTIONS).toEqual(['Making a trip', 'Adding bookings', 'Still to book', 'To do',
-      'Filling in a booking from an email', 'Backups and moving to another device', 'Using Trip planner with Claude'])
+      'Filling in a booking from an email', 'Sharing with someone', 'Backups and moving to another device', 'Using Trip planner with Claude'])
     const { container } = render(<TripGuideView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(TRIP_GUIDE_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(18)
+    expect(container.querySelectorAll('section > p')).toHaveLength(25)
     expect(screen.getByText('Tap a booking to change it or delete it.')).toBeTruthy()
     expect(screen.getByText(/^On "Import and export", press "Open Claude", or press "Copy prompt for Claude" and paste it into Claude\./)).toBeTruthy()
     expect(screen.getByText(/^To have the same trips on your phone and your computer, choose "Use Google Drive"/).textContent).toContain('press Open the folder')

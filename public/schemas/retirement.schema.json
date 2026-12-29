@@ -1,0 +1,377 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Retirement planner data",
+  "description": "Retirement planner: saved scenarios for retiring at a chosen age. The app works out the pay each needs, so answers are not kept here. The same shape is the app's backup and restore file and the file it keeps in Google Drive (<your Google address>-retirement-planner.json). Money is in today's Australian dollars. Times are UTC ISO 8601. The app at https://benjaminsimmons.github.io/apps/.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "The file format version; always 1."
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Scenario"
+      }
+    },
+    "defaults": {
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "$ref": "#/$defs/Defaults"
+      },
+      "description": "The rates new plans start with, once the person has set them; its id is \"defaults\". Can be left out."
+    }
+  },
+  "required": [
+    "version",
+    "scenarios"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Scenario": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "name": {
+          "type": "string"
+        },
+        "inputs": {
+          "$ref": "#/$defs/Inputs"
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "name",
+        "inputs"
+      ],
+      "additionalProperties": false
+    },
+    "Inputs": {
+      "type": "object",
+      "properties": {
+        "age": {
+          "type": "integer",
+          "minimum": 15,
+          "maximum": 99,
+          "description": "The person's age now."
+        },
+        "retireAge": {
+          "type": "integer",
+          "description": "The age they want to retire; above age."
+        },
+        "savings": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Everything put away outside super now, which can be used at any time, such as a bank account."
+        },
+        "superSavings": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The super balance now, which cannot be used until 60; not part of savings."
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Stage"
+          },
+          "description": "What a year costs once retired, for the couple when there is a partner, in order of age."
+        },
+        "workSpending": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "What a year costs until retiring; null when it is the same as the first stage."
+        },
+        "savingsRate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 15,
+          "description": "Interest a year on money outside super, before tax and inflation, in per cent."
+        },
+        "superGrowth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 15,
+          "description": "Growth of super a year, after the fees and tax inside it and before inflation, in per cent."
+        },
+        "inflation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 15,
+          "description": "How fast prices rise a year, in per cent."
+        },
+        "lastAge": {
+          "type": "integer",
+          "maximum": 120,
+          "description": "The age the money has to last to, for the younger of a couple; above retireAge."
+        },
+        "superRate": {
+          "type": "number",
+          "minimum": 0,
+          "description": "What an employer pays into super on top of pay, in per cent.",
+          "maximum": 30
+        },
+        "stretch": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Extras a year on top of spending, now and in retirement, such as holidays, that the app also gives an answer for; 0 for none."
+        },
+        "stretchToAge": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "maximum": 120,
+          "description": "The person's age when the extras stop, above age; null when they go on to the end."
+        },
+        "partner": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Partner"
+            }
+          ],
+          "description": "A spouse or partner whose money is counted too; null for none."
+        },
+        "incomes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Income"
+          },
+          "description": "What the person earns now, to compare with the pay needed; empty when not given."
+        },
+        "agePension": {
+          "enum": [
+            "homeowner",
+            "non-homeowner",
+            "none"
+          ],
+          "description": "Whether the Age Pension is counted from 67, with the assets limit of a homeowner or not; none leaves it out."
+        },
+        "house": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/House"
+            }
+          ],
+          "description": "Money taken out of the family home; null when it is left out."
+        }
+      },
+      "required": [
+        "age",
+        "retireAge",
+        "savings",
+        "superSavings",
+        "stages",
+        "workSpending",
+        "savingsRate",
+        "superGrowth",
+        "inflation",
+        "lastAge",
+        "superRate",
+        "stretch",
+        "stretchToAge",
+        "partner",
+        "incomes",
+        "agePension",
+        "house"
+      ],
+      "additionalProperties": false
+    },
+    "Partner": {
+      "type": "object",
+      "properties": {
+        "age": {
+          "type": "integer",
+          "minimum": 15,
+          "maximum": 99,
+          "description": "Their age now."
+        },
+        "retireAge": {
+          "type": "integer",
+          "minimum": 15,
+          "maximum": 99,
+          "description": "The age they stop work; at or below age when they already have."
+        },
+        "superSavings": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Their super balance now, which cannot be used until they are 60."
+        },
+        "savings": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Their other savings now."
+        },
+        "incomes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Income"
+          },
+          "description": "What they earn until they stop work, taxed together."
+        }
+      },
+      "required": [
+        "age",
+        "retireAge",
+        "superSavings",
+        "savings",
+        "incomes"
+      ],
+      "additionalProperties": false
+    },
+    "House": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "sell",
+            "borrow-once",
+            "borrow-yearly"
+          ],
+          "description": "sell keeps money from selling and buying something cheaper; the others borrow against the home."
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0,
+          "description": "All at once, or a year for borrow-yearly; above 0."
+        },
+        "age": {
+          "type": "integer",
+          "maximum": 120,
+          "description": "The person's age when it comes, or starts; above their age now."
+        },
+        "toAge": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "maximum": 120,
+          "description": "For borrow-yearly, their age when it stops; null when it goes on to the end, and for the others."
+        },
+        "rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20,
+          "description": "Interest a year on what is borrowed, before inflation, in per cent; 0 for sell."
+        }
+      },
+      "required": [
+        "kind",
+        "amount",
+        "age",
+        "toAge",
+        "rate"
+      ],
+      "additionalProperties": false
+    },
+    "Income": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "What it is, such as a job; can be empty."
+        },
+        "pay": {
+          "type": "number",
+          "minimum": 0,
+          "description": "A year, before tax."
+        }
+      },
+      "required": [
+        "name",
+        "pay"
+      ],
+      "additionalProperties": false
+    },
+    "Stage": {
+      "type": "object",
+      "properties": {
+        "spending": {
+          "type": "number",
+          "minimum": 0,
+          "description": "A year; above 0."
+        },
+        "toAge": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "maximum": 120,
+          "description": "The person's age when this stage ends, above the one before; null for the last stage only, which runs to the end."
+        }
+      },
+      "required": [
+        "spending",
+        "toAge"
+      ],
+      "additionalProperties": false
+    },
+    "Defaults": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "savingsRate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 15,
+          "description": "Interest a year on money outside super, before tax and inflation, in per cent."
+        },
+        "superGrowth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 15,
+          "description": "Growth of super a year, after the fees and tax inside it and before inflation, in per cent."
+        },
+        "inflation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 15,
+          "description": "How fast prices rise a year, in per cent."
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "savingsRate",
+        "superGrowth",
+        "inflation"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

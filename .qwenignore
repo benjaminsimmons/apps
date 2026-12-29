@@ -1,0 +1,8 @@
+spec/
+docs/
+dist/
+public/icons/
+changelog.json
+package-lock.json
+CLAUDE.md
+.claude/

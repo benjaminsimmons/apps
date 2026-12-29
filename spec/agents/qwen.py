@@ -2,7 +2,8 @@
 
 Build and fix jobs build each of their cards in order with the job checkout's own spec/qwen_build.py (exit 0 built,
 3 an earlier build kept: both pass; 4 handed off, the same first failure twice: a failed Result whose log says
-"result": "handed off", so a runner can give the fix to the next agent), stopping at the first card that fails. Any
+"result": "handed off", so a runner can give the fix to the next agent), stopping at the first card that fails. A job
+with a brief in place of cards is built by Qwen Code (spec/qwen_code.py). Any
 other role asks the model the job's prompt. Its time goes into cost.qwenMinutes and its tokens into cost.qwenTokens.
 """
 
@@ -36,8 +37,11 @@ class Qwen:
     def build(self, job, start):
         """Builds each card in order with the checkout's own spec/qwen_build.py, stopping at the first that fails,
         since a later card may need its file."""
+        if job.brief:   # the brief way: Qwen Code finds and changes the code itself
+            import qwen_code
+            return qwen_code.build(job, start)
         if not job.cards:
-            return contract.failed(NAME, job, "a build or fix job for Qwen needs a card")
+            return contract.failed(NAME, job, "a build or fix job for Qwen needs a card or a brief")
         folder, outputs, checks, tokens, code = pathlib.Path(job.folder), [], [], 0, 0
         log = folder / "spec" / "runs.jsonl"
         cards = list(map(pathlib.Path, job.cards))

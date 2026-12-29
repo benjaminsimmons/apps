@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { browserStore, type TextStore } from '../src/shared/storage.ts'
-import { CLAUDE_FILE, DATA_FILE, loadCounted, loadData } from '../src/planner/persist.ts'
+import { CLAUDE_FILE, DATA_FILE, loadCounted, loadData, saveData } from '../src/planner/persist.ts'
 import { exportJson } from '../src/planner/transfer.ts'
 import { T1, sampleData, sampleTask } from './planner-fixtures.ts'
 
@@ -18,7 +18,7 @@ describe('planner persist: what Claude\'s copy brought', () => {
   it('load-counted and count-claude: the count is what Claude\'s copy alone brought, and the data is what loadData gives', async () => {
     const s = mem()
     s.m.set(DATA_FILE, exportJson(mine))
-    expect(await loadCounted(s.store, T1)).toEqual({ data: await loadData(s.store, T1), claude: null })
+    expect(await loadCounted(s.store, T1)).toEqual({ data: await loadData(s.store, T1), claude: null, unsaved: false })
     s.m.set('planner-qwen.json', exportJson(sampleData([sampleTask('q', 'tasks')])))
     const qwenOnly = await loadCounted(s.store, T1)
     expect(qwenOnly.claude).toBeNull()
@@ -41,7 +41,17 @@ describe('planner persist: what Claude\'s copy brought', () => {
       async read(name) { if (name === CLAUDE_FILE) throw new Error('offline'); return name === DATA_FILE ? exportJson(mine) : null },
       async write() { /* not used */ },
     }
-    expect(await loadCounted(failing, T1)).toEqual({ data: mine, claude: null })
+    expect(await loadCounted(failing, T1)).toEqual({ data: mine, claude: null, unsaved: false })
+  })
+  it('unsaved: true while the file lacks what a copy brought, false once it is saved, and false when the person has no file yet', async () => {
+    const s = mem()
+    s.m.set(CLAUDE_FILE, exportJson(claude))
+    expect((await loadCounted(s.store, T1)).unsaved).toBe(false)
+    s.m.set(DATA_FILE, exportJson(mine))
+    const loaded = await loadCounted(s.store, T1)
+    expect(loaded.unsaved).toBe(true)
+    await saveData(s.store, loaded.data)
+    expect((await loadCounted(s.store, T1)).unsaved).toBe(false)
   })
   it('load-counted: a broken data file rejects, whatever Claude\'s copy holds', async () => {
     const s = mem()

@@ -46,7 +46,7 @@ export function ClaudeCopy(props: ClaudeCopyProps): JSX.Element | null {
       <p>
         {name} can work in your lists at the same time as you. It reads your file but never changes it:
         it saves its changes to its own copy, {file}, next to your file, and Planner merges
-        them in, the most recent change winning. {name}'s changes show within a minute, or when you press Refresh.
+        them in, the most recent change winning. {name}'s changes show within a minute, or when you press Sync.
       </p>
       
       {state === 'checking' && null}

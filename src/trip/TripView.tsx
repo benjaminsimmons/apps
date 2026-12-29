@@ -1,3 +1,4 @@
+import { ShareMark, ShareNote } from '../shared/ShareContext.tsx'
 import { type JSX, type ReactNode } from 'react'
 import { Icon, type IconName } from '../shared/Icon.tsx'
 import type { BookingType, DateString, Trip, TripData } from './types.ts'
@@ -39,7 +40,7 @@ export function TripView(props: TripViewProps): JSX.Element {
   return (
     <section className="trip" aria-labelledby="view-title">
       <div className="trip-head">
-        <h1 id="view-title">{trip.name}</h1>
+        <h1 id="view-title">{trip.name}</h1><ShareMark id={trip.id} /><ShareNote of={trip.id} />
         <span className="countdown">{countdown(trip, today)}</span>
         <button type="button" onClick={() => onAddBooking(firstDay)}>
           <Icon name="plus" />
@@ -73,7 +74,7 @@ export function TripView(props: TripViewProps): JSX.Element {
                     >
                       <span className="time">{booking.time === '' ? 'Any time' : booking.time}</span>
                       <Icon name={TYPE_ICONS[booking.type]} />
-                      <span className="title">{booking.title}</span>
+                      <span className="title">{booking.title}</span><ShareMark id={booking.id} />
                       {booking.ref !== '' && <span className="ref">{booking.ref}</span>}
                       {!booking.booked && <span className="to-book">To book</span>}
                     </button>

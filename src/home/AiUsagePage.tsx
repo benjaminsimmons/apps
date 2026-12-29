@@ -8,7 +8,7 @@ export interface AiUsagePageProps {
   logKey: string
 }
 
-const APP_NAMES: Record<string, string> = { planner: 'Planner', trip: 'Trip planner', menu: 'Menu planner', exercise: 'Exercise planner' }
+const APP_NAMES: Record<string, string> = { planner: 'Planner', builder: 'App Builder', trip: 'Trip planner', menu: 'Menu planner', exercise: 'Exercise planner' }
 const number = (n: number) => n.toLocaleString('en-AU')
 const dollars = (n: number) => 'US$' + n.toFixed(4)
 const price = (n: number) => 'US$' + n.toFixed(2)

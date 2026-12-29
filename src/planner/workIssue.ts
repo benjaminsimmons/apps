@@ -21,7 +21,7 @@ export function issueFor(task: Task): WorkIssue | null {
   if (task.specCards !== undefined && task.specCards.trim() !== '') block.specCards = task.specCards
   if (task.decisions !== undefined && task.decisions.length > 0) block.decisions = task.decisions
   block.work = task.work
-  const intro = 'The work order for the Planner task "' + task.title + '", posted from Planner for a runner that cannot reach Drive. '
+  const intro = 'The work order for the Planner task "' + task.title + '", posted from App Builder for a runner that cannot reach Drive. '
     + 'The latest json block, here or in a comment by a trusted author, is the work order.'
   return { title: 'Work order: ' + task.title, body: intro + '\n\n```json\n' + JSON.stringify(block, null, 2) + '\n```\n' }
 }
@@ -53,6 +53,6 @@ export async function postIssue(fetchFn: FetchLike, token: string, repo: string,
   if (reply.status === 403 || reply.status === 404) throw new Error('The token cannot write issues in ' + repo + ', or issues are switched off there.')
   if (!reply.ok) throw new Error('GitHub could not post the issue (' + reply.status + '). Try again later.')
   const body = await reply.json().catch(() => null) as { number?: unknown; html_url?: unknown } | null
-  if (body === null || typeof body.number !== 'number' || typeof body.html_url !== 'string') throw new Error('GitHub posted the issue but sent an answer Planner cannot read.')
+  if (body === null || typeof body.number !== 'number' || typeof body.html_url !== 'string') throw new Error('GitHub posted the issue but sent an answer App Builder cannot read.')
   return { number: body.number, url: body.html_url }
 }

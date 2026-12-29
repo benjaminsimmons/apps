@@ -19,7 +19,7 @@ SPEC = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(SPEC))
 import agents  # noqa: E402
 from agents import contract  # noqa: E402
-import work_branch, work_order  # noqa: E402
+import work_branch, work_decisions, work_order  # noqa: E402
 from agents import claude_limits  # noqa: E402
 from work_files import (COPY_BACKUPS, COPY_NAME, PLANNER_EDIT, WritePathMissing, append_log, default_copies,  # noqa: E402,F401
                         default_copy, missing_actions, planner_edit, preflight, read_cards, read_json, read_planner, run_node)
@@ -51,6 +51,10 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
     if outside:
         summary["not development"] = [t["title"] for t in outside]
         live = [t for t in live if t not in outside]
+    emptied = [t for t in live if work_decisions.text_moved(t)]   # opened again; Planner has not put the text back yet
+    if emptied:
+        summary["documents not back yet"] = [t["title"] for t in emptied]
+        live = [t for t in live if t not in emptied]
     summary["work orders"] = len(live)
     waiting = sum(work_order.stage(t) == "waiting for Ben" for t in live)
     lines = []
@@ -110,6 +114,8 @@ def pass_line(now, summary, lines):
                     for l in lines)
     skipped = summary.get("not development") or []
     alone = f"; left alone, not in a development area: {', '.join(skipped)}" if skipped else ""
+    waiting = summary.get("documents not back yet") or []
+    alone += f"; waiting for Planner to put the documents back: {', '.join(waiting)}" if waiting else ""
     return f"{now} work_runner: {seen}, " + (f"ran {ran}" if ran else "nothing to run") + alone
 
 

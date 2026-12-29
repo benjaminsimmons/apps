@@ -13,11 +13,11 @@ def test_the_files_that_fail_come_last_just_before_the_count():
     assert lines == ["built from its card       src/a.ts",
                      "model-written             src/c.ts",
                      "CHANGED AFTER ITS BUILD   src/b.ts",
-                     "NOT BUILT FROM A CARD     src/d.ts",
-                     "2 of 4 files under src/ match their last build from a card."]
+                     "NOT BUILT BY THE QUEUE    src/d.ts",
+                     "2 of 4 files under src/ match their last build."]
 
 
 def test_when_every_file_matches_nothing_is_marked():
     latest = {"src/a.ts": (GOOD, "card")}
     lines, bad = provenance.report(["src/a.ts"], latest, lambda f: GOOD)
-    assert bad == 0 and lines[-1] == "1 of 1 files under src/ match their last build from a card."
+    assert bad == 0 and lines[-1] == "1 of 1 files under src/ match their last build."

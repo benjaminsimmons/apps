@@ -1,15 +1,16 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { DRIVE_FILES, type FetchLike, type FetchReply } from '../src/shared/driveStore.ts'
 import { browserStore, type TextStore } from '../src/shared/storage.ts'
-import {
-  DRIVE_ABOUT, GONE_AFTER, NOT_AN_EMAIL, NOT_PICKED, NOTHING_TO_SHARE, SHARING_FILE,
-  addPartner, addSharee, clearName, clearNameStore, emptySharing, inviteLink, inviteMessage, parseSharing,
-  dismissEnded, endPerson, removePerson, sharingApi, sharingDrive, type SharingDrive,
-} from '../src/shared/sharing.ts'
+import { NOT_AN_EMAIL, NOT_PICKED, NOTHING_CHOSEN, GONE_AFTER_MS, SHARING_FILE, inviteLink, inviteMessage, sharingApi, wrongOwner } from '../src/shared/sharing.ts'
+import { DRIVE_ABOUT, clearName, clearNameStore, sharingDrive, type SharingDrive } from '../src/shared/sharingDrive.ts'
+import { addPartner, addSharee, dismissEnded, emptySharing, endPerson, parseSharing, removePerson, sharingOf } from '../src/shared/sharingList.ts'
+import { newTerms, type Terms } from '../src/shared/shareTerms.ts'
 
 // Made-up people and file ids; no real Google calls.
 const ME = 'me@example.com'
 const THEM = 'them@example.com'
+/** The note that they stopped sharing Menu planner. */
+const STOPPED = { email: THEM, file: 'menu.json' }
 
 function reply(status: number, body: unknown): FetchReply {
   return {
@@ -84,8 +85,8 @@ describe('sharing records', () => {
     })
   })
 
-  it('parse: keeps the string entries of ended, and leaves ended out when none are left', () => {
-    expect(parseSharing(JSON.stringify({ partners: [], sharedWith: [], ended: [THEM, 3] }))).toEqual({ partners: [], sharedWith: [], ended: [THEM] })
+  it('parse: reads who stopped sharing, an address alone being from Menu planner, and leaves ended out when none are left', () => {
+    expect(parseSharing(JSON.stringify({ partners: [], sharedWith: [], ended: [THEM, 3] }))).toEqual({ partners: [], sharedWith: [], ended: [STOPPED] })
     expect(Object.keys(parseSharing(JSON.stringify({ partners: [], sharedWith: [], ended: [3] })))).toEqual(['partners', 'sharedWith'])
   })
 
@@ -95,14 +96,28 @@ describe('sharing records', () => {
       sharedWith: [{ email: THEM, file: 'menu.json' }],
     }
     const ended = endPerson(both, THEM, 'menu.json')
-    expect(ended).toEqual({ partners: [], sharedWith: [], ended: [THEM] })
-    expect(endPerson(ended, 'THEM@example.com', 'menu.json').ended).toEqual([THEM])
+    expect(ended).toEqual({ partners: [], sharedWith: [], ended: [STOPPED] })
+    expect(endPerson(ended, 'THEM@example.com', 'menu.json').ended).toEqual([STOPPED])
     expect(both).toEqual({ partners: [{ email: THEM, file: 'menu.json', fileId: 'F1' }], sharedWith: [{ email: THEM, file: 'menu.json' }] })
-    expect(removePerson({ ...ended, sharedWith: [{ email: 'b@example.com', file: 'menu.json' }] }, 'b@example.com', 'menu.json').ended).toEqual([THEM])
+    expect(removePerson({ ...ended, sharedWith: [{ email: 'b@example.com', file: 'menu.json' }] }, 'b@example.com', 'menu.json').ended).toEqual([STOPPED])
     expect(Object.keys(addSharee(ended, { email: 'Them@example.com', file: 'menu.json' }))).toEqual(['partners', 'sharedWith'])
     expect(Object.keys(addPartner(ended, { email: THEM, file: 'menu.json', fileId: 'F2' }))).toEqual(['partners', 'sharedWith'])
-    expect(addSharee(ended, { email: 'b@example.com', file: 'menu.json' }).ended).toEqual([THEM])
-    expect(dismissEnded(ended, 'THEM@example.com')).toEqual({ partners: [], sharedWith: [] })
+    expect(addSharee(ended, { email: 'b@example.com', file: 'menu.json' }).ended).toEqual([STOPPED])
+    expect(dismissEnded(ended, 'THEM@example.com', 'menu.json')).toEqual({ partners: [], sharedWith: [] })
+  })
+
+  it('ended: a person who stops sharing one app is noted for that app only', () => {
+    const both = endPerson(endPerson(emptySharing(), THEM, 'menu.json'), THEM, 'trip.json')
+    expect(both.ended).toEqual([STOPPED, { email: THEM, file: 'trip.json' }])
+    expect(dismissEnded(both, THEM, 'trip.json').ended).toEqual([STOPPED])
+    expect(addSharee(both, { email: THEM, file: 'menu.json' }).ended).toEqual([{ email: THEM, file: 'trip.json' }])
+    expect(parseSharing(JSON.stringify(both))).toEqual(both)
+  })
+
+  it('of: gives only what is about one app', () => {
+    const all = { partners: [{ email: THEM, file: 'trip.json', fileId: 'T' }], sharedWith: [{ email: THEM, file: 'menu.json' }, { email: THEM, file: 'trip.json' }], ended: [STOPPED] }
+    expect(sharingOf(all, 'trip.json')).toEqual({ partners: all.partners, sharedWith: [all.sharedWith[1]] })
+    expect(sharingOf(all, 'menu.json')).toEqual({ partners: [], sharedWith: [all.sharedWith[0]], ended: [STOPPED] })
   })
 
   it('invite-link', () => {
@@ -237,10 +252,40 @@ describe('clear names in Drive', () => {
     expect(d.done).toEqual(['rename test-menu.json test-me@example.com-menu-planner.json'])
   })
 
+  it('clear-store: a file from before its app was renamed is renamed too, and reads as itself', async () => {
+    const s = mem()
+    const d = fakeDrive({})
+    const [was, now] = ['me@example.com-budget-planner.json', 'me@example.com-retirement-planner.json']
+    s.m.set(was, 'KEPT')
+    d.drive.rename = (from, to) => {
+      d.done.push(`rename ${from} ${to}`)
+      if (from !== 'test-' + was) return Promise.resolve(false)
+      s.m.set(now, s.m.get(was) ?? '')
+      s.m.delete(was)
+      return Promise.resolve(true)
+    }
+    const store = clearNameStore(s.store, d.drive, 'test-')
+    expect(await store.read('retirement.json')).toBe('KEPT')
+    expect(d.done).toEqual(['rename test-retirement.json test-' + now, 'rename test-' + was + ' test-' + now])
+    expect(await store.read('budget.json')).toBeNull()
+    expect(await store.read('retirement.json')).toBe('KEPT')
+  })
+
   it('clear-store: no file under either name reads as null', async () => {
     const s = mem()
     const d = fakeDrive({})
     expect(await clearNameStore(s.store, d.drive, '').read('menu.json')).toBeNull()
+  })
+
+  it('clear-store: an address that could not be read is asked for again, so syncing carries on once the internet is back', async () => {
+    const s = mem()
+    const d = fakeDrive({})
+    const answers = [() => Promise.reject(new Error('no internet')), () => Promise.resolve('me@example.com')]
+    d.drive.myEmail = () => (answers.shift() ?? (() => Promise.reject(new Error('asked too often'))))()
+    const store = clearNameStore(s.store, d.drive, '')
+    await expect(store.read('menu.json')).rejects.toThrow('no internet')
+    expect(await store.read('menu.json')).toBeNull()
+    expect(await store.owner?.()).toBe('me@example.com')
   })
 
   it('clear-store: other names pass straight through, with no rename', async () => {
@@ -258,86 +303,118 @@ describe('clear names in Drive', () => {
 
 describe('sharing an app', () => {
   const OWN = 'test-me@example.com-menu-planner.json'
-  function deps(d: SharingDrive, store: TextStore, picked = true) {
+  const FOR = 'me@example.com-menu-planner-for-them@example.com.json'
+  const CHOICE = { all: false, keys: ['m1'] }
+  const TERMS = newTerms(CHOICE, false)
+  const textFor = (t: Terms) => 'for ' + t.choice.keys.join('+') + (t.decide ? ' decide' : '')
+  const agree = () => newTerms({ all: false, keys: ['back'] }, false)
+  /** A clock on which each look is a minute after the last. */
+  const minutes = () => { let at = 0; return () => (at += 60_000) }
+  function deps(d: SharingDrive, store: TextStore, picked = true, now = minutes(), file = 'menu.json') {
     const log: string[] = []
     return {
       log,
       api: sharingApi({
-        drive: d, store, file: 'menu.json', prefix: 'test-', app: 'menu', appName: 'Menu planner', base: 'https://x.io/apps/test/',
+        drive: d, store, file, now, prefix: 'test-', app: 'menu', appName: 'Menu planner', base: 'https://x.io/apps/test/',
         pick: (id, email) => { log.push(`pick ${id} ${email}`); return Promise.resolve(picked) },
-        saveOwn: () => { log.push('saveOwn'); return Promise.resolve() },
       }),
     }
   }
+  const HAVE = { [OWN]: 'MINE', ['test-' + FOR]: 'PART', 'test-me@example.com-trip-planner-for-them@example.com.json': 'TRIPPART' }
   const invite = (id: string) => inviteMessage(ME, 'Menu planner', inviteLink('https://x.io/apps/test/', 'menu', id, ME))
+  const OLD = { partners: [{ email: THEM, file: 'menu.json', fileId: 'OLDTHEIRS' }], sharedWith: [{ email: THEM, file: 'menu.json' }] }
 
   it('api-load: nothing saved yet is empty sharing', async () => {
     const s = mem()
     expect(await deps(fakeDrive({}).drive, s.store).api.load()).toEqual(emptySharing())
   })
 
-  it('api-share: shares the own file by its clear name and records the person', async () => {
+  it('api-share: makes a file for that person only, shares it, and records the terms; the whole file is never shared', async () => {
     const s = mem()
-    const d = fakeDrive({ [OWN]: 'MINE' })
-    const next = await deps(d.drive, s.store).api.share('  them@example.com ')
-    expect(d.done).toEqual([`share MINE ${THEM} ${invite('MINE')}`])
-    expect(next.sharedWith).toEqual([{ email: THEM, file: 'menu.json' }])
+    const d = fakeDrive(HAVE)
+    const next = await deps(d.drive, s.store).api.share('  them@example.com ', CHOICE, false, textFor)
+    expect(s.m.get(FOR)).toBe('for m1')
+    expect(d.done).toEqual([`share PART ${THEM} ${invite('PART')}`])
+    expect(next.sharedWith).toEqual([{ email: THEM, file: 'menu.json', terms: TERMS }])
     expect(JSON.parse(s.m.get(SHARING_FILE) ?? '')).toEqual(next)
   })
 
-  it('api-share: an address without @ is refused before anything is called', async () => {
+  it('api-share: changing what someone gets saves their file again, with no new email, and keeps what was decided', async () => {
     const s = mem()
-    const d = fakeDrive({ [OWN]: 'MINE' })
-    await expect(deps(d.drive, s.store).api.share('them')).rejects.toThrow(NOT_AN_EMAIL)
+    const answers = [{ collection: 'meals', id: 'm1', at: 'x', ok: false }]
+    s.m.set(SHARING_FILE, JSON.stringify({ partners: [], sharedWith: [{ email: THEM, file: 'menu.json', terms: { ...TERMS, answers } }] }))
+    const d = fakeDrive(HAVE)
+    const next = await deps(d.drive, s.store).api.share(THEM, { all: false, keys: ['m2'] }, true, textFor)
+    expect(s.m.get(FOR)).toBe('for m2 decide')
     expect(d.done).toEqual([])
-    expect(d.emailAsked()).toBe(0)
+    expect(next.sharedWith[0].terms).toEqual({ ...TERMS, choice: { all: false, keys: ['m2'] }, decide: true, answers })
   })
 
-  it('api-share: nothing saved yet cannot be shared', async () => {
+  it('api-share: an older whole-file share starts again with its own file and a new invite', async () => {
     const s = mem()
-    const d = fakeDrive({})
-    await expect(deps(d.drive, s.store).api.share(THEM)).rejects.toThrow(NOTHING_TO_SHARE)
-    expect(s.m.has(SHARING_FILE)).toBe(false)
+    s.m.set(SHARING_FILE, JSON.stringify(OLD))
+    const d = fakeDrive(HAVE)
+    const next = await deps(d.drive, s.store).api.share(THEM, CHOICE, false, textFor)
+    expect(d.done).toEqual([`share PART ${THEM} ${invite('PART')}`, `unshare MINE ${THEM}`])
+    expect(next).toEqual({ partners: [], sharedWith: [{ email: THEM, file: 'menu.json', terms: TERMS }] })
   })
 
-  it('api-accept: picks the file as this person, records the owner, and shares back once', async () => {
+  it('api-share: a wrong address or nothing ticked is refused before anything is saved', async () => {
     const s = mem()
-    const d = fakeDrive({ [OWN]: 'MINE' }, {}, { THEIRS: THEM })
+    const d = fakeDrive(HAVE)
+    const { api } = deps(d.drive, s.store)
+    await expect(api.share('them', CHOICE, false, textFor)).rejects.toThrow(NOT_AN_EMAIL)
+    await expect(api.share(THEM, { all: false, keys: [] }, false, textFor)).rejects.toThrow(NOTHING_CHOSEN)
+    expect([d.done, s.m.size]).toEqual([[], 0])
+  })
+
+  it('api-accept: picks the file as this person, records the owner, and shares back on the terms worked out from it', async () => {
+    const s = mem()
+    const d = fakeDrive(HAVE, { THEIRS: 'WHAT THEY GAVE' }, { THEIRS: THEM })
     const { api, log } = deps(d.drive, s.store)
-    const next = await api.accept('THEIRS')
-    expect(log).toEqual([`pick THEIRS ${ME}`, 'saveOwn'])
-    expect(d.done).toEqual([`share MINE ${THEM} ${invite('MINE')}`])
-    expect(next).toEqual({ partners: [{ email: THEM, file: 'menu.json', fileId: 'THEIRS' }], sharedWith: [{ email: THEM, file: 'menu.json' }] })
+    const asked: unknown[] = []
+    const next = await api.accept('THEIRS', THEM, (...given) => { asked.push(given); return agree() }, textFor)
+    expect(log).toEqual([`pick THEIRS ${ME}`])
+    expect(asked).toEqual([['WHAT THEY GAVE', null]])
+    expect(d.done).toEqual([`share PART ${THEM} ${invite('PART')}`])
+    expect(s.m.get(FOR)).toBe('for back')
+    expect(next).toEqual({ partners: [{ email: THEM, file: 'menu.json', fileId: 'THEIRS' }], sharedWith: [{ email: THEM, file: 'menu.json', terms: agree() }] })
   })
 
   it('api-accept: when already shared with the owner, does not share again', async () => {
     const s = mem()
-    s.m.set(SHARING_FILE, JSON.stringify({ partners: [], sharedWith: [{ email: THEM, file: 'menu.json' }] }))
-    const d = fakeDrive({ [OWN]: 'MINE' }, {}, { THEIRS: THEM })
-    const { api, log } = deps(d.drive, s.store)
-    const next = await api.accept('THEIRS')
-    expect(log).toEqual([`pick THEIRS ${ME}`])
+    s.m.set(SHARING_FILE, JSON.stringify({ partners: [], sharedWith: [{ email: THEM, file: 'menu.json', terms: TERMS }] }))
+    const d = fakeDrive(HAVE, { THEIRS: 'X' }, { THEIRS: THEM })
+    const next = await deps(d.drive, s.store).api.accept('THEIRS', THEM, agree, textFor)
     expect(d.done).toEqual([])
-    expect(next.partners).toEqual([{ email: THEM, file: 'menu.json', fileId: 'THEIRS' }])
+    expect(next).toEqual({ partners: [{ email: THEM, file: 'menu.json', fileId: 'THEIRS' }], sharedWith: [{ email: THEM, file: 'menu.json', terms: TERMS }] })
+  })
+
+  it('api-accept: an older whole-file share is closed once the new one is accepted', async () => {
+    const s = mem()
+    s.m.set(SHARING_FILE, JSON.stringify(OLD))
+    const d = fakeDrive(HAVE, { THEIRS: 'X' }, { THEIRS: THEM })
+    const next = await deps(d.drive, s.store).api.accept('THEIRS', THEM, agree, textFor)
+    expect(d.done).toEqual([`share PART ${THEM} ${invite('PART')}`, `unshare MINE ${THEM}`])
+    expect(next).toEqual({ partners: [{ email: THEM, file: 'menu.json', fileId: 'THEIRS' }], sharedWith: [{ email: THEM, file: 'menu.json', terms: agree() }] })
   })
 
   it('api-accept: not picked changes nothing', async () => {
     const s = mem()
-    const d = fakeDrive({ [OWN]: 'MINE' }, {}, { THEIRS: THEM })
-    await expect(deps(d.drive, s.store, false).api.accept('THEIRS')).rejects.toThrow(NOT_PICKED)
-    expect(d.done).toEqual([])
-    expect(s.m.has(SHARING_FILE)).toBe(false)
+    const d = fakeDrive(HAVE, { THEIRS: 'X' }, { THEIRS: THEM })
+    await expect(deps(d.drive, s.store, false).api.accept('THEIRS', THEM, agree, textFor)).rejects.toThrow(NOT_PICKED)
+    expect([d.done, s.m.size]).toEqual([[], 0])
   })
 
-  it('api-stop: takes access away and forgets the person', async () => {
+  it('api-stop: takes access to every file they could read away and forgets the person', async () => {
     const s = mem()
-    s.m.set(SHARING_FILE, JSON.stringify({ partners: [{ email: THEM, file: 'menu.json', fileId: 'THEIRS' }], sharedWith: [{ email: THEM, file: 'menu.json' }] }))
-    const d = fakeDrive({ [OWN]: 'MINE' })
+    s.m.set(SHARING_FILE, JSON.stringify(OLD))
+    const d = fakeDrive(HAVE)
     expect(await deps(d.drive, s.store).api.stop(THEM)).toEqual(emptySharing())
-    expect(d.done).toEqual([`unshare MINE ${THEM}`])
+    expect(d.done).toEqual([`unshare MINE ${THEM}`, `unshare PART ${THEM}`])
   })
 
-  it('api-others: reads each picked copy of this app\'s file, skipping ones that are gone', async () => {
+  it('api-check: reads each picked file for this app, skipping ones that are gone', async () => {
     const s = mem()
     s.m.set(SHARING_FILE, JSON.stringify({
       partners: [
@@ -349,13 +426,15 @@ describe('sharing an app', () => {
       sharedWith: [],
     }))
     const d = fakeDrive({}, { A: 'TEXT A', T: 'TRIP', B: 'TEXT B' })
-    expect(await deps(d.drive, s.store).api.others()).toEqual(['TEXT A', 'TEXT B'])
+    const { sharing, copies } = await deps(d.drive, s.store).api.check()
+    expect(copies).toEqual([{ email: THEM, text: 'TEXT A', mine: null }, { email: 'b@example.com', text: 'TEXT B', mine: null }])
+    expect(sharing.partners).toHaveLength(3)
   })
 
-  const PAIRED = { partners: [{ email: THEM, file: 'menu.json', fileId: 'THEIRS' }], sharedWith: [{ email: THEM, file: 'menu.json' }] }
+  const PAIRED = { partners: [{ email: THEM, file: 'menu.json', fileId: 'THEIRS' }], sharedWith: [{ email: THEM, file: 'menu.json', terms: TERMS }] }
   /** A Drive whose reads of THEIRS answer from `answers` in turn: text, 'gone' (null) or 'fail' (rejects). */
   function readsInTurn(answers: string[]) {
-    const d = fakeDrive({ [OWN]: 'MINE' })
+    const d = fakeDrive(HAVE)
     d.drive.readById = () => {
       const next = answers.shift() ?? 'gone'
       if (next === 'fail') return Promise.reject(new Error('Google Drive error 403'))
@@ -364,18 +443,64 @@ describe('sharing an app', () => {
     return d
   }
 
-  it('api-gone: after GONE_AFTER checks in a row find their file gone, ends sharing on this side too', async () => {
-    expect(GONE_AFTER).toBe(2)
+  it('api-gone: after checks a minute apart find their file gone, ends sharing on this side too', async () => {
     const s = mem()
     s.m.set(SHARING_FILE, JSON.stringify(PAIRED))
     const d = readsInTurn(['gone', 'gone'])
     const { api } = deps(d.drive, s.store)
-    expect(await api.others()).toEqual([])
+    expect((await api.check()).copies).toEqual([])
     expect(d.done).toEqual([])
     expect(JSON.parse(s.m.get(SHARING_FILE) ?? '')).toEqual(PAIRED)
-    expect(await api.others()).toEqual([])
-    expect(d.done).toEqual([`unshare MINE ${THEM}`])
-    expect(JSON.parse(s.m.get(SHARING_FILE) ?? '')).toEqual({ partners: [], sharedWith: [], ended: [THEM] })
+    expect((await api.check()).copies).toEqual([])
+    expect(d.done).toEqual([`unshare PART ${THEM}`])
+    expect(JSON.parse(s.m.get(SHARING_FILE) ?? '')).toEqual({ partners: [], sharedWith: [], ended: [STOPPED] })
+  })
+
+  it('api-gone: several checks within the same minute never end sharing', async () => {
+    const s = mem()
+    s.m.set(SHARING_FILE, JSON.stringify(PAIRED))
+    const d = readsInTurn(['gone', 'gone', 'gone', 'gone'])
+    let at = 0
+    const { api } = deps(d.drive, s.store, true, () => at)
+    for (at of [0, 1_000, GONE_AFTER_MS - 1]) await api.check()
+    expect(d.done).toEqual([])
+    at = GONE_AFTER_MS
+    await api.check()
+    expect(d.done).toEqual([`unshare PART ${THEM}`])
+  })
+
+  it('api-accept-other: a file whose owner is not the person the link names is refused, and nothing is shared', async () => {
+    const s = mem()
+    const d = fakeDrive(HAVE, { THEIRS: 'X' }, { THEIRS: THEM })
+    const { api, log } = deps(d.drive, s.store)
+    await expect(api.accept('THEIRS', 'friend@example.com', agree, textFor)).rejects.toThrow(wrongOwner(THEM, 'friend@example.com'))
+    expect(log).toEqual([`pick THEIRS ${ME}`])
+    expect(d.done).toEqual([])
+    expect(s.m.has(SHARING_FILE)).toBe(false)
+  })
+
+  it('api-accept-again: someone already accepted who invites again is shared back with again', async () => {
+    const s = mem()
+    s.m.set(SHARING_FILE, JSON.stringify(PAIRED))
+    const d = fakeDrive(HAVE, { THEIRS: 'X' }, { THEIRS: THEM })
+    await deps(d.drive, s.store).api.accept('THEIRS', THEM, agree, textFor)
+    expect(d.done).toHaveLength(1)
+    expect(d.done[0]).toContain(`share PART ${THEM}`)
+  })
+
+  it('api-turns: two apps that change sharing.json at the same moment keep both changes', async () => {
+    let last: Promise<unknown> = Promise.resolve()
+    const request = (_name: string, _options: unknown, work: () => Promise<unknown>) => { const mine = last.then(work); last = mine.catch(() => undefined); return mine }
+    vi.stubGlobal('navigator', { locks: { request } })
+    try {
+      const s = mem()
+      const { api } = deps(fakeDrive(HAVE).drive, s.store)
+      const trip = deps(fakeDrive(HAVE).drive, s.store, true, undefined, 'trip.json').api
+      await Promise.all([api.share(THEM, CHOICE, false, textFor), trip.share(THEM, CHOICE, false, textFor)])
+      expect(parseSharing(s.m.get(SHARING_FILE) ?? null).sharedWith.map((x) => x.file).sort()).toEqual(['menu.json', 'trip.json'])
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('api-gone: a read that works sets the count back, and a failed read counts for nothing', async () => {
@@ -383,17 +508,17 @@ describe('sharing an app', () => {
     s.m.set(SHARING_FILE, JSON.stringify(PAIRED))
     const d = readsInTurn(['gone', 'TEXT', 'gone', 'fail', 'fail', 'gone'])
     const { api } = deps(d.drive, s.store)
-    expect(await api.others()).toEqual([])
-    expect(await api.others()).toEqual(['TEXT'])
-    expect(await api.others()).toEqual([])
-    expect(await api.others()).toEqual([])
-    expect(await api.others()).toEqual([])
+    expect((await api.check()).copies).toEqual([])
+    expect((await api.check()).copies).toEqual([{ email: THEM, text: 'TEXT', mine: null }])
+    expect((await api.check()).copies).toEqual([])
+    expect((await api.check()).copies).toEqual([])
+    expect((await api.check()).copies).toEqual([])
     expect(d.done).toEqual([])
-    await api.others()
-    expect(d.done).toEqual([`unshare MINE ${THEM}`])
+    await api.check()
+    expect(d.done).toEqual([`unshare PART ${THEM}`])
   })
 
-  it('api-gone: when ending fails, others still resolves and the next check tries again', async () => {
+  it('api-gone: when ending fails, the check still resolves and the next check tries again', async () => {
     const s = mem()
     s.m.set(SHARING_FILE, JSON.stringify(PAIRED))
     const d = readsInTurn(['gone', 'gone', 'gone'])
@@ -404,12 +529,12 @@ describe('sharing an app', () => {
       return unshare(id, email)
     }
     const { api } = deps(d.drive, s.store)
-    await api.others()
-    expect(await api.others()).toEqual([])
+    await api.check()
+    expect((await api.check()).copies).toEqual([])
     expect(JSON.parse(s.m.get(SHARING_FILE) ?? '')).toEqual(PAIRED)
-    await api.others()
-    expect(d.done).toEqual([`unshare MINE ${THEM}`])
-    expect(JSON.parse(s.m.get(SHARING_FILE) ?? '').ended).toEqual([THEM])
+    await api.check()
+    expect(d.done).toEqual([`unshare PART ${THEM}`])
+    expect(JSON.parse(s.m.get(SHARING_FILE) ?? '').ended).toEqual([STOPPED])
   })
 
   it('api-dismiss: forgets the note', async () => {

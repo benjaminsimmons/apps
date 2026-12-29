@@ -1,3 +1,4 @@
+import { ShareMark } from '../shared/ShareContext.tsx'
 import { Fragment } from 'react'
 import type { JSX } from 'react'
 import type { DateString, Priority, Task } from './types.ts'
@@ -109,7 +110,7 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
         className="title"
         onClick={() => onOpen(task.id)}
       >
-        {task.title}
+        {task.title}<ShareMark id={task.id} />
       </button>
       
       {(shown.length > 0 || planName !== null || onPriority !== undefined) && (

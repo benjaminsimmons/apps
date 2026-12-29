@@ -1,3 +1,4 @@
+import { SHARING_WORKS } from '../shared/sharingGuide.ts'
 import type { JSX } from 'react'
 
 const HOW = [
@@ -6,15 +7,17 @@ const HOW = [
     paragraphs: [
       'In this browser on this device, unless you choose a folder or Google Drive in Settings. There is no Exercise planner server and no account.',
       'The folder is remembered, so you choose it once. If the browser needs your OK to open it again, a notice at the top says so: press Open the folder. The choice is for all the apps, not just this one.',
-      'Google Drive asks you to sign in again from time to time. When it does, press "Reconnect Google Drive"; until then your changes are not saved there.',
-      'Exercise planner keeps its own file, separate from the other apps\', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-exercise-planner.json.'
+      'A Google Drive sign-in lasts about an hour. The app renews it by itself when you open it, or when you move to another page, by going to Google and straight back. If Google needs an answer from you, press "Reconnect Google Drive"; until then your changes are saved on this device, and they sync once you have signed in.',
+      'Exercise planner keeps its own file, separate from the other apps\', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-exercise-planner.json.',
+      SHARING_WORKS
     ]
   },
   {
     heading: 'Exercises, types and templates are yours to change',
     paragraphs: [
       'What an exercise counts comes from its type, and a type is something you can add yourself, not something built into the app. Templates are ready-made plans the app comes with; using one copies it into your own plans.',
-      'Deleting an exercise takes it out of your plans but keeps its logged sets, so tidying up never loses your history.'
+      'Deleting an exercise takes it out of your plans but keeps its logged sets, so tidying up never loses your history.',
+      'A link on an exercise can be any web address starting https or http; any other kind is never shown as a link. Nothing from the website is loaded until you press the link, and then it opens in a new tab. Links travel in backups and in plans you send, so check a link in a file someone else gave you before you press it.'
     ]
   },
   {
@@ -26,7 +29,7 @@ const HOW = [
   {
     heading: 'What needs the internet',
     paragraphs: [
-      'Only opening Exercise planner for the first time, Google Drive if you choose it, and the AI helper. Everything else works offline.'
+      'Only opening Exercise planner for the first time, syncing with Google Drive if you choose it, sharing with someone, and the AI helper. Everything else works offline: with a folder or Google Drive too, each device keeps its own copy, opens from it, saves to it first and syncs by itself when it can.'
     ]
   },
   {

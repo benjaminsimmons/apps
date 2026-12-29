@@ -31,13 +31,20 @@ describe('planner advanced search', () => {
   it('fields: built-in fields, then each live custom field with its own kind', () => {
     const f = searchFields(data())
     expect(f.map((x) => [x.key, x.label, x.kind])).toEqual([
-      ['title', 'Title', 'text'], ['notes', 'Notes', 'text'], ['doneWhen', 'Done when', 'text'], ['steps', 'Steps', 'text'],
+      ['title', 'Title', 'text'], ['notes', 'Notes', 'text'], ['words', 'Title or notes', 'text'], ['doneWhen', 'Done when', 'text'], ['steps', 'Steps', 'text'],
       ['list', 'List', 'choice'], ['area', 'Area', 'choice'], ['focus', 'Focus plan', 'choice'], ['priority', 'Priority', 'choice'],
       ['due', 'Due date', 'date'], ['completed', 'Completed', 'date'], ['important', 'Starred', 'check'], ['waiting', 'Waiting for you', 'choice'],
       ['custom:sup', 'Supplier', 'choice'], ['custom:cost', 'Cost', 'number'], ['custom:paid', 'Paid', 'check'], ['custom:by', 'Pay by', 'date'],
     ])
     expect(f.find((x) => x.key === 'list')?.options).toEqual([{ value: 'tasks', label: 'Tasks' }, { value: 'shop', label: 'Shopping' }])
     expect(f.find((x) => x.key === 'custom:sup')?.options).toEqual([{ value: 'Acme', label: 'Acme' }, { value: 'Bunnings', label: 'Bunnings' }])
+  })
+  it('words ("Filtering and searching should be combined and available on each list and an easy way to do advanced searching called rather than pressing enter in search box"): Title or notes finds the words in either, as the search box does', () => {
+    expect(ids(data(), search([[c('words', { text: ' INVOICE ' })]], 'all'))).toEqual(['a', 'b', 'c'])
+    expect(ids(data(), search([[c('words', { text: 'invoice' }), c('list', { values: ['tasks'] })]]))).toEqual(['a'])
+    expect(ids(data(), search([[c('words', { text: 'bunnings' })]]))).toEqual(['b'])
+    expect(conditionProblem(data(), c('words', { text: 'x' }))).toBeNull()
+    expect(gridColumns(data(), null).map((col) => col.field)).not.toContain('words')
   })
   it('done: open, done, or both, applied to the whole search; no conditions finds every task', () => {
     expect(ids(data(), search([]))).toEqual(['a', 'b', 'd'])

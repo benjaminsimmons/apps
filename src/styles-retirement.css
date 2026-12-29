@@ -1,0 +1,129 @@
+@layer components {
+  /* Retirement planner's own rules. */
+  .retirement-fields {
+    @apply mb-4 grid items-start gap-4 md:grid-cols-2;
+  }
+  .retirement-help {
+    @apply mt-1 mb-0 text-sm text-gray-600 dark:text-gray-400;
+  }
+  .retirement-answer {
+    @apply rounded-xl border border-blue-200 bg-blue-50 p-4 text-center dark:border-blue-900 dark:bg-blue-950;
+  }
+  .retirement-answer p {
+    @apply m-0;
+  }
+  .retirement-pay {
+    @apply my-1 text-2xl font-semibold tabular-nums;
+  }
+  .retirement-answer .retirement-pay {
+    @apply text-4xl;
+  }
+  .retirement-stretch {
+    @apply border-t border-blue-200 dark:border-blue-900;
+  }
+  .retirement-answer .retirement-stretch {
+    @apply mt-3 pt-3;
+  }
+  .retirement-warning {
+    @apply my-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100;
+  }
+  .retirement-warning h2 {
+    @apply mt-0;
+  }
+  .retirement-scroll {
+    @apply mb-4 overflow-x-auto;
+  }
+  .retirement-scroll th:first-child {
+    @apply sticky left-0 bg-gray-50 dark:bg-gray-950;
+  }
+  .retirement-scroll td, .retirement-scroll thead th {
+    @apply min-w-24;
+  }
+  .retirement-incomes {
+    @apply mx-0 my-3 rounded-lg border border-gray-200 p-3 dark:border-gray-800;
+  }
+  .retirement-incomes legend {
+    @apply px-1 text-sm font-semibold text-gray-700 dark:text-gray-300;
+  }
+  .retirement-income {
+    @apply my-3 flex flex-wrap items-end gap-2;
+  }
+  .retirement-income > div {
+    @apply min-w-56 flex-1;
+  }
+  .retirement-tick {
+    @apply my-3 min-h-11 text-base text-gray-900 dark:text-gray-100;
+  }
+  .retirement-parts {
+    @apply m-0;
+  }
+  .retirement-parts > div {
+    @apply flex justify-between gap-4 border-b border-gray-200 py-2 dark:border-gray-800;
+  }
+  .retirement-parts dd {
+    @apply m-0 font-semibold tabular-nums;
+  }
+  .retirement-total {
+    @apply border-b-0 font-semibold;
+  }
+  .retirement-timeline {
+    @apply m-0 grid list-none gap-3 p-0;
+  }
+  .retirement-timeline > li {
+    @apply rounded-xl border border-gray-200 bg-white px-4 pt-3 pb-1 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .retirement-timeline h3 {
+    @apply m-0;
+  }
+  .retirement-step {
+    @apply mb-3 flex flex-wrap items-center gap-2;
+  }
+  .retirement-step label {
+    @apply mb-0;
+  }
+  .retirement-step select {
+    @apply w-auto;
+  }
+  .retirement-bands {
+    @apply w-full border-collapse text-left tabular-nums;
+  }
+  .retirement-bands th, .retirement-bands td {
+    @apply border-b border-gray-200 px-2 py-2 align-top dark:border-gray-800;
+  }
+  .retirement-bands thead th {
+    @apply text-sm font-semibold text-gray-600 dark:text-gray-400;
+  }
+  .retirement-bands th span, .retirement-bands td span {
+    @apply block text-sm font-normal text-gray-600 dark:text-gray-400;
+  }
+  .retirement-bands .on-target {
+    @apply bg-blue-50 font-semibold dark:bg-blue-950;
+  }
+  .retirement-bands .earlier td:last-child {
+    @apply text-green-800 dark:text-green-300;
+  }
+  .retirement-bands .later td:last-child {
+    @apply text-amber-800 dark:text-amber-300;
+  }
+  .retirement-save {
+    @apply flex flex-wrap items-end gap-2;
+  }
+  .retirement-save > div {
+    @apply min-w-56 flex-1;
+  }
+  .retirement-scenarios {
+    @apply m-0 mb-4 grid list-none gap-4 p-0 md:grid-cols-2;
+  }
+  .retirement-scenarios > li {
+    @apply rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .retirement-scenarios h2 {
+    @apply mt-0 break-words;
+  }
+  .retirement-row {
+    @apply mt-3 flex items-center gap-2;
+  }
+  .retirement-edit {
+    @apply inline-flex min-h-11 items-center rounded-lg bg-blue-700 px-4 font-semibold text-white no-underline hover:bg-blue-800 hover:no-underline;
+  }
+}

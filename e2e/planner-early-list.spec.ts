@@ -17,6 +17,8 @@ test('a list added while the tasks are loading is kept, with the saved tasks', a
   await page.addInitScript(() => {
     Object.assign(window, { showDirectoryPicker: () => navigator.storage.getDirectory() })
     if (sessionStorage.getItem('slow') !== '1') return
+    // As on a device with no copy of its own yet; with one, the tasks show at once.
+    indexedDB.deleteDatabase('apps:device-folder')
     const getFile = FileSystemFileHandle.prototype.getFile
     let first = true
     FileSystemFileHandle.prototype.getFile = async function (this: FileSystemFileHandle) {

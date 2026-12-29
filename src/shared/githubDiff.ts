@@ -24,7 +24,7 @@ async function getJson(fetchFn: FetchLike, url: string, missing: string): Promis
   if (reply.status === 404) throw new Error(missing)
   if (!reply.ok) throw new Error('GitHub could not answer (' + reply.status + '). Try again later.')
   const body = await reply.json().catch(() => null)
-  if (!isRaw(body)) throw new Error('GitHub sent an answer Planner cannot read.')
+  if (!isRaw(body)) throw new Error('GitHub sent an answer App Builder cannot read.')
   return body
 }
 

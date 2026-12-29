@@ -4,7 +4,8 @@ import { renderHook } from '@testing-library/react'
 import { newlyWaiting, noticeText, useWaitingNotice, waitingItems, type NoticeEnv, type WaitingItem } from '../src/planner/waitingNotice.ts'
 import type { PlannerData, Task } from '../src/planner/types.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
-import { onTestTask, reviewedTask } from './planner-work-fixtures.ts'
+import { doc, onTestTask, reviewedTask, work } from './planner-work-fixtures.ts'
+import { cardsBody } from './planner-cards-fixtures.ts'
 import { setCoding } from '../src/planner/codingSetting.ts'
 
 // "Planner: notify me when something new is waiting for me, while Planner is open".
@@ -30,10 +31,13 @@ describe('newlyWaiting', () => {
 
 describe('noticeText', () => {
   it('names one task by what it waits for, and counts more than one', () => {
-    const shed: WaitingItem = { key: 'a', label: 'Plan to approve', title: 'Shed' }
+    const shed: WaitingItem = { key: 'a', label: 'Plan to approve', title: 'Shed', app: 'planner' }
     expect(noticeText([shed])).toEqual({ title: 'Waiting for you in Planner', body: 'Plan to approve: Shed' })
-    expect(noticeText([shed, { key: 'b', label: 'Build to check', title: 'Fence' }]))
+    expect(noticeText([shed, { key: 'b', label: 'Build to check', title: 'Fence', app: 'planner' }]))
       .toEqual({ title: 'Waiting for you in Planner', body: '2 new: Plan to approve: Shed; Build to check: Fence' })
+    const build: WaitingItem = { key: 'c', label: 'Build to review', title: 'Agents', app: 'builder' }
+    expect(noticeText([build]).title).toBe('Waiting for you in App Builder')
+    expect(noticeText([build, shed]).title).toBe('Waiting for you in Planner')
   })
 })
 
@@ -45,7 +49,7 @@ describe('useWaitingNotice', () => {
     expect(shown).toEqual([])
     rerender({ d: data([onTestTask()]) })
     rerender({ d: data([onTestTask()]) })
-    expect(shown).toEqual([{ title: 'Waiting for you in Planner', body: 'Build to review: Add the Agents page' }])
+    expect(shown).toEqual([{ title: 'Waiting for you in App Builder', body: 'Build to review: Add the Agents page' }])
   })
 
   it('stays quiet for what was waiting when Planner loaded, then notifies once for each new arrival and keeps the badge at the count', () => {
@@ -60,6 +64,13 @@ describe('useWaitingNotice', () => {
     rerender({ d: data([task('b', 'Fence', 'build')]), loaded: true })
     expect(badges.at(-1)).toBe(1)
     expect(badges.slice(0, 2)).toEqual([1, 2])
+  })
+
+  it('badge: the badge counts what waits in both apps', () => {
+    const { e, badges } = env()
+    const d = data([task('a', 'Shed', 'plan'), task('b', 'Fence', 'build'), onTestTask()])
+    renderHook(() => { useWaitingNotice(d, true, e) })
+    expect(badges.at(-1)).toBe(3)
   })
 
   it('shows no notification unless the person has allowed them, but still keeps the badge', () => {
@@ -81,5 +92,24 @@ describe('waitingItems', () => {
   it('with Coding with AI off, the same task counts on its older waiting field instead', () => {
     const off = setCoding(sampleData([onTestTask({ waiting: 'build' })]), false, new Date('2027-03-06T09:00:00.000Z'))
     expect(waitingItems(off).map((i) => i.label)).toEqual(['Build to check'])
+  })
+  // A task whose cards document, round `round`, waits for approval because the task changes saved data.
+  const waitingCards = (body: string, round = 1): Task =>
+    sampleTask('k', 'tasks', { title: 'Made-up change', work: work({ touchesSavedData: true, documents: [doc('cards', round, body)] }) })
+  const brief = '# Brief: a made-up change\n\n## Why\nBecause.\n\n## Done when\n- case one\n- case two'
+
+  it('brief: a brief waiting for approval is a Brief to approve, and the notice says so', () => {
+    const items = waitingItems(sampleData([waitingCards(brief)]))
+    expect(items.map((i) => i.label)).toEqual(['Brief to approve'])
+    expect(noticeText(items).body).toBe('Brief to approve: Made-up change')
+  })
+  it('cards: cards waiting for approval are still Cards to approve', () => {
+    const items = waitingItems(sampleData([waitingCards(cardsBody)]))
+    expect(items.map((i) => i.label)).toEqual(['Cards to approve'])
+    expect(noticeText(items).body).toBe('Cards to approve: Made-up change')
+  })
+  it('key: a brief and cards are keyed alike, by task, document type and round, so only a new round is new', () => {
+    expect(waitingItems(sampleData([waitingCards(brief, 2)]))[0].key).toBe('k:cards:2')
+    expect(waitingItems(sampleData([waitingCards(cardsBody, 2)]))[0].key).toBe('k:cards:2')
   })
 })

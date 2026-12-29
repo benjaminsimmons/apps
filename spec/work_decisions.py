@@ -31,6 +31,18 @@ def fingerprint_matches(decision, body):
     return decision.get("fingerprint") == fingerprint(body)
 
 
+def fingerprint_of(doc):
+    """The document's fingerprint: of its text, or the one Planner kept when it moved a finished task's text to
+    planner-finished-work.json and emptied the body, as fingerprintOf in src/planner/decisions.ts reads it."""
+    return (doc.get("moved") or {}).get("fingerprint") or fingerprint(doc["body"])
+
+
+def text_moved(task):
+    """True when a document's text is in a file of its own beside Planner's: the task was finished, and Planner puts the
+    text back once it is opened again. Until then there is no brief to work from, so the runner leaves it alone."""
+    return any(d.get("body") == "" for d in work_of(task).get("documents", []))
+
+
 def work_of(task):
     return task.get("work") or {}
 
@@ -66,7 +78,7 @@ def place(type_):
 
 def counts(task, doc, approval):
     """An approval holds while it was given to this exact text, and no earlier kind of document was approved after it."""
-    if not fingerprint_matches(approval, doc["body"]):
+    if approval.get("fingerprint") != fingerprint_of(doc):
         return False
     return not any(e["answer"] == "approve" and place(e["documentType"]) < place(doc["type"]) and e["at"] > approval["at"]
                    for e in task.get("decisions") or [])

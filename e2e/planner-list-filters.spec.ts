@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-test('a list filtered to tasks with no Focus plan updates as a task is given one, and keeps its filter after a reload', async ({ page }) => {
+test('a list filtered to tasks with no Focus plan updates as a task is given one, keeps its filter after a reload, and shows its Showing line with List options closed', async ({ page }) => {
   await page.goto('./#/planner/settings')
   await page.getByLabel('Show areas, priorities and Focus plans').check()
   await page.getByRole('link', { name: 'Focus plans' }).click()
@@ -13,6 +13,8 @@ test('a list filtered to tasks with no Focus plan updates as a task is given one
     await page.getByLabel('Add a task').fill(title)
     await page.getByLabel('Add a task').press('Enter')
   }
+  await expect(page.getByLabel('Filter: Focus plan')).toBeHidden()
+  await page.getByText('List options').click()
   await page.getByLabel('Filter: Focus plan').selectOption({ label: 'No Focus plan' })
   const shown = page.getByRole('main').getByRole('button', { name: /^(Plan the trip|Pay the bill)$/ })
   await expect(shown).toHaveCount(2)
@@ -22,10 +24,14 @@ test('a list filtered to tasks with no Focus plan updates as a task is given one
   await expect(shown).toHaveCount(1)
   await expect(page.getByText('Showing 1 of 2 tasks.')).toBeVisible()
   await page.reload()
-  await expect(page.getByLabel('Filter: Focus plan')).toHaveValue('none')
+  await expect(page.getByLabel('Filter: Focus plan')).toBeHidden()
+  await expect(page.getByText('Showing 1 of 2 tasks.')).toBeVisible()
   await expect(shown).toHaveCount(1)
+  await page.getByText('List options').click()
+  await expect(page.getByLabel('Filter: Focus plan')).toHaveValue('none')
   await page.getByRole('button', { name: 'Clear filters' }).click()
   await expect(shown).toHaveCount(2)
+  await expect(page.getByText(/^Showing/)).toHaveCount(0)
 })
 
 test('the list filters offer only the Focus plans and priorities its tasks have', async ({ page }) => {
@@ -44,6 +50,7 @@ test('the list filters offer only the Focus plans and priorities its tasks have'
   await page.getByRole('button', { name: 'Write the docs', exact: true }).click()
   await page.getByRole('dialog').getByLabel('Focus plan', { exact: true }).selectOption({ label: 'Docs plan' })
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+  await page.getByText('List options').click()
   const options = (label: string) => page.getByLabel(label).locator('option')
   await expect(options('Filter: Focus plan')).toHaveText(['All', 'Docs plan'])
   await expect(options('Filter: Priority')).toHaveText(['All', 'None'])

@@ -1,6 +1,484 @@
 {
-  "about": "What changed in each release, newest first, shown on the What changed page (#/changes). Every release to the test version or the main version adds one entry, in plain words. versions gives the new version of each line the release changes (planner, trip, menu, exercise, or platform for the shared code every app uses): a test release raises each one by one step (patch for fixes, minor for something new, major when saved data must be converted); a main release carries across numbers already given on the test site. Every line in changes has a version, and every version has a change. build is the number on the version line once the release is live; time is when it was merged.",
+  "about": "What changed in each release, newest first, shown on the What changed page (#/changes). Every release to the test version or the main version adds one entry, in plain words. versions gives the new version of each line the release changes (planner, builder, trip, menu, exercise, retirement, or platform for the shared code every app uses): a test release raises each one by one step (patch for fixes, minor for something new, major when saved data must be converted); a main release carries across numbers already given on the test site. Every line in changes has a version, and every version has a change. build is the number on the version line once the release is live; time is when it was merged.",
   "releases": [
+    {
+      "edition": "test",
+      "build": 2512,
+      "time": "2026-12-29T23:00:00+10:00",
+      "versions": {
+        "planner": "1.59.0",
+        "menu": "1.17.0",
+        "exercise": "1.10.0",
+        "trip": "1.4.0",
+        "retirement": "1.7.0",
+        "platform": "1.20.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Share chosen lists with someone through Google Drive, with the tasks in them. In Settings, under \"Share with someone\", tick what they get. The newest change wins, or you accept or refuse theirs. My Day, attached files and AI work orders are never shared."
+        },
+        {
+          "app": "menu",
+          "text": "Choose which meals someone gets, and whether they share this week and its shopping list, instead of everything. In Settings, under \"Share with someone\", tick what they get. The newest change wins, or you accept or refuse theirs. If you already share Menu planner, it goes on as before until you change what they get; Google then emails them a new link."
+        },
+        {
+          "app": "exercise",
+          "text": "Share chosen workout plans with someone through Google Drive, with their exercises. In Settings, under \"Share with someone\", tick what they get. The newest change wins, or you accept or refuse theirs. Your workout log is shared only if you tick it."
+        },
+        {
+          "app": "trip",
+          "text": "Share chosen trips with someone through Google Drive, with their bookings and to-dos. In Settings, under \"Share with someone\", tick what they get. The newest change wins, or you accept or refuse theirs."
+        },
+        {
+          "app": "retirement",
+          "text": "Share chosen scenarios with someone through Google Drive, such as a partner. In Settings, under \"Share with someone\", tick what they get. The newest change wins, or you accept or refuse theirs. They see all the numbers in a scenario you share."
+        },
+        {
+          "app": "platform",
+          "text": "Each person you share with gets a file of their own, holding only what you ticked. \"Changes to review\" in the menu counts the changes waiting for you, and a change of yours that waits for someone else is marked beside it. Accepting stops if the file belongs to someone other than the person the link names, and a short Google Drive fault no longer ends sharing. The Privacy page says what is shared."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2503,
+      "time": "2026-12-29T20:30:00+10:00",
+      "versions": {
+        "planner": "1.58.0",
+        "builder": "1.0.0",
+        "platform": "1.19.2"
+      },
+      "changes": [
+        {
+          "app": "builder",
+          "text": "A new app, App Builder, for building software with AI agents. It uses the same tasks as Planner, so a change in one shows in the other. It has Start work, Waiting for you with the work to approve and the release to main, Agents, planning and reviewing a sprint, and the coding settings, with your lists, search and Focus plans."
+        },
+        {
+          "app": "planner",
+          "text": "The screens for building software have moved out of Planner into App Builder. A task being built shows how far it has got, with a link that opens it there. Old links to the moved pages still work."
+        },
+        {
+          "app": "platform",
+          "text": "With an app open in two tabs or windows, a change saved in one at the same moment as the other could be left out of your file until your next change. The tabs now take turns, so it no longer happens."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2500,
+      "time": "2026-12-29T17:17:16+10:00",
+      "versions": {
+        "planner": "1.57.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Planner's file is much smaller when you use Coding with AI. A day after a task is finished, the text of its briefs, cards and reviews moves to a file of its own beside your Planner file. Open it from Documents in the task's work order. Open the task again and the text comes back. Backups and exported lists still include it, and say so if any could not be read."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2495,
+      "time": "2026-12-29T17:00:00+10:00",
+      "versions": {
+        "planner": "1.56.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Claude can change your tasks from a cloud session, such as on your phone. It saves its changes in a private GitHub repository you choose, and Planner merges them in. Set it up under Claude in the cloud in Settings, which also says how the last read went. If GitHub stops accepting your token, a notice at the top of Planner says so."
+        },
+        {
+          "app": "planner",
+          "text": "Changes from Claude, Qwen and Gemini are saved to your own file as soon as Planner merges them in, instead of with your next change, so your other devices see them sooner."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2490,
+      "time": "2026-12-29T07:34:13+10:00",
+      "versions": {
+        "exercise": "1.9.0",
+        "platform": "1.19.1"
+      },
+      "changes": [
+        {
+          "app": "exercise",
+          "text": "An exercise can have links to web pages, such as a video showing how to do it. Add them, name them and remove them while adding or changing the exercise. Each is a button on the exercise, in your plans and on the Today page, and opens in a new tab. Links travel in backups and in plans you send."
+        },
+        {
+          "app": "platform",
+          "text": "Moving to another page now starts at its top, instead of part-way down with the heading hidden. Back still returns you to where you were."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2486,
+      "time": "2026-12-28T05:47:59+10:00",
+      "versions": {
+        "platform": "1.19.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Google Drive reconnects by itself. When your sign-in has run out, the app goes to Google and comes straight back when you open it, or when you move to another page. You press Reconnect Google Drive only when Google needs an answer from you. The first time on each device, you may need to press it once more."
+        },
+        {
+          "app": "platform",
+          "text": "The page never leaves to reconnect while you are typing, or while a change is not yet saved on your device."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2484,
+      "time": "2026-12-26T20:04:10+10:00",
+      "versions": {
+        "retirement": "1.6.0"
+      },
+      "changes": [
+        {
+          "app": "retirement",
+          "text": "Check the calculations, in the menu, lists every tax rate, pension rate, assumption and formula with links to the official pages. It adds up each year of a plan so you can check it."
+        },
+        {
+          "app": "retirement",
+          "text": "A clearer warning beside every answer: it is an estimate and not financial advice, with the date the rates were checked."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2482,
+      "time": "2026-12-26T19:49:15+10:00",
+      "versions": {
+        "retirement": "1.5.1"
+      },
+      "changes": [
+        {
+          "app": "retirement",
+          "text": "The Age Pension no longer counts the super of a partner under 67, which follows the Services Australia rules. If your partner is younger than you, your pension can be higher and the pay you need lower."
+        },
+        {
+          "app": "retirement",
+          "text": "How it plays out shows when you are both old enough for the Age Pension."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2480,
+      "time": "2026-12-26T19:02:19+10:00",
+      "versions": {
+        "retirement": "1.5.0"
+      },
+      "changes": [
+        {
+          "app": "retirement",
+          "text": "A plan can count money from your house: sell and buy something cheaper, borrow once against it, or borrow some every year. The pay you would need without it is always shown too."
+        },
+        {
+          "app": "retirement",
+          "text": "For a loan, How it plays out shows what you owe on the house as the interest adds up."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2478,
+      "time": "2026-12-26T18:29:18+10:00",
+      "versions": {
+        "retirement": "1.4.0"
+      },
+      "changes": [
+        {
+          "app": "retirement",
+          "text": "What the extras cost adds them up from now until they stop, and shares that over the years you work. It also shows why the pay you need goes up by more: how much of the extra pay goes in tax each year, and what is left for the extras."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2476,
+      "time": "2026-12-26T17:43:17+10:00",
+      "versions": {
+        "retirement": "1.3.0"
+      },
+      "changes": [
+        {
+          "app": "retirement",
+          "text": "Extras can stop at an age: fill in Extras until age, for example 75, or leave it empty to keep them to the end of the plan."
+        },
+        {
+          "app": "retirement",
+          "text": "The answer shows when you could retire on what you earn now with the extras included, as well as without them."
+        },
+        {
+          "app": "retirement",
+          "text": "The extras are explained more clearly, with the age the money would run out if your pay covered them only until 60 and super paid for them after that."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2474,
+      "time": "2026-12-26T16:28:06+10:00",
+      "versions": {
+        "retirement": "1.2.0"
+      },
+      "changes": [
+        {
+          "app": "retirement",
+          "text": "The Age Pension can be counted from 67, for you and a partner. It is worked out each month from your savings, super and pay with the Services Australia rules, and the pay you would need without it is shown too."
+        },
+        {
+          "app": "retirement",
+          "text": "Scenarios you saved before now count the Age Pension as a homeowner, so the pay they need can be much lower. Choose Leave it out under Age Pension from 67 to go back."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2472,
+      "time": "2026-12-26T15:43:17+10:00",
+      "versions": {
+        "retirement": "1.1.0",
+        "platform": "1.18.0"
+      },
+      "changes": [
+        {
+          "app": "retirement",
+          "text": "Budget planner is now called Retirement planner, at #/retirement. Links and home screen icons with the old address still open it, and your scenarios are not affected."
+        },
+        {
+          "app": "retirement",
+          "text": "Spending in retirement can change with age, as many times as you like, for example 100,000 a year until 65, then 80,000 until 80, then 60,000."
+        },
+        {
+          "app": "retirement",
+          "text": "Spending a year until you retire is now with the main boxes, not folded away under the assumptions."
+        },
+        {
+          "app": "retirement",
+          "text": "Enter the interest your bank advertises, the growth of your super and inflation separately, in place of one growth rate. The app takes tax and inflation off the interest and shows what is left."
+        },
+        {
+          "app": "retirement",
+          "text": "Scenarios you saved before keep their growth rate as the interest on savings, unless you had not changed it. Check them, as the pay they need will be different."
+        },
+        {
+          "app": "retirement",
+          "text": "In Settings, choose the inflation, bank interest and super growth that new plans start with. Inflation starts at 2.5%."
+        },
+        {
+          "app": "platform",
+          "text": "Retirement planner has its new name on the list of apps, and its old address opens the new one."
+        },
+        {
+          "app": "retirement",
+          "text": "The saved file is now retirement.json, or you@gmail.com-retirement-planner.json in Google Drive. Scenarios saved under the old name are moved over when you open the app."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2465,
+      "time": "2026-12-26T15:20:42+10:00",
+      "versions": {
+        "retirement": "1.0.1"
+      },
+      "changes": [
+        {
+          "app": "retirement",
+          "text": "How it plays out now lists your savings, your super and your partner's super separately at each step, and says whether each super is locked or can be used."
+        },
+        {
+          "app": "retirement",
+          "text": "The stretch is now called extras, and is added on top of your spending every year from now on, not only in retirement."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2462,
+      "time": "2026-12-26T13:20:38+10:00",
+      "versions": {
+        "retirement": "1.0.0",
+        "platform": "1.17.0"
+      },
+      "changes": [
+        {
+          "app": "retirement",
+          "text": "A new app that works out what you need to earn a year, before tax, to retire at the age you choose, from your age, super, other savings and yearly spending."
+        },
+        {
+          "app": "retirement",
+          "text": "Include a spouse or partner's age, super, savings and pay to plan for both of you together, with as many jobs each as you have."
+        },
+        {
+          "app": "retirement",
+          "text": "Add an optional stretch, such as 20,000 a year for holidays, and see the pay you need with and without it."
+        },
+        {
+          "app": "retirement",
+          "text": "Retire before 60: the pay allows for super being locked until then, and the page shows how much you can use and how much is locked at each step."
+        },
+        {
+          "app": "retirement",
+          "text": "See how many years and months earlier or later you could retire if you earned more or less."
+        },
+        {
+          "app": "retirement",
+          "text": "Save plans as scenarios to compare, change them later, and export them to a spreadsheet or a backup file."
+        },
+        {
+          "app": "platform",
+          "text": "Budget planner is on the list of apps, and installs as its own app."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2460,
+      "time": "2026-12-26T12:51:06+10:00",
+      "versions": {
+        "platform": "1.16.0",
+        "planner": "1.55.0",
+        "menu": "1.16.0",
+        "exercise": "1.8.0",
+        "trip": "1.3.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Every app keeps its own copy of your data on each device, and says when there is no internet, when changes are waiting to sync, and when your sign-in has run out."
+        },
+        {
+          "app": "planner",
+          "text": "The app now works with no internet: it opens from a copy on this device, saves every change there first, and syncs to your folder or Google Drive by itself when it can. The Sync button at the top, in place of Refresh, does it at once."
+        },
+        {
+          "app": "menu",
+          "text": "The app now works with no internet: it opens from a copy on this device, saves every change there first, and syncs to your folder or Google Drive by itself when it can. A Sync button at the top does it at once."
+        },
+        {
+          "app": "exercise",
+          "text": "The app now works with no internet: it opens from a copy on this device, saves every change there first, and syncs to your folder or Google Drive by itself when it can. A Sync button at the top does it at once."
+        },
+        {
+          "app": "trip",
+          "text": "The app now works with no internet: it opens from a copy on this device, saves every change there first, and syncs to your folder or Google Drive by itself when it can. A Sync button at the top does it at once."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2456,
+      "time": "2026-12-26T11:43:25+10:00",
+      "versions": {
+        "platform": "1.15.0",
+        "menu": "1.15.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Add ask gemini for takeaways. Input current location and suggest restaurants and takeaways near by."
+        },
+        {
+          "app": "menu",
+          "text": "Add ask gemini for takeaways. Input current location and suggest restaurants and takeaways near by."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2452,
+      "time": "2026-12-26T11:32:05+10:00",
+      "versions": {
+        "planner": "1.54.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Filters should be included in the expandable and collapsible list option to save space on screen."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2447,
+      "time": "2026-12-26T09:30:01+10:00",
+      "versions": {
+        "planner": "1.53.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "A brief waiting for your approval is called a Brief, and Waiting for you says how many cases it covers."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2437,
+      "time": "2026-12-25T22:53:06+10:00",
+      "versions": {
+        "planner": "1.52.0",
+        "platform": "1.14.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Filtering and searching should be combined and available on each list and an easy way to do advanced searching called rather than pressing enter in search box."
+        },
+        {
+          "app": "platform",
+          "text": "Filtering and searching should be combined and available on each list and an easy way to do advanced searching called rather than pressing enter in search box."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2433,
+      "time": "2026-12-25T22:47:11+10:00",
+      "versions": {
+        "platform": "1.14.0",
+        "menu": "1.14.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Add ask gemini for takeaways. Input current location and suggest restaurants and takeaways near by."
+        },
+        {
+          "app": "menu",
+          "text": "Add ask gemini for takeaways. Input current location and suggest restaurants and takeaways near by."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2429,
+      "time": "2026-12-25T22:41:36+10:00",
+      "versions": {
+        "platform": "1.13.0",
+        "planner": "1.51.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Folder option not available on iPhone can you store in local files or one drive?."
+        },
+        {
+          "app": "planner",
+          "text": "Folder option not available on iPhone can you store in local files or one drive?."
+        }
+      ]
+    },
     {
       "edition": "test",
       "build": 2426,

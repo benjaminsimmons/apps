@@ -1,11 +1,10 @@
 import { useState, type JSX } from 'react'
 import type { PlannerData, Task, Waiting } from './types.ts'
-import { WAITING, waitingTasks } from './waiting.ts'
-import { workWaiting } from './workWaiting.ts'
-import { WorkToApprove } from './WorkToApprove.tsx'
+import { WAITING } from './waiting.ts'
+import { plainWaiting, workWaiting } from './workWaiting.ts'
 import { codingOn } from './codingSetting.ts'
-import { mainRelease } from './mainRelease.ts'
-import { MainReleaseSection } from './MainReleaseSection.tsx'
+import { mainRelease, releaseWaits } from './mainRelease.ts'
+import { routeHash } from '../shared/router.ts'
 import { WaitingNoticeSetting } from './WaitingNoticeSetting.tsx'
 
 export interface WaitingPageProps {
@@ -13,29 +12,23 @@ export interface WaitingPageProps {
   onOpen: (taskId: string) => void
   onApprove: (taskId: string) => boolean
   onAskForChanges: (taskId: string, what: string) => boolean
-  /** Approves releasing integration to main ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release"). */
-  onApproveMainRelease: () => boolean
 }
 
 const HEADINGS: Record<Waiting, string> = { plan: 'Plans to approve', build: 'Builds to check' }
 
 /** Every open task Claude is waiting for Ben to review, as plans to approve and builds to check, each with Approve and Ask for changes. */
-export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onApproveMainRelease }: WaitingPageProps): JSX.Element {
-  // Work to approve shows only with Coding with AI on ("Planner: a setting that turns on coding with AI").
-  const coding = codingOn(data)
-  const work = coding ? workWaiting(data) : []
-  // A task with a work order waiting shows once, under Work to approve, even if it still has the older waiting field.
-  const inWork = new Set(work.map((w) => w.task.id))
-  const all = waitingTasks(data)
-  const groups: Record<Waiting, Task[]> = { plan: all.plan.filter((t) => !inWork.has(t.id)), build: all.build.filter((t) => !inWork.has(t.id)) }
-  const total = groups.plan.length + groups.build.length + work.length
+export function WaitingPage({ data, onOpen, onApprove, onAskForChanges }: WaitingPageProps): JSX.Element {
+  const groups = plainWaiting(data)
+  const total = groups.plan.length + groups.build.length
+  const work = codingOn(data) ? workWaiting(data).length : 0
+  const release = codingOn(data) && releaseWaits(mainRelease(data))
   return (
     <section className="waiting-page" aria-labelledby="view-title">
       <h1 id="view-title">Waiting for you</h1>
       <p className="subtitle">{total === 0 ? 'Nothing is waiting for you.' : total === 1 ? '1 task is waiting for you.' : total + ' tasks are waiting for you.'}</p>
+      {work > 0 && <p><a href={routeHash({ app: 'builder', view: 'waiting' })}>{work === 1 ? '1 piece of work waits' : work + ' pieces of work wait'} for you in App Builder</a></p>}
+      {release && <p><a href={routeHash({ app: 'builder', view: 'waiting' })}>A release to main waits for you in App Builder</a></p>}
       <WaitingNoticeSetting />
-      {coding && <WorkToApprove items={work} onOpen={onOpen} />}
-      {coding && <MainReleaseSection release={mainRelease(data)} onApprove={onApproveMainRelease} />}
       {WAITING.map(([kind]) => (
         <section key={kind} aria-labelledby={'waiting-' + kind}>
           <h2 id={'waiting-' + kind}>{HEADINGS[kind]} ({groups[kind].length})</h2>
@@ -51,7 +44,7 @@ export function WaitingPage({ data, onOpen, onApprove, onAskForChanges, onApprov
   )
 }
 
-interface WaitingRowProps extends Omit<WaitingPageProps, 'data' | 'onApproveMainRelease'> {
+interface WaitingRowProps extends Omit<WaitingPageProps, 'data'> {
   task: Task
   list: string
 }

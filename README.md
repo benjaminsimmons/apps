@@ -9,13 +9,18 @@ foot of every page) has the steps. When a new version is ready, a notice with a 
 
 - **Planner:** to-do lists, "My Day", reminders through your calendar and repeating tasks, with
   optional areas, priorities and Focus plans.
+- **App Builder:** for building software with AI agents, over the same tasks file as Planner: start work,
+  approve builds, plan and review sprints, and release.
 - **Trip planner:** every booking for a trip, day by day, with a countdown and what is still to book.
 - **Menu planner:** meals, a shopping list by shop and aisle, and a week ordered by best-before dates.
-  It can be shared with another person through Google Drive (Settings, "Share with someone"):
-  each of you keeps your own copy, and changes merge both ways.
 - **Exercise planner:** an exercise library, weekly plans, logged sets and progress.
+- **Retirement planner:** the pay needed to retire at a chosen age, what earning more or less does, and saved scenarios.
 
-Where your data is kept is one choice in Settings for all four apps. A folder you pick is
+Every app can share chosen parts with another person through Google Drive (Settings, "Share with
+someone"): you tick the lists, meals, plans, trips or scenarios each person gets, and they get a file
+holding only those. Changes go both ways: the newest wins, or one person accepts or refuses them.
+
+Where your data is kept is one choice in Settings for every app. A folder you pick is
 remembered; after a reload the browser may ask you to open it again.
 
 ## Using it
@@ -36,7 +41,7 @@ Open the apps' web address, pick an app, and start. Each app has a user guide an
 ## No warranty
 
 These apps are provided as they are, with no warranty. Keep your own backups with
-"Download backup" on each app's "Import and export" page. See [LICENSE](LICENSE).
+"Download backup" on each app's "Import and export" page (App Builder's tasks are in Planner's backup). See [LICENSE](LICENSE).
 
 ## Where it is published
 
@@ -78,7 +83,7 @@ the Gemini key on `npm run dev` only: `vite.config.ts` passes it to the dev serv
 build or the tests. Never give it a `VITE_` name: Vite copies every `VITE_` value into the built site. The one `VITE_` key
 is `VITE_PICKER_KEY`, Google's file picker browser key, which is meant to be public: Google restricts it to
 the Picker and these sites. The build reads it from the `PICKER_KEY` repository secret; without it,
-accepting a shared Menu planner fails. The scanner
+accepting a shared app fails. The scanner
 refuses any `.env` file except `.env.example`.
 
 `scripts/save_gemini_key_to_drive.py` saves `GEMINI_TEST_KEY` from `.env.local` into the hidden

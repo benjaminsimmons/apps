@@ -41,11 +41,13 @@ function versionDefine(mode: string): Record<string, string> {
 const TEST = process.env.VITE_EDITION === 'test'
 const INSTALL_APPS: Record<string, { name: string; description: string }> = {
   planner: { name: 'Planner', description: 'Tasks, lists and repeating jobs, kept on your device or in your own storage.' },
+  builder: { name: 'App Builder', description: 'Build software with AI agents from your Planner tasks: start work, approve builds, plan sprints and release.' },
   trip: { name: 'Trip planner', description: 'Plan a trip day by day and keep its bookings together.' },
   menu: { name: 'Menu planner', description: "Plan the week's meals and get the shopping list by shop and aisle." },
   exercise: { name: 'Exercise planner', description: 'Plan your exercise week, log what you did and see your progress.' },
+  retirement: { name: 'Retirement planner', description: 'Work out what to earn to retire when you want to, and compare scenarios.' },
 }
-const APPS_DESCRIPTION = 'Free apps that keep your data on your device or in your own storage: Planner, Trip planner, Menu planner and Exercise planner.'
+const APPS_DESCRIPTION = 'Free apps that keep your data on your device or in your own storage: Planner, App Builder, Trip planner, Menu planner, Exercise planner and Retirement planner.'
 
 function manifestFor(id: string, name: string, description: string, startUrl: string, icon: string) {
   return {

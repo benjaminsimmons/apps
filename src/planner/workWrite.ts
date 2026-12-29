@@ -3,7 +3,8 @@
 import type { PlannerData } from './types.ts'
 import { PlannerError } from './lists.ts'
 import { readWork } from './workShape.ts'
-import type { WorkOrder } from './workTypes.ts'
+import type { WorkDocument, WorkOrder } from './workTypes.ts'
+import { fingerprintOf } from './decisions.ts'
 
 /** The parts only Planner writes, or works out, which a work order may never hold. */
 const NOT_WORK = ['decisions', 'stage', 'agents', 'paused', 'claudeRunningLow', 'waitingLimit']
@@ -14,6 +15,9 @@ export const STEPS_KEPT = 'A work order\'s steps are only ever added to: a step 
 export const SENT_KEPT = 'A sent document is never changed: send a correction as the next round.'
 export const ROUND_TAKEN = 'Two documents share a type and round: send a correction as the next round.'
 
+/** The same sent document, whether or not Planner has moved its text to a file of its own since the runner read it. */
+const sameDocument = (a: WorkDocument, b: WorkDocument): boolean =>
+  a.type === b.type && a.round === b.round && a.submittedAt === b.submittedAt && a.by === b.by && fingerprintOf(a) === fingerprintOf(b)
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b)
 const count = (v: unknown, key: string): number => {
   const list = (v as Record<string, unknown>)[key]
@@ -36,8 +40,10 @@ export function setWork(data: PlannerData, taskId: string, work: unknown, now: D
   const before = task.work
   if (before !== undefined) {
     if (before.steps.some((s, i) => !same(s, next.steps[i]))) throw new PlannerError(STEPS_KEPT)
-    if (before.documents.some((d) => !next.documents.some((n) => same(n, d)))) throw new PlannerError(SENT_KEPT)
+    if (before.documents.some((d) => !next.documents.some((n) => sameDocument(n, d)))) throw new PlannerError(SENT_KEPT)
   }
+  // The task's own version of a sent document stays, so a write that crosses the move neither fails nor undoes it.
+  const documents = next.documents.map((n) => before?.documents.find((d) => sameDocument(n, d)) ?? n)
   const at = now.toISOString()
-  return { ...data, tasks: data.tasks.map((t) => (t.id === taskId ? { ...t, work: next, updatedAt: at } : t)) }
+  return { ...data, tasks: data.tasks.map((t) => (t.id === taskId ? { ...t, work: { ...next, documents }, updatedAt: at } : t)) }
 }

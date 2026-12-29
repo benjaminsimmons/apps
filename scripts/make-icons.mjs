@@ -18,12 +18,16 @@ const rect = (x0, y0, x1, y1, c) => ({ inside: (u, v) => u >= x0 && u <= x1 && v
 const APP_ICONS = {
   // A list: three lines, each with a yellow tick-box.
   planner: { bg: [47, 95, 179], shapes: [0.3, 0.5, 0.7].flatMap((y) => [rect(0.24, y - 0.05, 0.34, y + 0.05, [255, 196, 61]), rect(0.4, y - 0.035, 0.76, y + 0.035, WHITE)]) },
+  // Three blocks, one on two.
+  builder: { bg: [51, 65, 85], shapes: [rect(0.24, 0.53, 0.48, 0.75, WHITE), rect(0.52, 0.53, 0.76, 0.75, WHITE), rect(0.38, 0.27, 0.62, 0.49, [255, 196, 61])] },
   // A map pin over a horizon.
   trip: { bg: [14, 116, 144], shapes: [rect(0.2, 0.74, 0.8, 0.78, [120, 214, 196]), rect(0.46, 0.44, 0.54, 0.72, WHITE), circle(0.5, 0.4, 0.17, WHITE), circle(0.5, 0.4, 0.07, [14, 116, 144])] },
   // A plate between a fork and a knife.
   menu: { bg: [194, 65, 12], shapes: [circle(0.5, 0.5, 0.22, WHITE), circle(0.5, 0.5, 0.15, [253, 186, 116]), rect(0.17, 0.26, 0.21, 0.74, WHITE), rect(0.79, 0.26, 0.83, 0.74, WHITE)] },
   // A dumbbell.
   exercise: { bg: [109, 40, 217], shapes: [rect(0.3, 0.46, 0.7, 0.54, WHITE), rect(0.2, 0.32, 0.3, 0.68, WHITE), rect(0.7, 0.32, 0.8, 0.68, WHITE), rect(0.13, 0.4, 0.2, 0.6, WHITE), rect(0.8, 0.4, 0.87, 0.6, WHITE)] },
+  // Rising bars with a coin above the lowest.
+  retirement: { bg: [21, 128, 61], shapes: [rect(0.22, 0.58, 0.38, 0.78, WHITE), rect(0.42, 0.44, 0.58, 0.78, WHITE), rect(0.62, 0.28, 0.78, 0.78, WHITE), circle(0.32, 0.36, 0.12, [255, 196, 61])] },
 }
 
 const crcTable = Array.from({ length: 256 }, (_, n) => {

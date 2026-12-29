@@ -43,7 +43,7 @@ test("a screenshot Claude puts on a task in its copy shows in Task details after
     await writable.write(JSON.stringify(data))
     await writable.close()
   }, RED)
-  await page.getByRole('button', { name: 'Refresh' }).click()
+  await page.getByRole('button', { name: 'Sync now' }).click()
 
   await page.goto('./#/planner/list/' + JSON.parse(await readFile(page, 'planner-claude.json')).lists[0].id)
   await page.getByRole('button', { name: 'Fix the menu', exact: true }).click()

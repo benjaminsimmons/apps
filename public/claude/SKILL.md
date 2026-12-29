@@ -12,7 +12,7 @@ description: >-
 
 Planner keeps the person's lists in one file. Claude never writes that file. Claude writes its own
 copy beside it, `planner-claude.json`, and Planner merges that copy in on load, about once a minute,
-and when the person presses Refresh, the newest change to each task winning.
+and when the person presses Sync, the newest change to each task winning.
 
 ## Before the first change
 
@@ -28,9 +28,14 @@ and when the person presses Refresh, the newest change to each task winning.
 |---|---|---|---|---|
 | A folder | `planner.json` | `planner-claude.json` | from the folder | in the folder |
 | Google Drive | `<their address>-planner.json` (`test-` in front on the test version) | the same name ending `-planner-claude.json` | through Claude's Google Drive connector, so it is the latest version | in the Google Drive for desktop folder on this computer |
+| Google Drive, and Claude is in a cloud session | `<their address>-planner.json` | `planner-cloud.json`, at the top of the person's private GitHub repository | through Claude's Google Drive connector | in a clone of that repository, then commit and push to its default branch |
 
-In Google Drive the connector cannot change a file it did not make, so the write always goes
+In Google Drive the connector cannot change a file it did not make, so on a computer the write always goes
 through Google Drive for desktop, which uploads it within about a minute.
+
+A cloud session needs no Let Claude edit: the tool's first write makes `planner-cloud.json`. Planner reads it once the
+person has entered the repository and a read-only token under **Claude in the cloud** in Settings. The file holds all
+their tasks and notes, so the repository must be private. Never ask them to give you the token.
 
 ## Making a change
 
@@ -43,7 +48,7 @@ through Google Drive for desktop, which uploads it within about a minute.
    adding `--yours-time <the modifiedTime now>` in Drive (look it up again). If the person's file
    changed since step 1, the tool refuses: start again at step 1. It keeps the last ten backups of
    Claude's copy.
-5. Tell the person to press **Refresh** in Planner if it is open.
+5. Tell the person to press **Sync** in Planner if it is open.
 
 ## Calls
 
@@ -59,12 +64,12 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 | Move to another list | `save`, `[{"task": "<title>"}, {"listId": {"list": "<list>"}}]` |
 | Fill in the person's custom fields, by field name (`null` takes a value off) | `save`, `[{"task": "<title>"}, {"custom": {"Supplier": "Acme", "Cost": 12.5, "Approved": true}}]` |
 | Add a custom field (`text`, `number`, `date`, `choice`, `check`, `link`, a web address (http, https or claude://), or `attachment`, files kept in a folder for each task, which only the person can add in Task details; options for `choice` only). It stays hidden on lists that use a task layout until the person adds it under "Task layouts" in Settings: tell them so | `addField`, `["<name>", "choice", ["<option>", "<option>"]]` |
-| Ask the person to approve a plan or check a build (it shows on their Waiting for you page; `null` takes it off) | `save`, `[{"task": "<title>"}, {"waiting": "plan"}]` (`plan` or `build`). When they answer, it is gone; Ask for changes adds a dated "Changes asked for" line to the notes |
+| Ask the person to approve a plan or check a build (it shows on Planner's Waiting for you page; `null` takes it off) | `save`, `[{"task": "<title>"}, {"waiting": "plan"}]` (`plan` or `build`). When they answer, it is gone; Ask for changes adds a dated "Changes asked for" line to the notes |
 | Give one task a layout of its own, in place of its list's (`null` goes back to the list's) | `save`, `[{"task": "<title>"}, {"layoutId": {"layout": "<name>"}}]` |
 | One change to several tasks at once, in one save | `editTasks`, `[[{"task": "<title>"}, {"task": "<title>"}], {"priority": "high"}]` (any change `save` takes, such as `{"due": "2027-01-31"}` or `{"focusId": {"plan": "<name>"}}`) |
 | Finish, or unfinish | `toggle`, `[{"task": "<title>"}]` |
 | Star | `important`, `[{"task": "<title>"}]` |
-| Show a screenshot on a task, such as before and after a fix (a PNG or JPEG; the tool shrinks it to fit 80 KB, or the call fails). It shows in Task details after Refresh; the person can add their own with Add image | `attachImage`, `[{"task": "<title>"}, "<path to png or jpg>", "<caption>"]` |
+| Show a screenshot on a task, such as before and after a fix (a PNG or JPEG; the tool shrinks it to fit 80 KB, or the call fails). It shows in Task details after Sync; the person can add their own with Add image | `attachImage`, `[{"task": "<title>"}, "<path to png or jpg>", "<caption>"]` |
 | Take an image off a task, by its id from the task's attachments in the file (the person can press Remove under it in Task details instead) | `removeImage`, `[{"task": "<title>"}, "<image id>"]` |
 | Steps | `addSteps`, `[{"task": "<title>"}, ["first step", "second step"]]` |
 | One step, tick a step, or put the steps in order | `addStep`, `[{"task": "<title>"}, "<step>"]`; `toggleStep`, `[{"task": "<title>"}, "<step id>"]`; `orderSteps`, `[{"task": "<title>"}, ["<step id>", ...]]` (step ids from `show`) |
@@ -75,7 +80,7 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 | Rename a custom field, or change a choice field's options | `editField`, `[{"field": "<name>"}, {"name": "<new name>", "options": ["a", "b"]}]` |
 | Give a list a task layout (`null` takes it off) | `setListLayout`, `[{"list": "<list>"}, {"layout": "<layout>"}]` |
 | Hand in a document for the person to approve or send back, as an agent (`claude`, `gemini` or `qwen`) | `submitDocument`, `[{"task": "<title>"}, "cards", "<the document>", "claude"]`; the types are `plan`, `cards`, `walkthrough` and `build review`. Write a build review in Markdown with the headings Summary, Recommendation, Check before you answer, What was built and Details, so its page can lay it out |
-| Write a runner's work order on a task: the whole order, with the steps already there unchanged; steps and sent documents are only ever added to. The runner leaves alone a work order on a task outside the person's development areas (Settings, Coding with AI) | `setWork`, `[{"task": "<title>"}, {"roles": {...}, "steps": [...], "checks": [...], "cost": {...}, "documents": [...]}]` (read the current order with `show` and add to it) |
+| Write a runner's work order on a task: the whole order, with the steps already there unchanged; steps and sent documents are only ever added to. The runner leaves alone a work order on a task outside the person's development areas (App Builder's Settings, Coding with AI) | `setWork`, `[{"task": "<title>"}, {"roles": {...}, "steps": [...], "checks": [...], "cost": {...}, "documents": [...]}]` (read the current order from the task's `work` in the person's file and Claude's copy, as `show` leaves it out, and add to it; keep a document with `moved` and an empty body exactly as it is: its text is in the file ending `planner-finished-work-<task id>.json`, which Claude never writes) |
 | Order a list | `order`, `[{"list": "<list>"}, [{"task": "<title>"}, ...]]`, naming every open task in the list once |
 | Sort a list, or go back to the person's own order | `listSort`, `[{"list": "<list>"}, "due"]` (`due`, `importance`, `title`, `added`, `priority`, `focus`, or `custom:<field id>` (the id `show` lists) for a text, number, date, drop-down or check box field; `null` for their own order). Add `true` as a third item to reverse it, as in `[{"list": "<list>"}, "priority", true]`; tasks with no value stay last. While a list is sorted, `order` changes nothing they can see |
 | Give a list a colour, or take it off | `listColour`, `[{"list": "<list>"}, "green"]` (`blue`, `green`, `amber`, `red`, `purple`, `teal` or `pink`; `null` for none) |
@@ -108,4 +113,4 @@ it is the person's to accept or dismiss, the same as yours.
   unless they ask for exactly that.
 - Finished tasks are ticked, not deleted.
 - Never call `acceptProposal` or `dismissProposal`: accepting is the person's choice.
-Left to the person or the app, never called from here: `remove`, `move`, `moveStep`, `deleteStep`, `orderImportant`, `deleteTasks`, `deleteList`, `duplicateList`, `orderLists`, `addLayout`, `editLayout`, `deleteLayout`, `deleteArea`, `orderAreas`, `extras`, `moveButtons`, `repo`, `importRows`, `restore`, `bulk`, `undoBulk`, `deleteField`, `orderFields`, `addSearch`, `editSearch`, `deleteSearch`, `acceptProposal`, `dismissProposal`, `approve`, `askForChanges`, `decide`, `geminiReview`, `startWork`, `setRoleAgents`, `claudeRunningLow`, `pauseWork`, `waitingLimit`, `claudeUsageLimit`, `claudeDayAllowance`, `approveMainRelease` and `codingWithAi`, `devAreas`, `pickTask`, `pickSearch`. Deleting, ordering, restoring and settings are the person's; approving, deciding and starting work are pressed in Planner; task layouts and saved searches are proposed with `propose`.
+Left to the person or the app, never called from here: `remove`, `move`, `moveStep`, `deleteStep`, `orderImportant`, `deleteTasks`, `deleteList`, `duplicateList`, `orderLists`, `addLayout`, `editLayout`, `deleteLayout`, `deleteArea`, `orderAreas`, `extras`, `moveButtons`, `repo`, `importRows`, `restore`, `bulk`, `undoBulk`, `deleteField`, `orderFields`, `addSearch`, `editSearch`, `deleteSearch`, `acceptProposal`, `dismissProposal`, `approve`, `askForChanges`, `decide`, `geminiReview`, `startWork`, `setRoleAgents`, `claudeRunningLow`, `pauseWork`, `waitingLimit`, `claudeUsageLimit`, `claudeDayAllowance`, `approveMainRelease` and `codingWithAi`, `devAreas`, `pickTask`, `pickSearch`. Deleting, ordering, restoring and settings are the person's; approving a "Waiting for you" task is pressed in Planner, and deciding on a work order and starting work in App Builder; task layouts and saved searches are proposed with `propose`.

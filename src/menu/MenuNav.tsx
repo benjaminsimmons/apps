@@ -1,12 +1,13 @@
 import type { JSX } from 'react'
 import { Icon, type IconName } from '../shared/Icon.tsx'
+import { ShareMenuItem } from '../shared/ShareContext.tsx'
 
 export interface MenuNavProps {
   /** How many meals are picked this week. */
   picked: number
   /** How many meals there are. */
   meals: number
-  /** Which page is shown: 'week', 'pick', 'shopping', 'dates', 'meals', 'transfer', 'settings', 'guide' or 'how-it-works'. */
+  /** Which page is shown: 'week', 'pick', 'shopping', 'receipt', 'extras', 'dates', 'meals', 'takeaways', 'bulk', 'transfer', 'settings', 'guide' or 'how-it-works'. */
   current: string
   /** Called when any link is clicked, so the phone drawer can close. */
   onPick?: () => void
@@ -37,8 +38,10 @@ export function MenuNav(props: MenuNavProps): JSX.Element {
         {item('extras', '#/menu/extras', 'plus', 'Extra items')}
         {item('dates', '#/menu/dates', 'calendar', 'Best-before dates')}
         {item('meals', '#/menu/meals', 'star', 'Meals', String(props.meals))}
+        {item('takeaways', '#/menu/takeaways', 'pin', 'Takeaways nearby')}
       </ul>
       <ul className="more">
+        <ShareMenuItem current={props.current === 'changes'} onPick={props.onPick} />
         {item('bulk', '#/menu/bulk', 'wand', 'Change meals in bulk')}
         {item('transfer', '#/menu/transfer', 'swap', 'Import and export')}
         {item('settings', '#/menu/settings', 'settings', 'Settings')}

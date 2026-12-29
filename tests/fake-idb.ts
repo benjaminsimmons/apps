@@ -15,11 +15,17 @@ export function fakeIdb(): IDBFactory {
           transaction(store: string) {
             const data = stores?.get(store)
             if (data === undefined) throw new Error('no store ' + store)
-            return { objectStore: () => ({
+            const tx: { error: unknown; oncomplete?: () => void; onabort?: () => void; abort(): void; objectStore(): unknown } = {
+              error: null,
+              abort() { setTimeout(() => tx.onabort?.(), 0) },
+              objectStore: () => ({
               get: (key: IDBValidKey) => later({ error: null }, data.get(key)),
               put: (value: unknown, key: IDBValidKey) => { data.set(key, value); return later({ error: null }, key) },
               delete: (key: IDBValidKey) => { data.delete(key); return later({ error: null }, undefined) },
             }) }
+            // Like the real one, it completes once its requests, and those they led to, have been answered.
+            setTimeout(() => setTimeout(() => setTimeout(() => tx.oncomplete?.(), 0), 0), 0)
+            return tx
           },
         }
         req.result = db

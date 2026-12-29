@@ -255,3 +255,11 @@ def test_a_started_tasks_agents_move_as_the_shared_running_low_cases_say():
         steps = [step("build", c["builtBy"])] if c["builtBy"] else []
         settings = {"claudeRunningLow": c["low"], "roles": {c["role"]: [c["own"]]}}
         assert wo.agent_for(c["role"], task(steps, roles={c["role"]: c["own"]}), settings) == c["expect"], c
+
+
+def test_an_approval_holds_once_planner_has_moved_the_documents_text():
+    moved = {**doc("cards"), "body": "", "moved": {"fingerprint": wo.fingerprint("A."), "name": "Cards"}}
+    t = task(documents=[moved], decisions=[decision("cards", body="A.")])
+    assert wo.approved(t, "cards")
+    moved["moved"]["fingerprint"] = wo.fingerprint("B.")
+    assert not wo.approved(t, "cards")

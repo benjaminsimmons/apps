@@ -1,7 +1,7 @@
-"""Proves every file under src/ is exactly what was last built from its card, by the runner (the card's exact
-code) or by the local model.
+"""Proves every file under src/ is exactly what was last built: from its card, by the runner (the card's exact code) or
+the local model, or from a brief, by the agent that built it (spec/work_brief.py).
 
-Reads spec/runs.jsonl (written by spec/qwen_build.py) and fails if any file under src/ has no version that
+Reads spec/runs.jsonl (written by spec/qwen_build.py and spec/work_brief.py) and fails if any file under src/ has no version that
 passed, or differs from the latest one. Run: python3 spec/provenance.py
 """
 
@@ -13,8 +13,11 @@ from build_helpers import file_hash
 ROOT = pathlib.Path(os.environ.get("APPS_CHECKOUT") or pathlib.Path(__file__).resolve().parent.parent).resolve()   # APPS_CHECKOUT: the work order's checkout the runner runs this against
 
 
+MADE = {"card": "built from its card", "brief": "built from a brief", "merge": "two builds, merged"}
+
+
 def latest_versions(lines):
-    """Each file's last version that passed its checks: {file: (hash, "card" or "model")}."""
+    """Each file's last version that passed its checks: {file: (hash, its maker: "card", "model", "brief" or "merge")}."""
     entries = (json.loads(l) for l in lines if l.strip())
     latest = {}
     for e in entries:
@@ -32,13 +35,13 @@ def report(files, latest, hash_of):
     for rel in files:
         version, by = latest.get(rel, (None, ""))
         if version is None:
-            bad_lines.append(f"{'NOT BUILT FROM A CARD':25} {rel}")
+            bad_lines.append(f"{'NOT BUILT BY THE QUEUE':25} {rel}")
         elif version != hash_of(rel):
             bad_lines.append(f"{'CHANGED AFTER ITS BUILD':25} {rel}")
         else:
-            good_lines.append(f"{'built from its card' if by == 'card' else 'model-written':25} {rel}")
+            good_lines.append(f"{MADE.get(by, 'model-written'):25} {rel}")
     bad = len(bad_lines)
-    return good_lines + bad_lines + [f"{len(files) - bad} of {len(files)} files under src/ match their last build from a card."], bad
+    return good_lines + bad_lines + [f"{len(files) - bad} of {len(files)} files under src/ match their last build."], bad
 
 
 def main():

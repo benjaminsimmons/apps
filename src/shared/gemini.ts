@@ -1,14 +1,21 @@
 import type { FetchLike, FetchReply } from './driveStore.ts'
+import { groundingOf, type GeminiGrounding } from './geminiSources.ts'
 
 export const GEMINI_MODEL = 'gemini-3.5-flash-lite'
 export const GEMINI_UNREACHABLE = 'Could not reach Gemini. Check your internet connection and try again.'
 export const GEMINI_BAD_KEY = 'Gemini did not accept your key. Check it in Settings.'
 export const GEMINI_BUSY = 'Gemini is busy, or your free allowance is used up. Try again later.'
+export const GEMINI_NO_SEARCH = 'Live Google search is not available on your Gemini key, so Gemini cannot look things up just now.'
 
 /** A file sent with the question: its type, such as `image/png`, and its contents in base64 (no `data:` prefix). */
 export interface GeminiFile {
   mimeType: string
   data: string
+}
+
+/** Gemini's answer to a question it looked up with Google Search, and the sources it used. */
+export interface GeminiSearchAnswer extends GeminiGrounding {
+  text: string
 }
 
 export function geminiUrl(model: string): string {
@@ -45,30 +52,33 @@ async function googleReason(response: FetchReply): Promise<string> {
   return message.length > 300 ? message.slice(0, 299) + '…' : message
 }
 
-export async function askGemini(fetchFn: FetchLike, apiKey: string, prompt: string, model?: string, files?: GeminiFile[]): Promise<string> {
+/** Sends one request and gives the reply's JSON. With `search`, a refusal that is not about the key means the key has no live search. */
+async function send(fetchFn: FetchLike, apiKey: string, model: string | undefined, request: object, search: boolean): Promise<unknown> {
   const trimmedKey = apiKey.trim()
   if (!trimmedKey) {
     throw new Error('No Gemini key: add your own key in Settings to use this.')
   }
-  
+
   const url = geminiUrl(model ?? GEMINI_MODEL)
   const headers = {
     'Content-Type': 'application/json',
     'x-goog-api-key': trimmedKey
   }
-  const parts = [{ text: prompt }, ...(files ?? []).map((f) => ({ inlineData: { mimeType: f.mimeType, data: f.data } }))]
-  const body = JSON.stringify({ contents: [{ parts }] })
-  
+  const body = JSON.stringify(request)
+
   let response: FetchReply
   try {
     response = await fetchFn(url, { method: 'POST', headers, body })
   } catch {
     throw new Error(GEMINI_UNREACHABLE)
   }
-  
+
   if (!response.ok) {
     if ([400, 401, 403].includes(response.status)) {
       const reason = await googleReason(response)
+      if (search && response.status !== 401 && reason !== '' && !/api key/i.test(reason)) {
+        throw new Error(`${GEMINI_NO_SEARCH}\nGoogle said: ${reason}`)
+      }
       throw new Error(reason === '' ? GEMINI_BAD_KEY : `${GEMINI_BAD_KEY}\nGoogle said: ${reason}`)
     } else if (response.status === 429) {
       throw new Error(GEMINI_BUSY)
@@ -76,12 +86,25 @@ export async function askGemini(fetchFn: FetchLike, apiKey: string, prompt: stri
       throw new Error(`Gemini error ${response.status}`)
     }
   }
-  
-  const json = await response.json()
+
+  return response.json()
+}
+
+export async function askGemini(fetchFn: FetchLike, apiKey: string, prompt: string, model?: string, files?: GeminiFile[]): Promise<string> {
+  const parts = [{ text: prompt }, ...(files ?? []).map((f) => ({ inlineData: { mimeType: f.mimeType, data: f.data } }))]
+  const text = answerText(await send(fetchFn, apiKey, model, { contents: [{ parts }] }, false))
+  if (text === '') {
+    throw new Error('Gemini gave no answer.')
+  }
+  return text
+}
+
+/** Asks with Google Search grounding, so Gemini looks the question up live instead of answering from memory. */
+export async function askGeminiSearch(fetchFn: FetchLike, apiKey: string, prompt: string, model?: string): Promise<GeminiSearchAnswer> {
+  const json = await send(fetchFn, apiKey, model, { contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }, true)
   const text = answerText(json)
   if (text === '') {
     throw new Error('Gemini gave no answer.')
   }
-  
-  return text
+  return { text, ...groundingOf(json) }
 }

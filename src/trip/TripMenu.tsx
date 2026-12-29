@@ -5,6 +5,7 @@ import { routeHash } from '../shared/router.ts'
 import { liveTrips } from './views.ts'
 import { daysBetween } from './views.ts'
 import { Icon } from '../shared/Icon.tsx'
+import { ShareMenuItem } from '../shared/ShareContext.tsx'
 
 export interface TripMenuProps {
   data: TripData
@@ -72,6 +73,7 @@ export function TripMenu(props: TripMenuProps): JSX.Element {
         {item('new', routeHash({ app: 'trip', view: 'new' }), 'plus', 'New trip', current === 'new', undefined, props.onPick)}
       </ul>
       <ul className="more">
+        <ShareMenuItem current={current === 'changes'} onPick={props.onPick} />
         {item('transfer', routeHash({ app: 'trip', view: 'transfer' }), 'swap', 'Import and export', current === 'transfer', undefined, props.onPick)}
         {item('settings', routeHash({ app: 'trip', view: 'settings' }), 'settings', 'Settings', current === 'settings', undefined, props.onPick)}
         {item('guide', routeHash({ app: 'trip', view: 'guide' }), 'book', 'Guide', current === 'guide', undefined, props.onPick)}

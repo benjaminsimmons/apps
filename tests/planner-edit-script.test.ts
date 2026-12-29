@@ -117,6 +117,15 @@ describe('scripts/planner_edit.ts, which lets Claude change the Planner file thr
     expect(existsSync(missing)).toBe(false)
   })
 
+  it('write-cloud: the first write makes the cloud session\'s copy, which Planner never makes; a later one rewrites it', () => {
+    const path = join(mkdtempSync(join(tmpdir(), 'planner-edit-')), 'planner-cloud.json')
+    writeClaudeCopy(path, exportJson(start()))
+    expect(readFileSync(path, 'utf8')).toBe(exportJson(start()))
+    const draft = exportJson(runCalls(start(), [{ call: 'addTask', args: ['list', null, 'x'] }], NOW, newId))
+    writeClaudeCopy(path, draft)
+    expect(readFileSync(path, 'utf8')).toBe(draft)
+  })
+
   it('show-summary: the summary names areas, lists with their open tasks in order, and plans, without deleted records', () => {
     const data = runCalls(start(), [
       { call: 'addArea', args: ['Apps'] },
