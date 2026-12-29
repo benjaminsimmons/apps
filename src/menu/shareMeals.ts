@@ -1,0 +1,29 @@
+/** What of Menu planner can be ticked to share: each meal, and the week with its shopping list. Food preferences and saved
+ * pages are ticked apart. */
+import { live } from '../shared/records.ts'
+import type { SavedPage } from '../shared/savedPages.ts'
+import type { Shareable } from '../shared/shareParts.ts'
+import type { Extra, Likes, Meal, MenuData, Prefs, Shop, Week } from './types.ts'
+
+const WEEK = 'week'
+const PREFS = 'prefs'
+const PAGES = 'pages'
+/** The collections missing in older files, which stay missing until something is in them. */
+const LATER = ['prefs', 'likes', 'extras', 'shops', 'pages'] as const
+
+export const SHARE_MEALS: Shareable<MenuData> = {
+  items: (data) => [{ key: WEEK, label: 'This week and its shopping list' }, ...live(data.meals).map((m) => ({ key: m.id, label: m.name }))],
+  extras: [{ key: PREFS, label: 'Food preferences' }, { key: PAGES, label: 'Saved pages' }],
+  keysOf: (collection, record, data) => {
+    // A meal in the week goes with the week, so its shopping list is whole.
+    if (collection === 'meals') return [record.id, ...(live(data.weeks).some((w) => w.mealIds.includes(record.id)) ? [WEEK] : [])]
+    if (collection === 'prefs' || collection === 'likes') return [PREFS]
+    return [collection === 'pages' ? PAGES : WEEK]
+  },
+  toRecords: (d) => ({ meals: d.meals, weeks: d.weeks, prefs: d.prefs ?? [], likes: d.likes ?? [], extras: d.extras ?? [], shops: d.shops ?? [], pages: d.pages ?? [] }),
+  withRecords: (d, r) => {
+    const next: MenuData = { ...d, meals: r.meals as Meal[], weeks: r.weeks as Week[], prefs: r.prefs as Prefs[], likes: r.likes as Likes[], extras: r.extras as Extra[], shops: r.shops as Shop[], pages: r.pages as SavedPage[] }
+    for (const name of LATER) if (d[name] === undefined && r[name].length === 0) delete next[name]
+    return next
+  },
+}

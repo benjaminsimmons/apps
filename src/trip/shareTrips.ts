@@ -9,7 +9,7 @@ const PAGES = 'pages'
 export const SHARE_TRIPS: Shareable<TripData> = {
   items: (data) => live(data.trips).map((t) => ({ key: t.id, label: t.name })),
   extras: [{ key: PAGES, label: 'Saved pages' }],
-  keyOf: (collection, record) => (collection === 'pages' ? PAGES : collection === 'trips' ? record.id : (record as Booking | Todo).tripId),
+  keysOf: (collection, record) => [collection === 'pages' ? PAGES : collection === 'trips' ? record.id : (record as Booking | Todo).tripId],
   toRecords: (d) => ({ trips: d.trips, bookings: d.bookings, todos: d.todos, pages: d.pages ?? [] }),
   withRecords: (d, r) => ({
     ...d, trips: r.trips as Trip[], bookings: r.bookings as Booking[], todos: r.todos as Todo[],

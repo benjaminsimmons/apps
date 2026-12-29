@@ -13,8 +13,12 @@ export interface Shareable<D> {
   /** What can be ticked, in the order shown. Things that start unticked under "Everything" too are in `extras`. */
   items(data: D): ShareItem[]
   extras: ShareItem[]
-  /** The key of the thing a record belongs to, or null for one that is never shared. */
-  keyOf(collection: string, record: Rec, data: D): string | null
+  /** The keys of the things a record belongs to: an exercise can be in several plans. None for one that is never shared. */
+  keysOf(collection: string, record: Rec, data: D): string[]
+  /** Fields that stay each person's own, by collection, such as a task's My Day: never sent, and kept when a change comes in. */
+  own?: Record<string, string[]>
+  /** What those fields start as on a record that is new here, where the app needs them. */
+  fresh?: Record<string, object>
   toRecords(data: D): Records
   /** The app's data with these records, everything else as it was. */
   withRecords(data: D, records: Records): D
@@ -25,14 +29,28 @@ export interface Choice { all: boolean; keys: string[] }
 
 const isExtra = <D>(app: Shareable<D>, key: string): boolean => app.extras.some((e) => e.key === key)
 
-export function isChosen<D>(app: Shareable<D>, choice: Choice, key: string | null): boolean {
-  return key !== null && (choice.keys.includes(key) || (choice.all && !isExtra(app, key)))
+export function isChosen<D>(app: Shareable<D>, choice: Choice, key: string): boolean {
+  return choice.keys.includes(key) || (choice.all && !isExtra(app, key))
+}
+
+const ownFields = <D>(app: Shareable<D>, collection: string): string[] => app.own?.[collection] ?? []
+
+/** The record without the fields that stay the person's own. */
+function outgoing<D>(app: Shareable<D>, collection: string, record: Rec): Rec {
+  const own = ownFields(app, collection)
+  return own.length === 0 ? record : Object.fromEntries(Object.entries(record).filter(([name]) => !own.includes(name))) as unknown as Rec
+}
+
+/** Their record with my own fields kept, or left out when I have none. */
+function withOwn<D>(app: Shareable<D>, { collection, theirs, mine }: Incoming): Rec {
+  const mineOnly = Object.entries(mine ?? {}).filter(([name]) => ownFields(app, collection).includes(name))
+  return { ...app.fresh?.[collection], ...outgoing(app, collection, theirs), ...Object.fromEntries(mineOnly) }
 }
 
 /** Only the records this person gets, deleted ones included so a deletion reaches them. */
 export function chosenRecords<D>(app: Shareable<D>, data: D, choice: Choice): Records {
   return Object.fromEntries(Object.entries(app.toRecords(data)).map(([name, records]) =>
-    [name, records.filter((r) => isChosen(app, choice, app.keyOf(name, r, data)))]))
+    [name, records.filter((r) => app.keysOf(name, r, data).some((key) => isChosen(app, choice, key))).map((r) => outgoing(app, name, r))]))
 }
 
 /** One record of theirs that is newer than mine, or that I do not have. */
@@ -44,14 +62,14 @@ export function incoming<D>(app: Shareable<D>, data: D, theirs: Records, choice:
   const mine = app.toRecords(data)
   const both = app.withRecords(data, mergeAll(mine, theirs))
   // Everything of mine, deleted things too, so a private one is never opened to them by being deleted.
-  const known = new Set([...app.extras.map((e) => e.key), ...Object.entries(mine).flatMap(([name, records]) => records.map((r) => app.keyOf(name, r, data)))])
+  const known = new Set([...app.extras.map((e) => e.key), ...Object.entries(mine).flatMap(([name, records]) => records.flatMap((r) => app.keysOf(name, r, data)))])
   return Object.entries(theirs).flatMap(([collection, records]) => !(collection in mine) ? [] : records.flatMap((record): Incoming[] => {
     const own = mine[collection].find((r) => r.id === record.id) ?? null
     if (own !== null && record.updatedAt <= own.updatedAt) return []
     if (own === null && record.deleted === true) return []
-    const allowed = (key: string | null) => key !== null && (isChosen(app, choice, key) || !known.has(key))
-    const key = app.keyOf(collection, record, both)
-    if (key === null || !allowed(key) || (own !== null && !allowed(app.keyOf(collection, own, data)))) return []
+    const allowed = (key: string) => isChosen(app, choice, key) || !known.has(key)
+    const key = app.keysOf(collection, record, both).find(allowed)
+    if (key === undefined || (own !== null && !app.keysOf(collection, own, data).some(allowed))) return []
     return [{ collection, key, theirs: record, mine: own }]
   }))
 }
@@ -64,7 +82,7 @@ function mergeAll(mine: Records, theirs: Records): Records {
 export function takeIn<D>(app: Shareable<D>, data: D, changes: Incoming[]): D {
   if (changes.length === 0) return data
   const theirs: Records = {}
-  for (const c of changes) (theirs[c.collection] ??= []).push(c.theirs)
+  for (const c of changes) (theirs[c.collection] ??= []).push(withOwn(app, c))
   return app.withRecords(data, mergeAll(app.toRecords(data), theirs))
 }
 
