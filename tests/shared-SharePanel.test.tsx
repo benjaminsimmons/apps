@@ -33,7 +33,7 @@ describe('SharePanel', () => {
   it('panel-intro and panel-lists: loads once, nothing shared yet shows no lists or Sync now', async () => {
     const api = fakeApi()
     const { container } = render(<SharePanel appName="Menu planner" sharing={api} syncedAt={null} onSyncNow={() => undefined} />)
-    expect(container.textContent).toContain('They can see your Menu planner, but never change your file. Your changes and theirs are merged, and the most recent change wins.')
+    expect(container.textContent).toContain('They can see everything in your Menu planner, but never change your file. Your changes and theirs are merged, and the most recent change wins.')
     await waitFor(() => expect(api.calls).toEqual(['load']))
     expect(screen.queryByRole('heading', { level: 3 })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Sync now' })).toBeNull()
@@ -100,7 +100,7 @@ describe('SharePanel', () => {
   })
 
   it('panel-ended: says who stopped sharing until OK is pressed', async () => {
-    const api = fakeApi({ partners: [], sharedWith: [], ended: [THEM] })
+    const api = fakeApi({ partners: [], sharedWith: [], ended: [{ email: THEM, file: 'menu.json' }] })
     const { container } = render(<SharePanel appName="Menu planner" sharing={api} syncedAt={null} onSyncNow={() => undefined} />)
     expect(await screen.findByText(/them@example.com stopped sharing their Menu planner, so sharing with them has ended\. What came in from them before stays here\./)).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'OK, them@example.com stopped sharing' }))

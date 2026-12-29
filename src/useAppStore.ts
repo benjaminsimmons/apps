@@ -12,22 +12,22 @@ import { oneDriveStore } from './shared/oneDriveStore.ts'
 import { markSignIn, oneDriveSignInUrl, ONEDRIVE_SIGN_IN_ITEM, type SignInService } from './shared/oneDriveSignIn.ts'
 import { withFirstMove } from './shared/firstMove.ts'
 import { tokenGetter } from './shared/tokenGetter.ts'
-import { clearNameStore, sharingApi, sharingDrive, type SharingApi, type SharingDrive } from './shared/sharing.ts'
+import { clearNameStore, sharingDrive, type SharingDrive } from './shared/sharing.ts'
 import { browserPickerPage, loadPicker, pickFile } from './shared/picker.ts'
-import { loadData, saveData } from './menu/persist.ts'
 import { driveAttachments, type AttachmentStore, type UploadFetch } from './shared/attachments.ts'
 import { folderAttachments, type AttachDirHandle } from './shared/folderAttachments.ts'
 import {
   DRIVE_PREFIX, DRIVE_RECONNECT, DRIVE_SIGN_IN_FAILED, fetchFn, FOLDER_DB, GOOGLE_CLIENT_ID, MICROSOFT_CLIENT_ID, nav,
   ONEDRIVE_RECONNECT, ONEDRIVE_SIGN_IN_FAILED, PICKER_KEY, SIGN_IN_SCOPE,
 } from './appConfig.ts'
+import { appSharing, type AppSharing } from './appSharing.ts'
 import { useDriveRenewal } from './useDriveRenewal.ts'
 
 export interface AppStoreApi {
   /** Where the apps save: this browser, a folder, Google Drive or OneDrive. */
   store: TextStore
-  /** Sharing the Menu planner; null unless the store is Drive. */
-  menuSharing: SharingApi | null
+  /** Sharing each app that can be shared; null unless the store is Drive. */
+  sharing: AppSharing | null
   /** Where attached files go: Drive or the chosen folder; null otherwise. */
   attachments: AttachmentStore | null
   /** True when Drive is the choice and its sign-in has run out. */
@@ -81,20 +81,16 @@ export function useAppStore(signInFailed: boolean, failedService: SignInService 
     if (c === 'folder' && canPickFolder(window)) return kept(savedFolderStore(window.indexedDB, FOLDER_DB, () => setFolderAsk(true)))
     return local()
   })
-  // Sharing the Menu planner through Drive (#282); null unless the meals are saved in Drive. Made again only when the store changes.
-  const menuSharing = useMemo<SharingApi | null>(() => {
+  // Sharing an app through Drive (#282); null unless the apps are saved in Drive. Made again only when the store changes.
+  const sharing = useMemo<AppSharing | null>(() => {
     if (store.kind !== 'drive') return null
-    return sharingApi({
+    return appSharing({
       drive: sharingDrive(fetchFn, driveToken),
       store: namedStore(driveStore(fetchFn, driveToken), DRIVE_PREFIX),
-      file: 'menu.json',
       prefix: DRIVE_PREFIX,
-      app: 'menu',
-      appName: 'Menu planner',
       base: window.location.origin + window.location.pathname,
       pick: async (fileId, email) => pickFile(await loadPicker(browserPickerPage(window)), { fileId, email, token: await driveToken(), apiKey: typeof PICKER_KEY === 'string' ? PICKER_KEY : '' }),
-      saveOwn: async () => { await saveData(store, await loadData(store)) },
-    })
+    }, store)
     // driveToken only reads the saved sign-in, so the store alone decides when this is made again.
   }, [store])
   // Attachments follow the store: a folder in Drive, or in the chosen folder; none in this browser or OneDrive. Made again only when the store changes.
@@ -145,7 +141,7 @@ export function useAppStore(signInFailed: boolean, failedService: SignInService 
     nav.to(oneDriveSignInUrl(MICROSOFT_CLIENT_ID, here(), state()))
   }
   return {
-    store, menuSharing, attachments, reconnect, renewing, oneDriveReconnect, folderAsk, notice, clearNotice: () => setNotice(''),
+    store, sharing, attachments, reconnect, renewing, oneDriveReconnect, folderAsk, notice, clearNotice: () => setNotice(''),
     onUseBrowser, onUseFolder, onOpenFolder, onUseDrive, onUseOneDrive,
   }
 }

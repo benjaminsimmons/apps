@@ -7,7 +7,8 @@ const HOW = [
       'In this browser on this device, unless you choose a folder or Google Drive in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs your trips to your other computers. There is no Trip planner server and no account.',
       'The folder is remembered, so you choose it once. If the browser needs your OK to open it again, a notice at the top says so: press Open the folder. The choice is for all the apps, not just this one.',
       'A Google Drive sign-in lasts about an hour. The app renews it by itself when you open it, or when you move to another page, by going to Google and straight back. If Google needs an answer from you, press "Reconnect Google Drive"; until then your changes are saved on this device, and they sync once you have signed in.',
-      'Trip planner keeps its own file, separate from the other apps\', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-trip-planner.json.'
+      'Trip planner keeps its own file, separate from the other apps\', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-trip-planner.json.',
+      'When you share with someone, each of you keeps your own file in your own Google Drive. Each app reads the other person\'s file, merges any newer changes into yours and saves them, so both files end up the same. A small file in your own Drive, sharing.json, lists who you share each app with, and anyone who stopped sharing until you press OK on the note about it. If the other person\'s file cannot be found on two checks a minute apart, they have stopped sharing, so the app takes their access to your file away too. Nothing is kept anywhere else.'
     ]
   },
   {
@@ -19,7 +20,7 @@ const HOW = [
   {
     heading: 'Who can see your trips',
     paragraphs: [
-      'Only you, and anyone who can use your device, your synced folder or your Google account. The people who make Trip planner never see your trips.'
+      'Only you, anyone who can use your device, your synced folder or your Google account, and anyone you share with. The people who make Trip planner never see your trips.'
     ]
   },
   {

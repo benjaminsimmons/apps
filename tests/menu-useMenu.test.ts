@@ -6,7 +6,8 @@ import { MEAL_NAME_BLANK, addMeal } from '../src/menu/meals.ts'
 import { DATA_FILE, UNREADABLE_FILE } from '../src/menu/persist.ts'
 import { exportJson, parseJson } from '../src/menu/transfer.ts'
 import { emptyMenu, type Meal, type MenuData } from '../src/menu/types.ts'
-import { LOAD_FAILED, onScreenEveryMinute, systemClock, useMenu, type Change, type Watch } from '../src/menu/useMenu.ts'
+import { LOAD_FAILED, systemClock, useMenu, type Change } from '../src/menu/useMenu.ts'
+import { onScreenEveryMinute, type Watch } from '../src/shared/useSharedData.ts'
 import { sampleData, sampleMeal } from './menu-fixtures.ts'
 
 const NOW = new Date(2027, 0, 3, 9, 30)

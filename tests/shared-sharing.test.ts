@@ -4,12 +4,14 @@ import { browserStore, type TextStore } from '../src/shared/storage.ts'
 import {
   DRIVE_ABOUT, GONE_AFTER, NOT_AN_EMAIL, NOT_PICKED, NOTHING_TO_SHARE, SHARING_FILE,
   addPartner, addSharee, clearName, clearNameStore, emptySharing, inviteLink, inviteMessage, parseSharing,
-  dismissEnded, endPerson, removePerson, sharingApi, sharingDrive, type SharingDrive,
+  dismissEnded, endPerson, removePerson, sharingOf, sharingApi, sharingDrive, type SharingDrive,
 } from '../src/shared/sharing.ts'
 
 // Made-up people and file ids; no real Google calls.
 const ME = 'me@example.com'
 const THEM = 'them@example.com'
+/** The note that they stopped sharing Menu planner. */
+const STOPPED = { email: THEM, file: 'menu.json' }
 
 function reply(status: number, body: unknown): FetchReply {
   return {
@@ -84,8 +86,8 @@ describe('sharing records', () => {
     })
   })
 
-  it('parse: keeps the string entries of ended, and leaves ended out when none are left', () => {
-    expect(parseSharing(JSON.stringify({ partners: [], sharedWith: [], ended: [THEM, 3] }))).toEqual({ partners: [], sharedWith: [], ended: [THEM] })
+  it('parse: reads who stopped sharing, an address alone being from Menu planner, and leaves ended out when none are left', () => {
+    expect(parseSharing(JSON.stringify({ partners: [], sharedWith: [], ended: [THEM, 3] }))).toEqual({ partners: [], sharedWith: [], ended: [STOPPED] })
     expect(Object.keys(parseSharing(JSON.stringify({ partners: [], sharedWith: [], ended: [3] })))).toEqual(['partners', 'sharedWith'])
   })
 
@@ -95,14 +97,28 @@ describe('sharing records', () => {
       sharedWith: [{ email: THEM, file: 'menu.json' }],
     }
     const ended = endPerson(both, THEM, 'menu.json')
-    expect(ended).toEqual({ partners: [], sharedWith: [], ended: [THEM] })
-    expect(endPerson(ended, 'THEM@example.com', 'menu.json').ended).toEqual([THEM])
+    expect(ended).toEqual({ partners: [], sharedWith: [], ended: [STOPPED] })
+    expect(endPerson(ended, 'THEM@example.com', 'menu.json').ended).toEqual([STOPPED])
     expect(both).toEqual({ partners: [{ email: THEM, file: 'menu.json', fileId: 'F1' }], sharedWith: [{ email: THEM, file: 'menu.json' }] })
-    expect(removePerson({ ...ended, sharedWith: [{ email: 'b@example.com', file: 'menu.json' }] }, 'b@example.com', 'menu.json').ended).toEqual([THEM])
+    expect(removePerson({ ...ended, sharedWith: [{ email: 'b@example.com', file: 'menu.json' }] }, 'b@example.com', 'menu.json').ended).toEqual([STOPPED])
     expect(Object.keys(addSharee(ended, { email: 'Them@example.com', file: 'menu.json' }))).toEqual(['partners', 'sharedWith'])
     expect(Object.keys(addPartner(ended, { email: THEM, file: 'menu.json', fileId: 'F2' }))).toEqual(['partners', 'sharedWith'])
-    expect(addSharee(ended, { email: 'b@example.com', file: 'menu.json' }).ended).toEqual([THEM])
-    expect(dismissEnded(ended, 'THEM@example.com')).toEqual({ partners: [], sharedWith: [] })
+    expect(addSharee(ended, { email: 'b@example.com', file: 'menu.json' }).ended).toEqual([STOPPED])
+    expect(dismissEnded(ended, 'THEM@example.com', 'menu.json')).toEqual({ partners: [], sharedWith: [] })
+  })
+
+  it('ended: a person who stops sharing one app is noted for that app only', () => {
+    const both = endPerson(endPerson(emptySharing(), THEM, 'menu.json'), THEM, 'trip.json')
+    expect(both.ended).toEqual([STOPPED, { email: THEM, file: 'trip.json' }])
+    expect(dismissEnded(both, THEM, 'trip.json').ended).toEqual([STOPPED])
+    expect(addSharee(both, { email: THEM, file: 'menu.json' }).ended).toEqual([{ email: THEM, file: 'trip.json' }])
+    expect(parseSharing(JSON.stringify(both))).toEqual(both)
+  })
+
+  it('of: gives only what is about one app', () => {
+    const all = { partners: [{ email: THEM, file: 'trip.json', fileId: 'T' }], sharedWith: [{ email: THEM, file: 'menu.json' }, { email: THEM, file: 'trip.json' }], ended: [STOPPED] }
+    expect(sharingOf(all, 'trip.json')).toEqual({ partners: all.partners, sharedWith: [all.sharedWith[1]] })
+    expect(sharingOf(all, 'menu.json')).toEqual({ partners: [], sharedWith: [all.sharedWith[0]], ended: [STOPPED] })
   })
 
   it('invite-link', () => {
@@ -405,7 +421,7 @@ describe('sharing an app', () => {
     expect(JSON.parse(s.m.get(SHARING_FILE) ?? '')).toEqual(PAIRED)
     expect(await api.others()).toEqual([])
     expect(d.done).toEqual([`unshare MINE ${THEM}`])
-    expect(JSON.parse(s.m.get(SHARING_FILE) ?? '')).toEqual({ partners: [], sharedWith: [], ended: [THEM] })
+    expect(JSON.parse(s.m.get(SHARING_FILE) ?? '')).toEqual({ partners: [], sharedWith: [], ended: [STOPPED] })
   })
 
   it('api-gone: a read that works sets the count back, and a failed read counts for nothing', async () => {
@@ -439,7 +455,7 @@ describe('sharing an app', () => {
     expect(JSON.parse(s.m.get(SHARING_FILE) ?? '')).toEqual(PAIRED)
     await api.others()
     expect(d.done).toEqual([`unshare MINE ${THEM}`])
-    expect(JSON.parse(s.m.get(SHARING_FILE) ?? '').ended).toEqual([THEM])
+    expect(JSON.parse(s.m.get(SHARING_FILE) ?? '').ended).toEqual([STOPPED])
   })
 
   it('api-dismiss: forgets the note', async () => {

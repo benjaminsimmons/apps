@@ -83,10 +83,10 @@ export function App(): JSX.Element {
   let content: JSX.Element
   // One component for both, so going between them keeps the tasks loaded and never loses a change still being saved.
   if (route.app === 'planner' || route.app === 'builder') content = <PlannerApp appUrl={window.location.origin + window.location.pathname} parts={route.app === 'builder' ? BUILDER : undefined} {...shared} />
-  else if (route.app === 'trip') content = <TripApp {...shared} />
-  else if (route.app === 'menu') content = <MenuApp {...shared} sharing={storage.menuSharing} />
+  else if (route.app === 'trip') content = <TripApp {...shared} sharing={storage.sharing?.trip} />
+  else if (route.app === 'menu') content = <MenuApp {...shared} sharing={storage.sharing?.menu} />
   else if (route.app === 'exercise') content = <ExerciseApp {...shared} />
-  else if (route.app === 'retirement') content = <RetirementApp {...shared} />
+  else if (route.app === 'retirement') content = <RetirementApp {...shared} sharing={storage.sharing?.retirement} />
   else if (route.app === 'privacy') content = <PrivacyPage />
   else if (route.app === 'changes') content = <ChangeLogPage test={EDITION.test} releases={RELEASES} />
   else if (route.app === 'install') content = <InstallPage />

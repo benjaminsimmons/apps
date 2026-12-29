@@ -1,5 +1,7 @@
 import { useEffect, useMemo, type JSX } from 'react'
 import type { TextStore } from '../shared/storage.ts'
+import type { SharingApi } from '../shared/sharing.ts'
+import { AcceptShareView, SharePanel } from '../shared/SharePanel.tsx'
 import type { Route } from '../shared/router.ts'
 import { routeHash } from '../shared/router.ts'
 import { newId } from '../shared/ids.ts'
@@ -27,15 +29,18 @@ export interface RetirementAppProps {
   onUseFolder: () => void
   onUseDrive: (() => void) | null
   go: (hash: string) => void
+  /** Sharing with other people through Google Drive; null or not given when the app is not saved in Drive. */
+  sharing?: SharingApi | null
   /** For tests; the hook's own clock when not given. */
   clock?: () => Date
 }
 
-const PAGES = ['scenarios', 'scenario', 'transfer', 'settings', 'guide', 'how-it-works', 'checks']
+const PAGES = ['scenarios', 'scenario', 'transfer', 'settings', 'guide', 'how-it-works', 'checks', 'accept']
 
 export function RetirementApp(props: RetirementAppProps): JSX.Element {
   const { store, route, go } = props
-  const api = useRetirement(store, props.clock)
+  const sharing = props.sharing ?? null
+  const api = useRetirement(store, props.clock, sharing === null ? undefined : sharing.others)
   const { data, today, clearMessage } = api
   const actions = useMemo(() => retirementActions(api.run, newId), [api.run])
   const drawer = useDrawer(route, 'retirement-menu')
@@ -52,11 +57,17 @@ export function RetirementApp(props: RetirementAppProps): JSX.Element {
       onBackup={() => downloadText(document, 'retirement-backup-' + today + '.json', exportJson(data), 'application/json')} />
   } else if (page === 'settings') {
     content = (
-      <RetirementSettingsView rates={startRates(data)} onSave={actions.setRates}>
-        <StoreChoices things="scenarios" storeLabel={store.label} canUseFolder={props.canUseFolder}
-          onUseBrowser={props.onUseBrowser} onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} />
-      </RetirementSettingsView>
+      <>
+        <RetirementSettingsView rates={startRates(data)} onSave={actions.setRates}>
+          <StoreChoices things="scenarios" storeLabel={store.label} canUseFolder={props.canUseFolder}
+            onUseBrowser={props.onUseBrowser} onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} />
+        </RetirementSettingsView>
+        <SharePanel appName="Retirement planner" sharing={sharing} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />
+      </>
     )
+  } else if (page === 'accept') {
+    content = <AcceptShareView appName="Retirement planner" sharing={sharing} fileId={route.params.file ?? ''} from={route.params.from ?? ''}
+      onAccepted={() => { api.syncNow(); go('#/retirement/settings') }} />
   } else if (page === 'guide') content = <RetirementGuideView />
   else if (page === 'how-it-works') content = <RetirementHowItWorksView />
   else if (page === 'checks') content = <ChecksPage scenarios={scenarios} />

@@ -14,8 +14,8 @@ export const NOT_AN_EMAIL = 'Type the other person\'s Google address, for exampl
 export interface Partner { email: string; file: string; fileId: string }
 /** Someone this person shared an app's file with. */
 export interface Sharee { email: string; file: string }
-/** `ended`: the addresses that stopped sharing with this person, so the app ended sharing with them too; left out when there are none. */
-export interface Sharing { partners: Partner[]; sharedWith: Sharee[]; ended?: string[] }
+/** `ended`: who stopped sharing which app's file with this person, so the app ended sharing with them too; left out when there are none. */
+export interface Sharing { partners: Partner[]; sharedWith: Sharee[]; ended?: Sharee[] }
 
 export function emptySharing(): Sharing {
   return { partners: [], sharedWith: [] }
@@ -44,11 +44,11 @@ export function parseSharing(text: string | null): Sharing {
       partners.push({ email: p.email, file: p.file, fileId: p.fileId })
     }
   }
-  const sharedWith: Sharee[] = []
-  for (const s of listOf(value.sharedWith)) {
-    if (typeof s.email === 'string' && typeof s.file === 'string') sharedWith.push({ email: s.email, file: s.file })
-  }
-  const ended = Array.isArray(value.ended) ? value.ended.filter((e): e is string => typeof e === 'string') : []
+  const sharees = (list: unknown): Sharee[] => listOf(list).flatMap((s) => (typeof s.email === 'string' && typeof s.file === 'string' ? [{ email: s.email, file: s.file }] : []))
+  const sharedWith = sharees(value.sharedWith)
+  // Menu planner was the first app shared, and noted only the address.
+  const early = Array.isArray(value.ended) ? value.ended.filter((e): e is string => typeof e === 'string') : []
+  const ended = [...early.map((email) => ({ email, file: 'menu.json' })), ...sharees(value.ended)]
   return ended.length > 0 ? { partners, sharedWith, ended } : { partners, sharedWith }
 }
 
@@ -58,17 +58,17 @@ function samePerson(a: { email: string; file: string }, email: string, file: str
 
 export function addPartner(sharing: Sharing, partner: Partner): Sharing {
   const partners = sharing.partners.filter((p) => !samePerson(p, partner.email, partner.file))
-  return { partners: [...partners, partner], sharedWith: sharing.sharedWith, ...endedWithout(sharing, partner.email) }
+  return { partners: [...partners, partner], sharedWith: sharing.sharedWith, ...endedWithout(sharing, partner.email, partner.file) }
 }
 
 export function addSharee(sharing: Sharing, sharee: Sharee): Sharing {
   const sharedWith = sharing.sharedWith.filter((s) => !samePerson(s, sharee.email, sharee.file))
-  return { partners: sharing.partners, sharedWith: [...sharedWith, sharee], ...endedWithout(sharing, sharee.email) }
+  return { partners: sharing.partners, sharedWith: [...sharedWith, sharee], ...endedWithout(sharing, sharee.email, sharee.file) }
 }
 
-/** `ended` without `email` (none dropped when `email` is ''), as a spread: empty means no `ended` at all. */
-function endedWithout(sharing: Sharing, email: string): Pick<Sharing, 'ended'> {
-  const ended = (sharing.ended ?? []).filter((e) => e.toLowerCase() !== email.toLowerCase())
+/** `ended` without this person for this file, as a spread: empty means no `ended` at all. */
+function endedWithout(sharing: Sharing, email: string, file: string): Pick<Sharing, 'ended'> {
+  const ended = (sharing.ended ?? []).filter((e) => !samePerson(e, email, file))
   return ended.length > 0 ? { ended } : {}
 }
 
@@ -76,19 +76,26 @@ export function removePerson(sharing: Sharing, email: string, file: string): Sha
   return {
     partners: sharing.partners.filter((p) => !samePerson(p, email, file)),
     sharedWith: sharing.sharedWith.filter((s) => !samePerson(s, email, file)),
-    ...endedWithout(sharing, ''),
+    ...(sharing.ended === undefined ? {} : { ended: sharing.ended }),
   }
 }
 
 export function endPerson(sharing: Sharing, email: string, file: string): Sharing {
   const removed = removePerson(sharing, email, file)
   const ended = sharing.ended ?? []
-  const known = ended.some((e) => e.toLowerCase() === email.toLowerCase())
-  return { partners: removed.partners, sharedWith: removed.sharedWith, ended: known ? ended : [...ended, email] }
+  const known = ended.some((e) => samePerson(e, email, file))
+  return { partners: removed.partners, sharedWith: removed.sharedWith, ended: known ? ended : [...ended, { email, file }] }
 }
 
-export function dismissEnded(sharing: Sharing, email: string): Sharing {
-  return { partners: sharing.partners, sharedWith: sharing.sharedWith, ...endedWithout(sharing, email) }
+export function dismissEnded(sharing: Sharing, email: string, file: string): Sharing {
+  return { partners: sharing.partners, sharedWith: sharing.sharedWith, ...endedWithout(sharing, email, file) }
+}
+
+/** Only what is about one app's file, for that app's own page: sharing.json lists every app's. */
+export function sharingOf(sharing: Sharing, file: string): Sharing {
+  const mine = (s: { file: string }) => s.file === file
+  const ended = (sharing.ended ?? []).filter(mine)
+  return { partners: sharing.partners.filter(mine), sharedWith: sharing.sharedWith.filter(mine), ...(ended.length > 0 ? { ended } : {}) }
 }
 
 export function inviteLink(base: string, app: string, fileId: string, from: string): string {
@@ -226,6 +233,7 @@ export interface SharingDeps {
   saveOwn(): Promise<void>
 }
 
+/** One app's sharing: what it gives back is about that app only. */
 export interface SharingApi {
   load(): Promise<Sharing>
   share(email: string): Promise<Sharing>
@@ -245,7 +253,7 @@ export function sharingApi(deps: SharingDeps): SharingApi {
   async function change(edit: (sharing: Sharing) => Sharing): Promise<Sharing> {
     const next = edit(await load())
     await store.write(SHARING_FILE, JSON.stringify(next))
-    return next
+    return sharingOf(next, file)
   }
   const ownId = (me: string) => drive.ownFileId(deps.prefix + clearName(me, file))
   /** Checks in a row that found each partner's file gone, by file id. */
@@ -262,7 +270,7 @@ export function sharingApi(deps: SharingDeps): SharingApi {
     return true
   }
   return {
-    load,
+    load: async () => sharingOf(await load(), file),
     async share(email) {
       const address = email.trim()
       if (!address.includes('@')) throw new Error(NOT_AN_EMAIL)
@@ -292,7 +300,7 @@ export function sharingApi(deps: SharingDeps): SharingApi {
       return change((s) => removePerson(s, email, file))
     },
     dismiss(email) {
-      return change((s) => dismissEnded(s, email))
+      return change((s) => dismissEnded(s, email, file))
     },
     async others() {
       const texts: string[] = []

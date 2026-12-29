@@ -19,6 +19,8 @@ import { askGemini } from '../shared/gemini.ts'
 import { bookingPrompt, parseBookingReply, NOTHING_FOUND } from './emailRead.ts'
 import { live } from '../shared/records.ts'
 import type { TextStore } from '../shared/storage.ts'
+import type { SharingApi } from '../shared/sharing.ts'
+import { AcceptShareView, SharePanel } from '../shared/SharePanel.tsx'
 import type { FetchLike } from '../shared/driveStore.ts'
 import type { BookingInput } from './bookings.ts'
 
@@ -33,18 +35,21 @@ export interface TripAppProps {
   onGeminiKey: (key: string) => void
   go: (hash: string) => void
   fetchFn: FetchLike
+  /** Sharing with other people through Google Drive; null or not given when the app is not saved in Drive. */
+  sharing?: SharingApi | null
   /** For tests; the hook's own clock when not given. */
   clock?: () => Date
 }
 
 export function TripApp(props: TripAppProps): JSX.Element {
   const { store, route, go } = props
-  const api = useTrips(store, props.clock)
+  const sharing = props.sharing ?? null
+  const api = useTrips(store, props.clock, sharing === null ? undefined : sharing.others)
   const { data, today } = api
   const actions = useMemo(() => tripActions(api.run, newId), [api.run])
   const drawer = useDrawer(route, 'trip-menu')
   const trips = liveTrips(data)
-  const known = ['trip', 'new', 'transfer', 'settings', 'guide', 'how-it-works']
+  const known = ['trip', 'new', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
   const view = known.includes(route.view) ? route.view : ''
   const next = trips.find((t) => t.end >= today) ?? trips.at(-1) ?? null
   const trip = view === 'trip' ? trips.find((t) => t.id === route.id) ?? null : view === '' ? next : null
@@ -85,16 +90,15 @@ export function TripApp(props: TripAppProps): JSX.Element {
     content = <TripTransferPage data={data} today={today} actions={actions} message={api.message} geminiKey={props.geminiKey} fetchFn={props.fetchFn} />
   } else if (page === 'settings') {
     content = (
-      <TripSettingsView 
-        storeLabel={store.label} 
-        canUseFolder={props.canUseFolder}
-        onUseBrowser={props.onUseBrowser}
-        onUseFolder={props.onUseFolder}
-        onUseDrive={props.onUseDrive}
-        hasGeminiKey={props.geminiKey !== ''}
-        onGeminiKey={props.onGeminiKey}
-      />
+      <>
+        <TripSettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
+          onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} />
+        <SharePanel appName="Trip planner" sharing={sharing} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />
+      </>
     )
+  } else if (page === 'accept') {
+    content = <AcceptShareView appName="Trip planner" sharing={sharing} fileId={route.params.file ?? ''} from={route.params.from ?? ''}
+      onAccepted={() => { api.syncNow(); go('#/trip/settings') }} />
   } else if (page === 'guide') {
     content = <TripGuideView />
   } else if (page === 'how-it-works') {

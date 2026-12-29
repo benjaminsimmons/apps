@@ -3,6 +3,25 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2505,
+      "time": "2026-12-29T23:00:00+10:00",
+      "versions": {
+        "trip": "1.4.0",
+        "retirement": "1.7.0"
+      },
+      "changes": [
+        {
+          "app": "trip",
+          "text": "Share your trips with someone through Google Drive: in Settings, type their Google address under \"Share with someone\". Each of you keeps your own file, and the changes you both make are merged within a minute while the app is open."
+        },
+        {
+          "app": "retirement",
+          "text": "Share your scenarios with someone through Google Drive, such as a partner: in Settings, type their Google address under \"Share with someone\". They see every scenario and the numbers in it. Each of you keeps your own file, and the changes you both make are merged."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2503,
       "time": "2026-12-29T20:30:00+10:00",
       "versions": {
