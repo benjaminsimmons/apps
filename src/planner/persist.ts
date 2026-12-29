@@ -25,8 +25,9 @@ function plannerFile(now: Date): DataFile<PlannerData> {
 
 export const CLAUDE_FILE = 'planner-claude.json'
 
-/** The data with every agent's copy merged in, and how many records Claude's copy brought; `claude` is null when Claude's copy was not merged in. */
-export interface Loaded { data: PlannerData; claude: number | null }
+/** The data with every agent's copy merged in, and how many records Claude's copy brought; `claude` is null when Claude's copy was not merged in.
+ * `unsaved` is true when the copies brought something the person's own file does not hold yet. */
+export interface Loaded { data: PlannerData; claude: number | null; unsaved: boolean }
 
 async function readCopy(store: TextStore, file: string): Promise<string | null> {
   try {
@@ -48,16 +49,19 @@ function claudeCount(data: PlannerData, text: string | null): number | null {
 
 export async function loadCounted(store: TextStore, now: Date): Promise<Loaded> {
   const spec = plannerFile(now)
-  const data = await loadFile(store, spec)
+  // With no file of the person's own there is nothing to bring up to date: one is made only when they change something.
+  let missing = false
+  const data = await loadFile(store, { ...spec, empty: () => { missing = true; return spec.empty() } })
   const texts = await Promise.all(COPY_AGENTS.map((a) => readCopy(store, copyFile(a))))
   const claude = claudeCount(data, texts[COPY_AGENTS.indexOf('claude')] ?? null)
   // The cloud session's copy, served by the store `cloudStore` wraps in; any other store has none.
   const copies = [...texts, await readCopy(store, CLOUD_FILE)].filter((t): t is string => t !== null)
-  if (copies.length === 0) return { data, claude }
+  if (copies.length === 0) return { data, claude, unsaved: false }
   // Each agent's copy brings tasks, lists, areas, plans and custom fields, never decisions;
   // the settings and Ben's decisions stay the person's own.
   const copySpec = { ...spec, parse: (text: string) => copyOnly(parseJson(text)) }
-  return { data: keepDecisions({ ...mergeShared(copySpec, data, copies), ...ownParts(data) }, data), claude }
+  const merged = keepDecisions({ ...mergeShared(copySpec, data, copies), ...ownParts(data) }, data)
+  return { data: merged, claude, unsaved: !missing && mergeChanges(data, merged) > 0 }
 }
 
 export async function loadData(store: TextStore, now: Date): Promise<PlannerData> {

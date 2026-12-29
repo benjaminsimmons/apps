@@ -23,7 +23,7 @@ describe('planner CloudCopyBox ("Planner: merge a cloud session\'s copy from a p
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(saved).toEqual([{ repo: 'octo-org/planner-data', token: 'tok' }])
     expect((screen.getByLabelText('A GitHub token that can read it') as HTMLInputElement).value).toBe('')
-    expect(screen.getByText('Saved. Planner reads the cloud copy each time it loads or syncs.')).toBeTruthy()
+    expect(screen.getByText('Saved.')).toBeTruthy()
   })
   it('refuse: a bad repository or a blank token saves nothing and says why', async () => {
     const saved: (CloudCopySettings | null)[] = []
@@ -36,6 +36,15 @@ describe('planner CloudCopyBox ("Planner: merge a cloud session\'s copy from a p
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(screen.getByText('Paste the token into the box first.')).toBeTruthy()
     expect(saved).toEqual([])
+  })
+  it('read: says how the last read went, a failure as an alert, and nothing before the first read', () => {
+    const settings = { repo: 'octo-org/planner-data', token: 'tok' }
+    const { rerender } = render(<CloudCopyBox settings={settings} onSave={() => undefined} />)
+    expect(screen.queryByRole('alert')).toBeNull()
+    rerender(<CloudCopyBox settings={settings} read={{ ok: true, message: 'It was read.', refused: false }} onSave={() => undefined} />)
+    expect(screen.getByText('It was read.').getAttribute('role')).toBe('status')
+    rerender(<CloudCopyBox settings={settings} read={{ ok: false, message: 'Refused.', refused: true }} onSave={() => undefined} />)
+    expect(screen.getByRole('alert').textContent).toBe('Refused.')
   })
   it('remove: with settings saved it names the repository, never the token, and Remove forgets them', async () => {
     const saved: (CloudCopySettings | null)[] = []

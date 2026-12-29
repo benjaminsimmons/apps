@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { GITHUB_TOKEN_REFUSED } from '../src/shared/githubFile.ts'
+import { GITHUB_UNREACHABLE } from '../src/shared/githubDiff.ts'
 import type { FetchLike } from '../src/shared/driveStore.ts'
 import type { TextStore } from '../src/shared/storage.ts'
-import { CLOUD_KEY, cloudStore, loadCloud, saveCloud } from '../src/planner/cloudCopy.ts'
+import { CLOUD_KEY, CLOUD_READ_OK, CLOUD_UNREADABLE, cloudMissing, cloudStore, loadCloud, saveCloud, type CloudRead } from '../src/planner/cloudCopy.ts'
 import { CLOUD_FILE, isCopyFile } from '../src/planner/agentCopies.ts'
 import { DATA_FILE, loadData } from '../src/planner/persist.ts'
 import { exportJson } from '../src/planner/transfer.ts'
@@ -49,6 +51,19 @@ describe('planner cloudCopy ("Planner: merge a cloud session\'s copy from a priv
     expect(files.get(CLOUD_FILE)).toBe('never sent to GitHub')
     expect(asked).toEqual(['https://api.github.com/repos/octo-org/planner-data/contents/planner-cloud.json'])
     expect(s.kind).toBe('drive')
+  })
+  it('told: each read says how it went, and only a refused token or repository is marked as needing the person', async () => {
+    const told: CloudRead[] = []
+    const read = async (fetchFn: FetchLike) => { await cloudStore(mem(new Map()), SETTINGS, fetchFn, (r) => told.push(r)).read(CLOUD_FILE).catch(() => null) }
+    await read(github(exportJson(sampleData([]))))
+    await read(github(null))
+    await read(github('junk'))
+    await read(github('', 401))
+    await read(github('', 403))
+    await read(github('', 429))
+    await read(async () => { throw new Error('offline') })
+    expect(told.map((r) => [r.ok, r.refused])).toEqual([[true, false], [false, false], [false, false], [false, true], [false, true], [false, false], [false, false]])
+    expect([0, 1, 2, 3, 6].map((i) => told[i].message)).toEqual([CLOUD_READ_OK, cloudMissing('octo-org/planner-data'), CLOUD_UNREADABLE, GITHUB_TOKEN_REFUSED, GITHUB_UNREACHABLE])
   })
   it('copy-name: the cloud copy counts as an agent\'s copy, so the Planner tool may write it', () => {
     expect(isCopyFile('planner-cloud.json')).toBe(true)

@@ -52,7 +52,7 @@ export function systemClock(): Date {
  * Loads an app's data from `store` and saves every change, one save at a time. `afterLoad` runs each time the file has been read.
  * A store with a copy on this device opens from that copy and keeps every change there first; the sync engine does the rest.
  */
-export function useSavedData<D>(store: TextStore, saving: Saving<D>, clock: () => Date, afterLoad?: () => void): SavedData<D> {
+export function useSavedData<D>(store: TextStore, saving: Saving<D>, clock: () => Date, afterLoad?: (save: () => void) => void): SavedData<D> {
   const [data, setData] = useState<D>(() => saving.empty(clock()))
   const [loaded, setLoaded] = useState(false)
   const [message, setMessage] = useState('')
@@ -99,7 +99,7 @@ export function useSavedData<D>(store: TextStore, saving: Saving<D>, clock: () =
           setSyncStatus({ place: store.kind === 'folder' ? 'your folder' : store.label, waiting: s.waiting, syncing: s.syncing, problem: s.problem, sync: () => started.sync() })
         },
         onLoaded: () => { read.current = true; changedEarly.current = false; setLoaded(true) },
-        onRead: () => afterLoadRef.current?.(),
+        onRead: () => afterLoadRef.current?.(save),
         onMessage: setMessage,
       })
       engine.current = started
@@ -128,7 +128,7 @@ export function useSavedData<D>(store: TextStore, saving: Saving<D>, clock: () =
         take(!first ? saving.merge(latest.current, stored) : early ? saving.merge(stored, latest.current) : stored)
         setLoaded(true)
         if (!first || early) save()
-        afterLoadRef.current?.()
+        afterLoadRef.current?.(save)
       },
       () => {
         if (cancelled) return

@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type JSX } from 'react'
-import type { CloudCopySettings } from './cloudCopy.ts'
+import type { CloudCopySettings, CloudRead } from './cloudCopy.ts'
 import { CLOUD_FILE } from './agentCopies.ts'
 
 /** Shown before the token is saved. */
@@ -8,12 +8,15 @@ export const TOKEN_WHERE = 'The token is saved in this browser on this device on
 export interface CloudCopyBoxProps {
   /** The saved repository and token, or null when Planner reads no cloud copy. */
   settings: CloudCopySettings | null
+  /** How the last read went, or null when it has not been read yet. */
+  read?: CloudRead | null
   /** Saves the settings; null forgets them. */
   onSave: (settings: CloudCopySettings | null) => void
 }
 
 /** The Settings section for the copy a Claude cloud session keeps in GitHub ("Planner: merge a cloud session's copy from a private GitHub repo"). */
 export function CloudCopyBox(props: CloudCopyBoxProps): JSX.Element {
+  const read = props.read ?? null
   const [repo, setRepo] = useState(props.settings?.repo ?? '')
   const [token, setToken] = useState('')
   const [status, setStatus] = useState('')
@@ -24,7 +27,7 @@ export function CloudCopyBox(props: CloudCopyBoxProps): JSX.Element {
     if (token.trim() === '') { setStatus('Paste the token into the box first.'); return }
     props.onSave({ repo: repo.trim(), token: token.trim() })
     setToken('')
-    setStatus('Saved. Planner reads the cloud copy each time it loads or syncs.')
+    setStatus('Saved.')
   }
 
   const remove = () => {
@@ -43,6 +46,7 @@ export function CloudCopyBox(props: CloudCopyBoxProps): JSX.Element {
         merges it in, the most recent change winning. Planner never changes it.
       </p>
       {props.settings !== null && <p role="status">Planner reads the cloud copy from {props.settings.repo}.</p>}
+      {props.settings !== null && read !== null && <p role={read.ok ? 'status' : 'alert'}>{read.message}</p>}
       <form className="key-form" onSubmit={save}>
         <label htmlFor="cloud-repo">Repository for the cloud copy</label>
         <input id="cloud-repo" type="text" autoComplete="off" placeholder="owner/name" value={repo} onChange={(e) => setRepo(e.target.value)} />
