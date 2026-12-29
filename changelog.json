@@ -3,6 +3,25 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2517,
+      "time": "2026-12-30T05:40:00+10:00",
+      "versions": {
+        "exercise": "1.11.0",
+        "trip": "1.4.1"
+      },
+      "changes": [
+        {
+          "app": "exercise",
+          "text": "Four new ready-made plans under Templates: Getting started, Building strength, Training around a sore knee, and Relaxation and breathing. Each says who it is for, and has how-to steps and links to health websites. Times of two minutes or more now read as minutes."
+        },
+        {
+          "app": "trip",
+          "text": "On a phone, a booking's reference and \"To book\" now sit under its name, so long names are no longer squeezed and broken up."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2512,
       "time": "2026-12-29T23:00:00+10:00",
       "versions": {
