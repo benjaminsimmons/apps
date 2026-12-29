@@ -9,7 +9,7 @@ import { sampleData, sampleTask } from './planner-fixtures.ts'
 const before = { id: 'i1', kind: 'image' as const, data: 'data:image/png;base64,AAAA', caption: 'Before', at: '2027-03-05T09:07:00.000Z' }
 const props = (extra: Partial<DetailPanelProps> = {}): DetailPanelProps => ({
   task: sampleTask('t', 'shop', { title: 'Fix the menu', attachments: [before] }), lists: sampleData().lists, plans: [],
-  extras: false, onSave: vi.fn(() => true), onDelete: vi.fn(), onClose: vi.fn(), onReminderFile: vi.fn(), ...extra,
+  extras: false, onSave: vi.fn(() => true), onDelete: vi.fn(), onClose: vi.fn(), onReminderFile: vi.fn(), onReminderCalendar: vi.fn(), ...extra,
 })
 // The first bytes of a PNG: small enough to be kept as it is.
 const PNG = new File([Uint8Array.from([0x89, 0x50, 0x4e, 0x47])], 'menu.png', { type: 'image/png' })

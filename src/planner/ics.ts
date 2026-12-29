@@ -9,7 +9,8 @@ export function icsText(value: string): string {
     .replace(/\n/g, '\\n')
 }
 
-function repeatRule(task: Task): string {
+/** The calendar rule for how often the task repeats, such as `FREQ=DAILY`; '' when it does not. */
+export function repeatRule(task: Task): string {
   if (task.repeat === 'none') return ''
   
   switch (task.repeat) {

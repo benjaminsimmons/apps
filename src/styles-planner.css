@@ -212,6 +212,16 @@
   .add-read p {
     @apply m-0 font-semibold text-blue-800 dark:text-blue-200;
   }
+  /* Over every page, and above the task's details on a phone. */
+  .reminder-alerts {
+    @apply fixed inset-x-3 bottom-3 z-50 m-0 flex list-none flex-col gap-2 p-0 md:left-auto md:w-96;
+  }
+  .reminder-alerts li {
+    @apply flex flex-wrap items-center gap-2 rounded-xl border border-amber-500 bg-amber-100 p-3 text-amber-950 shadow-lg dark:bg-amber-950 dark:text-amber-50;
+  }
+  .reminder-alerts p {
+    @apply m-0 basis-full wrap-anywhere;
+  }
   .speak-tasks {
     @apply mb-4;
   }
@@ -719,6 +729,9 @@
       @apply hidden!;
     }
     .speak-tasks {
+      @apply hidden!;
+    }
+    .reminder-alerts {
       @apply hidden!;
     }
     .totals {
