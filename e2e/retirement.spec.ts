@@ -373,6 +373,8 @@ test('on a phone, the answer stays in view while the numbers change, and See why
   await expect(page.getByLabel('Extras a year ($)'), 'optional parts start folded').toBeHidden()
   const spending = page.getByLabel('Spending a year in retirement ($)')
   await spending.scrollIntoViewIfNeeded()
+  await spending.fill('')
+  await expect(bar, 'it stays while a number is typed again').toContainText('a number below is missing or wrong')
   await spending.fill('50,000')
   await expect(bar).toBeInViewport({ ratio: 1 })
   await expect(bar).not.toContainText('$130,700')

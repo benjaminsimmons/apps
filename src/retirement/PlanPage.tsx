@@ -24,6 +24,9 @@ export function PlanPage({ scenario, rates, actions, onAdded }: PlanPageProps): 
   const [saved, setSaved] = useState(false)
   const answer = useRef<HTMLDivElement>(null)
   const { inputs, problem } = readFields(fields)
+  // The last numbers that were complete, so the bar stays put while one of them is typed again.
+  const [complete, setComplete] = useState(inputs)
+  const inBar = inputs ?? complete
   const changed = scenario !== null && (name.trim() !== scenario.name || JSON.stringify(inputs) !== JSON.stringify(readFields(fieldsFrom(scenario.inputs)).inputs))
   const add = (plan: PlanInputs, as: string) => { const id = actions.add(as, plan); if (id !== null) onAdded(id) }
   const submit = (event: FormEvent) => {
@@ -37,8 +40,8 @@ export function PlanPage({ scenario, rates, actions, onAdded }: PlanPageProps): 
       <h1 id="view-title">{scenario === null ? 'What do I need to earn?' : scenario.name}</h1>
       {scenario !== null && <ShareNote of={scenario.id} />}
       <p className="subtitle">Work out the pay, before tax, that lets you retire when you want to.</p>
-      {inputs !== null && <PlanBar inputs={inputs} onDetails={() => { answer.current?.scrollIntoView(); answer.current?.focus({ preventScroll: true }) }} />}
-      <PlanForm fields={fields} onChange={(next) => { setFields(next); setSaved(false) }} />
+      {inBar !== null && <PlanBar inputs={inBar} waiting={inputs === null} onDetails={() => { answer.current?.scrollIntoView(); answer.current?.focus({ preventScroll: true }) }} />}
+      <PlanForm fields={fields} onChange={(next) => { setFields(next); setSaved(false); setComplete((before) => readFields(next).inputs ?? before) }} />
       {problem !== '' && <p role="alert" className="message">{problem}</p>}
       {inputs === null && problem === '' && <p className="empty">Enter your age and yearly spending to see the answer. Every change in spending needs an amount and an age.</p>}
       {inputs !== null && (

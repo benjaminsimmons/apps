@@ -67,6 +67,12 @@ export function TripApp(props: TripAppProps): JSX.Element {
   const place = page + ':' + (trip?.id ?? '')
   const [last, setLast] = useState({ said: '', place })
   const setSaid = (said: string) => setLast({ said, place })
+  if (last.place !== place) setLast({ said: '', place })
+  useEffect(() => {
+    if (last.said === '') return
+    const timer = window.setTimeout(() => setLast((now) => (now === last ? { ...last, said: '' } : now)), 8000)
+    return () => window.clearTimeout(timer)
+  }, [last])
   useEffect(() => { clearMessage() }, [page, trip?.id, clearMessage])
   
   const readEmail = props.geminiKey === '' ? null : async (email: string): Promise<Partial<BookingInput>> => {
@@ -132,7 +138,7 @@ export function TripApp(props: TripAppProps): JSX.Element {
         <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
           {api.message !== '' && !formOpen && page !== 'transfer' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
           {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your trips are saved in Settings.</p>}
-          {api.loaded && page === 'trip' && <p role="status" className="trip-said">{last.place === place ? last.said : ''}</p>}
+          {api.loaded && page === 'trip' && <p role="status" className="trip-said">{last.said}</p>}
           {api.loaded ? content : <p role="status">Loading your trips…</p>}
         </main>
         {formOpen && trip !== null && (

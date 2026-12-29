@@ -127,7 +127,7 @@ describe('GuideView', () => {
       [
         "Reminders",
         [
-          "While Planner is open, on any page, it alerts you at a task's \"Reminder\" time: a box at the bottom of the page names the task, with \"Open\" and \"Dismiss\". To see it over your other apps too, open a task with a reminder and press \"Alert me on this device as well\", then allow notifications. A reminder that passed in the last day while Planner was closed shows when you next open it.",
+          "While Planner is open, on any page, it alerts you at a task's \"Reminder\" time: a box at the bottom of the page names the task, with \"Open\" and \"Dismiss\". To see it over your other apps too, open a task with a reminder and press \"Alert me on this device as well\", then allow notifications. On an iPhone, add Planner to your Home Screen first, because the button shows only there; an iPhone also pauses Planner while you use another app, so put reminders that matter in your calendar. A reminder that passed in the last day while Planner was closed shows when you next open it, and each stays until you open or dismiss it.",
           "Planner cannot alert you while it is closed, but your calendar can. Open the task, choose a time under \"Reminder\", then press \"Add to Google Calendar\": it opens with the task filled in, and you press Save there. For another calendar, press \"Download reminder\" and open the file. If you change or finish the task later, change the calendar too: Planner does not."
         ]
       ],

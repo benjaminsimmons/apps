@@ -2,9 +2,12 @@
 const SAME: Record<string, string> = {
   gram: 'g', gm: 'g', kilogram: 'kg', kilo: 'kg', millilitre: 'ml', litre: 'l', tablespoon: 'tbsp', tbs: 'tbsp', teaspoon: 'tsp',
 }
-/** Units written as short forms, which take no "s"; the first four are never written as fractions. */
+/** Units written as short forms, which take no "s"; metric ones are never written as fractions. */
 const METRIC = ['g', 'kg', 'ml', 'l']
-const SHORT = [...METRIC, 'tbsp', 'tsp', '']
+const SHORT = [...METRIC, 'tbsp', 'tsp', 'oz', 'lb', '']
+/** Words that take an "s". Any other word, such as "large", is left as typed. */
+const WORDS = ['cup', 'tin', 'can', 'clove', 'bunch', 'slice', 'packet', 'pack', 'jar', 'bottle', 'head', 'stick', 'sprig', 'pinch', 'punnet', 'bag', 'box', 'tub', 'fillet', 'piece',
+  'rasher', 'stalk', 'block', 'carton', 'sheet', 'cube', 'dash']
 const FRACTIONS: [number, string][] = [[1 / 4, '1/4'], [1 / 3, '1/3'], [1 / 2, '1/2'], [2 / 3, '2/3'], [3 / 4, '3/4']]
 const GLYPHS: Record<string, string> = { '¼': '1/4', '⅓': '1/3', '½': '1/2', '⅔': '2/3', '¾': '3/4' }
 
@@ -15,9 +18,13 @@ function read(amount: string): Read | null {
   const plain = amount.trim().replace(/[¼⅓½⅔¾]/g, (c) => ' ' + GLYPHS[c]).trim()
   const m = plain.match(/^(?:(\d+) +(?=\d+\/\d))?(\d+(?:\.\d+)?)(?:\/(\d+))? *([a-z]*)\.?$/i)
   if (m === null || Number(m[3] ?? 1) === 0) return null
+  // T is a tablespoon and t a teaspoon, too easily mixed up to add.
+  if (/^t$/i.test(m[4])) return null
   const word = m[4].toLowerCase()
-  const one = /(?:ch|sh)es$/.test(word) ? word.slice(0, -2) : word.length > 2 ? word.replace(/s$/, '') : word
-  return { count: Number(m[1] ?? 0) + Number(m[2]) / Number(m[3] ?? 1), unit: SAME[one] ?? (word === 'tbs' ? 'tbsp' : one) }
+  const one = /(?:ch|sh|x)es$/.test(word) ? word.slice(0, -2) : word.length > 2 ? word.replace(/s$/, '') : word
+  const unit = SAME[one] ?? (word === 'tbs' ? 'tbsp' : one)
+  if (!SHORT.includes(unit) && !WORDS.includes(unit)) return null
+  return { count: Number(m[1] ?? 0) + Number(m[2]) / Number(m[3] ?? 1), unit }
 }
 
 function written({ count, unit }: Read): string {
@@ -25,7 +32,7 @@ function written({ count, unit }: Read): string {
   const part = METRIC.includes(unit) ? undefined : FRACTIONS.find(([n]) => Math.abs(count - whole - n) < 0.01)
   const number = part === undefined ? String(Math.round(count * 100) / 100) : (whole > 0 ? whole + ' ' : '') + part[1]
   const many = count > 1 && !SHORT.includes(unit)
-  return (number + ' ' + unit + (many ? /(?:ch|sh)$/.test(unit) ? 'es' : 's' : '')).trim()
+  return (number + ' ' + unit + (many ? /(?:ch|sh|x)$/.test(unit) ? 'es' : 's' : '')).trim()
 }
 
 /** Adds up the amounts in the same unit: "2 tbsp", "2 tbsp" and "1 tin" become "4 tbsp" and "1 tin". An amount with nothing to add to stays as it was typed. */

@@ -434,6 +434,8 @@ test('on a phone, empty days take one line, To do is one tap away, and the booki
   await page.screenshot({ path: 'test-results/trip-form.png' })
   await form.getByRole('button', { name: 'Close' }).click()
   await expect(page.locator('.trip-said')).toHaveText('Saved: Museum.')
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect(page.locator('.trip-said')).toBeInViewport({ ratio: 1 })
   await expect(days).toHaveCount(3)
   await page.getByLabel('New to-do').fill('Order currency')
   await page.locator('.add-todo').getByRole('button', { name: 'Add' }).click()

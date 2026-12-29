@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
-import { keepScreenOn, restSound } from './restSignals.ts'
+import { useEffect, useState } from 'react'
+import { EDITION } from '../shared/edition.ts'
+import { keepScreenOn, playRestOver, readySound } from './restSignals.ts'
 
 /** The rests to choose from, in seconds. */
 export const REST_LENGTHS = [30, 45, 60, 90, 120, 180, 300]
 /** Where this browser keeps the length last chosen. */
-export const REST_LENGTH_KEY = 'exercise-rest-length'
+export const REST_LENGTH_KEY = EDITION.prefix + 'exercise-rest-length'
 const USUAL = 60
 
 function savedLength(): number {
@@ -31,7 +32,6 @@ export function useRest(): Rest {
   const [length, setLengthState] = useState(savedLength)
   const [ends, setEnds] = useState<number | null>(null)
   const [now, setNow] = useState(0)
-  const play = useRef<() => void>(() => undefined)
   const left = ends === null ? null : Math.max(0, Math.ceil((ends - now) / 1000))
   const running = left !== null && left > 0
 
@@ -41,7 +41,7 @@ export function useRest(): Rest {
     const timer = window.setInterval(() => setNow(Date.now()), 250)
     return () => { window.clearInterval(timer); release() }
   }, [running])
-  useEffect(() => { if (left === 0) play.current() }, [left])
+  useEffect(() => { if (left === 0) playRestOver() }, [left])
 
   return {
     length,
@@ -55,7 +55,7 @@ export function useRest(): Rest {
       }
     },
     start: () => {
-      play.current = restSound()
+      readySound()
       const at = Date.now()
       setNow(at)
       setEnds(at + length * 1000)

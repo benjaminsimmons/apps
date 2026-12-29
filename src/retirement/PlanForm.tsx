@@ -63,7 +63,7 @@ export function PlanForm({ fields, onChange }: PlanFormProps): JSX.Element {
     <>
       <div className="retirement-fields">{MAIN.map(box)}</div>
       <SpendingStages stages={fields.stages} onChange={(stages) => onChange({ ...fields, stages })} />
-      <PlanFold title="Extras, such as holidays (optional)" used={fields.stretch !== ''}>
+      <PlanFold title="Extras, such as holidays (optional)" used={fields.stretch !== '' || fields.stretchToAge !== ''}>
         <div className="retirement-fields">{EXTRAS.map(box)}</div>
       </PlanFold>
       <PlanFold title="What you earn now (optional)" used={fields.incomes.some((i) => i.pay !== '')}>

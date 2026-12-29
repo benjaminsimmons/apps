@@ -29,7 +29,7 @@ const GUIDE = [
     heading: 'Logging what you did',
     paragraphs: [
       'The "Today" page shows today\'s exercises from every plan in use. Press "Log" beside one, fill in each set and press "Save sets".',
-      'To time the rest between sets, choose how long under "Rest between sets" in the same form and press "Start rest". The time left stays at the bottom of the page, and a sound plays when it is over; press "Stop" to end it early. The length is remembered on this device. Keep the page open: a phone does not play the sound while it is locked or showing another app.',
+      'To time the rest between sets, choose how long under "Rest between sets" in the same form and press "Start rest". The time left stays at the bottom of the page, and a sound plays when it is over; press "Stop" to end it early. The length is remembered on this device. Keep the page open: a phone does not play the sound while it is locked, showing another app or, on an iPhone, set to silent.',
       'To log another day, open the exercise from "Exercises" and change the date under "Log sets". A wrong entry can be deleted from the exercise\'s history.'
     ]
   },

@@ -13,10 +13,3 @@ export function dueReminders(data: PlannerData, after: string, now: string): Tas
     .filter((t) => !t.done && t.remind !== null && t.remind > after && t.remind <= now)
     .sort((a, b) => (a.remind ?? '').localeCompare(b.remind ?? ''))
 }
-
-/** When to look from: the last look, but no more than a day ago; a first look starts now. */
-export function lookFrom(last: string | null, now: Date): string {
-  if (last === null || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(last)) return localMinute(now)
-  const dayAgo = localMinute(new Date(now.getTime() - 24 * 60 * 60_000))
-  return last < dayAgo ? dayAgo : last
-}

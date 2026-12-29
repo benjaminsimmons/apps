@@ -30,7 +30,7 @@ export function InstallPage(): JSX.Element {
         </section>
         <section>
           <h2>iPhone or iPad</h2>
-          <p>In Safari, press the Share button, then Add to Home Screen, then Add.</p>
+          <p>In Safari, press the Share button, then Add to Home Screen, then Add. Notifications on an iPhone work only from there.</p>
         </section>
         <section>
           <h2>Safari on a Mac</h2>

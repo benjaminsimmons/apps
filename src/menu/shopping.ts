@@ -83,13 +83,13 @@ function haveKeys(data: MenuData): string[] {
   return currentWeek(data)?.have ?? []
 }
 
-/** What is left to buy: the week's meals' ingredients and its extra items, less what is already at home. */
+/** What is left to buy: the week's meals' ingredients and its extra items, less what is ticked off. */
 export function shoppingList(data: MenuData): ShopGroup[] {
   const have = haveKeys(data)
   return group(lines(data).filter((l) => !have.includes(ingredientKey(l.name))))
 }
 
-/** The items ticked as already at home, by name. */
+/** The items ticked off, by name. */
 export function haveList(data: MenuData): ShoppingItem[] {
   const have = haveKeys(data)
   return group(lines(data).filter((l) => have.includes(ingredientKey(l.name)))).flatMap((s) => s.aisles.flatMap((a) => a.items)).sort(byName)

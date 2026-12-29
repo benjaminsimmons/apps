@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type JSX } from 'react'
-import type { PlannerData } from './types.ts'
-import { dueReminders, localMinute, lookFrom } from './dueReminders.ts'
+import type { PlannerData, Task } from './types.ts'
+import { localMinute } from './dueReminders.ts'
+import { reminderKey, savedMemory, saveMemory, waitingReminders, type ReminderMemory } from './reminderMemory.ts'
 import { formatDue } from './dates.ts'
 
-/** Where this browser keeps when it last looked for reminders, so none shows twice. */
-export const LAST_LOOK = 'planner-reminders-looked'
 const EVERY = 15_000
 
 /** Shows a notification over other apps, where the person allowed it. Phones only show one from the service worker. */
@@ -27,30 +26,40 @@ export interface ReminderAlertsProps {
 
 /** While Planner is open, shows each task's reminder when its time comes, on whichever page is open. */
 export function ReminderAlerts({ data, loaded, onOpen, onNotify = notify }: ReminderAlertsProps): JSX.Element | null {
-  const [due, setDue] = useState<{ id: string, at: string }[]>([])
-  const latest = useRef({ data, onNotify })
-  useEffect(() => { latest.current = { data, onNotify } })
-  useEffect(() => {
-    if (!loaded) return
-    const look = () => {
-      const now = new Date()
-      const minute = localMinute(now)
-      const found = dueReminders(latest.current.data, lookFrom(localStorage.getItem(LAST_LOOK), now), minute)
-      localStorage.setItem(LAST_LOOK, minute)
-      if (found.length === 0) return
-      setDue((before) => [...before.filter((b) => !found.some((f) => f.id === b.id)), ...found.map((t) => ({ id: t.id, at: t.remind ?? '' }))])
-      for (const t of found) latest.current.onNotify(t.title, t.id)
-    }
-    look()
-    const timer = window.setInterval(look, EVERY)
-    return () => window.clearInterval(timer)
-  }, [loaded])
+  const [now, setNow] = useState(() => new Date())
+  const [memory, setMemory] = useState<ReminderMemory>(() => savedMemory() ?? { since: localMinute(new Date()), handled: [], notified: [] })
+  // Worked out afresh each time, so a reminder that arrives late from another device still shows.
+  const showing = loaded ? waitingReminders(data, memory, now) : []
+  const latest = useRef({ showing, memory, onNotify })
+  useEffect(() => { latest.current = { showing, memory, onNotify } })
 
-  // A task finished, deleted or given another time since needs no alert.
-  const showing = due.flatMap(({ id, at }) => data.tasks.filter((t) => t.id === id && !t.done && t.deleted !== true && t.remind === at))
+  useEffect(() => {
+    if (savedMemory() === null) saveMemory(latest.current.memory, new Date())
+    // Another tab may have dealt with some since.
+    const timer = window.setInterval(() => { setNow(new Date()); setMemory((before) => savedMemory() ?? before) }, EVERY)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const keys = showing.map(reminderKey).join('\n')
+  const told = useRef<string[]>([])
+  useEffect(() => {
+    const { showing: due, memory: mine, onNotify: tell } = latest.current
+    const kept = savedMemory() ?? mine
+    const fresh = due.filter((t) => ![...kept.notified, ...told.current].includes(reminderKey(t)))
+    if (fresh.length === 0) return
+    told.current.push(...fresh.map(reminderKey))
+    saveMemory({ ...kept, notified: [...kept.notified, ...fresh.map(reminderKey)] }, new Date())
+    for (const t of fresh) tell(t.title, t.id)
+  }, [keys])
+
   if (showing.length === 0) return null
-  const dismiss = (id: string) => setDue((before) => before.filter((b) => b.id !== id))
-  const today = localMinute(new Date()).slice(0, 10)
+  const dismiss = (task: Task) => {
+    const kept = savedMemory() ?? memory
+    const next = { ...kept, handled: [...kept.handled, reminderKey(task)] }
+    saveMemory(next, new Date())
+    setMemory(next)
+  }
+  const today = localMinute(now).slice(0, 10)
   return (
     <ul className="reminder-alerts" role="alert" aria-label="Reminders">
       {showing.map((t) => {
@@ -58,8 +67,8 @@ export function ReminderAlerts({ data, loaded, onOpen, onNotify = notify }: Remi
         return (
           <li key={t.id}>
             <p><strong>{day === today ? time : formatDue(day, today) + ' ' + time}</strong> {t.title}</p>
-            <button type="button" onClick={() => { dismiss(t.id); onOpen(t.id) }} aria-label={'Open: ' + t.title}>Open</button>
-            <button type="button" className="secondary" onClick={() => dismiss(t.id)} aria-label={'Dismiss: ' + t.title}>Dismiss</button>
+            <button type="button" onClick={() => { dismiss(t); onOpen(t.id) }} aria-label={'Open: ' + t.title}>Open</button>
+            <button type="button" className="secondary" onClick={() => dismiss(t)} aria-label={'Dismiss: ' + t.title}>Dismiss</button>
           </li>
         )
       })}

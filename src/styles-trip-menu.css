@@ -46,6 +46,10 @@
   .trip-said {
     @apply m-0 font-semibold text-green-800 dark:text-green-300;
   }
+  /* In view wherever on the page the booking was. */
+  .trip-said:not(:empty) {
+    @apply sticky top-16 z-20 mb-2 rounded-lg border border-green-600 bg-green-50 px-3 py-2 dark:bg-green-950;
+  }
   .booking-head {
     @apply flex items-center gap-2;
   }
