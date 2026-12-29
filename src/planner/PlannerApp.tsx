@@ -25,7 +25,9 @@ import { HowItWorksView } from './HowItWorksView.tsx'
 import { ForAiView } from './ForAiView.tsx'
 import { AdvancedSearchView } from './AdvancedSearchView.tsx'
 import { WaitingPage } from './WaitingPage.tsx'
-import { ReviewPage } from './ReviewPage.tsx'
+import { FinishedReview } from './FinishedReview.tsx'
+import { withFinished } from './finishedWork.ts'
+import { useFinishedWork } from './useFinishedWork.ts'
 import { AgentsPage } from './AgentsPage.tsx'
 import { SprintReviewView } from './SprintReviewView.tsx'
 import { SprintPickPage } from './SprintPickPage.tsx'
@@ -74,6 +76,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const planStore = useMemo(() => cloudStore(store, reading, props.fetchFn, (read) => setLastRead({ from: reading, read })), [store, reading, props.fetchFn])
   const api = usePlanner(planStore)
   const { data, today } = api
+  useFinishedWork(store, api.loaded, data, api.message, api.run)
   const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
   // "Planner: notify me when something new is waiting for me, while Planner is open".
   useWaitingNotice(data, api.loaded)
@@ -116,9 +119,13 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   if (view === 'important') content = taskView('Important', 'Tasks you starred, from every list.', importantTasks(data), 'Tasks you star appear here.', (t, r) => actions.addTask('important', null, t, r),
     undefined, (ids) => { actions.orderImportant(ids) })
   else if (view === 'planned') content = <PlannedPage data={data} today={today} selectedId={taskId} actions={actions} onOpen={open} />
-  else if (view === 'list') content = <ListPage data={data} today={today} listId={route.id} selecting={route.params.select === '1'} selectedId={taskId} actions={actions} go={go} onOpen={open} />
+  else if (view === 'list') content = <ListPage data={data} today={today} listId={route.id} selecting={route.params.select === '1'} selectedId={taskId} actions={actions} go={go} onOpen={open} withDocuments={(file) => withFinished(store, file)} />
   else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} onStartWork={codingOn(data) ? actions.startWork : undefined} {...rowHandlers} />
-  else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={() => downloadText(document, 'planner-backup-' + today + '.json', exportJson(data), 'application/json')} onExportCsv={() => downloadText(document, 'planner-tasks-' + today + '.csv', exportCsv(data), 'text/csv')} onRestore={actions.restore} onImport={actions.importRows} />
+  else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={async () => {
+    const full = await withFinished(store, data)
+    downloadText(document, 'planner-backup-' + today + '.json', exportJson(full.data), 'application/json')
+    return full.missing
+  }} onExportCsv={() => downloadText(document, 'planner-tasks-' + today + '.csv', exportCsv(data), 'text/csv')} onRestore={actions.restore} onImport={actions.importRows} />
   else if (view === 'summary') content = <SummaryView data={data} today={today} />
   else if (view === 'settings') content = <SettingsPage data={data} store={store} actions={actions} cloud={cloud} cloudRead={cloudRead} onCloud={store.kind === 'browser' && cloud === null ? undefined : onCloud} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
     onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} geminiKey={props.geminiKey} onGeminiKey={props.onGeminiKey} section={route.id} copyMerge={api.copyMerge} />
@@ -136,7 +143,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       onComplete: actions.completeTasks, onMove: actions.moveTasks, onDelete: actions.deleteTasks, onChange: actions.editTasks }}
     renderList={(tasks) => taskView('Search results', tasks.length === 1 ? '1 task found.' : tasks.length + ' tasks found.', tasks, 'No tasks match this search.', null)} />
   else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} onApproveMainRelease={actions.approveMainRelease} />
-  else if (view === 'review') content = <ReviewPage key={(route.id ?? '') + ':' + (route.params.doc ?? '')} data={data} taskId={route.id ?? ''} type={route.params.doc} onDecide={actions.decide}
+  else if (view === 'review') content = <FinishedReview store={store} key={(route.id ?? '') + ':' + (route.params.doc ?? '')} data={data} taskId={route.id ?? ''} type={route.params.doc} onDecide={actions.decide}
     onDone={() => go(routeHash({ app: 'planner', view: 'waiting' }))} />
   else if (view === 'agents') content = <AgentsPage data={data} actions={actions} />
   else if (view === 'sprint-review') content = <SprintReviewView data={data} planId={route.id ?? ''} onReleaseNote={(taskId, note) => actions.save(taskId, { releaseNote: note })} />

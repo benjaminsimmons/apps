@@ -24,6 +24,14 @@ describe('useAppStore', () => {
     expect(result.current.reconnect).toBe(false)
     expect(window.localStorage.getItem('apps:' + STORAGE_ITEM)).toBeNull()
   })
+  it('left: reading the Drive just left, to copy finished work from it, does not ask to reconnect', async () => {
+    window.localStorage.setItem('apps:' + STORAGE_ITEM, 'drive')
+    const { result } = renderHook(() => useAppStore(false))
+    const old = result.current.store
+    act(() => result.current.onUseBrowser())
+    await act(async () => { await old.read('planner.json').catch(() => undefined) })
+    expect(result.current.reconnect).toBe(false)
+  })
   it('failed: a failed sign-in says so until it is dismissed, and changes nothing else', () => {
     const { result } = renderHook(() => useAppStore(true))
     expect(result.current.notice).toBe(DRIVE_SIGN_IN_FAILED)

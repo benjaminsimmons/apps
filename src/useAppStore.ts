@@ -55,8 +55,9 @@ export function useAppStore(signInFailed: boolean, failedService: SignInService 
   const local = () => browserStore(window.localStorage, EDITION.prefix)
   const [reconnect, setReconnect] = useState(() => chosen() === 'drive' && savedToken(window.localStorage, EDITION.prefix, Date.now()) === '')
   const [oneDriveReconnect, setOneDriveReconnect] = useState(() => chosen() === 'onedrive' && savedToken(window.localStorage, EDITION.prefix, Date.now(), ONEDRIVE_SIGN_IN_ITEM) === '')
-  const driveToken = tokenGetter(window.localStorage, EDITION.prefix, SIGN_IN_ITEM, Date.now, () => setReconnect(true), DRIVE_RECONNECT)
-  const oneDriveToken = tokenGetter(window.localStorage, EDITION.prefix, ONEDRIVE_SIGN_IN_ITEM, Date.now, () => setOneDriveReconnect(true), ONEDRIVE_RECONNECT)
+  // A place no longer chosen is still read once, to copy finished work from it, and never asks to be reconnected.
+  const driveToken = tokenGetter(window.localStorage, EDITION.prefix, SIGN_IN_ITEM, Date.now, () => { if (chosen() === 'drive') setReconnect(true) }, DRIVE_RECONNECT)
+  const oneDriveToken = tokenGetter(window.localStorage, EDITION.prefix, ONEDRIVE_SIGN_IN_ITEM, Date.now, () => { if (chosen() === 'onedrive') setOneDriveReconnect(true) }, ONEDRIVE_RECONNECT)
   const renewing = useDriveRenewal(justBack, useCallback(() => setReconnect(false), []))
   // Keeps the account's address, so Google knows which one to renew when the sign-in runs out.
   const driveCalls = (): SharingDrive => {

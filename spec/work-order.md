@@ -20,7 +20,8 @@ interface WorkOrder {
 interface WorkStep { role: Role; agent: AgentName; attempts: number; minutes: number;
                      result: 'passed' | 'failed' | 'handed off'; at: string; note?: string }
 interface WorkDocument { type: 'plan' | 'cards' | 'build review' | 'walkthrough' | 'result';
-                         round: number; body: string; submittedAt: string; by: AgentName }
+                         round: number; body: string; submittedAt: string; by: AgentName;
+                         moved?: { fingerprint: string; name: string; taskId: string } }   // Planner's: the text is in its own file, body is ''
 ```
 
 ## Decisions: written by the app only, on Ben's button press
@@ -34,7 +35,7 @@ interface Decision { documentType: WorkDocument['type']; round: number;
 // Task.decisions?: Decision[]
 ```
 
-- An approval counts only while its fingerprint matches the current round's body. Changed text needs approving again.
+- An approval counts only while its fingerprint matches the current round's body, or its `moved.fingerprint` once the text has moved. Changed text needs approving again.
 - Approving an earlier document again later makes every later approval of that task need approving again.
 - An agent's copy file (`planner-<agent>.json`, the same shape as `planner-claude.json`) never carries decisions
   or the control settings: the merge drops them, and `scripts/planner_edit.ts` refuses to write them.
@@ -66,6 +67,7 @@ interface AgentSettings { roles: Record<Role, AgentName[]>;   // the ladder per 
   a fenced ```json block holding `{ "task": "<exact title>", "work": WorkOrder }`, and reports back as issue comments in the same shape.
 
 ## Changes
+- 2026-12-29 (the Planner sprint session): `WorkDocument` gains optional `moved: { fingerprint, name, taskId }`. A day after a task is finished, Planner moves its documents' text to `planner-finished-work-<task id>.json`, beside the Planner file, and leaves `body` empty; the text comes back when the task is opened again. An approval of a moved document is checked against `moved.fingerprint`. Runners never write those files, and leave an open task alone while a document's body is empty. `setWork` counts a moved document and the one with its text as the same, and keeps the task's own version, so the `on main` check still goes on a finished task. ("Planner: keep finished work orders' documents outside the main Planner file")
 - 2026-12-26 (master session): a task that names no cards and has none written gets a brief in place of cards: the `cards` document then starts `# Brief`, holds at most a page, its cases under `## Done when` and, when the author wrote them, its tests as `### File:` blocks. The shape, the stages and the approval rules are unchanged, and a work order whose cards document gives cards still builds from them. A build or fix from a brief has the check `only the brief's files changed` before the trust checks, and never goes back to the cards by itself. In `spec/runs.jsonl` its files are recorded with `by: "brief"` and the task's title, and a file git merged from two builds with `by: "merge"`. ("Build queue: Claude writes a short brief, Qwen builds with Qwen Code, and Claude reads the change")
 - 2026-12-24 (goal run): `settings.agents` gains optional `mainReleaseApprovedAt` (an ISO time), set by Approve under Release to main on Waiting for you. After each pass the runner (`spec/main_release.py`) releases integration to main by one merged pull request when that approval is later than the last release to main, something is queued (a passed `released` check and no `on main` one) and nothing is held (an open work order with `on the test site` and no `released`); each queued task then gets a passed `on main` check. Ben's choices: all of integration, held while a review build is unapproved. ("Build queue: work orders approved on the test site are queued for release to main, with one approval for the release")
 - 2026-12-24 (master session): a work order waiting on Ben's build review is merged into integration by the runner after each pass (`spec/work_release.py --for-review`), so its build is on the test site while he reviews it, and gets a passed check named `on the test site` whose output is `test build <n>: <pull request>`. It is not ticked; once approved, the release ticks it without a second build. Ben's choice, for "Build queue: a work order waiting for review is built where Ben can open it".

@@ -7,6 +7,7 @@ import re
 import sys
 
 import work_order
+from work_decisions import text_moved
 
 APPS = ("planner", "trip", "menu", "exercise", "retirement")   # the version lines; anything else under src/ is the platform
 BASE = "integration"
@@ -15,7 +16,7 @@ BASE = "integration"
 def approved(tasks):
     """The live tasks whose work order Ben approved and that are not yet released."""
     return [t for t in tasks if t.get("work") and not t.get("done") and not t.get("deleted")
-            and work_order.stage(t) == "approved"]
+            and work_order.stage(t) == "approved" and not text_moved(t)]
 
 
 def line_of(target):

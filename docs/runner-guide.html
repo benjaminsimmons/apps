@@ -124,7 +124,8 @@ person would run. <strong>You decide</strong>: nothing reaches the test site unt
 <h3><span class="tag t-planner">Planner</span> the to-do list that drives everything</h3>
 <p>Planner is one of the apps. It is your backlog: each piece of work is a task, with notes, a priority and a
 <em>Done when</em> line saying how you will know it is finished. Planner keeps everything in one file in Google Drive,
-<code>test-simmowebadmin@gmail.com-planner.json</code>. When a task has a <strong>work order</strong> (made by
+<code>test-simmowebadmin@gmail.com-planner.json</code>, except the documents of finished work orders: a day after a task is
+finished, their text moves to a file for that task beside it, with <code>planner-finished-work</code> in its name. When a task has a <strong>work order</strong> (made by
 Start work), Planner shows its stage, its steps, and anything waiting for your answer.</p>
 <p>The agents never change your file. Each agent writes only <strong>its own copy</strong> beside it (for example
 <code>…-planner-claude.json</code>), and Planner merges the copies in about once a minute, the newest change winning.

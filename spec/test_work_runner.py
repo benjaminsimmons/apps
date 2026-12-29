@@ -184,6 +184,18 @@ def test_a_work_order_on_a_task_outside_the_development_areas_is_left_alone_and_
     assert "left alone, not in a development area: " in work_runner.pass_line("now", summary, [])
 
 
+def test_a_reopened_task_waits_until_planner_has_put_its_documents_back(tmp_path):
+    """"Planner: keep finished work orders' documents outside the main Planner file": with no text there is no brief."""
+    ben = sample()
+    for t in ben["tasks"]:
+        if t.get("work"):
+            t["work"]["documents"] = [{"type": "cards", "round": 1, "body": "", "submittedAt": "2026-12-20T00:00:00Z", "by": "claude",
+                                       "moved": {"fingerprint": "0", "name": "Brief", "taskId": t["id"]}}]
+    rig, summary = Rig(tmp_path, ben), {}
+    assert rig.run(summary=summary) == [] and rig.ran == [] and rig.writes == []
+    assert "waiting for Planner to put the documents back: " in work_runner.pass_line("now", summary, [])
+
+
 def test_with_no_development_areas_chosen_every_work_order_runs_as_before(tmp_path):
     rig = Rig(tmp_path, sample())
     rig.run()

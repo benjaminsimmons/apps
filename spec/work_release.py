@@ -52,7 +52,7 @@ def local_time():
 def waiting_build(task):
     """True when the task waits on Ben's review of a build: its latest document is the build review."""
     docs = (task.get("work") or {}).get("documents") or []
-    return not task.get("done") and not task.get("deleted") and bool(docs) and docs[-1]["type"] == "build review" \
+    return not task.get("done") and not task.get("deleted") and bool(docs) and docs[-1]["type"] == "build review" and docs[-1]["body"] \
         and plan.work_order.stage(task) == "waiting for Ben"
 
 

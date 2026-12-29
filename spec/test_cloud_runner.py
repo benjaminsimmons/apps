@@ -366,3 +366,12 @@ def test_the_sample_issue_is_built_by_claude_cloud_tested_by_gemini_and_waits_fo
     assert next(d for d in work["documents"] if d["type"] == "build review")["by"] == "claude-cloud"
     assert work["cost"] == {"claudeTokens": 20, "geminiTokens": 5, "qwenMinutes": 4.5, "qwenTokens": 0}
     assert work["roles"] == {"build": "qwen"}
+
+
+def test_an_issue_posted_before_planner_put_the_documents_back_waits_and_says_so_once():
+    """"Planner: keep finished work orders' documents outside the main Planner file"."""
+    work = {"roles": {}, "steps": [], "checks": [], "cost": {}, "documents": [
+        {"type": "cards", "round": 1, "body": "", "submittedAt": "2026-12-20T00:00:00Z", "by": "claude"}]}
+    issue, posted = {**sample(), "body": block(work=work), "comments": []}, []
+    got = cloud_runner.one_pass(lambda: issue, posted.append, owner=OWNER, get_agent=lambda name: pytest.fail("ran"))
+    assert not got["ran"] and got["summary"].startswith("Waiting: the text of its documents") and len(posted) == 1

@@ -105,6 +105,8 @@ const CLEAR_NAMES: Record<string, string> = {
 
 /** The Drive file name for an app's file: `menu.json` for `a@b.com` is `a@b.com-menu-planner.json`. Other names are unchanged. */
 export function clearName(email: string, file: string): string {
+  // Planner's files of finished work, one for each task.
+  if (email !== '' && file.startsWith('planner-finished-work-')) return email + '-' + file
   const app = CLEAR_NAMES[file]
   return app === undefined || email === '' ? file : email + '-' + app + '.json'
 }

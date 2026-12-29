@@ -20,6 +20,7 @@ import { ListSearch } from './ListSearch.tsx'
 import { FilterNote } from './FilterNote.tsx'
 import { listExport, listFileName } from './listExport.ts'
 import { exportJson } from './transfer.ts'
+import { hasMoved } from './finishedWork.ts'
 import { shareOrDownload } from '../shared/shareFile.ts'
 import { listPlace, withoutDone } from './hideDone.ts'
 import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
@@ -36,10 +37,12 @@ export interface ListPageProps {
   actions: Actions
   go: (hash: string) => void
   onOpen: (taskId: string) => void
+  /** The data with the text of finished work read back in, for exporting the list. */
+  withDocuments?: (file: PlannerData) => Promise<{ data: PlannerData; missing: number }>
 }
 
 /** One list: its tasks, its options, and the page for changing several tasks together. */
-export function ListPage({ data, today, listId, selecting, selectedId, actions, go, onOpen }: ListPageProps): JSX.Element {
+export function ListPage({ data, today, listId, selecting, selectedId, actions, go, onOpen, withDocuments }: ListPageProps): JSX.Element {
   // Before any return, so the hooks run in the same order every time.
   const [search, setSearch] = useState({ listId, words: '' })
   if (search.listId !== listId) setSearch({ listId, words: '' })
@@ -57,7 +60,7 @@ export function ListPage({ data, today, listId, selecting, selectedId, actions, 
   const shown = { ...list, sort }
   // Not remade for each list, so text being typed as the page changes list is kept.
   if (!selecting) return <FilteredList data={data} today={today} list={shown} sorts={sorts} tasks={tasks} lists={lists} selectedId={selectedId} actions={actions} go={go} onOpen={onOpen}
-    words={words} onWords={onWords} />
+    words={words} onWords={onWords} withDocuments={withDocuments} />
   return <SelectList key={list.id} data={data} today={today} list={list} tasks={tasks.filter((t) => !t.done)} lists={lists} actions={actions}
     words={words} onWords={onWords} onDone={() => go(routeHash({ app: 'planner', view: 'list', id: list.id }))} />
 }
@@ -105,7 +108,7 @@ function SelectList({ data, today, list, tasks: all, lists, actions, onDone, wor
   )
 }
 
-interface FilteredListProps extends Pick<ListPageProps, 'data' | 'today' | 'selectedId' | 'actions' | 'go' | 'onOpen'>, WordsProps {
+interface FilteredListProps extends Pick<ListPageProps, 'data' | 'today' | 'selectedId' | 'actions' | 'go' | 'onOpen' | 'withDocuments'>, WordsProps {
   list: List
   /** The Sort by choices. */
   sorts: [ListSort, string][]
@@ -115,7 +118,16 @@ interface FilteredListProps extends Pick<ListPageProps, 'data' | 'today' | 'sele
 }
 
 /** The list's tasks, narrowed by its quick filters. */
-function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId, actions, go, onOpen, words, onWords }: FilteredListProps): JSX.Element {
+function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId, actions, go, onOpen, words, onWords, withDocuments }: FilteredListProps): JSX.Element {
+  const [notExported, setNotExported] = useState(0)
+  const exportList = async (list: { id: string, name: string }) => {
+    const file = listExport(data, list.id)
+    if (file === null) return
+    // Read only when there is something to read: a phone opens its share sheet only straight after a tap, and downloads otherwise.
+    const { data: full, missing } = withDocuments !== undefined && file.tasks.some(hasMoved) ? await withDocuments(file) : { data: file, missing: 0 }
+    setNotExported(missing)
+    await shareOrDownload(window, listFileName(list.name, today), exportJson(full), 'application/json', list.name)
+  }
   const [hideDone, setHideDone] = useHideDone(listPlace(list.id))
   const advanced = () => go(routeHash({ app: 'planner', view: 'advanced-search', params: startParams({ words, listIds: [list.id] }) }))
   const { tasks, filters, note, filtered, searching } = useShown(data, list.id, withoutDone(all, hideDone), today, words, onWords,
@@ -136,9 +148,10 @@ function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId,
         onSelect={() => go(routeHash({ app: 'planner', view: 'list', id: list.id, params: { select: '1' } }))}
         onDuplicate={() => { const id = actions.duplicateList(list.id); if (id !== null) go(routeHash({ app: 'planner', view: 'list', id })) }}
         onPrint={() => { window.print() }}
-        onExport={() => { const file = listExport(data, list.id); if (file !== null) void shareOrDownload(window, listFileName(list.name, today), exportJson(file), 'application/json', list.name) }}>
+        onExport={() => { void exportList(list) }}>
         {filters}
       </ListTools>
+      {notExported > 0 && <p role="alert">The file has the whole list, but not the text of {notExported === 1 ? '1 document' : notExported + ' documents'} of finished work, which could not be read. Connect to the internet and export it again to include it.</p>}
       {note}
     </>
   )
