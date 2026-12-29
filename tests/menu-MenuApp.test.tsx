@@ -338,7 +338,7 @@ describe('MenuApp', () => {
     expect(h1()).toBe('Accept a shared Menu planner')
     expect(screen.getByText(/^them@example.com is sharing their Menu planner with you/)).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'Accept' }))
-    expect(sharing.accept).toHaveBeenCalledWith('F1')
+    expect(sharing.accept).toHaveBeenCalledWith('F1', 'them@example.com')
     await waitFor(() => expect(go).toHaveBeenCalledWith('#/menu/settings'))
   })
 

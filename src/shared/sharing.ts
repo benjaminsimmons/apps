@@ -1,13 +1,15 @@
 import { oldName } from './oldNames.ts'
 import { DRIVE_FILES, type FetchLike } from './driveStore.ts'
 import type { TextStore } from './storage.ts'
+import { inTurn } from './turns.ts'
 
 export const SHARING_FILE = 'sharing.json'
 export const DRIVE_ABOUT = 'https://www.googleapis.com/drive/v3/about'
 export const NOTHING_TO_SHARE = 'There is nothing to share yet. Add something first, then share it.'
 export const NOT_PICKED = 'The shared file was not chosen, so nothing has changed. Press Accept to try again.'
-/** How many checks in a row must find a partner's file gone before sharing with them is ended. */
-export const GONE_AFTER = 2
+/** How long a partner's file must go on being gone, on every check, before sharing with them is ended: just under the minute between checks. */
+export const GONE_AFTER_MS = 50_000
+export const wrongOwner = (owner: string, from: string): string => 'That file belongs to ' + (owner === '' ? 'someone Google did not name' : owner) + ', not ' + from + ' as the link says, so nothing has been shared. Ask them to share it again.'
 export const NOT_AN_EMAIL = 'Type the other person\'s Google address, for example name@gmail.com.'
 
 /** Someone whose copy of an app's file this person picked, so their changes merge in. */
@@ -231,13 +233,16 @@ export interface SharingDeps {
   pick(fileId: string, email: string): Promise<boolean>
   /** Saves the app's data once, so its file exists before it is shared back. */
   saveOwn(): Promise<void>
+  /** The time in milliseconds; the device's clock when not given. */
+  now?: () => number
 }
 
 /** One app's sharing: what it gives back is about that app only. */
 export interface SharingApi {
   load(): Promise<Sharing>
   share(email: string): Promise<Sharing>
-  accept(fileId: string): Promise<Sharing>
+  /** `from` is the address the link names, or ''; a file that belongs to someone else is refused. */
+  accept(fileId: string, from: string): Promise<Sharing>
   stop(email: string): Promise<Sharing>
   /** Forgets the note that this person stopped sharing. */
   dismiss(email: string): Promise<Sharing>
@@ -250,13 +255,17 @@ export function sharingApi(deps: SharingDeps): SharingApi {
   async function load(): Promise<Sharing> {
     return parseSharing(await store.read(SHARING_FILE))
   }
-  async function change(edit: (sharing: Sharing) => Sharing): Promise<Sharing> {
-    const next = edit(await load())
-    await store.write(SHARING_FILE, JSON.stringify(next))
-    return sharingOf(next, file)
+  // Every app keeps its shares in this one file, so another open page's change is waited for.
+  function change(edit: (sharing: Sharing) => Sharing): Promise<Sharing> {
+    return inTurn('sharing ' + deps.prefix, async () => {
+      const next = edit(await load())
+      await store.write(SHARING_FILE, JSON.stringify(next))
+      return sharingOf(next, file)
+    })
   }
   const ownId = (me: string) => drive.ownFileId(deps.prefix + clearName(me, file))
-  /** Checks in a row that found each partner's file gone, by file id. */
+  const now = deps.now ?? (() => Date.now())
+  /** When each partner's file was first found gone, by file id; forgotten once it is read again. */
   const misses = new Map<string, number>()
   async function endWith(email: string): Promise<void> {
     const id = await ownId(await drive.myEmail())
@@ -278,12 +287,15 @@ export function sharingApi(deps: SharingDeps): SharingApi {
       if (!(await shareOwn(address, me))) throw new Error(NOTHING_TO_SHARE)
       return change((s) => addSharee(s, { email: address, file }))
     },
-    async accept(fileId) {
+    async accept(fileId, from) {
       const me = await drive.myEmail()
       if (!(await deps.pick(fileId, me))) throw new Error(NOT_PICKED)
       const owner = await drive.owner(fileId)
+      if (from !== '' && from.toLowerCase() !== owner.toLowerCase()) throw new Error(wrongOwner(owner, from))
       const before = await load()
-      const sharedBack = before.sharedWith.some((s) => samePerson(s, owner, file))
+      // Someone already accepted who invites again had stopped, and has lost the way to this person's file.
+      const again = before.partners.some((p) => samePerson(p, owner, file))
+      const sharedBack = !again && before.sharedWith.some((s) => samePerson(s, owner, file))
       let shared = false
       if (!sharedBack) {
         await deps.saveOwn()
@@ -317,14 +329,14 @@ export function sharingApi(deps: SharingDeps): SharingApi {
           texts.push(text)
           continue
         }
-        const missed = (misses.get(p.fileId) ?? 0) + 1
-        misses.set(p.fileId, missed)
-        if (missed < GONE_AFTER) continue
+        const first = misses.get(p.fileId)
+        if (first === undefined) misses.set(p.fileId, now())
+        if (first === undefined || now() - first < GONE_AFTER_MS) continue
         try {
           await endWith(p.email)
           misses.delete(p.fileId)
         } catch {
-          // Kept counted, so the next check tries again.
+          // Its time is kept, so the next check tries again.
         }
       }
       return texts

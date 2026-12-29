@@ -15,7 +15,7 @@ function fakeApi(start: Sharing = emptySharing()): SharingApi & { calls: string[
     calls,
     load: vi.fn(() => { calls.push('load'); return Promise.resolve(start) }),
     share: vi.fn((email: string) => { calls.push('share ' + email); return !email.startsWith('bad') ? Promise.resolve({ partners: [], sharedWith: [{ email, file: 'menu.json' }] }) : Promise.reject(new Error('Not an address.')) }),
-    accept: vi.fn((id: string) => { calls.push('accept ' + id); return Promise.resolve(BOTH) }),
+    accept: vi.fn((id: string, from: string) => { calls.push('accept ' + id + ' from ' + from); return Promise.resolve(BOTH) }),
     stop: vi.fn((email: string) => { calls.push('stop ' + email); return Promise.resolve(emptySharing()) }),
     dismiss: vi.fn((email: string) => { calls.push('dismiss ' + email); return Promise.resolve(emptySharing()) }),
     others: vi.fn(() => Promise.resolve([])),
@@ -33,7 +33,7 @@ describe('SharePanel', () => {
   it('panel-intro and panel-lists: loads once, nothing shared yet shows no lists or Sync now', async () => {
     const api = fakeApi()
     const { container } = render(<SharePanel appName="Menu planner" sharing={api} syncedAt={null} onSyncNow={() => undefined} />)
-    expect(container.textContent).toContain('They can see everything in your Menu planner, but never change your file. Your changes and theirs are merged, and the most recent change wins.')
+    expect(container.textContent).toContain('They can see everything in your Menu planner, but never change your file. Your changes and theirs are merged, and the most recent change wins. If you stop sharing later, what they already have stays with them.')
     await waitFor(() => expect(api.calls).toEqual(['load']))
     expect(screen.queryByRole('heading', { level: 3 })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Sync now' })).toBeNull()
@@ -141,10 +141,10 @@ describe('AcceptShareView', () => {
     const api = fakeApi()
     const onAccepted = vi.fn()
     const { container } = render(<AcceptShareView appName="Menu planner" sharing={api} fileId="F" from={THEM} onAccepted={onAccepted} />)
-    expect(container.textContent).toContain('them@example.com is sharing their Menu planner with you. Press Accept, then choose the file Google shows you.')
+    expect(container.textContent).toContain('them@example.com is sharing their Menu planner with you. Press Accept, then choose the file Google shows you. Their changes then show up here. Everything in your Menu planner is shared back with them')
     await userEvent.click(screen.getByRole('button', { name: 'Accept' }))
     await waitFor(() => expect(onAccepted).toHaveBeenCalledWith(BOTH))
-    expect(api.calls).toEqual(['accept F'])
+    expect(api.calls).toEqual(['accept F from ' + THEM])
   })
 
   it('accept: an unnamed sharer is Someone, and a failure shows its message and lets them try again', async () => {

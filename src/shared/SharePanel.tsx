@@ -64,7 +64,7 @@ export function SharePanel(props: SharePanelProps): JSX.Element {
   return (
     <section aria-labelledby="share-title">
       <h2 id="share-title">Share with someone</h2>
-      <p>{'Type the other person\'s Google address and press Share. Google emails them a link: they open it, press Accept and choose the file Google shows them. They can see everything in your ' + props.appName + ', but never change your file. Your changes and theirs are merged, and the most recent change wins.'}</p>
+      <p>{'Type the other person\'s Google address and press Share. Google emails them a link: they open it, press Accept and choose the file Google shows them. They can see everything in your ' + props.appName + ', but never change your file. Your changes and theirs are merged, and the most recent change wins. If you stop sharing later, what they already have stays with them.'}</p>
       {ended.map(({ email: address }) => (
         <p key={address} className="message">
           {address + ' stopped sharing their ' + props.appName + ', so sharing with them has ended. What came in from them before stays here.'}{' '}
@@ -132,11 +132,11 @@ export function AcceptShareView(props: AcceptShareViewProps): JSX.Element {
     const accept = () => {
       setBusy(true)
       setError('')
-      sharing.accept(fileId).then(props.onAccepted, (e: unknown) => { setError(errorText(e)); setBusy(false) })
+      sharing.accept(fileId, props.from).then(props.onAccepted, (e: unknown) => { setError(errorText(e)); setBusy(false) })
     }
     body = (
       <>
-        <p>{(props.from === '' ? 'Someone' : props.from) + ' is sharing their ' + props.appName + ' with you. Press Accept, then choose the file Google shows you. Their changes then show up here, and yours show up for them.'}</p>
+        <p>{(props.from === '' ? 'Someone' : props.from) + ' is sharing their ' + props.appName + ' with you. Press Accept, then choose the file Google shows you. Their changes then show up here. Everything in your ' + props.appName + ' is shared back with them, so yours show up for them too.'}</p>
         <button type="button" disabled={busy} onClick={accept}>Accept</button>
         {error !== '' && <p role="alert" className="message">{error}</p>}
       </>

@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { DRIVE_FILES, type FetchLike, type FetchReply } from '../src/shared/driveStore.ts'
 import { browserStore, type TextStore } from '../src/shared/storage.ts'
 import {
-  DRIVE_ABOUT, GONE_AFTER, NOT_AN_EMAIL, NOT_PICKED, NOTHING_TO_SHARE, SHARING_FILE,
+  DRIVE_ABOUT, GONE_AFTER_MS, NOT_AN_EMAIL, NOT_PICKED, NOTHING_TO_SHARE, SHARING_FILE,
   addPartner, addSharee, clearName, clearNameStore, emptySharing, inviteLink, inviteMessage, parseSharing,
-  dismissEnded, endPerson, removePerson, sharingOf, sharingApi, sharingDrive, type SharingDrive,
+  dismissEnded, endPerson, removePerson, sharingOf, sharingApi, sharingDrive, wrongOwner, type SharingDrive,
 } from '../src/shared/sharing.ts'
 
 // Made-up people and file ids; no real Google calls.
@@ -304,12 +304,15 @@ describe('clear names in Drive', () => {
 
 describe('sharing an app', () => {
   const OWN = 'test-me@example.com-menu-planner.json'
-  function deps(d: SharingDrive, store: TextStore, picked = true) {
+  const TRIP = 'test-me@example.com-trip-planner.json'
+  /** A clock on which each look is a minute after the last. */
+  const minutes = () => { let at = 0; return () => (at += 60_000) }
+  function deps(d: SharingDrive, store: TextStore, picked = true, now = minutes(), file = 'menu.json') {
     const log: string[] = []
     return {
       log,
       api: sharingApi({
-        drive: d, store, file: 'menu.json', prefix: 'test-', app: 'menu', appName: 'Menu planner', base: 'https://x.io/apps/test/',
+        drive: d, store, file, now, prefix: 'test-', app: 'menu', appName: 'Menu planner', base: 'https://x.io/apps/test/',
         pick: (id, email) => { log.push(`pick ${id} ${email}`); return Promise.resolve(picked) },
         saveOwn: () => { log.push('saveOwn'); return Promise.resolve() },
       }),
@@ -350,7 +353,7 @@ describe('sharing an app', () => {
     const s = mem()
     const d = fakeDrive({ [OWN]: 'MINE' }, {}, { THEIRS: THEM })
     const { api, log } = deps(d.drive, s.store)
-    const next = await api.accept('THEIRS')
+    const next = await api.accept('THEIRS', THEM)
     expect(log).toEqual([`pick THEIRS ${ME}`, 'saveOwn'])
     expect(d.done).toEqual([`share MINE ${THEM} ${invite('MINE')}`])
     expect(next).toEqual({ partners: [{ email: THEM, file: 'menu.json', fileId: 'THEIRS' }], sharedWith: [{ email: THEM, file: 'menu.json' }] })
@@ -361,7 +364,7 @@ describe('sharing an app', () => {
     s.m.set(SHARING_FILE, JSON.stringify({ partners: [], sharedWith: [{ email: THEM, file: 'menu.json' }] }))
     const d = fakeDrive({ [OWN]: 'MINE' }, {}, { THEIRS: THEM })
     const { api, log } = deps(d.drive, s.store)
-    const next = await api.accept('THEIRS')
+    const next = await api.accept('THEIRS', THEM)
     expect(log).toEqual([`pick THEIRS ${ME}`])
     expect(d.done).toEqual([])
     expect(next.partners).toEqual([{ email: THEM, file: 'menu.json', fileId: 'THEIRS' }])
@@ -370,7 +373,7 @@ describe('sharing an app', () => {
   it('api-accept: not picked changes nothing', async () => {
     const s = mem()
     const d = fakeDrive({ [OWN]: 'MINE' }, {}, { THEIRS: THEM })
-    await expect(deps(d.drive, s.store, false).api.accept('THEIRS')).rejects.toThrow(NOT_PICKED)
+    await expect(deps(d.drive, s.store, false).api.accept('THEIRS', THEM)).rejects.toThrow(NOT_PICKED)
     expect(d.done).toEqual([])
     expect(s.m.has(SHARING_FILE)).toBe(false)
   })
@@ -410,8 +413,7 @@ describe('sharing an app', () => {
     return d
   }
 
-  it('api-gone: after GONE_AFTER checks in a row find their file gone, ends sharing on this side too', async () => {
-    expect(GONE_AFTER).toBe(2)
+  it('api-gone: after checks a minute apart find their file gone, ends sharing on this side too', async () => {
     const s = mem()
     s.m.set(SHARING_FILE, JSON.stringify(PAIRED))
     const d = readsInTurn(['gone', 'gone'])
@@ -422,6 +424,53 @@ describe('sharing an app', () => {
     expect(await api.others()).toEqual([])
     expect(d.done).toEqual([`unshare MINE ${THEM}`])
     expect(JSON.parse(s.m.get(SHARING_FILE) ?? '')).toEqual({ partners: [], sharedWith: [], ended: [STOPPED] })
+  })
+
+  it('api-gone: several checks within the same minute never end sharing', async () => {
+    const s = mem()
+    s.m.set(SHARING_FILE, JSON.stringify(PAIRED))
+    const d = readsInTurn(['gone', 'gone', 'gone', 'gone'])
+    let at = 0
+    const { api } = deps(d.drive, s.store, true, () => at)
+    for (at of [0, 1_000, GONE_AFTER_MS - 1]) await api.others()
+    expect(d.done).toEqual([])
+    at = GONE_AFTER_MS
+    await api.others()
+    expect(d.done).toEqual([`unshare MINE ${THEM}`])
+  })
+
+  it('api-accept-other: a file whose owner is not the person the link names is refused, and nothing is shared', async () => {
+    const s = mem()
+    const d = fakeDrive({ [OWN]: 'MINE' }, {}, { THEIRS: THEM })
+    const { api, log } = deps(d.drive, s.store)
+    await expect(api.accept('THEIRS', 'friend@example.com')).rejects.toThrow(wrongOwner(THEM, 'friend@example.com'))
+    expect(log).toEqual([`pick THEIRS ${ME}`])
+    expect(d.done).toEqual([])
+    expect(s.m.has(SHARING_FILE)).toBe(false)
+  })
+
+  it('api-accept-again: someone already accepted who invites again is shared back with again', async () => {
+    const s = mem()
+    s.m.set(SHARING_FILE, JSON.stringify(PAIRED))
+    const d = fakeDrive({ [OWN]: 'MINE' }, {}, { THEIRS: THEM })
+    await deps(d.drive, s.store).api.accept('THEIRS', THEM)
+    expect(d.done).toHaveLength(1)
+    expect(d.done[0]).toContain(`share MINE ${THEM}`)
+  })
+
+  it('api-turns: two apps that change sharing.json at the same moment keep both changes', async () => {
+    let last: Promise<unknown> = Promise.resolve()
+    const request = (_name: string, _options: unknown, work: () => Promise<unknown>) => { const mine = last.then(work); last = mine.catch(() => undefined); return mine }
+    vi.stubGlobal('navigator', { locks: { request } })
+    try {
+      const s = mem()
+      const { api } = deps(fakeDrive({ [OWN]: 'MINE', [TRIP]: 'MYTRIP' }).drive, s.store)
+      const trip = deps(fakeDrive({ [OWN]: 'MINE', [TRIP]: 'MYTRIP' }).drive, s.store, true, undefined, 'trip.json').api
+      await Promise.all([api.share(THEM), trip.share(THEM)])
+      expect(parseSharing(s.m.get(SHARING_FILE) ?? null).sharedWith.map((x) => x.file).sort()).toEqual(['menu.json', 'trip.json'])
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('api-gone: a read that works sets the count back, and a failed read counts for nothing', async () => {

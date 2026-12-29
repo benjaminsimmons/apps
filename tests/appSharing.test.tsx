@@ -2,7 +2,7 @@
 // Two people, each with their own Drive, sharing Trip planner and Retirement planner end to end, on a made-up Drive.
 import { render, renderHook, screen, waitFor, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { appSharing, type AppSharing } from '../src/appSharing.ts'
 import { parseHash } from '../src/shared/router.ts'
 import { clearName, SHARING_FILE, type SharingDrive } from '../src/shared/sharing.ts'
@@ -66,8 +66,8 @@ describe('appSharing', () => {
     expect(emails[0].message).toContain('is sharing their Trip planner with you')
     const invite = parseHash(link())
     expect([invite.app, invite.view, invite.params.from]).toEqual(['trip', 'accept', A])
-    await b.sharing.trip.accept(invite.params.file)
-    await a.sharing.trip.accept(parseHash(link()).params.file)
+    await b.sharing.trip.accept(invite.params.file, A)
+    await a.sharing.trip.accept(parseHash(link()).params.file, B)
 
     const mine = renderHook(() => useTrips(a.store, () => new Date(NOW), a.sharing.trip.others))
     await waitFor(() => expect(mine.result.current.data.trips.map((t) => t.name).sort()).toEqual(['Kyoto', 'Lisbon']))
@@ -84,7 +84,9 @@ describe('appSharing', () => {
 
     await b.sharing.trip.stop(A)
     await a.sharing.trip.others()
+    const later = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000)
     await a.sharing.trip.others()
+    later.mockRestore()
     expect(await a.sharing.trip.load()).toEqual({ partners: [], sharedWith: [], ended: [{ email: B, file: 'trip.json' }] })
     expect(await a.sharing.retirement.load()).toEqual({ partners: [], sharedWith: [{ email: B, file: 'retirement.json' }] })
     expect(a.text(SHARING_FILE)).toContain('retirement.json')

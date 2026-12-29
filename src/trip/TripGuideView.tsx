@@ -41,9 +41,9 @@ const GUIDE = [
   {
     heading: "Sharing with someone",
     paragraphs: [
-      "To plan trips together, save your trips in Google Drive (Settings, \"Use Google Drive\"), then type the other person's Google address under \"Share with someone\" in Settings and press \"Share\". Google emails them a link. They see every trip, not just one.",
+      "To plan trips together, save your trips in Google Drive (Settings, \"Use Google Drive\"), then type the other person's Google address under \"Share with someone\" in Settings and press \"Share\". Google emails them a link. They see every trip, and your saved pages, not just one trip.",
       "They open the link, sign in to Google Drive in the app with their own account, press \"Accept\" and choose the one file Google shows them. Their trips are then shared back with you the same way: open the link in Google's email to you and press \"Accept\" too.",
-      "From then on each of you sees the other's changes within a minute while the app is open, and straight away when you press \"Sync now\". If you both change the same thing, the most recent change wins. A trip one of you deletes goes for both. They can never change your file in Drive, only their own. Press \"Stop sharing\" beside their address to end it both ways; the trips already here stay. If they stop sharing, the app notices within two minutes while it is open, ends it on your side too, and shows a note with OK. Each app is shared on its own."
+      "From then on each of you sees the other's changes within a minute while the app is open, and straight away when you press \"Sync now\". If you both change the same thing, the most recent change wins. A trip one of you deletes goes for both. They can never change your file in Drive, only their own. Press \"Stop sharing\" beside their address to end it both ways. Stopping never takes back what is already shared: what each of you already has stays in your own file, and anyone else you share with sees it too. If they stop sharing, the app notices within two minutes while it is open, ends it on your side too, and shows a note with OK. Each app is shared on its own."
     ]
   },
   {
