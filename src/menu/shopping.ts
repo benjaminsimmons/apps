@@ -1,4 +1,5 @@
 import { AISLES, AISLE_LABELS, type Aisle, type MenuData } from './types.ts'
+import { addAmounts } from './addAmounts.ts'
 import { ingredientKey } from './match.ts'
 import { currentWeek, weekMeals } from './week.ts'
 import { byName, live } from '../shared/records.ts'
@@ -7,7 +8,7 @@ export interface ShoppingItem {
   /** `ingredientKey(name)`. */
   key: string
   name: string
-  /** The amounts that are not blank, in meal order, for example `['600 g', '400 g']`. */
+  /** The amounts that are not blank, added up by unit, for example `['1000 g', '1 tin']`. */
   amounts: string[]
   /** The names of the meals that need it, each once. */
   meals: string[]
@@ -73,7 +74,7 @@ function group(all: Line[]): ShopGroup[] {
       aisles: AISLES.filter((a) => aisles.has(a)).map((aisle) => ({
         aisle,
         label: AISLE_LABELS[aisle],
-        items: [...(aisles.get(aisle)?.values() ?? [])].sort(byName),
+        items: [...(aisles.get(aisle)?.values() ?? [])].map((i) => ({ ...i, amounts: addAmounts(i.amounts) })).sort(byName),
       })),
     }))
 }

@@ -539,7 +539,7 @@ describe('MenuApp', () => {
     const s = memStore(sampleData())
     const { container } = render(<MenuApp {...props('#/menu/shopping', { store: s })} />)
     await loaded()
-    await userEvent.click(screen.getByRole('button', { name: 'Have Rice' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Have Rice' }))
     await waitFor(() => expect(saved(s).weeks[0].have).toEqual(['rice']))
     expect([...container.querySelectorAll('section.have .name')].map((e) => e.textContent)).toEqual(['Rice'])
     await userEvent.type(screen.getByLabelText('Add an item'), 'Milk')
@@ -551,7 +551,7 @@ describe('MenuApp', () => {
     expect(saved(s).weeks[0].extras).toEqual([milk])
     await userEvent.click(screen.getByRole('button', { name: 'Remove Milk' }))
     await waitFor(() => expect(saved(s).weeks[0].extras).toEqual([]))
-    await userEvent.click(screen.getByRole('button', { name: 'Put back Rice' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Put back Rice' }))
     await waitFor(() => expect(saved(s).weeks[0].have).toEqual([]))
   })
   it('extras-page', async () => {

@@ -49,7 +49,7 @@ describe('MenuGuideView', () => {
   })
   it('shopping-edit and bulk', () => {
     render(<MenuGuideView />)
-    expect(screen.getByText(/^Press "Have it" beside anything already at home/)).toBeTruthy()
+    expect(screen.getByText(/^Tick anything you have bought or already have at home/)).toBeTruthy()
     expect(screen.getByText(/^"Extra items" in the menu keeps the things you add this way\./)).toBeTruthy()
     expect(screen.getByText(/^"Change meals in bulk" in the menu takes a change across all your meals/).textContent).toContain('and "Undo" to put them all back.')
   })

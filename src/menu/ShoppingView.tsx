@@ -1,18 +1,19 @@
-import { useState, type FormEvent, type JSX } from 'react'
-import { AISLES, AISLE_LABELS, type Aisle, type Extra } from './types.ts'
+import { useState, type JSX } from 'react'
+import type { Extra } from './types.ts'
+import { AddExtra } from './AddExtra.tsx'
 import { shoppingText, type ShopGroup, type ShoppingItem } from './shopping.ts'
 import type { ExtraInput } from './extras.ts'
 
 export interface ShoppingViewProps {
   /** `shoppingList(data)`. */
   groups: ShopGroup[]
-  /** `haveList(data)`: items ticked as already at home. None when not given. */
+  /** `haveList(data)`: items ticked off, bought or already at home. None when not given. */
   have?: ShoppingItem[]
   /** `liveExtras(data)`, for the item box's suggestions. */
   extras?: Extra[]
   /** Shop names already used, for the shop box's suggestions. */
   shops?: string[]
-  /** Ticks an item (by key) as at home, or puts it back. The buttons show only when given. */
+  /** Ticks an item off (by key), or puts it back. The tick boxes show only when given. */
   onHave?: (key: string) => void
   /** True when the item was put on the list. The form shows only when given. */
   onAddExtra?: (input: ExtraInput) => boolean
@@ -25,11 +26,7 @@ export const COPY_FAILED = 'Copying did not work. Select the list and copy it in
 
 export function ShoppingView(props: ShoppingViewProps): JSX.Element {
   const [status, setStatus] = useState('')
-  const [name, setName] = useState('')
-  const [shop, setShop] = useState('')
-  const [aisle, setAisle] = useState<Aisle>('other')
   const have = props.have ?? []
-  const extras = props.extras ?? []
 
   if (props.groups.length === 0 && have.length === 0) {
     return (
@@ -49,25 +46,6 @@ export function ShoppingView(props: ShoppingViewProps): JSX.Element {
       .then(() => setStatus(COPIED), () => setStatus(COPY_FAILED))
   }
 
-  // Picking a saved item's name fills in its shop and aisle.
-  function pick(value: string): void {
-    setName(value)
-    const saved = extras.find((x) => x.name.toLowerCase() === value.trim().toLowerCase())
-    if (saved !== undefined) {
-      setShop(saved.shop)
-      setAisle(saved.aisle)
-    }
-  }
-
-  function add(event: FormEvent): void {
-    event.preventDefault()
-    if (props.onAddExtra !== undefined && props.onAddExtra({ name, shop, aisle })) {
-      setName('')
-      setShop('')
-      setAisle('other')
-    }
-  }
-
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">Shopping list</h1>
@@ -75,28 +53,7 @@ export function ShoppingView(props: ShoppingViewProps): JSX.Element {
       <button type="button" onClick={copy}>Copy list</button>
       {status && <p role="status">{status}</p>}
 
-      {props.onAddExtra !== undefined && (
-        <form className="add-extra" onSubmit={add}>
-          <div className="field grow">
-            <label htmlFor="extra-name">Add an item</label>
-            <input id="extra-name" type="text" list="extra-names" autoComplete="off" value={name} onChange={(e) => pick(e.target.value)} />
-            <datalist id="extra-names">{extras.map((x) => <option key={x.id} value={x.name} />)}</datalist>
-          </div>
-          <div className="field">
-            <label htmlFor="extra-shop">Shop</label>
-            <input id="extra-shop" type="text" list="extra-shops" autoComplete="off" value={shop} onChange={(e) => setShop(e.target.value)} />
-            <datalist id="extra-shops">{(props.shops ?? []).map((s) => <option key={s} value={s} />)}</datalist>
-          </div>
-          <div className="field">
-            <label htmlFor="extra-aisle">Aisle</label>
-            <select id="extra-aisle" value={aisle} onChange={(e) => setAisle(e.target.value as Aisle)}>
-              {AISLES.map((a) => <option key={a} value={a}>{AISLE_LABELS[a]}</option>)}
-            </select>
-          </div>
-          <button type="submit">Add to list</button>
-          <p className="subtitle"><a href="#/menu/extras">Change your saved extra items</a></p>
-        </form>
-      )}
+      {props.onAddExtra !== undefined && <AddExtra extras={props.extras ?? []} shops={props.shops ?? []} onAdd={props.onAddExtra} />}
 
       {props.groups.map((group, i) => (
         <section key={group.shop} className="shop" aria-labelledby={'shop-' + i}>
@@ -107,12 +64,12 @@ export function ShoppingView(props: ShoppingViewProps): JSX.Element {
               <ul className="shopping-items">
                 {a.items.map((item) => (
                   <li key={item.key}>
-                    <span className="name">{item.name}</span>
-                    {item.amounts.length > 0 && <span className="amount">{item.amounts.join(' + ')}</span>}
-                    <span className="for">{item.meals.join(', ')}</span>
-                    {props.onHave !== undefined && (
-                      <button type="button" className="secondary" aria-label={'Have ' + item.name} onClick={() => props.onHave?.(item.key)}>Have it</button>
-                    )}
+                    <label>
+                      {props.onHave !== undefined && <input type="checkbox" checked={false} aria-label={'Have ' + item.name} onChange={() => props.onHave?.(item.key)} />}
+                      <span className="name">{item.name}</span>
+                      {item.amounts.length > 0 && <span className="amount">{item.amounts.join(' + ')}</span>}
+                      {item.meals.length > 0 && <span className="for">{item.meals.join(', ')}</span>}
+                    </label>
                     {props.onRemoveExtra !== undefined && item.extraId !== undefined && (
                       <button type="button" className="secondary" aria-label={'Remove ' + item.name} onClick={() => { if (item.extraId !== undefined) props.onRemoveExtra?.(item.extraId) }}>Remove</button>
                     )}
@@ -126,14 +83,14 @@ export function ShoppingView(props: ShoppingViewProps): JSX.Element {
 
       {have.length > 0 && (
         <section className="have" aria-labelledby="have-title">
-          <h2 id="have-title">Already at home</h2>
+          <h2 id="have-title">Ticked off</h2>
           <ul className="shopping-items">
             {have.map((item) => (
               <li key={item.key}>
-                <span className="name">{item.name}</span>
-                {props.onHave !== undefined && (
-                  <button type="button" className="secondary" aria-label={'Put back ' + item.name} onClick={() => props.onHave?.(item.key)}>Put back</button>
-                )}
+                <label>
+                  {props.onHave !== undefined && <input type="checkbox" checked={true} aria-label={'Put back ' + item.name} onChange={() => props.onHave?.(item.key)} />}
+                  <span className="name">{item.name}</span>
+                </label>
               </li>
             ))}
           </ul>
