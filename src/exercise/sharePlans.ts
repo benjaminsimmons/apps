@@ -2,7 +2,8 @@
  * and saved pages are ticked apart, as they are the person's own. */
 import { live } from '../shared/records.ts'
 import type { SavedPage } from '../shared/savedPages.ts'
-import type { Sends, Shareable } from '../shared/shareParts.ts'
+import { canRead, type Sends, type Shareable } from '../shared/shareParts.ts'
+import { exportJson, parseJson } from './transfer.ts'
 import type { Exercise, ExerciseData, ExerciseType, LogEntry, Plan } from './types.ts'
 
 const LOG = 'log'
@@ -41,6 +42,9 @@ export const SHARE_PLANS: Shareable<ExerciseData> = {
     logs: { one: 'workout', fields: { date: 'Date', sets: 'Sets', effort: 'Effort', notes: 'Notes' } },
     pages: { one: 'saved page', fields: { name: 'Name' } },
   },
+  readable: canRead(parseJson, exportJson),
+  needs: (collection, record) => collection === 'plans' ? (record as Plan).items.map((i) => ({ collection: 'exercises', id: i.exerciseId }))
+    : collection === 'exercises' ? [{ collection: 'types', id: (record as Exercise).typeId }] : [],
   toRecords: (d) => ({ types: d.types, exercises: d.exercises, plans: d.plans, logs: d.logs, pages: d.pages ?? [] }),
   withRecords: (d, r) => ({
     ...d, types: r.types as ExerciseType[], exercises: r.exercises as Exercise[], plans: r.plans as Plan[], logs: r.logs as LogEntry[],

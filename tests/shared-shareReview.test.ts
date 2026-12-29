@@ -1,6 +1,7 @@
 // Two people's copies of Trip planner, passed back and forth as the files they share.
 import { describe, expect, it } from 'vitest'
-import { chosenKeys, putBack, takeIn, type Choice, type Records } from '../src/shared/shareParts.ts'
+import { putBack, takeIn } from '../src/shared/shareIncoming.ts'
+import { chosenKeys, type Choice, type Records } from '../src/shared/shareParts.ts'
 import { parsePart, partName, partText } from '../src/shared/sharePartFile.ts'
 import { marksFrom } from '../src/shared/shareMarks.ts'
 import { answersTo, newKeys, sortIncoming, type Change } from '../src/shared/shareReview.ts'

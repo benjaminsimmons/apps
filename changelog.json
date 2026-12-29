@@ -3,7 +3,7 @@
   "releases": [
     {
       "edition": "test",
-      "build": 2511,
+      "build": 2512,
       "time": "2026-12-29T23:00:00+10:00",
       "versions": {
         "planner": "1.59.0",

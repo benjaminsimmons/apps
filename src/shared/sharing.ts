@@ -1,7 +1,7 @@
 /** Sharing one app with other people through Google Drive. Each person gets a file of their own, holding only what they
  * were given, and picks it once in Google's picker. */
 import type { Choice } from './shareParts.ts'
-import { partName } from './sharePartFile.ts'
+import { parseDecide, partName } from './sharePartFile.ts'
 import { newTerms, type Terms } from './shareTerms.ts'
 import { clearName, type SharingDrive } from './sharingDrive.ts'
 import { addPartner, addSharee, dismissEnded, editTerms, endPerson, parseSharing, removePerson, samePerson, sharingOf, type Sharee, type Sharing } from './sharingList.ts'
@@ -150,8 +150,15 @@ export function sharingApi(deps: SharingDeps): SharingApi {
       // Someone already accepted who invites again had stopped, and has lost the way to this person's file.
       const again = sharing.partners.some((p) => samePerson(p, owner, file))
       const partner = { email: owner, file, fileId }
-      if (before?.terms !== undefined && !again) return change((s) => addPartner(s, partner))
-      const terms = before?.terms ?? reply(text, before)
+      // Only one of the two decides, or a refusal could be refused in turn: when both asked to, the one who accepts gives way.
+      const theyDecide = parseDecide(text)
+      const settled = (t: Terms): Terms => ({ ...t, decide: t.decide && !theyDecide })
+      if (before?.terms !== undefined && !again) {
+        const next = await change((s) => editTerms(addPartner(s, partner), owner, file, settled))
+        if (theyDecide && before.terms.decide) await publish(owner, textFor)
+        return next
+      }
+      const terms = settled(before?.terms ?? reply(text, before))
       await invite(owner, textFor(terms, null))
       if (before !== null && before.terms === undefined) await unshare(await wholeName(), owner)
       return change((s) => addSharee(addPartner(s, partner), { email: owner, file, terms }))

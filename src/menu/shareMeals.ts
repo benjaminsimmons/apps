@@ -2,7 +2,9 @@
  * pages are ticked apart. */
 import { live } from '../shared/records.ts'
 import type { SavedPage } from '../shared/savedPages.ts'
-import type { Sends, Shareable } from '../shared/shareParts.ts'
+import { canRead, type Sends, type Shareable } from '../shared/shareParts.ts'
+import { exportJson, parseJson } from './transfer.ts'
+import { WEEK_SIZE } from './types.ts'
 import type { Extra, Likes, Meal, MenuData, Prefs, Shop, Week } from './types.ts'
 
 const WEEK = 'week'
@@ -44,6 +46,9 @@ export const SHARE_MEALS: Shareable<MenuData> = {
     shops: { one: 'shop', fields: { name: 'Name', order: 'Order' } },
     pages: { one: 'saved page', fields: { name: 'Name' } },
   },
+  merging: { atMost: { mealIds: WEEK_SIZE } },
+  readable: canRead(parseJson, exportJson),
+  needs: (collection, record) => (collection === 'weeks' ? (record as Week).extras ?? [] : []).map((id) => ({ collection: 'extras', id })),
   toRecords: (d) => ({ meals: d.meals, weeks: d.weeks, prefs: d.prefs ?? [], likes: d.likes ?? [], extras: d.extras ?? [], shops: d.shops ?? [], pages: d.pages ?? [] }),
   withRecords: (d, r) => {
     const next: MenuData = { ...d, meals: r.meals as Meal[], weeks: r.weeks as Week[], prefs: r.prefs as Prefs[], likes: r.likes as Likes[], extras: r.extras as Extra[], shops: r.shops as Shop[], pages: r.pages as SavedPage[] }

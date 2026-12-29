@@ -40,7 +40,7 @@ export function PersonShare(props: PersonShareProps): JSX.Element {
       </fieldset>
       <fieldset>
         <legend>Whose changes count</legend>
-        {props.decidedBy !== '' ? <p>{props.decidedBy + ' decides on your changes. Theirs come straight in here.'}</p> : (
+        {props.decidedBy !== '' && !props.decide ? <p>{props.decidedBy + ' decides on your changes. Theirs come straight in here.'}</p> : (
           <>
             <label><input type="radio" name={name} checked={!decide} onChange={() => setDecide(false)} /> Both of ours: the newest change wins</label>
             <label><input type="radio" name={name} checked={decide} onChange={() => setDecide(true)} /> I decide on their changes: each waits until I accept or refuse it</label>

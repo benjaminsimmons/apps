@@ -1,5 +1,6 @@
 /** Saying in words what another person changed. */
-import type { Incoming, Shareable } from './shareParts.ts'
+import type { Incoming } from './shareIncoming.ts'
+import type { Shareable } from './shareParts.ts'
 import type { Change } from './shareReview.ts'
 import type { Rec } from './records.ts'
 
@@ -27,16 +28,17 @@ function flat(record: Rec): Record<string, unknown> {
   return { ...rest, ...Object.fromEntries(Object.entries(inputs ?? {}).map(([name, v]) => ['inputs.' + name, v])) }
 }
 
-function differences<D>(app: Shareable<D>, { collection, mine, theirs }: Incoming): string[] {
+function differences<D>(app: Shareable<D>, { collection, mine, theirs, clashes }: Incoming): string[] {
   if (theirs.deleted === true) return ['Deleted by them']
   const words = app.words[collection]
-  if (mine === null || mine.deleted === true) return ['New ' + (words?.one ?? 'item')]
+  if (mine === null) return ['New ' + (words?.one ?? 'item')]
+  if (mine.deleted === true) return ['Brings back what you deleted']
   const [before, after] = [flat(mine), flat(theirs)]
   // An absent yes-or-no is a no, and an absent text or list is empty, so neither counts as a change.
   const changed = Object.entries(words?.fields ?? {}).filter(([name]) => JSON.stringify(before[name] || null) !== JSON.stringify(after[name] || null))
   const lines = changed.map(([name, label]) => {
     const [was, now] = [inWords(before[name] ?? (typeof after[name] === 'boolean' ? false : undefined)), inWords(after[name] ?? (typeof before[name] === 'boolean' ? false : undefined))]
-    return was === null || now === null || was === now ? label + ' changed' : label + ': ' + was + ', now ' + now
+    return (was === null || now === null || was === now ? label + ' changed' : label + ': ' + was + ', now ' + now) + (clashes?.includes(name) === true ? ' (you changed this too)' : '')
   })
   return lines.length > 0 ? [...new Set(lines)] : ['Changed']
 }

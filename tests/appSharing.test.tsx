@@ -158,6 +158,23 @@ describe('appSharing', () => {
     expect(readable(B)).not.toMatch(/Private|lisbon/)
   })
 
+  it('both decide: when each asked to, the one who accepts first gives way, so only one decides', async () => {
+    const [a, b] = [person(A), person(B)]
+    await a.store.write('trip.json', exportJson(trips('lisbon')))
+    await b.store.write('trip.json', exportJson(trips('kyoto')))
+    const [mine, theirs] = [tripsOf(a), tripsOf(b, LATER)]
+    await waitFor(() => expect(mine.result.current.loaded && theirs.result.current.loaded).toBe(true))
+    await act(() => mine.result.current.share!.share(B, { all: false, keys: ['lisbon'] }, true))
+    const first = invite().params.file
+    await act(() => theirs.result.current.share!.share(A, { all: false, keys: ['kyoto'] }, true))
+    const second = invite().params.file
+    await act(() => theirs.result.current.share!.accept(first, A))
+    await act(() => mine.result.current.share!.accept(second, B))
+    await sync(theirs)
+    await sync(mine)
+    expect([mine, theirs].map((h) => h.result.current.share?.decidedBy.length)).toEqual([0, 1])
+  })
+
   it('stop: ends it for that app only, and each keeps what they have', async () => {
     const { a, b, mine, theirs } = await pair(false)
     await a.sharing.retirement.share(B, { all: true, keys: [] }, false, () => '{}')

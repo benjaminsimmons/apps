@@ -1,6 +1,7 @@
 /** What of Retirement planner can be ticked to share: each scenario, and the defaults for new plans. */
 import { live } from '../shared/records.ts'
-import type { Sends, Shareable } from '../shared/shareParts.ts'
+import { canRead, type Sends, type Shareable } from '../shared/shareParts.ts'
+import { exportJson, parseJson } from './transfer.ts'
 import type { RateDefaults, RetirementData, Scenario } from './types.ts'
 
 const DEFAULTS = 'defaults'
@@ -21,6 +22,8 @@ export const SHARE_SCENARIOS: Shareable<RetirementData> = {
     } },
     defaults: { one: 'defaults for new plans', fields: {} },
   },
+  merging: { whole: ['inputs.house'] },
+  readable: canRead(parseJson, exportJson),
   toRecords: (d) => ({ scenarios: d.scenarios, defaults: d.defaults }),
   withRecords: (d, r) => ({ ...d, scenarios: r.scenarios as Scenario[], defaults: r.defaults as RateDefaults[] }),
 }

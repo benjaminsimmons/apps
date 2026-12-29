@@ -25,6 +25,16 @@ export function partText<D>(app: Shareable<D>, data: D, terms: Terms, last: Reco
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
+/** True when the file's owner decides on the other's changes. */
+export function parseDecide(text: string): boolean {
+  try {
+    const value: unknown = JSON.parse(text)
+    return isObject(value) && value.part === true && value.decide === true
+  } catch {
+    return false
+  }
+}
+
 /** Null when the text is not such a file, for example an app's whole file. `check` reads records as the app does, so
  * nothing the app could not read comes in; it throws when they are not right. */
 export function parsePart<D>(app: Shareable<D>, text: string, check: (records: Records) => Records): PartFile | null {

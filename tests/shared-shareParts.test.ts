@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { incoming as anyIncoming, putBack, takeIn, type Before, type Choice, type Records } from '../src/shared/shareParts.ts'
+import { incoming as anyIncoming, putBack, takeIn, type Before } from '../src/shared/shareIncoming.ts'
+import type { Choice, Records } from '../src/shared/shareParts.ts'
 import { sentRecords } from '../src/shared/shareSent.ts'
 import { newTerms } from '../src/shared/shareTerms.ts'
 import { SHARE_TRIPS as app } from '../src/trip/shareTrips.ts'

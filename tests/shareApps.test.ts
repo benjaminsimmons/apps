@@ -1,6 +1,7 @@
 // What each app sends when one thing is ticked, and what stays each person's own.
 import { describe, expect, it } from 'vitest'
-import { incoming, takeIn, type Choice, type Records, type Shareable } from '../src/shared/shareParts.ts'
+import { incoming, takeIn } from '../src/shared/shareIncoming.ts'
+import type { Choice, Records, Shareable } from '../src/shared/shareParts.ts'
 import { sentRecords } from '../src/shared/shareSent.ts'
 import { newTerms } from '../src/shared/shareTerms.ts'
 import { SHARE_PLANS } from '../src/exercise/sharePlans.ts'

@@ -2,7 +2,8 @@
  * file is kept up to date. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { keptApart, lastSent, readCopy, replyTerms, termsWith, type ReadCopy, type ShareApp } from './sharedCopy.ts'
-import { putBack, takeIn, type Choice, type Incoming, type Records, type ShareItem } from './shareParts.ts'
+import { putBack, takeIn, type Incoming } from './shareIncoming.ts'
+import type { Choice, Records, ShareItem } from './shareParts.ts'
 import { partText } from './sharePartFile.ts'
 import { marksFrom, type Mark } from './shareMarks.ts'
 import { answersTo, newKeys, sortIncoming, type Change } from './shareReview.ts'

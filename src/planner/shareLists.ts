@@ -1,6 +1,7 @@
 /** What of Planner can be ticked to share: each list, with its tasks. Work orders, attached files and what each person
  * keeps for themselves, such as My Day, never go. */
-import type { Sends, Shareable } from '../shared/shareParts.ts'
+import { canRead, type Sends, type Shareable } from '../shared/shareParts.ts'
+import { exportJson, parseJson } from './transfer.ts'
 import type { PlannerData, PlannerList, Task } from './types.ts'
 import { liveLists } from './views.ts'
 
@@ -23,6 +24,8 @@ export const SHARE_LISTS: Shareable<PlannerData> = {
     lists: { one: 'list', fields: { name: 'Name', colour: 'Colour' } },
     tasks: { one: 'task', fields: { title: 'Title', done: 'Done', important: 'Important', due: 'Due', repeat: 'Repeats', repeatRule: 'Repeats', notes: 'Notes', steps: 'Steps', priority: 'Priority', listId: 'List', doneWhen: 'Done when', estimate: 'Size' } },
   },
+  merging: { whole: ['repeatRule'] },
+  readable: canRead(parseJson, exportJson),
   toRecords: (d) => ({ lists: d.lists, tasks: d.tasks }),
   withRecords: (d, r) => ({ ...d, lists: r.lists as PlannerList[], tasks: r.tasks as Task[] }),
 }

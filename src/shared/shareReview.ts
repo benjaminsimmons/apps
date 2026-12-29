@@ -1,6 +1,7 @@
 /** Sorting what came from one other person: what is taken straight away, and what waits for this person to
  * decide ("Apps: a main person who accepts or refuses the other people's changes"). */
-import { incoming, isChosen, sameRecord, type Incoming, type Records, type Shareable } from './shareParts.ts'
+import { incoming, type Incoming } from './shareIncoming.ts'
+import { isChosen, sameRecord, type Records, type Shareable } from './shareParts.ts'
 import { answerId, type Answer, type Terms } from './shareTerms.ts'
 
 /** One change to decide on: one record, or everything that came with one new thing. */

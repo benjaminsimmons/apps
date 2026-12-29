@@ -1,6 +1,7 @@
 /** What of Trip planner can be ticked to share: each trip, with its bookings and to-dos, and the saved pages. */
 import { live } from '../shared/records.ts'
-import type { Sends, Shareable } from '../shared/shareParts.ts'
+import { canRead, type Sends, type Shareable } from '../shared/shareParts.ts'
+import { exportJson, parseJson } from './transfer.ts'
 import type { Booking, Todo, Trip, TripData } from './types.ts'
 import type { SavedPage } from '../shared/savedPages.ts'
 
@@ -22,6 +23,7 @@ export const SHARE_TRIPS: Shareable<TripData> = {
     todos: { one: 'to-do', fields: { title: 'To-do', done: 'Done' } },
     pages: { one: 'saved page', fields: { name: 'Name' } },
   },
+  readable: canRead(parseJson, exportJson),
   toRecords: (d) => ({ trips: d.trips, bookings: d.bookings, todos: d.todos, pages: d.pages ?? [] }),
   withRecords: (d, r) => ({
     ...d, trips: r.trips as Trip[], bookings: r.bookings as Booking[], todos: r.todos as Todo[],
