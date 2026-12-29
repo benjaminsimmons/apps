@@ -28,9 +28,14 @@ and when the person presses Sync, the newest change to each task winning.
 |---|---|---|---|---|
 | A folder | `planner.json` | `planner-claude.json` | from the folder | in the folder |
 | Google Drive | `<their address>-planner.json` (`test-` in front on the test version) | the same name ending `-planner-claude.json` | through Claude's Google Drive connector, so it is the latest version | in the Google Drive for desktop folder on this computer |
+| Google Drive, and Claude is in a cloud session | `<their address>-planner.json` | `planner-cloud.json`, at the top of the person's private GitHub repository | through Claude's Google Drive connector | in a clone of that repository, then commit and push to its default branch |
 
-In Google Drive the connector cannot change a file it did not make, so the write always goes
+In Google Drive the connector cannot change a file it did not make, so on a computer the write always goes
 through Google Drive for desktop, which uploads it within about a minute.
+
+A cloud session needs no Let Claude edit: the tool's first write makes `planner-cloud.json`. Planner reads it once the
+person has entered the repository and a read-only token under **Claude in the cloud** in Settings. The file holds all
+their tasks and notes, so the repository must be private. Never ask them to give you the token.
 
 ## Making a change
 

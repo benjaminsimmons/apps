@@ -81,5 +81,6 @@ test('a cloud session\'s task comes in from GitHub and is saved to the Drive fil
   await page.goto('./#/planner/settings')
   await expect(box).toContainText('The cloud copy was read, and its changes are merged in.')
   await page.setViewportSize({ width: 390, height: 844 })
+  if (process.env.SHOTS !== undefined) await page.waitForTimeout(500)   // the menu slides away
   await shot(page, 'cloud-copy-phone')
 })

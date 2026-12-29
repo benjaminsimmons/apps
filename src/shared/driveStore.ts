@@ -8,7 +8,7 @@ export interface FetchReply {
 }
 export type FetchLike = (
   url: string,
-  init?: { method?: string; headers?: Record<string, string>; body?: string },
+  init?: { method?: string; headers?: Record<string, string>; body?: string; cache?: RequestCache },
 ) => Promise<FetchReply>
 
 export const DRIVE_FILES = 'https://www.googleapis.com/drive/v3/files'

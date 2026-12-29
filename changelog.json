@@ -3,6 +3,24 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2495,
+      "time": "2026-12-29T17:00:00+10:00",
+      "versions": {
+        "planner": "1.56.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Claude can change your tasks from a cloud session, such as on your phone. It saves its changes in a private GitHub repository you choose, and Planner merges them in. Set it up under Claude in the cloud in Settings, which also says how the last read went. If GitHub stops accepting your token, a notice at the top of Planner says so."
+        },
+        {
+          "app": "planner",
+          "text": "Changes from Claude, Qwen and Gemini are saved to your own file as soon as Planner merges them in, instead of with your next change, so your other devices see them sooner."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2490,
       "time": "2026-12-29T07:34:13+10:00",
       "versions": {

@@ -17,7 +17,8 @@ export async function readGithubFile(fetchFn: FetchLike, token: string, repo: st
   const url = GITHUB_API + name + '/contents/' + path.split('/').map(encodeURIComponent).join('/')
   let reply: FetchReply
   try {
-    reply = await fetchFn(url, { headers: { Accept: 'application/vnd.github.raw', Authorization: 'Bearer ' + token.trim() } })
+    // Asks GitHub each time, so a copy just pushed shows at once; an unchanged file is not sent again.
+    reply = await fetchFn(url, { cache: 'no-cache', headers: { Accept: 'application/vnd.github.raw', Authorization: 'Bearer ' + token.trim() } })
   } catch {
     throw new Error(GITHUB_UNREACHABLE)
   }

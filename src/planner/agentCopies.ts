@@ -4,7 +4,7 @@ import type { PlannerData, Settings, Task } from './types.ts'
 import type { AgentName } from './workTypes.ts'
 import { PlannerError } from './lists.ts'
 
-/** The agents that keep a copy, in the order Settings shows them. Claude in the cloud cannot reach the files, so it has none. */
+/** The agents that keep a copy, in the order Settings shows them. Claude in the cloud cannot reach the files, so its copy is CLOUD_FILE, below. */
 export const COPY_AGENTS: AgentName[] = ['claude', 'qwen', 'gemini']
 
 /** The name of the agent's copy, for example `planner-qwen.json`. */

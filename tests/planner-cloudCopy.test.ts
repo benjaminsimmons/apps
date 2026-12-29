@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { GITHUB_TOKEN_REFUSED } from '../src/shared/githubFile.ts'
 import { GITHUB_UNREACHABLE } from '../src/shared/githubDiff.ts'
+import { EDITION } from '../src/shared/edition.ts'
 import type { FetchLike } from '../src/shared/driveStore.ts'
 import type { TextStore } from '../src/shared/storage.ts'
-import { CLOUD_KEY, CLOUD_READ_OK, CLOUD_UNREADABLE, cloudMissing, cloudStore, loadCloud, saveCloud, type CloudRead } from '../src/planner/cloudCopy.ts'
+import { CLOUD_KEY, CLOUD_READ_OK, CLOUD_UNREADABLE, CLOUD_WAIT_MS, cloudMissing, cloudStore, loadCloud, saveCloud, type CloudRead } from '../src/planner/cloudCopy.ts'
 import { CLOUD_FILE, isCopyFile } from '../src/planner/agentCopies.ts'
 import { DATA_FILE, loadData } from '../src/planner/persist.ts'
 import { exportJson } from '../src/planner/transfer.ts'
@@ -38,6 +39,8 @@ describe('planner cloudCopy ("Planner: merge a cloud session\'s copy from a priv
     expect(loadCloud(k)).toBeNull()
     saveCloud(k, null)
     expect(k.m.has(CLOUD_KEY)).toBe(false)
+    // The test and main versions share the browser's storage, so the name starts with the version's own prefix.
+    expect(CLOUD_KEY).toBe(EDITION.prefix + 'planner-cloud-copy')
   })
   it('store: only the cloud copy comes from GitHub; other files and every write go to the store; no settings is the store itself', async () => {
     const files = new Map([[DATA_FILE, 'mine']])
@@ -64,6 +67,16 @@ describe('planner cloudCopy ("Planner: merge a cloud session\'s copy from a priv
     await read(async () => { throw new Error('offline') })
     expect(told.map((r) => [r.ok, r.refused])).toEqual([[true, false], [false, false], [false, false], [false, true], [false, true], [false, false], [false, false]])
     expect([0, 1, 2, 3, 6].map((i) => told[i].message)).toEqual([CLOUD_READ_OK, cloudMissing('octo-org/planner-data'), CLOUD_UNREADABLE, GITHUB_TOKEN_REFUSED, GITHUB_UNREACHABLE])
+  })
+  it('slow: a GitHub that never answers is given up on, so the rest still loads', async () => {
+    vi.useFakeTimers()
+    const files = new Map([[DATA_FILE, exportJson(sampleData([sampleTask('a', 'tasks', { title: 'Mine' })]))]])
+    const told: CloudRead[] = []
+    const loading = loadData(cloudStore(mem(files), SETTINGS, () => new Promise(() => undefined), (r) => told.push(r)), T1)
+    await vi.advanceTimersByTimeAsync(CLOUD_WAIT_MS)
+    expect((await loading).tasks.map((t) => t.title)).toEqual(['Mine'])
+    expect(told).toEqual([{ ok: false, message: GITHUB_UNREACHABLE, refused: false }])
+    vi.useRealTimers()
   })
   it('copy-name: the cloud copy counts as an agent\'s copy, so the Planner tool may write it', () => {
     expect(isCopyFile('planner-cloud.json')).toBe(true)

@@ -51,14 +51,17 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
   // Claude's proposals come through Claude's copy, so they show with it; in this browser only once one has been made.
   const proposals = store.kind === 'browser' && data.proposals === undefined ? undefined
     : <ProposalsPanel data={data} onAccept={(id) => { actions.acceptProposal(id) }} onDismiss={(id) => { actions.dismissProposal(id) }} />
+  // Settings already saved are always shown, so they can be removed.
+  const cloudBox = props.onCloud === undefined ? undefined
+    : <CloudCopyBox settings={props.cloud ?? null} read={props.cloudRead ?? null} paused={store.kind === 'browser'} onSave={props.onCloud} />
   return (
     <SettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
       onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} extras={extras} onExtras={(on) => { actions.extras(on) }}
       moveButtons={moveButtons} onMoveButtons={(on) => { actions.moveButtons(on) }}
       repo={data.settings.repo} onRepo={actions.repo}
-      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? undefined : <>{COPY_AGENTS.filter((a) => coding || a === 'claude').map((a) => <ClaudeCopy key={a} agent={a} store={store} data={data}
+      hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} claude={store.kind === 'browser' ? cloudBox : <>{COPY_AGENTS.filter((a) => coding || a === 'claude').map((a) => <ClaudeCopy key={a} agent={a} store={store} data={data}
         merged={a === 'claude' ? mergeLine(props.copyMerge, new Date()) : undefined} />)}
-        {props.onCloud !== undefined && <CloudCopyBox settings={props.cloud ?? null} read={props.cloudRead ?? null} onSave={props.onCloud} />}</>} proposals={proposals}
+        {cloudBox}</>} proposals={proposals}
       coding={<CodingSwitch on={coding} onChange={(on) => { actions.codingWithAi(on) }} areas={liveAreas(data)}
         devAreas={data.settings.devAreas} onDevAreas={(ids) => { actions.devAreas(ids) }} />}
       jumpTo={props.section === 'proposals' && proposals !== undefined ? 'proposals-title' : undefined}

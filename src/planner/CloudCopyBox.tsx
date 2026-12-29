@@ -10,6 +10,8 @@ export interface CloudCopyBoxProps {
   settings: CloudCopySettings | null
   /** How the last read went, or null when it has not been read yet. */
   read?: CloudRead | null
+  /** True while the tasks are kept in this browser only, when the cloud copy is not read. */
+  paused?: boolean
   /** Saves the settings; null forgets them. */
   onSave: (settings: CloudCopySettings | null) => void
 }
@@ -45,8 +47,8 @@ export function CloudCopyBox(props: CloudCopyBoxProps): JSX.Element {
         changes to {CLOUD_FILE} in a private GitHub repository. Planner reads that file each time it loads or syncs and
         merges it in, the most recent change winning. Planner never changes it.
       </p>
-      {props.settings !== null && <p role="status">Planner reads the cloud copy from {props.settings.repo}.</p>}
-      {props.settings !== null && read !== null && <p role={read.ok ? 'status' : 'alert'}>{read.message}</p>}
+      {props.settings !== null && <p role="status">{props.paused === true ? 'Planner is not reading the cloud copy from ' + props.settings.repo + ' while your tasks are saved in this browser only.' : 'Planner reads the cloud copy from ' + props.settings.repo + '.'}</p>}
+      {props.settings !== null && read !== null && <p role={read.ok ? 'status' : 'alert'} className={read.ok ? undefined : 'message'}>{read.message}</p>}
       <form className="key-form" onSubmit={save}>
         <label htmlFor="cloud-repo">Repository for the cloud copy</label>
         <input id="cloud-repo" type="text" autoComplete="off" placeholder="owner/name" value={repo} onChange={(e) => setRepo(e.target.value)} />

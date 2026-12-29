@@ -2,8 +2,10 @@
  * ("Planner: merge a cloud session's copy from a private GitHub repo"). A cloud session cannot write Ben's Drive files,
  * so it keeps planner-cloud.json in a private GitHub repository; Planner reads it with a read-only token kept in this
  * browser, and merges it as it merges Claude's copy. Planner never writes it. */
+import { EDITION } from '../shared/edition.ts'
 import type { KeyValue, TextStore } from '../shared/storage.ts'
 import type { FetchLike } from '../shared/driveStore.ts'
+import { GITHUB_UNREACHABLE } from '../shared/githubDiff.ts'
 import { GithubRefused, readGithubFile } from '../shared/githubFile.ts'
 import { CLOUD_FILE } from './agentCopies.ts'
 import { parseJson } from './transfer.ts'
@@ -11,8 +13,8 @@ import { parseJson } from './transfer.ts'
 /** The repository (owner/name) holding planner-cloud.json at its top, and a token that can read it. */
 export interface CloudCopySettings { repo: string; token: string }
 
-/** Where this browser keeps the settings. */
-export const CLOUD_KEY = 'planner-cloud-copy'
+/** Where this browser keeps the settings; the test and main versions share a browser's storage, so each has its own. */
+export const CLOUD_KEY = EDITION.prefix + 'planner-cloud-copy'
 
 /** The saved settings, or null when there are none or they cannot be read. */
 export function loadCloud(kv: KeyValue): CloudCopySettings | null {
@@ -40,6 +42,16 @@ export const CLOUD_UNREADABLE = CLOUD_FILE + ' was found, but it is not a Planne
 export const cloudMissing = (repo: string): string =>
   'GitHub shows no ' + CLOUD_FILE + ' in ' + repo + '. That is right until Claude first saves its copy there. If it has, check the name, and that the token can read that repository.'
 
+/** GitHub is not waited for longer than this, so when it is slow the person's own file still loads and saves. */
+export const CLOUD_WAIT_MS = 15_000
+
+function inTime<T>(work: Promise<T>): Promise<T> {
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => fail(new Error(GITHUB_UNREACHABLE)), CLOUD_WAIT_MS)
+    work.then(done, fail).finally(() => clearTimeout(timer))
+  })
+}
+
 function readable(text: string): boolean {
   try { parseJson(text); return true } catch { return false }
 }
@@ -51,7 +63,7 @@ export function cloudStore(store: TextStore, settings: CloudCopySettings | null,
   if (settings === null) return store
   const readCloud = async (): Promise<string | null> => {
     try {
-      const text = await readGithubFile(fetchFn, settings.token, settings.repo, CLOUD_FILE)
+      const text = await inTime(readGithubFile(fetchFn, settings.token, settings.repo, CLOUD_FILE))
       const message = text === null ? cloudMissing(settings.repo) : readable(text) ? CLOUD_READ_OK : CLOUD_UNREADABLE
       onRead({ ok: message === CLOUD_READ_OK, message, refused: false })
       return text

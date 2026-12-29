@@ -6,7 +6,7 @@ import { GITHUB_UNREACHABLE } from '../src/shared/githubDiff.ts'
 /** A stand-in for GitHub answering one status and text; what was asked is kept. */
 function github(status: number, text = '', asked: string[] = []): FetchLike {
   return async (url, init) => {
-    asked.push(url + ' ' + JSON.stringify(init?.headers ?? {}))
+    asked.push(url + ' ' + JSON.stringify(init?.headers ?? {}) + ' ' + (init?.cache ?? ''))
     return { ok: status < 300, status, text: async () => text, json: async () => ({}) }
   }
 }
@@ -15,7 +15,7 @@ describe('shared githubFile ("Planner: merge a cloud session\'s copy from a priv
   it('read: asks for the raw file with the token and gives its text', async () => {
     const asked: string[] = []
     expect(await readGithubFile(github(200, '{"version":1}', asked), ' tok ', ' octo-org/planner-data ', 'planner-cloud.json')).toBe('{"version":1}')
-    expect(asked).toEqual(['https://api.github.com/repos/octo-org/planner-data/contents/planner-cloud.json {"Accept":"application/vnd.github.raw","Authorization":"Bearer tok"}'])
+    expect(asked).toEqual(['https://api.github.com/repos/octo-org/planner-data/contents/planner-cloud.json {"Accept":"application/vnd.github.raw","Authorization":"Bearer tok"} no-cache'])
   })
   it('missing: a file GitHub does not have is null', async () => {
     expect(await readGithubFile(github(404), 'tok', 'octo-org/planner-data', 'planner-cloud.json')).toBeNull()
