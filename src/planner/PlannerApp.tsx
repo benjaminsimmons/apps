@@ -34,6 +34,7 @@ import type { TextStore } from '../shared/storage.ts'
 import type { Route } from '../shared/router.ts'
 import { useDrawer } from '../shared/drawer.ts'
 import { useStoredFlag } from '../shared/storedFlag.ts'
+import { cloudStore, loadCloud, saveCloud, type CloudCopySettings, type CloudRead } from './cloudCopy.ts'
 import type { FetchLike } from '../shared/driveStore.ts'
 import type { BulkUndo } from './bulk.ts'
 import { live } from '../shared/records.ts'
@@ -63,7 +64,15 @@ export const PANEL_HIDDEN_KEY = 'planner-panel-hidden'
 
 export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const { store, route, go } = props
-  const api = usePlanner(store)
+  // The Claude cloud session's copy, read from GitHub when Settings has its repository and token.
+  const [cloud, setCloud] = useState<CloudCopySettings | null>(() => loadCloud(window.localStorage))
+  const onCloud = (settings: CloudCopySettings | null) => { saveCloud(window.localStorage, settings); setCloud(settings) }
+  // Not read while the tasks are kept in this browser only. An answer counts only for the settings it was asked with.
+  const reading = store.kind === 'browser' ? null : cloud
+  const [lastRead, setLastRead] = useState<{ from: CloudCopySettings | null; read: CloudRead } | null>(null)
+  const cloudRead = reading !== null && lastRead?.from === reading ? lastRead.read : null
+  const planStore = useMemo(() => cloudStore(store, reading, props.fetchFn, (read) => setLastRead({ from: reading, read })), [store, reading, props.fetchFn])
+  const api = usePlanner(planStore)
   const { data, today } = api
   const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
   // "Planner: notify me when something new is waiting for me, while Planner is open".
@@ -111,7 +120,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} onStartWork={codingOn(data) ? actions.startWork : undefined} {...rowHandlers} />
   else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={() => downloadText(document, 'planner-backup-' + today + '.json', exportJson(data), 'application/json')} onExportCsv={() => downloadText(document, 'planner-tasks-' + today + '.csv', exportCsv(data), 'text/csv')} onRestore={actions.restore} onImport={actions.importRows} />
   else if (view === 'summary') content = <SummaryView data={data} today={today} />
-  else if (view === 'settings') content = <SettingsPage data={data} store={store} actions={actions} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
+  else if (view === 'settings') content = <SettingsPage data={data} store={store} actions={actions} cloud={cloud} cloudRead={cloudRead} onCloud={store.kind === 'browser' && cloud === null ? undefined : onCloud} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
     onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} geminiKey={props.geminiKey} onGeminiKey={props.onGeminiKey} section={route.id} copyMerge={api.copyMerge} />
   else if (view === 'search') {
     const found = searchTasks(data, query)
@@ -148,6 +157,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     <>
       {api.message !== '' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
       {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your tasks are saved in Settings.</p>}
+      {cloudRead?.refused === true && view !== 'settings' && <p role="alert" className="message">Claude's changes from the cloud are not coming in. {cloudRead.message} <a href={routeHash({ app: 'planner', view: 'settings' })}>Open Settings</a></p>}
       {note !== '' && <p role="status" className="message">{note} <button type="button" onClick={() => setNote('')}>Dismiss</button></p>}
     </>
   )

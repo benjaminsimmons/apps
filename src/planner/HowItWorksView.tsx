@@ -13,14 +13,15 @@ const HOW = [
   {
     heading: 'What needs the internet',
     paragraphs: [
-      "Only opening Planner for the first time, syncing with Google Drive if you choose it (attaching and opening files there included), and the AI helper. Everything else works offline: with a folder or Google Drive too, each device keeps its own copy, opens from it, saves to it first and syncs by itself when it can. An iPhone or iPad syncs only while the app is open; install it on the Home Screen, because Safari can clear a website's copy after a week without a visit."
+      "Only opening Planner for the first time, syncing with Google Drive if you choose it (attaching and opening files there included), reading Claude's cloud copy from GitHub if you set it up, and the AI helper. Everything else works offline: with a folder or Google Drive too, each device keeps its own copy, opens from it, saves to it first and syncs by itself when it can. An iPhone or iPad syncs only while the app is open; install it on the Home Screen, because Safari can clear a website's copy after a week without a visit."
     ]
   },
   {
     heading: 'Who can see your tasks',
     paragraphs: [
-      "Only you, and anyone who can use your device, your synced folder or your Google account. The people who make Planner never see them.",
-      "If you press \"Let Claude edit\" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning. A change always counts as later than the one it changes, even if a device's clock was ahead when that one was saved. Claude cannot change your settings, task layouts or saved searches through its copy: it can only propose a change, kept in that copy, which Planner shows in Settings under \"Proposed changes\" and makes only when you press Accept. To stop it, delete that file.",
+      "Only you, and anyone who can use your device, your synced folder or your Google account. If you set up \"Claude in the cloud\", so can anyone who can open its GitHub repository: the copy there holds all your tasks and notes, so keep it private. The people who make Planner never see them.",
+      "If you press \"Let Claude edit\" in Settings, Planner makes a second file beside yours, ending planner-claude.json, for Claude's changes. Claude only reads your file. Planner merges Claude's copy into yours, the most recent change winning, and saves the result to your file straight away. A change always counts as later than the one it changes, even if a device's clock was ahead when that one was saved. Claude cannot change your settings, task layouts or saved searches through its copy: it can only propose a change, kept in that copy, which Planner shows in Settings under \"Proposed changes\" and makes only when you press Accept. To stop it, delete that file.",
+      "If you fill in \"Claude in the cloud\" in Settings, Planner also reads planner-cloud.json, the copy a Claude cloud session keeps, from the private GitHub repository you name, and merges it in the same way. The token you give is kept in this browser only and is sent only to GitHub. Planner never writes to that repository. To stop it, press Remove there.",
       "Other agents, such as Qwen and Gemini, get a copy of their own in the same way, ending planner-qwen.json or planner-gemini.json, made when you press \"Let Qwen edit\" or \"Let Gemini edit\". Planner merges every copy in. Your answers on their work (Approve, Send back) are written only to your own file, when you press the button, each with a short fingerprint of the exact text you answered; Planner drops any answer found in an agent's copy."
     ]
   },
@@ -28,7 +29,7 @@ const HOW = [
     heading: 'Keeping a phone and a computer in step',
     paragraphs: [
       "Your phone and your computers can share Google Drive, and two computers can also share a synced folder. When both changed the same task, the most recent change is kept. Each setting, task layout and custom field is kept the same way. If you delete a list on one and change a task in it on the other, the list comes back with that task.",
-      "While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading. Press Sync at the top to look straight away. Under \"Claude's own copy\", Settings says when Claude's copy was last merged in and how many changes it brought.",
+      "While Planner is open it looks at the saved file again every minute and when you come back to the page, so a change made on another device, or by Claude, shows without reloading. Press Sync at the top to look straight away. Under \"Claude's own copy\", Settings says when Claude's copy was last merged in and how many changes it brought. They are saved to your file at once, so a minute later it says \"no changes\": nothing was lost.",
       "A backup from \"Import and export\" is a spare copy you can restore on any device."
     ]
   },
@@ -51,7 +52,7 @@ const HOW = [
   {
     heading: 'Working with Claude',
     paragraphs: [
-      "Claude can use Planner's screens in your browser when you ask it to. It has no other way in.",
+      "Claude can use Planner's screens in your browser when you ask it to. Its only other ways in are its own copy and its cloud copy, and only if you set them up.",
       "Anything Claude adds to a task that Planner does not use is kept.",
       "Start work writes a work order on the task in your own file, with who does each role taken from the Agents page and the time it started. The task's change time moves on, so the newer task wins when Planner merges the agents' copies, and a runner on your computer picks the work order up from there, unless the task is outside the development areas you chose. The runner copies the files attached to the task into the work's folder on your computer, never into the branch, and gives the agent the task's notes, steps and those files. Planner itself starts no agent.",
       "Coding with AI is a switch saved in your own file, with its own change time, so the setting changed last wins when files are merged. Until you switch it, Planner counts it as on only when your file already has a work order. An agent's copy never carries it, so no agent can switch it for you. The development areas you tick are kept the same way: in your own file, the latest choice winning, and never in an agent's copy."

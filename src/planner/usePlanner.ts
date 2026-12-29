@@ -36,29 +36,41 @@ const SAVING: Saving<PlannerData> = {
   empty: emptyData, load: loadData, save: saveData, merge: mergeData, errorType: PlannerError, loadFailed: LOAD_FAILED,
 }
 
-/** A load that also records when Claude's copy was merged in, and what it brought. */
-function counted(record: (merge: CopyMerge) => void) {
-  return (store: TextStore, now: Date): Promise<PlannerData> => loadCounted(store, now).then((loaded) => {
+/** Loads that also record when Claude's copy was merged in and what it brought, and remember whether the agents' copies
+ * brought anything the person's own file does not hold yet. */
+function countedLoads(record: (merge: CopyMerge) => void) {
+  let unsaved = false
+  const load = (store: TextStore, now: Date): Promise<PlannerData> => loadCounted(store, now).then((loaded) => {
     if (loaded.claude !== null) record({ at: now.toISOString(), changes: loaded.claude })
+    unsaved ||= loaded.unsaved
     return loaded.data
   })
+  /** Saves what the copies brought to the person's file at once, not with their next change, so every other reader of
+   * that file (another device, a Claude cloud session) has it too. Call it once the page holds what was loaded. */
+  const saveBrought = (save: () => void) => {
+    if (!unsaved) return
+    unsaved = false
+    save()
+  }
+  return { load, saveBrought }
 }
 
 /** Planner's data, loaded from `store`, saved after every change, and read again once a minute for changes made elsewhere. */
 export function usePlanner(store: TextStore, clock: () => Date = systemClock): PlannerApi {
   const [copyMerge, setCopyMerge] = useState<CopyMerge | undefined>(undefined)
-  const saving = useMemo(() => ({ ...SAVING, load: counted(setCopyMerge) }), [])
-  const { data, loaded, message, saveState, run, clearMessage, current, take, hasLoaded, isSaving, whenSaved, syncNow } = useSavedData(store, saving, clock)
+  const [{ load, saveBrought }] = useState(() => countedLoads(setCopyMerge))
+  const saving = useMemo(() => ({ ...SAVING, load }), [load])
+  const { data, loaded, message, saveState, run, clearMessage, save, current, take, hasLoaded, isSaving, whenSaved, syncNow } = useSavedData(store, saving, clock, saveBrought)
 
   useEffect(() => {
     if (store.device !== undefined) return   // the sync engine reads it again
     const refresh = () => {
       if (!hasLoaded() || isSaving() || document.visibilityState === 'hidden') return
-      counted(setCopyMerge)(store, clock()).then((stored) => {
+      load(store, clock()).then((stored) => {
         if (isSaving()) return
         const next = mergeData(current(), stored)
-        if (exportJson(next) === exportJson(current())) return
-        take(next)
+        if (exportJson(next) !== exportJson(current())) take(next)
+        saveBrought(save)
       }, () => undefined)
     }
     const onVisible = () => { if (document.visibilityState === 'visible') refresh() }
@@ -70,17 +82,18 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
       document.removeEventListener('visibilitychange', onVisible)
       window.clearInterval(timer)
     }
-  }, [store, clock, current, take, hasLoaded, isSaving])
+  }, [store, clock, load, saveBrought, save, current, take, hasLoaded, isSaving])
 
   const refresh = useCallback((): Promise<string> =>
     syncNow() ?? whenSaved()
-      .then(() => counted(setCopyMerge)(store, clock()))
+      .then(() => load(store, clock()))
       .then((stored) => {
         const next = mergeData(current(), stored)
-        if (exportJson(next) === exportJson(current())) return 'Up to date'
-        take(next)
-        return 'Updated'
-      }, () => 'Could not read the file'), [store, clock, current, take, whenSaved, syncNow])
+        const same = exportJson(next) === exportJson(current())
+        if (!same) take(next)
+        saveBrought(save)
+        return same ? 'Up to date' : 'Updated'
+      }, () => 'Could not read the file'), [store, clock, load, saveBrought, save, current, take, whenSaved, syncNow])
 
   return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage, refresh, copyMerge }
 }

@@ -35,7 +35,7 @@ import { exportJson, mergeData, parseJson } from '../src/planner/transfer.ts'
 import { liveLists, listTasks } from '../src/planner/views.ts'
 import { liveFields } from '../src/planner/customFields.ts'
 import { CLAUDE_FILE } from '../src/planner/persist.ts'
-import { checkCopyOnly, COPY_AGENTS, COPY_ONLY, copyFile, copyOnly, isCopyFile } from '../src/planner/agentCopies.ts'
+import { checkCopyOnly, CLOUD_FILE, COPY_AGENTS, COPY_ONLY, copyFile, copyOnly, isCopyFile } from '../src/planner/agentCopies.ts'
 import { layouts } from '../src/planner/layouts.ts'
 import { liveSearches } from '../src/planner/query.ts'
 import { describeProposal, liveProposals } from '../src/planner/proposals.ts'
@@ -149,7 +149,8 @@ export function prepare(yoursText: string, claudeText: string | null, calls: Cal
  * Refuses any other file, and a draft holding a decision or the agent settings. */
 export function writeClaudeCopy(path: string, text: string): void {
   if (!isCopyFile(basename(path))) throw new Error(`only an agent's copy (a file ending ${CLAUDE_FILE}, or planner-<agent>.json) may be written, not ${basename(path)}`)
-  if (!existsSync(path)) throw new Error(`${path} does not exist: press Let <agent> edit in Planner's Settings first, so Planner makes it`)
+  // Planner never makes the cloud session's copy, so the first write does; every other copy must be Planner's own file.
+  if (!existsSync(path) && !basename(path).endsWith(CLOUD_FILE)) throw new Error(`${path} does not exist: press Let <agent> edit in Planner's Settings first, so Planner makes it`)
   checkCopyOnly(parseJson(text))   // never write a draft Planner could not read, or one holding Ben's decisions
   writeFileSync(path, text)   // truncates and rewrites the same file; never deletes or renames it
 }
