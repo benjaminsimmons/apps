@@ -50,3 +50,12 @@ export function addAmounts(amounts: string[]): string[] {
   }
   return [...groups.values()].flatMap(({ typed, total }) => (typed.length === 1 || total === null ? typed : [written(total)]))
 }
+
+/** The amount for more or fewer people: "500 g" for half as many again is "750 g". One that cannot be read, such as "a handful", stays as typed. */
+export function scaleAmount(typed: string, by: number): string {
+  const amount = read(typed)
+  if (amount === null || by === 1) return typed
+  const count = amount.count * by
+  // Nobody weighs out 333.33 g.
+  return written({ ...amount, count: ['g', 'ml'].includes(amount.unit) && count >= 10 ? Math.round(count) : count })
+}

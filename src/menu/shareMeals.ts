@@ -29,7 +29,7 @@ export const SHARE_MEALS: Shareable<MenuData> = {
     return collection !== 'extras' || live(data.weeks).some((w) => w.extras?.includes(record.id) === true) ? [WEEK] : []
   },
   sends: {
-    meals: { name: true, ingredients: true, recipe: true, serves: true, minutes: true, tags: true, favourite: true, inactive: true } satisfies Sends<Meal>,
+    meals: { name: true, ingredients: true, recipe: true, serves: true, cookFor: true, minutes: true, tags: true, favourite: true, inactive: true } satisfies Sends<Meal>,
     weeks: { start: true, mealIds: true, bestBefore: true, byHand: true, have: true, extras: true } satisfies Sends<Week>,
     prefs: { avoid: true, allergies: true, level: true } satisfies Sends<Prefs>,
     likes: { text: true } satisfies Sends<Likes>,
@@ -38,7 +38,7 @@ export const SHARE_MEALS: Shareable<MenuData> = {
     pages: { name: true, html: true, savedOn: true } satisfies Sends<SavedPage>,
   },
   words: {
-    meals: { one: 'meal', fields: { name: 'Name', ingredients: 'Ingredients', recipe: 'Recipe', serves: 'Serves', minutes: 'Minutes', tags: 'Labels', favourite: 'Favourite', inactive: 'Not in use' } },
+    meals: { one: 'meal', fields: { name: 'Name', ingredients: 'Ingredients', recipe: 'Recipe', serves: 'Serves', cookFor: 'Cook for', minutes: 'Minutes', tags: 'Labels', favourite: 'Favourite', inactive: 'Not in use' } },
     weeks: { one: 'week', fields: { start: 'First day', mealIds: 'Meals picked', bestBefore: 'Best-before dates', byHand: 'Order set by hand', have: 'Ticked off the shopping list', extras: 'Extra items' } },
     prefs: { one: 'food preferences', fields: { avoid: 'Foods to avoid', allergies: 'Allergies', level: 'Recipe level' } },
     likes: { one: 'food likes', fields: { text: 'Likes' } },

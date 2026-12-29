@@ -2,6 +2,7 @@ import { ShareNote } from '../shared/ShareContext.tsx'
 import { useState, type JSX, type ReactNode } from 'react'
 import type { Ingredient, Meal } from './types.ts'
 import { blankIngredient, type IngredientInput } from './meals.ts'
+import { cookingIngredients } from './people.ts'
 import { ingredientFacts } from './views.ts'
 import { IngredientForm } from './IngredientForm.tsx'
 
@@ -16,6 +17,8 @@ export interface MealEditorProps {
   onDelete: (ingredientId: string) => void
   /** Shown above the ingredients: the page passes the recipe here. */
   top?: ReactNode
+  /** Shown under the Ingredients heading: how many people the amounts are for. */
+  people?: ReactNode
   /** The food preferences this meal clashes with, from `clashes` in `./prefs.ts`; none when not given. */
   clashes?: string[]
   children?: ReactNode
@@ -24,7 +27,8 @@ export interface MealEditorProps {
 export function MealEditor(props: MealEditorProps): JSX.Element {
   const [editing, setEditing] = useState<string | null>(null)
   
-  const row = (i: Ingredient) => {
+  const cooking = cookingIngredients(props.meal)
+  const row = (i: Ingredient, at: number) => {
     if (editing === i.id) {
       return (
         <li key={i.id}>
@@ -47,7 +51,7 @@ export function MealEditor(props: MealEditorProps): JSX.Element {
       return (
         <li key={i.id}>
           <span className="name">{i.name}</span>
-          <span className="facts">{ingredientFacts(i)}</span>
+          <span className="facts">{ingredientFacts(cooking[at])}</span>
           <button type="button" className="secondary" aria-label={'Change ' + i.name} onClick={() => setEditing(i.id)}>Change</button>
           <button type="button" className="secondary" aria-label={'Delete ' + i.name} onClick={() => props.onDelete(i.id)}>Delete</button>
         </li>
@@ -70,6 +74,7 @@ export function MealEditor(props: MealEditorProps): JSX.Element {
       {props.top}
       
       <h2>Ingredients</h2>
+      {props.meal.ingredients.length > 0 && props.people}
       {props.meal.ingredients.length === 0 ? (
         <p className="empty">No ingredients yet. Add what this meal needs below.</p>
       ) : (

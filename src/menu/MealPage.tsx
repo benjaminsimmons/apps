@@ -7,6 +7,7 @@ import { clashes, currentPrefs } from './prefs.ts'
 import { RECIPE_NOTHING, missingIngredients, parseRecipeReply, recipePrompt, type RecipeReply } from './recipe.ts'
 import { shopNames } from './shops.ts'
 import { MealEditor } from './MealEditor.tsx'
+import { MealPeople } from './MealPeople.tsx'
 import { MealRecipe } from './MealRecipe.tsx'
 import { MealTools } from './MealTools.tsx'
 
@@ -44,6 +45,7 @@ export function MealPage(props: MealPageProps): JSX.Element {
       onAdd={(input) => actions.addIngredient(meal.id, input)}
       onUpdate={(ingredientId, input) => actions.updateIngredient(meal.id, ingredientId, input)}
       onDelete={(ingredientId) => { actions.deleteIngredient(meal.id, ingredientId) }}
+      people={<MealPeople serves={meal.serves} cookFor={meal.cookFor} onSave={(people) => actions.setPeople(meal.id, people)} />}
       top={<MealRecipe key={meal.id + '-recipe'} recipe={meal.recipe} onSave={(text) => actions.setRecipe(meal.id, text)} write={write}
         onAddIngredients={(items) => { for (const item of items) actions.addIngredient(meal.id, item) }} />}>
       <MealTools key={meal.id} meal={meal} onRename={(name) => actions.renameMeal(meal.id, name)}

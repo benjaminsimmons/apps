@@ -1,6 +1,7 @@
 import { AISLES, AISLE_LABELS, type Aisle, type MenuData } from './types.ts'
 import { addAmounts } from './addAmounts.ts'
 import { ingredientKey } from './match.ts'
+import { cookingIngredients } from './people.ts'
 import { currentWeek, weekMeals } from './week.ts'
 import { byName, live } from '../shared/records.ts'
 
@@ -40,7 +41,7 @@ interface Line {
 function lines(data: MenuData): Line[] {
   const out: Line[] = []
   for (const meal of weekMeals(data)) {
-    for (const ing of meal.ingredients) out.push({ shop: ing.shop, aisle: ing.aisle, name: ing.name, amount: ing.amount, meal: meal.name })
+    for (const ing of cookingIngredients(meal)) out.push({ shop: ing.shop, aisle: ing.aisle, name: ing.name, amount: ing.amount, meal: meal.name })
   }
   const extras = live(data.extras ?? [])
   for (const id of currentWeek(data)?.extras ?? []) {
