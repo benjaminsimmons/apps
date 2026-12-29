@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { WorkOrderPanel } from '../src/planner/WorkOrderPanel.tsx'
+import { fingerprint } from '../src/planner/decisions.ts'
 import { sampleTask } from './planner-fixtures.ts'
 import { AT, decision, doc, onTestTask, reviewedTask, work } from './planner-work-fixtures.ts'
 
@@ -62,5 +63,17 @@ describe('planner WorkOrderPanel', () => {
   it('no cards: no link when the work order has no cards yet', () => {
     render(<WorkOrderPanel task={reviewedTask()} />)
     expect(screen.queryByRole('link')).toBeNull()
+  })
+})
+
+describe('WorkOrderPanel: documents of finished work ("Planner: keep finished work orders\' documents outside the main Planner file")', () => {
+  it('moved documents: each opens from the panel with the answer given, in place of the cards line', () => {
+    const t = reviewedTask()
+    const moved = { ...t.work!.documents[0], body: '', moved: { fingerprint: fingerprint('Line one\nLine two'), name: 'Build review' } }
+    const cards = { ...moved, type: 'cards' as const, moved: { fingerprint: 'x', name: 'Brief' } }
+    render(<WorkOrderPanel task={{ ...t, done: true, work: { ...t.work!, documents: [cards, moved] }, decisions: [decision(t.work!.documents[0], 'approve')] }} />)
+    expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual(['Brief, round 1', 'Build review, round 1'])
+    expect(screen.getByText(/you approved it/)).toBeTruthy()
+    expect(screen.queryByText(/approve or send back/)).toBeNull()
   })
 })

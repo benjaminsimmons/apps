@@ -31,6 +31,7 @@ export function briefCases(body: string): string[] {
 
 /** `Brief` for a cards document that is a brief, otherwise the usual name from `DOCUMENT_NAMES`. */
 export function documentName(doc: WorkDocument): string {
+  if (doc.moved !== undefined) return doc.moved.name
   if (doc.type === 'cards' && isBrief(doc.body)) return 'Brief'
   return DOCUMENT_NAMES[doc.type]
 }

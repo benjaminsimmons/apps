@@ -57,6 +57,9 @@ export interface WorkDocument {
   body: string
   submittedAt: string
   by: AgentName
+  /** Given once the task is finished and the text is in planner-finished-work.json; `body` is then ''. The fingerprint is
+   * the text's, so an approval of it still holds, and the name is what the document is called ("Brief", "Cards"). */
+  moved?: { fingerprint: string; name: string }
 }
 
 /** The work order on a task, kept in its optional `work` field. */

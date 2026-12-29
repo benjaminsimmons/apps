@@ -40,7 +40,24 @@ function readCheck(c: Raw): WorkCheck[] {
 
 function readDocument(d: Raw): WorkDocument[] {
   if (!isType(d.type) || !isCount(d.round) || !isText(d.body) || !isText(d.submittedAt) || !isText(d.by)) return []
-  return [{ type: d.type, round: d.round, body: d.body, submittedAt: d.submittedAt, by: d.by }]
+  const doc: WorkDocument = { type: d.type, round: d.round, body: d.body, submittedAt: d.submittedAt, by: d.by }
+  if (d.body === '' && isRaw(d.moved) && isText(d.moved.fingerprint) && isText(d.moved.name)) doc.moved = { fingerprint: d.moved.fingerprint, name: d.moved.name }
+  return [doc]
+}
+
+/** A finished task's document as planner-finished-work.json keeps it. */
+export interface KeptDocument extends Omit<WorkDocument, 'moved'> {
+  taskId: string
+  fingerprint: string
+}
+
+/** The documents in planner-finished-work.json, or null when `v` is not that file or any document in it cannot be read:
+ * a file read in part would lose the rest when written again. */
+export function readKept(v: unknown): KeptDocument[] | null {
+  if (!isRaw(v) || v.version !== 1 || !Array.isArray(v.documents)) return null
+  const kept = list(v.documents).flatMap((d) => (isText(d.taskId) && isText(d.fingerprint)
+    ? readDocument(d).map((doc): KeptDocument => ({ ...doc, taskId: d.taskId as string, fingerprint: d.fingerprint as string })) : []))
+  return kept.length === v.documents.length ? kept : null
 }
 
 /** The work order as written, or undefined when `v` is not one. Unknown roles and steps, checks or documents of the wrong shape are left out. */

@@ -7,7 +7,8 @@ import { claudeUrl, importPrompt } from '../shared/askClaude.ts'
 export interface TransferViewProps {
   appUrl: string
   defaultList: string
-  onExportJson: () => void
+  /** Rejects, with a message to show, when part of the backup cannot be read. */
+  onExportJson: () => void | Promise<void>
   onExportCsv: () => void
   /** True when the backup was restored. */
   onRestore: (backupText: string) => boolean
@@ -20,6 +21,16 @@ export const EMAIL_TASK: string = 'Search my email from the last two weeks for t
 
 export function TransferView(props: TransferViewProps): JSX.Element {
   const [restoreStatus, setRestoreStatus] = useState<string | null>(null)
+
+  const [backupProblem, setBackupProblem] = useState('')
+  const handleBackup = async () => {
+    setBackupProblem('')
+    try {
+      await props.onExportJson()
+    } catch (e) {
+      setBackupProblem('No backup was made. ' + (e instanceof Error ? e.message : String(e)))
+    }
+  }
 
   const handleRestore = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -44,8 +55,9 @@ export function TransferView(props: TransferViewProps): JSX.Element {
       <section aria-labelledby="backup-title">
         <h2 id="backup-title">Back up</h2>
         <p>Download a copy of all your lists and tasks. Keep it somewhere safe: you can restore it, or merge it with Planner on another device.</p>
-        <button type="button" onClick={props.onExportJson}>Download backup</button>
+        <button type="button" onClick={() => { void handleBackup() }}>Download backup</button>
         <button type="button" onClick={props.onExportCsv}>Download spreadsheet (CSV)</button>
+        {backupProblem !== '' && <p role="alert">{backupProblem}</p>}
       </section>
       
       <section aria-labelledby="schema-title">

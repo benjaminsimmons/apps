@@ -4,18 +4,25 @@
  * needed no approval from the task's work order"). */
 import type { JSX } from 'react'
 import type { Task } from './types.ts'
+import type { WorkDocument } from './workTypes.ts'
 import { stage } from './stage.ts'
 import { notOnTestYet } from './onTestSite.ts'
-import { latestRound } from './decisions.ts'
+import { decisionOn, latestRound } from './decisions.ts'
 import { routeHash } from '../shared/router.ts'
-import { ROLES } from './workShape.ts'
-import { isBrief } from './briefSummary.ts'
+import { DOCUMENT_TYPES, ROLES } from './workShape.ts'
+import { documentName, isBrief } from './briefSummary.ts'
 import { agentName, checkText, costText, lowNote, roleAgent, ROLE_NAMES, STAGE_NAMES, stepText, waitingForClaude } from './workText.ts'
 
 export interface WorkOrderPanelProps {
   task: Task
   /** True while Claude is running low: a role Claude would take next shows Gemini, or that it waits, as the runner picks it. */
   claudeLow?: boolean
+}
+
+const ANSWERS = { approve: ': you approved it', 'send back': ': you sent it back', drop: ': you dropped it' }
+const answerText = (task: Task, doc: WorkDocument): string => {
+  const answer = decisionOn(task, doc)?.answer
+  return answer === undefined ? '' : ANSWERS[answer]
 }
 
 /** The work order, read only; nothing when the task has none. */
@@ -25,6 +32,8 @@ export function WorkOrderPanel({ task, claudeLow = false }: WorkOrderPanelProps)
   if (work === undefined || now === null) return null
   const roles = ROLES.filter((r) => work.roles[r] !== undefined)
   const cards = latestRound(task, 'cards')
+  // A finished task's documents, whose text is in a file of its own and is read when one is opened.
+  const kept = DOCUMENT_TYPES.flatMap((type) => latestRound(task, type) ?? []).filter((d) => d.body === '')
   const notYet = notOnTestYet(task)
   const waits = now === 'build' || now === 'sent back' ? waitingForClaude(work) : undefined
   const checks = work.checks.filter((c) => c.output === undefined || c.output !== waitingForClaude(work))
@@ -34,7 +43,11 @@ export function WorkOrderPanel({ task, claudeLow = false }: WorkOrderPanelProps)
       <p className="work-stage">Stage: <strong>{now === 'waiting for Ben' && notYet !== undefined ? 'Going onto the test site' : STAGE_NAMES[now]}</strong></p>
       {notYet !== undefined && <p>{notYet}</p>}
       {waits !== undefined && <p>{waits}</p>}
-      {cards !== undefined && <p><a href={routeHash({ app: 'planner', view: 'review', id: task.id, params: { doc: 'cards' } })}>Review the {isBrief(cards.body) ? 'brief' : 'cards'}, round {cards.round}: approve or send back</a></p>}
+      {cards !== undefined && cards.body !== '' && <p><a href={routeHash({ app: 'planner', view: 'review', id: task.id, params: { doc: 'cards' } })}>Review the {isBrief(cards.body) ? 'brief' : 'cards'}, round {cards.round}: approve or send back</a></p>}
+      {kept.length > 0 && <>
+        <h4>Documents</h4>
+        <ul className="work-documents">{kept.map((d) => <li key={d.type}><a href={routeHash({ app: 'planner', view: 'review', id: task.id, params: { doc: d.type } })}>{documentName(d)}, round {d.round}</a>{answerText(task, d)}</li>)}</ul>
+      </>}
       <h4>Roles</h4>
       {roles.length === 0 ? <p>The Agents page defaults.</p> : (
         <dl className="work-roles">
