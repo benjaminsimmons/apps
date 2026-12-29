@@ -23,5 +23,9 @@ Rules every file follows:
 - A removed record is kept with `deleted: true`, so the removal reaches other devices and people.
 - Days are `YYYY-MM-DD`.
 
+Planner keeps the text of finished work orders' documents in files of its own beside its data file, one for each
+task, named `<Google address>-planner-finished-work-<task id>.json`:
+`{ version: 1, taskId, title, documents: [{ type, round, body, submittedAt, by, fingerprint }] }`. Only Planner writes them.
+
 The schemas are written by hand from each app's `src/<app>/types.ts`. Change them when those
 types change.

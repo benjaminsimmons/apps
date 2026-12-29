@@ -3,13 +3,14 @@ import type { TextStore } from '../src/shared/storage.ts'
 import { clearName } from '../src/shared/sharing.ts'
 import type { PlannerData, Task } from '../src/planner/types.ts'
 import { approved, fingerprint } from '../src/planner/decisions.ts'
-import { FINISHED_FILE, keepFinished, moveDocuments, withFinished } from '../src/planner/finishedWork.ts'
+import { carryFinished, finishedFile, keepFinished, moveDocuments, nothingTried, TASKS_A_PASS, withFinished } from '../src/planner/finishedWork.ts'
 import { stage } from '../src/planner/stage.ts'
 import { exportJson, mergeData, parseJson } from '../src/planner/transfer.ts'
 import { setWork } from '../src/planner/workWrite.ts'
 import { sampleData } from './planner-fixtures.ts'
 import { decision, doc, reviewedTask } from './planner-work-fixtures.ts'
 
+const FINISHED_FILE = finishedFile('w')
 const DONE = '2027-03-06T10:00:00.000Z'
 const NOW = new Date('2027-03-08T10:00:00.000Z')
 const brief = doc('cards', 1, '# Brief\n' + 'Build it. '.repeat(50))
@@ -39,8 +40,8 @@ describe('finished work ("Planner: keep finished work orders\' documents outside
     expect(JSON.parse(files[FINISHED_FILE]).documents.map((d: { body: string }) => d.body)).toEqual([brief.body, review.body])
     const next = moveDocuments(data, await keepFinished(store, data, NOW), NOW)
     expect(next.tasks[0].work!.documents).toEqual([
-      { ...brief, body: '', moved: { fingerprint: fingerprint(brief.body), name: 'Brief' } },
-      { ...review, body: '', moved: { fingerprint: fingerprint(review.body), name: 'Build review' } }])
+      { ...brief, body: '', moved: { fingerprint: fingerprint(brief.body), name: 'Brief', taskId: 'w' } },
+      { ...review, body: '', moved: { fingerprint: fingerprint(review.body), name: 'Build review', taskId: 'w' } }])
     expect(writes).toEqual([FINISHED_FILE])
     expect(exportJson(next)).not.toContain('Build it.')
   })
@@ -88,20 +89,67 @@ describe('finished work ("Planner: keep finished work orders\' documents outside
     const stripped = { ...next, tasks: [{ ...next.tasks[0], work: { ...work, documents: work.documents.map((d) => ({ ...d, moved: undefined })) } }] }
     expect((await settle(store, stripped)).tasks[0].work!.documents).toEqual(work.documents)
   })
-  it('unreadable: a damaged file is never written over, and nothing is emptied', async () => {
-    for (const text of ['{ not json', '{"version":2,"documents":[]}', '{"version":1,"documents":[{"taskId":"w"}]}']) {
+  it('unreadable: a damaged file is never written over, nothing is emptied, and other tasks still move', async () => {
+    for (const text of ['{ not json', '{"version":2,"documents":[]}', '{"version":1,"documents":[{"type":"cards"}]}']) {
       const { store, writes } = memory({ [FINISHED_FILE]: text })
-      await expect(keepFinished(store, sampleData([finished()]), NOW)).rejects.toThrow('could not be read')
-      expect(writes).toEqual([])
+      const next = await settle(store, sampleData([finished(), finished({ id: 'x' })]))
+      expect(next.tasks.map((t) => t.work!.documents[0].body)).toEqual([brief.body, ''])
+      expect(writes).toEqual([finishedFile('x')])
     }
   })
-  it('backup: it holds the text again, with every time unchanged; a document not in the file stays empty', async () => {
+  it('two devices: a late write from another device of a different task cannot lose this one\'s text', async () => {
+    const { store, files } = memory()
+    const next = await settle(store, sampleData([finished()]))
+    const late = memory()   // a device that never saw this task's file
+    await settle(late.store, sampleData([finished({ id: 'x' })]))
+    Object.assign(files, late.files)
+    expect((await withFinished(store, next)).data.tasks[0].work!.documents).toEqual([brief, review])
+  })
+  it('backup: it holds the text again, with every time unchanged; it says how many documents it could not read', async () => {
     const { store } = memory()
     const next = await settle(store, sampleData([finished()]))
     const full = await withFinished(store, next)
-    expect(full.tasks[0].work!.documents).toEqual([brief, review])
-    expect(full.tasks[0].updatedAt).toBe(next.tasks[0].updatedAt)
-    expect((await withFinished(memory().store, next)).tasks[0].work!.documents[0].body).toBe('')
+    expect(full).toEqual({ data: { ...next, tasks: [{ ...next.tasks[0], work: { ...next.tasks[0].work!, documents: [brief, review] } }] }, missing: 0 })
+    expect((await withFinished(memory().store, next)).missing).toBe(2)
+    const offline: TextStore = { ...store, read: async () => { throw new Error('offline') } }
+    expect((await withFinished(offline, next)).missing).toBe(2)
+  })
+  it('copied task: a copy made before the text came back still finds it, in the file of the task it came from', async () => {
+    const { store } = memory()
+    const next = await settle(store, sampleData([finished()]))
+    const copy = { ...next, tasks: [{ ...next.tasks[0], id: 'copy', done: false, completedAt: null }] }
+    expect(moveDocuments(copy, await keepFinished(store, copy, NOW), NOW).tasks[0].work!.documents).toEqual([brief, review])
+  })
+  it('another place: the files are copied there, and a place that cannot be read is tried again', async () => {
+    const { store } = memory()
+    const next = await settle(store, sampleData([finished()]))
+    const to = memory()
+    expect(await carryFinished({ ...store, read: async () => { throw new Error('offline') } }, to.store, next)).toBe(false)
+    expect(await carryFinished(store, to.store, next)).toBe(true)
+    expect((await withFinished(to.store, next)).missing).toBe(0)
+  })
+  it('times written another way: the move still wins the merge, so it is saved once', async () => {
+    for (const updatedAt of ['2027-03-06T10:00:00Z', '2027-03-06T20:00:00+10:00']) {
+      const { store } = memory()
+      const old = sampleData([finished({ updatedAt })])
+      const next = await settle(store, old)
+      expect(next.tasks[0].work!.documents[0].body).toBe('')
+      expect(mergeData(old, next).tasks[0]).toEqual(next.tasks[0])
+    }
+  })
+  it('turns: many tasks move a few at a time, and one with no text anywhere is not read for ever', async () => {
+    const { store, writes } = memory()
+    const many = sampleData(Array.from({ length: TASKS_A_PASS + 3 }, (_, i) => finished({ id: 't' + i })))
+    const tried = nothingTried()
+    await keepFinished(store, many, NOW, tried)
+    expect(writes).toHaveLength(TASKS_A_PASS)
+    await keepFinished(store, many, NOW, tried)
+    expect(new Set(writes).size).toBe(TASKS_A_PASS + 3)
+    let reads = 0
+    const empty: TextStore = { ...memory().store, read: async () => { reads++; return null } }
+    const blank = sampleData([finished({ work: { ...finished().work!, documents: [{ ...brief, body: '' }] } })])
+    for (let i = 0; i < 4; i++) await keepFinished(empty, blank, NOW, tried)
+    expect(reads).toBe(1)
   })
   it('runner: a work order written back with a check added keeps its moved documents', async () => {
     const next = await settle(memory().store, sampleData([finished()]))
@@ -109,7 +157,15 @@ describe('finished work ("Planner: keep finished work orders\' documents outside
     const written = setWork(next, 'w', { ...work, checks: [...work.checks, { name: 'on main', passed: true, at: DONE }] }, NOW)
     expect(written.tasks[0].work!.documents).toEqual(work.documents)
   })
+  it('runner: a write that crosses the move, either way, is accepted and leaves the documents as Planner has them; changed text is still refused', async () => {
+    const before = sampleData([finished()])
+    const after = await settle(memory().store, before)
+    const [full, empty] = [before.tasks[0].work!, after.tasks[0].work!]
+    expect(setWork(after, 'w', full, NOW).tasks[0].work!.documents).toEqual(empty.documents)
+    expect(setWork(before, 'w', empty, NOW).tasks[0].work!.documents).toEqual(full.documents)
+    expect(() => setWork(after, 'w', { ...full, documents: [{ ...brief, body: 'Other' }, review] }, NOW)).toThrow('never changed')
+  })
   it('Drive: the file gets the person\'s address in front, as the others do', () => {
-    expect(clearName('a@b.com', FINISHED_FILE)).toBe('a@b.com-planner-finished-work.json')
+    expect(clearName('a@b.com', FINISHED_FILE)).toBe('a@b.com-planner-finished-work-w.json')
   })
 })

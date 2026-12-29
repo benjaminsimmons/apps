@@ -7,8 +7,8 @@ import { claudeUrl, importPrompt } from '../shared/askClaude.ts'
 export interface TransferViewProps {
   appUrl: string
   defaultList: string
-  /** Rejects, with a message to show, when part of the backup cannot be read. */
-  onExportJson: () => void | Promise<void>
+  /** Gives how many documents of finished work could not be read, so are not in the backup. */
+  onExportJson: () => void | Promise<number>
   onExportCsv: () => void
   /** True when the backup was restored. */
   onRestore: (backupText: string) => boolean
@@ -22,14 +22,11 @@ export const EMAIL_TASK: string = 'Search my email from the last two weeks for t
 export function TransferView(props: TransferViewProps): JSX.Element {
   const [restoreStatus, setRestoreStatus] = useState<string | null>(null)
 
-  const [backupProblem, setBackupProblem] = useState('')
+  const [backupNote, setBackupNote] = useState('')
   const handleBackup = async () => {
-    setBackupProblem('')
-    try {
-      await props.onExportJson()
-    } catch (e) {
-      setBackupProblem('No backup was made. ' + (e instanceof Error ? e.message : String(e)))
-    }
+    setBackupNote('')
+    const missing = await props.onExportJson()
+    if (typeof missing === 'number' && missing > 0) setBackupNote('The backup has all your lists and tasks, but not the text of ' + (missing === 1 ? '1 document' : missing + ' documents') + ' of finished work, which could not be read. Connect to the internet and press Download backup again to include it.')
   }
 
   const handleRestore = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -57,7 +54,7 @@ export function TransferView(props: TransferViewProps): JSX.Element {
         <p>Download a copy of all your lists and tasks. Keep it somewhere safe: you can restore it, or merge it with Planner on another device.</p>
         <button type="button" onClick={() => { void handleBackup() }}>Download backup</button>
         <button type="button" onClick={props.onExportCsv}>Download spreadsheet (CSV)</button>
-        {backupProblem !== '' && <p role="alert">{backupProblem}</p>}
+        {backupNote !== '' && <p role="alert">{backupNote}</p>}
       </section>
       
       <section aria-labelledby="schema-title">

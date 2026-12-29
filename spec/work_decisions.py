@@ -37,6 +37,12 @@ def fingerprint_of(doc):
     return (doc.get("moved") or {}).get("fingerprint") or fingerprint(doc["body"])
 
 
+def text_moved(task):
+    """True when a document's text is in a file of its own beside Planner's: the task was finished, and Planner puts the
+    text back once it is opened again. Until then there is no brief to work from, so the runner leaves it alone."""
+    return any(d.get("body") == "" for d in work_of(task).get("documents", []))
+
+
 def work_of(task):
     return task.get("work") or {}
 

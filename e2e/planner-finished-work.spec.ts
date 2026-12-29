@@ -15,7 +15,7 @@ test('a finished task\'s documents move to a file of their own, open from the ta
   await page.getByRole('button', { name: 'Sync now' }).click()
   await expect.poll(() => readFile(page, 'planner.json')).toContain('Build the shelf page.')
   await page.clock.runFor(61_000)
-  await expect.poll(() => readFile(page, 'planner-finished-work.json')).toContain('Build the shelf page.')
+  await expect.poll(() => readFile(page, 'planner-finished-work-f.json')).toContain('Build the shelf page.')
   await page.clock.runFor(61_000)
   await expect.poll(async () => (await readJson(page, 'planner.json')).tasks.find((t: { id: string }) => t.id === 'f').work.documents[0].body).toBe('')
   // Claude's copy still holds the text from before: merging it again does not bring it back.
@@ -35,4 +35,11 @@ test('a finished task\'s documents move to a file of their own, open from the ta
   await page.getByRole('button', { name: 'Download backup' }).click()
   const { readFile: read } = await import('node:fs/promises')
   expect(await read((await (await download).path()), 'utf8')).toContain('Build the shelf page.')
+
+  // Export this list has the text too.
+  await page.goto('./#/planner/list/' + listId)
+  await page.getByText('List options').click()
+  const exported = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export this list' }).click()
+  expect(await read((await (await exported).path()), 'utf8')).toContain('Build the shelf page.')
 })

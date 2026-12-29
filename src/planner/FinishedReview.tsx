@@ -1,39 +1,41 @@
-/** The review page for a task whose documents are in the finished work file: reads them, then shows the page as usual
+/** The review page for a task whose documents are in a file of their own: reads them, then shows the page as usual
  * ("Planner: keep finished work orders' documents outside the main Planner file"). */
 import { useEffect, useState, type JSX } from 'react'
 import type { TextStore } from '../shared/storage.ts'
-import type { Task } from './types.ts'
+import type { PlannerData, Task } from './types.ts'
+import type { WorkDocument } from './workTypes.ts'
 import { live } from '../shared/records.ts'
-import { FINISHED_FILE, hasMoved, withFinished } from './finishedWork.ts'
+import { finishedFile, hasMoved, withFinished } from './finishedWork.ts'
+import { reviewDocument } from './reviewDocument.ts'
 import { ReviewPage, type ReviewPageProps } from './ReviewPage.tsx'
 
-const NOT_THERE = 'Its text is not in ' + FINISHED_FILE + ', the file beside your Planner file where finished work is kept.'
+const withTask = (data: PlannerData, task: Task): PlannerData => ({ ...data, tasks: data.tasks.map((t) => (t.id === task.id ? task : t)) })
 
 export function FinishedReview({ store, ...page }: ReviewPageProps & { store: TextStore }): JSX.Element {
   const { data } = page
   const task = live(data.tasks).find((t) => t.id === page.taskId)
   const moved = task !== undefined && hasMoved(task) ? task : null
-  const [read, setRead] = useState<{ from: Task; task: Task | null; problem: string } | null>(null)
+  // The documents as text, so another change to the task, or your own answer, never reads them again or closes a comment being typed.
+  const wanted = moved === null ? '' : JSON.stringify([moved.id, moved.work?.documents])
+  const [read, setRead] = useState<{ wanted: string; documents: WorkDocument[] } | null>(null)
   useEffect(() => {
-    if (moved === null) return
+    if (wanted === '') return
     let stopped = false
-    withFinished(store, { ...data, tasks: [moved] }).then(
-      ({ tasks: [full] }) => { if (!stopped) setRead(hasMoved(full) ? { from: moved, task: null, problem: NOT_THERE } : { from: moved, task: full, problem: '' }) },
-      (e: unknown) => { if (!stopped) setRead({ from: moved, task: null, problem: e instanceof Error ? e.message : String(e) }) })
+    const [id, documents] = JSON.parse(wanted) as [string, WorkDocument[]]
+    const only = { tasks: [{ id, work: { documents } }] } as unknown as PlannerData
+    void withFinished(store, only).then((full) => { if (!stopped) setRead({ wanted, documents: full.data.tasks[0].work?.documents ?? [] }) })
     return () => { stopped = true }
-    // Only the task's own change needs its documents read again.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [store, moved])
-  if (moved === null) return <ReviewPage {...page} />
-  const mine = read?.from === moved ? read : null
-  if (mine === null || mine.task === null) {
+  }, [store, wanted])
+  if (moved === null || moved.work === undefined) return <ReviewPage {...page} />
+  const full = read?.wanted === wanted ? withTask(data, { ...moved, work: { ...moved.work, documents: read.documents } }) : null
+  if (full === null || reviewDocument(full, page.taskId, page.type)?.doc.body === '') {
     return (
       <section className="review-page" aria-labelledby="view-title">
         <h1 id="view-title">Review: {moved.title}</h1>
-        {mine === null ? <p role="status">Opening the document…</p> : <p role="alert">The document could not be opened. {mine.problem}</p>}
+        {full === null ? <p role="status">Opening the document…</p>
+          : <p role="alert">The document could not be opened. Its text is in {finishedFile(moved.id)}, beside your Planner file. If you use Google Drive, check that you are connected, then open this page again.</p>}
       </section>
     )
   }
-  const full = mine.task
-  return <ReviewPage {...page} data={{ ...data, tasks: data.tasks.map((t) => (t.id === full.id ? full : t)) }} />
+  return <ReviewPage {...page} data={full} />
 }

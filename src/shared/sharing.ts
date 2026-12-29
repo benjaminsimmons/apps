@@ -100,11 +100,13 @@ export function inviteMessage(from: string, appName: string, link: string): stri
 }
 
 const CLEAR_NAMES: Record<string, string> = {
-  'planner.json': 'planner', 'planner-claude.json': 'planner-claude', 'planner-finished-work.json': 'planner-finished-work', 'trip.json': 'trip-planner', 'menu.json': 'menu-planner', 'exercise.json': 'exercise-planner', 'retirement.json': 'retirement-planner', 'budget.json': 'budget-planner',
+  'planner.json': 'planner', 'planner-claude.json': 'planner-claude', 'trip.json': 'trip-planner', 'menu.json': 'menu-planner', 'exercise.json': 'exercise-planner', 'retirement.json': 'retirement-planner', 'budget.json': 'budget-planner',
 }
 
 /** The Drive file name for an app's file: `menu.json` for `a@b.com` is `a@b.com-menu-planner.json`. Other names are unchanged. */
 export function clearName(email: string, file: string): string {
+  // Planner's files of finished work, one for each task.
+  if (email !== '' && file.startsWith('planner-finished-work-')) return email + '-' + file
   const app = CLEAR_NAMES[file]
   return app === undefined || email === '' ? file : email + '-' + app + '.json'
 }
