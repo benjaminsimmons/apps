@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type JSX } from 'react'
-import { MEASURE_LABELS, type Amounts, type DateString, type Measure } from './types.ts'
+import { MEASURE_LABELS, SECONDS_HINT, type Amounts, type DateString, type Measure } from './types.ts'
 import type { LogInput } from './log.ts'
 
 export interface LogFormProps {
@@ -53,6 +53,7 @@ export function LogForm(props: LogFormProps): JSX.Element {
           ))}
         </fieldset>
       ))}
+      {props.measures.includes('seconds') && <p className="hint">{SECONDS_HINT}</p>}
       <div className="log-buttons">
         <button type="button" className="secondary" onClick={() => setRows([...rows, [...rows[rows.length - 1]]])}>Add a set</button>
         {rows.length > 1 && <button type="button" className="secondary" onClick={() => setRows(rows.slice(0, -1))}>Remove last set</button>}

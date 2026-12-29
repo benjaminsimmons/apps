@@ -66,7 +66,7 @@ export const BUILDING_STRENGTH: Template = {
   id: 'building-strength',
   name: 'Building strength',
   whoFor: 'People who already exercise comfortably and want to get stronger.',
-  description: 'Six exercises for the whole body, two days a week, with a pair of dumbbells or filled water bottles. Warm up for five minutes first. Pick a weight you can lift with good form for every rep, and go up a little when all the sets feel easy.',
+  description: 'Six exercises for the whole body, two days a week, with a pair of dumbbells or filled water bottles, and a sturdy bench or chair. Warm up for five minutes first. Pick a weight you can lift with good form for every rep, and go up a little when all the sets feel easy.',
   types: [IN_REPS, WITH_WEIGHT, HELD],
   exercises: EXERCISES.map((e) => ({ ...e, links: [{ ...LINK }] })),
   plan: {

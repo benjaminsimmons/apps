@@ -19,6 +19,9 @@ export const MEASURE_UNITS: Record<Measure, string> = {
   reps: 'reps', seconds: 's', kilograms: 'kg', kilometres: 'km',
 }
 
+/** Shown by a box that takes seconds, since long times read as minutes. */
+export const SECONDS_HINT = 'For minutes, type the seconds: 10 minutes is 600.'
+
 export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
 
 export const WEEKDAYS: Weekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']

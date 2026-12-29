@@ -2,11 +2,9 @@ import { BODYWEIGHT_EXERCISES } from './starter.ts'
 import { IN_REPS, move, onDays, TIMED } from './templateParts.ts'
 import type { Exercise, Template } from './types.ts'
 
-const KNEE_LINKS = [
-  { name: 'Exercises for the knees, Arthritis UK', url: 'https://www.arthritis-uk.org/information-and-support/living-with-arthritis/health-and-wellbeing/exercising-with-arthritis/exercises-for-healthy-joints/exercises-for-the-knees/' },
-  { name: 'Knee pain and when to see a doctor, healthdirect', url: 'https://www.healthdirect.gov.au/symptoms/aches-and-pains/knee-pain' },
-]
-const STOP = 'Stop if it brings on knee pain, and ask your doctor or physiotherapist.'
+const KNEE_EXERCISES = { name: 'Exercises for the knees, Arthritis UK', url: 'https://www.arthritis-uk.org/information-and-support/living-with-arthritis/health-and-wellbeing/exercising-with-arthritis/exercises-for-healthy-joints/exercises-for-the-knees/' }
+const KNEE_PAIN = { name: 'Knee pain and when to see a doctor, healthdirect', url: 'https://www.healthdirect.gov.au/symptoms/aches-and-pains/knee-pain' }
+const STOP = 'Stop if your knee hurts more than before you started, and ask your doctor or physiotherapist.'
 
 const EXERCISES: Exercise[] = [
   move('knee-press-towel', 'Knee press on a towel', IN_REPS, [
@@ -18,7 +16,7 @@ const EXERCISES: Exercise[] = [
     'Easier: Press more gently, or for two seconds.',
     'Harder: Do a second set.',
     STOP,
-  ], { equipment: 'a rolled-up towel', links: KNEE_LINKS }),
+  ], { equipment: 'a rolled-up towel', links: [KNEE_EXERCISES, KNEE_PAIN] }),
   move('lying-leg-raise', 'Straight-leg raise, lying down', IN_REPS, [
     'Lie on your back on a bed or the floor, with one knee bent and the other leg straight.',
     'Lift the straight leg just off the bed or floor.',
@@ -28,7 +26,7 @@ const EXERCISES: Exercise[] = [
     'Easier: Hold for two seconds.',
     'Harder: Do a second set.',
     STOP,
-  ], { links: KNEE_LINKS }),
+  ], { links: [KNEE_EXERCISES] }),
   move('seated-leg-raise', 'Straight-leg raise, sitting', IN_REPS, [
     'Sit back in a sturdy chair with your back straight.',
     'Straighten one leg out in front of you, as far as is comfortable.',
@@ -38,7 +36,7 @@ const EXERCISES: Exercise[] = [
     'Easier: Straighten the leg only part of the way.',
     'Harder: Build up to holding for ten seconds.',
     STOP,
-  ], { equipment: 'a sturdy chair', links: KNEE_LINKS }),
+  ], { equipment: 'a sturdy chair', links: [KNEE_EXERCISES] }),
   move('seated-twist', 'Upper-body twist, sitting', IN_REPS, [
     'Sit upright on a sturdy chair with your feet flat, your arms crossed and your hands on your shoulders.',
     'Turn your upper body to one side as far as is comfortable, without moving your hips.',
@@ -63,7 +61,7 @@ export const SORE_KNEE: Template = {
   id: 'sore-knee',
   name: 'Training around a sore knee',
   whoFor: 'People with a sore knee who cannot train normally, once a doctor or physiotherapist has said these exercises suit them.',
-  description: 'Gentle thigh exercises done sitting or lying down, upper-body work, and a few minutes picturing the activity you are missing, three days a week.',
+  description: 'Gentle thigh exercises done sitting or lying down, upper-body work that includes a standing wall push-up, and a few minutes picturing the activity you are missing, three days a week. It needs a sturdy chair, a towel and a wall.',
   caution: 'Show this plan to your doctor or physiotherapist before you start, above all after an injury or an operation. See a doctor first if you cannot move the knee or put weight on it, if it locks or gives way, or if it is very painful. Get urgent care if it is badly swollen, has changed shape, is hot and red with a fever, or was hurt in a major injury.',
   types: [IN_REPS, TIMED],
   exercises: [...EXERCISES, ...BODYWEIGHT_EXERCISES.filter((e) => e.id === 'wall-push-up')],

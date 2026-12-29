@@ -54,7 +54,7 @@ describe('exercise template list', () => {
     expect(t.caution).toContain('urgent care')
     for (const id of ['chair-squat', 'step-up', 'bird-dog', 'goblet-squat']) expect(t.exercises.map((e) => e.id), 'nothing that loads or kneels on the knee').not.toContain(id)
     for (const id of ['knee-press-towel', 'lying-leg-raise', 'seated-leg-raise']) {
-      expect(t.exercises.find((e) => e.id === id)?.howTo).toContain('Stop if it brings on knee pain')
+      expect(t.exercises.find((e) => e.id === id)?.howTo).toContain('Stop if your knee hurts more than before')
     }
   })
   it('all of them together export and read back', () => {
