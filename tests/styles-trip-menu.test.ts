@@ -27,6 +27,8 @@ describe('styles-trip-menu.css', () => {
     expect(block(css, 'button.booking')).toMatch(/width: 100%/)
     expect(block(css, '.booking .title')).toMatch(/overflow-wrap: break-word/)
     expect(block(css, '.booking .title')).not.toMatch(/text-overflow/)
+    expect(block(css, 'button.booking')).toMatch(/flex-wrap: wrap/)
+    expect(block(css, '.booking-more'), 'on a phone the reference goes under the title').toMatch(/flex-basis: 100%/)
     expect(block(css, '.trip-head button')).toMatch(/width: 100%/)
   })
   it('menu', async () => {

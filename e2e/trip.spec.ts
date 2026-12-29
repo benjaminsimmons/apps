@@ -391,3 +391,28 @@ test('Ask an AI (Gemini mocked): a changed file is applied and undone, and a bui
   const [again] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: 'Open A countdown to my trip' }).click()])
   await expect(again.frameLocator('iframe').getByRole('heading', { name: 'My trip countdown' })).toBeVisible()
 })
+
+test('on a phone a booking with a long name and reference keeps its words whole, with the reference underneath', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 })
+  await openTrip(page, 'transfer')
+  const file = { trip: { name: 'Porto', start: inDays(60), end: inDays(61) }, bookings: [
+    { type: 'activity', title: 'Riverside Park Lookout & Picnic', date: inDays(60), time: '15:30', ref: 'AB-HIDDEN-02', booked: false },
+    { type: 'activity', title: 'Museum', date: inDays(61), booked: true },
+  ] }
+  await page.getByLabel('Paste to import').fill(JSON.stringify(file))
+  await page.getByRole('button', { name: 'Import trip' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Trip imported with 2 bookings.' })).toBeVisible()
+  await openTrip(page)
+  await expect(page.getByRole('heading', { level: 1, name: 'Porto' })).toBeVisible()
+  const row = page.getByRole('button', { name: /Riverside Park/ })
+  const box = async (selector: string) => (await row.locator(selector).boundingBox())!
+  const title = await box('.title')
+  const ref = await box('.ref')
+  expect(title.width, 'the title gets most of the row').toBeGreaterThan(180)
+  expect(title.height, 'two lines at most').toBeLessThan(60)
+  expect(ref.y, 'the reference is under the title').toBeGreaterThanOrEqual(title.y + title.height)
+  expect(Math.abs(ref.x - title.x), 'and lined up with it').toBeLessThan(3)
+  await page.screenshot({ path: 'test-results/trip-phone-booking.png' })
+  await page.setViewportSize(COMPUTER)
+  expect(Math.abs((await box('.ref')).y - (await box('.title')).y), 'on a computer they share a line').toBeLessThan(8)
+})
