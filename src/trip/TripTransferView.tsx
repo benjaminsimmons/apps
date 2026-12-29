@@ -128,21 +128,24 @@ export function TripTransferView(props: TripTransferViewProps): JSX.Element {
       
       <h2>Import a trip</h2>
       <p>Paste a trip written in the import format, for example by Claude after reading your booking emails.</p>
-      <label htmlFor="trip-import">Paste to import</label>
-      <textarea id="trip-import" rows={6}></textarea>
-      <button type="button" onClick={importTrip}>Import trip</button>
-      {line('import')}
-      
-      <details>
-        <summary>The import format</summary>
-        <pre>{IMPORT_EXAMPLE}</pre>
-        <p>type is flight, stay, train, car, activity or other. Dates are year-month-day and times are 24-hour, such as 07:40. Set booked to false for anything still to book.</p>
-      </details>
+      <div className="trip-import">
+        <label htmlFor="trip-import">Paste to import</label>
+        <textarea id="trip-import" rows={6}></textarea>
+        <button type="button" onClick={importTrip}>Import trip</button>
+        {line('import')}
+        <details>
+          <summary>The import format</summary>
+          <pre>{IMPORT_EXAMPLE}</pre>
+          <p>type is flight, stay, train, car, activity or other. Dates are year-month-day and times are 24-hour, such as 07:40. Set booked to false for anything still to book.</p>
+        </details>
+      </div>
       
       <h2>Ask Claude to bring bookings in</h2>
       <p>Claude can read your booking emails and write them in the import format. Copy the prompt, give it to Claude, then paste Claude's answer into the box above.</p>
-      <button type="button" onClick={copyPrompt}>Copy prompt for Claude</button>
-      <a href={claudeUrl(CLAUDE_PROMPT)} target="_blank" rel="noreferrer">Open Claude</a>
+      <div className="choices">
+        <button type="button" onClick={copyPrompt}>Copy prompt for Claude</button>
+        <a href={claudeUrl(CLAUDE_PROMPT)} target="_blank" rel="noreferrer">Open Claude</a>
+      </div>
       {line('copy')}
     </section>
   )

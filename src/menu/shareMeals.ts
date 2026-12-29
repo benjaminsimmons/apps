@@ -39,7 +39,7 @@ export const SHARE_MEALS: Shareable<MenuData> = {
   },
   words: {
     meals: { one: 'meal', fields: { name: 'Name', ingredients: 'Ingredients', recipe: 'Recipe', serves: 'Serves', minutes: 'Minutes', tags: 'Labels', favourite: 'Favourite', inactive: 'Not in use' } },
-    weeks: { one: 'week', fields: { start: 'First day', mealIds: 'Meals picked', bestBefore: 'Best-before dates', byHand: 'Order set by hand', have: 'Already at home', extras: 'Extra items' } },
+    weeks: { one: 'week', fields: { start: 'First day', mealIds: 'Meals picked', bestBefore: 'Best-before dates', byHand: 'Order set by hand', have: 'Ticked off the shopping list', extras: 'Extra items' } },
     prefs: { one: 'food preferences', fields: { avoid: 'Foods to avoid', allergies: 'Allergies', level: 'Recipe level' } },
     likes: { one: 'food likes', fields: { text: 'Likes' } },
     extras: { one: 'extra item', fields: { name: 'Name', shop: 'Shop', aisle: 'Aisle' } },

@@ -14,7 +14,7 @@ const plans = [
 ]
 const props = (extra: Partial<DetailPanelProps> = {}): DetailPanelProps => ({
   task: sampleTask('t', 'shop', { title: 'Buy milk', due: '2027-03-04', notes: 'Full cream' }), lists: sampleData().lists, plans,
-  extras: false, onSave: vi.fn(() => true), onDelete: vi.fn(), onClose: vi.fn(), onReminderFile: vi.fn(), ...extra,
+  extras: false, onSave: vi.fn(() => true), onDelete: vi.fn(), onClose: vi.fn(), onReminderFile: vi.fn(), onReminderCalendar: vi.fn(), ...extra,
 })
 const value = (label: string) => (screen.getByLabelText(label) as HTMLInputElement).value
 

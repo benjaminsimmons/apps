@@ -138,7 +138,7 @@ describe('styles.css', () => {
   it('topbar-name', async () => {
     const css = await built()
     expect(block(css, '.planner .topbar:not(:has(.search)) .brand')).toMatch(/display: block/)
-    expect(block(css, '.planner .topbar .brand')).toMatch(/display: none/)
+    expect(block(css, '.planner .topbar .brand'), 'the name shows on a phone too').not.toMatch(/display: none/)
   })
   it('edition-banner', async () => {
     const css = await built()

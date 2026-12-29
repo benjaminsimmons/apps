@@ -45,6 +45,7 @@ import type { BulkUndo } from './bulk.ts'
 import { live } from '../shared/records.ts'
 import { SEARCH_PLACE, withoutDone } from './hideDone.ts'
 import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
+import { ReminderAlerts } from './ReminderAlerts.tsx'
 import { useWaitingNotice } from './waitingNotice.ts'
 import { PartsContext, type AppParts, type PartsPageProps } from './appParts.ts'
 import { keptParams, readStart, startGroups, startParams } from './searchStart.ts'
@@ -186,6 +187,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     <ShareProvider app={app} share={api.share}>
     <div className={'planner' + (drawer.open ? ' menu-open' : '') + (panelHidden ? ' panel-hidden' : '')} style={{ '--list-width': listWidth + 'px' } as CSSProperties}>
       <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} query={query} onSearch={search} onAdvanced={advanced} onRefresh={api.refresh} />
+      <ReminderAlerts data={data} loaded={api.loaded} onOpen={open} />
       <div className="planner-body">
       <Menu data={data} today={today} current={current} onAddList={actions.addList} onPick={drawer.close}
         onOrderLists={(ids) => { actions.orderLists(ids) }} onDropTask={(taskId, listId) => { actions.save(taskId, { listId }) }}

@@ -114,7 +114,7 @@ describe('TripTransferView', () => {
     expect(h1.nextElementSibling?.getAttribute('role')).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Copy prompt for Claude' }))
     await waitFor(() => expect(status()).toBe('Prompt copied. Paste it into Claude.'))
-    expect(screen.getByRole('link', { name: 'Open Claude' }).nextElementSibling).toBe(screen.getByRole('status'))
+    expect(screen.getByRole('link', { name: 'Open Claude' }).closest('.choices')?.nextElementSibling).toBe(screen.getByRole('status'))
     await pick()
     await userEvent.click(await screen.findByRole('button', { name: 'Restore backup' }))
     expect(screen.getByLabelText('Choose a backup file').nextElementSibling).toBe(screen.getByRole('status'))

@@ -154,7 +154,7 @@ export function readFields(f: PlanFields): { inputs: PlanInputs | null; problem:
   const inputs: PlanInputs = {
     age: read(f.age), retireAge: read(f.retireAge), superSavings: optional(f.superSavings), savings: optional(f.savings), 
     stages: f.stages.map((s, i) => ({ spending: read(s.spending), toAge: i === f.stages.length - 1 ? null : read(s.toAge) })),
-    stretch: optional(f.stretch), stretchToAge: f.stretchToAge.trim() === '' ? null : read(f.stretchToAge), workSpending: f.workSpending.trim() === '' ? null : read(f.workSpending),
+    stretch: optional(f.stretch), stretchToAge: f.stretch.trim() === '' || f.stretchToAge.trim() === '' ? null : read(f.stretchToAge), workSpending: f.workSpending.trim() === '' ? null : read(f.workSpending),
     savingsRate: optional(f.savingsRate), superGrowth: optional(f.superGrowth), inflation: optional(f.inflation), lastAge: read(f.lastAge), superRate: optional(f.superRate), incomes: incomes(f.incomes), partner, agePension: f.agePension, house,
   }
   const problem = wrong ? 'Use numbers only, for example 60,000.' : problemWith(inputs)

@@ -10,7 +10,7 @@ const GUIDE = [
       "When a task is done, tap the circle beside it. It moves down to \"Completed\".",
       "To use Planner like an app, press \"Install\" at the foot of any page for the steps on iPhone, Android and computers.",
       "Each person uses Planner on their own phone or computer, with their own lists. Nobody else sees them.",
-      "To find a task, type a word in the \"Search tasks\" box at the top and press Enter. To search by any field instead, press \"Advanced\" beside the box.",
+      "To find a task, type a word in the \"Search tasks\" box at the top and press Enter; on a phone, press the magnifying glass at the top to open the box. To search by any field instead, press \"Advanced\" beside the box.",
       "Summary, in the menu, shows at a glance what is in My Day, what is overdue and how much is left in each list. With planning extras on, it also lists every Focus plan that is not finished."
     ]
   },
@@ -98,8 +98,8 @@ const GUIDE = [
   {
     heading: "Reminders",
     paragraphs: [
-      "Planner cannot ring or alert you by itself. Your own calendar does that.",
-      "To get an alert: open the task, choose a time under \"Reminder\", then press \"Download reminder\". Open the file that downloads and choose to add it to your calendar. Your calendar will alert you at that time."
+      "While Planner is open, on any page, it alerts you at a task's \"Reminder\" time: a box at the bottom of the page names the task, with \"Open\" and \"Dismiss\". To see it over your other apps too, open a task with a reminder and press \"Alert me on this device as well\", then allow notifications. On an iPhone, add Planner to your Home Screen first, because the button shows only there; an iPhone also pauses Planner while you use another app, so put reminders that matter in your calendar. A reminder that passed in the last day while Planner was closed shows when you next open it, and each stays until you open or dismiss it.",
+      "Planner cannot alert you while it is closed, but your calendar can. Open the task, choose a time under \"Reminder\", then press \"Add to Google Calendar\": it opens with the task filled in, and you press Save there. For another calendar, press \"Download reminder\" and open the file. If you change or finish the task later, change the calendar too: Planner does not."
     ]
   },
   {

@@ -3,6 +3,62 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2533,
+      "time": "2026-12-30T06:31:02+10:00",
+      "versions": {
+        "planner": "1.61.0",
+        "builder": "1.2.0",
+        "menu": "1.18.0",
+        "exercise": "1.12.0",
+        "trip": "1.5.0",
+        "retirement": "1.8.0",
+        "platform": "1.20.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "While Planner is open, a task's reminder now shows at the bottom of any page when its time comes, and stays until you open or dismiss it. \"Add to Google Calendar\" on a task opens your calendar with the reminder filled in, for when Planner is closed."
+        },
+        {
+          "app": "planner",
+          "text": "On a phone, the search button opens a full-width box, so the Planner title stays in view and you can see what you type."
+        },
+        {
+          "app": "planner",
+          "text": "On a phone, task names have the full width of the row, long links wrap, and the tick circle is easier to press. \"Change in bulk\" links to Settings when it needs a key, and Summary shows the date in words."
+        },
+        {
+          "app": "builder",
+          "text": "Reminders, phone search and task rows work as in Planner."
+        },
+        {
+          "app": "menu",
+          "text": "The shopping list starts near the top of a phone: a one-line box to add an item, a tick on each row, and amounts in the same unit added up."
+        },
+        {
+          "app": "exercise",
+          "text": "A rest timer between sets: press \"Start rest\" in the log form on the Today page. The time left stays in view, and the length is remembered."
+        },
+        {
+          "app": "trip",
+          "text": "Days in a row with nothing booked share one line with an \"Add\" button, and \"To do\" is one tap from the top."
+        },
+        {
+          "app": "trip",
+          "text": "\"Save booking\" stays in view at the top of the form, and the trip says what was saved, also when you press \"Close\"."
+        },
+        {
+          "app": "retirement",
+          "text": "The pay you need stays at the top of the page while you change the numbers. Extras, what you earn now and house money are folded away until you want them."
+        },
+        {
+          "app": "platform",
+          "text": "On a phone, buttons and boxes on \"Import and export\" and other forms no longer touch, and opening \"The prompt\" no longer stretches the page."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2520,
       "time": "2026-12-30T05:32:26+10:00",
       "versions": {

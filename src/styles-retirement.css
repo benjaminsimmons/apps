@@ -6,6 +6,25 @@
   .retirement-help {
     @apply mt-1 mb-0 text-sm text-gray-600 dark:text-gray-400;
   }
+  /* Under the app's own bar, which is 56 pixels high. */
+  .retirement-bar {
+    @apply sticky top-14 z-20 mb-4 flex items-center justify-between gap-3 rounded-b-xl border border-blue-200 bg-blue-50 px-4 py-2 dark:border-blue-900 dark:bg-blue-950;
+  }
+  .retirement-bar.waiting strong {
+    @apply opacity-60;
+  }
+  .retirement-bar p {
+    @apply m-0;
+  }
+  .retirement-bar strong {
+    @apply text-xl tabular-nums;
+  }
+  .retirement-bar span {
+    @apply block text-sm text-gray-700 dark:text-gray-300;
+  }
+  .retirement-results {
+    @apply scroll-mt-36 outline-none;
+  }
   .retirement-answer {
     @apply rounded-xl border border-blue-200 bg-blue-50 p-4 text-center dark:border-blue-900 dark:bg-blue-950;
   }

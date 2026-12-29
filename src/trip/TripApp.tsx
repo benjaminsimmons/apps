@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { JSX } from 'react'
 import { liveTrips } from './views.ts'
 import { useTrips } from './useTrips.ts'
@@ -63,6 +63,16 @@ export function TripApp(props: TripAppProps): JSX.Element {
   const tripHash = (id: string, params: Record<string, string> = {}) => routeHash({ app: 'trip', view: 'trip', id, params })
   const back = () => { if (trip !== null) go(tripHash(trip.id)) }
   const clearMessage = api.clearMessage
+  // What happened to the last booking, said on the trip's page once its form has closed.
+  const place = page + ':' + (trip?.id ?? '')
+  const [last, setLast] = useState({ said: '', place })
+  const setSaid = (said: string) => setLast({ said, place })
+  if (last.place !== place) setLast({ said: '', place })
+  useEffect(() => {
+    if (last.said === '') return
+    const timer = window.setTimeout(() => setLast((now) => (now === last ? { ...last, said: '' } : now)), 8000)
+    return () => window.clearTimeout(timer)
+  }, [last])
   useEffect(() => { clearMessage() }, [page, trip?.id, clearMessage])
   
   const readEmail = props.geminiKey === '' ? null : async (email: string): Promise<Partial<BookingInput>> => {
@@ -75,7 +85,10 @@ export function TripApp(props: TripAppProps): JSX.Element {
   const saveBooking = (input: BookingInput): boolean => {
     if (trip === null) return false
     const ok = booking === null ? actions.addBooking(trip.id, input) !== null : actions.updateBooking(booking.id, input)
-    if (ok) back()
+    if (ok) {
+      setSaid('Saved: ' + input.title.trim() + '.')
+      back()
+    }
     return ok
   }
   
@@ -86,7 +99,7 @@ export function TripApp(props: TripAppProps): JSX.Element {
   
   if (page === 'trip') {
     content = <TripPage data={data} trip={trip} today={today} actions={actions} selectedId={booking?.id ?? null}
-      onForm={(params) => { if (trip !== null) go(tripHash(trip.id, params)) }} onDeleted={() => go('#/trip')} />
+      onForm={(params) => { setSaid(''); if (trip !== null) go(tripHash(trip.id, params)) }} onDeleted={() => go('#/trip')} />
   } else if (page === 'new') {
     content = <NewTripPage first={trips.length === 0} actions={actions} onMade={(id) => go(tripHash(id))} />
   } else if (page === 'transfer') {
@@ -125,6 +138,7 @@ export function TripApp(props: TripAppProps): JSX.Element {
         <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
           {api.message !== '' && !formOpen && page !== 'transfer' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
           {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your trips are saved in Settings.</p>}
+          {api.loaded && page === 'trip' && <p role="status" className="trip-said">{last.said}</p>}
           {api.loaded ? content : <p role="status">Loading your trips…</p>}
         </main>
         {formOpen && trip !== null && (
@@ -136,7 +150,7 @@ export function TripApp(props: TripAppProps): JSX.Element {
             readEmail={readEmail} 
             message={api.message}
             onSave={saveBooking} 
-            onDelete={() => { if (booking !== null && actions.deleteBooking(booking.id)) back() }} 
+            onDelete={() => { if (booking !== null && actions.deleteBooking(booking.id)) { setSaid('Deleted: ' + booking.title + '.'); back() } }} 
             onClose={back} 
             inert={drawer.open}
           />

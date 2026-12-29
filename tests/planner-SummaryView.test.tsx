@@ -24,7 +24,7 @@ describe('SummaryView', () => {
   it('heading', () => {
     render(<SummaryView data={data()} today="2027-03-02" />)
     expect(screen.getByRole('heading', { level: 1, name: 'Summary' }).id).toBe('view-title')
-    expect(screen.getByText('Today is 2027-03-02.')).toBeTruthy()
+    expect(screen.getByText('Today is Tue 2 Mar 2027.')).toBeTruthy()
   })
   it('custom-fields: each with its type, its options and how many open tasks use it', () => {
     const d = data()

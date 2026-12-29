@@ -74,7 +74,7 @@ export function BulkView(props: BulkViewProps): JSX.Element {
     return (
       <section aria-labelledby="view-title">
         <h1 id="view-title">Change meals in bulk</h1>
-        <p>Add a Gemini key in Settings to use this.</p>
+        <p>Add a Gemini key in <a href="#/menu/settings">Settings</a> to use this.</p>
       </section>
     )
   }

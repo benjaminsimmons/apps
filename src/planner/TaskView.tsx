@@ -93,6 +93,8 @@ export function TaskView(props: TaskViewProps): JSX.Element {
     const isFirst = open.indexOf(task) === 0
     const isLast = open.indexOf(task) === open.length - 1
     
+    // Without the move buttons the row leaves no empty column for them.
+    const canMove = onMove !== undefined && moveButtons === true && !task.done
     // Determine if we can drag (need onOrder to be defined)
     const canDrag = onOrder !== undefined || props.dragTasks === true
     
@@ -108,11 +110,11 @@ export function TaskView(props: TaskViewProps): JSX.Element {
         onImportant={onImportant}
         onOpen={onOpen}
         moved={task.id === movedId}
-        onMoveUp={onMove !== undefined && moveButtons && !isFirst ? () => {
+        onMoveUp={!canMove ? undefined : !isFirst ? () => {
           onMove?.(task.id, 'up')
           setMovedId(task.id)
         } : null}
-        onMoveDown={onMove !== undefined && moveButtons && !isLast ? () => {
+        onMoveDown={!canMove ? undefined : !isLast ? () => {
           onMove?.(task.id, 'down')
           setMovedId(task.id)
         } : null}

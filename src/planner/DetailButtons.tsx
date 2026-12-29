@@ -7,11 +7,13 @@ export interface DetailButtonsProps {
   onCancel: () => void
   onClose: () => void
   onReminder: () => void
+  /** Opens Google Calendar with the reminder filled in. */
+  onCalendar: () => void
   onDelete: () => void
 }
 
 /** The heading and buttons at the top of the Task details panel. Deleting asks first. */
-export function DetailButtons({ changed, hasReminder, onCancel, onClose, onReminder, onDelete }: DetailButtonsProps): JSX.Element {
+export function DetailButtons({ changed, hasReminder, onCancel, onClose, onReminder, onCalendar, onDelete }: DetailButtonsProps): JSX.Element {
   const [confirming, setConfirming] = useState(false)
   return (
     <div className="detail-top">
@@ -24,15 +26,8 @@ export function DetailButtons({ changed, hasReminder, onCancel, onClose, onRemin
       </div>
 
       <div className="detail-buttons">
-        {hasReminder && (
-          <button
-            type="button"
-            className="secondary"
-            onClick={onReminder}
-          >
-            Download reminder
-          </button>
-        )}
+        {hasReminder && <button type="button" className="secondary" onClick={onCalendar}>Add to Google Calendar</button>}
+        {hasReminder && <button type="button" className="secondary" onClick={onReminder}>Download reminder</button>}
 
         {confirming ? (
           <>

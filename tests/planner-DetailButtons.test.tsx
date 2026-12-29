@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { DetailButtons, type DetailButtonsProps } from '../src/planner/DetailButtons.tsx'
 
 const props = (extra: Partial<DetailButtonsProps> = {}): DetailButtonsProps => ({
-  changed: false, hasReminder: false, onCancel: vi.fn(), onClose: vi.fn(), onReminder: vi.fn(), onDelete: vi.fn(), ...extra,
+  changed: false, hasReminder: false, onCancel: vi.fn(), onClose: vi.fn(), onReminder: vi.fn(), onCalendar: vi.fn(), onDelete: vi.fn(), ...extra,
 })
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 

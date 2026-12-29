@@ -51,7 +51,7 @@ export interface Week extends Rec {
   bestBefore: Record<string, DateString>
   /** True once the order was changed by hand; recording dates then leaves the order alone. */
   byHand: boolean
-  /** Shopping list items already at home, by `ingredientKey(name)`; they leave this week's list. Left out when none. */
+  /** Shopping list items ticked off, bought or already at home, by `ingredientKey(name)`; they leave this week's list. Left out when none. */
   have?: string[]
   /** The ids of the extra items on this week's list, in the order added. Left out when none. */
   extras?: string[]

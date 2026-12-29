@@ -23,6 +23,8 @@ export interface DetailPanelProps {
   onClose: () => void
   /** Makes the calendar file from the fields as they are now; they are already saved. */
   onReminderFile: (changes: TaskChanges) => void
+  /** Opens Google Calendar with the reminder, from the task as it is now. */
+  onReminderCalendar: (changes: TaskChanges) => void
   children?: ReactNode
   /** True while the phone menu is open over the page, so Tab cannot reach the panel behind it. */
   inert?: boolean
@@ -113,14 +115,15 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
     props.onClose()
   }
 
-  const downloadReminder = () => {
+  /** Saves the changes first, so the calendar gets the task as it shows. */
+  const sendReminder = (send: (c: TaskChanges) => void) => {
     const c = changes()
     if (changed) {
       if (!props.onSave(c)) return
       setSavedJson(JSON.stringify(c))
       setSaved(true)
     }
-    props.onReminderFile(c)
+    send(c)
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -144,7 +147,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
       tabIndex={-1}
       onKeyDown={onKeyDown}
     >
-      <DetailButtons changed={changed} hasReminder={draft.remind !== ''} onCancel={cancel} onClose={close} onReminder={downloadReminder}
+      <DetailButtons changed={changed} hasReminder={draft.remind !== ''} onCancel={cancel} onClose={close} onReminder={() => sendReminder(props.onReminderFile)} onCalendar={() => sendReminder(props.onReminderCalendar)}
         onDelete={() => { finished.current = true; props.onDelete() }} />
 
       {props.layouts && props.layouts.length > 0 && (

@@ -2,11 +2,13 @@ import { ShareMark, ShareNote } from '../shared/ShareContext.tsx'
 import { type JSX, type ReactNode } from 'react'
 import { Icon, type IconName } from '../shared/Icon.tsx'
 import type { BookingType, DateString, Trip, TripData } from './types.ts'
+import { dayRuns } from './dayRuns.ts'
 import {
   countdown,
   dateRange,
   itinerary,
   stillToBook,
+  tripTodos,
 } from './views.ts'
 
 export const TYPE_ICONS: Record<BookingType, IconName> = {
@@ -36,6 +38,7 @@ export function TripView(props: TripViewProps): JSX.Element {
   const firstDay = today >= trip.start ? today : trip.start
   const tripItinerary = itinerary(data, trip)
   const toBook = stillToBook(data, trip.id)
+  const toDo = tripTodos(data, trip.id).filter((t) => !t.done).length
   
   return (
     <section className="trip" aria-labelledby="view-title">
@@ -56,12 +59,23 @@ export function TripView(props: TripViewProps): JSX.Element {
         </p>
       )}
       
+      {toDo > 0 && (
+        <button type="button" className="secondary to-do-link" onClick={() => {
+          const title = document.getElementById('todo-title')
+          title?.scrollIntoView()
+          title?.focus({ preventScroll: true })
+        }}>{'To do: ' + toDo + ' left'}</button>
+      )}
+
       <ol className="itinerary">
-        {tripItinerary.map(day => (
-          <li key={day.date} className="day">
+        {dayRuns(tripItinerary).map(day => (
+          <li key={day.date} className={day.bookings.length === 0 ? 'day free' : 'day'}>
             <h2>{day.label}</h2>
             {day.bookings.length === 0 ? (
-              <p className="empty">Nothing booked.</p>
+              <>
+                <p className="empty">Nothing booked.</p>
+                <button type="button" className="secondary" aria-label={'Add to ' + day.label} onClick={() => onAddBooking(day.date)}>Add</button>
+              </>
             ) : (
               <ul className="bookings">
                 {day.bookings.map(booking => (

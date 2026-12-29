@@ -73,7 +73,7 @@ export function removeExtraFromWeek(data: MenuData, extraId: string, now: Date):
   return changeWeek(data, now, (w) => ({ ...w, extras: (w.extras ?? []).filter((x) => x !== extraId) }))
 }
 
-/** Ticks a shopping list item (by `ingredientKey(name)`) as already at home, or puts it back on the list. */
+/** Ticks a shopping list item off (by `ingredientKey(name)`), as bought or already at home, or puts it back on the list. */
 export function toggleHave(data: MenuData, key: string, now: Date): MenuData {
   return changeWeek(data, now, (w) => {
     const have = w.have ?? []

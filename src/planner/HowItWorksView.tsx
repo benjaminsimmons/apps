@@ -43,7 +43,7 @@ const HOW = [
   {
     heading: 'Reminders',
     paragraphs: [
-      "Planner makes a calendar file, and your own calendar app shows the alert."
+      "While Planner is open it checks the time itself and shows the alert, on this device only; it notes in this browser which ones you opened or dismissed, so those are not shown again. A reminder that arrives late from another device still shows, for a day. While it is closed it cannot, because it has no server: \"Add to Google Calendar\" opens Google Calendar with the task's name, time and repeat in the web address, and \"Download reminder\" makes a calendar file. Your calendar then shows the alert."
     ]
   },
   {

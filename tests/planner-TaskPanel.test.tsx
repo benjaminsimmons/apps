@@ -77,6 +77,17 @@ describe('TaskPanel', () => {
     expect(await blobs[0].text()).toContain('SUMMARY:Buy milk today')
     click.mockRestore()
   })
+  it('google-calendar', async () => {
+    const opened = vi.spyOn(window, 'open').mockReturnValue(null)
+    render(<Page start={sampleData([sampleTask('a', 'shop', { title: 'Buy milk', due: '2027-03-09', remind: '2027-03-09T09:00', notes: 'private' })])} />)
+    await userEvent.type(screen.getByLabelText('Title'), ' today')
+    await userEvent.click(screen.getByRole('button', { name: 'Add to Google Calendar' }))
+    const url = new URL(String(opened.mock.lastCall?.[0]))
+    expect(url.host).toBe('calendar.google.com')
+    expect(url.searchParams.get('text'), 'with what was just typed').toBe('Buy milk today')
+    expect(url.href).not.toContain('private')
+    opened.mockRestore()
+  })
   it('suggest', async () => {
     const onNote = vi.fn()
     const onData = vi.fn<(d: PlannerData) => void>()

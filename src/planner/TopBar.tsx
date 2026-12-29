@@ -1,4 +1,4 @@
-import { useContext, useState, type FormEvent, type JSX } from 'react'
+import { useContext, useEffect, useRef, useState, type FormEvent, type JSX } from 'react'
 import { Icon } from '../shared/Icon.tsx'
 import { TopBar as SharedTopBar, type SaveState } from '../shared/TopBar.tsx'
 import { useSyncStatus } from '../shared/syncStatus.ts'
@@ -31,7 +31,13 @@ export function TopBar(props: TopBarProps): JSX.Element {
     setSeen(props.query)
     setText(props.query)
   }
-  const submit = (event: FormEvent) => { event.preventDefault(); props.onSearch(text) }
+  // On a phone the box opens over the bar from a button; on a computer it always shows.
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLInputElement>(null)
+  const opener = useRef<HTMLButtonElement>(null)
+  useEffect(() => { if (open) box.current?.focus() }, [open])
+  const close = () => { setOpen(false); opener.current?.focus() }
+  const submit = (event: FormEvent) => { event.preventDefault(); setOpen(false); props.onSearch(text) }
   const refresh = () => {
     setBusy(true)
     setNote('')
@@ -44,13 +50,15 @@ export function TopBar(props: TopBarProps): JSX.Element {
   return (
     <SharedTopBar menuOpen={props.menuOpen} onMenu={props.onMenu} saveState={props.saveState}
       brand={parts?.name ?? 'Planner'} brandHref={routeHash({ app: parts?.app ?? 'planner', view: parts?.home ?? 'my-day' })} controls="planner-menu">
-      <form role="search" className="search" onSubmit={submit}>
+      <button type="button" className="search-open" ref={opener} aria-label="Search" aria-expanded={open} onClick={() => setOpen(true)}><Icon name="search" /></button>
+      <form role="search" className={open ? 'search open' : 'search'} onSubmit={submit} onKeyDown={(e) => { if (open && e.key === 'Escape') close() }}>
         <label htmlFor="search" className="sr-only">Search tasks</label>
         <Icon name="search" />
-        <input id="search" type="search" autoComplete="off" placeholder="Search tasks" value={text} onChange={(e) => setText(e.target.value)} />
+        <input id="search" ref={box} type="search" autoComplete="off" placeholder="Search tasks" value={text} onChange={(e) => setText(e.target.value)} />
         {onAdvanced !== undefined && (
-          <button type="button" className="secondary advanced-open" aria-label="Advanced search" onClick={() => onAdvanced(text)}>Advanced</button>
+          <button type="button" className="secondary advanced-open" aria-label="Advanced search" onClick={() => { setOpen(false); onAdvanced(text) }}>Advanced</button>
         )}
+        {open && <button type="button" className="search-close" aria-label="Close search" onClick={close}><Icon name="close" /></button>}
       </form>
       {!syncs && <button type="button" className="refresh" onClick={refresh} disabled={busy}>Refresh</button>}
       {!syncs && <span className="refresh-note" role="status">{note}</span>}

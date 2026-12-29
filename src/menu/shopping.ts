@@ -1,4 +1,5 @@
 import { AISLES, AISLE_LABELS, type Aisle, type MenuData } from './types.ts'
+import { addAmounts } from './addAmounts.ts'
 import { ingredientKey } from './match.ts'
 import { currentWeek, weekMeals } from './week.ts'
 import { byName, live } from '../shared/records.ts'
@@ -7,7 +8,7 @@ export interface ShoppingItem {
   /** `ingredientKey(name)`. */
   key: string
   name: string
-  /** The amounts that are not blank, in meal order, for example `['600 g', '400 g']`. */
+  /** The amounts that are not blank, added up by unit, for example `['1000 g', '1 tin']`. */
   amounts: string[]
   /** The names of the meals that need it, each once. */
   meals: string[]
@@ -73,7 +74,7 @@ function group(all: Line[]): ShopGroup[] {
       aisles: AISLES.filter((a) => aisles.has(a)).map((aisle) => ({
         aisle,
         label: AISLE_LABELS[aisle],
-        items: [...(aisles.get(aisle)?.values() ?? [])].sort(byName),
+        items: [...(aisles.get(aisle)?.values() ?? [])].map((i) => ({ ...i, amounts: addAmounts(i.amounts) })).sort(byName),
       })),
     }))
 }
@@ -82,13 +83,13 @@ function haveKeys(data: MenuData): string[] {
   return currentWeek(data)?.have ?? []
 }
 
-/** What is left to buy: the week's meals' ingredients and its extra items, less what is already at home. */
+/** What is left to buy: the week's meals' ingredients and its extra items, less what is ticked off. */
 export function shoppingList(data: MenuData): ShopGroup[] {
   const have = haveKeys(data)
   return group(lines(data).filter((l) => !have.includes(ingredientKey(l.name))))
 }
 
-/** The items ticked as already at home, by name. */
+/** The items ticked off, by name. */
 export function haveList(data: MenuData): ShoppingItem[] {
   const have = haveKeys(data)
   return group(lines(data).filter((l) => have.includes(ingredientKey(l.name)))).flatMap((s) => s.aisles.flatMap((a) => a.items)).sort(byName)

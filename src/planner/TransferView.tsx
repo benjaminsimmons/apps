@@ -52,8 +52,10 @@ export function TransferView(props: TransferViewProps): JSX.Element {
       <section aria-labelledby="backup-title">
         <h2 id="backup-title">Back up</h2>
         <p>Download a copy of all your lists and tasks. Keep it somewhere safe: you can restore it, or merge it with Planner on another device.</p>
-        <button type="button" onClick={() => { void handleBackup() }}>Download backup</button>
-        <button type="button" onClick={props.onExportCsv}>Download spreadsheet (CSV)</button>
+        <div className="choices">
+          <button type="button" onClick={() => { void handleBackup() }}>Download backup</button>
+          <button type="button" onClick={props.onExportCsv}>Download spreadsheet (CSV)</button>
+        </div>
         {backupNote !== '' && <p role="alert">{backupNote}</p>}
       </section>
       

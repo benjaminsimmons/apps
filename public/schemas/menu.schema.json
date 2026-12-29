@@ -213,7 +213,7 @@
           "items": {
             "type": "string"
           },
-          "description": "Shopping list items already at home, by ingredient key (the name in lower case, without a plural ending); they leave this week's list. May be left out."
+          "description": "Shopping list items ticked off, bought or already at home, by ingredient key (the name in lower case, without a plural ending); they leave this week's list. May be left out."
         },
         "extras": {
           "type": "array",
