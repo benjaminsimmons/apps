@@ -103,7 +103,7 @@ describe('AddTask', () => {
   })
   it('speak-keep-words-and-failures', async () => {
     const onAdd = vi.fn<AddNew>((title) => title !== 'Too long')
-    let hear = (_text: string): void => undefined
+    let hear: (text: string) => void = () => undefined
     const stop = vi.fn()
     const listener: Listener = { start: (onText, _onError, onEnd) => { hear = (t) => { onText(t); onEnd() } }, stop }
     const { unmount } = render(<AddTask onAdd={onAdd} listener={listener} />)

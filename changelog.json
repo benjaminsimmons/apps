@@ -3,13 +3,31 @@
   "releases": [
     {
       "edition": "test",
-      "build": 2517,
-      "time": "2026-12-30T05:40:00+10:00",
+      "build": 2520,
+      "time": "2026-12-30T05:32:26+10:00",
       "versions": {
+        "planner": "1.60.0",
+        "builder": "1.1.0",
         "exercise": "1.11.0",
         "trip": "1.4.1"
       },
       "changes": [
+        {
+          "app": "planner",
+          "text": "Type when a task is due as part of its words, such as \"Call the dentist Friday 3pm\" or \"Water the plants every Monday\". A line under the box shows the due date, reminder and repeat before you add it, and \"Keep the words as typed\" leaves them in the name."
+        },
+        {
+          "app": "planner",
+          "text": "Press \"Speak tasks\" to add tasks by speaking, in browsers that can listen. Say \"next task\" between them, then check them before they are added."
+        },
+        {
+          "app": "planner",
+          "text": "On a phone, the \"Add a task\" box now takes the full width."
+        },
+        {
+          "app": "builder",
+          "text": "The \"Add a task\" box reads dates in words and can listen, as in Planner."
+        },
         {
           "app": "exercise",
           "text": "Four new ready-made plans under Templates: Getting started, Building strength, Training around a sore knee, and Relaxation and breathing. Each says who it is for, and has how-to steps and links to health websites. Times of two minutes or more now read as minutes."
