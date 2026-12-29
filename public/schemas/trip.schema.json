@@ -117,7 +117,12 @@
           "type": "string"
         },
         "date": {
-          "$ref": "#/$defs/DateString"
+          "$ref": "#/$defs/DateString",
+          "description": "The day it is on; for a stay, the check-in day."
+        },
+        "endDate": {
+          "$ref": "#/$defs/DateString",
+          "description": "The check-out day of a stay, after its date and within the trip. Left out when not given, on other types, and in files saved before stays had one."
         },
         "time": {
           "type": "string",

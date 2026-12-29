@@ -23,7 +23,7 @@ export interface BookingFormProps {
 export function BookingForm(props: BookingFormProps): JSX.Element {
   const [fields, setFields] = useState<BookingInput>(() => props.booking === null ? blankBooking(props.date) : {
     type: props.booking.type, title: props.booking.title, date: props.booking.date, time: props.booking.time,
-    place: props.booking.place, ref: props.booking.ref, notes: props.booking.notes, booked: props.booking.booked,
+    endDate: props.booking.endDate, place: props.booking.place, ref: props.booking.ref, notes: props.booking.notes, booked: props.booking.booked,
   })
   const [start] = useState(() => JSON.stringify(fields))
   const set = (key: keyof BookingInput, value: string | boolean) => setFields((f) => ({ ...f, [key]: value }))
@@ -84,7 +84,7 @@ export function BookingForm(props: BookingFormProps): JSX.Element {
         </div>
         
         <div className="field">
-          <label htmlFor="booking-date">Date</label>
+          <label htmlFor="booking-date">{fields.type === 'stay' ? 'Check-in date' : 'Date'}</label>
           <input 
             id="booking-date" 
             type="date"
@@ -94,6 +94,20 @@ export function BookingForm(props: BookingFormProps): JSX.Element {
             onChange={(e) => set('date', e.target.value)}
           />
         </div>
+
+        {fields.type === 'stay' && (
+          <div className="field">
+            <label htmlFor="booking-end">Check-out date (if you know it)</label>
+            <input
+              id="booking-end"
+              type="date"
+              min={fields.date}
+              max={props.trip.end}
+              value={fields.endDate ?? ''}
+              onChange={(e) => set('endDate', e.target.value)}
+            />
+          </div>
+        )}
         
         <div className="field">
           <label htmlFor="booking-time">Time</label>

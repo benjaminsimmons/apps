@@ -8,7 +8,7 @@ export function bookingPrompt(email: string): string {
   return [
     'Read this booking confirmation email and reply with only a JSON object, no other text.',
     'If the email is not a booking confirmation, reply with {} and nothing else.',
-    'Use these keys: type (one of flight, stay, train, car, activity, other), title (a short name, for example Flight to Lisbon), date (YYYY-MM-DD; for a stay the check-in date), time (HH:MM in 24-hour time, or empty), place, ref (the booking reference).',
+    'Use these keys: type (one of flight, stay, train, car, activity, other), title (a short name, for example Flight to Lisbon), date (YYYY-MM-DD; for a stay the check-in date), endDate (YYYY-MM-DD; only for a stay, the check-out date), time (HH:MM in 24-hour time, or empty), place, ref (the booking reference).',
     'A date like 04/02/2027 from a US company (Amtrak, United, Delta, Marriott) is month/day; otherwise day/month.',
     'Leave a key out when the email does not say.',
     'Email:',
@@ -52,6 +52,10 @@ export function parseBookingReply(text: string): Partial<BookingInput> | null {
   
   if ('date' in parsed && typeof parsed.date === 'string' && isValidDate(parsed.date)) {
     result.date = parsed.date
+  }
+  
+  if ('endDate' in parsed && typeof parsed.endDate === 'string' && isValidDate(parsed.endDate)) {
+    result.endDate = parsed.endDate
   }
   
   if ('time' in parsed && typeof parsed.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(parsed.time)) {

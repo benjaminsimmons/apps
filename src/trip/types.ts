@@ -23,7 +23,10 @@ export interface Booking extends Rec {
   tripId: string
   type: BookingType
   title: string
+  /** The day it is on; for a stay, the check-in day. */
   date: DateString
+  /** The check-out day of a stay. Missing when none was given, on other types, and in files saved before stays had one. */
+  endDate?: DateString
   /** `HH:MM` in 24-hour time, or `''` when the booking has no time. */
   time: string
   place: string

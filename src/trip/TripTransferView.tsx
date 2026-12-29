@@ -9,7 +9,7 @@ export const CLAUDE_PROMPT = [
   'Search my email for the booking confirmations for one trip: flights, places to stay, trains, car hire and tickets.',
   'Write the trip as JSON in exactly this format, with one entry in bookings for each booking, and reply with only the JSON:',
   IMPORT_EXAMPLE,
-  'Use type flight, stay, train, car, activity or other. Write dates as YYYY-MM-DD and times as HH:MM in 24-hour time. Set booked to false for anything not booked yet.'
+  'Use type flight, stay, train, car, activity or other. Give a stay its check-out date as endDate when the email says it, and leave endDate out of everything else. Write dates as YYYY-MM-DD and times as HH:MM in 24-hour time. Set booked to false for anything not booked yet.'
 ].join('\n')
 
 export interface TripTransferViewProps {

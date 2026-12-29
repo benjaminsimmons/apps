@@ -15,6 +15,7 @@ const GUIDE = [
     paragraphs: [
       "Open a trip and press \"Add booking\". Choose the type (flight, stay, train, car, activity or other), give it a title such as \"Flight to Lisbon\", and pick the day. Add the time, place and booking reference if you have them. \"Save booking\" stays at the top of the form. \"Close\" saves what you changed too, and the trip then says so.",
       "Each day of the trip shows its bookings in time order. Bookings with no time come first, as \"Any time\". Days in a row with nothing booked share one line; press \"Add\" there to add a booking to them.",
+      "A stay can have a check-out date. It then shows on every day it covers, as \"Staying\", and as \"Check out\" on the last one.",
       "Tap a booking to change it or delete it."
     ]
   },

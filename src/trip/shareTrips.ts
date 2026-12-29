@@ -13,13 +13,13 @@ export const SHARE_TRIPS: Shareable<TripData> = {
   keysOf: (collection, record) => [collection === 'pages' ? PAGES : collection === 'trips' ? record.id : (record as Booking | Todo).tripId],
   sends: {
     trips: { name: true, start: true, end: true } satisfies Sends<Trip>,
-    bookings: { tripId: true, type: true, title: true, date: true, time: true, place: true, ref: true, notes: true, booked: true } satisfies Sends<Booking>,
+    bookings: { tripId: true, type: true, title: true, date: true, endDate: true, time: true, place: true, ref: true, notes: true, booked: true } satisfies Sends<Booking>,
     todos: { tripId: true, title: true, done: true } satisfies Sends<Todo>,
     pages: { name: true, html: true, savedOn: true } satisfies Sends<SavedPage>,
   },
   words: {
     trips: { one: 'trip', fields: { name: 'Name', start: 'First day', end: 'Last day' } },
-    bookings: { one: 'booking', fields: { title: 'Name', type: 'Kind', date: 'Date', time: 'Time', place: 'Place', ref: 'Reference', notes: 'Notes', booked: 'Booked' } },
+    bookings: { one: 'booking', fields: { title: 'Name', type: 'Kind', date: 'Date', endDate: 'Check-out', time: 'Time', place: 'Place', ref: 'Reference', notes: 'Notes', booked: 'Booked' } },
     todos: { one: 'to-do', fields: { title: 'To-do', done: 'Done' } },
     pages: { one: 'saved page', fields: { name: 'Name' } },
   },

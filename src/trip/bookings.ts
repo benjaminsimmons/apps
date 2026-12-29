@@ -9,6 +9,8 @@ export interface BookingInput {
   type: BookingType
   title: string
   date: DateString
+  /** The check-out date, for a stay that has one. */
+  endDate?: DateString
   time: string
   place: string
   ref: string
@@ -19,6 +21,7 @@ export interface BookingInput {
 export const BOOKING_TITLE_BLANK = 'Give the booking a title.'
 export const BOOKING_DATE = 'Enter the date of the booking.'
 export const BOOKING_OUTSIDE = 'Pick a date between the first and last day of the trip.'
+export const CHECK_OUT = 'Pick a check-out date after the check-in date, and no later than the last day of the trip.'
 export const BOOKING_TIME = 'Enter the time as hours and minutes, for example 07:40.'
 export const NO_BOOKING = 'That booking no longer exists.'
 
@@ -35,24 +38,33 @@ export function blankBooking(date: DateString): BookingInput {
   }
 }
 
-function checkBooking(data: TripData, tripId: string, input: BookingInput): void {
-  const trip = data.trips.find(t => t.id === tripId && !t.deleted)
-  if (!trip) throw new TripError(NO_TRIP)
-  
-  const trimmed = {
+/** The form's text without spaces at its ends, and a check-out date only on a stay that has one. */
+function tidy({ endDate, ...input }: BookingInput): BookingInput {
+  return {
     ...input,
     title: input.title.trim(),
     place: input.place.trim(),
     ref: input.ref.trim(),
     notes: input.notes.trim(),
-    time: input.time.trim()
+    time: input.time.trim(),
+    ...(input.type === 'stay' && endDate ? { endDate } : {}),
   }
+}
+
+function checkBooking(data: TripData, tripId: string, input: BookingInput): void {
+  const trip = data.trips.find(t => t.id === tripId && !t.deleted)
+  if (!trip) throw new TripError(NO_TRIP)
+  
+  const trimmed = tidy(input)
   
   if (!trimmed.title) throw new TripError(BOOKING_TITLE_BLANK)
   if (!isValidDate(trimmed.date)) throw new TripError(BOOKING_DATE)
   
   const { start, end } = trip
   if (trimmed.date < start || trimmed.date > end) throw new TripError(BOOKING_OUTSIDE)
+  if (trimmed.endDate !== undefined && (!isValidDate(trimmed.endDate) || trimmed.endDate <= trimmed.date || trimmed.endDate > end)) {
+    throw new TripError(CHECK_OUT)
+  }
   
   if (trimmed.time && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(trimmed.time)) {
     throw new TripError(BOOKING_TIME)
@@ -62,14 +74,7 @@ function checkBooking(data: TripData, tripId: string, input: BookingInput): void
 export function addBooking(data: TripData, tripId: string, input: BookingInput, now: Date, id: string): TripData {
   checkBooking(data, tripId, input)
   
-  const trimmed = {
-    ...input,
-    title: input.title.trim(),
-    place: input.place.trim(),
-    ref: input.ref.trim(),
-    notes: input.notes.trim(),
-    time: input.time.trim()
-  }
+  const trimmed = tidy(input)
   
   const booking = {
     id,
@@ -93,17 +98,12 @@ export function updateBooking(data: TripData, id: string, input: BookingInput, n
   
   checkBooking(data, booking.tripId, input)
   
-  const trimmed = {
-    ...input,
-    title: input.title.trim(),
-    place: input.place.trim(),
-    ref: input.ref.trim(),
-    notes: input.notes.trim(),
-    time: input.time.trim()
-  }
+  const trimmed = tidy(input)
   
+  const rest = { ...booking }
+  delete rest.endDate   // so a check-out date taken off in the form goes
   const updatedBooking = {
-    ...booking,
+    ...rest,
     ...trimmed,
     updatedAt: now.toISOString()
   }

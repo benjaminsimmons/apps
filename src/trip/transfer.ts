@@ -86,6 +86,9 @@ export function parseJson(text: string): TripData {
     if (typeof b.date !== 'string') {
       throw new TripError(BAD_BACKUP)
     }
+    if (b.endDate !== undefined && typeof b.endDate !== 'string') {
+      throw new TripError(BAD_BACKUP)
+    }
     if (typeof b.time !== 'string') {
       throw new TripError(BAD_BACKUP)
     }
