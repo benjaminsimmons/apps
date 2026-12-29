@@ -1,3 +1,4 @@
+import { sharingGuide } from '../shared/sharingGuide.ts'
 import type { JSX } from 'react'
 
 const GUIDE = [
@@ -46,6 +47,9 @@ const GUIDE = [
   { heading: 'Check the sums', paragraphs: [
     '"Check the calculations" in the menu lists the tax rates, pension rates and formulas the app uses, with links to the official pages. Choose a scenario to see its own numbers in the formulas, and every year of it added up.',
   ] },
+  sharingGuide({
+    why: 'To plan together with your partner, or show someone your plans', ticks: 'Tick the scenarios to share. They see all the numbers in a scenario you share, such as ages, savings and pay.', apart: 'Your defaults for new plans are shared only when you tick them.',
+  }),
   { heading: 'Export, back up and use other devices', paragraphs: [
     '"Export to a spreadsheet" downloads every scenario and its answer for Excel, Numbers or Google Sheets. "Download backup" on Import and export makes a file this app can restore.',
     'To have the same scenarios on your phone and your computer, choose "Use Google Drive" in Settings on each and sign in with the same Google account. That choice is for all the apps. The app works with no internet, and syncs when it is back.',

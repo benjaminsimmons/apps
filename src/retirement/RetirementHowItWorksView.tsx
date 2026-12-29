@@ -1,3 +1,4 @@
+import { SHARING_WORKS } from '../shared/sharingGuide.ts'
 import type { JSX } from 'react'
 import { PENSION_RATES_FROM } from './agePension.ts'
 import { TAX_YEAR } from './tax.ts'
@@ -33,9 +34,10 @@ const HOW = [
   { heading: 'Where your scenarios are kept', paragraphs: [
     'In this browser on this device, unless you choose a folder or Google Drive in Settings. There is no Retirement planner server and no account. In Google Drive the file is named with your Google address, such as you@gmail.com-retirement-planner.json.',
     'With a folder or Google Drive, each device also keeps its own copy, saves to it first and syncs by itself when it can.',
+    SHARING_WORKS,
   ] },
   { heading: 'Who can see your numbers', paragraphs: [
-    'Only you, and anyone who can use your device, your folder or your Google account. Every sum is done on your device. This app has no AI features and sends your numbers nowhere else.',
+    'Only you, anyone who can use your device, your folder or your Google account, and anyone you share with. What someone already has from you stays in their file after you stop sharing, and anyone they share with sees it too. Every sum is done on your device. This app has no AI features and sends your numbers nowhere else.',
   ] },
 ]
 

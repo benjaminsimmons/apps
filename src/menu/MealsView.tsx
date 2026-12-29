@@ -1,3 +1,4 @@
+import { ShareMark } from '../shared/ShareContext.tsx'
 import { useState, type FormEvent, type JSX } from 'react'
 import { SuggestMeals } from './SuggestMeals.tsx'
 import { MealSelect } from './MealSelect.tsx'
@@ -83,7 +84,7 @@ export function MealsView(props: MealsViewProps): JSX.Element {
               {shown.map((m) => (
                 <li key={m.id}>
                   <a href={'#/menu/meal/' + encodeURIComponent(m.id)}>
-                    <span className="name">{m.name}</span>
+                    <span className="name">{m.name}</span><ShareMark id={m.id} />
                     {!isActive(m) && <span className="hint">Inactive</span>}
                     <span className="count">{m.ingredients.length === 1 ? '1 ingredient' : m.ingredients.length + ' ingredients'}</span>
                     {clashText(m) !== '' && <span className="clash">{clashText(m)}</span>}

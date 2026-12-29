@@ -15,6 +15,8 @@ import { CloudCopyBox } from './CloudCopyBox.tsx'
 import type { CloudCopySettings, CloudRead } from './cloudCopy.ts'
 
 export interface SettingsPageProps {
+  /** Sharing lists with other people, shown last. */
+  sharePanel?: JSX.Element
   data: PlannerData
   store: TextStore
   actions: Actions
@@ -49,6 +51,7 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
   const cloudBox = props.onCloud === undefined ? undefined
     : <CloudCopyBox settings={props.cloud ?? null} read={props.cloudRead ?? null} paused={store.kind === 'browser'} onSave={props.onCloud} />
   return (
+    <>
     <SettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
       onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} extras={extras} onExtras={(on) => { actions.extras(on) }}
       moveButtons={moveButtons} onMoveButtons={(on) => { actions.moveButtons(on) }}
@@ -64,5 +67,7 @@ export function SettingsPage(props: SettingsPageProps): JSX.Element {
         onListArea={(listId, areaId) => { actions.listArea(listId, areaId) }} onArchiveArea={(id, on) => { actions.areaArchived(id, on) }}
         onRenameArea={actions.renameArea} onOrderAreas={(ids) => { actions.orderAreas(ids) }} moveButtons={moveButtons} />
     </SettingsView>
+    {props.sharePanel}
+    </>
   )
 }

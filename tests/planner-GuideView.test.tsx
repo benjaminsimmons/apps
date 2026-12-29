@@ -23,7 +23,7 @@ describe('GuideView', () => {
   it('sections', () => {
     expect(GUIDE_SECTIONS).toEqual([
       'Getting started', 'My Day', 'Important and Planned', 'Lists', 'Steps, due dates and notes', 'Custom fields', 'Task layouts', 'Advanced search', 'Change in bulk', 'Reminders',
-      'Repeating tasks', 'Moving from Microsoft To Do', 'Backups and other devices', 'Planning extras', 'Using Planner with Claude', 'Building apps',
+      'Repeating tasks', 'Moving from Microsoft To Do', 'Backups and other devices', 'Planning extras', 'Using Planner with Claude', 'Sharing with someone', 'Building apps',
     ])
     render(<GuideView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(GUIDE_SECTIONS)

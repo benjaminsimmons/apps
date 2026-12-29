@@ -12,7 +12,7 @@ describe('TripHowItWorksView', () => {
     expect(TRIP_HOW_SECTIONS).toEqual(['Where your trips are kept', 'What needs the internet', 'Who can see your trips', 'The AI helper', 'Backups', 'Working with Claude'])
     const { container } = render(<TripHowItWorksView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(TRIP_HOW_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(10)
+    expect(container.querySelectorAll('section > p')).toHaveLength(11)
     expect(screen.getByText(/^The folder is remembered, so you choose it once/)).toBeTruthy()
     expect(screen.getByText(/press "Reconnect Google Drive"/)).toBeTruthy()
     expect(screen.getByText(/^Only opening Trip planner for the first time, syncing with Google Drive if you choose it/)).toBeTruthy()

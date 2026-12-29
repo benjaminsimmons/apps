@@ -10,14 +10,14 @@ describe('useAppStore', () => {
   it('browser: with no choice made, the apps save in this browser and nothing is shared', () => {
     const { result } = renderHook(() => useAppStore(false))
     expect(result.current.store.kind).toBe('browser')
-    expect(result.current.menuSharing).toBeNull()
+    expect(result.current.sharing).toBeNull()
     expect(result.current).toMatchObject({ reconnect: false, folderAsk: false, notice: '' })
   })
   it('drive: a sign-in that has run out asks to reconnect, and choosing this browser leaves Drive', () => {
     window.localStorage.setItem('apps:' + STORAGE_ITEM, 'drive')
     const { result } = renderHook(() => useAppStore(false))
     expect(result.current.store.kind).toBe('drive')
-    expect(result.current.menuSharing).not.toBeNull()
+    expect(Object.keys(result.current.sharing ?? {})).toEqual(['planner', 'menu', 'exercise', 'trip', 'retirement'])
     expect(result.current.reconnect).toBe(true)
     act(() => result.current.onUseBrowser())
     expect(result.current.store.kind).toBe('browser')

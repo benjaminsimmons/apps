@@ -8,7 +8,11 @@ import { newId } from '../shared/ids.ts'
 import { askGemini } from '../shared/gemini.ts'
 import { live } from '../shared/records.ts'
 import type { SharingApi } from '../shared/sharing.ts'
-import { AcceptShareView, SharePanel } from '../shared/SharePanel.tsx'
+import { SharePanel } from '../shared/SharePanel.tsx'
+import { AcceptShareView } from '../shared/AcceptShareView.tsx'
+import { ChangesPage } from '../shared/ChangesPage.tsx'
+import { ShareProvider } from '../shared/ShareContext.tsx'
+import { SHARE_MEALS } from './shareMeals.ts'
 import { browserListener, type Listener } from './speech.ts'
 import { currentWeek } from './week.ts'
 import { haveList, shoppingList } from './shopping.ts'
@@ -61,8 +65,7 @@ export interface MenuAppProps {
 
 export function MenuApp(props: MenuAppProps): JSX.Element {
   const { store, route, go } = props
-  const sharing = props.sharing ?? null
-  const api = useMenu(store, props.clock, sharing === null ? undefined : sharing.others)
+  const api = useMenu(store, props.clock, props.sharing)
   const { data, today } = api
   const actions = useMemo(() => menuActions(api.run, newId), [api.run])
   const drawer = useDrawer(route, 'menu-nav')
@@ -76,7 +79,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   const hideNav = (hidden: boolean) => { toggled.current = true; setNavHidden(hidden) }
   const [bulkUndo, setBulkUndo] = useState<MenuBulkUndo | null>(null)
   const [listener] = useState<Listener | null>(() => (props.listener !== undefined ? props.listener : browserListener(window)))
-  const known = ['pick', 'meals', 'meal', 'shopping', 'receipt', 'takeaways', 'extras', 'bulk', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
+  const known = ['pick', 'meals', 'meal', 'shopping', 'receipt', 'takeaways', 'extras', 'bulk', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept', 'changes']
   const page = known.includes(route.view) ? route.view : 'week'
   const week = currentWeek(data)
   const meal = page === 'meal' ? live(data.meals).find((m) => m.id === route.id) ?? null : null
@@ -140,11 +143,13 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
         <FoodPrefs prefs={currentPrefs(data)} onSave={actions.setPrefs} />
         <ShopsList shops={shopNames(data)} onAdd={actions.addShop} onRename={actions.renameShop}
           onMove={(name, step) => { actions.moveShop(name, step) }} onDelete={(name) => { actions.deleteShop(name) }} />
-        <SharePanel appName="Menu planner" sharing={sharing} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />
+        <SharePanel appName="Menu planner" share={api.share} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />
       </>
     )
+  } else if (page === 'changes') {
+    content = <ChangesPage app={SHARE_MEALS} share={api.share} />
   } else if (page === 'accept') {
-    content = <AcceptShareView appName="Menu planner" sharing={sharing} fileId={route.params.file ?? ''} from={route.params.from ?? ''}
+    content = <AcceptShareView appName="Menu planner" share={api.share} fileId={route.params.file ?? ''} from={route.params.from ?? ''}
       onAccepted={() => { api.syncNow(); go('#/menu/settings') }} />
   } else if (page === 'guide') {
     content = <MenuGuideView />
@@ -153,6 +158,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   }
 
   return (
+    <ShareProvider app="menu" share={api.share}>
     <div className={'planner' + (drawer.open ? ' menu-open' : '') + (navHidden ? ' nav-hidden' : '')}>
       <MenuTopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} />
       <div className="planner-body">
@@ -167,5 +173,6 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
         </main>
       </div>
     </div>
+    </ShareProvider>
   )
 }

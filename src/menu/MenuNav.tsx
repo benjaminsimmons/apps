@@ -1,5 +1,6 @@
 import type { JSX } from 'react'
 import { Icon, type IconName } from '../shared/Icon.tsx'
+import { ShareMenuItem } from '../shared/ShareContext.tsx'
 
 export interface MenuNavProps {
   /** How many meals are picked this week. */
@@ -40,6 +41,7 @@ export function MenuNav(props: MenuNavProps): JSX.Element {
         {item('takeaways', '#/menu/takeaways', 'pin', 'Takeaways nearby')}
       </ul>
       <ul className="more">
+        <ShareMenuItem current={props.current === 'changes'} onPick={props.onPick} />
         {item('bulk', '#/menu/bulk', 'wand', 'Change meals in bulk')}
         {item('transfer', '#/menu/transfer', 'swap', 'Import and export')}
         {item('settings', '#/menu/settings', 'settings', 'Settings')}

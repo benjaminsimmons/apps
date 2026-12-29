@@ -3,6 +3,45 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2512,
+      "time": "2026-12-29T23:00:00+10:00",
+      "versions": {
+        "planner": "1.59.0",
+        "menu": "1.17.0",
+        "exercise": "1.10.0",
+        "trip": "1.4.0",
+        "retirement": "1.7.0",
+        "platform": "1.20.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Share chosen lists with someone through Google Drive, with the tasks in them. In Settings, under \"Share with someone\", tick what they get. The newest change wins, or you accept or refuse theirs. My Day, attached files and AI work orders are never shared."
+        },
+        {
+          "app": "menu",
+          "text": "Choose which meals someone gets, and whether they share this week and its shopping list, instead of everything. In Settings, under \"Share with someone\", tick what they get. The newest change wins, or you accept or refuse theirs. If you already share Menu planner, it goes on as before until you change what they get; Google then emails them a new link."
+        },
+        {
+          "app": "exercise",
+          "text": "Share chosen workout plans with someone through Google Drive, with their exercises. In Settings, under \"Share with someone\", tick what they get. The newest change wins, or you accept or refuse theirs. Your workout log is shared only if you tick it."
+        },
+        {
+          "app": "trip",
+          "text": "Share chosen trips with someone through Google Drive, with their bookings and to-dos. In Settings, under \"Share with someone\", tick what they get. The newest change wins, or you accept or refuse theirs."
+        },
+        {
+          "app": "retirement",
+          "text": "Share chosen scenarios with someone through Google Drive, such as a partner. In Settings, under \"Share with someone\", tick what they get. The newest change wins, or you accept or refuse theirs. They see all the numbers in a scenario you share."
+        },
+        {
+          "app": "platform",
+          "text": "Each person you share with gets a file of their own, holding only what you ticked. \"Changes to review\" in the menu counts the changes waiting for you, and a change of yours that waits for someone else is marked beside it. Accepting stops if the file belongs to someone other than the person the link names, and a short Google Drive fault no longer ends sharing. The Privacy page says what is shared."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2503,
       "time": "2026-12-29T20:30:00+10:00",
       "versions": {

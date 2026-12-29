@@ -1,3 +1,4 @@
+import { SHARING_WORKS } from '../shared/sharingGuide.ts'
 import type { JSX } from 'react'
 
 const HOW = [
@@ -7,19 +8,20 @@ const HOW = [
       'In this browser on this device, unless you choose a folder or Google Drive in Settings. A folder inside OneDrive, Dropbox or Google Drive for desktop syncs your trips to your other computers. There is no Trip planner server and no account.',
       'The folder is remembered, so you choose it once. If the browser needs your OK to open it again, a notice at the top says so: press Open the folder. The choice is for all the apps, not just this one.',
       'A Google Drive sign-in lasts about an hour. The app renews it by itself when you open it, or when you move to another page, by going to Google and straight back. If Google needs an answer from you, press "Reconnect Google Drive"; until then your changes are saved on this device, and they sync once you have signed in.',
-      'Trip planner keeps its own file, separate from the other apps\', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-trip-planner.json.'
+      'Trip planner keeps its own file, separate from the other apps\', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-trip-planner.json.',
+      SHARING_WORKS
     ]
   },
   {
     heading: 'What needs the internet',
     paragraphs: [
-      'Only opening Trip planner for the first time, syncing with Google Drive if you choose it, and the AI helper. Everything else works offline: with a folder or Google Drive too, each device keeps its own copy, opens from it, saves to it first and syncs by itself when it can.'
+      'Only opening Trip planner for the first time, syncing with Google Drive if you choose it, sharing with someone, and the AI helper. Everything else works offline: with a folder or Google Drive too, each device keeps its own copy, opens from it, saves to it first and syncs by itself when it can.'
     ]
   },
   {
     heading: 'Who can see your trips',
     paragraphs: [
-      'Only you, and anyone who can use your device, your synced folder or your Google account. The people who make Trip planner never see your trips.'
+      'Only you, anyone who can use your device, your synced folder or your Google account, and anyone you share with. What someone already has from you stays in their file after you stop sharing, and anyone they share with sees it too. The people who make Trip planner never see your trips.'
     ]
   },
   {

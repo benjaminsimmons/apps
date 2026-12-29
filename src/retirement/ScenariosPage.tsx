@@ -1,3 +1,4 @@
+import { ShareMark } from '../shared/ShareContext.tsx'
 import { useState, type JSX } from 'react'
 import type { Scenario } from './types.ts'
 import type { RetirementActions } from './scenarios.ts'
@@ -30,6 +31,7 @@ export function ScenariosPage({ scenarios, actions, onSpreadsheet }: ScenariosPa
               return (
                 <li key={s.id}>
                   <h2><a href={routeHash({ app: 'retirement', view: 'scenario', id: s.id })}>{s.name}</a></h2>
+                  <ShareMark id={s.id} />
                   <p className="retirement-pay">{pay === null ? 'No pay is enough' : dollars(pay)}</p>
                   <p>{'a year before tax to retire at ' + s.inputs.retireAge + ' and spend ' + spendingText(s.inputs.stages) + (s.inputs.partner === null ? '' : ' with a partner')}</p>
                   {stretchPay !== null && <p>{dollars(stretchPay) + ' with ' + extrasText(s.inputs)}</p>}

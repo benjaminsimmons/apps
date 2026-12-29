@@ -198,6 +198,42 @@
   .message {
     @apply mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300;
   }
+  .share-mark {
+    @apply ml-2 inline-block rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-200;
+  }
+  .share-mark.waiting {
+    @apply bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100;
+  }
+  .share-mark.refused {
+    @apply bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300;
+  }
+  .share-mark.accepted {
+    @apply bg-green-50 text-green-800 dark:bg-green-950 dark:text-green-200;
+  }
+  .person-share fieldset {
+    @apply mb-3 rounded-lg border border-gray-200 p-3 dark:border-gray-800;
+  }
+  .person-share label {
+    @apply flex items-center gap-2 py-1 font-normal;
+  }
+  .person-share input {
+    @apply w-auto shrink-0;
+  }
+  .share-items {
+    @apply max-h-64 overflow-y-auto pl-6;
+  }
+  .share-person {
+    @apply mb-3 rounded-lg border border-gray-200 p-3 dark:border-gray-800;
+  }
+  .changes {
+    @apply list-none p-0;
+  }
+  .changes .buttons, .share-person > button, .person-share + button {
+    @apply mt-2;
+  }
+  .changes > li {
+    @apply border-t border-gray-200 py-3 dark:border-gray-800;
+  }
   .sync-line {
     @apply sticky bottom-0 z-20 m-0 border-t border-amber-300 bg-amber-100 px-4 py-2 text-center text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100 print:hidden;
   }

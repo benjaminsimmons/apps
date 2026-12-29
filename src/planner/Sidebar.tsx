@@ -1,3 +1,4 @@
+import { ShareMenuItem } from '../shared/ShareContext.tsx'
 import { type JSX } from 'react'
 import { routeHash } from '../shared/router.ts'
 import { myDayTasks, importantTasks, plannedTasks, openCount } from './views.ts'
@@ -52,6 +53,7 @@ export function Sidebar(props: SidebarProps): JSX.Element {
       <ListMenu data={data} current={current} onAddList={props.onAddList} onPick={onPick} onOrderLists={props.onOrderLists} onDropTask={props.onDropTask} />
       <ul className="more">
         {data.settings.extras && page('focus', 'target', 'Focus plans')}
+        <ShareMenuItem current={current === 'changes'} onPick={onPick} />
         {page('transfer', 'swap', 'Import and export')}
         {page('summary', 'chart', 'Summary')}
         {page('bulk', 'wand', 'Change in bulk')}

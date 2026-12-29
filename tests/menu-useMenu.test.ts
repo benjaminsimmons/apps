@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import type { SharingApi } from '../src/shared/sharing.ts'
 import type { TextStore } from '../src/shared/storage.ts'
 import { MEAL_NAME_BLANK, addMeal } from '../src/menu/meals.ts'
 import { DATA_FILE, UNREADABLE_FILE } from '../src/menu/persist.ts'
 import { exportJson, parseJson } from '../src/menu/transfer.ts'
 import { emptyMenu, type Meal, type MenuData } from '../src/menu/types.ts'
-import { LOAD_FAILED, onScreenEveryMinute, systemClock, useMenu, type Change, type Watch } from '../src/menu/useMenu.ts'
+import { LOAD_FAILED, systemClock, useMenu, type Change } from '../src/menu/useMenu.ts'
+import { onScreenEveryMinute, type Watch } from '../src/shared/useSharedData.ts'
 import { sampleData, sampleMeal } from './menu-fixtures.ts'
 
 const NOW = new Date(2027, 0, 3, 9, 30)
@@ -133,10 +135,23 @@ describe('useMenu', () => {
     }
   }
 
+  /** Sharing with someone whose whole Menu planner was shared before parts could be chosen, as each of `copies` in turn. */
+  function sharing(copies: () => string[]): SharingApi {
+    const nobody = () => Promise.reject(new Error('not used here'))
+    return {
+      load: nobody, share: nobody, accept: nobody, edit: nobody, publish: nobody, stop: nobody, dismiss: nobody,
+      check: () => Promise.resolve({
+        sharing: { partners: copies().map((_, i) => ({ email: i + '@example.com', file: DATA_FILE, fileId: 'F' + i })), sharedWith: [] },
+        copies: copies().map((text, i) => ({ email: i + '@example.com', text, mine: null })),
+      }),
+    }
+  }
+
   it('others-merge: merges the other copies in after loading, saves, and records the time', async () => {
     const s = memStore(exportJson({ ...emptyMenu(), meals: [sampleMeal('a', 'Tacos', [])] }))
     const w = manualWatch()
-    const { result } = renderHook(() => useMenu(s, clock, () => Promise.resolve([theirs('Curry', 'b'), 'not a menu']), w.watch))
+    const api = sharing(() => [theirs('Curry', 'b'), 'not a menu'])
+    const { result } = renderHook(() => useMenu(s, clock, api, w.watch))
     await waitFor(() => expect(result.current.syncedAt).toEqual(NOW))
     expect(result.current.data.meals.map((m: Meal) => m.name).sort()).toEqual(['Curry', 'Tacos'])
     await waitFor(() => expect(parseJson(s.files.get(DATA_FILE) ?? '').meals).toHaveLength(2))
@@ -146,11 +161,13 @@ describe('useMenu', () => {
     const start = exportJson({ ...emptyMenu(), meals: [sampleMeal('a', 'Tacos', [])] })
     const s = memStore(start)
     const writes = vi.spyOn(s, 'write')
-    const { result } = renderHook(() => useMenu(s, clock, () => Promise.resolve([]), manualWatch().watch))
+    const none = sharing(() => [])
+    const { result } = renderHook(() => useMenu(s, clock, none, manualWatch().watch))
     await waitFor(() => expect(result.current.syncedAt).toEqual(NOW))
     expect(writes).not.toHaveBeenCalled()
     const f = memStore(start)
-    const r2 = renderHook(() => useMenu(f, clock, () => Promise.reject(new Error('offline')), manualWatch().watch)).result
+    const offline = { ...sharing(() => []), check: () => Promise.reject(new Error('offline')) }
+    const r2 = renderHook(() => useMenu(f, clock, offline, manualWatch().watch)).result
     await waitFor(() => expect(r2.current.loaded).toBe(true))
     expect(r2.current.message).toBe('')
     expect(r2.current.syncedAt).toBeNull()
@@ -160,7 +177,8 @@ describe('useMenu', () => {
     const s = memStore(null)
     const w = manualWatch()
     let copies: string[] = []
-    const { result, unmount, rerender } = renderHook(() => useMenu(s, clock, () => Promise.resolve(copies), w.watch))
+    const api = sharing(() => copies)
+    const { result, unmount, rerender } = renderHook(() => useMenu(s, clock, api, w.watch))
     await waitFor(() => expect(result.current.loaded).toBe(true))
     copies = [theirs('Curry', 'b')]
     act(() => w.check())
@@ -171,7 +189,7 @@ describe('useMenu', () => {
     expect(w.stopped()).toBe(true)
   })
 
-  it('others-watch: without others there is no watch and no sync time', async () => {
+  it('others-watch: without sharing there is no watch and no sync time', async () => {
     const w = manualWatch()
     const { result } = renderHook(() => useMenu(memStore(null), clock, undefined, w.watch))
     await waitFor(() => expect(result.current.loaded).toBe(true))
@@ -182,7 +200,8 @@ describe('useMenu', () => {
   it('sync-now: saves what is waiting, then merges the other copies in', async () => {
     const s = memStore(null)
     let copies: string[] = []
-    const { result } = renderHook(() => useMenu(s, clock, () => Promise.resolve(copies), manualWatch().watch))
+    const api = sharing(() => copies)
+    const { result } = renderHook(() => useMenu(s, clock, api, manualWatch().watch))
     await waitFor(() => expect(result.current.loaded).toBe(true))
     act(() => { result.current.run(tacos) })
     copies = [theirs('Curry', 'b')]

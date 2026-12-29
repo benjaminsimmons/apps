@@ -1,3 +1,4 @@
+import { sharingGuide } from '../shared/sharingGuide.ts'
 import type { JSX } from 'react'
 
 const GUIDE = [
@@ -62,14 +63,11 @@ const GUIDE = [
       '"Change meals in bulk" in the menu takes a change across all your meals in plain words, such as "make every meal dairy free". Gemini suggests the changes, each with a tick box; deletions start unticked. Press "Make these changes" to make the ticked ones, and "Undo" to put them all back. Your request, food preferences, this week\'s meals and every meal with its ingredients and recipe are sent to Google.'
     ]
   },
-  {
-    heading: 'Sharing with someone',
-    paragraphs: [
-      'To plan meals together, save your meals in Google Drive (Settings, "Use Google Drive"), then type the other person\'s Google address under "Share with someone" in Settings and press "Share". Google emails them a link.',
-      'They open the link, sign in to Google Drive in the app with their own account, press "Accept" and choose the one file Google shows them. Their meals are then shared back with you the same way: open the link in Google\'s email to you and press "Accept" too.',
-      'From then on each of you sees the other\'s changes within a minute while the app is open, and straight away when you press "Sync now". If you both change the same meal, the most recent change wins. They can never change your file in Drive, only their own. Press "Stop sharing" beside their address to end it both ways: they no longer see yours, and theirs no longer come in. If they stop sharing, the app notices within two minutes while it is open, ends it on your side too, and shows a note with OK; their meals already here stay.'
-    ]
-  },
+  sharingGuide({
+    why: 'To plan meals together', ticks: 'Tick the meals to share, and "This week and its shopping list": the meals picked for the week go with it.', apart: 'Your food preferences and saved pages are shared only when you tick them.',
+    also: ['With the week go its meals, the extra items on its list and your list of shops. Your other saved extra items stay with you.', 'Each of you has a week of your own to start with, so tick "This week and its shopping list" on both sides to plan the same week. The newer of the two weeks is then kept, unless one of you decides.',
+      'If you shared Menu planner before you could choose, the other person goes on getting all of it until you change what they get. Google then emails them a new link to accept.'],
+  }),
   {
     heading: 'Backups and moving to another device',
     paragraphs: [

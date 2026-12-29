@@ -1,3 +1,4 @@
+import { sharingGuide } from '../shared/sharingGuide.ts'
 import type { JSX } from 'react'
 
 const GUIDE = [
@@ -61,6 +62,10 @@ const GUIDE = [
       'You then see each day the answer changes, with what you have now and what is new under "Show all". Tick the days you want and press "Import ticked", or press "Import all". They are saved as a new version of the plan, such as "Gentle start (version 2)", which takes the old one\'s place on the Today page. The old plan keeps its exercises as they were, so you can go back to it from "Plans".'
     ]
   },
+  sharingGuide({
+    why: 'To give someone a workout plan, or train to the same one', ticks: 'Tick the plans to share: the exercises in a plan go with it.', apart: 'Your workout log and saved pages are shared only when you tick them.',
+    also: ['Which plans are in use, your notes on an exercise and the words you asked Gemini with are never shared. A plan that comes in is not in use until you say so.'],
+  }),
   {
     heading: 'Backups and moving to another device',
     paragraphs: [

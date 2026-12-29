@@ -1,3 +1,4 @@
+import { ShareMark } from '../shared/ShareContext.tsx'
 import { useState, type FormEvent, type JSX, type ReactNode } from 'react'
 import type { Plan } from './types.ts'
 import { planFacts } from './views.ts'
@@ -39,7 +40,7 @@ export function PlansView(props: PlansViewProps): JSX.Element {
           {props.plans.map((plan) => (
             <li key={plan.id}>
               <a href={'#/exercise/plans/' + encodeURIComponent(plan.id)}>
-                <span className="name">{plan.name}</span>
+                <span className="name">{plan.name}</span><ShareMark id={plan.id} />
                 {plan.active && <span className="in-use">In use</span>}
                 <span className="count">{planFacts(plan)}</span>
               </a>

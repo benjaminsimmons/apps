@@ -24,7 +24,7 @@ describe('useAppStore with OneDrive', () => {
     const { result } = renderHook(() => useAppStore(false))
     expect(result.current.store.kind).toBe('onedrive')
     expect(result.current.store.label).toBe('OneDrive')
-    expect(result.current).toMatchObject({ oneDriveReconnect: true, reconnect: false, menuSharing: null, attachments: null })
+    expect(result.current).toMatchObject({ oneDriveReconnect: true, reconnect: false, sharing: null, attachments: null })
     act(() => result.current.onUseBrowser())
     expect(result.current.store.kind).toBe('browser')
     expect(result.current.oneDriveReconnect).toBe(false)

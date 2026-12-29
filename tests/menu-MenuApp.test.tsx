@@ -315,30 +315,30 @@ describe('MenuApp', () => {
     const theirs = exportJson({ ...emptyMenu(), meals: [sampleMeal('x1', 'Their curry', [])] })
     const sharing = {
       load: vi.fn(() => Promise.resolve({ partners: [{ email: 'them@example.com', file: 'menu.json', fileId: 'F' }], sharedWith: [] })),
-      share: vi.fn(), accept: vi.fn(), stop: vi.fn(), dismiss: vi.fn(),
-      others: vi.fn(() => Promise.resolve([theirs])),
+      share: vi.fn(), accept: vi.fn(), stop: vi.fn(), dismiss: vi.fn(), edit: vi.fn(), publish: vi.fn(),
+      check: vi.fn(() => Promise.resolve({ sharing: { partners: [{ email: 'them@example.com', file: 'menu.json', fileId: 'F' }], sharedWith: [] }, copies: [{ email: 'them@example.com', mine: null, text: theirs }] })),
     }
     render(<MenuApp {...props('#/menu/settings', { sharing })} />)
     await loaded()
     expect(await screen.findByRole('button', { name: 'Sync now' })).toBeTruthy()
     await waitFor(() => expect(screen.getByText(/^Last synced at /)).toBeTruthy())
-    expect(sharing.others).toHaveBeenCalled()
+    expect(sharing.check).toHaveBeenCalled()
   })
 
   it('accept-page: the invite link opens Accept, which goes to Settings afterwards', async () => {
     const go = vi.fn()
     const sharing = {
       load: vi.fn(() => Promise.resolve({ partners: [], sharedWith: [] })),
-      share: vi.fn(), stop: vi.fn(), dismiss: vi.fn(),
+      share: vi.fn(), stop: vi.fn(), dismiss: vi.fn(), edit: vi.fn(), publish: vi.fn(),
       accept: vi.fn(() => Promise.resolve({ partners: [], sharedWith: [] })),
-      others: vi.fn(() => Promise.resolve([])),
+      check: vi.fn(() => Promise.resolve({ sharing: { partners: [], sharedWith: [] }, copies: [] })),
     }
     render(<MenuApp {...props('#/menu/accept?file=F1&from=them%40example.com', { sharing, go })} />)
     await loaded()
     expect(h1()).toBe('Accept a shared Menu planner')
-    expect(screen.getByText(/^them@example.com is sharing their Menu planner with you/)).toBeTruthy()
+    expect(screen.getByText(/^them@example.com is sharing part of their Menu planner with you/)).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'Accept' }))
-    expect(sharing.accept).toHaveBeenCalledWith('F1')
+    expect(sharing.accept).toHaveBeenCalledWith('F1', 'them@example.com', expect.any(Function), expect.any(Function))
     await waitFor(() => expect(go).toHaveBeenCalledWith('#/menu/settings'))
   })
 

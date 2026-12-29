@@ -1,3 +1,4 @@
+import { sharingGuide } from '../shared/sharingGuide.ts'
 import type { JSX } from 'react'
 
 const GUIDE = [
@@ -38,6 +39,7 @@ const GUIDE = [
       "\"Ask an AI\", at the top of \"Import and export\", writes a request about your trips for any AI. With your Gemini key, press \"Ask Gemini here\": its answer opens rather than filling the page. A file it wrote can be saved with \"Download Gemini's file\", or put straight in with \"Apply Gemini's changes\"; press \"Undo\" to put back what it changed. A screen it built opens in a new tab with \"Open Gemini's page\", and \"Save this page\" keeps it under \"Saved pages\", where you can open, rename or delete it."
     ]
   },
+  sharingGuide({ why: 'To plan trips together', ticks: 'Tick the trips to share: the bookings and to-dos of a trip go with it.', apart: 'Your saved pages are shared only when you tick them.' }),
   {
     heading: "Backups and moving to another device",
     paragraphs: [

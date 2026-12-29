@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { TextStore } from '../src/shared/storage.ts'
-import { clearName } from '../src/shared/sharing.ts'
+import { clearName } from '../src/shared/sharingDrive.ts'
 import type { PlannerData, Task } from '../src/planner/types.ts'
 import { approved, fingerprint } from '../src/planner/decisions.ts'
 import { carryFinished, finishedFile, keepFinished, moveDocuments, nothingTried, TASKS_A_PASS, withFinished } from '../src/planner/finishedWork.ts'

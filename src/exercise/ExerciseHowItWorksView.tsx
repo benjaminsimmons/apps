@@ -1,3 +1,4 @@
+import { SHARING_WORKS } from '../shared/sharingGuide.ts'
 import type { JSX } from 'react'
 
 const HOW = [
@@ -7,7 +8,8 @@ const HOW = [
       'In this browser on this device, unless you choose a folder or Google Drive in Settings. There is no Exercise planner server and no account.',
       'The folder is remembered, so you choose it once. If the browser needs your OK to open it again, a notice at the top says so: press Open the folder. The choice is for all the apps, not just this one.',
       'A Google Drive sign-in lasts about an hour. The app renews it by itself when you open it, or when you move to another page, by going to Google and straight back. If Google needs an answer from you, press "Reconnect Google Drive"; until then your changes are saved on this device, and they sync once you have signed in.',
-      'Exercise planner keeps its own file, separate from the other apps\', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-exercise-planner.json.'
+      'Exercise planner keeps its own file, separate from the other apps\', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-exercise-planner.json.',
+      SHARING_WORKS
     ]
   },
   {
@@ -27,7 +29,7 @@ const HOW = [
   {
     heading: 'What needs the internet',
     paragraphs: [
-      'Only opening Exercise planner for the first time, syncing with Google Drive if you choose it, and the AI helper. Everything else works offline: with a folder or Google Drive too, each device keeps its own copy, opens from it, saves to it first and syncs by itself when it can.'
+      'Only opening Exercise planner for the first time, syncing with Google Drive if you choose it, sharing with someone, and the AI helper. Everything else works offline: with a folder or Google Drive too, each device keeps its own copy, opens from it, saves to it first and syncs by itself when it can.'
     ]
   },
   {
