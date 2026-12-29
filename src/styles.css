@@ -115,7 +115,7 @@
   .search-close {
     @apply min-w-11 shrink-0 bg-transparent p-0 text-gray-700 hover:bg-gray-100 md:hidden dark:text-gray-300 dark:hover:bg-gray-800;
   }
-  .search .icon {
+  .search > .icon {
     @apply pointer-events-none absolute left-3 size-4 text-gray-600 dark:text-gray-400;
   }
   .search.open > .icon {
