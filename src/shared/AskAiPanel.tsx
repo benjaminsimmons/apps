@@ -163,7 +163,7 @@ export function AskAiPanel(props: AskAiPanelProps): JSX.Element {
   const pages = livePages(props.pages)
 
   return (
-    <section aria-labelledby="ask-ai-title">
+    <section className="ask-ai" aria-labelledby="ask-ai-title">
       <h2 id="ask-ai-title">Ask an AI</h2>
 
       <fieldset>
@@ -203,31 +203,31 @@ export function AskAiPanel(props: AskAiPanelProps): JSX.Element {
         <pre>{prompt}</pre>
       </details>
 
-      <button type="button" onClick={() => {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(prompt).then(
-            () => setResult({ text: 'Prompt copied. Paste it into any AI.', failed: false }),
-            () => setResult({ text: 'Copying did not work. Select the prompt and copy it.', failed: false })
-          )
-        } else {
-          setResult({ text: 'Copying did not work. Select the prompt and copy it.', failed: false })
-        }
-      }}>
-        Copy prompt
-      </button>
-
-      <a href={claudeUrl(prompt)} target="_blank" rel="noreferrer">Open in Claude</a>
-
-      {props.askGemini !== undefined && (
-        <>
-          <button type="button" disabled={!request.trim() || busy} onClick={improve}>
-            Improve my wording with Gemini
-          </button>
-          <button type="button" disabled={busy} onClick={ask}>
-            Ask Gemini here
-          </button>
-        </>
-      )}
+      <div className="choices">
+        <button type="button" onClick={() => {
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(prompt).then(
+              () => setResult({ text: 'Prompt copied. Paste it into any AI.', failed: false }),
+              () => setResult({ text: 'Copying did not work. Select the prompt and copy it.', failed: false })
+            )
+          } else {
+            setResult({ text: 'Copying did not work. Select the prompt and copy it.', failed: false })
+          }
+        }}>
+          Copy prompt
+        </button>
+        <a href={claudeUrl(prompt)} target="_blank" rel="noreferrer">Open in Claude</a>
+        {props.askGemini !== undefined && (
+          <>
+            <button type="button" disabled={!request.trim() || busy} onClick={improve}>
+              Improve my wording with Gemini
+            </button>
+            <button type="button" disabled={busy} onClick={ask}>
+              Ask Gemini here
+            </button>
+          </>
+        )}
+      </div>
 
       {result?.failed === true
         ? <p role="alert" className="message">{result.text}</p>

@@ -29,7 +29,8 @@ describe('BulkView', () => {
   })
   it('no-key', () => {
     render(<BulkView {...props({ hasGeminiKey: false })} />)
-    expect(screen.getByText('Add a Gemini key in Settings to use this.')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Settings' }).closest('p')?.textContent).toBe('Add a Gemini key in Settings to use this.')
+    expect(screen.getByRole('link', { name: 'Settings' }).getAttribute('href')).toBe('#/planner/settings')
     expect(screen.queryByLabelText('What should change?')).toBeNull()
   })
   it('ask', async () => {

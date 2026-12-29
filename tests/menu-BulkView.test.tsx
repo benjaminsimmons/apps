@@ -17,7 +17,8 @@ describe('menu BulkView', () => {
   it('no-key', () => {
     render(<BulkView {...props({ hasGeminiKey: false })} />)
     expect(screen.getByRole('heading', { level: 1, name: 'Change meals in bulk' })).toBeTruthy()
-    expect(screen.getByText('Add a Gemini key in Settings to use this.')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Settings' }).closest('p')?.textContent).toBe('Add a Gemini key in Settings to use this.')
+    expect(screen.getByRole('link', { name: 'Settings' }).getAttribute('href')).toBe('#/menu/settings')
     expect(screen.queryByRole('button')).toBeNull()
   })
   it('ask and changes', async () => {

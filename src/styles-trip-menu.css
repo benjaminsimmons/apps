@@ -129,6 +129,15 @@
     @apply mt-0;
   }
 
+  .extra-form {
+    @apply mt-2 flex flex-col items-start gap-3 md:max-w-md;
+  }
+  .extra-form .field {
+    @apply flex w-full flex-col;
+  }
+  .trip-import > * {
+    @apply mb-3;
+  }
   .ingredient-form {
     @apply mt-2 flex flex-col gap-3 md:max-w-md;
   }
