@@ -12,7 +12,8 @@ const GUIDE = [
   {
     heading: 'Starting from a template',
     paragraphs: [
-      'Open "Templates" in the menu and press "Use this template". It copies the template\'s exercises and plan into your own, and opens the new plan.',
+      'Open "Templates" in the menu for ready-made plans: gentle strength, getting started, building strength, training around a sore knee, and relaxation and breathing. Each says who it is for.',
+      'Press "Use this template" under the one you want. It copies the template\'s exercises and plan into your own, and opens the new plan.',
       'Your copy is yours to change. The template stays as it is, so you can copy it again later.'
     ]
   },

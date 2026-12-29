@@ -1,9 +1,8 @@
-import type { Amounts, Exercise, PlanItem, Template, Weekday } from './types.ts'
+import { HELD, IN_REPS, onDays, STARTER_STAMP, type Planned } from './templateParts.ts'
+import type { Exercise, Template } from './types.ts'
 
-/** The `updatedAt` of every record in the templates. Copies are stamped with the time they are made. */
-export const STARTER_STAMP = '2026-12-01T00:00:00.000Z'
-
-const EXERCISES: Exercise[] = [
+/** Gentle bodyweight exercises. Other templates use some of them too. */
+export const BODYWEIGHT_EXERCISES: Exercise[] = [
   {
     id: 'wall-push-up', name: 'Wall push-up', typeId: 'starter-reps', updatedAt: STARTER_STAMP,
     howTo: 'Stand facing a wall, a little more than an arm length away, and put your hands flat on it at shoulder height.\nBend your elbows to bring your chest towards the wall, keeping your body straight from head to heels.\nPush back to the start, breathing out as you push.\nTip: Keep your neck long and look at the wall, not down.\nAvoid: Letting your hips sag or stick out behind you.\nEasier: Stand a little closer to the wall.\nHarder: Use a kitchen counter or a sturdy table edge instead of the wall.',
@@ -34,7 +33,7 @@ const EXERCISES: Exercise[] = [
   },
 ]
 
-const ROUTINE: { exerciseId: string; sets: number; target: Amounts }[] = [
+const ROUTINE: Planned[] = [
   { exerciseId: 'wall-push-up', sets: 2, target: { reps: 10 } },
   { exerciseId: 'chair-squat', sets: 2, target: { reps: 10 } },
   { exerciseId: 'glute-bridge', sets: 2, target: { reps: 10 } },
@@ -43,19 +42,13 @@ const ROUTINE: { exerciseId: string; sets: number; target: Amounts }[] = [
   { exerciseId: 'step-up', sets: 2, target: { reps: 8 } },
   { exerciseId: 'knee-plank', sets: 2, target: { seconds: 20 } },
 ]
-const DAYS: Weekday[] = ['mon', 'wed', 'fri']
-const ITEMS: PlanItem[] = DAYS.flatMap((day) => ROUTINE.map((r) => ({ id: day + '-' + r.exerciseId, day, exerciseId: r.exerciseId, sets: r.sets, target: { ...r.target } })))
 
 export const BODYWEIGHT_OVER_50: Template = {
   id: 'bodyweight-over-50',
   name: 'Bodyweight strength, over 50',
+  whoFor: 'People over 50, or anyone who wants gentle strength work at home.',
   description: 'Seven gentle exercises using your own body weight, a wall, a sturdy chair and a step, three days a week. Start with one set of each if that is enough.',
-  types: [
-    { id: 'starter-reps', name: 'Counted in reps', measures: ['reps'], updatedAt: STARTER_STAMP },
-    { id: 'starter-hold', name: 'Held for seconds', measures: ['seconds'], updatedAt: STARTER_STAMP },
-  ],
-  exercises: EXERCISES,
-  plan: { name: 'Bodyweight strength, over 50', items: ITEMS },
+  types: [IN_REPS, HELD],
+  exercises: BODYWEIGHT_EXERCISES,
+  plan: { name: 'Bodyweight strength, over 50', items: onDays(['mon', 'wed', 'fri'], ROUTINE) },
 }
-
-export const TEMPLATES: Template[] = [BODYWEIGHT_OVER_50]

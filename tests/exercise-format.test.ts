@@ -14,6 +14,8 @@ describe('exercise format', () => {
     expect(amountText(10, 'reps')).toBe('10 reps')
     expect(amountText(2.5, 'kilometres')).toBe('2.5 km')
     expect(amountText(20, 'seconds')).toBe('20 s')
+    expect([60, 90, 119, 120, 130, 600].map((n) => amountText(n, 'seconds'))).toEqual(['60 s', '90 s', '119 s', '2 min', '130 s', '10 min'])
+    expect(amountText(120, 'reps')).toBe('120 reps')
   })
   it('set', () => {
     expect(setText({ reps: 10, kilograms: 5 }, ['reps', 'kilograms'])).toBe('10 reps, 5 kg')

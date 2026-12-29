@@ -7,7 +7,7 @@ import { NOW, STAMP, sampleExercise } from './exercise-fixtures.ts'
 
 const at = NOW.toISOString()
 const template = (): Template => ({
-  id: 't1', name: 'Two moves', description: 'Made up.',
+  id: 't1', name: 'Two moves', whoFor: 'Anyone.', description: 'Made up.',
   types: [{ id: 't-reps', name: 'Reps', measures: ['reps'], updatedAt: STAMP }],
   exercises: [sampleExercise('t-squat', 'Squat', 't-reps'), sampleExercise('t-lunge', 'Lunge', 't-reps')],
   plan: { name: 'Two moves plan', items: [

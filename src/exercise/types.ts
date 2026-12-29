@@ -108,7 +108,11 @@ export interface ExerciseData {
 export interface Template {
   id: string
   name: string
+  /** Who it suits, as a sentence. */
+  whoFor: string
   description: string
+  /** What to check before using it, when the page's own caution is not enough. */
+  caution?: string
   types: ExerciseType[]
   exercises: Exercise[]
   plan: { name: string; items: PlanItem[] }
