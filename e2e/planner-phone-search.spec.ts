@@ -16,7 +16,7 @@ test('on a phone, the app name shows, and search opens a box wide enough to read
   await page.keyboard.type('insurance quotes')
   expect((await box.boundingBox())!.width).toBeGreaterThan(190)
   await page.screenshot({ path: 'test-results/planner-phone-search.png' })
-  const advanced = (await page.getByRole('button', { name: 'Advanced search' }).boundingBox())!
+  const advanced = (await page.getByRole('button', { name: 'Advanced search', exact: true }).boundingBox())!
   const cross = (await page.getByRole('button', { name: 'Close search' }).locator('svg').boundingBox())!
   expect(cross.x, 'the cross sits after Advanced, not over the magnifier').toBeGreaterThan(advanced.x + advanced.width)
   await page.keyboard.press('Enter')
