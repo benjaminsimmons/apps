@@ -97,6 +97,16 @@ describe('finished work ("Planner: keep finished work orders\' documents outside
       expect(writes).toEqual([finishedFile('x')])
     }
   })
+  it('late file: a task opened again is tried until its file arrives on this device', async () => {
+    const { store, files } = memory()
+    const next = await settle(store, sampleData([finished()]))
+    const open = { ...next, tasks: [{ ...next.tasks[0], done: false, completedAt: null }] }
+    const other = memory()
+    const tried = nothingTried()
+    expect(moveDocuments(open, await keepFinished(other.store, open, NOW, tried), NOW)).toBe(open)
+    Object.assign(other.files, files)
+    expect(moveDocuments(open, await keepFinished(other.store, open, NOW, tried), NOW).tasks[0].work!.documents).toEqual([brief, review])
+  })
   it('two devices: a late write from another device of a different task cannot lose this one\'s text', async () => {
     const { store, files } = memory()
     const next = await settle(store, sampleData([finished()]))

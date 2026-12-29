@@ -76,4 +76,9 @@ describe('WorkOrderPanel: documents of finished work ("Planner: keep finished wo
     expect(screen.getByText(/you approved it/)).toBeTruthy()
     expect(screen.queryByText(/approve or send back/)).toBeNull()
   })
+  it('opened again: until the text is back, the panel says the agents wait for it', () => {
+    const t = reviewedTask()
+    render(<WorkOrderPanel task={{ ...t, work: { ...t.work!, documents: [{ ...t.work!.documents[0], body: '', moved: { fingerprint: 'x', name: 'Build review', taskId: 'w' } }] } }} />)
+    expect(screen.getByText(/not back in Planner yet, so the agents wait/)).toBeTruthy()
+  })
 })

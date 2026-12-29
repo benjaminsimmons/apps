@@ -38,7 +38,7 @@ export interface ListPageProps {
   go: (hash: string) => void
   onOpen: (taskId: string) => void
   /** The data with the text of finished work read back in, for exporting the list. */
-  withDocuments?: (file: PlannerData) => Promise<PlannerData>
+  withDocuments?: (file: PlannerData) => Promise<{ data: PlannerData; missing: number }>
 }
 
 /** One list: its tasks, its options, and the page for changing several tasks together. */
@@ -119,11 +119,13 @@ interface FilteredListProps extends Pick<ListPageProps, 'data' | 'today' | 'sele
 
 /** The list's tasks, narrowed by its quick filters. */
 function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId, actions, go, onOpen, words, onWords, withDocuments }: FilteredListProps): JSX.Element {
+  const [notExported, setNotExported] = useState(0)
   const exportList = async (list: { id: string, name: string }) => {
     const file = listExport(data, list.id)
     if (file === null) return
     // Read only when there is something to read: a phone opens its share sheet only straight after a tap, and downloads otherwise.
-    const full = withDocuments !== undefined && file.tasks.some(hasMoved) ? await withDocuments(file) : file
+    const { data: full, missing } = withDocuments !== undefined && file.tasks.some(hasMoved) ? await withDocuments(file) : { data: file, missing: 0 }
+    setNotExported(missing)
     await shareOrDownload(window, listFileName(list.name, today), exportJson(full), 'application/json', list.name)
   }
   const [hideDone, setHideDone] = useHideDone(listPlace(list.id))
@@ -149,6 +151,7 @@ function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId,
         onExport={() => { void exportList(list) }}>
         {filters}
       </ListTools>
+      {notExported > 0 && <p role="alert">The file has the whole list, but not the text of {notExported === 1 ? '1 document' : notExported + ' documents'} of finished work, which could not be read. Connect to the internet and export it again to include it.</p>}
       {note}
     </>
   )

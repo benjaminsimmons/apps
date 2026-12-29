@@ -22,7 +22,8 @@ export const finishedFile = (taskId: string): string => FINISHED_START + taskId 
 /** The kept documents read so far, by the id of the task whose file they are in. */
 export type Kept = Map<string, KeptDocument[]>
 
-/** What earlier passes did, so tasks take turns and one with nothing to move is not read for ever. */
+/** What earlier passes did, so tasks take turns and a finished one with nothing to move is not read for ever. A task opened
+ * again is always tried: its file may still be on its way to this device, and the agents wait for it. */
 export interface Tried { times: Map<string, number>; nothing: Set<string> }
 export const nothingTried = (): Tried => ({ times: new Map(), nothing: new Set() })
 
@@ -51,7 +52,7 @@ export function hasMoved(task: Task): boolean {
 }
 
 /** The tasks whose files hold this task's moved documents: its own, or the one it was copied from. */
-const sources = (task: Task): string[] => [...new Set((task.work?.documents ?? []).filter((d) => d.body === '').map((d) => d.moved?.taskId ?? task.id))]
+export const sources = (task: Task): string[] => [...new Set((task.work?.documents ?? []).filter((d) => d.body === '').map((d) => d.moved?.taskId ?? task.id))]
 
 /** The kept copy of a document: the one with its text, or, when an older version of Planner dropped the note of which
  * text it was, the last kept for that round. */
@@ -90,7 +91,7 @@ export async function keepFinished(store: TextStore, data: PlannerData, now: Dat
       for (const id of sources(t)) before.set(id, await readFile(store, id))
       if (texts.length > 0) {
         before.set(t.id, await addTo(store, t.id, t.title, texts.map((d) => ({ type: d.type, round: d.round, submittedAt: d.submittedAt, by: d.by, fingerprint: fingerprint(d.body), body: d.body }))))
-      } else if (moved(t, before, now) === t) tried.nothing.add(triedKey(t))
+      } else if (t.done && moved(t, before, now) === t) tried.nothing.add(triedKey(t))
       before.forEach((documents, id) => kept.set(id, documents))
     } catch { /* no internet, or a damaged file: nothing changes, and a later pass tries again */ }
   }
@@ -153,14 +154,16 @@ export async function withFinished(store: TextStore, data: PlannerData): Promise
 }
 
 /** Copies the files of the tasks on the page from the place Planner saved in before to the one it saves in now.
- * False when any could not be copied, so it is tried again. */
-export async function carryFinished(from: TextStore, to: TextStore, data: PlannerData): Promise<boolean> {
+ * `done` keeps the ones copied, so another try reads only the rest. False when any could not be copied, so it is tried again. */
+export async function carryFinished(from: TextStore, to: TextStore, data: PlannerData, done: Set<string> = new Set()): Promise<boolean> {
   let all = true
   const titles = new Map(data.tasks.map((t) => [t.id, t.title]))
   for (const id of new Set(data.tasks.filter(hasMoved).flatMap(sources))) {
+    if (done.has(id)) continue
     try {
       const documents = await readFile(from, id)
       if (documents.length > 0) await addTo(to, id, titles.get(id) ?? '', documents)
+      done.add(id)
     } catch { all = false }
   }
   return all

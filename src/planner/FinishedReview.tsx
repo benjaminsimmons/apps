@@ -5,7 +5,7 @@ import type { TextStore } from '../shared/storage.ts'
 import type { PlannerData, Task } from './types.ts'
 import type { WorkDocument } from './workTypes.ts'
 import { live } from '../shared/records.ts'
-import { finishedFile, hasMoved, withFinished } from './finishedWork.ts'
+import { finishedFile, hasMoved, sources, withFinished } from './finishedWork.ts'
 import { reviewDocument } from './reviewDocument.ts'
 import { ReviewPage, type ReviewPageProps } from './ReviewPage.tsx'
 
@@ -33,7 +33,7 @@ export function FinishedReview({ store, ...page }: ReviewPageProps & { store: Te
       <section className="review-page" aria-labelledby="view-title">
         <h1 id="view-title">Review: {moved.title}</h1>
         {full === null ? <p role="status">Opening the document…</p>
-          : <p role="alert">The document could not be opened. Its text is in {finishedFile(moved.id)}, beside your Planner file. If you use Google Drive, check that you are connected, then open this page again.</p>}
+          : <p role="alert">The document could not be opened. Planner looks for its text in {sources(moved).map(finishedFile).join(' and ')}, beside your Planner file. If you use Google Drive, check that you are connected, then open this page again. If you changed where Planner saves, that file may still be in the old place: copy it across.</p>}
       </section>
     )
   }

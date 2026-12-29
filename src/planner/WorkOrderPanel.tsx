@@ -10,6 +10,7 @@ import { notOnTestYet } from './onTestSite.ts'
 import { decisionOn, latestRound } from './decisions.ts'
 import { routeHash } from '../shared/router.ts'
 import { DOCUMENT_TYPES, ROLES } from './workShape.ts'
+import { hasMoved } from './finishedWork.ts'
 import { documentName, isBrief } from './briefSummary.ts'
 import { agentName, checkText, costText, lowNote, roleAgent, ROLE_NAMES, STAGE_NAMES, stepText, waitingForClaude } from './workText.ts'
 
@@ -42,6 +43,7 @@ export function WorkOrderPanel({ task, claudeLow = false }: WorkOrderPanelProps)
       <h3>Work order</h3>
       <p className="work-stage">Stage: <strong>{now === 'waiting for Ben' && notYet !== undefined ? 'Going onto the test site' : STAGE_NAMES[now]}</strong></p>
       {notYet !== undefined && <p>{notYet}</p>}
+      {!task.done && hasMoved(task) && <p>The text of its documents is not back in Planner yet, so the agents wait. Keep Planner open and connected; it comes back within about a minute.</p>}
       {waits !== undefined && <p>{waits}</p>}
       {cards !== undefined && cards.body !== '' && <p><a href={routeHash({ app: 'planner', view: 'review', id: task.id, params: { doc: 'cards' } })}>Review the {isBrief(cards.body) ? 'brief' : 'cards'}, round {cards.round}: approve or send back</a></p>}
       {kept.length > 0 && <>

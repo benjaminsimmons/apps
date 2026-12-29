@@ -21,12 +21,19 @@ export function useFinishedWork(store: TextStore, loaded: boolean, data: Planner
     if (!loaded) return
     let stopped = false
     let busy = false
+    let known = store.owner === undefined
+    const copied = new Set<string>()
     const tried = nothingTried()
     const work = async () => {
       // Google Drive: the account must be known first, so one account's documents never go to another's Drive.
+      // An answer only just come may be about another account than the tasks on the page, so the next pass does the work.
+      const asked = Date.now()
       await store.owner?.()
+      const slow = !known && Date.now() - asked > 100
+      known = true
+      if (slow) return
       const { before } = place.current
-      if (before !== null && !stopped && await carryFinished(before, store, latest.current.data) && place.current.before === before) place.current.before = null
+      if (before !== null && !stopped && await carryFinished(before, store, latest.current.data, copied) && place.current.before === before) place.current.before = null
       if (stopped) return
       const kept = await keepFinished(store, latest.current.data, new Date(), tried, store.kind !== 'browser')
       if (stopped || latest.current.message !== '' || moveDocuments(latest.current.data, kept, new Date()) === latest.current.data) return
