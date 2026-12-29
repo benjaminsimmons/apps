@@ -9,7 +9,7 @@ import { mergeChanges } from './copyMerge.ts'
 
 export const DATA_FILE = 'planner.json'
 export const UNREADABLE_FILE = 'planner.unreadable.json'
-export const SAVE_BLOCKED = 'Your saved tasks could not be read, so Planner has not saved over them. Restore a backup from Import and export to replace them.'
+export const SAVE_BLOCKED = 'Your saved tasks could not be read, so Planner has not saved over them. Restore a backup from Import and export in Planner to replace them.'
 
 function plannerFile(now: Date): DataFile<PlannerData> {
   return {

@@ -2,6 +2,7 @@ import { useState, type JSX, type ReactNode } from 'react'
 import type { DateString, ListSort, PlannerData, PlannerList as List, Task } from './types.ts'
 import type { Actions } from './actions.ts'
 import { routeHash } from '../shared/router.ts'
+import { useHome } from './appParts.ts'
 import { hasWords, listTasks, liveLists } from './views.ts'
 import { startParams } from './searchStart.ts'
 import { liveAreas } from './focus.ts'
@@ -44,6 +45,7 @@ export interface ListPageProps {
 /** One list: its tasks, its options, and the page for changing several tasks together. */
 export function ListPage({ data, today, listId, selecting, selectedId, actions, go, onOpen, withDocuments }: ListPageProps): JSX.Element {
   // Before any return, so the hooks run in the same order every time.
+  const { app } = useHome()
   const [search, setSearch] = useState({ listId, words: '' })
   if (search.listId !== listId) setSearch({ listId, words: '' })
   const words = search.listId === listId ? search.words : ''
@@ -62,7 +64,7 @@ export function ListPage({ data, today, listId, selecting, selectedId, actions, 
   if (!selecting) return <FilteredList data={data} today={today} list={shown} sorts={sorts} tasks={tasks} lists={lists} selectedId={selectedId} actions={actions} go={go} onOpen={onOpen}
     words={words} onWords={onWords} withDocuments={withDocuments} />
   return <SelectList key={list.id} data={data} today={today} list={list} tasks={tasks.filter((t) => !t.done)} lists={lists} actions={actions}
-    words={words} onWords={onWords} onDone={() => go(routeHash({ app: 'planner', view: 'list', id: list.id }))} />
+    words={words} onWords={onWords} onDone={() => go(routeHash({ app, view: 'list', id: list.id }))} />
 }
 
 /** The list's filter as chosen on this device, the tasks it leaves, and the open plans when the planning extras are on.
@@ -119,6 +121,7 @@ interface FilteredListProps extends Pick<ListPageProps, 'data' | 'today' | 'sele
 
 /** The list's tasks, narrowed by its quick filters. */
 function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId, actions, go, onOpen, words, onWords, withDocuments }: FilteredListProps): JSX.Element {
+  const { app, home } = useHome()
   const [notExported, setNotExported] = useState(0)
   const exportList = async (list: { id: string, name: string }) => {
     const file = listExport(data, list.id)
@@ -129,7 +132,7 @@ function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId,
     await shareOrDownload(window, listFileName(list.name, today), exportJson(full), 'application/json', list.name)
   }
   const [hideDone, setHideDone] = useHideDone(listPlace(list.id))
-  const advanced = () => go(routeHash({ app: 'planner', view: 'advanced-search', params: startParams({ words, listIds: [list.id] }) }))
+  const advanced = () => go(routeHash({ app, view: 'advanced-search', params: startParams({ words, listIds: [list.id] }) }))
   const { tasks, filters, note, filtered, searching } = useShown(data, list.id, withoutDone(all, hideDone), today, words, onWords,
     <HideDoneSwitch hide={hideDone} onHide={setHideDone} />, true)
   const emptyText = searching ? 'No tasks in this list match "' + words.trim() + '".'
@@ -140,13 +143,13 @@ function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId,
     <>
       <div className="planned-tools list-search"><ListSearch words={words} onWords={onWords} onAdvanced={advanced} /></div>
       <ListTools key={list.id} list={{ ...list, layoutId: list.layoutId ?? undefined }} onRename={(n) => actions.renameList(list.id, n)}
-        onDelete={() => { if (actions.deleteList(list.id)) go(routeHash({ app: 'planner', view: 'my-day' })) }}
+        onDelete={() => { if (actions.deleteList(list.id)) go(routeHash({ app, view: home })) }}
         layouts={layouts(data)} onLayout={(id) => { actions.setListLayout(list.id, id) }}
         areas={extras ? liveAreas(data) : undefined} onArea={(a) => { actions.listArea(list.id, a) }}
         onSort={(s, reverse) => { actions.listSort(list.id, s, reverse) }}
         onColour={(c) => { actions.listColour(list.id, c) }} onShow={(s) => { actions.listShow(list.id, s) }} sorts={sorts}
-        onSelect={() => go(routeHash({ app: 'planner', view: 'list', id: list.id, params: { select: '1' } }))}
-        onDuplicate={() => { const id = actions.duplicateList(list.id); if (id !== null) go(routeHash({ app: 'planner', view: 'list', id })) }}
+        onSelect={() => go(routeHash({ app, view: 'list', id: list.id, params: { select: '1' } }))}
+        onDuplicate={() => { const id = actions.duplicateList(list.id); if (id !== null) go(routeHash({ app, view: 'list', id })) }}
         onPrint={() => { window.print() }}
         onExport={() => { void exportList(list) }}>
         {filters}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { GeminiKeyForm } from '../shared/GeminiKeyForm.tsx'
 import { StoreChoices } from '../shared/StoreChoices.tsx'
 import type { JSX, ReactNode } from 'react'
@@ -15,10 +15,6 @@ export interface SettingsViewProps {
   /** The move buttons setting; the Ordering section shows only when `onMoveButtons` is given. */
   moveButtons?: boolean
   onMoveButtons?: (on: boolean) => void
-  /** The repository for task links (GitHub or Azure DevOps), as `owner/name`; the Code links section shows only when `onRepo` is given. */
-  repo?: string
-  /** Saves the repository, or removes it when blank; false when it could not be read. */
-  onRepo?: (text: string) => boolean
   hasGeminiKey: boolean
   /** Saves the key; `keep` false uses it for this visit only. `''` removes it. */
   onGeminiKey: (key: string, keep?: boolean) => void
@@ -26,8 +22,6 @@ export interface SettingsViewProps {
   claude?: ReactNode
   /** The changes Claude proposes, with Accept and Dismiss; its heading has the id `proposals-title`. */
   proposals?: ReactNode
-  /** The Coding with AI section (`CodingSwitch.tsx`), shown before Claude's own copy ("Planner: a setting that turns on coding with AI"). */
-  coding?: ReactNode
   /** The task layouts section (`LayoutsEditor.tsx`), shown whether the extras are on or not. */
   layouts?: ReactNode
   /** The id of a section's heading to open the page at, for example `proposals-title`. */
@@ -44,18 +38,15 @@ function jump(id: string): void {
 }
 
 export function SettingsView(props: SettingsViewProps): JSX.Element {
-  const [repoStatus, setRepoStatus] = useState('')
   const { jumpTo } = props
   useEffect(() => { if (jumpTo !== undefined) jump(jumpTo) }, [jumpTo])
-  // Each section's name in the menu and the id of its heading; the Coding with AI, Claude, custom fields and task layouts headings come from their own files.
+  // Each section's name in the menu and the id of its heading; the Claude, custom fields and task layouts headings come from their own files.
   const sections: [string, string][] = [
     ['Where your tasks are saved', 'store-title'],
-    ...(props.coding !== undefined ? [['Coding with AI', 'coding-title'] as [string, string]] : []),
     ...(props.claude !== undefined ? [["Claude's own copy", 'claude-copy-title'] as [string, string]] : []),
     ...(props.proposals !== undefined ? [['Proposed changes', 'proposals-title'] as [string, string]] : []),
     ['Planning extras', 'extras-title'],
     ...(props.layouts !== undefined ? [['Custom fields', 'fields-title'], ['Task layouts', 'layouts-title']] as [string, string][] : []),
-    ...(props.onRepo !== undefined ? [['Code links', 'code-title'] as [string, string]] : []),
     ...(props.onMoveButtons !== undefined ? [['Ordering', 'ordering-title'] as [string, string]] : []),
     ['AI helper', 'ai-title'],
   ]
@@ -76,7 +67,6 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
         <StoreChoices things="tasks" storeLabel={props.storeLabel} canUseFolder={props.canUseFolder}
           onUseBrowser={props.onUseBrowser} onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} />
       </section>
-      {props.coding}
       {props.claude}
       {props.proposals}
       
@@ -96,25 +86,6 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       </section>
       
       {props.layouts}
-      
-      {props.onRepo !== undefined && (
-        <section aria-labelledby="code-title">
-          <h2 id="code-title">Code links</h2>
-          <p>With the planning extras on, a task's details have Spec cards and Branch. Name the repository they are in, on GitHub (owner/name, or its address) or Azure DevOps (its address), and each card and the branch becomes a link that opens it.</p>
-          <form className="repo-form" onSubmit={(e) => {
-            e.preventDefault()
-            const input = e.currentTarget.querySelector('input') as HTMLInputElement
-            const text = input.value
-            if (props.onRepo?.(text) === true) setRepoStatus(text.trim() === '' ? 'Repository removed.' : 'Repository saved.')
-            else setRepoStatus('')
-          }}>
-            <label htmlFor="repo">Repository</label>
-            <input id="repo" type="text" autoComplete="off" placeholder="owner/name" defaultValue={props.repo ?? ''} />
-            <button type="submit">Save repository</button>
-            {repoStatus !== '' && <p role="status">{repoStatus}</p>}
-          </form>
-        </section>
-      )}
       
       {props.onMoveButtons !== undefined && (
         <section aria-labelledby="ordering-title">

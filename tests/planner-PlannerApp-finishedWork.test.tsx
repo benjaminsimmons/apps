@@ -5,6 +5,7 @@ import type { TextStore } from '../src/shared/storage.ts'
 import { parseHash } from '../src/shared/router.ts'
 import { DATA_FILE } from '../src/planner/persist.ts'
 import { finishedFile } from '../src/planner/finishedWork.ts'
+import { BUILDER } from '../src/builder/builder.tsx'
 import { PlannerApp } from '../src/planner/PlannerApp.tsx'
 import { exportJson } from '../src/planner/transfer.ts'
 import { FIRST_PASS_MS, NEXT_PASS_MS } from '../src/planner/useFinishedWork.ts'
@@ -19,7 +20,7 @@ const storeOf = (kind: TextStore['kind']) => {
   return { store, files }
 }
 const app = (store: TextStore, hash: string) => (
-  <PlannerApp store={store} route={parseHash(hash)} appUrl="https://example.test/" canUseFolder={false} onUseBrowser={vi.fn()}
+  <PlannerApp parts={hash.startsWith('#/builder') ? BUILDER : undefined} store={store} route={parseHash(hash)} appUrl="https://example.test/" canUseFolder={false} onUseBrowser={vi.fn()}
     onUseFolder={vi.fn()} onUseDrive={null} geminiKey="" onGeminiKey={vi.fn()} go={vi.fn()} fetchFn={vi.fn()} />
 )
 const wait = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
@@ -37,13 +38,13 @@ describe('PlannerApp: finished work kept in its own file', () => {
     expect(files.get(DATA_FILE)).toContain('Line one')
     await wait(NEXT_PASS_MS)
     expect(files.get(DATA_FILE)).not.toContain('Line one')
-    rerender(app(store, '#/planner/review/w?doc=build%20review'))
+    rerender(app(store, '#/builder/review/w?doc=build%20review'))
     await wait(10)
     expect(screen.getAllByText(/Line one/).length).toBeGreaterThan(0)
     expect(screen.getByText('You have approved this round. A new answer replaces it.')).toBeTruthy()
     files.delete(FINISHED_FILE)
     rerender(app(store, '#/planner/my-day'))
-    rerender(app(store, '#/planner/review/w?doc=build%20review'))
+    rerender(app(store, '#/builder/review/w?doc=build%20review'))
     await wait(10)
     expect(screen.getByRole('alert').textContent).toContain('The document could not be opened.')
   })

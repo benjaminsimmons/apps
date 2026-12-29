@@ -66,7 +66,7 @@ describe('ListTools', () => {
     expect((screen.getByLabelText('Task layout') as HTMLSelectElement).value).toBe('')
     rerender(<ListTools list={list} onRename={() => true} onDelete={() => undefined} layouts={[]} onLayout={onLayout} />)
     expect(screen.queryByLabelText('Task layout')).toBeNull()
-    expect(container.querySelector('p.hint')?.textContent).toBe("Make task layouts in Settings to choose which fields this list's tasks show.")
+    expect(container.querySelector('p.hint')?.textContent).toBe("Make task layouts in Planner's Settings to choose which fields this list's tasks show.")
     rerender(<ListTools list={list} onRename={() => true} onDelete={() => undefined} />)
     expect(container.querySelector('p.hint')).toBeNull()
   })

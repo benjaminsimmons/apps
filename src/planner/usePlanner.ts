@@ -29,7 +29,7 @@ export interface PlannerApi {
 
 /** How often the file is read again while the page is open: once a minute. */
 export const REFRESH_MS = 60_000
-export const LOAD_FAILED = 'Your saved tasks could not be read. Restore a backup from Import and export.'
+export const LOAD_FAILED = 'Your saved tasks could not be read. Restore a backup from Import and export in Planner.'
 
 const SAVING: Saving<PlannerData> = {
   file: DATA_FILE, parse: parseJson, serialise: exportJson,

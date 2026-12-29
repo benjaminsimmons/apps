@@ -116,7 +116,7 @@ export function ListTools(props: ListToolsProps): JSX.Element {
       {props.layouts !== undefined && (
         <>
           {props.layouts.length === 0 ? (
-            <p className="hint">Make task layouts in Settings to choose which fields this list's tasks show.</p>
+            <p className="hint">Make task layouts in Planner's Settings to choose which fields this list's tasks show.</p>
           ) : (
             <div className="field">
               <label htmlFor="list-layout">Task layout</label>

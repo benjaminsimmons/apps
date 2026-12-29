@@ -9,6 +9,8 @@ foot of every page) has the steps. When a new version is ready, a notice with a 
 
 - **Planner:** to-do lists, "My Day", reminders through your calendar and repeating tasks, with
   optional areas, priorities and Focus plans.
+- **App Builder:** for building software with AI agents, over the same tasks file as Planner: start work,
+  approve builds, plan and review sprints, and release.
 - **Trip planner:** every booking for a trip, day by day, with a countdown and what is still to book.
 - **Menu planner:** meals, a shopping list by shop and aisle, and a week ordered by best-before dates.
   It can be shared with another person through Google Drive (Settings, "Share with someone"):
@@ -37,7 +39,7 @@ Open the apps' web address, pick an app, and start. Each app has a user guide an
 ## No warranty
 
 These apps are provided as they are, with no warranty. Keep your own backups with
-"Download backup" on each app's "Import and export" page. See [LICENSE](LICENSE).
+"Download backup" on each app's "Import and export" page (App Builder's tasks are in Planner's backup). See [LICENSE](LICENSE).
 
 ## Where it is published
 

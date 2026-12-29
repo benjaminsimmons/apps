@@ -2,6 +2,7 @@
  * ("Planner: tell me a build is ready only once it is on the test site, and still ship one I approve early"). */
 import type { Task } from './types.ts'
 import { stage } from './stage.ts'
+import { STAGE_NAMES } from './workText.ts'
 
 /** The check the runner gives a work order once its build is on the test site, failed when it could not put it there
  * (ON_TEST in spec/work_release.py). */
@@ -21,4 +22,11 @@ export function notOnTestYet(task: Task): string | undefined {
   const last = (task.work?.checks ?? []).filter((c) => c.name === ON_TEST).at(-1)
   if (last === undefined || last.passed) return 'Not on the test site yet: the runner puts it there on its next pass.'
   return 'Not on the test site yet. The last try stopped: ' + (last.output ?? 'no reason given') + '. The runner tries again on each pass.'
+}
+
+/** The task's stage in words, a reviewed build saying it is going onto the test site until it is there; null with no work order. */
+export function stageText(task: Task): string | null {
+  const now = stage(task)
+  if (now === null) return null
+  return now === 'waiting for Ben' && notOnTestYet(task) !== undefined ? 'Going onto the test site' : STAGE_NAMES[now]
 }

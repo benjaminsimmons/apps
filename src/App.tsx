@@ -8,6 +8,7 @@ import { appVersion } from './shared/version.ts'
 import { RELEASES, currentVersions, versionParts } from './shared/changelog.ts'
 import { setInstallLinks } from './shared/install.ts'
 import { PlannerApp } from './planner/PlannerApp.tsx'
+import { BUILDER } from './builder/builder.tsx'
 import { TripApp } from './trip/TripApp.tsx'
 import { MenuApp } from './menu/MenuApp.tsx'
 import { ExerciseApp } from './exercise/ExerciseApp.tsx'
@@ -70,7 +71,7 @@ export function App(): JSX.Element {
   })
 
   useEffect(() => {
-    const name = route.app === 'planner' ? 'Planner' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'retirement' ? 'Retirement planner' : route.app === 'privacy' ? 'Privacy' : route.app === 'changes' ? 'What changed' : route.app === 'install' ? 'Install as an app' : route.app === 'ai-usage' ? 'AI usage' : 'Apps'
+    const name = route.app === 'planner' ? 'Planner' : route.app === 'builder' ? 'App Builder' : route.app === 'trip' ? 'Trip planner' : route.app === 'menu' ? 'Menu planner' : route.app === 'exercise' ? 'Exercise planner' : route.app === 'retirement' ? 'Retirement planner' : route.app === 'privacy' ? 'Privacy' : route.app === 'changes' ? 'What changed' : route.app === 'install' ? 'Install as an app' : route.app === 'ai-usage' ? 'AI usage' : 'Apps'
     document.title = EDITION.test ? EDITION.label + ' - ' + name : name
     setInstallLinks(document, route.app, EDITION.test)
   }, [route.app])
@@ -80,7 +81,8 @@ export function App(): JSX.Element {
     onUseDrive: storage.onUseDrive, geminiKey, onGeminiKey, go, fetchFn,
   }
   let content: JSX.Element
-  if (route.app === 'planner') content = <PlannerApp appUrl={window.location.origin + window.location.pathname} {...shared} />
+  // One component for both, so going between them keeps the tasks loaded and never loses a change still being saved.
+  if (route.app === 'planner' || route.app === 'builder') content = <PlannerApp appUrl={window.location.origin + window.location.pathname} parts={route.app === 'builder' ? BUILDER : undefined} {...shared} />
   else if (route.app === 'trip') content = <TripApp {...shared} />
   else if (route.app === 'menu') content = <MenuApp {...shared} sharing={storage.menuSharing} />
   else if (route.app === 'exercise') content = <ExerciseApp {...shared} />

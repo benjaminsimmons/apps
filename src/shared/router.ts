@@ -11,9 +11,12 @@ export interface Route {
 /** Apps whose address has changed, old to new. */
 const MOVED: Record<string, string> = { budget: 'retirement' }
 
-/** The address to use for one that may be from before its app moved, with the rest of it kept. */
+/** Planner's pages that App Builder has now, so a link kept from before still opens. */
+const TO_BUILDER = /^#\/planner\/(agents|review|sprint-pick|sprint-review)(?=[/?]|$)/
+
+/** The address to use for one that may be from before its app or page moved, with the rest of it kept. */
 export function currentHash(hash: string): string {
-  return hash.replace(/^#\/([^/?]+)/, (whole, app: string) => (Object.hasOwn(MOVED, app) ? '#/' + MOVED[app] : whole))
+  return hash.replace(TO_BUILDER, '#/builder/$1').replace(/^#\/([^/?]+)/, (whole, app: string) => (Object.hasOwn(MOVED, app) ? '#/' + MOVED[app] : whole))
 }
 
 export function parseHash(hash: string): Route {

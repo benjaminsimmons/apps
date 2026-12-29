@@ -24,9 +24,9 @@ test('a finished task\'s documents move to a file of their own, open from the ta
   await page.clock.runFor(61_000)
   expect(await readFile(page, 'planner.json')).not.toContain('Build the shelf page.')
 
-  await page.goto('./#/planner/list/' + listId + '?task=f')
+  await page.goto('./#/builder/list/' + listId + '?task=f')
   if (process.env.SHOTS !== undefined) await page.screenshot({ path: process.env.SHOTS + '/finished-work.png', fullPage: true })
-  await page.goto('./#/planner/review/f?doc=cards')
+  await page.goto('./#/builder/review/f?doc=cards')
   await expect(page.getByText('Build the shelf page.').first()).toBeVisible()
   if (process.env.SHOTS !== undefined) await page.screenshot({ path: process.env.SHOTS + '/finished-review.png', fullPage: true })
 

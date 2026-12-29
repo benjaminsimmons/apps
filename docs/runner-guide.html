@@ -61,13 +61,13 @@ on the test site, who does each part, and what to do when something gets stuck.<
 
 <h2 id="big-picture">The big picture</h2>
 <p>Every change to the apps starts as a <strong>task</strong> in Planner. When you press <strong>Start work</strong>
-on a task, a small Python program on the Mac, <strong>the runner</strong>, notices. It hands the task to AI agents
+on a task in App Builder, a small Python program on the Mac, <strong>the runner</strong>, notices. It hands the task to AI agents
 one step at a time: one writes a plan for each file (the <strong>cards</strong>), one writes the code, another tests it,
 and another reviews it. Every step is checked by ordinary tests. When everything passes, the task shows on
-<strong>Waiting for you</strong> in Planner, you approve it, and it is released to the test site.</p>
+<strong>Waiting for you</strong> in App Builder, once it is on the test site for you to try; approved builds then go to the main site together.</p>
 
 <svg viewBox="0 0 820 300" role="img" aria-labelledby="flow-title">
-  <title id="flow-title">The flow: Ben presses Start work in Planner; the runner reads Planner's file in Google Drive,
+  <title id="flow-title">The flow: Ben presses Start work in App Builder; the runner reads Planner's file in Google Drive,
   runs each step with an agent (Claude writes cards, Qwen or Claude builds, Gemini tests, Claude reviews), runs the checks,
   writes progress to its own copy, and the task waits for Ben's approval before release.</title>
   <defs>
@@ -126,7 +126,7 @@ person would run. <strong>You decide</strong>: nothing reaches the test site unt
 <em>Done when</em> line saying how you will know it is finished. Planner keeps everything in one file in Google Drive,
 <code>test-simmowebadmin@gmail.com-planner.json</code>, except the documents of finished work orders: a day after a task is
 finished, their text moves to a file for that task beside it, with <code>planner-finished-work</code> in its name. When a task has a <strong>work order</strong> (made by
-Start work), Planner shows its stage, its steps, and anything waiting for your answer.</p>
+Start work), Planner shows its stage, and App Builder shows its steps and anything waiting for your answer.</p>
 <p>The agents never change your file. Each agent writes only <strong>its own copy</strong> beside it (for example
 <code>…-planner-claude.json</code>), and Planner merges the copies in about once a minute, the newest change winning.
 That way nothing an agent does can damage your own data.</p>
@@ -275,8 +275,8 @@ python3 spec/provenance.py
 </svg>
 
 <ol>
-  <li><strong>Start work.</strong> In the task's details panel, with <em>Coding with AI</em> switched on in Settings,
-    press Start work. Planner adds a work order to the task.</li>
+  <li><strong>Start work.</strong> In App Builder, in the task's details panel, with <em>Coding with AI</em> switched on in its Settings,
+    press Start work. App Builder adds a work order to the task.</li>
   <li><strong>Brief.</strong> Claude reads the task and the code and writes the brief. Tasks that change saved data ask
     for your approval of it first; most go straight on.</li>
   <li><strong>Build.</strong> Qwen builds the brief and its tests. After three failed tries it hands the build to Claude.
@@ -284,11 +284,13 @@ python3 spec/provenance.py
     lint, the site build, the browser tests and provenance. A build counts only if all pass.</li>
   <li><strong>Test.</strong> Gemini (never the model that built it) tests the build and writes the walkthrough.</li>
   <li><strong>Review.</strong> Claude reads the change once against the brief and writes the build review.</li>
-  <li><strong>Waiting for you.</strong> The task shows on <em>Waiting for you</em> with the checks, the walkthrough and
-    the review. Press <strong>Approve</strong>, or <strong>Ask for changes</strong> with a comment (a send-back), or drop it.</li>
-  <li><strong>Release.</strong> Approved tasks are released, one or several together: the checks run once more, a
-    change log entry is added, a pull request is merged into <code>integration</code>, and the test site is published.
-    The task is ticked in Planner and you get an email.</li>
+  <li><strong>Onto the test site.</strong> A reviewed build is released to the test site: the checks run once more, a
+    change log entry is added, a pull request is merged into <code>integration</code>, and the test site is published.</li>
+  <li><strong>Waiting for you.</strong> The task then shows on App Builder's <em>Waiting for you</em> with the checks, the
+    walkthrough and the review. Try it on the test site, then press <strong>Approve</strong>, or <strong>Send back</strong>
+    with a comment on what should change.</li>
+  <li><strong>Release to main.</strong> Approved builds wait together under <em>Release to main</em> on the same page. One
+    press of <strong>Approve the release to main</strong> sends them all to the main site.</li>
 </ol>
 
 <p class="note">Each step is <strong>committed</strong> on the task's own branch, named after the task (for example
@@ -323,7 +325,7 @@ can never fall out of step. Planner's screen uses the same rules, in <code>src/p
 
 <h3>Who does each role? The ladder in <code>work_order.py</code></h3>
 <p>Each role has a <strong>ladder</strong>: the agents to try, cheapest first. An agent that fails three times in a
-row hands the role to the next one. You can change the ladders on Planner's Agents page; these are the defaults.</p>
+row hands the role to the next one. You can change the ladders on App Builder's Agents page; these are the defaults.</p>
 <pre><code>DEFAULT_ROLES = {              # the ladder per role, cheapest first
     "cards": ["claude", "gemini"],
     "build": ["qwen", "claude"],
@@ -398,9 +400,9 @@ own copy of the code at <code>~/dev/apps/.claude/worktrees/runner-service</code>
 <h3>Your part</h3>
 <ol>
   <li>Write the task in Planner, with a clear <em>Done when</em>.</li>
-  <li>Press <strong>Start work</strong>.</li>
-  <li>When it appears on <strong>Waiting for you</strong>, read the walkthrough and the review, then approve or send it back.</li>
-  <li>Ask Claude to release the approved tasks. You get an email when the test site has them.</li>
+  <li>Open it in App Builder and press <strong>Start work</strong>.</li>
+  <li>When it appears on App Builder's <strong>Waiting for you</strong>, read the walkthrough and the review, then approve or send it back.</li>
+  <li>When you have approved what you want on the main site, press <strong>Approve the release to main</strong> on the same page.</li>
 </ol>
 
 <h3>Useful commands</h3>

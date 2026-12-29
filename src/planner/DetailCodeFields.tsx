@@ -41,7 +41,7 @@ export function DetailCodeFields({ draft, set, show, repo }: DetailCodeFieldsPro
         )
       ) : (
         typed && (
-          <p className="hint">Set the repository in Settings to link these.</p>
+          <p className="hint">Set the repository in App Builder's Settings to link these.</p>
         )
       )}
     </>

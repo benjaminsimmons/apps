@@ -41,9 +41,9 @@ export async function useFolder(page: Page, agents: string[] = ['Claude']): Prom
   }
 }
 
-/** Switches Coding with AI on in Settings and waits until it is saved ("Planner: a setting that turns on coding with AI"). */
+/** Switches Coding with AI on in App Builder's Settings and waits until it is saved ("Planner: a setting that turns on coding with AI"). */
 export async function turnOnCoding(page: Page): Promise<void> {
-  await page.goto('./#/planner/settings')
+  await page.goto('./#/builder/settings')
   await page.getByLabel('Turn on coding with AI').check()
   await expect.poll(async () => (await readJson(page, 'planner.json')).settings.codingWithAi).toBe(true)
 }

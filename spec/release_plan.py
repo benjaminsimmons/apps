@@ -9,7 +9,7 @@ import sys
 import work_order
 from work_decisions import text_moved
 
-APPS = ("planner", "trip", "menu", "exercise", "retirement")   # the version lines; anything else under src/ is the platform
+APPS = ("planner", "builder", "trip", "menu", "exercise", "retirement")   # the version lines; anything else under src/ is the platform
 BASE = "integration"
 
 
