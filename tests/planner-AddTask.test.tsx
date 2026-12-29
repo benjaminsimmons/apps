@@ -78,6 +78,7 @@ describe('AddTask', () => {
     await userEvent.type(box, 'Watch The Day After Tomorrow')
     await userEvent.click(screen.getByRole('button', { name: 'Keep the words as typed' }))
     expect(screen.queryByRole('status')).toBeNull()
+    expect(document.activeElement, 'typing can carry on').toBe(box)
     await userEvent.type(box, '{Enter}')
     expect(onAdd).toHaveBeenLastCalledWith('Watch The Day After Tomorrow', 'none')
     await userEvent.type(box, 'Bins tomorrow')
@@ -99,6 +100,29 @@ describe('AddTask', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add these 2 tasks' }))
     expect(onAdd.mock.calls).toEqual([['Buy bread and milk', 'none', { due: addDays(todayString(), 1) }], ['Ring Sam Smith', 'none']])
     expect(screen.queryByLabelText('Tasks heard')).toBeNull()
+  })
+  it('speak-keep-words-and-failures', async () => {
+    const onAdd = vi.fn<AddNew>((title) => title !== 'Too long')
+    let hear = (_text: string): void => undefined
+    const stop = vi.fn()
+    const listener: Listener = { start: (onText, _onError, onEnd) => { hear = (t) => { onText(t); onEnd() } }, stop }
+    const { unmount } = render(<AddTask onAdd={onAdd} listener={listener} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Speak tasks' }))
+    act(() => hear('read USA today next task too long'))
+    await userEvent.click(screen.getByRole('button', { name: 'Keep the words of task 1' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Add these 2 tasks' }))
+    expect(onAdd.mock.calls).toEqual([['Read USA today', 'none'], ['Too long', 'none']])
+    expect((screen.getByLabelText('Task 1 heard') as HTMLInputElement).value, 'the one not added stays').toBe('Too long')
+    expect(screen.getByRole('alert').textContent).toBe('Not added yet. A task name can have up to 200 characters.')
+    stop.mockClear()
+    unmount()
+    expect(stop, 'leaving the page turns the microphone off').toHaveBeenCalled()
+  })
+  it('speak-cannot-start', async () => {
+    render(<AddTask onAdd={() => true} listener={{ start: () => { throw new Error('busy') }, stop: () => undefined }} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Speak tasks' }))
+    expect(screen.getByRole('alert').textContent).toBe('Listening stopped. Try again, or type instead.')
+    expect(screen.getByRole('button', { name: 'Speak tasks' })).toBeTruthy()
   })
   it('cannot-listen', () => {
     render(<AddTask onAdd={() => true} listener={null} />)

@@ -11,7 +11,7 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 export const DAY = '(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|tues|thurs|mon|tue|wed|thu|fri|sat|sun)'
 const MONTH = '(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec)'
 const NTH = '(\\d{1,2})(?:st|nd|rd|th)?'
-/** Short names that are also everyday words or easily a slip, so they need "on", "by", "next" or "this" first. */
+/** Short names that are also everyday words or easily a slip, so they need "on", "by", "next" or "this" first, or a time after them. */
 const PLAIN_WORDS = ['sat', 'sun', 'wed', 'mon']
 
 export const dayNumber = (word: string): number => DAYS[word.toLowerCase()]
@@ -34,41 +34,49 @@ function dayMonth(day: number, month: number, year: string | undefined, today: D
 
 const monthNumber = (word: string): number => MONTHS.indexOf(word.slice(0, 3).toLowerCase()) + 1
 
-type Read = (m: RegExpMatchArray, today: DateString) => DateString | null
+type Read = (m: RegExpMatchArray, today: DateString, timed: boolean) => DateString | null
+
+/** "Turn the heating on tomorrow" keeps its "on". */
+const NOT_ON = 'by|due|due by'
+/** "Friday 8 January" and "the 5th of March". */
+const DAY_FIRST = `(?:${DAY},? )?(?:the )?`
 
 /** Each way to say a day, read at the very end of the words; `lead` is "on", "by" or "due" before it. */
 const WAYS: [RegExp, Read][] = [
-  [end('(today|tonight)'), (_m, today) => today],
-  [end('tomorrow'), (_m, today) => addDays(today, 1)],
-  [end('next week'), (_m, today) => addDays(today, 7)],
-  [end('next month'), (_m, today) => nextDate(today, 'monthly')],
-  [end('in (\\d{1,3}|a|an|one|two|three) (day|week|month)s?'), (m, today) => {
+  [end('(today|tonight)', NOT_ON), (_m, today) => today],
+  [end('(?:the )?day after tomorrow', NOT_ON), (_m, today) => addDays(today, 2)],
+  [end('tomorrow', NOT_ON), (_m, today) => addDays(today, 1)],
+  [end('next week', NOT_ON), (_m, today) => addDays(today, 7)],
+  [end('next month', NOT_ON), (_m, today) => nextDate(today, 'monthly')],
+  [end('in (\\d{1,3}|a|an|one|two|three) (day|week|month)s?', NOT_ON), (m, today) => {
     const n = { a: 1, an: 1, one: 1, two: 2, three: 3 }[m[2].toLowerCase()] ?? Number(m[2])
+    if (n < 1) return null
     const unit = m[3].toLowerCase()
-    return nextDate(today, 'custom', { every: Math.min(Math.max(n, 1), 99), unit: (unit + 's') as 'days' | 'weeks' | 'months' })
+    if (unit !== 'month') return addDays(today, unit === 'week' ? n * 7 : n)
+    return n > 99 ? null : nextDate(today, 'custom', { every: n, unit: 'months' })
   }],
-  [end(`(?:(next|this) )?(${DAY})`), (m, today) => {
-    const lead = m[1] !== undefined || m[2] !== undefined
+  [end(`(?:(next|this) )?(${DAY})`), (m, today, timed) => {
+    const lead = timed || m[1] !== undefined || m[2] !== undefined
     if (!lead && PLAIN_WORDS.includes(m[3].toLowerCase())) return null
     const day = dayNumber(m[3])
     if (m[2]?.toLowerCase() === 'next') return addDays(today, 8 - weekday(today) + day - 1)
     return onOrAfter(addDays(today, 1), day)
   }],
-  [end(`${NTH}(?: of)? (${MONTH})(?:,? (\\d{4}))?`), (m, today) => dayMonth(Number(m[2]), monthNumber(m[3]), m[4], today)],
-  [end(`(${MONTH}) ${NTH}(?:,? (\\d{4}))?`), (m, today) => dayMonth(Number(m[3]), monthNumber(m[2]), m[4], today)],
+  [end(`${DAY_FIRST}${NTH}(?: of)? (${MONTH})(?:,? (\\d{4}))?`), (m, today) => dayMonth(Number(m[2]), monthNumber(m[3]), m[4], today)],
+  [end(`${DAY_FIRST}(${MONTH}) ${NTH}(?:,? (\\d{4}))?`), (m, today) => dayMonth(Number(m[3]), monthNumber(m[2]), m[4], today)],
   [end('(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}))?'), (m, today) => (m[1] === undefined && m[4] === undefined ? null : dayMonth(Number(m[2]), Number(m[3]), m[4], today))],
 ]
 
-function end(words: string): RegExp {
-  return new RegExp(`(?:^|\\s)(?:(on|by|due|due on|due by) )?${words}$`, 'i')
+function end(words: string, lead = 'on|by|due|due on|due by'): RegExp {
+  return new RegExp(`(?:^|\\s)(?:(${lead}) )?${words}$`, 'i')
 }
 
-/** The day said at the end of `text`, and the words before it; null when the words do not end with a day. */
-export function dayAtEnd(text: string, today: DateString): { before: string, day: DateString } | null {
+/** The day said at the end of `text`, and the words before it; null when the words do not end with a day. `timed` is true when a time was said too. */
+export function dayAtEnd(text: string, today: DateString, timed = false): { before: string, day: DateString } | null {
   for (const [way, read] of WAYS) {
     const m = text.match(way)
     if (m === null || m.index === undefined) continue
-    const day = read(m, today)
+    const day = read(m, today, timed)
     if (day !== null) return { before: text.slice(0, m.index), day }
   }
   return null

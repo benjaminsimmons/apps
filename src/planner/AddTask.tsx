@@ -8,7 +8,9 @@ import { readTask, whenText } from './readTask.ts'
 import { SpeakTasks } from './SpeakTasks.tsx'
 import { TitleBox } from './TitleBox.tsx'
 
-export function AddTask({ onAdd, listener = browserListener(window) }: { onAdd: AddNew, listener?: Listener | null }): JSX.Element {
+export function AddTask({ onAdd, listener: given }: { onAdd: AddNew, listener?: Listener | null }): JSX.Element {
+  // Kept for as long as the box is on the page, so "Stop listening" stops the listener that started.
+  const [listener] = useState(() => given === undefined ? browserListener(window) : given)
   const [title, setTitle] = useState('')
   const [repeat, setRepeat] = useState<Repeat>('none')
   const [asTyped, setAsTyped] = useState(false)
@@ -55,7 +57,7 @@ export function AddTask({ onAdd, listener = browserListener(window) }: { onAdd: 
       {read !== null && (
         <div className="add-read">
           <p role="status">{whenText(repeat === 'none' ? read : { ...read, repeat }, todayString(now))}</p>
-          <button type="button" className="secondary" onClick={() => setAsTyped(true)}>Keep the words as typed</button>
+          <button type="button" className="secondary" onClick={() => { setAsTyped(true); document.getElementById('add-task')?.focus() }}>Keep the words as typed</button>
         </div>
       )}
       {listener !== null && <SpeakTasks listener={listener} onAdd={onAdd} />}

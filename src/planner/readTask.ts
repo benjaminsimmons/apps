@@ -15,9 +15,13 @@ export interface ReadTask extends TaskWhen { title: string }
 
 type Often = { repeat: Repeat, rule?: RepeatRule, days?: number[] }
 
-const TIME = /(?:^|\s)(?:at )?(?:(\d{1,2})(?:[:.](\d{2}))? ?([ap])\.?m\.?|(\d{1,2}):(\d{2})|(noon|midday))$/i
-const EVERY_UNIT = /(?:^|\s)every (?:(other|\d{1,2}) )?(day|weekday|week|month|year)s?$/i
-const EVERY_DAYS = new RegExp(`(?:^|\\s)every (${DAY}(?:(?:,? and |, ?| )${DAY})*)s?$`, 'i')
+const TIME = /(?:^|\s)(?:(?:at|by) )?(?:(\d{1,2})(?:[:.](\d{2}))? ?([ap])\.?m\.?|(\d{1,2}):(\d{2})|(noon|midday))$/i
+const EVERY_UNIT = /(?:^|\s)every (?:(other|second|2nd|\d{1,2}) )?(day|weekday|week|month|year)s?$/i
+const EVERY_DAYS = new RegExp(`(?:^|\\s)every (other |second |2nd )?(${DAY}(?:(?:,? and |, ?| )${DAY})*)s?$`, 'i')
+/** A title left ending like this was cut in the middle of a phrase, such as "Prepare for Friday" or "every 3rd Friday". */
+const CUT_SHORT = /\b(?:for|before|after|until|till|from|to|or|and|the|of|between|than|every(?: \S+)?)$/i
+/** Days that are names, not when to do the task. */
+const NAMED_DAY = new RegExp(`\\b(?:good|black|freaky|ash|shrove|palm|easter|cyber) ${DAY}\\b`, 'i')
 const PLAIN = { day: 'daily', weekday: 'weekdays', week: 'weekly', month: 'monthly', year: 'yearly' } as const
 
 function timeAtEnd(text: string): { before: string, time: string } | null {
@@ -43,22 +47,24 @@ function oftenAtEnd(text: string): { before: string, often: Often } | null {
   if (u !== null && u.index !== undefined) {
     const before = text.slice(0, u.index)
     const unit = u[2].toLowerCase() as keyof typeof PLAIN
-    const every = u[1] === undefined ? 1 : u[1].toLowerCase() === 'other' ? 2 : Number(u[1])
+    const every = u[1] === undefined ? 1 : Number(u[1]) || 2
     if (every === 1) return { before, often: { repeat: PLAIN[unit] } }
     if (unit === 'weekday' || every < 1) return null
     return { before, often: { repeat: 'custom', rule: { every, unit: (unit + 's') as RepeatRule['unit'] } } }
   }
   const d = text.match(EVERY_DAYS)
   if (d === null || d.index === undefined) return null
-  const words = d[1].match(new RegExp(DAY, 'gi')) ?? []
+  const words = d[2].match(new RegExp(DAY, 'gi')) ?? []
   const days = [...new Set(words.map(dayNumber))].sort((a, b) => a - b)
-  const often: Often = days.length === 1 ? { repeat: 'weekly', days } : { repeat: 'custom', rule: { every: 1, unit: 'weeks', days }, days }
+  const every = d[1] === undefined ? 1 : 2
+  const often: Often = days.length === 1 && every === 1 ? { repeat: 'weekly', days } : { repeat: 'custom', rule: { every, unit: 'weeks', days }, days }
   return { before: text.slice(0, d.index), often }
 }
 
 /** Reads a day, a time and a repeat said at the end of a new task's words, in any order, such as "Call the dentist Friday 3pm". Only the end is
- * read, so "Sunday roast" stays as it is. Null when nothing is said, or when there would be no title left. */
+ * read, so "Sunday roast" stays as it is. Null when nothing is said, or when the title left would be empty or cut short. */
 export function readTask(text: string, now: Date): ReadTask | null {
+  if (NAMED_DAY.test(text)) return null
   const today = todayString(now)
   let rest = text.trim().replace(/\s+/g, ' ')
   let day: DateString | undefined
@@ -71,10 +77,10 @@ export function readTask(text: string, now: Date): ReadTask | null {
     if (o !== null) { often = o.often; rest = o.before; found = true; continue }
     const t = time === undefined ? timeAtEnd(rest) : null
     if (t !== null) { time = t.time; rest = t.before; found = true; continue }
-    const d = day === undefined ? dayAtEnd(rest, today) : null
+    const d = day === undefined ? dayAtEnd(rest, today, time !== undefined) : null
     if (d !== null) { day = d.day; rest = d.before; found = true }
   }
-  if (rest === '' || (day === undefined && time === undefined && often === undefined)) return null
+  if (rest === '' || CUT_SHORT.test(rest) || (day === undefined && time === undefined && often === undefined)) return null
   const passed = time !== undefined && time <= `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
   let due = day ?? (passed ? addDays(today, 1) : today)
   const on = often?.repeat === 'weekdays' ? [1, 2, 3, 4, 5] : often?.days

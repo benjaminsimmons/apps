@@ -25,6 +25,7 @@ test('on a phone, a task typed or spoken with its day gets that due date, and th
   await expect(row('Call the dentist about the appointment').locator('.due')).toHaveText('5 Mar 2027')
   await page.getByRole('button', { name: 'Speak tasks' }).click()
   await expect(page.getByLabel('Task 2 heard')).toHaveValue('Ring the plumber tomorrow at 9am')
+  await page.getByRole('button', { name: 'Add these 2 tasks' }).scrollIntoViewIfNeeded()
   await page.screenshot({ path: 'test-results/planner-speak-tasks.png' })
   await page.getByRole('button', { name: 'Add these 2 tasks' }).click()
   await expect(row('Water the plants').locator('.due')).toHaveText('8 Mar 2027')

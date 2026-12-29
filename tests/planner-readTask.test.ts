@@ -35,6 +35,20 @@ describe('readTask', () => {
     expect(read('Pay rent every month on 5 Jan')).toEqual({ title: 'Pay rent', due: '2027-01-05', repeat: 'monthly' })
     expect(readTask('Stand up every weekday', new Date(2027, 0, 2, 10))).toEqual({ title: 'Stand up', due: '2027-01-04', repeat: 'weekdays' })
   })
+  it('phrases around a day', () => {
+    expect(read('Dinner sat 7pm')).toEqual({ title: 'Dinner', due: '2027-01-02', remind: '2027-01-02T19:00' })
+    expect(read('Rent on the 5th of March')).toEqual({ title: 'Rent', due: '2027-03-05' })
+    expect(read('Physio Friday 8 January')).toEqual({ title: 'Physio', due: '2027-01-08' })
+    expect(read('Report by 5pm Friday')).toEqual({ title: 'Report', due: '2027-01-01', remind: '2027-01-01T17:00' })
+    expect(read('Turn the heating on tomorrow')).toEqual({ title: 'Turn the heating on', due: '2026-12-31' })
+    expect(['the day after tomorrow', 'in 180 days', 'in 20 weeks', 'in 2 months'].map((d) => day('Do it ' + d))).toEqual(['2027-01-01', '2027-06-28', '2027-05-19', '2027-02-28'])
+    expect(read('Bins every other Tuesday')).toEqual({ title: 'Bins', due: '2027-01-05', repeat: 'custom', repeatRule: { every: 2, unit: 'weeks', days: [2] } })
+    expect(read('Bins every second week')?.repeatRule).toEqual({ every: 2, unit: 'weeks' })
+  })
+  it('leaves a phrase whole when cutting the day would break it', () => {
+    for (const t of ['Prepare for Friday', 'Pay before Friday', 'Lunch from 12pm to 1pm Friday', 'Call in 0 days', 'Sit in the sun 3pm', 'Meet every 3rd Friday',
+      'Book Good Friday', 'Watch Freaky Friday', 'Shop for Black Friday 9am']) expect(read(t), t).toBeNull()
+  })
   it('leaves ordinary words alone', () => {
     for (const t of ['Sunday roast', 'Buy milk', 'Sit in the sun', 'Read chapter 3', 'Buy 2', 'Cut 1/2', 'Plan the March trip', 'Tomorrow', 'Friday 3pm', '',
       'Buy a 9:75 bolt', 'Meet at 25:00', 'Pay 31 February', 'Someday', 'Fix every day-old bug', 'Book flight QF12', 'Watch 13pm']) expect(read(t), t).toBeNull()
