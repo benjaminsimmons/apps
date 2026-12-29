@@ -6,6 +6,12 @@ import { isSavedPage } from '../shared/savedPages.ts'
 
 export const BAD_BACKUP = 'This file is not an Exercise planner backup.'
 
+function isLink(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return false
+  const link = value as Record<string, unknown>
+  return typeof link.url === 'string' && (link.name === undefined || typeof link.name === 'string')
+}
+
 export function exportJson(data: ExerciseData): string {
   return JSON.stringify(data, null, 2)
 }
@@ -108,6 +114,10 @@ export function parseJson(text: string): ExerciseData {
     }
     
     if (e.muscles !== undefined && (!Array.isArray(e.muscles) || !e.muscles.every(m => typeof m === 'string'))) {
+      throw new ExerciseError(BAD_BACKUP)
+    }
+    
+    if (e.links !== undefined && (!Array.isArray(e.links) || !e.links.every(isLink))) {
       throw new ExerciseError(BAD_BACKUP)
     }
     

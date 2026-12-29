@@ -36,6 +36,13 @@ export interface ExerciseType extends Rec {
   measures: Measure[]
 }
 
+/** A web page about an exercise, such as a video showing how to do it. */
+export interface ExerciseLink {
+  url: string
+  /** What to call it. Left out when not given; the website's name shows instead. */
+  name?: string
+}
+
 export interface Exercise extends Rec {
   name: string
   typeId: string
@@ -45,7 +52,9 @@ export interface Exercise extends Rec {
   equipment?: string
   /** Muscles worked, in the order written, such as `legs`. Left out when not given. */
   muscles?: string[]
-  /** A link to a video showing how to do it. Left out when not given. */
+  /** Web pages about it, in the order added. Left out when there are none. */
+  links?: ExerciseLink[]
+  /** The older way to give one link, to a video. Still read; saving the exercise's links puts it in `links`. */
   videoUrl?: string
   /** The person's own notes. Left out when not given. */
   notes?: string

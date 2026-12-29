@@ -3,6 +3,25 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2490,
+      "time": "2026-12-29T07:34:13+10:00",
+      "versions": {
+        "exercise": "1.9.0",
+        "platform": "1.19.1"
+      },
+      "changes": [
+        {
+          "app": "exercise",
+          "text": "An exercise can have links to web pages, such as a video showing how to do it. Add them, name them and remove them while adding or changing the exercise. Each is a button on the exercise, in your plans and on the Today page, and opens in a new tab. Links travel in backups and in plans you send."
+        },
+        {
+          "app": "platform",
+          "text": "Moving to another page now starts at its top, instead of part-way down with the heading hidden. Back still returns you to where you were."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2486,
       "time": "2026-12-28T05:47:59+10:00",
       "versions": {
