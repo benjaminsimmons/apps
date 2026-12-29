@@ -12,7 +12,7 @@ import { oneDriveStore } from './shared/oneDriveStore.ts'
 import { markSignIn, oneDriveSignInUrl, ONEDRIVE_SIGN_IN_ITEM, type SignInService } from './shared/oneDriveSignIn.ts'
 import { withFirstMove } from './shared/firstMove.ts'
 import { tokenGetter } from './shared/tokenGetter.ts'
-import { clearNameStore, sharingDrive, type SharingDrive } from './shared/sharing.ts'
+import { clearNameStore, sharingDrive, type SharingDrive } from './shared/sharingDrive.ts'
 import { browserPickerPage, loadPicker, pickFile } from './shared/picker.ts'
 import { driveAttachments, type AttachmentStore, type UploadFetch } from './shared/attachments.ts'
 import { folderAttachments, type AttachDirHandle } from './shared/folderAttachments.ts'
@@ -90,7 +90,7 @@ export function useAppStore(signInFailed: boolean, failedService: SignInService 
       prefix: DRIVE_PREFIX,
       base: window.location.origin + window.location.pathname,
       pick: async (fileId, email) => pickFile(await loadPicker(browserPickerPage(window)), { fileId, email, token: await driveToken(), apiKey: typeof PICKER_KEY === 'string' ? PICKER_KEY : '' }),
-    }, store)
+    })
     // driveToken only reads the saved sign-in, so the store alone decides when this is made again.
   }, [store])
   // Attachments follow the store: a folder in Drive, or in the chosen folder; none in this browser or OneDrive. Made again only when the store changes.

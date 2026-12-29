@@ -7,6 +7,8 @@ import { liveLists } from './views.ts'
 export const SHARE_LISTS: Shareable<PlannerData> = {
   items: (data) => liveLists(data).map((l) => ({ key: l.id, label: l.name })),
   extras: [],
+  // Everyone's Planner starts with this list.
+  single: ['tasks'],
   own: {
     lists: ['areaId', 'rank', 'layoutId', 'sort', 'sortReverse', 'show'],
     tasks: ['myDay', 'focusId', 'remind', 'importantRank', 'layoutId', 'custom', 'waiting', 'attachments', 'work', 'decisions',
@@ -14,6 +16,10 @@ export const SHARE_LISTS: Shareable<PlannerData> = {
   },
   fresh: { lists: { areaId: null }, tasks: { myDay: null, focusId: null, remind: null } },
   keysOf: (collection, record) => [collection === 'lists' ? record.id : (record as Task).listId],
+  words: {
+    lists: { one: 'list', fields: { name: 'Name', colour: 'Colour' } },
+    tasks: { one: 'task', fields: { title: 'Title', done: 'Done', important: 'Important', due: 'Due', repeat: 'Repeats', repeatRule: 'Repeats', notes: 'Notes', steps: 'Steps', priority: 'Priority', listId: 'List', doneWhen: 'Done when', estimate: 'Size' } },
+  },
   toRecords: (d) => ({ lists: d.lists, tasks: d.tasks }),
   withRecords: (d, r) => ({ ...d, lists: r.lists as PlannerList[], tasks: r.tasks as Task[] }),
 }

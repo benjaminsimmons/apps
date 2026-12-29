@@ -1,3 +1,4 @@
+import { ShareNote } from '../shared/ShareContext.tsx'
 import type { JSX, ReactNode } from 'react'
 import type { Exercise, Measure, Plan } from './types.ts'
 import type { PlanDayView } from './views.ts'
@@ -24,6 +25,7 @@ export function PlanEditor(props: PlanEditorProps): JSX.Element {
   return (
     <section className="plan-page" aria-labelledby="view-title">
       <h1 id="view-title">{props.plan.name}</h1>
+      <ShareNote of={props.plan.id} />
       <div className="check">
         <input 
           id="plan-active" 

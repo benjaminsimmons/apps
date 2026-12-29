@@ -14,11 +14,24 @@ const LATER = ['prefs', 'likes', 'extras', 'shops', 'pages'] as const
 export const SHARE_MEALS: Shareable<MenuData> = {
   items: (data) => [{ key: WEEK, label: 'This week and its shopping list' }, ...live(data.meals).map((m) => ({ key: m.id, label: m.name }))],
   extras: [{ key: PREFS, label: 'Food preferences' }, { key: PAGES, label: 'Saved pages' }],
+  single: [WEEK],
+  wholeBefore: true,
+  // A week needs its extra items and its shops.
+  together: ['weeks', 'extras', 'shops'],
   keysOf: (collection, record, data) => {
     // A meal in the week goes with the week, so its shopping list is whole.
     if (collection === 'meals') return [record.id, ...(live(data.weeks).some((w) => w.mealIds.includes(record.id)) ? [WEEK] : [])]
     if (collection === 'prefs' || collection === 'likes') return [PREFS]
     return [collection === 'pages' ? PAGES : WEEK]
+  },
+  words: {
+    meals: { one: 'meal', fields: { name: 'Name', ingredients: 'Ingredients', recipe: 'Recipe', serves: 'Serves', minutes: 'Minutes', tags: 'Labels', favourite: 'Favourite', inactive: 'Not in use' } },
+    weeks: { one: 'week', fields: { start: 'First day', mealIds: 'Meals picked', bestBefore: 'Best-before dates', byHand: 'Order set by hand', have: 'Already at home', extras: 'Extra items' } },
+    prefs: { one: 'food preferences', fields: { avoid: 'Foods to avoid', allergies: 'Allergies', level: 'Recipe level' } },
+    likes: { one: 'food likes', fields: { text: 'Likes' } },
+    extras: { one: 'extra item', fields: { name: 'Name', shop: 'Shop', aisle: 'Aisle' } },
+    shops: { one: 'shop', fields: { name: 'Name', order: 'Order' } },
+    pages: { one: 'saved page', fields: { name: 'Name' } },
   },
   toRecords: (d) => ({ meals: d.meals, weeks: d.weeks, prefs: d.prefs ?? [], likes: d.likes ?? [], extras: d.extras ?? [], shops: d.shops ?? [], pages: d.pages ?? [] }),
   withRecords: (d, r) => {

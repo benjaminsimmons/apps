@@ -19,6 +19,14 @@ export interface Shareable<D> {
   own?: Record<string, string[]>
   /** What those fields start as on a record that is new here, where the app needs them. */
   fresh?: Record<string, object>
+  /** Keys both people have from the start, such as this week's menu, so each has to tick it before theirs and mine become one. */
+  single?: string[]
+  /** Collections whose records are decided on together, as one change for each key, because they need each other. */
+  together?: string[]
+  /** True when this app could be shared before parts could be chosen, so a share with no terms gives everything. */
+  wholeBefore?: true
+  /** What one record of each collection is called, and the names of the fields a person knows; a field inside `inputs` is `inputs.age`. */
+  words: Record<string, { one: string; fields: Record<string, string> }>
   toRecords(data: D): Records
   /** The app's data with these records, everything else as it was. */
   withRecords(data: D, records: Records): D
@@ -42,9 +50,25 @@ function outgoing<D>(app: Shareable<D>, collection: string, record: Rec): Rec {
 }
 
 /** Their record with my own fields kept, or left out when I have none. */
-function withOwn<D>(app: Shareable<D>, { collection, theirs, mine }: Incoming): Rec {
+function withOwn<D>(app: Shareable<D>, collection: string, theirs: Rec, mine: Rec | undefined): Rec {
   const mineOnly = Object.entries(mine ?? {}).filter(([name]) => ownFields(app, collection).includes(name))
   return { ...app.fresh?.[collection], ...outgoing(app, collection, theirs), ...Object.fromEntries(mineOnly) }
+}
+
+/** One text for the same value, whatever order its fields were saved in. */
+function plain(value: unknown): string {
+  return JSON.stringify(value, (_, v: unknown) => (typeof v === 'object' && v !== null && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v))
+}
+
+/** True when two copies say the same, apart from when they were changed and what stays each person's own. */
+export function sameRecord<D>(app: Shareable<D>, collection: string, a: Rec, b: Rec): boolean {
+  const text = (r: Rec) => plain({ ...outgoing(app, collection, r), updatedAt: '' })
+  return text(a) === text(b)
+}
+
+/** The keys this person gets that are there now. */
+export function chosenKeys<D>(app: Shareable<D>, data: D, choice: Choice): string[] {
+  return [...app.items(data), ...app.extras].map((i) => i.key).filter((key) => isChosen(app, choice, key))
 }
 
 /** Only the records this person gets, deleted ones included so a deletion reaches them. */
@@ -53,8 +77,8 @@ export function chosenRecords<D>(app: Shareable<D>, data: D, choice: Choice): Re
     [name, records.filter((r) => app.keysOf(name, r, data).some((key) => isChosen(app, choice, key))).map((r) => outgoing(app, name, r))]))
 }
 
-/** One record of theirs that is newer than mine, or that I do not have. */
-export interface Incoming { collection: string; key: string; theirs: Rec; mine: Rec | null }
+/** One record of theirs that is newer than mine, or that I do not have. `newItem` is true when what it belongs to is new here too. */
+export interface Incoming { collection: string; key: string; newItem: boolean; theirs: Rec; mine: Rec | null }
 
 /** Their newer records that may come in. One that belongs to something of mine they were not given is left out, so nobody
  * can change what they cannot see. `both` is my data with theirs, to find what a new record of theirs belongs to. */
@@ -70,7 +94,7 @@ export function incoming<D>(app: Shareable<D>, data: D, theirs: Records, choice:
     const allowed = (key: string) => isChosen(app, choice, key) || !known.has(key)
     const key = app.keysOf(collection, record, both).find(allowed)
     if (key === undefined || (own !== null && !app.keysOf(collection, own, data).some(allowed))) return []
-    return [{ collection, key, theirs: record, mine: own }]
+    return [{ collection, key, newItem: !known.has(key), theirs: record, mine: own }]
   }))
 }
 
@@ -81,9 +105,10 @@ function mergeAll(mine: Records, theirs: Records): Records {
 /** The data with these records of theirs taken in. */
 export function takeIn<D>(app: Shareable<D>, data: D, changes: Incoming[]): D {
   if (changes.length === 0) return data
+  const records = app.toRecords(data)
   const theirs: Records = {}
-  for (const c of changes) (theirs[c.collection] ??= []).push(withOwn(app, c))
-  return app.withRecords(data, mergeAll(app.toRecords(data), theirs))
+  for (const c of changes) (theirs[c.collection] ??= []).push(withOwn(app, c.collection, c.theirs, records[c.collection].find((r) => r.id === c.theirs.id)))
+  return app.withRecords(data, mergeAll(records, theirs))
 }
 
 /** The data with my version of each refused record saved again, later than theirs, so both copies go back to it. A refused

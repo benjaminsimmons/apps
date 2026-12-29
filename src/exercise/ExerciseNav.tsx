@@ -1,5 +1,6 @@
 import type { JSX } from 'react'
 import { Icon, type IconName } from '../shared/Icon.tsx'
+import { ShareMenuItem } from '../shared/ShareContext.tsx'
 
 export interface ExerciseNavProps {
   /** How many plans there are. */
@@ -31,6 +32,7 @@ export function ExerciseNav(props: ExerciseNavProps): JSX.Element {
         {item('progress', '#/exercise/progress', 'chart', 'Progress')}
       </ul>
       <ul className="more">
+        <ShareMenuItem current={props.current === 'changes'} onPick={props.onPick} />
         {item('templates', '#/exercise/templates', 'target', 'Templates')}
         {item('types', '#/exercise/types', 'star', 'Exercise types')}
         {item('transfer', '#/exercise/transfer', 'swap', 'Import and export')}

@@ -1,3 +1,4 @@
+import { ShareNote } from '../shared/ShareContext.tsx'
 import { useState, type JSX, type ReactNode } from 'react'
 import type { DateString, ListSort, PlannerData, PlannerList as List, Task } from './types.ts'
 import type { Actions } from './actions.ts'
@@ -159,6 +160,7 @@ function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId,
     </>
   )
   return (
+    <><ShareNote of={list.id} />
     <TaskView title={list.name} colour={listColour(list)} subtitle="" tasks={tasks} lists={lists} showList={false} today={today} selectedId={selectedId}
       emptyText={emptyText} onAdd={(title, repeat) => actions.addTask('list', list.id, title, repeat)} tools={tools}
       onMove={list.sort || filtered ? undefined : (id, direction) => { actions.move(id, direction) }}
@@ -167,6 +169,6 @@ function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId,
       onPriority={extras ? (id, priority) => { actions.save(id, { priority }) } : undefined}
       rowFacts={(t) => { const layout = taskLayout(data, t); return layout === null ? undefined : rowFacts(data, t, layout.id, today) }}
       grid={listShow(list) === 'grid' ? <SearchGrid data={data} tasks={tasks.filter((t) => !t.done)} layoutId={list.layoutId} onOpen={onOpen} onSave={actions.save} /> : undefined}
-      onToggle={(id) => { actions.toggle(id) }} onImportant={(id) => { actions.important(id) }} onOpen={onOpen} />
+      onToggle={(id) => { actions.toggle(id) }} onImportant={(id) => { actions.important(id) }} onOpen={onOpen} /></>
   )
 }

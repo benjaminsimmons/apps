@@ -1,21 +1,23 @@
 /** The apps one person can share with another through Google Drive, and the sharing each one uses. */
-import type { TextStore } from './shared/storage.ts'
 import { sharingApi, type SharingApi, type SharingDeps } from './shared/sharing.ts'
-import * as menu from './menu/persist.ts'
-import * as retirement from './retirement/persist.ts'
-import * as trip from './trip/persist.ts'
+import { DATA_FILE as EXERCISE_FILE } from './exercise/persist.ts'
+import { DATA_FILE as MENU_FILE } from './menu/persist.ts'
+import { DATA_FILE as PLANNER_FILE } from './planner/persist.ts'
+import { DATA_FILE as RETIREMENT_FILE } from './retirement/persist.ts'
+import { DATA_FILE as TRIP_FILE } from './trip/persist.ts'
 
-export type SharedApp = 'menu' | 'trip' | 'retirement'
+export type SharedApp = 'planner' | 'menu' | 'exercise' | 'trip' | 'retirement'
 export type AppSharing = Record<SharedApp, SharingApi>
 
 /** What every app's sharing has in common. */
 export type SharingBase = Pick<SharingDeps, 'drive' | 'store' | 'prefix' | 'base' | 'pick'>
 
-/** `own` is where the person's own files are saved, each saved once before it is shared back. */
-export function appSharing(common: SharingBase, own: TextStore): AppSharing {
+export function appSharing(common: SharingBase): AppSharing {
   return {
-    menu: sharingApi({ ...common, file: menu.DATA_FILE, app: 'menu', appName: 'Menu planner', saveOwn: async () => { await menu.saveData(own, await menu.loadData(own)) } }),
-    trip: sharingApi({ ...common, file: trip.DATA_FILE, app: 'trip', appName: 'Trip planner', saveOwn: async () => { await trip.saveData(own, await trip.loadData(own)) } }),
-    retirement: sharingApi({ ...common, file: retirement.DATA_FILE, app: 'retirement', appName: 'Retirement planner', saveOwn: async () => { await retirement.saveData(own, await retirement.loadData(own)) } }),
+    planner: sharingApi({ ...common, file: PLANNER_FILE, app: 'planner', appName: 'Planner' }),
+    menu: sharingApi({ ...common, file: MENU_FILE, app: 'menu', appName: 'Menu planner' }),
+    exercise: sharingApi({ ...common, file: EXERCISE_FILE, app: 'exercise', appName: 'Exercise planner' }),
+    trip: sharingApi({ ...common, file: TRIP_FILE, app: 'trip', appName: 'Trip planner' }),
+    retirement: sharingApi({ ...common, file: RETIREMENT_FILE, app: 'retirement', appName: 'Retirement planner' }),
   }
 }

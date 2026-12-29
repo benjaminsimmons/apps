@@ -17,7 +17,7 @@ describe('useAppStore', () => {
     window.localStorage.setItem('apps:' + STORAGE_ITEM, 'drive')
     const { result } = renderHook(() => useAppStore(false))
     expect(result.current.store.kind).toBe('drive')
-    expect(Object.keys(result.current.sharing ?? {})).toEqual(['menu', 'trip', 'retirement'])
+    expect(Object.keys(result.current.sharing ?? {})).toEqual(['planner', 'menu', 'exercise', 'trip', 'retirement'])
     expect(result.current.reconnect).toBe(true)
     act(() => result.current.onUseBrowser())
     expect(result.current.store.kind).toBe('browser')

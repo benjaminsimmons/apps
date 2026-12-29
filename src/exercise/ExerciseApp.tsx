@@ -1,6 +1,12 @@
 import { useEffect, useMemo } from 'react'
 import type { JSX } from 'react'
 import type { FetchLike } from '../shared/driveStore.ts'
+import type { SharingApi } from '../shared/sharing.ts'
+import { SharePanel } from '../shared/SharePanel.tsx'
+import { AcceptShareView } from '../shared/AcceptShareView.tsx'
+import { ChangesPage } from '../shared/ChangesPage.tsx'
+import { ShareProvider } from '../shared/ShareContext.tsx'
+import { SHARE_PLANS } from './sharePlans.ts'
 import { routeHash, type Route } from '../shared/router.ts'
 import { useDrawer } from '../shared/drawer.ts'
 import type { TextStore } from '../shared/storage.ts'
@@ -33,17 +39,19 @@ export interface ExerciseAppProps {
   onGeminiKey: (key: string) => void
   go: (hash: string) => void
   fetchFn: FetchLike
+  /** Sharing with other people through Google Drive; null or not given when the app is not saved in Drive. */
+  sharing?: SharingApi | null
   /** For tests; the hook's own clock when not given. */
   clock?: () => Date
 }
 
 export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
   const { store, route, go } = props
-  const api = useExercise(store, props.clock)
+  const api = useExercise(store, props.clock, props.sharing)
   const { data, today } = api
   const actions = useMemo(() => exerciseActions(api.run, newId), [api.run])
   const drawer = useDrawer(route, 'exercise-nav')
-  const known = ['plans', 'library', 'progress', 'templates', 'types', 'transfer', 'settings', 'guide', 'how-it-works']
+  const known = ['plans', 'library', 'progress', 'templates', 'types', 'transfer', 'settings', 'guide', 'how-it-works', 'accept', 'changes']
   const page = known.includes(route.view) ? route.view : 'today'
   const clearMessage = api.clearMessage
   useEffect(() => { clearMessage() }, [page, route.id, clearMessage])
@@ -73,7 +81,17 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
   } else if (page === 'transfer') {
     content = <ExerciseTransferPage data={data} today={today} actions={actions} message={api.message} geminiKey={props.geminiKey} fetchFn={props.fetchFn} />
   } else if (page === 'settings') {
-    content = <ExerciseSettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser} onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} />
+    content = (
+      <>
+        <ExerciseSettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser} onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} />
+        <SharePanel appName="Exercise planner" share={api.share} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />
+      </>
+    )
+  } else if (page === 'changes') {
+    content = <ChangesPage app={SHARE_PLANS} share={api.share} />
+  } else if (page === 'accept') {
+    content = <AcceptShareView appName="Exercise planner" share={api.share} fileId={route.params.file ?? ''} from={route.params.from ?? ''}
+      onAccepted={() => { api.syncNow(); go('#/exercise/settings') }} />
   } else if (page === 'guide') {
     content = <ExerciseGuideView />
   } else if (page === 'how-it-works') {
@@ -81,6 +99,7 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
   }
 
   return (
+    <ShareProvider app="exercise" share={api.share}>
     <div className={drawer.open ? 'planner menu-open' : 'planner'}>
       <ExerciseTopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} />
       <div className="planner-body">
@@ -93,5 +112,6 @@ export function ExerciseApp(props: ExerciseAppProps): JSX.Element {
         </main>
       </div>
     </div>
+    </ShareProvider>
   )
 }

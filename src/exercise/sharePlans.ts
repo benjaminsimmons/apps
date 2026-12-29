@@ -19,12 +19,21 @@ export const SHARE_PLANS: Shareable<ExerciseData> = {
   // Which plans are in use, and the words a plan was asked for in, are each person's own.
   own: { plans: ['active', 'prompt'], exercises: ['notes'] },
   fresh: { plans: { active: false } },
+  // A plan needs its exercises, and they need their types.
+  together: ['plans', 'exercises', 'types'],
   keysOf: (collection, record, data) => {
     if (collection === 'plans') return [record.id]
     if (collection === 'logs') return [LOG]
     if (collection === 'pages') return [PAGES]
     if (collection === 'exercises') return exerciseKeys(record.id, data)
     return [...new Set(data.exercises.filter((e) => e.typeId === record.id).flatMap((e) => exerciseKeys(e.id, data)))]
+  },
+  words: {
+    plans: { one: 'workout plan', fields: { name: 'Name', goal: 'Goal', start: 'Starts', items: 'Exercises in the plan' } },
+    exercises: { one: 'exercise', fields: { name: 'Name', howTo: 'How to do it', equipment: 'Equipment', muscles: 'Muscles', links: 'Links' } },
+    types: { one: 'exercise type', fields: { name: 'Name', measures: 'What it counts' } },
+    logs: { one: 'workout', fields: { date: 'Date', sets: 'Sets', effort: 'Effort', notes: 'Notes' } },
+    pages: { one: 'saved page', fields: { name: 'Name' } },
   },
   toRecords: (d) => ({ types: d.types, exercises: d.exercises, plans: d.plans, logs: d.logs, pages: d.pages ?? [] }),
   withRecords: (d, r) => ({

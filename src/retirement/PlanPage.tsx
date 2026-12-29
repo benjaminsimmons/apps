@@ -1,3 +1,4 @@
+import { ShareNote } from '../shared/ShareContext.tsx'
 import { useState, type FormEvent, type JSX } from 'react'
 import type { PlanInputs, Rates, Scenario } from './types.ts'
 import type { RetirementActions } from './scenarios.ts'
@@ -32,6 +33,7 @@ export function PlanPage({ scenario, rates, actions, onAdded }: PlanPageProps): 
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">{scenario === null ? 'What do I need to earn?' : scenario.name}</h1>
+      {scenario !== null && <ShareNote of={scenario.id} />}
       <p className="subtitle">Work out the pay, before tax, that lets you retire when you want to.</p>
       <PlanForm fields={fields} onChange={(next) => { setFields(next); setSaved(false) }} />
       {problem !== '' && <p role="alert" className="message">{problem}</p>}

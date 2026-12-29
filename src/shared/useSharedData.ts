@@ -1,8 +1,10 @@
-/** An app's saved data, with other people's shared copies of its file merged in
- * ("Apps: share an app with another person through Google Drive, merged automatically"). */
-import { useCallback, useEffect, useRef, useState } from 'react'
+/** An app's saved data, with what other people share through Google Drive brought in. */
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { Shareable } from './shareParts.ts'
+import type { SharingApi } from './sharing.ts'
 import type { TextStore } from './storage.ts'
 import { useSavedData, type SavedData, type Saving } from './useSavedData.ts'
+import { useSharing, type ShareState } from './useSharing.ts'
 
 /** Calls `check` once a minute while the page is on screen, and when it comes back on screen; returns a stop function. */
 export type Watch = (check: () => void) => () => void
@@ -20,64 +22,47 @@ export function onScreenEveryMinute(doc: Document, win: Window): Watch {
 }
 
 export interface SharedData<D> extends Omit<SavedData<D>, 'syncNow'> {
-  /** When the other people's copies were last merged in; null before the first time, and always without `others`. */
+  /** When the other people's changes were last brought in; null before the first time, and always without sharing. */
   syncedAt: Date | null
-  /** Saves what is waiting, then merges the other people's copies in straight away. */
+  /** Saves what is waiting, then brings the other people's changes in straight away. */
   syncNow(): void
+  /** Sharing with other people; null when the app is not saved in Google Drive. */
+  share: ShareState | null
+  /** As `syncNow` of `useSavedData`, for the app's own file only. */
+  syncFile(): Promise<string> | null
 }
 
-/** `data` with each copy that can be read merged in. */
-function withCopies<D>({ parse, merge }: Saving<D>, data: D, texts: string[]): D {
-  return texts.reduce((merged, text) => {
-    let theirs: D
-    try { theirs = parse(text) } catch { return merged }
-    return merge(merged, theirs)
-  }, data)
-}
-
-/** As `useSavedData`; `others` reads the other people's copies, and is left out when nothing is shared through Drive. */
-export function useSharedData<D>(store: TextStore, saving: Saving<D>, clock: () => Date, others?: () => Promise<string[]>, watch?: Watch): SharedData<D> {
+/** As `useSavedData`; `sharing` is null or left out when nothing can be shared. `app` says how the data is split, and is made once, outside the component. `afterLoad` runs each time the file has been read. */
+export function useSharedData<D>(store: TextStore, saving: Saving<D>, app: Shareable<D>, clock: () => Date, sharing?: SharingApi | null, watch?: Watch, afterLoad?: (save: () => void) => void): SharedData<D> {
   const [syncedAt, setSyncedAt] = useState<Date | null>(null)
   // Kept in refs, so a new function from the caller on each render does not restart loading or watching.
-  const othersRef = useRef(others)
   const clockRef = useRef(clock)
-  const mergeInRef = useRef(() => {})
-  const saved = useSavedData(store, saving, clock, () => mergeInRef.current())
-  const { save, current, take, whenSaved } = saved
-  const sharing = others !== undefined
+  const bringInRef = useRef(() => {})
+  const saved = useSavedData(store, saving, clock, (saveIt) => { afterLoad?.(saveIt); bringInRef.current() })
+  const { save, whenSaved } = saved
+  const api = sharing ?? null
+  const shared = useMemo(() => ({ app, saving }), [app, saving])
+  const { state, check } = useSharing(api, shared, saved, clock)
 
-  const mergeIn = useCallback(() => {
-    const read = othersRef.current
-    if (read === undefined) return
-    read().then(
-      (texts) => {
-        const next = withCopies(saving, current(), texts)
-        if (saving.serialise(next) !== saving.serialise(current())) {
-          take(next)
-          save()
-        }
-        setSyncedAt(clockRef.current())
-      },
-      () => undefined,
-    )
-  }, [saving, current, take, save])
+  const bringIn = useCallback(() => {
+    if (api !== null) check().then(() => setSyncedAt(clockRef.current()), () => undefined)
+  }, [api, check])
 
   useEffect(() => {
-    othersRef.current = others
     clockRef.current = clock
-    mergeInRef.current = mergeIn
+    bringInRef.current = bringIn
   })
 
   useEffect(() => {
-    if (!sharing) return
+    if (api === null) return
     const start = watch ?? onScreenEveryMinute(document, window)
-    return start(mergeIn)
-  }, [sharing, watch, mergeIn])
+    return start(bringIn)
+  }, [api, watch, bringIn])
 
   const syncNow = useCallback(() => {
     save()
-    void whenSaved().then(mergeIn)
-  }, [save, whenSaved, mergeIn])
+    void whenSaved().then(bringIn)
+  }, [save, whenSaved, bringIn])
 
-  return { ...saved, syncedAt, syncNow }
+  return { ...saved, syncedAt, syncNow, share: state, syncFile: saved.syncNow }
 }

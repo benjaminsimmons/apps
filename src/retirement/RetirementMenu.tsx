@@ -1,6 +1,7 @@
 import type { JSX } from 'react'
 import type { Scenario } from './types.ts'
 import { Icon, type IconName } from '../shared/Icon.tsx'
+import { ShareMenuItem } from '../shared/ShareContext.tsx'
 import { routeHash } from '../shared/router.ts'
 
 export interface RetirementMenuProps {
@@ -29,6 +30,7 @@ export function RetirementMenu({ scenarios, current, onPick }: RetirementMenuPro
       {scenarios.length > 0 && <h2>Saved scenarios</h2>}
       <ul className="lists">{scenarios.map((s) => item('scenario:' + s.id, routeHash({ app: 'retirement', view: 'scenario', id: s.id }), 'target', s.name))}</ul>
       <ul className="more">
+        <ShareMenuItem current={current === 'changes'} onPick={onPick} />
         {item('transfer', '#/retirement/transfer', 'swap', 'Import and export')}
         {item('settings', '#/retirement/settings', 'settings', 'Settings')}
         {item('guide', '#/retirement/guide', 'book', 'Guide')}

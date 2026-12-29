@@ -1,3 +1,4 @@
+import { ShareMark } from '../shared/ShareContext.tsx'
 import type { FormEvent, JSX } from 'react'
 import type { Todo } from './types.ts'
 
@@ -46,7 +47,7 @@ export function TodoList(props: TodoListProps): JSX.Element {
                 onChange={() => onToggle(todo.id)}
               />
               <label htmlFor={'todo-' + todo.id} className={todo.done ? 'done' : ''}>
-                {todo.title}
+                {todo.title}<ShareMark id={todo.id} />
               </label>
               <button
                 type="button"

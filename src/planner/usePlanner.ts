@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { TextStore } from '../shared/storage.ts'
 import type { SaveState } from '../shared/TopBar.tsx'
-import { systemClock, useSavedData, type Saving } from '../shared/useSavedData.ts'
+import { systemClock, type Saving } from '../shared/useSavedData.ts'
+import type { SharingApi } from '../shared/sharing.ts'
+import { useSharedData } from '../shared/useSharedData.ts'
+import type { ShareState } from '../shared/useSharing.ts'
+import { SHARE_LISTS } from './shareLists.ts'
 import type { DateString, PlannerData } from './types.ts'
 import { emptyData, PlannerError } from './lists.ts'
 import { todayString } from './dates.ts'
@@ -25,6 +29,12 @@ export interface PlannerApi {
   refresh(): Promise<string>
   /** When Claude's copy was last merged in and how many records it brought; undefined until a read merges it in. */
   copyMerge: CopyMerge | undefined
+  /** When the other people's changes were last brought in; null before the first time, and always without sharing. */
+  syncedAt: Date | null
+  /** Saves what is waiting, then brings the other people's changes in straight away. */
+  syncNow(): void
+  /** Sharing with other people; null when nothing can be shared. */
+  share: ShareState | null
 }
 
 /** How often the file is read again while the page is open: once a minute. */
@@ -56,11 +66,11 @@ function countedLoads(record: (merge: CopyMerge) => void) {
 }
 
 /** Planner's data, loaded from `store`, saved after every change, and read again once a minute for changes made elsewhere. */
-export function usePlanner(store: TextStore, clock: () => Date = systemClock): PlannerApi {
+export function usePlanner(store: TextStore, clock: () => Date = systemClock, sharing?: SharingApi | null): PlannerApi {
   const [copyMerge, setCopyMerge] = useState<CopyMerge | undefined>(undefined)
   const [{ load, saveBrought }] = useState(() => countedLoads(setCopyMerge))
   const saving = useMemo(() => ({ ...SAVING, load }), [load])
-  const { data, loaded, message, saveState, run, clearMessage, save, current, take, hasLoaded, isSaving, whenSaved, syncNow } = useSavedData(store, saving, clock, saveBrought)
+  const { data, loaded, message, saveState, run, clearMessage, save, current, take, hasLoaded, isSaving, whenSaved, syncFile, syncedAt, syncNow, share } = useSharedData(store, saving, SHARE_LISTS, clock, sharing, undefined, saveBrought)
 
   useEffect(() => {
     if (store.device !== undefined) return   // the sync engine reads it again
@@ -85,7 +95,7 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
   }, [store, clock, load, saveBrought, save, current, take, hasLoaded, isSaving])
 
   const refresh = useCallback((): Promise<string> =>
-    syncNow() ?? whenSaved()
+    syncFile() ?? whenSaved()
       .then(() => load(store, clock()))
       .then((stored) => {
         const next = mergeData(current(), stored)
@@ -93,7 +103,7 @@ export function usePlanner(store: TextStore, clock: () => Date = systemClock): P
         if (!same) take(next)
         saveBrought(save)
         return same ? 'Up to date' : 'Updated'
-      }, () => 'Could not read the file'), [store, clock, load, saveBrought, save, current, take, whenSaved, syncNow])
+      }, () => 'Could not read the file'), [store, clock, load, saveBrought, save, current, take, whenSaved, syncFile])
 
-  return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage, refresh, copyMerge }
+  return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage, refresh, copyMerge, syncedAt, syncNow, share }
 }

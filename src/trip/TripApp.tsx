@@ -20,7 +20,11 @@ import { bookingPrompt, parseBookingReply, NOTHING_FOUND } from './emailRead.ts'
 import { live } from '../shared/records.ts'
 import type { TextStore } from '../shared/storage.ts'
 import type { SharingApi } from '../shared/sharing.ts'
-import { AcceptShareView, SharePanel } from '../shared/SharePanel.tsx'
+import { SharePanel } from '../shared/SharePanel.tsx'
+import { AcceptShareView } from '../shared/AcceptShareView.tsx'
+import { ChangesPage } from '../shared/ChangesPage.tsx'
+import { ShareProvider } from '../shared/ShareContext.tsx'
+import { SHARE_TRIPS } from './shareTrips.ts'
 import type { FetchLike } from '../shared/driveStore.ts'
 import type { BookingInput } from './bookings.ts'
 
@@ -43,13 +47,12 @@ export interface TripAppProps {
 
 export function TripApp(props: TripAppProps): JSX.Element {
   const { store, route, go } = props
-  const sharing = props.sharing ?? null
-  const api = useTrips(store, props.clock, sharing === null ? undefined : sharing.others)
+  const api = useTrips(store, props.clock, props.sharing)
   const { data, today } = api
   const actions = useMemo(() => tripActions(api.run, newId), [api.run])
   const drawer = useDrawer(route, 'trip-menu')
   const trips = liveTrips(data)
-  const known = ['trip', 'new', 'transfer', 'settings', 'guide', 'how-it-works', 'accept']
+  const known = ['trip', 'new', 'transfer', 'settings', 'guide', 'how-it-works', 'accept', 'changes']
   const view = known.includes(route.view) ? route.view : ''
   const next = trips.find((t) => t.end >= today) ?? trips.at(-1) ?? null
   const trip = view === 'trip' ? trips.find((t) => t.id === route.id) ?? null : view === '' ? next : null
@@ -93,11 +96,13 @@ export function TripApp(props: TripAppProps): JSX.Element {
       <>
         <TripSettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
           onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} />
-        <SharePanel appName="Trip planner" sharing={sharing} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />
+        <SharePanel appName="Trip planner" share={api.share} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />
       </>
     )
+  } else if (page === 'changes') {
+    content = <ChangesPage app={SHARE_TRIPS} share={api.share} />
   } else if (page === 'accept') {
-    content = <AcceptShareView appName="Trip planner" sharing={sharing} fileId={route.params.file ?? ''} from={route.params.from ?? ''}
+    content = <AcceptShareView appName="Trip planner" share={api.share} fileId={route.params.file ?? ''} from={route.params.from ?? ''}
       onAccepted={() => { api.syncNow(); go('#/trip/settings') }} />
   } else if (page === 'guide') {
     content = <TripGuideView />
@@ -106,6 +111,7 @@ export function TripApp(props: TripAppProps): JSX.Element {
   }
 
   return (
+    <ShareProvider app="trip" share={api.share}>
     <div className={drawer.open ? 'planner menu-open' : 'planner'}>
       <TripTopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} />
       <div className="planner-body">
@@ -137,5 +143,6 @@ export function TripApp(props: TripAppProps): JSX.Element {
         )}
       </div>
     </div>
+    </ShareProvider>
   )
 }

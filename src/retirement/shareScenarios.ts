@@ -9,6 +9,14 @@ export const SHARE_SCENARIOS: Shareable<RetirementData> = {
   items: (data) => live(data.scenarios).map((s) => ({ key: s.id, label: s.name })),
   extras: [{ key: DEFAULTS, label: 'Your defaults for new plans' }],
   keysOf: (collection, record) => [collection === 'defaults' ? DEFAULTS : record.id],
+  words: {
+    scenarios: { one: 'scenario', fields: {
+      name: 'Name', 'inputs.age': 'Age', 'inputs.retireAge': 'Retirement age', 'inputs.superSavings': 'Super now', 'inputs.savings': 'Other savings', 'inputs.stages': 'Spending',
+      'inputs.stretch': 'Extras', 'inputs.stretchToAge': 'Extras end at age', 'inputs.workSpending': 'Spending until retirement', 'inputs.lastAge': 'Money lasts to age',
+      'inputs.superRate': 'Super paid by the employer', 'inputs.incomes': 'Pay', 'inputs.partner': 'Partner', 'inputs.agePension': 'Age Pension', 'inputs.house': 'House',
+    } },
+    defaults: { one: 'defaults for new plans', fields: {} },
+  },
   toRecords: (d) => ({ scenarios: d.scenarios, defaults: d.defaults }),
   withRecords: (d, r) => ({ ...d, scenarios: r.scenarios as Scenario[], defaults: r.defaults as RateDefaults[] }),
 }

@@ -1,3 +1,9 @@
+import { AcceptShareView } from '../shared/AcceptShareView.tsx'
+import { ChangesPage } from '../shared/ChangesPage.tsx'
+import { ShareProvider } from '../shared/ShareContext.tsx'
+import { SharePanel } from '../shared/SharePanel.tsx'
+import type { SharingApi } from '../shared/sharing.ts'
+import { SHARE_LISTS } from './shareLists.ts'
 import { useState, useEffect, useMemo, useRef, type CSSProperties, type JSX, type ReactNode } from 'react'
 import { usePlanner } from './usePlanner.ts'
 import { plannerActions } from './actions.ts'
@@ -57,10 +63,12 @@ export interface PlannerAppProps {
   fetchFn: FetchLike
   /** What App Builder adds, which then shows in place of Planner's own menu and pages; left out for Planner. */
   parts?: AppParts
+  /** Sharing with other people through Google Drive; null or not given when the tasks are not saved in Drive. */
+  sharing?: SharingApi | null
 }
 
 /** Planner's pages. App Builder shows those it `shares`, and its own. */
-const PAGES = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting']
+const PAGES = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'accept', 'changes']
 
 /** Where this browser remembers that Planner's menu on the left is hidden on a computer. */
 export const PANEL_HIDDEN_KEY = 'planner-panel-hidden'
@@ -76,7 +84,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const [lastRead, setLastRead] = useState<{ from: CloudCopySettings | null; read: CloudRead } | null>(null)
   const cloudRead = reading !== null && lastRead?.from === reading ? lastRead.read : null
   const planStore = useMemo(() => cloudStore(store, reading, props.fetchFn, (read) => setLastRead({ from: reading, read })), [store, reading, props.fetchFn])
-  const api = usePlanner(planStore)
+  const api = usePlanner(planStore, undefined, app === 'planner' ? props.sharing : null)
   const { data, today } = api
   useFinishedWork(store, api.loaded, data, api.message, api.run)
   const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
@@ -133,7 +141,11 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   }} onExportCsv={() => downloadText(document, 'planner-tasks-' + today + '.csv', exportCsv(data), 'text/csv')} onRestore={actions.restore} onImport={actions.importRows} />
   else if (view === 'summary') content = <SummaryView data={data} today={today} />
   else if (view === 'settings') content = <SettingsPage data={data} store={store} actions={actions} cloud={cloud} cloudRead={cloudRead} onCloud={store.kind === 'browser' && cloud === null ? undefined : onCloud} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
-    onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} geminiKey={props.geminiKey} onGeminiKey={props.onGeminiKey} section={route.id} copyMerge={api.copyMerge} />
+    onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} geminiKey={props.geminiKey} onGeminiKey={props.onGeminiKey} section={route.id} copyMerge={api.copyMerge}
+    sharePanel={<SharePanel appName="Planner" share={api.share} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />} />
+  else if (view === 'accept') content = <AcceptShareView appName="Planner" share={api.share} fileId={route.params.file ?? ''} from={route.params.from ?? ''}
+    onAccepted={() => { api.syncNow(); go('#/planner/settings') }} />
+  else if (view === 'changes') content = <ChangesPage app={SHARE_LISTS} share={api.share} />
   else if (view === 'search') {
     const found = searchTasks(data, query)
     const emptyText = query.trim() === '' ? 'Type in the search box to find a task.'
@@ -170,6 +182,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const Menu = parts?.Menu ?? Sidebar
   return (
     <PartsContext.Provider value={parts ?? null}>
+    <ShareProvider app={app} share={api.share}>
     <div className={'planner' + (drawer.open ? ' menu-open' : '') + (panelHidden ? ' panel-hidden' : '')} style={{ '--list-width': listWidth + 'px' } as CSSProperties}>
       <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} query={query} onSearch={search} onAdvanced={advanced} onRefresh={api.refresh} />
       <div className="planner-body">
@@ -190,6 +203,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       </TaskPanel>
       </div>
     </div>
+    </ShareProvider>
     </PartsContext.Provider>
   )
 }

@@ -1,3 +1,4 @@
+import { ShareNote } from '../shared/ShareContext.tsx'
 import { useState, type JSX, type ReactNode } from 'react'
 import type { Ingredient, Meal } from './types.ts'
 import { blankIngredient, type IngredientInput } from './meals.ts'
@@ -57,6 +58,7 @@ export function MealEditor(props: MealEditorProps): JSX.Element {
   return (
     <section className="meal" aria-labelledby="view-title">
       <h1 id="view-title">{props.meal.name}</h1>
+      <ShareNote of={props.meal.id} />
       <p className="subtitle">
         <a href="#/menu/meals">All meals</a>
       </p>
