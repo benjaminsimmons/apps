@@ -110,7 +110,7 @@ describe('appSharing', () => {
     await sync(mine)
     expect(names(mine)).toEqual(['lisbon', 'secret'])
     const review = mine.result.current.share!.review
-    expect(review.map((r) => r.change.id)).toEqual(['trips lisbon', 'todos todo-lisbon', 'todos tram'])
+    expect(review.map((r) => r.change.id)).toEqual(['trips lisbon', 'todos tram', 'todos todo-lisbon'])
     expect(theirs.result.current.share?.marks.map((m) => m.id + ' ' + m.state)).toEqual(['lisbon waiting', 'todo-lisbon waiting', 'tram waiting'])
     await act(() => mine.result.current.share!.decide(B, [review[0].change], true))
     await act(() => mine.result.current.share!.decide(B, [review[1].change, review[2].change], false))
@@ -121,11 +121,41 @@ describe('appSharing', () => {
     expect(theirs.result.current.data.todos.find((t) => t.id === 'todo-lisbon')?.deleted).not.toBe(true)
     expect(theirs.result.current.data.todos.some((t) => t.id === 'tram')).toBe(true)
     const marks = theirs.result.current.share!.marks
-    expect(marks.map((m) => m.id + ' ' + m.state)).toEqual(['lisbon accepted', 'todo-lisbon refused', 'tram refused'])
+    expect(marks.map((m) => m.id + ' ' + m.state)).toEqual(['lisbon accepted', 'tram refused', 'todo-lisbon refused'])
     await act(() => theirs.result.current.share!.seen(A, marks.flatMap((m) => m.answer ?? [])))
     expect(theirs.result.current.share?.marks).toEqual([])
     await sync(mine)
     expect(mine.result.current.share?.review).toEqual([])
+  })
+
+  it('unticked: is not given again by a check made before my own file is read, or when it cannot be', async () => {
+    const { a } = await pair(false)
+    const text = a.text('trip.json')
+    const kept = () => JSON.parse(a.text(SHARING_FILE)).sharedWith[0].terms.choice.keys as string[]
+    const unticked = tripsOf(a)
+    await waitFor(() => expect(unticked.result.current.share?.list).toBeTruthy())
+    await act(() => unticked.result.current.share!.share(B, { all: false, keys: [] }, false))
+    expect(readable(B)).not.toMatch(/lisbon/)
+    unticked.unmount()
+    const slow = renderHook(() => useTrips({ ...a.store, read: () => new Promise(() => undefined) }, () => new Date(LATER), a.sharing.trip, () => () => undefined))
+    await sync(slow)
+    await expect(slow.result.current.share!.share(B, { all: true, keys: [] }, false)).rejects.toThrow(/has not been read/)
+    await a.store.write('trip.json', 'not a file of ours')
+    const unreadable = tripsOf(a)
+    await sync(unreadable)
+    expect(kept()).toEqual([])
+    expect(readable(B)).not.toMatch(/lisbon/)
+    await a.store.write('trip.json', text)
+  })
+
+  it('unticked: another open device that has not caught up does not put it back', async () => {
+    const { a, mine } = await pair(false)
+    const laptop = tripsOf(a)
+    await waitFor(() => expect(laptop.result.current.share?.list?.sharedWith).toHaveLength(1))
+    await act(() => mine.result.current.share!.share(B, { all: false, keys: [] }, false))
+    await change(laptop, (d) => ({ ...d, trips: d.trips.map((t) => (t.id === 'lisbon' ? { ...t, name: 'Private', updatedAt: LATER } : t)) }))
+    await act(async () => { await new Promise((r) => setTimeout(r, 1800)) })
+    expect(readable(B)).not.toMatch(/Private|lisbon/)
   })
 
   it('stop: ends it for that app only, and each keeps what they have', async () => {

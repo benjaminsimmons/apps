@@ -1,6 +1,6 @@
 import type { JSX } from 'react'
 import type { Shareable } from './shareParts.ts'
-import type { Mark } from './shareReview.ts'
+import type { Mark } from './shareMarks.ts'
 import { changeText, recordName } from './shareText.ts'
 import { useBusy } from './useBusy.ts'
 import type { ShareState } from './useSharing.ts'

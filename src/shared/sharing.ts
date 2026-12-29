@@ -43,21 +43,23 @@ export interface SharingDeps {
   now?: () => number
 }
 
-/** What one other person's file says. */
-export interface Copy { email: string; text: string }
+/** What one other person's file says, and the file they were last sent; null when none. */
+export interface Copy { email: string; text: string; mine: string | null }
+/** The file for someone on these terms; `last` is the one they were last sent, null when none. */
+export type TextFor = (terms: Terms, last: string | null) => string
 
-/** One app's sharing: what it gives back is about that app only. `textFor` gives the file for someone on these terms. */
+/** One app's sharing: what it gives back is about that app only. */
 export interface SharingApi {
   load(): Promise<Sharing>
   /** Shares with someone new, who is emailed, or changes what someone already gets. */
-  share(email: string, choice: Choice, decide: boolean, textFor: (terms: Terms) => string): Promise<Sharing>
+  share(email: string, choice: Choice, decide: boolean, textFor: TextFor): Promise<Sharing>
   /** `from` is the address the link names, or ''; a file that belongs to someone else is refused. `reply` gives the terms
    * to share back on, from their file's text and what was agreed before. */
-  accept(fileId: string, from: string, reply: (text: string, before: Sharee | null) => Terms, textFor: (terms: Terms) => string): Promise<Sharing>
+  accept(fileId: string, from: string, reply: (text: string, before: Sharee | null) => Terms, textFor: TextFor): Promise<Sharing>
   /** Changes the terms agreed with one person. */
   edit(email: string, change: (terms: Terms) => Terms): Promise<Sharing>
-  /** Saves the file one person gets. */
-  publish(email: string, text: string): Promise<void>
+  /** Saves the file one person gets, on the terms kept now, when it has changed. Gives its text, or null when they get no such file. */
+  publish(email: string, textFor: TextFor): Promise<string | null>
   stop(email: string): Promise<Sharing>
   /** Forgets the note that this person stopped sharing. */
   dismiss(email: string): Promise<Sharing>
@@ -101,6 +103,17 @@ export function sharingApi(deps: SharingDeps): SharingApi {
     await drive.share(id, email, inviteMessage(me, deps.appName, inviteLink(deps.base, deps.app, id, me)))
   }
 
+  /** On the terms as they are kept now, so a page that has not caught up cannot give again what was just unticked. */
+  const publish = (email: string, textFor: TextFor): Promise<string | null> => inTurn('sharing ' + deps.prefix, async () => {
+    const terms = find(await load(), email)?.terms
+    if (terms === undefined) return null
+    const name = await nameFor(email)
+    const last = await store.read(name)
+    const text = textFor(terms, last)
+    if (text !== last) await store.write(name, text)
+    return text
+  })
+
   const now = deps.now ?? (() => Date.now())
   /** When each partner's file was first found gone, by file id; forgotten once it is read again. */
   const misses = new Map<string, number>()
@@ -116,12 +129,12 @@ export function sharingApi(deps: SharingDeps): SharingApi {
       const before = find(await load(), address)
       if (before?.terms !== undefined) {
         const next = await change((s) => editTerms(s, address, file, (t) => ({ ...t, choice, decide })))
-        await store.write(await nameFor(address), textFor(find(next, address)?.terms ?? newTerms(choice, decide)))
+        await publish(address, textFor)
         return next
       }
       if (!choice.all && choice.keys.length === 0) throw new Error(NOTHING_CHOSEN)
       const terms = newTerms(choice, decide)
-      await invite(address, textFor(terms))
+      await invite(address, textFor(terms, null))
       if (before !== null) await unshare(await wholeName(), address)
       // An older share starts again: their old file is forgotten, so its going does not end the new share.
       return change((s) => addSharee(before === null ? s : removePerson(s, address, file), { email: address, file, terms }))
@@ -139,14 +152,12 @@ export function sharingApi(deps: SharingDeps): SharingApi {
       const partner = { email: owner, file, fileId }
       if (before?.terms !== undefined && !again) return change((s) => addPartner(s, partner))
       const terms = before?.terms ?? reply(text, before)
-      await invite(owner, textFor(terms))
+      await invite(owner, textFor(terms, null))
       if (before !== null && before.terms === undefined) await unshare(await wholeName(), owner)
       return change((s) => addSharee(addPartner(s, partner), { email: owner, file, terms }))
     },
     edit: (email, edit) => change((s) => editTerms(s, email, file, edit)),
-    async publish(email, text) {
-      await store.write(await nameFor(email), text)
-    },
+    publish,
     async stop(email) {
       await close(email, find(await load(), email))
       return change((s) => removePerson(s, email, file))
@@ -156,7 +167,8 @@ export function sharingApi(deps: SharingDeps): SharingApi {
     },
     async check() {
       const copies: Copy[] = []
-      for (const p of (await load()).partners) {
+      const sharing = await load()
+      for (const p of sharing.partners) {
         if (p.file !== file) continue
         let text: string | null
         try {
@@ -166,7 +178,7 @@ export function sharingApi(deps: SharingDeps): SharingApi {
         }
         if (text !== null) {
           misses.delete(p.fileId)
-          copies.push({ email: p.email, text })
+          copies.push({ email: p.email, text, mine: find(sharing, p.email)?.terms === undefined ? null : await store.read(await nameFor(p.email)) })
           continue
         }
         const first = misses.get(p.fileId)

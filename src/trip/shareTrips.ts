@@ -1,6 +1,6 @@
 /** What of Trip planner can be ticked to share: each trip, with its bookings and to-dos, and the saved pages. */
 import { live } from '../shared/records.ts'
-import type { Shareable } from '../shared/shareParts.ts'
+import type { Sends, Shareable } from '../shared/shareParts.ts'
 import type { Booking, Todo, Trip, TripData } from './types.ts'
 import type { SavedPage } from '../shared/savedPages.ts'
 
@@ -10,6 +10,12 @@ export const SHARE_TRIPS: Shareable<TripData> = {
   items: (data) => live(data.trips).map((t) => ({ key: t.id, label: t.name })),
   extras: [{ key: PAGES, label: 'Saved pages' }],
   keysOf: (collection, record) => [collection === 'pages' ? PAGES : collection === 'trips' ? record.id : (record as Booking | Todo).tripId],
+  sends: {
+    trips: { name: true, start: true, end: true } satisfies Sends<Trip>,
+    bookings: { tripId: true, type: true, title: true, date: true, time: true, place: true, ref: true, notes: true, booked: true } satisfies Sends<Booking>,
+    todos: { tripId: true, title: true, done: true } satisfies Sends<Todo>,
+    pages: { name: true, html: true, savedOn: true } satisfies Sends<SavedPage>,
+  },
   words: {
     trips: { one: 'trip', fields: { name: 'Name', start: 'First day', end: 'Last day' } },
     bookings: { one: 'booking', fields: { title: 'Name', type: 'Kind', date: 'Date', time: 'Time', place: 'Place', ref: 'Reference', notes: 'Notes', booked: 'Booked' } },

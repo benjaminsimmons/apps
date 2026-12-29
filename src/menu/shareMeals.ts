@@ -2,7 +2,7 @@
  * pages are ticked apart. */
 import { live } from '../shared/records.ts'
 import type { SavedPage } from '../shared/savedPages.ts'
-import type { Shareable } from '../shared/shareParts.ts'
+import type { Sends, Shareable } from '../shared/shareParts.ts'
 import type { Extra, Likes, Meal, MenuData, Prefs, Shop, Week } from './types.ts'
 
 const WEEK = 'week'
@@ -22,7 +22,18 @@ export const SHARE_MEALS: Shareable<MenuData> = {
     // A meal in the week goes with the week, so its shopping list is whole.
     if (collection === 'meals') return [record.id, ...(live(data.weeks).some((w) => w.mealIds.includes(record.id)) ? [WEEK] : [])]
     if (collection === 'prefs' || collection === 'likes') return [PREFS]
-    return [collection === 'pages' ? PAGES : WEEK]
+    if (collection === 'pages') return [PAGES]
+    // Of the saved extra items, only those on the week's list.
+    return collection !== 'extras' || live(data.weeks).some((w) => w.extras?.includes(record.id) === true) ? [WEEK] : []
+  },
+  sends: {
+    meals: { name: true, ingredients: true, recipe: true, serves: true, minutes: true, tags: true, favourite: true, inactive: true } satisfies Sends<Meal>,
+    weeks: { start: true, mealIds: true, bestBefore: true, byHand: true, have: true, extras: true } satisfies Sends<Week>,
+    prefs: { avoid: true, allergies: true, level: true } satisfies Sends<Prefs>,
+    likes: { text: true } satisfies Sends<Likes>,
+    extras: { name: true, shop: true, aisle: true } satisfies Sends<Extra>,
+    shops: { name: true, order: true } satisfies Sends<Shop>,
+    pages: { name: true, html: true, savedOn: true } satisfies Sends<SavedPage>,
   },
   words: {
     meals: { one: 'meal', fields: { name: 'Name', ingredients: 'Ingredients', recipe: 'Recipe', serves: 'Serves', minutes: 'Minutes', tags: 'Labels', favourite: 'Favourite', inactive: 'Not in use' } },

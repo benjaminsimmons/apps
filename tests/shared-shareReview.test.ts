@@ -1,8 +1,9 @@
 // Two people's copies of Trip planner, passed back and forth as the files they share.
 import { describe, expect, it } from 'vitest'
-import { chosenKeys, putBack, takeIn, type Choice } from '../src/shared/shareParts.ts'
+import { chosenKeys, putBack, takeIn, type Choice, type Records } from '../src/shared/shareParts.ts'
 import { parsePart, partName, partText } from '../src/shared/sharePartFile.ts'
-import { answersTo, marksFrom, newKeys, sortIncoming, type Change } from '../src/shared/shareReview.ts'
+import { marksFrom } from '../src/shared/shareMarks.ts'
+import { answersTo, newKeys, sortIncoming, type Change } from '../src/shared/shareReview.ts'
 import { newTerms, parseTerms, withAnswers, withGot, withSeen, type Terms } from '../src/shared/shareTerms.ts'
 import { SHARE_TRIPS as app } from '../src/trip/shareTrips.ts'
 import { exportJson, parseJson } from '../src/trip/transfer.ts'
@@ -13,17 +14,19 @@ const trip = (id: string, day = 1, more: Partial<Trip> = {}): Trip => ({ id, nam
 const todo = (id: string, tripId: string, day = 1, more: Partial<Todo> = {}): Todo => ({ id, tripId, title: id, done: false, updatedAt: at(day), ...more })
 const check = (records: Parameters<typeof app.withRecords>[1]) => app.toRecords(parseJson(exportJson(app.withRecords(emptyTrips(), { ...app.toRecords(emptyTrips()), ...records }))))
 
-interface Person { data: TripData; terms: Terms }
-const person = (data: Partial<TripData>, choice: Choice, decide = false): Person => ({ data: { ...emptyTrips(), ...data }, terms: newTerms(choice, decide) })
-const fileOf = (p: Person) => parsePart(app, partText(app, p.data, p.terms), check)!
+/** `last` is what they last sent, and `copy` what they last read of the other's. */
+interface Person { data: TripData; terms: Terms; last: Records | null; copy: Records | null }
+const person = (data: Partial<TripData>, choice: Choice, decide = false): Person => ({ data: { ...emptyTrips(), ...data }, terms: newTerms(choice, decide), last: null, copy: null })
+const fileOf = (p: Person) => { const file = parsePart(app, partText(app, p.data, p.terms, p.last, p.copy), check)!; p.last = file.records; return file }
 /** One person reads the other's file, as the minute check does. */
 function reads(me: Person, other: Person): { me: Person; review: Change[] } {
-  const { take, review } = sortIncoming(app, me.data, fileOf(other).records, me.terms)
-  return { me: { data: takeIn(app, me.data, take), terms: withGot(me.terms, newKeys(app, me.terms, take)) }, review }
+  const copy = fileOf(other).records
+  const { take, review } = sortIncoming(app, me.data, copy, me.terms, me.last)
+  return { me: { ...me, copy, data: takeIn(app, me.data, take), terms: withGot(me.terms, newKeys(app, me.terms, take)) }, review }
 }
-const states = (me: Person, other: Person) => marksFrom(app, me.data, fileOf(other), me.terms).map((m) => m.id + ' ' + m.state)
-const accept = (me: Person, c: Change): Person => ({ data: takeIn(app, me.data, c.parts), terms: withAnswers(withGot(me.terms, newKeys(app, me.terms, c.parts)), answersTo(c, true)) })
-const refuse = (me: Person, c: Change): Person => ({ data: putBack(app, me.data, c.parts, new Date(at(5))), terms: withAnswers(me.terms, answersTo(c, false)) })
+const states = (me: Person, other: Person) => marksFrom(app, me.data, fileOf(other), me.terms, me.last).map((m) => m.id + ' ' + m.state)
+const accept = (me: Person, c: Change): Person => ({ ...me, data: takeIn(app, me.data, c.parts), terms: withAnswers(withGot(me.terms, newKeys(app, me.terms, c.parts)), answersTo(c, true)) })
+const refuse = (me: Person, c: Change): Person => ({ ...me, data: putBack(app, me.data, c.parts, new Date(at(5))), terms: withAnswers(me.terms, answersTo(c, false)) })
 
 function pair() {
   const main = person({ trips: [trip('lisbon'), trip('secret')], todos: [todo('pack', 'lisbon')] }, { all: false, keys: ['lisbon'] }, true)
@@ -68,9 +71,52 @@ describe('sharing between two people', () => {
     expect(reads(done, sam).review).toEqual([])
     const after = reads(sam, done).me
     expect(after.data.todos.map((t) => [t.id, t.deleted ?? false])).toEqual([['pack', false], ['tram', false]])
-    expect(states(after, done)).toEqual(['pack refused', 'tram refused'])
+    expect(states(after, done)).toEqual(['tram refused', 'pack refused'])
     after.data.todos = after.data.todos.map((t) => (t.id === 'tram' ? { ...t, title: 'Tram 28', updatedAt: '2027-02-01T00:00:00.000Z' } : t))
     expect(reads(done, after).review.map((c) => c.id)).toEqual(['todos tram'])
+  })
+  it('refuse a new trip: changed later it is asked about whole, and accepting then brings all of it', () => {
+    const { main, sam } = pair()
+    sam.data = { ...sam.data, trips: [...sam.data.trips, trip('rome', 2)], todos: [...sam.data.todos, todo('visa', 'rome', 2)] }
+    sam.terms.choice.keys.push('rome')
+    const done = refuse(main, reads(main, sam).review[0])
+    expect(reads(done, sam).review).toEqual([])
+    // Still refused when the main person stops deciding.
+    expect(reads({ ...done, terms: { ...done.terms, decide: false } }, sam).me.data.trips.some((t) => t.id === 'rome')).toBe(false)
+    sam.data.todos = [...sam.data.todos, todo('tram', 'rome', 3)]
+    const { review } = reads(done, sam)
+    expect(review.map((c) => c.parts.map((p) => p.theirs.id))).toEqual([['rome', 'visa', 'tram']])
+    const after = accept(done, review[0])
+    expect(after.data.todos.map((t) => t.id)).toEqual(['pack', 'visa', 'tram'])
+    expect(reads(after, sam).review).toEqual([])
+    expect(states(sam, after)).toEqual(['rome accepted', 'visa accepted', 'tram accepted'])
+  })
+  it('waiting: my changing the same thing does not lose theirs; both stay once accepted, and mine once refused', () => {
+    const { main, sam } = pair()
+    fileOf(main)
+    sam.data.todos = [todo('pack', 'lisbon', 2, { title: 'Pack warm' })]
+    const start = reads(main, sam).me
+    start.data = { ...start.data, todos: [todo('pack', 'lisbon', 4, { done: true })] }
+    // They keep seeing the version they changed, so theirs is not replaced while it waits.
+    expect(fileOf(start).records.todos).toMatchObject([{ title: 'pack', done: false }])
+    expect(reads(sam, start).me.data.todos).toMatchObject([{ title: 'Pack warm' }])
+    const { review } = reads(start, sam)
+    expect(review).toHaveLength(1)
+    const yes = accept(start, review[0])
+    expect(yes.data.todos).toMatchObject([{ title: 'Pack warm', done: true }])
+    expect(reads(sam, yes).me.data.todos).toMatchObject([{ title: 'Pack warm', done: true }])
+    expect(reads(yes, reads(sam, yes).me).review).toEqual([])
+  })
+  it('waiting: refused after my own change, theirs goes back to mine as it is now', () => {
+    const { main, sam } = pair()
+    fileOf(main)
+    sam.data.todos = [todo('pack', 'lisbon', 2, { title: 'Pack warm' })]
+    main.data = { ...main.data, todos: [todo('pack', 'lisbon', 4, { done: true })] }
+    const no = refuse(main, reads(main, sam).review[0])
+    const after = reads(sam, no).me
+    expect(after.data.todos).toMatchObject([{ title: 'pack', done: true }])
+    expect(reads(no, after).review).toEqual([])
+    expect(states(after, no)).toEqual(['pack refused'])
   })
   it('new thing: a whole new trip is one change, and after it is accepted changes to it go both ways', () => {
     const { main, sam } = pair()

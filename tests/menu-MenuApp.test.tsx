@@ -316,7 +316,7 @@ describe('MenuApp', () => {
     const sharing = {
       load: vi.fn(() => Promise.resolve({ partners: [{ email: 'them@example.com', file: 'menu.json', fileId: 'F' }], sharedWith: [] })),
       share: vi.fn(), accept: vi.fn(), stop: vi.fn(), dismiss: vi.fn(), edit: vi.fn(), publish: vi.fn(),
-      check: vi.fn(() => Promise.resolve({ sharing: { partners: [{ email: 'them@example.com', file: 'menu.json', fileId: 'F' }], sharedWith: [] }, copies: [{ email: 'them@example.com', text: theirs }] })),
+      check: vi.fn(() => Promise.resolve({ sharing: { partners: [{ email: 'them@example.com', file: 'menu.json', fileId: 'F' }], sharedWith: [] }, copies: [{ email: 'them@example.com', mine: null, text: theirs }] })),
     }
     render(<MenuApp {...props('#/menu/settings', { sharing })} />)
     await loaded()

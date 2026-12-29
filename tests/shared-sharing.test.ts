@@ -427,7 +427,7 @@ describe('sharing an app', () => {
     }))
     const d = fakeDrive({}, { A: 'TEXT A', T: 'TRIP', B: 'TEXT B' })
     const { sharing, copies } = await deps(d.drive, s.store).api.check()
-    expect(copies).toEqual([{ email: THEM, text: 'TEXT A' }, { email: 'b@example.com', text: 'TEXT B' }])
+    expect(copies).toEqual([{ email: THEM, text: 'TEXT A', mine: null }, { email: 'b@example.com', text: 'TEXT B', mine: null }])
     expect(sharing.partners).toHaveLength(3)
   })
 
@@ -509,7 +509,7 @@ describe('sharing an app', () => {
     const d = readsInTurn(['gone', 'TEXT', 'gone', 'fail', 'fail', 'gone'])
     const { api } = deps(d.drive, s.store)
     expect((await api.check()).copies).toEqual([])
-    expect((await api.check()).copies).toEqual([{ email: THEM, text: 'TEXT' }])
+    expect((await api.check()).copies).toEqual([{ email: THEM, text: 'TEXT', mine: null }])
     expect((await api.check()).copies).toEqual([])
     expect((await api.check()).copies).toEqual([])
     expect((await api.check()).copies).toEqual([])

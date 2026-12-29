@@ -11,6 +11,9 @@ export interface ShareApp<D> { app: Shareable<D>; saving: Pick<Saving<D>, 'parse
 /** One other person's file, read. `part` is null for an app's whole file, from a share made before parts could be chosen. */
 export interface ReadCopy { email: string; records: Records; part: PartFile | null }
 
+/** The records in the file someone was last sent; null when there is none, or it cannot be read. */
+export const lastSent = <D>(shared: ShareApp<D>, text: string | null): Records | null => (text === null ? null : readCopy(shared, '', text)?.part?.records ?? null)
+
 /** Null when the file cannot be read as this app's. */
 export function readCopy<D>({ app, saving }: ShareApp<D>, email: string, text: string): ReadCopy | null {
   const check = (records: Records) => {

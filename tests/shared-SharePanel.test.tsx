@@ -131,7 +131,7 @@ describe('changes and marks', () => {
   afterEach(cleanup)
   const rec = (id: string, more: object = {}) => ({ id, updatedAt: '2027-01-01T00:00:00.000Z', ...more })
   const booking = (more: object) => rec('b1', { tripId: 't1', title: 'Flight', time: '9:15', notes: '', booked: false, ...more })
-  const change = (mine: object | null, theirs: object) => ({ id: 'c', key: 't1', newItem: false, parts: [{ collection: 'bookings', key: 't1', newItem: false, mine: mine as never, theirs: theirs as never }] })
+  const change = (mine: object | null, theirs: object) => ({ id: 'c', key: 't1', newItem: false, parts: [{ collection: 'bookings', key: 't1', newItem: false, at: 'x', mine: mine as never, theirs: theirs as never }] })
   const labels = [{ key: 't1', label: 'Lisbon' }]
 
   it('words: says what is different, in words a person knows', () => {
@@ -139,13 +139,13 @@ describe('changes and marks', () => {
     expect(changeText(SHARE_TRIPS, change(booking({}), booking({ deleted: true, title: 'X' })), labels)).toMatchObject({ title: 'Flight', lines: ['Deleted by them'] })
     expect(changeText(SHARE_TRIPS, change(null, booking({})), labels).lines).toEqual(['New booking'])
     expect(changeText(SHARE_TRIPS, change(booking({ notes: 'a' }), booking({ notes: '' })), labels).lines).toEqual(['Notes: a, now nothing'])
-    const trip = { id: 'all t9', key: 't9', newItem: true, parts: [['bookings', booking({ tripId: 't9' })], ['trips', rec('t9', { name: 'Kyoto' })], ['bookings', booking({ tripId: 't9' })]].map(([collection, theirs]) => ({ collection: collection as string, key: 't9', newItem: true, mine: null, theirs: theirs as never })) }
+    const trip = { id: 'all t9', key: 't9', newItem: true, parts: [['bookings', booking({ tripId: 't9' })], ['trips', rec('t9', { name: 'Kyoto' })], ['bookings', booking({ tripId: 't9' })]].map(([collection, theirs]) => ({ collection: collection as string, key: 't9', newItem: true, at: 'x', mine: null, theirs: theirs as never })) }
     expect(changeText(SHARE_TRIPS, trip, labels)).toEqual({ title: 'Kyoto', within: '', lines: ['New trip, with 2 bookings'] })
   })
 
   it('words: a field inside a scenario\'s inputs has its own name, and a list only says it changed', () => {
     const scenario = (inputs: object) => rec('s', { name: 'Basic', inputs })
-    const c = { id: 'c', key: 's', newItem: false, parts: [{ collection: 'scenarios', key: 's', newItem: false, mine: scenario({ retireAge: 60, incomes: [1] }) as never, theirs: scenario({ retireAge: 62, incomes: [2] }) as never }] }
+    const c = { id: 'c', key: 's', newItem: false, parts: [{ collection: 'scenarios', key: 's', newItem: false, at: 'x', mine: scenario({ retireAge: 60, incomes: [1] }) as never, theirs: scenario({ retireAge: 62, incomes: [2] }) as never }] }
     expect(changeText(SHARE_SCENARIOS, c, []).lines).toEqual(['Retirement age: 60, now 62', 'Pay changed'])
   })
 

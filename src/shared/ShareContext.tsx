@@ -1,7 +1,7 @@
 /** Sharing, for the parts of an app's pages that show it: the menu's link and the marks beside things. */
 import { createContext, useContext, type JSX, type ReactNode } from 'react'
 import { Icon } from './Icon.tsx'
-import type { MarkState } from './shareReview.ts'
+import type { MarkState } from './shareMarks.ts'
 import type { ShareState } from './useSharing.ts'
 
 interface Shown { app: string; share: ShareState | null }

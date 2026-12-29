@@ -38,11 +38,14 @@ export function useSharedData<D>(store: TextStore, saving: Saving<D>, app: Share
   // Kept in refs, so a new function from the caller on each render does not restart loading or watching.
   const clockRef = useRef(clock)
   const bringInRef = useRef(() => {})
-  const saved = useSavedData(store, saving, clock, (saveIt) => { afterLoad?.(saveIt); bringInRef.current() })
+  /** Where the app's own file was last read from. */
+  const readFrom = useRef<TextStore | null>(null)
+  const saved = useSavedData(store, saving, clock, (saveIt) => { readFrom.current = store; afterLoad?.(saveIt); bringInRef.current() })
+  const ready = useCallback(() => readFrom.current === store, [store])
   const { save, whenSaved } = saved
   const api = sharing ?? null
   const shared = useMemo(() => ({ app, saving }), [app, saving])
-  const { state, check } = useSharing(api, shared, saved, clock)
+  const { state, check } = useSharing(api, shared, { ...saved, ready }, clock)
 
   const bringIn = useCallback(() => {
     if (api !== null) check().then(() => setSyncedAt(clockRef.current()), () => undefined)

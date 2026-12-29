@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { chosenRecords, incoming, putBack, takeIn, type Choice } from '../src/shared/shareParts.ts'
+import { incoming as anyIncoming, putBack, takeIn, type Before, type Choice, type Records } from '../src/shared/shareParts.ts'
+import { sentRecords } from '../src/shared/shareSent.ts'
+import { newTerms } from '../src/shared/shareTerms.ts'
 import { SHARE_TRIPS as app } from '../src/trip/shareTrips.ts'
 import { emptyTrips, type Todo, type Trip, type TripData } from '../src/trip/types.ts'
 
+const incoming = (_: unknown, data: TripData, from: Records, choice: Choice, before: Before = { last: null, decide: false }) => anyIncoming(app, data, from, choice, before)
+const chosenRecords = (_: unknown, data: TripData, choice: Choice, last: Records | null = null) => sentRecords(app, data, newTerms(choice, false), last, null)
 const at = (day: number) => `2027-01-0${day}T00:00:00.000Z`
 const trip = (id: string, day = 1, more: Partial<Trip> = {}): Trip => ({ id, name: id, start: '2027-03-01', end: '2027-03-05', updatedAt: at(day), ...more })
 const todo = (id: string, tripId: string, day = 1, more: Partial<Todo> = {}): Todo => ({ id, tripId, title: id, done: false, updatedAt: at(day), ...more })
@@ -24,9 +28,16 @@ describe('shareParts', () => {
     expect(all.pages).toEqual([])
     expect(chosenRecords(app, { ...mine, pages: [page] }, { all: true, keys: ['pages'] }).pages).toHaveLength(1)
   })
-  it('chosen: a deletion goes to them, as a deleted record', () => {
-    const gone = { ...mine, trips: [trip('lisbon', 2, { deleted: true }), mine.trips[1]] }
-    expect(chosenRecords(app, gone, LISBON).trips).toEqual([trip('lisbon', 2, { deleted: true })])
+  it('chosen: a deletion goes only for what they were sent, and says nothing but which record went', () => {
+    const gone = { ...mine, trips: [trip('lisbon', 2, { deleted: true, name: 'SURPRISE' }), trip('old', 2, { deleted: true, name: 'LONG AGO' })], todos: [todo('pack', 'lisbon', 2, { deleted: true, title: 'SURPRISE' })] }
+    expect(chosenRecords(app, gone, { all: true, keys: [] })).toMatchObject({ trips: [], todos: [] })
+    const out = chosenRecords(app, gone, { all: true, keys: [] }, chosenRecords(app, mine, LISBON))
+    expect(out.trips).toEqual([{ id: 'lisbon', updatedAt: at(2), deleted: true }])
+    expect(out.todos).toEqual([{ id: 'pack', updatedAt: at(2), deleted: true }])
+  })
+  it('chosen: a record older than the one last sent, from a device that is behind, does not replace it', () => {
+    const last = chosenRecords(app, { ...mine, trips: [trip('lisbon', 5, { name: 'Porto' })] }, LISBON)
+    expect(chosenRecords(app, mine, LISBON, last).trips).toEqual(last.trips)
   })
   it('incoming: their newer changes and new things come in; older ones do not', () => {
     const list = incoming(app, mine, theirs({ trips: [trip('lisbon', 1), trip('kyoto')], todos: [todo('pack', 'lisbon', 2), todo('visa', 'kyoto')] }), LISBON)

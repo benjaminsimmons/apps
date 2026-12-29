@@ -142,7 +142,7 @@ describe('useMenu', () => {
       load: nobody, share: nobody, accept: nobody, edit: nobody, publish: nobody, stop: nobody, dismiss: nobody,
       check: () => Promise.resolve({
         sharing: { partners: copies().map((_, i) => ({ email: i + '@example.com', file: DATA_FILE, fileId: 'F' + i })), sharedWith: [] },
-        copies: copies().map((text, i) => ({ email: i + '@example.com', text })),
+        copies: copies().map((text, i) => ({ email: i + '@example.com', text, mine: null })),
       }),
     }
   }

@@ -65,7 +65,7 @@ const GUIDE = [
   },
   sharingGuide({
     why: 'To plan meals together', ticks: 'Tick the meals to share, and "This week and its shopping list": the meals picked for the week go with it.', apart: 'Your food preferences and saved pages are shared only when you tick them.',
-    also: ['Each of you has a week of your own to start with, so tick "This week and its shopping list" on both sides to plan the same week. The newer of the two weeks is then kept, unless one of you decides.',
+    also: ['With the week go its meals, the extra items on its list and your list of shops. Your other saved extra items stay with you.', 'Each of you has a week of your own to start with, so tick "This week and its shopping list" on both sides to plan the same week. The newer of the two weeks is then kept, unless one of you decides.',
       'If you shared Menu planner before you could choose, the other person goes on getting all of it until you change what they get. Google then emails them a new link to accept.'],
   }),
   {
