@@ -6,7 +6,7 @@ Google Drive. Agents and other apps can use them to read these files or build on
 
 | App | Schema | File in Google Drive |
 |---|---|---|
-| Planner | `planner.schema.json` | `<Google address>-planner.json` |
+| Planner and App Builder | `planner.schema.json` | `<Google address>-planner.json` |
 | Trip planner | `trip.schema.json` | `<Google address>-trip-planner.json` |
 | Menu planner | `menu.schema.json` | `<Google address>-menu-planner.json` |
 | Exercise planner | `exercise.schema.json` | `<Google address>-exercise-planner.json` |

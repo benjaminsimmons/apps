@@ -10,7 +10,7 @@ describe('ForAiView: sprint reviews', () => {
     const para = heading.nextElementSibling
     expect(para?.tagName).toBe('P')
     const text = para?.textContent ?? ''
-    for (const part of ['#/planner/sprint-review/<plan id>', 'releaseNote', 'at most 500 characters', 'carried', 'Only Planner writes carried; never write it yourself.', 'finished before Planner kept it']) expect(text).toContain(part)
+    for (const part of ['#/builder/sprint-review/<plan id>', 'releaseNote', 'at most 500 characters', 'carried', 'Only Planner writes carried; never write it yourself.', 'finished before Planner kept it']) expect(text).toContain(part)
     expect(para?.querySelector('a')).toBeNull()
     expect(para?.nextElementSibling).toBeNull()
     expect(container.querySelector('section')?.lastElementChild).toBe(para)

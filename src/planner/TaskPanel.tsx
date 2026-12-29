@@ -16,15 +16,10 @@ import { CARD_HEADING, cardPrompt, parseCard } from './suggestCard.ts'
 import { CardSuggest } from './CardSuggest.tsx'
 import { DetailPanel } from './DetailPanel.tsx'
 import { StepsEditor } from './StepsEditor.tsx'
-import { BranchReview } from './BranchReview.tsx'
-import { WorkIssueBox } from './WorkIssueBox.tsx'
-import { StartWorkButton } from './StartWorkButtons.tsx'
+import { PartsContext } from './appParts.ts'
+import { WorkStatus } from './WorkStatus.tsx'
 import { codingOn, isDevTask } from './codingSetting.ts'
-import { claudeLow } from './agentSettings.ts'
-import { AttachmentKeyContext, AttachmentStoreContext } from '../shared/attachContext.ts'
-import { READINESS_MODEL, questionsNotes } from './readiness.ts'
-import { checkReadiness } from './checkReadiness.ts'
-import { ReadinessCheck } from './ReadinessCheck.tsx'
+import { AttachmentKeyContext } from '../shared/attachContext.ts'
 
 export interface TaskPanelProps {
   /** The open task, or null. Keep the panel on the page when it is null, so it knows Gemini is still answering. */
@@ -51,7 +46,7 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null {
   const notesRef = useRef<DetailNotesHandle>(null)
   const [drafting, setDrafting] = useState(false)
   const [cardOffer, setCardOffer] = useState<{ taskId: string; card: string } | null>(null)
-  const attachmentStore = useContext(AttachmentStoreContext)
+  const parts = useContext(PartsContext)
   if (task === null) return null
 
   const suggest = async (wholeList: boolean) => {
@@ -114,28 +109,21 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null {
       remind: c.remind ?? null, repeat: c.repeat ?? task.repeat, repeatRule: c.repeatRule }, new Date())
     if (ics) downloadText(document, 'planner-reminder.ics', ics, 'text/calendar')
   }
-  // Start work, the work order, the branch review and the GitHub issue show only with Coding with AI on.
-  const coding = codingOn(data)
-  // On a development task, Gemini checks the task is ready in place of drafting a spec card.
-  const devWork = coding && isDevTask(data, task)
-  const checkReady = () => checkReadiness(task, data, attachmentStore, { id: task.id, title: task.title },
-    (prompt, files) => askGemini(props.fetchFn, props.geminiKey, prompt, READINESS_MODEL, files))
+  // A spec card is for building apps, so only App Builder drafts one; on a development task its readiness check takes the place of that.
+  const cards = parts !== null && !(codingOn(data) && isDevTask(data, task))
   return (
     // Attachment fields keep their files in a folder named after this task.
     <AttachmentKeyContext.Provider value={{ id: task.id, title: task.title }}>
     <DetailPanel key={task.id} task={task} lists={liveLists(data)} plans={data.plans} fields={liveFields(data)} extras={data.settings.extras} repo={data.settings.repo} inert={props.inert}
       layouts={layouts(data)} layoutId={listLayout(data, task.listId)?.id ?? null} onSave={(changes) => actions.save(task.id, changes)}
-      onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder} notesRef={notesRef} coding={coding} claudeLow={claudeLow(data)}
+      onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder} notesRef={notesRef}
+      work={parts === null ? <WorkStatus task={task} data={data} /> : <parts.TaskWork task={task} data={data} />}
       onAddImage={(image, caption) => actions.attachImage(task.id, image, caption)} onRemoveImage={(imageId) => actions.removeImage(task.id, imageId)}>
       {props.children}
       {props.geminiKey !== '' && <NotesSuggest suggestion={shown} busy={writing} onAsk={() => { void write() }} onAccept={accept} onDiscard={() => setOffer(null)} />}
-      {props.geminiKey !== '' && !devWork && <CardSuggest card={card} busy={drafting} onAsk={() => { void draft() }} onAccept={addCard} onDiscard={() => setCardOffer(null)} />}
-      {props.geminiKey !== '' && devWork && <ReadinessCheck onCheck={checkReady} onAddQuestions={(questions) => notesRef.current?.addNotes(questionsNotes(questions)) === true} />}
-      {coding && <>
-        <StartWorkButton task={task} data={data} onStart={actions.startWork} />
-        <BranchReview task={task} repo={data.settings.repo} fetchFn={props.fetchFn} geminiKey={props.geminiKey} onFindings={(branch, findings) => actions.geminiReview(task.id, branch, findings)} />
-        <WorkIssueBox task={task} repo={data.settings.repo} fetchFn={props.fetchFn} />
-      </>}
+      {props.geminiKey !== '' && cards && <CardSuggest card={card} busy={drafting} onAsk={() => { void draft() }} onAccept={addCard} onDiscard={() => setCardOffer(null)} />}
+      {parts !== null && <parts.TaskTools task={task} data={data} actions={actions} geminiKey={props.geminiKey} fetchFn={props.fetchFn}
+        addNotes={(text) => notesRef.current?.addNotes(text) === true} />}
       <StepsEditor task={task} onAdd={(title) => actions.addStep(task.id, title)} onToggle={(id) => { actions.toggleStep(task.id, id) }}
         onDelete={(id) => { actions.deleteStep(task.id, id) }} onOrder={(ids) => { actions.orderSteps(task.id, ids) }}
         onMove={data.settings.moveButtons === true ? (id, direction) => { actions.moveStep(task.id, id, direction) } : undefined}

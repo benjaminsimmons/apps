@@ -275,8 +275,8 @@ python3 spec/provenance.py
 </svg>
 
 <ol>
-  <li><strong>Start work.</strong> In the task's details panel, with <em>Coding with AI</em> switched on in Settings,
-    press Start work. Planner adds a work order to the task.</li>
+  <li><strong>Start work.</strong> In App Builder, in the task's details panel, with <em>Coding with AI</em> switched on in its Settings,
+    press Start work. App Builder adds a work order to the task.</li>
   <li><strong>Brief.</strong> Claude reads the task and the code and writes the brief. Tasks that change saved data ask
     for your approval of it first; most go straight on.</li>
   <li><strong>Build.</strong> Qwen builds the brief and its tests. After three failed tries it hands the build to Claude.
@@ -284,7 +284,7 @@ python3 spec/provenance.py
     lint, the site build, the browser tests and provenance. A build counts only if all pass.</li>
   <li><strong>Test.</strong> Gemini (never the model that built it) tests the build and writes the walkthrough.</li>
   <li><strong>Review.</strong> Claude reads the change once against the brief and writes the build review.</li>
-  <li><strong>Waiting for you.</strong> The task shows on <em>Waiting for you</em> with the checks, the walkthrough and
+  <li><strong>Waiting for you.</strong> The task shows on App Builder's <em>Waiting for you</em> with the checks, the walkthrough and
     the review. Press <strong>Approve</strong>, or <strong>Ask for changes</strong> with a comment (a send-back), or drop it.</li>
   <li><strong>Release.</strong> Approved tasks are released, one or several together: the checks run once more, a
     change log entry is added, a pull request is merged into <code>integration</code>, and the test site is published.
@@ -398,8 +398,8 @@ own copy of the code at <code>~/dev/apps/.claude/worktrees/runner-service</code>
 <h3>Your part</h3>
 <ol>
   <li>Write the task in Planner, with a clear <em>Done when</em>.</li>
-  <li>Press <strong>Start work</strong>.</li>
-  <li>When it appears on <strong>Waiting for you</strong>, read the walkthrough and the review, then approve or send it back.</li>
+  <li>Open it in App Builder and press <strong>Start work</strong>.</li>
+  <li>When it appears on App Builder's <strong>Waiting for you</strong>, read the walkthrough and the review, then approve or send it back.</li>
   <li>Ask Claude to release the approved tasks. You get an email when the test site has them.</li>
 </ol>
 

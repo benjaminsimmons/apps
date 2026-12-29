@@ -12,7 +12,7 @@ function github(answers: Record<string, [number, unknown]>, asked: string[] = []
 }
 const REPO = 'https://api.github.com/repos/octo-org/planner'
 const files = [
-  { filename: 'src/planner/AgentsPage.tsx', status: 'added', additions: 2, deletions: 0, patch: '@@ -0,0 +1,2 @@\n+one\n+two' },
+  { filename: 'src/builder/AgentsPage.tsx', status: 'added', additions: 2, deletions: 0, patch: '@@ -0,0 +1,2 @@\n+one\n+two' },
   { filename: 'public/icon.png', status: 'modified', additions: 0, deletions: 0 },
 ]
 
@@ -20,7 +20,7 @@ describe('shared githubDiff ("Planner: Gemini reviews a task\'s branch diff")', 
   it('diff: reads the branch against the default branch from the public repository, with no token, as one text', async () => {
     const asked: string[] = []
     const text = await branchDiff(github({ [REPO]: [200, { default_branch: 'integration' }], [REPO + '/compare/integration...ai-dev-planner']: [200, { files }] }, asked), 'octo-org/planner', ' ai-dev-planner ')
-    expect(text).toBe('Changes on ai-dev-planner against integration, 2 files:\n\n--- src/planner/AgentsPage.tsx (added, +2 -0)\n@@ -0,0 +1,2 @@\n+one\n+two\n\n'
+    expect(text).toBe('Changes on ai-dev-planner against integration, 2 files:\n\n--- src/builder/AgentsPage.tsx (added, +2 -0)\n@@ -0,0 +1,2 @@\n+one\n+two\n\n'
       + '--- public/icon.png (modified, +0 -0)\n(GitHub shows no text diff for this file: it is binary, or too large, and was not reviewed.)')
     expect(asked.every((a) => !a.includes('Authorization'))).toBe(true)
   })

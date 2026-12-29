@@ -14,7 +14,7 @@ describe('WaitingNoticeSetting', () => {
     render(<WaitingNoticeSetting permission={p} />)
     await userEvent.click(screen.getByRole('button', { name: NOTIFY }))
     expect(p.ask).toHaveBeenCalledTimes(1)
-    expect(await screen.findByText('Planner notifies you here when something new is waiting, while Planner is open.')).toBeTruthy()
+    expect(await screen.findByText('You are notified here when something new is waiting, while Planner or App Builder is open.')).toBeTruthy()
   })
 
   it('says when the browser blocks them or cannot show them, with no button', () => {

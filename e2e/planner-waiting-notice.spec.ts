@@ -18,7 +18,7 @@ test('Ben switches notifications on, and a plan Claude sends shows a notificatio
   await useFolder(page)
   await page.goto('./#/planner/waiting')
   await page.getByRole('button', { name: 'Notify me when something new is waiting' }).click()
-  await expect(page.getByText('Planner notifies you here when something new is waiting, while Planner is open.')).toBeVisible()
+  await expect(page.getByText('You are notified here when something new is waiting, while Planner or App Builder is open.')).toBeVisible()
 
   await addAgentTask(page, 'planner-claude.json', { id: 'n', title: 'Plan the fence', waiting: 'plan' })
   await page.getByRole('button', { name: 'Sync now' }).click()

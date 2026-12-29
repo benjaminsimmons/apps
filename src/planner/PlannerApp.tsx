@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, type CSSProperties, type JSX } from 'react'
+import { useState, useEffect, useMemo, useRef, type CSSProperties, type JSX, type ReactNode } from 'react'
 import { usePlanner } from './usePlanner.ts'
 import { plannerActions } from './actions.ts'
 import { routeHash } from '../shared/router.ts'
@@ -25,12 +25,8 @@ import { HowItWorksView } from './HowItWorksView.tsx'
 import { ForAiView } from './ForAiView.tsx'
 import { AdvancedSearchView } from './AdvancedSearchView.tsx'
 import { WaitingPage } from './WaitingPage.tsx'
-import { FinishedReview } from './FinishedReview.tsx'
 import { withFinished } from './finishedWork.ts'
 import { useFinishedWork } from './useFinishedWork.ts'
-import { AgentsPage } from './AgentsPage.tsx'
-import { SprintReviewView } from './SprintReviewView.tsx'
-import { SprintPickPage } from './SprintPickPage.tsx'
 import type { Repeat, Task } from './types.ts'
 import type { TextStore } from '../shared/storage.ts'
 import type { Route } from '../shared/router.ts'
@@ -40,10 +36,10 @@ import { cloudStore, loadCloud, saveCloud, type CloudCopySettings, type CloudRea
 import type { FetchLike } from '../shared/driveStore.ts'
 import type { BulkUndo } from './bulk.ts'
 import { live } from '../shared/records.ts'
-import { codingOn } from './codingSetting.ts'
 import { SEARCH_PLACE, withoutDone } from './hideDone.ts'
 import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
 import { useWaitingNotice } from './waitingNotice.ts'
+import { PartsContext, type AppParts, type PartsPageProps } from './appParts.ts'
 import { keptParams, readStart, startGroups, startParams } from './searchStart.ts'
 
 export interface PlannerAppProps {
@@ -59,13 +55,19 @@ export interface PlannerAppProps {
   onGeminiKey: (key: string, keep?: boolean) => void
   go: (hash: string) => void
   fetchFn: FetchLike
+  /** What App Builder adds, which then shows in place of Planner's own menu and pages; left out for Planner. */
+  parts?: AppParts
 }
+
+/** Planner's pages. App Builder shows those it `shares`, and its own. */
+const PAGES = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting']
 
 /** Where this browser remembers that Planner's menu on the left is hidden on a computer. */
 export const PANEL_HIDDEN_KEY = 'planner-panel-hidden'
 
 export function PlannerApp(props: PlannerAppProps): JSX.Element {
-  const { store, route, go } = props
+  const { store, route, go, parts } = props
+  const app = parts?.app ?? 'planner'
   // The Claude cloud session's copy, read from GitHub when Settings has its repository and token.
   const [cloud, setCloud] = useState<CloudCopySettings | null>(() => loadCloud(window.localStorage))
   const onCloud = (settings: CloudCopySettings | null) => { saveCloud(window.localStorage, settings); setCloud(settings) }
@@ -79,7 +81,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   useFinishedWork(store, api.loaded, data, api.message, api.run)
   const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
   // "Planner: notify me when something new is waiting for me, while Planner is open".
-  useWaitingNotice(data, api.loaded)
+  useWaitingNotice(data, api.loaded, undefined, app)
   const [note, setNote] = useState('')
   const [bulkUndo, setBulkUndo] = useState<BulkUndo | null>(null)
   const [listWidth, setListWidth] = useListWidth()
@@ -95,18 +97,18 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   }, [panelHidden])
   const hidePanel = (hidden: boolean) => { toggled.current = true; setPanelHidden(hidden) }
   const query = route.params.q ?? ''
-  const known = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'review', 'agents', 'sprint-review', 'sprint-pick']
-  const view = known.includes(route.view) ? route.view : 'my-day'
+  const known = parts === undefined ? PAGES : [...Object.keys(parts.pages), ...parts.shares]
+  const view = known.includes(route.view) ? route.view : parts?.home ?? 'my-day'
   const lists = liveLists(data)
   const taskId = route.params.task ?? null
   const task = live(data.tasks).find((t) => t.id === taskId) ?? null
   const current = view === 'list' ? 'list:' + (route.id ?? '') : view
-  const open = (id: string) => go(routeHash({ app: 'planner', view, id: route.id, params: { ...keptParams(view, route.params), task: id } }))
-  const close = () => go(routeHash({ app: 'planner', view, id: route.id, params: keptParams(view, route.params) }))
-  const advanced = (text: string) => { drawer.close(); go(routeHash({ app: 'planner', view: 'advanced-search', params: startParams({ words: text, listIds: [] }) })) }
+  const open = (id: string) => go(routeHash({ app, view, id: route.id, params: { ...keptParams(view, route.params), task: id } }))
+  const close = () => go(routeHash({ app, view, id: route.id, params: keptParams(view, route.params) }))
+  const advanced = (text: string) => { drawer.close(); go(routeHash({ app, view: 'advanced-search', params: startParams({ words: text, listIds: [] }) })) }
   const clearMessage = api.clearMessage
   useEffect(() => { clearMessage() }, [view, route.id, clearMessage])
-  const search = (text: string) => { drawer.close(); go(routeHash({ app: 'planner', view: 'search', params: { q: text.trim() } })) }
+  const search = (text: string) => { drawer.close(); go(routeHash({ app, view: 'search', params: { q: text.trim() } })) }
   const rowHandlers = { onToggle: (id: string) => { actions.toggle(id) }, onImportant: (id: string) => { actions.important(id) }, onOpen: open }
   const taskView = (title: string, subtitle: string, tasks: Task[], emptyText: string,
     onAdd: ((t: string, r: Repeat) => boolean) | null, tools?: JSX.Element, onOrder?: (ids: string[]) => void) => (
@@ -115,12 +117,15 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       plans={data.settings.extras ? data.plans : undefined} dragTasks={data.settings.extras} {...rowHandlers} />
   )
 
-  let content: JSX.Element
-  if (view === 'important') content = taskView('Important', 'Tasks you starred, from every list.', importantTasks(data), 'Tasks you star appear here.', (t, r) => actions.addTask('important', null, t, r),
+  let content: ReactNode
+  const pageProps: PartsPageProps = { data, store, actions, route, go, onOpen: open, canUseFolder: props.canUseFolder, onUseBrowser: props.onUseBrowser,
+    onUseFolder: props.onUseFolder, onUseDrive: props.onUseDrive, geminiKey: props.geminiKey, onGeminiKey: props.onGeminiKey }
+  if (parts !== undefined && Object.hasOwn(parts.pages, view)) content = parts.pages[view](pageProps)
+  else if (view === 'important') content = taskView('Important', 'Tasks you starred, from every list.', importantTasks(data), 'Tasks you star appear here.', (t, r) => actions.addTask('important', null, t, r),
     undefined, (ids) => { actions.orderImportant(ids) })
   else if (view === 'planned') content = <PlannedPage data={data} today={today} selectedId={taskId} actions={actions} onOpen={open} />
   else if (view === 'list') content = <ListPage data={data} today={today} listId={route.id} selecting={route.params.select === '1'} selectedId={taskId} actions={actions} go={go} onOpen={open} withDocuments={(file) => withFinished(store, file)} />
-  else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} onStartWork={codingOn(data) ? actions.startWork : undefined} {...rowHandlers} />
+  else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} planTools={parts && ((plan) => <parts.PlanTools plan={plan} data={data} actions={actions} />)} {...rowHandlers} />
   else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={async () => {
     const full = await withFinished(store, data)
     downloadText(document, 'planner-backup-' + today + '.json', exportJson(full.data), 'application/json')
@@ -134,7 +139,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     const emptyText = query.trim() === '' ? 'Type in the search box to find a task.'
       : searchHidesDone && found.length > 0 ? 'No tasks still to do match your search. Completed tasks are hidden.' : 'No tasks match your search.'
     content = taskView('Search', query.trim() === '' ? '' : 'Tasks matching "' + query.trim() + '".', withoutDone(found, searchHidesDone), emptyText, null,
-      <><p><a href={routeHash({ app: 'planner', view: 'advanced-search', params: startParams({ words: query, listIds: [] }) })}>Advanced search</a>: find tasks by any field, and save the search.</p>
+      <><p><a href={routeHash({ app, view: 'advanced-search', params: startParams({ words: query, listIds: [] }) })}>Advanced search</a>: find tasks by any field, and save the search.</p>
         <HideDoneSwitch hide={searchHidesDone} onHide={setSearchHidesDone} /></>)
   }
   else if (view === 'advanced-search') content = <AdvancedSearchView key={'start:' + (route.params.q ?? '') + '|' + (route.params.lists ?? '')}
@@ -142,13 +147,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     select={{ lists, today, plans: data.settings.extras ? data.plans.filter((p) => !p.finished && p.deleted !== true) : undefined,
       onComplete: actions.completeTasks, onMove: actions.moveTasks, onDelete: actions.deleteTasks, onChange: actions.editTasks }}
     renderList={(tasks) => taskView('Search results', tasks.length === 1 ? '1 task found.' : tasks.length + ' tasks found.', tasks, 'No tasks match this search.', null)} />
-  else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} onApproveMainRelease={actions.approveMainRelease} />
-  else if (view === 'review') content = <FinishedReview store={store} key={(route.id ?? '') + ':' + (route.params.doc ?? '')} data={data} taskId={route.id ?? ''} type={route.params.doc} onDecide={actions.decide}
-    onDone={() => go(routeHash({ app: 'planner', view: 'waiting' }))} />
-  else if (view === 'agents') content = <AgentsPage data={data} actions={actions} />
-  else if (view === 'sprint-review') content = <SprintReviewView data={data} planId={route.id ?? ''} onReleaseNote={(taskId, note) => actions.save(taskId, { releaseNote: note })} />
-  else if (view === 'sprint-pick') content = <SprintPickPage data={data} planId={route.id ?? ''} onPick={(p, t, to) => { actions.pickTask(p, t, to) }}
-    onSearch={(p, s) => { actions.pickSearch(p, s) }} onOpen={open} go={go} />
+  else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} />
   else if (view === 'guide') content = <GuideView />
   else if (view === 'how-it-works') content = <HowItWorksView />
   else if (view === 'for-ai') content = <ForAiView appUrl={props.appUrl} />
@@ -164,15 +163,17 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     <>
       {api.message !== '' && <p role="alert" className="message">{api.message} <button type="button" onClick={api.clearMessage}>Dismiss</button></p>}
       {api.saveState === 'failed' && <p role="alert" className="message">Your last change could not be saved. Check where your tasks are saved in Settings.</p>}
-      {cloudRead?.refused === true && view !== 'settings' && <p role="alert" className="message">Claude's changes from the cloud are not coming in. {cloudRead.message} <a href={routeHash({ app: 'planner', view: 'settings' })}>Open Settings</a></p>}
+      {cloudRead?.refused === true && !(app === 'planner' && view === 'settings') && <p role="alert" className="message">Claude's changes from the cloud are not coming in. {cloudRead.message} <a href={routeHash({ app: 'planner', view: 'settings' })}>Open Settings</a></p>}
       {note !== '' && <p role="status" className="message">{note} <button type="button" onClick={() => setNote('')}>Dismiss</button></p>}
     </>
   )
+  const Menu = parts?.Menu ?? Sidebar
   return (
+    <PartsContext.Provider value={parts ?? null}>
     <div className={'planner' + (drawer.open ? ' menu-open' : '') + (panelHidden ? ' panel-hidden' : '')} style={{ '--list-width': listWidth + 'px' } as CSSProperties}>
       <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} query={query} onSearch={search} onAdvanced={advanced} onRefresh={api.refresh} />
       <div className="planner-body">
-      <Sidebar data={data} today={today} current={current} onAddList={actions.addList} onPick={drawer.close}
+      <Menu data={data} today={today} current={current} onAddList={actions.addList} onPick={drawer.close}
         onOrderLists={(ids) => { actions.orderLists(ids) }} onDropTask={(taskId, listId) => { actions.save(taskId, { listId }) }}
         onDropPlan={(taskId, planId) => { actions.save(taskId, { focusId: planId }) }} onLeavePlan={(taskId) => { actions.save(taskId, { focusId: null }) }}
         onHide={() => { hidePanel(true) }} />
@@ -189,5 +190,6 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       </TaskPanel>
       </div>
     </div>
+    </PartsContext.Provider>
   )
 }

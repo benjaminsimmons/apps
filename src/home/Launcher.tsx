@@ -13,6 +13,11 @@ export const APPS: AppInfo[] = [
     href: '#/planner/my-day',
   },
   {
+    name: 'App Builder',
+    description: 'For building software with AI agents, from the same tasks as Planner: start work, approve builds, plan sprints and release.',
+    href: '#/builder',
+  },
+  {
     name: 'Trip planner',
     description: 'Every booking for a trip in one place, day by day, with a countdown to when you go and a list of what is still to book.',
     href: '#/trip',

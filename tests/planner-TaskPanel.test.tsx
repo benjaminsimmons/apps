@@ -7,11 +7,9 @@ import type { FetchLike } from '../src/shared/driveStore.ts'
 import type { PlannerData } from '../src/planner/types.ts'
 import type { AttachmentStore } from '../src/shared/attachments.ts'
 import { AttachmentStoreContext } from '../src/shared/attachContext.ts'
-import { geminiUrl } from '../src/shared/gemini.ts'
-import { READINESS_MODEL } from '../src/planner/readiness.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 import { usePageData } from './planner-page-data.ts'
-import { setCoding, setDevAreas } from '../src/planner/codingSetting.ts'
+import { setCoding } from '../src/planner/codingSetting.ts'
 import { reviewedTask } from './planner-work-fixtures.ts'
 
 const from = sampleData([sampleTask('a', 'shop', { title: 'Buy milk', steps: [{ id: 's1', title: 'Find bag', done: false }, { id: 's2', title: 'Walk', done: false }] }),
@@ -159,84 +157,19 @@ describe('TaskPanel', () => {
     render(<Page />)
     expect(screen.queryByRole('button', { name: 'Write notes and steps with Gemini' })).toBeNull()
   })
-  it('spec-card', async () => {
-    const onNote = vi.fn()
-    const onData = vi.fn<(d: PlannerData) => void>()
-    const asked: string[] = []
-    const fetchFn: FetchLike = async (url, init) => { asked.push(String(init?.body ?? '')); return answer('```markdown\n# milk.ts\n\n## Purpose\nBuys milk.\n```')(url, init) }
-    render(<Page geminiKey="k" onNote={onNote} onData={onData} fetchFn={fetchFn} />)
-    await userEvent.click(screen.getByRole('button', { name: 'Draft a spec card with Gemini' }))
-    expect(asked[0]).toContain('Draft a spec card for this task')
-    const offer = await screen.findByRole('region', { name: 'Spec card from Gemini' })
-    expect(offer.querySelector('pre')?.textContent).toBe('# milk.ts\n\n## Purpose\nBuys milk.')
-    expect(onData).not.toHaveBeenCalled()
-    await userEvent.click(screen.getByRole('button', { name: 'Add to the notes' }))
-    expect(onData.mock.lastCall?.[0].tasks[0].notes).toBe('## Spec card\n\n# milk.ts\n\n## Purpose\nBuys milk.')
-    expect((screen.getByLabelText('Notes') as HTMLTextAreaElement).value).toBe('## Spec card\n\n# milk.ts\n\n## Purpose\nBuys milk.')
-    expect(screen.queryByRole('region', { name: 'Spec card from Gemini' })).toBeNull()
-  })
-  it('spec-card-discard-and-fails', async () => {
-    const onNote = vi.fn()
-    const onData = vi.fn<(d: PlannerData) => void>()
-    const { unmount } = render(<Page geminiKey="k" onData={onData} fetchFn={answer('# a.ts')} />)
-    await userEvent.click(screen.getByRole('button', { name: 'Draft a spec card with Gemini' }))
-    await userEvent.click(await screen.findByRole('button', { name: 'Discard' }))
-    expect(onData).not.toHaveBeenCalled()
-    unmount()
-    render(<Page geminiKey="k" onNote={onNote} fetchFn={answer('No.')} />)
-    await userEvent.click(screen.getByRole('button', { name: 'Draft a spec card with Gemini' }))
-    await waitFor(() => expect(onNote).toHaveBeenCalledWith("Gemini's answer could not be read. Try again."))
-  })
-  it('readiness ("Planner: a readiness check with Gemini before Start work, in place of the spec card draft"): on a development task the check replaces the spec card draft, sends the task with its files, and its questions go into the notes', async () => {
-    const onData = vi.fn<(d: PlannerData) => void>()
-    const calls: { url: string; body: string }[] = []
-    const fetchFn: FetchLike = async (url, init) => { calls.push({ url, body: String(init?.body ?? '') }); return answer('- Which shop?')(url, init) }
-    const store: AttachmentStore = {
-      label: 'Google Drive',
-      list: () => Promise.resolve({ ref: 'r', href: null, files: [{ name: 'shop.png', href: 'https://drive.google.com/file/d/f1/view' }] }),
-      add: () => Promise.reject(new Error('not used')),
-      read: () => Promise.resolve(new Blob(['hi'], { type: 'image/png' })),
-    }
-    render(<Page geminiKey="k" start={coded} onData={onData} fetchFn={fetchFn} store={store} />)
-    expect(screen.queryByRole('button', { name: 'Draft a spec card with Gemini' })).toBeNull()
-    const check = screen.getByRole('button', { name: 'Check this task is ready with Gemini' })
-    expect(check.compareDocumentPosition(screen.getByRole('button', { name: 'Start work' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    await userEvent.click(check)
-    expect(await screen.findByText('Which shop?')).toBeTruthy()
-    expect(calls[0].url).toBe(geminiUrl(READINESS_MODEL))
-    expect(calls[0].body).toContain('Task: Buy milk')
-    expect(calls[0].body).toContain('Attached files, sent with this message: shop.png')
-    expect(calls[0].body).toContain('"inlineData":{"mimeType":"image/png","data":"aGk="}')
-    await userEvent.click(screen.getByRole('button', { name: 'Add the questions to the notes' }))
-    expect(onData.mock.lastCall?.[0].tasks[0].notes).toBe('## Open questions from Gemini\n\n- Which shop?')
-    expect((screen.getByLabelText('Notes') as HTMLTextAreaElement).value).toBe('## Open questions from Gemini\n\n- Which shop?')
-  })
-  it('readiness: with Coding with AI off, or on a task outside the development areas, the spec card draft stays and there is no readiness check', () => {
-    const { unmount } = render(<Page geminiKey="k" />)
-    expect(screen.getByRole('button', { name: 'Draft a spec card with Gemini' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Check this task is ready with Gemini' })).toBeNull()
-    unmount()
-    render(<Page geminiKey="k" start={setDevAreas(coded, [], new Date('2027-03-07T09:00:00.000Z'))} />)
-    expect(screen.getByRole('button', { name: 'Draft a spec card with Gemini' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Check this task is ready with Gemini' })).toBeNull()
-  })
-  it('start-work: Start work writes a work order on the open task, and the button goes ("Planner: start work on a task or a Focus plan from Planner")', async () => {
-    const onData = vi.fn<(d: PlannerData) => void>()
-    render(<Page onData={onData} start={coded} />)
-    await userEvent.click(screen.getByRole('button', { name: 'Start work' }))
-    expect(onData.mock.lastCall?.[0].tasks[0].work?.roles.build).toBe('qwen')
-    expect(screen.queryByRole('button', { name: 'Start work' })).toBeNull()
-  })
-  it('coding-off ("Planner: a setting that turns on coding with AI"): with Coding with AI off, a task has no Start work, work order or branch review', () => {
+  it('work ("Planner: move the app building screens into their own app that uses the same tasks file"): Planner shows only the stage and the way to App Builder, and drafts no spec card', () => {
     const w = reviewedTask({ branch: 'planner-agents' })
-    const { unmount } = render(<Page open="w" start={sampleData([w])} />)
-    expect(screen.getByRole('region', { name: 'Work order' })).toBeTruthy()   // a file with a work order counts as on
-    expect(screen.getByRole('region', { name: "Gemini's review of the branch" })).toBeTruthy()
-    unmount()
-    render(<Page open="w" start={setCoding(sampleData([w]), false, new Date('2027-03-06T09:00:00.000Z'))} />)
+    const { unmount } = render(<Page open="w" start={sampleData([w])} geminiKey="k" />)
+    const status = screen.getByRole('region', { name: 'App Builder' })
+    expect(status.textContent).toContain('Work order: Going onto the test site.')
+    expect(screen.getByRole('link', { name: 'Open in App Builder' }).getAttribute('href')).toBe('#/builder/list/' + w.listId + '?task=w')
     expect(screen.queryByRole('region', { name: 'Work order' })).toBeNull()
-    expect(screen.queryByRole('region', { name: "Gemini's review of the branch" })).toBeNull()
-    render(<Page />)
-    expect(screen.queryByRole('button', { name: 'Start work' })).toBeNull()
+    for (const name of ['Start work', 'Draft a spec card with Gemini', 'Check this task is ready with Gemini', 'Review the branch with Gemini']) expect(screen.queryByRole('button', { name })).toBeNull()
+    unmount()
+    const off = render(<Page open="w" start={setCoding(sampleData([w]), false, new Date('2027-03-06T09:00:00.000Z'))} />)
+    expect(screen.queryByRole('region', { name: 'App Builder' })).toBeNull()
+    off.unmount()
+    render(<Page start={coded} />)
+    expect(screen.getByRole('region', { name: 'App Builder' }).textContent).toBe('Open in App Builder')
   })
 })

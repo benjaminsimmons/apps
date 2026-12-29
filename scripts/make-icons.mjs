@@ -18,6 +18,8 @@ const rect = (x0, y0, x1, y1, c) => ({ inside: (u, v) => u >= x0 && u <= x1 && v
 const APP_ICONS = {
   // A list: three lines, each with a yellow tick-box.
   planner: { bg: [47, 95, 179], shapes: [0.3, 0.5, 0.7].flatMap((y) => [rect(0.24, y - 0.05, 0.34, y + 0.05, [255, 196, 61]), rect(0.4, y - 0.035, 0.76, y + 0.035, WHITE)]) },
+  // Three blocks, one on two.
+  builder: { bg: [51, 65, 85], shapes: [rect(0.24, 0.53, 0.48, 0.75, WHITE), rect(0.52, 0.53, 0.76, 0.75, WHITE), rect(0.38, 0.27, 0.62, 0.49, [255, 196, 61])] },
   // A map pin over a horizon.
   trip: { bg: [14, 116, 144], shapes: [rect(0.2, 0.74, 0.8, 0.78, [120, 214, 196]), rect(0.46, 0.44, 0.54, 0.72, WHITE), circle(0.5, 0.4, 0.17, WHITE), circle(0.5, 0.4, 0.07, [14, 116, 144])] },
   // A plate between a fork and a knife.

@@ -2,6 +2,7 @@ import type { TextStore } from './storage.ts'
 import type { DeviceCopy, KeptCopy } from './deviceCopy.ts'
 import type { Saving } from './useSavedData.ts'
 import type { SyncProblem } from './syncStatus.ts'
+import { inTurn } from './turns.ts'
 
 export interface SyncState {
   waiting: boolean
@@ -210,8 +211,13 @@ export function startSync<D>(parts: SyncParts<D>): SyncEngine {
     state.unsafe = false
   }
 
+  /** Pages take turns, each starting from what the others kept on this device, so none saves over another's change. */
   const once = async (full: boolean): Promise<string> => {
     await keep()
+    return inTurn('sync ' + place, () => inStep(full))
+  }
+
+  const inStep = async (full: boolean): Promise<string> => {
     await takeOtherPages()
     if (!full && pulled && !state.waiting) return 'Up to date'
     if (store.kind !== 'folder' && !parts.online()) {

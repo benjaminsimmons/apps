@@ -1,6 +1,30 @@
 {
-  "about": "What changed in each release, newest first, shown on the What changed page (#/changes). Every release to the test version or the main version adds one entry, in plain words. versions gives the new version of each line the release changes (planner, trip, menu, exercise, retirement, or platform for the shared code every app uses): a test release raises each one by one step (patch for fixes, minor for something new, major when saved data must be converted); a main release carries across numbers already given on the test site. Every line in changes has a version, and every version has a change. build is the number on the version line once the release is live; time is when it was merged.",
+  "about": "What changed in each release, newest first, shown on the What changed page (#/changes). Every release to the test version or the main version adds one entry, in plain words. versions gives the new version of each line the release changes (planner, builder, trip, menu, exercise, retirement, or platform for the shared code every app uses): a test release raises each one by one step (patch for fixes, minor for something new, major when saved data must be converted); a main release carries across numbers already given on the test site. Every line in changes has a version, and every version has a change. build is the number on the version line once the release is live; time is when it was merged.",
   "releases": [
+    {
+      "edition": "test",
+      "build": 2502,
+      "time": "2026-12-29T20:30:00+10:00",
+      "versions": {
+        "planner": "1.58.0",
+        "builder": "1.0.0",
+        "platform": "1.19.2"
+      },
+      "changes": [
+        {
+          "app": "builder",
+          "text": "A new app, App Builder, for building software with AI agents. It uses the same tasks as Planner, so a change in one shows in the other. It has Start work, Waiting for you with the work to approve and the release to main, Agents, planning and reviewing a sprint, and the coding settings, with your lists, search and Focus plans."
+        },
+        {
+          "app": "planner",
+          "text": "The screens for building software have moved out of Planner into App Builder. A task being built shows how far it has got, with a link that opens it there. Old links to the moved pages still work."
+        },
+        {
+          "app": "platform",
+          "text": "With an app open in two tabs or windows, a change saved in one at the same moment as the other could be left out of your file until your next change. The tabs now take turns, so it no longer happens."
+        }
+      ]
+    },
     {
       "edition": "test",
       "build": 2500,

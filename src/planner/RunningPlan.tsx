@@ -5,6 +5,7 @@ import { formatDue } from './dates.ts'
 import type { DateString, FocusPlan, PlannerData } from './types.ts'
 import { Icon } from '../shared/Icon.tsx'
 import { useTaskDrop } from './useTaskDrop.ts'
+import { useAppName } from './appParts.ts'
 
 export interface RunningPlanProps {
   data: PlannerData
@@ -24,6 +25,7 @@ function starts(plan: FocusPlan, today: DateString): string {
 /** The Focus plan box at the top of the menu, or null when extras are off or no plan is open. */
 export function RunningPlan(props: RunningPlanProps): JSX.Element | null {
   const [picked, setPicked] = useState(() => localStorage.getItem('planner-running-plan') ?? '')
+  const app = useAppName()
   const plans = props.data.settings.extras ? openPlans(props.data) : []
   const shown = plans.find((p) => p.id === picked) ?? plans[0]
   const onDropTask = props.onDropTask
@@ -37,7 +39,7 @@ export function RunningPlan(props: RunningPlanProps): JSX.Element | null {
 
   return (
     <div className={drop.over ? 'running-plan drop-target' : 'running-plan'} {...drop.props}>
-      <a className="plan-link" href={routeHash({ app: 'planner', view: 'focus' })} onClick={() => { props.onPick?.() }}>
+      <a className="plan-link" href={routeHash({ app, view: 'focus' })} onClick={() => { props.onPick?.() }}>
         <Icon name="target" />
         <span className="name">{plan.name}</span>
         <span className="plan-facts">{facts}</span>
@@ -50,7 +52,7 @@ export function RunningPlan(props: RunningPlanProps): JSX.Element | null {
           setPicked(e.target.value)
           localStorage.setItem('planner-running-plan', e.target.value)
           window.dispatchEvent(new Event('planner-running-plan'))
-          window.location.hash = routeHash({ app: 'planner', view: 'focus' })
+          window.location.hash = routeHash({ app, view: 'focus' })
           props.onPick?.()
         }}
       >

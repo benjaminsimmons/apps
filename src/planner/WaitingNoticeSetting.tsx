@@ -32,7 +32,7 @@ export const NOTIFY = 'Notify me when something new is waiting'
 
 const SHOWN = "The browser showed the test notification. If you did not see it, check this browser's notifications in the device's settings, and Focus or Do Not Disturb."
 
-/** On Waiting for you: switches on Planner's notifications for this browser ("Planner: notify me when something new is
+/** On Waiting for you, in Planner and in App Builder: switches on notifications for this browser ("Planner: notify me when something new is
  * waiting for me, while Planner is open"), and once on, sends a test one. The browser keeps the answer, so Planner stores nothing. */
 export function WaitingNoticeSetting({ permission = browserPermission }: { permission?: NoticePermission }): JSX.Element {
   const [state, setState] = useState(permission.current())
@@ -40,7 +40,7 @@ export function WaitingNoticeSetting({ permission = browserPermission }: { permi
   if (state === 'unsupported') return <p className="waiting-notice">This browser cannot show Planner's notifications.</p>
   if (state === 'granted') return (
     <div className="waiting-notice">
-      <p>Planner notifies you here when something new is waiting, while Planner is open.</p>
+      <p>You are notified here when something new is waiting, while Planner or App Builder is open.</p>
       <p>
         <button type="button" className="secondary" onClick={() => { void permission.test().then((r) => setTested(r === 'shown' ? SHOWN : 'The browser could not show it: ' + r)) }}>Send a test notification</button>
       </p>
@@ -51,7 +51,7 @@ export function WaitingNoticeSetting({ permission = browserPermission }: { permi
   return (
     <p className="waiting-notice">
       <button type="button" className="secondary" onClick={() => { void permission.ask().then(setState) }}>{NOTIFY}</button>
-      {' '}Only while Planner is open.
+      {' '}Only while Planner or App Builder is open.
     </p>
   )
 }
