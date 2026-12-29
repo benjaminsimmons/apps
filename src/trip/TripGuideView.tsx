@@ -13,8 +13,8 @@ const GUIDE = [
   {
     heading: "Adding bookings",
     paragraphs: [
-      "Open a trip and press \"Add booking\". Choose the type (flight, stay, train, car, activity or other), give it a title such as \"Flight to Lisbon\", and pick the day. Add the time, place and booking reference if you have them.",
-      "Each day of the trip shows its bookings in time order. Bookings with no time come first, as \"Any time\".",
+      "Open a trip and press \"Add booking\". Choose the type (flight, stay, train, car, activity or other), give it a title such as \"Flight to Lisbon\", and pick the day. Add the time, place and booking reference if you have them. \"Save booking\" stays at the top of the form. \"Close\" saves what you changed too, and the trip then says so.",
+      "Each day of the trip shows its bookings in time order. Bookings with no time come first, as \"Any time\". Days in a row with nothing booked share one line; press \"Add\" there to add a booking to them.",
       "Tap a booking to change it or delete it."
     ]
   },
@@ -28,7 +28,7 @@ const GUIDE = [
   {
     heading: "To do",
     paragraphs: [
-      "Each trip has its own to-do list at the bottom of its page, for things like ordering currency or renewing a passport. Tick a to-do when it is done."
+      "Each trip has its own to-do list at the bottom of its page, for things like ordering currency or renewing a passport. Tick a to-do when it is done. While any are left, \"To do\" near the top of the trip goes straight to the list."
     ]
   },
   {

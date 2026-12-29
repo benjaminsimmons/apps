@@ -41,12 +41,17 @@ export function BookingForm(props: BookingFormProps): JSX.Element {
   
   return (
     <aside className="detail" aria-labelledby="booking-title" inert={props.inert === true} onKeyDown={onKeyDown}>
-      <h2 id="booking-title">{props.booking === null ? 'Add booking' : 'Change booking'}</h2>
-      <button type="button" className="secondary" onClick={close}>Close</button>
-      {shown !== '' && <p role="alert" className="message">{shown}</p>}
+      <div className="detail-top">
+        <div className="booking-head">
+          <h2 id="booking-title">{props.booking === null ? 'Add booking' : 'Change booking'}</h2>
+          <button type="submit" form="booking-form">Save booking</button>
+          <button type="button" className="secondary" onClick={close}>Close</button>
+        </div>
+        {shown !== '' && <p role="alert" className="message">{shown}</p>}
+      </div>
       <EmailPaste readEmail={props.readEmail} onFill={fill} />
       
-      <form className="detail-form" onSubmit={(e: FormEvent) => {
+      <form id="booking-form" className="detail-form" onSubmit={(e: FormEvent) => {
         e.preventDefault()
         if (fields.title.trim() === '') {
           setBlank(true)
@@ -139,8 +144,6 @@ export function BookingForm(props: BookingFormProps): JSX.Element {
           />
           <label htmlFor="booking-booked">Already booked (untick if it is still to book)</label>
         </div>
-        
-        <button type="submit">Save booking</button>
       </form>
       
       {props.booking !== null && (deleting ? (

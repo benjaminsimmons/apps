@@ -26,7 +26,7 @@ export function TodoList(props: TodoListProps): JSX.Element {
 
   return (
     <section className="todos" aria-labelledby="todo-title">
-      <h2 id="todo-title">To do</h2>
+      <h2 id="todo-title" tabIndex={-1}>To do</h2>
       <form className="add-todo" onSubmit={handleSubmit}>
         <div className="field grow">
           <label htmlFor="new-todo">New to-do</label>
