@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { SpokenDate } from '../src/menu/phrase.ts'
 import { ADD_KEY, CANNOT_LISTEN, NONE_FOUND, SAY_FIRST, SpeakDates, type SpeakDatesProps } from '../src/menu/SpeakDates.tsx'
-import type { Listener } from '../src/menu/speech.ts'
+import type { Listener } from '../src/shared/speech.ts'
 
 interface FakeListener extends Listener {
   heard: (text: string) => void

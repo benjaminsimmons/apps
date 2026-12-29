@@ -18,9 +18,9 @@ export interface RecognitionLike {
 }
 export type RecognitionMaker = new () => RecognitionLike
 
-export const MIC_BLOCKED = 'The microphone is blocked for this page. Allow it in the browser settings, or type the dates instead.'
-export const NOTHING_HEARD = 'Nothing was heard. Try again, or type the dates instead.'
-export const LISTEN_FAILED = 'Listening stopped. Try again, or type the dates instead.'
+export const MIC_BLOCKED = 'The microphone is blocked for this page. Allow it in the browser settings, or type instead.'
+export const NOTHING_HEARD = 'Nothing was heard. Try again, or type instead.'
+export const LISTEN_FAILED = 'Listening stopped. Try again, or type instead.'
 
 export function findRecognition(win: object): RecognitionMaker | null {
   const w = win as { SpeechRecognition?: RecognitionMaker; webkitSpeechRecognition?: RecognitionMaker }

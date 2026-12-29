@@ -22,7 +22,7 @@ describe('GuideView', () => {
   })
   it('sections', () => {
     expect(GUIDE_SECTIONS).toEqual([
-      'Getting started', 'My Day', 'Important and Planned', 'Lists', 'Steps, due dates and notes', 'Custom fields', 'Task layouts', 'Advanced search', 'Change in bulk', 'Reminders',
+      'Getting started', 'Dates in words, and speaking', 'My Day', 'Important and Planned', 'Lists', 'Steps, due dates and notes', 'Custom fields', 'Task layouts', 'Advanced search', 'Change in bulk', 'Reminders',
       'Repeating tasks', 'Moving from Microsoft To Do', 'Backups and other devices', 'Planning extras', 'Using Planner with Claude', 'Sharing with someone', 'Building apps',
     ])
     render(<GuideView />)
@@ -41,6 +41,13 @@ describe('GuideView', () => {
           "Each person uses Planner on their own phone or computer, with their own lists. Nobody else sees them.",
           "To find a task, type a word in the \"Search tasks\" box at the top and press Enter. To search by any field instead, press \"Advanced\" beside the box.",
           "Summary, in the menu, shows at a glance what is in My Day, what is overdue and how much is left in each list. With planning extras on, it also lists every Focus plan that is not finished."
+        ]
+      ],
+      [
+        "Dates in words, and speaking",
+        [
+          "You can say when a task is due as you type it in the \"Add a task\" box: end it with a day, a time or how often, such as \"Call the dentist Friday 3pm\", \"Pay the rent 5 Jan\" or \"Water the plants every Monday\". A line under the box shows the due date, reminder and repeat Planner read before you add it; press \"Keep the words as typed\" to leave them in the name. Only the end is read, so \"Sunday roast\" stays as it is.",
+          "To add tasks by speaking, press \"Speak tasks\" under the \"Add a task\" box and say the task, with its day if you like. Say \"next task\" to start another one. The tasks show for you to change or leave out, and none is added until you press \"Add\". The button shows only in browsers that can listen. If it is not there, use the microphone on your phone's keyboard in the box instead."
         ]
       ],
       [

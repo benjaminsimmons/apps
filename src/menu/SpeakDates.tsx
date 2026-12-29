@@ -1,6 +1,6 @@
 import { useState, type JSX } from 'react'
 import { parseSpokenDates, type SpokenDate } from './phrase.ts'
-import type { Listener } from './speech.ts'
+import type { Listener } from '../shared/speech.ts'
 import type { DateString } from './types.ts'
 
 export interface SpeakDatesProps {

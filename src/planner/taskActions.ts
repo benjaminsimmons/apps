@@ -1,5 +1,6 @@
 import type { Repeat } from './types.ts'
 import type { Change } from './usePlanner.ts'
+import type { TaskWhen } from './readTask.ts'
 import { addTask, completeTask, deleteTask, editTask, moveTask, type TaskChanges } from './tasks.ts'
 import { addStep, deleteStep, toggleStep, moveStep, orderSteps } from './steps.ts'
 import { orderTasks, orderImportant } from './taskOrder.ts'
@@ -9,7 +10,8 @@ import { todayString } from '../shared/dates.ts'
 export type View = 'my-day' | 'important' | 'planned' | 'list'
 
 export interface TaskActions {
-  addTask(view: View, listId: string | null, title: string, repeat?: Repeat): boolean
+  /** `when` is what the task's words said: a due date, reminder and repeat, in place of the page's own. */
+  addTask(view: View, listId: string | null, title: string, repeat?: Repeat, when?: TaskWhen): boolean
   toggle(taskId: string): boolean
   important(taskId: string): boolean
   myDay(taskId: string): boolean
@@ -36,7 +38,7 @@ export interface TaskActions {
 /** The actions on tasks and their steps. Each runs one change and says whether it was made. */
 export function taskActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string): TaskActions {
   return {
-    addTask(view, listId, title, repeat) {
+    addTask(view, listId, title, repeat, when) {
       return run((data, now) => {
         const target = view === 'list' && listId !== null ? listId : liveLists(data)[0].id
         const extra: TaskChanges = {}
@@ -51,7 +53,11 @@ export function taskActions(run: (change: Change, replaceUnreadable?: boolean) =
             extra.due = todayString(now)
             break
         }
-        if (repeat !== undefined && repeat !== 'none') extra.repeat = repeat
+        Object.assign(extra, when)
+        if (repeat !== undefined && repeat !== 'none') {
+          extra.repeat = repeat
+          delete extra.repeatRule
+        }
         return addTask(data, target, title, newId(), now, extra)
       })
     },
