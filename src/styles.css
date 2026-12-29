@@ -94,7 +94,7 @@
     @apply px-2 text-lg font-semibold text-gray-900 no-underline hover:no-underline dark:text-gray-100;
   }
   .planner .topbar .brand {
-    @apply hidden md:block md:w-56;
+    @apply min-w-0 flex-1 truncate md:w-56 md:flex-none;
   }
   .planner .topbar:not(:has(.search)) .brand {
     @apply block min-w-0 flex-1 truncate;
@@ -102,14 +102,27 @@
   .menu-button {
     @apply min-w-11 bg-transparent p-0 text-gray-700 hover:bg-gray-100 md:hidden dark:text-gray-300 dark:hover:bg-gray-800;
   }
+  /* On a phone the search box opens over the whole bar, so what is typed can be read. */
   .search {
-    @apply relative flex min-w-0 flex-1 items-center md:max-w-md;
+    @apply relative hidden min-w-0 flex-1 items-center md:flex md:max-w-md;
+  }
+  .search.open {
+    @apply absolute inset-0 z-10 flex bg-white px-2 md:relative md:inset-auto md:bg-transparent md:px-0 dark:bg-gray-900;
+  }
+  .search-open {
+    @apply min-w-11 bg-transparent p-0 text-gray-700 hover:bg-gray-100 md:hidden dark:text-gray-300 dark:hover:bg-gray-800;
+  }
+  .search-close {
+    @apply min-w-11 shrink-0 bg-transparent p-0 text-gray-700 hover:bg-gray-100 md:hidden dark:text-gray-300 dark:hover:bg-gray-800;
   }
   .search .icon {
     @apply pointer-events-none absolute left-3 size-4 text-gray-600 dark:text-gray-400;
   }
+  .search.open > .icon {
+    @apply left-5 md:left-3;
+  }
   .search input {
-    @apply min-h-10 rounded-full border-transparent bg-gray-100 pl-9 dark:border-transparent dark:bg-gray-800;
+    @apply min-h-10 min-w-0 rounded-full border-transparent bg-gray-100 pl-9 dark:border-transparent dark:bg-gray-800;
   }
   .search .advanced-open {
     @apply ml-2 min-h-10 shrink-0 rounded-full px-3 text-sm;

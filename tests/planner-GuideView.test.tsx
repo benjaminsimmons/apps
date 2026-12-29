@@ -39,7 +39,7 @@ describe('GuideView', () => {
           "When a task is done, tap the circle beside it. It moves down to \"Completed\".",
           "To use Planner like an app, press \"Install\" at the foot of any page for the steps on iPhone, Android and computers.",
           "Each person uses Planner on their own phone or computer, with their own lists. Nobody else sees them.",
-          "To find a task, type a word in the \"Search tasks\" box at the top and press Enter. To search by any field instead, press \"Advanced\" beside the box.",
+          "To find a task, type a word in the \"Search tasks\" box at the top and press Enter; on a phone, press the magnifying glass at the top to open the box. To search by any field instead, press \"Advanced\" beside the box.",
           "Summary, in the menu, shows at a glance what is in My Day, what is overdue and how much is left in each list. With planning extras on, it also lists every Focus plan that is not finished."
         ]
       ],
