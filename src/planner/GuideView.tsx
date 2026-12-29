@@ -15,6 +15,13 @@ const GUIDE = [
     ]
   },
   {
+    heading: "Dates in words, and speaking",
+    paragraphs: [
+      "You can say when a task is due as you type it in the \"Add a task\" box: end it with a day, a time or how often, such as \"Call the dentist Friday 3pm\", \"Pay the rent 5 Jan\" or \"Water the plants every Monday\". A line under the box shows the due date, reminder and repeat Planner read before you add it; press \"Keep the words as typed\" to leave them in the name. Only the end is read, so \"Sunday roast\" stays as it is.",
+      "To add tasks by speaking, press \"Speak tasks\" under the \"Add a task\" box and say the task, with its day if you like. Say \"next task\" to start another one. The tasks show for you to change, leave out or keep in your exact words, and none is added until you press \"Add\". The button shows only in browsers that can listen. If it is not there, use the microphone on your phone's keyboard in the box instead."
+    ]
+  },
+  {
     heading: "My Day",
     paragraphs: [
       "My Day shows every task due today, from all your lists. To put a task in My Day, press \"Add tasks from your lists\" there, find it with the search box or \"Show\", and press \"Add to My Day\". That makes it due today, in place of any due date it had.",

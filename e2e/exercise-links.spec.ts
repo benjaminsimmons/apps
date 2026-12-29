@@ -12,7 +12,7 @@ test('a link added to an exercise shows on it and in its plan, and opens in a ne
   })
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('./#/exercise/templates')
-  await page.getByRole('button', { name: 'Use this template' }).click()
+  await page.getByRole('listitem').filter({ hasText: 'Bodyweight strength, over 50' }).getByRole('button', { name: 'Use this template' }).click()
   await expect(page.locator('.plan-items .name').first()).toBeVisible()
   const plan = page.url()
   const name = await page.locator('.plan-items .name').first().innerText()

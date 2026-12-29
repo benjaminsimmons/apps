@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   LISTEN_FAILED, MIC_BLOCKED, NOTHING_HEARD, browserListener, findRecognition, type RecognitionLike,
-} from '../src/menu/speech.ts'
+} from '../src/shared/speech.ts'
 
 class FakeRecognition implements RecognitionLike {
   static made: FakeRecognition[] = []
@@ -31,7 +31,7 @@ function listen(lang?: string): { r: FakeRecognition; texts: string[]; errors: s
 }
 const results = (...said: string[]): { results: ArrayLike<ArrayLike<{ transcript: string }>> } => ({ results: said.map((t) => [{ transcript: t }]) })
 
-describe('menu speech', () => {
+describe('shared speech', () => {
   it('find', () => {
     expect(findRecognition({ SpeechRecognition: OtherRecognition, webkitSpeechRecognition: FakeRecognition })).toBe(OtherRecognition)
     expect(findRecognition({ webkitSpeechRecognition: FakeRecognition })).toBe(FakeRecognition)

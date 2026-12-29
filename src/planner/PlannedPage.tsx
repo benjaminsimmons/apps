@@ -26,7 +26,7 @@ export function PlannedPage({ data, today, selectedId, actions, onOpen }: Planne
     <TaskView title="Planned" subtitle="Tasks with a due date, soonest first." tasks={tasks} lists={lists} showList={true} today={today}
       selectedId={selectedId} groups={groups} plans={extras ? data.plans : undefined}
       emptyText={choice.show === 'all' ? 'Tasks with a due date appear here.' : 'No tasks here. Choose All planned to see the rest.'}
-      onAdd={(title, repeat) => actions.addTask('planned', null, title, repeat)}
+      onAdd={(title, repeat, when) => actions.addTask('planned', null, title, repeat, when)}
       tools={<PlannedTools choice={choice} onChoice={setChoice} today={today} extras={extras} />}
       onToggle={(id) => { actions.toggle(id) }} onImportant={(id) => { actions.important(id) }} onOpen={onOpen} />
   )

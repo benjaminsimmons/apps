@@ -37,7 +37,7 @@ const nav = (page: Page) => page.getByRole('navigation', { name: 'Exercise plann
 /** Copies the starter template and leaves its plan open. With `inUse` false the plan is taken off the Today page. */
 const useTemplate = async (page: Page, inUse = true) => {
   await openApp(page, 'templates')
-  await page.getByRole('button', { name: 'Use this template' }).click()
+  await page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: TEMPLATE }) }).getByRole('button', { name: 'Use this template' }).click()
   await expect(page.getByRole('heading', { level: 1, name: TEMPLATE })).toBeVisible()
   if (!inUse) await page.getByLabel('Use this plan on the Today page').uncheck()
 }
@@ -275,4 +275,20 @@ test('the Exercise planner passes the accessibility scan in light and dark, on a
     await check(`${scheme} phone with the menu open`)
     await page.getByRole('button', { name: 'Close menu' }).click()
   }
+})
+
+test('the ready-made plan for a sore knee says who it is for and what to check, and adds with one button', async ({ page }) => {
+  await page.setViewportSize(PHONE)
+  await openApp(page, 'templates')
+  await expect(page.locator('.template-list > li')).toHaveCount(5)
+  const knee = page.locator('.template-list > li').filter({ has: page.getByRole('heading', { name: 'Training around a sore knee' }) })
+  await expect(knee.locator('.template-who')).toContainText('cannot train normally')
+  await expect(knee.locator('.caution')).toContainText('doctor or physiotherapist')
+  await page.screenshot({ path: 'test-results/exercise-templates-phone.png', fullPage: true })
+  await knee.getByRole('button', { name: 'Use this template' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Training around a sore knee' })).toBeVisible()
+  await expect(page.getByText('1 set of 5 min').first()).toBeVisible()
+  await expect(page.getByRole('link', { name: /Exercises for the knees, Arthritis UK/ }).first()).toBeVisible()
+  await page.screenshot({ path: 'test-results/exercise-knee-plan-phone.png', fullPage: true })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })

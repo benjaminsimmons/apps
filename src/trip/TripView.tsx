@@ -75,8 +75,12 @@ export function TripView(props: TripViewProps): JSX.Element {
                       <span className="time">{booking.time === '' ? 'Any time' : booking.time}</span>
                       <Icon name={TYPE_ICONS[booking.type]} />
                       <span className="title">{booking.title}</span><ShareMark id={booking.id} />
-                      {booking.ref !== '' && <span className="ref">{booking.ref}</span>}
-                      {!booking.booked && <span className="to-book">To book</span>}
+                      {(booking.ref !== '' || !booking.booked) && (
+                        <span className="booking-more">
+                          {booking.ref !== '' && <span className="ref">{booking.ref}</span>}
+                          {!booking.booked && <span className="to-book">To book</span>}
+                        </span>
+                      )}
                     </button>
                   </li>
                 ))}

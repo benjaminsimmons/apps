@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type JSX } from 'react'
-import { MEASURE_LABELS, WEEKDAYS, WEEKDAY_LABELS, type Amounts, type Exercise, type Measure, type Weekday } from './types.ts'
+import { MEASURE_LABELS, SECONDS_HINT, WEEKDAYS, WEEKDAY_LABELS, type Amounts, type Exercise, type Measure, type Weekday } from './types.ts'
 import type { ItemInput } from './planItems.ts'
 
 export interface PlanItemFormProps {
@@ -55,6 +55,7 @@ export function PlanItemForm(props: PlanItemFormProps): JSX.Element {
           <input id={'item-target-' + m} type="text" inputMode="decimal" autoComplete="off" value={targets[m] ?? ''} onChange={(e) => setTargets({ ...targets, [m]: e.target.value })} />
         </div>
       ))}
+      {measures.includes('seconds') && <p className="hint">{SECONDS_HINT}</p>}
       <button type="submit">Add to plan</button>
     </form>
   )

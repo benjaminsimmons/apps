@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import type { JSX, ReactNode } from 'react'
-import type { DateString, FocusPlan, ListColour, PlannerList, Priority, Repeat, Task } from './types.ts'
+import type { DateString, FocusPlan, ListColour, PlannerList, Priority, Task } from './types.ts'
 import type { TaskGroup } from './taskSort.ts'
 import type { RowFact } from './rowFacts.ts'
 import { splitDone } from './views.ts'
 import { workTotal } from './estimates.ts'
 import { AddTask } from './AddTask.tsx'
+import type { AddNew } from './addWords.ts'
 import { TaskRow } from './TaskRow.tsx'
 import { useDragOrder } from './useDragOrder.ts'
 
@@ -20,7 +21,7 @@ export interface TaskViewProps {
   today: DateString
   selectedId: string | null
   emptyText: string
-  onAdd: ((title: string, repeat: Repeat) => boolean) | null
+  onAdd: AddNew | null
   onToggle: (taskId: string) => void
   onImportant: (taskId: string) => void
   onOpen: (taskId: string) => void

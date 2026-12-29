@@ -84,4 +84,13 @@ describe('PlanItemForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add to plan' }))
     expect(box('Target kilometres').value).toBe('3')
   })
+  it('seconds-hint', async () => {
+    const { container } = render(<PlanItemForm {...props()} />)
+    const shown = async (name: string) => {
+      await userEvent.selectOptions(screen.getByLabelText('Exercise'), name)
+      return container.querySelector('.hint')?.textContent
+    }
+    expect(await shown('Plank on the knees')).toBe('For minutes, type the seconds: 10 minutes is 600.')
+    expect(await shown('Chair squat')).toBeUndefined()
+  })
 })

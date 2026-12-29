@@ -54,6 +54,7 @@ export function ForAiView(props: { appUrl: string }): JSX.Element {
 
       <h2>Adding tasks</h2>
       <p>Open Import and export, paste the tasks into the "Tasks to import" box, check the preview, and press the Import button. To add one task, type it in the "Add a task" box on My Day, Important, Planned or any list and press Enter; choose Repeat beside it first for a repeating task. To give a task a size or token amounts on screen, the person must first tick "Show areas, priorities and Focus plans" in Settings; then Size, Tokens (estimate) and Tokens (actual) appear in the task's details. Tokens can be typed as 200k or 1.5M.</p>
+      <p>In the "Add a task" box, a day, time or repeat at the end of the words, such as Friday 3pm or every Monday, becomes the task's due date, reminder and repeat and is left out of its name; a line under the box says what was read. If those words belong in the name, press "Keep the words as typed" before adding.</p>
 
       <h2>Paste format</h2>
       <p>Either one task per line, or rows with a header row. Columns, in any order: Title, List, Due, Notes, Important, Done, Steps. Dates are YYYY-MM-DD or DD/MM/YYYY. Important and Done take yes or no. Steps holds a task's steps separated by semicolons, each started with [x] when done, as in the spreadsheet download: [x] Passport; [ ] Phone charger. A list that does not exist yet is created.</p>

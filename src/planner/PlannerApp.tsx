@@ -33,7 +33,8 @@ import { AdvancedSearchView } from './AdvancedSearchView.tsx'
 import { WaitingPage } from './WaitingPage.tsx'
 import { withFinished } from './finishedWork.ts'
 import { useFinishedWork } from './useFinishedWork.ts'
-import type { Repeat, Task } from './types.ts'
+import type { Task } from './types.ts'
+import type { AddNew } from './addWords.ts'
 import type { TextStore } from '../shared/storage.ts'
 import type { Route } from '../shared/router.ts'
 import { useDrawer } from '../shared/drawer.ts'
@@ -119,7 +120,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const search = (text: string) => { drawer.close(); go(routeHash({ app, view: 'search', params: { q: text.trim() } })) }
   const rowHandlers = { onToggle: (id: string) => { actions.toggle(id) }, onImportant: (id: string) => { actions.important(id) }, onOpen: open }
   const taskView = (title: string, subtitle: string, tasks: Task[], emptyText: string,
-    onAdd: ((t: string, r: Repeat) => boolean) | null, tools?: JSX.Element, onOrder?: (ids: string[]) => void) => (
+    onAdd: AddNew | null, tools?: JSX.Element, onOrder?: (ids: string[]) => void) => (
     <TaskView title={title} subtitle={subtitle} tasks={tasks} lists={lists} showList={true} today={today}
       selectedId={taskId} emptyText={emptyText} onAdd={onAdd} tools={tools} onOrder={onOrder}
       plans={data.settings.extras ? data.plans : undefined} dragTasks={data.settings.extras} {...rowHandlers} />
@@ -129,7 +130,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const pageProps: PartsPageProps = { data, store, actions, route, go, onOpen: open, canUseFolder: props.canUseFolder, onUseBrowser: props.onUseBrowser,
     onUseFolder: props.onUseFolder, onUseDrive: props.onUseDrive, geminiKey: props.geminiKey, onGeminiKey: props.onGeminiKey }
   if (parts !== undefined && Object.hasOwn(parts.pages, view)) content = parts.pages[view](pageProps)
-  else if (view === 'important') content = taskView('Important', 'Tasks you starred, from every list.', importantTasks(data), 'Tasks you star appear here.', (t, r) => actions.addTask('important', null, t, r),
+  else if (view === 'important') content = taskView('Important', 'Tasks you starred, from every list.', importantTasks(data), 'Tasks you star appear here.', (t, r, w) => actions.addTask('important', null, t, r, w),
     undefined, (ids) => { actions.orderImportant(ids) })
   else if (view === 'planned') content = <PlannedPage data={data} today={today} selectedId={taskId} actions={actions} onOpen={open} />
   else if (view === 'list') content = <ListPage data={data} today={today} listId={route.id} selecting={route.params.select === '1'} selectedId={taskId} actions={actions} go={go} onOpen={open} withDocuments={(file) => withFinished(store, file)} />
@@ -168,7 +169,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     onUndo={() => { if (bulkUndo === null || !actions.undoBulk(bulkUndo)) return false; setBulkUndo(null); return true }}
     canUndo={bulkUndo !== null} />
   else content = taskView('My Day', 'Tasks due today.', myDayTasks(data, today),
-    'Nothing due today. Add a task here, or give a task today\'s due date. New here? The Guide in the menu shows how Planner works.', (t, r) => actions.addTask('my-day', null, t, r),
+    'Nothing due today. Add a task here, or give a task today\'s due date. New here? The Guide in the menu shows how Planner works.', (t, r, w) => actions.addTask('my-day', null, t, r, w),
     <MyDayPicker data={data} today={today} onAdd={(id) => actions.save(id, { due: today })} />)
 
   const messages = (

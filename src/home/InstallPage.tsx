@@ -12,7 +12,7 @@ export function InstallPage(): JSX.Element {
           <p>
             <a href="#/">Back to all apps</a>
           </p>
-          <p>Installing puts an app on your home screen or in your list of apps, with its own icon. It opens in its own window and works without the internet, except for Google Drive, Gemini and, in some browsers, speaking best-before dates.</p>
+          <p>Installing puts an app on your home screen or in your list of apps, with its own icon. It opens in its own window and works without the internet, except for Google Drive, Gemini and, in some browsers, speaking tasks or best-before dates.</p>
         </section>
         <section>
           <h2>Each app installs on its own</h2>

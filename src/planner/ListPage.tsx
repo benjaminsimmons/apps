@@ -162,7 +162,7 @@ function FilteredList({ data, today, list, sorts, tasks: all, lists, selectedId,
   return (
     <><ShareNote of={list.id} />
     <TaskView title={list.name} colour={listColour(list)} subtitle="" tasks={tasks} lists={lists} showList={false} today={today} selectedId={selectedId}
-      emptyText={emptyText} onAdd={(title, repeat) => actions.addTask('list', list.id, title, repeat)} tools={tools}
+      emptyText={emptyText} onAdd={(title, repeat, when) => actions.addTask('list', list.id, title, repeat, when)} tools={tools}
       onMove={list.sort || filtered ? undefined : (id, direction) => { actions.move(id, direction) }}
       onOrder={list.sort || filtered ? undefined : (ids) => { actions.order(list.id, ids) }}
       moveButtons={moveButtons === true} plans={extras ? data.plans : undefined}

@@ -12,14 +12,15 @@ const GUIDE = [
   {
     heading: 'Starting from a template',
     paragraphs: [
-      'Open "Templates" in the menu and press "Use this template". It copies the template\'s exercises and plan into your own, and opens the new plan.',
+      'Open "Templates" in the menu for ready-made plans: Getting started, Bodyweight strength (over 50), Building strength, Training around a sore knee, and Relaxation and breathing. Each says who it is for.',
+      'Press "Use this template" under the one you want. It copies the template\'s exercises and plan into your own, and opens the new plan.',
       'Your copy is yours to change. The template stays as it is, so you can copy it again later.'
     ]
   },
   {
     heading: 'Your plans',
     paragraphs: [
-      'A plan is a week of exercises. Open "Plans", type a name and press "Make plan", then add exercises day by day: pick the day, the exercise, how many sets and a target, such as 10 reps or 20 seconds, and press "Add to plan".',
+      'A plan is a week of exercises. Open "Plans", type a name and press "Make plan", then add exercises day by day: pick the day, the exercise, how many sets and a target, such as 10 reps or 20 seconds (10 minutes is 600 seconds), and press "Add to plan".',
       'Tick "Use this plan on the Today page" for every plan you are following. To rename, copy or delete a plan, open "Plan options" at the bottom of its page.',
       'Copy a plan to try changes without losing the original.'
     ]
@@ -35,7 +36,7 @@ const GUIDE = [
     heading: 'Seeing your progress',
     paragraphs: [
       'Open "Progress", or an exercise\'s page, to see a line of your best set each day, with the same facts written out beside it.',
-      'The best set is the one with the most of the first thing the exercise counts: the most reps, the longest hold, the most kilograms.'
+      'The best set is the one with the most of the first thing the exercise counts: the most reps, the longest hold, the most kilograms. For an exercise that counts reps with a weight, the line follows the reps; the weights are in its history.'
     ]
   },
   {
