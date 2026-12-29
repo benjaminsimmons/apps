@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2500,
+      "time": "2026-12-29T17:17:16+10:00",
+      "versions": {
+        "planner": "1.57.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Planner's file is much smaller when you use Coding with AI. A day after a task is finished, the text of its briefs, cards and reviews moves to a file of its own beside your Planner file. Open it from Documents in the task's work order. Open the task again and the text comes back. Backups and exported lists still include it, and say so if any could not be read."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2495,
       "time": "2026-12-29T17:00:00+10:00",
       "versions": {
