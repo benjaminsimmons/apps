@@ -4,6 +4,7 @@ import { LAYOUT_FIELDS } from './builtInFields.ts'
 import { checkName, PlannerError } from './lists.ts'
 import { isValidDate } from './dates.ts'
 import { rerank } from './order.ts'
+import { fullAddress, MAX_LINK, webLink } from '../shared/webLink.ts'
 
 /** The types of field a person can make, in the order they are offered. */
 export const FIELD_TYPES: { type: FieldType; label: string }[] = [
@@ -18,23 +19,15 @@ export const FIELD_TYPES: { type: FieldType; label: string }[] = [
 const MAX_TEXT = 500
 const MAX_OPTION = 100
 const MAX_OPTIONS = 200
-const MAX_LINK = 2000
 
 /** The address as a link, or null for anything but a web page or a Claude link that opens the Claude app (never javascript:, file: and the like), so a link can never run code. */
 export function safeLink(value: unknown): string | null {
-  if (typeof value !== 'string') return null
-  try {
-    const url = new URL(value)
-    if (url.protocol === 'claude:') return /^claude:\/\/[^\s/]/i.test(value) ? url.href : null
-    return (url.protocol === 'https:' || url.protocol === 'http:') && url.hostname !== '' ? url.href : null
-  } catch {
-    return null
-  }
+  if (typeof value === 'string' && /^claude:\/\/[^\s/]/i.test(value) && URL.canParse(value)) return new URL(value).href
+  return webLink(value)
 }
 
 function readLink(name: string, text: string): string {
-  // A bare address such as example.com, or localhost:3000 (a colon then a port is not a scheme), is taken as https.
-  const full = /^[a-z][a-z0-9+.-]*:(?!\d+(?:[/?#]|$))/i.test(text) ? text : 'https://' + text
+  const full = fullAddress(text)
   if (full.length > MAX_LINK || /\s/.test(full) || safeLink(full) === null) throw new PlannerError(name + ': write a web address, such as https://example.com.')
   return full
 }

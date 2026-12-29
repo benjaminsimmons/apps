@@ -1,7 +1,8 @@
-import { useState, useEffect, useMemo, useSyncExternalStore } from 'react'
+import { useState, useEffect, useLayoutEffect, useMemo, useSyncExternalStore } from 'react'
 import type { JSX } from 'react'
 import { EDITION } from './shared/edition.ts'
 import { currentHash, parseHash } from './shared/router.ts'
+import { pageKey, pageOpener } from './shared/pageTop.ts'
 import { canPickFolder } from './shared/folderStore.ts'
 import { appVersion } from './shared/version.ts'
 import { RELEASES, currentVersions, versionParts } from './shared/changelog.ts'
@@ -56,6 +57,10 @@ export function App(): JSX.Element {
   // An old address is put right in the address bar too, so what is copied or saved from it is the new one.
   useEffect(() => { if (hash !== address) window.history.replaceState(null, '', hash) }, [hash, address])
   const route = useMemo(() => parseHash(hash), [hash])
+  // Before the page's own effects, so a link to one section of a page still ends at that section.
+  const page = pageKey(route)
+  const [opened] = useState(() => pageOpener(window))
+  useLayoutEffect(() => { opened() }, [page, opened])
   const storage = useAppStore(reply?.kind === 'failed' && !reply.renewal, reply?.service ?? 'drive', reply !== null)
   const { geminiKey, onGeminiKey } = useGeminiKey()
 
@@ -74,24 +79,24 @@ export function App(): JSX.Element {
     store: storage.store, route, canUseFolder: canPickFolder(window), onUseBrowser: storage.onUseBrowser, onUseFolder: storage.onUseFolder,
     onUseDrive: storage.onUseDrive, geminiKey, onGeminiKey, go, fetchFn,
   }
-  let page: JSX.Element
-  if (route.app === 'planner') page = <PlannerApp appUrl={window.location.origin + window.location.pathname} {...shared} />
-  else if (route.app === 'trip') page = <TripApp {...shared} />
-  else if (route.app === 'menu') page = <MenuApp {...shared} sharing={storage.menuSharing} />
-  else if (route.app === 'exercise') page = <ExerciseApp {...shared} />
-  else if (route.app === 'retirement') page = <RetirementApp {...shared} />
-  else if (route.app === 'privacy') page = <PrivacyPage />
-  else if (route.app === 'changes') page = <ChangeLogPage test={EDITION.test} releases={RELEASES} />
-  else if (route.app === 'install') page = <InstallPage />
-  else if (route.app === 'ai-usage') page = <AiUsagePage store={browserStore} logKey={AI_LOG_KEY} />
-  else page = <Launcher />
+  let content: JSX.Element
+  if (route.app === 'planner') content = <PlannerApp appUrl={window.location.origin + window.location.pathname} {...shared} />
+  else if (route.app === 'trip') content = <TripApp {...shared} />
+  else if (route.app === 'menu') content = <MenuApp {...shared} sharing={storage.menuSharing} />
+  else if (route.app === 'exercise') content = <ExerciseApp {...shared} />
+  else if (route.app === 'retirement') content = <RetirementApp {...shared} />
+  else if (route.app === 'privacy') content = <PrivacyPage />
+  else if (route.app === 'changes') content = <ChangeLogPage test={EDITION.test} releases={RELEASES} />
+  else if (route.app === 'install') content = <InstallPage />
+  else if (route.app === 'ai-usage') content = <AiUsagePage store={browserStore} logKey={AI_LOG_KEY} />
+  else content = <Launcher />
 
   return (
     <>
       <AppNotices reconnect={storage.reconnect} renewing={storage.renewing} oneDriveReconnect={storage.oneDriveReconnect} folderAsk={storage.folderAsk} notice={storage.notice}
         onUseDrive={storage.onUseDrive} onUseOneDrive={storage.onUseOneDrive} onOpenFolder={storage.onOpenFolder} onDismiss={storage.clearNotice} />
       <AttachmentStoreContext.Provider value={storage.attachments}>
-        <OneDriveChoiceContext.Provider value={storage.onUseOneDrive}>{page}</OneDriveChoiceContext.Provider>
+        <OneDriveChoiceContext.Provider value={storage.onUseOneDrive}>{content}</OneDriveChoiceContext.Provider>
       </AttachmentStoreContext.Provider>
       <p className="app-version">{appVersion(versionParts(currentVersions(RELEASES, EDITION.test), route.app))} · <a href="#/changes">What changed</a> · <a href="#/install">Install</a> · <a href="#/ai-usage">AI usage</a></p>
       <SyncLine asked={storage.renewing || storage.reconnect || storage.oneDriveReconnect || storage.folderAsk} />

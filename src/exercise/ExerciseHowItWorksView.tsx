@@ -14,7 +14,8 @@ const HOW = [
     heading: 'Exercises, types and templates are yours to change',
     paragraphs: [
       'What an exercise counts comes from its type, and a type is something you can add yourself, not something built into the app. Templates are ready-made plans the app comes with; using one copies it into your own plans.',
-      'Deleting an exercise takes it out of your plans but keeps its logged sets, so tidying up never loses your history.'
+      'Deleting an exercise takes it out of your plans but keeps its logged sets, so tidying up never loses your history.',
+      'A link on an exercise can be any web address starting https or http; any other kind is never shown as a link. Nothing from the website is loaded until you press the link, and then it opens in a new tab. Links travel in backups and in plans you send, so check a link in a file someone else gave you before you press it.'
     ]
   },
   {

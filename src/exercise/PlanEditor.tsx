@@ -3,6 +3,7 @@ import type { Exercise, Measure, Plan } from './types.ts'
 import type { PlanDayView } from './views.ts'
 import type { ItemInput } from './planItems.ts'
 import { PlanItemForm } from './PlanItemForm.tsx'
+import { ExerciseLinks } from './ExerciseLinks.tsx'
 
 export interface PlanEditorProps {
   plan: Plan
@@ -52,6 +53,7 @@ export function PlanEditor(props: PlanEditorProps): JSX.Element {
                     >
                       Remove
                     </button>
+                    <ExerciseLinks exercise={r.exercise} />
                   </li>
                 ))}
               </ul>

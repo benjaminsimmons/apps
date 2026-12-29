@@ -5,6 +5,7 @@ import type { TrendPoint } from './progress.ts'
 import type { LogRow } from './views.ts'
 import { LogForm } from './LogForm.tsx'
 import { TrendLine } from './TrendLine.tsx'
+import { ExerciseLinks } from './ExerciseLinks.tsx'
 
 export interface ExercisePageProps {
   exercise: Exercise
@@ -34,6 +35,7 @@ export function ExercisePage(props: ExercisePageProps): JSX.Element {
       <p className="subtitle">{props.typeName === '' ? 'No type' : 'Type: ' + props.typeName}</p>
       <h2>How to do it</h2>
       {lines.length === 0 ? <p className="empty">No how-to written yet. Add one under Change this exercise.</p> : lines.map((l, i) => <p key={i}>{l}</p>)}
+      <ExerciseLinks exercise={props.exercise} />
       <h2>Progress</h2>
       {props.points.length > 0 && <TrendLine points={props.points} label={'Best set each day for ' + props.exercise.name} />}
       <p className="trend-summary">{props.summary}</p>
