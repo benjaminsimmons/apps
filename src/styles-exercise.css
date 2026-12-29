@@ -33,6 +33,18 @@
   .log-set legend {
     @apply px-1 text-sm font-semibold text-gray-700 dark:text-gray-300;
   }
+  .rest-start {
+    @apply flex flex-wrap items-end gap-2;
+  }
+  .rest-bar {
+    @apply sticky bottom-3 z-20 mt-4 flex items-center justify-between gap-3 rounded-xl border border-blue-300 bg-blue-50 px-4 py-2 shadow-lg dark:border-blue-800 dark:bg-blue-950;
+  }
+  .rest-bar.over {
+    @apply border-green-600 bg-green-50 dark:bg-green-950;
+  }
+  .rest-bar p {
+    @apply m-0 text-lg font-semibold tabular-nums;
+  }
   .log-buttons {
     @apply flex flex-wrap gap-2;
   }
