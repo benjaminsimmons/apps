@@ -3,8 +3,8 @@ import type { JSX } from 'react'
 
 const GUIDE = [
   { heading: 'Work out what to earn', paragraphs: [
-    'On New plan, enter your age, the age you want to retire, your super balance, your other savings, what you spend a year until you retire, and what you plan to spend a year after that. The answer shows as you type: what you need to earn a year, before tax, every year until then.',
-    'If you like, add every job you have now under "Your incomes". The app adds them together and says when you could retire on what you already earn.',
+    'On New plan, enter your age, the age you want to retire, your super balance, your other savings, what you spend a year until you retire, and what you plan to spend a year after that. The answer shows as you type: what you need to earn a year, before tax, every year until then. It stays at the top of the page while you change the numbers; press "See why" there to go to the full answer.',
+    'If you like, open "What you earn now" and add every job you have. The app adds them together and says when you could retire on what you already earn.',
     'For the interest on your other savings, enter the rate your bank advertises. The app takes off tax and inflation for you, and says what is left.',
     'Use today\'s dollars for everything. The app allows for prices rising, so there is no need to guess what things will cost later.',
     'Under "Assumptions you can change" you can change how fast super grows, the age your money lasts to, and what employers pay into super.',
@@ -13,7 +13,7 @@ const GUIDE = [
     'Under "Age Pension from 67", choose whether you own your home, or leave the pension out. The app works out how much you could get as your savings and super go down, and "How it plays out" shows when it starts and, with a partner, when you are both old enough for it. The pay you would need without it is always shown under the answer.',
   ] },
   { heading: 'Use money from your house', paragraphs: [
-    'Under "Money from your house", say whether you would sell and buy something cheaper, borrow once, or borrow some every year. Enter the amount in today\'s dollars and your age when you get it. The pay you would need without it is always shown under the answer.',
+    'Open "Money from your house" and say whether you would sell and buy something cheaper, borrow once, or borrow some every year. Enter the amount in today\'s dollars and your age when you get it. The pay you would need without it is always shown under the answer.',
     'For a loan, enter the interest rate. "How it plays out" shows what you owe as it grows. The app does not know what your home is worth or how much a lender would let you borrow, so check both.',
   ] },
   { heading: 'Set your own defaults', paragraphs: [
@@ -28,7 +28,7 @@ const GUIDE = [
     '"How it plays out" shows what you have left each time it changes.',
   ] },
   { heading: 'Add extras', paragraphs: [
-    'Put things you would like but could do without under "Extras a year", such as 20,000 for holidays. They are added on top of your spending every year, now and in retirement. Put an age under "Extras until age" if they will stop, such as 75.',
+    'Open "Extras, such as holidays" and put things you would like but could do without under "Extras a year", such as 20,000 for holidays. They are added on top of your spending every year, now and in retirement. Put an age under "Extras until age" if they will stop, such as 75.',
     'The answer shows the pay you need with the extras, and when you could retire on what you earn now. It also shows how long the money would last if your pay covered them only until 60 and super paid for them after that.',
     '"What the extras cost" adds them up from now until they stop, shares that over the years you work, and shows how much of the extra pay goes in tax.',
     'Tick "Show everything below with extras" to see the rest of the page with them included.',

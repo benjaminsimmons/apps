@@ -1,8 +1,9 @@
 import { ShareNote } from '../shared/ShareContext.tsx'
-import { useState, type FormEvent, type JSX } from 'react'
+import { useRef, useState, type FormEvent, type JSX } from 'react'
 import type { PlanInputs, Rates, Scenario } from './types.ts'
 import type { RetirementActions } from './scenarios.ts'
 import { fieldsFrom, NEW_FIELDS, rateFields, readFields } from './form.ts'
+import { PlanBar } from './PlanBar.tsx'
 import { PlanForm } from './PlanForm.tsx'
 import { PlanResults } from './PlanResults.tsx'
 
@@ -21,6 +22,7 @@ export function PlanPage({ scenario, rates, actions, onAdded }: PlanPageProps): 
   const [fields, setFields] = useState(() => (scenario === null ? { ...NEW_FIELDS, ...rateFields(rates) } : fieldsFrom(scenario.inputs)))
   const [name, setName] = useState(scenario?.name ?? '')
   const [saved, setSaved] = useState(false)
+  const answer = useRef<HTMLDivElement>(null)
   const { inputs, problem } = readFields(fields)
   const changed = scenario !== null && (name.trim() !== scenario.name || JSON.stringify(inputs) !== JSON.stringify(readFields(fieldsFrom(scenario.inputs)).inputs))
   const add = (plan: PlanInputs, as: string) => { const id = actions.add(as, plan); if (id !== null) onAdded(id) }
@@ -35,12 +37,13 @@ export function PlanPage({ scenario, rates, actions, onAdded }: PlanPageProps): 
       <h1 id="view-title">{scenario === null ? 'What do I need to earn?' : scenario.name}</h1>
       {scenario !== null && <ShareNote of={scenario.id} />}
       <p className="subtitle">Work out the pay, before tax, that lets you retire when you want to.</p>
+      {inputs !== null && <PlanBar inputs={inputs} onDetails={() => { answer.current?.scrollIntoView(); answer.current?.focus({ preventScroll: true }) }} />}
       <PlanForm fields={fields} onChange={(next) => { setFields(next); setSaved(false) }} />
       {problem !== '' && <p role="alert" className="message">{problem}</p>}
       {inputs === null && problem === '' && <p className="empty">Enter your age and yearly spending to see the answer. Every change in spending needs an amount and an age.</p>}
       {inputs !== null && (
         <>
-          <PlanResults inputs={inputs} />
+          <div ref={answer} tabIndex={-1} className="retirement-results"><PlanResults inputs={inputs} /></div>
           <h2>{scenario === null ? 'Save as a scenario' : 'Save your changes'}</h2>
           <form className="retirement-save" onSubmit={submit}>
             <div>

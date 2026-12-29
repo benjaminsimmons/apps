@@ -4,6 +4,10 @@ import { test, expect, type Page } from '@playwright/test'
 const fill = async (page: Page, boxes: Record<string, string>) => {
   for (const [label, value] of Object.entries(boxes)) await page.getByLabel(label, { exact: true }).fill(value)
 }
+/** Opens the optional parts of a plan, which start folded away. */
+const unfold = async (page: Page) => {
+  for (const part of ['Extras, such as holidays', 'What you earn now', 'Money from your house']) await page.locator('summary', { hasText: part }).click()
+}
 const START = { 'Your age now': '40', 'Other savings now ($)': '$200,000', 'Spending a year in retirement ($)': '60,000' }
 const pay = (page: Page) => page.locator('.retirement-answer .retirement-pay')
 
@@ -71,6 +75,7 @@ test('retiring before 60 shows the self-funded years', async ({ page }) => {
 
 test('a partner with two jobs and a stretch are counted, saved and reopened', async ({ page }) => {
   await page.goto('./#/retirement')
+  await unfold(page)
   await fill(page, START)
   const alone = await pay(page).textContent()
   await page.getByLabel('Include my spouse or partner').check()
@@ -165,6 +170,7 @@ test('the bank rate, super growth and inflation each change the answer, and a sc
 
 test('the Age Pension lowers the pay needed, shows when it starts, and can be left out', async ({ page }) => {
   await page.goto('./#/retirement')
+  await unfold(page)
   await fill(page, { ...START, 'Extras a year ($)': '10,000' })
   const answer = page.locator('.retirement-answer')
   await expect(answer).toContainText('This counts the Age Pension from 67. Without it: $130,700, or $')
@@ -253,6 +259,7 @@ test('an address from when it was Budget planner opens the same page, with its s
 
 test('money from the house is counted, owed and saved', async ({ page }) => {
   await page.goto('./#/retirement')
+  await unfold(page)
   await fill(page, START)
   const before = await pay(page).textContent()
   await page.getByLabel('Money from your house', { exact: true }).selectOption('sell')
@@ -338,6 +345,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.goto('./#/retirement')
     await fill(page, START)
     await page.getByText('Assumptions you can change').click()
+    await unfold(page)
     await page.getByLabel('Include my spouse or partner').check()
     await fill(page, { 'Partner\'s age now': '38', 'Partner\'s income 1: a year before tax ($)': '55,000', 'Extras a year ($)': '20,000', 'Your income 1: a year before tax ($)': '70,000' })
     await page.getByRole('button', { name: 'Add another of your partner\'s incomes' }).click()
@@ -353,3 +361,27 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.screenshot({ path: info.outputPath('scenarios.png'), fullPage: true })
   })
 }
+
+test('on a phone, the answer stays in view while the numbers change, and See why goes to it', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 })
+  await page.goto('./#/retirement')
+  const bar = page.locator('.retirement-bar')
+  await expect(bar).toHaveCount(0)
+  await fill(page, START)
+  await page.getByLabel('Age Pension from 67').selectOption('none')
+  await expect(bar).toContainText('To retire at 60: $130,700 a year')
+  await expect(page.getByLabel('Extras a year ($)'), 'optional parts start folded').toBeHidden()
+  const spending = page.getByLabel('Spending a year in retirement ($)')
+  await spending.scrollIntoViewIfNeeded()
+  await spending.fill('50,000')
+  await expect(bar).toBeInViewport({ ratio: 1 })
+  await expect(bar).not.toContainText('$130,700')
+  await unfold(page)
+  await page.getByLabel('Extras a year ($)').fill('10,000')
+  await expect(bar).toContainText('with extras')
+  await expect(bar.locator('strong')).toHaveText(await pay(page).textContent() ?? '')
+  await page.screenshot({ path: 'test-results/retirement-bar.png' })
+  await bar.getByRole('button', { name: 'See why' }).click()
+  await expect(pay(page)).toBeInViewport()
+  await page.screenshot({ path: 'test-results/retirement-why.png' })
+})

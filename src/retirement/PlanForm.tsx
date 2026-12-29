@@ -2,6 +2,7 @@ import type { JSX } from 'react'
 import type { PlanBoxes, PlanFields } from './form.ts'
 import type { PensionChoice } from './agePension.ts'
 import type { HouseKind } from './types.ts'
+import { PlanFold } from './PlanFold.tsx'
 import { IncomeList } from './IncomeList.tsx'
 import { SpendingStages } from './SpendingStages.tsx'
 
@@ -62,9 +63,13 @@ export function PlanForm({ fields, onChange }: PlanFormProps): JSX.Element {
     <>
       <div className="retirement-fields">{MAIN.map(box)}</div>
       <SpendingStages stages={fields.stages} onChange={(stages) => onChange({ ...fields, stages })} />
-      <div className="retirement-fields">{EXTRAS.map(box)}</div>
-      <IncomeList whose="Your" id="retirement-income" incomes={fields.incomes} onChange={(incomes) => onChange({ ...fields, incomes })}
-        help="Optional: every job you have now, to see when you could retire on what you already earn." />
+      <PlanFold title="Extras, such as holidays (optional)" used={fields.stretch !== ''}>
+        <div className="retirement-fields">{EXTRAS.map(box)}</div>
+      </PlanFold>
+      <PlanFold title="What you earn now (optional)" used={fields.incomes.some((i) => i.pay !== '')}>
+        <IncomeList whose="Your" id="retirement-income" incomes={fields.incomes} onChange={(incomes) => onChange({ ...fields, incomes })}
+          help="Optional: every job you have now, to see when you could retire on what you already earn." />
+      </PlanFold>
       <label className="retirement-tick">
         <input type="checkbox" checked={fields.partner} onChange={(event) => onChange({ ...fields, partner: event.target.checked })} />
         Include my spouse or partner
@@ -88,20 +93,22 @@ export function PlanForm({ fields, onChange }: PlanFormProps): JSX.Element {
           <p className="retirement-help" id="retirement-agePension-help">Worked out from your savings, super and pay as the plan goes on. You see the pay with and without it.</p>
         </div>
       </div>
-      <div className="retirement-fields">
-        <div>
-          <label htmlFor="retirement-house">Money from your house</label>
-          <select id="retirement-house" value={fields.house} aria-describedby="retirement-house-help"
-            onChange={(event) => onChange({ ...fields, house: event.target.value as PlanFields['house'] })}>
-            <option value="none">Leave it out</option>
-            <option value="sell">Sell, and buy something cheaper</option>
-            <option value="borrow-once">Borrow once against it</option>
-            <option value="borrow-yearly">Borrow some every year</option>
-          </select>
-          <p className="retirement-help" id="retirement-house-help">In today's dollars. You see the pay with and without it, and what you would owe.</p>
+      <PlanFold title="Money from your house (optional)" used={fields.house !== 'none'}>
+        <div className="retirement-fields">
+          <div>
+            <label htmlFor="retirement-house">Money from your house</label>
+            <select id="retirement-house" value={fields.house} aria-describedby="retirement-house-help"
+              onChange={(event) => onChange({ ...fields, house: event.target.value as PlanFields['house'] })}>
+              <option value="none">Leave it out</option>
+              <option value="sell">Sell, and buy something cheaper</option>
+              <option value="borrow-once">Borrow once against it</option>
+              <option value="borrow-yearly">Borrow some every year</option>
+            </select>
+            <p className="retirement-help" id="retirement-house-help">In today's dollars. You see the pay with and without it, and what you would owe.</p>
+          </div>
+          {fields.house !== 'none' && HOUSE[fields.house].map(box)}
         </div>
-        {fields.house !== 'none' && HOUSE[fields.house].map(box)}
-      </div>
+      </PlanFold>
       <details className="list-tools">
         <summary>Assumptions you can change</summary>
         <div className="retirement-fields">{MORE.map(box)}</div>
