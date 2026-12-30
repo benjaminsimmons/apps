@@ -1,5 +1,5 @@
 import { AISLES, type MenuData } from './types.ts'
-import { addIngredient, addMeal, type IngredientInput } from './meals.ts'
+import { addIngredient, addMeal, setRecipe, type IngredientInput } from './meals.ts'
 import { knownShops, liveMeals } from './views.ts'
 import { currentPrefs, prefsLines } from './prefs.ts'
 import { showMeals } from './active.ts'
@@ -7,6 +7,10 @@ import { showMeals } from './active.ts'
 export interface SuggestedMeal {
   name: string
   ingredients: IngredientInput[]
+  /** How to make it, how many it feeds and its minutes, when a recipe was brought in with them. */
+  recipe?: string
+  serves?: number
+  minutes?: number
 }
 
 export const SUGGEST_NOTHING = 'Gemini did not suggest any new meals. Try asking another way.'
@@ -85,5 +89,8 @@ export function addSuggestedMeal(data: MenuData, meal: SuggestedMeal, now: Date,
   meal.ingredients.forEach((input, i) => {
     next = addIngredient(next, mealId, input, now, ingredientIds[i])
   })
-  return next
+  if (meal.recipe !== undefined) next = setRecipe(next, mealId, meal.recipe, now)
+  const { serves, minutes } = meal
+  if (serves === undefined && minutes === undefined) return next
+  return { ...next, meals: next.meals.map((m) => (m.id === mealId ? { ...m, ...(serves === undefined ? {} : { serves }), ...(minutes === undefined ? {} : { minutes }) } : m)) }
 }

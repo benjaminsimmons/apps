@@ -103,6 +103,9 @@
   .trip-costs .over {
     @apply text-red-700 dark:text-red-300;
   }
+  .draft-plan .field {
+    @apply mb-3;
+  }
   .todos .add-todo {
     @apply mb-3;
   }

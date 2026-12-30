@@ -13,6 +13,19 @@ const GLYPHS: Record<string, string> = { '¼': '1/4', '⅓': '1/3', '½': '1/2',
 
 interface Read { count: number, unit: string }
 
+/** "Tablespoons" as "tbsp", and any other word in its single form. */
+function unitOf(typed: string): string {
+  const word = typed.toLowerCase()
+  const one = /(?:ch|sh|x)es$/.test(word) ? word.slice(0, -2) : word.length > 2 ? word.replace(/s$/, '') : word
+  return SAME[one] ?? (word === 'tbs' ? 'tbsp' : one)
+}
+
+/** True for a word that says how something is measured, such as "g", "cups" or "tins". */
+export function isUnit(word: string): boolean {
+  const unit = unitOf(word)
+  return unit !== '' && (SHORT.includes(unit) || WORDS.includes(unit))
+}
+
 /** "1 1/2 cups" as 1.5 of "cup"; null for anything that is not one number and at most one word, such as "a handful" or "2 x 400 g tins". */
 function read(amount: string): Read | null {
   const plain = amount.trim().replace(/[¼⅓½⅔¾]/g, (c) => ' ' + GLYPHS[c]).trim()
@@ -20,9 +33,7 @@ function read(amount: string): Read | null {
   if (m === null || Number(m[3] ?? 1) === 0) return null
   // T is a tablespoon and t a teaspoon, too easily mixed up to add.
   if (/^t$/i.test(m[4])) return null
-  const word = m[4].toLowerCase()
-  const one = /(?:ch|sh|x)es$/.test(word) ? word.slice(0, -2) : word.length > 2 ? word.replace(/s$/, '') : word
-  const unit = SAME[one] ?? (word === 'tbs' ? 'tbsp' : one)
+  const unit = unitOf(m[4])
   if (!SHORT.includes(unit) && !WORDS.includes(unit)) return null
   return { count: Number(m[1] ?? 0) + Number(m[2]) / Number(m[3] ?? 1), unit }
 }

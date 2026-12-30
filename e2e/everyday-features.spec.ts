@@ -74,6 +74,21 @@ test('cooking for more people changes the meal and the shopping list', async ({ 
   await expect(page.getByText('750 g')).toBeVisible()
 })
 
+test('a recipe copied from a web page becomes a meal', async ({ page }) => {
+  await page.goto('./#/menu/meals')
+  await page.getByText('Bring in a recipe from a web page').click()
+  await page.getByLabel('The recipe').fill('Bean chilli\nServes 4\nIngredients\n2 x 400g tins kidney beans, drained\n500g beef mince\n2 onions, chopped\nMethod\n1. Fry the onions.\n2. Add the rest and simmer.')
+  await page.getByRole('button', { name: 'Read the recipe' }).click()
+  await expect(page.getByText('kidney beans (2 x 400 g tins) · Pantry')).toBeVisible()
+  await shot(page, 'recipe-check')
+  await page.getByRole('button', { name: 'Add this meal' }).click()
+  await expect(page.getByText('Added Bean chilli to your meals.')).toBeVisible()
+  await page.locator('.meal-list').getByRole('link', { name: /Bean chilli/ }).click()
+  await expect(page.getByText('1. Fry the onions.')).toBeVisible()
+  await expect(page.getByLabel('The amounts are for (people)')).toHaveValue('4')
+  await shot(page, 'recipe-meal')
+})
+
 test('the chart reads out savings and super at any age', async ({ page }) => {
   await page.goto('./#/retirement')
   await page.getByLabel('Your age now', { exact: true }).fill('40')

@@ -5,7 +5,8 @@ import type { MenuData } from './types.ts'
 import type { MenuActions } from './actions.ts'
 import { clashes, currentPrefs } from './prefs.ts'
 import { SUGGEST_NOTHING, parseSuggestReply, suggestPrompt, type SuggestedMeal } from './suggest.ts'
-import { favouritesFirst, liveMeals } from './views.ts'
+import { favouritesFirst, knownIngredient, liveMeals } from './views.ts'
+import { RecipeImport } from './RecipeImport.tsx'
 import { MealsView } from './MealsView.tsx'
 
 export interface MealsPageProps {
@@ -17,7 +18,7 @@ export interface MealsPageProps {
   onMade: (id: string) => void
 }
 
-/** Menu planner's list of meals, with Gemini's ideas for new ones. */
+/** Menu planner's list of meals, with Gemini's ideas for new ones and a way to bring in a recipe. */
 export function MealsPage(props: MealsPageProps): JSX.Element {
   const { data, actions, geminiKey } = props
   const prefs = currentPrefs(data)
@@ -37,6 +38,7 @@ export function MealsPage(props: MealsPageProps): JSX.Element {
         if (id !== null) props.onMade(id)
         return id !== null
       }}
+      recipeImport={<RecipeImport known={(name) => knownIngredient(data, name)} onAdd={(meal) => actions.addSuggestedMeal(meal)} />}
       onAddSuggested={(meal) => {
         actions.addSuggestedMeal(meal)
         return true
