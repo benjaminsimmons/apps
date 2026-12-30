@@ -1,14 +1,14 @@
 import { live } from '../shared/records.ts'
 import { todayString } from '../shared/dates.ts'
-import { MenuError, SLOTS, WEEK_SIZE } from './types.ts'
+import { MenuError, WEEK_SIZE } from './types.ts'
 import { WEEK_FULL, currentWeek, newWeek, putWeek } from './week.ts'
 import { isActive } from './active.ts'
 import { seasonOf, suits } from './season.ts'
-import { goodFor } from './slots.ts'
+import { goodFor, plannedSlots } from './slots.ts'
 import { idsIn, withIds } from './weekLists.ts'
 import type { Meal, MenuData, Season, Slot } from './types.ts'
 
-export const ALL_PICKED = 'Every meal is picked already. Press + beside one to have it on more days, or add more meals first.'
+export const ALL_PICKED = 'Every meal that suits is picked already. Press + beside one to have it on more days, or add more meals that suit.'
 
 /** How many vegetarian nights a varied week aims for, when there are vegetarian meals. */
 export const VEGETARIAN_NIGHTS = 2
@@ -97,7 +97,7 @@ export function fillWeek(data: MenuData, now: Date, slot: Slot = 'dinner'): Menu
   const week = currentWeek(data) ?? newWeek(todayString(now), now)
   const picked = idsIn(week, slot)
   if (picked.length >= WEEK_SIZE) throw new MenuError(WEEK_FULL)
-  const elsewhere = SLOTS.filter((s) => s !== slot).flatMap((s) => idsIn(week, s))
+  const elsewhere = plannedSlots(data).filter((s) => s !== slot).flatMap((s) => idsIn(week, s))
   const add = pickVaried(data.meals, picked, seasonOf(week.start), slot, elsewhere)
   if (add.length === 0) throw new MenuError(ALL_PICKED)
   return putWeek(data, withIds(week, slot, [...picked, ...add]), now)

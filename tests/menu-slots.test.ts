@@ -8,6 +8,7 @@ import { shoppingList } from '../src/menu/shopping.ts'
 import { goodFor, plannedSlots, setGoodFor, setPlanned, slotsLine } from '../src/menu/slots.ts'
 import { addSuggestedMeal, parseSuggestReply, suggestPrompt } from '../src/menu/suggest.ts'
 import { exportJson, mergeData, parseJson } from '../src/menu/transfer.ts'
+import { threeWay } from '../src/shared/threeWay.ts'
 import { emptyMenu, type Meal, type MenuData, type Slot, type Week } from '../src/menu/types.ts'
 import { fillWeek } from '../src/menu/variety.ts'
 import { WEEK_FULL, addDay, currentWeek, moveMeal, recordDates, removeDay, startWeek, togglePick, weekMeals } from '../src/menu/week.ts'
@@ -102,6 +103,8 @@ describe('the week with more than one meal a day', () => {
     expect(week(filled).lunchIds).toHaveLength(3)
     expect(week(filled).lunchIds?.at(-1)).toBe('salad')
     expect(week(filled).mealIds).toEqual(week(lunches()).mealIds)
+    const hidden = plan({ ...togglePick({ ...lunches(), weeks: [] }, 'salad', NOW, 'lunch') }, 'dinner')
+    expect(week(fillWeek(hidden, NOW)).mealIds).toEqual(week(fillWeek({ ...lunches(), weeks: [] }, NOW)).mealIds)
     expect(week(fillWeek({ ...lunches(), weeks: [] }, NOW)).mealIds).not.toContain('soup')
   })
 })
@@ -119,6 +122,15 @@ describe('shopping for a meal on several days', () => {
     expect(item(d, 'Cherry tomatoes')).toMatchObject({ amounts: ['500 g'], meals: ['Chicken salad (2 times)'] })
     d = { ...d, meals: d.meals.map((m) => (m.id === 'salad' ? { ...m, serves: 4, cookFor: 2 } : m)) }
     expect(item(d, 'Cherry tomatoes')?.amounts).toEqual(['250 g'])
+  })
+})
+
+describe('two people changing a week with a repeated meal', () => {
+  it('keeps what each added, and every day of the repeat', () => {
+    const last = { lunchIds: ['soup', 'soup', 'wraps'] }
+    const merged = (theirs: string[], mine: string[]) => threeWay({ lunchIds: theirs }, last, { lunchIds: mine })
+    expect(merged(['soup', 'soup', 'wraps', 'pasta'], ['soup', 'soup', 'wraps', 'curry'])).toEqual({ merged: { lunchIds: ['soup', 'soup', 'wraps', 'pasta', 'curry'] }, clashes: [] })
+    expect(merged(['soup', 'wraps'], ['soup', 'soup', 'wraps', 'curry']).merged).toEqual({ lunchIds: ['soup', 'wraps', 'curry'] })
   })
 })
 

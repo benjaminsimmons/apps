@@ -34,11 +34,11 @@ describe('menu variety', () => {
     expect(imports).toEqual([
       "import { live } from '../shared/records.ts'",
       "import { todayString } from '../shared/dates.ts'",
-      "import { MenuError, SLOTS, WEEK_SIZE } from './types.ts'",
+      "import { MenuError, WEEK_SIZE } from './types.ts'",
       "import { WEEK_FULL, currentWeek, newWeek, putWeek } from './week.ts'",
       "import { isActive } from './active.ts'",
       "import { seasonOf, suits } from './season.ts'",
-      "import { goodFor } from './slots.ts'",
+      "import { goodFor, plannedSlots } from './slots.ts'",
       "import { idsIn, withIds } from './weekLists.ts'",
     ])
   })

@@ -170,7 +170,7 @@ describe('menu actions', () => {
     expect(h.a.fillWeek()).toBe(true)
     expect(h.data().weeks.find((w) => w.id === 'this-week')?.mealIds).toEqual(['spag', 'stirfry', 'salad', 'fish', 'pizza'])
     expect(h.a.fillWeek()).toBe(false)
-    expect(h.message()).toBe('Every meal is picked already. Press + beside one to have it on more days, or add more meals first.')
+    expect(h.message()).toBe('Every meal that suits is picked already. Press + beside one to have it on more days, or add more meals that suit.')
   })
   it('shops', () => {
     const h = harness()

@@ -14,6 +14,8 @@ export interface PickListProps {
 
 /** The meals to tick for the week, each with how many days it is on. */
 export function PickList({ meals, picked, onToggle, onDays }: PickListProps): JSX.Element {
+  // The day buttons are only marked as off, not disabled, so the one just pressed keeps the focus.
+  const full = picked.length >= WEEK_SIZE
   return (
     <ul className="pick-list">
       {meals.map((m) => {
@@ -29,9 +31,9 @@ export function PickList({ meals, picked, onToggle, onDays }: PickListProps): JS
             <label htmlFor={'pick-' + m.id}>{m.name}{m.favourite === true && <> <span className="fav-mark">Favourite</span></>}{seasonsLine(m) !== '' && <> <span className="hint">{seasonsLine(m)}</span></>}</label>
             {days > 0 && (
               <span className="pick-days" role="group" aria-label={'Days for ' + m.name}>
-                <button type="button" className="secondary" aria-label={'One day fewer: ' + m.name} disabled={days === 1} onClick={() => onDays(m.id, -1)}>−</button>
+                <button type="button" className="secondary" aria-label={'One day fewer: ' + m.name} aria-disabled={days === 1} onClick={() => { if (days > 1) onDays(m.id, -1) }}>−</button>
                 <span aria-live="polite">{days === 1 ? '1 day' : days + ' days'}</span>
-                <button type="button" className="secondary" aria-label={'One more day: ' + m.name} disabled={picked.length >= WEEK_SIZE} onClick={() => onDays(m.id, 1)}>+</button>
+                <button type="button" className="secondary" aria-label={'One more day: ' + m.name} aria-disabled={full} onClick={() => { if (!full) onDays(m.id, 1) }}>+</button>
               </span>
             )}
           </li>
