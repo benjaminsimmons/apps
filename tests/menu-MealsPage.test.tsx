@@ -41,7 +41,7 @@ describe('MealsPage', () => {
   })
   it('suggest-nothing', async () => {
     const r = render(<Page />)
-    expect(screen.getByText('To get meal ideas from Gemini, add your own Gemini key in Settings.')).toBeTruthy()
+    expect(screen.getByText('To get ideas from Gemini, add your own Gemini key in Settings.')).toBeTruthy()
     r.unmount()
     render(<Page geminiKey="k" fetchFn={geminiReply('Sorry, no ideas.')} />)
     await userEvent.click(screen.getByText('Suggest meals with Gemini'))

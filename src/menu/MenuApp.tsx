@@ -40,6 +40,8 @@ import { currentPrefs } from './prefs.ts'
 import { FoodPrefs } from './FoodPrefs.tsx'
 import { liveExtras } from './extras.ts'
 import type { MenuBulkUndo } from './bulk.ts'
+import { runningLow } from './freezer.ts'
+import { FreezerPage } from './FreezerPage.tsx'
 import { ExtrasView } from './ExtrasView.tsx'
 import { BulkView } from './BulkView.tsx'
 import { useNavHidden } from './navPanel.ts'
@@ -79,7 +81,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   const hideNav = (hidden: boolean) => { toggled.current = true; setNavHidden(hidden) }
   const [bulkUndo, setBulkUndo] = useState<MenuBulkUndo | null>(null)
   const [listener] = useState<Listener | null>(() => (props.listener !== undefined ? props.listener : browserListener(window)))
-  const known = ['pick', 'meals', 'meal', 'shopping', 'receipt', 'takeaways', 'extras', 'bulk', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept', 'changes']
+  const known = ['pick', 'meals', 'meal', 'shopping', 'receipt', 'takeaways', 'extras', 'freezer', 'freezer-item', 'bulk', 'dates', 'transfer', 'settings', 'guide', 'how-it-works', 'accept', 'changes']
   const page = known.includes(route.view) ? route.view : 'week'
   const week = currentWeek(data)
   const meal = page === 'meal' ? live(data.meals).find((m) => m.id === route.id) ?? null : null
@@ -103,7 +105,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
     content = <MealPage data={data} meal={meal} actions={actions} geminiKey={props.geminiKey} fetchFn={props.fetchFn}
       onDeleted={() => go('#/menu/meals')} />
   } else if (page === 'shopping') {
-    content = <ShoppingView groups={shoppingList(data)} have={haveList(data)} extras={liveExtras(data)} shops={shopNames(data)}
+    content = <ShoppingView groups={shoppingList(data)} have={haveList(data)} extras={liveExtras(data)} shops={shopNames(data)} lowInFreezer={runningLow(data).map((i) => i.name)}
       onHave={(key) => { actions.toggleHave(key) }} onAddExtra={actions.addExtraToWeek}
       onRemoveExtra={(id) => { actions.removeExtraFromWeek(id) }} />
   } else if (page === 'receipt') {
@@ -114,6 +116,9 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   } else if (page === 'extras') {
     content = <ExtrasView extras={liveExtras(data)} shops={shopNames(data)} onAdd={actions.addExtra} onUpdate={actions.updateExtra}
       onDelete={(id) => { actions.deleteExtra(id) }} />
+  } else if (page === 'freezer' || page === 'freezer-item') {
+    content = <FreezerPage data={data} itemId={page === 'freezer-item' ? route.id ?? '' : null} today={today} actions={actions.freezer} geminiKey={props.geminiKey} fetchFn={props.fetchFn}
+      onShow={(id) => go(id === null ? '#/menu/freezer' : routeHash({ app: 'menu', view: 'freezer-item', id }))} />
   } else if (page === 'bulk') {
     content = (
       <BulkView data={data} hasGeminiKey={props.geminiKey !== ''} canUndo={bulkUndo !== null}
@@ -162,7 +167,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
     <div className={'planner' + (drawer.open ? ' menu-open' : '') + (navHidden ? ' nav-hidden' : '')}>
       <MenuTopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} />
       <div className="planner-body">
-        <MenuNav picked={week?.mealIds.length ?? 0} meals={liveMeals(data).length} current={page === 'meal' ? 'meals' : page} onPick={drawer.close}
+        <MenuNav picked={week?.mealIds.length ?? 0} meals={liveMeals(data).length} current={page === 'meal' ? 'meals' : page === 'freezer-item' ? 'freezer' : page} onPick={drawer.close}
           onHide={() => { hideNav(true) }} />
         {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}
         <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>

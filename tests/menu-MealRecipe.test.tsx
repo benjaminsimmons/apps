@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { MealRecipe } from '../src/menu/MealRecipe.tsx'
 import type { RecipeReply } from '../src/menu/recipe.ts'
-import type { IngredientInput } from '../src/menu/meals.ts'
+import type { IngredientInput } from '../src/menu/ingredients.ts'
 
 const only = (method: string): RecipeReply => ({ method, ingredients: [] })
 

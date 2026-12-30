@@ -11,7 +11,7 @@ export interface ShoppingItem {
   name: string
   /** The amounts that are not blank, added up by unit, for example `['1000 g', '1 tin']`. */
   amounts: string[]
-  /** The names of the meals that need it, each once. */
+  /** The names of the meals and planned freezer batches that need it, each once. */
   meals: string[]
   /** The extra item's id when the line came from an extra item on this week's list; left out otherwise. */
   extraId?: string
@@ -33,7 +33,7 @@ interface Line {
   aisle: Aisle
   name: string
   amount: string
-  /** The meal's name; null for an extra item. */
+  /** The name of the meal, or of the snack or dessert to freeze; null for an extra item. */
   meal: string | null
   extraId?: string
 }
@@ -42,6 +42,9 @@ function lines(data: MenuData): Line[] {
   const out: Line[] = []
   for (const meal of weekMeals(data)) {
     for (const ing of cookingIngredients(meal)) out.push({ shop: ing.shop, aisle: ing.aisle, name: ing.name, amount: ing.amount, meal: meal.name })
+  }
+  for (const item of live(data.freezer ?? []).filter((i) => i.toMake === true)) {
+    for (const ing of item.ingredients) out.push({ shop: ing.shop, aisle: ing.aisle, name: ing.name, amount: ing.amount, meal: item.name + ' (to freeze)' })
   }
   const extras = live(data.extras ?? [])
   for (const id of currentWeek(data)?.extras ?? []) {
@@ -84,7 +87,7 @@ function haveKeys(data: MenuData): string[] {
   return currentWeek(data)?.have ?? []
 }
 
-/** What is left to buy: the week's meals' ingredients and its extra items, less what is ticked off. */
+/** What is left to buy: the week's meals' ingredients, those of the snacks and desserts planned for the freezer, and its extra items, less what is ticked off. */
 export function shoppingList(data: MenuData): ShopGroup[] {
   const have = haveKeys(data)
   return group(lines(data).filter((l) => !have.includes(ingredientKey(l.name))))

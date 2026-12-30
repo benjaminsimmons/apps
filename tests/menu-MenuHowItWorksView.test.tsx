@@ -9,10 +9,10 @@ describe('MenuHowItWorksView', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'How Menu planner works' }).id).toBe('view-title')
   })
   it('content', () => {
-    expect(MENU_HOW_SECTIONS).toEqual(['Where your meals are kept', 'Listening for dates', 'How the week is put in order', 'Food preferences', 'What needs the internet', 'The AI helper', 'Backups'])
+    expect(MENU_HOW_SECTIONS).toEqual(['Where your meals are kept', 'Listening for dates', 'How the week is put in order', 'What is in the freezer', 'Food preferences', 'What needs the internet', 'The AI helper', 'Backups'])
     const { container } = render(<MenuHowItWorksView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_HOW_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(20)
+    expect(container.querySelectorAll('section > p')).toHaveLength(22)
     expect(screen.getByText(/^The folder is remembered, so you choose it once/)).toBeTruthy()
     expect(screen.getByText(/^"Scan a receipt" reads the pasted text with the app's own code/).textContent).toContain('"Read the text with Gemini" sends only the receipt\'s text and the names of your shops')
     expect(screen.getByText(/^"Pick a varied week" is worked out by the app itself, with no Gemini/).textContent).toContain('the same meals always give the same choice')

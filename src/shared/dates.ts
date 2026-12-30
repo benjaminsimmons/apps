@@ -39,3 +39,13 @@ export function dayLabel(date: DateString): string {
 export function dayOfWeek(date: DateString): number {
   return new Date(date + 'T00:00:00Z').getUTCDay()
 }
+
+/** The same day so many months later, or the month's last day when it is shorter. */
+export function addMonths(date: DateString, count: number): DateString {
+  const [year, month, day] = date.split('-').map(Number)
+  const months = year * 12 + (month - 1) + count
+  const y = Math.floor(months / 12)
+  const m = (months % 12) + 1
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate()
+  return `${y}-${String(m).padStart(2, '0')}-${String(Math.min(day, last)).padStart(2, '0')}`
+}

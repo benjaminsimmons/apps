@@ -9,7 +9,7 @@ describe('menu aiContext', () => {
     data.meals[1] = { ...data.meals[1], deleted: true }
     data.prefs = [{ id: 'household', updatedAt: '2027-01-01T00:00:00.000Z', avoid: ['onion'], allergies: [], level: 'simple' }]
     const parts = menuContext(data)
-    expect(parts.map((p) => p.label)).toEqual(['Our food preferences', 'My meals', 'This week'])
+    expect(parts.map((p) => p.label)).toEqual(['Our food preferences', 'My meals', 'This week', 'My freezer snacks'])
     expect(JSON.parse(parts[0].text)).toEqual(data.prefs[0])
     expect((JSON.parse(parts[1].text) as { id: string }[]).map((m) => m.id)).toEqual(['spag', 'salad', 'fish', 'pizza'])
     expect(JSON.parse(parts[2].text)).toEqual(data.weeks[0])
@@ -27,6 +27,6 @@ describe('menu aiContext', () => {
     expect(menuContext(data)[0].text).toBe('')
   })
   it('empty: nothing to share gives blank texts', () => {
-    expect(menuContext(emptyMenu()).map((p) => p.text)).toEqual(['', '', ''])
+    expect(menuContext(emptyMenu()).map((p) => p.text)).toEqual(['', '', '', ''])
   })
 })

@@ -1,6 +1,6 @@
 import { AISLES, type Aisle, type Meal } from './types.ts'
 import { prefsLines, type PrefsInput } from './prefs.ts'
-import type { IngredientInput } from './meals.ts'
+import type { IngredientInput } from './ingredients.ts'
 
 export const RECIPE_NOTHING = 'Gemini did not write a recipe. Try again.'
 /** The longest recipe a meal can save (`setRecipe` in `./meals.ts` refuses longer). */
@@ -12,7 +12,8 @@ export interface RecipeReply {
   ingredients: IngredientInput[]
 }
 
-export function recipePrompt(meal: Meal, prefs: PrefsInput): string {
+/** `more` is said after the dish's own facts, such as that it is made to freeze. */
+export function recipePrompt(meal: Pick<Meal, 'name' | 'ingredients' | 'serves' | 'minutes'>, prefs: PrefsInput, more: string[] = []): string {
   const items = meal.ingredients.map((i) => (i.amount === '' ? i.name : i.name + ' (' + i.amount + ')'))
   const lines = [
     'Write a recipe for a household to cook at home. Reply with only JSON, with no markdown, laid out like this:',
@@ -24,7 +25,7 @@ export function recipePrompt(meal: Meal, prefs: PrefsInput): string {
   if (meal.serves !== undefined) lines.push('It serves ' + meal.serves + '.')
   if (meal.minutes !== undefined) lines.push('It should take about ' + meal.minutes + ' minutes.')
   lines.push('List every ingredient the recipe uses, with its amount. Write the method as numbered steps, one per list entry, with timings.')
-  return [...lines, ...prefsLines(prefs)].join('\n')
+  return [...lines, ...more, ...prefsLines(prefs)].join('\n')
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -55,7 +56,7 @@ export function parseRecipeReply(reply: string): RecipeReply | null {
   return { method, ingredients }
 }
 
-export function missingIngredients(meal: Meal, found: IngredientInput[]): IngredientInput[] {
+export function missingIngredients(meal: Pick<Meal, 'ingredients'>, found: IngredientInput[]): IngredientInput[] {
   const seen = new Set(meal.ingredients.map((i) => i.name.trim().toLowerCase()))
   const out: IngredientInput[] = []
   for (const item of found) {

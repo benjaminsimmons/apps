@@ -548,7 +548,7 @@ test('the Menu planner passes the accessibility scan in light and dark, on a com
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme })
     await page.setViewportSize(COMPUTER)
-    for (const view of ['', 'pick', 'meals', 'shopping', 'dates', 'transfer', 'settings', 'guide', 'how-it-works']) {
+    for (const view of ['', 'pick', 'meals', 'shopping', 'freezer', 'dates', 'transfer', 'settings', 'guide', 'how-it-works']) {
       await openMenuApp(page, view)
       await check(`${scheme} ${view || 'week'}`)
     }
