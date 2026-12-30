@@ -36,7 +36,7 @@ describe('Launcher', () => {
       href: '#/trip',
     }, {
       name: 'Menu planner',
-      description: 'Your meals and what each one needs, a shopping list sorted by shop and aisle, and a week put in order so food is eaten before its best-before date.',
+      description: 'Your meals and what each one needs, a shopping list sorted by shop and aisle, a week put in order so food is eaten before its best-before date, and snacks and desserts to keep in the freezer.',
       href: '#/menu',
     }, {
       name: 'Exercise planner',

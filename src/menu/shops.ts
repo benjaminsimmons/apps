@@ -1,6 +1,6 @@
 import { live, touch } from '../shared/records.ts'
 import { MenuError } from './types.ts'
-import type { Extra, Meal, MenuData, Shop } from './types.ts'
+import type { Extra, FreezerItem, Meal, MenuData, Shop } from './types.ts'
 
 export const SHOP_NAME = "Enter the shop's name."
 export const SHOP_TAKEN = 'That shop is on the list already.'
@@ -9,11 +9,11 @@ export const SHOP_NAME_MAX = 40
 
 const key = (name: string): string => name.trim().toLowerCase()
 
-/** The shops the live meals' ingredients and the live extra items use, each once in its first spelling, in the order met. */
+/** The shops the live meals' and frozen snacks' ingredients and the live extra items use, each once in its first spelling, in the order met. */
 export function usedShops(data: MenuData): string[] {
   const seen = new Map<string, string>()
   const note = (shop: string) => { if (shop.trim() !== '' && !seen.has(key(shop))) seen.set(key(shop), shop.trim()) }
-  for (const meal of live(data.meals)) for (const i of meal.ingredients) note(i.shop)
+  for (const made of [...live(data.meals), ...live(data.freezer ?? [])]) for (const i of made.ingredients) note(i.shop)
   for (const extra of live(data.extras ?? [])) note(extra.shop)
   return [...seen.values()]
 }
@@ -77,20 +77,21 @@ export function noteShop(data: MenuData, name: string, now: Date, makeId: () => 
   return insert(withList(data, now, makeId), name.trim().slice(0, SHOP_NAME_MAX), now, makeId)
 }
 
-/** Renames a shop on the list, and in every live meal's ingredients and live extra item that use it. */
+/** Renames a shop on the list, and in every live meal's and frozen snack's ingredients and live extra item that use it. */
 export function renameShop(data: MenuData, from: string, to: string, now: Date, makeId: () => string): MenuData {
   const listed = withList(data, now, makeId)
   const shop = find(listed, from)
   const name = clean(to)
   if (liveShops(listed).some((s) => s.id !== shop.id && key(s.name) === key(name))) throw new MenuError(SHOP_TAKEN)
   const old = key(shop.name)
-  const meal = (m: Meal): Meal => m.deleted === true || !m.ingredients.some((i) => key(i.shop) === old) ? m
+  const inIngredients = <T extends Meal | FreezerItem>(m: T): T => m.deleted === true || !m.ingredients.some((i) => key(i.shop) === old) ? m
     : touch({ ...m, ingredients: m.ingredients.map((i) => (key(i.shop) === old ? { ...i, shop: name } : i)) }, now)
   const extra = (x: Extra): Extra => (x.deleted !== true && key(x.shop) === old ? touch({ ...x, shop: name }, now) : x)
   return {
     ...listed,
     shops: (listed.shops ?? []).map((s) => (s.id === shop.id ? touch({ ...s, name }, now) : s)),
-    meals: listed.meals.map(meal),
+    meals: listed.meals.map(inIngredients),
+    ...(listed.freezer !== undefined ? { freezer: listed.freezer.map(inIngredients) } : {}),
     ...(listed.extras !== undefined ? { extras: listed.extras.map(extra) } : {}),
   }
 }

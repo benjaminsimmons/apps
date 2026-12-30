@@ -13,6 +13,8 @@ export interface ShoppingViewProps {
   extras?: Extra[]
   /** Shop names already used, for the shop box's suggestions. */
   shops?: string[]
+  /** The freezer snacks to make more of, by name. */
+  lowInFreezer?: string[]
   /** Ticks an item off (by key), or puts it back. The tick boxes show only when given. */
   onHave?: (key: string) => void
   /** True when the item was put on the list. The form shows only when given. */
@@ -27,12 +29,15 @@ export const COPY_FAILED = 'Copying did not work. Select the list and copy it in
 export function ShoppingView(props: ShoppingViewProps): JSX.Element {
   const [status, setStatus] = useState('')
   const have = props.have ?? []
+  const low = props.lowInFreezer ?? []
+  const freezer = low.length > 0 && <p>{'Running low in the freezer: ' + low.join(', ') + '. '}<a href="#/menu/freezer">Plan a batch</a></p>
 
   if (props.groups.length === 0 && have.length === 0) {
     return (
       <section aria-labelledby="view-title">
         <h1 id="view-title">Shopping list</h1>
         <p className="empty">Nothing to buy yet. <a href="#/menu/pick">Pick this week's meals</a> first.</p>
+        {freezer}
       </section>
     )
   }
@@ -52,6 +57,8 @@ export function ShoppingView(props: ShoppingViewProps): JSX.Element {
 
       <button type="button" onClick={copy}>Copy list</button>
       {status && <p role="status">{status}</p>}
+
+      {freezer}
 
       {props.onAddExtra !== undefined && <AddExtra extras={props.extras ?? []} shops={props.shops ?? []} onAdd={props.onAddExtra} />}
 

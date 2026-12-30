@@ -1,10 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import {
-  INGREDIENT_BLANK, MEAL_NAME_BLANK, MEAL_NAME_LONG, MEAL_NAME_TAKEN, NO_INGREDIENT, NO_MEAL, RECIPE_LONG, setRecipe, setFavourite,
-  addIngredient, addMeal, blankIngredient, deleteIngredient, deleteMeal, renameMeal, updateIngredient,
-} from '../src/menu/meals.ts'
+import { MEAL_NAME_BLANK, MEAL_NAME_LONG, MEAL_NAME_TAKEN, NO_MEAL, RECIPE_LONG, setRecipe, setFavourite, addIngredient, addMeal, deleteIngredient, deleteMeal, renameMeal, updateIngredient } from '../src/menu/meals.ts'
+import { INGREDIENT_BLANK, NO_INGREDIENT, blankIngredient } from '../src/menu/ingredients.ts'
 import { MenuError, type Meal, type MenuData } from '../src/menu/types.ts'
 import { NOW, STAMP, sampleData } from './menu-fixtures.ts'
 
@@ -25,7 +23,7 @@ describe('menu meals', () => {
     const imports = source.split('\n').filter((l) => l.startsWith('import '))
     expect(imports).toContain("import { touch } from '../shared/records.ts'")
     expect(imports).toContain("import { MenuError, WEEK_ID } from './types.ts'")
-    for (const line of imports) expect(line).toMatch(/from '(\.\.\/shared\/records|\.\/types|\.\/goesOff)\.ts'$/)
+    for (const line of imports) expect(line).toMatch(/from '(\.\.\/shared\/records|\.\/types|\.\/ingredients)\.ts'$/)
   })
   it('blank', () => {
     expect(blankIngredient()).toEqual({ name: '', amount: '', shop: '', aisle: 'veg' })

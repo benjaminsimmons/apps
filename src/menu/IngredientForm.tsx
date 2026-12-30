@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type JSX } from 'react'
 import { AISLES, AISLE_LABELS, type Aisle } from './types.ts'
 import { checksDate } from './goesOff.ts'
-import type { IngredientInput } from './meals.ts'
+import type { IngredientInput } from './ingredients.ts'
 
 export interface IngredientFormProps {
   /** Starts every field id, so two forms on one page never share ids. Example: `new-ingredient`. */
@@ -14,6 +14,8 @@ export interface IngredientFormProps {
   onSave: (input: IngredientInput) => boolean
   /** When true, the boxes go back to `start` after a save that worked (for adding several in a row). */
   resetOnSave: boolean
+  /** False leaves out "Check its best-before date". */
+  askDate?: boolean
 }
 
 export function IngredientForm(props: IngredientFormProps): JSX.Element {
@@ -44,10 +46,10 @@ export function IngredientForm(props: IngredientFormProps): JSX.Element {
           {AISLES.map((a) => <option key={a} value={a}>{AISLE_LABELS[a]}</option>)}
         </select>
       </div>
-      <div className="check">
+      {props.askDate !== false && <div className="check">
         <input id={p + '-check-date'} type="checkbox" checked={checksDate({ ...fields })} onChange={(e) => setFields({ ...fields, checkDate: e.target.checked })} />
         <label htmlFor={p + '-check-date'}>Check its best-before date</label>
-      </div>
+      </div>}
       <button type="submit">{props.submitLabel}</button>
     </form>
   )

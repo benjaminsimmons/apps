@@ -16,9 +16,9 @@ describe('MenuNav', () => {
   it('views', () => {
     const { container } = render(<MenuNav {...props()} />)
     const links = Array.from(container.querySelectorAll('ul.views a'))
-    expect(links.map((a) => a.querySelector('.name')?.textContent)).toEqual(['This week', 'Pick meals', 'Shopping list', 'Scan a receipt', 'Extra items', 'Best-before dates', 'Meals', 'Takeaways nearby'])
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['#/menu', '#/menu/pick', '#/menu/shopping', '#/menu/receipt', '#/menu/extras', '#/menu/dates', '#/menu/meals', '#/menu/takeaways'])
-    expect(links.map((a) => a.querySelector('.count')?.textContent ?? null)).toEqual([null, '4/7', null, null, null, null, '5', null])
+    expect(links.map((a) => a.querySelector('.name')?.textContent)).toEqual(['This week', 'Pick meals', 'Shopping list', 'Scan a receipt', 'Extra items', 'Best-before dates', 'Meals', 'Freezer snacks', 'Takeaways nearby'])
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['#/menu', '#/menu/pick', '#/menu/shopping', '#/menu/receipt', '#/menu/extras', '#/menu/dates', '#/menu/meals', '#/menu/freezer', '#/menu/takeaways'])
+    expect(links.map((a) => a.querySelector('.count')?.textContent ?? null)).toEqual([null, '4/7', null, null, null, null, '5', null, null])
   })
   it('more-links', () => {
     const { container } = render(<MenuNav {...props()} />)

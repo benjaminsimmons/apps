@@ -75,6 +75,37 @@ export interface Shop extends Rec {
   order: number
 }
 
+export type FreezerKind = 'snack' | 'dessert'
+
+export const FREEZER_KINDS: FreezerKind[] = ['snack', 'dessert']
+
+/** Portions made on one day and still in the freezer. */
+export interface Batch {
+  made: DateString
+  /** Portions left, a whole number from 1; an empty batch is left out. */
+  left: number
+}
+
+/** A snack or dessert made at home in batches and frozen. Kept apart from the meals, so the week is never filled with it. */
+export interface FreezerItem extends Rec {
+  name: string
+  kind: FreezerKind
+  /** What one batch needs. */
+  ingredients: Ingredient[]
+  /** How to make it, in plain words. Left out when not written. */
+  recipe?: string
+  /** Portions one batch makes. */
+  makes: number
+  /** Time to make more when this many portions or fewer are left. */
+  low: number
+  /** Months it keeps its quality in the freezer. */
+  months: number
+  /** What is in the freezer, oldest first, one for each day a batch was made. */
+  batches: Batch[]
+  /** True while a batch is planned: its ingredients are on the shopping list. Left out otherwise. */
+  toMake?: boolean
+}
+
 export interface MenuData {
   version: 1
   meals: Meal[]
@@ -86,6 +117,8 @@ export interface MenuData {
   likes?: Likes[]
   /** The saved extra items. Missing in files saved before extra items existed. */
   extras?: Extra[]
+  /** Snacks and desserts made at home and frozen. Missing in files saved before they existed. */
+  freezer?: FreezerItem[]
   /** The household's shops, in the order they set. Missing until the list is first changed; the shops the meals use stand in until then. */
   shops?: Shop[]
   /** Web pages Gemini built that were kept, from `../shared/savedPages.ts`. Missing in files saved before pages could be kept. */

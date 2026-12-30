@@ -16,9 +16,13 @@ export function menuContext(data: MenuData): AskAiContext[] {
   const weekPart = data.weeks.find(w => !w.deleted)
   const weekText = weekPart ? JSON.stringify(weekPart) : ''
   
+  // Freezer part
+  const freezer = (data.freezer ?? []).filter(i => !i.deleted)
+  
   return [
     { label: 'Our food preferences', text: prefsText },
     { label: 'My meals', text: mealsText },
     { label: 'This week', text: weekText },
+    { label: 'My freezer snacks', text: freezer.length > 0 ? JSON.stringify(freezer) : '' },
   ]
 }

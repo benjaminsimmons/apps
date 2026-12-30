@@ -1,5 +1,6 @@
 import { AISLES, MenuError, type Meal, type MenuData } from './types.ts'
-import { addIngredient, addMeal, deleteIngredient, deleteMeal, renameMeal, setRecipe, updateIngredient, type IngredientInput } from './meals.ts'
+import { addIngredient, addMeal, deleteIngredient, deleteMeal, renameMeal, setRecipe, updateIngredient } from './meals.ts'
+import type { IngredientInput } from './ingredients.ts'
 import { liveMeals } from './views.ts'
 import { weekMeals } from './week.ts'
 import { currentPrefs, prefsLines } from './prefs.ts'

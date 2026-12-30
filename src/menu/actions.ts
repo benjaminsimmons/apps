@@ -1,9 +1,6 @@
 import { MenuError, type MenuData } from './types.ts'
-import {
-  addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData, setFavourite as setFavouriteData,
-  addIngredient as addIngredientData, updateIngredient as updateIngredientData, deleteIngredient as deleteIngredientData,
-  type IngredientInput,
-} from './meals.ts'
+import { addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData, setFavourite as setFavouriteData, addIngredient as addIngredientData, updateIngredient as updateIngredientData, deleteIngredient as deleteIngredientData } from './meals.ts'
+import type { IngredientInput } from './ingredients.ts'
 import { setPeople as setPeopleData, type People } from './people.ts'
 import { deleteMeals as deleteMealsData, setActive as setActiveData } from './manyMeals.ts'
 import {
@@ -15,7 +12,7 @@ import {
   addShop as addShopData, renameShop as renameShopData, moveShop as moveShopData, deleteShop as deleteShopData, noteShop,
 } from './shops.ts'
 import { saveReceipt as saveReceiptData, type ReceiptRow } from './receipt.ts'
-import { mergeData, parseJson } from './transfer.ts'
+import { mergeData, parseJson, type Restored } from './transfer.ts'
 import { setPrefs as setPrefsData, type PrefsInput } from './prefs.ts'
 import {
   addExtra as addExtraData, updateExtra as updateExtraData, deleteExtra as deleteExtraData,
@@ -25,8 +22,9 @@ import {
 import { applyBulk as applyBulkData, undoBulk as undoBulkData, type MenuBulkAction, type MenuBulkUndo } from './bulk.ts'
 import { addSuggestedMeal as addSuggestedMealData, type SuggestedMeal } from './suggest.ts'
 import type { Change } from './useMenu.ts'
-import type { Rec } from '../shared/records.ts'
+import { live, type Rec } from '../shared/records.ts'
 import { addPage as addPageData, renamePage as renamePageData, deletePage as deletePageData, type SavedPage } from '../shared/savedPages.ts'
+import { freezerActions, type FreezerActions } from './freezerActions.ts'
 import { changedCount, putBack } from '../shared/answerUndo.ts'
 
 export interface MenuAnswerUndo {
@@ -79,8 +77,8 @@ export interface MenuActions {
   /** Makes the ticked bulk changes as one change; gives what Undo needs, or null when it failed. */
   applyBulk(list: MenuBulkAction[]): MenuBulkUndo | null
   undoBulk(undo: MenuBulkUndo): boolean
-  /** Merges a backup file in. Gives the number of live meals in the backup, or null when it is not a backup. */
-  restore(text: string): number | null
+  /** Merges a backup file in. Gives how many live meals and freezer snacks are in it, or null when it is not a backup. */
+  restore(text: string): Restored | null
   /** Applies a file Gemini wrote, as `restore` does, with its food preferences and extra items too. Gives how many records changed and what Undo needs, or null when it is not a Menu planner file. */
   applyAnswer(text: string): { count: number; undo: MenuAnswerUndo } | null
   /** Puts back what the applied file changed and deletes what it added. */
@@ -89,6 +87,8 @@ export interface MenuActions {
   savePage(name: string, html: string): boolean
   renamePage(id: string, name: string): boolean
   deletePage(id: string): boolean
+  /** Snacks and desserts for the freezer. */
+  freezer: FreezerActions
 }
 
 export function menuActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, makeId: () => string): MenuActions {
@@ -105,6 +105,8 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
   const withShop = (shop: string, change: Change): boolean => run((d, now) => noteShop(change(d, now), shop, now, makeId))
 
   return {
+    freezer: freezerActions(run, makeId),
+
     addMeal(name) {
       const id = makeId()
       const ok = run((d, now) => addMealData(d, name, now, id))
@@ -256,10 +258,11 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
     },
     
     restore(text) {
-      let count = 0
+      const count: Restored = { meals: 0, snacks: 0 }
       const ok = run((d, now) => {
         const backup = parseJson(text)
-        count = backup.meals.filter((m) => m.deleted !== true).length
+        count.meals = live(backup.meals).length
+        count.snacks = live(backup.freezer ?? []).length
         // The backup wins: every record in it is stamped with now and merged first, so it beats anything changed
         // or deleted here since the backup was taken (mergeData keeps the first list's record on a tie).
         const at = now.toISOString()
@@ -268,10 +271,11 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
           meals: backup.meals.map((r) => ({ ...r, updatedAt: at })),
           weeks: backup.weeks.map((r) => ({ ...r, updatedAt: at })),
         }
-        // The food preferences, the Preferences text and the extra items come back too, when the backup has them.
+        // The food preferences, the Preferences text, the extra items and the freezer snacks come back too, when the backup has them.
         if (backup.prefs !== undefined) stamped.prefs = stampAll(backup.prefs, at)
         if (backup.likes !== undefined) stamped.likes = stampAll(backup.likes, at)
         if (backup.extras !== undefined) stamped.extras = stampAll(backup.extras, at)
+        if (backup.freezer !== undefined) stamped.freezer = stampAll(backup.freezer, at)
         if (backup.shops !== undefined) stamped.shops = stampAll(backup.shops, at)
         return mergeData(stamped, d)
       }, true)   // true: a restore may replace a menu file that could not be read
@@ -287,11 +291,12 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
         if (file.prefs !== undefined) stamped.prefs = stampAll(file.prefs, at)
         if (file.likes !== undefined) stamped.likes = stampAll(file.likes, at)
         if (file.extras !== undefined) stamped.extras = stampAll(file.extras, at)
+        if (file.freezer !== undefined) stamped.freezer = stampAll(file.freezer, at)
         if (file.shops !== undefined) stamped.shops = stampAll(file.shops, at)
         const after = mergeData(stamped, d)
         const count = changedCount(d.meals, after.meals) + changedCount(d.weeks, after.weeks)
           + changedCount(d.prefs ?? [], after.prefs ?? []) + changedCount(d.likes ?? [], after.likes ?? []) + changedCount(d.extras ?? [], after.extras ?? [])
-          + changedCount(d.shops ?? [], after.shops ?? [])
+          + changedCount(d.shops ?? [], after.shops ?? []) + changedCount(d.freezer ?? [], after.freezer ?? [])
         result = { count, undo: { before: d, after } }
         return after
       })
@@ -306,6 +311,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
         if (after.prefs !== undefined) back.prefs = putBack(before.prefs ?? [], after.prefs, d.prefs ?? [], at)
         if (after.likes !== undefined) back.likes = putBack(before.likes ?? [], after.likes, d.likes ?? [], at)
         if (after.extras !== undefined) back.extras = putBack(before.extras ?? [], after.extras, d.extras ?? [], at)
+        if (after.freezer !== undefined) back.freezer = putBack(before.freezer ?? [], after.freezer, d.freezer ?? [], at)
         if (after.shops !== undefined) back.shops = putBack(before.shops ?? [], after.shops, d.shops ?? [], at)
         return back
       })

@@ -10,13 +10,13 @@ describe('MenuGuideView', () => {
     expect(screen.getByText(/^Menu planner keeps your meals and what each one needs/)).toBeTruthy()
   })
   it('content', () => {
-    expect(MENU_GUIDE_SECTIONS).toEqual(['Adding meals', 'Picking the week', 'Shopping', 'Best-before dates', 'The week in order', 'Takeaways nearby',
+    expect(MENU_GUIDE_SECTIONS).toEqual(['Adding meals', 'Picking the week', 'Shopping', 'Best-before dates', 'The week in order', 'Snacks and desserts for the freezer', 'Takeaways nearby',
       'Gemini, if you want it', 'Sharing with someone', 'Backups and moving to another device', 'More room on a computer'])
     const { container } = render(<MenuGuideView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_GUIDE_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(46)
+    expect(container.querySelectorAll('section > p')).toHaveLength(52)
     expect(screen.getByText('Press "Copy list" to paste the list into a note or a message.')).toBeTruthy()
-    expect(screen.getByText(/^"Shopping list" lists everything the picked meals need/)).toBeTruthy()
+    expect(screen.getByText(/^"Shopping list" lists everything the picked meals and any planned freezer batches need/)).toBeTruthy()
     expect(screen.getByText(/^After shopping, open "Best-before dates", press "Speak the dates"/)).toBeTruthy()
     expect(screen.getByText(/^Press "Earlier" or "Later" to move a meal yourself\./)).toBeTruthy()
     expect(screen.getByText(/^With your own Gemini key in Settings, open "Suggest meals with Gemini"/).textContent).toContain('What you write, the names of your meals and shops, and your food preferences are sent to Google.')
@@ -28,7 +28,7 @@ describe('MenuGuideView', () => {
     expect(screen.getByText(/^After shopping, open "Scan a receipt" and paste the receipt's text\./).textContent).toContain('then press "Save these". Each line you tick off leaves this week\'s list, and each new one is saved as an extra item at the receipt\'s shop.')
     expect(screen.getByText(/^The Shop box offers your shops, narrowing to the ones that match as you type/).textContent).toContain('Renaming a shop changes it on every ingredient and extra item that uses it')
     expect(screen.getByText(/^Press "Pick a varied week" to fill the empty places for you/).textContent).toContain('Untick any you do not want and tick others in their place.')
-    expect(screen.getByText(/^Open "Import and export" and press "Download backup"/).textContent).toContain('Your food preferences, extra items and list of shops in the file come back too.')
+    expect(screen.getByText(/^Open "Import and export" and press "Download backup"/).textContent).toContain('Your food preferences, extra items, freezer snacks and list of shops in the file come back too.')
     expect(screen.getByText(/^On a computer, press "Hide menu" at the top of the menu/).textContent).toContain('The app remembers which you chose in this browser.')
   })
   it('list-items', () => {

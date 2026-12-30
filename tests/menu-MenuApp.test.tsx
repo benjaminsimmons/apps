@@ -258,7 +258,7 @@ describe('MenuApp', () => {
     const s = memStore(sampleData())
     const r = render(<MenuApp {...props('#/menu/meals', { go, store: s })} />)
     await loaded()
-    expect(screen.getByText('To get meal ideas from Gemini, add your own Gemini key in Settings.')).toBeTruthy()
+    expect(screen.getByText('To get ideas from Gemini, add your own Gemini key in Settings.')).toBeTruthy()
     r.unmount()
     const curry = '[{"name":"Lamb curry","ingredients":[{"name":"Lamb","amount":"500 g","shop":"aldi","aisle":"meat"}]}]'
     const r2 = render(<MenuApp {...props('#/menu/meals', { go, store: s, geminiKey: 'test-key', fetchFn: reply(curry) })} />)

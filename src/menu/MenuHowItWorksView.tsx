@@ -28,6 +28,13 @@ const HOW = [
     ]
   },
   {
+    heading: 'What is in the freezer',
+    paragraphs: [
+      'Each snack or dessert keeps its batches by the day they were made, and "Take one" always counts down the oldest. When a batch is planned, its ingredients join the shopping list with the meals\' and are added up with them. Planning another batch in the same week puts back anything you had ticked off that only this snack needs.',
+      'If two devices change the same snack at the same time, such as each taking one out, the newest change is kept, so the count can be one out. Correct it on the snack\'s own page.'
+    ]
+  },
+  {
     heading: 'Food preferences',
     paragraphs: [
       'Your food preferences are kept with your meals. The app itself checks each meal\'s name and ingredients against them, including related foods, such as cheese for lactose free or prawns for shellfish, and marks a meal that clashes. It may miss a food it does not know, so always check the ingredients yourself for allergies. The Preferences box, in your own words, is only passed to Gemini: the app does not check meals against it. It is saved apart from the allergies and foods you don\'t eat, so when two devices change them at the same time, the newer change of each is kept.'
@@ -42,8 +49,8 @@ const HOW = [
   {
     heading: 'The AI helper',
     paragraphs: [
-      'It is optional and uses your own Gemini key from Google. To suggest meals, what you write, the names of your meals and your shops, and your food preferences are sent, only when you press "Ask Gemini", and nothing is added until you press "Add". To write a recipe, the meal\'s name, its ingredients, how many it serves, how long it takes and your food preferences are sent, only when you press "Write with Gemini", and nothing is saved until you press "Save recipe". To read dates, only the words you ask it to read, today\'s date and the names of this week\'s food are sent, only when you press "Ask Gemini to read it".',
-      'The "Ask an AI" panel on Import and export asks Gemini only when you press "Ask Gemini here" or "Improve my wording with Gemini", sending what you wrote and the parts you left ticked (your food preferences, meals and this week). "Copy prompt" sends nothing; "Open in Claude" puts the prompt in a claude.ai address, so it reaches Claude when that page opens.',
+      'It is optional and uses your own Gemini key from Google. To suggest meals, what you write, the names of your meals and your shops, and your food preferences are sent, only when you press "Ask Gemini", and nothing is added until you press "Add". To write a recipe, the meal\'s name, its ingredients, how many it serves, how long it takes and your food preferences are sent, only when you press "Write with Gemini", and nothing is saved until you press "Save recipe". For snacks and desserts to freeze, it is the same: your words, the names of the ones you have, your shops and food preferences for ideas, and that snack\'s name, ingredients and portions for a recipe. To read dates, only the words you ask it to read, today\'s date and the names of this week\'s food are sent, only when you press "Ask Gemini to read it".',
+      'The "Ask an AI" panel on Import and export asks Gemini only when you press "Ask Gemini here" or "Improve my wording with Gemini", sending what you wrote and the parts you left ticked (your food preferences, meals, this week and freezer snacks). "Copy prompt" sends nothing; "Open in Claude" puts the prompt in a claude.ai address, so it reaches Claude when that page opens.',
       'The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.',
       '"Scan a receipt" reads the pasted text with the app\'s own code: it drops prices, codes, totals and payment lines, and matches each line to this week\'s shopping list by the words they share. "Read the text with Gemini" sends only the receipt\'s text and the names of your shops, "Read the photo with Gemini" sends the photo and those names, and nothing is saved until you press "Save these".',
       '"Takeaways nearby" asks Gemini only when you press "Ask Gemini", sending where you are, what you feel like and your food preferences, and nothing about your meals. "Use my location" asks your browser where this device is, only when you press it, and puts it in the box as two numbers, latitude and longitude, that you can see and change before anything is sent. The app keeps neither the place nor the answer. Gemini looks the places up with live Google Search, working out the suburb first when the box holds a latitude and longitude, and the page lists the pages and searches it used under "Google sources". If your key cannot use live search, the page says so and points you to "Search on Google Maps". "Search on Google Maps" and each "Look up" link open Google Maps with the place in the web address, so Google sees it when that page opens.',
@@ -54,7 +61,7 @@ const HOW = [
   {
     heading: 'Backups',
     paragraphs: [
-      'A backup is one file holding every meal and this week\'s plan. Restoring it brings every meal in it back as it was, and keeps any meals that are not in it.'
+      'A backup is one file holding every meal, this week\'s plan and your freezer snacks. Restoring it brings every meal and freezer snack in it back as it was, and keeps any that are not in it.'
     ]
   }
 ]

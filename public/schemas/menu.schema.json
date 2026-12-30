@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Menu planner data",
-  "description": "Menu planner: meals and their ingredients, the week's meals in eating order, and best-before dates. The same shape is the app's Export file, its backup and restore file, and the file it keeps in Google Drive (<your Google address>-menu-planner.json). On import the app ignores fields it does not know and fills in missing optional ones, but files written to this schema are read exactly as written. Times are UTC ISO 8601; days are YYYY-MM-DD. The app at https://benjaminsimmons.github.io/apps/.",
+  "description": "Menu planner: meals and their ingredients, the week's meals in eating order, best-before dates, and snacks and desserts for the freezer. The same shape is the app's Export file, its backup and restore file, and the file it keeps in Google Drive (<your Google address>-menu-planner.json). On import the app ignores fields it does not know and fills in missing optional ones, but files written to this schema are read exactly as written. Times are UTC ISO 8601; days are YYYY-MM-DD. The app at https://benjaminsimmons.github.io/apps/.",
   "type": "object",
   "properties": {
     "version": {
@@ -41,6 +41,13 @@
         "$ref": "#/$defs/Extra"
       },
       "description": "The saved extra items: things bought that are not in any meal, such as milk, kept so they are quick to add to a week's shopping list. May be left out."
+    },
+    "freezer": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FreezerItem"
+      },
+      "description": "Snacks and desserts made at home in batches and frozen. Kept apart from meals. May be left out."
     },
     "shops": {
       "type": "array",
@@ -437,6 +444,103 @@
         "updatedAt",
         "name",
         "order"
+      ],
+      "additionalProperties": false
+    },
+    "FreezerItem": {
+      "type": "object",
+      "description": "A snack or dessert made at home in batches and frozen.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "snack",
+            "dessert"
+          ]
+        },
+        "ingredients": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Ingredient"
+          },
+          "description": "What one batch needs."
+        },
+        "recipe": {
+          "type": "string",
+          "description": "How to make it, in plain words; lines separated by \\n. May be left out."
+        },
+        "makes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Portions one batch makes."
+        },
+        "low": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99,
+          "description": "Time to make more when this many portions or fewer are left."
+        },
+        "months": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24,
+          "description": "Months it keeps its quality in the freezer."
+        },
+        "batches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "made": {
+                "$ref": "#/$defs/DateString",
+                "description": "The day the batch was made: today or earlier, and one entry for each day."
+              },
+              "left": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Portions of it still in the freezer."
+              }
+            },
+            "required": [
+              "made",
+              "left"
+            ],
+            "additionalProperties": false
+          },
+          "description": "What is in the freezer, oldest first, one entry for each day a batch was made. A batch with none left is taken out."
+        },
+        "toMake": {
+          "type": "boolean",
+          "description": "True while a batch is planned: its ingredients are on the shopping list. May be left out."
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "name",
+        "kind",
+        "ingredients",
+        "makes",
+        "low",
+        "months",
+        "batches"
       ],
       "additionalProperties": false
     }

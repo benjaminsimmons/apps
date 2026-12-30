@@ -1,7 +1,7 @@
 import { useState, type JSX } from 'react'
 import { likelyAisle } from './aisleWords.ts'
 import { readIngredient } from './ingredientLine.ts'
-import type { IngredientInput } from './meals.ts'
+import type { IngredientInput } from './ingredients.ts'
 import { readRecipe } from './recipeText.ts'
 import type { SuggestedMeal } from './suggest.ts'
 import { AISLE_LABELS } from './types.ts'

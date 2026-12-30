@@ -3,6 +3,28 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2563,
+      "time": "2026-12-30T14:19:13+10:00",
+      "versions": {
+        "menu": "1.22.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Freezer snacks keeps the snacks and desserts you make at home and freeze: how many are left, best by dates, and when to make more."
+        },
+        {
+          "app": "menu",
+          "text": "Plan a batch puts what it needs on the shopping list until you have made it."
+        },
+        {
+          "app": "menu",
+          "text": "Gemini can suggest snacks and desserts that freeze well, with your own key."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2557,
       "time": "2026-12-30T11:42:51+10:00",
       "versions": {

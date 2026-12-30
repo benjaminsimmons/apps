@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { RECIPE_MAX, RECIPE_NOTHING, missingIngredients, parseRecipeReply, recipePrompt } from '../src/menu/recipe.ts'
-import type { IngredientInput } from '../src/menu/meals.ts'
+import type { IngredientInput } from '../src/menu/ingredients.ts'
 import { NO_PREFS } from '../src/menu/prefs.ts'
 import { ing, sampleMeal } from './menu-fixtures.ts'
 
