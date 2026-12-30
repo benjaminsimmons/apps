@@ -2,6 +2,7 @@ import { useState, type FormEvent, type JSX } from 'react'
 import { dayLabel } from '../shared/dates.ts'
 import { mixLine } from './variety.ts'
 import { showMeals } from './active.ts'
+import { inSeasonFirst, seasonOf, seasonsLine, suits } from './season.ts'
 import type { DateString, Meal } from './types.ts'
 
 export interface PickViewProps {
@@ -23,7 +24,9 @@ export function PickView(props: PickViewProps): JSX.Element {
   const [date, setDate] = useState(props.today)
   const [started, setStarted] = useState(false)
   const [filled, setFilled] = useState(false)
-  const meals = showMeals(props.meals, 'active')
+  const active = showMeals(props.meals, 'active')
+  const season = seasonOf(props.start ?? props.today)
+  const meals = inSeasonFirst(active, season)
   const chosen = meals.filter((m) => props.picked.includes(m.id))
   const count = chosen.length
   const mix = mixLine(chosen)
@@ -63,11 +66,12 @@ export function PickView(props: PickViewProps): JSX.Element {
       {count < 7 && (
         <div className="fill-week">
           <button type="button" aria-describedby="fill-hint" onClick={() => setFilled(props.onFill())}>Pick a varied week</button>
-          <p id="fill-hint" className="hint">Fills the empty places with a mix of main proteins and two vegetarian nights, favourites first. The meals already ticked stay.</p>
+          <p id="fill-hint" className="hint">Fills the empty places with a mix of main proteins and two vegetarian nights, with what suits the season and favourites first. The meals already ticked stay.</p>
         </div>
       )}
       {filled && <p role="status">Meals picked. Untick any you do not want, and tick others in their place.</p>}
       
+      {!meals.every((m) => suits(m, season)) && <p className="hint">{'Meals for ' + season + ' come first, and those better in another season are at the end.'}</p>}
       <ul className="pick-list">
         {meals.map((m) => (
           <li key={m.id}>
@@ -77,7 +81,7 @@ export function PickView(props: PickViewProps): JSX.Element {
               checked={props.picked.includes(m.id)} 
               onChange={() => props.onToggle(m.id)} 
             />
-            <label htmlFor={'pick-' + m.id}>{m.name}{m.favourite === true && <> <span className="fav-mark">Favourite</span></>}</label>
+            <label htmlFor={'pick-' + m.id}>{m.name}{m.favourite === true && <> <span className="fav-mark">Favourite</span></>}{seasonsLine(m) !== '' && <> <span className="hint">{seasonsLine(m)}</span></>}</label>
           </li>
         ))}
       </ul>

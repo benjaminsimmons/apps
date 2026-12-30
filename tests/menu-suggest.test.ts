@@ -10,15 +10,15 @@ const reply = (meals: unknown): string => 'Here you go:\n```json\n' + JSON.strin
 
 describe('suggest', () => {
   it('prompt', () => {
-    const lines = suggestPrompt('  quick dinners  ', sampleData()).split('\n')
+    const lines = suggestPrompt('  quick dinners  ', 'summer', sampleData()).split('\n')
     expect(lines[0]).toBe('Suggest dinners for a household to cook at home. Reply with only a JSON array, no other text.')
     expect(lines[1]).toContain('Give at most 5 meals')
     expect(lines[1]).toContain('one of veg, bakery, meat, fish, dairy, pantry, frozen, other')
     expect(lines[2]).toBe('List what needs buying for the meal, and leave out salt, pepper, oil and water.')
     expect(lines[3]).toBe('For "shop", use one of these shops, or "" when any shop will do: ALDI, Coles.')
     expect(lines[4]).toBe('They already have these meals, so suggest different ones: Chicken salad, Chicken stir-fry, Fish and chips, Homemade pizza, Spaghetti bolognese.')
-    expect(lines.slice(5)).toEqual(['Recipes should be everyday home cooking.', 'What they asked for:', 'quick dinners'])
-    const empty = suggestPrompt('soup', emptyMenu()).split('\n')
+    expect(lines.slice(5)).toEqual(['Recipes should be everyday home cooking.', 'It is summer in Australia. Unless they ask for something else, suggest meals that suit the season and use what is in season then.', 'What they asked for:', 'quick dinners'])
+    const empty = suggestPrompt('soup', 'summer', emptyMenu()).split('\n')
     expect(empty[3]).toBe('Leave "shop" as "".')
     expect(empty[4]).toBe('They have no meals saved yet.')
   })
@@ -80,17 +80,18 @@ describe('suggest', () => {
   })
   it('prefs', () => {
     const data = setPrefs(sampleData(), { avoid: ['onion'], allergies: ['peanuts'], level: 'simple' }, NOW)
-    const lines = suggestPrompt('soup', data).split('\n')
+    const lines = suggestPrompt('soup', 'summer', data).split('\n')
     expect(lines.slice(5)).toEqual([
       'Allergies in the household: peanuts. Never include these, or anything made from them.',
       'They do not eat: onion. Leave these out.',
       'Keep recipes simple: few ingredients and few steps.',
+      'It is summer in Australia. Unless they ask for something else, suggest meals that suit the season and use what is in season then.',
       'What they asked for:',
       'soup',
     ])
   })
   it('likes', () => {
     const data = setPrefs(sampleData(), { avoid: [], allergies: [], level: 'normal', likes: 'keto, salmon' }, NOW)
-    expect(suggestPrompt('soup', data).split('\n')).toContain('Their preferences, in their own words: "keto, salmon". Follow these where you can, but never against the allergies or the foods they do not eat.')
+    expect(suggestPrompt('soup', 'summer', data).split('\n')).toContain('Their preferences, in their own words: "keto, salmon". Follow these where you can, but never against the allergies or the foods they do not eat.')
   })
 })

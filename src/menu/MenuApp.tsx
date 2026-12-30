@@ -99,11 +99,11 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
     content = <PickView meals={favouritesFirst(liveMeals(data))} picked={week?.mealIds ?? []} start={week?.start ?? null} today={today}
       onToggle={(id) => { actions.togglePick(id) }} onStartWeek={actions.startWeek} onFill={actions.fillWeek} />
   } else if (page === 'meals') {
-    content = <MealsPage data={data} actions={actions} geminiKey={props.geminiKey} fetchFn={props.fetchFn}
+    content = <MealsPage data={data} today={today} actions={actions} geminiKey={props.geminiKey} fetchFn={props.fetchFn}
       onMade={(id) => go(routeHash({ app: 'menu', view: 'meal', id }))} />
   } else if (page === 'meal') {
     content = <MealPage data={data} meal={meal} actions={actions} geminiKey={props.geminiKey} fetchFn={props.fetchFn}
-      onDeleted={() => go('#/menu/meals')} />
+      onCopied={(id) => go(routeHash({ app: 'menu', view: 'meal', id }))} onDeleted={() => go('#/menu/meals')} />
   } else if (page === 'shopping') {
     content = <ShoppingView groups={shoppingList(data)} have={haveList(data)} extras={liveExtras(data)} shops={shopNames(data)} lowInFreezer={runningLow(data).map((i) => i.name)}
       onHave={(key) => { actions.toggleHave(key) }} onAddExtra={actions.addExtraToWeek}

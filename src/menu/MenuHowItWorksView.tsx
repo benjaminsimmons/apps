@@ -28,6 +28,12 @@ const HOW = [
     ]
   },
   {
+    heading: 'Meals for each season',
+    paragraphs: [
+      'Summer is December to February, autumn March to May, winter June to August and spring September to November. The day your week starts decides its season; with no week yet, it is today. A version for one season is a meal of its own, so changing one never changes the other.'
+    ]
+  },
+  {
     heading: 'What is in the freezer',
     paragraphs: [
       'Each snack or dessert keeps its batches by the day they were made, and "Take one" always counts down the oldest. When a batch is planned, its ingredients join the shopping list with the meals\' and are added up with them. Planning another batch in the same week puts back anything you had ticked off that only this snack needs.',

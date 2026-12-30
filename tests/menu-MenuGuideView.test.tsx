@@ -10,11 +10,11 @@ describe('MenuGuideView', () => {
     expect(screen.getByText(/^Menu planner keeps your meals and what each one needs/)).toBeTruthy()
   })
   it('content', () => {
-    expect(MENU_GUIDE_SECTIONS).toEqual(['Adding meals', 'Picking the week', 'Shopping', 'Best-before dates', 'The week in order', 'Snacks and desserts for the freezer', 'Takeaways nearby',
+    expect(MENU_GUIDE_SECTIONS).toEqual(['Adding meals', 'Picking the week', 'Meals for each season', 'Shopping', 'Best-before dates', 'The week in order', 'Snacks and desserts for the freezer', 'Takeaways nearby',
       'Gemini, if you want it', 'Sharing with someone', 'Backups and moving to another device', 'More room on a computer'])
     const { container } = render(<MenuGuideView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_GUIDE_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(52)
+    expect(container.querySelectorAll('section > p')).toHaveLength(56)
     expect(screen.getByText('Press "Copy list" to paste the list into a note or a message.')).toBeTruthy()
     expect(screen.getByText(/^"Shopping list" lists everything the picked meals and any planned freezer batches need/)).toBeTruthy()
     expect(screen.getByText(/^After shopping, open "Best-before dates", press "Speak the dates"/)).toBeTruthy()

@@ -1,4 +1,4 @@
-import { AISLES, FREEZER_KINDS, MenuError, RECIPE_LEVELS, type Extra, type FreezerItem, type Likes, type Meal, type MenuData, type Prefs, type Shop, type Week } from './types.ts'
+import { AISLES, FREEZER_KINDS, MenuError, RECIPE_LEVELS, SEASONS, type Extra, type FreezerItem, type Likes, type Meal, type MenuData, type Prefs, type Shop, type Week } from './types.ts'
 import { tidyBatches } from './batches.ts'
 import { isValidDate } from '../shared/dates.ts'
 import { mergeRecords } from '../shared/records.ts'
@@ -43,6 +43,7 @@ function isMeal(value: unknown): boolean {
   if (value.tags !== undefined && (!Array.isArray(value.tags) || !value.tags.every((t) => typeof t === 'string'))) return false
   if (value.favourite !== undefined && typeof value.favourite !== 'boolean') return false
   if (value.inactive !== undefined && typeof value.inactive !== 'boolean') return false
+  if (value.seasons !== undefined && (!Array.isArray(value.seasons) || !value.seasons.every((s) => SEASONS.some((known) => known === s)))) return false
   return value.ingredients.every(isIngredient)
 }
 

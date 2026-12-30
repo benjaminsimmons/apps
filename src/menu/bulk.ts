@@ -1,4 +1,5 @@
-import { AISLES, MenuError, type Meal, type MenuData } from './types.ts'
+import { AISLES, MenuError, SEASONS, type Meal, type MenuData, type Season } from './types.ts'
+import { seasonsIn, seasonsLine, setSeasons } from './season.ts'
 import { addIngredient, addMeal, deleteIngredient, deleteMeal, renameMeal, setRecipe, updateIngredient } from './meals.ts'
 import type { IngredientInput } from './ingredients.ts'
 import { liveMeals } from './views.ts'
@@ -13,6 +14,7 @@ export type MenuBulkAction =
   | { kind: 'changeIngredient'; meal: string; ingredient: string; to: IngredientInput }
   | { kind: 'removeIngredient'; meal: string; ingredient: string }
   | { kind: 'setRecipe'; meal: string; recipe: string }
+  | { kind: 'setSeasons'; meal: string; seasons: Season[] }
 
 /** What one bulk change did, so it can be undone: the data just before it and just after it. */
 export interface MenuBulkUndo { before: MenuData; after: MenuData }
@@ -28,6 +30,7 @@ export function bulkPrompt(request: string, data: MenuData): string {
     ingredients: m.ingredients.map((i) => ({ id: i.id, name: i.name, amount: i.amount, shop: i.shop, aisle: i.aisle })),
     recipe: m.recipe ?? '',
     tags: m.tags ?? [],
+    seasons: m.seasons ?? [],
     serves: m.serves ?? null,
     minutes: m.minutes ?? null,
   }))
@@ -41,6 +44,7 @@ export function bulkPrompt(request: string, data: MenuData): string {
     '{"kind": "changeIngredient", "meal": meal id, "ingredient": ingredient id, "to": ingredient}',
     '{"kind": "removeIngredient", "meal": meal id, "ingredient": ingredient id}',
     '{"kind": "setRecipe", "meal": meal id, "recipe": the whole new recipe text}',
+    '{"kind": "setSeasons", "meal": meal id, "seasons": the seasons it suits, from ' + SEASONS.join(', ') + ', or [] for all year}, using Australia\'s seasons',
     'An ingredient is {"name": what it is, "amount": how much, such as "500 g", or "", "shop": where it is bought, or "", "aisle": one of ' + AISLES.join(', ') + '}.',
     'Give at most ' + MAX_BULK + ' changes. Use only the ids below. If nothing should change, reply [].',
     ...prefsLines(currentPrefs(data)),
@@ -94,6 +98,10 @@ function toAction(raw: unknown, data: MenuData): MenuBulkAction | null {
       return meal !== undefined && has(raw.ingredient) ? { kind: 'removeIngredient', meal: meal.id, ingredient: String(raw.ingredient) } : null
     case 'setRecipe':
       return meal !== undefined && typeof raw.recipe === 'string' ? { kind: 'setRecipe', meal: meal.id, recipe: raw.recipe.trim() } : null
+    case 'setSeasons': {
+      const seasons = seasonsIn(raw.seasons)
+      return meal !== undefined && Array.isArray(raw.seasons) && (seasons.length > 0 || raw.seasons.length === 0) ? { kind: 'setSeasons', meal: meal.id, seasons } : null
+    }
     default:
       return null
   }
@@ -137,6 +145,7 @@ export function describeBulk(action: MenuBulkAction, data: MenuData): string {
     case 'changeIngredient': return 'Change ' + ingredient(action.ingredient) + ' in ' + name + ' to ' + shown(action.to)
     case 'removeIngredient': return 'Remove ' + ingredient(action.ingredient) + ' from ' + name
     case 'setRecipe': return 'Write a new recipe for ' + name
+    case 'setSeasons': return 'Mark ' + name + ' for ' + (seasonsLine(action).toLowerCase() || 'all year')
   }
 }
 
@@ -162,6 +171,7 @@ export function applyBulk(data: MenuData, actions: MenuBulkAction[], newId: () =
       const was = d.meals.find((m) => m.id === a.meal)?.ingredients.find((i) => i.id === a.ingredient)
       d = updateIngredient(d, a.meal, a.ingredient, { ...a.to, checkDate: was?.checkDate }, now)
     } else if (a.kind === 'removeIngredient') d = deleteIngredient(d, a.meal, a.ingredient, now)
+    else if (a.kind === 'setSeasons') d = setSeasons(d, a.meal, a.seasons, now)
     else d = setRecipe(d, a.meal, a.recipe, now)
   }
   return d

@@ -12,7 +12,7 @@ const from = sampleData()
 function Page({ id, onData, ...rest }: { id: string; onData?: (d: MenuData) => void } & Partial<MealPageProps>) {
   const { data, actions } = usePageData(from, onData)
   return <MealPage data={data} meal={data.meals.find((m) => m.id === id) ?? null} actions={actions} geminiKey="" fetchFn={geminiReply('')}
-    onDeleted={() => undefined} {...rest} />
+    onDeleted={() => undefined} onCopied={() => undefined} {...rest} />
 }
 const pizza = (d: MenuData | undefined) => d?.meals.find((m) => m.id === 'pizza')
 

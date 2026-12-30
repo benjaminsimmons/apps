@@ -45,7 +45,7 @@ describe('MealsView: active, inactive and ticking', () => {
   })
   it('show-empty', () => {
     const { container } = render(<MealsView {...props({ meals: sampleMeals().map((m) => ({ ...m, inactive: true })) })} />)
-    expect(screen.getByText('No meals here. Choose another list under Show.').className).toBe('empty')
+    expect(screen.getByText('No meals here. Change what the list shows above.').className).toBe('empty')
     expect(container.querySelector('ul')).toBeNull()
   })
   it('select', async () => {

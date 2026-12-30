@@ -1,4 +1,5 @@
-import { AISLES, type MenuData } from './types.ts'
+import { AISLES, SEASONS, type MenuData, type Season } from './types.ts'
+import { seasonsIn, setSeasons } from './season.ts'
 import { addIngredient, addMeal, setRecipe } from './meals.ts'
 import type { IngredientInput } from './ingredients.ts'
 import { knownShops, liveMeals } from './views.ts'
@@ -12,6 +13,8 @@ export interface SuggestedMeal {
   recipe?: string
   serves?: number
   minutes?: number
+  /** The seasons it suits, when Gemini gave them; left out for all year. */
+  seasons?: Season[]
 }
 
 export const SUGGEST_NOTHING = 'Gemini did not suggest any new meals. Try asking another way.'
@@ -25,20 +28,21 @@ export function shopLine(shops: string[]): string {
   return shops.length > 0 ? 'For "shop", use one of these shops, or "" when any shop will do: ' + shops.join(', ') + '.' : 'Leave "shop" as "".'
 }
 
-export function suggestPrompt(text: string, data: MenuData): string {
+export function suggestPrompt(text: string, season: Season, data: MenuData): string {
   const shops = knownShops(data)
   const all = liveMeals(data)
   const meals = showMeals(all, 'active').map((m) => m.name)
   const resting = showMeals(all, 'inactive').map((m) => m.name)
   return [
     'Suggest dinners for a household to cook at home. Reply with only a JSON array, no other text.',
-    'Give at most ' + SUGGEST_MAX_MEALS + ' meals, in this shape: [{"name": a short meal name, "ingredients": [' + INGREDIENT_SHAPE + ']}].',
+    'Give at most ' + SUGGEST_MAX_MEALS + ' meals, in this shape: [{"name": a short meal name, "seasons": the seasons it suits best, from ' + SEASONS.join(', ') + ', or [] when it suits all year, "ingredients": [' + INGREDIENT_SHAPE + ']}].',
     'List what needs buying for the meal, and leave out salt, pepper, oil and water.',
     shopLine(shops),
     ...(meals.length > 0 ? ['They already have these meals, so suggest different ones: ' + meals.join(', ') + '.'] : []),
     ...(resting.length > 0 ? ['They no longer make these, so do not suggest them either: ' + resting.join(', ') + '.'] : []),
     ...(all.length === 0 ? ['They have no meals saved yet.'] : []),
     ...prefsLines(currentPrefs(data)),
+    'It is ' + season + ' in Australia. Unless they ask for something else, suggest meals that suit the season and use what is in season then.',
     'What they asked for:',
     text.trim(),
   ].join('\n')
@@ -92,7 +96,8 @@ export function parseSuggestReply(reply: string, data: MenuData): SuggestedMeal[
     const ingredients = readIngredients(entry.ingredients, shops)
     if (taken.has(name.toLowerCase()) || ingredients.length === 0) continue
     taken.add(name.toLowerCase())
-    meals.push({ name, ingredients })
+    const seasons = seasonsIn(entry.seasons)
+    meals.push({ name, ingredients, ...(seasons.length === 0 ? {} : { seasons }) })
   }
   return meals.length > 0 ? meals : null
 }
@@ -104,6 +109,7 @@ export function addSuggestedMeal(data: MenuData, meal: SuggestedMeal, now: Date,
     next = addIngredient(next, mealId, input, now, ingredientIds[i])
   })
   if (meal.recipe !== undefined) next = setRecipe(next, mealId, meal.recipe, now)
+  if (meal.seasons !== undefined) next = setSeasons(next, mealId, meal.seasons, now)
   const { serves, minutes } = meal
   if (serves === undefined && minutes === undefined) return next
   return { ...next, meals: next.meals.map((m) => (m.id === mealId ? { ...m, ...(serves === undefined ? {} : { serves }), ...(minutes === undefined ? {} : { minutes }) } : m)) }

@@ -1,4 +1,4 @@
-import { MenuError, type MenuData } from './types.ts'
+import { MenuError, type MenuData, type Season } from './types.ts'
 import { addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData, setFavourite as setFavouriteData, addIngredient as addIngredientData, updateIngredient as updateIngredientData, deleteIngredient as deleteIngredientData } from './meals.ts'
 import type { IngredientInput } from './ingredients.ts'
 import { setPeople as setPeopleData, type People } from './people.ts'
@@ -7,6 +7,7 @@ import {
   startWeek as startWeekData, togglePick as togglePickData, moveMeal as moveMealData,
   recordDates as recordDatesData, sortWeek as sortWeekData, type DateEntry,
 } from './week.ts'
+import { copyForSeason as copyForSeasonData, setSeasons as setSeasonsData } from './season.ts'
 import { fillWeek as fillWeekData } from './variety.ts'
 import {
   addShop as addShopData, renameShop as renameShopData, moveShop as moveShopData, deleteShop as deleteShopData, noteShop,
@@ -46,6 +47,10 @@ export interface MenuActions {
   deleteMeals(ids: string[]): boolean
   /** Makes the ticked meals active (true) or inactive (false) as one change; making them inactive takes them out of this week. */
   setActive(ids: string[], active: boolean): boolean
+  /** Marks the seasons a meal suits; none means all year. */
+  setSeasons(id: string, seasons: Season[]): boolean
+  /** Copies a meal as its version for one season. Gives the copy's id, or null when a check failed. */
+  copyForSeason(id: string, season: Season): string | null
   addIngredient(mealId: string, input: IngredientInput): boolean
   updateIngredient(mealId: string, ingredientId: string, input: IngredientInput): boolean
   deleteIngredient(mealId: string, ingredientId: string): boolean
@@ -135,6 +140,12 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
 
     deleteMeals(ids) {
       return run((d, now) => deleteMealsData(d, ids, now))
+    },
+
+    setSeasons: (id, seasons) => run((d, now) => setSeasonsData(d, id, seasons, now)),
+    copyForSeason(id, season) {
+      const copyId = makeId()
+      return run((d, now) => copyForSeasonData(d, id, season, now, copyId, (d.meals.find((m) => m.id === id)?.ingredients ?? []).map(() => makeId()))) ? copyId : null
     },
 
     setActive(ids, active) {

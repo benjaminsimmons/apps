@@ -179,6 +179,19 @@
         "inactive": {
           "type": "boolean",
           "description": "True for a meal kept but not in use: left out of picking the week. May be left out, meaning in use."
+        },
+        "seasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "summer",
+              "autumn",
+              "winter",
+              "spring"
+            ]
+          },
+          "description": "The seasons it suits, by Australia's seasons (summer is December to February). Left out when it suits all year."
         }
       },
       "required": [

@@ -11,7 +11,7 @@ import { usePageData } from './menu-page-data.ts'
 const from = sampleData()
 function Page({ onData, ...rest }: { onData?: (d: MenuData) => void } & Partial<MealsPageProps>) {
   const { data, actions } = usePageData(from, onData)
-  return <MealsPage data={data} actions={actions} geminiKey="" fetchFn={geminiReply('')} onMade={() => undefined} {...rest} />
+  return <MealsPage data={data} actions={actions} today="2027-01-04" geminiKey="" fetchFn={geminiReply('')} onMade={() => undefined} {...rest} />
 }
 const tick = async (name: RegExp): Promise<void> => { await userEvent.click(screen.getByRole('checkbox', { name })) }
 

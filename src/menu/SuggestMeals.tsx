@@ -74,7 +74,7 @@ export function SuggestMeals<T extends Idea>(props: SuggestMealsProps<T>): JSX.E
               {meals.map((meal) => (
                 <div key={meal.name}>
                   <h2>{meal.name}</h2>
-                  {props.about !== undefined && <p>{props.about(meal)}</p>}
+                  {(props.about?.(meal) ?? '') !== '' && <p>{props.about?.(meal)}</p>}
                   <ul className="draft-items">
                     {meal.ingredients.map((item, i) => (
                       <li key={i}>
