@@ -31,6 +31,32 @@ test('a stay with a check-out date shows on every day it covers, and its cost co
   await shot(page, 'stay-days')
 })
 
+test('a packing list can start from an earlier trip\'s', async ({ page }) => {
+  for (const [name, day] of [['Porto', '2027-02-01'], ['Rome', '2027-03-01']]) {
+    await page.goto('./#/trip/new')
+    await page.getByLabel('Trip name').fill(name)
+    await page.getByLabel('First day').fill(day)
+    await page.getByRole('button', { name: 'Make trip' }).click()
+    await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
+    if (name === 'Porto') for (const thing of ['Passport', 'Sun hat']) {
+      await page.getByLabel('New thing to pack').fill(thing)
+      await page.getByRole('button', { name: 'Add to the packing list' }).click()
+    }
+  }
+  await expect(page.getByRole('option', { name: 'Porto (2 things)' })).toHaveCount(1)
+  await page.getByRole('button', { name: 'Copy', exact: true }).click()
+  await page.getByRole('checkbox', { name: 'Passport' }).check()
+  await expect(page.getByRole('checkbox')).toHaveCount(2)
+  await expect(page.getByLabel('Copy from another trip')).toHaveCount(0)
+  await shot(page, 'packing')
+  await page.goto('./#/trip/new')
+  await page.getByLabel('Trip name').fill('Oslo')
+  await page.getByLabel('First day').fill('2027-04-01')
+  await page.getByRole('button', { name: 'Make trip' }).click()
+  await expect(page.getByLabel('Copy from another trip')).toBeVisible()
+  await shot(page, 'packing-copy')
+})
+
 test('cooking for more people changes the meal and the shopping list', async ({ page }) => {
   await page.goto('./#/menu/meals')
   await page.getByLabel('New meal').fill('Curry')

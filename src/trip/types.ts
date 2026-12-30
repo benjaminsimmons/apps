@@ -44,6 +44,8 @@ export interface Todo extends Rec {
   tripId: string
   title: string
   done: boolean
+  /** True for a thing on the trip's packing list. Missing on a to-do. */
+  packing?: boolean
 }
 
 export interface TripData {

@@ -39,6 +39,12 @@ const GUIDE = [
     ]
   },
   {
+    heading: "Packing list",
+    paragraphs: [
+      "Under the to-dos, each trip has a list of things to pack, to tick as they go in the bag. To start from an earlier list, pick the trip under \"Copy from another trip\" and press \"Copy\": it adds the things this trip does not have yet, with none ticked."
+    ]
+  },
+  {
     heading: "Filling in a booking from an email",
     paragraphs: [
       "With your own Gemini key from Google, open \"Fill in from an email\" at the top of the booking form, paste the booking confirmation email, and press \"Read the email\". The form is filled in for you. Check each box, then press \"Save booking\".",
@@ -46,7 +52,7 @@ const GUIDE = [
       "\"Ask an AI\", at the top of \"Import and export\", writes a request about your trips for any AI. With your Gemini key, press \"Ask Gemini here\": its answer opens rather than filling the page. A file it wrote can be saved with \"Download Gemini's file\", or put straight in with \"Apply Gemini's changes\"; press \"Undo\" to put back what it changed. A screen it built opens in a new tab with \"Open Gemini's page\", and \"Save this page\" keeps it under \"Saved pages\", where you can open, rename or delete it."
     ]
   },
-  sharingGuide({ why: 'To plan trips together', ticks: 'Tick the trips to share: the bookings and to-dos of a trip go with it.', apart: 'Your saved pages are shared only when you tick them.' }),
+  sharingGuide({ why: 'To plan trips together', ticks: 'Tick the trips to share: the bookings, to-dos and packing list of a trip go with it.', apart: 'Your saved pages are shared only when you tick them.' }),
   {
     heading: "Backups and moving to another device",
     paragraphs: [

@@ -1,4 +1,4 @@
-/** What of Trip planner can be ticked to share: each trip, with its bookings and to-dos, and the saved pages. */
+/** What of Trip planner can be ticked to share: each trip, with its bookings, to-dos and packing list, and the saved pages. */
 import { live } from '../shared/records.ts'
 import { canRead, type Sends, type Shareable } from '../shared/shareParts.ts'
 import { exportJson, parseJson } from './transfer.ts'
@@ -14,13 +14,13 @@ export const SHARE_TRIPS: Shareable<TripData> = {
   sends: {
     trips: { name: true, start: true, end: true, budget: true } satisfies Sends<Trip>,
     bookings: { tripId: true, type: true, title: true, date: true, endDate: true, time: true, place: true, ref: true, notes: true, booked: true, cost: true } satisfies Sends<Booking>,
-    todos: { tripId: true, title: true, done: true } satisfies Sends<Todo>,
+    todos: { tripId: true, title: true, done: true, packing: true } satisfies Sends<Todo>,
     pages: { name: true, html: true, savedOn: true } satisfies Sends<SavedPage>,
   },
   words: {
     trips: { one: 'trip', fields: { name: 'Name', start: 'First day', end: 'Last day', budget: 'Budget' } },
     bookings: { one: 'booking', fields: { title: 'Name', type: 'Kind', date: 'Date', endDate: 'Check-out', time: 'Time', place: 'Place', ref: 'Reference', notes: 'Notes', booked: 'Booked', cost: 'Cost' } },
-    todos: { one: 'to-do', fields: { title: 'To-do', done: 'Done' } },
+    todos: { one: 'to-do', fields: { title: 'To-do', done: 'Done', packing: 'On the packing list' } },
     pages: { one: 'saved page', fields: { name: 'Name' } },
   },
   readable: canRead(parseJson, exportJson),

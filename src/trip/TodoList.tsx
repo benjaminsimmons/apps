@@ -1,8 +1,29 @@
 import { ShareMark } from '../shared/ShareContext.tsx'
-import type { FormEvent, JSX } from 'react'
+import type { FormEvent, JSX, ReactNode } from 'react'
 import type { Todo } from './types.ts'
 
+/** What a list of things to tick is called. */
+export interface ListWords {
+  /** Starts the ids of the list's heading and box. */
+  id: string
+  heading: string
+  /** The label of the box for a new one. */
+  add: string
+  /** What the Add button is called to a screen reader, when "Add" alone would not say which list. */
+  button?: string
+  empty: string
+}
+
+const TO_DO: ListWords = {
+  id: 'todo', heading: 'To do', add: 'New to-do',
+  empty: 'Nothing to do yet. Add things like ordering currency or renewing a passport.',
+}
+
 export interface TodoListProps {
+  /** Left out for the to-do list. */
+  words?: ListWords
+  /** Shown under the box for a new one. */
+  children?: ReactNode
   /** Already in order, not-done first. */
   todos: Todo[]
   /** True when the to-do was added. */
@@ -12,12 +33,12 @@ export interface TodoListProps {
 }
 
 export function TodoList(props: TodoListProps): JSX.Element {
-  const { todos, onAdd, onToggle, onDelete } = props
+  const { words = TO_DO, todos, onAdd, onToggle, onDelete } = props
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const form = e.currentTarget
-    const input = form.elements.namedItem('new-todo') as HTMLInputElement
+    const input = form.elements.namedItem('new-' + words.id) as HTMLInputElement
     const title = input.value.trim()
     if (title && onAdd(title)) {
       input.value = ''
@@ -25,17 +46,18 @@ export function TodoList(props: TodoListProps): JSX.Element {
   }
 
   return (
-    <section className="todos" aria-labelledby="todo-title">
-      <h2 id="todo-title" tabIndex={-1}>To do</h2>
+    <section className="todos" aria-labelledby={words.id + '-title'}>
+      <h2 id={words.id + '-title'} tabIndex={-1}>{words.heading}</h2>
       <form className="add-todo" onSubmit={handleSubmit}>
         <div className="field grow">
-          <label htmlFor="new-todo">New to-do</label>
-          <input id="new-todo" type="text" autoComplete="off" name="new-todo" />
+          <label htmlFor={'new-' + words.id}>{words.add}</label>
+          <input id={'new-' + words.id} type="text" autoComplete="off" name={'new-' + words.id} />
         </div>
-        <button type="submit">Add</button>
+        <button type="submit" aria-label={words.button}>Add</button>
       </form>
+      {props.children}
       {todos.length === 0 ? (
-        <p className="empty">Nothing to do yet. Add things like ordering currency or renewing a passport.</p>
+        <p className="empty">{words.empty}</p>
       ) : (
         <ul className="todo-items">
           {todos.map(todo => (

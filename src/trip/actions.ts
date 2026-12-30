@@ -4,6 +4,7 @@ import { TripError, type TripData } from './types.ts'
 import { parseJson, mergeData } from './transfer.ts'
 import { importTrip as importTripFile } from './importFile.ts'
 import { addTrip, updateTrip, deleteTrip, addTodo, toggleTodo, deleteTodo } from './trips.ts'
+import { addPacking, copyPacking } from './packing.ts'
 import { setBudget } from './costs.ts'
 import { addBooking, updateBooking, deleteBooking } from './bookings.ts'
 import type { Rec } from '../shared/records.ts'
@@ -38,6 +39,9 @@ export interface TripActions {
   updateBooking(id: string, input: BookingInput): boolean
   deleteBooking(id: string): boolean
   addTodo(tripId: string, title: string): boolean
+  addPacking(tripId: string, title: string): boolean
+  /** Adds another trip's things to pack that this trip does not have. */
+  copyPacking(tripId: string, fromTripId: string): boolean
   toggleTodo(id: string): boolean
   deleteTodo(id: string): boolean
   /** Merges a backup file in. Gives the number of live trips in the backup, or null when it is not a backup. */
@@ -91,6 +95,14 @@ export function tripActions(run: (change: Change, replaceUnreadable?: boolean) =
     addTodo(tripId: string, title: string): boolean {
       const id = makeId()
       return run((d, now) => addTodo(d, tripId, title, now, id))
+    },
+    
+    addPacking(tripId: string, title: string): boolean {
+      return run((d, now) => addPacking(d, tripId, title, now, makeId))
+    },
+    
+    copyPacking(tripId: string, fromTripId: string): boolean {
+      return run((d, now) => copyPacking(d, tripId, fromTripId, now, makeId))
     },
     
     toggleTodo(id: string): boolean {

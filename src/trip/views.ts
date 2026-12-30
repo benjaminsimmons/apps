@@ -103,8 +103,9 @@ export function stillToBook(data: TripData, tripId: string): Booking[] {
     })
 }
 
+/** A trip's to-dos, without its packing list. */
 export function tripTodos(data: TripData, tripId: string): Todo[] {
-  const todos = live(data.todos).filter(t => t.tripId === tripId)
+  const todos = live(data.todos).filter(t => t.tripId === tripId && t.packing !== true)
   
   // Separate done and not-done todos
   const notDone = todos.filter(t => !t.done)

@@ -438,7 +438,7 @@ test('on a phone, empty days take one line, To do is one tap away, and the booki
   await expect(page.locator('.trip-said')).toBeInViewport({ ratio: 1 })
   await expect(days).toHaveCount(3)
   await page.getByLabel('New to-do').fill('Order currency')
-  await page.locator('.add-todo').getByRole('button', { name: 'Add' }).click()
+  await page.locator('.add-todo').getByRole('button', { name: 'Add', exact: true }).click()
   await page.evaluate(() => window.scrollTo(0, 0))
   await page.screenshot({ path: 'test-results/trip-page.png' })
   await page.getByRole('button', { name: 'To do: 1 left' }).click()

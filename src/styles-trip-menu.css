@@ -103,6 +103,12 @@
   .trip-costs .over {
     @apply text-red-700 dark:text-red-300;
   }
+  .add-todo + .add-todo {
+    @apply mt-3;
+  }
+  .add-todo + .todo-items {
+    @apply mt-3;
+  }
   .add-todo .grow {
     @apply min-w-0 flex-1;
   }

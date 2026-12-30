@@ -104,7 +104,7 @@ export function TripTransferView(props: TripTransferViewProps): JSX.Element {
       {props.aiPanel}
       
       <h2>Back up</h2>
-      <p>Download a copy of every trip, with its bookings and to-dos. Keep it somewhere safe, such as your email or a cloud folder.</p>
+      <p>Download a copy of every trip, with its bookings, to-dos and packing list. Keep it somewhere safe, such as your email or a cloud folder.</p>
       <button type="button" onClick={props.onExport}>Download backup</button>
       
       <h2>For AI assistants and other apps</h2>

@@ -133,6 +133,9 @@ export function parseJson(text: string): TripData {
     if (typeof t.title !== 'string') {
       throw new TripError(BAD_BACKUP)
     }
+    if (t.packing !== undefined && typeof t.packing !== 'boolean') {
+      throw new TripError(BAD_BACKUP)
+    }
     if (typeof t.done !== 'boolean') {
       throw new TripError(BAD_BACKUP)
     }

@@ -194,6 +194,10 @@
         },
         "done": {
           "type": "boolean"
+        },
+        "packing": {
+          "type": "boolean",
+          "description": "True for a thing on the trip's packing list. Left out on a to-do."
         }
       },
       "required": [
