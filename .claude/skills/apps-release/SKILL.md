@@ -77,7 +77,7 @@ Run `npx vitest run tests/shared-changelog.test.ts` after editing.
 review and Ben's yes: `python3 spec/release_branch.py <notes.json> --release`. It does every step below except the
 guides review, the Planner ticks, the email and restarting the build queue, which it asks for when needed. Without
 `--release` it is a practice run that only reads. The notes' form is at the top of the script. The steps, for a main
-release or when the command stops part way:
+release or when the command stops part way (once it has committed the change log entry it cannot be run again, so do the rest by hand):
 
 1. Cards built, every check passing (typecheck, lint, build, secrets, unit tests, browser tests,
    `python3 spec/provenance.py`).
