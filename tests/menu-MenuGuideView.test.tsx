@@ -19,7 +19,7 @@ describe('MenuGuideView', () => {
     expect(screen.getByText(/^"Shopping list" lists everything the picked meals and any planned freezer batches need/)).toBeTruthy()
     expect(screen.getByText(/^After shopping, open "Best-before dates", press "Speak the dates"/)).toBeTruthy()
     expect(screen.getByText(/^Press "Earlier" or "Later" to move a meal yourself\./)).toBeTruthy()
-    expect(screen.getByText(/^With your own Gemini key in Settings, open "Suggest meals with Gemini"/).textContent).toContain('What you write, the names of your meals and shops, and your food preferences are sent to Google.')
+    expect(screen.getByText(/^With your own Gemini key in Settings, open "Suggest meals with Gemini"/).textContent).toContain('What you write, the names of your meals and shops, the season and your food preferences are sent to Google.')
     expect(screen.getByText(/^To have the same meals on your phone and your computer, choose "Use Google Drive"/).textContent).toContain('press Open the folder')
     expect(screen.getByText(/^Changes pass between you within two minutes/).textContent).toContain('They can never change your file in Drive, only their own.')
     expect(screen.getByText(/^If you shared Menu planner before you could choose/)).toBeTruthy()

@@ -23,14 +23,14 @@ const HOW = [
     heading: 'How the week is put in order',
     paragraphs: [
       'Each meal takes the earliest best-before date among its ingredients that have "Check its best-before date" ticked. Meals are put on days from the earliest date to the latest, and meals with no dates come last. Meals with the same date stay next to each other.',
-      '"Pick a varied week" is worked out by the app itself, with no Gemini. It takes each meal\'s main protein from the first ingredient that names one, such as chicken, beef or salmon, or from an ingredient in the meat or fish aisle. A meal tagged vegetarian or vegan, or with no meat or fish, counts as vegetarian. It then adds meals one at a time, choosing a protein not yet in the week, then a favourite, then the meal higher in your list, so the same meals always give the same choice.',
+      '"Pick a varied week" is worked out by the app itself, with no Gemini. It takes each meal\'s main protein from the first ingredient that names one, such as chicken, beef or salmon, or from an ingredient in the meat or fish aisle. A meal tagged vegetarian or vegan, or with no meat or fish, counts as vegetarian. It then adds meals one at a time, choosing one that suits the season before any that does not, then a protein not yet in the week, then a favourite, then the meal higher in your list, so the same meals always give the same choice.',
       'An inactive meal stays in your data file, with its ingredients and recipe, and reaches your other devices like any change, but "Pick meals" and "Pick a varied week" leave it out, and making it inactive takes it out of this week. When you ask Gemini to suggest meals, only your active meals are named as the meals you have, and the inactive ones are named as meals not to suggest. "Change meals in bulk" and "Ask an AI" still include every meal.'
     ]
   },
   {
     heading: 'Meals for each season',
     paragraphs: [
-      'Summer is December to February, autumn March to May, winter June to August and spring September to November. The day your week starts decides its season; with no week yet, it is today. A version for one season is a meal of its own, so changing one never changes the other.'
+      'Summer is December to February, autumn March to May, winter June to August and spring September to November. When you pick meals, the day your week starts decides the season; with no week yet, it is today. The Meals page and Gemini\'s ideas go by today\'s date. A version for one season is a meal of its own, so changing one never changes the other.'
     ]
   },
   {
@@ -60,7 +60,7 @@ const HOW = [
       'The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.',
       '"Scan a receipt" reads the pasted text with the app\'s own code: it drops prices, codes, totals and payment lines, and matches each line to this week\'s shopping list by the words they share. "Read the text with Gemini" sends only the receipt\'s text and the names of your shops, "Read the photo with Gemini" sends the photo and those names, and nothing is saved until you press "Save these".',
       '"Takeaways nearby" asks Gemini only when you press "Ask Gemini", sending where you are, what you feel like and your food preferences, and nothing about your meals. "Use my location" asks your browser where this device is, only when you press it, and puts it in the box as two numbers, latitude and longitude, that you can see and change before anything is sent. The app keeps neither the place nor the answer. Gemini looks the places up with live Google Search, working out the suburb first when the box holds a latitude and longitude, and the page lists the pages and searches it used under "Google sources". If your key cannot use live search, the page says so and points you to "Search on Google Maps". "Search on Google Maps" and each "Look up" link open Google Maps with the place in the web address, so Google sees it when that page opens.',
-      '"Change meals in bulk" sends your request, your food preferences, this week\'s meals and every meal with its ingredients, recipe, tags, how many it serves and how long it takes, only when you press "Ask Gemini". Gemini can only suggest changes the app already knows how to make, and nothing changes until you press "Make these changes".',
+      '"Change meals in bulk" sends your request, your food preferences, this week\'s meals and every meal with its ingredients, recipe, tags, seasons, how many it serves and how long it takes, only when you press "Ask Gemini". Gemini can only suggest changes the app already knows how to make, and nothing changes until you press "Make these changes".',
       'A screen Gemini builds opens in its own tab inside a sealed box: it cannot reach the internet or read your data, though it can open a file you choose. Saved pages are kept in your data file with everything else. "Apply Gemini\'s changes" first checks that the answer is a file this app can read, and "Undo" puts back what it changed and removes what it added.'
     ]
   },

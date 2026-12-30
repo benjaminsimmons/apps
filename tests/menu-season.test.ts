@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyBulk, bulkPrompt, describeBulk, parseBulk } from '../src/menu/bulk.ts'
-import { copyForSeason, inSeasonFirst, seasonOf, seasonsLine, setSeasons, suits } from '../src/menu/season.ts'
+import { copyForSeason, inSeasonFirst, seasonOf, seasonsLine, setSeasons, suits, versionsLeft } from '../src/menu/season.ts'
 import { addSuggestedMeal, parseSuggestReply, suggestPrompt } from '../src/menu/suggest.ts'
 import { exportJson, parseJson } from '../src/menu/transfer.ts'
 import { fillWeek, pickVaried } from '../src/menu/variety.ts'
@@ -36,6 +36,8 @@ describe('meals for each season', () => {
     expect(meal(d, 'copy').ingredients.map((i) => i.id)).toEqual(ids)
     expect(meal(d, 'copy').ingredients.map((i) => i.name)).toEqual(old.ingredients.map((i) => i.name))
     expect(meal(d, 'spag').seasons).toEqual(['autumn', 'winter', 'spring'])
+    expect(versionsLeft(d, meal(d, 'spag'))).toEqual(['autumn', 'winter', 'spring'])
+    expect(versionsLeft(d, meal(d, 'copy'))).toEqual(['autumn', 'winter', 'spring'])
     const again = copyForSeason(d, 'copy', 'winter', NOW, 'c2', ids)
     expect(meal(again, 'c2').name).toBe(old.name + ' (winter)')
     expect(meal(again, 'copy').seasons).toEqual(['summer'])
@@ -62,6 +64,9 @@ describe('meals for each season', () => {
     expect(rest).toEqual([])
     expect(describeBulk(action, d)).toBe('Mark "' + meal(d, 'spag').name + '" for winter')
     expect(describeBulk({ kind: 'setSeasons', meal: 'spag', seasons: [] }, d)).toContain('for all year')
+    const [added] = parseBulk('[{"kind":"addMeal","name":"Pea soup","ingredients":[],"seasons":["winter"]}]', d)
+    expect(describeBulk(added, d)).toBe('Add the meal "Pea soup" with 0 ingredients, for winter')
+    expect(meal(applyBulk(d, [added], () => 'new', NOW), 'new').seasons).toEqual(['winter'])
     expect(meal(applyBulk(d, [action], () => 'x', NOW), 'spag').seasons).toEqual(['winter'])
   })
   it('a file keeps the seasons, and one with an unknown season is refused', () => {

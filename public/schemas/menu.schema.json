@@ -174,7 +174,7 @@
         },
         "favourite": {
           "type": "boolean",
-          "description": "True for a favourite meal, shown first in the meal list and when picking the week. May be left out, meaning not a favourite."
+          "description": "True for a favourite meal, shown first in the meal list, and when picking the week first among the meals that suit the season. May be left out, meaning not a favourite."
         },
         "inactive": {
           "type": "boolean",

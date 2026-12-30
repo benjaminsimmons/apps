@@ -19,8 +19,8 @@ const GUIDE = [
     heading: 'Picking the week',
     paragraphs: [
       'Open "Pick meals" and tick seven meals. They are not tied to days yet.',
-      'Press the star beside a meal on the Meals page to make it a favourite, and again to undo it. Favourites come first in the meal list and under "Pick meals", where they are marked "Favourite". Tick "Only favourites" to see just those.',
-      'Press "Pick a varied week" to fill the empty places for you: it mixes the main proteins, keeps about two nights vegetarian, prefers your favourites and leaves the meals you already ticked. The line under the count shows the mix. Untick any you do not want and tick others in their place.',
+      'Press the star beside a meal on the Meals page to make it a favourite, and again to undo it. Favourites come first in the meal list, and under "Pick meals" they are marked "Favourite" and come first among the meals that suit the season. Tick "Only favourites" to see just those.',
+      'Press "Pick a varied week" to fill the empty places for you: it mixes the main proteins, keeps about two nights vegetarian when it can, prefers your favourites and leaves the meals you already ticked. The line under the count shows the mix. Untick any you do not want and tick others in their place.',
       'When the week is over, open "Start a new week" on the same page, pick its first day and press "Start new week". This clears the picked meals and the dates.'
     ]
   },
@@ -28,9 +28,9 @@ const GUIDE = [
     heading: 'Meals for each season',
     paragraphs: [
       'Open a meal and press "Seasons" to tick the ones it suits, such as winter for a stew. With none ticked, it suits all year. The seasons are Australia\'s.',
-      'To cook it differently in one season, choose the season there and press "Make this version". You get a copy to change, such as "Roast chicken (summer)" with salad in place of the vegetables, and the first meal is left for its other seasons.',
-      'Under "Pick meals", meals that suit the season come first and the others are at the end of the list, where you can still tick them. "Pick a varied week" uses those only when nothing else is left. On the Meals page, "Only meals for summer", or whichever season it is, shows just those.',
-      'With a Gemini key, "Change meals in bulk" can mark many at once: ask it to mark each meal with the seasons it suits. "Suggest meals with Gemini" suggests meals for the season it is now, unless you ask for something else.'
+      'To cook it differently in one season, choose the season there and press "Make this version". You get a copy to change, such as "Roast chicken (summer)" with salad in place of the vegetables, and the first meal is left for its other seasons. If the first meal is already picked for this week, it stays there. If you delete a version later, tick its season again on the first meal.',
+      'Under "Pick meals", meals that suit the season come first and the others are at the end of the list, where you can still tick them. "Pick a varied week" uses those only when nothing else is left. On the Meals page, "Only meals for summer", or whichever season it is, shows just those; it appears once a meal has a season ticked.',
+      'With a Gemini key, "Change meals in bulk" can mark many at once: ask it to mark each meal with the seasons it suits. It makes up to 50 changes at a time, so ask again if you have more meals than that. "Suggest meals with Gemini" suggests meals for the season it is now, unless you ask for something else.'
     ]
   },
   {
@@ -79,15 +79,15 @@ const GUIDE = [
   {
     heading: 'Gemini, if you want it',
     paragraphs: [
-      'With your own Gemini key in Settings, open "Suggest meals with Gemini" on the Meals page, write what you would like, such as "quick dinners with chicken", and press "Ask Gemini". What you write, the names of your meals and shops, and your food preferences are sent to Google. Check each meal and its ingredients, then press "Add" to put it in your meals. You can change it afterwards like any other meal.',
+      'With your own Gemini key in Settings, open "Suggest meals with Gemini" on the Meals page, write what you would like, such as "quick dinners with chicken", and press "Ask Gemini". What you write, the names of your meals and shops, the season and your food preferences are sent to Google. Check each meal and its ingredients, then press "Add" to put it in your meals. You can change it afterwards like any other meal.',
       '"Suggest snacks and desserts with Gemini" on the "Freezer snacks" page does the same for things to freeze. What you write, the names of your freezer snacks and shops, and your food preferences are sent to Google.',
       'Under "Food preferences" in Settings, write the foods you don\'t eat and any allergies, with a comma between each, and choose how simple recipes should be. In the Preferences box, say in your own words what you like, such as "low carb or keto; we like beef, chicken, tuna and salmon; one protein and 3 veg". Then press "Save preferences". Gemini is told these when it suggests meals or places to eat, or writes a recipe, and a meal that clashes with them is marked "Clashes with" on the Meals page and on its own page.',
       'If the app cannot read the best-before dates you said, and you have added your own Gemini key in Settings, press "Ask Gemini to read it". Only those words, the date and this week\'s food names are sent to Google.',
-      '"Change meals in bulk" in the menu takes a change across all your meals in plain words, such as "make every meal dairy free". Gemini suggests the changes, each with a tick box; deletions start unticked. Press "Make these changes" to make the ticked ones, and "Undo" to put them all back. Your request, food preferences, this week\'s meals and every meal with its ingredients and recipe are sent to Google.'
+      '"Change meals in bulk" in the menu takes a change across all your meals in plain words, such as "make every meal dairy free". Gemini suggests the changes, each with a tick box; deletions start unticked. Press "Make these changes" to make the ticked ones, and "Undo" to put them all back. Your request, food preferences, this week\'s meals and every meal with its ingredients, recipe and seasons are sent to Google.'
     ]
   },
   sharingGuide({
-    why: 'To plan meals together', ticks: 'Tick the meals to share, and "This week and its shopping list": the meals picked for the week go with it.', apart: 'Your freezer snacks, food preferences and saved pages are shared only when you tick them.',
+    why: 'To plan meals together', ticks: 'Tick the meals to share, and "This week and its shopping list": the meals picked for the week go with it. A version you make for another season is a new meal, so tick it too.', apart: 'Your freezer snacks, food preferences and saved pages are shared only when you tick them.',
     also: ['With the week go its meals, the extra items on its list and your list of shops. What a planned freezer batch needs is on their list only if you tick "Freezer snacks" too. Your other saved extra items stay with you.', 'Each of you has a week of your own to start with, so tick "This week and its shopping list" on both sides to plan the same week. The newer of the two weeks is then kept, unless one of you decides.',
       'If you shared Menu planner before you could choose, the other person goes on getting all of it until you change what they get. Google then emails them a new link to accept.'],
   }),

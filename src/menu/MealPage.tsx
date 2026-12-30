@@ -5,6 +5,7 @@ import type { Meal, MenuData } from './types.ts'
 import type { MenuActions } from './actions.ts'
 import { clashes, currentPrefs } from './prefs.ts'
 import { RECIPE_NOTHING, missingIngredients, parseRecipeReply, recipePrompt, type RecipeReply } from './recipe.ts'
+import { versionsLeft } from './season.ts'
 import { shopNames } from './shops.ts'
 import { MealEditor } from './MealEditor.tsx'
 import { MealPeople } from './MealPeople.tsx'
@@ -51,7 +52,7 @@ export function MealPage(props: MealPageProps): JSX.Element {
       people={<MealPeople serves={meal.serves} cookFor={meal.cookFor} onSave={(people) => actions.setPeople(meal.id, people)} />}
       top={<MealRecipe key={meal.id + '-recipe'} recipe={meal.recipe} onSave={(text) => actions.setRecipe(meal.id, text)} write={write}
         onAddIngredients={(items) => { for (const item of items) actions.addIngredient(meal.id, item) }} />}>
-      <MealSeasons meal={meal} onSeasons={(seasons) => { actions.setSeasons(meal.id, seasons) }}
+      <MealSeasons meal={meal} versions={versionsLeft(data, meal)} onSeasons={(seasons) => { actions.setSeasons(meal.id, seasons) }}
         onCopy={(season) => { const id = actions.copyForSeason(meal.id, season); if (id !== null) props.onCopied(id) }} />
       <MealTools key={meal.id} meal={meal} onRename={(name) => actions.renameMeal(meal.id, name)}
         onDelete={() => {

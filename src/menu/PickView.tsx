@@ -66,7 +66,7 @@ export function PickView(props: PickViewProps): JSX.Element {
       {count < 7 && (
         <div className="fill-week">
           <button type="button" aria-describedby="fill-hint" onClick={() => setFilled(props.onFill())}>Pick a varied week</button>
-          <p id="fill-hint" className="hint">Fills the empty places with a mix of main proteins and two vegetarian nights, with what suits the season and favourites first. The meals already ticked stay.</p>
+          <p id="fill-hint" className="hint">Fills the empty places with a mix of main proteins and about two vegetarian nights, with what suits the season first, then favourites. The meals already ticked stay.</p>
         </div>
       )}
       {filled && <p role="status">Meals picked. Untick any you do not want, and tick others in their place.</p>}

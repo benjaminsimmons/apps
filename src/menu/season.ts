@@ -1,5 +1,4 @@
-import { MenuError, type DateString, type Meal, type MenuData, type Season } from './types.ts'
-import { SEASONS } from './types.ts'
+import { MenuError, SEASONS, type DateString, type Meal, type MenuData, type Season } from './types.ts'
 import { live, touch } from '../shared/records.ts'
 import { NO_MEAL, addMeal } from './meals.ts'
 
@@ -57,14 +56,26 @@ export function setSeasons(data: MenuData, id: string, seasons: Season[], now: D
 
 const ENDING = / \((summer|autumn|winter|spring)\)$/i
 
+/** What a meal's version for a season is called, such as `Roast chicken (summer)`. */
+function versionName(meal: Pick<Meal, 'name'>, season: Season): string {
+  const ending = ' (' + season + ')'
+  return meal.name.replace(ENDING, '').slice(0, 100 - ending.length).trim() + ending
+}
+
+/** The seasons a meal can still have a version for: not the only one it is for, nor one whose version is there already. */
+export function versionsLeft(data: MenuData, meal: Meal): Season[] {
+  const names = live(data.meals).map((m) => m.name.toLowerCase())
+  const own = marked(meal)
+  return SEASONS.filter((s) => !(own.length === 1 && own[0] === s) && !names.includes(versionName(meal, s).toLowerCase()))
+}
+
 /** Copies a meal as its version for one season, to change as wanted, and leaves the meal itself for its other seasons.
  * `ingredientIds` has one id for each ingredient, in order. */
 export function copyForSeason(data: MenuData, id: string, season: Season, now: Date, copyId: string, ingredientIds: string[]): MenuData {
   const meal = findMeal(data, id)
-  const ending = ' (' + season + ')'
-  const next = addMeal(data, meal.name.replace(ENDING, '').slice(0, 100 - ending.length).trim() + ending, now, copyId)
-  const { ingredients, recipe, serves, cookFor, minutes, tags } = meal
-  const same = { ...(recipe === undefined ? {} : { recipe }), ...(serves === undefined ? {} : { serves }), ...(cookFor === undefined ? {} : { cookFor }), ...(minutes === undefined ? {} : { minutes }), ...(tags === undefined ? {} : { tags }) }
+  const next = addMeal(data, versionName(meal, season), now, copyId)
+  const { ingredients, recipe, serves, cookFor, minutes, tags, favourite } = meal
+  const same = { ...(recipe === undefined ? {} : { recipe }), ...(serves === undefined ? {} : { serves }), ...(cookFor === undefined ? {} : { cookFor }), ...(minutes === undefined ? {} : { minutes }), ...(tags === undefined ? {} : { tags }), ...(favourite === undefined ? {} : { favourite }) }
   const others = (marked(meal).length === 0 ? SEASONS : marked(meal)).filter((s) => s !== season)
   return {
     ...next,

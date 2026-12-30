@@ -7,7 +7,7 @@ import { weekMeals } from './week.ts'
 import { currentPrefs, prefsLines } from './prefs.ts'
 
 export type MenuBulkAction =
-  | { kind: 'addMeal'; name: string; ingredients: IngredientInput[]; recipe?: string }
+  | { kind: 'addMeal'; name: string; ingredients: IngredientInput[]; recipe?: string; seasons?: Season[] }
   | { kind: 'renameMeal'; meal: string; name: string }
   | { kind: 'deleteMeal'; meal: string }
   | { kind: 'addIngredient'; meal: string; ingredient: IngredientInput }
@@ -37,15 +37,16 @@ export function bulkPrompt(request: string, data: MenuData): string {
   return [
     "You help change a household's saved meals in Menu planner. Reply with only a JSON array of changes, no other text.",
     'Each change is one of these objects:',
-    '{"kind": "addMeal", "name": a new meal name, "ingredients": [ingredient, ...], "recipe": the recipe text, which may be left out}',
+    '{"kind": "addMeal", "name": a new meal name, "ingredients": [ingredient, ...], "recipe": the recipe text, which may be left out, "seasons": as in setSeasons, which may be left out}',
     '{"kind": "renameMeal", "meal": meal id, "name": the new name}',
     '{"kind": "deleteMeal", "meal": meal id}',
     '{"kind": "addIngredient", "meal": meal id, "ingredient": ingredient}',
     '{"kind": "changeIngredient", "meal": meal id, "ingredient": ingredient id, "to": ingredient}',
     '{"kind": "removeIngredient", "meal": meal id, "ingredient": ingredient id}',
     '{"kind": "setRecipe", "meal": meal id, "recipe": the whole new recipe text}',
-    '{"kind": "setSeasons", "meal": meal id, "seasons": the seasons it suits, from ' + SEASONS.join(', ') + ', or [] for all year}, using Australia\'s seasons',
+    '{"kind": "setSeasons", "meal": meal id, "seasons": the seasons it suits, from ' + SEASONS.join(', ') + ', or [] for all year}',
     'An ingredient is {"name": what it is, "amount": how much, such as "500 g", or "", "shop": where it is bought, or "", "aisle": one of ' + AISLES.join(', ') + '}.',
+    'Seasons are Australia\'s: summer is December to February.',
     'Give at most ' + MAX_BULK + ' changes. Use only the ids below. If nothing should change, reply [].',
     ...prefsLines(currentPrefs(data)),
     week.length > 0 ? "This week's meals, in order: " + week.join(', ') + '.' : 'No meals are picked for this week.',
@@ -80,6 +81,8 @@ function toAction(raw: unknown, data: MenuData): MenuBulkAction | null {
       const ingredients = Array.isArray(raw.ingredients) ? raw.ingredients.map(ingredientOf).filter((i): i is IngredientInput => i !== null) : []
       const action: MenuBulkAction = { kind: 'addMeal', name: text(raw.name), ingredients }
       if (text(raw.recipe) !== '') action.recipe = text(raw.recipe)
+      const seasons = seasonsIn(raw.seasons)
+      if (seasons.length > 0) action.seasons = seasons
       return action
     }
     case 'renameMeal':
@@ -133,7 +136,7 @@ function shown(i: IngredientInput): string {
 /** The change in plain words, for its tick box. */
 export function describeBulk(action: MenuBulkAction, data: MenuData): string {
   if (action.kind === 'addMeal') {
-    return 'Add the meal "' + action.name + '" with ' + count(action.ingredients.length, 'ingredient') + (action.recipe !== undefined ? ' and its recipe' : '')
+    return 'Add the meal "' + action.name + '" with ' + count(action.ingredients.length, 'ingredient') + (action.recipe !== undefined ? ' and its recipe' : '') + (action.seasons !== undefined ? ', for ' + (seasonsLine(action).toLowerCase() || 'all year') : '')
   }
   const meal = liveMeals(data).find((m) => m.id === action.meal)
   const name = '"' + (meal?.name ?? action.meal) + '"'
@@ -163,6 +166,7 @@ export function applyBulk(data: MenuData, actions: MenuBulkAction[], newId: () =
       d = addMeal(d, a.name, now, id)
       for (const ingredient of a.ingredients) d = addIngredient(d, id, ingredient, now, newId())
       if (a.recipe !== undefined) d = setRecipe(d, id, a.recipe, now)
+      if (a.seasons !== undefined) d = setSeasons(d, id, a.seasons, now)
     } else if (a.kind === 'renameMeal') d = renameMeal(d, a.meal, a.name, now)
     else if (a.kind === 'deleteMeal') d = deleteMeal(d, a.meal, now)
     else if (a.kind === 'addIngredient') d = addIngredient(d, a.meal, a.ingredient, now, newId())
