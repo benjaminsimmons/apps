@@ -71,7 +71,7 @@ export function useAppStore(signInFailed: boolean, failedService: SignInService 
   }
   // Every place but this browser also gets a copy on this device, so the apps work with no internet.
   const kept = (s: TextStore): TextStore => (window.indexedDB === undefined ? s : { ...s, device: movedCopies(deviceCopy(window.indexedDB, EDITION.prefix + 'device-' + s.kind)) })
-  const driveFor = (): TextStore => withFirstMove(clearNameStore(namedStore(driveStore(fetchFn, driveToken), DRIVE_PREFIX), driveCalls(), DRIVE_PREFIX), local())
+  const driveFor = (): TextStore => withFirstMove(clearNameStore(namedStore(driveStore(fetchFn, driveToken), DRIVE_PREFIX), driveCalls(), DRIVE_PREFIX, () => savedToken(window.localStorage, EDITION.prefix, Date.now())), local())
   const oneDriveFor = (): TextStore => withFirstMove(namedStore(oneDriveStore(fetchFn, oneDriveToken), DRIVE_PREFIX), local())
   const [folderAsk, setFolderAsk] = useState(false)
   const [store, setStore] = useState<TextStore>(() => {

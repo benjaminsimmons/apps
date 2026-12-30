@@ -22,6 +22,7 @@ import { AppNotices } from './AppNotices.tsx'
 import { AI_LOG_KEY, browserStore, fetchFn, takeSignInReply } from './appConfig.ts'
 import { useAppStore } from './useAppStore.ts'
 import { useGeminiKey } from './useGeminiKey.ts'
+import { useSendWaiting } from './useSendWaiting.ts'
 import { setSyncSignIn } from './shared/syncStatus.ts'
 import { SyncLine } from './shared/SyncLine.tsx'
 import { AttachmentStoreContext } from './shared/attachContext.ts'
@@ -63,6 +64,7 @@ export function App(): JSX.Element {
   const [opened] = useState(() => pageOpener(window))
   useLayoutEffect(() => { opened() }, [page, opened])
   const storage = useAppStore(reply?.kind === 'failed' && !reply.renewal, reply?.service ?? 'drive', reply !== null)
+  useSendWaiting(storage.store, route.app)
   const { geminiKey, onGeminiKey } = useGeminiKey()
 
   // Sync signs in, or opens the folder, first when that is what stands in the way.

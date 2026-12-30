@@ -34,13 +34,13 @@ export interface ExerciseApi {
 
 export const LOAD_FAILED = 'Your saved exercise plans could not be read. Restore a backup from Import and export.'
 
-const SAVING: Saving<ExerciseData> = {
+export const EXERCISE_SAVING: Saving<ExerciseData> = {
   file: DATA_FILE, parse: parseJson, serialise: exportJson,
   empty: emptyExerciseData, load: loadData, save: saveData, merge: mergeData, errorType: ExerciseError, loadFailed: LOAD_FAILED,
 }
 
 /** Exercise planner's data, loaded from `store` and saved after every change, with what other people share brought in. */
 export function useExercise(store: TextStore, clock: () => Date = systemClock, sharing?: SharingApi | null, watch?: Watch): ExerciseApi {
-  const { data, loaded, message, saveState, run, clearMessage, syncedAt, syncNow, share } = useSharedData(store, SAVING, SHARE_PLANS, clock, sharing, watch)
+  const { data, loaded, message, saveState, run, clearMessage, syncedAt, syncNow, share } = useSharedData(store, EXERCISE_SAVING, SHARE_PLANS, clock, sharing, watch)
   return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage, syncedAt, syncNow, share }
 }

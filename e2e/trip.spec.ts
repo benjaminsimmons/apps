@@ -1,3 +1,4 @@
+import { madeFile } from './drive-upload.ts'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
@@ -250,7 +251,7 @@ test('Use Google Drive goes to Google sign-in and comes back saving trips to Dri
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } })
     if (url.pathname.endsWith('/drive/v3/about')) return route.fulfill({ headers: cors, json: { user: { emailAddress: 'tester@example.com' } } })
     if (named) return route.fulfill({ headers: cors, json: { files: files.has(named[1]) ? [{ id: named[1] }] : [] } })
-    if (req.method() === 'POST') return route.fulfill({ headers: cors, json: { id: (req.postDataJSON() as { name: string }).name } })
+    if (req.method() === 'POST') { const made = madeFile(req); files.set(made.name, made.text); return route.fulfill({ headers: cors, json: { id: made.name } }) }
     const id = decodeURIComponent(url.pathname.split('/').pop() ?? '')
     if (req.method() === 'PATCH' && !url.pathname.startsWith('/upload/')) {
       // A rename to the file's clear name: move its contents.

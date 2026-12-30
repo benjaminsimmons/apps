@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type JSX } from 'react'
 
 /** Shown before the key is saved ("Apps: a warning and a tick box before the Gemini key is saved"). */
-export const KEY_WHERE = 'If you keep it, the key is saved in this browser on this device and, while you use Google Drive, in a hidden settings file in your own Drive, so your other devices have it. Anyone who can open this browser can use it. If you do not keep it, it is used only until you close or reload this page.'
+export const KEY_WHERE = 'If you keep it, the key is saved on this device and, while you use Google Drive, in your own Drive, so your other devices have it too. Anyone who can open this browser can use it. If you do not keep it, it is forgotten when you close or reload this page.'
 
 export interface GeminiKeyFormProps {
   hasGeminiKey: boolean

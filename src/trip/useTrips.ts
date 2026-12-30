@@ -34,13 +34,13 @@ export interface TripsApi {
 
 export const LOAD_FAILED = 'Your saved trips could not be read. Restore a backup from Import and export.'
 
-const SAVING: Saving<TripData> = {
+export const TRIP_SAVING: Saving<TripData> = {
   file: DATA_FILE, parse: parseJson, serialise: exportJson,
   empty: emptyTrips, load: loadData, save: saveData, merge: mergeData, errorType: TripError, loadFailed: LOAD_FAILED,
 }
 
 /** Trip planner's data, loaded from `store` and saved after every change, with what other people share brought in. */
 export function useTrips(store: TextStore, clock: () => Date = systemClock, sharing?: SharingApi | null, watch?: Watch): TripsApi {
-  const { data, loaded, message, saveState, run, clearMessage, syncedAt, syncNow, share } = useSharedData(store, SAVING, SHARE_TRIPS, clock, sharing, watch)
+  const { data, loaded, message, saveState, run, clearMessage, syncedAt, syncNow, share } = useSharedData(store, TRIP_SAVING, SHARE_TRIPS, clock, sharing, watch)
   return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage, syncedAt, syncNow, share }
 }

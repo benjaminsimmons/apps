@@ -41,7 +41,7 @@ export interface PlannerApi {
 export const REFRESH_MS = 60_000
 export const LOAD_FAILED = 'Your saved tasks could not be read. Restore a backup from Import and export in Planner.'
 
-const SAVING: Saving<PlannerData> = {
+export const PLANNER_SAVING: Saving<PlannerData> = {
   file: DATA_FILE, parse: parseJson, serialise: exportJson,
   empty: emptyData, load: loadData, save: saveData, merge: mergeData, errorType: PlannerError, loadFailed: LOAD_FAILED,
 }
@@ -69,7 +69,7 @@ function countedLoads(record: (merge: CopyMerge) => void) {
 export function usePlanner(store: TextStore, clock: () => Date = systemClock, sharing?: SharingApi | null): PlannerApi {
   const [copyMerge, setCopyMerge] = useState<CopyMerge | undefined>(undefined)
   const [{ load, saveBrought }] = useState(() => countedLoads(setCopyMerge))
-  const saving = useMemo(() => ({ ...SAVING, load }), [load])
+  const saving = useMemo(() => ({ ...PLANNER_SAVING, load }), [load])
   const { data, loaded, message, saveState, run, clearMessage, save, current, take, hasLoaded, isSaving, whenSaved, syncFile, syncedAt, syncNow, share } = useSharedData(store, saving, SHARE_LISTS, clock, sharing, undefined, saveBrought)
 
   useEffect(() => {

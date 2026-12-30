@@ -108,7 +108,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
       onRemoveExtra={(id) => { actions.removeExtraFromWeek(id) }} />
   } else if (page === 'receipt') {
     content = <ReceiptView shops={shopNames(data)} toBuy={toBuy(data)} hasGeminiKey={props.geminiKey !== ''}
-      ask={(prompt) => askGemini(props.fetchFn, props.geminiKey, prompt)} rowsFor={(items) => receiptRows(items, data)} onSave={actions.saveReceipt} />
+      ask={(prompt, files) => askGemini(props.fetchFn, props.geminiKey, prompt, undefined, files)} rowsFor={(items) => receiptRows(items, data)} onSave={actions.saveReceipt} />
   } else if (page === 'takeaways') {
     content = <TakeawaysPage prefs={currentPrefs(data)} geminiKey={props.geminiKey} fetchFn={props.fetchFn} />
   } else if (page === 'extras') {

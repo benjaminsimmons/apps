@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { madeFile } from './drive-upload.ts'
 
 // Parts of the apps shared through Google Drive, on a made-up Drive: no request leaves this computer.
 const ME = 'me@example.com'
@@ -31,7 +32,7 @@ async function drive(page: Page, files: Made[]): Promise<{ files: Made[]; shared
     if (url.pathname.endsWith('/about')) return route.fulfill({ json: { user: { emailAddress: ME } } })
     if (url.pathname.endsWith('/permissions')) { shared.push((request.postDataJSON() as { emailAddress: string }).emailAddress); return route.fulfill({ json: {} }) }
     if (id === undefined && request.method() === 'POST') {
-      const made = { id: 'N' + String(files.length), name: (request.postDataJSON() as { name: string }).name, owner: ME, text: '' }
+      const made = { id: 'N' + String(files.length), ...madeFile(request), owner: ME }
       files.push(made)
       return route.fulfill({ json: { id: made.id } })
     }

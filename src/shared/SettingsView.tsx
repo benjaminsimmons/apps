@@ -1,4 +1,5 @@
 import type { JSX } from 'react'
+import { GeminiSetup } from './GeminiSetup.tsx'
 import { GeminiKeyForm } from './GeminiKeyForm.tsx'
 import { StoreChoices } from './StoreChoices.tsx'
 
@@ -14,8 +15,9 @@ export interface SettingsViewProps {
   onGeminiKey: (key: string, keep?: boolean) => void
   /** The app's things, plural and in lower case, for example `meals`. */
   things: string
-  /** The whole paragraph under `AI helper (optional)`. */
+  /** What a Gemini key lets the app do, and what is then sent to Google (`GeminiSetup`). */
   aiHelp: string
+  aiSent: string
   /** The id of the key box, for example `menu-gemini-key`. */
   keyInputId: string
 }
@@ -28,7 +30,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       <StoreChoices things={props.things} storeLabel={props.storeLabel} canUseFolder={props.canUseFolder}
         onUseBrowser={props.onUseBrowser} onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} />
       <h2>AI helper (optional)</h2>
-      <p>{props.aiHelp}</p>
+      <GeminiSetup what={props.aiHelp} sent={props.aiSent} />
       <GeminiKeyForm hasGeminiKey={props.hasGeminiKey} onGeminiKey={props.onGeminiKey} keyInputId={props.keyInputId} />
     </section>
   )

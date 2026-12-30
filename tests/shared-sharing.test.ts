@@ -158,7 +158,7 @@ describe('sharing drive calls', () => {
   it('drive-own: searches the person\'s own files only', async () => {
     const f = fakeFetch(() => reply(200, { files: [{ id: 'F1' }, { id: 'F2' }] }))
     expect(await sharingDrive(f.fetchFn, token).ownFileId('menu.json')).toBe('F1')
-    expect(f.calls[0].url).toBe(DRIVE_FILES + '?q=' + encodeURIComponent("name='menu.json' and 'me' in owners and trashed=false") + '&fields=files(id)')
+    expect(f.calls[0].url).toBe(DRIVE_FILES + '?q=' + encodeURIComponent("name='menu.json' and 'me' in owners and trashed=false") + '&orderBy=modifiedTime%20desc&fields=files(id)')
     const none = fakeFetch(() => reply(200, { files: [] }))
     expect(await sharingDrive(none.fetchFn, token).ownFileId('menu.json')).toBeNull()
   })
@@ -240,6 +240,19 @@ describe('clear names in Drive', () => {
     expect(await store.read('menu.json')).toBe('M')
     expect(d.emailAsked()).toBe(1)
     expect(d.done).toEqual([])
+  })
+
+  it('clear-store: another account signed in from another tab is asked for, so its files never get this one\'s', async () => {
+    const s = mem()
+    const d = fakeDrive({})
+    let sign = 'first'
+    d.drive.myEmail = () => Promise.resolve(sign + '@example.com')
+    const store = clearNameStore(s.store, d.drive, '', () => sign)
+    expect(await store.owner?.()).toBe('first@example.com')
+    sign = 'second'
+    expect(await store.owner?.()).toBe('second@example.com')
+    await store.write('menu.json', 'M')
+    expect([...s.m.keys()]).toEqual(['second@example.com-menu-planner.json'])
   })
 
   it('clear-store: renames a file saved under the old name, then reads it', async () => {

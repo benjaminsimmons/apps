@@ -7,7 +7,7 @@ import { GeminiKeyForm, KEY_WHERE } from '../src/shared/GeminiKeyForm.tsx'
 describe('GeminiKeyForm', () => {
   it('warning: before saving, the form says where the key will be kept, with a tick box to keep it', () => {
     render(<GeminiKeyForm hasGeminiKey={false} onGeminiKey={vi.fn()} keyInputId="k-id" />)
-    expect(KEY_WHERE).toBe('If you keep it, the key is saved in this browser on this device and, while you use Google Drive, in a hidden settings file in your own Drive, so your other devices have it. Anyone who can open this browser can use it. If you do not keep it, it is used only until you close or reload this page.')
+    expect(KEY_WHERE).toBe('If you keep it, the key is saved on this device and, while you use Google Drive, in your own Drive, so your other devices have it too. Anyone who can open this browser can use it. If you do not keep it, it is forgotten when you close or reload this page.')
     const where = screen.getByText(KEY_WHERE)
     const input = screen.getByLabelText('Your Gemini key')
     expect(input.getAttribute('aria-describedby')).toBe('k-id-where')

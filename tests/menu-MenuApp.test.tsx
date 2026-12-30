@@ -503,7 +503,7 @@ describe('MenuApp', () => {
     await loaded()
     await userEvent.click(screen.getByLabelText('Receipt text'))
     await userEvent.paste('BROCCOLI 2.49\nMILK 3.10')
-    await userEvent.click(screen.getByRole('button', { name: 'Read it with Gemini' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Read the text with Gemini' }))
     await waitFor(() => expect((screen.getByLabelText('Shop') as HTMLInputElement).value).toBe('IGA'))
     expect(asked[0]).toContain('BROCCOLI 2.49')
     expect((screen.getByLabelText('What to do with line 1') as HTMLSelectElement).value).toBe('have:broccoli')

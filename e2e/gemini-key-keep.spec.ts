@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 test('before a Gemini key is saved, Settings says where it will be kept; unticked, it is used for this visit only and saved nowhere', async ({ page }) => {
   await page.goto('./#/exercise/settings')
-  const where = page.getByText(/^If you keep it, the key is saved in this browser/)
+  const where = page.getByText(/^If you keep it, the key is saved on this device/)
   await expect(where).toBeVisible()
   const keep = page.getByRole('checkbox', { name: 'Keep the key after this visit' })
   await expect(keep).toBeChecked()
@@ -27,7 +27,7 @@ test('before a Gemini key is saved, Settings says where it will be kept; unticke
 
 test("Planner's Settings uses the same key form: it says where the key is kept, and unticked the key is saved nowhere", async ({ page }) => {
   await page.goto('./#/planner/settings')
-  await expect(page.getByText(/^If you keep it, the key is saved in this browser/)).toBeVisible()
+  await expect(page.getByText(/^If you keep it, the key is saved on this device/)).toBeVisible()
   await page.getByRole('checkbox', { name: 'Keep the key after this visit' }).uncheck()
   await page.getByLabel('Your Gemini key').fill('made-up-visit-key')
   await page.getByRole('button', { name: 'Save key' }).click()

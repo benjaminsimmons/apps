@@ -1,6 +1,6 @@
 import { fitImage, type Picture } from './imageFit.ts'
 
-const UNREADABLE = 'Planner cannot open this file as an image: choose a photo, a PNG or a JPEG.'
+const UNREADABLE = 'This file cannot be opened as an image: choose a photo, a PNG or a JPEG.'
 
 /** Opens an image file in the browser, so it can be drawn smaller; rejects when the browser cannot read it. */
 export async function openPicture(file: Blob): Promise<Picture> {

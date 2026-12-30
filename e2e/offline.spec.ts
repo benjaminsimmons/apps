@@ -155,3 +155,22 @@ test('a sign-in that has run out renews itself: on opening, and at the next page
   await page.waitForTimeout(1000)
   expect(asked).toHaveLength(3)
 })
+
+test('a change waiting in one app is sent when another app is opened', async ({ page, context }) => {
+  const drive = await fakeDrive(context)
+  await signedIn(page)
+  await page.goto('./#/planner/list/tasks')
+  await add(page, 'Made online')
+  await expect.poll(() => drive.files.get(FILE) ?? '').toContain('Made online')
+  drive.down = true
+  await add(page, 'Waiting to go')
+  await expect(page.locator('.save-state')).toHaveText('Waiting to sync')
+  await page.close()
+
+  drive.down = false
+  const later = await context.newPage()
+  await signedIn(later)
+  await later.goto('./#/menu')
+  await expect.poll(() => drive.files.get(FILE) ?? '').toContain('Waiting to go')
+  expect(drive.files.get(FILE)).toContain('Made online')
+})
