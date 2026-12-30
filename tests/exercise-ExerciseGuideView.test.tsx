@@ -11,10 +11,10 @@ describe('ExerciseGuideView', () => {
   })
   it('content', () => {
     expect(EXERCISE_GUIDE_SECTIONS).toEqual(['Before you start', 'Starting from a template', 'Your plans', 'Logging what you did', 'Seeing your progress',
-      'Your own exercises and types', 'Drafting a plan with Gemini', 'Updating a plan with an AI', 'Sharing with someone', 'Backups and moving to another device'])
+      'Your own exercises and types', 'Changing a whole plan at once', 'Drafting a plan with Gemini', 'Updating a plan with an AI', 'Sharing with someone', 'Backups and moving to another device'])
     const { container } = render(<ExerciseGuideView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(EXERCISE_GUIDE_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(36)
+    expect(container.querySelectorAll('section > p')).toHaveLength(38)
     const first = screen.getByRole('heading', { level: 2, name: 'Before you start' }).nextElementSibling
     expect(first?.textContent).toBe('Check with your doctor before starting a new exercise routine, especially if you have a heart, joint or balance problem, or have not exercised for a while.')
     expect(first?.nextElementSibling?.textContent).toMatch(/^Exercise planner keeps your plans and records what you did\. It gives no medical advice,/)

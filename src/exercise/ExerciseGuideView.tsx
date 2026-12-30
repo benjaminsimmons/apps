@@ -50,6 +50,13 @@ const GUIDE = [
     ]
   },
   {
+    heading: 'Changing a whole plan at once',
+    paragraphs: [
+      'On a plan\'s page, open "Quick changes" and pick one: raise or lower every target by a percentage, add or take off a set everywhere, copy or move a day, swap one exercise for another, or set the targets from what you last logged. None of these uses an AI. Reps are rounded to whole numbers, seconds to the nearest 5, kilograms to the nearest half and kilometres to one decimal.',
+      'What would change shows for each day before anything is saved. Press "Change this plan" to make it, with "Undo" under it until you make another change, or "Save as a new plan" to keep this one and carry on with the next version. To repeat a week, choose "Keep it the same, as a new plan for next week". Raise targets only when the current ones feel comfortable, and ask your doctor or physiotherapist if you are unsure.'
+    ]
+  },
+  {
     heading: 'Drafting a plan with Gemini',
     paragraphs: [
       'If you have added your own Gemini key in Settings, open "Draft a plan with Gemini" on the Plans page, or "Change this plan with Gemini" on a plan\'s page, and write what you would like, such as "three short sessions a week, nothing on the floor".',
