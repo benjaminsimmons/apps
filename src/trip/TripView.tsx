@@ -2,6 +2,8 @@ import { ShareMark, ShareNote } from '../shared/ShareContext.tsx'
 import { type JSX, type ReactNode } from 'react'
 import { Icon, type IconName } from '../shared/Icon.tsx'
 import type { BookingType, DateString, Trip, TripData } from './types.ts'
+import { dayLabel } from '../shared/dates.ts'
+import { OutsideDates } from './OutsideDates.tsx'
 import { dayRuns } from './dayRuns.ts'
 import { StayRow } from './StayRow.tsx'
 import { staysOn } from './stays.ts'
@@ -9,6 +11,7 @@ import {
   countdown,
   dateRange,
   itinerary,
+  outsideDates,
   stillToBook,
   tripTodos,
 } from './views.ts'
@@ -57,7 +60,7 @@ export function TripView(props: TripViewProps): JSX.Element {
       
       {toBook.length > 0 && (
         <p className="still-to-book">
-          <strong>Still to book:</strong> {toBook.map(b => `${b.title} (${tripItinerary.find(d => d.date === b.date)?.label})`).join(', ')}
+          <strong>Still to book:</strong> {toBook.map(b => `${b.title} (${dayLabel(b.date)})`).join(', ')}
         </p>
       )}
       
@@ -69,6 +72,7 @@ export function TripView(props: TripViewProps): JSX.Element {
         }}>{'To do: ' + toDo + ' left'}</button>
       )}
 
+      <OutsideDates bookings={outsideDates(data, trip)} onOpen={onOpenBooking} />
       <ol className="itinerary">
         {dayRuns(tripItinerary, (date) => staysOn(data, trip.id, date)).map(day => (
           <li key={day.date} className={day.bookings.length === 0 ? 'day free' : 'day'}>

@@ -18,7 +18,7 @@ const data = { ...emptyMenu(), meals: [curry], weeks: [sampleWeek({ mealIds: ['c
 describe('amounts for more or fewer people', () => {
   it('scales what it can read, and leaves the rest as typed', () => {
     const cases: [string, number, string][] = [['500 g', 1.5, '750 g'], ['500 g', 2 / 3, '333 g'], ['1 tin', 1.5, '1 1/2 tins'], ['2 tins', 0.5, '1 tin'], ['1/2 cup', 2, '1 cup'],
-      ['3', 2, '6'], ['5 g', 0.5, '2.5 g'], ['a handful', 2, 'a handful'], ['2 x 400 g tins', 2, '2 x 400 g tins'], ['', 2, ''], ['2 Tins', 1, '2 Tins']]
+      ['3', 2, '6'], ['5 g', 0.5, '2.5 g'], ['a handful', 2, 'a handful'], ['2 x 400 g tins', 2, '4 x 400 g tins'], ['1 x 400g', 1.5, '1 1/2 x 400g'], ['2-3 cloves', 2, '4-6 cloves'], ['1½ to 2 cups', 2, '3 to 4 cups'], ['2 large', 2, '4 large'], ['1 heaped tsp', 2, '2 heaped tsp'], ['1 cup (250 ml)', 2, '2 cups'], ['size 7', 2, 'size 7'], ['1 of 2 halves', 2, '1 of 2 halves'], ['', 2, ''], ['2 Tins', 1, '2 Tins']]
     for (const [typed, by, want] of cases) expect(scaleAmount(typed, by)).toBe(want)
   })
   it('saves both numbers, leaving out a "cook for" that changes nothing', () => {
@@ -52,11 +52,18 @@ describe('amounts for more or fewer people', () => {
     const { rerender } = render(<MealPeople serves={undefined} cookFor={undefined} onSave={onSave} />)
     expect(screen.queryByLabelText('Cook for (people)')).toBeNull()
     fireEvent.change(screen.getByLabelText('The amounts are for (people)'), { target: { value: '4' } })
+    expect(onSave).not.toHaveBeenCalled()
+    fireEvent.blur(screen.getByLabelText('The amounts are for (people)'))
     expect(onSave).toHaveBeenLastCalledWith({ serves: 4, cookFor: null })
     rerender(<MealPeople serves={4} cookFor={undefined} onSave={onSave} />)
     fireEvent.change(screen.getByLabelText('Cook for (people)'), { target: { value: '6' } })
+    fireEvent.keyDown(screen.getByLabelText('Cook for (people)'), { key: 'Enter' })
+    fireEvent.blur(screen.getByLabelText('Cook for (people)'))
+    expect(onSave).toHaveBeenCalledTimes(2)
     expect(onSave).toHaveBeenLastCalledWith({ serves: 4, cookFor: 6 })
     rerender(<MealPeople serves={4} cookFor={6} onSave={onSave} />)
     expect(screen.getByRole('status').textContent).toContain('changed from 4 to 6')
+    rerender(<MealPeople serves={5} cookFor={6} onSave={onSave} />)
+    expect(screen.getByLabelText('The amounts are for (people)')).toHaveProperty('value', '5')
   })
 })

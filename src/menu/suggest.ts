@@ -94,3 +94,13 @@ export function addSuggestedMeal(data: MenuData, meal: SuggestedMeal, now: Date,
   if (serves === undefined && minutes === undefined) return next
   return { ...next, meals: next.meals.map((m) => (m.id === mealId ? { ...m, ...(serves === undefined ? {} : { serves }), ...(minutes === undefined ? {} : { minutes }) } : m)) }
 }
+
+/** Why the meal cannot be added, such as a name already used; `''` when it can. */
+export function whyNotAdded(data: MenuData, meal: SuggestedMeal): string {
+  try {
+    addSuggestedMeal(data, meal, new Date(0), 'try', meal.ingredients.map((_, i) => 'try' + i))
+    return ''
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e)
+  }
+}

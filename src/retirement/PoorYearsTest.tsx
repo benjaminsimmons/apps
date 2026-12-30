@@ -12,6 +12,7 @@ export function PoorYearsTest({ inputs, pay }: { inputs: PlanInputs; pay: number
   const key = JSON.stringify(inputs)
   const result = useMemo(() => tryPoorYears(JSON.parse(key) as PlanInputs, pay, run), [key, pay, run])
   const now = inputs.age * 12
+  const left = inputs.retireAge - inputs.age
   const lasts = result.runsOut === null
   const parts: [string, string][] = [
     ['On ' + dollars(pay) + ' a year, the money', lasts ? 'still lasts to ' + inputs.lastAge : 'runs out when you are ' + ageText(now + (result.runsOut ?? 0))],
@@ -43,6 +44,7 @@ export function PoorYearsTest({ inputs, pay }: { inputs: PlanInputs; pay: number
         </select>
       </div>
       <dl className="retirement-parts" aria-live="polite">{parts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+      {run.when === 'before' && run.years > left && <p className="retirement-help">{left === 1 ? 'Only the year before you stop work is counted.' : 'Only the ' + left + ' years before you stop work are counted.'}</p>}
       <p className="retirement-help">In those years your other savings earn no interest. After them, both go back to the rates in the plan. It is only an example, not a forecast.</p>
     </section>
   )

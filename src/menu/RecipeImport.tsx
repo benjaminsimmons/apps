@@ -9,6 +9,8 @@ import { AISLE_LABELS } from './types.ts'
 export interface RecipeImportProps {
   /** An ingredient of that name already in a meal, whose shop and aisle are used again; undefined when there is none. */
   known: (name: string) => IngredientInput | undefined
+  /** Why the meal cannot be added, or `''` when it can. */
+  problem: (meal: SuggestedMeal) => string
   /** True when the meal was added. */
   onAdd: (meal: SuggestedMeal) => boolean
 }
@@ -22,18 +24,23 @@ interface Draft {
 }
 
 /** Turns a recipe copied from a web page into a meal, with its parts to check first. */
-export function RecipeImport({ known, onAdd }: RecipeImportProps): JSX.Element {
+export function RecipeImport({ known, problem, onAdd }: RecipeImportProps): JSX.Element {
   const [text, setText] = useState('')
   const [draft, setDraft] = useState<Draft | null>(null)
   const [said, setSaid] = useState('')
+  const [refused, setRefused] = useState('')
 
   const read = () => {
     if (text.trim() === '') { setSaid('Paste the recipe first.'); return }
     const found = readRecipe(text)
+    setRefused('')
     setDraft({ name: found.name, serves: found.serves === null ? '' : String(found.serves), minutes: found.minutes, ingredients: found.ingredients.join('\n'), method: found.method })
     setSaid(found.ingredients.length === 0 ? 'No ingredients were found. Type them in below, one on each line.' : '')
   }
-  const items = (draft?.ingredients ?? '').split('\n').map(readIngredient).filter((i) => i.name !== '').map((i): IngredientInput => {
+  const items = (draft?.ingredients ?? '').split('\n').filter((l) => l.trim() !== '').map((l): IngredientInput => {
+    const line = readIngredient(l)
+    // A line that is only an amount, such as "10 cloves", is kept whole.
+    const i = line.name === '' ? { name: l.trim(), amount: '' } : line
     const before = known(i.name)
     return { ...i, shop: before?.shop ?? '', aisle: before?.aisle ?? likelyAisle(i.name) }
   })
@@ -43,7 +50,9 @@ export function RecipeImport({ known, onAdd }: RecipeImportProps): JSX.Element {
     const meal: SuggestedMeal = { name: draft.name.trim(), ingredients: items, recipe: draft.method }
     if (Number.isInteger(serves) && serves > 0) meal.serves = serves
     if (draft.minutes !== null) meal.minutes = draft.minutes
-    if (!onAdd(meal)) return
+    const why = problem(meal)
+    setRefused(why)
+    if (why !== '' || !onAdd(meal)) return
     setSaid('Added ' + meal.name + ' to your meals.')
     setText('')
     setDraft(null)
@@ -80,6 +89,7 @@ export function RecipeImport({ known, onAdd }: RecipeImportProps): JSX.Element {
             <label htmlFor="recipe-method">How to make it</label>
             <textarea id="recipe-method" rows={8} value={draft.method} onChange={(e) => setDraft({ ...draft, method: e.target.value })} />
           </div>
+          {refused !== '' && <p role="alert" className="message">{refused}</p>}
           <button type="button" onClick={add}>Add this meal</button>
         </div>
       )}

@@ -9,7 +9,7 @@ export const CLAUDE_PROMPT = [
   'Search my email for the booking confirmations for one trip: flights, places to stay, trains, car hire and tickets.',
   'Write the trip as JSON in exactly this format, with one entry in bookings for each booking, and reply with only the JSON:',
   IMPORT_EXAMPLE,
-  'Use type flight, stay, train, car, activity or other. Give a stay its check-out date as endDate when the email says it, and leave endDate out of everything else. Give the total price as cost, a number with no symbol, only when it is in Australian dollars. Write dates as YYYY-MM-DD and times as HH:MM in 24-hour time. Set booked to false for anything not booked yet.'
+  'Use type flight, stay, train, car, activity or other. Give a stay its check-out date as endDate when the email says it, no later than the last day of the trip, and leave endDate out of everything else. Give the total price as cost, a number with no symbol, only when it is in Australian dollars. Write dates as YYYY-MM-DD and times as HH:MM in 24-hour time. Set booked to false for anything not booked yet.'
 ].join('\n')
 
 export interface TripTransferViewProps {
@@ -136,7 +136,7 @@ export function TripTransferView(props: TripTransferViewProps): JSX.Element {
         <details>
           <summary>The import format</summary>
           <pre>{IMPORT_EXAMPLE}</pre>
-          <p>type is flight, stay, train, car, activity or other. Dates are year-month-day and times are 24-hour, such as 07:40. Set booked to false for anything still to book.</p>
+          <p>type is flight, stay, train, car, activity or other. Dates are year-month-day and times are 24-hour, such as 07:40. Set booked to false for anything still to book. A stay can have endDate, its check-out day, after its date and no later than the trip's last day. cost is a number in Australian dollars, with no symbol. Leave out either when you do not know it.</p>
         </details>
       </div>
       

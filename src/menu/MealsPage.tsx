@@ -4,7 +4,7 @@ import { askGemini } from '../shared/gemini.ts'
 import type { MenuData } from './types.ts'
 import type { MenuActions } from './actions.ts'
 import { clashes, currentPrefs } from './prefs.ts'
-import { SUGGEST_NOTHING, parseSuggestReply, suggestPrompt, type SuggestedMeal } from './suggest.ts'
+import { SUGGEST_NOTHING, parseSuggestReply, suggestPrompt, whyNotAdded, type SuggestedMeal } from './suggest.ts'
 import { favouritesFirst, knownIngredient, liveMeals } from './views.ts'
 import { RecipeImport } from './RecipeImport.tsx'
 import { MealsView } from './MealsView.tsx'
@@ -38,7 +38,7 @@ export function MealsPage(props: MealsPageProps): JSX.Element {
         if (id !== null) props.onMade(id)
         return id !== null
       }}
-      recipeImport={<RecipeImport known={(name) => knownIngredient(data, name)} onAdd={(meal) => actions.addSuggestedMeal(meal)} />}
+      recipeImport={<RecipeImport known={(name) => knownIngredient(data, name)} problem={(meal) => whyNotAdded(data, meal)} onAdd={(meal) => actions.addSuggestedMeal(meal)} />}
       onAddSuggested={(meal) => {
         actions.addSuggestedMeal(meal)
         return true

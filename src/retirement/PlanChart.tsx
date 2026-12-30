@@ -60,7 +60,7 @@ export function PlanChart({ years, retireAge }: PlanChartProps): JSX.Element | n
         ))}
       </svg>
       <label htmlFor="retirement-chart-age">{'At age ' + at.age}</label>
-      <input id="retirement-chart-age" type="range" min={from} max={to} value={at.age} onChange={(e) => setChosen(Number(e.target.value))} />
+      <input id="retirement-chart-age" type="range" min={from} max={to} value={at.age} aria-valuetext={'Age ' + at.age + ': ' + lines.map((l) => l.name + ' ' + dollars(l.of(at))).join(', ')} onChange={(e) => setChosen(Number(e.target.value))} />
       <dl className="retirement-parts">
         {lines.map((l, i) => (
           <div key={l.name}><dt><span className={'key series-' + (i + 1)} aria-hidden="true" />{l.name}</dt><dd>{dollars(l.of(at))}</dd></div>

@@ -8,6 +8,7 @@ import { exportJson, parseJson } from '../src/trip/transfer.ts'
 import { TripBudget } from '../src/trip/TripBudget.tsx'
 import { NO_TRIP, updateTrip } from '../src/trip/trips.ts'
 import { emptyTrips } from '../src/trip/types.ts'
+import { outsideDates } from '../src/trip/views.ts'
 import { NOW, sampleBooking, sampleTrip } from './trip-fixtures.ts'
 
 afterEach(cleanup)
@@ -18,6 +19,13 @@ const data = { ...emptyTrips(), trips: [sampleTrip('lis')], bookings: [
 const input = { ...blankBooking('2027-01-22'), title: 'Museum' }
 
 describe('trip costs', () => {
+  it('counts bookings outside the dates, which are listed to be fixed', () => {
+    const shorter = updateTrip(data, 'lis', 'Lisbon', '2027-02-01', '2027-02-02', NOW)
+    expect(outsideDates(shorter, shorter.trips[0]).map((b) => b.id)).toEqual(['a', 'b', 'c'])
+    expect(outsideDates(data, data.trips[0])).toEqual([])
+    const late = { ...data, bookings: [sampleBooking('s', 'lis', { type: 'stay', endDate: '2027-01-30' })] }
+    expect(outsideDates(late, late.trips[0])).toHaveLength(1)
+  })
   it('adds up the trip\'s own live bookings to the cent', () => {
     expect(tripCosts(data, 'lis')).toEqual({ total: 0.3, priced: 2, unpriced: 1, budget: null })
   })

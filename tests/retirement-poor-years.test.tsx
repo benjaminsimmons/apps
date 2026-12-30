@@ -60,6 +60,9 @@ describe('a few bad years', () => {
     const before = screen.getAllByRole('definition')[2].textContent
     fireEvent.change(screen.getByLabelText('Each year super'), { target: { value: '-20' } })
     expect(screen.getAllByRole('definition')[2].textContent).not.toBe(before)
+    rerender(<PoorYearsTest inputs={plan({ retireAge: 42 })} pay={900_000} />)
+    fireEvent.change(screen.getByLabelText('When'), { target: { value: 'before' } })
+    expect(screen.getByText('Only the 2 years before you stop work are counted.')).toBeTruthy()
     rerender(<PoorYearsTest inputs={plan()} pay={900_000} />)
     expect(screen.getAllByRole('definition').map((d) => d.textContent)).toEqual(['still lasts to 95'])
   })

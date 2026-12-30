@@ -30,6 +30,7 @@ describe('the chart of savings and super', () => {
     expect(amounts()).toEqual(['$10,000', '$20,000', '$5,000'])
     fireEvent.change(screen.getByRole('slider', { name: 'At age 60' }), { target: { value: '70' } })
     expect(amounts()).toEqual(['$20,000', '$40,000', '$10,000'])
+    expect(screen.getByRole('slider').getAttribute('aria-valuetext')).toBe('Age 70: Savings outside super $20,000, Your super $40,000, Partner\'s super $10,000')
     expect(screen.getByText('You stop work')).toBeTruthy()
   })
   it('leaves out the partner when there is none, and needs two years to draw', () => {

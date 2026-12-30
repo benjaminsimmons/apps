@@ -7,14 +7,14 @@ const GUIDE = [
     paragraphs: [
       "Choose \"New trip\" in the menu, give the trip a name, pick its first and last day, and press \"Make trip\".",
       "Your trips are listed in the menu with how many days are left before each one, such as 12d. \"Now\" means you are on it, and \"Done\" means it is over.",
-      "To change a trip's name or dates, or to delete it, open the trip and choose \"Trip options\" at the bottom."
+      "To change a trip's name or dates, or to delete it, open the trip and choose \"Trip options\" below its days. Any bookings left outside the new dates are listed above the days, to move or delete."
     ]
   },
   {
     heading: "Adding bookings",
     paragraphs: [
       "Open a trip and press \"Add booking\". Choose the type (flight, stay, train, car, activity or other), give it a title such as \"Flight to Lisbon\", and pick the day. Add the time, place and booking reference if you have them. \"Save booking\" stays at the top of the form. \"Close\" saves what you changed too, and the trip then says so.",
-      "Each day of the trip shows its bookings in time order. Bookings with no time come first, as \"Any time\". Days in a row with nothing booked share one line; press \"Add\" there to add a booking to them.",
+      "Each day of the trip shows its bookings in time order. Bookings with no time come first, as \"Any time\". Days in a row with nothing booked share one line; press \"Add\" there to add a booking to them. Days in different stays, and a check-out day, have their own line.",
       "A stay can have a check-out date. It then shows on every day it covers, as \"Staying\", and as \"Check out\" on the last one.",
       "Tap a booking to change it or delete it."
     ]
@@ -29,13 +29,13 @@ const GUIDE = [
   {
     heading: "Costs and a budget",
     paragraphs: [
-      "Give a booking its cost in dollars, and \"Costs\" below the trip's days adds them up. Type what the trip may cost under \"Budget for the trip\" and press \"Save budget\" to see how much is left, or how far over you are. Clear the box and save to take the budget off. Costs in another currency need changing to dollars first."
+      "Give a booking its cost in dollars, and \"Costs\" below the trip's days adds them up. Type what the trip may cost under \"Budget for the trip ($)\" and press \"Save budget\" to see how much is left, or how far over you are. Clear the box and save to take the budget off. Costs in another currency need changing to dollars first."
     ]
   },
   {
     heading: "To do",
     paragraphs: [
-      "Each trip has its own to-do list at the bottom of its page, for things like ordering currency or renewing a passport. Tick a to-do when it is done. While any are left, \"To do\" near the top of the trip goes straight to the list."
+      "Each trip has its own to-do list below its costs, for things like ordering currency or renewing a passport. Tick a to-do when it is done. While any are left, \"To do\" near the top of the trip goes straight to the list."
     ]
   },
   {

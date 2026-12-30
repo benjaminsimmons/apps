@@ -11,7 +11,7 @@ export interface RecipeParts {
 }
 
 const INGREDIENTS = /^ingredients\b.{0,20}$/i
-const METHOD = /^(?:method|directions?|instructions?|preparation|steps|how to (?:make|cook)(?: it)?)\b.{0,20}$/i
+const METHOD = /^(?!.*\btime\b)(?:method|directions?|instructions?|preparation|steps|how to (?:make|cook)(?: it)?)\b.{0,20}$/i
 /** Where the recipe is over and the rest of the page begins. */
 const AFTER = /^(?:notes?|recipe notes|nutrition(?:al)?(?: information| facts)?|comments?|reviews?|leave a (?:comment|reply|review)|you (?:may|might) also like|related(?: recipes)?|did you make this.*|share this.*)\s*:?$/i
 /** Buttons and labels that come along when a page is copied. */
@@ -36,12 +36,19 @@ function joinAmounts(lines: string[]): string[] {
   const out: string[] = []
   let held = ''
   for (const line of lines) {
-    const joined = held + line
-    const { name, amount } = readIngredient(joined)
-    held = name === '' && amount !== '' ? joined + ' ' : ''
-    if (held === '') out.push(joined)
+    const { name, amount } = readIngredient(line)
+    // "10 cloves" is a thing of its own when the next line has its own amount.
+    if (held !== '' && amount !== '') {
+      out.push(held)
+      held = ''
+    }
+    if (name === '' && amount !== '') held = line
+    else {
+      out.push((held + ' ' + line).trim())
+      held = ''
+    }
   }
-  return held === '' ? out : [...out, held.trim()]
+  return held === '' ? out : [...out, held]
 }
 
 /** Sorts text copied from a web page into a recipe. Without headings, lines that start with an amount are the ingredients and what follows the last is the method. */
@@ -54,7 +61,7 @@ export function readRecipe(text: string): RecipeParts {
   let start = from
   let until = methodAt
   if (heading === -1) {
-    const amounts = lines.flatMap((l, i) => (l.length < 90 && !step.test(l) && (methodAt === -1 || i < methodAt) && readIngredient(l).amount !== '' && readIngredient(l).name !== '' && servesIn(l) === null && !/^\d+\s*(?:h|m)\w*\b/i.test(l) ? [i] : []))
+    const amounts = lines.flatMap((l, i) => (l.length < 90 && !step.test(l) && (methodAt === -1 || i < methodAt) && readIngredient(l).amount !== '' && readIngredient(l).name !== '' && servesIn(l) === null && !/^\d+\s*(?:h|hrs?|hours?|m|mins?|minutes?)\b/i.test(l) ? [i] : []))
     start = amounts[0] ?? lines.length
     until = methodAt === -1 ? (amounts[amounts.length - 1] ?? lines.length) + 1 : methodAt
   }
@@ -70,7 +77,7 @@ export function readRecipe(text: string): RecipeParts {
   return {
     name, serves: servesIn(lines.join('\n')), minutes: minutesIn(lines.join('\n')),
     // "For the sauce:" is a heading, not something to buy.
-    ingredients: joinAmounts(lines.slice(start, until).filter((l) => !l.endsWith(':') && !/^(?:for the \w+(?: \w+)?|(?:to|for) (?:serve|serving|garnish))$/i.test(l) && !AFTER.test(l))),
+    ingredients: joinAmounts(lines.slice(start, until).filter((l) => !l.endsWith(':') && !/^(?:serves|servings?|makes|yields?)\b/i.test(l) && !/^(?:for the \w+(?: \w+)?|(?:to|for) (?:serve|serving|garnish))$/i.test(l) && !AFTER.test(l))),
     method: (over === -1 ? rest : rest.slice(0, over)).join('\n'),
   }
 }

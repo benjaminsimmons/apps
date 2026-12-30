@@ -57,6 +57,8 @@ describe('the packing list', () => {
     expect(screen.getByRole('option', { name: 'Rome (1 thing)' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
     expect(onCopy).toHaveBeenLastCalledWith('rome')
+    expect(screen.getByRole('status').textContent).toBe('Added 1 thing from Rome.')
+    expect(document.activeElement?.textContent).toBe('Packing list')
     rerender(<PackingList {...props} sources={[]} />)
     expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull()
   })
