@@ -2,7 +2,7 @@ import { withCheck } from './goesOff.ts'
 import { MenuError, type Aisle, type Ingredient } from './types.ts'
 
 export const INGREDIENT_BLANK = 'Write what the ingredient is.'
-export const NO_INGREDIENT = 'That ingredient is no longer in the meal.'
+export const NO_INGREDIENT = 'That ingredient is no longer there.'
 
 /** What the ingredient form gives. */
 export interface IngredientInput {

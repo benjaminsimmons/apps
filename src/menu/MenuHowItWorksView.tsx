@@ -61,7 +61,7 @@ const HOW = [
   {
     heading: 'Backups',
     paragraphs: [
-      'A backup is one file holding every meal, this week\'s plan and your freezer snacks. Restoring it brings every meal in it back as it was, and keeps any meals that are not in it.'
+      'A backup is one file holding every meal, this week\'s plan and your freezer snacks. Restoring it brings every meal and freezer snack in it back as it was, and keeps any that are not in it.'
     ]
   }
 ]

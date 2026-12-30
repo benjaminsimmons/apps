@@ -32,7 +32,7 @@ describe('sharing parts of each app', () => {
     expect(sent(SHARE_MEALS, data, ['week'])).toEqual({ meals: ['tacos'], weeks: ['w'], extras: ['milk'], shops: ['shop'] })
     expect(sent(SHARE_MEALS, data, [], true).prefs).toBeUndefined()
     const frozen = { ...data, freezer: [{ id: 'muffins', toMake: true, ...R }, { id: 'crumble', ...R }] } as unknown as MenuData
-    expect(sent(SHARE_MEALS, frozen, ['week']).freezer).toEqual(['muffins'])
+    expect(sent(SHARE_MEALS, frozen, ['week']).freezer).toBeUndefined()
     expect(sent(SHARE_MEALS, frozen, ['freezer'])).toEqual({ freezer: ['muffins', 'crumble'] })
     expect(sent(SHARE_MEALS, frozen, ['soup'])).toEqual({ meals: ['soup'] })
     expect(sent(SHARE_MEALS, data, ['prefs'])).toEqual({ prefs: ['prefs'] })

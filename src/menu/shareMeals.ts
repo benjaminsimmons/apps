@@ -26,8 +26,8 @@ export const SHARE_MEALS: Shareable<MenuData> = {
     if (collection === 'meals') return [record.id, ...(live(data.weeks).some((w) => w.mealIds.includes(record.id)) ? [WEEK] : [])]
     if (collection === 'prefs' || collection === 'likes') return [PREFS]
     if (collection === 'pages') return [PAGES]
-    // One planned for the freezer goes with the week too, as its ingredients are on the shopping list.
-    if (collection === 'freezer') return [FREEZER, ...((data.freezer ?? []).some((i) => i.id === record.id && i.toMake === true) ? [WEEK] : [])]
+    // Never with the week alone: one sent only while its batch is planned would stay on the other person's list once it is made.
+    if (collection === 'freezer') return [FREEZER]
     // Of the saved extra items, only those on the week's list.
     return collection !== 'extras' || live(data.weeks).some((w) => w.extras?.includes(record.id) === true) ? [WEEK] : []
   },

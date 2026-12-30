@@ -1,3 +1,4 @@
+import { tidyBatches } from './batches.ts'
 import { addMonths, isValidDate, todayString } from '../shared/dates.ts'
 import { byName, live, touch } from '../shared/records.ts'
 import { withAdded, withChanged, withoutOne, type IngredientInput } from './ingredients.ts'
@@ -104,8 +105,7 @@ export function deleteFreezerIngredient(data: MenuData, id: string, ingredientId
 
 /** The batches with `more` portions added to the one made that day, oldest first, leaving out empty ones. */
 function withPortions(batches: Batch[], made: DateString, more: number): Batch[] {
-  const had = batches.find((b) => b.made === made)?.left ?? 0
-  return [...batches.filter((b) => b.made !== made), { made, left: had + more }].filter((b) => b.left > 0).sort((a, b) => a.made.localeCompare(b.made))
+  return tidyBatches([...batches, { made, left: more }])
 }
 
 /** Puts a batch just made in the freezer, and takes its ingredients off the shopping list. */

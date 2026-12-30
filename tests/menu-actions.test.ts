@@ -104,7 +104,7 @@ describe('menu actions', () => {
     const backup = sampleData()
     backup.meals.push(sampleMeal('gone', 'Gone', [], { deleted: true }))
     const h = harness(emptyMenu())
-    expect(h.a.restore(exportJson(backup))).toBe(5)
+    expect(h.a.restore(exportJson(backup))).toEqual({ meals: 5, snacks: 0 })
     expect(h.data().meals).toHaveLength(6)
     expect(h.data().weeks).toHaveLength(1)
     expect(h.a.restore('junk')).toBeNull()
@@ -112,7 +112,7 @@ describe('menu actions', () => {
   })
   it('restore-wins', () => {
     const h = harness(deleteMeal(sampleData(), 'spag', NOW))
-    expect(h.a.restore(exportJson(sampleData()))).toBe(5)
+    expect(h.a.restore(exportJson(sampleData()))).toEqual({ meals: 5, snacks: 0 })
     expect(meal(h.data(), 'spag')?.deleted).toBeUndefined()
     expect(h.data().weeks[0].mealIds).toEqual(['spag', 'stirfry', 'salad', 'fish'])
   })
@@ -127,7 +127,7 @@ describe('menu actions', () => {
     backup.likes = [{ id: 'household', updatedAt: '2026-01-01T00:00:00.000Z', text: 'keto' }]
     backup.extras = [{ id: 'e1', updatedAt: '2026-01-01T00:00:00.000Z', name: 'Milk', shop: 'ALDI', aisle: 'dairy' }]
     backup.shops = [{ id: 's1', updatedAt: '2026-01-01T00:00:00.000Z', name: 'ALDI', order: 0 }]
-    expect(h.a.restore(exportJson(backup))).toBe(5)
+    expect(h.a.restore(exportJson(backup))).toEqual({ meals: 5, snacks: 0 })
     expect(h.data().shops).toEqual([{ ...backup.shops[0], updatedAt: NOW.toISOString() }])
     expect(h.data().prefs, 'the backup wins, even over a newer change here').toEqual([{ ...backup.prefs[0], updatedAt: NOW.toISOString() }])
     expect(h.data().likes?.[0].text).toBe('keto')
@@ -145,7 +145,7 @@ describe('menu actions', () => {
     let data = emptyMenu()
     const run = (change: Change, replaceUnreadable?: boolean): boolean => { flags.push(replaceUnreadable); data = change(data, NOW); return true }
     const a = menuActions(run, () => 'x')
-    expect(a.restore(exportJson(sampleData()))).toBe(5)
+    expect(a.restore(exportJson(sampleData()))).toEqual({ meals: 5, snacks: 0 })
     expect(a.renameMeal('pizza', 'Pizza night')).toBe(true)
     expect(flags).toEqual([true, undefined])
     expect(data.meals).toHaveLength(5)

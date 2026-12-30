@@ -29,7 +29,7 @@ const GUIDE = [
     paragraphs: [
       '"Shopping list" lists everything the picked meals and any planned freezer batches need, sorted by shop, then by aisle within each shop. The same ingredient from two meals is on one line, with its amounts added up when they are in the same unit.',
       'Press "Copy list" to paste the list into a note or a message.',
-      'Tick anything you have bought or already have at home: it moves to "Ticked off" at the bottom, and unticking it there puts it back. To add something no meal needs, such as milk or toilet paper, type it under "Add an item" and press "Add". Open "Shop and aisle" first to say where it is sold. Things you have added before are suggested as you type, with their shop and aisle. "Remove" takes one off this week\'s list. A new week starts with a fresh list.',
+      'Tick anything you have bought or already have at home: it moves to "Ticked off" at the bottom, and unticking it there puts it back. To add something no meal needs, such as milk or toilet paper, type it under "Add an item" and press "Add". Open "Shop and aisle" first to say where it is sold. Things you have added before are suggested as you type, with their shop and aisle. "Remove" takes one off this week\'s list. A new week starts with a fresh list, with nothing ticked off. Only what a planned freezer batch needs is carried over.',
       '"Extra items" in the menu keeps the things you add this way. There you can add, rename, change the shop or aisle of, or delete each one.',
       'After shopping, open "Scan a receipt" and paste the receipt\'s text. On a phone, open a photo of the receipt, select its text and copy it (Live Text on an iPhone, Google Lens on Android). Press "Read the text", or, with your own Gemini key in Settings, "Read the text with Gemini" for a messy one. With a key you can also choose "Photo of the receipt", take or pick a photo, and press "Read the photo with Gemini". Check each line: the app guesses which shopping list item it is, or that it is something new. Change the guess, fix the name, choose an aisle, or choose "Leave it out", then press "Save these". Each line you tick off leaves this week\'s list, and each new one is saved as an extra item at the receipt\'s shop.'
     ]
@@ -54,9 +54,9 @@ const GUIDE = [
     heading: 'Snacks and desserts for the freezer',
     paragraphs: [
       'Open "Freezer snacks" in the menu to keep things you make at home and freeze, such as muffins or a dessert, so there is always something ready. Fill in the name, whether it is a snack or a dessert, how many portions one batch makes, when to remind you to make more and how many months it keeps, then press "Add it". On its page, add what one batch needs under "Ingredients", and a recipe if you like. These are kept apart from your meals, so they never fill a night of the week.',
-      'Press "Plan a batch" to put what it needs on this week\'s shopping list, marked "(to freeze)". It stays there, into a new week too, until you have made it or press "Cancel the batch".',
+      'Press "Plan a batch" to put what it needs on this week\'s shopping list, marked "(to freeze)". It stays there, into a new week too, until you have made it or press "Cancel the batch". Something already ticked off for a meal stays under "Ticked off", so check there that you have enough for the batch too. Starting a new week clears the ticks, so make the batch, or tick what you have again.',
       'When you have made it, press its name, fill in how many portions went in the freezer and the day under "I made a batch", and press "Add to the freezer".',
-      'Press "Take one" each time you take a portion out. It comes off the oldest batch, so eat that one first; "Put it back" undoes it. If the count is wrong, type the right number beside the batch on the snack\'s own page and press "Save".',
+      'Press "Take one" each time you take a portion out. It comes off the oldest batch, so eat that one first; "Put it back", which shows on the "Freezer snacks" page straight after, undoes it. If the count is wrong, type the right number beside the batch on the snack\'s own page and press "Save".',
       'When only as many are left as you chose, or fewer, it is marked "Time to make more", and the Shopping list says it is running low. The "best by" date is the day the batch was made plus the months you chose. How long food keeps its quality in a freezer depends on what it is, so check a food safety guide if you are not sure.'
     ]
   },
@@ -79,7 +79,7 @@ const GUIDE = [
   },
   sharingGuide({
     why: 'To plan meals together', ticks: 'Tick the meals to share, and "This week and its shopping list": the meals picked for the week go with it.', apart: 'Your freezer snacks, food preferences and saved pages are shared only when you tick them.',
-    also: ['With the week go its meals, any freezer snack you have planned a batch of, the extra items on its list and your list of shops. Your other saved extra items stay with you.', 'Each of you has a week of your own to start with, so tick "This week and its shopping list" on both sides to plan the same week. The newer of the two weeks is then kept, unless one of you decides.',
+    also: ['With the week go its meals, the extra items on its list and your list of shops. What a planned freezer batch needs is on their list only if you tick "Freezer snacks" too. Your other saved extra items stay with you.', 'Each of you has a week of your own to start with, so tick "This week and its shopping list" on both sides to plan the same week. The newer of the two weeks is then kept, unless one of you decides.',
       'If you shared Menu planner before you could choose, the other person goes on getting all of it until you change what they get. Google then emails them a new link to accept.'],
   }),
   {

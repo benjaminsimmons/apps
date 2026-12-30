@@ -95,7 +95,9 @@ describe('freezer snacks', () => {
     expect(parseJson(exportJson(d))).toEqual(d)
     expect('freezer' in parseJson(exportJson(emptyMenu()))).toBe(false)
     const bad = (more: object) => () => parseJson(JSON.stringify({ ...d, freezer: [{ ...findFreezer(d, 'm'), ...more }] }))
-    for (const more of [{ kind: 'dinner' }, { makes: 0 }, { batches: [{ made: 'today', left: 1 }] }, { batches: [{ made: day(0), left: 0 }] }, { ingredients: [{}] }]) expect(bad(more)).toThrow()
+    for (const more of [{ kind: 'dinner' }, { makes: 0 }, { batches: [{ made: 'today', left: 1 }] }, { batches: [{ made: day(0), left: 0 }] }, { months: 25 }, { makes: 201 }, { low: 100 }, { ingredients: [{}] }]) expect(bad(more)).toThrow()
+    const messy = { ...d, freezer: [{ ...findFreezer(d, 'm'), batches: [{ made: day(1), left: 12 }, { made: day(9), left: 2 }, { made: day(1), left: 6 }] }] }
+    expect(batches(takeOne(parseJson(JSON.stringify(messy)), 'm', NOW))).toEqual([{ made: day(9), left: 1 }, { made: day(1), left: 18 }])
     const later = takeOne(d, 'm', new Date(NOW.getTime() + 1000))
     expect(portionsLeft(findFreezer(mergeData(d, later), 'm'))).toBe(11)
     expect(mergeData(emptyMenu(), d).freezer).toEqual(d.freezer)

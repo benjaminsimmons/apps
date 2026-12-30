@@ -510,7 +510,7 @@
             "properties": {
               "made": {
                 "$ref": "#/$defs/DateString",
-                "description": "The day the batch was made."
+                "description": "The day the batch was made: today or earlier, and one entry for each day."
               },
               "left": {
                 "type": "integer",

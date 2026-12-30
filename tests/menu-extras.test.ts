@@ -61,7 +61,7 @@ describe('menu extras', () => {
   it('week: none started', () => {
     const d = { ...sampleData(), weeks: [] }
     throwsMsg(() => addExtraToWeek(d, milk, NOW, 'e1'), NO_WEEK)
-    throwsMsg(() => toggleHave(d, 'rice', NOW), NO_WEEK)
+    expect(toggleHave(d, 'rice', NOW).weeks[0]).toMatchObject({ mealIds: [], have: ['rice'] })
     throwsMsg(() => removeExtraFromWeek(d, 'e1', NOW), NO_WEEK)
   })
 })

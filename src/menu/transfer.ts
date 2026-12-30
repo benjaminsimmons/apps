@@ -1,9 +1,16 @@
 import { AISLES, FREEZER_KINDS, MenuError, RECIPE_LEVELS, type Extra, type FreezerItem, type Likes, type Meal, type MenuData, type Prefs, type Shop, type Week } from './types.ts'
+import { tidyBatches } from './batches.ts'
 import { isValidDate } from '../shared/dates.ts'
 import { mergeRecords } from '../shared/records.ts'
 import { isSavedPage, type SavedPage } from '../shared/savedPages.ts'
 
 export const BAD_BACKUP = 'This file is not a Menu planner backup.'
+
+/** What came back from a backup. */
+export interface Restored {
+  meals: number
+  snacks: number
+}
 
 export function exportJson(data: MenuData): string {
   return JSON.stringify(data, null, 2)
@@ -39,12 +46,12 @@ function isMeal(value: unknown): boolean {
   return value.ingredients.every(isIngredient)
 }
 
-const isWhole = (value: unknown, least: number): boolean => typeof value === 'number' && Number.isInteger(value) && value >= least
+const isWhole = (value: unknown, least: number, most = Infinity): boolean => typeof value === 'number' && Number.isInteger(value) && value >= least && value <= most
 
 function isFreezerItem(value: unknown): boolean {
   return isObject(value) && isRecord(value) && typeof value.name === 'string' && FREEZER_KINDS.some((k) => k === value.kind)
     && Array.isArray(value.ingredients) && value.ingredients.every(isIngredient) && (value.recipe === undefined || typeof value.recipe === 'string')
-    && isWhole(value.makes, 1) && isWhole(value.low, 0) && isWhole(value.months, 1) && (value.toMake === undefined || typeof value.toMake === 'boolean')
+    && isWhole(value.makes, 1, 200) && isWhole(value.low, 0, 99) && isWhole(value.months, 1, 24) && (value.toMake === undefined || typeof value.toMake === 'boolean')
     && Array.isArray(value.batches) && value.batches.every((b: unknown) => isObject(b) && typeof b.made === 'string' && isValidDate(b.made) && isWhole(b.left, 1))
 }
 
@@ -96,7 +103,7 @@ export function parseJson(text: string): MenuData {
   }
   if (parsed.freezer !== undefined) {
     if (!Array.isArray(parsed.freezer) || !parsed.freezer.every(isFreezerItem)) throw new MenuError(BAD_BACKUP)
-    data.freezer = parsed.freezer as FreezerItem[]
+    data.freezer = (parsed.freezer as FreezerItem[]).map((i) => ({ ...i, batches: tidyBatches(i.batches) }))
   }
   if (parsed.shops !== undefined) {
     if (!Array.isArray(parsed.shops) || !parsed.shops.every(isShop)) throw new MenuError(BAD_BACKUP)

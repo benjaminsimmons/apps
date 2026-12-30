@@ -39,7 +39,7 @@ export function FreezerItemPage({ data, item, today, actions, geminiKey, fetchFn
       <ShareNote of={item.id} />
       <p className="subtitle"><a href="#/menu/freezer">All freezer snacks</a></p>
       {clash.length > 0 && <p className="clash" role="note">{'Clashes with your food preferences: ' + clash.join(', ') + '.'}</p>}
-      <FreezerStock item={item} today={today} onTake={() => { actions.takeOne(item.id) }} onPlan={() => { actions.planBatch(item.id) }} onCancel={() => { actions.cancelBatch(item.id) }}
+      <FreezerStock key={item.makes} item={item} today={today} onTake={() => { actions.takeOne(item.id) }} onPlan={() => { actions.planBatch(item.id) }} onCancel={() => { actions.cancelBatch(item.id) }}
         onMade={(portions, made) => actions.madeBatch(item.id, portions, made)} onCount={(made, left) => { actions.countBatch(item.id, made, left) }} />
       <MealRecipe recipe={item.recipe} onSave={(text) => actions.setRecipe(item.id, text)} write={write}
         onAddIngredients={(items) => { for (const input of items) actions.addIngredient(item.id, input) }} />
@@ -47,7 +47,7 @@ export function FreezerItemPage({ data, item, today, actions, geminiKey, fetchFn
         onAdd={(input) => actions.addIngredient(item.id, input)} onUpdate={(id, input) => actions.updateIngredient(item.id, id, input)} onDelete={(id) => { actions.deleteIngredient(item.id, id) }} />
       <details className="list-tools freezer-tools" onToggle={() => setSaved(false)}>
         <summary>Name, portions and delete</summary>
-        <FreezerForm key={item.updatedAt} idPrefix="edit-freezer" start={item} submitLabel="Save" onSave={(input) => { const ok = actions.update(item.id, input); setSaved(ok); return ok }} />
+        <FreezerForm key={[item.name, item.kind, item.makes, item.low, item.months].join('|')} idPrefix="edit-freezer" start={item} submitLabel="Save" onSave={(input) => { const ok = actions.update(item.id, input); setSaved(ok); return ok }} />
         {saved && <p role="status">Saved.</p>}
         <button type="button" className="danger" onClick={() => { if (window.confirm('Delete ' + item.name + ', with its recipe and what is in the freezer?') && actions.remove(item.id)) onDeleted() }}>{'Delete ' + item.name}</button>
       </details>
