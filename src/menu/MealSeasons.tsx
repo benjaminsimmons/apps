@@ -29,14 +29,16 @@ export function MealSeasons({ meal, onSeasons, onCopy }: MealSeasonsProps): JSX.
           </div>
         ))}
       </fieldset>
-      <p className="hint">Or keep a different version for one season, such as other vegetables in summer. It starts as a copy, and this meal is then left for its other seasons.</p>
+      <p className="hint season-hint">Or keep a different version for one season, such as other vegetables in summer. It starts as a copy, and this meal is then left for its other seasons.</p>
       <div className="field">
         <label htmlFor="season-copy">Season for the new version</label>
         <select id="season-copy" value={season} onChange={(e) => setChosen(SEASONS.find((s) => s === e.target.value) ?? season)}>
           {choices.map((s) => <option key={s} value={s}>{SEASON_LABELS[s]}</option>)}
         </select>
       </div>
-      <button type="button" className="secondary" onClick={() => onCopy(season)}>Make this version</button>
+      <div className="freezer-buttons">
+        <button type="button" className="secondary" onClick={() => onCopy(season)}>Make this version</button>
+      </div>
     </details>
   )
 }

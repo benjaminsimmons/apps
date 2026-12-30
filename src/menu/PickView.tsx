@@ -71,7 +71,7 @@ export function PickView(props: PickViewProps): JSX.Element {
       )}
       {filled && <p role="status">Meals picked. Untick any you do not want, and tick others in their place.</p>}
       
-      {!meals.every((m) => suits(m, season)) && <p className="hint">{'Meals for ' + season + ' come first, and those better in another season are at the end.'}</p>}
+      {!meals.every((m) => suits(m, season)) && <p className="hint season-hint">{'Meals for ' + season + ' come first, and those better in another season are at the end.'}</p>}
       <ul className="pick-list">
         {meals.map((m) => (
           <li key={m.id}>
