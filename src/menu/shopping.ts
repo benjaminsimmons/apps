@@ -1,8 +1,9 @@
-import { AISLES, AISLE_LABELS, type Aisle, type MenuData } from './types.ts'
-import { addAmounts } from './addAmounts.ts'
+import { AISLES, AISLE_LABELS, type Aisle, type Meal, type MenuData } from './types.ts'
+import { addAmounts, canScale } from './addAmounts.ts'
 import { ingredientKey } from './match.ts'
 import { cookingIngredients } from './people.ts'
-import { currentWeek, weekMeals } from './week.ts'
+import { plannedSlots } from './slots.ts'
+import { currentWeek, slotMeals } from './week.ts'
 import { byName, live } from '../shared/records.ts'
 
 export interface ShoppingItem {
@@ -11,7 +12,7 @@ export interface ShoppingItem {
   name: string
   /** The amounts that are not blank, added up by unit, for example `['1000 g', '1 tin']`. */
   amounts: string[]
-  /** The names of the meals and planned freezer batches that need it, each once. */
+  /** The names of the meals and planned freezer batches that need it, each once, with how often when more than once: `Tuna wraps (2 days)`. */
   meals: string[]
   /** The extra item's id when the line came from an extra item on this week's list; left out otherwise. */
   extraId?: string
@@ -38,10 +39,24 @@ interface Line {
   extraId?: string
 }
 
+/** Each meal of the week once, with how many times it is eaten: days, unless it is picked for two meals of the day. */
+function mealTimes(data: MenuData): { meal: Meal; times: number; often: string }[] {
+  const lists = plannedSlots(data).map((slot) => slotMeals(data, slot))
+  return [...new Set(lists.flat())].map((meal) => {
+    const counts = lists.map((list) => list.filter((m) => m === meal).length).filter((n) => n > 0)
+    const times = counts.reduce((a, b) => a + b, 0)
+    return { meal, times, often: times + (counts.length === 1 ? ' days' : ' times') }
+  })
+}
+
 function lines(data: MenuData): Line[] {
   const out: Line[] = []
-  for (const meal of weekMeals(data)) {
-    for (const ing of cookingIngredients(meal)) out.push({ shop: ing.shop, aisle: ing.aisle, name: ing.name, amount: ing.amount, meal: meal.name })
+  for (const { meal, times, often } of mealTimes(data)) {
+    cookingIngredients(meal, times).forEach((ing, i) => {
+      // One with no number to multiply says how many times it is needed instead.
+      const amount = times === 1 || canScale(meal.ingredients[i].amount) ? ing.amount : (ing.amount.trim() + ' ' + times + ' times').trim()
+      out.push({ shop: ing.shop, aisle: ing.aisle, name: ing.name, amount, meal: times === 1 ? meal.name : meal.name + ' (' + often + ')' })
+    })
   }
   for (const item of live(data.freezer ?? []).filter((i) => i.toMake === true)) {
     for (const ing of item.ingredients) out.push({ shop: ing.shop, aisle: ing.aisle, name: ing.name, amount: ing.amount, meal: item.name + ' (to freeze)' })

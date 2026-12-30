@@ -6,7 +6,7 @@ import { PickView, type PickViewProps } from '../src/menu/PickView.tsx'
 import { sampleMeals } from './menu-fixtures.ts'
 
 const props = (extra: Partial<PickViewProps> = {}): PickViewProps => ({
-  meals: sampleMeals(), picked: ['spag', 'stirfry', 'gone'], start: '2027-01-04', today: '2027-01-03', onToggle: vi.fn(), onStartWeek: vi.fn(() => true), onFill: vi.fn(() => true), ...extra,
+  meals: sampleMeals(), picked: ['spag', 'stirfry', 'gone'], start: '2027-01-04', today: '2027-01-03', onToggle: vi.fn(), onDays: vi.fn(), onStartWeek: vi.fn(() => true), onFill: vi.fn(() => true), ...extra,
 })
 
 describe('PickView', () => {

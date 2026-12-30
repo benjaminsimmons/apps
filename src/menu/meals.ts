@@ -1,6 +1,7 @@
 import { touch } from '../shared/records.ts'
 import { withAdded, withChanged, withoutOne, type IngredientInput } from './ingredients.ts'
 import { MenuError, WEEK_ID } from './types.ts'
+import { changeLists, isPicked } from './weekLists.ts'
 import type { Ingredient, Meal, MenuData } from './types.ts'
 
 export const MEAL_NAME_BLANK = 'Give the meal a name.'
@@ -70,11 +71,8 @@ export function deleteMeal(data: MenuData, id: string, now: Date): MenuData {
   
   let updatedWeeks = data.weeks
   const week = data.weeks.find(w => w.id === WEEK_ID && !w.deleted)
-  if (week && week.mealIds.includes(id)) {
-    const updatedWeek = touch({
-      ...week,
-      mealIds: week.mealIds.filter(mealId => mealId !== id)
-    }, now)
+  if (week && isPicked(week, id)) {
+    const updatedWeek = touch(changeLists(week, (ids) => ids.filter(mealId => mealId !== id)), now)
     updatedWeeks = data.weeks.map(w => w.id === WEEK_ID ? updatedWeek : w)
   }
   

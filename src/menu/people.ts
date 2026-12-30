@@ -25,9 +25,10 @@ export function setPeople(data: MenuData, id: string, { serves, cookFor }: Peopl
   return { ...data, meals: data.meals.map((m) => (m.id === id ? updated : m)) }
 }
 
-/** The meal's ingredients with their amounts changed to suit how many it is cooked for; as typed when nothing changes. */
-export function cookingIngredients(meal: Pick<Meal, 'ingredients' | 'serves' | 'cookFor'>): Ingredient[] {
+/** The meal's ingredients with their amounts changed to suit how many it is cooked for and on how many days; as typed when nothing changes. */
+export function cookingIngredients(meal: Pick<Meal, 'ingredients' | 'serves' | 'cookFor'>, days = 1): Ingredient[] {
   const { serves, cookFor } = meal
-  if (serves === undefined || cookFor === undefined) return meal.ingredients
-  return meal.ingredients.map((i) => ({ ...i, amount: scaleAmount(i.amount, cookFor / serves) }))
+  const by = (serves === undefined || cookFor === undefined ? 1 : cookFor / serves) * days
+  if (by === 1) return meal.ingredients
+  return meal.ingredients.map((i) => ({ ...i, amount: scaleAmount(i.amount, by) }))
 }

@@ -31,7 +31,7 @@ describe('menu actions', () => {
       expect(source, name).toContain(name + ' as ' + name + 'Data')
     }
     const froms = [...source.matchAll(/ from '([^']+)'/g)].map((m) => m[1])
-    expect([...new Set(froms)].sort()).toEqual(['../shared/answerUndo.ts', '../shared/records.ts', '../shared/savedPages.ts', './bulk.ts', './extras.ts', './freezerActions.ts', './ingredients.ts', './manyMeals.ts', './meals.ts', './people.ts', './prefs.ts', './receipt.ts', './season.ts', './shops.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './variety.ts', './week.ts'])
+    expect([...new Set(froms)].sort()).toEqual(['../shared/answerUndo.ts', '../shared/records.ts', '../shared/savedPages.ts', './bulk.ts', './extras.ts', './freezerActions.ts', './ingredients.ts', './manyMeals.ts', './meals.ts', './people.ts', './prefs.ts', './receipt.ts', './season.ts', './shops.ts', './slots.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './variety.ts', './week.ts'])
     expect(source).toContain('addPage as addPageData')
     const h = harness()
     expect(h.a.togglePick('pizza')).toBe(true)
@@ -170,7 +170,7 @@ describe('menu actions', () => {
     expect(h.a.fillWeek()).toBe(true)
     expect(h.data().weeks.find((w) => w.id === 'this-week')?.mealIds).toEqual(['spag', 'stirfry', 'salad', 'fish', 'pizza'])
     expect(h.a.fillWeek()).toBe(false)
-    expect(h.message()).toBe('Every meal is picked already. Add more meals first.')
+    expect(h.message()).toBe('Every meal is picked already. Press + beside one to have it on more days, or add more meals first.')
   })
   it('shops', () => {
     const h = harness()

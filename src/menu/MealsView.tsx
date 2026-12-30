@@ -4,6 +4,7 @@ import { SuggestMeals } from './SuggestMeals.tsx'
 import { MealSelect } from './MealSelect.tsx'
 import { MEAL_SHOWS, MEAL_SHOW_LABELS, isActive, showMeals, type MealShow } from './active.ts'
 import { seasonsLine, suits } from './season.ts'
+import { slotsLine } from './slots.ts'
 import type { Meal, Season } from './types.ts'
 import type { SuggestedMeal } from './suggest.ts'
 
@@ -52,7 +53,7 @@ export function MealsView(props: MealsViewProps): JSX.Element {
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">Meals</h1>
-      <p className="subtitle">Your meals, each with what it needs. Pick seven of them for the week under Pick meals.</p>
+      <p className="subtitle">Your meals, each with what it needs. Pick the week's from them under Pick meals.</p>
       <form className="add-meal" onSubmit={submit}>
         <div className="field grow">
           <label htmlFor="new-meal">New meal</label>
@@ -60,7 +61,7 @@ export function MealsView(props: MealsViewProps): JSX.Element {
         </div>
         <button type="submit">Add meal</button>
       </form>
-      <SuggestMeals suggest={props.suggest} onAdd={props.onAddSuggested} about={seasonsLine} />
+      <SuggestMeals suggest={props.suggest} onAdd={props.onAddSuggested} about={(m) => [m.slots === undefined ? '' : 'Good for ' + slotsLine(m).toLowerCase(), seasonsLine(m)].filter((l) => l !== '').join('. ')} />
       {props.recipeImport}
       {props.meals.length === 0 ? <p className="empty">No meals yet. Add your first one above.</p> : (
         <>
@@ -100,6 +101,7 @@ export function MealsView(props: MealsViewProps): JSX.Element {
                   <a href={'#/menu/meal/' + encodeURIComponent(m.id)}>
                     <span className="name">{m.name}</span><ShareMark id={m.id} />
                     {!isActive(m) && <span className="hint">Inactive</span>}
+                    {slotsLine(m) !== 'Dinner' && <span className="hint">{slotsLine(m)}</span>}
                     {seasonsLine(m) !== '' && <span className="hint">{seasonsLine(m)}</span>}
                     <span className="count">{m.ingredients.length === 1 ? '1 ingredient' : m.ingredients.length + ' ingredients'}</span>
                     {clashText(m) !== '' && <span className="clash">{clashText(m)}</span>}

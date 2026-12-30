@@ -5,6 +5,8 @@ import { ShareMenuItem } from '../shared/ShareContext.tsx'
 export interface MenuNavProps {
   /** How many meals are picked this week. */
   picked: number
+  /** How many meals the week has room for: seven for each meal of the day planned. */
+  places?: number
   /** How many meals there are. */
   meals: number
   /** Which page is shown: 'week', 'pick', 'shopping', 'receipt', 'extras', 'dates', 'meals', 'freezer', 'takeaways', 'bulk', 'transfer', 'settings', 'guide' or 'how-it-works'. */
@@ -32,7 +34,7 @@ export function MenuNav(props: MenuNavProps): JSX.Element {
       )}
       <ul className="views">
         {item('week', '#/menu', 'sun', 'This week')}
-        {item('pick', '#/menu/pick', 'target', 'Pick meals', props.picked + '/7')}
+        {item('pick', '#/menu/pick', 'target', 'Pick meals', props.picked + '/' + (props.places ?? 7))}
         {item('shopping', '#/menu/shopping', 'list', 'Shopping list')}
         {item('receipt', '#/menu/receipt', 'ticket', 'Scan a receipt')}
         {item('extras', '#/menu/extras', 'plus', 'Extra items')}

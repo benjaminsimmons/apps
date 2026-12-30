@@ -32,12 +32,14 @@ describe('menu variety', () => {
     const source = readFileSync(fileURLToPath(new URL('../src/menu/variety.ts', import.meta.url)), 'utf8')
     const imports = source.split('\n').filter((l) => l.startsWith('import ') && !l.startsWith('import type '))
     expect(imports).toEqual([
-      "import { live, touch } from '../shared/records.ts'",
+      "import { live } from '../shared/records.ts'",
       "import { todayString } from '../shared/dates.ts'",
-      "import { MenuError, WEEK_ID, WEEK_SIZE } from './types.ts'",
-      "import { WEEK_FULL, currentWeek } from './week.ts'",
+      "import { MenuError, SLOTS, WEEK_SIZE } from './types.ts'",
+      "import { WEEK_FULL, currentWeek, newWeek, putWeek } from './week.ts'",
       "import { isActive } from './active.ts'",
       "import { seasonOf, suits } from './season.ts'",
+      "import { goodFor } from './slots.ts'",
+      "import { idsIn, withIds } from './weekLists.ts'",
     ])
   })
   it('protein', () => {

@@ -88,7 +88,7 @@ export function BulkView(props: BulkViewProps): JSX.Element {
         <textarea id="bulk-request" value={text} onChange={(e) => setText(e.target.value)} />
         <button type="submit" disabled={busy}>{busy ? 'Asking Gemini…' : 'Ask Gemini'}</button>
       </form>
-      <p className="hint">Google is sent your request, your food preferences, this week's meals, and every meal with its ingredients, recipe, tags, seasons, how many it serves and how long it takes.</p>
+      <p className="hint">Google is sent your request, your food preferences, this week's meals, and every meal with its ingredients, recipe, tags, seasons, which meals of the day it suits, how many it serves and how long it takes.</p>
       {error !== '' && <p role="alert">{error}</p>}
       {status !== '' && <p role="status">{status}</p>}
       {changes.length > 0 && (

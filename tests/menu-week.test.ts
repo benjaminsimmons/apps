@@ -34,6 +34,8 @@ describe('menu week', () => {
       "import { MenuError, WEEK_ID, WEEK_SIZE } from './types.ts'",
       "import { NO_MEAL } from './meals.ts'",
       "import { orderByBestBefore } from './order.ts'",
+      "import { plannedSlots } from './slots.ts'",
+      "import { changeLists, idsIn, withIds } from './weekLists.ts'",
     ])
   })
   it('current', () => {

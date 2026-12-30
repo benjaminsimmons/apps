@@ -18,10 +18,19 @@ const GUIDE = [
   {
     heading: 'Picking the week',
     paragraphs: [
-      'Open "Pick meals" and tick seven meals. They are not tied to days yet.',
+      'Open "Pick meals" and tick seven meals. They are not tied to days yet. To have the same meal on several days, press "+" beside it, and "−" to take a day off.',
       'Press the star beside a meal on the Meals page to make it a favourite, and again to undo it. Favourites come first in the meal list, and under "Pick meals" they are marked "Favourite" and come first among the meals that suit the season. Tick "Only favourites" to see just those.',
       'Press "Pick a varied week" to fill the empty places for you: it mixes the main proteins, keeps about two nights vegetarian when it can, prefers your favourites and leaves the meals you already ticked. The line under the count shows the mix. Untick any you do not want and tick others in their place.',
       'When the week is over, open "Start a new week" on the same page, pick its first day and press "Start new week". This clears the picked meals and the dates.'
+    ]
+  },
+  {
+    heading: 'Breakfasts and lunches',
+    paragraphs: [
+      'The app plans dinners until you choose otherwise. In Settings, under "Meals to plan each day", tick Breakfast, Lunch or Dinner; at least one stays ticked. Unticking one keeps its picked meals but takes them off the week and the shopping list, and ticking it again brings them back, unless you started a new week in between.',
+      'Tell the app which meals suit which: open a meal, press "Good for" and tick them. A meal can suit more than one. Every meal is good for dinner until you change it, so mark some for lunch before you pick lunches. With a Gemini key, "Change meals in bulk" can mark many at once.',
+      '"Pick meals" then has a tab for each, such as "Lunch 5 of 7", showing only the meals that suit it. "Pick a varied week" fills the tab you are on.',
+      '"This week" shows each day with its meals. Press "Move" beside one, then "Earlier" or "Later"; a lunch swaps only with another lunch. Where nothing is picked for a day, press "Pick a lunch" to choose one.'
     ]
   },
   {
@@ -36,7 +45,7 @@ const GUIDE = [
   {
     heading: 'Shopping',
     paragraphs: [
-      '"Shopping list" lists everything the picked meals and any planned freezer batches need, sorted by shop, then by aisle within each shop. The same ingredient from two meals is on one line, with its amounts added up when they are in the same unit.',
+      '"Shopping list" lists everything the picked meals and any planned freezer batches need, sorted by shop, then by aisle within each shop. The same ingredient from two meals is on one line, with its amounts added up when they are in the same unit. A meal on several days is marked, such as "Vegetable soup (3 days)", with its amounts multiplied to match. An amount in words cannot be multiplied, so it says "3 times" beside it.',
       'Press "Copy list" to paste the list into a note or a message.',
       'Tick anything you have bought or already have at home: it moves to "Ticked off" at the bottom, and unticking it there puts it back. To add something no meal needs, such as milk or toilet paper, type it under "Add an item" and press "Add". Open "Shop and aisle" first to say where it is sold. Things you have added before are suggested as you type, with their shop and aisle. "Remove" takes one off this week\'s list. A new week starts with a fresh list, with nothing ticked off. Only what a planned freezer batch needs is carried over.',
       '"Extra items" in the menu keeps the things you add this way. There you can add, rename, change the shop or aisle of, or delete each one.',
@@ -56,7 +65,7 @@ const GUIDE = [
     heading: 'The week in order',
     paragraphs: [
       '"This week" puts the meals on days so the food that goes off soonest is eaten first. A meal whose food would be past its date by its day is marked "Past its best-before by then".',
-      'Press "Earlier" or "Later" to move a meal yourself. Press "Sort by best-before dates" to put them back in date order.'
+      'Press "Earlier" or "Later" to move a meal yourself. With more than one meal a day, press "Move" first. Press "Sort by best-before dates" to put them back in date order.'
     ]
   },
   {
@@ -79,22 +88,22 @@ const GUIDE = [
   {
     heading: 'Gemini, if you want it',
     paragraphs: [
-      'With your own Gemini key in Settings, open "Suggest meals with Gemini" on the Meals page, write what you would like, such as "quick dinners with chicken", and press "Ask Gemini". What you write, the names of your meals and shops, the season and your food preferences are sent to Google. Check each meal and its ingredients, then press "Add" to put it in your meals. You can change it afterwards like any other meal.',
+      'With your own Gemini key in Settings, open "Suggest meals with Gemini" on the Meals page, write what you would like, such as "quick dinners with chicken", and press "Ask Gemini". What you write, the names of your meals and shops, the season, which meals you plan each day and your food preferences are sent to Google. Check each meal and its ingredients, then press "Add" to put it in your meals. You can change it afterwards like any other meal.',
       '"Suggest snacks and desserts with Gemini" on the "Freezer snacks" page does the same for things to freeze. What you write, the names of your freezer snacks and shops, and your food preferences are sent to Google.',
       'Under "Food preferences" in Settings, write the foods you don\'t eat and any allergies, with a comma between each, and choose how simple recipes should be. In the Preferences box, say in your own words what you like, such as "low carb or keto; we like beef, chicken, tuna and salmon; one protein and 3 veg". Then press "Save preferences". Gemini is told these when it suggests meals or places to eat, or writes a recipe, and a meal that clashes with them is marked "Clashes with" on the Meals page and on its own page.',
       'If the app cannot read the best-before dates you said, and you have added your own Gemini key in Settings, press "Ask Gemini to read it". Only those words, the date and this week\'s food names are sent to Google.',
-      '"Change meals in bulk" in the menu takes a change across all your meals in plain words, such as "make every meal dairy free". Gemini suggests the changes, each with a tick box; deletions start unticked. Press "Make these changes" to make the ticked ones, and "Undo" to put them all back. Your request, food preferences, this week\'s meals and every meal with its ingredients, recipe and seasons are sent to Google.'
+      '"Change meals in bulk" in the menu takes a change across all your meals in plain words, such as "make every meal dairy free". Gemini suggests the changes, each with a tick box; deletions start unticked. Press "Make these changes" to make the ticked ones, and "Undo" to put them all back. Your request, food preferences, this week\'s meals and every meal with its ingredients, recipe, seasons and which meals of the day it suits are sent to Google.'
     ]
   },
   sharingGuide({
     why: 'To plan meals together', ticks: 'Tick the meals to share, and "This week and its shopping list": the meals picked for the week go with it. A version you make for another season is a new meal, so tick it too.', apart: 'Your freezer snacks, food preferences and saved pages are shared only when you tick them.',
-    also: ['With the week go its meals, the extra items on its list and your list of shops. What a planned freezer batch needs is on their list only if you tick "Freezer snacks" too. Your other saved extra items stay with you.', 'Each of you has a week of your own to start with, so tick "This week and its shopping list" on both sides to plan the same week. The newer of the two weeks is then kept, unless one of you decides.',
+    also: ['With the week go its meals, the extra items on its list, your list of shops and which meals you plan each day. What a planned freezer batch needs is on their list only if you tick "Freezer snacks" too. Your other saved extra items stay with you.', 'Each of you has a week of your own to start with, so tick "This week and its shopping list" on both sides to plan the same week. The newer of the two weeks is then kept, unless one of you decides.',
       'If you shared Menu planner before you could choose, the other person goes on getting all of it until you change what they get. Google then emails them a new link to accept.'],
   }),
   {
     heading: 'Backups and moving to another device',
     paragraphs: [
-      'Open "Import and export" and press "Download backup" now and then. To bring your meals back, or to move them to another phone, choose the file under "Restore a backup" and press "Restore backup". Your food preferences, extra items, freezer snacks and list of shops in the file come back too.',
+      'Open "Import and export" and press "Download backup" now and then. To bring your meals back, or to move them to another phone, choose the file under "Restore a backup" and press "Restore backup". Your food preferences, extra items, freezer snacks, list of shops and which meals you plan each day in the file come back too.',
       'At the top of "Import and export", "Ask an AI" helps another AI work with your meals. Write what you want and tick what it may see (your food preferences, meals, this week and freezer snacks), then press "Copy prompt" to paste it into any AI, or "Open in Claude". With your own Gemini key you can also press "Ask Gemini here". Nothing is sent until you press one of these. Under "For AI assistants and other apps" is a link to the file format, which an AI or another app can use to write a file this app restores.',
       'When Gemini answers in "Ask an AI", its answer opens rather than filling the page. A file it wrote can be saved with "Download Gemini\'s file", or put straight in with "Apply Gemini\'s changes"; press "Undo" to put back what it changed. A screen it built opens in a new tab with "Open Gemini\'s page", and "Save this page" keeps it under "Saved pages", where you can open, rename or delete it. A review in plain words opens in a new tab with "Open Gemini\'s answer".',
       'To have the same meals on your phone and your computer, choose "Use Google Drive" in Settings on each and sign in with the same Google account. That choice is for all the apps. If you keep them in a folder instead, choose the folder once in Settings. It is remembered; if the browser needs your OK again, press Open the folder in the notice at the top.',

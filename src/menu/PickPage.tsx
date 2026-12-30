@@ -1,0 +1,27 @@
+import type { JSX } from 'react'
+import type { MenuActions } from './actions.ts'
+import { PickView } from './PickView.tsx'
+import { plannedSlots } from './slots.ts'
+import type { DateString, MenuData } from './types.ts'
+import { favouritesFirst, liveMeals } from './views.ts'
+import { currentWeek, slotMeals } from './week.ts'
+
+export interface PickPageProps {
+  data: MenuData
+  today: DateString
+  /** The meal of the day in the address; the first one planned when it is none of them. */
+  slot: string | undefined
+  actions: MenuActions
+}
+
+/** Menu planner's page for picking the week's meals, one meal of the day at a time. */
+export function PickPage({ data, today, slot, actions }: PickPageProps): JSX.Element {
+  const tabs = plannedSlots(data).map((s) => ({ slot: s, picked: slotMeals(data, s).map((m) => m.id) }))
+  const { slot: shown, picked } = tabs.find((t) => t.slot === slot) ?? tabs[0]
+  return (
+    <PickView key={shown} meals={favouritesFirst(liveMeals(data))} slot={shown} tabs={tabs.map((t) => ({ slot: t.slot, count: t.picked.length }))}
+      picked={picked} start={currentWeek(data)?.start ?? null} today={today}
+      onToggle={(id) => { actions.togglePick(id, shown) }} onDays={(id, step) => { actions.changeDays(id, step, shown) }}
+      onStartWeek={actions.startWeek} onFill={() => actions.fillWeek(shown)} />
+  )
+}
