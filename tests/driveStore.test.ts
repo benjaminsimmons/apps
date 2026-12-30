@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { DRIVE_FILES, DRIVE_UPLOAD, driveStore, type FetchLike, type FetchReply } from '../src/shared/driveStore.ts'
+import { describe, expect, it, vi } from 'vitest'
+import { DRIVE_FILES, DRIVE_UPLOAD, driveStore, MADE_TWICE, type FetchLike, type FetchReply } from '../src/shared/driveStore.ts'
 
 type Call = { url: string; method: string; headers: Record<string, string>; body?: string }
 const reply = (status: number, body: unknown): FetchReply => ({
@@ -34,6 +34,7 @@ function fakeDrive(existing: Record<string, string>, failWith?: number) {
       contents.set(id, call.body ?? '')
       return reply(200, { id })
     }
+    if (call.method === 'PATCH' && url.startsWith(DRIVE_FILES + '/')) return reply(200, {})
     if (url.endsWith('?alt=media')) {
       const id = url.slice(DRIVE_FILES.length + 1).split('?')[0]
       return reply(200, contents.get(id) ?? '')
@@ -60,7 +61,7 @@ describe('driveStore', () => {
   it('drive-find', async () => {
     const d = fakeDrive({ 'a.json': 'x' })
     await driveStore(d.fetchFn, token).read('a.json')
-    expect(d.calls[0].url).toBe(DRIVE_FILES + '?q=' + encodeURIComponent("name='a.json' and 'me' in owners and trashed=false") + '&fields=files(id)')
+    expect(d.calls[0].url).toBe(DRIVE_FILES + '?q=' + encodeURIComponent("name='a.json' and 'me' in owners and trashed=false") + '&orderBy=modifiedTime%20desc&fields=files(id)')
     expect(d.calls[0].method).toBe('GET')
   })
   it('drive-read', async () => {
@@ -87,6 +88,28 @@ describe('driveStore', () => {
     expect(post?.body).toBe(JSON.stringify({ name: 'b.json', mimeType: 'application/json' }))
     expect(post?.headers['Content-Type']).toBe('application/json')
     expect(d.contents.get('id-b.json')).toBe('hello')
+  })
+  it('drive-made-twice: when another device made the file first, this one goes to the bin and the save fails, to be tried again', async () => {
+    const d = fakeDrive({})
+    const others = ['id-theirs', 'id-b.json']
+    const fetchFn: FetchLike = async (url, init) => (url.includes('orderBy=createdTime') ? reply(200, { files: others.map((id) => ({ id })) }) : d.fetchFn(url, init))
+    await expect(driveStore(fetchFn, token).write('b.json', 'mine')).rejects.toThrow(MADE_TWICE)
+    expect(d.calls.at(-1)).toMatchObject({ url: DRIVE_FILES + '/id-b.json', method: 'PATCH', body: JSON.stringify({ trashed: true }) })
+    expect(d.contents.get('id-b.json')).toBe('')
+    others.reverse()
+    d.contents.delete('id-b.json')
+    await driveStore(fetchFn, token).write('b.json', 'mine')
+    expect(d.contents.get('id-b.json'), 'made first, so it is kept').toBe('mine')
+  })
+  it('drive-one-device: two pages saving a new file at the same moment make only one', async () => {
+    let last: Promise<unknown> = Promise.resolve()
+    const request = (_name: string, _options: unknown, work: () => Promise<unknown>) => { const mine = last.then(work); last = mine.catch(() => undefined); return mine }
+    vi.stubGlobal('navigator', { locks: { request } })
+    const d = fakeDrive({})
+    await Promise.all([driveStore(d.fetchFn, token).write('b.json', 'one'), driveStore(d.fetchFn, token).write('b.json', 'two')])
+    vi.unstubAllGlobals()
+    expect(d.calls.filter((c) => c.method === 'POST')).toHaveLength(1)
+    expect(d.contents.get('id-b.json')).toBe('two')
   })
   it('drive-errors', async () => {
     const d = fakeDrive({}, 403)

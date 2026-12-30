@@ -19,11 +19,10 @@ describe('SettingsView', () => {
     const { container, rerender } = render(<SettingsView {...p} />)
     expect(screen.getByRole('heading', { level: 2, name: 'Where your tasks are saved' })).toBeTruthy()
     expect(container.querySelector('strong')?.textContent).toBe('This browser')
-    expect(screen.getByText(/^This browser keeps tasks on this device only\./)).toBeTruthy()
-    expect(screen.getByText(/The folder is remembered, so you choose it once\. If the browser needs your OK to open it again, press Open the folder in the notice at the top\. Google Drive keeps them in your own Drive, so your phone and your computers share them\. With a folder or Google Drive, each device also keeps its own copy, so the app works with no internet and syncs when it is back\. This choice is for all the apps\.$/)).toBeTruthy()
-    await userEvent.click(screen.getByRole('button', { name: 'Keep in this browser' }))
     await userEvent.click(screen.getByRole('button', { name: 'Use a folder' }))
     await userEvent.click(screen.getByRole('button', { name: 'Use Google Drive' }))
+    rerender(<SettingsView {...p} storeLabel="Google Drive" />)
+    await userEvent.click(screen.getByRole('button', { name: 'Keep in this browser' }))
     expect(p.onUseBrowser).toHaveBeenCalled()
     expect(p.onUseFolder).toHaveBeenCalled()
     expect(p.onUseDrive).toHaveBeenCalled()
@@ -31,7 +30,6 @@ describe('SettingsView', () => {
     expect(screen.queryByRole('button', { name: 'Use a folder' })).toBeNull()
     rerender(<SettingsView {...({ ...props(), onUseDrive: null } as unknown as SettingsViewProps)} />)
     expect(screen.queryByRole('button', { name: 'Use Google Drive' })).toBeNull()
-    expect(screen.getByText(/Google Drive for desktop, so your tasks sync to your other computers\. The folder is remembered/)).toBeTruthy()
   })
   it('ordering', async () => {
     const onMoveButtons = vi.fn()
@@ -68,14 +66,15 @@ describe('SettingsView', () => {
   })
   it('gaps', () => {
     const { container } = render(<SettingsView {...props({ canUseFolder: true, onUseDrive: vi.fn() })} />)
-    expect(Array.from(container.querySelectorAll('div.choices > button')).map((b) => b.textContent)).toEqual(['Keep in this browser', 'Use a folder', 'Use Google Drive'])
+    expect(Array.from(container.querySelectorAll('.store-choice > button')).map((b) => b.textContent)).toEqual(['Use Google Drive', 'Use a folder'])
     expect(screen.getByLabelText('Your Gemini key').closest('form')?.className).toBe('key-form')
   })
   it('gemini', async () => {
     const p = props()
     render(<SettingsView {...p} />)
-    expect(screen.getByText(/^Optional, and safe to ignore/).textContent).toContain('aistudio.google.com')
-    expect(screen.getByText(/^Optional, and safe to ignore/).textContent).toContain('A Gemini key lets Planner suggest the steps for a task, using everything in the task, and the rest of its list if you choose. To get a free key')
+    expect(screen.getByRole('link', { name: 'Google AI Studio' })).toBeTruthy()
+    expect(screen.getByText(/A Gemini key lets Planner suggest the steps for a task\.$/)).toBeTruthy()
+    expect(screen.getByText('Your key is sent only to Google, with everything in the task you ask about, and the rest of its list if you choose.')).toBeTruthy()
     const input = screen.getByLabelText('Your Gemini key') as HTMLInputElement
     expect(input.type).toBe('password')
     await userEvent.click(screen.getByRole('button', { name: 'Save key' }))
@@ -92,8 +91,7 @@ describe('SettingsView', () => {
     const p = props()
     render(<SettingsView {...p} />)
     expect(screen.getByLabelText('Your Gemini key').getAttribute('aria-describedby')).toBe('gemini-key-where')
-    expect(document.getElementById('gemini-key-where')?.textContent).toContain('in a hidden settings file in your own Drive')
-    expect(screen.getByText(/^Optional, and safe to ignore/).textContent).not.toContain('The key is kept in this browser')
+    expect(document.getElementById('gemini-key-where')?.textContent).toContain('in your own Drive, so your other devices have it too')
     await userEvent.click(screen.getByRole('checkbox', { name: 'Keep the key after this visit' }))
     await userEvent.type(screen.getByLabelText('Your Gemini key'), 'visit-key')
     await userEvent.click(screen.getByRole('button', { name: 'Save key' }))
@@ -111,10 +109,10 @@ describe('SettingsView', () => {
   })
   it('claude: the Claude section sits after the storage buttons and before Planning extras', () => {
     const { container } = render(<SettingsView {...props()} claude={<p id="claude-slot">Claude here</p>} />)
-    const all = [...container.querySelectorAll('div.choices, #claude-slot, h2')]
+    const all = [...container.querySelectorAll('ul.store-choices, #claude-slot, h2')]
     const at = (el: Element | null) => all.indexOf(el as Element)
     const extras = screen.getByRole('heading', { level: 2, name: 'Planning extras' })
-    expect(at(container.querySelector('div.choices'))).toBeLessThan(at(container.querySelector('#claude-slot')))
+    expect(at(container.querySelector('ul.store-choices'))).toBeLessThan(at(container.querySelector('#claude-slot')))
     expect(at(container.querySelector('#claude-slot'))).toBeLessThan(at(extras))
   })
   it('layouts', () => {

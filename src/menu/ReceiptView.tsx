@@ -1,7 +1,10 @@
 import { useState, type FormEvent, type JSX } from 'react'
 import { MenuError } from './types.ts'
 import { RECEIPT_EMPTY, readReceipt, type ReceiptRow } from './receipt.ts'
-import { GEMINI_NOTHING, parseReceiptReply, receiptPrompt } from './receiptAi.ts'
+import { ReceiptPhoto } from './ReceiptPhoto.tsx'
+import { dataUrlFile } from '../shared/geminiFiles.ts'
+import type { GeminiFile } from '../shared/gemini.ts'
+import { GEMINI_NOTHING, GEMINI_NOTHING_IN_PHOTO, parseReceiptReply, receiptPrompt } from './receiptAi.ts'
 import { ReceiptReview } from './ReceiptReview.tsx'
 
 export interface ReceiptViewProps {
@@ -10,8 +13,10 @@ export interface ReceiptViewProps {
   /** The things still to buy on this week's shopping list (`toBuy`). */
   toBuy: { key: string; name: string }[]
   hasGeminiKey: boolean
-  /** Sends a prompt to Gemini and gives its reply; throws an error whose message is shown. */
-  ask: (prompt: string) => Promise<string>
+  /** Sends a prompt, and any files, to Gemini and gives its reply; throws an error whose message is shown. */
+  ask: (prompt: string, files?: GeminiFile[]) => Promise<string>
+  /** Opens a chosen photo (`ReceiptPhoto`); tests pass a stand-in. */
+  openPhoto?: (file: Blob) => Promise<string>
   /** The first guess for each item read (`receiptRows` with the data). */
   rowsFor: (items: string[]) => ReceiptRow[]
   /** Saves the checked lines; gives the counts, or null when it failed. */
@@ -36,18 +41,26 @@ export function ReceiptView(props: ReceiptViewProps): JSX.Element {
       setError(e.message)
     }
   }
-  const readWithGemini = async () => {
-    if (text.trim() === '') { setError(RECEIPT_EMPTY); return }
+  const askGemini = async (asked: Promise<string>, nothing: string) => {
+    setError('')
     setBusy(true)
     try {
-      const receipt = parseReceiptReply(await props.ask(receiptPrompt(text, props.shops)))
-      if (receipt === null) setError(GEMINI_NOTHING)
+      const receipt = parseReceiptReply(await asked)
+      if (receipt === null) setError(nothing)
       else show(receipt.shop, receipt.items)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
       setBusy(false)
     }
+  }
+  const readWithGemini = () => {
+    if (text.trim() === '') { setError(RECEIPT_EMPTY); return }
+    void askGemini(props.ask(receiptPrompt(text, props.shops)), GEMINI_NOTHING)
+  }
+  const readPhoto = (photo: string) => {
+    const file = dataUrlFile(photo)
+    if (file !== null) void askGemini(props.ask(receiptPrompt(null, props.shops), [file]), GEMINI_NOTHING_IN_PHOTO)
   }
   const save = (rows: ReceiptRow[], shop: string): boolean => {
     const counts = props.onSave(rows, shop)
@@ -60,12 +73,13 @@ export function ReceiptView(props: ReceiptViewProps): JSX.Element {
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">Scan a receipt</h1>
-      <p className="subtitle">After shopping, paste the text of your receipt. After you check each line, the app ticks off what you bought on this week's shopping list and saves anything new as an extra item.</p>
+      <p className="subtitle">After shopping, paste the text of your receipt, or read a photo of it with your own Gemini key. After you check each line, the app ticks off what you bought on this week's shopping list and saves anything new as an extra item.</p>
       {done !== '' && <p role="status">{done}</p>}
       {read !== null ? (
         <ReceiptReview shop={read.shop} rows={read.rows} shops={props.shops} toBuy={props.toBuy} onSave={save} onBack={() => setRead(null)} />
       ) : (
         <form className="receipt-read" onSubmit={readWithCode}>
+          {props.hasGeminiKey && <ReceiptPhoto busy={busy} onRead={readPhoto} open={props.openPhoto} />}
           <div className="field">
             <label htmlFor="receipt-text">Receipt text</label>
             <textarea id="receipt-text" rows={8} aria-describedby="receipt-hint" value={text} onChange={(e) => setText(e.target.value)} />
@@ -75,14 +89,14 @@ export function ReceiptView(props: ReceiptViewProps): JSX.Element {
           <div className="actions">
             <button type="submit">Read the receipt</button>
             {props.hasGeminiKey && (
-              <button type="button" className="secondary" aria-describedby="receipt-gemini-hint" disabled={busy} onClick={() => { void readWithGemini() }}>
+              <button type="button" className="secondary" aria-describedby="receipt-gemini-hint" disabled={busy} onClick={readWithGemini}>
                 {busy ? 'Asking Gemini…' : 'Read it with Gemini'}
               </button>
             )}
           </div>
           {props.hasGeminiKey
             ? <p id="receipt-gemini-hint" className="hint">Sends only the receipt's text and your shop names to Google.</p>
-            : <p className="hint">With your own Gemini key in Settings, Gemini can read a messy receipt too.</p>}
+            : <p className="hint">With your own Gemini key in Settings, Gemini can read a photo of the receipt, or messy text.</p>}
         </form>
       )}
     </section>

@@ -1,6 +1,6 @@
 /** The Google Drive calls sharing needs, and the clear names of an app's files there. */
 import { oldName } from './oldNames.ts'
-import { DRIVE_FILES, type FetchLike } from './driveStore.ts'
+import { DRIVE_FILES, ownFiles, type FetchLike } from './driveStore.ts'
 import { isObject, listOf } from './jsonParts.ts'
 import type { TextStore } from './storage.ts'
 
@@ -43,8 +43,7 @@ export function sharingDrive(fetchFn: FetchLike, getToken: () => Promise<string>
     return isObject(value) ? value : {}
   }
   async function ownFileId(name: string): Promise<string | null> {
-    const q = encodeURIComponent("name='" + name + "' and 'me' in owners and trashed=false")
-    const found = await json(DRIVE_FILES + '?q=' + q + '&fields=files(id)')
+    const found = await json(ownFiles(name))
     const first = listOf(found.files)[0]
     return first !== undefined && typeof first.id === 'string' ? first.id : null
   }

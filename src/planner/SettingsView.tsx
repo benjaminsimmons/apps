@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { GeminiKeyForm } from '../shared/GeminiKeyForm.tsx'
+import { GeminiSetup } from '../shared/GeminiSetup.tsx'
 import { StoreChoices } from '../shared/StoreChoices.tsx'
 import type { JSX, ReactNode } from 'react'
 
@@ -105,7 +106,7 @@ export function SettingsView(props: SettingsViewProps): JSX.Element {
       
       <section aria-labelledby="ai-title">
       <h2 id="ai-title">AI helper (optional)</h2>
-      <p>Optional, and safe to ignore: everything else works without it. A Gemini key lets Planner suggest the steps for a task, using everything in the task, and the rest of its list if you choose. To get a free key, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. It is sent only to Google.</p>
+      <GeminiSetup what="A Gemini key lets Planner suggest the steps for a task." sent="Your key is sent only to Google, with everything in the task you ask about, and the rest of its list if you choose." />
       
       <GeminiKeyForm hasGeminiKey={props.hasGeminiKey} onGeminiKey={props.onGeminiKey} keyInputId="gemini-key" removeClassName="danger" />
       </section>

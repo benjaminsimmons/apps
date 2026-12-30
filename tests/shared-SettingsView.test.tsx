@@ -2,13 +2,14 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { GEMINI_KEY_PAGE } from '../src/shared/GeminiSetup.tsx'
 import { SettingsView, type SettingsViewProps } from '../src/shared/SettingsView.tsx'
 
 const AI_HELP = 'A made-up sentence about what the sample helper does.'
 
 const props = (extra: Partial<SettingsViewProps> = {}): SettingsViewProps => ({
   storeLabel: 'This browser', canUseFolder: true, onUseBrowser: vi.fn(), onUseFolder: vi.fn(), onUseDrive: vi.fn(),
-  hasGeminiKey: false, onGeminiKey: vi.fn(), things: 'widgets', aiHelp: AI_HELP, keyInputId: 'sample-gemini-key', ...extra,
+  hasGeminiKey: false, onGeminiKey: vi.fn(), things: 'widgets', aiHelp: AI_HELP, aiSent: 'A made-up sentence about what is sent.', keyInputId: 'sample-gemini-key', ...extra,
 })
 
 describe('shared SettingsView', () => {
@@ -22,12 +23,11 @@ describe('shared SettingsView', () => {
     const { container, rerender } = render(<SettingsView {...p} />)
     expect(screen.getByRole('heading', { level: 2, name: 'Where your widgets are saved' })).toBeTruthy()
     expect(container.querySelector('strong')?.textContent).toBe('This browser')
-    expect(screen.getByText('This browser keeps widgets on this device only. A folder you choose can be inside OneDrive, Dropbox or Google Drive for desktop, so your widgets sync to your other computers. The folder is remembered, so you choose it once. If the browser needs your OK to open it again, press Open the folder in the notice at the top. Google Drive keeps them in your own Drive, so your phone and your computers share them. With a folder or Google Drive, each device also keeps its own copy, so the app works with no internet and syncs when it is back. This choice is for all the apps.')).toBeTruthy()
-    expect(container.querySelectorAll('div.choices > button')).toHaveLength(3)
-    for (const b of Array.from(container.querySelectorAll('div.choices > button'))) expect(b.getAttribute('type')).toBe('button')
-    await userEvent.click(screen.getByRole('button', { name: 'Keep in this browser' }))
+    expect(screen.getByText('In use now').closest('li')?.textContent).toMatch(/^This browser/)
     await userEvent.click(screen.getByRole('button', { name: 'Use a folder' }))
     await userEvent.click(screen.getByRole('button', { name: 'Use Google Drive' }))
+    rerender(<SettingsView {...p} storeLabel="Google Drive" />)
+    await userEvent.click(screen.getByRole('button', { name: 'Keep in this browser' }))
     expect(p.onUseBrowser).toHaveBeenCalled()
     expect(p.onUseFolder).toHaveBeenCalled()
     expect(p.onUseDrive).toHaveBeenCalled()
@@ -39,7 +39,12 @@ describe('shared SettingsView', () => {
     const p = props()
     render(<SettingsView {...p} />)
     expect(screen.getByRole('heading', { level: 2, name: 'AI helper (optional)' })).toBeTruthy()
-    expect(screen.getByText(AI_HELP).tagName).toBe('P')
+    expect(screen.getByText('You do not need this: everything else works without it. ' + AI_HELP).tagName).toBe('P')
+    expect(screen.getByText('A made-up sentence about what is sent.')).toBeTruthy()
+    const link = screen.getByRole('link', { name: 'Google AI Studio' })
+    expect(link.getAttribute('href')).toBe(GEMINI_KEY_PAGE)
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.closest('ol')?.querySelectorAll('li')).toHaveLength(3)
     const input = screen.getByLabelText('Your Gemini key') as HTMLInputElement
     expect(input.type).toBe('password')
     expect(input.id).toBe('sample-gemini-key')

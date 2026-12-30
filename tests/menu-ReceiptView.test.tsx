@@ -19,7 +19,7 @@ describe('ReceiptView', () => {
   it('heading', () => {
     render(<ReceiptView {...props()} />)
     expect(screen.getByRole('heading', { level: 1, name: 'Scan a receipt' }).id).toBe('view-title')
-    expect(screen.getByText(/^After shopping, paste the text of your receipt\./).className).toBe('subtitle')
+    expect(screen.getByText(/^After shopping, paste the text of your receipt, or read a photo of it with your own Gemini key\./).className).toBe('subtitle')
     const box = screen.getByLabelText('Receipt text')
     expect(box.getAttribute('aria-describedby')).toBe('receipt-hint')
     expect(screen.getByText(/^On a phone, open a photo of the receipt, select its text and copy it/).id).toBe('receipt-hint')
@@ -27,7 +27,8 @@ describe('ReceiptView', () => {
   it('no-key', () => {
     render(<ReceiptView {...props()} />)
     expect(screen.queryByRole('button', { name: 'Read it with Gemini' })).toBeNull()
-    expect(screen.getByText('With your own Gemini key in Settings, Gemini can read a messy receipt too.')).toBeTruthy()
+    expect(screen.getByText('With your own Gemini key in Settings, Gemini can read a photo of the receipt, or messy text.')).toBeTruthy()
+    expect(screen.queryByLabelText('Photo of the receipt')).toBeNull()
   })
   it('read-with-code', async () => {
     render(<ReceiptView {...props()} />)
@@ -51,6 +52,26 @@ describe('ReceiptView', () => {
     await waitFor(() => expect((screen.getByLabelText('Line 2') as HTMLInputElement).value).toBe('Eggs'))
     expect(p.ask).toHaveBeenCalledWith(expect.stringContaining('The receipt:\nsmudged receipt'))
     expect((screen.getByLabelText('Shop') as HTMLInputElement).value).toBe('Coles')
+  })
+  it('photo: shown first, sent only when the button is pressed, then checked line by line', async () => {
+    const p = props({ hasGeminiKey: true, openPhoto: async () => 'data:image/jpeg;base64,AAAA' })
+    render(<ReceiptView {...p} />)
+    await userEvent.upload(screen.getByLabelText('Photo of the receipt'), new File(['x'], 'r.jpg', { type: 'image/jpeg' }))
+    expect(await screen.findByRole('img', { name: 'The receipt you chose' })).toBeTruthy()
+    expect(p.ask).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Read the photo with Gemini' }))
+    expect((await screen.findByLabelText('Line 2') as HTMLInputElement).value).toBe('Eggs')
+    expect(p.ask).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/^The picture is a photo of a supermarket receipt\./), [{ mimeType: 'image/jpeg', data: 'AAAA' }])
+  })
+  it('photo-problems: a file that is no picture, and a photo with nothing in it, say so', async () => {
+    const openPhoto = vi.fn().mockRejectedValueOnce(new Error('Not a picture.')).mockResolvedValue('data:image/png;base64,AAAA')
+    render(<ReceiptView {...props({ hasGeminiKey: true, openPhoto, ask: vi.fn(async () => '{"items": []}') })} />)
+    const choose = () => userEvent.upload(screen.getByLabelText('Photo of the receipt'), new File(['x'], 'r.png', { type: 'image/png' }))
+    await choose()
+    expect((await screen.findByRole('alert')).textContent).toBe('Not a picture.')
+    await choose()
+    await userEvent.click(await screen.findByRole('button', { name: 'Read the photo with Gemini' }))
+    expect((await screen.findByRole('alert')).textContent).toMatch(/^Gemini found no items in that photo\./)
   })
   it('gemini-nothing-and-error', async () => {
     const p = props({ hasGeminiKey: true, ask: vi.fn(async () => 'no idea') })

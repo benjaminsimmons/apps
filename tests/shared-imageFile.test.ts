@@ -5,7 +5,7 @@ import type { Picture } from '../src/shared/imageFit.ts'
 
 // "Planner: an Add image button in Task details that shrinks the image to fit".
 const LIMIT = 80 * 1024
-const UNREADABLE = 'Planner cannot open this file as an image: choose a photo, a PNG or a JPEG.'
+const UNREADABLE = 'This file cannot be opened as an image: choose a photo, a PNG or a JPEG.'
 // The first bytes of a PNG and of a JPEG: small enough to keep as they are.
 const smallPng = new Blob([Uint8Array.from([0x89, 0x50, 0x4e, 0x47])], { type: 'image/png' })
 const smallJpeg = new Blob([Uint8Array.from([0xff, 0xd8, 0xff])], { type: 'image/jpeg' })

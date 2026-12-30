@@ -34,13 +34,13 @@ export interface MenuApi {
 
 export const LOAD_FAILED = 'Your saved meals could not be read. Restore a backup from Import and export.'
 
-const SAVING: Saving<MenuData> = {
+export const MENU_SAVING: Saving<MenuData> = {
   file: DATA_FILE, parse: parseJson, serialise: exportJson,
   empty: emptyMenu, load: loadData, save: saveData, merge: mergeData, errorType: MenuError, loadFailed: LOAD_FAILED,
 }
 
 /** Menu planner's data, loaded from `store` and saved after every change, with what other people share brought in. */
 export function useMenu(store: TextStore, clock: () => Date = systemClock, sharing?: SharingApi | null, watch?: Watch): MenuApi {
-  const { data, loaded, message, saveState, run, clearMessage, syncedAt, syncNow, share } = useSharedData(store, SAVING, SHARE_MEALS, clock, sharing, watch)
+  const { data, loaded, message, saveState, run, clearMessage, syncedAt, syncNow, share } = useSharedData(store, MENU_SAVING, SHARE_MEALS, clock, sharing, watch)
   return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage, syncedAt, syncNow, share }
 }

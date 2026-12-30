@@ -158,7 +158,7 @@ describe('sharing drive calls', () => {
   it('drive-own: searches the person\'s own files only', async () => {
     const f = fakeFetch(() => reply(200, { files: [{ id: 'F1' }, { id: 'F2' }] }))
     expect(await sharingDrive(f.fetchFn, token).ownFileId('menu.json')).toBe('F1')
-    expect(f.calls[0].url).toBe(DRIVE_FILES + '?q=' + encodeURIComponent("name='menu.json' and 'me' in owners and trashed=false") + '&fields=files(id)')
+    expect(f.calls[0].url).toBe(DRIVE_FILES + '?q=' + encodeURIComponent("name='menu.json' and 'me' in owners and trashed=false") + '&orderBy=modifiedTime%20desc&fields=files(id)')
     const none = fakeFetch(() => reply(200, { files: [] }))
     expect(await sharingDrive(none.fetchFn, token).ownFileId('menu.json')).toBeNull()
   })
