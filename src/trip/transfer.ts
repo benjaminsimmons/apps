@@ -54,6 +54,9 @@ export function parseJson(text: string): TripData {
     if (typeof t.start !== 'string') {
       throw new TripError(BAD_BACKUP)
     }
+    if (t.budget !== undefined && (typeof t.budget !== 'number' || t.budget < 0)) {
+      throw new TripError(BAD_BACKUP)
+    }
     if (typeof t.end !== 'string') {
       throw new TripError(BAD_BACKUP)
     }
@@ -105,6 +108,9 @@ export function parseJson(text: string): TripData {
       throw new TripError(BAD_BACKUP)
     }
     if (typeof b.updatedAt !== 'string') {
+      throw new TripError(BAD_BACKUP)
+    }
+    if (b.cost !== undefined && (typeof b.cost !== 'number' || b.cost < 0)) {
       throw new TripError(BAD_BACKUP)
     }
     if ('deleted' in b && typeof b.deleted !== 'boolean') {

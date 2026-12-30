@@ -1,5 +1,6 @@
 import { BOOKING_TYPES } from './types.ts'
 import type { BookingInput } from './bookings.ts'
+import { isAmount } from './costs.ts'
 import { isValidDate } from '../shared/dates.ts'
 
 export const NOTHING_FOUND = 'Gemini could not find a booking in that email. Fill in the form by hand.'
@@ -8,7 +9,7 @@ export function bookingPrompt(email: string): string {
   return [
     'Read this booking confirmation email and reply with only a JSON object, no other text.',
     'If the email is not a booking confirmation, reply with {} and nothing else.',
-    'Use these keys: type (one of flight, stay, train, car, activity, other), title (a short name, for example Flight to Lisbon), date (YYYY-MM-DD; for a stay the check-in date), endDate (YYYY-MM-DD; only for a stay, the check-out date), time (HH:MM in 24-hour time, or empty), place, ref (the booking reference).',
+    'Use these keys: type (one of flight, stay, train, car, activity, other), title (a short name, for example Flight to Lisbon), date (YYYY-MM-DD; for a stay the check-in date), endDate (YYYY-MM-DD; only for a stay, the check-out date), time (HH:MM in 24-hour time, or empty), place, ref (the booking reference), cost (the total price as a number with no symbol, only when it is in Australian dollars).',
     'A date like 04/02/2027 from a US company (Amtrak, United, Delta, Marriott) is month/day; otherwise day/month.',
     'Leave a key out when the email does not say.',
     'Email:',
@@ -68,6 +69,10 @@ export function parseBookingReply(text: string): Partial<BookingInput> | null {
   
   if ('ref' in parsed && typeof parsed.ref === 'string' && parsed.ref.trim() !== '') {
     result.ref = parsed.ref.trim()
+  }
+  
+  if ('cost' in parsed && typeof parsed.cost === 'number' && isAmount(parsed.cost)) {
+    result.cost = parsed.cost
   }
   
   // Return null if no fields were kept

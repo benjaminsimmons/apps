@@ -100,6 +100,9 @@
   .add-todo {
     @apply flex items-end gap-2;
   }
+  .trip-costs .over {
+    @apply text-red-700 dark:text-red-300;
+  }
   .add-todo .grow {
     @apply min-w-0 flex-1;
   }

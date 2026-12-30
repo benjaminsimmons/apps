@@ -27,6 +27,12 @@ const GUIDE = [
     ]
   },
   {
+    heading: "Costs and a budget",
+    paragraphs: [
+      "Give a booking its cost in dollars, and \"Costs\" below the trip's days adds them up. Type what the trip may cost under \"Budget for the trip\" and press \"Save budget\" to see how much is left, or how far over you are. Clear the box and save to take the budget off. Costs in another currency need changing to dollars first."
+    ]
+  },
+  {
     heading: "To do",
     paragraphs: [
       "Each trip has its own to-do list at the bottom of its page, for things like ordering currency or renewing a passport. Tick a to-do when it is done. While any are left, \"To do\" near the top of the trip goes straight to the list."

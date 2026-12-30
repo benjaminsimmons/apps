@@ -17,6 +17,8 @@ export interface Trip extends Rec {
   name: string
   start: DateString
   end: DateString
+  /** What the trip may cost, in dollars. Missing when none was set. */
+  budget?: number
 }
 
 export interface Booking extends Rec {
@@ -34,6 +36,8 @@ export interface Booking extends Rec {
   notes: string
   /** False while it is still to book. */
   booked: boolean
+  /** What it costs, in dollars. Missing when not given. */
+  cost?: number
 }
 
 export interface Todo extends Rec {

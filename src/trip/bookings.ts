@@ -1,5 +1,6 @@
 import { TripError } from './types.ts'
 import type { BookingType, DateString, TripData } from './types.ts'
+import { COST_BAD, isAmount } from './costs.ts'
 import { NO_TRIP } from './trips.ts'
 import { isValidDate } from '../shared/dates.ts'
 import { touch } from '../shared/records.ts'
@@ -16,6 +17,8 @@ export interface BookingInput {
   ref: string
   notes: string
   booked: boolean
+  /** In dollars; left out when not given. */
+  cost?: number
 }
 
 export const BOOKING_TITLE_BLANK = 'Give the booking a title.'
@@ -38,8 +41,8 @@ export function blankBooking(date: DateString): BookingInput {
   }
 }
 
-/** The form's text without spaces at its ends, and a check-out date only on a stay that has one. */
-function tidy({ endDate, ...input }: BookingInput): BookingInput {
+/** The form's text without spaces at its ends, a check-out date only on a stay that has one, and a cost only when given. */
+function tidy({ endDate, cost, ...input }: BookingInput): BookingInput {
   return {
     ...input,
     title: input.title.trim(),
@@ -48,6 +51,7 @@ function tidy({ endDate, ...input }: BookingInput): BookingInput {
     notes: input.notes.trim(),
     time: input.time.trim(),
     ...(input.type === 'stay' && endDate ? { endDate } : {}),
+    ...(cost === undefined ? {} : { cost }),
   }
 }
 
@@ -65,6 +69,8 @@ function checkBooking(data: TripData, tripId: string, input: BookingInput): void
   if (trimmed.endDate !== undefined && (!isValidDate(trimmed.endDate) || trimmed.endDate <= trimmed.date || trimmed.endDate > end)) {
     throw new TripError(CHECK_OUT)
   }
+  
+  if (trimmed.cost !== undefined && !isAmount(trimmed.cost)) throw new TripError(COST_BAD)
   
   if (trimmed.time && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(trimmed.time)) {
     throw new TripError(BOOKING_TIME)
@@ -101,7 +107,9 @@ export function updateBooking(data: TripData, id: string, input: BookingInput, n
   const trimmed = tidy(input)
   
   const rest = { ...booking }
-  delete rest.endDate   // so a check-out date taken off in the form goes
+  // So a check-out date or cost taken off in the form goes.
+  delete rest.endDate
+  delete rest.cost
   const updatedBooking = {
     ...rest,
     ...trimmed,

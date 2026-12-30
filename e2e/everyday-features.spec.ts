@@ -4,7 +4,7 @@ const SHOTS = process.env.SHOTS
 const shot = async (page: Page, name: string) => { if (SHOTS !== undefined) await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }) }
 test.use({ viewport: { width: 375, height: 812 }, actionTimeout: 5000 })
 
-test('a stay with a check-out date shows on every day it covers', async ({ page }) => {
+test('a stay with a check-out date shows on every day it covers, and its cost counts against the budget', async ({ page }) => {
   await page.goto('./#/trip/new')
   await page.getByLabel('Trip name').fill('Lisbon')
   await page.getByLabel('First day').fill('2027-01-22')
@@ -22,6 +22,12 @@ test('a stay with a check-out date shows on every day it covers', async ({ page 
   await expect(page.getByRole('heading', { name: 'Sat 23 Jan to Sun 24 Jan' })).toBeVisible()
   await expect(page.getByRole('button', { name: /^Staying/ })).toHaveCount(1)
   await expect(page.getByRole('button', { name: /^Check out/ })).toHaveCount(1)
+  await page.getByRole('button', { name: /^Any time.*Casa Alfama/ }).click()
+  await page.getByLabel('Cost ($, if you know it)').fill('540.50')
+  await page.getByRole('button', { name: 'Save booking' }).click()
+  await page.getByLabel('Budget for the trip ($)').fill('500')
+  await page.getByRole('button', { name: 'Save budget' }).click()
+  await expect(page.getByText('$540.50 of $500, so $40.50 over budget.')).toBeVisible()
   await shot(page, 'stay-days')
 })
 

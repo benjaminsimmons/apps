@@ -43,7 +43,7 @@ const useTemplate = async (page: Page, inUse = true) => {
 }
 const logSet = async (page: Page, date: string, measure: string, value: string) => {
   const form = page.locator('form.log-form')
-  await form.getByLabel('Date').fill(date)
+  await form.getByLabel(/^(Date|Check-in date)$/).fill(date)
   await form.getByLabel(measure).fill(value)
   await form.getByRole('button', { name: 'Save sets' }).click()
 }

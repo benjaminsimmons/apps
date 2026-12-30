@@ -71,6 +71,11 @@
         },
         "end": {
           "$ref": "#/$defs/DateString"
+        },
+        "budget": {
+          "type": "number",
+          "minimum": 0,
+          "description": "What the trip may cost, in Australian dollars. Left out when none was set."
         }
       },
       "required": [
@@ -142,6 +147,11 @@
         "booked": {
           "type": "boolean",
           "description": "False while it is still to book."
+        },
+        "cost": {
+          "type": "number",
+          "minimum": 0,
+          "description": "What it costs, in Australian dollars. Left out when not given."
         }
       },
       "required": [

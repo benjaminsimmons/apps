@@ -4,6 +4,7 @@ import { TripError, type TripData } from './types.ts'
 import { parseJson, mergeData } from './transfer.ts'
 import { importTrip as importTripFile } from './importFile.ts'
 import { addTrip, updateTrip, deleteTrip, addTodo, toggleTodo, deleteTodo } from './trips.ts'
+import { setBudget } from './costs.ts'
 import { addBooking, updateBooking, deleteBooking } from './bookings.ts'
 import type { Rec } from '../shared/records.ts'
 import { addPage as addPageData, renamePage as renamePageData, deletePage as deletePageData, type SavedPage } from '../shared/savedPages.ts'
@@ -29,6 +30,8 @@ export interface TripActions {
   /** Gives the new trip's id, or null when a check failed. */
   addTrip(name: string, start: string, end: string): string | null
   updateTrip(id: string, name: string, start: string, end: string): boolean
+  /** Sets the trip's budget in dollars; null takes it off. */
+  setBudget(id: string, budget: number | null): boolean
   deleteTrip(id: string): boolean
   /** Gives the new booking's id, or null when a check failed. */
   addBooking(tripId: string, input: BookingInput): string | null
@@ -61,6 +64,10 @@ export function tripActions(run: (change: Change, replaceUnreadable?: boolean) =
     
     updateTrip(id: string, name: string, start: string, end: string): boolean {
       return run((d, now) => updateTrip(d, id, name, start, end, now))
+    },
+    
+    setBudget(id: string, budget: number | null): boolean {
+      return run((d, now) => setBudget(d, id, budget, now))
     },
     
     deleteTrip(id: string): boolean {
