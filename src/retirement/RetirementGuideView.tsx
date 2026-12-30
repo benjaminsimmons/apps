@@ -33,6 +33,9 @@ const GUIDE = [
     '"What the extras cost" adds them up from now until they stop, shares that over the years you work, and shows how much of the extra pay goes in tax.',
     'Tick "Show everything below with extras" to see the rest of the page with them included.',
   ] },
+  { heading: 'See your savings and super by age', paragraphs: [
+    'The chart above "How it plays out" has a line for your savings outside super, one for your super and, with a partner, one for theirs. Slide "At age" under it, or touch the chart, to read the amounts at any age. They are in today\'s dollars.',
+  ] },
   { heading: 'Retire before 60', paragraphs: [
     'Super is locked until 60, so if you stop earlier you pay for those years yourself, from money you can use: other savings, and what you save from your pay. The pay the app gives allows for this.',
     '"How it plays out" shows your savings and each super balance, and whether it is locked, now, when each of you stops work, when each super unlocks, and at the end.',

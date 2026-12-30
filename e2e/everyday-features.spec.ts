@@ -1,0 +1,65 @@
+import { test, expect, type Page } from '@playwright/test'
+
+const SHOTS = process.env.SHOTS
+const shot = async (page: Page, name: string) => { if (SHOTS !== undefined) await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }) }
+test.use({ viewport: { width: 375, height: 812 }, actionTimeout: 5000 })
+
+test('a stay with a check-out date shows on every day it covers', async ({ page }) => {
+  await page.goto('./#/trip/new')
+  await page.getByLabel('Trip name').fill('Lisbon')
+  await page.getByLabel('First day').fill('2027-01-22')
+  await page.getByLabel('Last day').fill('2027-01-27')
+  await page.getByRole('button', { name: 'Make trip' }).click()
+  await page.getByRole('button', { name: 'Add booking' }).click()
+  await page.getByLabel('Type').selectOption('stay')
+  await page.getByLabel('Title').fill('Casa Alfama')
+  await page.getByLabel('Check-out date (if you know it)').fill('2027-01-22')
+  await page.getByRole('button', { name: 'Save booking' }).click()
+  await expect(page.getByRole('alert')).toContainText('Pick a check-out date after the check-in date')
+  await page.getByLabel('Check-out date (if you know it)').fill('2027-01-25')
+  await shot(page, 'stay-form')
+  await page.getByRole('button', { name: 'Save booking' }).click()
+  await expect(page.getByRole('heading', { name: 'Sat 23 Jan to Sun 24 Jan' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Staying/ })).toHaveCount(1)
+  await expect(page.getByRole('button', { name: /^Check out/ })).toHaveCount(1)
+  await shot(page, 'stay-days')
+})
+
+test('cooking for more people changes the meal and the shopping list', async ({ page }) => {
+  await page.goto('./#/menu/meals')
+  await page.getByLabel('New meal').fill('Curry')
+  await page.getByRole('button', { name: 'Add meal' }).click()
+  await page.getByLabel('Ingredient', { exact: true }).fill('Chicken')
+  await page.getByLabel('Amount').fill('500 g')
+  await page.getByRole('button', { name: 'Add ingredient' }).click()
+  await page.getByLabel('The amounts are for (people)').fill('4')
+  await page.getByLabel('Cook for (people)').fill('6')
+  await expect(page.getByText(/^750 g/)).toBeVisible()
+  await shot(page, 'cook-for')
+  await page.goto('./#/menu/pick')
+  await page.getByLabel(/Curry/).check()
+  await page.goto('./#/menu/shopping')
+  await expect(page.getByText('750 g')).toBeVisible()
+})
+
+test('the chart reads out savings and super at any age', async ({ page }) => {
+  await page.goto('./#/retirement')
+  await page.getByLabel('Your age now', { exact: true }).fill('40')
+  await page.getByLabel('Other savings now ($)', { exact: true }).fill('200000')
+  await page.getByLabel('Spending a year in retirement ($)', { exact: true }).fill('60000')
+  await page.getByLabel('Include my spouse or partner').check()
+  await page.getByLabel('Partner\'s age now', { exact: true }).fill('38')
+  await page.getByLabel('Partner\'s super balance now ($)', { exact: true }).fill('90000')
+  const chart = page.locator('.retirement-chart')
+  await expect(chart.getByText('At age 60')).toBeVisible()
+  await chart.getByRole('slider').fill('40')
+  await expect(chart.getByRole('definition').first()).toHaveText('$200,000')
+  await chart.getByRole('slider').fill('70')
+  await chart.scrollIntoViewIfNeeded()
+  if (SHOTS !== undefined) {
+    await chart.screenshot({ path: `${SHOTS}/chart-light.png` })
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await chart.screenshot({ path: `${SHOTS}/chart-dark.png` })
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+})
