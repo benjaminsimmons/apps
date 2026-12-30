@@ -28,7 +28,7 @@ const GUIDE = [
     heading: 'Meals for each season',
     paragraphs: [
       'Open a meal and press "Seasons" to tick the ones it suits, such as winter for a stew. With none ticked, it suits all year. The seasons are Australia\'s.',
-      'To cook it differently in one season, choose the season there and press "Make this version". You get a copy to change, such as "Roast chicken (summer)" with salad in place of the vegetables, and the first meal is left for its other seasons. If the first meal is already picked for this week, it stays there. If you delete a version later, tick its season again on the first meal.',
+      'To cook it differently in one season, choose the season there and press "Make this version". You get a copy to change, such as "Roast chicken (summer)" with salad in place of the vegetables, and the first meal is left for its other seasons. Make every version from the first meal, so no season has two. If the first meal is already picked for this week, it stays there. If you delete a version later, tick its season again on the first meal.',
       'Under "Pick meals", meals that suit the season come first and the others are at the end of the list, where you can still tick them. "Pick a varied week" uses those only when nothing else is left. On the Meals page, "Only meals for summer", or whichever season it is, shows just those; it appears once a meal has a season ticked.',
       'With a Gemini key, "Change meals in bulk" can mark many at once: ask it to mark each meal with the seasons it suits. It makes up to 50 changes at a time, so ask again if you have more meals than that. "Suggest meals with Gemini" suggests meals for the season it is now, unless you ask for something else.'
     ]
