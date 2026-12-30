@@ -91,7 +91,7 @@ describe('AddTask', () => {
     const listener: Listener = { start: (onText, _onError, onEnd) => { heard.push(onText); ends.push(onEnd) }, stop: vi.fn() }
     render(<AddTask onAdd={onAdd} listener={listener} />)
     await userEvent.click(screen.getByRole('button', { name: 'Speak tasks' }))
-    expect(screen.getByRole('button', { name: 'Stop listening' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Stop listening' }).className, 'not grey, so it does not look switched off').toBe('')
     act(() => { heard[0]('buy bread and milk tomorrow next task ring Sam next task um'); ends[0]() })
     expect((screen.getByLabelText('Task 1 heard') as HTMLInputElement).value).toBe('Buy bread and milk tomorrow')
     expect(onAdd, 'nothing is added until it is checked').not.toHaveBeenCalled()

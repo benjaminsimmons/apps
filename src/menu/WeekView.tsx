@@ -7,6 +7,8 @@ export interface WeekViewProps {
   days: PlanDay[]
   /** True when any best-before date is recorded this week. */
   hasDates: boolean
+  /** False when none of the week's food has its date checked. */
+  datesToCheck?: boolean
   /** True when the order was changed by hand. */
   byHand: boolean
   onMove: (mealId: string, step: -1 | 1) => void
@@ -14,7 +16,7 @@ export interface WeekViewProps {
 }
 
 export function WeekView(props: WeekViewProps): JSX.Element {
-  const { days, hasDates, byHand, onMove, onSort } = props
+  const { days, hasDates, datesToCheck = true, byHand, onMove, onSort } = props
   
   if (days.length === 0) {
     return (
@@ -36,7 +38,7 @@ export function WeekView(props: WeekViewProps): JSX.Element {
         <p>{days.length} of 7 meals picked. <a href="#/menu/pick">Pick more</a></p>
       )}
       
-      {!hasDates && (
+      {!hasDates && datesToCheck && (
         <p>No best-before dates yet. <a href="#/menu/dates">Record them after shopping</a>.</p>
       )}
       

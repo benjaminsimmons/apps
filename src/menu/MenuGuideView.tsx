@@ -39,6 +39,7 @@ const GUIDE = [
     paragraphs: [
       'After shopping, open "Best-before dates", press "Speak the dates", open the fridge and read out each food and its date, such as "mince meat 1st Jan, chicken 2nd Jan".',
       'If your browser cannot listen, type the same words into the box and press "Read the dates". Dates can be said as 1st Jan, 1 January, 2/1, today, tomorrow or a day of the week.',
+      'Only food that goes off within the week is asked about, such as fresh meat, fish, milk and salad leaves, going by each ingredient\'s name and aisle. To add a food or leave one out, open its meal, press "Change" beside it, tick or untick "Check its best-before date", and press "Save ingredient".',
       'Each food is matched to this week\'s ingredients. If the app is not sure which one you meant, it asks you to choose. You can also set or correct any date by hand in the list at the bottom.'
     ]
   },
@@ -53,7 +54,7 @@ const GUIDE = [
     heading: 'Takeaways nearby',
     paragraphs: [
       'Open "Takeaways nearby" in the menu and type where you are, such as a suburb, town or street. Or press "Use my location" to have your browser fill it in; it asks you first. Under "What do you feel like?", write what you fancy, such as "cheap Thai" or "somewhere quiet for a family dinner", or leave it empty. Press "Search on Google Maps" to see places on the map; this needs no Gemini key.',
-      'With your own Gemini key in Settings, press "Ask Gemini" to have it search Google for up to 8 restaurants and takeaway shops near you, each with its food, address, a line on why it suits you and a link to look it up on Google Maps. Under "Google sources" are the pages Gemini used and what it searched for, so you can check them. Gemini is told your food preferences and allergies, but Google can be out of date, so check each place on the map before you go or order, and ask the place about allergies yourself. If live Google search is not available on your key, the page says so; use "Search on Google Maps" instead. Where you are, what you feel like and your food preferences are sent to Google; nothing is saved.'
+      'With your own Gemini key in Settings, press "Ask Gemini" to have it search Google for up to 8 restaurants and takeaway shops near you, each with its food, address, a line on why it suits you and a link to look it up on Google Maps. Under "Google sources" are the pages Gemini used and what it searched for, so you can check them. Gemini is told your food preferences and allergies, but Google can be out of date, so check each place on the map before you go or order, and ask the place about allergies yourself. Most free Gemini keys do not include live Google search; when Google refuses, the page says so with Google\'s reason, and you can use "Search on Google Maps" instead. Where you are, what you feel like and your food preferences are sent to Google; nothing is saved.'
     ]
   },
   {

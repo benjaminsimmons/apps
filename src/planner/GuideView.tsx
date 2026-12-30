@@ -18,7 +18,7 @@ const GUIDE = [
     heading: "Dates in words, and speaking",
     paragraphs: [
       "You can say when a task is due as you type it in the \"Add a task\" box: end it with a day, a time or how often, such as \"Call the dentist Friday 3pm\", \"Pay the rent 5 Jan\" or \"Water the plants every Monday\". A line under the box shows the due date, reminder and repeat Planner read before you add it; press \"Keep the words as typed\" to leave them in the name. Only the end is read, so \"Sunday roast\" stays as it is.",
-      "To add tasks by speaking, press \"Speak tasks\" under the \"Add a task\" box and say the task, with its day if you like. Say \"next task\" to start another one. The tasks show for you to change, leave out or keep in your exact words, and none is added until you press \"Add\". The button shows only in browsers that can listen. If it is not there, use the microphone on your phone's keyboard in the box instead."
+      "To add tasks by speaking, press \"Speak tasks\" under the \"Add a task\" box and say the task, with its day if you like. Say \"next task\" to start another one. The tasks show for you to change, leave out or keep in your exact words, and none is added until you press \"Add\". The button shows only in browsers that can listen. If it is not there, or your phone does not allow it, use the microphone on your phone's keyboard in the box instead."
     ]
   },
   {
@@ -157,7 +157,7 @@ const GUIDE = [
     paragraphs: [
       "Building software with AI agents has an app of its own, App Builder, which you open from \"All apps\". It uses the same tasks as Planner: the same file, lists and search. A change in one shows in the other, so there is nothing to copy or move.",
       "Start work, the work to approve, the Agents page, planning and reviewing a sprint, and releasing are all there. Its Guide explains each.",
-      "While Coding with AI is on in App Builder's Settings, a task's details in Planner say how far its work order has got, with \"Open in App Builder\" to go to the same task there. \"Waiting for you\" in Planner lists the tasks with \"Waiting for you\" set, and links to App Builder when work waits there. If you do not build software, you can ignore App Builder."
+      "While Coding with AI is on in App Builder's Settings, a task's details in Planner say how far its work order has got, with \"Open in App Builder\" to go to the same task there. \"Waiting for you\" in Planner lists the tasks with \"Waiting for you\" set, and links to App Builder when work waits there. The areas ticked as \"Development areas\" in App Builder's Settings show only there while the planning extras are on: Planner leaves their lists and tasks, and sprints of only those tasks, out of its menu, My Day, Important, Planned, Summary and Focus plans. A sprint with other tasks too stays, showing only those, and search still finds every task. If you do not build software, you can ignore App Builder."
     ]
   }
 ]

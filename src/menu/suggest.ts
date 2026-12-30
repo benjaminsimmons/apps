@@ -24,7 +24,7 @@ export function suggestPrompt(text: string, data: MenuData): string {
   const resting = showMeals(all, 'inactive').map((m) => m.name)
   return [
     'Suggest dinners for a household to cook at home. Reply with only a JSON array, no other text.',
-    'Give at most ' + SUGGEST_MAX_MEALS + ' meals, in this shape: [{"name": a short meal name, "ingredients": [{"name": the ingredient, "amount": how much to buy for the meal, such as "500 g" or "2 tins", "shop": where to buy it, "aisle": one of ' + AISLES.join(', ') + '}]}].',
+    'Give at most ' + SUGGEST_MAX_MEALS + ' meals, in this shape: [{"name": a short meal name, "ingredients": [{"name": the ingredient, "amount": how much to buy for the meal, such as "500 g" or "2 tins", "shop": where to buy it, "aisle": one of ' + AISLES.join(', ') + ', "goesOff": true when it goes off within a week of buying, such as fresh meat, fish, milk or bagged salad, else false}]}].',
     'List what needs buying for the meal, and leave out salt, pepper, oil and water.',
     shops.length > 0 ? 'For "shop", use one of these shops, or "" when any shop will do: ' + shops.join(', ') + '.' : 'Leave "shop" as "".',
     ...(meals.length > 0 ? ['They already have these meals, so suggest different ones: ' + meals.join(', ') + '.'] : []),
@@ -74,7 +74,7 @@ export function parseSuggestReply(reply: string, data: MenuData): SuggestedMeal[
       const shopName = textOf(item.shop, 100).toLowerCase()
       const shop = shops.find((s) => s.toLowerCase() === shopName) ?? ''
       const aisle = AISLES.find((a) => a === item.aisle) ?? 'other'
-      ingredients.push({ name: itemName, amount: textOf(item.amount, 40), shop, aisle })
+      ingredients.push({ name: itemName, amount: textOf(item.amount, 40), shop, aisle, ...(typeof item.goesOff === 'boolean' ? { checkDate: item.goesOff } : {}) })
     }
     if (ingredients.length === 0) continue
     taken.add(name.toLowerCase())

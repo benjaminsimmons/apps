@@ -34,3 +34,37 @@ test('with Coding with AI on, unticking an area under Development areas hides St
   await expect(page.getByRole('heading', { name: 'Do my tax return' }).or(page.getByLabel('Title'))).toBeVisible()
   await expect(page.getByRole('button', { name: 'Start work', exact: true })).toHaveCount(0)
 })
+
+// "Planner: show development areas only in App Builder".
+test('a development area leaves Planner and stays in App Builder, and search still finds its tasks', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await useFolder(page)
+  await turnOnCoding(page)
+  await page.goto('./#/planner/settings')
+  await page.getByLabel('Show areas, priorities and Focus plans').check()
+  for (const name of ['Apps', 'Home']) {
+    await page.getByLabel('New area').fill(name)
+    await page.getByRole('button', { name: 'Add area' }).click()
+    await expect(page.getByLabel('Area name: ' + name)).toBeVisible()
+  }
+  await page.getByLabel('New list').fill('Menu app')
+  await page.getByRole('button', { name: 'Add list' }).click()
+  await page.getByRole('link', { name: /^Menu app/ }).click()
+  await page.locator('details.list-tools summary').click()
+  await page.getByLabel('Move to area').selectOption({ label: 'Apps' })
+  await page.getByLabel('Add a task').fill('Fix the oven page today')
+  await page.getByLabel('Add a task').press('Enter')
+  await page.goto('./#/planner/my-day')
+  await expect(page.getByRole('main').getByText('Fix the oven page')).toBeVisible()
+
+  await page.goto('./#/builder/settings')
+  await page.getByRole('group', { name: 'Development areas' }).getByLabel('Home').uncheck()
+  await expect.poll(async () => (await readJson(page, 'planner.json')).settings.devAreas?.length).toBe(1)
+  await expect(page.getByRole('link', { name: /^Menu app/ })).toBeVisible()
+  await page.goto('./#/planner/my-day')
+  await expect(page.getByRole('heading', { name: 'My Day' })).toBeVisible()
+  await expect(page.getByRole('main').getByText('Fix the oven page')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /^Menu app/ })).toHaveCount(0)
+  await page.goto('./#/planner/search?q=oven')
+  await expect(page.getByRole('main').getByText('Fix the oven page')).toBeVisible()
+})

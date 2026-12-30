@@ -1,6 +1,7 @@
 import { touch } from '../shared/records.ts'
+import { withCheck } from './goesOff.ts'
 import { MenuError, WEEK_ID } from './types.ts'
-import type { Aisle, Ingredient, Meal, MenuData } from './types.ts'
+import type { Aisle, Meal, MenuData } from './types.ts'
 
 export const MEAL_NAME_BLANK = 'Give the meal a name.'
 export const MEAL_NAME_LONG = 'Keep the meal name under 100 characters.'
@@ -16,6 +17,8 @@ export interface IngredientInput {
   amount: string
   shop: string
   aisle: Aisle
+  /** Whether its best-before date is asked for; its name and aisle decide when not given. */
+  checkDate?: boolean
 }
 
 export function blankIngredient(): IngredientInput {
@@ -136,13 +139,13 @@ export function addIngredient(data: MenuData, mealId: string, input: IngredientI
     throw new MenuError(INGREDIENT_BLANK)
   }
   
-  const ingredient: Ingredient = {
+  const ingredient = withCheck({
     id,
     name: trimmedName,
     amount: input.amount.trim(),
     shop: input.shop.trim(),
     aisle: input.aisle
-  }
+  }, input.checkDate)
   
   const updatedMeal = touch({
     ...meal,
@@ -171,13 +174,13 @@ export function updateIngredient(data: MenuData, mealId: string, ingredientId: s
     throw new MenuError(INGREDIENT_BLANK)
   }
   
-  const updatedIngredient: Ingredient = {
+  const updatedIngredient = withCheck({
     id: ingredientId,
     name: trimmedName,
     amount: input.amount.trim(),
     shop: input.shop.trim(),
     aisle: input.aisle
-  }
+  }, input.checkDate)
   
   const updatedMeal = touch({
     ...meal,

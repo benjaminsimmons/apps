@@ -4,6 +4,7 @@ import type { TaskWhen } from './readTask.ts'
 import { addTask, completeTask, deleteTask, editTask, moveTask, type TaskChanges } from './tasks.ts'
 import { addStep, deleteStep, toggleStep, moveStep, orderSteps } from './steps.ts'
 import { orderTasks, orderImportant } from './taskOrder.ts'
+import { plannerOnly } from './plannerOnly.ts'
 import { liveLists } from './views.ts'
 import { todayString } from '../shared/dates.ts'
 
@@ -40,7 +41,7 @@ export function taskActions(run: (change: Change, replaceUnreadable?: boolean) =
   return {
     addTask(view, listId, title, repeat, when) {
       return run((data, now) => {
-        const target = view === 'list' && listId !== null ? listId : liveLists(data)[0].id
+        const target = view === 'list' && listId !== null ? listId : (liveLists(plannerOnly(data))[0] ?? liveLists(data)[0]).id
         const extra: TaskChanges = {}
         switch (view) {
           case 'my-day':

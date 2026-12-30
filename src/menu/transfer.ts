@@ -30,7 +30,8 @@ function isMeal(value: unknown): boolean {
   if (value.favourite !== undefined && typeof value.favourite !== 'boolean') return false
   if (value.inactive !== undefined && typeof value.inactive !== 'boolean') return false
   return value.ingredients.every((i: unknown) => isObject(i) && typeof i.id === 'string' && typeof i.name === 'string'
-    && typeof i.amount === 'string' && typeof i.shop === 'string' && AISLES.some((a) => a === i.aisle))
+    && typeof i.amount === 'string' && typeof i.shop === 'string' && AISLES.some((a) => a === i.aisle)
+    && (i.checkDate === undefined || typeof i.checkDate === 'boolean'))
 }
 
 function isWeek(value: unknown): boolean {

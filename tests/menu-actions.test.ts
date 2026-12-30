@@ -73,6 +73,7 @@ describe('menu actions', () => {
     expect(h.data().weeks[0].mealIds).toEqual(['stirfry', 'spag', 'salad', 'fish'])
     expect(h.a.sortWeek()).toBe(true)
     expect(h.data().weeks[0].byHand).toBe(false)
+    expect(h.a.updateIngredient('fish', 'f2', { name: 'Oven chips', amount: '1 bag', shop: 'Coles', aisle: 'frozen', checkDate: true })).toBe(true)
     expect(h.a.recordDates([{ key: 'oven chip', date: '2027-01-04' }])).toBe(true)
     expect(h.data().weeks[0].mealIds[0]).toBe('fish')
     expect(h.a.deleteMeal('fish')).toBe(true)

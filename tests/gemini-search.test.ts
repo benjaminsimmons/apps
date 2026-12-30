@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { FetchLike, FetchReply } from '../src/shared/driveStore.ts'
-import { GEMINI_BAD_KEY, GEMINI_BUSY, GEMINI_MODEL, GEMINI_NO_SEARCH, askGeminiSearch, geminiUrl } from '../src/shared/gemini.ts'
+import { GEMINI_BAD_KEY, GEMINI_MODEL, GEMINI_NO_SEARCH, GEMINI_SEARCH_LIMIT, askGeminiSearch, geminiUrl } from '../src/shared/gemini.ts'
 
 function fake(status: number, body: unknown) {
   const bodies: string[] = []
@@ -54,7 +54,9 @@ describe('askGeminiSearch', () => {
     await expect(askGeminiSearch(said(401, 'Request had invalid credentials.'), 'k', 'x'))
       .rejects.toThrow(GEMINI_BAD_KEY + '\nGoogle said: Request had invalid credentials.')
     await expect(askGeminiSearch(fake(400, {}).fetchFn, 'k', 'x')).rejects.toThrow(GEMINI_BAD_KEY)
-    await expect(askGeminiSearch(fake(429, {}).fetchFn, 'k', 'x')).rejects.toThrow(GEMINI_BUSY)
+    await expect(askGeminiSearch(fake(429, {}).fetchFn, 'k', 'x')).rejects.toThrow(GEMINI_SEARCH_LIMIT)
+    await expect(askGeminiSearch(said(429, 'You exceeded your current quota.'), 'k', 'x'))
+      .rejects.toThrow(GEMINI_SEARCH_LIMIT + '\nGoogle said: You exceeded your current quota.')
   })
   it('search-no-key', async () => {
     const f = fake(200, grounded)

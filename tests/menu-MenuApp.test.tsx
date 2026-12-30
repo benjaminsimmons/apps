@@ -10,7 +10,7 @@ import { DATA_FILE } from '../src/menu/persist.ts'
 import type { Listener } from '../src/shared/speech.ts'
 import { exportJson, parseJson } from '../src/menu/transfer.ts'
 import { emptyMenu, type MenuData } from '../src/menu/types.ts'
-import { sampleData, sampleMeal, sampleWeek } from './menu-fixtures.ts'
+import { checkAll, sampleData, sampleMeal, sampleWeek } from './menu-fixtures.ts'
 
 function memStore(data: MenuData | null): TextStore & { files: Map<string, string> } {
   const files = new Map<string, string>()
@@ -199,7 +199,7 @@ describe('MenuApp', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['ALDI', 'Coles'])
   })
   it('dates-page', async () => {
-    const s = memStore(sampleData())
+    const s = memStore({ ...sampleData(), meals: checkAll(sampleData().meals) })
     render(<MenuApp {...props('#/menu/dates', { store: s })} />)
     await loaded()
     await say('chicken 5th Jan, mince 6th Jan, chips 4th Jan')
@@ -239,7 +239,7 @@ describe('MenuApp', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini to read it' }))
     await waitFor(() => expect(saved(s).weeks[0].bestBefore).toEqual({ 'beef mince': '2027-01-01' }))
     expect(asked[0]).toContain('the mince is good till new years day')
-    expect(asked[0]).toContain('Beef mince, Spaghetti, Tinned tomatoes')
+    expect(asked[0]).toContain('Beef mince, Chicken thighs, Cos lettuce')
     const nothing: FetchLike = async () => ({ ok: true, status: 200, text: async () => '', json: async () => ({ candidates: [{ content: { parts: [{ text: 'No dates.' }] } }] }) })
     r.unmount()
     render(<MenuApp {...props('#/menu/dates', { geminiKey: 'k', fetchFn: nothing })} />)
@@ -445,7 +445,7 @@ describe('MenuApp', () => {
     await waitFor(() => expect(box.value).toBe('1. Heat the oven.\n2. Bake.'))
     expect(asked[0]).toContain('The meal: Homemade pizza')
     expect(asked[0]).toContain('Pizza bases (2)')
-    expect(screen.getAllByRole('checkbox').map((c) => c.closest('label')?.textContent)).toEqual(['Mozzarella (200 g)'])
+    expect(screen.getAllByRole('checkbox').map((c) => c.closest('label')?.textContent).filter((t) => t !== undefined)).toEqual(['Mozzarella (200 g)'])
     await userEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
     await waitFor(() => expect(saved(s).meals.find((m) => m.id === 'pizza')?.recipe).toBe('1. Heat the oven.\n2. Bake.'))
     await waitFor(() => expect(saved(s).meals.find((m) => m.id === 'pizza')?.ingredients.map((i) => i.name)).toEqual(['Pizza bases', 'Cheese', 'Mozzarella']))

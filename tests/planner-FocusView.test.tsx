@@ -24,6 +24,12 @@ const props = (extra: Partial<FocusViewProps> = {}): FocusViewProps => ({
 })
 
 describe('FocusView', () => {
+  it('elsewhere: a plan with tasks that only App Builder shows says so before it is finished', () => {
+    const { rerender } = render(<FocusView {...props({ openElsewhere: () => 2 })} />)
+    expect(screen.getAllByText('2 more tasks to do in this plan are in App Builder. Finishing the plan takes them off it too.').length).toBeGreaterThan(0)
+    rerender(<FocusView {...props({ openElsewhere: () => 0 })} />)
+    expect(screen.queryByText(/in App Builder\. Finishing/)).toBeNull()
+  })
   it('heading', () => {
     render(<FocusView {...props()} />)
     expect(screen.getByRole('heading', { level: 1, name: 'Focus plans' }).id).toBe('view-title')
