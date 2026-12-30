@@ -45,7 +45,7 @@ test('a photo of a receipt is sent only when asked, as a picture, and its lines 
 test('Settings marks the storage in use, and links to the page where a key is made', async ({ page }) => {
   for (const app of ['planner', 'menu', 'trip', 'exercise', 'retirement', 'builder']) {
     await page.goto(`./#/${app}/settings`)
-    await expect(page.locator('.store-choice.in-use h3')).toHaveText('This browserIn use now')
+    await expect(page.locator('.store-choice.chosen h3')).toHaveText('This browserIn use now')
     await expect(page.getByRole('button', { name: 'Keep in this browser' })).toHaveCount(0)
     expect(await fits(page), app).toBe(true)
     if (app !== 'retirement') await expect(page.getByRole('link', { name: 'Google AI Studio' })).toHaveAttribute('href', 'https://aistudio.google.com/apikey')

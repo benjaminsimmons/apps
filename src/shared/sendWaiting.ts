@@ -14,6 +14,8 @@ export async function sendWaiting<D>(store: TextStore, saving: Saving<D>, clock:
   const whose = await device.read(saving.file)
   const have = whose?.owner === undefined ? whose : await device.read(copyName(saving.file, whose.owner))
   if (have?.waiting !== true) return
+  // A copy that cannot be read is left alone, never written over.
+  try { saving.parse(have.text) } catch { return }
   let data = saving.empty(clock())
   const engine = startSync<D>({
     store, device, saving, clock, start: 'empty', online: () => navigator.onLine,

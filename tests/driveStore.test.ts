@@ -24,9 +24,10 @@ function fakeDrive(existing: Record<string, string>, failWith?: number) {
       const name = /name='([^']*)'/.exec(q)?.[1] ?? ''
       return reply(200, { files: name in existing || contents.has(`id-${name}`) ? [{ id: `id-${name}` }] : [] })
     }
-    if (call.method === 'POST' && url === DRIVE_FILES) {
-      const name = (JSON.parse(call.body ?? '{}') as { name: string }).name
-      contents.set(`id-${name}`, '')
+    if (call.method === 'POST' && url === DRIVE_UPLOAD + '?uploadType=multipart&fields=id') {
+      const [, about, text] = (call.body ?? '').split('\r\n\r\n')
+      const name = (JSON.parse(about.split('\r\n--')[0]) as { name: string }).name
+      contents.set(`id-${name}`, text.slice(0, text.lastIndexOf('\r\n--')))
       return reply(200, { id: `id-${name}` })
     }
     if (call.method === 'PATCH' && url.startsWith(DRIVE_UPLOAD + '/')) {
@@ -84,9 +85,9 @@ describe('driveStore', () => {
     const d = fakeDrive({})
     await driveStore(d.fetchFn, token).write('b.json', 'hello')
     const post = d.calls.find((c) => c.method === 'POST')
-    expect(post?.url).toBe(DRIVE_FILES)
-    expect(post?.body).toBe(JSON.stringify({ name: 'b.json', mimeType: 'application/json' }))
-    expect(post?.headers['Content-Type']).toBe('application/json')
+    expect(post?.url).toBe(DRIVE_UPLOAD + '?uploadType=multipart&fields=id')
+    expect(post?.headers['Content-Type']).toMatch(/^multipart\/related; boundary=/)
+    expect(d.calls.some((c) => c.method === 'PATCH'), 'made with its text in one go').toBe(false)
     expect(d.contents.get('id-b.json')).toBe('hello')
   })
   it('drive-made-twice: when another device made the file first, this one goes to the bin and the save fails, to be tried again', async () => {
@@ -95,7 +96,6 @@ describe('driveStore', () => {
     const fetchFn: FetchLike = async (url, init) => (url.includes('orderBy=createdTime') ? reply(200, { files: others.map((id) => ({ id })) }) : d.fetchFn(url, init))
     await expect(driveStore(fetchFn, token).write('b.json', 'mine')).rejects.toThrow(MADE_TWICE)
     expect(d.calls.at(-1)).toMatchObject({ url: DRIVE_FILES + '/id-b.json', method: 'PATCH', body: JSON.stringify({ trashed: true }) })
-    expect(d.contents.get('id-b.json')).toBe('')
     others.reverse()
     d.contents.delete('id-b.json')
     await driveStore(fetchFn, token).write('b.json', 'mine')

@@ -6,7 +6,7 @@ import { OneDriveChoiceContext } from '../src/shared/oneDriveChoice.ts'
 import { StoreChoices, type StoreChoicesProps } from '../src/shared/StoreChoices.tsx'
 
 const ONEDRIVE_TEXT = "In the apps' own folder in your OneDrive, so your iPhone and your computers share them. You sign in with your Microsoft account."
-const NO_FOLDER_TEXT = 'This browser cannot use a folder, as on an iPhone or iPad. To keep a copy of your widgets in the Files app, press Download backup on Import and export: it goes to Downloads in Files, and from there you can move it to On My iPhone or OneDrive. Restore a backup there brings it back.'
+const NO_FOLDER_TEXT = 'This browser cannot use a folder, as on an iPhone or iPad. To keep a copy of your widgets in the Files app, press Download backup on Import and export: it goes to Downloads in Files, and from there you can move it to On My iPhone or OneDrive. To bring it back, press Restore a backup on Import and export.'
 
 const props = (extra: Partial<StoreChoicesProps> = {}): StoreChoicesProps => ({
   things: 'widgets', storeLabel: 'This browser', canUseFolder: true, onUseBrowser: vi.fn(), onUseFolder: vi.fn(), onUseDrive: vi.fn(), ...extra,

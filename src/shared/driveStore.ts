@@ -24,24 +24,28 @@ export function ownFiles(name: string, orderBy: 'modifiedTime desc' | 'createdTi
 export const MADE_TWICE = 'Another device made this file in Google Drive at the same moment.'
 
 export function driveStore(fetchFn: FetchLike, getToken: () => Promise<string>): TextStore {
-  async function send(url: string, method = 'GET', body?: string): Promise<FetchReply> {
+  async function send(url: string, method = 'GET', body?: string, type = 'application/json'): Promise<FetchReply> {
     const headers: Record<string, string> = { Authorization: `Bearer ${await getToken()}` }
-    if (body !== undefined) headers['Content-Type'] = 'application/json'
+    if (body !== undefined) headers['Content-Type'] = type
     const res = await fetchFn(url, { method, headers, body })
     if (!res.ok) throw new Error(`Google Drive error ${res.status}`)
     return res
   }
   const idsAt = async (url: string): Promise<string[]> => ((await (await send(url)).json()) as { files: { id: string }[] }).files.map((f) => f.id)
 
-  /** Makes the file and gives its id. When another device made one first, this one goes to the bin and the save fails, so it is tried again on that one. */
-  async function make(name: string): Promise<string> {
-    const { id } = (await (await send(DRIVE_FILES, 'POST', JSON.stringify({ name, mimeType: 'application/json' }))).json()) as { id: string }
-    const all = await idsAt(ownFiles(name, 'createdTime'))
-    if (all.length > 1 && all[0] !== id) {
-      await send(DRIVE_FILES + `/${id}`, 'PATCH', JSON.stringify({ trashed: true }))
-      throw new Error(MADE_TWICE)
-    }
-    return id
+  /** Makes the file with its text in one go, so a page closed half way never leaves an empty one. When another device made
+   * one first, this one goes to the bin and the save fails, so it is tried again on that one. */
+  async function make(name: string, text: string): Promise<void> {
+    const edge = 'apps' + Date.now() + Math.random().toString(36).slice(2)
+    const body = `--${edge}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name, mimeType: 'application/json' })}\r\n`
+      + `--${edge}\r\nContent-Type: application/json\r\n\r\n${text}\r\n--${edge}--`
+    const made = await send(DRIVE_UPLOAD + '?uploadType=multipart&fields=id', 'POST', body, 'multipart/related; boundary=' + edge)
+    const { id } = (await made.json()) as { id: string }
+    // The file is saved: a look that fails changes nothing.
+    const all = await idsAt(ownFiles(name, 'createdTime')).catch((): string[] => [])
+    if (all.length < 2 || all[0] === id) return
+    await send(DRIVE_FILES + `/${id}`, 'PATCH', JSON.stringify({ trashed: true }))
+    throw new Error(MADE_TWICE)
   }
 
   return {
@@ -49,12 +53,16 @@ export function driveStore(fetchFn: FetchLike, getToken: () => Promise<string>):
     label: 'Google Drive',
     async read(name) {
       const ids = await idsAt(ownFiles(name))
-      return ids.length === 0 ? null : (await send(DRIVE_FILES + `/${ids[0]}?alt=media`)).text()
+      if (ids.length === 0) return null
+      // An empty file holds nothing to read: an older version could leave one when its page closed half way.
+      const text = await (await send(DRIVE_FILES + `/${ids[0]}?alt=media`)).text()
+      return text === '' ? null : text
     },
     // Pages open on one device take turns, so the second finds the file the first has just made.
     write: (name, text) => inTurn('drive file ' + name, async () => {
-      const id = (await idsAt(ownFiles(name)))[0] ?? (await make(name))
-      await send(DRIVE_UPLOAD + `/${id}?uploadType=media`, 'PATCH', text)
+      const ids = await idsAt(ownFiles(name))
+      if (ids.length === 0) await make(name, text)
+      else await send(DRIVE_UPLOAD + `/${ids[0]}?uploadType=media`, 'PATCH', text)
     }),
   }
 }

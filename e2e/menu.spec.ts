@@ -414,7 +414,7 @@ test('a pasted receipt is read by the app, checked line by line, and ticks off t
   await nav(page).getByRole('link', { name: 'Scan a receipt' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Scan a receipt' })).toBeVisible()
   await page.getByLabel('Receipt text').fill('ALDI\nBEEF MINCE 500G    7.99\nMILK 2L    3.10\nTOTAL    11.09\nEFTPOS    11.09')
-  await page.getByRole('button', { name: 'Read the receipt' }).click()
+  await page.getByRole('button', { name: 'Read the text', exact: true }).click()
   await expect(page.getByLabel('Shop', { exact: true })).toHaveValue('ALDI')
   await expect(page.getByLabel('Line 1', { exact: true })).toHaveValue('Beef mince 500g')
   await expect(page.getByLabel('What to do with line 1')).toHaveValue('have:beef mince')
@@ -444,7 +444,7 @@ test('with a Gemini key a messy receipt is read by Gemini (mocked), sending only
   await page.getByRole('button', { name: 'Save key' }).click()
   await openMenuApp(page, 'receipt')
   await page.getByLabel('Receipt text').fill('CH1CKEN TH1GHS 8.40\nD1SH S0AP 2.20')
-  await page.getByRole('button', { name: 'Read it with Gemini' }).click()
+  await page.getByRole('button', { name: 'Read the text with Gemini' }).click()
   await expect(page.getByLabel('Shop', { exact: true })).toHaveValue('Coles')
   await expect(page.getByLabel('What to do with line 1')).toHaveValue('have:chicken thigh')
   const prompt = (JSON.parse(asked[0]) as { contents: { parts: { text: string }[] }[] }).contents[0].parts[0].text

@@ -242,6 +242,19 @@ describe('clear names in Drive', () => {
     expect(d.done).toEqual([])
   })
 
+  it('clear-store: another account signed in from another tab is asked for, so its files never get this one\'s', async () => {
+    const s = mem()
+    const d = fakeDrive({})
+    let sign = 'first'
+    d.drive.myEmail = () => Promise.resolve(sign + '@example.com')
+    const store = clearNameStore(s.store, d.drive, '', () => sign)
+    expect(await store.owner?.()).toBe('first@example.com')
+    sign = 'second'
+    expect(await store.owner?.()).toBe('second@example.com')
+    await store.write('menu.json', 'M')
+    expect([...s.m.keys()]).toEqual(['second@example.com-menu-planner.json'])
+  })
+
   it('clear-store: renames a file saved under the old name, then reads it', async () => {
     const s = mem()
     const d = fakeDrive({ 'test-menu.json': 'OLD' })

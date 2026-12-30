@@ -54,6 +54,12 @@ describe('sendWaiting', () => {
     await sendWaiting(store, SAVING, clock)
     expect([s.calls, s.text]).toEqual([0, 'theirs'])
   })
+  it('leaves alone a copy that cannot be read', async () => {
+    const { s, store } = setUp({ list: { text: 'junk', rev: 3, waiting: true } })
+    await sendWaiting(store, { ...SAVING, parse: (text) => { if (text === 'junk') throw new Error('not a list'); return parse(text) } }, clock)
+    expect(s.files.get('list')).toEqual({ text: 'junk', rev: 3, waiting: true })
+    expect(s.calls).toBe(0)
+  })
   it('one account\'s waiting change is sent to that account, never to another', async () => {
     const copies = () => ({ list: { text: '', rev: 1, waiting: false, owner: 'a' }, 'list of a': { text: 'mine', rev: 3, waiting: true } })
     const same = setUp(copies(), 'a')

@@ -224,7 +224,7 @@
   .store-choice {
     @apply rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900;
   }
-  .store-choice.in-use {
+  .store-choice.chosen {
     @apply border-2 border-blue-700 dark:border-blue-400;
   }
   .store-choice > :where(h3, p) {
@@ -235,6 +235,12 @@
   }
   .key-steps {
     @apply my-2 list-decimal pl-6;
+  }
+  .key-steps a {
+    @apply underline;
+  }
+  .receipt-photo {
+    @apply mb-4;
   }
   .receipt-photo > img {
     @apply mb-3 max-h-72 w-auto max-w-full self-start rounded-lg border border-gray-200 dark:border-gray-800;

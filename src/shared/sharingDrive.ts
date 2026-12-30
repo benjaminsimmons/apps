@@ -90,10 +90,16 @@ export function sharingDrive(fetchFn: FetchLike, getToken: () => Promise<string>
 }
 
 /** Gives an app's Drive files their clear names, renaming a file saved under the old name the first time it is read. */
-export function clearNameStore(store: TextStore, drive: SharingDrive, prefix: string): TextStore {
+export function clearNameStore(store: TextStore, drive: SharingDrive, prefix: string, signedIn: () => string = () => ''): TextStore {
   let me: Promise<string> | null = null
+  let sign = ''
   // A failed lookup is not kept: with no internet when the app opens, it is asked again once there is.
-  const email = () => (me ??= drive.myEmail().catch((e: unknown) => { me = null; throw e }))
+  // `signedIn` gives the sign-in now in use: another tab may have signed in to another account, so a new one is asked again.
+  const email = () => {
+    const now = signedIn()
+    if (now !== sign) { me = null; sign = now }
+    return (me ??= drive.myEmail().catch((e: unknown) => { me = null; throw e }))
+  }
   return {
     kind: store.kind,
     label: store.label,

@@ -1,6 +1,6 @@
 import type { ReadReceipt } from './receipt.ts'
 
-export const GEMINI_NOTHING = 'Gemini found no items in that. Check the text, or press "Read the receipt".'
+export const GEMINI_NOTHING = 'Gemini found no items in that. Check the text, or press "Read the text".'
 
 export const GEMINI_NOTHING_IN_PHOTO = 'Gemini found no items in that photo. Take it again in good light with the whole receipt showing, or paste the text.'
 

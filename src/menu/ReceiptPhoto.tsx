@@ -5,6 +5,8 @@ import { readImageFile } from '../shared/imageFile.ts'
 export const PHOTO_LIMIT = 4_000_000
 
 export interface ReceiptPhotoProps {
+  /** Why the last photo could not be read, or `''`. */
+  problem: string
   /** True while Gemini is reading. */
   busy: boolean
   /** Reads the photo, a PNG or JPEG data URL. */
@@ -14,7 +16,7 @@ export interface ReceiptPhotoProps {
 }
 
 /** Takes or chooses a photo of a receipt, shows it, and sends it to be read only when the button is pressed. */
-export function ReceiptPhoto({ busy, onRead, open }: ReceiptPhotoProps): JSX.Element {
+export function ReceiptPhoto({ problem, busy, onRead, open }: ReceiptPhotoProps): JSX.Element {
   const [photo, setPhoto] = useState<string | null>(null)
   const [opening, setOpening] = useState(false)
   const [failed, setFailed] = useState('')
@@ -42,6 +44,7 @@ export function ReceiptPhoto({ busy, onRead, open }: ReceiptPhotoProps): JSX.Ele
       {photo !== null && (
         <>
           <img src={photo} alt="The receipt you chose" />
+          {problem !== '' && <p role="alert" className="message">{problem}</p>}
           <button type="button" disabled={busy} onClick={() => onRead(photo)}>{busy ? 'Asking Gemini…' : 'Read the photo with Gemini'}</button>
         </>
       )}

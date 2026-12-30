@@ -17,7 +17,8 @@ export function useSendWaiting(store: TextStore, open: string): void {
   // App Builder and Planner share a file.
   const own = open === 'builder' ? 'planner' : open
   useEffect(() => {
-    if (store.device === undefined) return
+    // A folder's copies do not say which folder they came from, so each app sends its own when it is opened.
+    if (store.device === undefined || store.kind === 'folder') return
     let stopped = false
     let busy = false
     const send = async () => {
