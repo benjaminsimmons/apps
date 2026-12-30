@@ -17,7 +17,7 @@ describe('MenuHowItWorksView', () => {
     expect(screen.getByText(/^"Scan a receipt" reads the pasted text with the app's own code/).textContent).toContain('"Read the text with Gemini" sends only the receipt\'s text and the names of your shops')
     expect(screen.getByText(/^"Pick a varied week" is worked out by the app itself, with no Gemini/).textContent).toContain('the same meals always give the same choice')
     expect(screen.getByText(/press "Reconnect Google Drive"/)).toBeTruthy()
-    expect(screen.getByText(/To suggest meals, what you write, the names of your meals and your shops, the season and your food preferences are sent, only when you press "Ask Gemini"/)).toBeTruthy()
+    expect(screen.getByText(/To suggest meals, what you write, the names of your meals and your shops, the season, which meals you plan each day and your food preferences are sent, only when you press "Ask Gemini"/)).toBeTruthy()
     expect(screen.getByText(/^The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive\.$/)).toBeTruthy()
     expect(screen.getByText(/^Your food preferences are kept with your meals\./).textContent).toContain("The Preferences box, in your own words, is only passed to Gemini")
     expect(screen.getByText(/they have stopped sharing, so the app takes their access to your file away too; Google Drive saying it is too busy does not count\./)).toBeTruthy()

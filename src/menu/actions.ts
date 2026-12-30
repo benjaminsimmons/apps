@@ -1,13 +1,14 @@
-import { MenuError, type MenuData, type Season } from './types.ts'
+import { MenuError, type MenuData, type Season, type Slot } from './types.ts'
 import { addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData, setFavourite as setFavouriteData, addIngredient as addIngredientData, updateIngredient as updateIngredientData, deleteIngredient as deleteIngredientData } from './meals.ts'
 import type { IngredientInput } from './ingredients.ts'
 import { setPeople as setPeopleData, type People } from './people.ts'
 import { deleteMeals as deleteMealsData, setActive as setActiveData } from './manyMeals.ts'
 import {
   startWeek as startWeekData, togglePick as togglePickData, moveMeal as moveMealData,
-  recordDates as recordDatesData, sortWeek as sortWeekData, type DateEntry,
+  addDay as addDayData, removeDay as removeDayData, recordDates as recordDatesData, sortWeek as sortWeekData, type DateEntry,
 } from './week.ts'
 import { copyForSeason as copyForSeasonData, setSeasons as setSeasonsData } from './season.ts'
+import { setGoodFor as setGoodForData, setPlanned as setPlannedData } from './slots.ts'
 import { fillWeek as fillWeekData } from './variety.ts'
 import {
   addShop as addShopData, renameShop as renameShopData, moveShop as moveShopData, deleteShop as deleteShopData, noteShop,
@@ -49,6 +50,10 @@ export interface MenuActions {
   setActive(ids: string[], active: boolean): boolean
   /** Marks the seasons a meal suits; none means all year. */
   setSeasons(id: string, seasons: Season[]): boolean
+  /** Marks the meals of the day a meal suits. */
+  setGoodFor(id: string, slots: Slot[]): boolean
+  /** Chooses which meals of the day to plan. */
+  setPlanned(slots: Slot[]): boolean
   /** Copies a meal as its version for one season. Gives the copy's id, or null when a check failed. */
   copyForSeason(id: string, season: Season): string | null
   addIngredient(mealId: string, input: IngredientInput): boolean
@@ -57,10 +62,14 @@ export interface MenuActions {
   /** Adds a meal Gemini suggested, with its ingredients, as one change. */
   addSuggestedMeal(meal: SuggestedMeal): boolean
   startWeek(start: string): boolean
-  togglePick(mealId: string): boolean
+  /** The week's changes are to its dinners when no other meal of the day is given. */
+  togglePick(mealId: string, slot?: Slot): boolean
+  /** Has a picked meal on one more day (1) or one fewer (-1). */
+  changeDays(mealId: string, step: -1 | 1, slot?: Slot): boolean
   /** Fills the week's empty places with a varied choice of meals, keeping the ones already picked. */
-  fillWeek(): boolean
-  moveMeal(mealId: string, step: -1 | 1): boolean
+  fillWeek(slot?: Slot): boolean
+  /** `at` is which of its days, counted among that meal of the day's; the first when not given. */
+  moveMeal(mealId: string, step: -1 | 1, slot?: Slot, at?: number): boolean
   recordDates(entries: DateEntry[]): boolean
   sortWeek(): boolean
   /** Saves the household's food preferences. */
@@ -143,6 +152,8 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
     },
 
     setSeasons: (id, seasons) => run((d, now) => setSeasonsData(d, id, seasons, now)),
+    setGoodFor: (id, slots) => run((d, now) => setGoodForData(d, id, slots, now)),
+    setPlanned: (slots) => run((d, now) => setPlannedData(d, slots, now)),
     copyForSeason(id, season) {
       const copyId = makeId()
       return run((d, now) => copyForSeasonData(d, id, season, now, copyId, (d.meals.find((m) => m.id === id)?.ingredients ?? []).map(() => makeId()))) ? copyId : null
@@ -178,16 +189,18 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
       return run((d, now) => startWeekData(d, start, now))
     },
     
-    togglePick(mealId) {
-      return run((d, now) => togglePickData(d, mealId, now))
+    togglePick(mealId, slot) {
+      return run((d, now) => togglePickData(d, mealId, now, slot))
+    },
+
+    changeDays: (mealId, step, slot) => run((d, now) => (step === 1 ? addDayData : removeDayData)(d, mealId, now, slot)),
+    
+    fillWeek(slot) {
+      return run((d, now) => fillWeekData(d, now, slot))
     },
     
-    fillWeek() {
-      return run((d, now) => fillWeekData(d, now))
-    },
-    
-    moveMeal(mealId, step) {
-      return run((d, now) => moveMealData(d, mealId, step, now))
+    moveMeal(mealId, step, slot, at) {
+      return run((d, now) => moveMealData(d, mealId, step, now, slot, at))
     },
     
     recordDates(entries) {
@@ -285,6 +298,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
         // The food preferences, the Preferences text, the extra items and the freezer snacks come back too, when the backup has them.
         if (backup.prefs !== undefined) stamped.prefs = stampAll(backup.prefs, at)
         if (backup.likes !== undefined) stamped.likes = stampAll(backup.likes, at)
+        if (backup.planned !== undefined) stamped.planned = stampAll(backup.planned, at)
         if (backup.extras !== undefined) stamped.extras = stampAll(backup.extras, at)
         if (backup.freezer !== undefined) stamped.freezer = stampAll(backup.freezer, at)
         if (backup.shops !== undefined) stamped.shops = stampAll(backup.shops, at)
@@ -301,13 +315,14 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
         const stamped: MenuData = { version: 1, meals: stampAll(file.meals, at), weeks: stampAll(file.weeks, at) }
         if (file.prefs !== undefined) stamped.prefs = stampAll(file.prefs, at)
         if (file.likes !== undefined) stamped.likes = stampAll(file.likes, at)
+        if (file.planned !== undefined) stamped.planned = stampAll(file.planned, at)
         if (file.extras !== undefined) stamped.extras = stampAll(file.extras, at)
         if (file.freezer !== undefined) stamped.freezer = stampAll(file.freezer, at)
         if (file.shops !== undefined) stamped.shops = stampAll(file.shops, at)
         const after = mergeData(stamped, d)
         const count = changedCount(d.meals, after.meals) + changedCount(d.weeks, after.weeks)
           + changedCount(d.prefs ?? [], after.prefs ?? []) + changedCount(d.likes ?? [], after.likes ?? []) + changedCount(d.extras ?? [], after.extras ?? [])
-          + changedCount(d.shops ?? [], after.shops ?? []) + changedCount(d.freezer ?? [], after.freezer ?? [])
+          + changedCount(d.shops ?? [], after.shops ?? []) + changedCount(d.freezer ?? [], after.freezer ?? []) + changedCount(d.planned ?? [], after.planned ?? [])
         result = { count, undo: { before: d, after } }
         return after
       })
@@ -321,6 +336,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
         const back: MenuData = { ...d, meals: putBack(before.meals, after.meals, d.meals, at), weeks: putBack(before.weeks, after.weeks, d.weeks, at) }
         if (after.prefs !== undefined) back.prefs = putBack(before.prefs ?? [], after.prefs, d.prefs ?? [], at)
         if (after.likes !== undefined) back.likes = putBack(before.likes ?? [], after.likes, d.likes ?? [], at)
+        if (after.planned !== undefined) back.planned = putBack(before.planned ?? [], after.planned, d.planned ?? [], at)
         if (after.extras !== undefined) back.extras = putBack(before.extras ?? [], after.extras, d.extras ?? [], at)
         if (after.freezer !== undefined) back.freezer = putBack(before.freezer ?? [], after.freezer, d.freezer ?? [], at)
         if (after.shops !== undefined) back.shops = putBack(before.shops ?? [], after.shops, d.shops ?? [], at)

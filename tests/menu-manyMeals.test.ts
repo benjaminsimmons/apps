@@ -20,6 +20,7 @@ describe('menu manyMeals', () => {
       "import { NO_MEAL, deleteMeal } from './meals.ts'",
       "import { currentWeek } from './week.ts'",
       "import { isActive } from './active.ts'",
+      "import { changeLists, isPicked } from './weekLists.ts'",
     ])
   })
   it('none-ticked', () => {

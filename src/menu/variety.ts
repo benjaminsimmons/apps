@@ -1,12 +1,14 @@
-import { live, touch } from '../shared/records.ts'
+import { live } from '../shared/records.ts'
 import { todayString } from '../shared/dates.ts'
-import { MenuError, WEEK_ID, WEEK_SIZE } from './types.ts'
-import { WEEK_FULL, currentWeek } from './week.ts'
+import { MenuError, WEEK_SIZE } from './types.ts'
+import { WEEK_FULL, currentWeek, newWeek, putWeek } from './week.ts'
 import { isActive } from './active.ts'
 import { seasonOf, suits } from './season.ts'
-import type { Meal, MenuData, Season, Week } from './types.ts'
+import { goodFor, plannedSlots } from './slots.ts'
+import { idsIn, withIds } from './weekLists.ts'
+import type { Meal, MenuData, Season, Slot } from './types.ts'
 
-export const ALL_PICKED = 'Every meal is picked already. Add more meals first.'
+export const ALL_PICKED = 'Every meal that suits is picked already. Press + beside one to have it on more days, or add more meals that suit.'
 
 /** How many vegetarian nights a varied week aims for, when there are vegetarian meals. */
 export const VEGETARIAN_NIGHTS = 2
@@ -67,15 +69,16 @@ function cost(meal: Meal, counts: Map<string, number>): number {
  * The ids of the meals to add so the week has `WEEK_SIZE`, chosen one at a time from the live meals not yet picked:
  * about `VEGETARIAN_NIGHTS` vegetarian nights, a main protein repeated only when nothing else is left, favourites first
  * on a tie, then the list's own order. The same meals always give the same choice.
- * With a season, meals marked only for other seasons are used last.
+ * Only meals that suit the meal of the day are chosen. With a season, meals marked only for other seasons are used last,
+ * and those in `elsewhere`, picked for another meal of the day, just before them.
  */
-export function pickVaried(meals: Meal[], picked: string[], season?: Season): string[] {
+export function pickVaried(meals: Meal[], picked: string[], season?: Season, slot: Slot = 'dinner', elsewhere: string[] = []): string[] {
   const counts = new Map<string, number>()
   const count = (m: Meal) => counts.set(groupOf(m), (counts.get(groupOf(m)) ?? 0) + 1)
   const all = live(meals)
-  all.filter((m) => picked.includes(m.id)).forEach(count)
-  const left = all.filter((m) => !picked.includes(m.id) && isActive(m))
-  const total = (m: Meal) => cost(m, counts) + (season === undefined || suits(m, season) ? 0 : 1000)
+  picked.flatMap((id) => all.find((m) => m.id === id) ?? []).forEach(count)
+  const left = all.filter((m) => !picked.includes(m.id) && isActive(m) && goodFor(m).includes(slot))
+  const total = (m: Meal) => cost(m, counts) + (season === undefined || suits(m, season) ? 0 : 1000) + (elsewhere.includes(m.id) ? 500 : 0)
   const chosen: string[] = []
   while (chosen.length + picked.length < WEEK_SIZE && left.length > 0) {
     let best = 0
@@ -89,17 +92,15 @@ export function pickVaried(meals: Meal[], picked: string[], season?: Season): st
   return chosen
 }
 
-/** Fills the week's empty places with a varied choice (`pickVaried`), keeping the meals already picked; starts a week from today when there is none. */
-export function fillWeek(data: MenuData, now: Date): MenuData {
-  const week = currentWeek(data)
-  const picked = week ? week.mealIds : []
+/** Fills one meal of the day's empty places with a varied choice (`pickVaried`), keeping the meals already picked; starts a week from today when there is none. */
+export function fillWeek(data: MenuData, now: Date, slot: Slot = 'dinner'): MenuData {
+  const week = currentWeek(data) ?? newWeek(todayString(now), now)
+  const picked = idsIn(week, slot)
   if (picked.length >= WEEK_SIZE) throw new MenuError(WEEK_FULL)
-  const add = pickVaried(data.meals, picked, seasonOf(week?.start ?? todayString(now)))
+  const elsewhere = plannedSlots(data).filter((s) => s !== slot).flatMap((s) => idsIn(week, s))
+  const add = pickVaried(data.meals, picked, seasonOf(week.start), slot, elsewhere)
   if (add.length === 0) throw new MenuError(ALL_PICKED)
-  const next: Week = week
-    ? touch({ ...week, mealIds: [...picked, ...add] }, now)
-    : { id: WEEK_ID, start: todayString(now), mealIds: add, bestBefore: {}, byHand: false, updatedAt: now.toISOString() }
-  return { ...data, weeks: week ? data.weeks.map((w) => (w === week ? next : w)) : [...data.weeks, next] }
+  return putWeek(data, withIds(week, slot, [...picked, ...add]), now)
 }
 
 /** One line counting the meals' groups in the order first met, such as `Main proteins: chicken 2, vegetarian 2.`; `''` for no meals. */

@@ -8,7 +8,7 @@ import { sampleMeals } from './menu-fixtures.ts'
 const resting = (ids: string[]): Meal[] => sampleMeals().map((m) => (ids.includes(m.id) ? { ...m, inactive: true } : m))
 const props = (extra: Partial<PickViewProps> = {}): PickViewProps => ({
   meals: resting(['salad', 'pizza']), picked: ['spag', 'salad'], start: '2027-01-04', today: '2027-01-03',
-  onToggle: vi.fn(), onStartWeek: vi.fn(() => true), onFill: vi.fn(() => true), ...extra,
+  onToggle: vi.fn(), onDays: vi.fn(), onStartWeek: vi.fn(() => true), onFill: vi.fn(() => true), ...extra,
 })
 
 describe('PickView: inactive meals', () => {

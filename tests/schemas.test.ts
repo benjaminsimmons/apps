@@ -41,6 +41,12 @@ describe('the published import and export schemas', () => {
     for (const app of ['planner', 'trip', 'menu', 'exercise', 'retirement']) expect(existsSync(`public/schemas/${app}.schema.json`)).toBe(true)
   })
 
+  it('menu-meals-each-day: breakfasts, lunches and what is planned fit the schema', () => {
+    const slots = { ...menu, planned: [{ id: 'household', updatedAt: STAMP, slots: ['lunch', 'dinner'] }], meals: [{ ...menu.meals[0], slots: ['lunch'] }],
+      weeks: [{ ...menu.weeks[0], lunchIds: ['m1', 'm1'], breakfastIds: ['m1'] }] }
+    expect(checkSchema(schema('menu'), JSON.parse(exportMenu(parseMenu(JSON.stringify(slots)))))).toEqual([])
+    expect(checkSchema(schema('menu'), { ...slots, planned: [{ ...slots.planned[0], slots: ['snack'] }] })).not.toEqual([])
+  })
   it('menu-export-fits: a fresh Menu planner export fits its schema', () => {
     expect(checkSchema(schema('menu'), JSON.parse(exportMenu(menu)))).toEqual([])
   })

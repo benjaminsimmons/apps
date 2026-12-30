@@ -3,6 +3,33 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2575,
+      "time": "2026-12-31T06:54:41+10:00",
+      "versions": {
+        "menu": "1.24.0",
+        "platform": "1.21.1"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Choose which meals to plan each day in Settings: breakfast, lunch, dinner or any mix. It stays at dinners until you change it."
+        },
+        {
+          "app": "menu",
+          "text": "Mark what each meal is good for. Pick meals then has a tab for each, and This week shows each day with its meals."
+        },
+        {
+          "app": "menu",
+          "text": "Have the same meal on several days. The shopping list multiplies its amounts to match."
+        },
+        {
+          "app": "platform",
+          "text": "The Privacy page says Gemini is told which meals you plan each day."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2569,
       "time": "2026-12-30T14:56:28+10:00",
       "versions": {

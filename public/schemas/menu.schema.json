@@ -35,6 +35,13 @@
       },
       "description": "The household's preferences in their own words, such as 'low carb; one protein and 3 veg', which Gemini is told: at most one live record, whose id is 'household'. Kept apart from prefs so each has its own change time when files are merged. May be left out."
     },
+    "planned": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Planned"
+      },
+      "description": "Which meals of the day the household plans: at most one live record, whose id is 'household'. May be left out, meaning dinner only."
+    },
     "extras": {
       "type": "array",
       "items": {
@@ -192,6 +199,18 @@
             ]
           },
           "description": "The seasons it suits, by Australia's seasons (summer is December to February). Left out when it suits all year."
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner"
+            ]
+          },
+          "description": "The meals of the day it suits. Left out when it suits dinner only."
         }
       },
       "required": [
@@ -228,7 +247,23 @@
             "type": "string"
           },
           "maxItems": 7,
-          "description": "The picked meals' ids in eating order: the first is eaten on start, the next the day after."
+          "description": "The picked dinners' ids in eating order: the first is eaten on start, the next the day after. A meal eaten on several days is there once for each."
+        },
+        "breakfastIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 7,
+          "description": "The picked breakfasts, as mealIds. May be left out when none."
+        },
+        "lunchIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 7,
+          "description": "The picked lunches, as mealIds. May be left out when none."
         },
         "bestBefore": {
           "type": "object",
@@ -341,6 +376,42 @@
         "id",
         "updatedAt",
         "text"
+      ],
+      "additionalProperties": false
+    },
+    "Planned": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner"
+            ]
+          },
+          "description": "The meals planned each day, in the day's order."
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "slots"
       ],
       "additionalProperties": false
     },

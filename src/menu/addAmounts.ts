@@ -83,6 +83,11 @@ function scaleStart(typed: string, by: number): string {
   return counted === null ? typed : scaled(counted[1]) + counted[2]
 }
 
+/** True when the amount has a number to multiply, so not for "a handful" or for none. */
+export function canScale(typed: string): boolean {
+  return scaleAmount(typed, 2) !== typed
+}
+
 /** The amount for more or fewer people: "500 g" for half as many again is "750 g". One that cannot be read, such as "a handful", stays as typed. */
 export function scaleAmount(typed: string, by: number): string {
   if (by === 1) return typed

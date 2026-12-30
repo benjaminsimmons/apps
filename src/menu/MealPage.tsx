@@ -11,6 +11,7 @@ import { MealEditor } from './MealEditor.tsx'
 import { MealPeople } from './MealPeople.tsx'
 import { MealRecipe } from './MealRecipe.tsx'
 import { MealSeasons } from './MealSeasons.tsx'
+import { MealSlots } from './MealSlots.tsx'
 import { MealTools } from './MealTools.tsx'
 
 export interface MealPageProps {
@@ -52,6 +53,7 @@ export function MealPage(props: MealPageProps): JSX.Element {
       people={<MealPeople serves={meal.serves} cookFor={meal.cookFor} onSave={(people) => actions.setPeople(meal.id, people)} />}
       top={<MealRecipe key={meal.id + '-recipe'} recipe={meal.recipe} onSave={(text) => actions.setRecipe(meal.id, text)} write={write}
         onAddIngredients={(items) => { for (const item of items) actions.addIngredient(meal.id, item) }} />}>
+      <MealSlots meal={meal} onSlots={(slots) => { actions.setGoodFor(meal.id, slots) }} />
       <MealSeasons meal={meal} versions={versionsLeft(data, meal)} onSeasons={(seasons) => { actions.setSeasons(meal.id, seasons) }}
         onCopy={(season) => { const id = actions.copyForSeason(meal.id, season); if (id !== null) props.onCopied(id) }} />
       <MealTools key={meal.id} meal={meal} onRename={(name) => actions.renameMeal(meal.id, name)}

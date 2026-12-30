@@ -1,11 +1,11 @@
-import type { DateString, Ingredient, Meal, MenuData } from './types.ts'
+import type { DateString, Ingredient, Meal, MenuData, Slot } from './types.ts'
 import { AISLE_LABELS } from './types.ts'
 import { byName, live } from '../shared/records.ts'
 import { addDays, dayLabel } from '../shared/dates.ts'
 import { ingredientKey } from './match.ts'
 import { checksDate } from './goesOff.ts'
 import { mealUseBy } from './order.ts'
-import { currentWeek, weekMeals } from './week.ts'
+import { currentWeek, slotMeals, weekMeals } from './week.ts'
 
 export interface PlanDay {
   date: DateString
@@ -35,11 +35,12 @@ export function favouritesFirst(meals: Meal[]): Meal[] {
   return [...meals.filter((m) => m.favourite === true), ...meals.filter((m) => m.favourite !== true)]
 }
 
-export function planDays(data: MenuData): PlanDay[] {
+/** The days of one meal of the day that have a meal picked. */
+export function planDays(data: MenuData, slot: Slot = 'dinner'): PlanDay[] {
   const week = currentWeek(data)
   if (!week) return []
   
-  return weekMeals(data).map((meal, i) => {
+  return slotMeals(data, slot).map((meal, i) => {
     const date = addDays(week.start, i)
     const useBy = mealUseBy(meal, week.bestBefore)
     const late = useBy !== null && useBy < date

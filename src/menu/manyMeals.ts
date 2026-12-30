@@ -3,6 +3,7 @@ import { MenuError } from './types.ts'
 import { NO_MEAL, deleteMeal } from './meals.ts'
 import { currentWeek } from './week.ts'
 import { isActive } from './active.ts'
+import { changeLists, isPicked } from './weekLists.ts'
 import type { Meal, MenuData } from './types.ts'
 
 export const NONE_TICKED = 'Tick at least one meal first.'
@@ -38,7 +39,7 @@ export function setActive(data: MenuData, ids: string[], active: boolean, now: D
   })
   if (changed.length === 0) return data
   const week = currentWeek(data)
-  if (active || week === null ||!week.mealIds.some((id) => changed.includes(id))) return { ...data, meals }
-  const next = touch({ ...week, mealIds: week.mealIds.filter((id) => !changed.includes(id)) }, now)
+  if (active || week === null || !changed.some((id) => isPicked(week, id))) return { ...data, meals }
+  const next = touch(changeLists(week, (ids) => ids.filter((id) => !changed.includes(id))), now)
   return { ...data, meals, weeks: data.weeks.map((w) => (w === week ? next : w)) }
 }

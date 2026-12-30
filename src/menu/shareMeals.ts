@@ -4,26 +4,27 @@ import { live } from '../shared/records.ts'
 import type { SavedPage } from '../shared/savedPages.ts'
 import { canRead, type Sends, type Shareable } from '../shared/shareParts.ts'
 import { exportJson, parseJson } from './transfer.ts'
+import { isPicked } from './weekLists.ts'
 import { WEEK_SIZE } from './types.ts'
-import type { Extra, FreezerItem, Likes, Meal, MenuData, Prefs, Shop, Week } from './types.ts'
+import type { Extra, FreezerItem, Likes, Meal, MenuData, Planned, Prefs, Shop, Week } from './types.ts'
 
 const WEEK = 'week'
 const PREFS = 'prefs'
 const PAGES = 'pages'
 const FREEZER = 'freezer'
 /** The collections missing in older files, which stay missing until something is in them. */
-const LATER = ['prefs', 'likes', 'extras', 'freezer', 'shops', 'pages'] as const
+const LATER = ['prefs', 'likes', 'planned', 'extras', 'freezer', 'shops', 'pages'] as const
 
 export const SHARE_MEALS: Shareable<MenuData> = {
   items: (data) => [{ key: WEEK, label: 'This week and its shopping list' }, ...live(data.meals).map((m) => ({ key: m.id, label: m.name }))],
   extras: [{ key: FREEZER, label: 'Freezer snacks' }, { key: PREFS, label: 'Food preferences' }, { key: PAGES, label: 'Saved pages' }],
   single: [WEEK],
   wholeBefore: true,
-  // A week needs its extra items and its shops.
-  together: ['weeks', 'extras', 'shops'],
+  // A week needs its extra items, its shops and which meals of the day it plans.
+  together: ['weeks', 'planned', 'extras', 'shops'],
   keysOf: (collection, record, data) => {
     // A meal in the week goes with the week, so its shopping list is whole.
-    if (collection === 'meals') return [record.id, ...(live(data.weeks).some((w) => w.mealIds.includes(record.id)) ? [WEEK] : [])]
+    if (collection === 'meals') return [record.id, ...(live(data.weeks).some((w) => isPicked(w, record.id)) ? [WEEK] : [])]
     if (collection === 'prefs' || collection === 'likes') return [PREFS]
     if (collection === 'pages') return [PAGES]
     // Never with the week alone: one sent only while its batch is planned would stay on the other person's list once it is made.
@@ -32,31 +33,33 @@ export const SHARE_MEALS: Shareable<MenuData> = {
     return collection !== 'extras' || live(data.weeks).some((w) => w.extras?.includes(record.id) === true) ? [WEEK] : []
   },
   sends: {
-    meals: { name: true, ingredients: true, recipe: true, serves: true, cookFor: true, minutes: true, tags: true, favourite: true, inactive: true, seasons: true } satisfies Sends<Meal>,
-    weeks: { start: true, mealIds: true, bestBefore: true, byHand: true, have: true, extras: true } satisfies Sends<Week>,
+    meals: { name: true, ingredients: true, recipe: true, serves: true, cookFor: true, minutes: true, tags: true, favourite: true, inactive: true, seasons: true, slots: true } satisfies Sends<Meal>,
+    weeks: { start: true, mealIds: true, breakfastIds: true, lunchIds: true, bestBefore: true, byHand: true, have: true, extras: true } satisfies Sends<Week>,
     prefs: { avoid: true, allergies: true, level: true } satisfies Sends<Prefs>,
     likes: { text: true } satisfies Sends<Likes>,
+    planned: { slots: true } satisfies Sends<Planned>,
     extras: { name: true, shop: true, aisle: true } satisfies Sends<Extra>,
     freezer: { name: true, kind: true, ingredients: true, recipe: true, makes: true, low: true, months: true, batches: true, toMake: true } satisfies Sends<FreezerItem>,
     shops: { name: true, order: true } satisfies Sends<Shop>,
     pages: { name: true, html: true, savedOn: true } satisfies Sends<SavedPage>,
   },
   words: {
-    meals: { one: 'meal', fields: { name: 'Name', ingredients: 'Ingredients', recipe: 'Recipe', serves: 'Serves', cookFor: 'Cook for', minutes: 'Minutes', tags: 'Labels', favourite: 'Favourite', inactive: 'Not in use', seasons: 'Seasons' } },
-    weeks: { one: 'week', fields: { start: 'First day', mealIds: 'Meals picked', bestBefore: 'Best-before dates', byHand: 'Order set by hand', have: 'Ticked off the shopping list', extras: 'Extra items' } },
+    meals: { one: 'meal', fields: { name: 'Name', ingredients: 'Ingredients', recipe: 'Recipe', serves: 'Serves', cookFor: 'Cook for', minutes: 'Minutes', tags: 'Labels', favourite: 'Favourite', inactive: 'Not in use', seasons: 'Seasons', slots: 'Good for' } },
+    weeks: { one: 'week', fields: { start: 'First day', mealIds: 'Dinners picked', breakfastIds: 'Breakfasts picked', lunchIds: 'Lunches picked', bestBefore: 'Best-before dates', byHand: 'Order set by hand', have: 'Ticked off the shopping list', extras: 'Extra items' } },
     prefs: { one: 'food preferences', fields: { avoid: 'Foods to avoid', allergies: 'Allergies', level: 'Recipe level' } },
     likes: { one: 'food likes', fields: { text: 'Likes' } },
+    planned: { one: 'meals to plan', fields: { slots: 'Meals to plan each day' } },
     extras: { one: 'extra item', fields: { name: 'Name', shop: 'Shop', aisle: 'Aisle' } },
     freezer: { one: 'freezer snack', fields: { name: 'Name', kind: 'Snack or dessert', ingredients: 'Ingredients', recipe: 'Recipe', makes: 'Portions in a batch', low: 'When to make more', months: 'Months it keeps', batches: 'In the freezer', toMake: 'Batch planned' } },
     shops: { one: 'shop', fields: { name: 'Name', order: 'Order' } },
     pages: { one: 'saved page', fields: { name: 'Name' } },
   },
-  merging: { atMost: { mealIds: WEEK_SIZE } },
+  merging: { atMost: { mealIds: WEEK_SIZE, breakfastIds: WEEK_SIZE, lunchIds: WEEK_SIZE } },
   readable: canRead(parseJson, exportJson),
   needs: (collection, record) => (collection === 'weeks' ? (record as Week).extras ?? [] : []).map((id) => ({ collection: 'extras', id })),
-  toRecords: (d) => ({ meals: d.meals, weeks: d.weeks, prefs: d.prefs ?? [], likes: d.likes ?? [], extras: d.extras ?? [], freezer: d.freezer ?? [], shops: d.shops ?? [], pages: d.pages ?? [] }),
+  toRecords: (d) => ({ meals: d.meals, weeks: d.weeks, prefs: d.prefs ?? [], likes: d.likes ?? [], planned: d.planned ?? [], extras: d.extras ?? [], freezer: d.freezer ?? [], shops: d.shops ?? [], pages: d.pages ?? [] }),
   withRecords: (d, r) => {
-    const next: MenuData = { ...d, meals: r.meals as Meal[], weeks: r.weeks as Week[], prefs: r.prefs as Prefs[], likes: r.likes as Likes[], extras: r.extras as Extra[], freezer: r.freezer as FreezerItem[], shops: r.shops as Shop[], pages: r.pages as SavedPage[] }
+    const next: MenuData = { ...d, meals: r.meals as Meal[], weeks: r.weeks as Week[], prefs: r.prefs as Prefs[], likes: r.likes as Likes[], planned: r.planned as Planned[], extras: r.extras as Extra[], freezer: r.freezer as FreezerItem[], shops: r.shops as Shop[], pages: r.pages as SavedPage[] }
     for (const name of LATER) if (d[name] === undefined && r[name].length === 0) delete next[name]
     return next
   },

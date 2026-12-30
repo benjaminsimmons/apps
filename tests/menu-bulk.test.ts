@@ -16,7 +16,7 @@ describe('menu bulk', () => {
     const data = setPrefs(sampleData(), { avoid: ['onion'], allergies: [], level: 'normal' }, NOW)
     const lines = bulkPrompt('  make everything vegetarian ', data).split('\n')
     expect(lines[0]).toBe("You help change a household's saved meals in Menu planner. Reply with only a JSON array of changes, no other text.")
-    expect(lines.filter((l: string) => l.startsWith('{"kind": '))).toHaveLength(8)
+    expect(lines.filter((l: string) => l.startsWith('{"kind": '))).toHaveLength(9)
     expect(lines).toContain('Give at most 50 changes. Use only the ids below. If nothing should change, reply [].')
     expect(lines).toContain('They do not eat: onion. Leave these out.')
     expect(bulkPrompt('x', setPrefs(data, { avoid: ['onion'], allergies: [], level: 'normal', likes: 'low carb' }, NOW)).split('\n'))
