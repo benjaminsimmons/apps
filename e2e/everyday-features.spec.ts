@@ -88,6 +88,10 @@ test('the chart reads out savings and super at any age', async ({ page }) => {
   await expect(chart.getByRole('definition').first()).toHaveText('$200,000')
   await chart.getByRole('slider').fill('70')
   await chart.scrollIntoViewIfNeeded()
+  const poor = page.getByRole('region', { name: 'If investments do badly for a few years' })
+  await expect(poor.getByRole('definition').first()).toContainText('runs out when you are')
+  await poor.getByLabel('When').selectOption('before')
+  if (SHOTS !== undefined) await poor.screenshot({ path: `${SHOTS}/poor.png` })
   if (SHOTS !== undefined) {
     await chart.screenshot({ path: `${SHOTS}/chart-light.png` })
     await page.emulateMedia({ colorScheme: 'dark' })

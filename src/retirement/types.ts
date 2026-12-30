@@ -52,6 +52,14 @@ export interface Rates {
 /** The rates the person wants new plans to start with; one record, so it keeps its own change time. */
 export interface RateDefaults extends Rec, Rates {}
 
+/** Months from now when investments do badly: super grows this much a year instead, before inflation, and savings earn nothing. */
+export interface PoorYears {
+  from: number
+  /** The first month after them. */
+  to: number
+  superGrowth: number
+}
+
 /** What a plan is worked out from. Money is in today's dollars, and rates are per cent a year. */
 export interface PlanInputs extends Rates {
   age: number
@@ -79,6 +87,8 @@ export interface PlanInputs extends Rates {
   agePension: PensionChoice
   /** Null when the home is left out. */
   house: House | null
+  /** A bad run being tried on the plan. Never saved. */
+  poor?: PoorYears
 }
 
 export interface Scenario extends Rec {

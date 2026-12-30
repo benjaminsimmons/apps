@@ -128,6 +128,9 @@
   .retirement-chart input {
     @apply w-full;
   }
+  .retirement-poor dd {
+    @apply text-right;
+  }
   .retirement-timeline {
     @apply m-0 grid list-none gap-3 p-0;
   }

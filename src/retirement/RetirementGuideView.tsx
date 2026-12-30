@@ -36,6 +36,9 @@ const GUIDE = [
   { heading: 'See your savings and super by age', paragraphs: [
     'The chart above "How it plays out" has a line for your savings outside super, one for your super and, with a partner, one for theirs. Slide "At age" under it, or touch the chart, to read the amounts at any age. They are in today\'s dollars.',
   ] },
+  { heading: 'Try a few bad years', paragraphs: [
+    'Real returns go up and down. Under "If investments do badly for a few years", choose how many bad years, whether they come just before or just after you stop work, and what super does in each. The app says whether the money would still last on the same pay and, if not, when it would run out, when you could retire instead, and the pay that would cover it.',
+  ] },
   { heading: 'Retire before 60', paragraphs: [
     'Super is locked until 60, so if you stop earlier you pay for those years yourself, from money you can use: other savings, and what you save from your pay. The pay the app gives allows for this.',
     '"How it plays out" shows your savings and each super balance, and whether it is locked, now, when each of you stops work, when each super unlocks, and at the end.',
