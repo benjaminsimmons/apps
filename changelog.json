@@ -3,6 +3,37 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2557,
+      "time": "2026-12-30T11:42:51+10:00",
+      "versions": {
+        "platform": "1.21.0",
+        "menu": "1.21.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "With Google Drive, opening any app also sends the changes waiting in the others."
+        },
+        {
+          "app": "platform",
+          "text": "Two pages open at once no longer make the same file twice in Google Drive."
+        },
+        {
+          "app": "platform",
+          "text": "Settings marks where your things are saved now, and explains what happens if you switch."
+        },
+        {
+          "app": "platform",
+          "text": "Settings gives three short steps and a link for getting a free Gemini key."
+        },
+        {
+          "app": "menu",
+          "text": "Scan a receipt can read a photo of the receipt, with your own Gemini key."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2552,
       "time": "2026-12-30T11:05:47+10:00",
       "versions": {
