@@ -43,6 +43,7 @@ import { cloudStore, loadCloud, saveCloud, type CloudCopySettings, type CloudRea
 import type { FetchLike } from '../shared/driveStore.ts'
 import type { BulkUndo } from './bulk.ts'
 import { live } from '../shared/records.ts'
+import { plannerOnly } from './plannerOnly.ts'
 import { SEARCH_PLACE, withoutDone } from './hideDone.ts'
 import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
 import { ReminderAlerts } from './ReminderAlerts.tsx'
@@ -88,6 +89,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const planStore = useMemo(() => cloudStore(store, reading, props.fetchFn, (read) => setLastRead({ from: reading, read })), [store, reading, props.fetchFn])
   const api = usePlanner(planStore, undefined, app === 'planner' ? props.sharing : null)
   const { data, today } = api
+  // What the day pages, Summary and Focus plans show: Planner leaves out the development areas, App Builder nothing.
+  const shown = useMemo(() => (app === 'planner' ? plannerOnly(data) : data), [app, data])
   useFinishedWork(store, api.loaded, data, api.message, api.run)
   const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
   // "Planner: notify me when something new is waiting for me, while Planner is open".
@@ -131,17 +134,17 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const pageProps: PartsPageProps = { data, store, actions, route, go, onOpen: open, canUseFolder: props.canUseFolder, onUseBrowser: props.onUseBrowser,
     onUseFolder: props.onUseFolder, onUseDrive: props.onUseDrive, geminiKey: props.geminiKey, onGeminiKey: props.onGeminiKey }
   if (parts !== undefined && Object.hasOwn(parts.pages, view)) content = parts.pages[view](pageProps)
-  else if (view === 'important') content = taskView('Important', 'Tasks you starred, from every list.', importantTasks(data), 'Tasks you star appear here.', (t, r, w) => actions.addTask('important', null, t, r, w),
-    undefined, (ids) => { actions.orderImportant(ids) })
-  else if (view === 'planned') content = <PlannedPage data={data} today={today} selectedId={taskId} actions={actions} onOpen={open} />
+  else if (view === 'important') content = taskView('Important', 'Tasks you starred, from every list.', importantTasks(shown), 'Tasks you star appear here.', (t, r, w) => actions.addTask('important', null, t, r, w),
+    undefined, (ids) => { actions.orderImportant([...ids, ...importantTasks(data).map((t) => t.id).filter((id) => !ids.includes(id))]) })
+  else if (view === 'planned') content = <PlannedPage data={shown} today={today} selectedId={taskId} actions={actions} onOpen={open} />
   else if (view === 'list') content = <ListPage data={data} today={today} listId={route.id} selecting={route.params.select === '1'} selectedId={taskId} actions={actions} go={go} onOpen={open} withDocuments={(file) => withFinished(store, file)} />
-  else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} planTools={parts && ((plan) => <parts.PlanTools plan={plan} data={data} actions={actions} />)} {...rowHandlers} />
+  else if (view === 'focus') content = <FocusView data={shown} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} planTools={parts && ((plan) => <parts.PlanTools plan={plan} data={data} actions={actions} />)} {...rowHandlers} />
   else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={async () => {
     const full = await withFinished(store, data)
     downloadText(document, 'planner-backup-' + today + '.json', exportJson(full.data), 'application/json')
     return full.missing
   }} onExportCsv={() => downloadText(document, 'planner-tasks-' + today + '.csv', exportCsv(data), 'text/csv')} onRestore={actions.restore} onImport={actions.importRows} />
-  else if (view === 'summary') content = <SummaryView data={data} today={today} />
+  else if (view === 'summary') content = <SummaryView data={shown} today={today} />
   else if (view === 'settings') content = <SettingsPage data={data} store={store} actions={actions} cloud={cloud} cloudRead={cloudRead} onCloud={store.kind === 'browser' && cloud === null ? undefined : onCloud} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
     onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} geminiKey={props.geminiKey} onGeminiKey={props.onGeminiKey} section={route.id} copyMerge={api.copyMerge}
     sharePanel={<SharePanel appName="Planner" share={api.share} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />} />
@@ -169,9 +172,9 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     ask={(prompt) => askGemini(props.fetchFn, props.geminiKey, prompt)} onApply={(items) => actions.bulk(items, setBulkUndo)}
     onUndo={() => { if (bulkUndo === null || !actions.undoBulk(bulkUndo)) return false; setBulkUndo(null); return true }}
     canUndo={bulkUndo !== null} />
-  else content = taskView('My Day', 'Tasks due today.', myDayTasks(data, today),
+  else content = taskView('My Day', 'Tasks due today.', myDayTasks(shown, today),
     'Nothing due today. Add a task here, or give a task today\'s due date. New here? The Guide in the menu shows how Planner works.', (t, r, w) => actions.addTask('my-day', null, t, r, w),
-    <MyDayPicker data={data} today={today} onAdd={(id) => actions.save(id, { due: today })} />)
+    <MyDayPicker data={shown} today={today} onAdd={(id) => actions.save(id, { due: today })} />)
 
   const messages = (
     <>

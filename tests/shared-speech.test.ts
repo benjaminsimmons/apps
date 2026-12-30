@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
-  LISTEN_FAILED, MIC_BLOCKED, NOTHING_HEARD, browserListener, findRecognition, type RecognitionLike,
+  LISTEN_FAILED, MIC_BLOCKED, NOTHING_HEARD, SPEECH_OFF, STOP_WAIT, browserListener, findRecognition, type RecognitionLike,
 } from '../src/shared/speech.ts'
 
 class FakeRecognition implements RecognitionLike {
@@ -63,12 +63,37 @@ describe('shared speech', () => {
     r.onerror?.({ error: 'no-speech' })
     r.onerror?.({ error: 'aborted' })
     r.onerror?.({ error: 'network' })
-    expect(errors).toEqual([MIC_BLOCKED, MIC_BLOCKED, NOTHING_HEARD, LISTEN_FAILED])
+    expect(errors).toEqual([MIC_BLOCKED, SPEECH_OFF, NOTHING_HEARD, LISTEN_FAILED])
   })
   it('end', () => {
     const { r, ends } = listen()
     r.onend?.()
     expect(ends).toEqual([1])
+  })
+  it('error-ends: a problem ends the listening once, even when the browser never says it ended', () => {
+    for (const error of ['not-allowed', 'service-not-allowed', 'no-speech', 'aborted', 'network']) {
+      const { r, ends } = listen()
+      r.onerror?.({ error })
+      expect(ends, error).toEqual([1])
+      r.onend?.()
+      expect(ends, error + ', then the end').toEqual([1])
+    }
+  })
+  it('stop-ends: Stop ends the listening when the browser stays silent, and only the listening it stopped', () => {
+    vi.useFakeTimers()
+    try {
+      FakeRecognition.made = []
+      const listener = browserListener({ SpeechRecognition: FakeRecognition })!
+      const ends: string[] = []
+      listener.start(() => undefined, () => undefined, () => ends.push('first'))
+      listener.stop()
+      expect(ends).toEqual([])
+      listener.start(() => undefined, () => undefined, () => ends.push('second'))
+      vi.advanceTimersByTime(STOP_WAIT)
+      expect(ends).toEqual(['first'])
+    } finally {
+      vi.useRealTimers()
+    }
   })
   it('stop', () => {
     FakeRecognition.made = []

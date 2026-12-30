@@ -41,7 +41,7 @@ export function SpeakTasks({ listener, onAdd }: { listener: Listener, onAdd: Add
 
   return (
     <div className="speak-tasks">
-      <button type="button" className="secondary" aria-pressed={listening} onClick={listen}>{listening ? 'Stop listening' : heard.length > 0 ? 'Speak more tasks' : 'Speak tasks'}</button>
+      <button type="button" className={listening ? undefined : 'secondary'} aria-pressed={listening} onClick={listen}>{listening ? 'Stop listening' : heard.length > 0 ? 'Speak more tasks' : 'Speak tasks'}</button>
       {listening && <p role="status">Listening. Say "next task" between tasks.</p>}
       {problem !== '' && <p role="alert">{problem}</p>}
       {heard.length > 0 && (

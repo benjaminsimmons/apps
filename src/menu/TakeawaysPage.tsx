@@ -1,6 +1,6 @@
 import { useState, type JSX } from 'react'
 import type { FetchLike } from '../shared/driveStore.ts'
-import { GEMINI_NO_SEARCH, askGeminiSearch, type GeminiSearchAnswer } from '../shared/gemini.ts'
+import { GEMINI_NO_SEARCH, GEMINI_SEARCH_LIMIT, askGeminiSearch, type GeminiSearchAnswer } from '../shared/gemini.ts'
 import type { PrefsInput } from './prefs.ts'
 import { TAKEAWAY_NOTHING, TAKEAWAY_TRY_MAPS, parseTakeawayReply, takeawayPrompt, type TakeawayFind } from './takeaways.ts'
 import { browserGeo, findHere, type GeoLike } from './myLocation.ts'
@@ -23,7 +23,7 @@ export function TakeawaysPage(props: TakeawaysPageProps): JSX.Element {
     try {
       answer = await askGeminiSearch(props.fetchFn, geminiKey, takeawayPrompt(where, wanted, prefs))
     } catch (e) {
-      if (e instanceof Error && e.message.startsWith(GEMINI_NO_SEARCH)) throw new Error(e.message + '\n' + TAKEAWAY_TRY_MAPS, { cause: e })
+      if (e instanceof Error && [GEMINI_NO_SEARCH, GEMINI_SEARCH_LIMIT].some((m) => e.message.startsWith(m))) throw new Error(e.message + '\n' + TAKEAWAY_TRY_MAPS, { cause: e })
       throw e
     }
     const places = parseTakeawayReply(answer.text)

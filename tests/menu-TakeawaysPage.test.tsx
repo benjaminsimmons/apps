@@ -6,7 +6,7 @@ import type { FetchLike } from '../src/shared/driveStore.ts'
 import type { PrefsInput } from '../src/menu/prefs.ts'
 import type { GeoLike } from '../src/menu/myLocation.ts'
 import { TAKEAWAY_NOTHING, TAKEAWAY_TRY_MAPS, takeawayPrompt } from '../src/menu/takeaways.ts'
-import { GEMINI_BUSY, GEMINI_NO_SEARCH } from '../src/shared/gemini.ts'
+import { GEMINI_NO_SEARCH, GEMINI_SEARCH_LIMIT, GEMINI_UNREACHABLE } from '../src/shared/gemini.ts'
 import { TakeawaysPage } from '../src/menu/TakeawaysPage.tsx'
 
 const prefs: PrefsInput = { avoid: ['onion'], allergies: ['peanuts'], level: 'simple' }
@@ -63,12 +63,19 @@ describe('TakeawaysPage', () => {
       .toBe(GEMINI_NO_SEARCH + '\nGoogle said: Search Grounding is not supported.\n' + TAKEAWAY_TRY_MAPS)
     expect(screen.getByRole('link', { name: 'Search on Google Maps' })).toBeTruthy()
   })
-  it('find-other-errors', async () => {
-    const fetchFn: FetchLike = async () => ({ ok: false, status: 429, text: async () => '', json: async () => ({}) })
+  it('find-search-limit: a refusal says a free key may not include search, gives the reason and points to Google Maps', async () => {
+    const fetchFn: FetchLike = async () => ({ ok: false, status: 429, text: async () => '', json: async () => ({ error: { message: 'Quota exceeded, limit: 0' } }) })
     render(<TakeawaysPage prefs={prefs} geminiKey="test-key" fetchFn={fetchFn} geo={null} />)
     await userEvent.type(screen.getByLabelText('Where are you?'), 'Newtown')
     await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini' }))
-    expect((await screen.findByRole('alert')).textContent).toBe(GEMINI_BUSY)
+    expect((await screen.findByRole('alert')).textContent).toBe(GEMINI_SEARCH_LIMIT + '\nGoogle said: Quota exceeded, limit: 0\n' + TAKEAWAY_TRY_MAPS)
+  })
+  it('find-other-errors', async () => {
+    const fetchFn: FetchLike = async () => { throw new Error('offline') }
+    render(<TakeawaysPage prefs={prefs} geminiKey="test-key" fetchFn={fetchFn} geo={null} />)
+    await userEvent.type(screen.getByLabelText('Where are you?'), 'Newtown')
+    await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini' }))
+    expect((await screen.findByRole('alert')).textContent).toBe(GEMINI_UNREACHABLE)
   })
   it('find-nothing', async () => {
     const { fetchFn } = geminiSays('[]')

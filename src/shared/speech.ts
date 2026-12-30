@@ -18,8 +18,11 @@ export interface RecognitionLike {
 }
 export type RecognitionMaker = new () => RecognitionLike
 
-export const MIC_BLOCKED = 'The microphone is blocked for this page. Allow it in the browser settings, or type instead.'
+export const MIC_BLOCKED = 'The microphone is blocked for this page. Allow it in the browser settings (on an iPhone: Settings, then Safari, then Microphone), or type instead.'
+export const SPEECH_OFF = 'This browser did not allow turning speech into words. On an iPhone, open Settings, then General, then Keyboard, and turn on Enable Dictation; if that does not help, open this page in Safari rather than from the Home Screen. Or type instead.'
 export const NOTHING_HEARD = 'Nothing was heard. Try again, or type instead.'
+/** How long after Stop to wait for the browser's own end, in milliseconds. */
+export const STOP_WAIT = 3000
 export const LISTEN_FAILED = 'Listening stopped. Try again, or type instead.'
 
 export function findRecognition(win: object): RecognitionMaker | null {
@@ -30,11 +33,18 @@ export function findRecognition(win: object): RecognitionMaker | null {
 export function browserListener(win: object, lang = 'en-AU'): Listener | null {
   const Maker = findRecognition(win)
   if (Maker === null) return null
-  let current: RecognitionLike | null = null
+  let current: { r: RecognitionLike; end: () => void } | null = null
   return {
     start(onText, onError, onEnd) {
       const r = new Maker()
-      current = r
+      let ended = false
+      // Safari on an iPhone can report a problem and never say it has ended, so the first of the two ends the listening.
+      const end = () => {
+        if (ended) return
+        ended = true
+        onEnd()
+      }
+      current = { r, end }
       r.lang = lang
       r.continuous = false
       r.interimResults = false
@@ -45,19 +55,24 @@ export function browserListener(win: object, lang = 'en-AU'): Listener | null {
         if (text !== '') onText(text)
       }
       r.onerror = (event) => {
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        if (event.error === 'not-allowed') {
           onError(MIC_BLOCKED)
+        } else if (event.error === 'service-not-allowed') {
+          onError(SPEECH_OFF)
         } else if (event.error === 'no-speech') {
           onError(NOTHING_HEARD)
         } else if (event.error !== 'aborted') {
           onError(LISTEN_FAILED)
         }
+        end()
       }
-      r.onend = () => onEnd()
+      r.onend = end
       r.start()
     },
     stop() {
-      if (current !== null) current.stop()
+      if (current === null) return
+      current.r.stop()
+      setTimeout(current.end, STOP_WAIT)
     },
   }
 }

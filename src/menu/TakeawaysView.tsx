@@ -10,6 +10,7 @@ export interface TakeawaysViewProps {
 }
 
 export const TAKEAWAY_WHERE_FIRST = 'Write where you are first.'
+export const TAKEAWAY_MAPS_HINT = 'Write where you are, and a button to search Google Maps shows here.'
 export const TAKEAWAY_NO_KEY = 'With your own Gemini key in Settings, Gemini can look up places on Google and say why each one suits you.'
 export const TAKEAWAY_CAUTION = "Google can be out of date, and Gemini can get a place's details wrong. Check each one on the map before you go or order, and ask the place about allergies yourself."
 export const TAKEAWAY_SOURCES = 'Gemini found these places with Google Search. These are the pages it used.'
@@ -73,19 +74,19 @@ export function TakeawaysView(props: TakeawaysViewProps): JSX.Element {
           <label htmlFor="takeaway-wanted">What do you feel like?</label>
           <textarea id="takeaway-wanted" rows={2} value={wanted} onChange={(e) => { setWanted(e.target.value); setError('') }} />
         </div>
+        {where.trim() === '' ? <p className="hint">{TAKEAWAY_MAPS_HINT}</p> : (
+          <p><a className="button" href={searchLink(where, wanted)} target="_blank" rel="noreferrer">Search on Google Maps</a></p>
+        )}
         {error !== '' && <p role="alert" className="message">{error}</p>}
         {props.find !== null ? (
           <>
             <div className="actions">
-              <button type="submit" disabled={asking} aria-describedby="takeaway-gemini-hint">{asking ? 'Asking Gemini…' : 'Ask Gemini'}</button>
+              <button type="submit" className="secondary" disabled={asking} aria-describedby="takeaway-gemini-hint">{asking ? 'Asking Gemini…' : 'Ask Gemini'}</button>
             </div>
-            <p id="takeaway-gemini-hint" className="hint">Sends where you are, what you feel like and your food preferences to Google.</p>
+            <p id="takeaway-gemini-hint" className="hint">Sends where you are, what you feel like and your food preferences to Google. Most free Gemini keys do not include live Google search; Google Maps needs no key.</p>
           </>
         ) : (
           <p className="hint">{TAKEAWAY_NO_KEY}</p>
-        )}
-        {where.trim() !== '' && (
-          <p><a href={searchLink(where, wanted)} target="_blank" rel="noreferrer">Search on Google Maps</a></p>
         )}
       </form>
       {found !== null && (

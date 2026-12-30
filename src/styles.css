@@ -99,6 +99,9 @@
   .planner .topbar:not(:has(.search)) .brand {
     @apply block min-w-0 flex-1 truncate;
   }
+  a.button {
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-700 px-4 font-semibold text-white no-underline hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-700;
+  }
   .menu-button {
     @apply min-w-11 bg-transparent p-0 text-gray-700 hover:bg-gray-100 md:hidden dark:text-gray-300 dark:hover:bg-gray-800;
   }

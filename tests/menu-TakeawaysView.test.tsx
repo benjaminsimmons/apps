@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { mapsLink, searchLink, type FoodPlace, type TakeawayFind } from '../src/menu/takeaways.ts'
 import { searchUrl } from '../src/shared/geminiSources.ts'
 import {
-  TAKEAWAY_CAUTION, TAKEAWAY_NO_KEY, TAKEAWAY_SOURCES, TAKEAWAY_UNCHECKED, TAKEAWAY_WHERE_FIRST, TakeawaysView, type TakeawaysViewProps,
+  TAKEAWAY_CAUTION, TAKEAWAY_MAPS_HINT, TAKEAWAY_NO_KEY, TAKEAWAY_SOURCES, TAKEAWAY_UNCHECKED, TAKEAWAY_WHERE_FIRST, TakeawaysView, type TakeawaysViewProps,
 } from '../src/menu/TakeawaysView.tsx'
 
 const spice: FoodPlace = { name: 'Spice House', kind: 'takeaway', food: 'Thai', address: '1 Made Up St', note: 'Quick and cheap' }
@@ -82,7 +82,7 @@ describe('TakeawaysView', () => {
     expect(button.getAttribute('type')).toBe('submit')
     expect(button.getAttribute('aria-describedby')).toBe('takeaway-gemini-hint')
     expect(button.closest('div.actions')).toBeTruthy()
-    expect(container.querySelector('#takeaway-gemini-hint')?.textContent).toBe('Sends where you are, what you feel like and your food preferences to Google.')
+    expect(container.querySelector('#takeaway-gemini-hint')?.textContent).toBe('Sends where you are, what you feel like and your food preferences to Google. Most free Gemini keys do not include live Google search; Google Maps needs no key.')
     await userEvent.click(button)
     expect(find).toHaveBeenCalledWith('Newtown', 'cheap Thai')
     expect((screen.getByRole('button', { name: 'Asking Gemini…' }) as HTMLButtonElement).disabled).toBe(true)
@@ -122,6 +122,8 @@ describe('TakeawaysView', () => {
     await userEvent.type(whereBox(), 'Newtown')
     await userEvent.type(screen.getByLabelText('What do you feel like?'), 'Thai')
     const link = screen.getByRole('link', { name: 'Search on Google Maps' })
+    expect(link.className, 'the main button of the page').toBe('button')
+    expect(screen.queryByText(TAKEAWAY_MAPS_HINT)).toBeNull()
     expect(link.getAttribute('href')).toBe(searchLink('Newtown', 'Thai'))
     expect(link.getAttribute('target')).toBe('_blank')
     expect(link.getAttribute('rel')).toBe('noreferrer')

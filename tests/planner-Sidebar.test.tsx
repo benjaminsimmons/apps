@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { Sidebar, type SidebarProps } from '../src/planner/Sidebar.tsx'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 import { addProposal, dismissProposal } from '../src/planner/proposals.ts'
-import { setCoding } from '../src/planner/codingSetting.ts'
+import { setCoding, setDevAreas } from '../src/planner/codingSetting.ts'
 
 const data = () => {
   const d = sampleData([
@@ -33,6 +33,16 @@ describe('Sidebar', () => {
     render(<Sidebar {...props({ data: d, current: 'waiting' })} />)
     const link = screen.getByRole('link', { name: /^Waiting for you/ })
     expect([link.getAttribute('href'), link.getAttribute('aria-current'), link.textContent]).toEqual(['#/planner/waiting', 'page', 'Waiting for you2'])
+  })
+  it('dev-areas: a development area shows in App Builder and not here, with its tasks out of the counts', () => {
+    // "Planner: show development areas only in App Builder"
+    const now = new Date('2027-01-04T09:00:00.000Z')
+    const d = setDevAreas(setCoding(data(), true, now), ['h'], now)
+    d.settings.extras = true
+    render(<Sidebar {...props({ data: d })} />)
+    expect(screen.queryByRole('heading', { name: 'Home' })).toBeNull()
+    expect(screen.queryByRole('link', { name: new RegExp('^' + d.lists[1].name) })).toBeNull()
+    expect(screen.getByRole('link', { name: /^Important/ }).textContent).toBe('Important')
   })
   it('proposals: Settings counts the proposed changes waiting and opens Settings at them', () => {
     // "Planner: show a notice outside Settings when Claude has proposed a change"
