@@ -85,6 +85,52 @@
   .retirement-total {
     @apply border-b-0 font-semibold;
   }
+  .retirement-chart {
+    @apply mx-0 mt-6 mb-4 max-w-lg;
+  }
+  .retirement-chart figcaption {
+    @apply mb-2 text-lg font-semibold;
+  }
+  .retirement-chart svg {
+    @apply block w-full touch-pan-y;
+  }
+  .retirement-chart text {
+    @apply fill-gray-600 text-[11px] dark:fill-gray-400;
+  }
+  .retirement-chart .grid-line {
+    @apply stroke-gray-200 dark:stroke-gray-800;
+  }
+  .retirement-chart .stop-line {
+    @apply stroke-gray-500;
+    stroke-dasharray: 3 3;
+  }
+  .retirement-chart .chosen-line {
+    @apply stroke-gray-400 dark:stroke-gray-600;
+  }
+  .retirement-chart polyline {
+    @apply fill-none stroke-current stroke-2;
+  }
+  .retirement-chart circle {
+    @apply fill-current stroke-gray-50 stroke-2 dark:stroke-gray-950;
+  }
+  .retirement-chart .series-1 {
+    @apply text-blue-600 dark:text-blue-500;
+  }
+  .retirement-chart .series-2 {
+    @apply text-orange-600;
+  }
+  .retirement-chart .series-3 {
+    @apply text-teal-600;
+  }
+  .retirement-chart .key {
+    @apply mr-2 inline-block h-1 w-4 rounded-full bg-current align-middle;
+  }
+  .retirement-chart input {
+    @apply w-full;
+  }
+  .retirement-poor dd {
+    @apply text-right;
+  }
   .retirement-timeline {
     @apply m-0 grid list-none gap-3 p-0;
   }

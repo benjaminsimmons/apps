@@ -34,7 +34,7 @@ const HOW = [
   {
     heading: 'Backups',
     paragraphs: [
-      'A backup is one file holding every trip, booking and to-do. Restoring it brings every trip in it back as it was, and keeps any trips that are not in it.'
+      'A backup is one file holding every trip, with its budget, bookings, to-dos and packing list, and your saved pages. Restoring it brings every trip in it back as it was, and keeps any trips that are not in it.'
     ]
   },
   {

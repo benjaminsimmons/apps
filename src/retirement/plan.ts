@@ -3,6 +3,7 @@ import { earners, extrasStop, lasts, monthsToCover, partnerPay, runsOut, spendin
 import { PENSION_AGE } from './agePension.ts'
 import { dollars, houseEvents } from './format.ts'
 import { superAdded, takeHome } from './tax.ts'
+import { yearPoints, type YearPoint } from './years.ts'
 
 /** No pay above this is looked at. */
 const HIGHEST_PAY = 10_000_000
@@ -70,6 +71,8 @@ export interface Plan {
   selfFunded: number
   /** What there is at each turning point. */
   timeline: TimelineRow[]
+  /** What there is at the start of every year, for the chart. */
+  years: YearPoint[]
   /** What the person's pay now would do; null when they have not given it. */
   now: Band | null
   bands: Band[]
@@ -180,6 +183,6 @@ export function planFor(inputs: PlanInputs, step: number): Plan | null {
   return {
     pay, takeHome: takeHome(pay), partnerTakeHome: takeHome(partner), saving: takeHome(pay) + takeHome(partner) - spendingAt(inputs, 0, target),
     superEachYear: superAdded(pay, inputs.superRate) + superAdded(partner, inputs.superRate),
-    selfFunded: bandOf(inputs, pay, target, true).selfFunded, timeline: timelineOf(inputs, pay), bands, now: nowBand(inputs),
+    selfFunded: bandOf(inputs, pay, target, true).selfFunded, timeline: timelineOf(inputs, pay), years: yearPoints(inputs, pay), bands, now: nowBand(inputs),
   }
 }

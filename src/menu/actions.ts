@@ -4,6 +4,7 @@ import {
   addIngredient as addIngredientData, updateIngredient as updateIngredientData, deleteIngredient as deleteIngredientData,
   type IngredientInput,
 } from './meals.ts'
+import { setPeople as setPeopleData, type People } from './people.ts'
 import { deleteMeals as deleteMealsData, setActive as setActiveData } from './manyMeals.ts'
 import {
   startWeek as startWeekData, togglePick as togglePickData, moveMeal as moveMealData,
@@ -40,6 +41,8 @@ export interface MenuActions {
   setRecipe(id: string, recipe: string): boolean
   /** Marks the meal as a favourite (true) or not. */
   setFavourite(id: string, on: boolean): boolean
+  /** Saves how many people the meal's amounts are for, and how many to cook it for. */
+  setPeople(id: string, people: People): boolean
   deleteMeal(id: string): boolean
   /** Deletes the ticked meals as one change, taking them out of this week. */
   deleteMeals(ids: string[]): boolean
@@ -118,6 +121,10 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
 
     setFavourite(id, on) {
       return run((d, now) => setFavouriteData(d, id, on, now))
+    },
+    
+    setPeople(id, people) {
+      return run((d, now) => setPeopleData(d, id, people, now))
     },
     
     deleteMeal(id) {

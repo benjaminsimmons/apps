@@ -7,7 +7,7 @@ const labels = (days: Day[]) => dayRuns(days).map((r) => r.label)
 
 it('joins empty days in a row, and keeps each booked day by itself', () => {
   expect(labels([day('01', true), day('02'), day('03'), day('04'), day('05', true), day('06', true), day('07')])).toEqual(['01', '02 to 04', '05', '06', '07'])
-  expect(dayRuns([day('01'), day('02')])).toEqual([{ date: '2027-01-01', label: '01 to 02', bookings: [] }])
+  expect(dayRuns([day('01'), day('02')])).toEqual([{ date: '2027-01-01', label: '01 to 02', bookings: [], stays: [] }])
   expect(labels([])).toEqual([])
 })
 it('does not change the days it is given', () => {

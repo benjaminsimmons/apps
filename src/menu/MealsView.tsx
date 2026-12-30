@@ -1,5 +1,5 @@
 import { ShareMark } from '../shared/ShareContext.tsx'
-import { useState, type FormEvent, type JSX } from 'react'
+import { useState, type FormEvent, type JSX, type ReactNode } from 'react'
 import { SuggestMeals } from './SuggestMeals.tsx'
 import { MealSelect } from './MealSelect.tsx'
 import { MEAL_SHOWS, MEAL_SHOW_LABELS, isActive, showMeals, type MealShow } from './active.ts'
@@ -15,6 +15,8 @@ export interface MealsViewProps {
   suggest: ((text: string) => Promise<SuggestedMeal[]>) | null
   /** True when the suggested meal was added. */
   onAddSuggested: (meal: SuggestedMeal) => boolean
+  /** The part for bringing in a recipe from a web page. */
+  recipeImport?: ReactNode
   /** The food preferences a meal clashes with (`clashes` in `./prefs.ts`); none are shown when not given. */
   clashes?: (meal: Meal) => string[]
   /** Marks a meal as a favourite (true) or not; no star buttons when not given. */
@@ -54,6 +56,7 @@ export function MealsView(props: MealsViewProps): JSX.Element {
         <button type="submit">Add meal</button>
       </form>
       <SuggestMeals suggest={props.suggest} onAdd={props.onAddSuggested} />
+      {props.recipeImport}
       {props.meals.length === 0 ? <p className="empty">No meals yet. Add your first one above.</p> : (
         <>
           {hasInactive && (

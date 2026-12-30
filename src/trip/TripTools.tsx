@@ -32,7 +32,7 @@ export function TripTools(props: TripToolsProps): JSX.Element {
       <div className="list-delete">
         {confirming ? (
           <>
-            <p>Delete this trip? Its bookings and to-dos go too.</p>
+            <p>Delete this trip? Its bookings, to-dos and packing list go too.</p>
             <button type="button" className="danger" onClick={props.onDelete}>Yes, delete this trip</button>
             <button type="button" className="secondary" onClick={() => setConfirming(false)}>Keep it</button>
           </>

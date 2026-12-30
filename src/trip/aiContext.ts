@@ -10,6 +10,6 @@ export function tripContext(data: TripData): AskAiContext[] {
   return [
     { label: 'My trips', text: asText(data.trips) },
     { label: 'Bookings', text: asText(data.bookings) },
-    { label: 'To-dos', text: asText(data.todos) },
+    { label: 'To-dos and packing lists', text: asText(data.todos) },
   ]
 }

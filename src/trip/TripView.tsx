@@ -2,11 +2,16 @@ import { ShareMark, ShareNote } from '../shared/ShareContext.tsx'
 import { type JSX, type ReactNode } from 'react'
 import { Icon, type IconName } from '../shared/Icon.tsx'
 import type { BookingType, DateString, Trip, TripData } from './types.ts'
+import { dayLabel } from '../shared/dates.ts'
+import { OutsideDates } from './OutsideDates.tsx'
 import { dayRuns } from './dayRuns.ts'
+import { StayRow } from './StayRow.tsx'
+import { staysOn } from './stays.ts'
 import {
   countdown,
   dateRange,
   itinerary,
+  outsideDates,
   stillToBook,
   tripTodos,
 } from './views.ts'
@@ -55,7 +60,7 @@ export function TripView(props: TripViewProps): JSX.Element {
       
       {toBook.length > 0 && (
         <p className="still-to-book">
-          <strong>Still to book:</strong> {toBook.map(b => `${b.title} (${tripItinerary.find(d => d.date === b.date)?.label})`).join(', ')}
+          <strong>Still to book:</strong> {toBook.map(b => `${b.title} (${dayLabel(b.date)})`).join(', ')}
         </p>
       )}
       
@@ -67,13 +72,21 @@ export function TripView(props: TripViewProps): JSX.Element {
         }}>{'To do: ' + toDo + ' left'}</button>
       )}
 
+      <OutsideDates bookings={outsideDates(data, trip)} onOpen={onOpenBooking} />
       <ol className="itinerary">
-        {dayRuns(tripItinerary).map(day => (
+        {dayRuns(tripItinerary, (date) => staysOn(data, trip.id, date)).map(day => (
           <li key={day.date} className={day.bookings.length === 0 ? 'day free' : 'day'}>
             <h2>{day.label}</h2>
+            {day.stays.length > 0 && (
+              <ul className="bookings stays">
+                {day.stays.map((stay) => (
+                  <StayRow key={stay.booking.id} stay={stay} selected={stay.booking.id === selectedId} onOpen={() => onOpenBooking(stay.booking.id)} />
+                ))}
+              </ul>
+            )}
             {day.bookings.length === 0 ? (
               <>
-                <p className="empty">Nothing booked.</p>
+                <p className="empty">{day.stays.length > 0 ? 'Nothing else booked.' : 'Nothing booked.'}</p>
                 <button type="button" className="secondary" aria-label={'Add to ' + day.label} onClick={() => onAddBooking(day.date)}>Add</button>
               </>
             ) : (

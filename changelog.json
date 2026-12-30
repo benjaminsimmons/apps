@@ -3,6 +3,46 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2545,
+      "time": "2026-12-30T10:29:43+10:00",
+      "versions": {
+        "trip": "1.6.0",
+        "menu": "1.19.0",
+        "retirement": "1.9.0"
+      },
+      "changes": [
+        {
+          "app": "trip",
+          "text": "Give a stay a check-out date, and it shows on every day it covers."
+        },
+        {
+          "app": "trip",
+          "text": "Give bookings a cost and the trip a budget, and see what is left."
+        },
+        {
+          "app": "trip",
+          "text": "Each trip has a packing list, which can start from an earlier trip's."
+        },
+        {
+          "app": "menu",
+          "text": "Cook a meal for more or fewer people: its amounts and the shopping list change to suit."
+        },
+        {
+          "app": "menu",
+          "text": "Paste a recipe copied from a web page, check it, and add it as a meal."
+        },
+        {
+          "app": "retirement",
+          "text": "A chart shows your savings and super at every age."
+        },
+        {
+          "app": "retirement",
+          "text": "Try a few bad years for investments, and see what they would change."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2533,
       "time": "2026-12-30T06:31:02+10:00",
       "versions": {

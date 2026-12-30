@@ -144,6 +144,11 @@
           "minimum": 1,
           "description": "How many people it feeds. May be left out."
         },
+        "cookFor": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many people to cook it for, when that is not serves; the app changes the amounts it shows and puts on the shopping list to suit. The amounts in ingredients stay for serves people. May be left out."
+        },
         "minutes": {
           "type": "integer",
           "minimum": 1,
@@ -159,6 +164,10 @@
         "favourite": {
           "type": "boolean",
           "description": "True for a favourite meal, shown first in the meal list and when picking the week. May be left out, meaning not a favourite."
+        },
+        "inactive": {
+          "type": "boolean",
+          "description": "True for a meal kept but not in use: left out of picking the week. May be left out, meaning in use."
         }
       },
       "required": [

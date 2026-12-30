@@ -77,6 +77,13 @@ export function weekItems(data: MenuData): WeekItem[] {
   return items
 }
 
+/** The ingredient of that name already in a live meal, from the meal changed last. */
+export function knownIngredient(data: MenuData, name: string): Ingredient | undefined {
+  const key = ingredientKey(name)
+  const latest = live(data.meals).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1))
+  return latest.flatMap((m) => m.ingredients).find((i) => ingredientKey(i.name) === key)
+}
+
 export function knownShops(data: MenuData): string[] {
   const shops = new Set<string>()
   const seenShops = new Set<string>()

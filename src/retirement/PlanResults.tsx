@@ -5,8 +5,10 @@ import { growthNow, workingSpending } from './household.ts'
 import { bandAge, compared, dollars, span } from './format.ts'
 import { AdviceWarning } from './AdviceWarning.tsx'
 import { PlanAnswer } from './PlanAnswer.tsx'
+import { PlanChart } from './PlanChart.tsx'
 import { PlanExtras } from './PlanExtras.tsx'
 import { PlanTimeline } from './PlanTimeline.tsx'
+import { PoorYearsTest } from './PoorYearsTest.tsx'
 
 const STEPS = [5_000, 10_000, 20_000]
 
@@ -14,7 +16,7 @@ export interface PlanResultsProps {
   inputs: PlanInputs
 }
 
-/** What to earn, where it goes, how the plan plays out, and what earning more or less would do. */
+/** What to earn, where it goes, how the plan plays out, what a few bad years would do, and what earning more or less would do. */
 export function PlanResults({ inputs }: PlanResultsProps): JSX.Element {
   const [step, setStep] = useState(STEPS[1])
   const [stretched, setStretched] = useState(false)
@@ -52,7 +54,9 @@ export function PlanResults({ inputs }: PlanResultsProps): JSX.Element {
       <h2>Where the money goes each year now</h2>
       <dl className="retirement-parts">{parts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{dollars(value)}</dd></div>)}</dl>
       <p className="retirement-help">{'After inflation, and tax on the interest, your savings now grow ' + percent(growth.savings) + ' a year and super grows ' + percent(growth.super) + '.'}</p>
+      <PlanChart key={inputs.age + '-' + inputs.retireAge} years={plan.years} retireAge={inputs.retireAge} />
       <PlanTimeline rows={plan.timeline} age={inputs.age} partnerAge={inputs.partner?.age ?? null} selfFunded={plan.selfFunded} />
+      <PoorYearsTest inputs={stretched && covered ? inputs : withoutExtras(inputs)} pay={plan.pay} />
       <h2 id="retirement-bands">If you earn more or less</h2>
       <div className="retirement-step">
         <label htmlFor="retirement-step">Show pay in steps of</label>

@@ -32,6 +32,8 @@ export interface Meal extends Rec {
   recipe?: string
   /** How many people it feeds, a whole number from 1. Left out when not given. */
   serves?: number
+  /** How many people to cook it for, when that is not `serves`; the amounts shown and bought change to suit. Left out otherwise. */
+  cookFor?: number
   /** About how many minutes it takes to make, a whole number from 1. Left out when not given. */
   minutes?: number
   /** Short labels such as `vegetarian` or `quick`, in the order written. Left out when not given. */
