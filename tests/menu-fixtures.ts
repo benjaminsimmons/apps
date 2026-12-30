@@ -47,3 +47,8 @@ export function sampleMeals(): Meal[] {
 export function sampleData(): MenuData {
   return { version: 1, meals: sampleMeals(), weeks: [sampleWeek()] }
 }
+
+/** The meals with every ingredient's "Check its best-before date" ticked, so any of them can be dated. */
+export function checkAll(meals: Meal[]): Meal[] {
+  return meals.map((m) => ({ ...m, ingredients: m.ingredients.map((i) => ({ ...i, checkDate: true })) }))
+}

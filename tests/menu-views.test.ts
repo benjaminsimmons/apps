@@ -36,9 +36,9 @@ describe('menu views', () => {
   it('week-items', () => {
     const items = weekItems(dated())
     expect(items.map((i) => i.key)).toEqual([
-      'beef mince', 'spaghetti', 'tinned tomato', 'chicken thigh', 'broccoli', 'rice', 'cos lettuce', 'cherry tomato', 'frozen fish fillet', 'oven chip',
+      'beef mince', 'chicken thigh', 'cos lettuce',
     ])
-    expect(items[3]).toEqual({ key: 'chicken thigh', name: 'Chicken thighs', date: '2027-01-05' })
+    expect(items[1]).toEqual({ key: 'chicken thigh', name: 'Chicken thighs', date: '2027-01-05' })
     expect(items[0]).toEqual({ key: 'beef mince', name: 'Beef mince', date: '' })
     expect(weekItems(emptyMenu())).toEqual([])
   })

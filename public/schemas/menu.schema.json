@@ -99,6 +99,10 @@
             "other"
           ],
           "description": "Where it is found in the shop, in walking order: fresh food first, frozen last."
+        },
+        "checkDate": {
+          "type": "boolean",
+          "description": "Whether its best-before date is asked for, when that is not what its name and aisle say. Left out otherwise."
         }
       },
       "required": [

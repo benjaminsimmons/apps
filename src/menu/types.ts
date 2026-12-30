@@ -23,6 +23,8 @@ export interface Ingredient {
   /** The shop it is bought at, for example `ALDI`; `''` when any shop will do. */
   shop: string
   aisle: Aisle
+  /** Whether its best-before date is asked for, when that is not what its name and aisle say (`goesOffSoon`). Left out otherwise. */
+  checkDate?: boolean
 }
 
 export interface Meal extends Rec {

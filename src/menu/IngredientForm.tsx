@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type JSX } from 'react'
 import { AISLES, AISLE_LABELS, type Aisle } from './types.ts'
+import { checksDate } from './goesOff.ts'
 import type { IngredientInput } from './meals.ts'
 
 export interface IngredientFormProps {
@@ -42,6 +43,10 @@ export function IngredientForm(props: IngredientFormProps): JSX.Element {
         <select id={p + '-aisle'} value={fields.aisle} onChange={(e) => setFields({ ...fields, aisle: e.target.value as Aisle })}>
           {AISLES.map((a) => <option key={a} value={a}>{AISLE_LABELS[a]}</option>)}
         </select>
+      </div>
+      <div className="check">
+        <input id={p + '-check-date'} type="checkbox" checked={checksDate({ ...fields })} onChange={(e) => setFields({ ...fields, checkDate: e.target.checked })} />
+        <label htmlFor={p + '-check-date'}>Check its best-before date</label>
       </div>
       <button type="submit">{props.submitLabel}</button>
     </form>

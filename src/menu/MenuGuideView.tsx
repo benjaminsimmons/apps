@@ -39,6 +39,7 @@ const GUIDE = [
     paragraphs: [
       'After shopping, open "Best-before dates", press "Speak the dates", open the fridge and read out each food and its date, such as "mince meat 1st Jan, chicken 2nd Jan".',
       'If your browser cannot listen, type the same words into the box and press "Read the dates". Dates can be said as 1st Jan, 1 January, 2/1, today, tomorrow or a day of the week.',
+      'Only food that goes off within the week is asked about, such as fresh meat, fish, milk and salad leaves, going by each ingredient\'s name and aisle. To add a food or leave one out, open its meal, press "Change" beside it, tick or untick "Check its best-before date", and press "Save ingredient".',
       'Each food is matched to this week\'s ingredients. If the app is not sure which one you meant, it asks you to choose. You can also set or correct any date by hand in the list at the bottom.'
     ]
   },

@@ -1,10 +1,13 @@
 import type { DateString, Meal } from './types.ts'
+import { checksDate } from './goesOff.ts'
 import { ingredientKey } from './match.ts'
 
+/** The earliest date recorded for the meal's food that goes off soon; food with no date check never moves a meal. */
 export function mealUseBy(meal: Meal, bestBefore: Record<string, DateString>): DateString | null {
   let earliest: DateString | null = null
   
   for (const ingredient of meal.ingredients) {
+    if (!checksDate(ingredient)) continue
     const key = ingredientKey(ingredient.name)
     const date = bestBefore[key]
     

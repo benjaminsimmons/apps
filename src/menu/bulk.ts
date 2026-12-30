@@ -156,8 +156,11 @@ export function applyBulk(data: MenuData, actions: MenuBulkAction[], newId: () =
     } else if (a.kind === 'renameMeal') d = renameMeal(d, a.meal, a.name, now)
     else if (a.kind === 'deleteMeal') d = deleteMeal(d, a.meal, now)
     else if (a.kind === 'addIngredient') d = addIngredient(d, a.meal, a.ingredient, now, newId())
-    else if (a.kind === 'changeIngredient') d = updateIngredient(d, a.meal, a.ingredient, a.to, now)
-    else if (a.kind === 'removeIngredient') d = deleteIngredient(d, a.meal, a.ingredient, now)
+    else if (a.kind === 'changeIngredient') {
+      // Gemini is not told of "Check its best-before date", so a choice made by hand stays.
+      const was = d.meals.find((m) => m.id === a.meal)?.ingredients.find((i) => i.id === a.ingredient)
+      d = updateIngredient(d, a.meal, a.ingredient, { ...a.to, checkDate: was?.checkDate }, now)
+    } else if (a.kind === 'removeIngredient') d = deleteIngredient(d, a.meal, a.ingredient, now)
     else d = setRecipe(d, a.meal, a.recipe, now)
   }
   return d

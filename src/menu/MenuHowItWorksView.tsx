@@ -16,13 +16,13 @@ const HOW = [
     heading: 'Listening for dates',
     paragraphs: [
       '"Speak the dates" uses your browser\'s own speech recognition. Some browsers send the sound to their maker, such as Google for Chrome, to turn it into words; the app only receives the words. Where a browser cannot listen, you type instead.',
-      'The app reads the dates itself, and matches each food to this week\'s ingredients by the words they share.'
+      'The app reads the dates itself, and matches each food to this week\'s ingredients that have "Check its best-before date" ticked, by the words they share. The box starts ticked for fresh meat, fish, milk and other food that goes off within a week, worked out from the ingredient\'s name and aisle; your data file keeps only the boxes you changed.'
     ]
   },
   {
     heading: 'How the week is put in order',
     paragraphs: [
-      'Each meal takes the earliest best-before date among its ingredients. Meals are put on days from the earliest date to the latest, and meals with no dates come last. Meals with the same date stay next to each other.',
+      'Each meal takes the earliest best-before date among its ingredients that have "Check its best-before date" ticked. Meals are put on days from the earliest date to the latest, and meals with no dates come last. Meals with the same date stay next to each other.',
       '"Pick a varied week" is worked out by the app itself, with no Gemini. It takes each meal\'s main protein from the first ingredient that names one, such as chicken, beef or salmon, or from an ingredient in the meat or fish aisle. A meal tagged vegetarian or vegan, or with no meat or fish, counts as vegetarian. It then adds meals one at a time, choosing a protein not yet in the week, then a favourite, then the meal higher in your list, so the same meals always give the same choice.',
       'An inactive meal stays in your data file, with its ingredients and recipe, and reaches your other devices like any change, but "Pick meals" and "Pick a varied week" leave it out, and making it inactive takes it out of this week. When you ask Gemini to suggest meals, only your active meals are named as the meals you have, and the inactive ones are named as meals not to suggest. "Change meals in bulk" and "Ask an AI" still include every meal.'
     ]

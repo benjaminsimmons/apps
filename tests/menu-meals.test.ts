@@ -25,7 +25,7 @@ describe('menu meals', () => {
     const imports = source.split('\n').filter((l) => l.startsWith('import '))
     expect(imports).toContain("import { touch } from '../shared/records.ts'")
     expect(imports).toContain("import { MenuError, WEEK_ID } from './types.ts'")
-    for (const line of imports) expect(line).toMatch(/from '(\.\.\/shared\/records|\.\/types)\.ts'$/)
+    for (const line of imports) expect(line).toMatch(/from '(\.\.\/shared\/records|\.\/types|\.\/goesOff)\.ts'$/)
   })
   it('blank', () => {
     expect(blankIngredient()).toEqual({ name: '', amount: '', shop: '', aisle: 'veg' })

@@ -7,6 +7,7 @@ import type { SpokenDate } from './phrase.ts'
 import type { Listener } from '../shared/speech.ts'
 import { DATES_NOTHING, datesPrompt, parseDatesReply } from './speechAi.ts'
 import { weekItems } from './views.ts'
+import { weekMeals } from './week.ts'
 import { DatesView } from './DatesView.tsx'
 
 export interface DatesPageProps {
@@ -29,5 +30,5 @@ export function DatesPage(props: DatesPageProps): JSX.Element {
     if (found === null) throw new Error(DATES_NOTHING)
     return found
   }
-  return <DatesView items={items} listener={props.listener} readWithAi={readWithAi} today={today} onRecord={props.actions.recordDates} />
+  return <DatesView items={items} nothingToCheck={items.length === 0 && weekMeals(data).length > 0} listener={props.listener} readWithAi={readWithAi} today={today} onRecord={props.actions.recordDates} />
 }

@@ -3,6 +3,7 @@ import { AISLE_LABELS } from './types.ts'
 import { byName, live } from '../shared/records.ts'
 import { addDays, dayLabel } from '../shared/dates.ts'
 import { ingredientKey } from './match.ts'
+import { checksDate } from './goesOff.ts'
 import { mealUseBy } from './order.ts'
 import { currentWeek, weekMeals } from './week.ts'
 
@@ -53,6 +54,7 @@ export function planDays(data: MenuData): PlanDay[] {
   })
 }
 
+/** This week's food whose best-before date is asked for, once each. */
 export function weekItems(data: MenuData): WeekItem[] {
   const week = currentWeek(data)
   if (!week) return []
@@ -61,7 +63,7 @@ export function weekItems(data: MenuData): WeekItem[] {
   const items: WeekItem[] = []
   
   for (const meal of weekMeals(data)) {
-    for (const ingredient of meal.ingredients) {
+    for (const ingredient of meal.ingredients.filter(checksDate)) {
       const key = ingredientKey(ingredient.name)
       if (!seenKeys.has(key)) {
         seenKeys.add(key)

@@ -34,7 +34,7 @@ export function MealEditor(props: MealEditorProps): JSX.Element {
         <li key={i.id}>
           <IngredientForm 
             idPrefix="edit-ingredient" 
-            start={{ name: i.name, amount: i.amount, shop: i.shop, aisle: i.aisle }} 
+            start={{ name: i.name, amount: i.amount, shop: i.shop, aisle: i.aisle, ...(i.checkDate === undefined ? {} : { checkDate: i.checkDate }) }} 
             shops={props.shops}
             submitLabel="Save ingredient" 
             resetOnSave={false}

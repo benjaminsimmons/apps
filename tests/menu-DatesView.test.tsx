@@ -5,9 +5,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { DatesView, type DatesViewProps } from '../src/menu/DatesView.tsx'
 import { weekItems } from '../src/menu/views.ts'
 import type { DateEntry } from '../src/menu/week.ts'
-import { sampleData, sampleWeek } from './menu-fixtures.ts'
+import { checkAll, sampleData, sampleWeek } from './menu-fixtures.ts'
 
-const items = weekItems({ ...sampleData(), weeks: [sampleWeek({ bestBefore: { 'chicken thigh': '2027-01-05' } })] })
+const items = weekItems({ ...sampleData(), meals: checkAll(sampleData().meals), weeks: [sampleWeek({ bestBefore: { 'chicken thigh': '2027-01-05' } })] })
 const props = (extra: Partial<DatesViewProps> = {}): DatesViewProps => ({
   items, listener: null, readWithAi: null, today: '2026-12-28', onRecord: vi.fn<(entries: DateEntry[]) => boolean>(() => true), ...extra,
 })
@@ -27,6 +27,11 @@ describe('DatesView', () => {
     expect(container.querySelector('p.empty')?.textContent).toBe("No meals picked yet, so there is nothing to match the dates to. Pick this week's meals")
     expect(screen.getByRole('link', { name: "Pick this week's meals" }).getAttribute('href')).toBe('#/menu/pick')
     expect(screen.queryByLabelText('Foods and their dates')).toBeNull()
+  })
+  it('nothing-to-check: meals picked with nothing that goes off soon', () => {
+    render(<DatesView {...props({ items: [], nothingToCheck: true })} />)
+    expect(screen.getByText(/^None of this week's food goes off within the week/).textContent).toContain('tick or untick "Check its best-before date"')
+    expect(screen.queryByRole('link', { name: "Pick this week's meals" })).toBeNull()
   })
   it('intro', () => {
     const { container } = render(<DatesView {...props()} />)

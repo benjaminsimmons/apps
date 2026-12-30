@@ -42,7 +42,7 @@ export function RecipeImport({ known, problem, onAdd }: RecipeImportProps): JSX.
     // A line that is only an amount, such as "10 cloves", is kept whole.
     const i = line.name === '' ? { name: l.trim(), amount: '' } : line
     const before = known(i.name)
-    return { ...i, shop: before?.shop ?? '', aisle: before?.aisle ?? likelyAisle(i.name) }
+    return { ...i, shop: before?.shop ?? '', aisle: before?.aisle ?? likelyAisle(i.name), ...(before?.checkDate === undefined ? {} : { checkDate: before.checkDate }) }
   })
   const add = () => {
     if (draft === null) return
