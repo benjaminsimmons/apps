@@ -10,16 +10,16 @@ describe('MenuGuideView', () => {
     expect(screen.getByText(/^Menu planner keeps your meals and what each one needs/)).toBeTruthy()
   })
   it('content', () => {
-    expect(MENU_GUIDE_SECTIONS).toEqual(['Adding meals', 'Picking the week', 'Shopping', 'Best-before dates', 'The week in order', 'Snacks and desserts for the freezer', 'Takeaways nearby',
+    expect(MENU_GUIDE_SECTIONS).toEqual(['Adding meals', 'Picking the week', 'Meals for each season', 'Shopping', 'Best-before dates', 'The week in order', 'Snacks and desserts for the freezer', 'Takeaways nearby',
       'Gemini, if you want it', 'Sharing with someone', 'Backups and moving to another device', 'More room on a computer'])
     const { container } = render(<MenuGuideView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_GUIDE_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(52)
+    expect(container.querySelectorAll('section > p')).toHaveLength(56)
     expect(screen.getByText('Press "Copy list" to paste the list into a note or a message.')).toBeTruthy()
     expect(screen.getByText(/^"Shopping list" lists everything the picked meals and any planned freezer batches need/)).toBeTruthy()
     expect(screen.getByText(/^After shopping, open "Best-before dates", press "Speak the dates"/)).toBeTruthy()
     expect(screen.getByText(/^Press "Earlier" or "Later" to move a meal yourself\./)).toBeTruthy()
-    expect(screen.getByText(/^With your own Gemini key in Settings, open "Suggest meals with Gemini"/).textContent).toContain('What you write, the names of your meals and shops, and your food preferences are sent to Google.')
+    expect(screen.getByText(/^With your own Gemini key in Settings, open "Suggest meals with Gemini"/).textContent).toContain('What you write, the names of your meals and shops, the season and your food preferences are sent to Google.')
     expect(screen.getByText(/^To have the same meals on your phone and your computer, choose "Use Google Drive"/).textContent).toContain('press Open the folder')
     expect(screen.getByText(/^Changes pass between you within two minutes/).textContent).toContain('They can never change your file in Drive, only their own.')
     expect(screen.getByText(/^If you shared Menu planner before you could choose/)).toBeTruthy()

@@ -37,6 +37,7 @@ describe('menu variety', () => {
       "import { MenuError, WEEK_ID, WEEK_SIZE } from './types.ts'",
       "import { WEEK_FULL, currentWeek } from './week.ts'",
       "import { isActive } from './active.ts'",
+      "import { seasonOf, suits } from './season.ts'",
     ])
   })
   it('protein', () => {

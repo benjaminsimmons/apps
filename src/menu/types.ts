@@ -27,6 +27,11 @@ export interface Ingredient {
   checkDate?: boolean
 }
 
+/** Australia's seasons, in the year's order. */
+export type Season = 'summer' | 'autumn' | 'winter' | 'spring'
+
+export const SEASONS: Season[] = ['summer', 'autumn', 'winter', 'spring']
+
 export interface Meal extends Rec {
   name: string
   ingredients: Ingredient[]
@@ -44,6 +49,8 @@ export interface Meal extends Rec {
   favourite?: boolean
   /** True for a meal kept but not in use: left out of picking the week and of Gemini's meal ideas until it is made active again. Left out when the meal is active. */
   inactive?: boolean
+  /** The seasons it suits, in the year's order. Left out when it suits all year. */
+  seasons?: Season[]
 }
 
 export interface Week extends Rec {

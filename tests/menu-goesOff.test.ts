@@ -48,7 +48,7 @@ describe('goesOff', () => {
     expect(() => parseJson(exportJson(d).replace('"checkDate": true', '"checkDate": "yes"'))).toThrow()
   })
   it('Gemini says which suggested food goes off, and an unclear answer is left to the name', () => {
-    expect(suggestPrompt('curry', sampleData())).toContain('"goesOff": true when it goes off within a week')
+    expect(suggestPrompt('curry', 'summer', sampleData())).toContain('"goesOff": true when it goes off within a week')
     const reply = JSON.stringify([{ name: 'Curry', ingredients: [{ name: 'Paneer', aisle: 'dairy', goesOff: true }, { name: 'Lamb', aisle: 'meat', goesOff: 'maybe' }] }])
     expect(parseSuggestReply(reply, sampleData())![0].ingredients.map((i) => i.checkDate)).toEqual([true, undefined])
   })

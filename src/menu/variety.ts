@@ -3,7 +3,8 @@ import { todayString } from '../shared/dates.ts'
 import { MenuError, WEEK_ID, WEEK_SIZE } from './types.ts'
 import { WEEK_FULL, currentWeek } from './week.ts'
 import { isActive } from './active.ts'
-import type { Meal, MenuData, Week } from './types.ts'
+import { seasonOf, suits } from './season.ts'
+import type { Meal, MenuData, Season, Week } from './types.ts'
 
 export const ALL_PICKED = 'Every meal is picked already. Add more meals first.'
 
@@ -66,18 +67,20 @@ function cost(meal: Meal, counts: Map<string, number>): number {
  * The ids of the meals to add so the week has `WEEK_SIZE`, chosen one at a time from the live meals not yet picked:
  * about `VEGETARIAN_NIGHTS` vegetarian nights, a main protein repeated only when nothing else is left, favourites first
  * on a tie, then the list's own order. The same meals always give the same choice.
+ * With a season, meals marked only for other seasons are used last.
  */
-export function pickVaried(meals: Meal[], picked: string[]): string[] {
+export function pickVaried(meals: Meal[], picked: string[], season?: Season): string[] {
   const counts = new Map<string, number>()
   const count = (m: Meal) => counts.set(groupOf(m), (counts.get(groupOf(m)) ?? 0) + 1)
   const all = live(meals)
   all.filter((m) => picked.includes(m.id)).forEach(count)
   const left = all.filter((m) => !picked.includes(m.id) && isActive(m))
+  const total = (m: Meal) => cost(m, counts) + (season === undefined || suits(m, season) ? 0 : 1000)
   const chosen: string[] = []
   while (chosen.length + picked.length < WEEK_SIZE && left.length > 0) {
     let best = 0
     for (let i = 1; i < left.length; i++) {
-      if (cost(left[i], counts) < cost(left[best], counts)) best = i
+      if (total(left[i]) < total(left[best])) best = i
     }
     const [meal] = left.splice(best, 1)
     count(meal)
@@ -91,7 +94,7 @@ export function fillWeek(data: MenuData, now: Date): MenuData {
   const week = currentWeek(data)
   const picked = week ? week.mealIds : []
   if (picked.length >= WEEK_SIZE) throw new MenuError(WEEK_FULL)
-  const add = pickVaried(data.meals, picked)
+  const add = pickVaried(data.meals, picked, seasonOf(week?.start ?? todayString(now)))
   if (add.length === 0) throw new MenuError(ALL_PICKED)
   const next: Week = week
     ? touch({ ...week, mealIds: [...picked, ...add] }, now)

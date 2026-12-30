@@ -3,6 +3,28 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2569,
+      "time": "2026-12-30T14:56:28+10:00",
+      "versions": {
+        "menu": "1.23.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Mark the seasons each meal suits. Pick meals and Pick a varied week put what suits the season first."
+        },
+        {
+          "app": "menu",
+          "text": "Make a version of a meal for one season, with its own ingredients and recipe."
+        },
+        {
+          "app": "menu",
+          "text": "Gemini suggests meals for the season, and Change meals in bulk can mark seasons on many meals at once."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2563,
       "time": "2026-12-30T14:19:13+10:00",
       "versions": {
