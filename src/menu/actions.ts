@@ -77,7 +77,7 @@ export interface MenuActions {
   /** Makes the ticked bulk changes as one change; gives what Undo needs, or null when it failed. */
   applyBulk(list: MenuBulkAction[]): MenuBulkUndo | null
   undoBulk(undo: MenuBulkUndo): boolean
-  /** Merges a backup file in. Gives the number of live meals in the backup, or null when it is not a backup. */
+  /** Merges a backup file in. Gives how many live meals and freezer snacks are in it, or null when it is not a backup. */
   restore(text: string): Restored | null
   /** Applies a file Gemini wrote, as `restore` does, with its food preferences and extra items too. Gives how many records changed and what Undo needs, or null when it is not a Menu planner file. */
   applyAnswer(text: string): { count: number; undo: MenuAnswerUndo } | null
