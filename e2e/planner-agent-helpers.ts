@@ -33,7 +33,7 @@ export async function useFolder(page: Page, agents: string[] = ['Claude']): Prom
     Object.assign(window, { showDirectoryPicker: () => navigator.storage.getDirectory() })
   })
   await page.goto('./#/planner/settings')
-  await page.getByRole('button', { name: 'Use a folder' }).click()
+  await page.getByRole('button', { name: /^(Use a folder|Choose another folder)$/ }).click()
   await expect.poll(() => readFile(page, 'planner.json')).toContain('"version": 1')
   for (const agent of agents) {
     await page.getByRole('button', { name: `Let ${agent} edit` }).click()
