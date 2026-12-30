@@ -25,6 +25,8 @@ export interface FocusViewProps {
   onOpen: (taskId: string) => void
   /** What App Builder adds to each open plan; nothing in Planner. */
   planTools?: (plan: FocusPlan) => ReactNode
+  /** How many tasks still to do in the plan show only in App Builder; none when not given. */
+  openElsewhere?: (planId: string) => number
 }
 
 export function FocusView(props: FocusViewProps): JSX.Element {
@@ -76,6 +78,7 @@ export function FocusView(props: FocusViewProps): JSX.Element {
       
       {openPlansList.length > 0 ? (
         openPlansList.map(plan => {
+          const elsewhere = props.openElsewhere?.(plan.id) ?? 0
           const progress = planProgress(data, plan.id)
           const planTasks = data.tasks.filter(task => task.focusId === plan.id)
           const livePlanTasks = planTasks.filter(task => !task.deleted && !archivedListIds.has(task.listId))
@@ -193,6 +196,7 @@ export function FocusView(props: FocusViewProps): JSX.Element {
               {props.planTools?.(plan)}
               <p><a href={routeHash({ app: 'builder', view: 'sprint-pick', id: plan.id })} aria-label={'Plan a sprint' + inBuilder + ': ' + plan.name}>Plan a sprint{inBuilder}</a></p>
               <p><a href={routeHash({ app: 'builder', view: 'sprint-review', id: plan.id })} aria-label={'Sprint review so far' + inBuilder + ': ' + plan.name}>Sprint review so far{inBuilder}</a></p>
+              {elsewhere > 0 && <p className="hint">{(elsewhere === 1 ? '1 more task to do in this plan is' : elsewhere + ' more tasks to do in this plan are') + ' in App Builder. Finishing the plan takes ' + (elsewhere === 1 ? 'it' : 'them') + ' off it too.'}</p>}
               <button
                 type="button"
                 aria-label={`Finish ${plan.name}`}

@@ -13,13 +13,14 @@ import { NOW, ing, sampleData, sampleMeal } from './menu-fixtures.ts'
 describe('goesOff', () => {
   it('soon: fresh meat, fish, milk and salad leaves', () => {
     const soon: [string, Aisle][] = [['Beef mince', 'meat'], ['Barramundi', 'fish'], ['Milk', 'dairy'], ['Bag of salad', 'veg'], ['Baby spinach', 'veg'],
-      ['Greek yoghurt', 'dairy'], ['Ham', 'other'], ['Something from the butcher', 'meat']]
+      ['Greek yoghurt', 'dairy'], ['Ham', 'other'], ['Something from the butcher', 'meat'],
+      ['Honey soy chicken', 'meat'], ['Peppercorn steak', 'meat'], ['Salt and pepper squid', 'fish']]
     for (const [name, aisle] of soon) expect(goesOffSoon(name, aisle), name).toBe(true)
   })
   it('keeps: loose vegetables, sauces, tins, frozen food and cured meat', () => {
     const keeps: [string, Aisle][] = [['Tomatoes', 'veg'], ['Cucumber', 'veg'], ['Red onion', 'veg'], ['Tomato ketchup', 'pantry'], ['Mustard', 'pantry'],
       ['Tuna', 'pantry'], ['Tinned tuna', 'fish'], ['Frozen fish fillets', 'frozen'], ['Peas', 'frozen'], ['Chicken stock', 'pantry'], ['Coconut milk', 'dairy'],
-      ['Salami', 'meat'], ['Salad dressing', 'veg'], ['Cream of tartar', 'other'], ['Cheese', 'dairy'], ['Bread', 'bakery']]
+      ['Salami', 'meat'], ['Chicken stock', 'meat'], ['Frozen prawns', 'fish'], ['Salad dressing', 'veg'], ['Cream of tartar', 'other'], ['Cheese', 'dairy'], ['Bread', 'bakery']]
     for (const [name, aisle] of keeps) expect(goesOffSoon(name, aisle), name).toBe(false)
   })
   it('the person’s own choice wins, and is saved only when it differs', () => {

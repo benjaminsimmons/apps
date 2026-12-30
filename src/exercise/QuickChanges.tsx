@@ -34,7 +34,7 @@ export function QuickChanges({ data, plan, exercises, onChange, onSaveNew }: Qui
   const [toDay, setToDay] = useState<Weekday>('sat')
   const [fromId, setFromId] = useState<string | null>(null)
   const [toId, setToId] = useState('')
-  const [before, setBefore] = useState<ItemInput[] | null>(null)
+  const [before, setBefore] = useState<{ was: ItemInput[]; made: string } | null>(null)
   const [said, setSaid] = useState('')
 
   const day = fromDay !== null && days.includes(fromDay) ? fromDay : days[0]
@@ -58,15 +58,17 @@ export function QuickChanges({ data, plan, exercises, onChange, onSaveNew }: Qui
   }
   const next = changed()
   const rows = dayRows(data, plan, next).filter((r) => r.kind !== 'same')
+  // Undo puts the whole plan back, so it goes once anything else has changed the plan.
+  const canUndo = before !== null && before.made === JSON.stringify(items)
   const canSave = rows.length > 0 || kind === 'same'
   const pick = (value: Kind) => { setKind(value); setSaid('') }
   const make = () => {
     if (!onChange(next)) return
-    setBefore(items)
+    setBefore({ was: items, made: JSON.stringify(next) })
     setSaid('Plan changed.')
   }
   const undo = () => {
-    if (before === null || !onChange(before)) return
+    if (before === null || !onChange(before.was)) return
     setBefore(null)
     setSaid('The plan is as it was.')
   }
@@ -124,7 +126,7 @@ export function QuickChanges({ data, plan, exercises, onChange, onSaveNew }: Qui
             <>
               <p role="status">{said}</p>
               <div className="choices">
-                {before !== null && <button type="button" className="secondary" onClick={undo}>Undo</button>}
+                {canUndo && <button type="button" className="secondary" onClick={undo}>Undo</button>}
                 <button type="button" className="secondary" onClick={() => setSaid('')}>Make another change</button>
               </div>
             </>
@@ -140,7 +142,7 @@ export function QuickChanges({ data, plan, exercises, onChange, onSaveNew }: Qui
                   ))}
                 </ul>
               )}
-              {rows.length === 0 && kind !== 'same' && <p className="hint">This changes nothing in the plan.</p>}
+              {rows.length === 0 && kind !== 'same' && <p className="hint">{scales && amountOk ? 'Rounding leaves every target as it is. Try a bigger percentage.' : 'This changes nothing in the plan.'}</p>}
               <div className="choices">
                 {rows.length > 0 && <button type="button" onClick={make}>Change this plan</button>}
                 {canSave && <button type="button" className={kind === 'same' ? undefined : 'secondary'} onClick={saveNew}>Save as a new plan</button>}

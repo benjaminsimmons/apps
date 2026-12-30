@@ -7,8 +7,8 @@ import type { Aisle, Ingredient } from './types.ts'
 const padded = (name: string): string => ' ' + nameWords(name).join(' ') + ' '
 const list = (words: string): string[] => words.split(', ').map(padded)
 
-/** Meat and fish that keep for weeks. */
-const KEEPS = list('salami, prosciutto, pancetta, chorizo, jerky, smoked, dressing, cream of tartar, cream cracker')
+/** Words that say food keeps, even from the meat or fish aisle. */
+const KEEPS = list('frozen, tinned, canned, dried, stock, paste, powder, salami, prosciutto, pancetta, chorizo, jerky, smoked, dressing, cream of tartar, cream cracker')
 /** Food outside the meat and fish aisles that goes off within the week. */
 const QUICK = list('milk, cream, yoghurt, yogurt, ricotta, mascarpone, bocconcini, tofu, hummus, houmous, salad, lettuce, rocket, spinach, bean sprout')
 
@@ -17,8 +17,11 @@ export function goesOffSoon(name: string, aisle: Aisle): boolean {
   const words = padded(name)
   const place = likelyAisle(name)
   const has = (all: string[]): boolean => all.some((w) => words.includes(w))
-  if ([aisle, place].some((a) => a === 'frozen' || a === 'pantry') || has(KEEPS)) return false
-  return [aisle, place].some((a) => a === 'meat' || a === 'fish') || has(QUICK)
+  if (has(KEEPS)) return false
+  // The aisle the person chose wins over a word such as "honey" in "Honey soy chicken".
+  if (aisle === 'meat' || aisle === 'fish') return true
+  if ([aisle, place].some((a) => a === 'frozen' || a === 'pantry')) return false
+  return place === 'meat' || place === 'fish' || has(QUICK)
 }
 
 /** Whether the ingredient's best-before date is asked for: as the person set it, else as its name and aisle say. */

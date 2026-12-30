@@ -16,7 +16,7 @@ import { SHARE_MEALS } from './shareMeals.ts'
 import { browserListener, type Listener } from '../shared/speech.ts'
 import { currentWeek } from './week.ts'
 import { haveList, shoppingList } from './shopping.ts'
-import { favouritesFirst, liveMeals, planDays } from './views.ts'
+import { favouritesFirst, liveMeals, planDays, weekItems } from './views.ts'
 import { shopNames } from './shops.ts'
 import { ShopsList } from './ShopsList.tsx'
 import { ReceiptView } from './ReceiptView.tsx'
@@ -91,7 +91,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   if (!api.loaded) {
     content = <p role="status">Loading your meals…</p>
   } else if (page === 'week') {
-    content = <WeekView days={planDays(data)} hasDates={Object.keys(week?.bestBefore ?? {}).length > 0} byHand={week?.byHand ?? false}
+    content = <WeekView days={planDays(data)} hasDates={Object.keys(week?.bestBefore ?? {}).length > 0} datesToCheck={weekItems(data).length > 0} byHand={week?.byHand ?? false}
       onMove={(id, step) => { actions.moveMeal(id, step) }} onSort={() => { actions.sortWeek() }} />
   } else if (page === 'pick') {
     content = <PickView meals={favouritesFirst(liveMeals(data))} picked={week?.mealIds ?? []} start={week?.start ?? null} today={today}

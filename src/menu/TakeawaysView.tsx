@@ -11,7 +11,7 @@ export interface TakeawaysViewProps {
 
 export const TAKEAWAY_WHERE_FIRST = 'Write where you are first.'
 export const TAKEAWAY_MAPS_HINT = 'Write where you are, and a button to search Google Maps shows here.'
-export const TAKEAWAY_NO_KEY = 'With your own Gemini key in Settings, Gemini can look up places on Google and say why each one suits you.'
+export const TAKEAWAY_NO_KEY = 'With your own Gemini key in Settings, Gemini can look up places on Google and say why each one suits you, but most free keys do not include live Google search.'
 export const TAKEAWAY_CAUTION = "Google can be out of date, and Gemini can get a place's details wrong. Check each one on the map before you go or order, and ask the place about allergies yourself."
 export const TAKEAWAY_SOURCES = 'Gemini found these places with Google Search. These are the pages it used.'
 export const TAKEAWAY_UNCHECKED = 'Gemini did not search Google this time, so these places come from its memory and may not be real. Check each one on Google Maps.'

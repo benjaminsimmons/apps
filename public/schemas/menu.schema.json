@@ -215,7 +215,7 @@
           "additionalProperties": {
             "$ref": "#/$defs/DateString"
           },
-          "description": "Best-before dates, keyed by the ingredient name reduced to its key words: lower case, punctuation made spaces, small common words left out and plurals made singular (the app's ingredientKey)."
+          "description": "Best-before dates, keyed by the ingredient name reduced to its key words: lower case, punctuation made spaces, small common words left out and plurals made singular (the app's ingredientKey). A date counts towards the week's order only for an ingredient whose best-before date is checked (see checkDate)."
         },
         "byHand": {
           "type": "boolean",

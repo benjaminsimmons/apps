@@ -573,7 +573,7 @@
         "devAreas": {
           "type": "array",
           "items": {"type": "string"},
-          "description": "The ids of the areas whose tasks are development work: only they show Start work, and the runner skips work orders on any other task. Left out until chosen, when every area counts. Written by Planner and App Builder only, never in an agent's copy."
+          "description": "The ids of the areas whose tasks are development work: only they show Start work, and the runner skips work orders on any other task. Left out until chosen, when every area counts. Once chosen, and with extras true and coding with AI on, their lists and tasks show in App Builder and not in Planner's menu, day pages, Summary or Focus plans. Written by Planner and App Builder only, never in an agent's copy."
         },
         "agents": {
           "type": "object",

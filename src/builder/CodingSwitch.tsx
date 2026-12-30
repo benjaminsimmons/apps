@@ -27,7 +27,7 @@ export function CodingSwitch({ on, onChange, areas = [], devAreas, onDevAreas }:
       {on && areas.length > 0 && (
         <fieldset className="dev-areas">
           <legend>Development areas</legend>
-          <p>Start work shows only on tasks in these areas, and the runner leaves work orders on any other alone, so a sprint can hold personal tasks too. Until you choose, every area counts. Once you choose, the areas ticked here show in App Builder and not in Planner's menu, day pages, Summary or Focus plans; Planner's search still finds their tasks.</p>
+          <p>Start work shows only on tasks in these areas, and the runner leaves work orders on any other alone, so a sprint can hold personal tasks too. Until you untick one, every area counts and Planner shows them all. When you untick one, the areas still ticked disappear from Planner and show only here, while areas, priorities and Focus plans are on in Planner's Settings. Planner's search still finds their tasks.</p>
           {areas.map((a) => (
             <div className="check" key={a.id}>
               <input type="checkbox" id={'dev-area-' + a.id} checked={chosen.includes(a.id)} onChange={(e) => toggle(a.id, e.target.checked)} />

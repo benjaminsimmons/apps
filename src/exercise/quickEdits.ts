@@ -1,7 +1,7 @@
 /** Changes to a whole plan that need no AI ("Exercise planner: quick edits to a plan without AI, such as raising it by 10%").
  * Each takes the plan's exercises and gives them back changed; nothing is saved here. */
 import { live } from '../shared/records.ts'
-import { history } from './progress.ts'
+import { bestSet } from './progress.ts'
 import { measuresOf } from './views.ts'
 import { MEASURES, type Amounts, type ExerciseData, type Measure, type Plan, type Weekday } from './types.ts'
 import type { ItemInput } from './planItems.ts'
@@ -63,10 +63,19 @@ export function swapExercise(data: ExerciseData, items: ItemInput[], from: strin
   })
 }
 
+/** The best set of the last day the exercise was logged: the heaviest when it counts kilograms, so a light warm-up never wins. */
+function lastBest(data: ExerciseData, exerciseId: string): Amounts | null {
+  const logs = live(data.logs).filter((l) => l.exerciseId === exerciseId)
+  const day = logs.map((l) => l.date).sort().at(-1)
+  const measures = measuresOf(data, exerciseId)
+  const byWeight = measures.includes('kilograms') ? ['kilograms' as const, ...measures.filter((m) => m !== 'kilograms')] : measures
+  return bestSet(logs.filter((l) => l.date === day).flatMap((l) => l.sets), byWeight)
+}
+
 /** Each target as the best set of the last day the exercise was logged; one never logged stays as it is. */
 export function targetsFromLogs(data: ExerciseData, items: ItemInput[]): ItemInput[] {
   return items.map((i) => {
-    const last = history(data, i.exerciseId).at(-1)
-    return last === undefined ? i : { ...i, target: { ...i.target, ...last.best } }
+    const best = lastBest(data, i.exerciseId)
+    return best === null ? i : { ...i, target: { ...i.target, ...best } }
   })
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { plannerActions } from '../src/planner/actions.ts'
 import { setCoding, setDevAreas } from '../src/planner/codingSetting.ts'
-import { builderListIds, plannerOnly } from '../src/planner/plannerOnly.ts'
+import { builderListIds, openInBuilder, plannerOnly } from '../src/planner/plannerOnly.ts'
 import type { PlannerData } from '../src/planner/types.ts'
 import { sampleData, sampleTask, T0, T1 } from './planner-fixtures.ts'
 
@@ -33,6 +33,12 @@ describe('plannerOnly', () => {
     data.plans[0] = { ...data.plans[0], finished: true }
     data.tasks[0] = { ...data.tasks[0], done: true }
     expect(ids(plannerOnly(data).plans)).toEqual(['both', 'empty'])
+  })
+  it('counts the tasks of a mixed plan that only App Builder shows', () => {
+    const data = chosen()
+    expect([openInBuilder(data, 'both'), openInBuilder(data, 'empty')]).toEqual([1, 0])
+    data.tasks[1] = { ...data.tasks[1], done: true }
+    expect(openInBuilder(data, 'both')).toBe(0)
   })
   it('a deleted task does not keep a plan in Planner', () => {
     const data = chosen()

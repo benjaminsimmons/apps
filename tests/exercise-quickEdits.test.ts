@@ -40,6 +40,11 @@ describe('quickEdits', () => {
     const items = planInputs(sampleData(), samplePlan())
     expect(targetsFromLogs(sampleData(), items).map((i) => i.target)).toEqual([{ reps: 12 }, { seconds: 25 }, { reps: 8 }, { reps: 12 }])
   })
+  it('logs-weight: the heaviest set, not a light warm-up with more reps', () => {
+    const data = sampleData()
+    data.logs.push({ id: 'c', date: '2027-01-04', exerciseId: 'curl', sets: [{ reps: 12, kilograms: 20 }, { reps: 8, kilograms: 60 }], updatedAt: '2027-01-04T00:00:00.000Z' })
+    expect(targetsFromLogs(data, [{ day: 'mon', exerciseId: 'curl', sets: 2, target: { reps: 10 } }])[0].target).toEqual({ reps: 8, kilograms: 60 })
+  })
   it('inputs: an exercise that is gone is left out', () => {
     const data = sampleData()
     data.exercises = data.exercises.map((e) => (e.id === 'squat' ? { ...e, deleted: true } : e))

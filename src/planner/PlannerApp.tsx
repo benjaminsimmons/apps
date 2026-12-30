@@ -43,7 +43,7 @@ import { cloudStore, loadCloud, saveCloud, type CloudCopySettings, type CloudRea
 import type { FetchLike } from '../shared/driveStore.ts'
 import type { BulkUndo } from './bulk.ts'
 import { live } from '../shared/records.ts'
-import { plannerOnly } from './plannerOnly.ts'
+import { openInBuilder, plannerOnly } from './plannerOnly.ts'
 import { SEARCH_PLACE, withoutDone } from './hideDone.ts'
 import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
 import { ReminderAlerts } from './ReminderAlerts.tsx'
@@ -138,8 +138,8 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     undefined, (ids) => { actions.orderImportant([...ids, ...importantTasks(data).map((t) => t.id).filter((id) => !ids.includes(id))]) })
   else if (view === 'planned') content = <PlannedPage data={shown} today={today} selectedId={taskId} actions={actions} onOpen={open} />
   else if (view === 'list') content = <ListPage data={data} today={today} listId={route.id} selecting={route.params.select === '1'} selectedId={taskId} actions={actions} go={go} onOpen={open} withDocuments={(file) => withFinished(store, file)} />
-  else if (view === 'focus') content = <FocusView data={shown} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} planTools={parts && ((plan) => <parts.PlanTools plan={plan} data={data} actions={actions} />)} {...rowHandlers} />
-  else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={async () => {
+  else if (view === 'focus') content = <FocusView data={shown} today={today} openElsewhere={parts === undefined ? (id) => openInBuilder(data, id) : undefined} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} planTools={parts && ((plan) => <parts.PlanTools plan={plan} data={data} actions={actions} />)} {...rowHandlers} />
+  else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={(liveLists(shown)[0] ?? lists[0])?.name ?? 'Tasks'} onExportJson={async () => {
     const full = await withFinished(store, data)
     downloadText(document, 'planner-backup-' + today + '.json', exportJson(full.data), 'application/json')
     return full.missing

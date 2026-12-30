@@ -43,6 +43,8 @@ describe('WeekView', () => {
     const link = screen.getByRole('link', { name: 'Record them after shopping' })
     expect(link.getAttribute('href')).toBe('#/menu/dates')
     expect(link.parentElement?.textContent).toBe('No best-before dates yet. Record them after shopping.')
+    rerender(<WeekView {...props({ hasDates: false, datesToCheck: false })} />)
+    expect(screen.queryByRole('link', { name: 'Record them after shopping' }), 'no food to date').toBeNull()
     rerender(<WeekView {...props()} />)
     expect(screen.queryByRole('link', { name: 'Record them after shopping' })).toBeNull()
   })

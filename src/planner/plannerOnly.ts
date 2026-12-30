@@ -12,6 +12,12 @@ export function builderListIds(data: PlannerData): Set<string> {
   return new Set(data.lists.filter((l) => l.areaId != null && devAreas.includes(l.areaId)).map((l) => l.id))
 }
 
+/** How many of a Focus plan's tasks still to do show only in App Builder. */
+export function openInBuilder(data: PlannerData, planId: string): number {
+  const hidden = builderListIds(data)
+  return live(data.tasks).filter((t) => t.focusId === planId && !t.done && hidden.has(t.listId)).length
+}
+
 /** `data` for Planner's menu, day pages, Summary and Focus plans: without those lists, their areas and tasks, and
  * without a Focus plan that holds only such tasks. For showing only, never for saving. */
 export function plannerOnly(data: PlannerData): PlannerData {

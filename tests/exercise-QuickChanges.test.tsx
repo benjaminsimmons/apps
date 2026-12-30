@@ -8,7 +8,8 @@ import { sampleData } from './exercise-fixtures.ts'
 import { usePageData } from './exercise-page-data.ts'
 import { geminiReply } from './gemini-reply.ts'
 
-function Page({ from = sampleData(), planId = 'plan1', onData, onMade = () => undefined }: { from?: ExerciseData; planId?: string; onData?: (d: ExerciseData) => void; onMade?: (id: string) => void }) {
+const SAMPLE = sampleData()
+function Page({ from = SAMPLE, planId = 'plan1', onData, onMade = () => undefined }: { from?: ExerciseData; planId?: string; onData?: (d: ExerciseData) => void; onMade?: (id: string) => void }) {
   const { data, actions } = usePageData(from, onData)
   return <PlansPage data={data} planId={planId} actions={actions} geminiKey="" fetchFn={geminiReply('')} onMade={onMade} onDeleted={() => undefined} />
 }
@@ -32,6 +33,19 @@ describe('QuickChanges', () => {
     await userEvent.click(button('Undo')!)
     expect(plan(onData).items.map((i) => i.target)).toEqual([{ reps: 10 }, { seconds: 20 }, { reps: 8 }, {}])
     expect(button('Undo')).toBeNull()
+  })
+  it('Undo goes once the plan is changed another way, so it cannot wipe that change', async () => {
+    render(<Page />)
+    await userEvent.click(button('Change this plan')!)
+    expect(button('Undo')).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Wall push-up from Wednesday' }))
+    expect(button('Undo')).toBeNull()
+  })
+  it('a percentage too small to change anything says so', async () => {
+    render(<Page />)
+    await userEvent.clear(screen.getByLabelText('By how much (%)'))
+    await userEvent.type(screen.getByLabelText('By how much (%)'), '1')
+    expect(screen.getByText('Rounding leaves every target as it is. Try a bigger percentage.')).toBeTruthy()
   })
   it('a percentage that is not a number offers nothing', async () => {
     render(<Page />)

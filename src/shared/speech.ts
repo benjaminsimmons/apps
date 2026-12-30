@@ -18,7 +18,7 @@ export interface RecognitionLike {
 }
 export type RecognitionMaker = new () => RecognitionLike
 
-export const MIC_BLOCKED = 'The microphone is blocked for this page. Allow it in the browser settings (on an iPhone: Settings, then Safari, then Microphone), or type instead.'
+export const MIC_BLOCKED = 'The microphone is blocked for this page. Allow it in the browser settings (on an iPhone: Settings, then Apps, then Safari, then Microphone; an older iPhone has Safari in Settings itself), or type instead.'
 export const SPEECH_OFF = 'This browser did not allow turning speech into words. On an iPhone, open Settings, then General, then Keyboard, and turn on Enable Dictation; if that does not help, open this page in Safari rather than from the Home Screen. Or type instead.'
 export const NOTHING_HEARD = 'Nothing was heard. Try again, or type instead.'
 /** How long after Stop to wait for the browser's own end, in milliseconds. */
