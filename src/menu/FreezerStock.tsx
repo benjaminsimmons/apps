@@ -25,7 +25,7 @@ function BatchRow({ item, batch, today, onCount }: { item: FreezerItem; batch: B
       {isPast(item, batch, today) && <span className="late-note">Past its best</span>}
       <label>Left <input type="number" inputMode="numeric" className="count-box" aria-label={'Portions left, made ' + made} value={left} onChange={(e) => setLeft(e.target.value)} /></label>
       <button type="button" className="secondary" aria-label={'Save the count, made ' + made} disabled={left.trim() === '' || Number(left) === batch.left} onClick={() => onCount(Number(left))}>Save</button>
-      <button type="button" className="secondary" aria-label={'Take out the batch made ' + made} onClick={() => onCount(0)}>Take out</button>
+      <button type="button" className="secondary" aria-label={'Remove this batch, made ' + made} onClick={() => onCount(0)}>Remove this batch</button>
     </li>
   )
 }
@@ -50,7 +50,7 @@ export function FreezerStock(props: FreezerStockProps): JSX.Element {
           {item.batches.map((b) => <BatchRow key={b.made + b.left} item={item} batch={b} today={today} onCount={(n) => props.onCount(b.made, n)} />)}
         </ul>
       )}
-      <div className="choices">
+      <div className="freezer-buttons">
         <button type="button" className="secondary" disabled={left === 0} onClick={props.onTake}>Take one</button>
         {item.toMake === true
           ? <button type="button" className="secondary" onClick={props.onCancel}>Cancel the batch</button>

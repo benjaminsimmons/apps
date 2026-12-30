@@ -45,7 +45,7 @@ export function FreezerItemPage({ data, item, today, actions, geminiKey, fetchFn
         onAddIngredients={(items) => { for (const input of items) actions.addIngredient(item.id, input) }} />
       <IngredientsEditor ingredients={item.ingredients} shops={shopNames(data)} askDate={false} empty="No ingredients yet. Add what one batch needs below."
         onAdd={(input) => actions.addIngredient(item.id, input)} onUpdate={(id, input) => actions.updateIngredient(item.id, id, input)} onDelete={(id) => { actions.deleteIngredient(item.id, id) }} />
-      <details className="list-tools" onToggle={() => setSaved(false)}>
+      <details className="list-tools freezer-tools" onToggle={() => setSaved(false)}>
         <summary>Name, portions and delete</summary>
         <FreezerForm key={item.updatedAt} idPrefix="edit-freezer" start={item} submitLabel="Save" onSave={(input) => { const ok = actions.update(item.id, input); setSaved(ok); return ok }} />
         {saved && <p role="status">Saved.</p>}
