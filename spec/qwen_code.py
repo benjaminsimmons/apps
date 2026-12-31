@@ -12,7 +12,7 @@ Set up once per Mac, into HOME_FOLDER below (never inside the repository):
 
 import concurrent.futures, fcntl, json, pathlib, re, shutil, subprocess, time, urllib.request
 
-import browser_port, qwen_model, work_brief
+import browser_port, ollama_server, qwen_model, work_brief
 from agents import contract
 
 SPEC = pathlib.Path(__file__).resolve().parent
@@ -20,7 +20,6 @@ HOME_FOLDER = pathlib.Path.home() / "Library/Application Support/apps-runner/qwe
 MODEL, WINDOW, REPLY = "qwen36-27b-96k", 98304, 16000   # Qwen Code keeps part of the window free, so a larger reply shrinks what it remembers
 TRIES, SESSION = 3, 50 * 60
 SILENCE = 30 * 60 * 1000   # milliseconds: Ollama sends nothing during a long edit, and Qwen Code gave up after four minutes
-OLLAMA = "http://localhost:11434"
 QUICK_CHECKS = (("TESTS", ["npx", "vitest", "run"]), ("TYPES", ["npx", "tsc", "-b"]), ("LINT", ["npx", "eslint", "--quiet", "."]))
 LAST_CHECKS = (("BUILD", ["npm", "run", "build"]), ("BROWSER TESTS", ["npm", "run", "e2e"]))
 FAILURE_CHARS = 6000
@@ -31,7 +30,7 @@ def cli():
 
 
 def settings():
-    base = OLLAMA + "/v1"
+    base = ollama_server.URL + "/v1"
     return {
         "modelProviders": {"openai": [{"id": MODEL, "name": MODEL, "baseUrl": base, "envKey": "OLLAMA_API_KEY", "generationConfig": {
             "contextWindowSize": WINDOW, "timeout": SILENCE, "samplingParams": {"temperature": 0.6, "top_p": 0.95, "max_tokens": REPLY}}}]},
@@ -137,7 +136,7 @@ def free_model():
     """Unloads the model, about 20 GB, before the browser tests; it loads again by itself."""
     try:
         body = json.dumps({"model": MODEL, "keep_alive": 0}).encode()
-        urllib.request.urlopen(urllib.request.Request(OLLAMA + "/api/generate", body, {"Content-Type": "application/json"}), timeout=60).read()
+        urllib.request.urlopen(urllib.request.Request(ollama_server.URL + "/api/generate", body, {"Content-Type": "application/json"}), timeout=60).read()
     except OSError:
         pass   # only memory is at stake
 
@@ -177,6 +176,8 @@ def build(job, start, agent="qwen"):
     tokens, failing, said, n = 0, "", "", 0
     for n in range(1, TRIES + 1):
         again = (f"\n\n## What fails now\nAn earlier try left the code as it is. Read it, then fix this:\n\n{failing}") if failing else ""
+        if not ollama_server.ensure():   # it can also stop between tries
+            return contract.failed(agent, job, f"Ollama, which runs Qwen, did not start: see {ollama_server.LOG}", contract.minutes_since(start))
         spent, replies, said = session.ask(job.prompt + again, n)
         tokens += spent
         if replies == 0:   # the model or Qwen Code did not start: not a try at the work

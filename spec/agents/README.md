@@ -50,7 +50,8 @@ Otherwise it uses `GEMINI_TEST_KEY` from `.env.local` at the root of the reposit
 The key is sent in a request header, never in the address. Any error has the key taken out of it,
 so it never reaches a Result or a log line. With no key, the run fails saying so.
 
-**Qwen.** Ollama must be running on the Mac with `qwen3-coder:30b`, as for the build queue.
+**Qwen.** Runs on Ollama on the Mac. A build from a brief uses `qwen36-27b-96k` and starts Ollama if it is off.
+Cards in a work order and plain questions use `qwen3-coder:30b`, and Ollama must already be running for them.
 Qwen uses the same model lock as `spec/qwen_build.py`, so only one worktree talks to the model at a time.
 
 ## Tests
