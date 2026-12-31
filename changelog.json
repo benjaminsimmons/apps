@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2579,
+      "time": "2027-01-01T09:43:11+10:00",
+      "versions": {
+        "builder": "1.2.1"
+      },
+      "changes": [
+        {
+          "app": "builder",
+          "text": "Behind the scenes, the build queue starts Qwen's program on the Mac when it is off, such as after a restart, and says so plainly when it cannot."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2575,
       "time": "2026-12-31T06:54:41+10:00",
       "versions": {
