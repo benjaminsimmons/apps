@@ -1,5 +1,5 @@
-"""Ollama, the program that runs Qwen on this Mac. It does not start by itself after a restart, so whatever is about to
-ask the model something calls ensure() first."""
+"""Ollama, the program that runs Qwen on this Mac. It does not start by itself after a restart, so the build from a
+brief (qwen_code.py) and the card queue (run_queue.py) call ensure() before they ask the model something."""
 
 import os, pathlib, subprocess, time, urllib.request
 
