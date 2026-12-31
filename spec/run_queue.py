@@ -24,9 +24,9 @@ The last line of spec/queue-status.txt is IDLE when there is nothing to build, s
 (NOT COMPLETE when a card is missing from the queue, or a card waits for a file that no card in the queue makes).
 """
 
-import hashlib, json, os, pathlib, signal, subprocess, sys, tempfile, time, urllib.request
+import hashlib, json, os, pathlib, signal, subprocess, sys, tempfile, time
 
-import agents, queue_handoff
+import agents, ollama_server, queue_handoff
 from agents import claude_limits
 from build_helpers import card_fields
 from qwen_build import HANDED_OFF, KEPT
@@ -37,27 +37,6 @@ QUEUE = SPEC / "queue.txt"
 STATE = SPEC / "queue_state.json"
 STATUS = SPEC / "queue-status.txt"
 CLOSED = SPEC / "QUEUE_CLOSED"
-OLLAMA = "http://localhost:11434"
-
-
-def ollama_up():
-    try:
-        urllib.request.urlopen(OLLAMA + "/api/version", timeout=2)
-        return True
-    except OSError:
-        return False
-
-
-def ensure_ollama():
-    if ollama_up():
-        return
-    env = dict(os.environ, OLLAMA_CONTEXT_LENGTH="65536", OLLAMA_FLASH_ATTENTION="1", OLLAMA_KV_CACHE_TYPE="q8_0")
-    log = open(os.path.expanduser("~/.ollama/serve.log"), "a")
-    subprocess.Popen(["ollama", "serve"], env=env, stdout=log, stderr=log, start_new_session=True)
-    for _ in range(60):
-        if ollama_up():
-            return
-        time.sleep(1)
 
 
 def fingerprint(card_path, tests, root=ROOT):
@@ -175,7 +154,7 @@ def passed_on(card_path, code, out):
 def main():
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])
-    ensure_ollama()
+    ollama_server.ensure()
     while True:
         queue = read_queue()
         state = load_state()
@@ -219,7 +198,7 @@ def main():
             state[name] = {"result": "building", "fingerprint": fp, "note": "", "card": prev.get("card")}
             save_state(state)
             write_status(state, queue, idle=False)
-            ensure_ollama()
+            ollama_server.ensure()
             t0 = time.time()
             code, out = watch([sys.executable, str(SPEC / "qwen_build.py"), str(card_path)], fp,
                               lambda: fingerprint(card_path, tests) if card_path.exists() else None)

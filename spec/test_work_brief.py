@@ -6,7 +6,7 @@ import json, subprocess
 
 import pytest
 
-import provenance, qwen_code, work_brief, work_cards, work_order, work_prompts, work_release, work_runner
+import ollama_server, provenance, qwen_code, work_brief, work_cards, work_order, work_prompts, work_release, work_runner
 from agents import contract
 from agents.qwen import Qwen
 from test_work_runner import CARDS_DOC, TITLE, WALKTHROUGH, FakeAgent, Rig, git_folder, sample
@@ -270,6 +270,7 @@ def qwen(monkeypatch, tmp_path):
     (tmp_path / "cli.js").write_text("")
     monkeypatch.setattr(qwen_code, "cli", lambda: tmp_path / "cli.js")
     monkeypatch.setattr(qwen_code, "Session", FakeSession)
+    monkeypatch.setattr(ollama_server, "ensure", lambda: True)
     monkeypatch.setattr(FakeSession, "asked", [])
     monkeypatch.setattr(FakeSession, "tries", [])
     fails = []
@@ -298,6 +299,21 @@ def test_a_model_that_is_not_running_is_a_failed_run_and_not_three_tries(qwen, m
     monkeypatch.setattr(FakeSession, "tries", [(0, 0, "")])
     result = qwen[1]()
     assert not result.passed and "connection refused" in result.output and len(FakeSession.asked) == 1
+    assert result.log.get("result") != "handed off"
+
+
+def test_ollama_is_started_before_every_try(qwen, monkeypatch):
+    fails, run = qwen
+    fails.append("one")
+    seen = []
+    monkeypatch.setattr(ollama_server, "ensure", lambda: seen.append(len(FakeSession.asked)) or True)
+    assert run().passed and seen == [0, 1]
+
+
+def test_ollama_that_does_not_start_is_a_failed_run_that_says_so_and_asks_nothing(qwen, monkeypatch):
+    monkeypatch.setattr(ollama_server, "ensure", lambda: False)
+    result = qwen[1]()
+    assert not result.passed and "Ollama, which runs Qwen, did not start" in result.output and FakeSession.asked == []
     assert result.log.get("result") != "handed off"
 
 
