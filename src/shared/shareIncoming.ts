@@ -79,7 +79,8 @@ export function takeIn<D>(app: Shareable<D>, data: D, changes: Incoming[]): D {
     const updatedAt = own !== undefined && own.updatedAt >= c.theirs.updatedAt ? justAfter(own.updatedAt) : c.theirs.updatedAt
     ;(theirs[c.collection] ??= []).push({ ...withOwn(app, c.collection, c.theirs, own), updatedAt })
   }
-  return app.withRecords(data, Object.fromEntries(Object.entries(records).map(([name, list]) => [name, mergeRecords(list, theirs[name] ?? [])])))
+  const next = app.withRecords(data, Object.fromEntries(Object.entries(records).map(([name, list]) => [name, mergeRecords(list, theirs[name] ?? [])])))
+  return app.tidy?.(next) ?? next
 }
 
 /** The data with my version of each refused record saved again, later than theirs, so both copies go back to it. A refused

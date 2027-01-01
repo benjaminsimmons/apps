@@ -10,7 +10,7 @@ const HOW = [
       'A Google Drive sign-in lasts about an hour. The app renews it by itself when you open it, or when you move to another page, by going to Google and straight back. If Google needs an answer from you, press "Reconnect Google Drive"; until then your changes are saved on this device, and they sync once you have signed in.',
       'Menu planner keeps its own file, separate from the other apps\', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-menu-planner.json.',
       SHARING_WORKS,
-      'You and someone you share with, or your phone and your computer, can change the week at the same time: every tick, extra item, picked meal and best-before date is kept. Only when both change the same thing does the newest change win, and a week still has seven of each meal at most. Every device needs the newest version of the app for this.'
+      'You and someone you share with, or your phone and your computer, can change the week at the same time: every tick, extra item, picked meal and best-before date is kept, and the same extra item added by both, such as coffee, becomes one. Only when both change the same thing does the newest change win, and a week still has seven of each meal at most. Starting a new week clears the old one for both of you. If one of you decides what comes in, the other\'s changes wait for a yes. Every device needs the newest version of the app for this.'
     ]
   },
   {

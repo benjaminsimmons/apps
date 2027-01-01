@@ -278,6 +278,13 @@ describe('menu actions', () => {
     expect(h.a.applyAnswer('{"meals": "lots"}')).toBeNull()
     expect(h.message()).toBe('This file is not a Menu planner backup.')
   })
+  it('apply-answer: a week the answer leaves alone is not a change, and keeps its times', () => {
+    const start = sampleData()
+    start.weeks = start.weeks.map((w) => ({ ...w, changed: { start: '2027-01-01T00:00:00.000Z' } }))
+    const h = harness(start)
+    expect(h.a.applyAnswer(exportJson(start))?.count).toBe(0)
+    expect(h.data().weeks).toEqual(start.weeks)
+  })
   it('apply-answer: pages are never touched', () => {
     const page = { id: 'pg1', updatedAt: NOW.toISOString(), name: 'Mine', html: '<html></html>', savedOn: '2027-01-03' }
     const h = harness({ ...sampleData(), pages: [page] })

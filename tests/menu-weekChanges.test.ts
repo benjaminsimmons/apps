@@ -1,6 +1,6 @@
 // Two people, or two devices, changing the same week at once.
 import { describe, expect, it } from 'vitest'
-import { addExtraToWeek, removeExtraFromWeek, toggleHave } from '../src/menu/extras.ts'
+import { addExtra, addExtraToWeek, liveExtras, removeExtraFromWeek, toggleHave } from '../src/menu/extras.ts'
 import { addMeal, deleteMeal } from '../src/menu/meals.ts'
 import { SHARE_MEALS } from '../src/menu/shareMeals.ts'
 import { exportJson, mergeData, parseJson } from '../src/menu/transfer.ts'
@@ -31,8 +31,8 @@ function start(): MenuData {
 
 const SHARED = { app: SHARE_MEALS, saving: { parse: parseJson, serialise: exportJson, empty: emptyMenu } }
 /** Two people sharing everything; each `sync` reads the other's file, then saves one for them, as the app does. */
-function pair(data: MenuData, benDecides = false) {
-  const people = [{ data, file: null as string | null, terms: newTerms({ all: true, keys: [] }, benDecides) }, { data, file: null as string | null, terms: newTerms({ all: true, keys: [] }, false) }]
+function pair(data: MenuData, firstDecides = false) {
+  const people = [{ data, file: null as string | null, terms: newTerms({ all: true, keys: [] }, firstDecides) }, { data, file: null as string | null, terms: newTerms({ all: true, keys: [] }, false) }]
   const sorted = (who: 0 | 1) => {
     const [me, them] = [people[who], people[1 - who]]
     const copy = them.file === null ? null : readCopy(SHARED, 'them', them.file)
@@ -104,13 +104,52 @@ describe('two people changing one week at the same time', () => {
     expect(week(p.people[0].data).mealIds).toHaveLength(7)
     expect(withoutTimes(week(p.people[0].data))).toEqual(withoutTimes(week(p.people[1].data)))
   })
-  it('a new week started by one clears the ticks for both', () => {
+  it('a new week started by one clears both, apart from what the other did after that', () => {
     const p = pair(change(start(), 2, tick('lime')))
     p.settle()
-    p.edit(1, 5, (d, now) => startWeek(d, '2027-01-09', now))
     p.edit(0, 4, extra('tissues'))
+    p.edit(0, 4, tick('rice'))
+    p.edit(0, 4, pick('soup'))
+    p.edit(1, 5, (d, now) => startWeek(d, '2027-01-09', now))
+    p.edit(0, 6, tick('bread'))
     p.settle()
-    for (const { data } of p.people) { expect(week(data)).toMatchObject({ start: '2027-01-09', mealIds: [], extras: ['tissues'] }); expect(week(data).have).toBeUndefined() }
+    for (const { data } of p.people) { expect(week(data)).toMatchObject({ start: '2027-01-09', mealIds: [], have: ['bread'] }); expect(week(data).extras).toBeUndefined() }
+  })
+  it('a device that was away comes back without undoing anything', () => {
+    const away = change(start(), 2, tick('lime'))
+    let here = change(away, 3, tick('lime'))
+    here = change(here, 60 * 24 * 40, extra('tissues'))
+    const back = change(away, 60 * 24 * 41, tick('rice'))
+    expect(week(mergeData(back, here))).toMatchObject({ have: ['rice'], extras: ['tissues'] })
+    expect(week(mergeData(here, back))).toEqual(week(mergeData(back, here)))
+  })
+  it('the same item added by both is on the list once, and can be taken off', () => {
+    const p = pair(start())
+    p.settle()
+    const coffee = (id: string, name: string): Edit => (d, now) => addExtraToWeek(d, { name, shop: '', aisle: 'other' }, now, id)
+    p.edit(0, 5, coffee('mine', 'Coffee'))
+    p.edit(1, 5, coffee('hers', 'coffee'))
+    p.edit(1, 6, extra('tissues'))
+    p.settle()
+    for (const { data } of p.people) {
+      expect(week(data).extras).toHaveLength(2)
+      expect(liveExtras(data).map((e) => e.name.toLowerCase())).toEqual(['coffee', 'tissues'])
+    }
+    expect(withoutTimes(week(p.people[0].data))).toEqual(withoutTimes(week(p.people[1].data)))
+    const files = p.people.map((x) => x.file)
+    p.settle()
+    expect(p.people.map((x) => x.file)).toEqual(files)
+    const id = liveExtras(p.people[0].data)[0].id
+    p.edit(0, 9, (d, now) => removeExtraFromWeek(d, id, now))
+    p.settle()
+    for (const { data } of p.people) expect(week(data).extras).toEqual(['tissues'])
+  })
+  it('an item one has saved, but not on the list, is used when the other adds it', () => {
+    const p = pair(start())
+    p.people[0].data = change(p.people[0].data, 2, (d, now) => addExtra(d, { name: 'Coffee', shop: 'ALDI', aisle: 'pantry' }, now, 'zz'))
+    p.edit(1, 5, extra('coffee'))
+    p.settle()
+    for (const { data } of p.people) { expect(liveExtras(data)).toHaveLength(1); expect(week(data).extras).toEqual([liveExtras(data)[0].id]) }
   })
   it('a deleted meal leaves the week for both', () => {
     const p = pair(start())
@@ -158,6 +197,9 @@ describe('one person on two devices', () => {
     expect(week(a)).toMatchObject({ have: ['lime', 'rice'], extras: ['tissues'] })
     expect(week(b)).toEqual(week(a))
     expect(week(mergeData(a, mac))).toEqual(week(a))
+    const twice = [change(phone, 8, (d, now) => addExtraToWeek(d, { name: 'Milk', shop: '', aisle: 'dairy' }, now, 'm1')), change(mac, 9, (d, now) => addExtraToWeek(d, { name: 'milk', shop: '', aisle: 'dairy' }, now, 'm2'))]
+    expect(week(mergeData(twice[0], twice[1]))).toEqual(week(mergeData(twice[1], twice[0])))
+    expect(liveExtras(mergeData(twice[0], twice[1]))).toHaveLength(2)
     expect(parseJson(exportJson(a))).toEqual(a)
   })
   it('a week from an older version, with no times, is taken whole when it is the newer one', () => {

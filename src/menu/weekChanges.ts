@@ -4,8 +4,6 @@ import { justAfter } from '../shared/shareParts.ts'
 import { plain } from '../shared/threeWay.ts'
 import { WEEK_SIZE, type MenuData, type Week } from './types.ts'
 
-/** A device that has been away longer than this is merged by its newest change only, so the times do not pile up. */
-const KEPT_MS = 30 * 24 * 60 * 60 * 1000
 const TICKED = ['have', 'extras'] as const
 const PICKED = ['mealIds', 'breakfastIds', 'lunchIds'] as const
 
@@ -28,14 +26,14 @@ function differing(a: Map<string, unknown>, b: Map<string, unknown>): string[] {
 
 const later = (a: string, b: string): string => (a > b ? a : b)
 
-/** `after` with the time of everything that is not as it was in `before`, always later than the last change to the same thing. */
+/** `after` with the time of everything that is not as it was in `before`, always later than the last change to the same thing.
+ * A new week starts its times again, so they never pile up. */
 export function stampWeek(before: Week | undefined, after: Week, now: Date): Week {
   const at = now.toISOString()
-  const from = new Date(now.getTime() - KEPT_MS).toISOString()
   const was = before?.changed ?? {}
   const keys = differing(partsOf(before), partsOf(after))
   const changed = Object.fromEntries([
-    ...Object.entries(was).filter(([, time]) => time >= from),
+    ...(before?.start === after.start ? Object.entries(was) : []),
     ...keys.map((key) => [key, was[key] === undefined ? at : later(at, justAfter(was[key]))]),
   ]) as Record<string, string>
   const updatedAt = before === undefined || keys.length === 0 ? after.updatedAt : later(after.updatedAt, justAfter(before.updatedAt))
@@ -58,15 +56,26 @@ export function withoutTimes(week: Week): Week {
   return whole
 }
 
-/** Two copies of one week with both sets of changes. When either has no times, such as one from an older version, the newer copy is kept. */
+/** True for the same week saying the same, whenever it was changed. */
+export function saysTheSame(a: Week, b: Week): boolean {
+  return plain({ ...withoutTimes(a), updatedAt: '' }) === plain({ ...withoutTimes(b), updatedAt: '' })
+}
+
+/** Two copies of one week with both sets of changes. When either has no times, such as one from an older version, the newer
+ * copy is kept. When one has started a new week, only what the other changed after that is brought into it. */
 export function joinWeek(mine: Week, theirs: Week): Week {
-  const [newer, older] = theirs.updatedAt > mine.updatedAt ? [theirs, mine] : [mine, theirs]
-  if (newer.deleted === true || older.deleted === true || newer.changed === undefined || older.changed === undefined) return newer
-  const [times, oldTimes] = [newer.changed, older.changed]
-  const from = (key: string): Week => ((oldTimes[key] ?? '') > (times[key] ?? '') ? older : newer)
-  const both = (f: typeof TICKED[number] | typeof PICKED[number]): string[] => [...new Set([...(newer[f] ?? []), ...(older[f] ?? [])])]
-  const joined: Week = { ...newer, start: from('start').start, byHand: from('byHand').byHand, bestBefore: {} }
-  for (const key of Object.keys({ ...newer.bestBefore, ...older.bestBefore })) {
+  const newest = theirs.updatedAt > mine.updatedAt ? theirs : mine
+  if (mine.deleted === true || theirs.deleted === true || mine.changed === undefined || theirs.changed === undefined) return newest
+  const started = mine.start !== theirs.start
+  // Ties go the same way on every device.
+  const rank = (w: Week): string => (started ? (w.changed?.start ?? '') + ' ' : '') + w.updatedAt + ' ' + plain(w)
+  const [base, other] = rank(theirs) > rank(mine) ? [theirs, mine] : [mine, theirs]
+  const times = base.changed ?? {}
+  const otherTimes = Object.fromEntries(Object.entries(other.changed ?? {}).filter(([key, time]) => !started || (key !== 'start' && time > (times.start ?? ''))))
+  const from = (key: string): Week => ((otherTimes[key] ?? '') > (times[key] ?? '') ? other : base)
+  const both = (f: typeof TICKED[number]): string[] => [...new Set([...(base[f] ?? []), ...(other[f] ?? [])])]
+  const joined: Week = { ...base, start: from('start').start, byHand: from('byHand').byHand, bestBefore: {} }
+  for (const key of Object.keys({ ...base.bestBefore, ...other.bestBefore })) {
     const week = from('bestBefore:' + key)
     if (key in week.bestBefore) joined.bestBefore[key] = week.bestBefore[key]
   }
@@ -74,17 +83,17 @@ export function joinWeek(mine: Week, theirs: Week): Week {
   for (const f of PICKED) {
     const order = from(f)
     const ids: string[] = []
-    for (const id of [...(order[f] ?? []), ...((order === newer ? older : newer)[f] ?? [])]) {
+    for (const id of [...(order[f] ?? []), ...((order === base ? other : base)[f] ?? [])]) {
       if (count(ids, id) < count(from(f + ':' + id)[f] ?? [], id) && ids.length < WEEK_SIZE) ids.push(id)
     }
     joined[f] = ids
   }
   for (const f of [...TICKED, 'breakfastIds', 'lunchIds'] as const) if (joined[f]?.length === 0) delete joined[f]
-  const changed = { ...oldTimes, ...times }
-  for (const key of Object.keys(oldTimes)) changed[key] = later(oldTimes[key], changed[key])
-  if (differing(partsOf(newer), partsOf(joined)).length === 0) return { ...newer, changed }
+  const changed = { ...times }
+  for (const [key, time] of Object.entries(otherTimes)) changed[key] = later(time, times[key] ?? '')
+  if (differing(partsOf(base), partsOf(joined)).length === 0 && base.updatedAt >= other.updatedAt) return { ...base, changed }
   // Later than both, so each person's and each device's copy takes it.
-  return { ...joined, updatedAt: justAfter(newer.updatedAt), changed }
+  return { ...joined, updatedAt: justAfter(newest.updatedAt), changed }
 }
 
 /** Every week of both, each joined. */

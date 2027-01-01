@@ -14,7 +14,7 @@ import {
   addShop as addShopData, renameShop as renameShopData, moveShop as moveShopData, deleteShop as deleteShopData, noteShop,
 } from './shops.ts'
 import { saveReceipt as saveReceiptData, type ReceiptRow } from './receipt.ts'
-import { withoutTimes } from './weekChanges.ts'
+import { saysTheSame, withoutTimes } from './weekChanges.ts'
 import { mergeData, parseJson, type Restored } from './transfer.ts'
 import { setPrefs as setPrefsData, type PrefsInput } from './prefs.ts'
 import {
@@ -313,7 +313,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
       const ok = run((d, now) => {
         const file = parseJson(text)
         const at = now.toISOString()
-        const stamped: MenuData = { version: 1, meals: stampAll(file.meals, at), weeks: stampAll(file.weeks.map(withoutTimes), at) }
+        const stamped: MenuData = { version: 1, meals: stampAll(file.meals, at), weeks: file.weeks.map((w) => d.weeks.find((own) => saysTheSame(own, w)) ?? { ...withoutTimes(w), updatedAt: at }) }
         if (file.prefs !== undefined) stamped.prefs = stampAll(file.prefs, at)
         if (file.likes !== undefined) stamped.likes = stampAll(file.likes, at)
         if (file.planned !== undefined) stamped.planned = stampAll(file.planned, at)

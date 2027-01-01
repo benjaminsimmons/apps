@@ -2,6 +2,7 @@ import { AISLES, FREEZER_KINDS, MenuError, RECIPE_LEVELS, SEASONS, SLOTS, type E
 import { tidyBatches } from './batches.ts'
 import { isValidDate } from '../shared/dates.ts'
 import { mergeRecords } from '../shared/records.ts'
+import { oneOfEach } from './sameExtras.ts'
 import { joinWeeks } from './weekChanges.ts'
 import { isSavedPage, type SavedPage } from '../shared/savedPages.ts'
 
@@ -140,5 +141,5 @@ export function mergeData(mine: MenuData, theirs: MenuData): MenuData {
   if (mine.freezer !== undefined || theirs.freezer !== undefined) merged.freezer = mergeRecords(mine.freezer ?? [], theirs.freezer ?? [])
   if (mine.shops !== undefined || theirs.shops !== undefined) merged.shops = mergeRecords(mine.shops ?? [], theirs.shops ?? [])
   if (mine.pages !== undefined || theirs.pages !== undefined) merged.pages = mergeRecords(mine.pages ?? [], theirs.pages ?? [])
-  return merged
+  return oneOfEach(merged)
 }

@@ -4,6 +4,7 @@ import { live } from '../shared/records.ts'
 import type { SavedPage } from '../shared/savedPages.ts'
 import { canRead, type Sends, type Shareable } from '../shared/shareParts.ts'
 import { exportJson, parseJson } from './transfer.ts'
+import { oneOfEach } from './sameExtras.ts'
 import { joinWeek, stampWeek } from './weekChanges.ts'
 import { isPicked } from './weekLists.ts'
 import { WEEK_SIZE } from './types.ts'
@@ -59,6 +60,7 @@ export const SHARE_MEALS: Shareable<MenuData> = {
   merging: { atMost: { mealIds: WEEK_SIZE, breakfastIds: WEEK_SIZE, lunchIds: WEEK_SIZE } },
   readable: canRead(parseJson, exportJson),
   needs: (collection, record) => (collection === 'weeks' ? (record as Week).extras ?? [] : []).map((id) => ({ collection: 'extras', id })),
+  tidy: oneOfEach,
   toRecords: (d) => ({ meals: d.meals, weeks: d.weeks, prefs: d.prefs ?? [], likes: d.likes ?? [], planned: d.planned ?? [], extras: d.extras ?? [], freezer: d.freezer ?? [], shops: d.shops ?? [], pages: d.pages ?? [] }),
   withRecords: (d, r) => {
     const next: MenuData = { ...d, meals: r.meals as Meal[], weeks: r.weeks as Week[], prefs: r.prefs as Prefs[], likes: r.likes as Likes[], planned: r.planned as Planned[], extras: r.extras as Extra[], freezer: r.freezer as FreezerItem[], shops: r.shops as Shop[], pages: r.pages as SavedPage[] }

@@ -41,6 +41,8 @@ export interface Shareable<D> {
   readable(data: D): boolean
   /** The records of collections in `together` that one needs, such as a plan's exercises. */
   needs?(collection: string, record: Rec): { collection: string; id: string }[]
+  /** Puts the data right once a change of theirs is in, such as the same item saved by both. */
+  tidy?(data: D): D
   toRecords(data: D): Records
   /** The app's data with these records, everything else as it was. */
   withRecords(data: D, records: Records): D
