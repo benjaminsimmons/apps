@@ -7,7 +7,7 @@ import copy, json, pathlib, re, subprocess, sys, time
 import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import work_branch, work_decisions, work_merge, work_order, work_prompts, work_runner, work_take
+import review_text, work_branch, work_decisions, work_merge, work_order, work_prompts, work_runner, work_step, work_take
 import browser_port
 from agents import claude_limits, contract
 
@@ -19,6 +19,7 @@ TITLE = "Add a recipe box"
 CARD_TEXT = "# kitchen-RecipeBox\nThe recipe box holds saved recipes."
 CHECKED = "\nCards checked: kitchen-RecipeBox"
 WALKTHROUGH = "## What to open\nThe menu page.\n## What to do\nPress Add recipe.\n## What you should see\nA recipe box." + CHECKED
+AGAIN = "## What you asked for\n- Done: the box is blue.\n## What changed\nThe recipe box is blue.\n## Summary\nIt works."
 CARDS_DOC = f"### File: spec/cards/kitchen-RecipeBox.md\n````\n{CARD_TEXT}\n````\n"
 COST = {"qwen": {"qwenMinutes": 0.5}, "gemini": {"geminiTokens": 20}, "claude": {"claudeTokens": 10}}
 
@@ -366,14 +367,20 @@ def test_a_failed_build_by_the_agent_runs_no_trust_checks_and_fails(tmp_path):
     assert rig.commands == [] and rig.task()["work"]["steps"][-1]["result"] == "failed"
 
 
-def test_acting_on_decisions_a_sent_back_build_is_fixed_with_bens_comments_trust_checked_and_reviewed_again(tmp_path):
+def test_acting_on_decisions_a_sent_back_build_is_fixed_with_bens_comments_trust_checked_tested_and_reviewed_again(tmp_path):
     rig = Rig(tmp_path, with_tasks(sent_back_task()))
+    rig.agent = lambda name: FakeAgent(name, rig.ran, {"test": WALKTHROUGH, "review": AGAIN})
     rig.run(act_on_decisions=True)
     (role, name, job), = rig.ran
     assert (role, name, job.round) == ("fix", "claude", 1) and "Make the box blue." in job.prompt
     assert len(rig.commands) == 6 and rig.task()["work"]["steps"][-1]["result"] == "passed"
     rig.run(act_on_decisions=True)
+    assert rig.ran[-1][0] == "test" and rig.ran[-1][1] != "claude" and rig.ran[-1][2].round == 2
+    assert "Make the box blue." in rig.ran[-1][2].prompt and "Write the walkthrough afresh" in rig.ran[-1][2].prompt
+    rig.run(act_on_decisions=True)
     assert rig.ran[-1][:2] == ("review", "claude") and rig.ran[-1][2].round == 2
+    walked = [d for d in rig.task()["work"]["documents"] if d["type"] == "walkthrough"]
+    assert walked[-1]["round"] == 2
     review = [d for d in rig.task()["work"]["documents"] if d["type"] == "build review"]
     assert [d["round"] for d in review] == [1, 2]
     assert work_order.stage(rig.task()) == "waiting for Ben"
@@ -632,6 +639,25 @@ def test_the_review_is_asked_for_the_short_parts_planner_lays_out_and_the_walkth
     # Planner finds the parts by these names
     reader = (pathlib.Path(__file__).parent.parent / "src/planner/buildReview.ts").read_text()
     assert all(f"'{part.lower()}'" in reader for part in work_prompts.REVIEW_PARTS if part != "Details")
+
+
+def test_a_later_rounds_review_opens_with_what_ben_asked_for_and_the_first_rounds_does_not():
+    t = sent_back_task()
+    later, first = work_prompts.prompt_for("review", t, 2), work_prompts.prompt_for("review", t, 1)
+    assert "Make the box blue." in later and f"## {review_text.ASKED}\n## {review_text.CHANGED}" in later and "before the others" in later
+    assert review_text.ASKED not in first and "sent round" not in work_prompts.prompt_for("test", t, 1)
+    reader = (pathlib.Path(__file__).parent.parent / "src/planner/buildReview.ts").read_text()
+    assert f"'{review_text.ASKED.lower()}'" in reader
+
+
+@pytest.mark.parametrize("body, missing", [
+    (AGAIN, []), (AGAIN.replace("- Done: the", "- **Not done:** the"), []),
+    (AGAIN.replace("Done: ", ""), [review_text.ASKED]), ("## Summary\nIt works.", [review_text.ASKED, review_text.CHANGED]),
+])
+def test_a_later_review_must_say_whether_each_point_was_done_and_what_changed(body, missing):
+    assert review_text.missing(body) == missing
+    found = work_step.review_check("review", body, 2)
+    assert found[0]["passed"] == (not missing) and work_step.review_check("review", body, 1) == []
 
 
 def test_a_comment_on_the_whole_build_reaches_the_fixer_as_such():

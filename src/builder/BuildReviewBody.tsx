@@ -1,4 +1,4 @@
-/** A build review on the review page: its summary and suggestion, what to try, what to check before answering, then the
+/** A build review on the review page: what was asked for when the last round was sent back, its summary and suggestion, what to try, what to check before answering, then the
  * checks, screenshots, what was built and the full text folded away ("Planner: build reviews open as a short, structured page"). */
 import type { JSX } from 'react'
 import type { Task } from '../planner/types.ts'
@@ -8,6 +8,7 @@ import { taskImages } from '../planner/taskImages.ts'
 import { TaskScreenshots } from '../planner/TaskScreenshots.tsx'
 import { CommentOn, type Commenting } from './CommentOn.tsx'
 import { DocumentText, InlineText } from './DocumentText.tsx'
+import { AskedFor } from './AskedFor.tsx'
 import { ReviewFold } from './ReviewFold.tsx'
 import { useWide } from '../planner/useWide.ts'
 import { siteUrl } from '../shared/appAddress.ts'
@@ -39,6 +40,7 @@ export function BuildReviewBody({ task, doc, commenting }: BuildReviewBodyProps)
       {parts === null ? <p>This review has no short summary, so it shows in full.</p> : <><p><InlineText text={parts.summary} /></p><Suggestion suggests={parts.suggests} /></>}
     </section>
   )
+  const asked = parts !== null && parts.asked.length > 0 && <AskedFor asked={parts.asked} commenting={commenting} />
   const trying = steps !== null && (
     <section className="review-part" aria-labelledby="review-try">
       <h2 id="review-try">Try it</h2>
@@ -75,6 +77,6 @@ export function BuildReviewBody({ task, doc, commenting }: BuildReviewBodyProps)
   )
   // The parts are placed in reading order for each width, so the keyboard and screen readers follow what is seen.
   return wide
-    ? <div className="review-columns"><div>{summary}{points}{text}</div><div>{trying}{shown}</div></div>
-    : <>{summary}{trying}{points}{shown}{text}</>
+    ? <div className="review-columns"><div>{asked}{summary}{points}{text}</div><div>{trying}{shown}</div></div>
+    : <>{asked}{summary}{trying}{points}{shown}{text}</>
 }

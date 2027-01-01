@@ -19,7 +19,7 @@ export interface CommentOnProps {
   commenting: Commenting
   line: number
   /** `point` for a point to check, `line` for a line of the full text: both comment on the same line. */
-  place: 'line' | 'point'
+  place: 'line' | 'point' | 'asked'
   /** What the comment is on, for screen readers, such as `line 3`. */
   name: string
 }

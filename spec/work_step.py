@@ -5,7 +5,7 @@ only ever appended.
 
 import copy
 
-import work_brief, work_cards, work_prompts
+import review_text, work_brief, work_cards, work_prompts
 from agents import contract
 
 DOCUMENT_FOR_ROLE = {"cards": "cards", "test": "walkthrough", "review": "build review"}
@@ -37,6 +37,14 @@ def walkthrough_check(role, output, cards=()):
                   "" if not unchecked else f"no {work_prompts.CARDS_CHECKED} line naming: {', '.join(unchecked)}")]
 
 
+def review_check(role, output, round_):
+    """For the review of a build Ben sent back: it must say whether each thing he asked for was done, and what changed."""
+    if role != "review" or round_ < 2:
+        return []
+    gone = review_text.missing(output)
+    return [check("the review answers what was sent back", not gone, "" if not gone else f"missing: {', '.join(gone)}")]
+
+
 def appended(work, step, checks=(), cost=None, document=None):
     new = {**empty_work(), **copy.deepcopy(work or {})}
     new["steps"] = new["steps"] + [step]
@@ -51,7 +59,7 @@ def record(work, *, role, agent, result, trust, attempts, round_, at=None, cards
     """(the work order with this run added, whether it passed). It passes only when the agent passed and every
     extra check passed. An agent whose Result log says "handed off" is recorded as having handed the role off."""
     at = at or contract.now()
-    extra = list(trust) + walkthrough_check(role, result.output, cards)
+    extra = list(trust) + walkthrough_check(role, result.output, cards) + review_check(role, result.output, round_)
     if role == "cards":
         found = work_brief.check(result.output) if work_brief.is_brief(result.output) else work_cards.check(result.output)
         extra.append({**found, "at": at})   # the runner must be able to build from them

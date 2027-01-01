@@ -8,7 +8,7 @@ from agents.contract import ROLES
 from work_decisions import (FINGERPRINT_LENGTH, approved, counts, decision_on, document,  # noqa: F401
                             fingerprint, fingerprint_matches, latest_round, work_of)
 from work_steps import (BACK_TO_CARDS, MAX_ATTEMPTS, RECHECK_FAILED, attempts, cards_sent_back_by_build,  # noqa: F401
-                        counted_steps, failed_in_a_row, fix_done, handed_off, out_of_tries, passed,
+                        counted_steps, failed_in_a_row, fix_done, fix_tested, handed_off, out_of_tries, passed,
                         role_steps_since_passing, standing_builds)
 
 DEFAULT_ROLES = {              # the ladder per role, cheapest first, when the Agents page has set none
@@ -64,6 +64,12 @@ def builder_of(task, settings=None):
     return built[-1]["agent"] if built else agent_for("build", task, settings)
 
 
+def changed_by(task, settings=None):
+    """Whose work the tester checks: the agent of the last passed fix when one came after the build, else the builder."""
+    made = [s for s in counted_steps(task) if passed(s, "build", "fix")]
+    return made[-1]["agent"] if made and made[-1]["role"] == "fix" else builder_of(task, settings)
+
+
 def stage(task, settings=None):
     """Where the task's work stands, or None with no work order. `settings` is accepted and ignored."""
     work = task.get("work")
@@ -109,7 +115,9 @@ def next_role(task, act_on_decisions=False):
     if now == "sent back":
         if not act_on_decisions:
             return None
-        return "review" if fix_done(task) else "fix"
+        if not fix_done(task):
+            return "fix"
+        return "review" if fix_tested(task) else "test"
     if now == "build" and cards_sent_back_by_build(task):
         return "cards"
     return STEP_FOR_STAGE.get(now)
@@ -123,7 +131,7 @@ def next_step(task, settings=None, act_on_decisions=False):
 
 def agent_for(role, task, settings=None, builder=None):
     """The task's own choice for the role, else the first on its ladder, leaving out agents that handed it off;
-    the tester is never the builder's model. None when nobody on the ladder is left: never an agent beyond it. A build
+    the tester is never the model that built it, or that last fixed it. None when nobody on the ladder is left: never an agent beyond it. A build
     or fix goes only to an agent that can change files, and waits (None) while Claude, running low, is the only one."""
     if role not in ROLES:
         raise ValueError(f"unknown role {role!r}: a role is one of {', '.join(ROLES)}")
@@ -134,7 +142,7 @@ def agent_for(role, task, settings=None, builder=None):
         ladder = [a for a in ladder if a not in ONLY_REPLIES] or DEFAULT_ROLES[role]
         own = None if own in ONLY_REPLIES else own
     gone = handed_off(task, role)
-    builder = model_of(builder or builder_of(task, settings)) if role == "test" else None
+    builder = model_of(builder or changed_by(task, settings)) if role == "test" else None
     choices = [a for a in dict.fromkeys(([own] if own else []) + ladder) if a not in gone and model_of(a) != builder]
     if s["claudeRunningLow"] and choices and model_of(choices[0]) == "claude":
         if role in EDIT_ROLES:

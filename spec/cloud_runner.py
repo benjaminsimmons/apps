@@ -52,7 +52,7 @@ def next_text(task, settings):
     role = work_order.next_step(task, settings, act_on_decisions=True)
     if role is None:
         now = work_order.stage(task)
-        wanted = work_order.STEP_FOR_STAGE.get(now)
+        wanted = work_order.next_role(task, act_on_decisions=True)
         if wanted and work_order.agent_for(wanted, task, settings) is None:
             return f"nothing: no agent is left for the {wanted}, so it waits for Ben"
         return f"nothing ({now})"

@@ -81,3 +81,31 @@ test('a comment on a point and one on the whole build go back with Send back', a
     answer: 'send back', comments: [{ line: 8, text: '- An image cannot be removed yet.', comment: 'Add a Remove button.' }, { line: 0, text: '', comment: 'Make the picker a button.' }],
   })
 })
+
+test('the review after a build was sent back opens with what was asked for, each point done or not, and its steps to try', async ({ page }) => {
+  const at = '2027-03-06T10:0'
+  const again = `## What you asked for
+- Done: a Remove button on each image.
+- Not done: bigger pictures, because they would not fit on a phone.
+
+## What changed
+Each image has a Remove button.
+
+${body}`
+  const sent = { ...work, documents: [...work.documents,
+    { ...work.documents[1], round: 2, body: walkthrough.replace('Press **Add to task**.', 'Press **Remove**.'), submittedAt: at + '2:00.000Z' },
+    { ...work.documents[0], round: 2, body: again, submittedAt: at + '3:00.000Z' }],
+  steps: [...work.steps, { role: 'fix', agent: 'claude', attempts: 1, minutes: 1, result: 'passed', at: at + '1:00.000Z' }],
+  checks: [...work.checks, { name: 'on the test site', passed: true, at: at + '4:00.000Z', output: 'test build 2' }] }
+  await useFolder(page)
+  await addAgentTask(page, 'planner-claude.json', { id: 'a', title: 'Add image button in Task details', work: sent })
+  await page.getByRole('button', { name: 'Sync now' }).click()
+  await page.goto('./builder/#/builder/waiting')
+  await page.getByRole('link', { name: 'Review: Add image button in Task details' }).click()
+  const asked = page.getByRole('region', { name: 'What you asked for' })
+  await expect(asked.getByRole('listitem')).toHaveCount(2)
+  await expect(asked).toContainText('Done a Remove button on each image.')
+  await expect(asked).toContainText('Not done bigger pictures')
+  await expect(page.getByRole('region', { name: 'Try it' })).toContainText('Press Remove.')
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/again.png`, fullPage: true })
+})

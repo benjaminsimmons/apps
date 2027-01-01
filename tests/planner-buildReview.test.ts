@@ -13,12 +13,17 @@ const walked = (walkAt: string, extra: ReturnType<typeof step>[] = []) => {
 describe('planner buildReview ("Planner: build reviews open as a short, structured page")', () => {
   it('parts: the summary, suggestion, points with their lines, and what was built', () => {
     expect(reviewParts('## Summary\nOne.\nTwo.\n\n## Recommendation\n**Send back**: it fails.\n### Check before you answer:\n1. First\n\n- Second\n## What was built\n- `a.ts`: a')).toEqual({
-      summary: 'One. Two.', suggests: 'send back', points: [{ line: 8, text: 'First' }, { line: 10, text: 'Second' }], built: ['`a.ts`: a'],
+      asked: [], summary: 'One. Two.', suggests: 'send back', points: [{ line: 8, text: 'First' }, { line: 10, text: 'Second' }], built: ['`a.ts`: a'],
     })
+  })
+  it('asked ("Build queue: after a build is sent back, the new review and steps to try cover what was changed"): each point with its line, and whether it was done', () => {
+    expect(reviewParts('## What you asked for\n- Done: a Remove button\n- **Not done:** bigger text, no room\n- something else\n## What changed\nX.\n## Summary\nOne.')?.asked).toEqual([
+      { line: 2, text: 'a Remove button', done: true }, { line: 3, text: 'bigger text, no room', done: false }, { line: 4, text: 'something else', done: false },
+    ])
   })
   it('missing: no Summary gives null; None. is no point; no Recommendation suggests nothing', () => {
     expect(reviewParts('# Build review\nIt works.')).toBeNull()
-    expect(reviewParts('## Summary\nOne.\n## Check before you answer\n- None.')).toEqual({ summary: 'One.', suggests: null, points: [], built: [] })
+    expect(reviewParts('## Summary\nOne.\n## Check before you answer\n- None.')).toEqual({ asked: [], summary: 'One.', suggests: null, points: [], built: [] })
     expect(reviewParts('## Summary\nOne.\n## Recommendation\n**Recommendation:** wait')?.suggests).toBeNull()
   })
   it('try: the walkthrough splits into its three parts without the tester\'s own line; one without headings gives its lines as steps', () => {

@@ -35,13 +35,16 @@ def passed(role, agent):
     return {"role": role, "agent": agent, "attempts": 1, "minutes": 1, "result": "passed", "at": "2026-12-22T08:00:00Z"}
 
 
+AGAIN = "## What you asked for\n- Done: the list is sortable.\n## What changed\nThe list is sortable.\n## Summary\nIt works."
+
+
 class FakeAgent:
     def __init__(self, name, ran, failing=()):
         self.name, self.ran, self.failing = name, ran, failing
 
     def run(self, job):
         self.ran.append((job.role, self.name, job))
-        output = {"test": WALKTHROUGH, "review": "Built and checked."}.get(job.role, f"{self.name} did the {job.role}.")
+        output = {"test": WALKTHROUGH, "review": AGAIN if job.round > 1 else "Built and checked."}.get(job.role, f"{self.name} did the {job.role}.")
         cost = {"claudeTokens": 10} if self.name == "claude-cloud" else {"geminiTokens": 5}
         ok = job.role not in self.failing
         return contract.result(self.name, job, output, [contract.check(f"{self.name} {job.role}", ok)], 0.5, cost)
@@ -228,7 +231,8 @@ def test_a_build_that_always_fails_stops_after_its_tries_with_one_hand_off_and_t
     assert len(rig.posted) == 3 and len(rig.ran) == work_order.MAX_ATTEMPTS - 1
 
 
-def test_a_send_back_in_the_block_has_the_cloud_fix_it_then_review_a_new_round():
+def test_a_send_back_in_the_block_has_the_cloud_fix_it_then_test_and_review_a_new_round(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "made-up")
     review = {"type": "build review", "round": 1, "body": "Round one.", "submittedAt": "2026-12-22T08:10:00Z",
               "by": "claude-cloud"}
     send_back = {"documentType": "build review", "round": 1, "answer": "send back", "at": "2026-12-22T08:20:00Z",
@@ -240,7 +244,7 @@ def test_a_send_back_in_the_block_has_the_cloud_fix_it_then_review_a_new_round()
     issue["comments"].append(comment(block(work=work, specCards="kitchen-ShoppingList", decisions=[send_back])))
     rig = Rig(issue)
     rig.passes()
-    assert [(r, n, j.round) for r, n, j in rig.ran] == [("fix", "claude-cloud", 1), ("review", "claude-cloud", 2)]
+    assert [(r, n, j.round) for r, n, j in rig.ran] == [("fix", "claude-cloud", 1), ("test", "gemini", 2), ("review", "claude-cloud", 2)]
     assert "Make the list sortable." in rig.ran[0][2].prompt and "spec/card_code.py" in rig.ran[0][2].prompt
     order = rig.latest()
     assert order["decisions"] == [send_back]

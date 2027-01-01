@@ -46,13 +46,16 @@ describe('workUnderWay', () => {
   it('leaves out a task outside the development areas, which the runner never takes', () => {
     expect(workUnderWay(setDevAreas(sampleData([task({})]), [], new Date(AT)))).toEqual([])
   })
-  it('sent back: it is being fixed, then reviewed again', () => {
+  it('sent back: it is being fixed, then tested by another model, then reviewed again', () => {
     const t = onTestTask()
     const review = t.work?.documents[0]
     if (review === undefined || t.work === undefined) throw new Error('the fixture has a review')
     const sent = { ...t, decisions: [decision(review, 'send back')] }
     expect(now(sent)).toEqual(['Fixing, by Claude'])
-    expect(now({ ...sent, work: { ...t.work, steps: [...t.work.steps, step('fix', 'claude')] } })).toEqual(['Review, by Claude'])
+    const fixed = (...more: ReturnType<typeof step>[]) => now({ ...sent, work: { ...t.work!, steps: [...t.work!.steps, step('fix', 'claude'), ...more] } })
+    expect(fixed()).toEqual(['Testing, by Gemini'])
+    expect(fixed(step('test', 'gemini', 'handed off'))).toEqual(['Testing, by Qwen'])
+    expect(fixed(step('test', 'gemini'))).toEqual(['Review, by Claude'])
   })
   it('last: how the last step ended and when; before the first, when work started', () => {
     const [first] = workUnderWay(sampleData([task({ startedAt: AT })]))
