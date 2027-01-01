@@ -110,6 +110,11 @@ describe('the published import and export schemas', () => {
     expect(checkSchema(schema('exercise'), JSON.parse(exportExercise(data)))).toEqual([])
     expect(checkSchema(schema('exercise'), { ...JSON.parse(exportExercise(data)), logs: [{ ...data.logs[0], effort: 11 }] })).toEqual(['logs[0].effort: above 10'])
   })
+  it('saved-weeks-fit: a saved week fits the Menu planner schema', () => {
+    const saved = { id: 'sw', updatedAt: STAMP, name: 'Easy week', mealIds: ['m1'], lunchIds: ['m1'] }
+    expect(checkSchema(schema('menu'), { ...menu, savedWeeks: [saved] })).toEqual([])
+    expect(checkSchema(schema('menu'), { ...menu, savedWeeks: [{ ...saved, name: 5 }] })).not.toEqual([])
+  })
   it('freezer-fits: snacks and desserts for the freezer fit the Menu planner schema', () => {
     const item = { id: 'f', updatedAt: '2027-01-01T00:00:00.000Z', name: 'Muffins', kind: 'snack', ingredients: [], recipe: 'Bake.', makes: 12, low: 2, months: 3, batches: [{ made: '2027-01-01', left: 12 }], toMake: true }
     const text = JSON.stringify({ ...menu, freezer: [item] })

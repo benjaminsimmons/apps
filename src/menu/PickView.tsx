@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type JSX } from 'react'
+import { useState, type FormEvent, type JSX, type ReactNode } from 'react'
 import { dayLabel } from '../shared/dates.ts'
 import { mixLine } from './variety.ts'
 import { showMeals } from './active.ts'
@@ -23,16 +23,21 @@ export interface PickViewProps {
   /** Has a picked meal on one more day (1) or one fewer (-1). */
   onDays: (mealId: string, step: -1 | 1) => void
   /** True when the new week was started. */
-  onStartWeek: (start: DateString) => boolean
+  onStartWeek: (start: DateString, savedId?: string) => boolean
+  /** The saved weeks a new week can start with; none when not given. */
+  saved?: { id: string; name: string }[]
+  /** The saved weeks' own box. */
+  children?: ReactNode
   /** Fills the empty places with a varied choice; true when meals were picked. */
   onFill: () => boolean
 }
 
 export function PickView(props: PickViewProps): JSX.Element {
   const [date, setDate] = useState(props.today)
+  const [savedId, setSavedId] = useState('')
   const [started, setStarted] = useState(false)
   const [filled, setFilled] = useState(false)
-  const { picked, slot = 'dinner', tabs = [] } = props
+  const { picked, slot = 'dinner', tabs = [], saved = [] } = props
   const several = tabs.length > 1
   const active = showMeals(props.meals, 'active')
   const season = seasonOf(props.start ?? props.today)
@@ -42,7 +47,7 @@ export function PickView(props: PickViewProps): JSX.Element {
   const mix = mixLine(chosen)
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    setStarted(props.onStartWeek(date))
+    setStarted(savedId === '' ? props.onStartWeek(date) : props.onStartWeek(date, savedId))
   }
 
   if (props.meals.length === 0) {
@@ -86,6 +91,7 @@ export function PickView(props: PickViewProps): JSX.Element {
           <p id="fill-hint" className="hint">Fills the empty places with a mix of main proteins and about two vegetarian, with what suits the season first, then favourites. The meals already ticked stay.</p>
         </div>
       )}
+      {props.children}
       {filled && <p role="status">Meals picked. Untick any you do not want, and tick others in their place.</p>}
       
       {!meals.every((m) => suits(m, season)) && <p className="hint season-hint">{'Meals for ' + season + ' come first, and those better in another season are at the end.'}</p>}
@@ -95,7 +101,7 @@ export function PickView(props: PickViewProps): JSX.Element {
       
       <details className="list-tools">
         <summary>Start a new week</summary>
-        <form className="list-rename" onSubmit={submit}>
+        <form className="new-week" onSubmit={submit}>
           <div className="field grow">
             <label htmlFor="week-start">First day</label>
             <input 
@@ -105,9 +111,18 @@ export function PickView(props: PickViewProps): JSX.Element {
               onChange={(e) => setDate(e.target.value)} 
             />
           </div>
+          {saved.length > 0 && (
+            <div className="field grow">
+              <label htmlFor="week-saved">Meals</label>
+              <select id="week-saved" value={savedId} onChange={(e) => setSavedId(e.target.value)}>
+                <option value="">Pick them myself</option>
+                {saved.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+              </select>
+            </div>
+          )}
           <button type="submit">Start new week</button>
         </form>
-        <p>This clears the picked meals and the best-before dates.</p>
+        <p>This clears the picked meals, the best-before dates and what is on the shopping list.</p>
         {started && <p role="status">New week started.</p>}
       </details>
     </section>

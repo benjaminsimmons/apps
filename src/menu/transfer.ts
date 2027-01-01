@@ -1,4 +1,4 @@
-import { AISLES, FREEZER_KINDS, MenuError, RECIPE_LEVELS, SEASONS, SLOTS, type Extra, type FreezerItem, type Likes, type Meal, type MenuData, type Planned, type Prefs, type Shop, type Week } from './types.ts'
+import { AISLES, FREEZER_KINDS, MenuError, RECIPE_LEVELS, SEASONS, SLOTS, type Extra, type FreezerItem, type Likes, type Meal, type MenuData, type Planned, type Prefs, type SavedWeek, type Shop, type Week } from './types.ts'
 import { tidyBatches } from './batches.ts'
 import { isValidDate } from '../shared/dates.ts'
 import { mergeRecords } from '../shared/records.ts'
@@ -61,9 +61,14 @@ function isFreezerItem(value: unknown): boolean {
     && Array.isArray(value.batches) && value.batches.every((b: unknown) => isObject(b) && typeof b.made === 'string' && isValidDate(b.made) && isWhole(b.left, 1))
 }
 
+const hasLists = (value: Record<string, unknown>): boolean => isStrings(value.mealIds) && [value.breakfastIds, value.lunchIds].every((ids) => ids === undefined || isStrings(ids))
+
+function isSavedWeek(value: unknown): boolean {
+  return isObject(value) && isRecord(value) && typeof value.name === 'string' && hasLists(value)
+}
+
 function isWeek(value: unknown): boolean {
-  if (!isObject(value) || !isRecord(value) || typeof value.start !== 'string' || !isStrings(value.mealIds)) return false
-  if (![value.breakfastIds, value.lunchIds].every((ids) => ids === undefined || isStrings(ids))) return false
+  if (!isObject(value) || !isRecord(value) || typeof value.start !== 'string' || !hasLists(value)) return false
   const bestBefore = value.bestBefore
   if (value.have !== undefined && !isStrings(value.have)) return false
   if (value.extras !== undefined && !isStrings(value.extras)) return false
@@ -113,6 +118,10 @@ export function parseJson(text: string): MenuData {
     if (!Array.isArray(parsed.planned) || !parsed.planned.every(isPlanned)) throw new MenuError(BAD_BACKUP)
     data.planned = parsed.planned as Planned[]
   }
+  if (parsed.savedWeeks !== undefined) {
+    if (!Array.isArray(parsed.savedWeeks) || !parsed.savedWeeks.every(isSavedWeek)) throw new MenuError(BAD_BACKUP)
+    data.savedWeeks = parsed.savedWeeks as SavedWeek[]
+  }
   if (parsed.extras !== undefined) {
     if (!Array.isArray(parsed.extras) || !parsed.extras.every(isExtra)) throw new MenuError(BAD_BACKUP)
     data.extras = parsed.extras as Extra[]
@@ -137,6 +146,7 @@ export function mergeData(mine: MenuData, theirs: MenuData): MenuData {
   if (mine.prefs !== undefined || theirs.prefs !== undefined) merged.prefs = mergeRecords(mine.prefs ?? [], theirs.prefs ?? [])
   if (mine.likes !== undefined || theirs.likes !== undefined) merged.likes = mergeRecords(mine.likes ?? [], theirs.likes ?? [])
   if (mine.planned !== undefined || theirs.planned !== undefined) merged.planned = mergeRecords(mine.planned ?? [], theirs.planned ?? [])
+  if (mine.savedWeeks !== undefined || theirs.savedWeeks !== undefined) merged.savedWeeks = mergeRecords(mine.savedWeeks ?? [], theirs.savedWeeks ?? [])
   if (mine.extras !== undefined || theirs.extras !== undefined) merged.extras = mergeRecords(mine.extras ?? [], theirs.extras ?? [])
   if (mine.freezer !== undefined || theirs.freezer !== undefined) merged.freezer = mergeRecords(mine.freezer ?? [], theirs.freezer ?? [])
   if (mine.shops !== undefined || theirs.shops !== undefined) merged.shops = mergeRecords(mine.shops ?? [], theirs.shops ?? [])

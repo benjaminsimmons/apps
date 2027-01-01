@@ -47,7 +47,7 @@ describe('PickView', () => {
     expect(container.querySelector('details.list-tools > summary')?.textContent).toBe('Start a new week')
     const date = screen.getByLabelText('First day') as HTMLInputElement
     expect(date.value).toBe('2027-01-03')
-    expect(screen.getByText('This clears the picked meals and the best-before dates.')).toBeTruthy()
+    expect(screen.getByText('This clears the picked meals, the best-before dates and what is on the shopping list.')).toBeTruthy()
     fireEvent.change(date, { target: { value: '2027-01-11' } })
     await userEvent.click(screen.getByRole('button', { name: 'Start new week' }))
     expect(p.onStartWeek).toHaveBeenCalledWith('2027-01-11')
