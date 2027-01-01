@@ -92,6 +92,9 @@ release or when the command stops part way (once it has committed the change log
 7. **After every merge into `integration`, Ben is emailed**: what the release brings (the change log lines), the build
    number and the test site link. Pre-approved, no need to ask. Ben's rule, 2026-12-13. The release commands send it
    themselves (`spec/release_email.py`) once Ben has set it up; when a line says `Email Ben: ...`, send it with the Gmail connector.
+8. **The training videos.** The release says when one is out of date. Its script is `e2e/training-video/<name>.txt`, and the
+   browser tests follow it, so a name that changed in the app is already put right there. Make the video again with
+   `npm run build && npm run training-video -- <name>`; it goes in `training-videos/`, with what to paste into YouTube. Ben uploads it.
 
 ## Learnings
 

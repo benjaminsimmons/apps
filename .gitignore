@@ -13,3 +13,4 @@ scripts/drive-scope-test/picker-key.js
 __pycache__/
 *.pyc
 .work-attachments/
+training-videos/

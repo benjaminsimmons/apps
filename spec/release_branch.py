@@ -101,6 +101,12 @@ def guides_right(changed, checkout, review, checked, really, said):
     return True
 
 
+def videos_to_remake(changed, checkout):
+    """The training videos (e2e/training-video/<name>.txt) whose app or script this release changes."""
+    names = sorted(p.stem for p in (pathlib.Path(checkout) / "e2e/training-video").glob("*-planner.txt"))
+    return [n for n in names if any(f.startswith((f"src/{n.split('-')[0]}/", f"e2e/training-video/{n}")) for f in changed)]
+
+
 def release(notes, *, checkout, repo, run=run_command, clock=local_time, live, really=False,
             review=guides_review.review, checked="", email=release_email.send):
     """(whether it finished, the lines it says)"""
@@ -151,6 +157,8 @@ def release(notes, *, checkout, repo, run=run_command, clock=local_time, live, r
         return stop(f"merged ({url}), but the edit tool was not attached")
     if restart_needed(changed):
         said.append("restart the build queue: this release changes its scripts")
+    for video in videos_to_remake(changed, checkout):
+        said.append(f"the {video} training video is now out of date: npm run training-video -- {video}")
     count = int(run(["git", "rev-list", "--count", f"origin/{plan.BASE}"], checkout)[1])
     if count != build:
         return stop(f"merged ({url}), but the site will show build {count}, not {build}: correct the entry in the next release")

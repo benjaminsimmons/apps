@@ -1,0 +1,48 @@
+Made-up meals for the training video. A meal is a line on its own; each ingredient under it starts with "-":
+- name, amount, shop, aisle (veg, bakery, meat, fish, dairy, pantry, frozen or other)
+
+meals:
+Beef tacos
+- Beef mince, 400 g, ALDI, meat
+- Taco shells, 12, Coles, pantry
+- Lettuce, 1, ALDI, veg
+- Tomatoes, 3, ALDI, veg
+- Cheese, 150 g, ALDI, dairy
+
+Chicken stir-fry
+- Chicken breast, 500 g, ALDI, meat
+- Capsicum, 2, ALDI, veg
+- Broccoli, 1, ALDI, veg
+- Rice, 300 g, Coles, pantry
+
+Salmon and greens
+- Salmon fillets, 2, Coles, fish
+- Green beans, 200 g, ALDI, veg
+- Potatoes, 600 g, ALDI, veg
+
+Vegetable curry
+- Cauliflower, 1, ALDI, veg
+- Chickpeas, 2 tins, Coles, pantry
+- Coconut milk, 1 tin, Coles, pantry
+- Rice, 300 g, Coles, pantry
+
+Pumpkin soup
+- Pumpkin, 1 kg, ALDI, veg
+- Onions, 2, ALDI, veg
+- Cream, 200 ml, ALDI, dairy
+- Bread rolls, 4, Coles, bakery
+
+Roast chicken
+- Whole chicken, 1, Coles, meat
+- Potatoes, 800 g, ALDI, veg
+- Carrots, 4, ALDI, veg
+
+Zucchini slice
+- Zucchini, 3, ALDI, veg
+- Eggs, 6, ALDI, dairy
+- Cheese, 100 g, ALDI, dairy
+
+Tuna pasta bake
+- Tuna, 2 tins, Coles, pantry
+- Pasta, 300 g, ALDI, pantry
+- Cheese, 120 g, ALDI, dairy

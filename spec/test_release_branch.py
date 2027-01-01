@@ -148,6 +148,16 @@ def test_it_says_when_the_build_queue_needs_restarting(tmp_path):
     assert not any(line.startswith("restart the build queue") for line in said)
 
 
+def test_it_says_which_training_video_the_release_leaves_out_of_date(tmp_path):
+    (tmp_path / "e2e/training-video").mkdir(parents=True)
+    for name in ("menu-planner.txt", "menu-planner-meals.txt"):
+        (tmp_path / "e2e/training-video" / name).write_text("x")
+    _, said = Rig(tmp_path, **{"git diff --name-only origin/integration...HEAD": "src/menu/WeekView.tsx\n"}).go()
+    assert [line for line in said if "training video" in line] == ["the menu-planner training video is now out of date: npm run training-video -- menu-planner"]
+    _, said = Rig(tmp_path).go()
+    assert not any("training video" in line for line in said)
+
+
 @pytest.mark.parametrize("change, why", [
     ({"steps": {"planner": "minor"}}, "platform"), ({"steps": {"planner": "major", "platform": "patch"}}, "major"),
     ({"steps": {"planer": "minor"}, "changes": [{"app": "planner", "text": "x"}]}, "planer"), ({"title": ""}, "title"),
