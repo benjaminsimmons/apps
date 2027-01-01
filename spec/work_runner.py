@@ -19,7 +19,7 @@ SPEC = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(SPEC))
 import agents  # noqa: E402
 from agents import contract  # noqa: E402
-import work_branch, work_decisions, work_order  # noqa: E402
+import queue_trouble, work_branch, work_decisions, work_order  # noqa: E402
 from agents import claude_limits  # noqa: E402
 from work_files import (COPY_BACKUPS, COPY_NAME, PLANNER_EDIT, WritePathMissing, append_log, default_copies,  # noqa: E402,F401
                         default_copy, missing_actions, planner_edit, preflight, read_cards, read_json, read_planner, run_node)
@@ -151,6 +151,7 @@ def main(argv=None):
     except WritePathMissing as e:
         print(f"work_runner: {e}", file=sys.stderr)
         return 2
+    trouble = queue_trouble.Trouble()
     while True:
         try:
             summary = {}
@@ -164,10 +165,12 @@ def main(argv=None):
                              workspace=lambda task: work_branch.checkout_for(task, args.folder),
                              commit=work_branch.commit, reset=work_branch.reset, keep=work_branch.keep_built, summary=summary)
             print(pass_line(contract.now(), summary, lines), flush=True)   # the step lines are in runner-log.jsonl
+            trouble.pass_worked()
         except Exception as e:  # a half-written file, a Drive hiccup: say so and try again next pass
             if args.once:
                 raise
             print(f"{contract.now()} work_runner: the pass failed: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+            trouble.pass_failed(e)
         if args.once:
             return 0
         time.sleep(args.every * 60)
