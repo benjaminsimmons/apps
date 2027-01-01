@@ -65,7 +65,8 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   const layoutToUse = own ?? props.layouts?.find((l) => l.id === props.layoutId) ?? null
   const shown = [...new Set(shownFields(layoutToUse, props.fields))]
   const extra = (field: LayoutField) => LAYOUT_FIELDS.some((f) => f.field === field && f.extras)
-  const waits = props.waitingField === true || (props.task.waiting ?? null) !== null
+  // As it was when the details opened, so the field does not go while they are open.
+  const [waits] = useState(props.waitingField === true || (props.task.waiting ?? null) !== null)
   const order = shown.filter((field) => (props.extras || !extra(field)) && (waits || field !== 'waiting'))
   // The steps have a form of their own, so the fields after them go in a second one.
   const steps = order.includes('steps') ? order.indexOf('steps') : order.length

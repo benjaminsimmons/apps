@@ -3,7 +3,7 @@
 Free web apps that run in your browser and keep your data where you choose: on this device,
 in a folder you pick, or in your own Google Drive. There is no server and no account with us.
 Each app installs on its own, with its own icon, and works offline: the Install page (linked at the
-foot of every page) has the steps. When a new version is ready, a notice with a Reload button says so.
+foot of every page, and on each app's card) has the steps. When a new version is ready, a notice with a Reload button says so.
 
 **The apps:**
 
