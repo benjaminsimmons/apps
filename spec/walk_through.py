@@ -1,6 +1,7 @@
 """Gemini follows the tester's walkthrough on the real screens: it opens the build in a browser, does each line, keeps a
 screenshot of each and says whether the screen matches ("Build queue: Gemini's test step runs the walkthrough on the real
-screens"). It starts with made-up data only (spec/walk_sample.json). A line that does not match fails the test step. When the walk
+screens"). It starts with made-up data only (spec/walk_sample.json). A line that does not match fails the test step once, and the tester writes again knowing what the screens showed. If a
+line still does not match, the app itself is probably wrong: the step passes, and the walkthrough and review say so. When the walk
 could not run at all (no key, no browser, Gemini down) the step still passes, and the walkthrough says it was not tried.
 """
 
@@ -10,6 +11,7 @@ import review_text, walk_shots, work_brief, work_prompts
 from agents import contract, gemini
 
 NAME = work_prompts.WALKED
+SHOWN = "the walkthrough was followed on the screens"   # a second mismatch: shown to the reviewer and Ben, not tried again
 PARTS = ("What to open", "What to do", "What you should see")
 TURNS, MOST_TURNS = 8, 60   # looks at the screen for one line, and for a whole walkthrough
 MATCHES, WRONG, NOT_HERE, MORE = "matches", "does not match", "cannot be tried here", "more to do"
@@ -69,8 +71,12 @@ class Browser:
         time.sleep(2)
         if self.site.poll() is not None:
             raise NotRun("the preview of the build did not start")
-        self.page = subprocess.Popen(["node", str(BROWSER), address], cwd=folder, text=True,
-                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        try:
+            self.page = subprocess.Popen(["node", str(BROWSER), address], cwd=folder, text=True,
+                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        except OSError:
+            self.close()
+            raise
 
     def ask(self, command):
         try:
@@ -135,12 +141,16 @@ def follow(part, line, done, browser, ask, shot, turns):
             done.append(f"- {json.dumps(action)}" + (f" failed: {answer['error']}" if "error" in answer else ""))
             if "error" in answer:
                 break
+    if turns < TURNS:
+        raise NotRun(f"it took more than {MOST_TURNS} looks at the screen")
     return WRONG, f"the line could not be finished in {TURNS} looks at the screen", spent, TURNS
 
 
 def walk(walkthrough, folder, shots, browser=None, ask=ask_gemini):
     """Every line followed in order: ([(part, line, verdict, saw)], tokens). It stops at the first that does not match."""
     found, done, tokens, left = [], [], 0, MOST_TURNS
+    if not lines_of(walkthrough):
+        raise NotRun("its steps are not under headings that can be read")
     opened = browser or Browser(folder)
     try:
         opened.ask({"act": {"do": "goto", "value": ""}})
@@ -152,8 +162,6 @@ def walk(walkthrough, folder, shots, browser=None, ask=ask_gemini):
             done.append(f"- finished the line \"{line}\": {verdict}")
             if verdict == WRONG:
                 break
-            if left < 1:
-                raise NotRun(f"it took more than {MOST_TURNS} looks at the screen")
     finally:
         opened.close()
     return found, tokens
@@ -162,13 +170,15 @@ def walk(walkthrough, folder, shots, browser=None, ask=ask_gemini):
 def try_it(task, walkthrough, folder, round_, attempt):
     """For the test step: (the check, the Screenshots part to add to the walkthrough, Gemini's tokens)."""
     changed, _ = work_brief.change(folder)
-    if changed and not any(name.startswith("src/") and name.endswith((".tsx", ".css")) for name in changed):
-        return contract.check(NAME, True, "no screen changed, so there was nothing to follow"), "", 0
-    shots = walk_shots.folder_for(task, round_, attempt, folder)
+    if changed and not any(name.startswith("src/") for name in changed):
+        return contract.check(NAME, True, "the app did not change, so there was nothing to follow"), "", 0
     try:
+        shots = walk_shots.folder_for(task, round_, attempt, folder)
         found, tokens = walk(walkthrough, folder, shots)
+        address = walk_shots.link(shots)
     except (NotRun, OSError, subprocess.SubprocessError) as e:
         why = f"not tried on the screens: {e}"
         return contract.check(NAME, True, why), f"\n\n## Screenshots\nNobody has followed these steps on the screens yet: {e}.", 0
     told = "\n".join(f"- {line}: {verdict}. {saw}" for _, line, verdict, saw in found)
-    return contract.check(NAME, all(v != WRONG for _, _, v, _ in found), told), walk_shots.part(found, walk_shots.link(shots), NOT_HERE), tokens
+    right = all(v != WRONG for _, _, v, _ in found)
+    return contract.check(NAME if right or attempt < 2 else SHOWN, right or attempt > 1, told), walk_shots.part(found, address, NOT_HERE, WRONG), tokens

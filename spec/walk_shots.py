@@ -21,19 +21,20 @@ def folder_for(task, round_, attempt, checkout, roots=None):
 
 def link(folder, wait=60):
     """The folder's address in Google Drive once it is uploaded, or "" when it has none."""
+    if "CloudStorage" not in str(folder):
+        return ""
     for _ in range(max(1, wait // 5)):
         found = subprocess.run(["xattr", "-p", ITEM_ID, str(folder)], capture_output=True, text=True).stdout.strip()
         if re.fullmatch(r"[\w-]+", found) and not found.startswith("local"):
             return f"https://drive.google.com/drive/folders/{found}"
-        if "CloudStorage" not in str(folder):
-            return ""
         time.sleep(5)
     return ""
 
 
-def part(found, address, not_here):
-    """The walkthrough's Screenshots part: how many lines were followed, the folder, and each line that could not be tried."""
+def part(found, address, not_here, wrong):
+    """The walkthrough's Screenshots part: how many lines were followed, each that did not match or could not be tried, and the folder."""
     tried = [f for f in found if f[2] != not_here]
     lines = [f"Gemini followed {len(tried)} of {len(found)} lines on the screens, with a screenshot of each."]
+    lines += [f"Does not match the screens: {line} {saw}" for _, line, verdict, saw in found if verdict == wrong]
     lines += [f"Not tried: {line} {saw}" for _, line, verdict, saw in found if verdict == not_here]
     return "\n\n## Screenshots\n" + "\n".join(lines + ([address] if address else []))

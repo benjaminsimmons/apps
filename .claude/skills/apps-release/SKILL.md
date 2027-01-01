@@ -66,7 +66,8 @@ The entries live in `changelog.json` at the top of the repository and show on th
 - `build`: the commit count the version line will show once it is live. Pull requests merge with a merge commit,
   so with the entry committed last it is `echo $(( $(git rev-list --count origin/<base> HEAD) + 2 ))`, worked out
   before that commit, where `<base>` is `integration` or `main`. Nothing may be committed after it.
-- `changes`: one line each, in plain words a user would follow, for each line in `versions` and no other. Say what
+- `changes`: one line each, in plain words a user would follow, each once, under the app it is for. A line in `versions` may have no change
+  of its own, when a change also touched shared code. Say what
   the user can now do or see, not how it was built. No backlog numbers or code names.
 
 Run `npx vitest run tests/shared-changelog.test.ts` after editing.

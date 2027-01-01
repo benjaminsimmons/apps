@@ -72,7 +72,34 @@ def tried(monkeypatch, tmp_path):
     def run(walk):
         monkeypatch.setattr(walk_through, "walk", walk)
         return walk_through.try_it(TASK, TEXT, tmp_path, 1, 1)
+    run.folder = tmp_path
     return run
+
+
+def test_a_second_mismatch_reaches_ben_instead_of_stopping_the_work(tried):
+    bad = [("What to do", "Press Delete.", "does not match", "No such button.")]
+    assert not tried(lambda *a: (bad, 50))[0]["passed"]
+    check, shots, _ = walk_through.try_it(TASK, TEXT, tried.folder, 1, 2)
+    assert check["passed"] and check["name"] == walk_through.SHOWN and "Does not match the screens: Press Delete. No such button." in shots
+
+
+def test_a_folder_that_cannot_be_made_is_a_walk_not_run(tried, monkeypatch):
+    def full(*a):
+        raise OSError("no space")
+    monkeypatch.setattr(walk_shots, "folder_for", full)
+    check, shots, _ = tried(lambda *a: ([], 0))
+    assert check["passed"] and "Nobody has followed" in shots
+
+
+def test_steps_with_no_heading_that_can_be_read_or_too_many_looks_are_a_walk_not_run(tmp_path, monkeypatch):
+    with pytest.raises(walk_through.NotRun):
+        walk_through.walk("What to do:\nPress it.", tmp_path, tmp_path, FakeBrowser(), None)
+    monkeypatch.setattr(walk_through, "MOST_TURNS", 3)
+    ask, _ = answers(ok(), ok(), ok())
+    assert len(walk_through.walk(TEXT, tmp_path, tmp_path, FakeBrowser(), ask)[0]) == 3   # the last look finishes it
+    ask, _ = answers(ok(), *[{"verdict": "more to do"}] * 3)
+    with pytest.raises(walk_through.NotRun):
+        walk_through.walk(TEXT, tmp_path, tmp_path, FakeBrowser(), ask)
 
 
 def test_a_mismatch_fails_the_check_and_says_which_line(tried):
@@ -92,10 +119,10 @@ def test_a_walk_that_could_not_run_passes_and_the_walkthrough_says_nobody_tried_
     assert check["passed"] and "not tried" in check["output"] and "Nobody has followed these steps on the screens yet: Gemini did not answer." in shots
 
 
-def test_with_no_screen_changed_nothing_is_followed(tried, monkeypatch):
-    monkeypatch.setattr(work_brief, "change", lambda folder: (["src/planner/dates.ts"], ""))
+def test_with_nothing_in_the_app_changed_nothing_is_followed(tried, monkeypatch):
+    monkeypatch.setattr(work_brief, "change", lambda folder: (["scripts/x.py"], ""))
     check, shots, _ = walk_through.try_it(TASK, TEXT, "x", 1, 1)
-    assert check["passed"] and shots == "" and "no screen changed" in check["output"]
+    assert check["passed"] and shots == "" and "the app did not change" in check["output"]
 
 
 def test_the_key_never_shows_when_gemini_fails(monkeypatch):
@@ -113,12 +140,12 @@ def test_screenshots_go_in_a_folder_of_their_own_with_its_drive_address(tmp_path
     place = walk_shots.folder_for(TASK, 2, 1, tmp_path, roots=[tmp_path])
     assert place == tmp_path / "Claude/walkthroughs/Planner delete a plan now/round 2, try 1" and place.is_dir()
     monkeypatch.setattr(walk_shots.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, "1Abc_d-9\n"))
-    assert walk_shots.link(place) == "https://drive.google.com/drive/folders/1Abc_d-9"
+    assert walk_shots.link("/x/CloudStorage/y") == "https://drive.google.com/drive/folders/1Abc_d-9"
 
 
 def test_the_tester_is_told_what_did_not_match_when_it_writes_again():
     step = {"role": "test", "agent": "gemini", "result": "failed", "at": "2027-01-01T02:00:00Z"}
-    bad = {"name": work_prompts.WALKED, "passed": False, "at": "2027-01-01T02:00:00Z", "output": "- Press Delete.: does not match."}
+    bad = {"name": work_prompts.WALKED, "passed": False, "at": "2027-01-01T01:59:30Z", "output": "- Press Delete.: does not match."}
     task = {**TASK, "work": {"steps": [step], "checks": [bad]}}
     assert "Press Delete.: does not match." in work_prompts.prompt_for("test", task, 1)
     assert "did not match" not in work_prompts.prompt_for("test", TASK, 1)

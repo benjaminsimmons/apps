@@ -38,7 +38,8 @@ REVIEWER = ("Write the build review for round {round}, for Ben to approve or sen
             "before you answer: at most three bullets, most important first, each one short sentence on something Ben should "
             "look at or decide, such as a gap, a choice made for Ben or something no test covers; write \"None.\" when there is "
             "nothing. What was built: one bullet per file, one sentence each. Details: anything else worth keeping, at most "
-            "200 words; it is folded away. Do not repeat the walkthrough or list the checks that passed: Planner shows both.\n"
+            "200 words; it is folded away. Do not repeat the walkthrough or list the checks that passed: Planner shows both. "
+            "When its Screenshots part says a line does not match the screens, find out which is wrong: recommend \"Send back\" if it is the app.\n"
             "The tester's walkthrough:\n{walkthrough}")
 
 
@@ -51,9 +52,9 @@ def sent_back(task, round_):
 
 def walk_failed(task):
     """For the tester writing again after its walkthrough did not match the screens: what the screens showed."""
-    tried = work_order.role_steps_since_passing(task, "test")
-    walks = [c for c in work_decisions.work_of(task).get("checks", []) if c["name"] == WALKED and tried and c["at"] >= tried[0]["at"]]
-    return "" if not walks or walks[-1]["passed"] else (
+    tried = work_order.role_steps_since_passing(task, "test")   # the check is stamped just before its step, so only the order counts
+    walks = [c for c in work_decisions.work_of(task).get("checks", []) if c["name"] == WALKED]
+    return "" if not tried or not walks or walks[-1]["passed"] else (
         f"\nYour last walkthrough was followed in a real browser and did not match:\n{walks[-1]['output']}\nIf the app is right and the "
         "walkthrough was wrong, write it with the names and steps the app really has. If the app is wrong, keep the line as it should work.\n")
 
