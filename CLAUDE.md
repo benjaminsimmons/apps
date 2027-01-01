@@ -18,6 +18,9 @@ The design is in the owner's notes (`Computing/_notes/personal-app-platform.md`)
   `spec/run_queue.py` detached, which builds cards in order and commits each file that passes.
   Watch `spec/queue-status.txt` (its last line is `IDLE` when nothing is left).
 - **A failing card is fixed in the card or its tests**, never in the model's code.
+- **While building, run only the tests for what you changed** (`npx vitest related --run <files>`, that change's
+  browser or `spec/` tests), with types and lint. The full suites run once, when the work is finished and ready to
+  release: the build queue and `spec/release_branch.py` run every check themselves.
 - **Small, decoupled files, no copies.** One job per file, under about 150 lines, pure logic apart from
   screens, and code needed twice moved into one file and imported. Read the `apps-architecture` skill
   (`.claude/skills/apps-architecture/SKILL.md`) before writing or changing a card.

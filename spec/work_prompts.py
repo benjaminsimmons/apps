@@ -160,7 +160,7 @@ def brief_prompt(role, task, round_, brief, agent, folder, head):
         return (f"{made}\nBen sent the build review of round {round_} back. Change the code so each comment is answered, and "
                 f"add or update the tests for it:\n{comments_of(task, round_)}\n\nThis work order has no spec cards: edit the "
                 "files under src/ directly, and never spec/. Change only src/, tests/, e2e/ and public/, and leave no scratch "
-                "file behind. Finish when the tests, types and lint pass.")
+                "file behind. Finish when those tests, types and lint pass. " + work_brief.ONLY_CHANGED)
     if role == "test":
         screens = [n for n in names if n.endswith(".tsx") and n.startswith("src/")]
         no_screen = "" if screens else (" No screen changed, so say so under What to open, and have Ben run the tests: `npx vitest run "
