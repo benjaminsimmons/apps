@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2620,
+      "time": "2027-01-01T21:01:05+10:00",
+      "versions": {
+        "menu": "1.25.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Save a week's meals under a name on Pick meals, then start a new week with them or put them in this one."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2616,
       "time": "2027-01-01T20:45:19+10:00",
       "versions": {
