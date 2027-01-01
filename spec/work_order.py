@@ -70,6 +70,11 @@ def changed_by(task, settings=None):
     return made[-1]["agent"] if made and made[-1]["role"] == "fix" else builder_of(task, settings)
 
 
+def out_of_queue(task):
+    """True when Ben has taken the task out of the build queue and not put it back."""
+    return ((task.get("work") or {}).get("queue") or {}).get("out") is True
+
+
 def stage(task, settings=None):
     """Where the task's work stands, or None with no work order. `settings` is accepted and ignored."""
     work = task.get("work")

@@ -25,4 +25,13 @@ test('Waiting for you shows the work under way, and a stopped task goes back to 
   await expect(stopped).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'Being worked on (2)' }).getByRole('article', { name: 'Mend the gate' })).toBeVisible()
   await expect.poll(async () => typeof (await readJson(page, 'planner.json')).tasks.find((t: { id: string }) => t.id === 's')?.work.triedAgainAt).toBe('string')
+
+  // "App Builder: take one task out of the build queue without stopping the rest".
+  await page.getByRole('button', { name: 'Take out of the queue: Paint the shed' }).click()
+  const out = page.getByRole('region', { name: 'Taken out of the queue (1)' })
+  await expect(page.getByRole('region', { name: 'Being worked on (1)' }).getByRole('article', { name: 'Mend the gate' })).toBeVisible()
+  await expect.poll(async () => (await readJson(page, 'planner.json')).tasks.find((t: { id: string }) => t.id === 'g')?.work.queue?.out).toBe(true)
+  await out.getByRole('button', { name: 'Start work: Paint the shed' }).click()
+  await expect(out).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Being worked on (2)' })).toBeVisible()
 })

@@ -329,10 +329,13 @@ def for_review(task, *, repo, planner, copy, run=run_command, write_progress=pla
 
 def review_waiting(planner, copy, repo, **more):
     """Every work order waiting on Ben's build review, put onto the test site, and every one he has approved, released
-    (or only ticked, when it is there already); the lines said. One that stops says why in its work order."""
+    (or only ticked, when it is there already); the lines said. One that stops says why in its work order.
+    One taken out of the queue is left alone."""
     tasks, _ = read_planner(planner, [copy])
     lines = []
     for t in tasks:
+        if plan.work_order.out_of_queue(t):
+            continue
         how = for_review if t.get("work") and waiting_build(t) else release if plan.approved([t]) else None
         if how:
             said = how(t, repo=repo, planner=planner, copy=copy, **more)

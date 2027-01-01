@@ -10,6 +10,7 @@ import { notOnTestYet } from './onTestSite.ts'
 import { stoppedWhy } from './stoppedWork.ts'
 import { agentsOf, canDo, claudeLow } from './agentSettings.ts'
 import { isDevTask } from './codingSetting.ts'
+import { outOfQueue } from './outOfQueue.ts'
 import { agentName, modelOf, roleAgent, ROLE_NAMES, waitingForClaude } from './workText.ts'
 
 export interface UnderWay {
@@ -59,9 +60,9 @@ function whoHas(data: PlannerData, work: WorkOrder, role: Role): AgentName {
 const RESULT: Record<WorkStep['result'], string> = { passed: 'finished', failed: 'did not pass, so it is tried again', 'handed off': 'ran out of tries' }
 
 /** Every open task in a development area with work that an agent or the runner has next, in Planner's usual order: none that waits for the
- * person, stopped, or is on the test site and approved. */
+ * person, stopped, was taken out of the queue, or is on the test site and approved. */
 export function workUnderWay(data: PlannerData): UnderWay[] {
-  return activeTasks(data).filter((t) => !t.done && isDevTask(data, t)).flatMap((task): UnderWay[] => {
+  return activeTasks(data).filter((t) => !t.done && !outOfQueue(t) && isDevTask(data, t)).flatMap((task): UnderWay[] => {
     const at = stage(task)
     const work = task.work
     if (work === undefined || at === null || stoppedWhy(task) !== undefined) return []

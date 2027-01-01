@@ -1178,3 +1178,41 @@ def test_a_walkthrough_that_names_every_card_checked_passes(tmp_path):
     rig = Rig(tmp_path, with_tasks(task_like(TITLE, [passed_step("build", "qwen")], id=sample()["tasks"][0]["id"])))
     rig.run()
     assert rig.task()["work"]["steps"][-1]["result"] == "passed"
+
+
+# Taking one task out of the queue ("App Builder: take one task out of the build queue without stopping the rest")
+
+def put_out(task, at="2026-12-22T09:00:00.000Z", out=True):
+    return {**task, "work": {**task["work"], "queue": {"out": out, "at": at}}}
+
+
+def test_a_task_taken_out_of_the_queue_is_left_alone_and_named_while_the_rest_go_on(tmp_path):
+    rig = Rig(tmp_path, ben=with_tasks(put_out(task_like("Held one")), task_like("Next one")))
+    summary = {}
+    lines = rig.run(summary=summary)
+    assert "Next one" in [line["task"] for line in lines] and "Held one" not in [line["task"] for line in lines]
+    assert "taken out of the queue: Held one" in work_runner.pass_line("T", summary, lines)
+
+
+def test_one_taken_out_or_ticked_while_the_pass_is_on_another_task_gets_no_step(tmp_path):
+    for change in (put_out, lambda t: {**t, "done": True}):
+        folder = tmp_path / change.__name__.strip("<>")
+        folder.mkdir()
+        rig = Rig(folder, ben=with_tasks(task_like("First"), task_like("Second")))
+
+        def write(calls, planner, own_copy, rig=rig, change=change):
+            type(rig).write(rig, calls, planner, own_copy)
+            ben = json.loads(planner.read_text())
+            ben["tasks"] = [{**change(t), "updatedAt": "2026-12-23T00:00:00.000Z"} if t["title"] == "Second" else t for t in ben["tasks"]]
+            planner.write_text(json.dumps(ben))
+        rig.write = write
+        titles = [line["task"] for line in rig.run()]
+        assert "First" in titles and "Second" not in titles
+
+
+def test_the_latest_press_wins_over_a_step_saved_later_without_it():
+    ben, step = put_out(task_like("A")), {**task_like("A"), "updatedAt": "2030-01-01T00:00:00.000Z"}
+    merged = work_merge.merge_tasks({"tasks": [ben]}, [{"tasks": [step]}])[0]
+    assert merged["updatedAt"] == step["updatedAt"] and work_order.out_of_queue(merged)
+    back = put_out(task_like("A"), at="2026-12-22T10:00:00.000Z", out=False)
+    assert not work_order.out_of_queue(work_merge.merge_tasks({"tasks": [back]}, [{"tasks": [{**ben, "updatedAt": "2030"}]}])[0])

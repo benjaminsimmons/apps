@@ -55,12 +55,18 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
     if emptied:
         summary["documents not back yet"] = [t["title"] for t in emptied]
         live = [t for t in live if t not in emptied]
+    out = [t for t in live if work_order.out_of_queue(t)]
+    if out:
+        summary["out of the queue"] = [t["title"] for t in out]
+        live = [t for t in live if t not in out]
     summary["work orders"] = len(live)
     waiting = sum(work_order.stage(t) == "waiting for Ben" for t in live)
     lines = []
     for task in live:
         role, checkout = None, None
         try:
+            if not still_wanted(planner, [*copies, own_copy], task["id"]):
+                continue
             now_settings = claude_limits.with_limits(settings, time.time(), usage)   # Claude's 5-hour and weekly use
             role = work_order.next_step(task, now_settings, act_on_decisions=act_on_decisions)   # named in an error line
             checkout = workspace(task) if workspace else folder
@@ -99,6 +105,15 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
     return lines
 
 
+def still_wanted(planner, copies, task_id):
+    """False when, since the pass began, Ben paused the queue, or took the task out of it, ticked it or deleted it: a
+    pass over several tasks lasts for hours."""
+    tasks, settings = read_planner(planner, copies)
+    task = next((t for t in tasks if t["id"] == task_id), None)
+    return not settings["paused"] and task is not None and not task.get("done") and not task.get("deleted") \
+        and not work_order.out_of_queue(task)
+
+
 def not_development(ben, tasks):
     """The tasks outside the development areas Ben chose in Settings; none until he has chosen."""
     chosen = (ben.get("settings") or {}).get("devAreas")
@@ -115,6 +130,8 @@ def pass_line(now, summary, lines):
                     for l in lines)
     skipped = summary.get("not development") or []
     alone = f"; left alone, not in a development area: {', '.join(skipped)}" if skipped else ""
+    out = summary.get("out of the queue") or []
+    alone += f"; taken out of the queue: {', '.join(out)}" if out else ""
     waiting = summary.get("documents not back yet") or []
     alone += f"; waiting for Planner to put the documents back: {', '.join(waiting)}" if waiting else ""
     return f"{now} work_runner: {seen}, " + (f"ran {ran}" if ran else "nothing to run") + alone
