@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { JSX } from 'react'
-import type { DateString, PlannerData } from './types.ts'
+import type { DateString, FocusPlan, PlannerData } from './types.ts'
+import { live } from '../shared/records.ts'
 import { openPlans, planProgress } from './focus.ts'
 import { workTotal } from './estimates.ts'
 import { formatDue } from './dates.ts'
 import { TaskRow } from './TaskRow.tsx'
 import { ClearDate } from './ClearDate.tsx'
+import { DeletePlan } from './DeletePlan.tsx'
 
 export interface FocusViewProps {
   data: PlannerData
@@ -18,13 +20,15 @@ export interface FocusViewProps {
   onPlanDetails?: (planId: string, name: string, goal: string) => boolean
   /** Opens a finished plan again. Its Reopen button shows only when this is given. */
   onReopen?: (planId: string) => void
+  /** Deletes a plan, open or finished, once the person has said yes. Its button shows only when this is given. */
+  onDeletePlan?: (planId: string) => void
   onToggle: (taskId: string) => void
   onImportant: (taskId: string) => void
   onOpen: (taskId: string) => void
 }
 
 export function FocusView(props: FocusViewProps): JSX.Element {
-  const { data, today, onAddPlan, onFinish, onPlanDates, onPlanDetails, onReopen, onToggle, onImportant, onOpen } = props
+  const { data, today, onAddPlan, onFinish, onPlanDates, onPlanDetails, onReopen, onDeletePlan, onToggle, onImportant, onOpen } = props
   
   const [name, setName] = useState('')
   const [goal, setGoal] = useState('')
@@ -62,6 +66,13 @@ export function FocusView(props: FocusViewProps): JSX.Element {
   
   const open = openPlans(data)
   const openPlansList = [...open.filter((p) => p.id === firstId), ...open.filter((p) => p.id !== firstId)]
+  const finishedPlans = live(data.plans).filter((p) => p.finished)
+  const deleteButton = (plan: FocusPlan) => onDeletePlan && (
+    <>
+      {' '}
+      <DeletePlan name={plan.name} onDelete={() => { onDeletePlan(plan.id) }} />
+    </>
+  )
   
   return (
     <section aria-labelledby="view-title">
@@ -191,6 +202,7 @@ export function FocusView(props: FocusViewProps): JSX.Element {
               >
                 Finish this plan
               </button>
+              {deleteButton(plan)}
             </article>
           )
         })
@@ -247,26 +259,25 @@ export function FocusView(props: FocusViewProps): JSX.Element {
         </p>
       </form>
       
-      {data.plans.some(plan => plan.finished) && (
+      {finishedPlans.length > 0 && (
         <>
           <h2>Finished plans</h2>
           <ul>
-            {data.plans
-              .filter(plan => plan.finished)
-              .map(plan => {
-                const progress = planProgress(data, plan.id)
-                return (
-                  <li key={plan.id}>
-                    {plan.name}: {progress.done} of {progress.total} done
-                    {onReopen && (
-                      <>
-                        {' '}
-                        <button type="button" className="secondary" aria-label={`Reopen ${plan.name}`} onClick={() => onReopen(plan.id)}>Reopen</button>
-                      </>
-                    )}
-                  </li>
-                )
-              })}
+            {finishedPlans.map(plan => {
+              const progress = planProgress(data, plan.id)
+              return (
+                <li key={plan.id}>
+                  {plan.name}: {progress.done} of {progress.total} done
+                  {onReopen && (
+                    <>
+                      {' '}
+                      <button type="button" className="secondary" aria-label={`Reopen ${plan.name}`} onClick={() => onReopen(plan.id)}>Reopen</button>
+                    </>
+                  )}
+                  {deleteButton(plan)}
+                </li>
+              )
+            })}
           </ul>
         </>
       )}

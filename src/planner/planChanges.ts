@@ -1,4 +1,4 @@
-import type { DateString, FocusPlan, PlannerData } from './types.ts'
+import type { DateString, FocusPlan, PlannerData, Task } from './types.ts'
 import { PlannerError, checkName } from './lists.ts'
 import { isValidDate } from './dates.ts'
 import { live } from '../shared/records.ts'
@@ -39,11 +39,17 @@ export function addPlan(data: PlannerData, name: string, goal: string, start: Da
   }
 }
 
+/** The tasks, with those `leaves` picks taken out of their plan. */
+function outOfPlan(tasks: Task[], leaves: (task: Task) => boolean, now: Date): Task[] {
+  return tasks.map(task => leaves(task) ? { ...task, focusId: null, updatedAt: now.toISOString() } : task)
+}
+
 export function finishPlan(data: PlannerData, planId: string, now: Date): PlannerData {
   const planIndex = data.plans.findIndex(p => p.id === planId)
   if (planIndex === -1) return data
 
-  const leaving = data.tasks.filter(task => task.focusId === planId && !task.done && !task.deleted).map(task => task.id)
+  const leaves = (task: Task) => task.focusId === planId && !task.done && !task.deleted
+  const leaving = data.tasks.filter(leaves).map(task => task.id)
   const old = data.plans[planIndex].carried
   const before = Array.isArray(old) ? old.filter(id => typeof id === 'string') : []
   const carried = [...before, ...leaving.filter(id => !before.includes(id))]
@@ -55,21 +61,10 @@ export function finishPlan(data: PlannerData, planId: string, now: Date): Planne
     updatedAt: now.toISOString(),
   }
 
-  const updatedTasks = data.tasks.map(task => {
-    if (task.focusId === planId && !task.done && !task.deleted) {
-      return {
-        ...task,
-        focusId: null,
-        updatedAt: now.toISOString(),
-      }
-    }
-    return task
-  })
-
   return {
     ...data,
     plans: updatedPlans,
-    tasks: updatedTasks,
+    tasks: outOfPlan(data.tasks, leaves, now),
   }
 }
 
@@ -126,5 +121,18 @@ export function reopenPlan(data: PlannerData, planId: string, now: Date): Planne
   return {
     ...data,
     plans: data.plans.map(p => p.id === planId ? { ...p, finished: false, updatedAt: now.toISOString() } : p),
+  }
+}
+
+/** Deletes a plan, open or finished. Its record is kept, marked deleted, so the deletion reaches other devices; its
+ * tasks, done or not, leave it and stay in their lists. */
+export function deletePlan(data: PlannerData, planId: string, now: Date): PlannerData {
+  const plan = data.plans.find(p => p.id === planId)
+  if (!plan || plan.deleted) return data
+
+  return {
+    ...data,
+    plans: data.plans.map(p => p.id === planId ? { ...p, deleted: true, updatedAt: now.toISOString() } : p),
+    tasks: outOfPlan(data.tasks, task => task.focusId === planId && !task.deleted, now),
   }
 }
