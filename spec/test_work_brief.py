@@ -333,6 +333,15 @@ def test_claude_builds_and_fixes_running_only_the_tests_for_its_change_and_qwen_
     assert work_brief.ONLY_CHANGED in work_prompts.prompt_for("fix", brief_task()["tasks"][0], 1, agent="claude")
 
 
+def test_after_try_again_the_builder_gets_the_tasks_notes_and_not_before():
+    """"Build queue: when an agent uses up its tries at a build or fix, the task tells you and says what you can do"."""
+    for agent in ("qwen", "claude"):
+        task = {**brief_task()["tasks"][0], "notes": "Look in the kitchen file."}
+        assert "Look in the kitchen file." not in work_prompts.prompt_for("build", task, 1, agent=agent)
+        task["work"]["triedAgainAt"] = "2027-01-01T00:00:00.000Z"
+        assert "Look in the kitchen file." in work_prompts.prompt_for("build", task, 1, agent=agent)
+
+
 def test_every_release_still_runs_the_full_suites():
     ran = dict(release_plan.checks())
     assert ran["unit tests"] == ["npx", "vitest", "run"] and ran["browser tests"] == ["npx", "playwright", "test"]

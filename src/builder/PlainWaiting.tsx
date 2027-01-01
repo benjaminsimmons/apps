@@ -3,7 +3,7 @@
 import { useState, type JSX } from 'react'
 import type { PlannerData, Task, Waiting } from '../planner/types.ts'
 import { WAITING } from '../planner/waiting.ts'
-import { plainWaiting } from '../planner/workWaiting.ts'
+import { plainWaiting } from '../planner/plainWaiting.ts'
 
 export interface PlainWaitingProps {
   data: PlannerData

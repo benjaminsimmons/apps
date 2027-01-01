@@ -9,7 +9,8 @@ import { toDecide } from './workWaiting.ts'
 import { notOnTestYet } from './onTestSite.ts'
 import { stoppedWhy } from './stoppedWork.ts'
 import { agentsOf, claudeLow } from './agentSettings.ts'
-import { agentName, roleAgent, ROLE_NAMES, waitingForClaude } from './workText.ts'
+import { isDevTask } from './codingSetting.ts'
+import { agentName, modelOf, roleAgent, ROLE_NAMES, waitingForClaude } from './workText.ts'
 
 export interface UnderWay {
   task: Task
@@ -25,29 +26,39 @@ export interface UnderWay {
 
 const ROLE_AT: Partial<Record<Stage, Role>> = { cards: 'cards', build: 'build', test: 'test', review: 'review', 'sent back': 'fix' }
 
-/** The role the task needs now: once a fix has passed for the round sent back, the next is its review, as the runner's next_role has it. */
-function roleNow(task: Task, now: Stage): Role | undefined {
-  const fixes = (task.work?.steps ?? []).filter((s) => s.role === 'fix' && s.result === 'passed').length
+/** A build step's note when the card's own tests stopped it, as spec/work_steps.py writes it: the cards are written again. */
+const BACK_TO_CARDS = 'back to the cards: '
+
+/** The role the task needs now, as the runner's next_role has it: once a fix has passed for the round sent back, its review. */
+function roleNow(task: Task, work: WorkOrder, now: Stage): Role | undefined {
+  const last = work.steps.at(-1)
+  if (now === 'build' && last?.result === 'failed' && (last.note ?? '').startsWith(BACK_TO_CARDS)) return 'cards'
+  const fixes = work.steps.filter((s) => s.role === 'fix' && s.result === 'passed').length
   const round = latestRound(task, 'build review')?.round ?? 0
   return now === 'sent back' && fixes >= round ? 'review' : ROLE_AT[now]
 }
 
-/** Who has the role: its own agent, or the next on the Agents page that has not handed it on. */
+const after = (steps: WorkStep[], last: (s: WorkStep) => boolean): WorkStep[] => steps.slice(steps.map(last).lastIndexOf(true) + 1)
+const passed = (role: Role) => (s: WorkStep): boolean => s.role === role && s.result === 'passed'
+
+/** Who has the role, as the runner's agent_for picks it: its own agent, or the next on the Agents page that has not
+ * handed it on since the last new cards or Try again; the tester is never the builder's model. */
 function whoHas(data: PlannerData, work: WorkOrder, role: Role): AgentName {
-  const steps = work.steps.filter((s) => s.role === role)
-  const since = steps.slice(steps.map((s) => s.result === 'passed').lastIndexOf(true) + 1).filter((s) => s.at > (work.triedAgainAt ?? ''))
+  const counted = role === 'cards' ? work.steps : after(work.steps, passed('cards'))
+  const since = after(counted.filter((s) => s.role === role), passed(role)).filter((s) => s.at > (work.triedAgainAt ?? ''))
   const gone = new Set(since.filter((s) => s.result === 'handed off').map((s) => s.agent))
-  const own = roleAgent(work, role, claudeLow(data))
+  const builder = role === 'test' ? counted.filter(passed('build')).at(-1)?.agent : undefined
   const ladder = agentsOf(data).roles[role]
-  return own !== '' && !gone.has(own) ? own : ladder.find((a) => !gone.has(a)) ?? ladder[0]
+  const can = [roleAgent(work, role, claudeLow(data)), ...ladder].filter((a) => a !== '' && !gone.has(a) && (builder === undefined || modelOf(a) !== modelOf(builder)))
+  return can[0] ?? ladder[0]
 }
 
 const RESULT: Record<WorkStep['result'], string> = { passed: 'finished', failed: 'did not pass, so it is tried again', 'handed off': 'ran out of tries' }
 
-/** Every open task with work that an agent or the runner has next, in Planner's usual order: none that waits for the
+/** Every open task in a development area with work that an agent or the runner has next, in Planner's usual order: none that waits for the
  * person, stopped, or is on the test site and approved. */
 export function workUnderWay(data: PlannerData): UnderWay[] {
-  return activeTasks(data).filter((t) => !t.done).flatMap((task): UnderWay[] => {
+  return activeTasks(data).filter((t) => !t.done && isDevTask(data, t)).flatMap((task): UnderWay[] => {
     const at = stage(task)
     const work = task.work
     if (work === undefined || at === null || stoppedWhy(task) !== undefined) return []
@@ -56,7 +67,7 @@ export function workUnderWay(data: PlannerData): UnderWay[] {
     const shared = { task, last, startedAt: work.startedAt }
     const going = notOnTestYet(task)
     if (going !== undefined) return [{ ...shared, now: 'Going onto the test site', held: going }]
-    const role = roleNow(task, at)
+    const role = roleNow(task, work, at)
     if (role === undefined || toDecide(task) !== undefined) return []
     return [{ ...shared, now: ROLE_NAMES[role] + ', by ' + agentName(whoHas(data, work, role)), held: role === 'build' || role === 'fix' ? waitingForClaude(work) : undefined }]
   })

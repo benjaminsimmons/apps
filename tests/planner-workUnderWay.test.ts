@@ -1,6 +1,7 @@
 // What the build queue is working on ("App Builder: Waiting for you shows what is being worked on now").
 import { describe, expect, it } from 'vitest'
 import { workUnderWay } from '../src/planner/workUnderWay.ts'
+import { setDevAreas } from '../src/planner/codingSetting.ts'
 import type { Task } from '../src/planner/types.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 import { AT, decision, doc, onTestTask, reviewedTask, step, work } from './planner-work-fixtures.ts'
@@ -23,6 +24,20 @@ describe('workUnderWay', () => {
     const steps = [step('build', 'qwen', 'handed off')]
     expect(now(task({ roles: { build: 'qwen' }, steps }))).toEqual(['Typing the code, by Claude'])
     expect(now(task({ roles: { build: 'qwen' }, steps, triedAgainAt: LATER }))).toEqual(['Typing the code, by Qwen'])
+  })
+  it('tester: never the builder\'s model, so a test Gemini hands on goes past Qwen to Claude', () => {
+    expect(now(task({ roles: { build: 'qwen', test: 'gemini' }, steps: [step('build', 'qwen'), step('test', 'gemini', 'handed off')] }))).toEqual(['Testing, by Claude'])
+  })
+  it('new cards: a hand-off before them no longer counts', () => {
+    const steps = [step('build', 'qwen', 'handed off'), step('cards', 'claude')]
+    expect(now(task({ roles: { build: 'qwen' }, steps, documents: [doc('cards', 1, '# Brief')] }))).toEqual(['Typing the code, by Qwen'])
+  })
+  it('back to the cards: a build the cards\' own tests stopped has its cards written again', () => {
+    const steps = [step('cards', 'claude'), step('build', 'qwen', 'failed', { note: 'back to the cards: type errors' })]
+    expect(now(task({ roles: { cards: 'claude', build: 'qwen' }, steps, documents: [doc('cards', 1, 'Cards')] }))).toEqual(['Cards and tests, by Claude'])
+  })
+  it('leaves out a task outside the development areas, which the runner never takes', () => {
+    expect(workUnderWay(setDevAreas(sampleData([task({})]), [], new Date(AT)))).toEqual([])
   })
   it('sent back: it is being fixed, then reviewed again', () => {
     const t = onTestTask()

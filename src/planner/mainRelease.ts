@@ -4,6 +4,7 @@ import type { PlannerData, Task } from './types.ts'
 import { agentsOf } from './agentSettings.ts'
 import { onTestSite } from './onTestSite.ts'
 import { stage } from './stage.ts'
+import { stoppedWhy } from './stoppedWork.ts'
 
 export interface MainRelease {
   /** The titles of the tasks released on integration and not yet on main. */
@@ -12,6 +13,8 @@ export interface MainRelease {
   held: string[]
   /** The titles of those that hold it with nothing for the person to do: being fixed, checked or put on the test site. */
   fixing: string[]
+  /** The titles of those whose work stopped: they hold it until the person presses Try again. */
+  stopped: string[]
   /** True when the person's approval is later than the last release to main. */
   approved: boolean
 }
@@ -25,10 +28,10 @@ export function mainRelease(data: PlannerData): MainRelease {
   const theirs = (t: Task) => stage(t) === 'waiting for Ben' && onTestSite(t)
   const last = live.flatMap((t) => passed(t, 'on main').map((c) => c.at)).sort().at(-1) ?? ''
   const at = agentsOf(data).mainReleaseApprovedAt
-  return { queued, held: held.filter(theirs).map((t) => t.title), fixing: held.filter((t) => !theirs(t)).map((t) => t.title), approved: at !== undefined && at > last }
+  return { queued, held: held.filter(theirs).map((t) => t.title), fixing: held.filter((t) => !theirs(t) && stoppedWhy(t) === undefined).map((t) => t.title), stopped: held.filter((t) => stoppedWhy(t) !== undefined).map((t) => t.title), approved: at !== undefined && at > last }
 }
 
 /** True when the release waits only for the person to approve it. */
-export function releaseWaits({ queued, held, fixing, approved }: MainRelease): boolean {
-  return queued.length > 0 && held.length === 0 && fixing.length === 0 && !approved
+export function releaseWaits({ queued, held, fixing, stopped, approved }: MainRelease): boolean {
+  return queued.length > 0 && held.length === 0 && fixing.length === 0 && stopped.length === 0 && !approved
 }

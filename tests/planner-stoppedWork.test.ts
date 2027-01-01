@@ -1,6 +1,9 @@
 // Work that stopped with no agent left, and Try again ("Build queue: when an agent uses up its tries at a build or fix, the task tells you and says what you can do").
 import { describe, expect, it } from 'vitest'
 import { stoppedWhy, stoppedWork, tryAgain } from '../src/planner/stoppedWork.ts'
+import { mergeData } from '../src/planner/transfer.ts'
+import { plainWaiting } from '../src/planner/plainWaiting.ts'
+import { setDevAreas } from '../src/planner/codingSetting.ts'
 import { setWork } from '../src/planner/workWrite.ts'
 import { waitingItems } from '../src/planner/waitingNotice.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
@@ -33,6 +36,20 @@ describe('stoppedWork', () => {
     const after = tryAgain(sampleData([stuck()]), 's', new Date('2027-03-05T09:55:00.000Z'))
     expect(after.tasks[0].work?.triedAgainAt).toBe('2027-03-05T10:00:01.000Z')
     expect(stoppedWork(after)).toEqual([])
+  })
+  it('tryAgain: a press on a slow clock still wins the merge with the runner\'s later copy', () => {
+    const theirs = sampleData([{ ...stuck(), updatedAt: '2027-03-05T10:00:05.000Z' }])
+    const mine = tryAgain(theirs, 's', new Date('2027-03-05T09:55:00.000Z'))
+    expect(stoppedWork(mergeData(mine, theirs))).toEqual([])
+    expect(stoppedWork(mergeData(theirs, mine))).toEqual([])
+  })
+  it('a stopped task with the Waiting for you field set shows once, as stopped', () => {
+    const data = sampleData([{ ...stuck(), waiting: 'build' }])
+    expect(plainWaiting(data).build).toEqual([])
+    expect(waitingItems(data)).toHaveLength(1)
+  })
+  it('leaves out a task outside the development areas, which the runner never takes', () => {
+    expect(stoppedWork(setDevAreas(sampleData([stuck()]), [], LATER))).toEqual([])
   })
   it('tryAgain: a task that has not stopped is left as it was', () => {
     const data = sampleData([sampleTask('a', 'tasks', { work: work() })])

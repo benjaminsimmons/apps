@@ -572,7 +572,7 @@
         },
         "codingWithAi": {
           "type": "boolean",
-          "description": "The Coding with AI switch in App Builder's Settings: shows the Agents page, work orders, Start work, Work to approve, Let Qwen edit and Let Gemini edit, and the Gemini branch review. Left out until switched, when a file with a work order counts as on. Written by Planner and App Builder only, never in an agent's copy."
+          "description": "The Coding with AI switch in App Builder's Settings: shows the Agents page, work orders, Start work, Work to approve, Stopped and Being worked on, Let Qwen edit and Let Gemini edit, and the Gemini branch review. Left out until switched, when a file with a work order counts as on. Written by Planner and App Builder only, never in an agent's copy."
         },
         "devAreas": {
           "type": "array",

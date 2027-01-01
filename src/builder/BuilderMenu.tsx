@@ -9,7 +9,8 @@ import { PlanBox } from '../planner/PlanBox.tsx'
 import { codingOn } from '../planner/codingSetting.ts'
 import { mainRelease, releaseWaits } from '../planner/mainRelease.ts'
 import { stoppedWork } from '../planner/stoppedWork.ts'
-import { plainWaiting, workWaiting } from '../planner/workWaiting.ts'
+import { plainWaiting } from '../planner/plainWaiting.ts'
+import { workWaiting } from '../planner/workWaiting.ts'
 import { currentSprint, sprintHash, useLastSprintId } from './sprints.ts'
 
 export function BuilderMenu(props: SidebarProps): JSX.Element {

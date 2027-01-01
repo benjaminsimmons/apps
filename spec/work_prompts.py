@@ -152,7 +152,10 @@ def brief_prompt(role, task, round_, brief, agent, folder, head):
     """The prompt of a step on a work order built from a brief: the builder gets the brief; whoever fixes, tests or
     reviews also gets the change itself, so nobody has to look for it."""
     if role == "build":
-        return work_brief.build_prompt(brief, failed_checks(task), own_tests_only=work_order.model_of(agent) != "claude")
+        said = work_brief.build_prompt(brief, failed_checks(task), own_tests_only=work_order.model_of(agent) != "claude")
+        if (task.get("work") or {}).get("triedAgainAt") and task.get("notes"):   # the brief was written before Ben added to them
+            said += f"\n\n## The task's notes now\nBen pressed Try again after earlier builds failed, and may have added help here:\n\n{task['notes']}"
+        return said
     names, diff = work_brief.change(folder) if folder is not None else ([], "")
     made = (f"{head}\nIt was built from this brief:\n\n{work_brief.text_only(brief)}\n\nThe files changed: "
             f"{', '.join(names) or 'none could be read'}\n\nThe change:\n```diff\n{diff}\n```\n")
