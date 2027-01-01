@@ -7,7 +7,7 @@ import type { TextStore } from './storage.ts'
 export const DRIVE_ABOUT = 'https://www.googleapis.com/drive/v3/about'
 
 const CLEAR_NAMES: Record<string, string> = {
-  'planner.json': 'planner', 'planner-claude.json': 'planner-claude', 'trip.json': 'trip-planner', 'menu.json': 'menu-planner', 'exercise.json': 'exercise-planner', 'retirement.json': 'retirement-planner', 'budget.json': 'budget-planner',
+  'planner.json': 'planner', 'planner-claude.json': 'planner-claude', 'planner-qwen.json': 'planner-qwen', 'planner-gemini.json': 'planner-gemini', 'trip.json': 'trip-planner', 'menu.json': 'menu-planner', 'exercise.json': 'exercise-planner', 'retirement.json': 'retirement-planner', 'budget.json': 'budget-planner',
 }
 
 /** The Drive file name for an app's file: `menu.json` for `a@b.com` is `a@b.com-menu-planner.json`. Other names are unchanged. */

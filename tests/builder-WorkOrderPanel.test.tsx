@@ -16,10 +16,10 @@ describe('planner WorkOrderPanel', () => {
     render(<WorkOrderPanel task={onTestTask()} />)
     const panel = screen.getByRole('region', { name: 'Work order' })
     expect(within(panel).getByText('Waiting for you')).toBeTruthy()
-    expect(within(panel).getByText('Typing the code').nextSibling?.textContent).toBe('Qwen')
+    expect(within(panel).getByText('Writing the code').nextSibling?.textContent).toBe('Qwen')
     expect(within(panel).getByText('Testing').nextSibling?.textContent).toBe('Claude')
     expect(within(panel).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      'Typing the code: Qwen, passed, 2 attempts, 14 minutes', 'Testing: Claude, passed, 1 attempt, 3 minutes', 'vitest: passed', expect.stringContaining('on the test site: passed')])
+      'Writing the code: Qwen, passed, 2 attempts, 14 minutes', 'Testing: Claude, passed, 1 attempt, 3 minutes', 'vitest: passed', expect.stringContaining('on the test site: passed')])
     expect(within(panel).getByText('Claude 1,200 tokens, Gemini 300 tokens, Qwen 14 minutes')).toBeTruthy()
   })
   it('on-test ("Planner: tell me a build is ready only once it is on the test site, and still ship one I approve early"): a reviewed build not there yet says so in place of Waiting for you', () => {
@@ -41,7 +41,7 @@ describe('planner WorkOrderPanel', () => {
     render(<WorkOrderPanel task={reviewedTask()} claudeLow />)
     const panel = screen.getByRole('region', { name: 'Work order' })
     expect(within(panel).getByText('Testing').nextSibling?.textContent).toBe('Gemini, while Claude is running low')
-    expect(within(panel).getByText('Typing the code').nextSibling?.textContent).toBe('Qwen')
+    expect(within(panel).getByText('Writing the code').nextSibling?.textContent).toBe('Qwen')
   })
   it('empty: a new work order says the defaults apply and nothing has run', () => {
     render(<WorkOrderPanel task={sampleTask('a', 'tasks', { work: work() })} />)

@@ -6,7 +6,7 @@ import pathlib, sys
 import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import browser_port, walk_through, work_runner, work_take  # noqa: F401
+import browser_port, walk_through, work_brief, work_runner, work_take  # noqa: F401
 from agents import claude_limits, contract
 
 
@@ -40,3 +40,16 @@ def no_real_main_release(monkeypatch):
 def no_real_walk(monkeypatch):
     """No test opens a browser or asks Gemini to follow a walkthrough; spec/test_walk_through.py fakes both itself."""
     monkeypatch.setattr(walk_through, "try_it", lambda *a: (contract.check(walk_through.NAME, True), "", 0))
+
+
+@pytest.fixture
+def a_build_changes_a_file(monkeypatch):
+    """A faked builder changes no real file, so the check on what a build changed is told of one under src/."""
+    monkeypatch.setattr(work_brief, "changed_files", lambda folder: ["src/kitchen.ts"])
+
+
+@pytest.fixture(autouse=True)
+def no_real_email(monkeypatch, tmp_path_factory):
+    """No test ever emails Ben, on a Mac where the release email is set up."""
+    import release_email
+    monkeypatch.setattr(release_email, "SETTINGS", tmp_path_factory.getbasetemp() / "not-set-up.json")

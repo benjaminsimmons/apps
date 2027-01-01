@@ -13,9 +13,9 @@ test('a work order a runner writes to its copy shows in Task details, with the s
   const panel = page.getByRole('region', { name: 'Work order' })
   await expect(panel.getByText('Stage: Waiting for you')).toBeVisible()
   await expect(panel.getByRole('definition')).toHaveText(['Qwen', 'Claude'])
-  await expect(panel.getByRole('term')).toHaveText(['Typing the code', 'Testing'])
+  await expect(panel.getByRole('term')).toHaveText(['Writing the code', 'Testing'])
   await expect(panel.getByRole('listitem')).toHaveText([
-    'Typing the code: Qwen, passed, 2 attempts, 14 minutes', 'Testing: Claude, passed, 1 attempt, 3 minutes', 'vitest: passed', 'on the test site: passed'])
+    'Writing the code: Qwen, passed, 2 attempts, 14 minutes', 'Testing: Claude, passed, 1 attempt, 3 minutes', 'vitest: passed', 'on the test site: passed'])
   await expect(panel.getByText('Claude 1,200 tokens, Gemini 300 tokens, Qwen 14 minutes')).toBeVisible()
 
   // It is still there when the page loads again and merges the copy in once more; the address keeps the task open.
@@ -51,5 +51,5 @@ test('cards Claude wrote, which needed no approval, are sent back from the work 
 
   await page.goto('./builder/#/builder/list/' + listId)
   await page.getByRole('button', { name: 'Add the Agents page', exact: true }).click()
-  await expect(page.getByRole('region', { name: 'Work order' }).getByText('Stage: Cards and tests')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Work order' }).getByText('Stage: Writing the brief')).toBeVisible()
 })

@@ -3,11 +3,11 @@
 import type { AgentName, DocumentType, Role, Stage, WorkCheck, WorkCost, WorkOrder, WorkStep } from './workTypes.ts'
 
 export const STAGE_NAMES: Record<Stage, string> = {
-  cards: 'Cards and tests', build: 'Build', test: 'Test', review: 'Review', 'waiting for Ben': 'Waiting for you',
+  cards: 'Writing the brief', build: 'Build', test: 'Test', review: 'Review', 'waiting for Ben': 'Waiting for you',
   'sent back': 'Sent back', approved: 'Approved', released: 'Released', dropped: 'Dropped',
 }
 
-export const ROLE_NAMES: Record<Role, string> = { cards: 'Cards and tests', build: 'Typing the code', test: 'Testing', fix: 'Fixing', review: 'Review' }
+export const ROLE_NAMES: Record<Role, string> = { cards: 'Writing the brief', build: 'Writing the code', test: 'Testing', fix: 'Fixing', review: 'Review' }
 
 export const DOCUMENT_NAMES: Record<DocumentType, string> = { plan: 'Plan', cards: 'Cards', 'build review': 'Build review', walkthrough: 'Walkthrough', result: 'Result' }
 
@@ -50,7 +50,7 @@ export function waitingForClaude(work: Pick<WorkOrder, 'checks'>): string | unde
 
 const count = (n: number, one: string): string => n.toLocaleString('en-GB') + ' ' + one + (n === 1 ? '' : 's')
 
-/** For example `Typing the code: Qwen, passed, 2 attempts, 14 minutes`, then the Qwen and Claude tokens it spent when it records them,
+/** For example `Writing the code: Qwen, passed, 2 attempts, 14 minutes`, then the Qwen and Claude tokens it spent when it records them,
  * with Claude's input, output and cache reads in brackets when the step has them, then `: ` and the note when there is one. */
 const n = (v: number): string => v.toLocaleString('en-GB')
 const claudeSplit = (s: WorkStep): string => (s.claudeInputTokens === undefined || s.claudeOutputTokens === undefined ? ''

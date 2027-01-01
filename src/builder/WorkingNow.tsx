@@ -8,6 +8,7 @@ export interface WorkingNowProps {
   /** Why no new work starts, or ''. */
   stopped: string
   onOpen: (taskId: string) => void
+  onTakeOut: (taskId: string) => boolean
 }
 
 const when = (at: string): string =>
@@ -18,13 +19,13 @@ const lastText = ({ last, startedAt }: UnderWay): string => {
   return (startedAt === undefined ? '' : 'Work started ' + when(startedAt) + '. ') + 'No step has finished yet.'
 }
 
-export function WorkingNow({ items, stopped, onOpen }: WorkingNowProps): JSX.Element {
+export function WorkingNow({ items, stopped, onOpen, onTakeOut }: WorkingNowProps): JSX.Element {
   return (
     <section aria-labelledby="waiting-working">
       <h2 id="waiting-working">Being worked on ({items.length})</h2>
       {stopped !== '' && <p>{stopped}</p>}
       {items.length === 0 ? <p className="empty">No work is under way. Press Start work on a task to begin.</p> : <>
-        <p>Nothing for you to do here. The agents take one step at a time, so a task may be waiting its turn.</p>
+        <p>Nothing for you to do here. The agents take one step at a time, so a task may be waiting its turn. To hold one back, take it out of the queue: a step already under way still finishes.</p>
         <ul className="waiting-tasks">
           {items.map((item) => (
             <li key={item.task.id} className="waiting-task work-waiting">
@@ -33,6 +34,7 @@ export function WorkingNow({ items, stopped, onOpen }: WorkingNowProps): JSX.Ele
                 <p>Now: <strong>{item.now}</strong></p>
                 <p className="waiting-list">{lastText(item)}</p>
                 {item.held !== undefined && <p>{item.held}</p>}
+                <button type="button" className="secondary" aria-label={'Take out of the queue: ' + item.task.title} onClick={() => onTakeOut(item.task.id)}>Take out of the queue</button>
               </article>
             </li>
           ))}

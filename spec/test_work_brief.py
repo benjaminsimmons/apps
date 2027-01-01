@@ -1,4 +1,4 @@
-"""Work orders built from a brief: which tasks get one, what the builder, tester and reviewer are told, what a build may
+"""Work orders built from a brief: what the builder, tester and reviewer are told, what a build may
 change, and how its files are recorded for provenance ("Build queue: Claude writes a short brief, Qwen builds with Qwen
 Code, and Claude reads the change"). Git is real, in a temporary folder; no model is asked."""
 
@@ -6,10 +6,10 @@ import json, subprocess
 
 import pytest
 
-import ollama_server, provenance, qwen_code, release_plan, work_brief, work_cards, work_order, work_prompts, work_release, work_runner, work_trust
+import brief_files, ollama_server, provenance, qwen_code, release_plan, work_brief, work_order, work_prompts, work_release, work_runner, work_trust
 from agents import contract
 from agents.qwen import Qwen
-from test_work_runner import CARDS_DOC, TITLE, WALKTHROUGH, FakeAgent, Rig, git_folder, sample
+from test_work_runner import REVIEW, TITLE, WALKTHROUGH, FakeAgent, Rig, git_folder, sample
 
 BRIEF = """# Brief: the recipe box counts its recipes
 
@@ -29,7 +29,6 @@ WITH_TESTS = BRIEF + "\n### File: tests/kitchen.test.ts\n````\nit('counts')\n```
 def brief_task(body=BRIEF, **work):
     data = sample()
     task = data["tasks"][0]
-    task.pop("specCards", None)
     task["work"] = {"roles": {"cards": "claude", "build": "qwen", "test": "gemini", "review": "claude"}, "steps": [], "checks": [],
                     "cost": {}, "documents": [], **work}
     if body:
@@ -65,19 +64,27 @@ def unknown(path):
 
 # The brief itself
 
-def test_a_new_task_gets_a_brief_and_one_that_has_cards_keeps_them():
-    new = brief_task(None)["tasks"][0]
-    assert work_brief.wanted(new)
-    assert not work_brief.wanted({**new, "specCards": "kitchen-RecipeBox"})
-    assert not work_brief.wanted(brief_task(CARDS_DOC)["tasks"][0])
-    assert work_brief.wanted(brief_task()["tasks"][0])   # a brief sent back is written again as a brief
+def test_a_task_nobody_wrote_a_brief_for_is_built_from_its_title_and_notes():
+    old = brief_task("### File: spec/cards/kitchen.md\n````\ncard\n````\n")["tasks"][0]   # its cards are from before briefs
+    for task in (brief_task(None)["tasks"][0], old):
+        said = work_brief.of({**task, "notes": "Count the drafts."})
+        assert said.startswith(f"# Brief: {TITLE}") and "Count the drafts." in said
+    assert "What the title says." in work_brief.of({**old, "notes": ""})
 
 
-def test_the_author_is_asked_for_a_brief_or_for_cards_by_the_same_rule():
-    ask = lambda body: work_prompts.prompt_for("cards", brief_task(body)["tasks"][0], 1)
-    assert "Write a brief, not cards" in ask(None) and "Write the spec cards" not in ask(None)
-    assert "Write the spec cards" in ask(CARDS_DOC) and "Write a brief" not in ask(CARDS_DOC)
+def test_the_author_is_asked_for_a_brief():
+    assert "Write a brief: at most" in work_prompts.prompt_for("cards", brief_task(None)["tasks"][0], 1)
 
+
+def test_a_brief_gives_each_test_whole_even_with_code_fences_inside():
+    body = BRIEF + "\n### File: e2e/menu-kitchen.spec.tsx\n````\n```ts\nit('counts')\n```\n````\n### File: tests/a.test.ts\n````\nb\n````\n"
+    assert brief_files.files_in(body) == [("e2e/menu-kitchen.spec.tsx", "```ts\nit('counts')\n```\n"), ("tests/a.test.ts", "b\n")]
+
+
+def test_only_tests_are_written_from_a_brief(tmp_path):
+    body = WITH_TESTS + "### File: src/kitchen.ts\n````\ncode\n````\n### File: tests/../src/a.ts\n````\ncode\n````\n"
+    assert brief_files.write(body, tmp_path) == ["tests/kitchen.test.ts"]
+    assert [str(p.relative_to(tmp_path)) for p in tmp_path.rglob("*.ts")] == ["tests/kitchen.test.ts"]
 
 def test_a_brief_sent_back_is_shown_to_its_author_with_bens_comments():
     task = brief_task()["tasks"][0]
@@ -91,8 +98,9 @@ def test_a_brief_sent_back_is_shown_to_its_author_with_bens_comments():
 @pytest.mark.parametrize("body, why", [
     (BRIEF, ""), (WITH_TESTS, ""), (BRIEF + "word " * work_brief.WORDS_ASKED, ""),
     (BRIEF.split("## Done when")[0], "no bullet"),
-    (BRIEF + "word " * work_brief.WORD_LIMIT, "at most"),
-    (BRIEF + CARDS_DOC, "may not give"),
+    (BRIEF + "word " * 1000, "at most"),
+    ("The change, described in prose.", "does not start with"),
+    (BRIEF + "### File: spec/cards/kitchen.md\n````\ncard\n````\n", "may not give"),
     (BRIEF + "### File: src/kitchen.ts\n````\ncode\n````\n", "may not give"),
     (BRIEF + "### File: tests/../src/a.test.ts\n````\ncode\n````\n", "may not give")])
 def test_a_brief_must_be_a_page_with_its_cases_and_may_give_only_tests(body, why):
@@ -118,11 +126,6 @@ def test_the_builder_writes_the_tests_unless_the_brief_gives_them():
 def test_the_builder_is_told_what_an_earlier_build_got_wrong():
     checks = [{"name": "browser tests", "passed": False, "output": "the menu did not open", "at": "2026-12-26T08:30:00Z"}]
     assert "the menu did not open" in work_prompts.prompt_for("build", brief_task(checks=checks)["tasks"][0], 1, agent="qwen")
-
-
-def test_claude_building_from_a_brief_is_not_sent_to_the_card_commands():
-    said = work_prompts.prompt_for("build", brief_task()["tasks"][0], 1, agent="claude")
-    assert "qwen_build.py" not in said and "card_code.py" not in said
 
 
 # What a build may change, and the record of it
@@ -194,7 +197,7 @@ class BriefRig(Rig):
         repository(tmp_path)
 
     def agent(self, name):
-        rig, given = self, {"cards": BRIEF, "test": WALKTHROUGH, "review": "Built and checked."}
+        rig, given = self, {"cards": BRIEF, "test": WALKTHROUGH, "review": REVIEW}
 
         class Builder(FakeAgent):
             def run(self, job):
@@ -205,13 +208,13 @@ class BriefRig(Rig):
         return Builder(name, self.ran, given, self.failing_roles, self.handing_off)
 
 
-def test_a_new_task_goes_from_a_brief_to_bens_review_with_no_card(tmp_path):
+def test_a_new_task_goes_from_a_brief_to_bens_review(tmp_path):
     rig = BriefRig(tmp_path)
     for _ in range(4):
         rig.run()
     assert [(role, who) for role, who, _ in rig.ran] == [("cards", "claude"), ("build", "qwen"), ("test", "gemini"), ("review", "claude")]
     build = rig.ran[1][2]
-    assert build.brief == BRIEF and build.cards == []
+    assert build.brief == BRIEF
     assert work_order.stage(rig.task()) == "waiting for Ben"
     assert unknown(tmp_path) == 0 and work_brief.files_built(tmp_path, TITLE) == ["src/kitchen.ts"]
 
@@ -230,7 +233,7 @@ def test_a_failed_test_never_sends_a_brief_back_to_its_author(tmp_path):
     rig.command = lambda cmd, cwd: (1, " FAIL  tests/other.test.ts") if cmd[-1] == "test" else (0, "")
     rig.run()
     rig.run()
-    assert not work_order.cards_sent_back_by_build(rig.task()) and work_order.next_step(rig.task()) == "build"
+    assert work_order.next_step(rig.task()) == "build"
 
 
 def test_when_qwen_hands_off_claude_builds_the_same_brief(tmp_path):
@@ -245,7 +248,7 @@ def test_the_tester_and_the_reviewer_are_given_the_brief_and_the_change_itself(m
     task = brief_task()["tasks"][0]
     for role in ("test", "review", "fix"):
         said = work_prompts.prompt_for(role, task, 1, agent="claude", folder=tmp_path)
-        assert "+export const a = 2" in said and "A deleted recipe is not counted." in said and "qwen_build.py" not in said
+        assert "+export const a = 2" in said and "A deleted recipe is not counted." in said
     assert "First read the change against the brief" in work_prompts.prompt_for("review", task, 1, folder=tmp_path)
     assert "No screen changed" in work_prompts.prompt_for("test", task, 1, folder=tmp_path)
 

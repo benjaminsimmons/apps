@@ -10,11 +10,12 @@ import { notOnTestYet } from './onTestSite.ts'
 import { stoppedWhy } from './stoppedWork.ts'
 import { agentsOf, canDo, claudeLow } from './agentSettings.ts'
 import { isDevTask } from './codingSetting.ts'
+import { outOfQueue } from './outOfQueue.ts'
 import { agentName, modelOf, roleAgent, ROLE_NAMES, waitingForClaude } from './workText.ts'
 
 export interface UnderWay {
   task: Task
-  /** The step the task is at and who has it, such as `Typing the code, by Qwen`. */
+  /** The step the task is at and who has it, such as `Writing the code, by Qwen`. */
   now: string
   /** How its last step ended, or undefined before the first has finished. */
   last?: { text: string; at: string }
@@ -26,13 +27,8 @@ export interface UnderWay {
 
 const ROLE_AT: Partial<Record<Stage, Role>> = { cards: 'cards', build: 'build', test: 'test', review: 'review', 'sent back': 'fix' }
 
-/** A build step's note when the card's own tests stopped it, as spec/work_steps.py writes it: the cards are written again. */
-const BACK_TO_CARDS = 'back to the cards: '
-
 /** The role the task needs now, as the runner's next_role has it: once a fix has passed for the round sent back, its test and then its review. */
 function roleNow(task: Task, work: WorkOrder, now: Stage): Role | undefined {
-  const last = work.steps.at(-1)
-  if (now === 'build' && last?.result === 'failed' && (last.note ?? '').startsWith(BACK_TO_CARDS)) return 'cards'
   const fixes = work.steps.filter((s) => s.role === 'fix' && s.result === 'passed').length
   const round = latestRound(task, 'build review')?.round ?? 0
   if (now !== 'sent back' || fixes < round) return ROLE_AT[now]
@@ -59,9 +55,9 @@ function whoHas(data: PlannerData, work: WorkOrder, role: Role): AgentName {
 const RESULT: Record<WorkStep['result'], string> = { passed: 'finished', failed: 'did not pass, so it is tried again', 'handed off': 'ran out of tries' }
 
 /** Every open task in a development area with work that an agent or the runner has next, in Planner's usual order: none that waits for the
- * person, stopped, or is on the test site and approved. */
+ * person, stopped, was taken out of the queue, or is on the test site and approved. */
 export function workUnderWay(data: PlannerData): UnderWay[] {
-  return activeTasks(data).filter((t) => !t.done && isDevTask(data, t)).flatMap((task): UnderWay[] => {
+  return activeTasks(data).filter((t) => !t.done && !outOfQueue(t) && isDevTask(data, t)).flatMap((task): UnderWay[] => {
     const at = stage(task)
     const work = task.work
     if (work === undefined || at === null || stoppedWhy(task) !== undefined) return []

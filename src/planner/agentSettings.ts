@@ -104,14 +104,31 @@ export function localDate(now: Date): string {
   return String(now.getFullYear()) + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate())
 }
 
-/** The day of Claude's week, 1 to 7, in local time: Wednesday, the day its weekly limit resets, is day 1. */
+const WEEK_MS = 7 * 86_400_000
+/** One of the times Claude's weekly limit reset: every Wednesday at 05:00 UTC, 3 pm in Brisbane. */
+const A_RESET = Date.UTC(2027, 0, 6, 5)
+
+/** When Claude's weekly limit last reset. */
+const lastReset = (now: Date): Date => new Date(A_RESET + Math.floor((now.getTime() - A_RESET) / WEEK_MS) * WEEK_MS)
+
+/** The day of Claude's week, 1 to 7, counted in local days from its weekly reset, as the runner's `day_allowance` counts it
+ * (spec/agents/claude_limits.py): on a Wednesday it is still day 7 until the reset, then day 1 ("Planner: on Wednesday
+ * before the weekly reset, the Agents page shows day 1 where the runner counts day 7"). */
 export function weekDay(now: Date): number {
-  return ((now.getDay() - 3 + 7) % 7) + 1
+  const midnight = (d: Date): number => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())
+  return Math.min((midnight(now) - midnight(lastReset(now))) / 86_400_000 + 1, 7)
+}
+
+/** The day and hour the week starts again, in local time, such as `Wednesday at 3 pm`. */
+export function resetWords(now: Date): string {
+  const at = lastReset(now)
+  const day = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][at.getDay()] ?? ''
+  const minutes = at.getMinutes() === 0 ? '' : ':' + String(at.getMinutes()).padStart(2, '0')
+  return day + ' at ' + String(at.getHours() % 12 || 12) + minutes + (at.getHours() < 12 ? ' am' : ' pm')
 }
 
 /** How much of Claude's weekly limit Claude may have used by tonight: the figure the person set for today, else the day of
- * the week times DAY_SHARE ("Planner: allow Claude a share of its weekly limit each day"). The runner counts the day from
- * the weekly reset itself, so before the reset on a Wednesday it is still day 7 there. */
+ * the week times DAY_SHARE ("Planner: allow Claude a share of its weekly limit each day"). */
 export function dayAllowance(data: PlannerData, now: Date): { percent: number, day: number, set: boolean } {
   const own = agentsOf(data).claudeDayAllowance
   const day = weekDay(now)

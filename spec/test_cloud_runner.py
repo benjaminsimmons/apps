@@ -12,6 +12,7 @@ import agents
 import cloud_issue, cloud_runner, work_order, work_prompts, work_runner
 from agents import claude, claude_cloud, contract
 
+pytestmark = pytest.mark.usefixtures("a_build_changes_a_file")
 FIXTURE = pathlib.Path(__file__).resolve().parent / "fixtures" / "github-issue-work-order.json"
 TITLE, OWNER = "Add a shopping list", "sample-owner"
 WALKTHROUGH = "## What to open\nThe menu page.\n## What to do\nPress Add item.\n## What you should see\nThe list."
@@ -35,7 +36,8 @@ def passed(role, agent):
     return {"role": role, "agent": agent, "attempts": 1, "minutes": 1, "result": "passed", "at": "2026-12-22T08:00:00Z"}
 
 
-AGAIN = "## What you asked for\n- Done: the list is sortable.\n## What changed\nThe list is sortable.\n## Summary\nIt works."
+REVIEW = "## Summary\nBuilt and checked.\n## Recommendation\nApprove: it works.\n## Check before you answer\nNone.\n## What was built\n- The box.\n## Details\nNone."
+AGAIN = "## What you asked for\n- Done: the list is sortable.\n## What changed\nThe list is sortable.\n" + REVIEW
 
 
 class FakeAgent:
@@ -44,7 +46,7 @@ class FakeAgent:
 
     def run(self, job):
         self.ran.append((job.role, self.name, job))
-        output = {"test": WALKTHROUGH, "review": AGAIN if job.round > 1 else "Built and checked."}.get(job.role, f"{self.name} did the {job.role}.")
+        output = {"test": WALKTHROUGH, "review": AGAIN if job.round > 1 else REVIEW}.get(job.role, f"{self.name} did the {job.role}.")
         cost = {"claudeTokens": 10} if self.name == "claude-cloud" else {"geminiTokens": 5}
         ok = job.role not in self.failing
         return contract.result(self.name, job, output, [contract.check(f"{self.name} {job.role}", ok)], 0.5, cost)
@@ -209,12 +211,12 @@ def test_without_a_gemini_key_the_test_waits_and_says_so_once():
     assert len(rig.posted) == 1
 
 
-def test_the_build_job_names_the_card_and_tells_claude_how_to_keep_provenance():
+def test_the_build_job_carries_the_brief_and_the_comment_what_it_was_sent():
     rig = Rig()
     rig.passes(once=True)
     (role, name, job), = rig.ran
-    assert (role, name) == ("build", "claude-cloud") and [c.name for c in job.cards] == ["kitchen-ShoppingList.md"]
-    assert "kitchen-ShoppingList" in job.prompt and "spec/qwen_build.py spec/cards/kitchen-ShoppingList.md" in job.prompt
+    assert (role, name) == ("build", "claude-cloud") and job.brief.startswith(f"# Brief: {TITLE}")
+    assert job.brief.splitlines()[0] in job.prompt
     order = rig.latest()
     assert order["work"]["roles"] == {"build": "qwen"} and order["specCards"] == "kitchen-ShoppingList"
 
@@ -245,7 +247,7 @@ def test_a_send_back_in_the_block_has_the_cloud_fix_it_then_test_and_review_a_ne
     rig = Rig(issue)
     rig.passes()
     assert [(r, n, j.round) for r, n, j in rig.ran] == [("fix", "claude-cloud", 1), ("test", "gemini", 2), ("review", "claude-cloud", 2)]
-    assert "Make the list sortable." in rig.ran[0][2].prompt and "spec/card_code.py" in rig.ran[0][2].prompt
+    assert "Make the list sortable." in rig.ran[0][2].prompt
     order = rig.latest()
     assert order["decisions"] == [send_back]
     assert [d["round"] for d in order["work"]["documents"] if d["type"] == "build review"] == [1, 2]

@@ -8,7 +8,7 @@ import pytest
 SPEC = pathlib.Path(__file__).resolve().parent
 
 
-@pytest.mark.parametrize("module", ["card_code", "provenance", "qwen_build", "qwen_model"])
+@pytest.mark.parametrize("module", ["provenance", "qwen_model"])
 def test_a_build_script_works_on_the_checkout_apps_checkout_names(module, tmp_path):
     env = {**os.environ, "APPS_CHECKOUT": str(tmp_path)}
     root = subprocess.run([sys.executable, "-c", f"import {module}; print({module}.ROOT)"], cwd=SPEC, env=env,
@@ -16,7 +16,7 @@ def test_a_build_script_works_on_the_checkout_apps_checkout_names(module, tmp_pa
     assert root == str(tmp_path.resolve())
 
 
-@pytest.mark.parametrize("module", ["card_code", "provenance", "qwen_build", "qwen_model"])
+@pytest.mark.parametrize("module", ["provenance", "qwen_model"])
 def test_without_apps_checkout_a_build_script_works_on_its_own_repository(module):
     env = {k: v for k, v in os.environ.items() if k != "APPS_CHECKOUT"}
     root = subprocess.run([sys.executable, "-c", f"import {module}; print({module}.ROOT)"], cwd=SPEC, env=env,

@@ -22,7 +22,7 @@ TIMEOUT = 3600
 NAME = "claude"
 PERMISSION_MODE = "acceptEdits"  # Ben's decision, 2026-12-22: a headless build or fix may edit files without asking
 TOOLS = "Read,Edit,Write,Glob,Grep,Bash"   # the built-in tools a build or fix uses; the rest are never loaded
-# The steps that reply with a document (cards, test, review) may read and run the checks but never change a file:
+# The steps that reply with a document (the brief, test, review) may read and run the checks but never change a file:
 # on 2026-12-23 a cards step with Edit and Write rebuilt 16 files itself, src/ included, for 6.5 million tokens.
 READ_ONLY_ROLES = ("cards", "test", "review")
 READ_ONLY_TOOLS = "Read,Glob,Grep,Bash"
@@ -31,9 +31,6 @@ NO_MCP = '{"mcpServers": {}}'
 # The check commands a step may run without asking, so a review can rerun them; nothing else runs in the shell.
 CHECK_COMMANDS = ["Bash(npx tsc:*)", "Bash(npx eslint:*)", "Bash(npx vitest:*)", "Bash(npm run build)",
                   "Bash(python3 spec/provenance.py)"]
-# A build or fix also builds its cards: the card's exact code is written and applied by these, never by hand. On
-# 2026-12-23 a headless build was refused qwen_build.py ("requires approval") and could only fail provenance.
-CARD_BUILD_COMMANDS = ["Bash(python3 spec/card_code.py:*)", "Bash(python3 spec/qwen_build.py:*)"]
 HOUSE_RULES = ("House rules for this step: name things by what they do, in plain words. Never use numbered labels or "
                'codes as names, such as "Phase 2", "Step 4" or "F37". Spell out an abbreviation the first time you use '
                "it. Write the closing report with the headings Done, Verified, Not done and Needs your call only when "
@@ -47,7 +44,6 @@ def headless_args(exe, prompt, role=None):
             "--permission-mode", READ_ONLY_MODE if read_only else PERMISSION_MODE,
             "--setting-sources", "project,local", "--strict-mcp-config", "--mcp-config", NO_MCP,
             "--tools", READ_ONLY_TOOLS if read_only else TOOLS, "--allowedTools", *CHECK_COMMANDS,
-            *([] if read_only else CARD_BUILD_COMMANDS),
             "--append-system-prompt", HOUSE_RULES]
 
 
@@ -106,7 +102,7 @@ class Claude:
             return contract.failed(NAME, job, not_found())
         start = time.monotonic()
         try:
-            code, out, err = call(headless_args(exe, contract.prompt_of(job), job.role), job.folder)
+            code, out, err = call(headless_args(exe, job.prompt, job.role), job.folder)
             events = events_in(out)
             claude_limits.record(events, claude_limits.USAGE, time.time())
             reply = next((e for e in reversed(events) if e.get("type") == "result"), None)

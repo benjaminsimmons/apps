@@ -10,16 +10,6 @@ def passed(step, *roles):
     return step["role"] in roles and step["result"] == "passed"
 
 
-BACK_TO_CARDS = "back to the cards: "   # a build step's note when the card's own tests stopped it
-
-
-def cards_sent_back_by_build(task):
-    """The last step is a build or fix the card's own tests stopped: the cards author writes the next cards round."""
-    steps = work_of(task).get("steps", [])
-    return bool(steps) and steps[-1]["role"] in ("build", "fix") and steps[-1]["result"] == "failed" and \
-        str(steps[-1].get("note", "")).startswith(BACK_TO_CARDS)
-
-
 RECHECK_FAILED = "re-checked and failed: "   # a build step's note when a passed build failed a trust check run later
 
 

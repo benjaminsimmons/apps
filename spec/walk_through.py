@@ -47,8 +47,8 @@ class NotRun(Exception):
 
 
 def lines_of(walkthrough):
-    """Each (part, line) to follow, in order, without the tester's own Cards checked line."""
-    return [(part, line) for part in PARTS for line in review_text.under(walkthrough, part) if not line.lower().startswith("cards checked")]
+    """Each (part, line) to follow, in order."""
+    return [(part, line) for part in PARTS for line in review_text.under(walkthrough, part)]
 
 
 def free_port():

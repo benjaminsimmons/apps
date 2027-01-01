@@ -1,7 +1,7 @@
-"""Proves every file under src/ is exactly what was last built: from its card, by the runner (the card's exact code) or
-the local model, or from a brief, by the agent that built it (spec/work_brief.py).
+"""Proves every file under src/ is exactly what was last built, by the agent that built it (spec/work_brief.py). Entries
+from before briefs name a spec card or the local model as the maker, and still count.
 
-Reads spec/runs.jsonl (written by spec/qwen_build.py and spec/work_brief.py) and fails if any file under src/ has no version that
+Reads spec/runs.jsonl (written by spec/work_brief.py) and fails if any file under src/ has no version that
 passed, or differs from the latest one. Run: python3 spec/provenance.py
 """
 

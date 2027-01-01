@@ -47,6 +47,9 @@ export function setWork(data: PlannerData, taskId: string, work: unknown, now: D
   // Only the app presses Try again, so a runner that read the task before it was pressed does not undo it.
   const saved: WorkOrder = { ...next, documents, triedAgainAt: before?.triedAgainAt }
   if (saved.triedAgainAt === undefined) delete saved.triedAgainAt
+  // Nor does it put back a task taken out of the queue since, whatever it sent.
+  delete saved.queue
+  if (before?.queue !== undefined) saved.queue = before.queue
   const at = now.toISOString()
   return { ...data, tasks: data.tasks.map((t) => (t.id === taskId ? { ...t, work: saved, updatedAt: at } : t)) }
 }

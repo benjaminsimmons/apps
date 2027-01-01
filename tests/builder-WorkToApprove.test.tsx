@@ -25,7 +25,7 @@ describe('planner WorkToApprove ("Planner: build reviews open as a short, struct
   it('none: with nothing waiting it says None., after what Approve and Send back do', () => {
     render(<WorkToApprove items={[]} onOpen={vi.fn()} />)
     expect(within(screen.getByRole('region', { name: 'Work to approve (0)' })).getByText('None.')).toBeTruthy()
-    expect(screen.getByText('Press Review to see each one and answer it. Approve accepts a build that is on the test site, and it joins Release to main; approving cards sends them on to be built. Send back returns it, with what should change, to be fixed.')).toBeTruthy()
+    expect(screen.getByText('Press Review to see each one and answer it. Approve accepts a build that is on the test site, and it joins Release to main; approving a brief sends it on to be built. Send back returns it, with what should change, to be fixed.')).toBeTruthy()
   })
   it('build: a small box with the summary, the suggestion and Review, and nothing to answer there; the title opens the task', async () => {
     const onOpen = vi.fn()

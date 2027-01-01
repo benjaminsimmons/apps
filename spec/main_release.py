@@ -13,11 +13,13 @@ The runner calls `release_approved` after every pass. Run by hand: python3 spec/
 import argparse, pathlib, subprocess, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import release_email  # noqa: E402
 from agents import contract  # noqa: E402
 from work_files import default_copy, planner_edit, read_planner  # noqa: E402
 
 SPEC = pathlib.Path(__file__).resolve().parent
 ON_MAIN = "on main"
+MAIN_SITE = "https://benjaminsimmons.github.io/apps/"
 ON_TEST = "on the test site"   # as spec/work_release.py names it
 
 
@@ -71,7 +73,8 @@ def release(tasks, settings, *, repo, planner, copy, run=run_command, write_prog
     calls = [{"call": "setWork", "args": [t["id"], {**t["work"], "checks": [*t["work"]["checks"],
               {"name": ON_MAIN, "passed": True, "at": at, "output": url}]}]} for t in waiting]
     write_progress(calls, pathlib.Path(planner), pathlib.Path(copy))
-    return [f"released to main: {len(titles)} tasks, {url}. Email Ben: {'; '.join(titles)}"]
+    return [f"released to main: {len(titles)} tasks, {url}. "
+            + release_email.send(f"Released to main: {len(titles)} tasks", titles, url, site=MAIN_SITE)]
 
 
 def release_approved(planner, copy, repo):

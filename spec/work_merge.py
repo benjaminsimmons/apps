@@ -7,6 +7,17 @@ a copy holds of them is dropped. Pure: it takes the files' data, not paths.
 import work_order
 
 
+def latest_presses(files):
+    """{task id: its work order's `queue`}, the latest press of Take out of the queue or Start work from any file, so a
+    step saved at the same moment never undoes it, as keepQueue in src/planner/outOfQueue.ts."""
+    found = {}
+    for task in (t for data in files for t in data.get("tasks", [])):
+        press = (task.get("work") or {}).get("queue")
+        if press and press["at"] > found.get(task["id"], {"at": ""})["at"]:
+            found[task["id"]] = press
+    return found
+
+
 def merge_tasks(ben, copies):
     """Every task once, in Ben's order and then the copies', each the newest record of it."""
     newest = {}
@@ -16,11 +27,14 @@ def merge_tasks(ben, copies):
             if have is None or task.get("updatedAt", "") > have.get("updatedAt", ""):
                 newest[task["id"]] = task
     bens = {t["id"]: t for t in ben.get("tasks", [])}
+    presses = latest_presses([ben, *copies])
     merged = []
     for task_id, task in newest.items():
         task = {k: v for k, v in task.items() if k != "decisions"}
         if "decisions" in bens.get(task_id, {}):
             task["decisions"] = bens[task_id]["decisions"]
+        if task_id in presses and task.get("work"):
+            task["work"] = {**task["work"], "queue": presses[task_id]}
         merged.append(task)
     return merged
 

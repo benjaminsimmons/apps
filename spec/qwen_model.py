@@ -1,4 +1,4 @@
-"""The local model, Qwen through Ollama's chat API, for spec/qwen_build.py: one worktree's queue at a time."""
+"""The local model, Qwen through Ollama's chat API, for a step other than a build: one worktree at a time."""
 
 import fcntl, json, pathlib, subprocess, urllib.request
 import os
@@ -7,7 +7,6 @@ ROOT = pathlib.Path(os.environ.get("APPS_CHECKOUT") or pathlib.Path(__file__).re
 OLLAMA = "http://localhost:11434/api/chat"
 MODEL = "qwen3-coder:30b"
 CONTEXT = 65536  # tokens the model holds: the prompt and its reply together
-REPLY_ROOM = 6000
 
 def model_lock_path():
     """One lock file for every worktree of this repository, in git's shared folder."""

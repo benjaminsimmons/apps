@@ -11,8 +11,8 @@ SPEC = pathlib.Path(__file__).resolve().parent
 TRUST_CHECKS = [("tests", ["npm", "run", "test"]), ("typecheck", ["npm", "run", "typecheck"]),
                 ("lint", ["npm", "run", "lint"]), ("build", ["npm", "run", "build"]),
                 ("browser tests", ["npm", "run", "e2e"]),
-                ("provenance", ["env", "APPS_CHECKOUT=.", sys.executable, str(SPEC / "provenance.py")])]   # every file under src/ is its card's
-# last build; the runner's own current check, run against the checkout ("Build queue: the runner stops copying its own scripts")
+                ("provenance", ["env", "APPS_CHECKOUT=.", sys.executable, str(SPEC / "provenance.py")])]   # every file under src/ is a
+# recorded build; the runner's own current check, run against the checkout ("Build queue: the runner stops copying its own scripts")
 TRUST_NAMES = tuple(name for name, _ in TRUST_CHECKS)
 OUTPUT_LIMIT = 1500            # characters kept from the end of each check's output in a prompt
 

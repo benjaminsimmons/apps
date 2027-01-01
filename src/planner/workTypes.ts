@@ -78,6 +78,8 @@ export interface WorkOrder {
   startedAt?: string
   /** An ISO time: when Try again was last pressed on stopped work; the runner counts only the tries after it. Only the app writes it. */
   triedAgainAt?: string
+  /** Whether the task was last taken out of the build queue or put back, and when (an ISO time); left out until it is first taken out. */
+  queue?: { out: boolean; at: string }
 }
 
 /** A comment Ben made on one line of a document: the line's number, 1 first, its text, and the comment. */

@@ -18,7 +18,8 @@ export const CHANGE_FILTER_LABELS: Record<ChangeFilter, string> = {
   all: 'All apps', planner: 'Planner', builder: 'App Builder', trip: 'Trip planner', menu: 'Menu planner', exercise: 'Exercise planner', retirement: 'Retirement planner', platform: 'Platform (all apps)',
 }
 
-export interface Change { app: Line; text: string }
+/** `task` is the exact title of the Planner task the change finished. */
+export interface Change { app: Line; text: string; task?: string }
 export interface Release {
   edition: 'test' | 'main'
   build: number
@@ -85,7 +86,8 @@ export function parseChangelog(value: unknown): Release[] {
     const changes = (entry.changes as unknown[]).map((change): Change => {
       if (!isObject(change) || !isLine(change.app)) throw wrong('app')
       if (typeof change.text !== 'string' || change.text.trim() === '') throw wrong('text')
-      return { app: change.app, text: change.text.trim() }
+      if (change.task !== undefined && (typeof change.task !== 'string' || change.task.trim() === '')) throw wrong('task')
+      return { app: change.app, text: change.text.trim(), ...(typeof change.task === 'string' && { task: change.task }) }
     })
     // A version may go up with no line of its own: a change shows once, under the app it is for, though it touched shared code too
     if (changes.some((c) => versions[c.app] === undefined)) throw wrong('versions')

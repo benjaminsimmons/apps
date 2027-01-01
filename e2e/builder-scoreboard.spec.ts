@@ -15,5 +15,5 @@ test('Ben sees this month\'s passes, tries and tokens per agent and role on the 
   await page.getByRole('button', { name: 'Sync now' }).click()
   await page.goto('./builder/#/builder/agents')
   const board = page.getByRole('table', { name: 'This month by agent and role' })
-  await expect(board.locator('tbody tr')).toHaveText([/^QwenTyping the code136,500$/, /^ClaudeReview111,500$/])
+  await expect(board.locator('tbody tr')).toHaveText([/^QwenWriting the code136,500$/, /^ClaudeReview111,500$/])
 })

@@ -6,6 +6,7 @@ import { activeTasks } from './views.ts'
 import { stage } from './stage.ts'
 import { toDecide } from './workWaiting.ts'
 import { isDevTask } from './codingSetting.ts'
+import { outOfQueue } from './outOfQueue.ts'
 
 /** The check the runner gives a work order when no agent is left for its next step (STOPPED in spec/work_order.py). */
 export const STOPPED = 'stopped'
@@ -21,9 +22,9 @@ export function stoppedWhy(task: Task): string | undefined {
 
 const OUTSIDE = ' Its list is outside your development areas, so tick its area in Settings too: the agents leave it alone until then.'
 
-/** Every open task whose work stopped, in Planner's usual order. */
+/** Every open task in the queue whose work stopped, in Planner's usual order. */
 export function stoppedWork(data: PlannerData): { task: Task; why: string }[] {
-  return activeTasks(data).filter((t) => !t.done).flatMap((task) => {
+  return activeTasks(data).filter((t) => !t.done && !outOfQueue(t)).flatMap((task) => {
     const why = stoppedWhy(task)
     return why === undefined ? [] : [{ task, why: isDevTask(data, task) ? why : why + OUTSIDE }]
   })
