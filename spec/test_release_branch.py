@@ -125,3 +125,14 @@ def test_wrong_notes_are_refused_first(tmp_path, change, why):
     rig = Rig(tmp_path)
     ok, said = rig.go({**NOTES, **change})
     assert not ok and why in said[-1] and rig.ran == []
+
+
+def test_a_branch_that_only_mends_the_words_of_an_old_change_log_entry_is_released(tmp_path):
+    was = json.loads(json.dumps(CHANGELOG))
+    was["releases"][0]["changes"] = [{"app": "planner", "text": "The same line twice."}]
+    both = {"git diff --name-only origin/integration...HEAD": "src/a.ts\nchangelog.json\n"}
+    ok, said = Rig(tmp_path, **both, **{"git show origin/integration:changelog.json": json.dumps(was)}).go(really=False)
+    assert ok, said
+    was["releases"] = was["releases"][1:]   # the branch holds an entry integration does not
+    ok, said = Rig(tmp_path, **both, **{"git show origin/integration:changelog.json": json.dumps(was)}).go(really=False)
+    assert not ok and "already changes changelog.json" in said[-1]
