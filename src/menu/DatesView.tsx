@@ -25,6 +25,8 @@ export interface DatesViewProps {
   today: DateString
   /** The week inside a sentence, `planPhrase`; `this week` when not given. */
   week?: string
+  /** The week's id. */
+  plan?: string
   /** The row of weeks. */
   plans?: ReactNode
   /** Saves the dates. True when they were saved. */
@@ -34,11 +36,11 @@ export interface DatesViewProps {
 export const CHANGE_WHICH = 'To add a food or leave one out, open its meal, press "Change" beside it, and tick or untick "Check its best-before date".'
 
 export function DatesView(props: DatesViewProps): JSX.Element {
-  const week = props.week ?? 'this week'
+  const { week = 'this week', plan = '' } = props
   /** What was read, for the week it was read for, so it goes when another is chosen. */
-  const [told, setTold] = useState<{ week: string; saved: string; unmatched: Unmatched[] }>({ week, saved: '', unmatched: [] })
-  const { saved, unmatched } = told.week === week ? told : { saved: '', unmatched: [] }
-  const setUnmatched = (next: Unmatched[]) => setTold({ week, saved, unmatched: next })
+  const [told, setTold] = useState<{ plan: string; saved: string; unmatched: Unmatched[] }>({ plan, saved: '', unmatched: [] })
+  const { saved, unmatched } = told.plan === plan ? told : { saved: '', unmatched: [] }
+  const setUnmatched = (next: Unmatched[]) => setTold({ plan, saved, unmatched: next })
   
   const nameOf = (key: string): string => props.items.find((i) => i.key === key)?.name ?? key
   
@@ -52,7 +54,7 @@ export function DatesView(props: DatesViewProps): JSX.Element {
       else entries.push({ key, date: f.date })
     }
     const done = entries.length > 0 && props.onRecord(entries)
-    setTold({ week, unmatched: missed, saved: done ? 'Saved: ' + entries.map((e) => nameOf(e.key) + ' ' + dayLabel(e.date)).join(', ') + '.' : '' })
+    setTold({ plan, unmatched: missed, saved: done ? 'Saved: ' + entries.map((e) => nameOf(e.key) + ' ' + dayLabel(e.date)).join(', ') + '.' : '' })
   }
   
   const choose = (n: number, choice: string) => setUnmatched(unmatched.map((u, i) => (i === n ? { ...u, choice } : u)))

@@ -16,16 +16,18 @@ export interface ShopDaysProps {
 /** Which days the list covers, opened to change them for this shop only. */
 export function ShopDays({ from, days, summary, changed, onChange, onUsual }: ShopDaysProps): JSX.Element {
   return (
-    <details className="shop-days">
-      <summary>{summary}</summary>
-      <div className="shop-days-form">
-        <div className="field">
-          <label htmlFor="shop-from">From</label>
-          <input id="shop-from" type="date" value={from} onChange={(e) => onChange(e.target.value, days)} />
+    <div className="shop-days">
+      <details>
+        <summary>{summary}</summary>
+        <div className="shop-days-form">
+          <div className="field">
+            <label htmlFor="shop-from">From</label>
+            <input id="shop-from" type="date" value={from} onChange={(e) => onChange(e.target.value, days)} />
+          </div>
+          <div><span>Days to shop for</span> <Stepper label="Days to shop for" value={days} least={1} most={MAX_SHOP_DAYS} onChange={(n) => onChange(from, n)} /></div>
         </div>
-        <div><span>Days to shop for</span> <Stepper label="Days to shop for" value={days} least={1} most={MAX_SHOP_DAYS} onChange={(n) => onChange(from, n)} /></div>
-        {changed && <button type="button" className="secondary" onClick={onUsual}>Back to the usual days</button>}
-      </div>
-    </details>
+      </details>
+      {changed && <button type="button" className="secondary" onClick={onUsual}>Back to the usual days</button>}
+    </div>
   )
 }

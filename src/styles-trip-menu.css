@@ -287,7 +287,7 @@
   .shopping-top > button {
     @apply shrink-0;
   }
-  .shop-days > summary {
+  .shop-days summary {
     @apply flex min-h-11 cursor-pointer items-center text-sm text-gray-700 dark:text-gray-300;
   }
   .shop-days-form {

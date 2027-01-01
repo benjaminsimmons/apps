@@ -49,6 +49,8 @@ export function stampWeeks(before: MenuData, after: MenuData, now: Date): MenuDa
     if (week === was) return week
     // A backup, an answer or an undo can bring an older copy; a week that was started stays started.
     const kept = was?.begun === true && was.deleted !== true && week.deleted !== true ? { ...week, begun: true as const } : week
+    // A removed week keeps nothing of what was in it.
+    if (week.deleted === true) return withoutTimes(stampWeek(was, week, now))
     return stampWeek(was?.deleted === true ? { ...was, mealIds: [], bestBefore: {} } : was, kept, now)
   }) }
 }

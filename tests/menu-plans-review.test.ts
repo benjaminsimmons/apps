@@ -102,7 +102,9 @@ it('a week that was started stays started when an older copy comes back', () => 
 it('a finished week loses what was in it after a year', () => {
   let data = beginNext(riceWeek('2025-11-01'), '2026-12-28', false, NOW)
   data = beginNext(data, '2027-01-04', false, NOW)
-  expect(data.weeks.find((w) => w.id === 'this-week')).toMatchObject({ deleted: true, mealIds: [] })
+  const gone = stampWeeks(riceWeek('2025-11-01'), stampWeeks(riceWeek('2025-11-01'), data, NOW), at(1)).weeks.find((w) => w.id === 'this-week')
+  expect(gone).toMatchObject({ deleted: true, mealIds: [] })
+  expect(gone?.changed).toBeUndefined()
 })
 
 it('weeks are named so that they read well in a sentence', () => {

@@ -17,7 +17,7 @@ const HOW = [
     heading: 'How the weeks follow on',
     paragraphs: [
       'Each week starts the day after the one before it ends, so only this week has a first day of its own to change. The next week starts only when one of you presses the button. If it is pressed after that whole week has gone by, it starts that day instead.',
-      'A finished week is kept in your data file, out of sight. Once it is a year old, its meals, dates and ticks are removed the next time a week is started. The shopping list adds up the meals on the days you chose, from this week and the ones after it, and a tick remembers how many of the week\'s days it covers. Changing "From" or the days on the list is for that visit only and is not saved.'
+      'A finished week is kept in your data file, out of sight. Once it is a year old, its meals, dates and ticks are removed the next time a week is started. The shopping list adds up the meals on the days you chose, from this week and the ones after it, and a tick remembers how many of the week\'s days it covers. Days you change on the list stay until you press "Back to the usual days", the next week starts or you close the app, and they are not saved.'
     ]
   },
   {
