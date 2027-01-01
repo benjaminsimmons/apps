@@ -18,6 +18,8 @@ export interface DatesPageProps {
   listener: Listener | null
   geminiKey: string
   fetchFn: FetchLike
+  /** The week inside a sentence, `planPhrase`. */
+  week?: string
   /** The row of weeks. */
   plans?: ReactNode
 }
@@ -32,5 +34,5 @@ export function DatesPage(props: DatesPageProps): JSX.Element {
     if (found === null) throw new Error(DATES_NOTHING)
     return found
   }
-  return <DatesView items={items} nothingToCheck={items.length === 0 && weekMeals(data).length > 0} listener={props.listener} readWithAi={readWithAi} today={today} plans={props.plans} onRecord={props.actions.recordDates} />
+  return <DatesView items={items} nothingToCheck={items.length === 0 && weekMeals(data).length > 0} listener={props.listener} readWithAi={readWithAi} today={today} week={props.week} plans={props.plans} onRecord={props.actions.recordDates} />
 }

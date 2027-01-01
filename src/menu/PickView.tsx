@@ -24,6 +24,8 @@ export interface PickViewProps {
   onDays: (mealId: string, step: -1 | 1) => void
   /** How many there is room for; seven when not given. */
   limit?: number
+  /** Which week it is: 0 for this one. */
+  plan?: number
   /** The row of weeks. */
   plans?: ReactNode
   /** The meals in other weeks, by id, with which one. */
@@ -35,8 +37,9 @@ export interface PickViewProps {
 }
 
 export function PickView(props: PickViewProps): JSX.Element {
-  const [filled, setFilled] = useState(false)
-  const { picked, slot = 'dinner', tabs = [], limit = 7 } = props
+  /** The week last filled, so the line about it goes when another is chosen. */
+  const [filled, setFilled] = useState<number | null>(null)
+  const { picked, slot = 'dinner', tabs = [], limit = 7, plan = 0 } = props
   const several = tabs.length > 1
   const active = showMeals(props.meals, 'active')
   const season = seasonOf(props.start ?? props.today)
@@ -84,12 +87,12 @@ export function PickView(props: PickViewProps): JSX.Element {
       {mix !== '' && <p className="week-mix">{mix}</p>}
       {count < limit && meals.length > 0 && (
         <div className="fill-week">
-          <button type="button" aria-describedby="fill-hint" onClick={() => setFilled(props.onFill())}>Pick a varied week</button>
+          <button type="button" aria-describedby="fill-hint" onClick={() => setFilled(props.onFill() ? plan : null)}>Pick a varied week</button>
           <p id="fill-hint" className="hint">Fills the empty places with a mix of main proteins and about two vegetarian, with what suits the season first, then favourites. Meals in the weeks beside it are left until last, and the ones already ticked stay.</p>
         </div>
       )}
       {props.children}
-      {filled && <p role="status">Meals picked. Untick any you do not want, and tick others in their place.</p>}
+      {filled === plan && <p role="status">Meals picked. Untick any you do not want, and tick others in their place.</p>}
       
       {!meals.every((m) => suits(m, season)) && <p className="hint season-hint">{'Meals for ' + season + ' come first, and those better in another season are at the end.'}</p>}
       {meals.length === 0

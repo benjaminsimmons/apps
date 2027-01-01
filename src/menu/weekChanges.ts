@@ -2,6 +2,7 @@
  * time, so both sets of changes are kept and only the newest change to the same thing wins. Pure. */
 import { justAfter } from '../shared/shareParts.ts'
 import { plain } from '../shared/threeWay.ts'
+import { fitDays } from './weekLists.ts'
 import { MAX_DAYS, type MenuData, type Week } from './types.ts'
 
 const TICKED = ['have', 'extras'] as const
@@ -14,7 +15,7 @@ function partsOf(week: Week | undefined): Map<string, unknown> {
   if (week === undefined) return new Map()
   return new Map<string, unknown>([
     ['start', week.start], ['byHand', week.byHand], ['begun', week.begun], ['size', week.size],
-    ...Object.entries(week.haveTo ?? {}).map(([key, date]): [string, unknown] => ['haveTo:' + key, date]),
+    ...Object.entries(week.haveDays ?? {}).map(([key, days]): [string, unknown] => ['haveDays:' + key, days]),
     ...Object.entries(week.bestBefore).map(([key, date]): [string, unknown] => ['bestBefore:' + key, date]),
     ...TICKED.flatMap((f) => (week[f] ?? []).map((v): [string, unknown] => [f + ':' + v, true])),
     ...PICKED.flatMap((f) => [[f, week[f] ?? []] as [string, unknown], ...(week[f] ?? []).map((id): [string, unknown] => [f + ':' + id, count(week[f] ?? [], id)])]),
@@ -45,7 +46,10 @@ export function stampWeeks(before: MenuData, after: MenuData, now: Date): MenuDa
   if (after.weeks === before.weeks) return after
   return { ...after, weeks: after.weeks.map((week) => {
     const was = before.weeks.find((w) => w.id === week.id)
-    return week === was ? week : stampWeek(was?.deleted === true ? { ...was, mealIds: [], bestBefore: {} } : was, week, now)
+    if (week === was) return week
+    // A backup, an answer or an undo can bring an older copy; a week that was started stays started.
+    const kept = was?.begun === true && was.deleted !== true && week.deleted !== true ? { ...week, begun: true as const } : week
+    return stampWeek(was?.deleted === true ? { ...was, mealIds: [], bestBefore: {} } : was, kept, now)
   }) }
 }
 
@@ -71,7 +75,13 @@ export function joinWeek(mine: Week, theirs: Week): Week {
   const [base, other] = rank(theirs) > rank(mine) ? [theirs, mine] : [mine, theirs]
   const times = base.changed ?? {}
   const otherTimes = other.changed ?? {}
-  const from = (key: string): Week => ((otherTimes[key] ?? '') > (times[key] ?? '') ? other : base)
+  const newer = (keys: string[]): Week => {
+    const [a, b] = [otherTimes, times].map((t) => keys.reduce((latest, key) => later(latest, t[key] ?? ''), ''))
+    return a > b ? other : base
+  }
+  const from = (key: string): Week => newer([key])
+  /** A tick and the days it covers are one thing. */
+  const ticked = (key: string): Week => newer(['have:' + key, 'haveDays:' + key])
   const both = (f: typeof TICKED[number]): string[] => [...new Set([...(base[f] ?? []), ...(other[f] ?? [])])]
   const joined: Week = { ...base, start: from('start').start, byHand: from('byHand').byHand, bestBefore: {} }
   for (const key of Object.keys({ ...base.bestBefore, ...other.bestBefore })) {
@@ -82,17 +92,18 @@ export function joinWeek(mine: Week, theirs: Week): Week {
   const size = from('size').size
   if (size === undefined) delete joined.size
   else joined.size = size
-  const haveTo = Object.fromEntries(Object.keys({ ...base.haveTo, ...other.haveTo }).flatMap((key) => { const date = from('haveTo:' + key).haveTo?.[key]; return date === undefined ? [] : [[key, date]] }))
-  if (Object.keys(haveTo).length === 0) delete joined.haveTo
-  else joined.haveTo = haveTo
-  for (const f of TICKED) joined[f] = both(f).filter((v) => from(f + ':' + v)[f]?.includes(v) === true)
+  joined.have = both('have').filter((key) => ticked(key).have?.includes(key) === true)
+  joined.extras = both('extras').filter((id) => from('extras:' + id).extras?.includes(id) === true)
+  const haveDays = Object.fromEntries(joined.have.flatMap((key) => { const days = ticked(key).haveDays?.[key]; return days === undefined ? [] : [[key, days]] }))
+  if (Object.keys(haveDays).length === 0) delete joined.haveDays
+  else joined.haveDays = haveDays
   for (const f of PICKED) {
     const order = from(f)
     const ids: string[] = []
     for (const id of [...(order[f] ?? []), ...((order === base ? other : base)[f] ?? [])]) {
-      if (count(ids, id) < count(from(f + ':' + id)[f] ?? [], id) && ids.length < MAX_DAYS) ids.push(id)
+      if (count(ids, id) < count(from(f + ':' + id)[f] ?? [], id)) ids.push(id)
     }
-    joined[f] = ids
+    joined[f] = fitDays(ids, '', MAX_DAYS)
   }
   for (const f of [...TICKED, 'breakfastIds', 'lunchIds'] as const) if (joined[f]?.length === 0) delete joined[f]
   const changed = { ...times }

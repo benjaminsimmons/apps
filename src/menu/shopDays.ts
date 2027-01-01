@@ -1,5 +1,5 @@
 /** The days the shopping list covers, and which of them an item has been bought for. */
-import { addDays, dayLabel } from '../shared/dates.ts'
+import { addDays, dayLabel, isValidDate } from '../shared/dates.ts'
 import { ingredientKey } from './match.ts'
 import { daysText, openPlans } from './plans.ts'
 import { SLOT_PLURALS, planSize, plannedSlots, shopDaysSet, sizeDays } from './slots.ts'
@@ -13,12 +13,31 @@ export interface ShopRange { from: DateString; to: DateString }
 /** One meal on one day, with the plan it is in: 0 for this one. */
 export interface Eaten { meal: Meal; slot: Slot; date: DateString; ahead: number; week: Week }
 
+/** How many days from one day to another, both counted. */
+export const daysFrom = (from: DateString, to: DateString): number => Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1
+
 export const shopRange = (from: DateString, days: number): ShopRange => ({ from, to: addDays(from, days - 1) })
 
 /** The days the settings say, from this plan's first day; null when there is no plan. */
 export function usualRange(data: MenuData): ShopRange | null {
   const week = currentWeek(data)
   return week === null ? null : shopRange(week.start, shopDaysSet(data) ?? sizeDays(planSize(data)))
+}
+
+/** The days chosen on the shopping list, for the week it was chosen in. */
+export interface ChosenDays { from: DateString; days: number; week: string }
+
+/** The days shopped for: the ones chosen for this shop, or the settings' own. */
+export function chosenRange(data: MenuData, chosen: ChosenDays | null): ShopRange | null {
+  const usual = usualRange(data)
+  return usual === null || chosen === null || chosen.week !== currentWeek(data)?.id || !isValidDate(chosen.from) ? usual : shopRange(chosen.from, chosen.days)
+}
+
+/** Every day of this plan and the ones ahead. */
+export function everyDay(data: MenuData): ShopRange | null {
+  const [week, last] = [currentWeek(data), openPlans(data).at(-1)]
+  const end = last === undefined ? null : currentWeek(last)
+  return week === null || last === undefined || end === null ? null : { from: week.start, to: lastDay(last, end) }
 }
 
 const lastDay = (plan: MenuData, week: Week): DateString => addDays(week.start, sizeDays(planSize(plan)) - 1)
@@ -36,21 +55,21 @@ export function eatenIn(data: MenuData, range: ShopRange): Eaten[] {
 
 /** True when the item was ticked off for that day of its plan. */
 export function isBought(week: Week, key: string, date: DateString): boolean {
-  const to = week.haveTo?.[key]
-  return week.have?.includes(key) === true && (to === undefined || date <= to)
+  const days = week.haveDays?.[key]
+  return week.have?.includes(key) === true && (days === undefined || date < addDays(week.start, days))
 }
 
 /** The plan with an item ticked off for the days shopped for, or put back. */
 export function withBought(plan: MenuData, week: Week, key: string, to: DateString, bought: boolean): Week {
   const have = (week.have ?? []).filter((k) => k !== key)
-  const haveTo = { ...week.haveTo }
-  delete haveTo[key]
+  const haveDays = { ...week.haveDays }
+  delete haveDays[key]
   if (bought) {
     have.push(key)
-    if (to < lastDay(plan, week)) haveTo[key] = to
+    if (to < lastDay(plan, week)) haveDays[key] = Math.max(0, daysFrom(week.start, to))
   }
-  const next: Week = { ...week, have, haveTo }
-  if (Object.keys(haveTo).length === 0) delete next.haveTo
+  const next: Week = { ...week, have, haveDays }
+  if (Object.keys(haveDays).length === 0) delete next.haveDays
   return next
 }
 

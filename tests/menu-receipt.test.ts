@@ -45,6 +45,7 @@ describe('menu receipt', () => {
       "import { live } from '../shared/records.ts'",
       "import { MenuError } from './types.ts'",
       "import { matchItem } from './match.ts'",
+      "import { usualRange } from './shopDays.ts'",
       "import { shoppingList } from './shopping.ts'",
       "import { toggleHave } from './tickOff.ts'",
       "import { addExtra } from './extras.ts'",

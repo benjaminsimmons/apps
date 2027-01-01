@@ -62,6 +62,7 @@ for (const width of [390, 1100]) {
     await expect(page.getByText('Everything for 4 to 11 Jan: 4 dinners.')).toBeVisible()
     await expect(page.locator('li', { hasText: 'Onions' })).toContainText('400 g')
     await expect(page.locator('li', { hasText: 'Onions' })).toContainText('Mon 4 and Mon 11 Jan')
+    await page.getByText('Everything for 4 to 11 Jan: 4 dinners.').click()
     await look('shopping')
     await page.getByRole('checkbox', { name: 'Have Onions' }).click()
     await page.getByRole('button', { name: 'Fewer: Days to shop for' }).click()

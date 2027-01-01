@@ -34,7 +34,7 @@ describe('menu week', () => {
       "import { NO_MEAL } from './meals.ts'",
       "import { orderByBestBefore } from './order.ts'",
       "import { mealLimit, planSize, plannedSlots, sizeDays } from './slots.ts'",
-      "import { changeLists, idsIn, withIds } from './weekLists.ts'",
+      "import { fitDays, idsIn, withIds } from './weekLists.ts'",
     ])
   })
   it('current', () => {

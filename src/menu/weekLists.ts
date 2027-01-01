@@ -29,3 +29,10 @@ export function withoutMeals(week: Week, gone: string[], now: Date): Week {
 export function changeLists(week: Week, change: (ids: string[]) => string[]): Week {
   return SLOTS.reduce((next, slot) => withIds(next, slot, change(idsIn(week, slot))), week)
 }
+
+/** At most this many days: free ones are given up first, from the end, and then the last meals. */
+export function fitDays<T>(all: T[], free: T, days: number): T[] {
+  const next = [...all]
+  while (next.length > days && next.includes(free)) next.splice(next.lastIndexOf(free), 1)
+  return next.slice(0, days)
+}

@@ -24,6 +24,8 @@ export interface SavedWeekRow {
   line: string
   /** Meals in it that are deleted or inactive, by name, so they are left out when it is used. */
   leftOut: string[]
+  /** Said when it has more meals than this plan has room for; `''` when they fit. */
+  tooMany: string
 }
 
 export function liveSavedWeeks(data: MenuData): SavedWeek[] {
@@ -36,6 +38,11 @@ function usable(data: MenuData, ids: string[]): string[] {
   return ids.filter((id) => active.has(id)).slice(0, MAX_DAYS)
 }
 
+function tooMany(data: MenuData, saved: SavedWeek): string {
+  const over = plannedSlots(data).filter((slot) => usable(data, idsIn(saved, slot)).length > mealLimit(planSize(data), slot))
+  return over.length === 0 ? '' : 'There is room for only the first ' + andList(over.map((slot) => { const n = mealLimit(planSize(data), slot); return n + ' ' + (n === 1 ? slot : SLOT_PLURALS[slot]) })) + '.'
+}
+
 export function savedWeekRows(data: MenuData): SavedWeekRow[] {
   return liveSavedWeeks(data).map((w) => {
     const all = SLOTS.flatMap((slot) => idsIn(w, slot))
@@ -45,7 +52,7 @@ export function savedWeekRows(data: MenuData): SavedWeekRow[] {
       return n === 0 ? [] : [n + ' ' + (n === 1 ? SLOT_LABELS[slot].toLowerCase() : SLOT_PLURALS[slot])]
     })
     const gone = [...new Set(all)].filter((id) => !fit.has(id))
-    return { id: w.id, name: w.name, line: counts.length === 0 ? 'No meals left' : andList(counts), leftOut: gone.map((id) => data.meals.find((m) => m.id === id)?.name ?? 'a deleted meal') }
+    return { id: w.id, name: w.name, line: counts.length === 0 ? 'No meals left' : andList(counts), leftOut: gone.map((id) => data.meals.find((m) => m.id === id)?.name ?? 'a deleted meal'), tooMany: tooMany(data, w) }
   })
 }
 

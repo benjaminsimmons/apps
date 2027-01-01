@@ -100,8 +100,8 @@ export interface Week extends Rec, PickedLists {
   byHand: boolean
   /** Shopping list items ticked off, bought or already at home, by `ingredientKey(name)`; they leave this week's list. Left out when none. */
   have?: string[]
-  /** For an item bought for only some of the days, the last day it covers, by `ingredientKey(name)`. Left out when it covers them all. */
-  haveTo?: Record<string, DateString>
+  /** For an item bought for only the first days of the plan, how many it covers, by `ingredientKey(name)`; 0 when only for an extra item or a batch. Left out when it covers them all. */
+  haveDays?: Record<string, number>
   /** The ids of the extra items on this week's list, in the order added. Left out when none. */
   extras?: string[]
   /** When each tick, item, meal and date last changed, kept by `weekChanges.ts` so two people can change the week at once. Left out in a file from before it was kept. */

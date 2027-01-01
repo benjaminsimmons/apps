@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // The screens for planning several weeks ahead.
 import { fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { FirstDay } from '../src/menu/FirstDay.tsx'
@@ -8,6 +9,7 @@ import { NextPlan } from '../src/menu/NextPlan.tsx'
 import { PlanPicker } from '../src/menu/PlanPicker.tsx'
 import { PlanSettings } from '../src/menu/PlanSettings.tsx'
 import { planChoice } from '../src/menu/planSettings.ts'
+import type { ChosenDays } from '../src/menu/shopDays.ts'
 import { ShoppingPage } from '../src/menu/ShoppingPage.tsx'
 import { menuActions } from '../src/menu/actions.ts'
 import { sampleData } from './menu-fixtures.ts'
@@ -82,8 +84,13 @@ describe('the settings', () => {
 it('the shopping list takes other days for this shop, and ticks for those days', async () => {
   const actions = menuActions(() => true, () => 'id')
   const toggleHave = vi.spyOn(actions, 'toggleHave')
-  render(<ShoppingPage data={sampleData()} actions={actions} />)
+  const Page = () => {
+    const [chosen, setChosen] = useState<ChosenDays | null>(null)
+    return <ShoppingPage data={sampleData()} actions={actions} chosen={chosen} onChoose={setChosen} />
+  }
+  render(<Page />)
   expect(screen.getByText('Everything for 4 to 10 Jan: 4 dinners.')).toBeTruthy()
+  await userEvent.click(screen.getByText('Everything for 4 to 10 Jan: 4 dinners.'))
   for (let i = 0; i < 6; i++) await userEvent.click(button('Fewer: Days to shop for'))
   expect(screen.getByText('Everything for 4 Jan: 1 dinner.')).toBeTruthy()
   await userEvent.click(screen.getByRole('checkbox', { name: 'Have Beef mince' }))

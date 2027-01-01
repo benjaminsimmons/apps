@@ -29,7 +29,7 @@ describe('ShoppingView', () => {
     await userEvent.click(button)
     expect(writeText).toHaveBeenCalledWith(shoppingText(groups))
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe(COPIED))
-    expect(button.nextElementSibling).toBe(screen.getByRole('status'))
+    expect(button.parentElement?.nextElementSibling).toBe(screen.getByRole('status'))
     unmount()
     Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })
     render(<ShoppingView groups={groups} />)

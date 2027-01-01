@@ -51,6 +51,16 @@ export function planName(data: MenuData, ahead: number): string {
   return ahead === 0 ? 'This ' + one : ahead === 1 ? 'Next ' + one : 'In ' + ahead + ' ' + one + 's'
 }
 
+/** A plan in the middle of a sentence: `this week`, `next week`, then `the week of 18 Jan`. */
+export function planPhrase(data: MenuData, ahead: number): string {
+  const start = planStart(data, ahead)
+  if (ahead < 2 || start === null) return planName(data, ahead).toLowerCase()
+  return 'the ' + planName(data, 0).split(' ')[1] + ' of ' + daysText(start, start)
+}
+
+/** What a week has, such as `this week's meals` or `the meals for the week of 18 Jan`. */
+export const ofWeek = (week: string, what: string): string => (week.startsWith('the ') ? 'the ' + what + ' for ' + week : week + "'s " + what)
+
 /** Two days as `4 to 10 Jan` or `28 Jan to 3 Feb`. */
 export function daysText(from: DateString, to: DateString): string {
   const [a, b] = [from, to].map((d) => dayLabel(d).split(' ').slice(1))

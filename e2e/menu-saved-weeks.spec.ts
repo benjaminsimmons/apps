@@ -31,7 +31,7 @@ test('a week is saved under a name, and the next week is filled with it', async 
 
   await page.getByRole('button', { name: /^Next week/ }).click()
   await expect(page.locator('p.picked-count')).toHaveText('0 of 7 picked')
-  await page.getByRole('button', { name: 'Use Easy week next week' }).click()
+  await page.getByRole('button', { name: 'Use Easy week for next week' }).click()
   await expect(page.getByText('Week starting Sun 17 Jan.')).toBeVisible()
   await expect(page.locator('p.picked-count')).toHaveText('2 of 7 picked')
   await page.goto('./menu/#/menu')

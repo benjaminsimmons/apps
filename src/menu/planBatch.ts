@@ -2,6 +2,7 @@ import { todayString } from '../shared/dates.ts'
 import { touch } from '../shared/records.ts'
 import { changeFreezer, findFreezer } from './freezer.ts'
 import { ingredientKey } from './match.ts'
+import { everyDay } from './shopDays.ts'
 import { haveList } from './shopping.ts'
 import { currentWeek } from './currentWeek.ts'
 import { startWeek } from './week.ts'
@@ -12,7 +13,7 @@ import type { MenuData } from './types.ts'
 export function planBatch(data: MenuData, id: string, now: Date): MenuData {
   const item = findFreezer(data, id)
   const withWeek = currentWeek(data) === null ? startWeek(data, todayString(now), now) : data
-  const needed = new Set(haveList(withWeek).map((h) => h.key))
+  const needed = new Set(haveList(withWeek, everyDay(withWeek)).map((h) => h.key))
   const again = new Set(item.ingredients.map((i) => ingredientKey(i.name)).filter((k) => !needed.has(k)))
   const week = currentWeek(withWeek)
   const have = week?.have ?? []

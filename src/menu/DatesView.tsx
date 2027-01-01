@@ -1,5 +1,6 @@
 import { useState, type JSX, type ReactNode } from 'react'
 import { dayLabel } from '../shared/dates.ts'
+import { ofWeek } from './plans.ts'
 import { matchItem } from './match.ts'
 import type { SpokenDate } from './phrase.ts'
 import type { Listener } from '../shared/speech.ts'
@@ -22,6 +23,8 @@ export interface DatesViewProps {
   listener: Listener | null
   readWithAi: ((text: string) => Promise<SpokenDate[]>) | null
   today: DateString
+  /** The week inside a sentence, `planPhrase`; `this week` when not given. */
+  week?: string
   /** The row of weeks. */
   plans?: ReactNode
   /** Saves the dates. True when they were saved. */
@@ -31,8 +34,11 @@ export interface DatesViewProps {
 export const CHANGE_WHICH = 'To add a food or leave one out, open its meal, press "Change" beside it, and tick or untick "Check its best-before date".'
 
 export function DatesView(props: DatesViewProps): JSX.Element {
-  const [saved, setSaved] = useState('')
-  const [unmatched, setUnmatched] = useState<Unmatched[]>([])
+  const week = props.week ?? 'this week'
+  /** What was read, for the week it was read for, so it goes when another is chosen. */
+  const [told, setTold] = useState<{ week: string; saved: string; unmatched: Unmatched[] }>({ week, saved: '', unmatched: [] })
+  const { saved, unmatched } = told.week === week ? told : { saved: '', unmatched: [] }
+  const setUnmatched = (next: Unmatched[]) => setTold({ week, saved, unmatched: next })
   
   const nameOf = (key: string): string => props.items.find((i) => i.key === key)?.name ?? key
   
@@ -45,11 +51,8 @@ export function DatesView(props: DatesViewProps): JSX.Element {
       if (key === null) missed.push({ item: f.item, date: f.date, choice: '' })
       else entries.push({ key, date: f.date })
     }
-    setUnmatched(missed)
-    setSaved('')
-    if (entries.length > 0 && props.onRecord(entries)) {
-      setSaved('Saved: ' + entries.map((e) => nameOf(e.key) + ' ' + dayLabel(e.date)).join(', ') + '.')
-    }
+    const done = entries.length > 0 && props.onRecord(entries)
+    setTold({ week, unmatched: missed, saved: done ? 'Saved: ' + entries.map((e) => nameOf(e.key) + ' ' + dayLabel(e.date)).join(', ') + '.' : '' })
   }
   
   const choose = (n: number, choice: string) => setUnmatched(unmatched.map((u, i) => (i === n ? { ...u, choice } : u)))
@@ -66,7 +69,7 @@ export function DatesView(props: DatesViewProps): JSX.Element {
       <section aria-labelledby="view-title">
         <h1 id="view-title">Best-before dates</h1>
         {props.plans}
-        <p className="empty">None of this week's food goes off within the week, so there are no dates to check. {CHANGE_WHICH}</p>
+        <p className="empty">{'None of ' + ofWeek(week, 'food')} goes off within the week, so there are no dates to check. {CHANGE_WHICH}</p>
       </section>
     )
   }
@@ -76,7 +79,7 @@ export function DatesView(props: DatesViewProps): JSX.Element {
       <section aria-labelledby="view-title">
         <h1 id="view-title">Best-before dates</h1>
         {props.plans}
-        <p className="empty">No meals picked yet, so there is nothing to match the dates to. <a href="#/menu/pick">Pick this week's meals</a></p>
+        <p className="empty">No meals picked yet, so there is nothing to match the dates to. <a href="#/menu/pick">{'Pick ' + ofWeek(week, 'meals')}</a></p>
       </section>
     )
   }
@@ -85,7 +88,7 @@ export function DatesView(props: DatesViewProps): JSX.Element {
     <section aria-labelledby="view-title">
       <h1 id="view-title">Best-before dates</h1>
         {props.plans}
-      <p className="subtitle">After shopping, open the fridge and read out each food and its best-before date. Each one is matched to this week's food, and the week is put in order so food is eaten before its date.</p>
+      <p className="subtitle">After shopping, open the fridge and read out each food and its best-before date. Each one is matched to {ofWeek(week, 'food')}, and the week is put in order so food is eaten before its date.</p>
       <SpeakDates listener={props.listener} readWithAi={props.readWithAi} today={props.today} onRead={onRead} />
       {saved !== '' && <p role="status">{saved}</p>}
       {unmatched.length > 0 && (
@@ -106,7 +109,7 @@ export function DatesView(props: DatesViewProps): JSX.Element {
           </ul>
         </div>
       )}
-      <h2>This week's food</h2>
+      <h2>{ofWeek(week, 'food').replace(/^./, (c) => c.toUpperCase())}</h2>
       <p className="hint">Only food that goes off within the week is here. {CHANGE_WHICH}</p>
       <ul className="date-items">
         {props.items.map((i, n) => (

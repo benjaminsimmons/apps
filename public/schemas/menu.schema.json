@@ -344,12 +344,14 @@
           },
           "description": "Shopping list items ticked off, bought or already at home, by ingredient key (the name in lower case, without a plural ending); they leave this week's list. May be left out."
         },
-        "haveTo": {
+        "haveDays": {
           "type": "object",
           "additionalProperties": {
-            "$ref": "#/$defs/DateString"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 14
           },
-          "description": "For an item in have that was bought for only some of the days, the last day it covers, by ingredient key. Left out when it covers them all."
+          "description": "For an item in have that was bought for only the first days of the plan, how many of them it covers, by ingredient key; 0 when it was bought only as an extra item or for the freezer. Left out when it covers them all."
         },
         "extras": {
           "type": "array",
@@ -557,7 +559,7 @@
           "items": {
             "type": "string"
           },
-          "maxItems": 7,
+          "maxItems": 14,
           "description": "The picked dinners' ids in eating order: one for each day. A meal eaten on several days is there once for each."
         },
         "breakfastIds": {
@@ -565,7 +567,7 @@
           "items": {
             "type": "string"
           },
-          "maxItems": 7,
+          "maxItems": 14,
           "description": "The picked breakfasts, as mealIds. May be left out when none."
         },
         "lunchIds": {
@@ -573,7 +575,7 @@
           "items": {
             "type": "string"
           },
-          "maxItems": 7,
+          "maxItems": 14,
           "description": "The picked lunches, as mealIds. May be left out when none."
         }
       },

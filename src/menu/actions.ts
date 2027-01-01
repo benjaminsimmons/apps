@@ -94,7 +94,7 @@ export interface MenuActions {
   moveShop(name: string, step: -1 | 1): boolean
   deleteShop(name: string): boolean
   /** Saves the lines checked on a receipt as one change; gives how many shopping list items were ticked off and extra items added, or null when it failed. */
-  saveReceipt(rows: ReceiptRow[], shop: string): { ticked: number; added: number } | null
+  saveReceipt(rows: ReceiptRow[], shop: string, range?: ShopRange): { ticked: number; added: number } | null
   /** Makes the ticked bulk changes as one change; gives what Undo needs, or null when it failed. */
   applyBulk(list: MenuBulkAction[]): MenuBulkUndo | null
   undoBulk(undo: MenuBulkUndo): boolean
@@ -264,10 +264,10 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
       return run((d, now) => deleteShopData(d, name, now, makeId))
     },
 
-    saveReceipt(rows, shop) {
+    saveReceipt(rows, shop, range) {
       let counts = { ticked: 0, added: 0 }
       const ok = run((d, now) => {
-        const saved = saveReceiptData(d, rows, shop, now, makeId)
+        const saved = saveReceiptData(d, rows, shop, now, makeId, range)
         counts = { ticked: saved.ticked, added: saved.added }
         return saved.data
       })

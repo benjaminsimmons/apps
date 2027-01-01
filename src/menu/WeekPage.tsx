@@ -5,7 +5,7 @@ import { DaysView } from './DaysView.tsx'
 import { FirstDay } from './FirstDay.tsx'
 import { hasEnded } from './nextPlan.ts'
 import { NextPlan } from './NextPlan.tsx'
-import { planName } from './plans.ts'
+import { planName, planPhrase } from './plans.ts'
 import { planRows } from './planRows.ts'
 import { mealLimit, planSize, plannedSlots } from './slots.ts'
 import type { DateString, MenuData } from './types.ts'
@@ -39,7 +39,7 @@ export function WeekPage({ all, data, ahead, today, actions, current, plans }: W
   const ended = hasEnded(all, today)
   const about = {
     hasDates: Object.keys(week?.bestBefore ?? {}).length > 0, datesToCheck: weekItems(data).length > 0, byHand: week?.byHand ?? false,
-    onSort: () => { actions.sortWeek() }, title: planName(all, ahead),
+    onSort: () => { actions.sortWeek() }, title: planName(all, ahead), week: planPhrase(all, ahead),
     plans: <>{started && <p role="status">{planRows(all)[0]?.days + ' is now ' + planName(all, 0).toLowerCase() + '.'}</p>}{plans}{ended && next}</>,
     after: ahead === 0 && week !== null && <div className="week-tools">{!ended && next}<FirstDay name={planName(all, 0).toLowerCase()} start={week.start} onSave={current.setFirstDay} /></div>,
   }

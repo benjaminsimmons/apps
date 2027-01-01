@@ -66,6 +66,9 @@ function isSize(value: unknown): boolean {
     && (value.counts === undefined || (isObject(value.counts) && Object.entries(value.counts).every(([slot, n]) => areSlots([slot]) && isWhole(n, 1, MAX_DAYS))))
 }
 
+/** Numbers of days by name. */
+const areCounts = (value: unknown): boolean => isObject(value) && Object.values(value).every((n) => isWhole(n, 0, MAX_DAYS))
+
 const areTexts = (value: unknown): boolean => isObject(value) && Object.values(value).every((v) => typeof v === 'string')
 
 const hasLists = (value: Record<string, unknown>): boolean => isStrings(value.mealIds) && [value.breakfastIds, value.lunchIds].every((ids) => ids === undefined || isStrings(ids))
@@ -78,7 +81,8 @@ function isWeek(value: unknown): boolean {
   if (!isObject(value) || !isRecord(value) || typeof value.start !== 'string' || !hasLists(value)) return false
   if (value.have !== undefined && !isStrings(value.have)) return false
   if (value.extras !== undefined && !isStrings(value.extras)) return false
-  if (![value.changed, value.haveTo].every((texts) => texts === undefined || areTexts(texts))) return false
+  if (value.changed !== undefined && !areTexts(value.changed)) return false
+  if (value.haveDays !== undefined && !areCounts(value.haveDays)) return false
   if ((value.begun !== undefined && value.begun !== true) || (value.size !== undefined && !isSize(value.size))) return false
   return areTexts(value.bestBefore) && typeof value.byHand === 'boolean'
 }

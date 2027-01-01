@@ -60,9 +60,10 @@ export function ShoppingView(props: ShoppingViewProps): JSX.Element {
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">Shopping list</h1>
-      {props.children}
-
-      <button type="button" onClick={copy}>Copy list</button>
+      <div className="shopping-top">
+        {props.children}
+        <button type="button" onClick={copy}>Copy list</button>
+      </div>
       {status && <p role="status">{status}</p>}
 
       {freezer}

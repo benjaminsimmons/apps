@@ -37,7 +37,7 @@ export const SHARE_MEALS: Shareable<MenuData> = {
   },
   sends: {
     meals: { name: true, ingredients: true, recipe: true, serves: true, cookFor: true, minutes: true, tags: true, favourite: true, inactive: true, seasons: true, slots: true } satisfies Sends<Meal>,
-    weeks: { start: true, begun: true, size: true, haveTo: true, mealIds: true, breakfastIds: true, lunchIds: true, bestBefore: true, byHand: true, have: true, extras: true, changed: true } satisfies Sends<Week>,
+    weeks: { start: true, begun: true, size: true, haveDays: true, mealIds: true, breakfastIds: true, lunchIds: true, bestBefore: true, byHand: true, have: true, extras: true, changed: true } satisfies Sends<Week>,
     prefs: { avoid: true, allergies: true, level: true } satisfies Sends<Prefs>,
     likes: { text: true } satisfies Sends<Likes>,
     planned: { slots: true, days: true, counts: true, ahead: true, shopDays: true } satisfies Sends<Planned>,
@@ -49,7 +49,7 @@ export const SHARE_MEALS: Shareable<MenuData> = {
   },
   words: {
     meals: { one: 'meal', fields: { name: 'Name', ingredients: 'Ingredients', recipe: 'Recipe', serves: 'Serves', cookFor: 'Cook for', minutes: 'Minutes', tags: 'Labels', favourite: 'Favourite', inactive: 'Not in use', seasons: 'Seasons', slots: 'Good for' } },
-    weeks: { one: 'week', fields: { start: 'First day', begun: 'Started', size: 'Days and meals in it', haveTo: 'Days shopped for', mealIds: 'Dinners picked', breakfastIds: 'Breakfasts picked', lunchIds: 'Lunches picked', bestBefore: 'Best-before dates', byHand: 'Order set by hand', have: 'Ticked off the shopping list', extras: 'Extra items' } },
+    weeks: { one: 'week', fields: { start: 'First day', begun: 'Started', size: 'Days and meals in it', haveDays: 'Days shopped for', mealIds: 'Dinners picked', breakfastIds: 'Breakfasts picked', lunchIds: 'Lunches picked', bestBefore: 'Best-before dates', byHand: 'Order set by hand', have: 'Ticked off the shopping list', extras: 'Extra items' } },
     prefs: { one: 'food preferences', fields: { avoid: 'Foods to avoid', allergies: 'Allergies', level: 'Recipe level' } },
     likes: { one: 'food likes', fields: { text: 'Likes' } },
     planned: { one: 'meals to plan', fields: { slots: 'Meals to plan', days: 'Days in each plan', counts: 'How many of each meal', ahead: 'Plans ahead', shopDays: 'Days to shop for' } },

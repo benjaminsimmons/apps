@@ -16,7 +16,9 @@ import { SHARE_MEALS } from './shareMeals.ts'
 import { browserListener, type Listener } from '../shared/speech.ts'
 import { weekMeals } from './week.ts'
 import { aheadCount } from './slots.ts'
-import { inPlan, planAt } from './plans.ts'
+import { currentWeek, planNumber } from './currentWeek.ts'
+import { chosenRange, type ChosenDays } from './shopDays.ts'
+import { inPlan, planAt, planPhrase } from './plans.ts'
 import { places, planRows } from './planRows.ts'
 import { PlanPicker } from './PlanPicker.tsx'
 import { PlanSettings } from './PlanSettings.tsx'
@@ -74,15 +76,20 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   const api = useMenu(store, props.clock, props.sharing)
   const { data, today } = api
   const actions = useMemo(() => menuActions(api.run, newId), [api.run])
-  /** The week chosen on This week, Pick meals and Best-before dates: 0 for this one. */
+  /** The week chosen on This week, Pick meals and Best-before dates, by its number, so it stays the same one when the next starts. */
   const [chosen, setChosen] = useState(0)
-  const ahead = Math.min(chosen, aheadCount(data))
+  const week = currentWeek(data)
+  const first = week === null ? 0 : planNumber(week)
+  const ahead = Math.max(0, Math.min(chosen - first, aheadCount(data)))
+  /** The days chosen on the shopping list, for a receipt scanned after it too. */
+  const [shopDays, setShopDays] = useState<ChosenDays | null>(null)
+  const range = chosenRange(data, shopDays)
   const run = api.run
   const planRun = useCallback((change: Change) => run((d, now) => inPlan(d, ahead, (plan) => change(plan, now))), [run, ahead])
   const planActions = useMemo(() => menuActions(planRun, newId), [planRun])
   const savedWeeks = useMemo(() => savedWeekActions(planRun, newId), [planRun])
   const inChosen = planAt(data, ahead)
-  const plans = <PlanPicker rows={planRows(data)} ahead={ahead} onChoose={setChosen} />
+  const plans = <PlanPicker rows={planRows(data)} ahead={ahead} onChoose={(n) => setChosen(first + n)} />
   const drawer = useDrawer(route, 'menu-nav')
   const [navHidden, setNavHidden] = useNavHidden()
   const toggled = useRef(false)
@@ -115,10 +122,10 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
     content = <MealPage data={data} meal={meal} actions={actions} geminiKey={props.geminiKey} fetchFn={props.fetchFn}
       onCopied={(id) => go(routeHash({ app: 'menu', view: 'meal', id }))} onDeleted={() => go('#/menu/meals')} />
   } else if (page === 'shopping') {
-    content = <ShoppingPage data={data} actions={actions} />
+    content = <ShoppingPage data={data} actions={actions} chosen={shopDays} onChoose={setShopDays} />
   } else if (page === 'receipt') {
-    content = <ReceiptView shops={shopNames(data)} toBuy={toBuy(data)} hasGeminiKey={props.geminiKey !== ''}
-      ask={(prompt, files) => askGemini(props.fetchFn, props.geminiKey, prompt, undefined, files)} rowsFor={(items) => receiptRows(items, data)} onSave={actions.saveReceipt} />
+    content = <ReceiptView shops={shopNames(data)} toBuy={toBuy(data, range)} hasGeminiKey={props.geminiKey !== ''}
+      ask={(prompt, files) => askGemini(props.fetchFn, props.geminiKey, prompt, undefined, files)} rowsFor={(items) => receiptRows(items, data, range)} onSave={(rows, shop) => actions.saveReceipt(rows, shop, range ?? undefined)} />
   } else if (page === 'takeaways') {
     content = <TakeawaysPage prefs={currentPrefs(data)} geminiKey={props.geminiKey} fetchFn={props.fetchFn} />
   } else if (page === 'extras') {
@@ -145,7 +152,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
       />
     )
   } else if (page === 'dates') {
-    content = <DatesPage data={inChosen} plans={plans} today={today} actions={planActions} listener={listener} geminiKey={props.geminiKey} fetchFn={props.fetchFn} />
+    content = <DatesPage data={inChosen} week={planPhrase(data, ahead)} plans={plans} today={today} actions={planActions} listener={listener} geminiKey={props.geminiKey} fetchFn={props.fetchFn} />
   } else if (page === 'transfer') {
     content = <MenuTransferPage data={data} today={today} actions={actions} message={api.message} geminiKey={props.geminiKey} fetchFn={props.fetchFn} />
   } else if (page === 'settings') {

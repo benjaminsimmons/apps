@@ -29,7 +29,7 @@ describe('saving a week', () => {
   it('keeps the meals in their order, and changing the week leaves it alone', () => {
     const d = togglePick(saved(), 'soup', NOW)
     expect(d.savedWeeks).toEqual([{ id: 'easy', updatedAt: NOW.toISOString(), name: 'Easy week', mealIds: ['soup', 'tacos'] }])
-    expect(savedWeekRows(d)).toEqual([{ id: 'easy', name: 'Easy week', line: '2 dinners', leftOut: [] }])
+    expect(savedWeekRows(d)).toEqual([{ id: 'easy', name: 'Easy week', line: '2 dinners', leftOut: [], tooMany: '' }])
   })
   it('needs a name of its own and some meals', () => {
     fails(() => saveWeek(saved(), '  ', NOW, 'b'), SAVED_BLANK)
@@ -61,7 +61,7 @@ describe('using a saved week', () => {
   })
   it('leaves out a deleted meal, and says which', () => {
     const d = deleteMeal(saved(), 'soup', NOW)
-    expect(savedWeekRows(d)[0]).toMatchObject({ line: '1 dinner', leftOut: ['soup'] })
+    expect(savedWeekRows(d)[0]).toMatchObject({ line: '1 dinner', leftOut: ['soup'], tooMany: '' })
     expect(currentWeek(pickSavedWeek(d, 'easy', LATER))?.mealIds).toEqual(['tacos'])
     const none = deleteMeal(d, 'tacos', NOW)
     expect(savedWeekRows(none)[0].line).toBe('No meals left')
@@ -71,7 +71,7 @@ describe('using a saved week', () => {
 
 it('picks at most what the week has room for, and says when its meals are not planned now', () => {
   const many = { ...saved(), savedWeeks: [{ id: 'many', updatedAt: NOW.toISOString(), name: 'Many', mealIds: Array<string>(9).fill('pie') }] }
-  expect(savedWeekRows(many)[0]).toMatchObject({ line: '9 dinners', leftOut: [] })
+  expect(savedWeekRows(many)[0]).toMatchObject({ line: '9 dinners', leftOut: [], tooMany: 'There is room for only the first 7 dinners.' })
   expect(currentWeek(pickSavedWeek(many, 'many', LATER))?.mealIds).toHaveLength(7)
   const lunches = saveWeek(togglePick(setPlanned(menu(), ['lunch'], NOW), 'toast', NOW, 'lunch'), 'Lunches', NOW, 'l')
   fails(() => pickSavedWeek(setPlanned(lunches, ['dinner'], NOW), 'l', LATER), NOT_PLANNED)
@@ -96,14 +96,14 @@ describe('saved weeks in the file and in sharing', () => {
 describe('the Saved weeks box', () => {
   afterEach(() => { vi.restoreAllMocks() })
   const actions = (): SavedWeekActions => ({ save: vi.fn(() => true), update: vi.fn(() => true), rename: vi.fn(() => true), remove: vi.fn(() => true), pick: vi.fn(() => true) })
-  const rows = [{ id: 'easy', name: 'Easy week', line: '2 dinners', leftOut: ['Pie'] }]
+  const rows = [{ id: 'easy', name: 'Easy week', line: '2 dinners', leftOut: ['Pie'], tooMany: '' }]
   it('is open when nothing is picked, and picks a saved week', async () => {
     const a = actions()
     const { container } = render(<SavedWeeks rows={rows} picked={false} actions={a} />)
     expect(container.querySelector('details')?.open).toBe(true)
     expect(screen.getByText('Left out, as no longer in use: Pie.')).toBeTruthy()
     expect(screen.queryByLabelText("Save this week's meals as")).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: 'Use Easy week this week' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Use Easy week for this week' }))
     expect(a.pick).toHaveBeenCalledWith('easy')
     expect(screen.getByRole('status').textContent).toContain('"Easy week" is picked')
   })
@@ -112,10 +112,10 @@ describe('the Saved weeks box', () => {
     const ask = vi.spyOn(window, 'confirm').mockReturnValue(false)
     render(<SavedWeeks rows={rows} picked actions={a} />)
     await userEvent.click(screen.getByText('Saved weeks (1)'))
-    await userEvent.click(screen.getByRole('button', { name: 'Use Easy week this week' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Use Easy week for this week' }))
     expect(a.pick).not.toHaveBeenCalled()
     ask.mockReturnValue(true)
-    await userEvent.click(screen.getByRole('button', { name: 'Use Easy week this week' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Use Easy week for this week' }))
     expect(a.pick).toHaveBeenCalledTimes(1)
   })
   it('saves, renames, replaces and deletes', async () => {

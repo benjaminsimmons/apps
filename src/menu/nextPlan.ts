@@ -45,7 +45,7 @@ export function beginNext(data: MenuData, start: DateString, keepExtras: boolean
   const oldest = addDays(todayString(now), -KEPT_DAYS)
   const weeks = data.weeks.filter((w) => w.id !== next.id).map((w) =>
     (w === week ? touch({ ...w, size: planSize(data) }, now)
-      : planNumber(w) < planNumber(week) && w.start < oldest && w.deleted !== true ? touch({ ...w, deleted: true }, now) : w))
+      : planNumber(w) < planNumber(week) && w.start < oldest && w.deleted !== true ? touch({ ...newWeek(w.start, now), id: w.id, deleted: true }, now) : w))
   return { ...data, weeks: [...weeks, touch(next, now)] }
 }
 

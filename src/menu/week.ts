@@ -5,7 +5,7 @@ import { currentWeek } from './currentWeek.ts'
 import { NO_MEAL } from './meals.ts'
 import { orderByBestBefore } from './order.ts'
 import { mealLimit, planSize, plannedSlots, sizeDays } from './slots.ts'
-import { changeLists, idsIn, withIds } from './weekLists.ts'
+import { fitDays, idsIn, withIds } from './weekLists.ts'
 import type { DateString, Meal, MenuData, Slot, Week } from './types.ts'
 
 export const NO_WEEK = "Pick this week's meals first."
@@ -29,12 +29,12 @@ export function slotDays(data: MenuData, slot: Slot): (Meal | null)[] {
   for (const id of idsIn(currentWeek(data), slot)) {
     const meal = id === '' ? null : meals.find((m) => m.id === id)
     if (meal === undefined) continue
-    if (days.length >= sizeDays(size) || (meal !== null && room === 0)) break
+    if (meal !== null && room === 0) break
     days.push(meal)
     if (meal !== null) room--
   }
   while (days.at(-1) === null) days.pop()
-  return days
+  return fitDays(days, null, sizeDays(size))
 }
 
 /** The meals picked for one meal of the day, in eating order: one for each day, so the same meal can come more than once. */
@@ -139,12 +139,16 @@ export function moveMeal(data: MenuData, mealId: string, step: -1 | 1, now: Date
   return putWeek(data, { ...withIds(week, slot, ids), byHand: true }, now)
 }
 
-/** Every list by best-before date, each meal of the day by itself; free days stay where they are. */
+/** The meals the week shows by best-before date, each meal of the day by itself. Free days stay where they are, and meals over the
+ * plan's size stay out of sight. */
 function inDateOrder(data: MenuData, week: Week): Week {
-  return changeLists(week, (ids) => {
-    const sorted = orderByBestBefore(live(data.meals), ids.filter((id) => id !== ''), week.bestBefore)
-    return ids.map((id) => (id === '' ? '' : sorted.shift() ?? ''))
-  })
+  return plannedSlots(data).reduce((next, slot) => {
+    const shown = dayIds(data, slot)
+    const sorted = orderByBestBefore(live(data.meals), shown.filter((id) => id !== ''), week.bestBefore)
+    const rest = [...idsIn(week, slot)]
+    for (const id of shown) if (rest.includes(id)) rest.splice(rest.indexOf(id), 1)
+    return withIds(next, slot, [...shown.map((id) => (id === '' ? '' : sorted.shift() ?? '')), ...rest.filter((id) => id !== '')])
+  }, week)
 }
 
 export function recordDates(data: MenuData, entries: DateEntry[], now: Date): MenuData {
