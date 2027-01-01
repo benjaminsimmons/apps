@@ -18,12 +18,12 @@ const FREEZER = 'freezer'
 const LATER = ['prefs', 'likes', 'planned', 'savedWeeks', 'extras', 'freezer', 'shops', 'pages'] as const
 
 export const SHARE_MEALS: Shareable<MenuData> = {
-  items: (data) => [{ key: WEEK, label: 'This week and its shopping list' }, ...live(data.meals).map((m) => ({ key: m.id, label: m.name }))],
+  items: (data) => [{ key: WEEK, label: 'This week, its shopping list and saved weeks' }, ...live(data.meals).map((m) => ({ key: m.id, label: m.name }))],
   extras: [{ key: FREEZER, label: 'Freezer snacks' }, { key: PREFS, label: 'Food preferences' }, { key: PAGES, label: 'Saved pages' }],
   single: [WEEK],
   wholeBefore: true,
   // A week needs its extra items, its shops and which meals of the day it plans.
-  together: ['weeks', 'planned', 'savedWeeks', 'extras', 'shops'],
+  together: ['weeks', 'planned', 'extras', 'shops'],
   keysOf: (collection, record, data) => {
     // A meal in the week, or in a saved one, goes with the week, so its shopping list is whole.
     if (collection === 'meals') return [record.id, ...([...live(data.weeks), ...live(data.savedWeeks ?? [])].some((w) => isPicked(w, record.id)) ? [WEEK] : [])]

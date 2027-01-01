@@ -34,10 +34,12 @@ export interface PickViewProps {
 
 export function PickView(props: PickViewProps): JSX.Element {
   const [date, setDate] = useState(props.today)
-  const [savedId, setSavedId] = useState('')
+  const [chosenId, setSavedId] = useState('')
   const [started, setStarted] = useState(false)
   const [filled, setFilled] = useState(false)
   const { picked, slot = 'dinner', tabs = [], saved = [] } = props
+  // One deleted since it was chosen is not there to start with.
+  const savedId = saved.some((w) => w.id === chosenId) ? chosenId : ''
   const several = tabs.length > 1
   const active = showMeals(props.meals, 'active')
   const season = seasonOf(props.start ?? props.today)
@@ -122,7 +124,7 @@ export function PickView(props: PickViewProps): JSX.Element {
           )}
           <button type="submit">Start new week</button>
         </form>
-        <p>This clears the picked meals, the best-before dates and what is on the shopping list.</p>
+        <p>This clears the picked meals, the best-before dates, and the shopping list's ticks and extra items.</p>
         {started && <p role="status">New week started.</p>}
       </details>
     </section>

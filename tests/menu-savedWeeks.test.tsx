@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { addExtraToWeek, toggleHave } from '../src/menu/extras.ts'
 import { addMeal, deleteMeal } from '../src/menu/meals.ts'
 import { savedWeekActions, type SavedWeekActions } from '../src/menu/savedWeekActions.ts'
-import { NONE_LEFT, NOTHING_PICKED, SAVED_BLANK, SAVED_GONE, SAVED_SAME, deleteSavedWeek, pickSavedWeek, renameSavedWeek, saveWeek, savedWeekRows, updateSavedWeek } from '../src/menu/savedWeeks.ts'
+import { NONE_LEFT, NOTHING_PICKED, NOT_PLANNED, SAVED_BLANK, SAVED_GONE, SAVED_SAME, deleteSavedWeek, pickSavedWeek, renameSavedWeek, saveWeek, savedWeekRows, updateSavedWeek } from '../src/menu/savedWeeks.ts'
 import { SavedWeeks } from '../src/menu/SavedWeeks.tsx'
 import { SHARE_MEALS } from '../src/menu/shareMeals.ts'
 import { setPlanned } from '../src/menu/slots.ts'
@@ -69,6 +69,14 @@ describe('using a saved week', () => {
     expect(savedWeekRows(none)[0].line).toBe('No meals left')
     fails(() => pickSavedWeek(none, 'easy', LATER), NONE_LEFT)
   })
+})
+
+it('picks at most seven, and says when its meals are not planned now', () => {
+  const many = { ...saved(), savedWeeks: [{ id: 'many', updatedAt: NOW.toISOString(), name: 'Many', mealIds: Array<string>(9).fill('pie') }] }
+  expect(savedWeekRows(many)[0]).toMatchObject({ line: '7 dinners', leftOut: [] })
+  expect(currentWeek(pickSavedWeek(many, 'many', LATER))?.mealIds).toHaveLength(7)
+  const lunches = saveWeek(togglePick(setPlanned(menu(), ['lunch'], NOW), 'toast', NOW, 'lunch'), 'Lunches', NOW, 'l')
+  fails(() => pickSavedWeek(setPlanned(lunches, ['dinner'], NOW), 'l', LATER), NOT_PLANNED)
 })
 
 describe('saved weeks in the file and in sharing', () => {

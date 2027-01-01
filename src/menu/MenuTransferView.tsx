@@ -50,7 +50,7 @@ export function MenuTransferView(props: MenuTransferViewProps): JSX.Element {
       <input id="menu-restore-file" type="file" accept=".json,application/json" onChange={pickBackup} />
       {waiting !== null && (
         <div className="confirm">
-          <p>{'Restore the meals, week and freezer snacks in ' + waiting.name + '?'}</p>
+          <p>{'Restore the meals, week, saved weeks and freezer snacks in ' + waiting.name + '?'}</p>
           <button type="button" onClick={restore}>Restore backup</button>
           <button type="button" className="secondary" onClick={() => setWaiting(null)}>Cancel</button>
         </div>

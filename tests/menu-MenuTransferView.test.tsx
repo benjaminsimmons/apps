@@ -31,7 +31,7 @@ describe('MenuTransferView', () => {
     expect(input.getAttribute('accept')).toBe('.json,application/json')
     expect(screen.getByText(/^Every meal, saved week and freezer snack in the backup comes back as it was/)).toBeTruthy()
     await pick()
-    await screen.findByText('Restore the meals, week and freezer snacks in menu-backup.json?')
+    await screen.findByText('Restore the meals, week, saved weeks and freezer snacks in menu-backup.json?')
     expect(p.onRestore).not.toHaveBeenCalled()
     expect(input.value).toBe('')
   })
