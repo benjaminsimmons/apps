@@ -12,7 +12,7 @@ export function AskedFor({ asked, commenting }: { asked: AskedLine[]; commenting
       <ul className="review-points">
         {asked.map((a) => (
           <li key={a.line}><div className="review-line">
-            <span><strong className="review-answer" data-done={a.done}>{a.done ? 'Done' : 'Not done'}</strong> <InlineText text={a.text} /></span>
+            <span><strong className="review-done" data-done={a.done}>{a.done ? 'Done' : 'Not done'}</strong> <InlineText text={a.text} /></span>
             <CommentOn commenting={commenting} line={a.line} place="asked" name={'“' + a.text + '”'} />
           </div></li>
         ))}
