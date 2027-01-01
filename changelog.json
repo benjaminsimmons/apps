@@ -3,6 +3,20 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2602,
+      "time": "2027-01-01T16:00:23+10:00",
+      "versions": {
+        "planner": "1.65.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Allow a focus plan to be deleted."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2598,
       "time": "2027-01-01T14:57:37+10:00",
       "versions": {

@@ -1,6 +1,6 @@
 import type { DateString } from './types.ts'
 import type { Change } from './usePlanner.ts'
-import { setAreaArchived, addArea, deleteArea, renameArea, orderAreas, addPlan, finishPlan, reopenPlan, setPlanDates, setPlanDetails } from './focus.ts'
+import { setAreaArchived, addArea, deleteArea, renameArea, orderAreas, addPlan, deletePlan, finishPlan, reopenPlan, setPlanDates, setPlanDetails } from './focus.ts'
 import { setExtras, setMoveButtons, setRepo, stampSettings } from './viewSettings.ts'
 
 export interface PlanActions {
@@ -17,6 +17,8 @@ export interface PlanActions {
   /** Changes the name and goal, and the dates too when given: all of them, or none when one is refused. */
   planDetails(planId: string, name: string, goal: string, start?: DateString, end?: DateString): boolean
   reopenPlan(planId: string): boolean
+  /** Deletes a plan for good; its tasks stay in their lists. */
+  deletePlan(planId: string): boolean
   extras(on: boolean): boolean
   moveButtons(on: boolean): boolean
   /** Sets the repository for task links; blank text removes it. */
@@ -72,6 +74,10 @@ export function planActions(run: (change: Change, replaceUnreadable?: boolean) =
 
     reopenPlan(planId) {
       return run((data, now) => reopenPlan(data, planId, now))
+    },
+
+    deletePlan(planId) {
+      return run((data, now) => deletePlan(data, planId, now))
     },
 
     extras(on) {
