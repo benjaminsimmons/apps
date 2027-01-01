@@ -4,12 +4,16 @@ import { test, expect, type Page } from '@playwright/test'
 const fill = async (page: Page, boxes: Record<string, string>) => {
   for (const [label, value] of Object.entries(boxes)) await page.getByLabel(label, { exact: true }).fill(value)
 }
+/** Opens the optional parts of a plan, which start folded away. */
+const unfold = async (page: Page) => {
+  for (const part of ['Extras, such as holidays', 'What you earn now', 'Money from your house']) await page.locator('summary', { hasText: part }).click()
+}
 const START = { 'Your age now': '40', 'Other savings now ($)': '$200,000', 'Spending a year in retirement ($)': '60,000' }
 const pay = (page: Page) => page.locator('.retirement-answer .retirement-pay')
 
 test('work out a plan, save it, change it, keep both, and delete one', async ({ page }) => {
   await page.goto('./#/')
-  await page.getByRole('link', { name: 'Retirement planner' }).click()
+  await page.getByRole('link', { name: 'Retirement planner', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'What do I need to earn?' })).toBeVisible()
   await expect(page).toHaveTitle('Retirement planner')
   await expect(page.getByText('Enter your age and yearly spending to see the answer.')).toBeVisible()
@@ -45,7 +49,7 @@ test('work out a plan, save it, change it, keep both, and delete one', async ({ 
   await page.getByRole('button', { name: 'Save as a new scenario' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Spend less' })).toBeVisible()
 
-  await page.goto('./#/retirement/scenarios')
+  await page.goto('./retirement/#/retirement/scenarios')
   await expect(page.locator('.retirement-scenarios > li')).toHaveCount(2)
   await page.getByRole('button', { name: 'Delete Spend less' }).click()
   await page.getByRole('button', { name: 'Delete scenario' }).click()
@@ -55,7 +59,7 @@ test('work out a plan, save it, change it, keep both, and delete one', async ({ 
 })
 
 test('retiring before 60 shows the self-funded years', async ({ page }) => {
-  await page.goto('./#/retirement')
+  await page.goto('./retirement/#/retirement')
   await fill(page, { ...START, 'Super balance now ($)': '150,000' })
   const own = page.getByText('You are self-funded for 5 years, until your super unlocks at 60.')
   await expect(pay(page)).toBeVisible()
@@ -70,7 +74,8 @@ test('retiring before 60 shows the self-funded years', async ({ page }) => {
 })
 
 test('a partner with two jobs and a stretch are counted, saved and reopened', async ({ page }) => {
-  await page.goto('./#/retirement')
+  await page.goto('./retirement/#/retirement')
+  await unfold(page)
   await fill(page, START)
   const alone = await pay(page).textContent()
   await page.getByLabel('Include my spouse or partner').check()
@@ -117,7 +122,7 @@ test('a partner with two jobs and a stretch are counted, saved and reopened', as
 })
 
 test('spending until retirement, and different spending at different ages', async ({ page }) => {
-  await page.goto('./#/retirement')
+  await page.goto('./retirement/#/retirement')
   await fill(page, { ...START, 'Spending a year until you retire ($)': '70,000', 'Spending a year in retirement ($)': '100,000' })
   await expect(page.locator('.retirement-parts').first()).toContainText('Spending$70,000')
   const same = await pay(page).textContent()
@@ -136,12 +141,12 @@ test('spending until retirement, and different spending at different ages', asyn
   await expect(page.getByLabel('Spending a year from 80 ($)')).toHaveValue('60,000')
   await page.getByRole('button', { name: 'Remove spending stage 3' }).click()
   await expect(page.getByLabel('Until you are (age, stage 2)')).toHaveCount(0)
-  await page.goto('./#/retirement/scenarios')
+  await page.goto('./retirement/#/retirement/scenarios')
   await expect(page.locator('.retirement-scenarios')).toContainText('spend $100,000 a year until 65, then $80,000 until 80, then $60,000')
 })
 
 test('the bank rate, super growth and inflation each change the answer, and a scenario from before them opens', async ({ page }) => {
-  await page.goto('./#/retirement')
+  await page.goto('./retirement/#/retirement')
   await fill(page, START)
   await page.getByLabel('Age Pension from 67').selectOption('none')
   await expect(pay(page)).toHaveText('$130,700')
@@ -154,17 +159,18 @@ test('the bank rate, super growth and inflation each change the answer, and a sc
 
   const inputs = { age: 45, retireAge: 60, superSavings: 300000, savings: 50000, spending: 70000, stretch: 0, workSpending: null, growth: 5, lastAge: 95, superRate: 12, incomes: [], partner: null }
   const old = { version: 1, scenarios: [{ id: 'old', name: 'From before', updatedAt: '2026-12-26T04:00:00.000Z', inputs }] }
-  await page.goto('./#/retirement/transfer')
+  await page.goto('./retirement/#/retirement/transfer')
   await page.getByLabel('Choose a backup file').setInputFiles({ name: 'old.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(old)) })
   await page.getByRole('button', { name: 'Restore backup' }).click()
   await expect(page.getByText('Backup restored: 1 scenario.')).toBeVisible()
-  await page.goto('./#/retirement/scenario/old')
+  await page.goto('./retirement/#/retirement/scenario/old')
   await expect(page.getByLabel('Interest on other savings (% a year)')).toHaveValue('5')
   await expect(page.locator('.retirement-answer')).toBeVisible()
 })
 
 test('the Age Pension lowers the pay needed, shows when it starts, and can be left out', async ({ page }) => {
-  await page.goto('./#/retirement')
+  await page.goto('./retirement/#/retirement')
+  await unfold(page)
   await fill(page, { ...START, 'Extras a year ($)': '10,000' })
   const answer = page.locator('.retirement-answer')
   await expect(answer).toContainText('This counts the Age Pension from 67. Without it: $130,700, or $')
@@ -188,7 +194,7 @@ test('the Age Pension lowers the pay needed, shows when it starts, and can be le
 })
 
 test('a default inflation set in Settings starts new plans, and leaves saved ones alone', async ({ page }) => {
-  await page.goto('./#/retirement')
+  await page.goto('./retirement/#/retirement')
   const inflation = page.getByLabel('Inflation (% a year)')
   await expect(inflation).toHaveValue('2.5')
   await fill(page, START)
@@ -197,28 +203,28 @@ test('a default inflation set in Settings starts new plans, and leaves saved one
   await expect(page.getByRole('heading', { level: 1, name: 'Stop at 60' })).toBeVisible()
   const address = page.url()
 
-  await page.goto('./#/retirement/settings')
+  await page.goto('./retirement/#/retirement/settings')
   await inflation.fill('three')
   await page.getByRole('button', { name: 'Save defaults' }).click()
   await expect(page.getByRole('alert')).toContainText('Each one needs a number from 0 to 15.')
   await inflation.fill('3')
   await page.getByRole('button', { name: 'Save defaults' }).click()
   await expect(page.getByText('Defaults saved.')).toBeVisible()
-  await page.goto('./#/retirement')
+  await page.goto('./retirement/#/retirement')
   await page.reload()
   await expect(inflation).toHaveValue('3')
   await page.goto(address)
   await expect(inflation).toHaveValue('2.5')
 
-  await page.goto('./#/retirement/settings')
+  await page.goto('./retirement/#/retirement/settings')
   await page.getByRole('button', { name: 'Go back to the app\'s own' }).click()
   await expect(inflation).toHaveValue('2.5')
-  await page.goto('./#/retirement')
+  await page.goto('./retirement/#/retirement')
   await expect(inflation).toHaveValue('2.5')
 })
 
 test('scenarios saved when it was Budget planner open, and are saved under the new name', async ({ page }) => {
-  await page.goto('./#/retirement')
+  await page.goto('./retirement/#/retirement')
   await fill(page, START)
   await page.getByLabel('Scenario name').fill('Stop at 60')
   await page.getByRole('button', { name: 'Save scenario' }).click()
@@ -229,14 +235,14 @@ test('scenarios saved when it was Budget planner open, and are saved under the n
     window.localStorage.setItem('apps:budget.json', window.localStorage.getItem('apps:retirement.json') ?? '')
     window.localStorage.removeItem('apps:retirement.json')
   })
-  await page.goto('./#/retirement/scenarios')
+  await page.goto('./retirement/#/retirement/scenarios')
   await page.reload()
   await expect(page.locator('main').getByText('Stop at 60').first()).toBeVisible()
   await expect.poll(() => file('retirement.json')).toContain('Stop at 60')
 })
 
 test('an address from when it was Budget planner opens the same page, with its scenarios', async ({ page }) => {
-  await page.goto('./#/retirement')
+  await page.goto('./retirement/#/retirement')
   await fill(page, START)
   await page.getByLabel('Scenario name').fill('Stop at 60')
   await page.getByRole('button', { name: 'Save scenario' }).click()
@@ -252,7 +258,8 @@ test('an address from when it was Budget planner opens the same page, with its s
 })
 
 test('money from the house is counted, owed and saved', async ({ page }) => {
-  await page.goto('./#/retirement')
+  await page.goto('./retirement/#/retirement')
+  await unfold(page)
   await fill(page, START)
   const before = await pay(page).textContent()
   await page.getByLabel('Money from your house', { exact: true }).selectOption('sell')
@@ -276,7 +283,7 @@ test('money from the house is counted, owed and saved', async ({ page }) => {
 
 test('the calculations can be checked, for an example and for a saved scenario', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  await page.goto('./#/retirement')
+  await page.goto('./retirement/#/retirement')
   await fill(page, START)
   await expect(page.getByRole('note')).toContainText('An estimate, not financial advice.')
   const needed = await pay(page).textContent() as string
@@ -290,12 +297,12 @@ test('the calculations can be checked, for an example and for a saved scenario',
   await expect(page.getByText('All 55 years add up.')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
-  await page.goto('./#/retirement')
+  await page.goto('./retirement/#/retirement')
   await fill(page, START)
   await page.getByLabel('Scenario name').fill('Mine')
   await page.getByRole('button', { name: 'Save scenario' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Mine' })).toBeVisible()
-  await page.goto('./#/retirement/checks')
+  await page.goto('./retirement/#/retirement/checks')
   await page.reload()
   await expect(page.getByLabel('Plan', { exact: true }).locator('option:checked')).toHaveText('Mine')
   await expect(page.getByRole('heading', { name: 'Tax on ' + needed })).toBeVisible()
@@ -303,12 +310,12 @@ test('the calculations can be checked, for an example and for a saved scenario',
 })
 
 test('export to a spreadsheet and a backup, and restore the backup', async ({ page }) => {
-  await page.goto('./#/retirement')
+  await page.goto('./retirement/#/retirement')
   await fill(page, START)
   await page.getByLabel('Scenario name').fill('Stop at 60')
   await page.getByRole('button', { name: 'Save scenario' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Stop at 60' })).toBeVisible()
-  await page.goto('./#/retirement/transfer')
+  await page.goto('./retirement/#/retirement/transfer')
   const download = async (name: string) => {
     const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name }).click()])
     return { name: file.suggestedFilename(), path: await file.path() }
@@ -318,11 +325,11 @@ test('export to a spreadsheet and a backup, and restore the backup', async ({ pa
   expect(readFileSync(sheet.path, 'utf8')).toContain('Stop at 60,40,60,0,200000,60000,"$60,000 a year",0,,4.5,6,2.5,95,12,0,,,,,,Counted as homeowner,,103200,,130700,,')
   const backup = await download('Download backup')
 
-  await page.goto('./#/retirement/scenarios')
+  await page.goto('./retirement/#/retirement/scenarios')
   await page.getByRole('button', { name: 'Delete Stop at 60' }).click()
   await page.getByRole('button', { name: 'Delete scenario' }).click()
   await expect(page.getByText('No scenarios yet.')).toBeVisible()
-  await page.goto('./#/retirement/transfer')
+  await page.goto('./retirement/#/retirement/transfer')
   await page.getByLabel('Choose a backup file').setInputFiles(backup.path)
   await page.getByRole('button', { name: 'Restore backup' }).click()
   await expect(page.getByText('Backup restored: 1 scenario.')).toBeVisible()
@@ -335,9 +342,10 @@ for (const scheme of ['light', 'dark'] as const) {
   test(`fits a phone in ${scheme} mode`, async ({ page }, info) => {
     await page.emulateMedia({ colorScheme: scheme })
     await page.setViewportSize({ width: 375, height: 812 })
-    await page.goto('./#/retirement')
+    await page.goto('./retirement/#/retirement')
     await fill(page, START)
     await page.getByText('Assumptions you can change').click()
+    await unfold(page)
     await page.getByLabel('Include my spouse or partner').check()
     await fill(page, { 'Partner\'s age now': '38', 'Partner\'s income 1: a year before tax ($)': '55,000', 'Extras a year ($)': '20,000', 'Your income 1: a year before tax ($)': '70,000' })
     await page.getByRole('button', { name: 'Add another of your partner\'s incomes' }).click()
@@ -347,9 +355,35 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.screenshot({ path: info.outputPath('plan.png'), fullPage: true })
     await page.getByRole('button', { name: 'Save scenario' }).click()
     await expect(page.getByRole('heading', { level: 1, name: /quite a long name/ })).toBeVisible()
-    await page.goto('./#/retirement/scenarios')
+    await page.goto('./retirement/#/retirement/scenarios')
     await expect(page.locator('.retirement-scenarios > li')).toHaveCount(1)
     expect(await fits()).toBe(true)
     await page.screenshot({ path: info.outputPath('scenarios.png'), fullPage: true })
   })
 }
+
+test('on a phone, the answer stays in view while the numbers change, and See why goes to it', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 })
+  await page.goto('./retirement/#/retirement')
+  const bar = page.locator('.retirement-bar')
+  await expect(bar).toHaveCount(0)
+  await fill(page, START)
+  await page.getByLabel('Age Pension from 67').selectOption('none')
+  await expect(bar).toContainText('To retire at 60: $130,700 a year')
+  await expect(page.getByLabel('Extras a year ($)'), 'optional parts start folded').toBeHidden()
+  const spending = page.getByLabel('Spending a year in retirement ($)')
+  await spending.scrollIntoViewIfNeeded()
+  await spending.fill('')
+  await expect(bar, 'it stays while a number is typed again').toContainText('a number below is missing or wrong')
+  await spending.fill('50,000')
+  await expect(bar).toBeInViewport({ ratio: 1 })
+  await expect(bar).not.toContainText('$130,700')
+  await unfold(page)
+  await page.getByLabel('Extras a year ($)').fill('10,000')
+  await expect(bar).toContainText('with extras')
+  await expect(bar.locator('strong')).toHaveText(await pay(page).textContent() ?? '')
+  await page.screenshot({ path: 'test-results/retirement-bar.png' })
+  await bar.getByRole('button', { name: 'See why' }).click()
+  await expect(pay(page)).toBeInViewport()
+  await page.screenshot({ path: 'test-results/retirement-why.png' })
+})

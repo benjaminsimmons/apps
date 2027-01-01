@@ -6,8 +6,11 @@ import type { Actions } from './actions.ts'
 import { downloadText } from '../shared/download.ts'
 import { askGemini } from '../shared/gemini.ts'
 import { liveLists } from './views.ts'
+import { plansFor } from './plannerOnly.ts'
 import { layouts, listLayout } from './layouts.ts'
 import { liveFields } from './customFields.ts'
+import type { TaskChanges } from './tasks.ts'
+import { googleCalendarUrl } from './googleCalendar.ts'
 import { reminderIcs } from './ics.ts'
 import { parseSteps, stepsPrompt } from './suggest.ts'
 import { NOTES_UNREAD, notesPrompt, parseNotes, type NotesSuggestion } from './suggestNotes.ts'
@@ -104,9 +107,14 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null {
   const addCard = () => {
     if (card !== null && notesRef.current?.addNotes(CARD_HEADING + '\n\n' + card) === true) setCardOffer(null)
   }
+  const withChanges = (c: TaskChanges): Task => ({ ...task, title: (c.title ?? task.title).trim(), notes: c.notes ?? task.notes, due: c.due ?? null,
+    remind: c.remind ?? null, repeat: c.repeat ?? task.repeat, repeatRule: c.repeatRule })
+  const openCalendar: DetailPanelProps['onReminderCalendar'] = (c) => {
+    const url = googleCalendarUrl(withChanges(c), Intl.DateTimeFormat().resolvedOptions().timeZone)
+    if (url !== null) window.open(url, '_blank', 'noopener')
+  }
   const saveReminder: DetailPanelProps['onReminderFile'] = (c) => {
-    const ics = reminderIcs({ ...task, title: (c.title ?? task.title).trim(), notes: c.notes ?? task.notes, due: c.due ?? null,
-      remind: c.remind ?? null, repeat: c.repeat ?? task.repeat, repeatRule: c.repeatRule }, new Date())
+    const ics = reminderIcs(withChanges(c), new Date())
     if (ics) downloadText(document, 'planner-reminder.ics', ics, 'text/calendar')
   }
   // A spec card is for building apps, so only App Builder drafts one; on a development task its readiness check takes the place of that.
@@ -114,9 +122,9 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null {
   return (
     // Attachment fields keep their files in a folder named after this task.
     <AttachmentKeyContext.Provider value={{ id: task.id, title: task.title }}>
-    <DetailPanel key={task.id} task={task} lists={liveLists(data)} plans={data.plans} fields={liveFields(data)} extras={data.settings.extras} repo={data.settings.repo} inert={props.inert}
+    <DetailPanel key={task.id} task={task} lists={liveLists(data)} plans={plansFor(data, parts?.app ?? 'planner', task.focusId)} fields={liveFields(data)} extras={data.settings.extras} repo={data.settings.repo} inert={props.inert} waitingField={parts !== null}
       layouts={layouts(data)} layoutId={listLayout(data, task.listId)?.id ?? null} onSave={(changes) => actions.save(task.id, changes)}
-      onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder} notesRef={notesRef}
+      onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder} onReminderCalendar={openCalendar} notesRef={notesRef}
       work={parts === null ? <WorkStatus task={task} data={data} /> : <parts.TaskWork task={task} data={data} />}
       onAddImage={(image, caption) => actions.attachImage(task.id, image, caption)} onRemoveImage={(imageId) => actions.removeImage(task.id, imageId)}>
       {props.children}

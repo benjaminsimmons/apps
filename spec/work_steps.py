@@ -44,9 +44,18 @@ def fix_done(task):
     return latest is not None and sum(passed(s, "fix") for s in work_of(task).get("steps", [])) >= latest["round"]
 
 
+def fix_tested(task):
+    """True when a test has passed since the last passed fix, so its steps to try are for the build as it is now."""
+    steps = work_of(task).get("steps", [])
+    last = max((i for i, s in enumerate(steps) if passed(s, "fix")), default=-1)
+    return any(passed(s, "test") for s in steps[last + 1:])
+
+
 def role_steps_since_passing(task, role):
-    """The role's steps since it last passed and since the last passed cards step: new cards give fresh tries."""
-    steps = [s for s in (counted_steps(task) if role != "cards" else work_of(task).get("steps", [])) if s["role"] == role]
+    """The role's steps since it last passed, since the last passed cards step (new cards give fresh tries), and since
+    Try again was pressed in App Builder ("Build queue: when an agent uses up its tries at a build or fix, ...")."""
+    steps = [s for s in (counted_steps(task) if role != "cards" else work_of(task).get("steps", [])) if s["role"] == role
+             and s["at"] > work_of(task).get("triedAgainAt", "")]
     last = max((i for i, s in enumerate(steps) if s["result"] == "passed"), default=-1)
     return steps[last + 1:]
 

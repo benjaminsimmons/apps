@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import type { JSX, ReactNode } from 'react'
-import type { DateString, FocusPlan, ListColour, PlannerList, Priority, Repeat, Task } from './types.ts'
+import type { DateString, FocusPlan, ListColour, PlannerList, Priority, Task } from './types.ts'
 import type { TaskGroup } from './taskSort.ts'
 import type { RowFact } from './rowFacts.ts'
 import { splitDone } from './views.ts'
 import { workTotal } from './estimates.ts'
 import { AddTask } from './AddTask.tsx'
+import type { AddNew } from './addWords.ts'
 import { TaskRow } from './TaskRow.tsx'
 import { useDragOrder } from './useDragOrder.ts'
 
@@ -20,7 +21,7 @@ export interface TaskViewProps {
   today: DateString
   selectedId: string | null
   emptyText: string
-  onAdd: ((title: string, repeat: Repeat) => boolean) | null
+  onAdd: AddNew | null
   onToggle: (taskId: string) => void
   onImportant: (taskId: string) => void
   onOpen: (taskId: string) => void
@@ -92,6 +93,8 @@ export function TaskView(props: TaskViewProps): JSX.Element {
     const isFirst = open.indexOf(task) === 0
     const isLast = open.indexOf(task) === open.length - 1
     
+    // Without the move buttons the row leaves no empty column for them.
+    const canMove = onMove !== undefined && moveButtons === true && !task.done
     // Determine if we can drag (need onOrder to be defined)
     const canDrag = onOrder !== undefined || props.dragTasks === true
     
@@ -107,11 +110,11 @@ export function TaskView(props: TaskViewProps): JSX.Element {
         onImportant={onImportant}
         onOpen={onOpen}
         moved={task.id === movedId}
-        onMoveUp={onMove !== undefined && moveButtons && !isFirst ? () => {
+        onMoveUp={!canMove ? undefined : !isFirst ? () => {
           onMove?.(task.id, 'up')
           setMovedId(task.id)
         } : null}
-        onMoveDown={onMove !== undefined && moveButtons && !isLast ? () => {
+        onMoveDown={!canMove ? undefined : !isLast ? () => {
           onMove?.(task.id, 'down')
           setMovedId(task.id)
         } : null}

@@ -2,13 +2,11 @@
  * ("Planner: a work order on each task (roles, stage, agent per step, checks, cost)"). */
 import type { Task } from './types.ts'
 import type { Stage, WorkStep } from './workTypes.ts'
+import { modelOf } from './workText.ts'
 import { approved, decisionOn, latestRound } from './decisions.ts'
 
 /** A build step's note when a passed build failed a trust check run later, as spec/work_order.py writes it. */
 const RECHECK_FAILED = 're-checked and failed: '
-
-/** The model behind an agent: Claude in the cloud is Claude, so it never tests Claude's build (spec/work_order.py MODEL_OF). */
-const modelOf = (agent: string): string => (agent === 'claude-cloud' ? 'claude' : agent)
 
 /** True when the task's cards need Ben's approval before the build: Gemini writes or wrote them, or the task changes saved data. */
 export function cardsNeedApproval(task: Task): boolean {

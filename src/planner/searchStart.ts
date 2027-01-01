@@ -40,7 +40,7 @@ export function startGroups(start: SearchStart, newId: () => string): Condition[
 
 /** What a page keeps in its address when a task opens or closes on it. */
 export function keptParams(view: string, params: Record<string, string>): Record<string, string> {
-  const keys = view === 'search' ? ['q'] : view === 'advanced-search' ? ['q', 'lists'] : []
+  const keys = view === 'search' ? ['q'] : view === 'advanced-search' ? ['q', 'lists'] : view === 'sprints' ? ['tab'] : []
   const kept: Record<string, string> = {}
   for (const key of keys) if (params[key] !== undefined) kept[key] = params[key]
   return kept

@@ -1,8 +1,16 @@
-import { AISLES, MenuError, RECIPE_LEVELS, type Extra, type Likes, type Meal, type MenuData, type Prefs, type Shop, type Week } from './types.ts'
+import { AISLES, FREEZER_KINDS, MenuError, RECIPE_LEVELS, SEASONS, SLOTS, type Extra, type FreezerItem, type Likes, type Meal, type MenuData, type Planned, type Prefs, type Shop, type Week } from './types.ts'
+import { tidyBatches } from './batches.ts'
+import { isValidDate } from '../shared/dates.ts'
 import { mergeRecords } from '../shared/records.ts'
 import { isSavedPage, type SavedPage } from '../shared/savedPages.ts'
 
 export const BAD_BACKUP = 'This file is not a Menu planner backup.'
+
+/** What came back from a backup. */
+export interface Restored {
+  meals: number
+  snacks: number
+}
 
 export function exportJson(data: MenuData): string {
   return JSON.stringify(data, null, 2)
@@ -20,20 +28,40 @@ function isRecord(r: Record<string, unknown>): boolean {
   return typeof r.id === 'string' && typeof r.updatedAt === 'string' && (r.deleted === undefined || typeof r.deleted === 'boolean')
 }
 
+function isIngredient(i: unknown): boolean {
+  return isObject(i) && typeof i.id === 'string' && typeof i.name === 'string'
+    && typeof i.amount === 'string' && typeof i.shop === 'string' && AISLES.some((a) => a === i.aisle)
+    && (i.checkDate === undefined || typeof i.checkDate === 'boolean')
+}
+
+const areSlots = (value: unknown): boolean => Array.isArray(value) && value.every((s) => SLOTS.some((known) => known === s))
+
 function isMeal(value: unknown): boolean {
   if (!isObject(value) || !isRecord(value) || typeof value.name !== 'string' || !Array.isArray(value.ingredients)) return false
   if (value.recipe !== undefined && typeof value.recipe !== 'string') return false
   if (value.serves !== undefined && (typeof value.serves !== 'number' || value.serves < 1 || !Number.isInteger(value.serves))) return false
+  if (value.cookFor !== undefined && (typeof value.cookFor !== 'number' || value.cookFor < 1 || !Number.isInteger(value.cookFor))) return false
   if (value.minutes !== undefined && (typeof value.minutes !== 'number' || value.minutes < 1 || !Number.isInteger(value.minutes))) return false
   if (value.tags !== undefined && (!Array.isArray(value.tags) || !value.tags.every((t) => typeof t === 'string'))) return false
   if (value.favourite !== undefined && typeof value.favourite !== 'boolean') return false
   if (value.inactive !== undefined && typeof value.inactive !== 'boolean') return false
-  return value.ingredients.every((i: unknown) => isObject(i) && typeof i.id === 'string' && typeof i.name === 'string'
-    && typeof i.amount === 'string' && typeof i.shop === 'string' && AISLES.some((a) => a === i.aisle))
+  if (value.seasons !== undefined && (!Array.isArray(value.seasons) || !value.seasons.every((s) => SEASONS.some((known) => known === s)))) return false
+  if (value.slots !== undefined && !areSlots(value.slots)) return false
+  return value.ingredients.every(isIngredient)
+}
+
+const isWhole = (value: unknown, least: number, most = Infinity): boolean => typeof value === 'number' && Number.isInteger(value) && value >= least && value <= most
+
+function isFreezerItem(value: unknown): boolean {
+  return isObject(value) && isRecord(value) && typeof value.name === 'string' && FREEZER_KINDS.some((k) => k === value.kind)
+    && Array.isArray(value.ingredients) && value.ingredients.every(isIngredient) && (value.recipe === undefined || typeof value.recipe === 'string')
+    && isWhole(value.makes, 1, 200) && isWhole(value.low, 0, 99) && isWhole(value.months, 1, 24) && (value.toMake === undefined || typeof value.toMake === 'boolean')
+    && Array.isArray(value.batches) && value.batches.every((b: unknown) => isObject(b) && typeof b.made === 'string' && isValidDate(b.made) && isWhole(b.left, 1))
 }
 
 function isWeek(value: unknown): boolean {
   if (!isObject(value) || !isRecord(value) || typeof value.start !== 'string' || !isStrings(value.mealIds)) return false
+  if (![value.breakfastIds, value.lunchIds].every((ids) => ids === undefined || isStrings(ids))) return false
   const bestBefore = value.bestBefore
   if (value.have !== undefined && !isStrings(value.have)) return false
   if (value.extras !== undefined && !isStrings(value.extras)) return false
@@ -50,6 +78,10 @@ function isShop(value: unknown): boolean {
 
 function isPrefs(value: unknown): boolean {
   return isObject(value) && isRecord(value) && isStrings(value.avoid) && isStrings(value.allergies) && RECIPE_LEVELS.some((l) => l === value.level)
+}
+
+function isPlanned(value: unknown): boolean {
+  return isObject(value) && isRecord(value) && areSlots(value.slots)
 }
 
 function isLikes(value: unknown): boolean {
@@ -74,9 +106,17 @@ export function parseJson(text: string): MenuData {
     if (!Array.isArray(parsed.likes) || !parsed.likes.every(isLikes)) throw new MenuError(BAD_BACKUP)
     data.likes = parsed.likes as Likes[]
   }
+  if (parsed.planned !== undefined) {
+    if (!Array.isArray(parsed.planned) || !parsed.planned.every(isPlanned)) throw new MenuError(BAD_BACKUP)
+    data.planned = parsed.planned as Planned[]
+  }
   if (parsed.extras !== undefined) {
     if (!Array.isArray(parsed.extras) || !parsed.extras.every(isExtra)) throw new MenuError(BAD_BACKUP)
     data.extras = parsed.extras as Extra[]
+  }
+  if (parsed.freezer !== undefined) {
+    if (!Array.isArray(parsed.freezer) || !parsed.freezer.every(isFreezerItem)) throw new MenuError(BAD_BACKUP)
+    data.freezer = (parsed.freezer as FreezerItem[]).map((i) => ({ ...i, batches: tidyBatches(i.batches) }))
   }
   if (parsed.shops !== undefined) {
     if (!Array.isArray(parsed.shops) || !parsed.shops.every(isShop)) throw new MenuError(BAD_BACKUP)
@@ -93,7 +133,9 @@ export function mergeData(mine: MenuData, theirs: MenuData): MenuData {
   const merged: MenuData = { version: 1, meals: mergeRecords(mine.meals, theirs.meals), weeks: mergeRecords(mine.weeks, theirs.weeks) }
   if (mine.prefs !== undefined || theirs.prefs !== undefined) merged.prefs = mergeRecords(mine.prefs ?? [], theirs.prefs ?? [])
   if (mine.likes !== undefined || theirs.likes !== undefined) merged.likes = mergeRecords(mine.likes ?? [], theirs.likes ?? [])
+  if (mine.planned !== undefined || theirs.planned !== undefined) merged.planned = mergeRecords(mine.planned ?? [], theirs.planned ?? [])
   if (mine.extras !== undefined || theirs.extras !== undefined) merged.extras = mergeRecords(mine.extras ?? [], theirs.extras ?? [])
+  if (mine.freezer !== undefined || theirs.freezer !== undefined) merged.freezer = mergeRecords(mine.freezer ?? [], theirs.freezer ?? [])
   if (mine.shops !== undefined || theirs.shops !== undefined) merged.shops = mergeRecords(mine.shops ?? [], theirs.shops ?? [])
   if (mine.pages !== undefined || theirs.pages !== undefined) merged.pages = mergeRecords(mine.pages ?? [], theirs.pages ?? [])
   return merged

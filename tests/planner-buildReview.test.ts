@@ -13,17 +13,27 @@ const walked = (walkAt: string, extra: ReturnType<typeof step>[] = []) => {
 describe('planner buildReview ("Planner: build reviews open as a short, structured page")', () => {
   it('parts: the summary, suggestion, points with their lines, and what was built', () => {
     expect(reviewParts('## Summary\nOne.\nTwo.\n\n## Recommendation\n**Send back**: it fails.\n### Check before you answer:\n1. First\n\n- Second\n## What was built\n- `a.ts`: a')).toEqual({
-      summary: 'One. Two.', suggests: 'send back', points: [{ line: 8, text: 'First' }, { line: 10, text: 'Second' }], built: ['`a.ts`: a'],
+      asked: [], summary: 'One. Two.', suggests: 'send back', points: [{ line: 8, text: 'First' }, { line: 10, text: 'Second' }], built: ['`a.ts`: a'],
     })
+  })
+  it('asked ("Build queue: after a build is sent back, the new review and steps to try cover what was changed"): each point with its line, and whether it was done', () => {
+    expect(reviewParts('## What you asked for\n- Done: a Remove button\n- **Not done:** bigger text, no room\n- something else\n## What changed\nX.\n## Summary\nOne.')?.asked).toEqual([
+      { line: 2, text: 'a Remove button', done: true }, { line: 3, text: 'bigger text, no room', done: false }, { line: 4, text: 'something else', done: false },
+    ])
   })
   it('missing: no Summary gives null; None. is no point; no Recommendation suggests nothing', () => {
     expect(reviewParts('# Build review\nIt works.')).toBeNull()
-    expect(reviewParts('## Summary\nOne.\n## Check before you answer\n- None.')).toEqual({ summary: 'One.', suggests: null, points: [], built: [] })
+    expect(reviewParts('## Summary\nOne.\n## Check before you answer\n- None.')).toEqual({ asked: [], summary: 'One.', suggests: null, points: [], built: [] })
     expect(reviewParts('## Summary\nOne.\n## Recommendation\n**Recommendation:** wait')?.suggests).toBeNull()
   })
   it('try: the walkthrough splits into its three parts without the tester\'s own line; one without headings gives its lines as steps', () => {
-    expect(tryIt('## What to open\nThe page.\n## What to do\n1. Press it.\n## What you should see\n- It opens.\n\nCards checked: a, b')).toEqual({ open: ['The page.'], steps: ['Press it.'], see: ['It opens.'] })
-    expect(tryIt('Open Settings.\n\n2. Press Agents.')).toEqual({ open: [], steps: ['Open Settings.', 'Press Agents.'], see: [] })
+    expect(tryIt('## What to open\nThe page.\n## What to do\n1. Press it.\n## What you should see\n- It opens.\n\nCards checked: a, b')).toEqual({ open: ['The page.'], steps: ['Press it.'], see: ['It opens.'], followed: [] })
+    expect(tryIt('Open Settings.\n\n2. Press Agents.')).toEqual({ open: [], steps: ['Open Settings.', 'Press Agents.'], see: [], followed: [] })
+  })
+  it('screenshots ("Build queue: Gemini\'s test step runs the walkthrough on the real screens"): what Gemini followed, and only a Drive folder as the link', () => {
+    const at = (link: string) => tryIt('## What to do\n1. Press it.\n\n## Screenshots\nGemini followed 1 of 1 lines.\n' + link)
+    expect(at('https://drive.google.com/drive/folders/1Ab-c')).toMatchObject({ followed: ['Gemini followed 1 of 1 lines.'], shots: 'https://drive.google.com/drive/folders/1Ab-c' })
+    expect(at('https://example.com/x').shots).toBeUndefined()
   })
   it('walkthrough: shown when written after the latest passing build or fix, even before the review, and never from an earlier build', () => {
     expect(currentWalkthrough(walked(at('10:01')))?.body).toBe('Steps')

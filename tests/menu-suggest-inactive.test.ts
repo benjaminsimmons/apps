@@ -10,11 +10,11 @@ const resting = (ids: string[]): MenuData => {
 
 describe('suggest: inactive meals', () => {
   it('prompt-inactive', () => {
-    const lines = suggestPrompt('soup', resting(['fish', 'pizza'])).split('\n')
+    const lines = suggestPrompt('soup', 'summer', resting(['fish', 'pizza'])).split('\n')
     expect(lines[4]).toBe('They already have these meals, so suggest different ones: Chicken salad, Chicken stir-fry, Spaghetti bolognese.')
     expect(lines[5]).toBe('They no longer make these, so do not suggest them either: Fish and chips, Homemade pizza.')
-    expect(lines.slice(6)).toEqual(['Recipes should be everyday home cooking.', 'What they asked for:', 'soup'])
-    const all = suggestPrompt('soup', resting(['spag', 'stirfry', 'salad', 'fish', 'pizza'])).split('\n')
+    expect(lines.slice(6)).toEqual(['Recipes should be everyday home cooking.', 'It is summer in Australia. Unless they ask for something else, suggest meals that suit the season and use what is in season then.', 'What they asked for:', 'soup'])
+    const all = suggestPrompt('soup', 'summer', resting(['spag', 'stirfry', 'salad', 'fish', 'pizza'])).split('\n')
     expect(all[4]).toBe('They no longer make these, so do not suggest them either: Chicken salad, Chicken stir-fry, Fish and chips, Homemade pizza, Spaghetti bolognese.')
     expect(all.some((l) => l.startsWith('They already have these meals'))).toBe(false)
     expect(all).not.toContain('They have no meals saved yet.')

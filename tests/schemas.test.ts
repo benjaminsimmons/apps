@@ -1,7 +1,7 @@
 import { readFileSync, existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { checkSchema } from './schema-check.ts'
-import { exportJson as exportMenu } from '../src/menu/transfer.ts'
+import { exportJson as exportMenu, parseJson as parseMenu } from '../src/menu/transfer.ts'
 import { exportJson as exportExercise } from '../src/exercise/transfer.ts'
 import { exportJson as exportTrip } from '../src/trip/transfer.ts'
 import { exportJson as exportPlanner } from '../src/planner/transfer.ts'
@@ -41,6 +41,12 @@ describe('the published import and export schemas', () => {
     for (const app of ['planner', 'trip', 'menu', 'exercise', 'retirement']) expect(existsSync(`public/schemas/${app}.schema.json`)).toBe(true)
   })
 
+  it('menu-meals-each-day: breakfasts, lunches and what is planned fit the schema', () => {
+    const slots = { ...menu, planned: [{ id: 'household', updatedAt: STAMP, slots: ['lunch', 'dinner'] }], meals: [{ ...menu.meals[0], slots: ['lunch'] }],
+      weeks: [{ ...menu.weeks[0], lunchIds: ['m1', 'm1'], breakfastIds: ['m1'] }] }
+    expect(checkSchema(schema('menu'), JSON.parse(exportMenu(parseMenu(JSON.stringify(slots)))))).toEqual([])
+    expect(checkSchema(schema('menu'), { ...slots, planned: [{ ...slots.planned[0], slots: ['snack'] }] })).not.toEqual([])
+  })
   it('menu-export-fits: a fresh Menu planner export fits its schema', () => {
     expect(checkSchema(schema('menu'), JSON.parse(exportMenu(menu)))).toEqual([])
   })
@@ -103,6 +109,12 @@ describe('the published import and export schemas', () => {
     data.logs[0] = { ...data.logs[0], effort: 7, notes: 'Good.' }
     expect(checkSchema(schema('exercise'), JSON.parse(exportExercise(data)))).toEqual([])
     expect(checkSchema(schema('exercise'), { ...JSON.parse(exportExercise(data)), logs: [{ ...data.logs[0], effort: 11 }] })).toEqual(['logs[0].effort: above 10'])
+  })
+  it('freezer-fits: snacks and desserts for the freezer fit the Menu planner schema', () => {
+    const item = { id: 'f', updatedAt: '2027-01-01T00:00:00.000Z', name: 'Muffins', kind: 'snack', ingredients: [], recipe: 'Bake.', makes: 12, low: 2, months: 3, batches: [{ made: '2027-01-01', left: 12 }], toMake: true }
+    const text = JSON.stringify({ ...menu, freezer: [item] })
+    expect(checkSchema(schema('menu'), JSON.parse(exportMenu(parseMenu(text))))).toEqual([])
+    expect(checkSchema(schema('menu'), { ...menu, freezer: [{ ...item, kind: 'dinner' }] })).not.toEqual([])
   })
   it('saved-pages-fit: kept Gemini pages fit the Menu planner and Exercise planner schemas', () => {
     const page = { id: 'pg1', updatedAt: STAMP, name: 'My chart', html: '<html></html>', savedOn: '2027-01-03' }
@@ -200,6 +212,8 @@ describe('the Planner schema and task images ("Planner: show Claude\'s screensho
     const started = startWork(addTask(emptyData(NOW), 'tasks', 'Add the Agents page', 't1', NOW), ['t1'], NOW)
     const file = JSON.parse(exportPlanner(started)) as { tasks: { work: Record<string, unknown> }[] }
     expect(file.tasks[0].work.startedAt).toBe(NOW.toISOString())
+    expect(checkSchema(schema('planner'), file)).toEqual([])
+    file.tasks[0].work.triedAgainAt = NOW.toISOString()
     expect(checkSchema(schema('planner'), file)).toEqual([])
     file.tasks[0].work.startedAt = 3
     expect(checkSchema(schema('planner'), file)).not.toEqual([])

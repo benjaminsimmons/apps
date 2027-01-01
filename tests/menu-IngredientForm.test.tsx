@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { IngredientForm, type IngredientFormProps } from '../src/menu/IngredientForm.tsx'
-import type { IngredientInput } from '../src/menu/meals.ts'
+import type { IngredientInput } from '../src/menu/ingredients.ts'
 
 const START: IngredientInput = { name: '', amount: '', shop: '', aisle: 'veg' }
 const props = (extra: Partial<IngredientFormProps> = {}): IngredientFormProps => ({

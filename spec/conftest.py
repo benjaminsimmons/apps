@@ -6,8 +6,8 @@ import pathlib, sys
 import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import browser_port, work_runner, work_take  # noqa: F401
-from agents import claude_limits
+import browser_port, walk_through, work_runner, work_take  # noqa: F401
+from agents import claude_limits, contract
 
 
 @pytest.fixture(autouse=True)
@@ -34,3 +34,9 @@ def no_real_review_release(monkeypatch):
 def no_real_main_release(monkeypatch):
     """No runner test releases to main; a test of it patches release_to_main itself."""
     monkeypatch.setattr(work_runner, "release_to_main", lambda planner, copy, folder: [])
+
+
+@pytest.fixture(autouse=True)
+def no_real_walk(monkeypatch):
+    """No test opens a browser or asks Gemini to follow a walkthrough; spec/test_walk_through.py fakes both itself."""
+    monkeypatch.setattr(walk_through, "try_it", lambda *a: (contract.check(walk_through.NAME, True), "", 0))

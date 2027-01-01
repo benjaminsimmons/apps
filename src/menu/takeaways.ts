@@ -29,8 +29,8 @@ export interface TakeawayFind extends GeminiGrounding {
 }
 
 export const PLACES_MAX = 8
-export const TAKEAWAY_NOTHING = 'Gemini found no places near there on Google. Try a nearby suburb or town, or use Search on Google Maps below.'
-export const TAKEAWAY_TRY_MAPS = 'Use Search on Google Maps below instead: it needs no key.'
+export const TAKEAWAY_NOTHING = 'Gemini found no places near there on Google. Try a nearby suburb or town, or use Search on Google Maps above.'
+export const TAKEAWAY_TRY_MAPS = 'Use Search on Google Maps above instead: it needs no key.'
 export const MAPS_SEARCH = 'https://www.google.com/maps/search/?api=1&query='
 
 export function takeawayPrompt(where: string, wanted: string, prefs: PrefsInput): string {

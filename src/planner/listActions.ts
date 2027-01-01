@@ -8,7 +8,8 @@ import { setListColour } from './listColours.ts'
 import { setListShow } from './listShow.ts'
 
 export interface ListActions {
-  addList(name: string): boolean
+  /** Makes a list, in the area given if any. */
+  addList(name: string, areaId?: string | null): boolean
   renameList(listId: string, name: string): boolean
   deleteList(listId: string): boolean
   /** Copies a list and its tasks still to do; gives the copy's id, or null when nothing was made. */
@@ -30,8 +31,12 @@ export interface ListActions {
 /** The actions on lists and task layouts. Each runs one change and says whether it was made. */
 export function listActions(run: (change: Change, replaceUnreadable?: boolean) => boolean, newId: () => string): ListActions {
   return {
-    addList(name) {
-      return run((data, now) => addList(data, name, newId(), now))
+    addList(name, areaId = null) {
+      return run((data, now) => {
+        const id = newId()
+        const added = addList(data, name, id, now)
+        return areaId === null ? added : setListArea(added, id, areaId, now)
+      })
     },
 
     renameList(listId, name) {

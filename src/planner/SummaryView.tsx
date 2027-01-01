@@ -2,6 +2,7 @@ import type { JSX } from 'react'
 import type { DateString, PlannerData } from './types.ts'
 import { myDayTasks, overdueTasks, activeLists, listTasks } from './views.ts'
 import { formatDue } from './dates.ts'
+import { dayLabel } from '../shared/dates.ts'
 import { openPlans, planProgress } from './focus.ts'
 import { FIELD_TYPES, liveFields } from './customFields.ts'
 import { live } from '../shared/records.ts'
@@ -21,7 +22,7 @@ export function SummaryView(props: { data: PlannerData; today: DateString }): JS
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">Summary</h1>
-      <p>Today is {today}.</p>
+      <p>{'Today is ' + dayLabel(today) + ' ' + today.slice(0, 4) + '.'}</p>
       
       <h2>My Day</h2>
       {myDay.length > 0 ? (

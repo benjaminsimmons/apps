@@ -1,11 +1,9 @@
 /** The documents waiting for Ben's answer, and writing that answer: Approve, or Send back with a comment
  * ("Planner: approve or send back from Waiting for Ben"). */
-import type { PlannerData, Task, Waiting } from './types.ts'
+import type { PlannerData, Task } from './types.ts'
 import type { Decision, DocumentType, LineComment, WorkDocument } from './workTypes.ts'
 import { PlannerError } from './lists.ts'
 import { activeTasks } from './views.ts'
-import { waitingTasks } from './waiting.ts'
-import { codingOn } from './codingSetting.ts'
 import { stage } from './stage.ts'
 import { onTestSite } from './onTestSite.ts'
 import { decisionFor, decisionOn, latestRound } from './decisions.ts'
@@ -35,14 +33,6 @@ export function workWaiting(data: PlannerData): WorkToDecide[] {
     const doc = toDecide(task)
     return doc === undefined || (doc.type === 'build review' && !onTestSite(task)) ? [] : [{ task, doc }]
   })
-}
-
-/** What Planner's own Waiting for you lists: the tasks with the Waiting for you field set, but for those whose work order
- * waits, which show once, in App Builder. */
-export function plainWaiting(data: PlannerData): Record<Waiting, Task[]> {
-  const inWork = new Set(codingOn(data) ? workWaiting(data).map((w) => w.task.id) : [])
-  const { plan, build } = waitingTasks(data)
-  return { plan: plan.filter((t) => !inWork.has(t.id)), build: build.filter((t) => !inWork.has(t.id)) }
 }
 
 /** Records Ben's answer on the latest round of the task's `type` document, tied to its exact text.

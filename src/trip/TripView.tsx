@@ -2,11 +2,18 @@ import { ShareMark, ShareNote } from '../shared/ShareContext.tsx'
 import { type JSX, type ReactNode } from 'react'
 import { Icon, type IconName } from '../shared/Icon.tsx'
 import type { BookingType, DateString, Trip, TripData } from './types.ts'
+import { dayLabel } from '../shared/dates.ts'
+import { OutsideDates } from './OutsideDates.tsx'
+import { dayRuns } from './dayRuns.ts'
+import { StayRow } from './StayRow.tsx'
+import { staysOn } from './stays.ts'
 import {
   countdown,
   dateRange,
   itinerary,
+  outsideDates,
   stillToBook,
+  tripTodos,
 } from './views.ts'
 
 export const TYPE_ICONS: Record<BookingType, IconName> = {
@@ -36,6 +43,7 @@ export function TripView(props: TripViewProps): JSX.Element {
   const firstDay = today >= trip.start ? today : trip.start
   const tripItinerary = itinerary(data, trip)
   const toBook = stillToBook(data, trip.id)
+  const toDo = tripTodos(data, trip.id).filter((t) => !t.done).length
   
   return (
     <section className="trip" aria-labelledby="view-title">
@@ -52,16 +60,35 @@ export function TripView(props: TripViewProps): JSX.Element {
       
       {toBook.length > 0 && (
         <p className="still-to-book">
-          <strong>Still to book:</strong> {toBook.map(b => `${b.title} (${tripItinerary.find(d => d.date === b.date)?.label})`).join(', ')}
+          <strong>Still to book:</strong> {toBook.map(b => `${b.title} (${dayLabel(b.date)})`).join(', ')}
         </p>
       )}
       
+      {toDo > 0 && (
+        <button type="button" className="secondary to-do-link" onClick={() => {
+          const title = document.getElementById('todo-title')
+          title?.scrollIntoView()
+          title?.focus({ preventScroll: true })
+        }}>{'To do: ' + toDo + ' left'}</button>
+      )}
+
+      <OutsideDates bookings={outsideDates(data, trip)} onOpen={onOpenBooking} />
       <ol className="itinerary">
-        {tripItinerary.map(day => (
-          <li key={day.date} className="day">
+        {dayRuns(tripItinerary, (date) => staysOn(data, trip.id, date)).map(day => (
+          <li key={day.date} className={day.bookings.length === 0 ? 'day free' : 'day'}>
             <h2>{day.label}</h2>
+            {day.stays.length > 0 && (
+              <ul className="bookings stays">
+                {day.stays.map((stay) => (
+                  <StayRow key={stay.booking.id} stay={stay} selected={stay.booking.id === selectedId} onOpen={() => onOpenBooking(stay.booking.id)} />
+                ))}
+              </ul>
+            )}
             {day.bookings.length === 0 ? (
-              <p className="empty">Nothing booked.</p>
+              <>
+                <p className="empty">{day.stays.length > 0 ? 'Nothing else booked.' : 'Nothing booked.'}</p>
+                <button type="button" className="secondary" aria-label={'Add to ' + day.label} onClick={() => onAddBooking(day.date)}>Add</button>
+              </>
             ) : (
               <ul className="bookings">
                 {day.bookings.map(booking => (
@@ -75,8 +102,12 @@ export function TripView(props: TripViewProps): JSX.Element {
                       <span className="time">{booking.time === '' ? 'Any time' : booking.time}</span>
                       <Icon name={TYPE_ICONS[booking.type]} />
                       <span className="title">{booking.title}</span><ShareMark id={booking.id} />
-                      {booking.ref !== '' && <span className="ref">{booking.ref}</span>}
-                      {!booking.booked && <span className="to-book">To book</span>}
+                      {(booking.ref !== '' || !booking.booked) && (
+                        <span className="booking-more">
+                          {booking.ref !== '' && <span className="ref">{booking.ref}</span>}
+                          {!booking.booked && <span className="to-book">To book</span>}
+                        </span>
+                      )}
                     </button>
                   </li>
                 ))}

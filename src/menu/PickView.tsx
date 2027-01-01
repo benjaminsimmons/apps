@@ -2,17 +2,26 @@ import { useState, type FormEvent, type JSX } from 'react'
 import { dayLabel } from '../shared/dates.ts'
 import { mixLine } from './variety.ts'
 import { showMeals } from './active.ts'
-import type { DateString, Meal } from './types.ts'
+import { PickList } from './PickList.tsx'
+import { inSeasonFirst, seasonOf, suits } from './season.ts'
+import { SLOT_LABELS, SLOT_PLURALS, goodFor } from './slots.ts'
+import type { DateString, Meal, Slot } from './types.ts'
 
 export interface PickViewProps {
   /** Every live meal, already in order (`liveMeals`), active and inactive alike. */
   meals: Meal[]
-  /** The week's picked meal ids. */
+  /** The meal of the day picked for; dinner when not given. */
+  slot?: Slot
+  /** Every meal of the day planned, with how many meals are picked for it. No tabs for fewer than two. */
+  tabs?: { slot: Slot; count: number }[]
+  /** The meal ids picked for it, once for each day. */
   picked: string[]
   /** The week's first day, or null when there is no week yet. */
   start: DateString | null
   today: DateString
   onToggle: (mealId: string) => void
+  /** Has a picked meal on one more day (1) or one fewer (-1). */
+  onDays: (mealId: string, step: -1 | 1) => void
   /** True when the new week was started. */
   onStartWeek: (start: DateString) => boolean
   /** Fills the empty places with a varied choice; true when meals were picked. */
@@ -23,8 +32,12 @@ export function PickView(props: PickViewProps): JSX.Element {
   const [date, setDate] = useState(props.today)
   const [started, setStarted] = useState(false)
   const [filled, setFilled] = useState(false)
-  const meals = showMeals(props.meals, 'active')
-  const chosen = meals.filter((m) => props.picked.includes(m.id))
+  const { picked, slot = 'dinner', tabs = [] } = props
+  const several = tabs.length > 1
+  const active = showMeals(props.meals, 'active')
+  const season = seasonOf(props.start ?? props.today)
+  const meals = inSeasonFirst(active.filter((m) => goodFor(m).includes(slot) || picked.includes(m.id)), season)
+  const chosen = picked.flatMap((id) => active.find((m) => m.id === id) ?? [])
   const count = chosen.length
   const mix = mixLine(chosen)
   const submit = (event: FormEvent) => {
@@ -42,7 +55,7 @@ export function PickView(props: PickViewProps): JSX.Element {
     )
   }
 
-  if (meals.length === 0) {
+  if (active.length === 0) {
     return (
       <section aria-labelledby="view-title">
         <h1 id="view-title">Pick meals</h1>
@@ -55,32 +68,30 @@ export function PickView(props: PickViewProps): JSX.Element {
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">Pick meals</h1>
-      <p className="subtitle">Pick seven meals for the week. They are not tied to days: after shopping, record the best-before dates and the week is put in order.</p>
+      <p className="subtitle">{several ? 'Pick up to seven for each meal of the day' : 'Pick seven meals for the week'}. They are not tied to days: after shopping, record the best-before dates and the week is put in order.</p>
       
       {props.start !== null && <p>Week starting {dayLabel(props.start)}.</p>}
-      <p className="picked-count">{count} of 7 picked</p>
+      {several && (
+        <nav aria-label="Meal of the day">
+          <ul className="slot-tabs">
+            {tabs.map((t) => <li key={t.slot}><a href={'#/menu/pick?slot=' + t.slot} aria-current={t.slot === slot ? 'page' : undefined}>{SLOT_LABELS[t.slot]} <span>{t.count + ' of 7'}</span></a></li>)}
+          </ul>
+        </nav>
+      )}
+      <p className="picked-count">{count} of 7 {several ? SLOT_PLURALS[slot] + ' ' : ''}picked</p>
       {mix !== '' && <p className="week-mix">{mix}</p>}
-      {count < 7 && (
+      {count < 7 && meals.length > 0 && (
         <div className="fill-week">
           <button type="button" aria-describedby="fill-hint" onClick={() => setFilled(props.onFill())}>Pick a varied week</button>
-          <p id="fill-hint" className="hint">Fills the empty places with a mix of main proteins and two vegetarian nights, favourites first. The meals already ticked stay.</p>
+          <p id="fill-hint" className="hint">Fills the empty places with a mix of main proteins and about two vegetarian, with what suits the season first, then favourites. The meals already ticked stay.</p>
         </div>
       )}
       {filled && <p role="status">Meals picked. Untick any you do not want, and tick others in their place.</p>}
       
-      <ul className="pick-list">
-        {meals.map((m) => (
-          <li key={m.id}>
-            <input 
-              type="checkbox" 
-              id={'pick-' + m.id} 
-              checked={props.picked.includes(m.id)} 
-              onChange={() => props.onToggle(m.id)} 
-            />
-            <label htmlFor={'pick-' + m.id}>{m.name}{m.favourite === true && <> <span className="fav-mark">Favourite</span></>}</label>
-          </li>
-        ))}
-      </ul>
+      {!meals.every((m) => suits(m, season)) && <p className="hint season-hint">{'Meals for ' + season + ' come first, and those better in another season are at the end.'}</p>}
+      {meals.length === 0
+        ? <p className="empty">{'No ' + SLOT_PLURALS[slot] + ' yet. Open a meal on the '}<a href="#/menu/meals">Meals page</a>{' and tick ' + SLOT_LABELS[slot] + ' under "Good for".'}</p>
+        : <PickList meals={meals} picked={picked} onToggle={props.onToggle} onDays={props.onDays} />}
       
       <details className="list-tools">
         <summary>Start a new week</summary>

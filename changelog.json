@@ -3,6 +3,416 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2611,
+      "time": "2027-01-01T17:47:02+10:00",
+      "versions": {
+        "builder": "1.6.0",
+        "platform": "1.22.2"
+      },
+      "changes": [
+        {
+          "app": "builder",
+          "text": "After you send a build back, the next review opens with what you asked for, each point marked Done or Not done, with new steps to try."
+        },
+        {
+          "app": "builder",
+          "text": "Gemini follows each build's steps in a real browser before you see it, and the review links to a screenshot of every line."
+        },
+        {
+          "app": "platform",
+          "text": "What changed lists each change once, and the line for a fix says what the fix changed."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2602,
+      "time": "2027-01-01T16:00:23+10:00",
+      "versions": {
+        "planner": "1.65.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Allow a focus plan to be deleted."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2598,
+      "time": "2027-01-01T14:57:37+10:00",
+      "versions": {
+        "builder": "1.5.0",
+        "planner": "1.64.1"
+      },
+      "changes": [
+        {
+          "app": "builder",
+          "text": "Waiting for you lists what is being worked on now: each task's step, which agent has it, and when its last step finished."
+        },
+        {
+          "app": "builder",
+          "text": "When every agent has used up its tries, the task shows under Stopped on Waiting for you with the reason, and Try again gives the agents fresh tries."
+        },
+        {
+          "app": "builder",
+          "text": "A build that Qwen runs out of time on is tried again, and is never passed half finished."
+        },
+        {
+          "app": "planner",
+          "text": "The notification for work that waits for you also says when work has stopped."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2592,
+      "time": "2027-01-01T11:46:01+10:00",
+      "versions": {
+        "planner": "1.64.0",
+        "builder": "1.4.0"
+      },
+      "changes": [
+        {
+          "app": "builder",
+          "text": "Sprints are in one place: a Sprints page with Choose tasks, Progress and Review, and one box in the menu for the current sprint. They replace Sprint planning, Plan a sprint and Focus plans, and old links still work."
+        },
+        {
+          "app": "builder",
+          "text": "Once you tick your development areas in Settings, the menu shows only their lists, and a list you add goes in the first of them."
+        },
+        {
+          "app": "planner",
+          "text": "Focus plans no longer include sprints: a plan started in App Builder, or with a task in a development area, shows only there. The box at the top of the menu shows how much of a plan is done."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2587,
+      "time": "2027-01-01T11:18:21+10:00",
+      "versions": {
+        "platform": "1.22.1",
+        "planner": "1.63.0",
+        "builder": "1.3.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Each app's card on the list of apps has an Install link that opens that app's steps. Install is also at the top of every app until you install it; on a phone, use the card for Planner and App Builder."
+        },
+        {
+          "app": "planner",
+          "text": "Waiting for you has moved to App Builder, and old links to it go there. A task's details show the field only while it is set."
+        },
+        {
+          "app": "builder",
+          "text": "Waiting for you lists everything that needs your answer, including tasks marked as a plan to approve or a build to check."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2583,
+      "time": "2027-01-01T10:34:51+10:00",
+      "versions": {
+        "platform": "1.22.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Each app has its own web address and installs on its own, with its own icon, so you can have all of them side by side. Old links and bookmarks still work, and your data stays where it is."
+        },
+        {
+          "app": "platform",
+          "text": "If you installed any of these apps before, remove the old ones first, then open each app and install it again. The list of all the apps no longer installs. Press Install at the foot of any page for the steps."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2579,
+      "time": "2027-01-01T09:43:11+10:00",
+      "versions": {
+        "builder": "1.2.1"
+      },
+      "changes": [
+        {
+          "app": "builder",
+          "text": "Behind the scenes, the build queue starts Qwen's program on the Mac when it is off, such as after a restart, and says so plainly when it cannot."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2575,
+      "time": "2026-12-31T06:54:41+10:00",
+      "versions": {
+        "menu": "1.24.0",
+        "platform": "1.21.1"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Choose which meals to plan each day in Settings: breakfast, lunch, dinner or any mix. It stays at dinners until you change it."
+        },
+        {
+          "app": "menu",
+          "text": "Mark what each meal is good for. Pick meals then has a tab for each, and This week shows each day with its meals."
+        },
+        {
+          "app": "menu",
+          "text": "Have the same meal on several days. The shopping list multiplies its amounts to match."
+        },
+        {
+          "app": "platform",
+          "text": "The Privacy page says Gemini is told which meals you plan each day."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2569,
+      "time": "2026-12-30T14:56:28+10:00",
+      "versions": {
+        "menu": "1.23.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Mark the seasons each meal suits. Pick meals and Pick a varied week put what suits the season first."
+        },
+        {
+          "app": "menu",
+          "text": "Make a version of a meal for one season, with its own ingredients and recipe."
+        },
+        {
+          "app": "menu",
+          "text": "Gemini suggests meals for the season, and Change meals in bulk can mark seasons on many meals at once."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2563,
+      "time": "2026-12-30T14:19:13+10:00",
+      "versions": {
+        "menu": "1.22.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Freezer snacks keeps the snacks and desserts you make at home and freeze: how many are left, best by dates, and when to make more."
+        },
+        {
+          "app": "menu",
+          "text": "Plan a batch puts what it needs on the shopping list until you have made it."
+        },
+        {
+          "app": "menu",
+          "text": "Gemini can suggest snacks and desserts that freeze well, with your own key."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2557,
+      "time": "2026-12-30T11:42:51+10:00",
+      "versions": {
+        "platform": "1.21.0",
+        "menu": "1.21.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "With Google Drive, opening any app also sends the changes waiting in the others."
+        },
+        {
+          "app": "platform",
+          "text": "Two pages open at once no longer make the same file twice in Google Drive."
+        },
+        {
+          "app": "platform",
+          "text": "Settings marks where your things are saved now, and explains what happens if you switch."
+        },
+        {
+          "app": "platform",
+          "text": "Settings gives three short steps and a link for getting a free Gemini key."
+        },
+        {
+          "app": "menu",
+          "text": "Scan a receipt can read a photo of the receipt, with your own Gemini key."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2552,
+      "time": "2026-12-30T11:05:47+10:00",
+      "versions": {
+        "planner": "1.62.0",
+        "menu": "1.20.0",
+        "exercise": "1.13.0"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Areas ticked as Development areas show only in App Builder; search still finds their tasks."
+        },
+        {
+          "app": "planner",
+          "text": "Speak tasks stops when the phone refuses to listen, and says which setting to check."
+        },
+        {
+          "app": "menu",
+          "text": "Best-before dates are asked for only on food that goes off within the week; change it on any ingredient."
+        },
+        {
+          "app": "menu",
+          "text": "Takeaways nearby puts Google Maps first, and says why Gemini could not search."
+        },
+        {
+          "app": "exercise",
+          "text": "Quick changes raise, lower, copy, move or swap a whole plan, shown before they are saved."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2545,
+      "time": "2026-12-30T10:29:43+10:00",
+      "versions": {
+        "trip": "1.6.0",
+        "menu": "1.19.0",
+        "retirement": "1.9.0"
+      },
+      "changes": [
+        {
+          "app": "trip",
+          "text": "Give a stay a check-out date, and it shows on every day it covers."
+        },
+        {
+          "app": "trip",
+          "text": "Give bookings a cost and the trip a budget, and see what is left."
+        },
+        {
+          "app": "trip",
+          "text": "Each trip has a packing list, which can start from an earlier trip's."
+        },
+        {
+          "app": "menu",
+          "text": "Cook a meal for more or fewer people: its amounts and the shopping list change to suit."
+        },
+        {
+          "app": "menu",
+          "text": "Paste a recipe copied from a web page, check it, and add it as a meal."
+        },
+        {
+          "app": "retirement",
+          "text": "A chart shows your savings and super at every age."
+        },
+        {
+          "app": "retirement",
+          "text": "Try a few bad years for investments, and see what they would change."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2533,
+      "time": "2026-12-30T06:31:02+10:00",
+      "versions": {
+        "planner": "1.61.0",
+        "builder": "1.2.0",
+        "menu": "1.18.0",
+        "exercise": "1.12.0",
+        "trip": "1.5.0",
+        "retirement": "1.8.0",
+        "platform": "1.20.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "While Planner is open, a task's reminder now shows at the bottom of any page when its time comes, and stays until you open or dismiss it. \"Add to Google Calendar\" on a task opens your calendar with the reminder filled in, for when Planner is closed."
+        },
+        {
+          "app": "planner",
+          "text": "On a phone, the search button opens a full-width box, so the Planner title stays in view and you can see what you type."
+        },
+        {
+          "app": "planner",
+          "text": "On a phone, task names have the full width of the row, long links wrap, and the tick circle is easier to press. \"Change in bulk\" links to Settings when it needs a key, and Summary shows the date in words."
+        },
+        {
+          "app": "builder",
+          "text": "Reminders, phone search and task rows work as in Planner."
+        },
+        {
+          "app": "menu",
+          "text": "The shopping list starts near the top of a phone: a one-line box to add an item, a tick on each row, and amounts in the same unit added up."
+        },
+        {
+          "app": "exercise",
+          "text": "A rest timer between sets: press \"Start rest\" in the log form on the Today page. The time left stays in view, and the length is remembered."
+        },
+        {
+          "app": "trip",
+          "text": "Days in a row with nothing booked share one line with an \"Add\" button, and \"To do\" is one tap from the top."
+        },
+        {
+          "app": "trip",
+          "text": "\"Save booking\" stays in view at the top of the form, and the trip says what was saved, also when you press \"Close\"."
+        },
+        {
+          "app": "retirement",
+          "text": "The pay you need stays at the top of the page while you change the numbers. Extras, what you earn now and house money are folded away until you want them."
+        },
+        {
+          "app": "platform",
+          "text": "On a phone, buttons and boxes on \"Import and export\" and other forms no longer touch, and opening \"The prompt\" no longer stretches the page."
+        }
+      ]
+    },
+    {
+      "edition": "test",
+      "build": 2520,
+      "time": "2026-12-30T05:32:26+10:00",
+      "versions": {
+        "planner": "1.60.0",
+        "builder": "1.1.0",
+        "exercise": "1.11.0",
+        "trip": "1.4.1"
+      },
+      "changes": [
+        {
+          "app": "planner",
+          "text": "Type when a task is due as part of its words, such as \"Call the dentist Friday 3pm\" or \"Water the plants every Monday\". A line under the box shows the due date, reminder and repeat before you add it, and \"Keep the words as typed\" leaves them in the name."
+        },
+        {
+          "app": "planner",
+          "text": "Press \"Speak tasks\" to add tasks by speaking, in browsers that can listen. Say \"next task\" between them, then check them before they are added."
+        },
+        {
+          "app": "planner",
+          "text": "On a phone, the \"Add a task\" box now takes the full width."
+        },
+        {
+          "app": "builder",
+          "text": "The \"Add a task\" box reads dates in words and can listen, as in Planner."
+        },
+        {
+          "app": "exercise",
+          "text": "Four new ready-made plans under Templates: Getting started, Building strength, Training around a sore knee, and Relaxation and breathing. Each says who it is for, and has how-to steps and links to health websites. Times of two minutes or more now read as minutes."
+        },
+        {
+          "app": "trip",
+          "text": "On a phone, a booking's reference and \"To book\" now sit under its name, so long names are no longer squeezed and broken up."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2512,
       "time": "2026-12-29T23:00:00+10:00",
       "versions": {
@@ -539,12 +949,8 @@
       },
       "changes": [
         {
-          "app": "platform",
-          "text": "An Add image button in Task details that shrinks the image to fit."
-        },
-        {
           "app": "planner",
-          "text": "An Add image button in Task details that shrinks the image to fit."
+          "text": "Each image added to a task has a Remove button."
         }
       ]
     },
@@ -608,10 +1014,6 @@
       },
       "changes": [
         {
-          "app": "platform",
-          "text": "An Add image button in Task details that shrinks the image to fit."
-        },
-        {
           "app": "planner",
           "text": "An Add image button in Task details that shrinks the image to fit."
         }
@@ -645,10 +1047,6 @@
         "planner": "1.44.0"
       },
       "changes": [
-        {
-          "app": "platform",
-          "text": "A readiness check with Gemini before Start work, in place of the spec card draft."
-        },
         {
           "app": "planner",
           "text": "A readiness check with Gemini before Start work, in place of the spec card draft."

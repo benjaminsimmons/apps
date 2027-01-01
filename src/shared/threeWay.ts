@@ -13,9 +13,15 @@ export function plain(value: unknown): string {
 
 const isFields = (v: unknown): v is Fields => typeof v === 'object' && v !== null && !Array.isArray(v)
 
-/** What names each thing in a list: its id, or itself when it is text. Null when they cannot be told apart. */
+/** What names each thing in a list: its id, or itself when it is text, numbered from its second time in the list. Null when they cannot be told apart. */
 function namesOf(list: unknown[]): string[] | null {
-  const names = list.map((v) => (typeof v === 'string' ? v : isFields(v) && typeof v.id === 'string' ? v.id : null))
+  const times = new Map<string, number>()
+  const nth = (text: string): string => {
+    const n = (times.get(text) ?? 0) + 1
+    times.set(text, n)
+    return n === 1 ? text : text + '\n' + n
+  }
+  const names = list.map((v) => (typeof v === 'string' ? nth(v) : isFields(v) && typeof v.id === 'string' ? v.id : null))
   return names.includes(null) || new Set(names).size < names.length ? null : names as string[]
 }
 

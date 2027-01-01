@@ -71,6 +71,11 @@
         },
         "end": {
           "$ref": "#/$defs/DateString"
+        },
+        "budget": {
+          "type": "number",
+          "minimum": 0,
+          "description": "What the trip may cost, in Australian dollars. Left out when none was set."
         }
       },
       "required": [
@@ -117,7 +122,12 @@
           "type": "string"
         },
         "date": {
-          "$ref": "#/$defs/DateString"
+          "$ref": "#/$defs/DateString",
+          "description": "The day it is on; for a stay, the check-in day."
+        },
+        "endDate": {
+          "$ref": "#/$defs/DateString",
+          "description": "The check-out day of a stay, after its date and within the trip. Left out when not given, on other types, and in files saved before stays had one."
         },
         "time": {
           "type": "string",
@@ -137,6 +147,11 @@
         "booked": {
           "type": "boolean",
           "description": "False while it is still to book."
+        },
+        "cost": {
+          "type": "number",
+          "minimum": 0,
+          "description": "What it costs, in Australian dollars. Left out when not given."
         }
       },
       "required": [
@@ -179,6 +194,10 @@
         },
         "done": {
           "type": "boolean"
+        },
+        "packing": {
+          "type": "boolean",
+          "description": "True for a thing on the trip's packing list. Left out on a to-do."
         }
       },
       "required": [

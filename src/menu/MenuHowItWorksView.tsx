@@ -16,15 +16,28 @@ const HOW = [
     heading: 'Listening for dates',
     paragraphs: [
       '"Speak the dates" uses your browser\'s own speech recognition. Some browsers send the sound to their maker, such as Google for Chrome, to turn it into words; the app only receives the words. Where a browser cannot listen, you type instead.',
-      'The app reads the dates itself, and matches each food to this week\'s ingredients by the words they share.'
+      'The app reads the dates itself, and matches each food to this week\'s ingredients that have "Check its best-before date" ticked, by the words they share. The box starts ticked for fresh meat, fish, milk and other food that goes off within a week, worked out from the ingredient\'s name and aisle; your data file keeps only the boxes you changed.'
     ]
   },
   {
     heading: 'How the week is put in order',
     paragraphs: [
-      'Each meal takes the earliest best-before date among its ingredients. Meals are put on days from the earliest date to the latest, and meals with no dates come last. Meals with the same date stay next to each other.',
-      '"Pick a varied week" is worked out by the app itself, with no Gemini. It takes each meal\'s main protein from the first ingredient that names one, such as chicken, beef or salmon, or from an ingredient in the meat or fish aisle. A meal tagged vegetarian or vegan, or with no meat or fish, counts as vegetarian. It then adds meals one at a time, choosing a protein not yet in the week, then a favourite, then the meal higher in your list, so the same meals always give the same choice.',
+      'Each meal takes the earliest best-before date among its ingredients that have "Check its best-before date" ticked. Meals are put on days from the earliest date to the latest, and meals with no dates come last. Meals with the same date stay next to each other. Breakfasts, lunches and dinners are each put in order by themselves, so a lunch never takes a dinner\'s place.',
+      '"Pick a varied week" is worked out by the app itself, with no Gemini. It takes each meal\'s main protein from the first ingredient that names one, such as chicken, beef or salmon, or from an ingredient in the meat or fish aisle. A meal tagged vegetarian or vegan, or with no meat or fish, counts as vegetarian. It then adds meals one at a time, choosing one that suits the season before any that does not, then one not already picked for another meal of the day, then a protein not yet among the meals picked for that meal of the day, then a favourite, then the meal higher in your list, so the same meals always give the same choice.',
       'An inactive meal stays in your data file, with its ingredients and recipe, and reaches your other devices like any change, but "Pick meals" and "Pick a varied week" leave it out, and making it inactive takes it out of this week. When you ask Gemini to suggest meals, only your active meals are named as the meals you have, and the inactive ones are named as meals not to suggest. "Change meals in bulk" and "Ask an AI" still include every meal.'
+    ]
+  },
+  {
+    heading: 'Meals for each season',
+    paragraphs: [
+      'Summer is December to February, autumn March to May, winter June to August and spring September to November. When you pick meals, the day your week starts decides the season; with no week yet, it is today. The Meals page and Gemini\'s ideas go by today\'s date. A version for one season is a meal of its own, so changing one never changes the other.'
+    ]
+  },
+  {
+    heading: 'What is in the freezer',
+    paragraphs: [
+      'Each snack or dessert keeps its batches by the day they were made, and "Take one" always counts down the oldest. When a batch is planned, its ingredients join the shopping list with the meals\' and are added up with them. Planning another batch in the same week puts back anything you had ticked off that only this snack needs.',
+      'If two devices change the same snack at the same time, such as each taking one out, the newest change is kept, so the count can be one out. Correct it on the snack\'s own page.'
     ]
   },
   {
@@ -42,19 +55,19 @@ const HOW = [
   {
     heading: 'The AI helper',
     paragraphs: [
-      'It is optional and uses your own Gemini key from Google. To suggest meals, what you write, the names of your meals and your shops, and your food preferences are sent, only when you press "Ask Gemini", and nothing is added until you press "Add". To write a recipe, the meal\'s name, its ingredients, how many it serves, how long it takes and your food preferences are sent, only when you press "Write with Gemini", and nothing is saved until you press "Save recipe". To read dates, only the words you ask it to read, today\'s date and the names of this week\'s food are sent, only when you press "Ask Gemini to read it".',
-      'The "Ask an AI" panel on Import and export asks Gemini only when you press "Ask Gemini here" or "Improve my wording with Gemini", sending what you wrote and the parts you left ticked (your food preferences, meals and this week). "Copy prompt" sends nothing; "Open in Claude" puts the prompt in a claude.ai address, so it reaches Claude when that page opens.',
+      'It is optional and uses your own Gemini key from Google. To suggest meals, what you write, the names of your meals and your shops, the season, which meals you plan each day and your food preferences are sent, only when you press "Ask Gemini", and nothing is added until you press "Add". To write a recipe, the meal\'s name, its ingredients, how many it serves, how long it takes and your food preferences are sent, only when you press "Write with Gemini", and nothing is saved until you press "Save recipe". For snacks and desserts to freeze, it is the same: your words, the names of the ones you have, your shops and food preferences for ideas, and that snack\'s name, ingredients and portions for a recipe. To read dates, only the words you ask it to read, today\'s date and the names of this week\'s food are sent, only when you press "Ask Gemini to read it".',
+      'The "Ask an AI" panel on Import and export asks Gemini only when you press "Ask Gemini here" or "Improve my wording with Gemini", sending what you wrote and the parts you left ticked (your food preferences, meals, this week with which meals you plan each day, and freezer snacks). "Copy prompt" sends nothing; "Open in Claude" puts the prompt in a claude.ai address, so it reaches Claude when that page opens.',
       'The key is kept in this browser and, when you use Google Drive, in a hidden folder of your own Drive.',
-      '"Scan a receipt" reads the pasted text with the app\'s own code: it drops prices, codes, totals and payment lines, and matches each line to this week\'s shopping list by the words they share. "Read it with Gemini" sends only the receipt\'s text and the names of your shops, and nothing is saved until you press "Save these".',
+      '"Scan a receipt" reads the pasted text with the app\'s own code: it drops prices, codes, totals and payment lines, and matches each line to this week\'s shopping list by the words they share. "Read the text with Gemini" sends only the receipt\'s text and the names of your shops, "Read the photo with Gemini" sends the photo and those names, and nothing is saved until you press "Save these".',
       '"Takeaways nearby" asks Gemini only when you press "Ask Gemini", sending where you are, what you feel like and your food preferences, and nothing about your meals. "Use my location" asks your browser where this device is, only when you press it, and puts it in the box as two numbers, latitude and longitude, that you can see and change before anything is sent. The app keeps neither the place nor the answer. Gemini looks the places up with live Google Search, working out the suburb first when the box holds a latitude and longitude, and the page lists the pages and searches it used under "Google sources". If your key cannot use live search, the page says so and points you to "Search on Google Maps". "Search on Google Maps" and each "Look up" link open Google Maps with the place in the web address, so Google sees it when that page opens.',
-      '"Change meals in bulk" sends your request, your food preferences, this week\'s meals and every meal with its ingredients, recipe, tags, how many it serves and how long it takes, only when you press "Ask Gemini". Gemini can only suggest changes the app already knows how to make, and nothing changes until you press "Make these changes".',
+      '"Change meals in bulk" sends your request, your food preferences, this week\'s meals and every meal with its ingredients, recipe, tags, seasons, which meals of the day it suits, how many it serves and how long it takes, only when you press "Ask Gemini". Gemini can only suggest changes the app already knows how to make, and nothing changes until you press "Make these changes".',
       'A screen Gemini builds opens in its own tab inside a sealed box: it cannot reach the internet or read your data, though it can open a file you choose. Saved pages are kept in your data file with everything else. "Apply Gemini\'s changes" first checks that the answer is a file this app can read, and "Undo" puts back what it changed and removes what it added.'
     ]
   },
   {
     heading: 'Backups',
     paragraphs: [
-      'A backup is one file holding every meal and this week\'s plan. Restoring it brings every meal in it back as it was, and keeps any meals that are not in it.'
+      'A backup is one file holding every meal, this week\'s plan and your freezer snacks. Restoring it brings every meal and freezer snack in it back as it was, and keeps any that are not in it.'
     ]
   }
 ]

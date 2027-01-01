@@ -19,6 +19,9 @@ export const MEASURE_UNITS: Record<Measure, string> = {
   reps: 'reps', seconds: 's', kilograms: 'kg', kilometres: 'km',
 }
 
+/** Shown by a box that takes seconds, since long times read as minutes. */
+export const SECONDS_HINT = 'For minutes, type the seconds: 10 minutes is 600.'
+
 export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
 
 export const WEEKDAYS: Weekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
@@ -108,7 +111,11 @@ export interface ExerciseData {
 export interface Template {
   id: string
   name: string
+  /** Who it suits, as a sentence. */
+  whoFor: string
   description: string
+  /** What to check before using it, when the page's own caution is not enough. */
+  caution?: string
   types: ExerciseType[]
   exercises: Exercise[]
   plan: { name: string; items: PlanItem[] }

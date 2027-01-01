@@ -207,7 +207,7 @@ describe('ExerciseApp', () => {
     const s = memStore(sampleData())
     render(<ExerciseApp {...props('#/exercise/templates', { go, store: s })} />)
     await loaded()
-    await userEvent.click(screen.getByRole('button', { name: 'Use this template' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Use this template', description: 'Bodyweight strength, over 50' }))
     expect(String(go.mock.calls[0][0])).toMatch(PLAN_HASH)
     await waitFor(() => expect(saved(s).plans.at(-1)?.name).toBe('Bodyweight strength, over 50'))
     expect(saved(s).exercises.map((e) => e.id)).toContain('wall-push-up')

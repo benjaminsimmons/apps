@@ -7,6 +7,9 @@ export const GEMINI_BAD_KEY = 'Gemini did not accept your key. Check it in Setti
 export const GEMINI_BUSY = 'Gemini is busy, or your free allowance is used up. Try again later.'
 export const GEMINI_NO_SEARCH = 'Live Google search is not available on your Gemini key, so Gemini cannot look things up just now.'
 
+/** A free key can be refused live search with the same reply as a key that has used its allowance, so this names both. */
+export const GEMINI_SEARCH_LIMIT = 'Google did not let Gemini search. Most free keys do not include live Google search, so trying again may not help; on a paid key, the allowance may be used up for now.'
+
 /** A file sent with the question: its type, such as `image/png`, and its contents in base64 (no `data:` prefix). */
 export interface GeminiFile {
   mimeType: string
@@ -80,6 +83,9 @@ async function send(fetchFn: FetchLike, apiKey: string, model: string | undefine
         throw new Error(`${GEMINI_NO_SEARCH}\nGoogle said: ${reason}`)
       }
       throw new Error(reason === '' ? GEMINI_BAD_KEY : `${GEMINI_BAD_KEY}\nGoogle said: ${reason}`)
+    } else if (response.status === 429 && search) {
+      const reason = await googleReason(response)
+      throw new Error(reason === '' ? GEMINI_SEARCH_LIMIT : `${GEMINI_SEARCH_LIMIT}\nGoogle said: ${reason}`)
     } else if (response.status === 429) {
       throw new Error(GEMINI_BUSY)
     } else {

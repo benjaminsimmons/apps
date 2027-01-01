@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { Sidebar, type SidebarProps } from '../src/planner/Sidebar.tsx'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 import { addProposal, dismissProposal } from '../src/planner/proposals.ts'
-import { setCoding } from '../src/planner/codingSetting.ts'
+import { setCoding, setDevAreas } from '../src/planner/codingSetting.ts'
 
 const data = () => {
   const d = sampleData([
@@ -27,12 +27,21 @@ describe('Sidebar', () => {
     expect(screen.getByRole('navigation', { name: 'Planner' }).className).toBe('sidebar')
     expect(screen.getByRole('navigation', { name: 'Planner' }).id).toBe('planner-menu')
   })
-  it('waiting: Waiting for you links to its page with how many tasks wait', () => {
+  it('waiting: what waits for an answer is App Builder\'s, so Planner\'s menu has no Waiting for you', () => {
     const d = data()
-    d.tasks = [...d.tasks, sampleTask('w1', 'tasks', { waiting: 'plan' }), sampleTask('w2', 'tasks', { waiting: 'build' })]
-    render(<Sidebar {...props({ data: d, current: 'waiting' })} />)
-    const link = screen.getByRole('link', { name: /^Waiting for you/ })
-    expect([link.getAttribute('href'), link.getAttribute('aria-current'), link.textContent]).toEqual(['#/planner/waiting', 'page', 'Waiting for you2'])
+    d.tasks = [...d.tasks, sampleTask('w1', 'tasks', { waiting: 'plan' })]
+    render(<Sidebar {...props({ data: d })} />)
+    expect(screen.queryByRole('link', { name: /^Waiting for you/ })).toBeNull()
+  })
+  it('dev-areas: a development area shows in App Builder and not here, with its tasks out of the counts', () => {
+    // "Planner: show development areas only in App Builder"
+    const now = new Date('2027-01-04T09:00:00.000Z')
+    const d = setDevAreas(setCoding(data(), true, now), ['h'], now)
+    d.settings.extras = true
+    render(<Sidebar {...props({ data: d })} />)
+    expect(screen.queryByRole('heading', { name: 'Home' })).toBeNull()
+    expect(screen.queryByRole('link', { name: new RegExp('^' + d.lists[1].name) })).toBeNull()
+    expect(screen.getByRole('link', { name: /^Important/ }).textContent).toBe('Important')
   })
   it('proposals: Settings counts the proposed changes waiting and opens Settings at them', () => {
     // "Planner: show a notice outside Settings when Claude has proposed a change"
@@ -211,12 +220,12 @@ describe('Sidebar', () => {
     const a = box?.querySelector('a.plan-link')
     expect(a?.getAttribute('href')).toBe('#/planner/focus')
     expect(a?.querySelector('.name')?.textContent).toBe('Probiotic sprint')
-    expect(a?.querySelector('.plan-facts')?.textContent).toBe('12 days left · 1 of 2 tasks done')
+    expect(a?.querySelector('.plan-facts')?.textContent).toBe('1 of 2 done · 12 days left')
     const pick = screen.getByLabelText('Focus plan to show') as HTMLSelectElement
     expect(Array.from(pick.options).map((o) => o.textContent)).toEqual(['Probiotic sprint', 'Config sprint', 'Next month (starts 1 Apr)'])
     await userEvent.selectOptions(pick, 'p2')
     expect(box?.querySelector('.name')?.textContent).toBe('Config sprint')
-    expect(box?.querySelector('.plan-facts')?.textContent).toBe('1 day left · 0 of 0 tasks done')
+    expect(box?.querySelector('.plan-facts')?.textContent).toBe('0 of 0 done · 1 day left')
     expect(localStorage.getItem('planner-running-plan')).toBe('p2')
     await userEvent.click(box?.querySelector('a.plan-link') as HTMLElement)
     expect(onPick).toHaveBeenCalled()

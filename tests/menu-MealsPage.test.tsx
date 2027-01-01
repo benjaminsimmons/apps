@@ -11,7 +11,7 @@ import { usePageData } from './menu-page-data.ts'
 const from = sampleData()
 function Page({ onData, ...rest }: { onData?: (d: MenuData) => void } & Partial<MealsPageProps>) {
   const { data, actions } = usePageData(from, onData)
-  return <MealsPage data={data} actions={actions} geminiKey="" fetchFn={geminiReply('')} onMade={() => undefined} {...rest} />
+  return <MealsPage data={data} actions={actions} today="2027-01-04" geminiKey="" fetchFn={geminiReply('')} onMade={() => undefined} {...rest} />
 }
 
 describe('MealsPage', () => {
@@ -41,7 +41,7 @@ describe('MealsPage', () => {
   })
   it('suggest-nothing', async () => {
     const r = render(<Page />)
-    expect(screen.getByText('To get meal ideas from Gemini, add your own Gemini key in Settings.')).toBeTruthy()
+    expect(screen.getByText('To get ideas from Gemini, add your own Gemini key in Settings.')).toBeTruthy()
     r.unmount()
     render(<Page geminiKey="k" fetchFn={geminiReply('Sorry, no ideas.')} />)
     await userEvent.click(screen.getByText('Suggest meals with Gemini'))

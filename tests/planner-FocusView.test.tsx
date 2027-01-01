@@ -154,10 +154,4 @@ describe('FocusView', () => {
     }
     expect(screen.getByRole('button', { name: 'Cancel changes: Spring clean' })).toBeTruthy()
   })
-  it('plan-tools: what App Builder adds shows on each open plan, and nothing without it', () => {
-    const { rerender } = render(<FocusView {...props()} />)
-    expect(screen.queryByText(/^Tools for/)).toBeNull()
-    rerender(<FocusView {...props({ planTools: (plan) => <p>Tools for {plan.name}</p> })} />)
-    expect(screen.getByText('Tools for Spring clean')).toBeTruthy()
-  })
 })

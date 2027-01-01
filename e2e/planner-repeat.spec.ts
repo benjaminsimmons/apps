@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 
 // A custom repeat set in a task's details, and title boxes that grow with their text.
 const openList = async (page: Page) => {
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
 }
 const addTask = async (page: Page, title: string) => {

@@ -25,10 +25,14 @@ describe('shared changelog', () => {
     const bad: [Record<string, unknown>, string][] = [
       [{ edition: 'beta' }, 'edition'], [{ build: 0 }, 'build'], [{ build: 2.5 }, 'build'], [{ time: '2027-01-04' }, 'time'], [{ time: '2027-13-45T99:99' }, 'time'],
       [{ versions: {} }, 'versions'], [{ versions: { menu: '1.0' } }, 'versions'], [{ versions: { garden: '1.0.0' } }, 'versions'],
-      [{ versions: { menu: '1.0.0', trip: '1.0.0' } }, 'versions'], [{ changes: [{ app: 'trip', text: 'x' }] }, 'versions'],
+      [{ changes: [{ app: 'trip', text: 'x' }] }, 'versions'],
       [{ changes: [] }, 'changes'], [{ changes: [{ app: 'all', text: 'x' }] }, 'app'], [{ changes: [{ app: 'menu', text: ' ' }] }, 'text'],
     ]
     for (const [over, what] of bad) expect(() => parseChangelog({ releases: [release({ time: T(5) }), release(over)] })).toThrow('Change log release 2: ' + what + ' is wrong')
+  })
+  it('a version goes up without a line of its own when a change also touched shared code', () => {
+    const both = release({ versions: { menu: '1.0.0', platform: '1.0.0' } })
+    expect(parseChangelog({ releases: [both] })[0].versions).toEqual({ menu: '1.0.0', platform: '1.0.0' })
   })
   it('steps', () => {
     expect(nextVersions('1.4.2')).toEqual(['1.4.3', '1.5.0', '2.0.0'])

@@ -2,7 +2,7 @@ import { useState, type JSX } from 'react'
 import { dayLabel } from '../shared/dates.ts'
 import { matchItem } from './match.ts'
 import type { SpokenDate } from './phrase.ts'
-import type { Listener } from './speech.ts'
+import type { Listener } from '../shared/speech.ts'
 import type { DateEntry } from './week.ts'
 import type { WeekItem } from './views.ts'
 import type { DateString } from './types.ts'
@@ -17,12 +17,16 @@ interface Unmatched {
 export interface DatesViewProps {
   /** `weekItems(data)`. */
   items: WeekItem[]
+  /** True when meals are picked but none of their food goes off soon. */
+  nothingToCheck?: boolean
   listener: Listener | null
   readWithAi: ((text: string) => Promise<SpokenDate[]>) | null
   today: DateString
   /** Saves the dates. True when they were saved. */
   onRecord: (entries: DateEntry[]) => boolean
 }
+
+export const CHANGE_WHICH = 'To add a food or leave one out, open its meal, press "Change" beside it, and tick or untick "Check its best-before date".'
 
 export function DatesView(props: DatesViewProps): JSX.Element {
   const [saved, setSaved] = useState('')
@@ -55,6 +59,15 @@ export function DatesView(props: DatesViewProps): JSX.Element {
     if (u.choice !== '' && props.onRecord([{ key: u.choice, date: u.date }])) drop(n)
   }
   
+  if (props.nothingToCheck === true) {
+    return (
+      <section aria-labelledby="view-title">
+        <h1 id="view-title">Best-before dates</h1>
+        <p className="empty">None of this week's food goes off within the week, so there are no dates to check. {CHANGE_WHICH}</p>
+      </section>
+    )
+  }
+
   if (props.items.length === 0) {
     return (
       <section aria-labelledby="view-title">
@@ -89,6 +102,7 @@ export function DatesView(props: DatesViewProps): JSX.Element {
         </div>
       )}
       <h2>This week's food</h2>
+      <p className="hint">Only food that goes off within the week is here. {CHANGE_WHICH}</p>
       <ul className="date-items">
         {props.items.map((i, n) => (
           <li key={i.key}>

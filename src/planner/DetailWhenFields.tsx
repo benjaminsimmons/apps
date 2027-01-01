@@ -1,6 +1,7 @@
 import type { JSX } from 'react'
 import type { PlannerList } from './types.ts'
 import { ClearDate } from './ClearDate.tsx'
+import { ReminderHint } from './ReminderHint.tsx'
 import { RepeatFields } from './RepeatFields.tsx'
 import type { DetailFieldsProps } from './detailDraft.ts'
 
@@ -54,6 +55,7 @@ export function DetailWhenFields({ draft, set, show, lists }: DetailWhenFieldsPr
             />
             <ClearDate box="detail-remind" what="reminder" />
           </span>
+          {draft.remind !== '' && <ReminderHint />}
         </>
       )}
 

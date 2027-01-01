@@ -18,7 +18,7 @@ const EXAMPLE: PlanInputs = {
 
 const ASSUMES = [
   'Pay, spending, tax bands, pension rates and limits all rise with prices, every year. Real ones do not rise evenly.',
-  'Growth, interest and inflation are the same every year. Real returns go up and down, and a bad run early in retirement can use the money up much sooner.',
+  'Growth, interest and inflation are the same every year. Real returns go up and down, and a bad run early in retirement can use the money up much sooner. "If investments do badly for a few years" on a plan tries one.',
   'Tax is for an Australian resident, with no deductions, other offsets, Medicare levy surcharge or study loan.',
   'You save everything you do not spend, outside super, and take only what you need out of super.',
   'Savings are used first, then your super, then your partner\'s.',

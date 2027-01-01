@@ -1,4 +1,4 @@
-/** The three-filter list the Plan a sprint page and the selecting page share ("Copy sprint planning layout and method
+/** The three-filter list the Sprints page and the selecting page share ("Copy sprint planning layout and method
  * for working through a list or search results to select items then allow actions on selected tasks"): a button for
  * each filter with its count, then the tasks under the one shown, each with a button to move it to either other filter. */
 import type { JSX } from 'react'

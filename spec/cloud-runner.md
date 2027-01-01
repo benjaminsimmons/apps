@@ -81,7 +81,8 @@ The test fixture `spec/fixtures/github-issue-work-order.json` is a made-up issue
 
 1. Open the cloud session on the apps repository, on the sprint's branch (never `main`):
    `git fetch origin && git switch <sprint branch> && git pull`.
-2. Install what the trust checks need: `npm ci`, then `npx playwright install chromium`.
+2. Install what the trust checks need: `npm ci`, then `npx playwright install chromium`. Following the walkthrough on the screens
+   needs Google Chrome too (`npx playwright install chrome`); without it the walkthrough says nobody has tried its steps.
 3. Check `gh` can read the issue: `gh issue view <number>`, and note the login `gh` posts as (`gh api user -q .login`).
 4. To let Gemini test, set `GEMINI_API_KEY` in the session's environment. Without it, the test step waits.
 
@@ -101,7 +102,7 @@ Each pass prints one line: what ran, the stage now, and what happens next.
 ## Who does each role in the cloud
 
 The runner works out the stage and the next step exactly as the Mac runner does (`spec/work_order.py`),
-and acts on Ben's decisions carried in the block: a build review sent back is fixed, then reviewed as a new round.
+and acts on Ben's decisions carried in the block: a build review sent back is fixed, tested again, then reviewed as a new round.
 It then moves each agent that is not there to the one that is:
 
 | Role | On the Mac, by default | In the cloud |
@@ -112,7 +113,7 @@ It then moves each agent that is not there to the one that is:
 | Fix | Claude, then Gemini | `claude-cloud`, then Gemini. The trust checks run after it. |
 | Review | Claude, then Gemini | `claude-cloud` writes the build review. |
 
-**The tester rule.** The tester is never the builder's model. `claude-cloud` counts as the same model as `claude`
+**The tester rule.** The tester is never the builder's model, or after a fix, the model that made it. `claude-cloud` counts as the same model as `claude`
 (`work_order.MODEL_OF`), so a build by Claude on the Mac is not tested by Claude in the cloud, nor the other way round.
 In the cloud Qwen and Claude both become `claude-cloud`, so the only other agent left is Gemini.
 Gemini runs only when `GEMINI_API_KEY` is in the environment. Otherwise the test step waits,

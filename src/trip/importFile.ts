@@ -8,7 +8,8 @@ export const BAD_IMPORT = 'This is not a trip to import. Check it follows the im
 
 export const IMPORT_EXAMPLE: string = JSON.stringify({
   trip: { name: 'Lisbon', start: '2027-01-22', end: '2027-01-25' },
-  bookings: [{ type: 'flight', title: 'Flight to Lisbon', date: '2027-01-22', time: '07:40', place: 'Heathrow Terminal 5', ref: 'ABC123', notes: '', booked: true }]
+  bookings: [{ type: 'flight', title: 'Flight to Lisbon', date: '2027-01-22', time: '07:40', place: 'Heathrow Terminal 5', ref: 'ABC123', notes: '', booked: true },
+    { type: 'stay', title: 'Casa Alfama', date: '2027-01-22', endDate: '2027-01-25', time: '15:00', place: 'Alfama', ref: 'HT4821', notes: '', booked: true, cost: 540 }]
 }, null, 2)
 
 export interface ImportResult {
@@ -83,11 +84,13 @@ export function importTrip(data: TripData, text: string, now: Date, makeId: () =
       type,
       title: typeof b.title === 'string' ? b.title : '',
       date: typeof b.date === 'string' ? b.date : '',
+      endDate: typeof b.endDate === 'string' ? b.endDate : undefined,
       time: typeof b.time === 'string' ? b.time : '',
       place: typeof b.place === 'string' ? b.place : '',
       ref: typeof b.ref === 'string' ? b.ref : '',
       notes: typeof b.notes === 'string' ? b.notes : '',
-      booked: typeof b.booked === 'boolean' ? b.booked : true
+      booked: typeof b.booked === 'boolean' ? b.booked : true,
+      cost: typeof b.cost === 'number' ? b.cost : undefined
     }
 
     // Check if this booking already exists in the trip

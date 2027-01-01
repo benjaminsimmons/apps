@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { mealUseBy, orderByBestBefore } from '../src/menu/order.ts'
 import type { Meal } from '../src/menu/types.ts'
-import { sampleMeals } from './menu-fixtures.ts'
+import { checkAll, sampleMeals } from './menu-fixtures.ts'
 
-const meals = sampleMeals()
+const meals = checkAll(sampleMeals())
 const byId = (id: string): Meal => meals.find((m) => m.id === id) as Meal
 const DATES: Record<string, string> = {
   'chicken thigh': '2027-01-05', 'beef mince': '2027-01-06', 'cos lettuce': '2027-01-05', 'frozen fish fillet': '2027-06-01',

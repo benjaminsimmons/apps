@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 
 // "Planner: drag tasks into a Focus plan"
 const open = async (page: Page, view: string) => {
-  await page.goto(`./#/planner/${view}`)
+  await page.goto(`./planner/#/planner/${view}`)
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
 }
 
@@ -24,7 +24,7 @@ test('a task dragged from a list onto the Focus plan at the top of the menu join
 
   await row.dragTo(page.locator('.running-plan'))
   await expect(row.locator('.plan-name')).toHaveText('Spring clean')
-  await expect(page.locator('.running-plan .plan-facts')).toContainText('0 of 1 tasks done')
+  await expect(page.locator('.running-plan .plan-facts')).toContainText('0 of 1 done')
 
   // The way without dragging still works: Task details shows the plan, and can take it off.
   await page.getByRole('button', { name: 'Wash the windows', exact: true }).click()

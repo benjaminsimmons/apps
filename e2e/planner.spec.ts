@@ -26,7 +26,7 @@ const todayIso = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 const openPlanner = async (page: Page, view = 'my-day') => {
-  await page.goto(`./#/planner/${view}`)
+  await page.goto(`./planner/#/planner/${view}`)
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
 }
 const addTask = async (page: Page, title: string) => {
@@ -90,9 +90,9 @@ test('a Focus plan can be planned with the extras switched on', async ({ page })
   await page.getByLabel('Focus plan', { exact: true }).selectOption({ label: 'Spring clean' })
   await page.getByLabel('Priority', { exact: true }).selectOption('high')
   await page.getByRole('link', { name: 'Focus plans' }).click()
-  await expect(page.getByText('0 of 1 done')).toBeVisible()
+  await expect(page.getByRole('main').getByText('0 of 1 done')).toBeVisible()
   await page.locator('article.plan').getByRole('checkbox', { name: 'Complete: Sort the shelves' }).click()
-  await expect(page.getByText('1 of 1 done')).toBeVisible()
+  await expect(page.getByRole('main').getByText('1 of 1 done')).toBeVisible()
   await page.getByRole('button', { name: 'Finish Spring clean' }).click()
   await expect(page.getByText('Spring clean: 1 of 1 done')).toBeVisible()
 })
@@ -179,12 +179,12 @@ test('Planner works offline after the first visit', async ({ page, context }) =>
 })
 
 test('the app can be installed: manifest, icons and service worker', async ({ page, request }) => {
-  await page.goto('./')
+  await page.goto('./planner/')
   const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href')
-  const manifest = await (await request.get(manifestHref ?? '')).json()
+  const manifest = await (await request.get(new URL(manifestHref ?? '', page.url()).href)).json()
   expect(manifest.display).toBe('standalone')
-  expect(manifest.name).toBe('Apps')
-  for (const icon of manifest.icons) expect((await request.get(icon.src)).status()).toBe(200)
+  expect(manifest.name).toBe('Planner')
+  for (const icon of manifest.icons) expect((await request.get('./' + icon.src)).status()).toBe(200)
 })
 
 test('the pages have no accessibility problems, on a computer and at phone width', async ({ page }) => {

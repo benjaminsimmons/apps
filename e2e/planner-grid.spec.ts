@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 
 // A list's grid: the List or Grid choice, its columns, editing in place, the full-width page, and what waits for Ben.
 const open = async (page: Page, view: string) => {
-  await page.goto(`./#/planner/${view}`)
+  await page.goto(`./planner/#/planner/${view}`)
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
 }
 const addTask = async (page: Page, title: string) => {
@@ -30,7 +30,7 @@ test('a list shown as a grid stays a grid after a reload, and other lists keep t
 })
 
 test('a list with a task layout shows its fields on each row and as grid columns, in the layout order', async ({ page }) => {
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   await page.getByLabel('New field').fill('Supplier')
   await page.getByRole('button', { name: 'Add field' }).click()
   await page.getByLabel('New layout').fill('Buying')
@@ -54,7 +54,7 @@ test('a list with a task layout shows its fields on each row and as grid columns
 })
 
 test('grid cells change their task in place, on a list and in search results, and keep the change after a reload', async ({ page }) => {
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   for (const [name, type] of [['Supplier', 'Text'], ['Tins', 'Number'], ['Approved', 'Check box']]) {
     await page.getByLabel('New field').fill(name)
     await page.getByLabel('Type', { exact: true }).selectOption({ label: type })
@@ -119,7 +119,7 @@ test('a grid fills the page from the left and scrolls inside itself, and Hide me
 })
 
 test('Waiting for you lists plans and builds; Approve and Ask for changes clear them, the latter with a dated note', async ({ page }) => {
-  await open(page, 'list/tasks')
+  await page.goto('./builder/#/builder/list/tasks')
   for (const [title, kind] of [['Plan the shed', 'Plan to approve'], ['Build the shed', 'Build to check']]) {
     await addTask(page, title)
     await page.getByRole('button', { name: title, exact: true }).click()
@@ -134,9 +134,11 @@ test('Waiting for you lists plans and builds; Approve and Ask for changes clear 
   await page.getByRole('button', { name: 'Ask for changes: Build the shed' }).click()
   await page.getByLabel('What should change: Build the shed').fill('Add a window')
   await page.getByRole('button', { name: 'Send back' }).click()
-  await expect(page.getByText('Nothing is waiting for you.')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^(Approve|Ask for changes):/ })).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1, name: 'Waiting for you' })).toBeVisible()
   await page.reload()
-  await expect(page.getByText('Nothing is waiting for you.')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^(Approve|Ask for changes):/ })).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1, name: 'Waiting for you' })).toBeVisible()
   await open(page, 'list/tasks')
   await page.getByRole('button', { name: 'Build the shed', exact: true }).click()
   await expect(page.getByRole('dialog').getByLabel('Notes', { exact: true })).toHaveValue(/^\d{4}-\d{2}-\d{2}: Changes asked for: Add a window$/)

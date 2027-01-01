@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent, JSX } from 'react'
 import type { RecipeReply } from './recipe.ts'
-import type { IngredientInput } from './meals.ts'
+import type { IngredientInput } from './ingredients.ts'
 
 export interface MealRecipeProps {
   /** The meal's recipe, or undefined when it has none. */

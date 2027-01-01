@@ -26,8 +26,8 @@ describe('takeaways', () => {
     expect(lines.slice(3)).toEqual(['Where they are (a place name, or a latitude and longitude): -33.8688, 151.2093', PHONE, MIX])
   })
   it('messages', () => {
-    expect(TAKEAWAY_NOTHING).toBe('Gemini found no places near there on Google. Try a nearby suburb or town, or use Search on Google Maps below.')
-    expect(TAKEAWAY_TRY_MAPS).toBe('Use Search on Google Maps below instead: it needs no key.')
+    expect(TAKEAWAY_NOTHING).toBe('Gemini found no places near there on Google. Try a nearby suburb or town, or use Search on Google Maps above.')
+    expect(TAKEAWAY_TRY_MAPS).toBe('Use Search on Google Maps above instead: it needs no key.')
   })
   it('prompt-prefs', () => {
     const prefs: PrefsInput = { avoid: ['onion'], allergies: ['peanuts'], level: 'simple', likes: 'we like spicy food' }

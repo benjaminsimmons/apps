@@ -30,27 +30,27 @@ const todayWeekday = () => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new
 const TEMPLATE = 'Bodyweight strength, over 50'
 
 const openApp = async (page: Page, view = '') => {
-  await page.goto(`./#/exercise${view === '' ? '' : '/' + view}`)
+  await page.goto(`./exercise/#/exercise${view === '' ? '' : '/' + view}`)
   await expect(page.getByText('Loading your exercise plans…')).toHaveCount(0)
 }
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Exercise planner' })
 /** Copies the starter template and leaves its plan open. With `inUse` false the plan is taken off the Today page. */
 const useTemplate = async (page: Page, inUse = true) => {
   await openApp(page, 'templates')
-  await page.getByRole('button', { name: 'Use this template' }).click()
+  await page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: TEMPLATE }) }).getByRole('button', { name: 'Use this template' }).click()
   await expect(page.getByRole('heading', { level: 1, name: TEMPLATE })).toBeVisible()
   if (!inUse) await page.getByLabel('Use this plan on the Today page').uncheck()
 }
 const logSet = async (page: Page, date: string, measure: string, value: string) => {
   const form = page.locator('form.log-form')
-  await form.getByLabel('Date').fill(date)
+  await form.getByLabel(/^(Date|Check-in date)$/).fill(date)
   await form.getByLabel(measure).fill(value)
   await form.getByRole('button', { name: 'Save sets' }).click()
 }
 
 test('the app list links to the Exercise planner', async ({ page }) => {
   await page.goto('./')
-  await page.getByRole('link', { name: 'Exercise planner' }).click()
+  await page.getByRole('link', { name: 'Exercise planner', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible()
   await expect(page).toHaveTitle('Exercise planner')
 })
@@ -275,4 +275,51 @@ test('the Exercise planner passes the accessibility scan in light and dark, on a
     await check(`${scheme} phone with the menu open`)
     await page.getByRole('button', { name: 'Close menu' }).click()
   }
+})
+
+test('the ready-made plan for a sore knee says who it is for and what to check, and adds with one button', async ({ page }) => {
+  await page.setViewportSize(PHONE)
+  await openApp(page, 'templates')
+  await expect(page.locator('.template-list > li')).toHaveCount(5)
+  const knee = page.locator('.template-list > li').filter({ has: page.getByRole('heading', { name: 'Training around a sore knee' }) })
+  await expect(knee.locator('.template-who')).toContainText('cannot train normally')
+  await expect(knee.locator('.caution')).toContainText('doctor or physiotherapist')
+  await page.screenshot({ path: 'test-results/exercise-templates-phone.png', fullPage: true })
+  await knee.getByRole('button', { name: 'Use this template' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Training around a sore knee' })).toBeVisible()
+  await expect(page.getByText('1 set of 5 min').first()).toBeVisible()
+  await expect(page.getByRole('link', { name: /Exercises for the knees, Arthritis UK/ }).first()).toBeVisible()
+  await page.screenshot({ path: 'test-results/exercise-knee-plan-phone.png', fullPage: true })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})
+
+test('on a phone, a rest is started from the log form, stays in view after the sets are saved, and is stopped early', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 })
+  await useTemplate(page)
+  await openApp(page)
+  await page.clock.install({ time: new Date('2027-01-06T09:00:00') })
+  await page.reload()
+  await page.getByRole('button', { name: /^Log / }).first().click()
+  const form = page.locator('form.log-form')
+  await form.getByLabel('Rest between sets').selectOption('90')
+  await form.getByRole('button', { name: 'Start rest' }).click()
+  const bar = page.locator('.rest-bar')
+  await page.clock.runFor(10_000)
+  await expect(bar).toContainText('Rest: 1:20')
+  await expect(bar).toBeInViewport({ ratio: 1 })
+  await page.screenshot({ path: 'test-results/exercise-rest.png' })
+  await form.locator('.log-set input').first().fill('10')
+  await form.getByRole('button', { name: 'Save sets' }).click()
+  await expect(form).toHaveCount(0)
+  await expect(bar).toBeInViewport({ ratio: 1 })
+  await page.clock.runFor(81_000)
+  await expect(bar).toContainText('Rest over')
+  await page.screenshot({ path: 'test-results/exercise-rest-over.png' })
+  await bar.getByRole('button', { name: 'Dismiss' }).click()
+  await page.getByRole('button', { name: /^Log / }).nth(1).click()
+  await expect(form.getByLabel('Rest between sets'), 'the length is remembered').toHaveValue('90')
+  await form.getByRole('button', { name: 'Start rest' }).click()
+  await bar.getByRole('button', { name: 'Stop' }).click()
+  await expect(bar).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })

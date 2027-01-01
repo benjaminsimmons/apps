@@ -3,13 +3,14 @@ reads the cards' text and passes it in."""
 
 import pathlib
 
-import work_attachments, work_brief, work_cards, work_decisions, work_order, work_trust
+import review_text, work_attachments, work_brief, work_cards, work_decisions, work_order, work_trust
 from build_helpers import card_fields
 from work_cards import card_file, cards_of  # noqa: F401  (the runner's other files read them from here)
 
 WALKTHROUGH_PARTS = ("What to open", "What to do", "What you should see")
 REVIEW_PARTS = ("Summary", "Recommendation", "Check before you answer", "What was built", "Details")   # read by src/planner/buildReview.ts
 CARDS_CHECKED = "Cards checked:"   # the tester's last line, naming every card it checked the build against
+WALKED = "the walkthrough matches the screens"   # the check spec/walk_through.py gives the test step
 CARD_LIMIT = 8000              # characters of each card's text in the tester's prompt
 
 
@@ -37,8 +38,36 @@ REVIEWER = ("Write the build review for round {round}, for Ben to approve or sen
             "before you answer: at most three bullets, most important first, each one short sentence on something Ben should "
             "look at or decide, such as a gap, a choice made for Ben or something no test covers; write \"None.\" when there is "
             "nothing. What was built: one bullet per file, one sentence each. Details: anything else worth keeping, at most "
-            "200 words; it is folded away. Do not repeat the walkthrough or list the checks that passed: Planner shows both.\n"
+            "200 words; it is folded away. Do not repeat the walkthrough or list the checks that passed: Planner shows both. "
+            "When its Screenshots part says a line does not match the screens, find out which is wrong: recommend \"Send back\" if it is the app.\n"
             "The tester's walkthrough:\n{walkthrough}")
+
+
+def sent_back(task, round_):
+    """For the tester of a build Ben sent back: what he asked for, so the steps to try cover the fix. "" on the first round."""
+    return "" if round_ < 2 else (
+        f"\nBen sent round {round_ - 1} of this build back, and it has been changed since. He asked for:\n{comments_of(task, round_ - 1)}\n"
+        "Write the walkthrough afresh for this round: its steps try what he asked for first, and then the rest only if there is room.\n")
+
+
+def walk_failed(task):
+    """For the tester writing again after its walkthrough did not match the screens: what the screens showed."""
+    tried = work_order.role_steps_since_passing(task, "test")   # the check is stamped just before its step, so only the order counts
+    walks = [c for c in work_decisions.work_of(task).get("checks", []) if c["name"] == WALKED]
+    return "" if not tried or not walks or walks[-1]["passed"] else (
+        f"\nYour last walkthrough was followed in a real browser and did not match:\n{walks[-1]['output']}\nIf the app is right and the "
+        "walkthrough was wrong, write it with the names and steps the app really has. If the app is wrong, keep the line as it should work.\n")
+
+
+def review_again(task, round_):
+    """For the reviewer of a build Ben sent back: its two extra parts, which come first. "" on the first round."""
+    return "" if round_ < 2 else (
+        f"\n\nThis is a later round: Ben sent round {round_ - 1} back. He asked for:\n{comments_of(task, round_ - 1)}\n"
+        f"So open the review with two more parts, before the others:\n## {review_text.ASKED}\n## {review_text.CHANGED}\n"
+        f"{review_text.ASKED}: one bullet for each of his comments, in his order, starting \"Done:\" or \"Not done:\" and then his "
+        "point in one short sentence, with the reason when it is not done. Check each in the build itself. "
+        f"{review_text.CHANGED}: one plain sentence on what this build does that the last round did not, for the change log everyone "
+        "can read, so with no names, personal details, file names or code. Summary covers this round too. Recommend \"Send back\" when a point is not done.")
 
 
 def about(task, attached=""):
@@ -152,7 +181,10 @@ def brief_prompt(role, task, round_, brief, agent, folder, head):
     """The prompt of a step on a work order built from a brief: the builder gets the brief; whoever fixes, tests or
     reviews also gets the change itself, so nobody has to look for it."""
     if role == "build":
-        return work_brief.build_prompt(brief, failed_checks(task), own_tests_only=work_order.model_of(agent) != "claude")
+        said = work_brief.build_prompt(brief, failed_checks(task), own_tests_only=work_order.model_of(agent) != "claude")
+        if (task.get("work") or {}).get("triedAgainAt") and task.get("notes"):   # the brief was written before Ben added to them
+            said += f"\n\n## The task's notes now\nBen pressed Try again after earlier builds failed, and may have added help here:\n\n{task['notes']}"
+        return said
     names, diff = work_brief.change(folder) if folder is not None else ([], "")
     made = (f"{head}\nIt was built from this brief:\n\n{work_brief.text_only(brief)}\n\nThe files changed: "
             f"{', '.join(names) or 'none could be read'}\n\nThe change:\n```diff\n{diff}\n```\n")
@@ -160,17 +192,17 @@ def brief_prompt(role, task, round_, brief, agent, folder, head):
         return (f"{made}\nBen sent the build review of round {round_} back. Change the code so each comment is answered, and "
                 f"add or update the tests for it:\n{comments_of(task, round_)}\n\nThis work order has no spec cards: edit the "
                 "files under src/ directly, and never spec/. Change only src/, tests/, e2e/ and public/, and leave no scratch "
-                "file behind. Finish when the tests, types and lint pass.")
+                "file behind. Finish when those tests, types and lint pass. " + work_brief.ONLY_CHANGED)
     if role == "test":
         screens = [n for n in names if n.endswith(".tsx") and n.startswith("src/")]
         no_screen = "" if screens else (" No screen changed, so say so under What to open, and have Ben run the tests: `npx vitest run "
                                         + " ".join(n for n in names if n.startswith("tests/")) + "`.")
-        return f"{made}{evidence(task, None, named=False)}\n" + TESTER.format(against="the brief", last="") + no_screen + f"\n{READ_ONLY}"
+        return f"{made}{walk_failed(task)}{sent_back(task, round_)}{evidence(task, None, named=False)}\n" + TESTER.format(against="the brief", last="") + no_screen + f"\n{READ_ONLY}"
     return (f"{made}\nFirst read the change against the brief, once. The tests pass, and in the trials they still missed real "
             "mistakes, so look for: a case under Done when that the code gets wrong or no test covers, the wrong thing "
             "saved or shown when something is missing, code written twice, and changes the brief did not ask for. "
             f"Recommend \"Send back\" for any real mistake, and name it with its file under Check before you answer.\n"
-            f"{REVIEWER.format(round=round_, walkthrough=latest_body(task, 'walkthrough'))}\n{READ_ONLY}")
+            f"{REVIEWER.format(round=round_, walkthrough=latest_body(task, 'walkthrough'))}{review_again(task, round_)}\n{READ_ONLY}")
 
 
 def prompt_for(role, task, round_, cards=None, agent=None, folder=None, drive_roots=None):
@@ -206,7 +238,7 @@ def prompt_for(role, task, round_, cards=None, agent=None, folder=None, drive_ro
     if role == "test":
         last = (f"\nLast, once you have checked the build against each card, a line starting \"{CARDS_CHECKED}\" naming every "
                 "card above by its name.")
-        return f"{head}{evidence(task, cards)}{scope(cards)}\n{TESTER.format(against='its cards', last=last)}\n{READ_ONLY}"
+        return f"{head}{walk_failed(task)}{sent_back(task, round_)}{evidence(task, cards)}{scope(cards)}\n{TESTER.format(against='its cards', last=last)}\n{READ_ONLY}"
     if role == "review":
-        return f"{head}\n{REVIEWER.format(round=round_, walkthrough=latest_body(task, 'walkthrough'))}\n{READ_ONLY}"
+        return f"{head}\n{REVIEWER.format(round=round_, walkthrough=latest_body(task, 'walkthrough'))}{review_again(task, round_)}\n{READ_ONLY}"
     raise ValueError(f"unknown role {role!r}")

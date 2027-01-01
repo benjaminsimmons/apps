@@ -7,7 +7,7 @@ import {
   DATE_BAD, NO_WEEK, WEEK_DATE, WEEK_FULL,
   currentWeek, moveMeal, recordDates, sortWeek, startWeek, togglePick, weekMeals,
 } from '../src/menu/week.ts'
-import { NOW, STAMP, sampleData, sampleMeal, sampleMeals, sampleWeek } from './menu-fixtures.ts'
+import { checkAll, NOW, STAMP, sampleData, sampleMeal, sampleMeals, sampleWeek } from './menu-fixtures.ts'
 
 const fails = (f: () => unknown, message: string): void => {
   try { f() } catch (e) {
@@ -34,6 +34,8 @@ describe('menu week', () => {
       "import { MenuError, WEEK_ID, WEEK_SIZE } from './types.ts'",
       "import { NO_MEAL } from './meals.ts'",
       "import { orderByBestBefore } from './order.ts'",
+      "import { plannedSlots } from './slots.ts'",
+      "import { changeLists, idsIn, withIds } from './weekLists.ts'",
     ])
   })
   it('current', () => {
@@ -112,7 +114,7 @@ describe('menu week', () => {
   })
   it('sort', () => {
     fails(() => sortWeek(noWeek(), NOW), NO_WEEK)
-    const byHand = { ...sampleData(), weeks: [sampleWeek({ byHand: true, bestBefore: { 'beef mince': '2027-01-09', 'oven chip': '2027-01-05' } })] }
+    const byHand = { ...sampleData(), meals: checkAll(sampleData().meals), weeks: [sampleWeek({ byHand: true, bestBefore: { 'beef mince': '2027-01-09', 'oven chip': '2027-01-05' } })] }
     expect(week(sortWeek(byHand, NOW))).toMatchObject({ mealIds: ['fish', 'spag', 'stirfry', 'salad'], byHand: false, updatedAt: NOW.toISOString() })
     expect(week(sortWeek(sampleData(), NOW)).updatedAt).not.toBe(STAMP)
   })

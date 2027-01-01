@@ -10,6 +10,7 @@ import type { ExerciseActions, ExerciseAnswerUndo } from './actions.ts'
 import { exerciseContext } from './aiContext.ts'
 import { exportJson, parseJson } from './transfer.ts'
 import { ExerciseTransferView } from './ExerciseTransferView.tsx'
+import { siteUrl } from '../shared/appAddress.ts'
 
 export interface ExerciseTransferPageProps {
   data: ExerciseData
@@ -40,7 +41,7 @@ export function ExerciseTransferPage(props: ExerciseTransferPageProps): JSX.Elem
     <ExerciseTransferView
       onExport={() => downloadText(document, 'exercise-backup-' + today + '.json', exportJson(data), 'application/json')}
       onRestore={actions.restore} message={props.message}
-      aiPanel={<AskAiPanel appName="Exercise planner" schemaUrl={new URL('schemas/exercise.schema.json', document.baseURI).href}
+      aiPanel={<AskAiPanel appName="Exercise planner" schemaUrl={siteUrl('schemas/exercise.schema.json')}
         task="change-data" current={data} context={exerciseContext(data, today)}
         askGemini={geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, geminiKey, prompt)}
         isFile={canParse(parseJson)} today={today} onApply={geminiKey === '' ? undefined : apply} onUndo={geminiKey === '' ? undefined : undo}

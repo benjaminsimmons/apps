@@ -6,7 +6,7 @@ import json, subprocess
 
 import pytest
 
-import provenance, qwen_code, work_brief, work_cards, work_order, work_prompts, work_release, work_runner
+import ollama_server, provenance, qwen_code, release_plan, work_brief, work_cards, work_order, work_prompts, work_release, work_runner, work_trust
 from agents import contract
 from agents.qwen import Qwen
 from test_work_runner import CARDS_DOC, TITLE, WALKTHROUGH, FakeAgent, Rig, git_folder, sample
@@ -253,7 +253,7 @@ def test_the_tester_and_the_reviewer_are_given_the_brief_and_the_change_itself(m
 # Qwen Code
 
 class FakeSession:
-    """Stands in for Qwen Code: each try is `(tokens, replies, words)`."""
+    """Stands in for Qwen Code: each try is `(tokens, replies, words, cut off by the time limit)`."""
     asked, tries = [], []
 
     def __init__(self, folder, given):
@@ -262,7 +262,7 @@ class FakeSession:
 
     def ask(self, prompt, n):
         self.asked.append(prompt)
-        return self.tries[n - 1] if n <= len(self.tries) else (10, 1, "done")
+        return self.tries[n - 1] if n <= len(self.tries) else (10, 1, "done", False)
 
 
 @pytest.fixture
@@ -270,6 +270,7 @@ def qwen(monkeypatch, tmp_path):
     (tmp_path / "cli.js").write_text("")
     monkeypatch.setattr(qwen_code, "cli", lambda: tmp_path / "cli.js")
     monkeypatch.setattr(qwen_code, "Session", FakeSession)
+    monkeypatch.setattr(ollama_server, "ensure", lambda: True)
     monkeypatch.setattr(FakeSession, "asked", [])
     monkeypatch.setattr(FakeSession, "tries", [])
     fails = []
@@ -294,10 +295,80 @@ def test_out_of_tries_the_build_is_handed_off_with_what_still_fails(qwen):
     assert len(FakeSession.asked) == qwen_code.TRIES
 
 
+def test_a_session_cut_off_by_the_time_limit_is_tried_again_even_when_every_check_passes(qwen, monkeypatch):
+    """"Build queue: a build Qwen ran out of time on is not passed just because the old tests still pass"."""
+    monkeypatch.setattr(FakeSession, "tries", [(10, 5, "half way", True)])
+    result = qwen[1]()
+    assert result.passed and "2 tries" in result.checks[0]["output"]
+    assert "stopped by the time limit" in FakeSession.asked[1] and "each line under Done when" in FakeSession.asked[1]
+
+
+def test_a_cut_off_session_is_told_what_fails_too(qwen, monkeypatch):
+    fails, run = qwen
+    monkeypatch.setattr(FakeSession, "tries", [(10, 5, "half way", True)])
+    fails.append("TYPES:\nbroken")
+    assert run().passed and "stopped by the time limit" in FakeSession.asked[1] and "TYPES:\nbroken" in FakeSession.asked[1]
+
+
+def test_a_build_whose_every_session_is_cut_off_is_handed_off_and_never_passed(qwen, monkeypatch):
+    monkeypatch.setattr(FakeSession, "tries", [(10, 5, "half way", True)] * qwen_code.TRIES)
+    result = qwen[1]()
+    assert not result.passed and result.log["result"] == "handed off" and "time limit" in result.checks[0]["output"]
+
+
+@pytest.mark.parametrize("err,cut", [("Run aborted: wall-clock budget of 3000s exceeded (--max-wall-time).", True), ("", False)])
+def test_a_session_says_whether_the_time_limit_stopped_it(monkeypatch, tmp_path, err, cut):
+    session = object.__new__(qwen_code.Session)
+    session.folder = session.place = tmp_path
+    monkeypatch.setattr(qwen_code.qwen_model, "model_lock_path", lambda: tmp_path / "lock")
+    monkeypatch.setattr(session, "argv", lambda args: ["sh", "-c", f"echo '{err}' >&2"])
+    assert session.ask("Build it.", 1) == (0, 0, "", cut)
+
+
+def test_claude_builds_and_fixes_running_only_the_tests_for_its_change_and_qwen_runs_them_all():
+    """"Build queue: Claude runs only the tests for what it changed, and the release runs the full checks"."""
+    claude, local = (work_brief.build_prompt(BRIEF, own_tests_only=only) for only in (False, True))
+    assert work_brief.ONLY_CHANGED in claude and "all tests, types and lint" not in claude
+    assert work_brief.ONLY_CHANGED not in local and "all tests, types and lint pass" in local
+    assert work_brief.ONLY_CHANGED in work_prompts.prompt_for("fix", brief_task()["tasks"][0], 1, agent="claude")
+
+
+def test_after_try_again_the_builder_gets_the_tasks_notes_and_not_before():
+    """"Build queue: when an agent uses up its tries at a build or fix, the task tells you and says what you can do"."""
+    for agent in ("qwen", "claude"):
+        task = {**brief_task()["tasks"][0], "notes": "Look in the kitchen file."}
+        assert "Look in the kitchen file." not in work_prompts.prompt_for("build", task, 1, agent=agent)
+        task["work"]["triedAgainAt"] = "2027-01-01T00:00:00.000Z"
+        assert "Look in the kitchen file." in work_prompts.prompt_for("build", task, 1, agent=agent)
+
+
+def test_every_release_still_runs_the_full_suites():
+    ran = dict(release_plan.checks())
+    assert ran["unit tests"] == ["npx", "vitest", "run"] and ran["browser tests"] == ["npx", "playwright", "test"]
+    assert ran["runner tests"][1:] == ["-m", "pytest", "spec", "-q"]
+    trust = dict(work_trust.TRUST_CHECKS)
+    assert trust["tests"] == ["npm", "run", "test"] and trust["browser tests"] == ["npm", "run", "e2e"]
+
+
 def test_a_model_that_is_not_running_is_a_failed_run_and_not_three_tries(qwen, monkeypatch):
-    monkeypatch.setattr(FakeSession, "tries", [(0, 0, "")])
+    monkeypatch.setattr(FakeSession, "tries", [(0, 0, "", False)])
     result = qwen[1]()
     assert not result.passed and "connection refused" in result.output and len(FakeSession.asked) == 1
+    assert result.log.get("result") != "handed off"
+
+
+def test_ollama_is_started_before_every_try(qwen, monkeypatch):
+    fails, run = qwen
+    fails.append("one")
+    seen = []
+    monkeypatch.setattr(ollama_server, "ensure", lambda: seen.append(len(FakeSession.asked)) or True)
+    assert run().passed and seen == [0, 1]
+
+
+def test_ollama_that_does_not_start_is_a_failed_run_that_says_so_and_asks_nothing(qwen, monkeypatch):
+    monkeypatch.setattr(ollama_server, "ensure", lambda: False)
+    result = qwen[1]()
+    assert not result.passed and "Ollama, which runs Qwen, did not start" in result.output and FakeSession.asked == []
     assert result.log.get("result") != "handed off"
 
 

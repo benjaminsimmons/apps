@@ -2,6 +2,7 @@
  * the repository and the Gemini key. Everything about the tasks themselves is in Planner's own Settings. */
 import type { JSX } from 'react'
 import { GeminiKeyForm } from '../shared/GeminiKeyForm.tsx'
+import { GeminiSetup } from '../shared/GeminiSetup.tsx'
 import { StoreChoices } from '../shared/StoreChoices.tsx'
 import { routeHash } from '../shared/router.ts'
 import type { PartsPageProps } from '../planner/appParts.ts'
@@ -32,7 +33,7 @@ export function BuilderSettings(props: BuilderSettingsProps): JSX.Element {
       </section>
       <section aria-labelledby="ai-title">
         <h2 id="ai-title">AI helper (optional)</h2>
-        <p>A Gemini key lets App Builder check that a task is ready before you start work, and review its branch. It is the same key as in Planner. To get a free one, go to aistudio.google.com, sign in with a Google account, choose Get API key, then copy the key and paste it below. It is sent only to Google.</p>
+        <GeminiSetup what="A Gemini key lets App Builder check that a task is ready before you start work, and review its branch. It is the same key as in Planner." sent="Your key is sent only to Google, with the task or the branch you ask about." />
         <GeminiKeyForm hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} keyInputId="gemini-key" removeClassName="danger" />
       </section>
     </section>

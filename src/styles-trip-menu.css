@@ -27,26 +27,69 @@
   .day h2 {
     @apply mt-0 mb-2 text-base;
   }
+  /* Days with nothing booked take one line. */
+  .day.free {
+    @apply flex flex-wrap items-center gap-x-3;
+  }
+  .day.free h2 {
+    @apply mb-0;
+  }
+  .day.free .empty {
+    @apply m-0 flex-1 p-0 text-left text-sm;
+  }
+  .to-do-link {
+    @apply mt-2;
+  }
+  #todo-title {
+    @apply scroll-mt-20 outline-none;
+  }
+  .trip-said {
+    @apply m-0 font-semibold text-green-800 dark:text-green-300;
+  }
+  /* In view wherever on the page the booking was. */
+  .trip-said:not(:empty) {
+    @apply sticky top-16 z-20 mb-2 rounded-lg border border-green-600 bg-green-50 px-3 py-2 dark:bg-green-950;
+  }
+  .booking-head {
+    @apply flex items-center gap-2;
+  }
+  .booking-head h2 {
+    @apply m-0 min-w-0 flex-1;
+  }
+  .booking-head button {
+    @apply px-3;
+  }
   .bookings {
     @apply m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .stays {
+    @apply mb-2;
+  }
+  /* On a day with nothing else booked, the stay goes under the day's line, at full width. */
+  .free .stays {
+    @apply order-last mt-1 mb-0 basis-full;
   }
   .bookings li {
     @apply border-t border-gray-200 first:border-t-0 dark:border-gray-800;
   }
   button.booking {
-    @apply flex w-full justify-start gap-3 rounded-none bg-transparent px-3 py-2 text-left font-normal text-gray-900 hover:bg-gray-50 dark:bg-transparent dark:text-gray-100 dark:hover:bg-gray-800;
+    @apply flex w-full flex-wrap justify-start gap-x-3 gap-y-1 rounded-none bg-transparent px-3 py-2 text-left font-normal text-gray-900 hover:bg-gray-50 dark:bg-transparent dark:text-gray-100 dark:hover:bg-gray-800;
   }
   button.booking[aria-current="true"] {
     @apply bg-blue-50 dark:bg-blue-950;
   }
   .booking .time {
-    @apply w-16 shrink-0 text-sm text-gray-600 tabular-nums dark:text-gray-400;
+    @apply w-17 shrink-0 text-sm text-gray-600 tabular-nums dark:text-gray-400;
   }
   .booking .title {
     @apply min-w-0 flex-1 break-words;
   }
+  /* On a phone the reference and To book go under the title, so the title keeps the width. */
+  .booking-more {
+    @apply flex min-w-0 basis-full flex-wrap items-center gap-x-3 gap-y-1 pl-28 md:basis-auto md:pl-0;
+  }
   .booking .ref {
-    @apply text-sm text-gray-600 dark:text-gray-400;
+    @apply min-w-0 text-sm break-words text-gray-600 dark:text-gray-400;
   }
   .to-book {
     @apply rounded-full bg-amber-100 px-2 text-xs font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100;
@@ -56,6 +99,15 @@
   }
   .add-todo {
     @apply flex items-end gap-2;
+  }
+  .trip-costs .over {
+    @apply text-red-700 dark:text-red-300;
+  }
+  .draft-plan .field {
+    @apply mb-3;
+  }
+  .todos .add-todo {
+    @apply mb-3;
   }
   .add-todo .grow {
     @apply min-w-0 flex-1;
@@ -97,11 +149,29 @@
     @apply mt-0;
   }
 
+  .extra-form {
+    @apply mt-2 flex flex-col items-start gap-3 md:max-w-md;
+  }
+  .extra-form .field {
+    @apply flex w-full flex-col;
+  }
+  .trip-import > * {
+    @apply mb-3;
+  }
   .ingredient-form {
     @apply mt-2 flex flex-col gap-3 md:max-w-md;
   }
   .ingredient-form .field {
     @apply flex flex-col;
+  }
+  .people {
+    @apply mb-3 flex flex-wrap items-end gap-3;
+  }
+  .people .field {
+    @apply m-0 flex-1;
+  }
+  .people .hint {
+    @apply m-0 basis-full;
   }
   .ingredients {
     @apply m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
@@ -111,6 +181,21 @@
   }
   .ingredients .name {
     @apply basis-full font-semibold break-normal md:min-w-0 md:flex-1 md:basis-auto;
+  }
+  .freezer-buttons {
+    @apply my-3 flex flex-wrap gap-2;
+  }
+  .freezer-tools {
+    @apply mt-6;
+  }
+  .season-hint {
+    @apply mb-3;
+  }
+  .seasons {
+    @apply m-0 mb-3 border-0 p-0;
+  }
+  .count-box {
+    @apply w-20;
   }
   .facts {
     @apply text-sm text-gray-600 dark:text-gray-400;
@@ -150,6 +235,27 @@
   }
   .pick-list label {
     @apply m-0 min-w-0 flex-1 text-base font-normal text-gray-900 dark:text-gray-100;
+  }
+  .pick-days {
+    @apply flex shrink-0 items-center gap-1 py-1 text-sm whitespace-nowrap;
+  }
+  .pick-days button {
+    @apply min-h-11 min-w-11 px-2 text-lg;
+  }
+  .pick-days button[aria-disabled="true"] {
+    @apply cursor-not-allowed opacity-50;
+  }
+  .slot-tabs {
+    @apply m-0 mb-4 flex list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .slot-tabs li {
+    @apply flex-1 border-l border-gray-200 first:border-l-0 dark:border-gray-800;
+  }
+  .slot-tabs a {
+    @apply flex min-h-11 flex-col items-center justify-center py-1 text-gray-900 no-underline hover:bg-gray-100 aria-[current=page]:bg-gray-200 aria-[current=page]:font-semibold dark:text-gray-100 dark:hover:bg-gray-800 dark:aria-[current=page]:bg-gray-700;
+  }
+  .slot-tabs span {
+    @apply text-sm font-normal;
   }
   .picked-count {
     @apply mb-3 font-semibold;
@@ -211,6 +317,27 @@
   .moves button {
     @apply min-h-11 px-3 text-sm;
   }
+  .day-plan {
+    @apply mb-4;
+  }
+  .day-plan .day-label {
+    @apply row-span-1;
+  }
+  .day-plan .moves {
+    @apply row-span-1;
+  }
+  .day-meal {
+    @apply col-start-2 flex flex-col;
+  }
+  .meal-name.none {
+    @apply font-normal;
+  }
+  .day-moves {
+    @apply col-span-full mt-2 flex justify-end gap-2;
+  }
+  .day-moves button {
+    @apply min-h-11 px-3 text-sm;
+  }
   .shop {
     @apply mb-6;
   }
@@ -218,7 +345,32 @@
     @apply m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
   }
   .shopping-items li {
-    @apply flex flex-wrap items-baseline gap-x-2 border-t border-gray-200 px-3 py-2 first:border-t-0 dark:border-gray-800;
+    @apply flex items-center gap-2 border-t border-gray-200 px-3 first:border-t-0 dark:border-gray-800;
+  }
+  /* The whole row ticks its item off. */
+  .shopping-items label {
+    @apply relative mb-0 flex min-h-11 min-w-0 flex-1 cursor-pointer flex-wrap content-center items-baseline gap-x-2 py-2 pl-9 text-base font-normal text-gray-900 dark:text-gray-100;
+  }
+  .shopping-items input {
+    @apply absolute top-2.5 left-0 size-6;
+  }
+  .have .name {
+    @apply font-normal text-gray-600 line-through dark:text-gray-400;
+  }
+  .add-extra {
+    @apply my-4;
+  }
+  .add-line {
+    @apply flex gap-2;
+  }
+  .add-line input {
+    @apply min-w-0 flex-1;
+  }
+  .add-extra summary {
+    @apply flex min-h-11 cursor-pointer items-center text-sm text-gray-700 dark:text-gray-300;
+  }
+  .add-where {
+    @apply mb-2 grid gap-3 md:grid-cols-2;
   }
   .shopping-items .name {
     @apply font-semibold break-words;

@@ -58,11 +58,11 @@ describe('AddImageButton', () => {
 
   it('read-failed: a file that cannot be read says why, until another file is chosen', async () => {
     const read = vi.fn<(file: Blob) => Promise<string>>()
-      .mockRejectedValueOnce(new Error('Planner cannot open this file as an image: choose a photo, a PNG or a JPEG.'))
+      .mockRejectedValueOnce(new Error('This file cannot be opened as an image: choose a photo, a PNG or a JPEG.'))
       .mockResolvedValueOnce(SMALL)
     render(<AddImageButton onAdd={() => true} read={read} />)
     await pick()
-    expect((await screen.findByRole('alert')).textContent).toBe('Planner cannot open this file as an image: choose a photo, a PNG or a JPEG.')
+    expect((await screen.findByRole('alert')).textContent).toBe('This file cannot be opened as an image: choose a photo, a PNG or a JPEG.')
     expect(screen.queryByRole('status')).toBeNull()
     expect(fileBox().disabled).toBe(false)
     expect(screen.queryByRole('form')).toBeNull()

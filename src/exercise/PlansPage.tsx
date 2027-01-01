@@ -12,6 +12,8 @@ import { PlanEditor } from './PlanEditor.tsx'
 import { PlanTools } from './PlanTools.tsx'
 import { PlansView } from './PlansView.tsx'
 import { PlanUpdatePanel } from './PlanUpdatePanel.tsx'
+import { QuickChanges } from './QuickChanges.tsx'
+import { siteUrl } from '../shared/appAddress.ts'
 
 export interface PlansPageProps {
   data: ExerciseData
@@ -70,9 +72,11 @@ export function PlansPage(props: PlansPageProps): JSX.Element {
       onRemove={(itemId) => actions.removePlanItem(plan.id, itemId)}>
       <PlanTools key={plan.id} plan={plan} onRename={(name) => actions.renamePlan(plan.id, name)}
         onCopy={() => { made(actions.copyPlan(plan.id)) }} onDelete={() => { if (actions.deletePlan(plan.id)) props.onDeleted() }} />
+      <QuickChanges key={'quick-' + plan.id} data={data} plan={plan} exercises={liveExercises(data)}
+        onChange={(items) => actions.adjustPlan(plan.id, { name: plan.name, items, skipped: 0 })} onSaveNew={(draft) => saveVersion(plan, draft)} />
       <DraftPlan draft={draftWith(plan)} adjusting={true} describe={(item) => itemText(data, item)}
         onSave={(draft) => actions.adjustPlan(plan.id, draft)} />
-      <PlanUpdatePanel key={plan.id} data={data} plan={plan} schemaUrl={new URL('schemas/exercise.schema.json', document.baseURI).href}
+      <PlanUpdatePanel key={plan.id} data={data} plan={plan} schemaUrl={siteUrl('schemas/exercise.schema.json')}
         today={todayString()} askGemini={sendToGemini} onSave={(draft) => saveVersion(plan, draft)} />
     </PlanEditor>
   )

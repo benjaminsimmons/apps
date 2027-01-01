@@ -14,7 +14,7 @@ const plans = [
 ]
 const props = (extra: Partial<DetailPanelProps> = {}): DetailPanelProps => ({
   task: sampleTask('t', 'shop', { title: 'Buy milk', due: '2027-03-04', notes: 'Full cream' }), lists: sampleData().lists, plans,
-  extras: false, onSave: vi.fn(() => true), onDelete: vi.fn(), onClose: vi.fn(), onReminderFile: vi.fn(), ...extra,
+  extras: false, onSave: vi.fn(() => true), onDelete: vi.fn(), onClose: vi.fn(), onReminderFile: vi.fn(), onReminderCalendar: vi.fn(), ...extra,
 })
 const value = (label: string) => (screen.getByLabelText(label) as HTMLInputElement).value
 
@@ -43,6 +43,18 @@ describe('DetailPanel', () => {
     await userEvent.selectOptions(screen.getByLabelText('Waiting for you'), 'Nothing')
     await userEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(p.onSave).toHaveBeenCalledWith(expect.objectContaining({ waiting: null }))
+  })
+  it('waiting-planner: the field shows while it is set, or where it is asked for, and stays until the details close', () => {
+    const task = sampleTask('t', 'shop', { title: 'Buy milk', waiting: 'plan' })
+    const { rerender, unmount } = render(<DetailPanel {...props({ task })} />)
+    rerender(<DetailPanel {...props({ task: { ...task, waiting: undefined } })} />)
+    expect(screen.getByLabelText('Waiting for you')).toBeTruthy()
+    unmount()
+    const plain = render(<DetailPanel {...props({ task: { ...task, waiting: undefined } })} />)
+    expect(screen.queryByLabelText('Waiting for you')).toBeNull()
+    plain.unmount()
+    render(<DetailPanel {...props({ task: { ...task, waiting: undefined }, waitingField: true })} />)
+    expect(screen.getByLabelText('Waiting for you')).toBeTruthy()
   })
   it('custom-fields: shown after the steps, only changed ones are saved, and a value put back counts as unchanged', async () => {
     const at = '2027-03-01T00:00:00.000Z'

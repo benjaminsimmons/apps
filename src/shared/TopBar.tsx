@@ -37,6 +37,7 @@ export function TopBar(props: TopBarProps): JSX.Element {
       {props.children}
       <SyncButton />
       <span className="save-state">{saved}</span>
+      <a className="install-link" href="#/install" aria-label="Install this app" title="Install this app"><Icon name="download" /><span>Install</span></a>
       <a className="all-apps" href="#/" aria-label="All apps"><Icon name="apps" /></a>
     </header>
   )

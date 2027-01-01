@@ -30,10 +30,10 @@ import { GuideView } from './GuideView.tsx'
 import { HowItWorksView } from './HowItWorksView.tsx'
 import { ForAiView } from './ForAiView.tsx'
 import { AdvancedSearchView } from './AdvancedSearchView.tsx'
-import { WaitingPage } from './WaitingPage.tsx'
 import { withFinished } from './finishedWork.ts'
 import { useFinishedWork } from './useFinishedWork.ts'
-import type { Repeat, Task } from './types.ts'
+import type { Task } from './types.ts'
+import type { AddNew } from './addWords.ts'
 import type { TextStore } from '../shared/storage.ts'
 import type { Route } from '../shared/router.ts'
 import { useDrawer } from '../shared/drawer.ts'
@@ -42,9 +42,11 @@ import { cloudStore, loadCloud, saveCloud, type CloudCopySettings, type CloudRea
 import type { FetchLike } from '../shared/driveStore.ts'
 import type { BulkUndo } from './bulk.ts'
 import { live } from '../shared/records.ts'
+import { newListArea, plannerOnly, plansFor } from './plannerOnly.ts'
 import { SEARCH_PLACE, withoutDone } from './hideDone.ts'
 import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
-import { useWaitingNotice } from './waitingNotice.ts'
+import { ReminderAlerts } from './ReminderAlerts.tsx'
+import { browserNotice, useWaitingNotice } from './waitingNotice.ts'
 import { PartsContext, type AppParts, type PartsPageProps } from './appParts.ts'
 import { keptParams, readStart, startGroups, startParams } from './searchStart.ts'
 
@@ -68,7 +70,7 @@ export interface PlannerAppProps {
 }
 
 /** Planner's pages. App Builder shows those it `shares`, and its own. */
-const PAGES = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'accept', 'changes']
+const PAGES = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'accept', 'changes']
 
 /** Where this browser remembers that Planner's menu on the left is hidden on a computer. */
 export const PANEL_HIDDEN_KEY = 'planner-panel-hidden'
@@ -86,10 +88,12 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const planStore = useMemo(() => cloudStore(store, reading, props.fetchFn, (read) => setLastRead({ from: reading, read })), [store, reading, props.fetchFn])
   const api = usePlanner(planStore, undefined, app === 'planner' ? props.sharing : null)
   const { data, today } = api
+  // What the day pages, Summary and Focus plans show: Planner leaves out the development areas and the sprints, App Builder nothing.
+  const shown = useMemo(() => (app === 'planner' ? plannerOnly(data) : data), [app, data])
   useFinishedWork(store, api.loaded, data, api.message, api.run)
-  const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
+  const actions = useMemo(() => plannerActions(api.run, newId, app), [api.run, app])
   // "Planner: notify me when something new is waiting for me, while Planner is open".
-  useWaitingNotice(data, api.loaded)
+  useWaitingNotice(data, api.loaded, browserNotice, app === 'builder')
   const [note, setNote] = useState('')
   const [bulkUndo, setBulkUndo] = useState<BulkUndo | null>(null)
   const [listWidth, setListWidth] = useListWidth()
@@ -119,27 +123,28 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const search = (text: string) => { drawer.close(); go(routeHash({ app, view: 'search', params: { q: text.trim() } })) }
   const rowHandlers = { onToggle: (id: string) => { actions.toggle(id) }, onImportant: (id: string) => { actions.important(id) }, onOpen: open }
   const taskView = (title: string, subtitle: string, tasks: Task[], emptyText: string,
-    onAdd: ((t: string, r: Repeat) => boolean) | null, tools?: JSX.Element, onOrder?: (ids: string[]) => void) => (
+    onAdd: AddNew | null, tools?: JSX.Element, onOrder?: (ids: string[]) => void) => (
     <TaskView title={title} subtitle={subtitle} tasks={tasks} lists={lists} showList={true} today={today}
       selectedId={taskId} emptyText={emptyText} onAdd={onAdd} tools={tools} onOrder={onOrder}
       plans={data.settings.extras ? data.plans : undefined} dragTasks={data.settings.extras} {...rowHandlers} />
   )
 
   let content: ReactNode
-  const pageProps: PartsPageProps = { data, store, actions, route, go, onOpen: open, canUseFolder: props.canUseFolder, onUseBrowser: props.onUseBrowser,
+  const pageProps: PartsPageProps = { data, today, store, actions, route, go, onOpen: open, canUseFolder: props.canUseFolder, onUseBrowser: props.onUseBrowser,
     onUseFolder: props.onUseFolder, onUseDrive: props.onUseDrive, geminiKey: props.geminiKey, onGeminiKey: props.onGeminiKey }
   if (parts !== undefined && Object.hasOwn(parts.pages, view)) content = parts.pages[view](pageProps)
-  else if (view === 'important') content = taskView('Important', 'Tasks you starred, from every list.', importantTasks(data), 'Tasks you star appear here.', (t, r) => actions.addTask('important', null, t, r),
-    undefined, (ids) => { actions.orderImportant(ids) })
-  else if (view === 'planned') content = <PlannedPage data={data} today={today} selectedId={taskId} actions={actions} onOpen={open} />
+  else if (view === 'important') content = taskView('Important', 'Tasks you starred, from every list.', importantTasks(shown), 'Tasks you star appear here.', (t, r, w) => actions.addTask('important', null, t, r, w),
+    undefined, (ids) => { actions.orderImportant([...ids, ...importantTasks(data).map((t) => t.id).filter((id) => !ids.includes(id))]) })
+  else if (view === 'planned') content = <PlannedPage data={shown} plans={data.plans} today={today} selectedId={taskId} actions={actions} onOpen={open} />
   else if (view === 'list') content = <ListPage data={data} today={today} listId={route.id} selecting={route.params.select === '1'} selectedId={taskId} actions={actions} go={go} onOpen={open} withDocuments={(file) => withFinished(store, file)} />
-  else if (view === 'focus') content = <FocusView data={data} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} planTools={parts && ((plan) => <parts.PlanTools plan={plan} data={data} actions={actions} />)} {...rowHandlers} />
-  else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={lists[0]?.name ?? 'Tasks'} onExportJson={async () => {
+  else if (view === 'focus') content = <FocusView data={shown} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }}
+    onDeletePlan={(id) => { actions.deletePlan(id) }} {...rowHandlers} />
+  else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={(liveLists(shown)[0] ?? lists[0])?.name ?? 'Tasks'} onExportJson={async () => {
     const full = await withFinished(store, data)
     downloadText(document, 'planner-backup-' + today + '.json', exportJson(full.data), 'application/json')
     return full.missing
   }} onExportCsv={() => downloadText(document, 'planner-tasks-' + today + '.csv', exportCsv(data), 'text/csv')} onRestore={actions.restore} onImport={actions.importRows} />
-  else if (view === 'summary') content = <SummaryView data={data} today={today} />
+  else if (view === 'summary') content = <SummaryView data={shown} today={today} />
   else if (view === 'settings') content = <SettingsPage data={data} store={store} actions={actions} cloud={cloud} cloudRead={cloudRead} onCloud={store.kind === 'browser' && cloud === null ? undefined : onCloud} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
     onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} geminiKey={props.geminiKey} onGeminiKey={props.onGeminiKey} section={route.id} copyMerge={api.copyMerge}
     sharePanel={<SharePanel appName="Planner" share={api.share} syncedAt={api.syncedAt} onSyncNow={api.syncNow} />} />
@@ -156,10 +161,9 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   }
   else if (view === 'advanced-search') content = <AdvancedSearchView key={'start:' + (route.params.q ?? '') + '|' + (route.params.lists ?? '')}
     start={startGroups(readStart(route.params, data), newId)} data={data} actions={actions} newId={newId} onOpen={open} onSave={actions.save}
-    select={{ lists, today, plans: data.settings.extras ? data.plans.filter((p) => !p.finished && p.deleted !== true) : undefined,
+    select={{ lists, today, plans: data.settings.extras ? plansFor(data, app).filter((p) => !p.finished && p.deleted !== true) : undefined,
       onComplete: actions.completeTasks, onMove: actions.moveTasks, onDelete: actions.deleteTasks, onChange: actions.editTasks }}
     renderList={(tasks) => taskView('Search results', tasks.length === 1 ? '1 task found.' : tasks.length + ' tasks found.', tasks, 'No tasks match this search.', null)} />
-  else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} />
   else if (view === 'guide') content = <GuideView />
   else if (view === 'how-it-works') content = <HowItWorksView />
   else if (view === 'for-ai') content = <ForAiView appUrl={props.appUrl} />
@@ -167,9 +171,9 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     ask={(prompt) => askGemini(props.fetchFn, props.geminiKey, prompt)} onApply={(items) => actions.bulk(items, setBulkUndo)}
     onUndo={() => { if (bulkUndo === null || !actions.undoBulk(bulkUndo)) return false; setBulkUndo(null); return true }}
     canUndo={bulkUndo !== null} />
-  else content = taskView('My Day', 'Tasks due today.', myDayTasks(data, today),
-    'Nothing due today. Add a task here, or give a task today\'s due date. New here? The Guide in the menu shows how Planner works.', (t, r) => actions.addTask('my-day', null, t, r),
-    <MyDayPicker data={data} today={today} onAdd={(id) => actions.save(id, { due: today })} />)
+  else content = taskView('My Day', 'Tasks due today.', myDayTasks(shown, today),
+    'Nothing due today. Add a task here, or give a task today\'s due date. New here? The Guide in the menu shows how Planner works.', (t, r, w) => actions.addTask('my-day', null, t, r, w),
+    <MyDayPicker data={shown} today={today} onAdd={(id) => actions.save(id, { due: today })} />)
 
   const messages = (
     <>
@@ -185,10 +189,11 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     <ShareProvider app={app} share={api.share}>
     <div className={'planner' + (drawer.open ? ' menu-open' : '') + (panelHidden ? ' panel-hidden' : '')} style={{ '--list-width': listWidth + 'px' } as CSSProperties}>
       <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} query={query} onSearch={search} onAdvanced={advanced} onRefresh={api.refresh} />
+      <ReminderAlerts data={data} loaded={api.loaded} onOpen={open} />
       <div className="planner-body">
-      <Menu data={data} today={today} current={current} onAddList={actions.addList} onPick={drawer.close}
+      <Menu data={data} today={today} current={current} onAddList={(name) => actions.addList(name, parts === undefined ? null : newListArea(data))} onPick={drawer.close}
         onOrderLists={(ids) => { actions.orderLists(ids) }} onDropTask={(taskId, listId) => { actions.save(taskId, { listId }) }}
-        onDropPlan={(taskId, planId) => { actions.save(taskId, { focusId: planId }) }} onLeavePlan={(taskId) => { actions.save(taskId, { focusId: null }) }}
+        onDropPlan={(taskId, planId) => { actions.save(taskId, { focusId: planId }) }}
         onHide={() => { hidePanel(true) }} />
       <ListResizer width={listWidth} onChange={setListWidth} />
       {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}

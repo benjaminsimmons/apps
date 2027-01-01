@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { RunningPlan } from '../src/planner/RunningPlan.tsx'
+import { deletePlan } from '../src/planner/focus.ts'
 import type { PlannerData } from '../src/planner/types.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 
@@ -43,7 +44,7 @@ describe('RunningPlan', () => {
     const box = container.firstElementChild as HTMLElement
     expect(box.className).toBe('running-plan')
     expect(box.querySelector('a.plan-link')?.getAttribute('href')).toBe('#/planner/focus')
-    expect(box.querySelector('.plan-facts')?.textContent).toBe('12 days left · 1 of 2 tasks done')
+    expect(box.querySelector('.plan-facts')?.textContent).toBe('1 of 2 done · 12 days left')
     await userEvent.selectOptions(screen.getByLabelText('Focus plan to show'), 'p2')
     expect(box.querySelector('.name')?.textContent).toBe('Config sprint')
     expect(localStorage.getItem('planner-running-plan')).toBe('p2')
@@ -53,13 +54,25 @@ describe('RunningPlan', () => {
     expect(onPick).toHaveBeenCalled()
     localStorage.clear()
   })
-  it('always-picks', () => {
+  it('one-plan: with one plan open there is nothing to choose, and a plan not started says when it starts', () => {
     localStorage.clear()
     const { container } = render(<RunningPlan data={withPlans(true, 1)} today="2027-02-27" />)
-    const pick = screen.getByLabelText('Focus plan to show') as HTMLSelectElement
-    expect([pick.id, pick.value]).toEqual(['running-plan', 'p1'])
-    expect(Array.from(pick.options).map((o) => o.textContent)).toEqual(['Probiotic sprint (starts 1 Mar)'])
-    expect(container.querySelector('.plan-facts')?.textContent).toBe('Starts 1 Mar · 1 of 2 tasks done')
+    expect(screen.queryByLabelText('Focus plan to show')).toBeNull()
+    expect(container.textContent).toBe('Focus planProbiotic sprint1 of 2 done · starts 1 Mar')
+    expect((container.querySelector('.plan-bar > span') as HTMLElement).style.width).toBe('50%')
+  })
+  it('deleted: when the plan chosen is deleted, the box shows another open plan, or goes when there is none', () => {
+    localStorage.setItem('planner-running-plan', 'p2')
+    const now = new Date('2027-03-02T09:00:00Z')
+    const both = withPlans(true)
+    const { container, rerender } = render(<RunningPlan data={both} today="2027-03-02" />)
+    expect(container.querySelector('.name')?.textContent).toBe('Config sprint')
+    const one = deletePlan(both, 'p2', now)
+    rerender(<RunningPlan data={one} today="2027-03-02" />)
+    expect(container.querySelector('.name')?.textContent).toBe('Probiotic sprint')
+    rerender(<RunningPlan data={deletePlan(one, 'p1', now)} today="2027-03-02" />)
+    expect(container.innerHTML).toBe('')
+    localStorage.clear()
   })
   it('drop-task: a task dragged from a list onto the box joins the plan shown', () => {
     // "Planner: drag tasks into a Focus plan"

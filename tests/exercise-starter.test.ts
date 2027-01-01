@@ -1,14 +1,18 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { BODYWEIGHT_OVER_50, STARTER_STAMP, TEMPLATES } from '../src/exercise/starter.ts'
+import { BODYWEIGHT_OVER_50 } from '../src/exercise/starter.ts'
+import { STARTER_STAMP } from '../src/exercise/templateParts.ts'
 import type { Exercise, PlanItem } from '../src/exercise/types.ts'
 
 describe('exercise starter', () => {
   it('imports', () => {
     const source = readFileSync(fileURLToPath(new URL('../src/exercise/starter.ts', import.meta.url)), 'utf8')
     const imports = source.split('\n').filter((l) => l.startsWith('import'))
-    expect(imports).toEqual(["import type { Amounts, Exercise, PlanItem, Template, Weekday } from './types.ts'"])
+    expect(imports).toEqual([
+      "import { HELD, IN_REPS, onDays, STARTER_STAMP, type Planned } from './templateParts.ts'",
+      "import type { Exercise, Template } from './types.ts'",
+    ])
     expect(STARTER_STAMP).toBe('2026-12-01T00:00:00.000Z')
   })
   it('template', () => {
@@ -48,8 +52,5 @@ describe('exercise starter', () => {
     expect(items[20]).toEqual({ id: 'fri-knee-plank', day: 'fri', exerciseId: 'knee-plank', sets: 2, target: { seconds: 20 } })
     expect(items[7].target).not.toBe(items[0].target)
     expect(new Set(items.map((i: PlanItem) => i.id)).size).toBe(21)
-  })
-  it('list', () => {
-    expect(TEMPLATES).toEqual([BODYWEIGHT_OVER_50])
   })
 })

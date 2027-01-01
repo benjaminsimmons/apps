@@ -33,7 +33,7 @@ const spoken = (n: number) => {
 }
 
 const openMenuApp = async (page: Page, view = '') => {
-  await page.goto(`./#/menu${view === '' ? '' : '/' + view}`)
+  await page.goto(`./menu/#/menu${view === '' ? '' : '/' + view}`)
   await expect(page.getByText('Loading your meals…')).toHaveCount(0)
 }
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Menu planner' })
@@ -72,7 +72,7 @@ const planNames = (page: Page) => page.locator('ol.week-plan .meal-name')
 
 test('the app list links to the Menu planner', async ({ page }) => {
   await page.goto('./')
-  await page.getByRole('link', { name: 'Menu planner' }).click()
+  await page.getByRole('link', { name: 'Menu planner', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'This week' })).toBeVisible()
   await expect(page).toHaveTitle('Menu planner')
 })
@@ -414,7 +414,7 @@ test('a pasted receipt is read by the app, checked line by line, and ticks off t
   await nav(page).getByRole('link', { name: 'Scan a receipt' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Scan a receipt' })).toBeVisible()
   await page.getByLabel('Receipt text').fill('ALDI\nBEEF MINCE 500G    7.99\nMILK 2L    3.10\nTOTAL    11.09\nEFTPOS    11.09')
-  await page.getByRole('button', { name: 'Read the receipt' }).click()
+  await page.getByRole('button', { name: 'Read the text', exact: true }).click()
   await expect(page.getByLabel('Shop', { exact: true })).toHaveValue('ALDI')
   await expect(page.getByLabel('Line 1', { exact: true })).toHaveValue('Beef mince 500g')
   await expect(page.getByLabel('What to do with line 1')).toHaveValue('have:beef mince')
@@ -425,7 +425,7 @@ test('a pasted receipt is read by the app, checked line by line, and ticks off t
   await page.getByRole('button', { name: 'Save these' }).click()
   await expect(page.getByRole('status')).toHaveText('Saved. Ticked off the shopping list: 1. New extra items: 1.')
   await openMenuApp(page, 'shopping')
-  await expect(page.locator('main')).toContainText('Already at home')
+  await expect(page.locator('main')).toContainText('Ticked off')
   await openMenuApp(page, 'extras')
   await expect(page.locator('ul.extras .name')).toHaveText(['Milk'])
   await expect(page.locator('ul.extras .facts')).toHaveText(['ALDI, Dairy and eggs'])
@@ -444,7 +444,7 @@ test('with a Gemini key a messy receipt is read by Gemini (mocked), sending only
   await page.getByRole('button', { name: 'Save key' }).click()
   await openMenuApp(page, 'receipt')
   await page.getByLabel('Receipt text').fill('CH1CKEN TH1GHS 8.40\nD1SH S0AP 2.20')
-  await page.getByRole('button', { name: 'Read it with Gemini' }).click()
+  await page.getByRole('button', { name: 'Read the text with Gemini' }).click()
   await expect(page.getByLabel('Shop', { exact: true })).toHaveValue('Coles')
   await expect(page.getByLabel('What to do with line 1')).toHaveValue('have:chicken thigh')
   const prompt = (JSON.parse(asked[0]) as { contents: { parts: { text: string }[] }[] }).contents[0].parts[0].text
@@ -548,7 +548,7 @@ test('the Menu planner passes the accessibility scan in light and dark, on a com
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme })
     await page.setViewportSize(COMPUTER)
-    for (const view of ['', 'pick', 'meals', 'shopping', 'dates', 'transfer', 'settings', 'guide', 'how-it-works']) {
+    for (const view of ['', 'pick', 'meals', 'shopping', 'freezer', 'dates', 'transfer', 'settings', 'guide', 'how-it-works']) {
       await openMenuApp(page, view)
       await check(`${scheme} ${view || 'week'}`)
     }
@@ -568,4 +568,28 @@ test('the Menu planner passes the accessibility scan in light and dark, on a com
     await check(`${scheme} phone with the menu open`)
     await page.getByRole('button', { name: 'Close menu' }).click()
   }
+})
+
+test('on a phone, the shopping list starts near the top, adds up amounts, and a tap on a row ticks it off', async ({ page }) => {
+  await threeMealsPicked(page)
+  await page.setViewportSize({ width: 375, height: 667 })
+  await openMenuApp(page, 'shopping')
+  const rows = page.locator('section.shop .shopping-items li')
+  expect((await rows.first().boundingBox())!.y, 'the first item is on the first screen').toBeLessThan(400)
+  expect((await rows.first().boundingBox())!.height).toBeLessThan(80)
+  const before = await rows.count()
+  const first = await rows.first().locator('.name').textContent()
+  await page.screenshot({ path: 'test-results/menu-shopping.png' })
+  await rows.first().locator('.name').click()
+  await expect(rows).toHaveCount(before - 1)
+  await expect(page.locator('section.have .name')).toHaveText([first ?? ''])
+  await page.locator('section.have label').click()
+  await expect(rows).toHaveCount(before)
+  await page.getByLabel('Add an item').fill('Toilet paper')
+  await page.getByText('Shop and aisle').click()
+  await page.getByLabel('Shop', { exact: true }).fill('ALDI')
+  await page.screenshot({ path: 'test-results/menu-shopping-add.png' })
+  await page.getByRole('button', { name: 'Add to list' }).click()
+  await expect(rows).toHaveCount(before + 1)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })

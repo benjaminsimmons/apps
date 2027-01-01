@@ -1,6 +1,9 @@
 import type { JSX } from 'react'
+import { APP_NAMES } from '../shared/appAddress.ts'
 
-export function InstallPage(): JSX.Element {
+/** `app`: the app whose own address the page is at, which is the one the steps install; '' at the app list. */
+export function InstallPage({ app = '' }: { app?: string }): JSX.Element {
+  const name = app === '' ? '' : APP_NAMES[app]
   return (
     <>
       <header className="topbar">
@@ -8,16 +11,20 @@ export function InstallPage(): JSX.Element {
       </header>
       <main id="main" className="page" tabIndex={-1}>
         <section aria-labelledby="view-title">
-          <h1 id="view-title">Install as an app</h1>
+          <h1 id="view-title">{name === '' ? 'Install as an app' : 'Install ' + name}</h1>
           <p>
-            <a href="#/">Back to all apps</a>
+            {name === '' ? <a href="#/">Back to all apps</a> : <a href={'#/' + app}>{'Back to ' + name}</a>}
           </p>
-          <p>Installing puts an app on your home screen or in your list of apps, with its own icon. It opens in its own window and works without the internet, except for Google Drive, Gemini and, in some browsers, speaking best-before dates.</p>
+          <p>Installing puts an app on your home screen or in your list of apps, with its own icon. It opens in its own window and works without the internet, except for Gemini and, in some browsers, speaking tasks or best-before dates. With Google Drive, changes are kept on the device and sent when the internet is back.</p>
         </section>
         <section>
           <h2>Each app installs on its own</h2>
-          <p>Open the app you want first, for example the Menu planner, then install it. Its icon opens straight into that app. Do the same for each app you use. Installing from the app list gives one icon for all the apps.</p>
+          <p>{name === ''
+            ? 'In the list of all the apps, press Install on the card of the app you want, then follow the steps below.'
+            : 'Follow the steps below on this page to install ' + name + '. For another app, press Install on its card in the list of all the apps.'}</p>
+          <p>Each icon opens straight into its own app. Do not install the list of all the apps: it would stand in the way of the others.</p>
           <p>The test version installs separately, with (test) after its name, so it never mixes with the main version.</p>
+          <p>If you installed any of these apps before January 2027, remove them first, then install the ones you want again. Until then an old one can open the others inside it. Removing the icon does not touch data in Google Drive or a folder. When Chrome or Edge asks, do not tick the box that also clears data: it clears what every app keeps in this browser.</p>
         </section>
         <section>
           <h2>Chrome or Edge on a computer</h2>
@@ -30,11 +37,12 @@ export function InstallPage(): JSX.Element {
         </section>
         <section>
           <h2>iPhone or iPad</h2>
-          <p>In Safari, press the Share button, then Add to Home Screen, then Add.</p>
+          <p>In Safari, press the Share button, then Add to Home Screen, then Add. Notifications on an iPhone work only from there.</p>
+          <p>An app added this way keeps its own data, apart from Safari and the other apps, so choose where it saves in its Settings. Choose Google Drive in each one for them to show the same things: Planner and App Builder need it to share their tasks.</p>
         </section>
         <section>
           <h2>Safari on a Mac</h2>
-          <p>Open the File menu and choose Add to Dock.</p>
+          <p>Open the File menu and choose Add to Dock. An app added this way keeps its own data, apart from Safari and the other apps, so choose where it saves in its Settings. Choose Google Drive in each one for them to show the same things: Planner and App Builder need it to share their tasks.</p>
         </section>
         <section>
           <h2>Firefox</h2>

@@ -50,6 +50,9 @@ export const NO_COPY_OFFLINE = 'There is no internet connection, and this device
 export const NOTE_OFFLINE = 'No internet. Saved on this device'
 export const NOTE_UNREACHABLE = 'Could not sync. Saved on this device'
 
+/** The name of this device's copy of `file` for one account; `file` itself then only says whose was last used. */
+export const copyName = (file: string, owner: string): string => (owner === '' ? file : file + ' of ' + owner)
+
 /** Files a closed engine is still sending: opening the app again waits for them, so an older save never lands last. */
 const leaving = new Map<string, Promise<void>>()
 /** A save that has stalled is not waited for longer than this. */
@@ -85,8 +88,7 @@ export function startSync<D>(parts: SyncParts<D>): SyncEngine {
   const say = (message: string) => { if (!stopped) parts.onMessage(message) }
   const copy = (data: D, have: KeptCopy | null, waiting: boolean): KeptCopy =>
     ({ text: serialise(data), rev: (have?.rev ?? 0) + 1, waiting, ...(bare && { early: true }) })
-  /** Each account has its own copy on this device; `file` itself then only says whose was last used. */
-  const nameFor = (who: string) => (who === '' ? file : file + ' of ' + who)
+  const nameFor = (who: string) => copyName(file, who)
   const report = () => { if (!stopped) parts.onState({ ...state, keeping: kept !== changes }) }
   const show = (next: D) => { if (stopped) last = next; else take(next) }
   const shown = () => { if (!loaded && !stopped) { loaded = true; parts.onLoaded() } }

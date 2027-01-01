@@ -30,7 +30,7 @@ describe('menu shopping', () => {
   it('merge', () => {
     const coles = shoppingList(sampleData())[1]
     expect(coles.aisles[0].items).toEqual([
-      { key: 'chicken thigh', name: 'Chicken thighs', amounts: ['600 g', '400 g'], meals: ['Chicken stir-fry', 'Chicken salad'] },
+      { key: 'chicken thigh', name: 'Chicken thighs', amounts: ['1000 g'], meals: ['Chicken stir-fry', 'Chicken salad'] },
     ])
     const rice = shoppingList(sampleData())[0].aisles[2].items[0]
     expect(rice).toEqual({ key: 'rice', name: 'Rice', amounts: [], meals: ['Chicken stir-fry'] })
@@ -56,7 +56,7 @@ describe('menu shopping', () => {
       '  Pantry: Rice, Spaghetti 1 packet, Tinned tomatoes 2 tins',
       '',
       'Coles',
-      '  Meat: Chicken thighs 600 g + 400 g',
+      '  Meat: Chicken thighs 1000 g',
       '  Frozen: Frozen fish fillets 1 box, Oven chips 1 bag',
     ].join('\n'))
   })
@@ -83,7 +83,7 @@ describe('menu shopping', () => {
     const left = names(shoppingList(d))
     expect(left[0]).toEqual(['ALDI', 'Fruit and veg: Broccoli, Cherry tomatoes, Cos lettuce', 'Pantry: Spaghetti, Tinned tomatoes'])
     expect(haveList(d).map((i: ShoppingItem) => i.name)).toEqual(['Beef mince', 'Chicken thighs', 'Rice'])
-    expect(haveList(d).find((i: ShoppingItem) => i.name === 'Chicken thighs')?.amounts).toEqual(['600 g', '400 g'])
+    expect(haveList(d).find((i: ShoppingItem) => i.name === 'Chicken thighs')?.amounts).toEqual(['1000 g'])
     expect(haveList(sampleData())).toEqual([])
   })
 })

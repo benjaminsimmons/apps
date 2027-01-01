@@ -31,13 +31,10 @@ describe('newlyWaiting', () => {
 
 describe('noticeText', () => {
   it('names one task by what it waits for, and counts more than one', () => {
-    const shed: WaitingItem = { key: 'a', label: 'Plan to approve', title: 'Shed', app: 'planner' }
-    expect(noticeText([shed])).toEqual({ title: 'Waiting for you in Planner', body: 'Plan to approve: Shed' })
-    expect(noticeText([shed, { key: 'b', label: 'Build to check', title: 'Fence', app: 'planner' }]))
-      .toEqual({ title: 'Waiting for you in Planner', body: '2 new: Plan to approve: Shed; Build to check: Fence' })
-    const build: WaitingItem = { key: 'c', label: 'Build to review', title: 'Agents', app: 'builder' }
-    expect(noticeText([build]).title).toBe('Waiting for you in App Builder')
-    expect(noticeText([build, shed]).title).toBe('Waiting for you in Planner')
+    const shed: WaitingItem = { key: 'a', label: 'Plan to approve', title: 'Shed' }
+    expect(noticeText([shed])).toEqual({ title: 'Waiting for you in App Builder', body: 'Plan to approve: Shed' })
+    expect(noticeText([shed, { key: 'b', label: 'Build to check', title: 'Fence' }]))
+      .toEqual({ title: 'Waiting for you in App Builder', body: '2 new: Plan to approve: Shed; Build to check: Fence' })
   })
 })
 
@@ -60,13 +57,21 @@ describe('useWaitingNotice', () => {
     expect(shown).toEqual([])
     rerender({ d: data([task('a', 'Shed', 'plan'), task('b', 'Fence', 'build')]), loaded: true })
     rerender({ d: data([task('a', 'Shed', 'plan'), task('b', 'Fence', 'build')]), loaded: true })
-    expect(shown).toEqual([{ title: 'Waiting for you in Planner', body: 'Build to check: Fence' }])
+    expect(shown).toEqual([{ title: 'Waiting for you in App Builder', body: 'Build to check: Fence' }])
     rerender({ d: data([task('b', 'Fence', 'build')]), loaded: true })
     expect(badges.at(-1)).toBe(1)
     expect(badges.slice(0, 2)).toEqual([1, 2])
   })
 
-  it('badge: the badge counts what waits in both apps', () => {
+  it('no badge in Planner, whose icon has no waiting page behind it, while it still notifies', () => {
+    const { e, shown, badges } = env()
+    const { rerender } = renderHook(({ d }) => { useWaitingNotice(d, true, e, false) }, { initialProps: { d: data([]) } })
+    rerender({ d: data([task('b', 'Fence', 'build')]) })
+    expect(shown).toHaveLength(1)
+    expect(badges).toEqual([0, 0])
+  })
+
+  it('badge: the badge counts everything that waits', () => {
     const { e, badges } = env()
     const d = data([task('a', 'Shed', 'plan'), task('b', 'Fence', 'build'), onTestTask()])
     renderHook(() => { useWaitingNotice(d, true, e) })

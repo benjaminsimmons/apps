@@ -28,7 +28,7 @@ const bigPicture = (page: Page) => page.evaluate(async () => {
 })
 
 test('a big picture chosen with Add image is made to fit 80 KB, added with its caption, and shows on the task', async ({ page }) => {
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
   await page.getByLabel('Add a task').fill('Fix the menu')
   await page.getByLabel('Add a task').press('Enter')
@@ -61,7 +61,7 @@ test('a big picture chosen with Add image is made to fit 80 KB, added with its c
 
 // Round 2: Ben asked for a Remove button that asks first, and a removal that stays after Refresh.
 test('Remove asks first, Keep it leaves the image, and Yes, remove it takes it off for good', async ({ page }) => {
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
   await page.getByLabel('Add a task').fill('Fix the menu')
   await page.getByLabel('Add a task').press('Enter')

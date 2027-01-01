@@ -3,9 +3,10 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { MenuTransferView, type MenuTransferViewProps } from '../src/menu/MenuTransferView.tsx'
+import type { Restored } from '../src/menu/transfer.ts'
 
 const props = (extra: Partial<MenuTransferViewProps> = {}): MenuTransferViewProps => ({
-  onExport: vi.fn(), onRestore: vi.fn<(text: string) => number | null>(() => 5), message: '', ...extra,
+  onExport: vi.fn(), onRestore: vi.fn<(text: string) => Restored | null>(() => ({ meals: 5, snacks: 2 })), message: '', ...extra,
 })
 const pick = async (name = 'menu-backup.json', text = '{"version":1}'): Promise<void> => {
   await userEvent.upload(screen.getByLabelText('Choose a backup file'), new File([text], name, { type: 'application/json' }))
@@ -19,7 +20,7 @@ describe('MenuTransferView', () => {
   it('backup', async () => {
     const p = props()
     render(<MenuTransferView {...p} />)
-    expect(screen.getByText(/^Download a copy of every meal and this week's plan\./)).toBeTruthy()
+    expect(screen.getByText(/^Download a copy of every meal, this week's plan and your freezer snacks\./)).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'Download backup' }))
     expect(p.onExport).toHaveBeenCalledTimes(1)
   })
@@ -28,9 +29,9 @@ describe('MenuTransferView', () => {
     render(<MenuTransferView {...p} />)
     const input = screen.getByLabelText('Choose a backup file') as HTMLInputElement
     expect(input.getAttribute('accept')).toBe('.json,application/json')
-    expect(screen.getByText(/^Every meal in the backup comes back as it was/)).toBeTruthy()
+    expect(screen.getByText(/^Every meal and freezer snack in the backup comes back as it was/)).toBeTruthy()
     await pick()
-    await screen.findByText('Restore the meals in menu-backup.json?')
+    await screen.findByText('Restore the meals, week and freezer snacks in menu-backup.json?')
     expect(p.onRestore).not.toHaveBeenCalled()
     expect(input.value).toBe('')
   })
@@ -46,16 +47,16 @@ describe('MenuTransferView', () => {
     await pick()
     await userEvent.click(await screen.findByRole('button', { name: 'Restore backup' }))
     expect(p.onRestore).toHaveBeenCalledWith('{"version":1}')
-    expect(screen.getByRole('status').textContent).toBe('Backup restored: 5 meals.')
+    expect(screen.getByRole('status').textContent).toBe('Backup restored: 5 meals and 2 freezer snacks.')
     expect(container.querySelector('div.confirm')).toBeNull()
     unmount()
-    render(<MenuTransferView {...props({ onRestore: vi.fn<(text: string) => number | null>(() => 1) })} />)
+    render(<MenuTransferView {...props({ onRestore: vi.fn<(text: string) => Restored | null>(() => ({ meals: 1, snacks: 0 })) })} />)
     await pick()
     await userEvent.click(await screen.findByRole('button', { name: 'Restore backup' }))
     expect(screen.getByRole('status').textContent).toBe('Backup restored: 1 meal.')
   })
   it('restore-failed', async () => {
-    const p = props({ onRestore: vi.fn<(text: string) => number | null>(() => null) })
+    const p = props({ onRestore: vi.fn<(text: string) => Restored | null>(() => null) })
     const { rerender } = render(<MenuTransferView {...p} />)
     await pick()
     await userEvent.click(await screen.findByRole('button', { name: 'Restore backup' }))
@@ -80,7 +81,7 @@ describe('MenuTransferView', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'For AI assistants and other apps' })).toBeTruthy()
     expect(screen.getByText(/^This app's backup file follows a published format/)).toBeTruthy()
     const link = screen.getByRole('link', { name: 'The file format (JSON Schema)' })
-    expect(link.getAttribute('href')).toBe('/schemas/menu.schema.json')
+    expect(link.getAttribute('href')).toBe(window.location.origin + '/schemas/menu.schema.json')
     expect(link.getAttribute('target')).toBe('_blank')
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
     expect(headings.indexOf('For AI assistants and other apps')).toBe(headings.indexOf('Restore a backup') - 1)

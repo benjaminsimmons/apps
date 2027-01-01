@@ -26,18 +26,42 @@
   .running-plan.drop-target {
     @apply rounded-lg outline-2 -outline-offset-2 outline-blue-500;
   }
-  /* The Plan a sprint page, as its wireframes ("Planner: give the Plan a sprint page a proper layout on the phone"). */
+  /* App Builder's Sprints page, as its wireframes ("App Builder: one Sprints page and menu box, with only Focus plans left in Planner"). */
+  .sprint-chooser {
+    @apply flex max-w-3xl flex-wrap items-center gap-2;
+  }
+  .sprint-chooser > select {
+    @apply min-w-0 flex-1 basis-48;
+  }
+  .sprint-goal {
+    @apply mt-3 mb-1 max-w-3xl;
+  }
+  .sprint-facts {
+    @apply mt-2 mb-0 text-sm text-gray-600 dark:text-gray-400;
+  }
+  .sprint-edit > summary {
+    @apply min-h-8 cursor-pointer py-1 text-sm text-gray-600 dark:text-gray-400;
+  }
+  .sprint-tabs {
+    @apply mt-2 mb-4 flex border-b border-gray-300 dark:border-gray-700;
+  }
+  .sprint-tabs a {
+    @apply inline-flex min-h-11 items-center px-3 whitespace-nowrap text-gray-600 no-underline hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800;
+  }
+  .sprint-tabs a[aria-current="page"] {
+    @apply border-b-2 border-blue-700 font-semibold text-gray-900 dark:border-blue-400 dark:text-gray-100;
+  }
+  .sprint-actions {
+    @apply mt-4 mb-2 flex flex-wrap gap-2;
+  }
   .sprint-pick {
     @apply flex max-w-xl flex-col gap-3;
   }
   .sprint-pick-source {
-    @apply rounded-lg border border-gray-300 px-3 py-2 dark:border-gray-700;
+    @apply flex flex-wrap items-center gap-2;
   }
-  .sprint-pick-source > summary {
-    @apply cursor-pointer text-gray-700 dark:text-gray-300;
-  }
-  .sprint-pick-source[open] > summary {
-    @apply mb-2;
+  .sprint-pick-source > select {
+    @apply min-w-0 flex-1 basis-48;
   }
   .sprint-pick-size {
     @apply m-0 text-sm text-gray-600 dark:text-gray-400;
@@ -72,31 +96,6 @@
   .sprint-pick-moves > button {
     @apply min-h-11 rounded-full border border-gray-400 bg-transparent px-4 font-normal text-gray-900 hover:bg-gray-100 dark:border-gray-600 dark:bg-transparent dark:text-gray-100 dark:hover:bg-gray-800;
   }
-  /* Sprint planning mode: each open plan with its tasks, and a box to drag a task off its plan. */
-  .sprint-plans {
-    @apply flex flex-col gap-2;
-  }
-  .sprint-plan {
-    @apply rounded-lg border border-gray-200 p-2 dark:border-gray-700;
-  }
-  .sprint-plan > summary {
-    @apply flex cursor-pointer items-center gap-2 font-medium;
-  }
-  .sprint-plan > summary .count {
-    @apply ml-auto text-xs text-gray-600 dark:text-gray-400;
-  }
-  .sprint-plan ul li {
-    @apply flex items-center justify-between gap-2 py-1;
-  }
-  .sprint-plan.drop-target {
-    @apply outline-2 -outline-offset-2 outline-blue-500;
-  }
-  .sprint-off.drop-target {
-    @apply outline-2 -outline-offset-2 outline-blue-500;
-  }
-  .sprint-off {
-    @apply rounded-lg border border-dashed border-gray-300 p-2 text-sm text-gray-600 dark:border-gray-600 dark:text-gray-400;
-  }
   .task-images ul {
     @apply flex flex-wrap gap-3;
   }
@@ -120,9 +119,6 @@
   }
   .image-full img {
     @apply min-h-0 w-full flex-1 object-contain;
-  }
-  .sprint-toggle[aria-pressed="true"] {
-    @apply bg-blue-600 text-white;
   }
   .steps li button.move {
     @apply min-w-8 px-1 text-sm;
@@ -190,20 +186,52 @@
   .todo-items label.done {
     @apply text-gray-600 line-through dark:text-gray-400;
   }
+  /* On a phone the task's words take the whole row, with Repeat and Add under them. */
   .add-task {
-    @apply mb-4 flex items-end gap-2;
+    @apply mb-3 flex flex-wrap items-end gap-2 md:flex-nowrap;
   }
   .add-task .field {
     @apply flex flex-col;
   }
   .add-task .grow {
-    @apply min-w-0 flex-1;
+    @apply min-w-0 grow basis-full md:basis-0;
   }
   .add-task label {
     @apply text-xs;
   }
   .add-task select {
     @apply w-auto;
+  }
+  .add-read {
+    @apply mb-3 flex flex-wrap items-center gap-x-3 gap-y-1;
+  }
+  .add-read p {
+    @apply m-0 font-semibold text-blue-800 dark:text-blue-200;
+  }
+  /* Over every page, and above the task's details on a phone. */
+  .reminder-alerts {
+    @apply fixed inset-x-3 bottom-3 z-60 m-0 flex list-none flex-col gap-2 p-0 md:left-auto md:w-96;
+  }
+  .reminder-alerts li {
+    @apply flex flex-wrap items-center gap-2 rounded-xl border border-amber-500 bg-amber-100 p-3 text-amber-950 shadow-lg dark:bg-amber-950 dark:text-amber-50;
+  }
+  .reminder-alerts p {
+    @apply m-0 basis-full wrap-anywhere;
+  }
+  .speak-tasks {
+    @apply mb-4;
+  }
+  .speak-tasks ul {
+    @apply my-2 flex list-none flex-col gap-2 p-0;
+  }
+  .speak-tasks li {
+    @apply flex flex-wrap items-center gap-2;
+  }
+  .speak-tasks li input {
+    @apply min-w-0 flex-1;
+  }
+  .speak-tasks li p {
+    @apply m-0 basis-full text-sm text-gray-600 dark:text-gray-400;
   }
   .tasks {
     @apply m-0 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
@@ -214,11 +242,12 @@
   .task {
     @apply grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 border-t border-gray-200 px-3 py-1 first:border-t-0 dark:border-gray-800;
   }
+  /* The circle looks 24 pixels wide, and a tap anywhere in the 44 pixels around it ticks the task. */
   .task > input[type="checkbox"] {
-    @apply col-start-1 row-span-2 row-start-1 size-6 cursor-pointer appearance-none rounded-full border-2 border-gray-500 checked:border-blue-700 checked:bg-blue-700 dark:border-gray-400 dark:checked:border-blue-500 dark:checked:bg-blue-500;
+    @apply relative after:absolute after:-inset-3 after:content-[''] col-start-1 row-span-2 row-start-1 size-6 cursor-pointer appearance-none rounded-full border-2 border-gray-500 checked:border-blue-700 checked:bg-blue-700 dark:border-gray-400 dark:checked:border-blue-500 dark:checked:bg-blue-500;
   }
   .task .title {
-    @apply col-start-2 row-start-1 min-h-9 justify-start bg-transparent px-0 py-1 text-left font-normal text-gray-900 hover:bg-transparent hover:underline dark:bg-transparent dark:text-gray-100 dark:hover:bg-transparent;
+    @apply col-start-2 row-start-1 min-h-9 min-w-0 wrap-anywhere justify-start bg-transparent px-0 py-1 text-left font-normal text-gray-900 hover:bg-transparent hover:underline dark:bg-transparent dark:text-gray-100 dark:hover:bg-transparent;
   }
   .task .meta {
     @apply col-start-2 row-start-2 flex flex-wrap items-center gap-x-1 pb-1 text-xs text-gray-600 dark:text-gray-400;
@@ -237,6 +266,13 @@
   }
   .task:has(> .reorder) {
     @apply grid-cols-[auto_minmax(0,1fr)_auto_auto];
+  }
+  /* The page's own button: after the star, or under the title on a phone. */
+  .task .row-action {
+    @apply col-start-2 row-start-3 justify-self-start pb-2 md:col-start-4 md:row-span-2 md:row-start-1 md:py-1;
+  }
+  .task:has(> .row-action) {
+    @apply md:grid-cols-[auto_minmax(0,1fr)_auto_auto];
   }
   .task.moved {
     @apply bg-blue-50 dark:bg-blue-950;
@@ -319,11 +355,29 @@
   .area-rename input {
     @apply min-w-0 flex-1 basis-full sm:basis-0;
   }
+  .running-plan {
+    @apply mb-2 rounded-lg border border-gray-300 dark:border-gray-700;
+  }
   .running-plan .plan-link {
-    @apply flex-wrap;
+    @apply flex-col items-stretch gap-1 py-2;
+  }
+  .sidebar .running-plan .name {
+    @apply overflow-visible font-semibold whitespace-normal;
+  }
+  .running-plan .plan-kind {
+    @apply text-xs text-gray-600 dark:text-gray-400;
   }
   .running-plan .plan-facts {
-    @apply w-full pl-8 text-xs text-gray-600 dark:text-gray-400;
+    @apply text-xs text-gray-600 dark:text-gray-400;
+  }
+  .running-plan .plan-bar {
+    @apply h-1.5 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700;
+  }
+  .running-plan .plan-bar > span {
+    @apply block h-full bg-blue-700 dark:bg-blue-400;
+  }
+  .running-plan > select {
+    @apply mx-2 mb-2 w-[calc(100%-1rem)];
   }
   .head-buttons {
     @apply flex flex-wrap justify-end gap-2;
@@ -496,6 +550,12 @@
     @apply w-fit rounded bg-gray-100 px-2 py-0.5 text-sm font-medium text-gray-800 dark:bg-gray-800 dark:text-gray-100;
   }
   .review-suggests[data-suggests="approve"] {
+    @apply bg-green-100 text-green-900 dark:bg-green-900 dark:text-green-100;
+  }
+  .review-done {
+    @apply mr-1 inline-block rounded bg-amber-100 px-2 py-0.5 text-sm font-medium text-amber-900 dark:bg-amber-900 dark:text-amber-100;
+  }
+  .review-done[data-done="true"] {
     @apply bg-green-100 text-green-900 dark:bg-green-900 dark:text-green-100;
   }
   .review-checks [data-passed="true"] {
@@ -690,6 +750,15 @@
       @apply hidden!;
     }
     .add-task {
+      @apply hidden!;
+    }
+    .add-read {
+      @apply hidden!;
+    }
+    .speak-tasks {
+      @apply hidden!;
+    }
+    .reminder-alerts {
       @apply hidden!;
     }
     .totals {

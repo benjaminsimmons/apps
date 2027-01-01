@@ -12,14 +12,15 @@ const GUIDE = [
   {
     heading: 'Starting from a template',
     paragraphs: [
-      'Open "Templates" in the menu and press "Use this template". It copies the template\'s exercises and plan into your own, and opens the new plan.',
+      'Open "Templates" in the menu for ready-made plans: Getting started, Bodyweight strength (over 50), Building strength, Training around a sore knee, and Relaxation and breathing. Each says who it is for.',
+      'Press "Use this template" under the one you want. It copies the template\'s exercises and plan into your own, and opens the new plan.',
       'Your copy is yours to change. The template stays as it is, so you can copy it again later.'
     ]
   },
   {
     heading: 'Your plans',
     paragraphs: [
-      'A plan is a week of exercises. Open "Plans", type a name and press "Make plan", then add exercises day by day: pick the day, the exercise, how many sets and a target, such as 10 reps or 20 seconds, and press "Add to plan".',
+      'A plan is a week of exercises. Open "Plans", type a name and press "Make plan", then add exercises day by day: pick the day, the exercise, how many sets and a target, such as 10 reps or 20 seconds (10 minutes is 600 seconds), and press "Add to plan".',
       'Tick "Use this plan on the Today page" for every plan you are following. To rename, copy or delete a plan, open "Plan options" at the bottom of its page.',
       'Copy a plan to try changes without losing the original.'
     ]
@@ -28,6 +29,7 @@ const GUIDE = [
     heading: 'Logging what you did',
     paragraphs: [
       'The "Today" page shows today\'s exercises from every plan in use. Press "Log" beside one, fill in each set and press "Save sets".',
+      'To time the rest between sets, choose how long under "Rest between sets" in the same form and press "Start rest". The time left stays at the bottom of the page, and a sound plays when it is over; press "Stop" to end it early. The length is remembered on this device. Keep the page open: a phone does not play the sound while it is locked, showing another app or, on an iPhone, set to silent.',
       'To log another day, open the exercise from "Exercises" and change the date under "Log sets". A wrong entry can be deleted from the exercise\'s history.'
     ]
   },
@@ -35,7 +37,7 @@ const GUIDE = [
     heading: 'Seeing your progress',
     paragraphs: [
       'Open "Progress", or an exercise\'s page, to see a line of your best set each day, with the same facts written out beside it.',
-      'The best set is the one with the most of the first thing the exercise counts: the most reps, the longest hold, the most kilograms.'
+      'The best set is the one with the most of the first thing the exercise counts: the most reps, the longest hold, the most kilograms. For an exercise that counts reps with a weight, the line follows the reps; the weights are in its history.'
     ]
   },
   {
@@ -45,6 +47,13 @@ const GUIDE = [
       'An exercise can have links to web pages, such as a video showing how to do it. Press "Add a link" while adding the exercise, or under "Change this exercise", paste the address and give it a name if you like. Each link is a button on the exercise, in your plans and on the "Today" page, and opens in a new tab.',
       'Open "Exercise types" to make a type of your own, such as "Weights", counted in reps and kilograms.',
       'To rename an exercise, change its type, how-to or links, or delete it, open it and choose "Change this exercise". Deleting an exercise keeps the sets you logged.'
+    ]
+  },
+  {
+    heading: 'Changing a whole plan at once',
+    paragraphs: [
+      'On a plan\'s page, open "Quick changes" and pick one: raise or lower every target by a percentage, add or take off a set everywhere, copy or move a day, swap one exercise for another, or set the targets from what you last logged (the best set of the last day you logged each exercise; the heaviest, when it counts kilograms). None of these uses an AI. Reps are rounded to whole numbers, seconds to the nearest 5, kilograms to the nearest half and kilometres to one decimal.',
+      'What would change shows for each day before anything is saved. Press "Change this plan" to make it, with "Undo" under it until you make another change, or "Save as a new plan" to keep this one and carry on with the next version. To repeat a week, choose "Keep it the same, as a new plan for next week". Raise targets only when the current ones feel comfortable, and ask your doctor or physiotherapist if you are unsure.'
     ]
   },
   {

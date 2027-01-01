@@ -32,6 +32,7 @@ import { pathToFileURL } from 'node:url'
 import type { PlannerData } from '../src/planner/types.ts'
 import { plannerActions } from '../src/planner/actions.ts'
 import { exportJson, mergeData, parseJson } from '../src/planner/transfer.ts'
+import { sprintIds } from '../src/planner/plannerOnly.ts'
 import { liveLists, listTasks } from '../src/planner/views.ts'
 import { liveFields } from '../src/planner/customFields.ts'
 import { CLAUDE_FILE } from '../src/planner/persist.ts'
@@ -158,6 +159,7 @@ export function writeClaudeCopy(path: string, text: string): void {
 /** What Claude reads: custom fields, areas, lists with their open tasks in the app's order, plans, the settings, task layouts and saved searches, and the proposals still waiting, each marked by: "gemini" when Gemini made it. */
 export function summary(data: PlannerData) {
   const areaName = new Map(data.areas.map(a => [a.id, a.name]))
+  const sprints = sprintIds(data)
   const fields = liveFields(data)
   const custom = (values: Record<string, unknown> | undefined) => {
     const named = fields.filter(f => values?.[f.id] !== undefined).map(f => [f.name, values?.[f.id]])
@@ -174,7 +176,7 @@ export function summary(data: PlannerData) {
         id: t.id, title: t.title, priority: t.priority, myDay: t.myDay, focusId: t.focusId, notes: t.notes, custom: custom(t.custom),
       })),
     })),
-    plans: data.plans.filter(p => !p.deleted).map(p => ({ id: p.id, name: p.name, goal: p.goal, start: p.start, end: p.end, finished: p.finished })),
+    plans: data.plans.filter(p => !p.deleted).map(p => ({ id: p.id, name: p.name, goal: p.goal, start: p.start, end: p.end, finished: p.finished, sprint: sprints.has(p.id) })),
     settings: { extras: data.settings.extras, moveButtons: data.settings.moveButtons === true, repo: data.settings.repo ?? null },
     layouts: layouts(data).map(l => ({ id: l.id, name: l.name, fields: l.fields })),
     searches: liveSearches(data).map(s => ({ id: s.id, name: s.name, done: s.done, groups: s.groups, show: s.show ?? 'list' })),

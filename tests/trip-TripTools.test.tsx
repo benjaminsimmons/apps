@@ -27,7 +27,7 @@ describe('TripTools', () => {
     render(<TripTools {...p} />)
     await userEvent.click(screen.getByRole('button', { name: 'Delete trip' }))
     expect(p.onDelete).not.toHaveBeenCalled()
-    expect(screen.getByText('Delete this trip? Its bookings and to-dos go too.')).toBeTruthy()
+    expect(screen.getByText('Delete this trip? Its bookings, to-dos and packing list go too.')).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'Keep it' }))
     await userEvent.click(screen.getByRole('button', { name: 'Delete trip' }))
     const yes = screen.getByRole('button', { name: 'Yes, delete this trip' })

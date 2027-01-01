@@ -17,6 +17,12 @@ describe('InstallPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Install as an app' }).id).toBe('view-title')
     expect(screen.getByRole('link', { name: 'Back to all apps' }).getAttribute('href')).toBe('#/')
   })
+  it('at an app\'s own address the page is about that app', () => {
+    const { container } = render(<InstallPage app="menu" />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Install Menu planner' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Back to Menu planner' }).getAttribute('href')).toBe('#/menu')
+    expect(container.textContent).toContain('on this page to install Menu planner.')
+  })
   it('sections', () => {
     const { container } = render(<InstallPage />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([

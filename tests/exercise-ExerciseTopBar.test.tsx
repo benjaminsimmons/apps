@@ -10,7 +10,7 @@ describe('ExerciseTopBar', () => {
   it('bar', () => {
     const { container } = render(<ExerciseTopBar {...props()} />)
     const header = container.querySelector('header.topbar')
-    expect(Array.from(header?.children ?? []).map((e) => e.className)).toEqual(['menu-button', 'brand', 'save-state', 'all-apps'])
+    expect(Array.from(header?.children ?? []).map((e) => e.className)).toEqual(['menu-button', 'brand', 'save-state', 'install-link', 'all-apps'])
   })
   it('menu-button', async () => {
     const onMenu = vi.fn()

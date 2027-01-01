@@ -1,3 +1,4 @@
+import { madeFile } from './drive-upload.ts'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
 
@@ -32,7 +33,7 @@ const label = (date: string) => {
 }
 
 const openTrip = async (page: Page, view = '') => {
-  await page.goto(`./#/trip${view === '' ? '' : '/' + view}`)
+  await page.goto(`./trip/#/trip${view === '' ? '' : '/' + view}`)
   await expect(page.getByText('Loading your trips…')).toHaveCount(0)
 }
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Trip planner' })
@@ -49,7 +50,7 @@ const addBooking = async (page: Page, b: { type: string; title: string; date: st
   const form = page.locator('aside.detail')
   await form.getByLabel('Type').selectOption(b.type)
   await form.getByLabel('Title').fill(b.title)
-  await form.getByLabel('Date').fill(b.date)
+  await form.getByLabel(/^(Date|Check-in date)$/).fill(b.date)
   if (b.time) await form.getByLabel('Time').fill(b.time)
   if (b.ref) await form.getByLabel('Booking reference').fill(b.ref)
   if (b.booked === false) await form.getByLabel('Already booked (untick if it is still to book)').uncheck()
@@ -60,7 +61,7 @@ const day = (page: Page, date: string) => page.locator('li.day').filter({ has: p
 
 test('the app list links to the Trip planner', async ({ page }) => {
   await page.goto('./')
-  await page.getByRole('link', { name: 'Trip planner' }).click()
+  await page.getByRole('link', { name: 'Trip planner', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'New trip' })).toBeVisible()
   await expect(page).toHaveTitle('Trip planner')
 })
@@ -128,7 +129,7 @@ test('a pasted confirmation email fills in the booking form through Gemini (mock
   await expect(form.getByText('Filled in from the email. Check each box before you save.')).toBeVisible()
   await expect(form.getByLabel('Type')).toHaveValue('train')
   await expect(form.getByLabel('Title')).toHaveValue('Train to Sintra')
-  await expect(form.getByLabel('Date')).toHaveValue(inDays(21))
+  await expect(form.getByLabel(/^(Date|Check-in date)$/)).toHaveValue(inDays(21))
   await expect(form.getByLabel('Time')).toHaveValue('09:15')
   await expect(form.getByLabel('Booking reference')).toHaveValue('TR-4471')
   expect(asked).toHaveLength(1)
@@ -250,7 +251,7 @@ test('Use Google Drive goes to Google sign-in and comes back saving trips to Dri
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } })
     if (url.pathname.endsWith('/drive/v3/about')) return route.fulfill({ headers: cors, json: { user: { emailAddress: 'tester@example.com' } } })
     if (named) return route.fulfill({ headers: cors, json: { files: files.has(named[1]) ? [{ id: named[1] }] : [] } })
-    if (req.method() === 'POST') return route.fulfill({ headers: cors, json: { id: (req.postDataJSON() as { name: string }).name } })
+    if (req.method() === 'POST') { const made = madeFile(req); files.set(made.name, made.text); return route.fulfill({ headers: cors, json: { id: made.name } }) }
     const id = decodeURIComponent(url.pathname.split('/').pop() ?? '')
     if (req.method() === 'PATCH' && !url.pathname.startsWith('/upload/')) {
       // A rename to the file's clear name: move its contents.
@@ -390,4 +391,62 @@ test('Ask an AI (Gemini mocked): a changed file is applied and undone, and a bui
   await expect(page.getByRole('heading', { level: 3, name: 'Saved pages' })).toBeVisible()
   const [again] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: 'Open A countdown to my trip' }).click()])
   await expect(again.frameLocator('iframe').getByRole('heading', { name: 'My trip countdown' })).toBeVisible()
+})
+
+test('on a phone a booking with a long name and reference keeps its words whole, with the reference underneath', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 })
+  await openTrip(page, 'transfer')
+  const file = { trip: { name: 'Porto', start: inDays(60), end: inDays(61) }, bookings: [
+    { type: 'activity', title: 'Riverside Park Lookout & Picnic', date: inDays(60), time: '15:30', ref: 'AB-HIDDEN-02', booked: false },
+    { type: 'activity', title: 'Museum', date: inDays(61), booked: true },
+  ] }
+  await page.getByLabel('Paste to import').fill(JSON.stringify(file))
+  await page.getByRole('button', { name: 'Import trip' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Trip imported with 2 bookings.' })).toBeVisible()
+  await openTrip(page)
+  await expect(page.getByRole('heading', { level: 1, name: 'Porto' })).toBeVisible()
+  const row = page.getByRole('button', { name: /Riverside Park/ })
+  const box = async (selector: string) => (await row.locator(selector).boundingBox())!
+  const title = await box('.title')
+  const ref = await box('.ref')
+  expect(title.width, 'the title gets most of the row').toBeGreaterThan(180)
+  expect(title.height, 'two lines at most').toBeLessThan(60)
+  expect(ref.y, 'the reference is under the title').toBeGreaterThanOrEqual(title.y + title.height)
+  expect(Math.abs(ref.x - title.x), 'and lined up with it').toBeLessThan(3)
+  await page.screenshot({ path: 'test-results/trip-phone-booking.png' })
+  await page.setViewportSize(COMPUTER)
+  expect(Math.abs((await box('.ref')).y - (await box('.title')).y), 'on a computer they share a line').toBeLessThan(8)
+})
+
+test('on a phone, empty days take one line, To do is one tap away, and the booking form keeps Save in view and says what it did', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 })
+  await makeTrip(page, 'Long trip', inDays(12), inDays(24))
+  await openTrip(page)
+  const days = page.locator('.itinerary .day')
+  await expect(days).toHaveCount(1)
+  await expect(days).toContainText('Nothing booked.')
+  await days.getByRole('button', { name: /^Add to / }).click()
+  const form = page.locator('aside.detail')
+  await expect(form.getByLabel(/^(Date|Check-in date)$/)).toHaveValue(inDays(12))
+  await form.getByLabel('Title', { exact: true }).fill('Museum')
+  await form.getByLabel(/^(Date|Check-in date)$/).fill(inDays(15))
+  await form.getByLabel(/Already booked/).scrollIntoViewIfNeeded()
+  await expect(form.getByRole('button', { name: 'Save booking' })).toBeInViewport({ ratio: 1 })
+  await page.screenshot({ path: 'test-results/trip-form.png' })
+  await form.getByRole('button', { name: 'Close' }).click()
+  await expect(page.locator('.trip-said')).toHaveText('Saved: Museum.')
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect(page.locator('.trip-said')).toBeInViewport({ ratio: 1 })
+  await expect(days).toHaveCount(3)
+  await page.getByLabel('New to-do').fill('Order currency')
+  await page.locator('.add-todo').getByRole('button', { name: 'Add', exact: true }).click()
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.screenshot({ path: 'test-results/trip-page.png' })
+  await page.getByRole('button', { name: 'To do: 1 left' }).click()
+  await expect(page.getByLabel('New to-do')).toBeInViewport()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await page.getByRole('button', { name: /Museum/ }).click()
+  await expect(page.locator('.trip-said')).toHaveText('')
+  await form.getByRole('button', { name: 'Close' }).click()
+  await expect(page.locator('.trip-said'), 'nothing was changed, so nothing is said').toHaveText('')
 })

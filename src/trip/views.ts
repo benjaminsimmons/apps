@@ -65,6 +65,13 @@ export function countdown(trip: Trip, today: DateString): string {
   return 'Finished'
 }
 
+/** The trip's bookings on none of its days, or with a check-out after it ends, in date order. */
+export function outsideDates(data: TripData, trip: Trip): Booking[] {
+  return live(data.bookings)
+    .filter((b) => b.tripId === trip.id && (b.date < trip.start || b.date > trip.end || (b.endDate !== undefined && b.endDate > trip.end)))
+    .sort((a, b) => (a.date < b.date ? -1 : 1))
+}
+
 export function itinerary(data: TripData, trip: Trip): Day[] {
   const result: Day[] = []
   let currentDate = trip.start
@@ -103,8 +110,9 @@ export function stillToBook(data: TripData, tripId: string): Booking[] {
     })
 }
 
+/** A trip's to-dos, without its packing list. */
 export function tripTodos(data: TripData, tripId: string): Todo[] {
-  const todos = live(data.todos).filter(t => t.tripId === tripId)
+  const todos = live(data.todos).filter(t => t.tripId === tripId && t.packing !== true)
   
   // Separate done and not-done todos
   const notDone = todos.filter(t => !t.done)

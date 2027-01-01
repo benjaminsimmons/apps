@@ -14,6 +14,7 @@ const HOW = [
   { heading: 'What it assumes', paragraphs: [
     'Everything is in today\'s dollars. Your pay and spending rise with prices, and so do the tax bands. Growth is counted after inflation, so 5% interest with prices rising 2.5% is worth about 2.4%.',
     'Savings outside super earn the interest rate you give. That interest is taxed each year on top of pay, at each person\'s own rate, shared equally by a couple. Super grows at its own rate, which is already after the fees and tax inside it. The rates are only a starting point: banks change theirs, and super can fall as well as rise.',
+    '"If investments do badly for a few years" tries that. In those years super changes by what you choose and savings earn no interest; then both go back to the plan\'s rates. It is never saved with a scenario.',
     'Tax is for an Australian resident at the ' + TAX_YEAR + ' rates: income tax, the low income tax offset and the 2% Medicare levy. It leaves out deductions, other offsets, the Medicare levy surcharge, study loans, family payments and tax cuts still to come.',
     'Employer super is paid on top of your pay, up to the ' + TAX_YEAR + ' limit, and loses 15% tax on the way in. If your pay is quoted with super included, take the super off first. Super cannot be used before 60.',
     'It leaves out debts, and your home unless you count money from it.',

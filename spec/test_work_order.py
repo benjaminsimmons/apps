@@ -104,13 +104,22 @@ def test_a_sent_back_task_waits_unless_the_runner_acts_on_decisions():
     assert wo.stage(SENT_BACK) == "sent back" and wo.next_step(SENT_BACK) is None
 
 
-def test_acting_on_decisions_a_sent_back_task_is_fixed_then_reviewed_as_a_new_round():
+def test_acting_on_decisions_a_sent_back_task_is_fixed_then_tested_and_reviewed_as_a_new_round():
     assert wo.next_step(SENT_BACK, act_on_decisions=True) == "fix" and wo.current_round(SENT_BACK) == 1
     fixed = task([*BUILT_AND_TESTED, step("fix", "claude")], REVIEWED, SENT_BACK["decisions"])
     assert wo.stage(fixed) == "sent back"
+    assert wo.next_step(fixed, act_on_decisions=True) == "test" and wo.current_round(fixed) == 2
+    fixed["work"]["steps"].append(step("test", "gemini"))
     assert wo.next_step(fixed, act_on_decisions=True) == "review" and wo.current_round(fixed) == 2
     again = task(fixed["work"]["steps"], [*REVIEWED, doc("build review", 2, "Two.")], SENT_BACK["decisions"])
     assert wo.stage(again) == "waiting for Ben" and wo.next_step(again, act_on_decisions=True) is None
+
+
+def test_a_fix_is_never_tested_by_the_model_that_made_it():
+    fixed = task([*BUILT_AND_TESTED, step("fix", "claude")], REVIEWED, SENT_BACK["decisions"], roles={"test": "claude"})
+    assert wo.changed_by(fixed) == "claude" and wo.agent_for("test", fixed) == "gemini"
+    gone = task([*fixed["work"]["steps"], step("test", "gemini", "handed off")], REVIEWED, SENT_BACK["decisions"])
+    assert wo.agent_for("test", gone) == "qwen"   # Claude changed it last, so Qwen may test it
 
 
 def test_attempts_count_the_failures_in_a_row_and_a_hand_off_starts_again():
@@ -192,6 +201,37 @@ def test_gemini_never_builds_or_fixes_whoever_chose_it():
     assert wo.agent_for("build", task(roles={"build": "gemini"}), chosen) == "claude"
     assert wo.agent_for("fix", task([step("fix", "claude", "handed off")]), chosen) is None
     assert wo.agent_for("fix", task(), {"roles": {"fix": ["gemini"]}}) == "claude"
+
+
+OUT_OF_AGENTS = [step("build", "qwen", "handed off"), {**step("build", "claude", "failed"), "note": "failed: browser tests"},
+                 step("build", "claude", "handed off")]
+
+
+def test_a_task_with_no_agent_left_says_why_once():
+    """"Build queue: when an agent uses up its tries at a build or fix, the task tells you and says what you can do"."""
+    stuck = task(OUT_OF_AGENTS)
+    told = wo.told_stopped(stuck, {}, "2026-12-21T11:00:00Z")
+    said = told["checks"][-1]
+    assert said["name"] == wo.STOPPED and not said["passed"]
+    assert "the build step" in said["output"] and "Claude and Qwen" in said["output"] and "failed: browser tests" in said["output"]
+    assert wo.told_stopped({**stuck, "work": told}, {}, "2026-12-21T12:00:00Z") is None
+
+
+def test_a_task_an_agent_can_still_take_or_that_waits_for_ben_or_claude_is_not_stopped():
+    low = {"claudeRunningLow": True}
+    assert wo.told_stopped(task(), {}, "T") is None
+    assert wo.told_stopped(task(BUILT_AND_TESTED, REVIEWED), {}, "T") is None
+    assert wo.told_stopped(SENT_BACK, low, "T", True) is None and wo.told_stopped(SENT_BACK, {}, "T") is None
+
+
+def test_try_again_gives_the_step_back_to_its_agents_and_clears_the_stop():
+    told = wo.told_stopped(task(OUT_OF_AGENTS), {}, "2026-12-21T11:00:00Z")
+    again = {**task(), "work": {**told, "triedAgainAt": "2026-12-21T12:00:00.000Z"}}
+    assert wo.next_step(again) == "build" and wo.agent_for("build", again) == "qwen" and wo.attempts(again, "build") == 1
+    assert wo.without_waiting(again["work"])["checks"] == []
+    once_more = [{**s, "at": "2026-12-21T13:00:00Z"} for s in OUT_OF_AGENTS]
+    stuck = {**again, "work": {**again["work"], "steps": OUT_OF_AGENTS + once_more}}
+    assert wo.told_stopped(stuck, {}, "2026-12-21T14:00:00Z")["checks"][-1]["at"] == "2026-12-21T14:00:00Z"
 
 
 def test_a_fix_waits_for_claude_and_the_task_says_so_once():

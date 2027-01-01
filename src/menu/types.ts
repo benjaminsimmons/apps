@@ -23,7 +23,19 @@ export interface Ingredient {
   /** The shop it is bought at, for example `ALDI`; `''` when any shop will do. */
   shop: string
   aisle: Aisle
+  /** Whether its best-before date is asked for, when that is not what its name and aisle say (`goesOffSoon`). Left out otherwise. */
+  checkDate?: boolean
 }
+
+/** Australia's seasons, in the year's order. */
+export type Season = 'summer' | 'autumn' | 'winter' | 'spring'
+
+export const SEASONS: Season[] = ['summer', 'autumn', 'winter', 'spring']
+
+/** The meals of the day, in the day's order. */
+export type Slot = 'breakfast' | 'lunch' | 'dinner'
+
+export const SLOTS: Slot[] = ['breakfast', 'lunch', 'dinner']
 
 export interface Meal extends Rec {
   name: string
@@ -32,6 +44,8 @@ export interface Meal extends Rec {
   recipe?: string
   /** How many people it feeds, a whole number from 1. Left out when not given. */
   serves?: number
+  /** How many people to cook it for, when that is not `serves`; the amounts shown and bought change to suit. Left out otherwise. */
+  cookFor?: number
   /** About how many minutes it takes to make, a whole number from 1. Left out when not given. */
   minutes?: number
   /** Short labels such as `vegetarian` or `quick`, in the order written. Left out when not given. */
@@ -40,18 +54,27 @@ export interface Meal extends Rec {
   favourite?: boolean
   /** True for a meal kept but not in use: left out of picking the week and of Gemini's meal ideas until it is made active again. Left out when the meal is active. */
   inactive?: boolean
+  /** The seasons it suits, in the year's order. Left out when it suits all year. */
+  seasons?: Season[]
+  /** The meals of the day it suits, in the day's order. Left out when it suits dinner only. */
+  slots?: Slot[]
 }
 
 export interface Week extends Rec {
   /** The day the first meal is eaten. */
   start: DateString
-  /** The picked meals' ids in eating order: the first is eaten on `start`, the next the day after. At most seven. */
+  /** The picked dinners' ids in eating order: the first is eaten on `start`, the next the day after. At most seven, with a meal
+   * eaten on several days there once for each. */
   mealIds: string[]
+  /** The picked breakfasts, as `mealIds`. Left out when none. */
+  breakfastIds?: string[]
+  /** The picked lunches, as `mealIds`. Left out when none. */
+  lunchIds?: string[]
   /** Best-before dates, keyed by `ingredientKey(name)` from `match.ts`. */
   bestBefore: Record<string, DateString>
   /** True once the order was changed by hand; recording dates then leaves the order alone. */
   byHand: boolean
-  /** Shopping list items already at home, by `ingredientKey(name)`; they leave this week's list. Left out when none. */
+  /** Shopping list items ticked off, bought or already at home, by `ingredientKey(name)`; they leave this week's list. Left out when none. */
   have?: string[]
   /** The ids of the extra items on this week's list, in the order added. Left out when none. */
   extras?: string[]
@@ -71,6 +94,42 @@ export interface Shop extends Rec {
   order: number
 }
 
+export type FreezerKind = 'snack' | 'dessert'
+
+export const FREEZER_KINDS: FreezerKind[] = ['snack', 'dessert']
+
+/** Portions made on one day and still in the freezer. */
+export interface Batch {
+  made: DateString
+  /** Portions left, a whole number from 1; an empty batch is left out. */
+  left: number
+}
+
+/** A snack or dessert made at home in batches and frozen. Kept apart from the meals, so the week is never filled with it. */
+export interface FreezerItem extends Rec {
+  name: string
+  kind: FreezerKind
+  /** What one batch needs. */
+  ingredients: Ingredient[]
+  /** How to make it, in plain words. Left out when not written. */
+  recipe?: string
+  /** Portions one batch makes. */
+  makes: number
+  /** Time to make more when this many portions or fewer are left. */
+  low: number
+  /** Months it keeps its quality in the freezer. */
+  months: number
+  /** What is in the freezer, oldest first, one for each day a batch was made. */
+  batches: Batch[]
+  /** True while a batch is planned: its ingredients are on the shopping list. Left out otherwise. */
+  toMake?: boolean
+}
+
+/** Which meals of the day the household plans. */
+export interface Planned extends Rec {
+  slots: Slot[]
+}
+
 export interface MenuData {
   version: 1
   meals: Meal[]
@@ -80,8 +139,12 @@ export interface MenuData {
   prefs?: Prefs[]
   /** The household's preferences in their own words, sent to Gemini: at most one live record, whose id is `PREFS_ID`, with its own change time. Missing in files saved before it existed. */
   likes?: Likes[]
+  /** Which meals of the day are planned: at most one live record, whose id is `PREFS_ID`. Missing until it is first changed, which means dinner only. */
+  planned?: Planned[]
   /** The saved extra items. Missing in files saved before extra items existed. */
   extras?: Extra[]
+  /** Snacks and desserts made at home and frozen. Missing in files saved before they existed. */
+  freezer?: FreezerItem[]
   /** The household's shops, in the order they set. Missing until the list is first changed; the shops the meals use stand in until then. */
   shops?: Shop[]
   /** Web pages Gemini built that were kept, from `../shared/savedPages.ts`. Missing in files saved before pages could be kept. */

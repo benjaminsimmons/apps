@@ -17,13 +17,18 @@ export interface Trip extends Rec {
   name: string
   start: DateString
   end: DateString
+  /** What the trip may cost, in dollars. Missing when none was set. */
+  budget?: number
 }
 
 export interface Booking extends Rec {
   tripId: string
   type: BookingType
   title: string
+  /** The day it is on; for a stay, the check-in day. */
   date: DateString
+  /** The check-out day of a stay. Missing when none was given, on other types, and in files saved before stays had one. */
+  endDate?: DateString
   /** `HH:MM` in 24-hour time, or `''` when the booking has no time. */
   time: string
   place: string
@@ -31,12 +36,16 @@ export interface Booking extends Rec {
   notes: string
   /** False while it is still to book. */
   booked: boolean
+  /** What it costs, in dollars. Missing when not given. */
+  cost?: number
 }
 
 export interface Todo extends Rec {
   tripId: string
   title: string
   done: boolean
+  /** True for a thing on the trip's packing list. Missing on a to-do. */
+  packing?: boolean
 }
 
 export interface TripData {

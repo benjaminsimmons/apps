@@ -1,6 +1,6 @@
 import { useState, type JSX } from 'react'
 import { parseSpokenDates, type SpokenDate } from './phrase.ts'
-import type { Listener } from './speech.ts'
+import { LISTEN_FAILED, type Listener } from '../shared/speech.ts'
 import type { DateString } from './types.ts'
 
 export interface SpeakDatesProps {
@@ -42,7 +42,12 @@ export function SpeakDates(props: SpeakDatesProps): JSX.Element {
     if (listening) { listener.stop(); return }
     setProblem('')
     setListening(true)
-    listener.start((heard) => { setText(heard); read(heard) }, (message) => setProblem(message), () => setListening(false))
+    try {
+      listener.start((heard) => { setText(heard); read(heard) }, setProblem, () => setListening(false))
+    } catch {
+      setListening(false)
+      setProblem(LISTEN_FAILED)
+    }
   }
   const ask = async () => {
     if (props.readWithAi === null) return

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { PlannerData } from './types.ts'
 import { WAITING, waitingTasks, waitingText } from './waiting.ts'
 import { workWaiting } from './workWaiting.ts'
+import { stoppedWork } from './stoppedWork.ts'
 import { codingOn } from './codingSetting.ts'
 import { isBrief } from './briefSummary.ts'
 
@@ -13,7 +14,7 @@ export interface NoticeEnv {
 }
 
 /** One thing waiting for the person: `key` changes when a new round of a work order's document arrives. */
-export interface WaitingItem { key: string, label: string, title: string, /** The app that lists it. */ app: 'planner' | 'builder' }
+export interface WaitingItem { key: string, label: string, title: string }
 
 const WORK_LABEL: Record<string, string> = { cards: 'Cards to approve', 'build review': 'Build to review' }
 
@@ -22,16 +23,18 @@ const workLabel = (doc: { type: string; body: string }): string => {
   return WORK_LABEL[doc.type] ?? 'To review'
 }
 
-/** Everything the two Waiting for you pages list, App Builder's and then Planner's: work orders first (with Coding with AI on), then plans to approve and
+/** Everything App Builder's Waiting for you asks the person to act on: work orders to answer, then those that stopped (with Coding with AI on), then plans to approve and
  * builds to check, each task once. */
 export function waitingItems(data: PlannerData): WaitingItem[] {
   const work = codingOn(data) ? workWaiting(data) : []
-  const inWork = new Set(work.map((w) => w.task.id))
+  const stopped = codingOn(data) ? stoppedWork(data) : []
+  const inWork = new Set([...work, ...stopped].map((w) => w.task.id))
   const all = waitingTasks(data)
   return [
-    ...work.map(({ task, doc }) => ({ key: task.id + ':' + doc.type + ':' + doc.round, label: workLabel(doc), title: task.title, app: 'builder' as const })),
+    ...work.map(({ task, doc }) => ({ key: task.id + ':' + doc.type + ':' + doc.round, label: workLabel(doc), title: task.title })),
+    ...stopped.map(({ task }) => ({ key: task.id + ':stopped:' + (task.work?.triedAgainAt ?? ''), label: 'Stopped', title: task.title })),
     ...WAITING.flatMap(([kind]) => all[kind]).filter((t) => !inWork.has(t.id))
-      .map((t) => ({ key: t.id + ':' + (t.waiting ?? ''), label: waitingText(t), title: t.title, app: 'planner' as const })),
+      .map((t) => ({ key: t.id + ':' + (t.waiting ?? ''), label: waitingText(t), title: t.title })),
   ]
 }
 
@@ -40,12 +43,10 @@ export function newlyWaiting(seen: Set<string>, data: PlannerData): WaitingItem[
   return waitingItems(data).filter((i) => !seen.has(i.key))
 }
 
-/** The notification for newly waiting items: one is named with what it waits for, more are counted first. It names
- * App Builder when they are all there, otherwise Planner, whose page links to App Builder's. */
+/** The notification for newly waiting items: one is named with what it waits for, more are counted first. */
 export function noticeText(items: WaitingItem[]): { title: string, body: string } {
   const named = items.map((i) => i.label + ': ' + i.title).join('; ')
-  const where = items.every((i) => i.app === 'builder') ? 'App Builder' : 'Planner'
-  return { title: 'Waiting for you in ' + where, body: items.length === 1 ? named : items.length + ' new: ' + named }
+  return { title: 'Waiting for you in App Builder', body: items.length === 1 ? named : items.length + ' new: ' + named }
 }
 
 /** This browser's notifications and app badge, where it has them. */
@@ -59,9 +60,9 @@ export const browserNotice: NoticeEnv = {
 }
 
 /** After Planner has loaded, notifies once for each item that starts waiting for the person (only when they have
- * allowed notifications), and keeps the app icon's badge at the number waiting in both apps. What was waiting at load is not new.
+ * allowed notifications), and with `badged`, for App Builder, keeps the app icon's badge at the number waiting. What was waiting at load is not new.
  * Planner and App Builder both notify for everything, so one open is enough; both open show one, as they share its tag. */
-export function useWaitingNotice(data: PlannerData, loaded: boolean, env: NoticeEnv = browserNotice): void {
+export function useWaitingNotice(data: PlannerData, loaded: boolean, env: NoticeEnv = browserNotice, badged = true): void {
   const seen = useRef<Set<string> | null>(null)
   useEffect(() => {
     if (!loaded) return
@@ -75,6 +76,6 @@ export function useWaitingNotice(data: PlannerData, loaded: boolean, env: Notice
       }
     }
     seen.current = new Set(now.map((i) => i.key))
-    env.badge(now.length)
-  }, [data, loaded, env])
+    env.badge(badged ? now.length : 0)
+  }, [data, loaded, env, badged])
 }

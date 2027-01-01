@@ -27,7 +27,7 @@ const COMPUTER = { width: 1280, height: 800 }
 
 const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const openPlanner = async (page: Page, view = 'my-day') => {
-  await page.goto(`./#/planner/${view}`)
+  await page.goto(`./planner/#/planner/${view}`)
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
 }
 const addTask = async (page: Page, title: string) => {
@@ -113,7 +113,7 @@ test('the top bar stays visible after scrolling, on a phone and on a computer', 
 test('Settings offers Google Drive, and an open task can be closed on a phone', async ({ page }) => {
   await page.setViewportSize(PHONE)
   await openPlanner(page, 'settings')
-  await expect(page.getByRole('button', { name: 'Keep in this browser' })).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'In use now' })).toContainText('This browser')
   await expect(page.getByRole('button', { name: 'Use Google Drive' })).toBeVisible()
   await page.getByRole('button', { name: 'Open menu' }).click()
   await page.getByRole('link', { name: /^My Day/ }).click()

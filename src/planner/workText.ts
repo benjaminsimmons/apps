@@ -18,7 +18,8 @@ export function agentName(agent: AgentName): string {
   return AGENT_NAMES[agent] ?? agent
 }
 
-const modelOf = (agent: AgentName): string => (agent === 'claude-cloud' ? 'claude' : agent)
+/** The model behind an agent: Claude in the cloud is Claude (spec/work_order.py MODEL_OF). */
+export const modelOf = (agent: AgentName): string => (agent === 'claude-cloud' ? 'claude' : agent)
 
 /** Who takes the role's next step on a started task, as the runner's agent_for picks it: the agent Start work set,
  * except that while Claude is running low Gemini takes a step Claude would, unless Gemini typed the code and the role

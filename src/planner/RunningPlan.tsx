@@ -1,11 +1,10 @@
+/** Planner's Focus plan box at the top of the menu, with a box to choose which plan it shows when more than one is open. */
 import { useState, type JSX } from 'react'
 import { routeHash } from '../shared/router.ts'
-import { openPlans, daysLeft, planProgress } from './focus.ts'
-import { formatDue } from './dates.ts'
-import type { DateString, FocusPlan, PlannerData } from './types.ts'
-import { Icon } from '../shared/Icon.tsx'
-import { useTaskDrop } from './useTaskDrop.ts'
-import { useAppName } from './appParts.ts'
+import { openPlans } from './planViews.ts'
+import { planStarts } from './planWhen.ts'
+import { PlanBox } from './PlanBox.tsx'
+import type { DateString, PlannerData } from './types.ts'
 
 export interface RunningPlanProps {
   data: PlannerData
@@ -16,51 +15,32 @@ export interface RunningPlanProps {
   onDropTask?: (taskId: string, planId: string) => void
 }
 
-/** When a plan that has not started begins, such as "starts 24 Dec"; '' once it has started. */
-function starts(plan: FocusPlan, today: DateString): string {
-  if (plan.start <= today) return ''
-  return 'starts ' + formatDue(plan.start, '0001-01-01').split(' ').slice(0, 2).join(' ')
-}
+const PLANS = routeHash({ app: 'planner', view: 'focus' })
 
-/** The Focus plan box at the top of the menu, or null when extras are off or no plan is open. */
-export function RunningPlan(props: RunningPlanProps): JSX.Element | null {
+/** The Focus plan box, or null when extras are off or no plan is open. */
+export function RunningPlan({ data, today, onPick, onDropTask }: RunningPlanProps): JSX.Element | null {
   const [picked, setPicked] = useState(() => localStorage.getItem('planner-running-plan') ?? '')
-  const app = useAppName()
-  const plans = props.data.settings.extras ? openPlans(props.data) : []
-  const shown = plans.find((p) => p.id === picked) ?? plans[0]
-  const onDropTask = props.onDropTask
-  const drop = useTaskDrop(onDropTask === undefined || shown === undefined ? undefined : (taskId) => { onDropTask(taskId, shown.id) })
-  if (shown === undefined) return null
-  const plan = shown
-
-  const progress = planProgress(props.data, plan.id)
-  const when = starts(plan, props.today) || daysLeft(plan, props.today)
-  const facts = `${when.charAt(0).toUpperCase()}${when.slice(1)} · ${progress.done} of ${progress.total} tasks done`
-
+  const plans = data.settings.extras ? openPlans(data) : []
+  const plan = plans.find((p) => p.id === picked) ?? plans[0]
+  if (plan === undefined) return null
+  const choose = (id: string) => {
+    setPicked(id)
+    localStorage.setItem('planner-running-plan', id)
+    window.dispatchEvent(new Event('planner-running-plan'))
+    window.location.hash = PLANS
+    onPick?.()
+  }
   return (
-    <div className={drop.over ? 'running-plan drop-target' : 'running-plan'} {...drop.props}>
-      <a className="plan-link" href={routeHash({ app, view: 'focus' })} onClick={() => { props.onPick?.() }}>
-        <Icon name="target" />
-        <span className="name">{plan.name}</span>
-        <span className="plan-facts">{facts}</span>
-      </a>
-      <label htmlFor="running-plan" className="sr-only">Focus plan to show</label>
-      <select
-        id="running-plan"
-        value={plan.id}
-        onChange={(e) => {
-          setPicked(e.target.value)
-          localStorage.setItem('planner-running-plan', e.target.value)
-          window.dispatchEvent(new Event('planner-running-plan'))
-          window.location.hash = routeHash({ app, view: 'focus' })
-          props.onPick?.()
-        }}
-      >
-        {plans.map((p) => {
-          const start = starts(p, props.today)
-          return <option key={p.id} value={p.id}>{start === '' ? p.name : `${p.name} (${start})`}</option>
-        })}
-      </select>
-    </div>
+    <PlanBox kind="Focus plan" plan={plan} data={data} today={today} href={PLANS} onPick={onPick} onDropTask={onDropTask}>
+      {plans.length > 1 && <>
+        <label htmlFor="running-plan" className="sr-only">Focus plan to show</label>
+        <select id="running-plan" value={plan.id} onChange={(e) => { choose(e.target.value) }}>
+          {plans.map((p) => {
+            const starts = planStarts(p, today)
+            return <option key={p.id} value={p.id}>{starts === '' ? p.name : p.name + ' (' + starts + ')'}</option>
+          })}
+        </select>
+      </>}
+    </PlanBox>
   )
 }

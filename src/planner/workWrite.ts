@@ -44,6 +44,9 @@ export function setWork(data: PlannerData, taskId: string, work: unknown, now: D
   }
   // The task's own version of a sent document stays, so a write that crosses the move neither fails nor undoes it.
   const documents = next.documents.map((n) => before?.documents.find((d) => sameDocument(n, d)) ?? n)
+  // Only the app presses Try again, so a runner that read the task before it was pressed does not undo it.
+  const saved: WorkOrder = { ...next, documents, triedAgainAt: before?.triedAgainAt }
+  if (saved.triedAgainAt === undefined) delete saved.triedAgainAt
   const at = now.toISOString()
-  return { ...data, tasks: data.tasks.map((t) => (t.id === taskId ? { ...t, work: { ...next, documents }, updatedAt: at } : t)) }
+  return { ...data, tasks: data.tasks.map((t) => (t.id === taskId ? { ...t, work: saved, updatedAt: at } : t)) }
 }

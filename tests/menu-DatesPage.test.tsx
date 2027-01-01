@@ -33,7 +33,7 @@ describe('DatesPage', () => {
     await say('the mince is good till new years day')
     await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini to read it' }))
     await vi.waitFor(() => expect(onData.mock.lastCall?.[0].weeks[0].bestBefore).toEqual({ 'beef mince': '2027-01-01' }))
-    expect(asked[0]).toContain('Beef mince, Spaghetti, Tinned tomatoes')
+    expect(asked[0]).toContain('Beef mince, Chicken thighs, Cos lettuce')
   })
   it('gemini-nothing', async () => {
     render(<Page geminiKey="k" fetchFn={geminiReply('No dates.')} />)

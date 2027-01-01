@@ -23,7 +23,7 @@ test('Gemini reviews a task\'s branch diff read from public GitHub with no token
 
   await useFolder(page)
   await page.getByLabel('Show areas, priorities and Focus plans').check()
-  await page.goto('./#/builder/settings')
+  await page.goto('./builder/#/builder/settings')
   await page.getByLabel('Repository', { exact: true }).fill('octo-org/planner')
   await page.getByRole('button', { name: 'Save repository' }).click()
   await page.getByLabel('Your Gemini key').fill('made-up-test-key')
@@ -31,7 +31,7 @@ test('Gemini reviews a task\'s branch diff read from public GitHub with no token
   const listId = await addAgentTask(page, 'planner-claude.json', { id: 'w', title: 'Add the Agents page', branch: 'ai-dev-planner', work: reviewedWork })
   await page.getByRole('button', { name: 'Sync now' }).click()
 
-  await page.goto('./#/builder/list/' + listId)
+  await page.goto('./builder/#/builder/list/' + listId)
   await page.getByRole('button', { name: 'Add the Agents page', exact: true }).click()
   const review = page.getByRole('region', { name: 'Gemini\'s review of the branch' })
   await review.getByRole('button', { name: 'Review the branch with Gemini' }).click()
@@ -47,7 +47,7 @@ test('Gemini reviews a task\'s branch diff read from public GitHub with no token
   // The findings are saved in Ben's file as round 2 of the build review, by Gemini, and show on Waiting for you.
   await expect.poll(async () => (await task(page, 'w'))?.work.documents.at(-1)).toMatchObject(
     { type: 'build review', round: 2, by: 'gemini', body: '- src/planner/AgentsPage.tsx: the cap is never saved.' })
-  await page.goto('./#/builder/waiting')
+  await page.goto('./builder/#/builder/waiting')
   const item = page.getByRole('article', { name: 'Add the Agents page' })
   await expect(item.getByText('Build review, round 2, by Gemini')).toBeVisible()
   await item.getByRole('link', { name: 'Review: Add the Agents page' }).click()

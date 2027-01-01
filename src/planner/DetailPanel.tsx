@@ -10,6 +10,7 @@ import { DetailNotesFull } from './DetailNotesFull.tsx'
 import { usePopupFocus } from './popupFocus.ts'
 import { TaskScreenshots } from './TaskScreenshots.tsx'
 import { AddImageButton } from './AddImageButton.tsx'
+import { beforeLeaving } from '../shared/leaving.ts'
 
 export interface DetailPanelProps {
   task: Task
@@ -23,6 +24,8 @@ export interface DetailPanelProps {
   onClose: () => void
   /** Makes the calendar file from the fields as they are now; they are already saved. */
   onReminderFile: (changes: TaskChanges) => void
+  /** Opens Google Calendar with the reminder, from the task as it is now. */
+  onReminderCalendar: (changes: TaskChanges) => void
   children?: ReactNode
   /** True while the phone menu is open over the page, so Tab cannot reach the panel behind it. */
   inert?: boolean
@@ -30,6 +33,8 @@ export interface DetailPanelProps {
   layouts?: TaskLayout[]
   /** The layout of the task's list, used when the task has none of its own; null or left out shows all fields. */
   layoutId?: string | null
+  /** Shows Waiting for you even when it is not set: App Builder, whose page lists what waits, asks for it. */
+  waitingField?: boolean
   /** The custom fields, in order. */
   fields?: CustomField[]
   /** The repository from Settings, for the Spec cards and Branch links. */
@@ -60,7 +65,9 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   const layoutToUse = own ?? props.layouts?.find((l) => l.id === props.layoutId) ?? null
   const shown = [...new Set(shownFields(layoutToUse, props.fields))]
   const extra = (field: LayoutField) => LAYOUT_FIELDS.some((f) => f.field === field && f.extras)
-  const order = shown.filter((field) => props.extras || !extra(field))
+  // As it was when the details opened, so the field does not go while they are open.
+  const [waits] = useState(props.waitingField === true || (props.task.waiting ?? null) !== null)
+  const order = shown.filter((field) => (props.extras || !extra(field)) && (waits || field !== 'waiting'))
   // The steps have a form of their own, so the fields after them go in a second one.
   const steps = order.includes('steps') ? order.indexOf('steps') : order.length
   const drawn = (fields: LayoutField[]) => fields.map((field) => (
@@ -87,7 +94,11 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
     }
   })
 
-  useEffect(() => () => saveOnLeave.current(), [])
+  // Going to another app, or Back to one, is a new page, which does not close this panel first.
+  useEffect(() => {
+    const stop = beforeLeaving(() => saveOnLeave.current())
+    return () => { stop(); saveOnLeave.current() }
+  }, [])
   const { ref: popupRef, keepTabInside } = usePopupFocus<HTMLElement>()
 
   useImperativeHandle(props.notesRef, () => ({
@@ -113,14 +124,15 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
     props.onClose()
   }
 
-  const downloadReminder = () => {
+  /** Saves the changes first, so the calendar gets the task as it shows. */
+  const sendReminder = (send: (c: TaskChanges) => void) => {
     const c = changes()
     if (changed) {
       if (!props.onSave(c)) return
       setSavedJson(JSON.stringify(c))
       setSaved(true)
     }
-    props.onReminderFile(c)
+    send(c)
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -144,7 +156,7 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
       tabIndex={-1}
       onKeyDown={onKeyDown}
     >
-      <DetailButtons changed={changed} hasReminder={draft.remind !== ''} onCancel={cancel} onClose={close} onReminder={downloadReminder}
+      <DetailButtons changed={changed} hasReminder={draft.remind !== ''} onCancel={cancel} onClose={close} onReminder={() => sendReminder(props.onReminderFile)} onCalendar={() => sendReminder(props.onReminderCalendar)}
         onDelete={() => { finished.current = true; props.onDelete() }} />
 
       {props.layouts && props.layouts.length > 0 && (

@@ -7,10 +7,10 @@ import { parseHash } from '../src/shared/router.ts'
 import type { TextStore } from '../src/shared/storage.ts'
 import { MenuApp, type MenuAppProps } from '../src/menu/MenuApp.tsx'
 import { DATA_FILE } from '../src/menu/persist.ts'
-import type { Listener } from '../src/menu/speech.ts'
+import type { Listener } from '../src/shared/speech.ts'
 import { exportJson, parseJson } from '../src/menu/transfer.ts'
 import { emptyMenu, type MenuData } from '../src/menu/types.ts'
-import { sampleData, sampleMeal, sampleWeek } from './menu-fixtures.ts'
+import { checkAll, sampleData, sampleMeal, sampleWeek } from './menu-fixtures.ts'
 
 function memStore(data: MenuData | null): TextStore & { files: Map<string, string> } {
   const files = new Map<string, string>()
@@ -199,7 +199,7 @@ describe('MenuApp', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['ALDI', 'Coles'])
   })
   it('dates-page', async () => {
-    const s = memStore(sampleData())
+    const s = memStore({ ...sampleData(), meals: checkAll(sampleData().meals) })
     render(<MenuApp {...props('#/menu/dates', { store: s })} />)
     await loaded()
     await say('chicken 5th Jan, mince 6th Jan, chips 4th Jan')
@@ -239,7 +239,7 @@ describe('MenuApp', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ask Gemini to read it' }))
     await waitFor(() => expect(saved(s).weeks[0].bestBefore).toEqual({ 'beef mince': '2027-01-01' }))
     expect(asked[0]).toContain('the mince is good till new years day')
-    expect(asked[0]).toContain('Beef mince, Spaghetti, Tinned tomatoes')
+    expect(asked[0]).toContain('Beef mince, Chicken thighs, Cos lettuce')
     const nothing: FetchLike = async () => ({ ok: true, status: 200, text: async () => '', json: async () => ({ candidates: [{ content: { parts: [{ text: 'No dates.' }] } }] }) })
     r.unmount()
     render(<MenuApp {...props('#/menu/dates', { geminiKey: 'k', fetchFn: nothing })} />)
@@ -258,7 +258,7 @@ describe('MenuApp', () => {
     const s = memStore(sampleData())
     const r = render(<MenuApp {...props('#/menu/meals', { go, store: s })} />)
     await loaded()
-    expect(screen.getByText('To get meal ideas from Gemini, add your own Gemini key in Settings.')).toBeTruthy()
+    expect(screen.getByText('To get ideas from Gemini, add your own Gemini key in Settings.')).toBeTruthy()
     r.unmount()
     const curry = '[{"name":"Lamb curry","ingredients":[{"name":"Lamb","amount":"500 g","shop":"aldi","aisle":"meat"}]}]'
     const r2 = render(<MenuApp {...props('#/menu/meals', { go, store: s, geminiKey: 'test-key', fetchFn: reply(curry) })} />)
@@ -445,7 +445,7 @@ describe('MenuApp', () => {
     await waitFor(() => expect(box.value).toBe('1. Heat the oven.\n2. Bake.'))
     expect(asked[0]).toContain('The meal: Homemade pizza')
     expect(asked[0]).toContain('Pizza bases (2)')
-    expect(screen.getAllByRole('checkbox').map((c) => c.closest('label')?.textContent)).toEqual(['Mozzarella (200 g)'])
+    expect(screen.getAllByRole('checkbox').map((c) => c.closest('label')?.textContent).filter((t) => t !== undefined)).toEqual(['Mozzarella (200 g)'])
     await userEvent.click(screen.getByRole('button', { name: 'Save recipe' }))
     await waitFor(() => expect(saved(s).meals.find((m) => m.id === 'pizza')?.recipe).toBe('1. Heat the oven.\n2. Bake.'))
     await waitFor(() => expect(saved(s).meals.find((m) => m.id === 'pizza')?.ingredients.map((i) => i.name)).toEqual(['Pizza bases', 'Cheese', 'Mozzarella']))
@@ -503,7 +503,7 @@ describe('MenuApp', () => {
     await loaded()
     await userEvent.click(screen.getByLabelText('Receipt text'))
     await userEvent.paste('BROCCOLI 2.49\nMILK 3.10')
-    await userEvent.click(screen.getByRole('button', { name: 'Read it with Gemini' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Read the text with Gemini' }))
     await waitFor(() => expect((screen.getByLabelText('Shop') as HTMLInputElement).value).toBe('IGA'))
     expect(asked[0]).toContain('BROCCOLI 2.49')
     expect((screen.getByLabelText('What to do with line 1') as HTMLSelectElement).value).toBe('have:broccoli')
@@ -539,7 +539,7 @@ describe('MenuApp', () => {
     const s = memStore(sampleData())
     const { container } = render(<MenuApp {...props('#/menu/shopping', { store: s })} />)
     await loaded()
-    await userEvent.click(screen.getByRole('button', { name: 'Have Rice' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Have Rice' }))
     await waitFor(() => expect(saved(s).weeks[0].have).toEqual(['rice']))
     expect([...container.querySelectorAll('section.have .name')].map((e) => e.textContent)).toEqual(['Rice'])
     await userEvent.type(screen.getByLabelText('Add an item'), 'Milk')
@@ -551,7 +551,7 @@ describe('MenuApp', () => {
     expect(saved(s).weeks[0].extras).toEqual([milk])
     await userEvent.click(screen.getByRole('button', { name: 'Remove Milk' }))
     await waitFor(() => expect(saved(s).weeks[0].extras).toEqual([]))
-    await userEvent.click(screen.getByRole('button', { name: 'Put back Rice' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Put back Rice' }))
     await waitFor(() => expect(saved(s).weeks[0].have).toEqual([]))
   })
   it('extras-page', async () => {

@@ -1,5 +1,5 @@
 import type { DateString, Repeat, RepeatRule } from './types.ts'
-import { addDays, dayOfWeek } from '../shared/dates.ts'
+import { addDays, addMonths, dayOfWeek } from '../shared/dates.ts'
 
 export { addDays, isValidDate, todayString } from '../shared/dates.ts'
 
@@ -37,15 +37,6 @@ export function repeatText(rule: RepeatRule): string {
   if (rule.unit !== 'weeks' || !rule.days || rule.days.length === 0) return often
   const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
   return often + ' on ' + [...rule.days].sort((a, b) => a - b).map((d) => names[d - 1]).join(', ')
-}
-
-function addMonths(date: DateString, count: number): DateString {
-  const [year, month, day] = date.split('-').map(Number)
-  const months = year * 12 + (month - 1) + count
-  const y = Math.floor(months / 12)
-  const m = (months % 12) + 1
-  const last = new Date(Date.UTC(y, m, 0)).getUTCDate()
-  return `${y}-${String(m).padStart(2, '0')}-${String(Math.min(day, last)).padStart(2, '0')}`
 }
 
 function nextCustom(date: DateString, rule: RepeatRule): DateString {

@@ -4,6 +4,8 @@ import type { DateString } from './types.ts'
 import type { TodayItem } from './views.ts'
 import type { LogInput } from './log.ts'
 import { LogForm } from './LogForm.tsx'
+import { useRest } from './useRest.ts'
+import { RestBar, RestStart } from './RestTimer.tsx'
 import { ExerciseLinks } from './ExerciseLinks.tsx'
 
 export interface TodayViewProps {
@@ -18,6 +20,7 @@ export interface TodayViewProps {
 
 export function TodayView(props: TodayViewProps): JSX.Element {
   const [open, setOpen] = useState<string | null>(null)
+  const rest = useRest()
   
   if (props.items.length === 0) {
     if (!props.planInUse) {
@@ -77,11 +80,14 @@ export function TodayView(props: TodayViewProps): JSX.Element {
                 submitLabel="Save sets"
                 onSave={(input) => { const ok = props.onLog(input); if (ok) setOpen(null); return ok }} 
                 onCancel={() => setOpen(null)} 
-              />
+              >
+                <RestStart rest={rest} />
+              </LogForm>
             )}
           </li>
         ))}
       </ul>
+      <RestBar rest={rest} />
       <p className="caution">Stop if anything hurts. Check with your doctor before starting a new exercise routine.</p>
     </section>
   )

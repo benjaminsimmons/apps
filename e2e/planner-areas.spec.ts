@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 
 // Areas can be renamed and put in order in Settings, and a list moved to an area from its List options.
 const openPlanner = async (page: Page, view = 'my-day') => {
-  await page.goto(`./#/planner/${view}`)
+  await page.goto(`./planner/#/planner/${view}`)
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
 }
 const addArea = async (page: Page, name: string) => {

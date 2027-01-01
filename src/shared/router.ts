@@ -12,11 +12,17 @@ export interface Route {
 const MOVED: Record<string, string> = { budget: 'retirement' }
 
 /** Planner's pages that App Builder has now, so a link kept from before still opens. */
-const TO_BUILDER = /^#\/planner\/(agents|review|sprint-pick|sprint-review)(?=[/?]|$)/
+const TO_BUILDER = /^#\/planner\/(agents|review|waiting)(?=[/?]|$)/
+
+/** The pages that are now tabs of App Builder's Sprints page, and its old Focus plans page. */
+const TO_SPRINTS = /^#\/(?:builder\/focus|(?:planner|builder)\/sprint-(pick|review))(\/[^?]*)?(\?|$)/
+
+const sprintsHash = (_: string, page: string | undefined, id = '', query: string): string =>
+  '#/builder/sprints' + id + (page === undefined ? query : '?tab=' + (page === 'pick' ? 'choose' : 'review') + (query === '?' ? '&' : ''))
 
 /** The address to use for one that may be from before its app or page moved, with the rest of it kept. */
 export function currentHash(hash: string): string {
-  return hash.replace(TO_BUILDER, '#/builder/$1').replace(/^#\/([^/?]+)/, (whole, app: string) => (Object.hasOwn(MOVED, app) ? '#/' + MOVED[app] : whole))
+  return hash.replace(TO_SPRINTS, sprintsHash).replace(TO_BUILDER, '#/builder/$1').replace(/^#\/([^/?]+)/, (whole, app: string) => (Object.hasOwn(MOVED, app) ? '#/' + MOVED[app] : whole))
 }
 
 export function parseHash(hash: string): Route {

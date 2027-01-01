@@ -35,7 +35,7 @@ describe('BookingForm', () => {
     const alert = screen.getByRole('alert')
     expect(alert.textContent).toBe('Give the booking a title.')
     expect(alert.className).toBe('message')
-    expect(container.querySelector('h2 + button.secondary + p.message + details.email-paste')).toBeTruthy()
+    expect(container.querySelector('.detail-top:has(p.message) + details.email-paste')).toBeTruthy()
   })
   it('fields', () => {
     const { container } = render(<BookingForm {...props({ booking: existing })} />)
@@ -48,7 +48,7 @@ describe('BookingForm', () => {
     expect([date.type, date.value, date.min, date.max]).toEqual(['date', '2027-01-22', '2027-01-22', '2027-01-25'])
     expect((screen.getByLabelText('Time') as HTMLInputElement).type).toBe('time')
     expect([value('Time'), value('Place'), value('Booking reference'), value('Notes')]).toEqual(['07:40', 'Heathrow', 'ABC123', 'Window seat'])
-    expect(container.querySelectorAll('form.detail-form div.field')).toHaveLength(7)
+    expect(container.querySelectorAll('form.detail-form div.field')).toHaveLength(8)
     expect(container.querySelector('[required]')).toBeNull()
   })
   it('booked', () => {
@@ -116,8 +116,8 @@ describe('BookingForm', () => {
   it('close-top', () => {
     const { container } = render(<BookingForm {...props({ booking: existing })} />)
     const buttons = container.querySelectorAll('aside.detail button')
-    expect(buttons[0].textContent).toBe('Close')
-    expect(container.querySelector('aside.detail > h2 + button')?.textContent).toBe('Close')
+    expect([...buttons].slice(0, 2).map((b) => b.textContent), 'both stay in view at the top').toEqual(['Save booking', 'Close'])
+    expect(container.querySelectorAll('.detail-top button')).toHaveLength(2)
     expect(screen.getAllByRole('button', { name: 'Close' })).toHaveLength(1)
   })
   it('close-blank', async () => {

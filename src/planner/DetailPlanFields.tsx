@@ -1,5 +1,6 @@
 import type { JSX } from 'react'
 import type { FocusPlan } from './types.ts'
+import { useAppName } from './appParts.ts'
 import { SIZES } from './estimates.ts'
 import type { DetailFieldsProps } from './detailDraft.ts'
 
@@ -9,6 +10,7 @@ export interface DetailPlanFieldsProps extends DetailFieldsProps {
 
 /** The Priority, Focus plan, Size and Tokens fields of the Task details panel, shown with the extra features on. */
 export function DetailPlanFields({ draft, set, show, plans }: DetailPlanFieldsProps): JSX.Element {
+  const sprints = useAppName() === 'builder'
   return (
     <>
       {show('priority') && (
@@ -29,13 +31,13 @@ export function DetailPlanFields({ draft, set, show, plans }: DetailPlanFieldsPr
 
       {show('focus') && (
         <>
-          <label htmlFor="detail-focus">Focus plan</label>
+          <label htmlFor="detail-focus">{sprints ? 'Sprint' : 'Focus plan'}</label>
           <select
             id="detail-focus"
             value={draft.focusId}
             onChange={(e) => set({ focusId: e.target.value })}
           >
-            <option value="">Not in a Focus plan</option>
+            <option value="">{sprints ? 'Not in a sprint' : 'Not in a Focus plan'}</option>
             {plans
               .filter(plan => !plan.finished && !plan.deleted)
               .map(plan => (

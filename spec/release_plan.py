@@ -5,12 +5,14 @@ the Planner ticks, all in one write. spec/work_release.py runs them. The rules a
 
 import re
 import sys
+from collections import Counter
 
-import work_order
-from work_decisions import text_moved
+import review_text, work_order
+from work_decisions import latest_round, text_moved
 
 APPS = ("planner", "builder", "trip", "menu", "exercise", "retirement")   # the version lines; anything else under src/ is the platform
 BASE = "integration"
+ON_TEST = "on the test site"   # the check a work order gets once its build is on the test site for review; failed, with why, when it could not go up
 
 
 def approved(tasks):
@@ -46,17 +48,29 @@ def versions(changelog, targets):
 
 
 def change_text(task):
-    """The task's title as a change line: without its "Planner: " prefix, starting with a capital, ending in a stop."""
-    text = re.sub(r"^[A-Z][\w ]*: ", "", task["title"]).strip()
+    """The task's title as a change line: without its "Planner: " prefix, starting with a capital, ending in a stop. Once
+    an earlier round was on the test site, the review's line on what changed since, so a fix never repeats the title."""
+    review = latest_round(task, "build review")
+    shown = any(c["name"] == ON_TEST and c["passed"] for c in task["work"].get("checks", []))
+    since = review_text.under(review["body"], review_text.CHANGED) if shown and review and review["round"] > 1 else []
+    text = since[0] if since else re.sub(r"^[A-Z][\w ]*: ", "", task["title"]).strip()
     return text[:1].upper() + text[1:] + ("" if text.endswith(".") else ".")
+
+
+def app_of(task, targets):
+    """The one line a task's change shows under: the app its title names when it changed that app, else the app with
+    the most of its files, and the platform only when it changed no app."""
+    lines = Counter(line_of(t) for t in targets)
+    named = task["title"].split(":")[0].lower().split() if ":" in task["title"] else []
+    return next((word for word in named if word in APPS and word in lines),
+                next((line for line, _ in lines.most_common() if line != "platform"), "platform"))
 
 
 def entry_for(changelog, released, build, time):
     """One change log entry for (task, targets) pairs released together: each line the targets change, one step up,
-    and each task's change line once for every line its own targets change."""
+    and each task's change line once, under the app it is for."""
     found = versions(changelog, [t for _, targets in released for t in targets])
-    changes = [{"app": line, "text": change_text(task)} for task, targets in released
-               for line in dict.fromkeys(line_of(t) for t in targets)]
+    changes = [{"app": app_of(task, targets), "text": change_text(task)} for task, targets in released if targets]
     return {"edition": "test", "build": build, "time": time, "versions": found, "changes": changes}
 
 

@@ -19,7 +19,7 @@ test("a screenshot Claude puts on a task in its copy shows in Task details after
   await page.addInitScript(() => {
     Object.assign(window, { showDirectoryPicker: () => navigator.storage.getDirectory() })
   })
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   await page.getByRole('button', { name: 'Use a folder' }).click()
   await expect.poll(() => readFile(page, 'planner.json')).toContain('"version": 1')
   await page.getByRole('button', { name: 'Let Claude edit' }).click()
@@ -45,7 +45,7 @@ test("a screenshot Claude puts on a task in its copy shows in Task details after
   }, RED)
   await page.getByRole('button', { name: 'Sync now' }).click()
 
-  await page.goto('./#/planner/list/' + JSON.parse(await readFile(page, 'planner-claude.json')).lists[0].id)
+  await page.goto('./planner/#/planner/list/' + JSON.parse(await readFile(page, 'planner-claude.json')).lists[0].id)
   await page.getByRole('button', { name: 'Fix the menu', exact: true }).click()
   const shots = page.getByRole('region', { name: 'Screenshots' })
   await expect(shots.getByRole('button', { name: /^Show full size: / })).toHaveText(['', ''])

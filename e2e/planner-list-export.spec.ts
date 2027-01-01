@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 
 // "Export a list to json to email its details": List options downloads the list and its tasks as a JSON file.
 test('Export this list downloads the list and its tasks, with notes and steps, as a Planner backup file', async ({ page }) => {
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
   await page.getByLabel('Add a task').fill('Buy paint')
   await page.getByLabel('Add a task').press('Enter')

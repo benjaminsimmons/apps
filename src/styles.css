@@ -94,22 +94,38 @@
     @apply px-2 text-lg font-semibold text-gray-900 no-underline hover:no-underline dark:text-gray-100;
   }
   .planner .topbar .brand {
-    @apply hidden md:block md:w-56;
+    @apply min-w-0 flex-1 truncate md:w-56 md:flex-none;
   }
   .planner .topbar:not(:has(.search)) .brand {
     @apply block min-w-0 flex-1 truncate;
   }
+  a.button {
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-700 px-4 font-semibold text-white no-underline hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-700;
+  }
   .menu-button {
     @apply min-w-11 bg-transparent p-0 text-gray-700 hover:bg-gray-100 md:hidden dark:text-gray-300 dark:hover:bg-gray-800;
   }
+  /* On a phone the search box opens over the whole bar, so what is typed can be read. */
   .search {
-    @apply relative flex min-w-0 flex-1 items-center md:max-w-md;
+    @apply relative hidden min-w-0 flex-1 items-center md:flex md:max-w-md;
   }
-  .search .icon {
+  .search.open {
+    @apply absolute inset-0 z-10 flex bg-white px-2 md:relative md:inset-auto md:bg-transparent md:px-0 dark:bg-gray-900;
+  }
+  .search-open {
+    @apply min-w-11 bg-transparent p-0 text-gray-700 hover:bg-gray-100 md:hidden dark:text-gray-300 dark:hover:bg-gray-800;
+  }
+  .search-close {
+    @apply min-w-11 shrink-0 bg-transparent p-0 text-gray-700 hover:bg-gray-100 md:hidden dark:text-gray-300 dark:hover:bg-gray-800;
+  }
+  .search > .icon {
     @apply pointer-events-none absolute left-3 size-4 text-gray-600 dark:text-gray-400;
   }
+  .search.open > .icon {
+    @apply left-5 md:left-3;
+  }
   .search input {
-    @apply min-h-10 rounded-full border-transparent bg-gray-100 pl-9 dark:border-transparent dark:bg-gray-800;
+    @apply min-h-10 min-w-0 rounded-full border-transparent bg-gray-100 pl-9 dark:border-transparent dark:bg-gray-800;
   }
   .search .advanced-open {
     @apply ml-2 min-h-10 shrink-0 rounded-full px-3 text-sm;
@@ -119,6 +135,17 @@
   }
   .all-apps {
     @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800;
+  }
+  /* Out of sight in the installed app, which has nothing left to install. */
+  .install-link {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium text-gray-700 no-underline hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800 [@media(display-mode:standalone)]:hidden;
+  }
+  /* Beside a search box on a phone it would squeeze the app's name; there, the app list's cards have it. */
+  .topbar:has(.search) .install-link {
+    @apply hidden md:inline-flex [@media(display-mode:standalone)]:hidden;
+  }
+  .install-link span {
+    @apply hidden md:inline;
   }
   .planner-body {
     @apply relative md:grid md:grid-cols-[var(--list-width,16rem)_minmax(0,1fr)];
@@ -188,6 +215,52 @@
   }
   .edition-banner {
     @apply m-0 bg-amber-100 px-3 py-1 text-center text-sm font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100;
+  }
+  /* Room between the parts of a page's form, so nothing pressed by mistake is a finger's width away. */
+  .advanced-search > :where(.field, fieldset, form, button) {
+    @apply mb-3;
+  }
+  main section > textarea {
+    @apply mb-3;
+  }
+  .ask-ai > :where(fieldset, details, .choices) {
+    @apply mb-3;
+  }
+  .ask-ai .choices, .plan-update-ask .choices {
+    @apply items-center;
+  }
+  .store-choices {
+    @apply my-3 flex list-none flex-col gap-3 p-0;
+  }
+  .store-choice {
+    @apply rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .store-choice.chosen {
+    @apply border-2 border-blue-700 dark:border-blue-400;
+  }
+  .store-choice > :where(h3, p) {
+    @apply mt-0 mb-2;
+  }
+  .in-use-mark {
+    @apply ml-2 inline-block rounded-full bg-blue-700 px-2 py-0.5 text-xs font-semibold text-white dark:bg-blue-400 dark:text-gray-950;
+  }
+  .key-steps {
+    @apply my-2 list-decimal pl-6;
+  }
+  .key-steps a {
+    @apply underline;
+  }
+  .receipt-photo {
+    @apply mb-4;
+  }
+  .receipt-photo > img {
+    @apply mb-3 max-h-72 w-auto max-w-full self-start rounded-lg border border-gray-200 dark:border-gray-800;
+  }
+  .choices > a {
+    @apply inline-flex min-h-11 items-center px-2;
+  }
+  main details > pre {
+    @apply max-h-80 overflow-auto rounded-lg bg-gray-100 p-3 text-sm whitespace-pre-wrap break-words dark:bg-gray-900;
   }
   .ai-log pre, .card-suggest pre {
     @apply max-h-80 overflow-auto rounded-lg bg-gray-100 p-3 text-sm whitespace-pre-wrap break-words dark:bg-gray-900;
@@ -283,7 +356,10 @@
     @apply m-0 grid list-none gap-4 p-0 md:grid-cols-2;
   }
   .app-cards li {
-    @apply rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900;
+    @apply flex flex-col rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .app-cards .card-install {
+    @apply mt-auto inline-flex min-h-11 items-center self-start;
   }
   .app-cards h2 {
     @apply mt-0;

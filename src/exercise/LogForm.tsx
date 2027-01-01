@@ -1,5 +1,5 @@
-import { useState, type FormEvent, type JSX } from 'react'
-import { MEASURE_LABELS, type Amounts, type DateString, type Measure } from './types.ts'
+import { useState, type FormEvent, type JSX, type ReactNode } from 'react'
+import { MEASURE_LABELS, SECONDS_HINT, type Amounts, type DateString, type Measure } from './types.ts'
 import type { LogInput } from './log.ts'
 
 export interface LogFormProps {
@@ -16,6 +16,8 @@ export interface LogFormProps {
   onSave: (input: LogInput) => boolean
   /** Shows a Cancel button when given. */
   onCancel: (() => void) | null
+  /** Shown under the sets, such as the button that starts a rest. */
+  children?: ReactNode
 }
 
 export function LogForm(props: LogFormProps): JSX.Element {
@@ -53,6 +55,8 @@ export function LogForm(props: LogFormProps): JSX.Element {
           ))}
         </fieldset>
       ))}
+      {props.measures.includes('seconds') && <p className="hint">{SECONDS_HINT}</p>}
+      {props.children}
       <div className="log-buttons">
         <button type="button" className="secondary" onClick={() => setRows([...rows, [...rows[rows.length - 1]]])}>Add a set</button>
         {rows.length > 1 && <button type="button" className="secondary" onClick={() => setRows(rows.slice(0, -1))}>Remove last set</button>}

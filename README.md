@@ -3,7 +3,7 @@
 Free web apps that run in your browser and keep your data where you choose: on this device,
 in a folder you pick, or in your own Google Drive. There is no server and no account with us.
 Each app installs on its own, with its own icon, and works offline: the Install page (linked at the
-foot of every page) has the steps. When a new version is ready, a notice with a Reload button says so.
+foot of every page, and on each app's card) has the steps. When a new version is ready, a notice with a Reload button says so.
 
 **The apps:**
 
@@ -20,7 +20,8 @@ Every app can share chosen parts with another person through Google Drive (Setti
 someone"): you tick the lists, meals, plans, trips or scenarios each person gets, and they get a file
 holding only those. Changes go both ways: the newest wins, or one person accepts or refuses them.
 
-Where your data is kept is one choice in Settings for every app. A folder you pick is
+Where your data is kept is one choice in Settings for every app (an app added from Safari to a Dock or home screen
+keeps its own). A folder you pick is
 remembered; after a reload the browser may ask you to open it again.
 
 ## Using it
@@ -49,6 +50,8 @@ These apps are provided as they are, with no warranty. Keep your own backups wit
 - **Test version:** https://benjaminsimmons.github.io/apps/test/ (the `integration` branch). It says
   "Test version" at the top, and saves under its own names in the browser and in Google Drive, so
   trying it never changes what the main version has saved.
+- **Each app** has its own address below either one, such as `/apps/menu/` or `/apps/test/planner/`, and installs
+  from there on its own. Links from before, such as `/apps/#/menu`, go on to it.
 
 New work is merged into `integration` first and tried on the test version. A pull request from
 `integration` into `main` publishes it to the main version. `.github/workflows/pages.yml` builds both.

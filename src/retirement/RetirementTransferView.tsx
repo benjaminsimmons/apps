@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent, type JSX } from 'react'
+import { siteUrl } from '../shared/appAddress.ts'
 
 export interface RetirementTransferViewProps {
   onBackup: () => void
@@ -47,7 +48,7 @@ export function RetirementTransferView(props: RetirementTransferViewProps): JSX.
       {restored !== null && <p role="status">{'Backup restored: ' + restored + (restored === 1 ? ' scenario.' : ' scenarios.')}</p>}
       <h2>For AI assistants and other apps</h2>
       <p>This app's backup file follows a published format, so an AI assistant or another app can write a file that this app restores. Give it this link:</p>
-      <a href={import.meta.env.BASE_URL + 'schemas/retirement.schema.json'} target="_blank" rel="noreferrer">The file format (JSON Schema)</a>
+      <a href={siteUrl('schemas/retirement.schema.json')} target="_blank" rel="noreferrer">The file format (JSON Schema)</a>
     </section>
   )
 }

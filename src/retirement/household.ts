@@ -111,6 +111,11 @@ export function real(inputs: PlanInputs, rate: number): number {
   return (1 + rate / 100) / (1 + inputs.inflation / 100) - 1
 }
 
+/** What savings and super are multiplied by each month, after inflation, at these rates a year. */
+function monthlyRates(inputs: PlanInputs, savingsRate: number, superGrowth: number) {
+  return { savingsRate, savingsGrow: (1 + real(inputs, savingsRate)) ** (1 / 12), superGrow: (1 + real(inputs, superGrowth)) ** (1 / 12) }
+}
+
 /** How much savings and super grow a year in today's dollars, per cent, with savings after tax at what the couple earns now. */
 export function growthNow(inputs: PlanInputs, pay: number): { savings: number; super: number } {
   const savings = totalSavings(inputs)
@@ -132,14 +137,16 @@ function totalSavings(inputs: PlanInputs): number {
  */
 export function runsOut(inputs: PlanInputs, pay: number, stop: number, see?: (month: number, moment: Moment) => void, flowed?: (month: number, flows: Flows) => void): number | null {
   const people = earners(inputs, pay, stop)
-  const savingsGrow = (1 + real(inputs, inputs.savingsRate)) ** (1 / 12)
-  const superGrow = (1 + real(inputs, inputs.superGrowth)) ** (1 / 12)
+  const usual = monthlyRates(inputs, inputs.savingsRate, inputs.superGrowth)
+  const poor = inputs.poor
+  const bad = poor === undefined ? usual : monthlyRates(inputs, 0, poor.superGrowth)
   const ages = inputs.partner === null ? [inputs.age] : [inputs.age, inputs.partner.age]
   const end = monthsToCover(inputs)
   const debtGrows = (1 + real(inputs, inputs.house?.rate ?? 0)) ** (1 / 12)
   let savings = totalSavings(inputs)
   let debt = 0
   for (let month = 0; month <= end; month += 1) {
+    const { savingsRate, savingsGrow, superGrow } = poor !== undefined && month >= poor.from && month < poor.to ? bad : usual
     const house = fromHouse(inputs, month)
     savings += house.lump
     if (inputs.house?.kind === 'borrow-once') debt += house.lump
@@ -161,7 +168,7 @@ export function runsOut(inputs: PlanInputs, pay: number, stop: number, see?: (mo
     let owed = Math.max(0, -net)
     const spendFrom = (balance: number) => { const taken = Math.min(balance, owed); owed -= taken; return balance - taken }
     savings = spendFrom(savings)
-    const tax = taxOnInterest(people.map((p) => (month < p.stop ? p.pay : 0)), (savings * inputs.savingsRate) / 100) / 12
+    const tax = taxOnInterest(people.map((p) => (month < p.stop ? p.pay : 0)), (savings * savingsRate) / 100) / 12
     const interest = savings * (savingsGrow - 1)
     savings += interest - tax + Math.max(0, net)
     for (const p of people) if (month >= p.unlock) p.super = spendFrom(p.super)

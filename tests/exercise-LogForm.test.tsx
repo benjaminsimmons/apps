@@ -29,9 +29,11 @@ describe('LogForm', () => {
     expect(box('log-curl-0-reps').getAttribute('inputmode')).toBe('decimal')
     expect(box('log-curl-0-reps').type).toBe('text')
     expect(container.querySelector('[required]')).toBeNull()
+    expect(container.querySelector('.hint')).toBeNull()
     unmount()
     render(<LogForm {...props({ measures: ['seconds'], start: [] })} />)
     expect(screen.getAllByLabelText('Seconds').map((e) => (e as HTMLInputElement).value)).toEqual([''])
+    expect(screen.getByText('For minutes, type the seconds: 10 minutes is 600.').className).toBe('hint')
   })
   it('buttons', () => {
     const { container, unmount } = render(<LogForm {...props()} />)

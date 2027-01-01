@@ -32,8 +32,8 @@ export async function useFolder(page: Page, agents: string[] = ['Claude']): Prom
   await page.addInitScript(() => {
     Object.assign(window, { showDirectoryPicker: () => navigator.storage.getDirectory() })
   })
-  await page.goto('./#/planner/settings')
-  await page.getByRole('button', { name: 'Use a folder' }).click()
+  await page.goto('./planner/#/planner/settings')
+  await page.getByRole('button', { name: /^(Use a folder|Choose another folder)$/ }).click()
   await expect.poll(() => readFile(page, 'planner.json')).toContain('"version": 1')
   for (const agent of agents) {
     await page.getByRole('button', { name: `Let ${agent} edit` }).click()
@@ -43,7 +43,7 @@ export async function useFolder(page: Page, agents: string[] = ['Claude']): Prom
 
 /** Switches Coding with AI on in App Builder's Settings and waits until it is saved ("Planner: a setting that turns on coding with AI"). */
 export async function turnOnCoding(page: Page): Promise<void> {
-  await page.goto('./#/builder/settings')
+  await page.goto('./builder/#/builder/settings')
   await page.getByLabel('Turn on coding with AI').check()
   await expect.poll(async () => (await readJson(page, 'planner.json')).settings.codingWithAi).toBe(true)
 }
