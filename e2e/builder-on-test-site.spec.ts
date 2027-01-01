@@ -12,7 +12,9 @@ test('a reviewed build waits for Ben only once it is on the test site; until the
   await page.goto('./builder/#/builder/waiting')
   const waiting = page.getByRole('region', { name: 'Work to approve (1)' })
   await expect(waiting.getByRole('article', { name: 'Build on the test site' })).toBeVisible()
-  await expect(page.getByText('Build not there yet')).toHaveCount(0)
+  await expect(waiting.getByText('Build not there yet')).toHaveCount(0)
+  const going = page.getByRole('region', { name: 'Being worked on (1)' }).getByRole('article', { name: 'Build not there yet' })
+  await expect(going.getByText('Going onto the test site')).toBeVisible()
 
   await page.goto('./builder/#/builder/list/' + listId + '?task=stuck')
   const order = page.getByRole('region', { name: 'Work order' })

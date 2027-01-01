@@ -21,6 +21,7 @@ DEFAULT_ROLES = {              # the ladder per role, cheapest first, when the A
 EDIT_ROLES = ("build", "fix")
 ONLY_REPLIES = ("gemini",)      # agents that answer with text and cannot change a file: never a build or a fix
 #                                 ("Build queue: a build or fix never goes to an agent that cannot change files")
+STOPPED = "stopped"                         # the check a task gets when no agent is left for its next step
 WAITING_FOR_CLAUDE = "waiting for Claude"   # the check a task gets while its build or fix waits for Claude's limit
 DEFAULTS = {"claudeRunningLow": False, "paused": False, "waitingLimit": 5}
 MODEL_OF = {"claude-cloud": "claude"}   # agents that are one model under another name: never builder and tester both
@@ -96,23 +97,27 @@ def current_round(task):
     return latest["round"] + 1 if sent and fix_done(task) else latest["round"]
 
 
-def next_step(task, settings=None, act_on_decisions=False):
-    """The role to run now, or None when the runner must wait: on Ben (a build sent back too, unless
-    `act_on_decisions`, as the Mac runner and the cloud runner do), or because no agent on the ladder is left."""
+def next_role(task, act_on_decisions=False):
+    """The role the task needs now, whether or not an agent is left for it, or None when it waits on Ben (a build sent
+    back too, unless `act_on_decisions`, as the Mac runner and the cloud runner do) or is finished."""
     now = stage(task)
     if now == "cards":
         cards = latest_round(task, "cards")
         if cards and (decision_on(task, cards) or {}).get("answer") != "send back":
             return None
-        role = "cards"
-    elif now == "sent back":
+        return "cards"
+    if now == "sent back":
         if not act_on_decisions:
             return None
-        role = "review" if fix_done(task) else "fix"
-    elif now == "build" and cards_sent_back_by_build(task):
-        role = "cards"
-    else:
-        role = STEP_FOR_STAGE.get(now)
+        return "review" if fix_done(task) else "fix"
+    if now == "build" and cards_sent_back_by_build(task):
+        return "cards"
+    return STEP_FOR_STAGE.get(now)
+
+
+def next_step(task, settings=None, act_on_decisions=False):
+    """The role to run now, or None when the runner must wait: on Ben, or because no agent on the ladder is left."""
+    role = next_role(task, act_on_decisions)
     return role if role and agent_for(role, task, settings) else None
 
 
@@ -148,8 +153,26 @@ def waits_for_claude(task, settings, act_on_decisions=False):
 
 
 def without_waiting(work):
-    """The work order without its waiting-for-Claude check."""
-    return {**work, "checks": [c for c in work.get("checks", []) if c["name"] != WAITING_FOR_CLAUDE]}
+    """The work order without the checks saying why its next step has not started."""
+    return {**work, "checks": [c for c in work.get("checks", []) if c["name"] not in (WAITING_FOR_CLAUDE, STOPPED)]}
+
+
+def told_stopped(task, settings, at, act_on_decisions=False):
+    """The work order saying no agent is left for its next step, with the last failure, or None when one is or it says
+    so already. Claude running low is not a stop: that step starts by itself."""
+    role = next_role(task, act_on_decisions)
+    if role is None or agent_for(role, task, {**(settings or {}), "claudeRunningLow": False}):
+        return None
+    work = task["work"]
+    if any(c["name"] == STOPPED and c["at"] > work.get("triedAgainAt", "") for c in work.get("checks", [])):
+        return None
+    tried = role_steps_since_passing(task, role)
+    notes = [s["note"] for s in tried if s["result"] == "failed" and s.get("note")] or [s.get("note", "") for s in tried]
+    gone = " and ".join(a.capitalize() for a in sorted(handed_off(task, role)))
+    why = f"No agent is left for the {role} step. " + (f"{gone} used up every try. The last one said: {notes[-1]}." if tried
+                                                     else "Choose one for it on the Agents page.")
+    kept = without_waiting(work)
+    return {**kept, "checks": [*kept["checks"], {"name": STOPPED, "passed": False, "at": at, "output": why[:1000]}]}
 
 
 def told_to_wait(task, role, at):

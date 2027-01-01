@@ -5,6 +5,7 @@
 import type { JSX } from 'react'
 import type { Task } from '../planner/types.ts'
 import type { WorkDocument } from '../planner/workTypes.ts'
+import { STOPPED, stoppedWhy } from '../planner/stoppedWork.ts'
 import { stage } from '../planner/stage.ts'
 import { notOnTestYet, stageText } from '../planner/onTestSite.ts'
 import { decisionOn, latestRound } from '../planner/decisions.ts'
@@ -37,13 +38,15 @@ export function WorkOrderPanel({ task, claudeLow = false }: WorkOrderPanelProps)
   const kept = DOCUMENT_TYPES.flatMap((type) => latestRound(task, type) ?? []).filter((d) => d.body === '')
   const notYet = notOnTestYet(task)
   const waits = now === 'build' || now === 'sent back' ? waitingForClaude(work) : undefined
-  const checks = work.checks.filter((c) => c.output === undefined || c.output !== waitingForClaude(work))
+  const stopped = stoppedWhy(task)
+  const checks = work.checks.filter((c) => c.name !== STOPPED && (c.output === undefined || c.output !== waitingForClaude(work)))
   return (
     <section className="work-order" aria-label="Work order">
       <h3>Work order</h3>
       <p className="work-stage">Stage: <strong>{stageText(task)}</strong></p>
       {notYet !== undefined && <p>{notYet}</p>}
       {!task.done && hasMoved(task) && <p>The text of its documents is not back in your file yet, so the agents wait. Keep App Builder or Planner open and connected; it comes back within about a minute.</p>}
+      {stopped !== undefined && <p>Stopped. {stopped} Press Try again on <a href={routeHash({ app: 'builder', view: 'waiting' })}>Waiting for you</a>.</p>}
       {waits !== undefined && <p>{waits}</p>}
       {cards !== undefined && cards.body !== '' && <p><a href={routeHash({ app: 'builder', view: 'review', id: task.id, params: { doc: 'cards' } })}>Review the {isBrief(cards.body) ? 'brief' : 'cards'}, round {cards.round}: approve or send back</a></p>}
       {kept.length > 0 && <>

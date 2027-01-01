@@ -152,7 +152,10 @@ def brief_prompt(role, task, round_, brief, agent, folder, head):
     """The prompt of a step on a work order built from a brief: the builder gets the brief; whoever fixes, tests or
     reviews also gets the change itself, so nobody has to look for it."""
     if role == "build":
-        return work_brief.build_prompt(brief, failed_checks(task), own_tests_only=work_order.model_of(agent) != "claude")
+        said = work_brief.build_prompt(brief, failed_checks(task), own_tests_only=work_order.model_of(agent) != "claude")
+        if (task.get("work") or {}).get("triedAgainAt") and task.get("notes"):   # the brief was written before Ben added to them
+            said += f"\n\n## The task's notes now\nBen pressed Try again after earlier builds failed, and may have added help here:\n\n{task['notes']}"
+        return said
     names, diff = work_brief.change(folder) if folder is not None else ([], "")
     made = (f"{head}\nIt was built from this brief:\n\n{work_brief.text_only(brief)}\n\nThe files changed: "
             f"{', '.join(names) or 'none could be read'}\n\nThe change:\n```diff\n{diff}\n```\n")
@@ -160,7 +163,7 @@ def brief_prompt(role, task, round_, brief, agent, folder, head):
         return (f"{made}\nBen sent the build review of round {round_} back. Change the code so each comment is answered, and "
                 f"add or update the tests for it:\n{comments_of(task, round_)}\n\nThis work order has no spec cards: edit the "
                 "files under src/ directly, and never spec/. Change only src/, tests/, e2e/ and public/, and leave no scratch "
-                "file behind. Finish when the tests, types and lint pass.")
+                "file behind. Finish when those tests, types and lint pass. " + work_brief.ONLY_CHANGED)
     if role == "test":
         screens = [n for n in names if n.endswith(".tsx") and n.startswith("src/")]
         no_screen = "" if screens else (" No screen changed, so say so under What to open, and have Ben run the tests: `npx vitest run "

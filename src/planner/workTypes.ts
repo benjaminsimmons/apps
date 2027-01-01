@@ -76,6 +76,8 @@ export interface WorkOrder {
   /** An ISO time: when Start work in Planner wrote this work order ("Planner: start work on a task or a Focus plan from Planner");
    * left out of one a runner wrote. */
   startedAt?: string
+  /** An ISO time: when Try again was last pressed on stopped work; the runner counts only the tries after it. Only the app writes it. */
+  triedAgainAt?: string
 }
 
 /** A comment Ben made on one line of a document: the line's number, 1 first, its text, and the comment. */

@@ -80,6 +80,10 @@ def check(body):
     return {"name": "the brief is a page with its cases", "passed": not why, "output": why}
 
 
+ONLY_CHANGED = ("Run only the tests for what you changed: `npx vitest related --run <the files you changed>`, and types and lint. "
+                "Leave the full unit and browser suites: the build queue runs them all after you, and again before a release.")
+
+
 def build_prompt(body, errors="", own_tests_only=True):
     """What the builder is told: the brief, whose tests to write, and what the last build got wrong."""
     given = given_tests(body)
@@ -91,7 +95,9 @@ def build_prompt(body, errors="", own_tests_only=True):
     failed = f"\n\n## What failed last time\nAn earlier build was thrown away because of this:\n\n{errors}" if errors else ""
     return (f"{text_only(body)}\n\n## Tests\n{tests}{failed}\n\n## Finish\nChange only files under src/, tests/, e2e/ and public/, and "
             "any other file the brief names. Leave no scratch or debug file behind. Do not write the same markup or logic "
-            "twice: share it. Finish only when all tests, types and lint pass. Do not ask questions.")
+            "twice: share it. Finish only when "
+            + ("all tests, types and lint pass." if own_tests_only else f"those tests, types and lint pass. {ONLY_CHANGED}")
+            + " Do not ask questions.")
 
 
 def git(folder, *args):

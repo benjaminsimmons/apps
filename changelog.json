@@ -3,6 +3,33 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2598,
+      "time": "2027-01-01T14:57:37+10:00",
+      "versions": {
+        "builder": "1.5.0",
+        "planner": "1.64.1"
+      },
+      "changes": [
+        {
+          "app": "builder",
+          "text": "Waiting for you lists what is being worked on now: each task's step, which agent has it, and when its last step finished."
+        },
+        {
+          "app": "builder",
+          "text": "When every agent has used up its tries, the task shows under Stopped on Waiting for you with the reason, and Try again gives the agents fresh tries."
+        },
+        {
+          "app": "builder",
+          "text": "A build that Qwen runs out of time on is tried again, and is never passed half finished."
+        },
+        {
+          "app": "planner",
+          "text": "The notification for work that waits for you also says when work has stopped."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2592,
       "time": "2027-01-01T11:46:01+10:00",
       "versions": {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mainRelease } from '../src/planner/mainRelease.ts'
+import { mainRelease, releaseWaits } from '../src/planner/mainRelease.ts'
 import { readAgents } from '../src/planner/agentSettings.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 import { decision, doc, onTestTask, step, work } from './planner-work-fixtures.ts'
@@ -12,7 +12,7 @@ const released = (id: string, ...more: ReturnType<typeof check>[]) => sampleTask
 describe('planner mainRelease', () => {
   it('queue: every released task not yet on main', () => {
     const data = sampleData([released('a'), released('b', check('on main', '2027-03-05T11:00:00.000Z')), sampleTask('c', 'tasks')])
-    expect(mainRelease(data)).toEqual({ queued: ['Task a'], held: [], fixing: [], approved: false })
+    expect(mainRelease(data)).toEqual({ queued: ['Task a'], held: [], fixing: [], stopped: [], approved: false })
   })
   it('held: an open build on the test site waiting for review holds the release', () => {
     const release = mainRelease(sampleData([released('a'), onTestTask({ title: 'Task w' })]))
@@ -28,6 +28,13 @@ describe('planner mainRelease', () => {
       const release = mainRelease(sampleData([released('a'), task]))
       expect([release.held, release.fixing]).toEqual([[], ['Task w']])
     }
+  })
+  it('stopped: a fix with no agent left holds it, and is not called being fixed', () => {
+    const shown = onTestTask({ title: 'Task w' })
+    const review = shown.work!.documents.find((d) => d.type === 'build review')!
+    const task = { ...shown, decisions: [decision(review, 'send back')], work: { ...shown.work!, checks: [...shown.work!.checks, { name: 'stopped', passed: false, at: '2027-03-06T10:00:00.000Z', output: 'x' }] } }
+    const release = mainRelease(sampleData([released('a'), task]))
+    expect([release.held, release.fixing, release.stopped, releaseWaits(release)]).toEqual([[], [], ['Task w'], false])
   })
   it('approved: only an approval later than the last release to main counts', () => {
     const data = sampleData([released('a'), released('b', check('on main', '2027-03-05T11:00:00.000Z'))])
