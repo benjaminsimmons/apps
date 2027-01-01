@@ -25,6 +25,44 @@ describe('WeekView', () => {
     expect(container.querySelector('ol')).toBeNull()
     expect(screen.queryByRole('button')).toBeNull()
   })
+  it('empty with no mealsState defaults to some', () => {
+    render(<WeekView {...props({ days: [], hasDates: false })} />)
+    expect(screen.getByText('No meals picked yet.')).toBeTruthy()
+    expect(screen.getByRole('link', { name: "Pick this week's meals" })).toBeTruthy()
+  })
+  it('empty with mealsState none', () => {
+    render(<WeekView {...props({ days: [], hasDates: false, mealsState: 'none' })} />)
+    expect(screen.getByText('Welcome. Start by adding the meals you like to cook. Then pick some for the week, and the shopping list is made from their ingredients.').className).toBe('empty')
+    const link = screen.getByRole('link', { name: 'Add your first meal' })
+    expect(link.getAttribute('href')).toBe('#/menu/meals')
+    expect(link.className).toBe('button')
+    expect(screen.queryByText('No meals picked yet.')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Sort by best-before dates' })).toBeNull()
+  })
+  it('empty with mealsState inactive', () => {
+    render(<WeekView {...props({ days: [], hasDates: false, mealsState: 'inactive' })} />)
+    expect(screen.getByText('Every meal is inactive. Make some active on the Meals page, then pick them for the week.').className).toBe('empty')
+    const link = screen.getByRole('link', { name: 'Open Meals' })
+    expect(link.getAttribute('href')).toBe('#/menu/meals')
+    expect(link.className).toBe('button')
+    expect(screen.queryByText('No meals picked yet.')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Sort by best-before dates' })).toBeNull()
+  })
+  it('empty with mealsState some has no button class', () => {
+    render(<WeekView {...props({ days: [], hasDates: false, mealsState: 'some' })} />)
+    expect(screen.getByText('No meals picked yet.')).toBeTruthy()
+    const link = screen.getByRole('link', { name: "Pick this week's meals" })
+    expect(link.className).toBe('')
+    expect(screen.queryByRole('button', { name: 'Sort by best-before dates' })).toBeNull()
+  })
+  it('all three empty cases have exactly one button link and no sort button', () => {
+    for (const state of ['none', 'inactive', 'some'] as const) {
+      const { container } = render(<WeekView {...props({ days: [], hasDates: false, mealsState: state })} />)
+      const buttonLinks = container.querySelectorAll('a.button')
+      expect(buttonLinks.length, `button links for ${state}`).toBe(state === 'some' ? 0 : 1)
+      expect(screen.queryByRole('button', { name: 'Sort by best-before dates' }), `sort button for ${state}`).toBeNull()
+    }
+  })
   it('subtitle', () => {
     const { rerender } = render(<WeekView {...props()} />)
     expect(screen.getByText('Meals with the soonest best-before dates come first.').className).toBe('subtitle')

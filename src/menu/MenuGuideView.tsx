@@ -5,7 +5,7 @@ const GUIDE = [
   {
     heading: 'Adding meals',
     paragraphs: [
-      'Open "Meals" in the menu, type the meal\'s name, such as "Spaghetti bolognese", and press "Add meal".',
+      'Open "Meals" in the menu, type the meal\'s name, such as "Spaghetti bolognese", and press "Add meal". Until you have a meal, "This week" shows "Add your first meal", which opens the same page.',
       'On the meal\'s page, add each ingredient: what it is, how much, the shop you buy it at (such as ALDI or Coles) and its aisle (such as Meat, Fruit and veg or Frozen). Press "Add ingredient" after each one.',
       'The Shop box offers your shops, narrowing to the ones that match as you type; a shop you type that is not on the list is added to it. In Settings, under "Shops", add a shop, put them in order with "Up" and "Down", rename one, or remove one. Renaming a shop changes it on every ingredient and extra item that uses it, freezer snacks included; removing one leaves them as they are.',
       'To change an ingredient, press "Change" beside it. To rename or delete the meal, open "Meal options" at the bottom.',
