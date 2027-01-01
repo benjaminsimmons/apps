@@ -1,17 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { keepAddress, LEAVE_MS } from '../src/keepAddress.ts'
+import { beforeLeaving } from '../src/shared/leaving.ts'
 import { clearSyncStatus, setSyncStatus, setUnkept } from '../src/shared/syncStatus.ts'
 
 function page(pathname: string, hash: string) {
-  let heard = () => {}
+  const heard: Record<string, () => void> = {}
   const location = { pathname, search: '', hash }
   const win = {
     location,
     history: { replaceState: (_: unknown, __: string, url: string) => { location.hash = url.slice(url.indexOf('#')) } },
-    addEventListener: (_: string, listener: () => void) => { heard = listener },
+    addEventListener: (name: string, listener: () => void) => { heard[name] = listener },
     setTimeout: (run: () => void, ms: number) => setTimeout(run, ms),
   } as unknown as Window
-  return { win, location, open: (next: string) => { location.hash = next; heard() } }
+  return { win, location, open: (next: string) => { location.hash = next; heard.hashchange() }, hide: () => { heard.pagehide() } }
 }
 
 describe('keepAddress', () => {
@@ -51,6 +52,25 @@ describe('keepAddress', () => {
     clearSyncStatus()
     vi.advanceTimersByTime(200)
     expect(leave).toHaveBeenCalledTimes(1)
+  })
+  it('what is only typed is saved first, and that save is waited for; also when the page goes by itself', () => {
+    const p = page('/apps/planner/', '#/planner')
+    keepAddress(p.win, leave)
+    const save = vi.fn(() => setUnkept(() => true))
+    const stop = beforeLeaving(save)
+    p.open('#/planner/settings')
+    expect(save).not.toHaveBeenCalled()
+    p.open('#/menu')
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(leave).not.toHaveBeenCalled()
+    setUnkept(null)
+    vi.advanceTimersByTime(200)
+    expect(leave).toHaveBeenCalledTimes(1)
+    p.hide()
+    expect(save).toHaveBeenCalledTimes(2)
+    stop()
+    p.hide()
+    expect(save).toHaveBeenCalledTimes(2)
   })
   it('does not wait for ever, and going back while it waits stays', () => {
     const p = page('/apps/planner/', '#/planner')

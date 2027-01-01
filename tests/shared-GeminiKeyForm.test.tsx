@@ -7,7 +7,7 @@ import { GeminiKeyForm, KEY_WHERE } from '../src/shared/GeminiKeyForm.tsx'
 describe('GeminiKeyForm', () => {
   it('warning: before saving, the form says where the key will be kept, with a tick box to keep it', () => {
     render(<GeminiKeyForm hasGeminiKey={false} onGeminiKey={vi.fn()} keyInputId="k-id" />)
-    expect(KEY_WHERE).toBe('If you keep it, the key is saved on this device and, while you use Google Drive, in your own Drive, so your other devices have it too. Anyone who can open this browser can use it. If you do not keep it, it is forgotten when you close or reload this page.')
+    expect(KEY_WHERE).toBe('If you keep it, the key is saved on this device and, while you use Google Drive, in your own Drive, so your other devices have it too. Anyone who can open this browser can use it. If you do not keep it, it is forgotten when you close or reload this page, or go to another app.')
     const where = screen.getByText(KEY_WHERE)
     const input = screen.getByLabelText('Your Gemini key')
     expect(input.getAttribute('aria-describedby')).toBe('k-id-where')
@@ -36,7 +36,7 @@ describe('GeminiKeyForm', () => {
     await userEvent.type(screen.getByLabelText('Your Gemini key'), 'abc')
     await userEvent.click(screen.getByRole('button', { name: 'Save key' }))
     expect(onGeminiKey).toHaveBeenCalledWith('abc', false)
-    expect(screen.getByRole('status').textContent).toBe('Key in use until you close or reload this page. It is not saved.')
+    expect(screen.getByRole('status').textContent).toBe('Key in use until you close or reload this page, or go to another app. It is not saved.')
     rerender(<GeminiKeyForm hasGeminiKey onGeminiKey={onGeminiKey} keyInputId="k-id" />)
     expect(screen.getByText('A key is in use for this visit only.')).toBeTruthy()
     expect(screen.queryByText('A key is saved in this browser, and in your Google Drive when you use it.')).toBeNull()

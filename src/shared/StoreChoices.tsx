@@ -51,7 +51,7 @@ export function StoreChoices(props: StoreChoicesProps): JSX.Element {
         })}
       </ul>
       {!props.canUseFolder && <p>{'This browser cannot use a folder, as on an iPhone or iPad. To keep a copy of your ' + t + ' in the Files app, press Download backup on Import and export: it goes to Downloads in Files, and from there you can move it to On My iPhone or OneDrive. To bring it back, press Restore a backup on Import and export.'}</p>}
-      <p>This choice is for all the apps. Except with This browser, each device also keeps its own copy for the apps you have opened there, so they work with no internet and sync when it is back.</p>
+      <p>This choice is for all the apps. The exception is an app added from Safari to a Mac's Dock or an iPhone's or iPad's home screen: it keeps its own choice, so make the same one there. Except with This browser, each device also keeps its own copy for the apps you have opened there, so they work with no internet and sync when it is back.</p>
       <details className="list-tools">
         <summary>What happens if I switch?</summary>
         <p>{'Nothing is deleted from the place you leave. After you move from this browser to ' + clouds + ', open each app once on this device: the first time, it copies what this browser has. If your ' + t + ' are there already, you see those instead.'}</p>

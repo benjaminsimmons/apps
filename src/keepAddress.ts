@@ -1,4 +1,5 @@
 import { addressFor, placeOf } from './shared/appAddress.ts'
+import { saveTyped } from './shared/leaving.ts'
 import { syncStatus, unkeptChange } from './shared/syncStatus.ts'
 
 /** Leaving waits this long at most for a change to be kept on the device, or to finish being sent. */
@@ -17,10 +18,13 @@ export function keepAddress(win: Window, leave: (url: string) => void): boolean 
   const other = () => addressFor(win.location.pathname, win.location.hash)
   const first = other()
   if (first !== null) { leave(first); return false }
+  // Back to another app's page, closing and reloading give no other warning.
+  win.addEventListener('pagehide', saveTyped)
   let leaving = false
   win.addEventListener('hashchange', () => {
     if (leaving || other() === null) return
     leaving = true
+    saveTyped()
     const until = Date.now() + LEAVE_MS
     const go = () => {
       if (saving() && Date.now() < until) { win.setTimeout(go, LOOK_MS); return }

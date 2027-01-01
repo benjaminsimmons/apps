@@ -50,6 +50,26 @@ test('a change made just before going to another app is kept, and shows there', 
   await expect(page.getByRole('button', { name: 'Added last', exact: true })).toBeVisible()
 })
 
+test('notes half typed in a task are kept when a link or Back goes to another app', async ({ page }) => {
+  await page.goto('./planner/#/planner/list/tasks')
+  await page.getByLabel('Add a task').fill('Has notes')
+  await page.getByLabel('Add a task').press('Enter')
+  const saved = () => page.evaluate(() => window.localStorage.getItem('apps:planner.json') ?? '')
+  const type = async (text: string) => {
+    await page.getByRole('button', { name: 'Has notes', exact: true }).click()
+    await page.getByRole('textbox', { name: 'Notes' }).fill(text)
+  }
+  await type('Typed before a link')
+  await page.evaluate(() => { window.location.hash = '#/trip' })
+  await expect.poll(() => at(page)).toContain('/trip/')
+  expect(await saved()).toContain('Typed before a link')
+  await page.goto('./planner/#/planner/list/tasks')
+  await type('Typed before Back')
+  await page.evaluate(() => { window.history.go(-2) })
+  await expect.poll(() => at(page)).toContain('/trip/')
+  expect(await saved()).toContain('Typed before Back')
+})
+
 test('signing in to Google Drive returns to the page it left, through the address Google knows', async ({ page, context }) => {
   await context.route(/googleapis\.com/, (route) => route.fulfill({ json: { files: [], user: { emailAddress: 'me@example.com' } } }))
   let sent = ''
@@ -60,8 +80,10 @@ test('signing in to Google Drive returns to the page it left, through the addres
   })
   await page.goto('./menu/#/menu/settings')
   await page.getByRole('button', { name: 'Use Google Drive' }).click()
-  await expect.poll(() => page.evaluate(() => window.localStorage.getItem('apps:storage'))).toBe('drive')
-  await expect.poll(() => at(page)).toBe('/menu/#/menu/settings')
+  // Shown only once the page is back: reading the page while it is still changing fails.
+  await expect(page.locator('.store-choice.chosen')).toContainText('Google Drive')
+  expect(at(page)).toBe('/menu/#/menu/settings')
+  expect(await page.evaluate(() => window.localStorage.getItem('apps:storage'))).toBe('drive')
   expect(new URL(sent).pathname).toBe('/')
 })
 
