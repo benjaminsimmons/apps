@@ -4,6 +4,7 @@ import { addExtra, addExtraToWeek, liveExtras, removeExtraFromWeek, toggleHave }
 import { addMeal, deleteMeal } from '../src/menu/meals.ts'
 import { SHARE_MEALS } from '../src/menu/shareMeals.ts'
 import { exportJson, mergeData, parseJson } from '../src/menu/transfer.ts'
+import { saveWeek } from '../src/menu/savedWeeks.ts'
 import { emptyMenu, type MenuData, type Week } from '../src/menu/types.ts'
 import { recordDates, startWeek, togglePick } from '../src/menu/week.ts'
 import { joinWeek, stampWeeks, withoutTimes } from '../src/menu/weekChanges.ts'
@@ -196,6 +197,17 @@ describe('when one of them decides', () => {
     p.settle()
     expect(p.review()).toEqual([])
     for (const { data } of p.people) expect(week(data).extras).toEqual(['zz'])
+  })
+  it('a refused saved week does not come back with the next tick', () => {
+    const p = pair(start(), true)
+    p.settle()
+    p.edit(1, 5, (d, now) => saveWeek(d, 'Easy week', now, 'easy'))
+    p.sync(1); p.sync(0)
+    expect(p.review().flatMap((c) => c.parts.map((x) => x.collection))).toEqual(['savedWeeks'])
+    p.people[0].terms = withAnswers(p.people[0].terms, p.review().flatMap((c) => answersTo(c, false)))
+    p.edit(1, 6, tick('lime'))
+    p.sync(1); p.sync(0)
+    expect(p.review().flatMap((c) => c.parts.map((x) => x.collection))).toEqual(['weeks'])
   })
   it('refusing puts the other person\'s week back', () => {
     const p = waiting()

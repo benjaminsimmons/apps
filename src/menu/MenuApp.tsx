@@ -25,6 +25,7 @@ import { TakeawaysPage } from './TakeawaysPage.tsx'
 import { receiptRows, toBuy } from './receipt.ts'
 import { useMenu } from './useMenu.ts'
 import { menuActions } from './actions.ts'
+import { savedWeekActions } from './savedWeekActions.ts'
 import { MenuTopBar } from './MenuTopBar.tsx'
 import { MenuNav } from './MenuNav.tsx'
 import { WeekPage } from './WeekPage.tsx'
@@ -72,6 +73,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   const api = useMenu(store, props.clock, props.sharing)
   const { data, today } = api
   const actions = useMemo(() => menuActions(api.run, newId), [api.run])
+  const savedWeeks = useMemo(() => savedWeekActions(api.run, newId), [api.run])
   const drawer = useDrawer(route, 'menu-nav')
   const [navHidden, setNavHidden] = useNavHidden()
   const toggled = useRef(false)
@@ -96,7 +98,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   } else if (page === 'week') {
     content = <WeekPage data={data} actions={actions} />
   } else if (page === 'pick') {
-    content = <PickPage data={data} today={today} slot={route.params.slot} actions={actions} />
+    content = <PickPage data={data} today={today} slot={route.params.slot} actions={actions} savedWeeks={savedWeeks} />
   } else if (page === 'meals') {
     content = <MealsPage data={data} today={today} actions={actions} geminiKey={props.geminiKey} fetchFn={props.fetchFn}
       onMade={(id) => go(routeHash({ app: 'menu', view: 'meal', id }))} />

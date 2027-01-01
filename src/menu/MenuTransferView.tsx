@@ -39,18 +39,18 @@ export function MenuTransferView(props: MenuTransferViewProps): JSX.Element {
       <h1 id="view-title">Import and export</h1>
       {props.aiPanel}
       <h2>Back up</h2>
-      <p>Download a copy of every meal, this week's plan and your freezer snacks. Keep it somewhere safe, such as your email or a cloud folder.</p>
+      <p>Download a copy of every meal, this week's plan, your saved weeks and your freezer snacks. Keep it somewhere safe, such as your email or a cloud folder.</p>
       <button type="button" onClick={props.onExport}>Download backup</button>
       <h2>For AI assistants and other apps</h2>
       <p>This app's backup file follows a published format, so an AI assistant or another app can write a file that this app restores. Give it this link:</p>
       <a href={siteUrl('schemas/menu.schema.json')} target="_blank" rel="noreferrer">The file format (JSON Schema)</a>
       <h2>Restore a backup</h2>
-      <p>Every meal and freezer snack in the backup comes back as it was, and so does its week. Any you have here that are not in the backup are kept.</p>
+      <p>Every meal, saved week and freezer snack in the backup comes back as it was, and so does its week. Any you have here that are not in the backup are kept.</p>
       <label htmlFor="menu-restore-file">Choose a backup file</label>
       <input id="menu-restore-file" type="file" accept=".json,application/json" onChange={pickBackup} />
       {waiting !== null && (
         <div className="confirm">
-          <p>{'Restore the meals, week and freezer snacks in ' + waiting.name + '?'}</p>
+          <p>{'Restore the meals, week, saved weeks and freezer snacks in ' + waiting.name + '?'}</p>
           <button type="button" onClick={restore}>Restore backup</button>
           <button type="button" className="secondary" onClick={() => setWaiting(null)}>Cancel</button>
         </div>

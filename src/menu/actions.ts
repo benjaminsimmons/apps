@@ -300,6 +300,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
         if (backup.prefs !== undefined) stamped.prefs = stampAll(backup.prefs, at)
         if (backup.likes !== undefined) stamped.likes = stampAll(backup.likes, at)
         if (backup.planned !== undefined) stamped.planned = stampAll(backup.planned, at)
+        if (backup.savedWeeks !== undefined) stamped.savedWeeks = stampAll(backup.savedWeeks, at)
         if (backup.extras !== undefined) stamped.extras = stampAll(backup.extras, at)
         if (backup.freezer !== undefined) stamped.freezer = stampAll(backup.freezer, at)
         if (backup.shops !== undefined) stamped.shops = stampAll(backup.shops, at)
@@ -317,6 +318,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
         if (file.prefs !== undefined) stamped.prefs = stampAll(file.prefs, at)
         if (file.likes !== undefined) stamped.likes = stampAll(file.likes, at)
         if (file.planned !== undefined) stamped.planned = stampAll(file.planned, at)
+        if (file.savedWeeks !== undefined) stamped.savedWeeks = stampAll(file.savedWeeks, at)
         if (file.extras !== undefined) stamped.extras = stampAll(file.extras, at)
         if (file.freezer !== undefined) stamped.freezer = stampAll(file.freezer, at)
         if (file.shops !== undefined) stamped.shops = stampAll(file.shops, at)
@@ -324,6 +326,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
         const count = changedCount(d.meals, after.meals) + changedCount(d.weeks, after.weeks)
           + changedCount(d.prefs ?? [], after.prefs ?? []) + changedCount(d.likes ?? [], after.likes ?? []) + changedCount(d.extras ?? [], after.extras ?? [])
           + changedCount(d.shops ?? [], after.shops ?? []) + changedCount(d.freezer ?? [], after.freezer ?? []) + changedCount(d.planned ?? [], after.planned ?? [])
+          + changedCount(d.savedWeeks ?? [], after.savedWeeks ?? [])
         result = { count, undo: { before: d, after } }
         return after
       })
@@ -338,6 +341,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
         if (after.prefs !== undefined) back.prefs = putBack(before.prefs ?? [], after.prefs, d.prefs ?? [], at)
         if (after.likes !== undefined) back.likes = putBack(before.likes ?? [], after.likes, d.likes ?? [], at)
         if (after.planned !== undefined) back.planned = putBack(before.planned ?? [], after.planned, d.planned ?? [], at)
+        if (after.savedWeeks !== undefined) back.savedWeeks = putBack(before.savedWeeks ?? [], after.savedWeeks, d.savedWeeks ?? [], at)
         if (after.extras !== undefined) back.extras = putBack(before.extras ?? [], after.extras, d.extras ?? [], at)
         if (after.freezer !== undefined) back.freezer = putBack(before.freezer ?? [], after.freezer, d.freezer ?? [], at)
         if (after.shops !== undefined) back.shops = putBack(before.shops ?? [], after.shops, d.shops ?? [], at)

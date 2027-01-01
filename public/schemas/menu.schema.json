@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Menu planner data",
-  "description": "Menu planner: meals and their ingredients, the week's meals in eating order, best-before dates, and snacks and desserts for the freezer. The same shape is the app's Export file, its backup and restore file, and the file it keeps in Google Drive (<your Google address>-menu-planner.json). On import the app ignores fields it does not know and fills in missing optional ones, but files written to this schema are read exactly as written. Times are UTC ISO 8601; days are YYYY-MM-DD. The app at https://benjaminsimmons.github.io/apps/.",
+  "description": "Menu planner: meals and their ingredients, the week's meals in eating order, saved weeks, best-before dates, and snacks and desserts for the freezer. The same shape is the app's Export file, its backup and restore file, and the file it keeps in Google Drive (<your Google address>-menu-planner.json). On import the app ignores fields it does not know and fills in missing optional ones, but files written to this schema are read exactly as written. Times are UTC ISO 8601; days are YYYY-MM-DD. The app at https://benjaminsimmons.github.io/apps/.",
   "type": "object",
   "properties": {
     "version": {
@@ -41,6 +41,13 @@
         "$ref": "#/$defs/Planned"
       },
       "description": "Which meals of the day the household plans: at most one live record, whose id is 'household'. May be left out, meaning dinner only."
+    },
+    "savedWeeks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SavedWeek"
+      },
+      "description": "Weeks of meals kept to pick again. May be left out."
     },
     "extras": {
       "type": "array",
@@ -420,6 +427,60 @@
         "id",
         "updatedAt",
         "slots"
+      ],
+      "additionalProperties": false
+    },
+    "SavedWeek": {
+      "type": "object",
+      "description": "A week's meals kept under a name, to pick again.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the record last changed, an ISO 8601 time from Date.toISOString(), for example 2026-12-13T07:04:00.000Z."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True marks a removed record. It is kept so the removal reaches other devices and people when files are merged."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name it was saved under, such as Easy week."
+        },
+        "mealIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 7,
+          "description": "The picked dinners' ids in eating order: one for each day. A meal eaten on several days is there once for each."
+        },
+        "breakfastIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 7,
+          "description": "The picked breakfasts, as mealIds. May be left out when none."
+        },
+        "lunchIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 7,
+          "description": "The picked lunches, as mealIds. May be left out when none."
+        }
+      },
+      "required": [
+        "id",
+        "updatedAt",
+        "name",
+        "mealIds"
       ],
       "additionalProperties": false
     },

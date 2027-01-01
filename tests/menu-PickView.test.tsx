@@ -47,7 +47,7 @@ describe('PickView', () => {
     expect(container.querySelector('details.list-tools > summary')?.textContent).toBe('Start a new week')
     const date = screen.getByLabelText('First day') as HTMLInputElement
     expect(date.value).toBe('2027-01-03')
-    expect(screen.getByText('This clears the picked meals and the best-before dates.')).toBeTruthy()
+    expect(screen.getByText('This clears the picked meals, the best-before dates, and the shopping list\'s ticks and extra items.')).toBeTruthy()
     fireEvent.change(date, { target: { value: '2027-01-11' } })
     await userEvent.click(screen.getByRole('button', { name: 'Start new week' }))
     expect(p.onStartWeek).toHaveBeenCalledWith('2027-01-11')
@@ -56,6 +56,16 @@ describe('PickView', () => {
     render(<PickView {...props({ onStartWeek: vi.fn(() => false) })} />)
     await userEvent.click(screen.getByRole('button', { name: 'Start new week' }))
     expect(screen.queryByRole('status')).toBeNull()
+  })
+  it('a saved week deleted after it was chosen does not stop a new week', async () => {
+    const p = props({ saved: [{ id: 'easy', name: 'Easy week' }] })
+    const { rerender } = render(<PickView {...p} />)
+    await userEvent.selectOptions(screen.getByLabelText('Meals'), 'easy')
+    await userEvent.click(screen.getByRole('button', { name: 'Start new week' }))
+    expect(p.onStartWeek).toHaveBeenLastCalledWith('2027-01-03', 'easy')
+    rerender(<PickView {...p} saved={[]} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Start new week' }))
+    expect(p.onStartWeek).toHaveBeenLastCalledWith('2027-01-03')
   })
   it('favourite-mark', () => {
     const meals = sampleMeals().map((m) => (m.id === 'pizza' ? { ...m, favourite: true } : m))

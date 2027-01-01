@@ -20,7 +20,7 @@ describe('MenuTransferView', () => {
   it('backup', async () => {
     const p = props()
     render(<MenuTransferView {...p} />)
-    expect(screen.getByText(/^Download a copy of every meal, this week's plan and your freezer snacks\./)).toBeTruthy()
+    expect(screen.getByText(/^Download a copy of every meal, this week's plan, your saved weeks and your freezer snacks\./)).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'Download backup' }))
     expect(p.onExport).toHaveBeenCalledTimes(1)
   })
@@ -29,9 +29,9 @@ describe('MenuTransferView', () => {
     render(<MenuTransferView {...p} />)
     const input = screen.getByLabelText('Choose a backup file') as HTMLInputElement
     expect(input.getAttribute('accept')).toBe('.json,application/json')
-    expect(screen.getByText(/^Every meal and freezer snack in the backup comes back as it was/)).toBeTruthy()
+    expect(screen.getByText(/^Every meal, saved week and freezer snack in the backup comes back as it was/)).toBeTruthy()
     await pick()
-    await screen.findByText('Restore the meals, week and freezer snacks in menu-backup.json?')
+    await screen.findByText('Restore the meals, week, saved weeks and freezer snacks in menu-backup.json?')
     expect(p.onRestore).not.toHaveBeenCalled()
     expect(input.value).toBe('')
   })

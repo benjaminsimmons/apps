@@ -60,9 +60,8 @@ export interface Meal extends Rec {
   slots?: Slot[]
 }
 
-export interface Week extends Rec {
-  /** The day the first meal is eaten. */
-  start: DateString
+/** The picked meals, a list for each meal of the day. */
+export interface PickedLists {
   /** The picked dinners' ids in eating order: the first is eaten on `start`, the next the day after. At most seven, with a meal
    * eaten on several days there once for each. */
   mealIds: string[]
@@ -70,6 +69,16 @@ export interface Week extends Rec {
   breakfastIds?: string[]
   /** The picked lunches, as `mealIds`. Left out when none. */
   lunchIds?: string[]
+}
+
+/** A week's meals kept under a name, to pick again. */
+export interface SavedWeek extends Rec, PickedLists {
+  name: string
+}
+
+export interface Week extends Rec, PickedLists {
+  /** The day the first meal is eaten. */
+  start: DateString
   /** Best-before dates, keyed by `ingredientKey(name)` from `match.ts`. */
   bestBefore: Record<string, DateString>
   /** True once the order was changed by hand; recording dates then leaves the order alone. */
@@ -143,6 +152,8 @@ export interface MenuData {
   likes?: Likes[]
   /** Which meals of the day are planned: at most one live record, whose id is `PREFS_ID`. Missing until it is first changed, which means dinner only. */
   planned?: Planned[]
+  /** Weeks of meals kept to pick again. Missing in files saved before they existed. */
+  savedWeeks?: SavedWeek[]
   /** The saved extra items. Missing in files saved before extra items existed. */
   extras?: Extra[]
   /** Snacks and desserts made at home and frozen. Missing in files saved before they existed. */
