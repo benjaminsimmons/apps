@@ -15,7 +15,7 @@ const GUIDE: { heading: string; paragraphs: string[] }[] = [
     "Only when you press \"Check this task is ready with Gemini\" is that task sent to Google with its attached files: its name, list, notes, \"Done when\", due date, priority, Focus plan and its goal, size and steps. Only when you press \"Draft a spec card with Gemini\" does App Builder send Google that same task, without its files, to draft a spec card; it is added to the notes only if you press \"Add to the notes\".",
     "\"Review the branch with Gemini\" reads what the branch changes from the public GitHub repository, with no sign-in, and sends it to Google with the task's title, notes and \"Done when\".",
     "\"Post as a GitHub issue\" sends GitHub the work order with the task's notes, spec cards and your decisions, using a token you paste for that one post. The token is never saved. Anyone who can read the repository's issues can read it.",
-    "The Gemini key is the one you saved for all the apps. The agents that build a task run on your computer or in Claude's cloud, not in this app.",
+    "The Gemini key is the one you saved for all the apps. The agents that build a task run on your computer or in Claude's cloud, not in this app. Gemini tries each build in a browser there, which holds only made-up tasks and can open nothing but that build; the pages it sees go to Google, and its screenshots go to your Google Drive.",
   ] },
   { heading: "What needs the internet", paragraphs: [
     "The same things as in Planner, and the Gemini buttons and GitHub. Everything else works offline, and syncs when the connection is back; the runner sees your answers once they have synced.",

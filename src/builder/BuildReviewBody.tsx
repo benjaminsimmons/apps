@@ -47,6 +47,8 @@ export function BuildReviewBody({ task, doc, commenting }: BuildReviewBodyProps)
       {steps.open.map((line, i) => <p key={i}><InlineText text={line} /></p>)}
       <ol>{steps.steps.map((line, i) => <li key={i}><InlineText text={line} /></li>)}</ol>
       {steps.see.length > 0 && <><h3>You should see</h3><ul>{steps.see.map((line, i) => <li key={i}><InlineText text={line} /></li>)}</ul></>}
+      {steps.followed.map((line, i) => <p key={i}>{line}</p>)}
+      {steps.shots !== undefined && <p><a href={steps.shots} target="_blank" rel="noreferrer">Open the screenshots in Google Drive</a></p>}
       {build === undefined ? <p>This build is not on the test site yet: the runner puts it there on its next pass.</p>
         : <p><a href={siteUrl()} target="_blank" rel="noreferrer">Open the test site (test build {build})</a></p>}
     </section>

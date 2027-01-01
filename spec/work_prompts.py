@@ -10,6 +10,7 @@ from work_cards import card_file, cards_of  # noqa: F401  (the runner's other fi
 WALKTHROUGH_PARTS = ("What to open", "What to do", "What you should see")
 REVIEW_PARTS = ("Summary", "Recommendation", "Check before you answer", "What was built", "Details")   # read by src/planner/buildReview.ts
 CARDS_CHECKED = "Cards checked:"   # the tester's last line, naming every card it checked the build against
+WALKED = "the walkthrough matches the screens"   # the check spec/walk_through.py gives the test step
 CARD_LIMIT = 8000              # characters of each card's text in the tester's prompt
 
 
@@ -46,6 +47,15 @@ def sent_back(task, round_):
     return "" if round_ < 2 else (
         f"\nBen sent round {round_ - 1} of this build back, and it has been changed since. He asked for:\n{comments_of(task, round_ - 1)}\n"
         "Write the walkthrough afresh for this round: its steps try what he asked for first, and then the rest only if there is room.\n")
+
+
+def walk_failed(task):
+    """For the tester writing again after its walkthrough did not match the screens: what the screens showed."""
+    tried = work_order.role_steps_since_passing(task, "test")
+    walks = [c for c in work_decisions.work_of(task).get("checks", []) if c["name"] == WALKED and tried and c["at"] >= tried[0]["at"]]
+    return "" if not walks or walks[-1]["passed"] else (
+        f"\nYour last walkthrough was followed in a real browser and did not match:\n{walks[-1]['output']}\nIf the app is right and the "
+        "walkthrough was wrong, write it with the names and steps the app really has. If the app is wrong, keep the line as it should work.\n")
 
 
 def review_again(task, round_):
@@ -186,7 +196,7 @@ def brief_prompt(role, task, round_, brief, agent, folder, head):
         screens = [n for n in names if n.endswith(".tsx") and n.startswith("src/")]
         no_screen = "" if screens else (" No screen changed, so say so under What to open, and have Ben run the tests: `npx vitest run "
                                         + " ".join(n for n in names if n.startswith("tests/")) + "`.")
-        return f"{made}{sent_back(task, round_)}{evidence(task, None, named=False)}\n" + TESTER.format(against="the brief", last="") + no_screen + f"\n{READ_ONLY}"
+        return f"{made}{walk_failed(task)}{sent_back(task, round_)}{evidence(task, None, named=False)}\n" + TESTER.format(against="the brief", last="") + no_screen + f"\n{READ_ONLY}"
     return (f"{made}\nFirst read the change against the brief, once. The tests pass, and in the trials they still missed real "
             "mistakes, so look for: a case under Done when that the code gets wrong or no test covers, the wrong thing "
             "saved or shown when something is missing, code written twice, and changes the brief did not ask for. "
@@ -227,7 +237,7 @@ def prompt_for(role, task, round_, cards=None, agent=None, folder=None, drive_ro
     if role == "test":
         last = (f"\nLast, once you have checked the build against each card, a line starting \"{CARDS_CHECKED}\" naming every "
                 "card above by its name.")
-        return f"{head}{sent_back(task, round_)}{evidence(task, cards)}{scope(cards)}\n{TESTER.format(against='its cards', last=last)}\n{READ_ONLY}"
+        return f"{head}{walk_failed(task)}{sent_back(task, round_)}{evidence(task, cards)}{scope(cards)}\n{TESTER.format(against='its cards', last=last)}\n{READ_ONLY}"
     if role == "review":
         return f"{head}\n{REVIEWER.format(round=round_, walkthrough=latest_body(task, 'walkthrough'))}{review_again(task, round_)}\n{READ_ONLY}"
     raise ValueError(f"unknown role {role!r}")

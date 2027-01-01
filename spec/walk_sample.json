@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "lists": [
+    {"id": "groceries", "name": "Groceries", "areaId": "home", "updatedAt": "2026-01-01T00:00:00.000Z"},
+    {"id": "garden", "name": "Garden", "areaId": "home", "updatedAt": "2026-01-01T00:00:00.000Z"},
+    {"id": "website", "name": "Website", "areaId": "apps", "updatedAt": "2026-01-01T00:00:00.000Z"}
+  ],
+  "tasks": [
+    {"id": "milk", "listId": "groceries", "title": "Buy milk", "done": false, "important": false, "myDay": null, "due": null, "remind": null, "repeat": "none", "notes": "", "steps": [], "priority": "", "focusId": null, "createdAt": "2026-01-01T00:00:00.000Z", "completedAt": null, "updatedAt": "2026-01-01T00:00:00.000Z"},
+    {"id": "roses", "listId": "garden", "title": "Prune the roses", "done": false, "important": true, "myDay": null, "due": null, "remind": null, "repeat": "none", "notes": "Before spring.", "steps": [], "priority": "medium", "focusId": null, "createdAt": "2026-01-01T00:00:00.000Z", "completedAt": null, "updatedAt": "2026-01-01T00:00:00.000Z"},
+    {"id": "banner", "listId": "website", "title": "Add a welcome banner", "done": false, "important": false, "myDay": null, "due": null, "remind": null, "repeat": "none", "notes": "", "steps": [], "priority": "high", "focusId": null, "createdAt": "2026-01-01T00:00:00.000Z", "completedAt": null, "updatedAt": "2026-01-01T00:00:00.000Z"}
+  ],
+  "areas": [
+    {"id": "home", "name": "Home", "updatedAt": "2026-01-01T00:00:00.000Z"},
+    {"id": "apps", "name": "Apps", "updatedAt": "2026-01-01T00:00:00.000Z"}
+  ],
+  "plans": [],
+  "settings": {"extras": true, "codingWithAi": true, "devAreas": ["apps"]}
+}

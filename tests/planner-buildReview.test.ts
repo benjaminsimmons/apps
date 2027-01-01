@@ -27,8 +27,13 @@ describe('planner buildReview ("Planner: build reviews open as a short, structur
     expect(reviewParts('## Summary\nOne.\n## Recommendation\n**Recommendation:** wait')?.suggests).toBeNull()
   })
   it('try: the walkthrough splits into its three parts without the tester\'s own line; one without headings gives its lines as steps', () => {
-    expect(tryIt('## What to open\nThe page.\n## What to do\n1. Press it.\n## What you should see\n- It opens.\n\nCards checked: a, b')).toEqual({ open: ['The page.'], steps: ['Press it.'], see: ['It opens.'] })
-    expect(tryIt('Open Settings.\n\n2. Press Agents.')).toEqual({ open: [], steps: ['Open Settings.', 'Press Agents.'], see: [] })
+    expect(tryIt('## What to open\nThe page.\n## What to do\n1. Press it.\n## What you should see\n- It opens.\n\nCards checked: a, b')).toEqual({ open: ['The page.'], steps: ['Press it.'], see: ['It opens.'], followed: [] })
+    expect(tryIt('Open Settings.\n\n2. Press Agents.')).toEqual({ open: [], steps: ['Open Settings.', 'Press Agents.'], see: [], followed: [] })
+  })
+  it('screenshots ("Build queue: Gemini\'s test step runs the walkthrough on the real screens"): what Gemini followed, and only a Drive folder as the link', () => {
+    const at = (link: string) => tryIt('## What to do\n1. Press it.\n\n## Screenshots\nGemini followed 1 of 1 lines.\n' + link)
+    expect(at('https://drive.google.com/drive/folders/1Ab-c')).toMatchObject({ followed: ['Gemini followed 1 of 1 lines.'], shots: 'https://drive.google.com/drive/folders/1Ab-c' })
+    expect(at('https://example.com/x').shots).toBeUndefined()
   })
   it('walkthrough: shown when written after the latest passing build or fix, even before the review, and never from an earlier build', () => {
     expect(currentWalkthrough(walked(at('10:01')))?.body).toBe('Steps')

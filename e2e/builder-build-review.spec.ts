@@ -93,7 +93,7 @@ Each image has a Remove button.
 
 ${body}`
   const sent = { ...work, documents: [...work.documents,
-    { ...work.documents[1], round: 2, body: walkthrough.replace('Press **Add to task**.', 'Press **Remove**.'), submittedAt: at + '2:00.000Z' },
+    { ...work.documents[1], round: 2, body: walkthrough.replace('Press **Add to task**.', 'Press **Remove**.') + '\n\n## Screenshots\nGemini followed 5 of 5 lines on the screens, with a screenshot of each.\nhttps://drive.google.com/drive/folders/made-up', submittedAt: at + '2:00.000Z' },
     { ...work.documents[0], round: 2, body: again, submittedAt: at + '3:00.000Z' }],
   steps: [...work.steps, { role: 'fix', agent: 'claude', attempts: 1, minutes: 1, result: 'passed', at: at + '1:00.000Z' }],
   checks: [...work.checks, { name: 'on the test site', passed: true, at: at + '4:00.000Z', output: 'test build 2' }] }
@@ -107,5 +107,6 @@ ${body}`
   await expect(asked).toContainText('Done a Remove button on each image.')
   await expect(asked).toContainText('Not done bigger pictures')
   await expect(page.getByRole('region', { name: 'Try it' })).toContainText('Press Remove.')
+  await expect(page.getByRole('link', { name: 'Open the screenshots in Google Drive' })).toHaveAttribute('href', 'https://drive.google.com/drive/folders/made-up')
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/again.png`, fullPage: true })
 })

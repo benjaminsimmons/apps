@@ -20,7 +20,16 @@ export interface ReviewParts {
   /** What was built, file by file. */
   built: string[]
 }
-export interface TryIt { open: string[]; steps: string[]; see: string[] }
+export interface TryIt {
+  open: string[]
+  steps: string[]
+  see: string[]
+  /** What Gemini said after following the steps in a browser; empty for a walkthrough from before it did. */
+  followed: string[]
+  /** The Google Drive folder with a screenshot of each line. */
+  shots?: string
+}
+const DRIVE_FOLDER = /^https:\/\/drive\.google\.com\/drive\/folders\/[\w-]+$/
 
 const HEADING = /^#{1,6}\s+(.*?):?\s*$/
 const MARKER = /^\s*(?:[-*+]|\d+[.)])\s+/
@@ -65,8 +74,10 @@ export function reviewParts(body: string): ReviewParts | null {
 export function tryIt(body: string): TryIt {
   const steps = under(body, 'what to do')
   const keep = (lines: string[]) => lines.filter((l) => !/^cards checked:/i.test(l))
-  if (steps === null) return { open: [], steps: keep(documentLines(body).map((l) => l.replace(MARKER, '').trim()).filter((l) => l !== '')), see: [] }
-  return { open: keep(texts(under(body, 'what to open'))), steps: keep(texts(steps)), see: keep(texts(under(body, 'what you should see'))) }
+  const followed = texts(under(body, 'screenshots'))
+  const shots = followed.find((l) => DRIVE_FOLDER.test(l))
+  if (steps === null) return { open: [], steps: keep(documentLines(body).map((l) => l.replace(MARKER, '').trim()).filter((l) => l !== '')), see: [], followed: [] }
+  return { open: keep(texts(under(body, 'what to open'))), steps: keep(texts(steps)), see: keep(texts(under(body, 'what you should see'))), followed: followed.filter((l) => l !== shots), ...(shots !== undefined && { shots }) }
 }
 
 /** When the latest passing build or fix was recorded. */

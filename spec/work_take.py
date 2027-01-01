@@ -9,6 +9,7 @@ import pathlib, subprocess
 import agents
 from agents import contract
 import browser_port, other_tests, qwen_build, work_branch, work_brief, work_cards, work_order, work_prompts, work_queue, work_step
+import walk_through
 from work_files import read_cards
 from work_trust import TRUST_CHECKS
 
@@ -80,6 +81,12 @@ def run_step(task, role, settings, get_agent, run, folder, now=contract.now):
     checks = [work_step.check(FIX_CHANGED, False, "no file was changed")] if idle else \
         brief_checks(task, brief, name, run, folder) if brief and result.passed else \
         trust(run, folder) if role in TRUSTED_ROLES and result.passed else []
+    if role == "test" and result.passed and work_prompts.has_parts(result.output):   # followed on the real screens, whoever wrote it
+        walked, shots, tokens = walk_through.try_it(task, result.output, folder, round_, work_order.attempts(task, role))
+        checks.append(walked)
+        result.output += shots
+        result.cost["geminiTokens"] = result.cost.get("geminiTokens", 0) + tokens
+        result.log["tokens"] = result.log.get("tokens", 0) + tokens
     if port_was_busy(checks):   # not the builder's failure: no step is recorded, so it is not counted as a try
         return task["work"], {"time": now(), "task": task["title"], "role": role, "agent": name, "passed": False,
                               "result": "waited", "note": f"{browser_port.PORT_BUSY}; the {role} runs again next pass, not counted"}
