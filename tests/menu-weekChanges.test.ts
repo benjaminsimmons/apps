@@ -150,6 +150,16 @@ describe('two people changing one week at the same time', () => {
     p.edit(1, 5, extra('coffee'))
     p.settle()
     for (const { data } of p.people) { expect(liveExtras(data)).toHaveLength(1); expect(week(data).extras).toEqual([liveExtras(data)[0].id]) }
+    expect(liveExtras(p.people[0].data)[0]).toMatchObject({ shop: 'ALDI', aisle: 'pantry' })
+  })
+  it('a start day changed and changed back does not bring the old week back', () => {
+    const p = pair(change(start(), 2, tick('lime')))
+    p.settle()
+    p.edit(0, 5, (d, now) => startWeek(d, '2027-01-09', now))
+    p.edit(0, 6, (d, now) => startWeek(d, '2027-01-02', now))
+    p.edit(1, 7, tick('rice'))
+    p.settle()
+    for (const { data } of p.people) expect(week(data)).toMatchObject({ start: '2027-01-02', mealIds: [], have: ['rice'] })
   })
   it('a deleted meal leaves the week for both', () => {
     const p = pair(start())
@@ -177,6 +187,15 @@ describe('when one of them decides', () => {
     p.settle()
     for (const { data } of p.people) expect(week(data)).toMatchObject({ have: ['lime'], extras: ['tissues'] })
     expect(p.review()).toEqual([])
+  })
+  it('the other person\'s own saved coffee never asks about yours', () => {
+    const p = pair(start(), true)
+    p.people[1].data = change(p.people[1].data, 2, (d, now) => addExtra(d, { name: 'Coffee', shop: '', aisle: 'other' }, now, 'aa'))
+    p.settle()
+    p.edit(0, 5, (d, now) => addExtraToWeek(d, { name: 'Coffee', shop: '', aisle: 'other' }, now, 'zz'))
+    p.settle()
+    expect(p.review()).toEqual([])
+    for (const { data } of p.people) expect(week(data).extras).toEqual(['zz'])
   })
   it('refusing puts the other person\'s week back', () => {
     const p = waiting()

@@ -27,13 +27,14 @@ function differing(a: Map<string, unknown>, b: Map<string, unknown>): string[] {
 const later = (a: string, b: string): string => (a > b ? a : b)
 
 /** `after` with the time of everything that is not as it was in `before`, always later than the last change to the same thing.
- * A new week starts its times again, so they never pile up. */
+ * A new week keeps only the times since the last one started, so they never pile up. */
 export function stampWeek(before: Week | undefined, after: Week, now: Date): Week {
   const at = now.toISOString()
   const was = before?.changed ?? {}
   const keys = differing(partsOf(before), partsOf(after))
+  const kept = Object.entries(was).filter(([, time]) => before?.start === after.start || time >= (was.start ?? ''))
   const changed = Object.fromEntries([
-    ...(before?.start === after.start ? Object.entries(was) : []),
+    ...kept,
     ...keys.map((key) => [key, was[key] === undefined ? at : later(at, justAfter(was[key]))]),
   ]) as Record<string, string>
   const updatedAt = before === undefined || keys.length === 0 ? after.updatedAt : later(after.updatedAt, justAfter(before.updatedAt))

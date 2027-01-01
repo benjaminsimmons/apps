@@ -26,9 +26,14 @@ export function oneOfEach(data: MenuData): MenuData {
     named.set(name, [...(named.get(name) ?? []), e])
   }
   return [...named.values()].filter((same) => same.length > 1).reduce((next, same) => {
-    // The same one on every device, whichever it read first.
-    const [keep, ...gone] = same.map((e) => e.id).sort()
+    // The one already on the week's list, then the lowest id, so every device keeps the same one.
+    const unlisted = (e: Extra): number => (next.weeks.some((w) => w.deleted !== true && w.extras?.includes(e.id)) ? 0 : 1)
+    const [kept, ...others] = [...same].sort((a, b) => unlisted(a) - unlisted(b) || (a.id < b.id ? -1 : 1))
+    const [keep, gone] = [kept.id, others.map((e) => e.id)]
     const at = justAfter(latest(same.map((e) => e.updatedAt)))
-    return { ...next, extras: next.extras?.map((e) => (gone.includes(e.id) ? { ...e, deleted: true, updatedAt: at } : e)), weeks: next.weeks.map((w) => withOne(w, keep, gone)) }
+    // An item with no shop takes the shop and aisle of the newest one that has them.
+    const placed = kept.shop === '' ? others.filter((e) => e.shop !== '').sort((a, b) => (a.updatedAt > b.updatedAt ? -1 : 1))[0] : undefined
+    const one = placed === undefined ? kept : { ...kept, shop: placed.shop, aisle: placed.aisle, updatedAt: at }
+    return { ...next, extras: next.extras?.map((e) => (e.id === keep ? one : gone.includes(e.id) ? { ...e, deleted: true, updatedAt: at } : e)), weeks: next.weeks.map((w) => withOne(w, keep, gone)) }
   }, data)
 }
