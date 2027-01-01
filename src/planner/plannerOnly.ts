@@ -34,7 +34,7 @@ export function sprintIds(data: PlannerData): Set<string> {
 
 /** `after`, where a plan that was a sprint only because of its tasks is marked as one when its last development task is
  * taken out of it or deleted, so it does not slip into Planner's Focus plans. Moving the task to another list, or ticking
- * other areas, marks nothing. */
+ * other areas, marks nothing. For changes made in App Builder. */
 export function keepSprints(before: PlannerData, after: PlannerData, now: Date): PlannerData {
   if (before.tasks === after.tasks) return after
   const still = sprintIds(after)
@@ -43,7 +43,7 @@ export function keepSprints(before: PlannerData, after: PlannerData, now: Date):
   const dev = builderListIds(after)
   const was = new Map(before.tasks.map((t) => [t.id, t]))
   const left = new Set(after.tasks.filter((t) => dev.has(t.listId) && was.get(t.id)?.listId === t.listId
-    && (t.deleted === true || was.get(t.id)?.focusId !== t.focusId)).map((t) => was.get(t.id)?.focusId))
+    && ((t.deleted === true && was.get(t.id)?.deleted !== true) || was.get(t.id)?.focusId !== t.focusId)).map((t) => was.get(t.id)?.focusId))
   if (!lost.some((id) => left.has(id))) return after
   return { ...after, plans: after.plans.map((p) => (lost.includes(p.id) && left.has(p.id) ? touch({ ...p, sprint: true }, now) : p)) }
 }

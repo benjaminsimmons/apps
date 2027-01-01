@@ -510,7 +510,7 @@
         },
         "sprint": {
           "type": "boolean",
-          "description": "True for a sprint started in App Builder, which shows there and not in Planner (\"App Builder: one Sprints page and menu box, with only Focus plans left in Planner\"). Left out on a Focus plan; a plan with a task in a development area counts as a sprint too. Changed with the plan's updatedAt."
+          "description": "True for a sprint started in App Builder, or whose last development task was taken out there, which shows there and not in Planner (\"App Builder: one Sprints page and menu box, with only Focus plans left in Planner\"). Left out on a Focus plan; a plan with a task in a development area counts as a sprint too. Changed with the plan's updatedAt."
         },
         "searchId": {
           "type": ["string", "null"],

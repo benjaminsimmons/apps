@@ -91,7 +91,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   // What the day pages, Summary and Focus plans show: Planner leaves out the development areas and the sprints, App Builder nothing.
   const shown = useMemo(() => (app === 'planner' ? plannerOnly(data) : data), [app, data])
   useFinishedWork(store, api.loaded, data, api.message, api.run)
-  const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
+  const actions = useMemo(() => plannerActions(api.run, newId, app), [api.run, app])
   // "Planner: notify me when something new is waiting for me, while Planner is open".
   useWaitingNotice(data, api.loaded, browserNotice, app === 'builder')
   const [note, setNote] = useState('')

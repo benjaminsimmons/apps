@@ -87,7 +87,7 @@ describe('plannerOnly', () => {
   it('keep: a sprint whose last development task is taken out or deleted stays a sprint', () => {
     for (const change of ['pick', 'save', 'delete'] as const) {
       let data = chosen()
-      const actions = plannerActions((c) => { data = c(data, T1); return true }, () => 'x')
+      const actions = plannerActions((c) => { data = c(data, T1); return true }, () => 'x', 'builder')
       if (change === 'pick') actions.pickTask('sprint', 'code', 'out')
       else if (change === 'save') actions.save('code', { focusId: null })
       else actions.deleteTasks(['code'])
@@ -97,15 +97,29 @@ describe('plannerOnly', () => {
   })
   it('keep-not: moving the task to a personal list, or unticking the area, marks nothing', () => {
     let data = chosen()
-    const actions = plannerActions((c) => { data = c(data, T1); return true }, () => 'x')
+    const actions = plannerActions((c) => { data = c(data, T1); return true }, () => 'x', 'builder')
     actions.save('code', { listId: 'shop' })
     actions.devAreas(['home'])
     expect(data.plans.some((p) => p.sprint === true)).toBe(false)
   })
+  it('keep-deleted: a task deleted long ago marks nothing when another moves away', () => {
+    let data = chosen()
+    data.tasks.push(sampleTask('old', 'tasks', { focusId: 'sprint', deleted: true }))
+    plannerActions((c) => { data = c(data, T1); return true }, () => 'x', 'builder').save('code', { listId: 'shop' })
+    expect(data.plans.some((p) => p.sprint === true)).toBe(false)
+  })
+  it('keep-planner: a development task put in a Focus plan in Planner by mistake, then taken out, leaves it a Focus plan', () => {
+    let data = chosen()
+    const actions = plannerActions((c) => { data = c(data, T1); return true }, () => 'x')
+    actions.save('code', { focusId: 'empty' })
+    expect(sprintIds(data).has('empty')).toBe(true)
+    actions.save('code', { focusId: null })
+    expect(ids(plannerOnly(data).plans)).toContain('empty')
+  })
   it('plan-dates: a name that is refused saves no dates either', () => {
     let data = chosen()
     const run = (c: (d: PlannerData, now: Date) => PlannerData) => { try { data = c(data, T1); return true } catch { return false } }
-    const actions = plannerActions(run, () => 'x')
+    const actions = plannerActions(run, () => 'x', 'builder')
     expect(actions.planDetails('sprint', 'both', '', '2027-02-01', '2027-02-28')).toBe(false)
     expect(data.plans[0].start).toBe('2027-01-01')
     expect(actions.planDetails('sprint', 'Faster', 'Go', '2027-02-01', '2027-02-28')).toBe(true)
