@@ -60,6 +60,8 @@ describe('Launcher', () => {
     expect(container.querySelectorAll('ul.app-cards li')).toHaveLength(6)
     expect(screen.getByRole('link', { name: 'Planner' }).getAttribute('href')).toBe('#/planner/my-day')
     expect(screen.getByText(APPS[0].description)).toBeTruthy()
+    const install = (name: string) => screen.getByRole('link', { name: 'Install ' + name }).getAttribute('href')
+    expect(APPS.map((a) => install(a.name))).toEqual(['planner', 'builder', 'trip', 'menu', 'exercise', 'retirement'].map((a) => window.location.origin + '/' + a + '/#/install'))
   })
   it('how', () => {
     render(<Launcher />)
@@ -67,7 +69,7 @@ describe('Launcher', () => {
     const items = Array.from(h.nextElementSibling?.querySelectorAll('li') ?? []).map((li) => li.textContent)
     expect(items).toEqual([
       'Your data stays on this device, in a folder you pick, or in your own Google Drive.',
-      'Each app can be installed on its own, to use like any other app, even offline: open it, then press Install at the foot of its page.',
+      'Each app can be installed on its own, to use like any other app, even offline: press Install on its card.',
       'AI features are optional and use your own Google Gemini key.',
     ])
   })

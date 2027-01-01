@@ -44,7 +44,8 @@ describe('currentHash', () => {
     expect(currentHash('#/planner/agents')).toBe('#/builder/agents')
     expect(currentHash('#/planner/review/a%2Fb?doc=build%20review')).toBe('#/builder/review/a%2Fb?doc=build%20review')
     expect(currentHash('#/planner/sprint-review/p1')).toBe('#/builder/sprint-review/p1')
-    for (const hash of ['#/planner/waiting', '#/planner/reviews', '#/planner/list/agents']) expect(currentHash(hash)).toBe(hash)
+    expect(currentHash('#/planner/waiting')).toBe('#/builder/waiting')
+    for (const hash of ['#/planner/reviews', '#/planner/list/agents']) expect(currentHash(hash)).toBe(hash)
   })
   it('leaves every other address alone', () => {
     for (const hash of ['', '#/', '#/retirement/guide', '#/planner/list/budget', '#/budgeting', '#/toString']) expect(currentHash(hash)).toBe(hash)

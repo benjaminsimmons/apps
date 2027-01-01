@@ -27,7 +27,7 @@ describe('TopBar: Advanced search', () => {
     expect(onAdvanced).toHaveBeenCalledWith(' paint ')
     expect(onSearch).not.toHaveBeenCalled()
     const header = container.querySelector('header.topbar')
-    expect(Array.from(header?.children ?? []).map((e) => e.className)).toEqual(['menu-button', 'brand', 'search-open', 'search', 'refresh', 'refresh-note', 'save-state', 'all-apps'])
+    expect(Array.from(header?.children ?? []).map((e) => e.className)).toEqual(['menu-button', 'brand', 'search-open', 'search', 'refresh', 'refresh-note', 'save-state', 'install-link', 'all-apps'])
   })
   it('advanced: without onAdvanced there is no Advanced button, and Enter still searches', async () => {
     const onSearch = vi.fn()

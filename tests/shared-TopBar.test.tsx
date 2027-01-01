@@ -12,7 +12,13 @@ describe('shared TopBar', () => {
   it('bar', () => {
     const { container } = render(<TopBar {...props()} />)
     const header = container.querySelector('header.topbar')
-    expect(Array.from(header?.children ?? []).map((e) => e.className)).toEqual(['menu-button', 'brand', 'save-state', 'all-apps'])
+    expect(Array.from(header?.children ?? []).map((e) => e.className)).toEqual(['menu-button', 'brand', 'save-state', 'install-link', 'all-apps'])
+  })
+  it('install: a link to the install steps, always in sight', () => {
+    render(<TopBar {...props()} />)
+    const link = screen.getByRole('link', { name: 'Install this app' })
+    expect(link.getAttribute('href')).toBe('#/install')
+    expect(link.textContent).toBe('Install')
   })
   it('menu-button', async () => {
     const onMenu = vi.fn()
@@ -38,7 +44,7 @@ describe('shared TopBar', () => {
   it('slot', () => {
     const { container } = render(<TopBar {...props()}><form role="search" className="search" /></TopBar>)
     const header = container.querySelector('header.topbar')
-    expect(Array.from(header?.children ?? []).map((e) => e.className)).toEqual(['menu-button', 'brand', 'search', 'save-state', 'all-apps'])
+    expect(Array.from(header?.children ?? []).map((e) => e.className)).toEqual(['menu-button', 'brand', 'search', 'save-state', 'install-link', 'all-apps'])
   })
   it('save-state', () => {
     const { container, rerender } = render(<TopBar {...props()} />)

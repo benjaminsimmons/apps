@@ -119,7 +119,7 @@ test('a grid fills the page from the left and scrolls inside itself, and Hide me
 })
 
 test('Waiting for you lists plans and builds; Approve and Ask for changes clear them, the latter with a dated note', async ({ page }) => {
-  await open(page, 'list/tasks')
+  await page.goto('./builder/#/builder/list/tasks')
   for (const [title, kind] of [['Plan the shed', 'Plan to approve'], ['Build the shed', 'Build to check']]) {
     await addTask(page, title)
     await page.getByRole('button', { name: title, exact: true }).click()
@@ -134,9 +134,11 @@ test('Waiting for you lists plans and builds; Approve and Ask for changes clear 
   await page.getByRole('button', { name: 'Ask for changes: Build the shed' }).click()
   await page.getByLabel('What should change: Build the shed').fill('Add a window')
   await page.getByRole('button', { name: 'Send back' }).click()
-  await expect(page.getByText('Nothing is waiting for you.')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^(Approve|Ask for changes):/ })).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1, name: 'Waiting for you' })).toBeVisible()
   await page.reload()
-  await expect(page.getByText('Nothing is waiting for you.')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^(Approve|Ask for changes):/ })).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1, name: 'Waiting for you' })).toBeVisible()
   await open(page, 'list/tasks')
   await page.getByRole('button', { name: 'Build the shed', exact: true }).click()
   await expect(page.getByRole('dialog').getByLabel('Notes', { exact: true })).toHaveValue(/^\d{4}-\d{2}-\d{2}: Changes asked for: Add a window$/)

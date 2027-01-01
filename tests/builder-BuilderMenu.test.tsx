@@ -30,11 +30,11 @@ describe('BuilderMenu', () => {
     expect(pages).toEqual(['#/builder/waiting', '#/builder/agents', '#/builder/sprint-pick', '#/builder/focus', '#/builder/settings', '#/builder/guide', '#/builder/how-it-works', '#/planner/my-day', '#/'])
     expect(within(menu).getByRole('link', { name: /^Code/ }).getAttribute('href')).toBe('#/builder/list/code')
   })
-  it('waiting: counts the work that waits, not the tasks Planner lists', () => {
+  it('waiting: counts the work that waits and the tasks with the field set', () => {
     const d = data()
-    d.tasks.push(onTestTask({ id: 'x' }))
+    d.tasks.push(onTestTask({ id: 'x' }))   // one task already has the field set
     render(inBuilder({ data: d }))
-    expect(screen.getByRole('link', { name: /^Waiting for you/ }).textContent).toBe('Waiting for you1')
+    expect(screen.getByRole('link', { name: /^Waiting for you/ }).textContent).toBe('Waiting for you2')
   })
   it('lists: the lists of the development areas come first and the rest fold away; every list shows until an area is chosen', () => {
     const d = data()

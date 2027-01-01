@@ -22,7 +22,8 @@ export const BUILDER: AppParts = {
   name: 'App Builder',
   home: 'waiting',
   pages: {
-    waiting: ({ data, actions, onOpen }) => <BuilderWaitingPage data={data} onOpen={onOpen} onApproveMainRelease={actions.approveMainRelease} />,
+    waiting: ({ data, actions, onOpen }) => <BuilderWaitingPage data={data} onOpen={onOpen} onApproveMainRelease={actions.approveMainRelease}
+      onApprove={actions.approve} onAskForChanges={actions.askForChanges} />,
     review: ({ data, store, actions, route, go }) => <FinishedReview store={store} key={(route.id ?? '') + ':' + (route.params.doc ?? '')} data={data}
       taskId={route.id ?? ''} type={route.params.doc} onDecide={actions.decide} onDone={() => { go(routeHash({ app: 'builder', view: 'waiting' })) }} />,
     agents: ({ data, actions }) => <AgentsPage data={data} actions={actions} />,

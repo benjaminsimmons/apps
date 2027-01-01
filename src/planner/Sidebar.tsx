@@ -7,7 +7,6 @@ import { ListMenu } from './ListMenu.tsx'
 import { MenuLink } from './MenuLink.tsx'
 import type { DateString, PlannerData } from './types.ts'
 import type { IconName } from '../shared/Icon.tsx'
-import { plainWaiting } from './workWaiting.ts'
 import { liveProposals } from './proposals.ts'
 import { plannerOnly } from './plannerOnly.ts'
 
@@ -37,7 +36,6 @@ export function Sidebar(props: SidebarProps): JSX.Element {
   const shown = plannerOnly(data)
   // Proposed changes waiting for Accept or Dismiss, counted beside Settings.
   const proposed = liveProposals(data).length
-  const waiting = plainWaiting(data)
   const page = (view: string, icon: IconName, name: string, count = 0, id: string | null = null, countNote?: string) => (
     <MenuLink href={routeHash({ app: 'planner', view, id })} icon={icon} name={name} current={current === view} count={count} countNote={countNote} onPick={onPick} />
   )
@@ -51,7 +49,6 @@ export function Sidebar(props: SidebarProps): JSX.Element {
         {page('my-day', 'sun', 'My Day', openCount(myDayTasks(shown, today)))}
         {page('important', 'star', 'Important', importantTasks(shown).length)}
         {page('planned', 'calendar', 'Planned', plannedTasks(shown).length)}
-        {page('waiting', 'inbox', 'Waiting for you', waiting.plan.length + waiting.build.length)}
       </ul>
       <ListMenu data={shown} current={current} onAddList={props.onAddList} onPick={onPick} onOrderLists={props.onOrderLists} onDropTask={props.onDropTask} />
       <ul className="more">

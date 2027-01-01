@@ -32,7 +32,7 @@ export const NOTIFY = 'Notify me when something new is waiting'
 
 const SHOWN = "The browser showed the test notification. If you did not see it, check this browser's notifications in the device's settings, and Focus or Do Not Disturb."
 
-/** On Waiting for you, in Planner and in App Builder: switches on notifications for this browser ("Planner: notify me when something new is
+/** On App Builder's Waiting for you: switches on notifications for this browser ("Planner: notify me when something new is
  * waiting for me, while Planner is open"), and once on, sends a test one. The browser keeps the answer, so Planner stores nothing. */
 export function WaitingNoticeSetting({ permission = browserPermission }: { permission?: NoticePermission }): JSX.Element {
   const [state, setState] = useState(permission.current())
