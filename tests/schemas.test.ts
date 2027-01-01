@@ -23,7 +23,7 @@ const schema = (app: string) => JSON.parse(readFileSync(`public/schemas/${app}.s
 const menu: MenuData = {
   version: 1,
   meals: [{ id: 'm1', name: 'Fish tacos', updatedAt: STAMP, favourite: true, ingredients: [{ id: 'i1', name: 'Fish', amount: '500 g', shop: 'Woolworths', aisle: 'fish' }] }],
-  weeks: [{ id: 'this-week', updatedAt: STAMP, start: '2027-01-04', mealIds: ['m1'], bestBefore: { i1: '2027-01-06' }, byHand: false }],
+  weeks: [{ id: 'this-week', updatedAt: STAMP, start: '2027-01-04', mealIds: ['m1'], bestBefore: { i1: '2027-01-06' }, byHand: false , changed: { 'have:lime': STAMP } }],
   prefs: [{ id: 'household', updatedAt: STAMP, avoid: ['coriander'], allergies: [], level: 'normal' }],
   likes: [{ id: 'household', updatedAt: STAMP, text: 'Low carb; one protein and 3 veg' }],
   shops: [{ id: 's1', updatedAt: STAMP, name: 'Woolworths', order: 0 }, { id: 's2', updatedAt: STAMP, name: 'IGA', order: 1, deleted: true }],

@@ -13,9 +13,11 @@ export interface Before { last: Records | null; decide: boolean }
 
 /** Mine with only what they changed since I last sent it, or theirs whole when the two together are no record the app could read. */
 function onlyTheirChanges<D>(app: Shareable<D>, data: D, collection: string, [theirs, last, mine]: Rec[]): { next: Rec; clashes: string[] } {
-  const parts = [theirs, last, mine].map((r) => ({ ...outgoing(app, collection, r), updatedAt: '' }))
+  const joins = app.joins?.[collection]
+  const parts = [theirs, last, mine].map((r) => ({ ...outgoing(app, collection, r), updatedAt: '', ...(joins !== undefined && { [joins.times]: undefined }) }))
   const { merged, clashes } = threeWay(parts[0], parts[1], parts[2], app.merging)
-  const next = { ...merged, updatedAt: theirs.updatedAt } as Rec
+  const put = { ...merged, updatedAt: theirs.updatedAt } as Rec
+  const next = joins === undefined ? put : { ...joins.stamp(mine, put, new Date(theirs.updatedAt)), updatedAt: theirs.updatedAt }
   const alone = Object.fromEntries(Object.keys(app.toRecords(data)).map((name) => [name, name === collection ? [withOwn(app, name, next, mine)] : []]))
   if (!app.readable(app.withRecords(data, alone))) return { next: theirs, clashes: Object.keys(app.words[collection].fields) }
   return { next: sameRecord(app, collection, next, theirs) ? next : { ...next, updatedAt: justAfter(theirs.updatedAt) }, clashes }
@@ -43,6 +45,11 @@ export function incoming<D>(app: Shareable<D>, data: D, theirs: Records, choice:
     if (key === undefined || (own !== null && !app.keysOf(collection, own, data).some(allowed))) return []
     const change = { collection, key, newItem: !known.has(key), at: record.updatedAt, mine: own }
     if (own === null) return [{ ...change, theirs: record }]
+    const joins = app.joins?.[collection]
+    if (!decide && joins !== undefined && own.deleted !== true && record.deleted !== true) {
+      const both = joins.join(own, record)
+      return sameRecord(app, collection, own, both) && both.updatedAt <= own.updatedAt ? [] : [{ ...change, theirs: both }]
+    }
     // While I decide, a change of theirs is not lost by my changing the same record; deleting it does settle it.
     const merge = decide && sent !== null && [own, sent, record].every((r) => r.deleted !== true)
     const { next, clashes } = merge ? onlyTheirChanges(app, data, collection, [record, sent, own]) : { next: record, clashes: [] }
@@ -82,7 +89,10 @@ export function putBack<D>(app: Shareable<D>, data: D, refused: Incoming[], now:
   const later = (at: string) => (now.toISOString() > at ? now.toISOString() : justAfter(at))
   const next = Object.fromEntries(Object.entries(records).map(([name, list]) => [name, list.map((r) => {
     const no = refused.find((c) => c.collection === name && c.mine !== null && c.theirs.id === r.id)
-    return no === undefined ? r : { ...r, updatedAt: later(no.at > r.updatedAt ? no.at : r.updatedAt) }
+    if (no === undefined) return r
+    const updatedAt = later(no.at > r.updatedAt ? no.at : r.updatedAt)
+    // Timed after theirs, so a copy that joins both goes back to mine.
+    return { ...(app.joins?.[name]?.stamp(no.theirs, r, new Date(updatedAt)) ?? r), updatedAt }
   })]))
   return refused.some((c) => c.mine !== null) ? app.withRecords(data, next) : data
 }

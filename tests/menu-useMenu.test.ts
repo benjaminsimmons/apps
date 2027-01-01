@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { SharingApi } from '../src/shared/sharing.ts'
 import type { TextStore } from '../src/shared/storage.ts'
+import { toggleHave } from '../src/menu/extras.ts'
 import { MEAL_NAME_BLANK, addMeal } from '../src/menu/meals.ts'
 import { DATA_FILE, UNREADABLE_FILE } from '../src/menu/persist.ts'
 import { exportJson, parseJson } from '../src/menu/transfer.ts'
@@ -38,6 +39,12 @@ describe('useMenu', () => {
     const { result } = renderHook(() => useMenu(memStore(exportJson(sampleData())), clock))
     await waitFor(() => expect(result.current.loaded).toBe(true))
     expect(result.current.data).toEqual(sampleData())
+  })
+  it('times what each change did to the week, so two people can change it at once', async () => {
+    const { result } = renderHook(() => useMenu(memStore(exportJson(sampleData())), clock))
+    await waitFor(() => expect(result.current.loaded).toBe(true))
+    act(() => { result.current.run((d, now) => toggleHave(d, 'lime', now)) })
+    expect(result.current.data.weeks[0].changed).toMatchObject({ 'have:lime': NOW.toISOString() })
   })
   it('load-failed', async () => {
     const { result } = renderHook(() => useMenu(memStore('junk'), clock))
