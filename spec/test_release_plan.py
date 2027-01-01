@@ -46,7 +46,7 @@ def test_each_line_a_release_changes_goes_up_one_step_from_its_last_version(targ
 def test_the_entry_is_a_test_release_with_one_plain_change_line_per_version():
     entry = plan.entry(CHANGELOG, approved_task(), ["src/planner/SettingsView.tsx"], 2180, "2026-12-23T12:00:00+10:00")
     assert entry == {"edition": "test", "build": 2180, "time": "2026-12-23T12:00:00+10:00", "versions": {"planner": "1.35.0"},
-                     "changes": [{"app": "planner", "text": "Show the copy-merged line in Settings."}]}
+                     "changes": [{"app": "planner", "text": "Show the copy-merged line in Settings.", "task": TITLE}]}
 
 
 def test_the_build_number_counts_the_change_log_commit_and_the_merge_commit():
@@ -105,8 +105,8 @@ def test_one_entry_for_several_tasks_names_each_task():
     entry = plan.entry_for(CHANGELOG, [(one, ["src/planner/SettingsView.tsx"]), (two, ["spec/work_files.py", "src/App.tsx"])],
                            2190, "2026-12-24T12:00:00+10:00")
     assert entry["versions"] == {"planner": "1.35.0", "platform": "1.10.0"}
-    assert entry["changes"] == [{"app": "planner", "text": "Show the copy-merged line in Settings."},
-                                {"app": "platform", "text": "Back up the copies."}]
+    assert entry["changes"] == [{"app": "planner", "text": "Show the copy-merged line in Settings.", "task": TITLE},
+                                {"app": "platform", "text": "Back up the copies.", "task": "Build queue: back up the copies"}]
 
 
 @pytest.mark.parametrize("title, targets, app", [

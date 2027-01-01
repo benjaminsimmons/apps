@@ -70,7 +70,7 @@ def entry_for(changelog, released, build, time):
     """One change log entry for (task, targets) pairs released together: each line the targets change, one step up,
     and each task's change line once, under the app it is for."""
     found = versions(changelog, [t for _, targets in released for t in targets])
-    changes = [{"app": app_of(task, targets), "text": change_text(task)} for task, targets in released if targets]
+    changes = [{"app": app_of(task, targets), "text": change_text(task), "task": task["title"]} for task, targets in released if targets]
     return {"edition": "test", "build": build, "time": time, "versions": found, "changes": changes}
 
 

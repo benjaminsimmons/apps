@@ -151,6 +151,7 @@ def test_it_says_when_the_build_queue_needs_restarting(tmp_path):
 @pytest.mark.parametrize("change, why", [
     ({"steps": {"planner": "minor"}}, "platform"), ({"steps": {"planner": "major", "platform": "patch"}}, "major"),
     ({"steps": {"planer": "minor"}, "changes": [{"app": "planner", "text": "x"}]}, "planer"), ({"title": ""}, "title"),
+    ({"changes": [{"app": "planner", "text": "x", "task": "Other"}, {"app": "platform", "text": "y"}]}, "Other"),
 ])
 def test_wrong_notes_are_refused_first(tmp_path, change, why):
     rig = Rig(tmp_path)

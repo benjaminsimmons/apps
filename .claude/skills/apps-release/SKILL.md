@@ -95,6 +95,7 @@ release or when the command stops part way (once it has committed the change log
 
 ## Learnings
 
+  A line that finished a Planner task also has `task`, its exact title: What changed then links the line to the task, for the person who has it.
 - 2026-12-16, sprint "Apps 2026-12-13": the guides review ran after all eight features were built and
   found 16 out-of-date sentences, plus a published file format that rejected the new fields. Fixing
   them took a second round of builds. Hence "Plan the guides with the features" above.

@@ -11,7 +11,7 @@ is not set up. After it, for Claude: tick the tasks in Planner, and restart the 
 When every line of the guides review is a mistake, say why: --guides-checked "<why>".
 
 The notes: {"title": "...", "tasks": ["<exact Planner title>"], "steps": {"planner": "minor", "platform": "patch"},
-            "changes": [{"app": "planner", "text": "what the user can now do"}]}
+            "changes": [{"app": "planner", "text": "what the user can now do", "task": "<the title it finished, if one>"}]}
 """
 
 import argparse, concurrent.futures, json, pathlib, re, sys, time, urllib.request
@@ -34,6 +34,9 @@ def wrong_notes(notes):
     for line, step in steps.items():
         if line not in (*plan.APPS, "platform") or step not in ("minor", "patch"):
             return f"the notes' step {line}: {step} is not a version line with minor or patch"
+    loose = [c["task"] for c in notes.get("changes") or [] if "task" in c and c["task"] not in notes.get("tasks", [])]
+    if loose:
+        return f"a change names a task the notes' tasks do not: {loose[0]}"
     odd = sorted(apps ^ set(steps))
     return f"the notes need both a step and a change for: {', '.join(odd)}" if odd else None
 
