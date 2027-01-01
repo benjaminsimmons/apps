@@ -5,6 +5,7 @@ import { liveLists } from './views.ts'
 import { SIZES } from './estimates.ts'
 import { customKey, liveFields, optionsFor, valueText } from './customFields.ts'
 import { cellText } from './query.ts'
+import { plansFor } from './plannerOnly.ts'
 import { WAITING } from './waiting.ts'
 
 /** How a grid cell is changed: a text box, a date, a date and time, a number, a drop-down, a check box, or not at all. */
@@ -22,7 +23,7 @@ const PRIORITY_OPTIONS: CellOption[] = [{ value: '', label: 'No priority' }, { v
 const named = (records: { id: string; name: string }[]): CellOption[] => records.map((r) => ({ value: r.id, label: r.name }))
 
 /** How the task's field is changed in its grid cell: `title` and the fields of a layout. A custom repeat, Steps, the code links and attachments are changed in Task details only. */
-export function cellEditor(data: PlannerData, task: Task, field: LayoutField | 'title'): CellEditor {
+export function cellEditor(data: PlannerData, task: Task, field: LayoutField | 'title', app = 'planner'): CellEditor {
   switch (field) {
     case 'title': return { kind: 'text', value: task.title }
     case 'list': return { kind: 'choice', value: task.listId, options: named(liveLists(data)) }
@@ -34,8 +35,8 @@ export function cellEditor(data: PlannerData, task: Task, field: LayoutField | '
     case 'waiting': return { kind: 'choice', value: task.waiting ?? '', options: [{ value: '', label: 'Nothing' }, ...WAITING.map(([value, label]) => ({ value, label }))] }
     case 'priority': return { kind: 'choice', value: task.priority, options: PRIORITY_OPTIONS }
     case 'focus': {
-      // Open plans, and the task's own plan even once it has finished, so the cell can show it.
-      const plans = live(data.plans).filter((p) => !p.finished || p.id === task.focusId)
+      // The app's open plans (sprints in App Builder), and the task's own plan even once it has finished, so the cell can show it.
+      const plans = live(plansFor(data, app, task.focusId)).filter((p) => !p.finished || p.id === task.focusId)
       return { kind: 'choice', value: task.focusId ?? '', options: [{ value: '', label: 'No Focus plan' }, ...named(plans)] }
     }
     case 'size': return { kind: 'choice', value: task.estimate ?? '', options: [{ value: '', label: 'No size' }, ...SIZES.map((s) => ({ value: s.size, label: s.size }))] }

@@ -135,7 +135,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   if (parts !== undefined && Object.hasOwn(parts.pages, view)) content = parts.pages[view](pageProps)
   else if (view === 'important') content = taskView('Important', 'Tasks you starred, from every list.', importantTasks(shown), 'Tasks you star appear here.', (t, r, w) => actions.addTask('important', null, t, r, w),
     undefined, (ids) => { actions.orderImportant([...ids, ...importantTasks(data).map((t) => t.id).filter((id) => !ids.includes(id))]) })
-  else if (view === 'planned') content = <PlannedPage data={shown} today={today} selectedId={taskId} actions={actions} onOpen={open} />
+  else if (view === 'planned') content = <PlannedPage data={shown} plans={data.plans} today={today} selectedId={taskId} actions={actions} onOpen={open} />
   else if (view === 'list') content = <ListPage data={data} today={today} listId={route.id} selecting={route.params.select === '1'} selectedId={taskId} actions={actions} go={go} onOpen={open} withDocuments={(file) => withFinished(store, file)} />
   else if (view === 'focus') content = <FocusView data={shown} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} {...rowHandlers} />
   else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={(liveLists(shown)[0] ?? lists[0])?.name ?? 'Tasks'} onExportJson={async () => {

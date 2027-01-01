@@ -43,6 +43,7 @@ describe('SprintsPage', () => {
     const made = saved.plans.at(-1)
     expect(made).toMatchObject({ name: 'Easier on the phone', goal: 'Fewer taps', sprint: true })
     expect(go).toHaveBeenCalledWith('#/builder/sprints/' + String(made?.id))
+    expect(document.activeElement?.textContent).toBe('Sprints')
   })
   it('chooser: the open sprints and the finished ones, never a Focus plan; choosing goes to it', async () => {
     const go = vi.fn()
@@ -52,6 +53,15 @@ describe('SprintsPage', () => {
     expect(box.value).toBe('s')
     await userEvent.selectOptions(box, 'later')
     expect(go).toHaveBeenCalledWith('#/builder/sprints/later')
+  })
+  it('new-sprint: choosing another sprint, here or in the menu, closes the New sprint form', async () => {
+    const d = data()
+    const { rerender } = render(<Page from={d} planId="s" />)
+    await userEvent.click(screen.getByRole('button', { name: 'New sprint' }))
+    expect(screen.getByRole('button', { name: 'Start sprint' })).toBeTruthy()
+    rerender(<Page from={d} planId="later" />)
+    expect(screen.queryByRole('button', { name: 'Start sprint' })).toBeNull()
+    expect(currentTab()).toBe('Choose tasks')
   })
   it('tabs: opens on Progress, or on Choose tasks while the sprint is empty; the address can name the tab', () => {
     const first = render(<Page from={data()} planId="s" />)
@@ -103,6 +113,7 @@ describe('SprintsPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Finish this sprint: Faster builds' }))
     expect(screen.queryByRole('navigation', { name: 'Parts of this sprint' })).toBeNull()
     expect(screen.getByRole('heading', { name: 'Carried over (2)' })).toBeTruthy()
+    expect(document.activeElement?.textContent).toBe('Sprints')
     await userEvent.click(screen.getByRole('button', { name: 'Reopen this sprint: Faster builds' }))
     expect(screen.getByRole('navigation', { name: 'Parts of this sprint' })).toBeTruthy()
   })

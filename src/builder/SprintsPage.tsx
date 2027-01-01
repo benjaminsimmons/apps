@@ -1,6 +1,6 @@
 /** App Builder's one page for sprints ("App Builder: one Sprints page and menu box, with only Focus plans left in
  * Planner"): choose a sprint or start one, then work through its three tabs, Choose tasks, Progress and Review. */
-import { useEffect, useState, type JSX } from 'react'
+import { useEffect, useRef, useState, type JSX } from 'react'
 import { addDays } from '../shared/dates.ts'
 import { live } from '../shared/records.ts'
 import { planProgress } from '../planner/planViews.ts'
@@ -33,6 +33,15 @@ const TABS: { tab: SprintTab; label: string }[] = [
 
 export function SprintsPage({ data, today, actions, planId, tab, go, onOpen }: SprintsPageProps): JSX.Element {
   const [adding, setAdding] = useState(false)
+  const [address, setAddress] = useState(planId)
+  // Choosing a sprint, here or in the menu, closes the New sprint form.
+  if (address !== planId) {
+    setAddress(planId)
+    setAdding(false)
+  }
+  // Starting, finishing or reopening a sprint removes the button just pressed, so the heading takes the focus.
+  const heading = useRef<HTMLHeadingElement>(null)
+  const toTop = () => { heading.current?.focus() }
   const lastId = useLastSprintId()
   const open = openSprints(data)
   const finished = finishedSprints(data)
@@ -46,12 +55,13 @@ export function SprintsPage({ data, today, actions, planId, tab, go, onOpen }: S
     if (id === null) return false
     setAdding(false)
     go(sprintHash(id))
+    toTop()
     return true
   }
   const none = open.length === 0 && finished.length === 0
   return (
     <section className="sprints" aria-labelledby="view-title">
-      <h1 id="view-title">Sprints</h1>
+      <h1 id="view-title" ref={heading} tabIndex={-1}>Sprints</h1>
       {planId !== '' && named === undefined && <p className="hint">That sprint is not here. It may have been deleted, or be a Focus plan in Planner.</p>}
       {none ? <p className="empty">No sprint yet. Start one below: give it a name, a goal and dates, then choose its tasks.</p> : (
         <div className="sprint-chooser">
@@ -65,13 +75,13 @@ export function SprintsPage({ data, today, actions, planId, tab, go, onOpen }: S
         </div>
       )}
       {(adding || none) && <SprintForm id="new-sprint" from={{ name: '', goal: '', start: today, end: addDays(today, 13) }} button="Start sprint" onSave={add} />}
-      {plan !== null && !adding && <SprintShown key={plan.id} data={data} today={today} actions={actions} plan={plan} tab={tab} go={go} onOpen={onOpen} />}
+      {plan !== null && !adding && <SprintShown key={plan.id} data={data} today={today} actions={actions} plan={plan} tab={tab} go={go} onOpen={onOpen} toTop={toTop} />}
     </section>
   )
 }
 
 /** One sprint: its goal and dates, then its tabs; a finished one shows its review alone. */
-function SprintShown({ data, today, actions, plan, tab, go, onOpen }: Omit<SprintsPageProps, 'planId'> & { plan: FocusPlan }): JSX.Element {
+function SprintShown({ data, today, actions, plan, tab, go, onOpen, toTop }: Omit<SprintsPageProps, 'planId'> & { plan: FocusPlan; toTop: () => void }): JSX.Element {
   const progress = planProgress(data, plan.id)
   // Chosen when the sprint opens, so the tab does not change under the person as its first task is added.
   const [first] = useState<SprintTab>(() => (live(data.tasks).some((t) => t.focusId === plan.id) ? 'progress' : 'choose'))
@@ -84,7 +94,7 @@ function SprintShown({ data, today, actions, plan, tab, go, onOpen }: Omit<Sprin
         <details className="sprint-edit">
           <summary>Edit name, goal and dates</summary>
           <SprintForm id="edit-sprint" from={plan} button="Save sprint"
-            onSave={(f) => actions.planDates(plan.id, f.start, f.end) && actions.planDetails(plan.id, f.name, f.goal)} />
+            onSave={(f) => actions.planDetails(plan.id, f.name, f.goal, f.start, f.end)} />
         </details>
       )}
       {!plan.finished && (
@@ -94,8 +104,8 @@ function SprintShown({ data, today, actions, plan, tab, go, onOpen }: Omit<Sprin
       )}
       {shown === 'choose' && <SprintChoose data={data} planId={plan.id} onPick={(p, t, to) => { actions.pickTask(p, t, to) }} onSearch={(p, s) => { actions.pickSearch(p, s) }} onOpen={onOpen} />}
       {shown === 'progress' && <SprintProgress data={data} plan={plan} today={today} actions={actions} onOpen={onOpen}
-        onFinish={() => { if (actions.finishPlan(plan.id)) go(sprintHash(plan.id)) }} />}
-      {shown === 'review' && <SprintReview data={data} planId={plan.id} onReopen={(id) => { actions.reopenPlan(id) }}
+        onFinish={() => { if (actions.finishPlan(plan.id)) { go(sprintHash(plan.id)); toTop() } }} />}
+      {shown === 'review' && <SprintReview data={data} planId={plan.id} onReopen={(id) => { if (actions.reopenPlan(id)) toTop() }}
         onReleaseNote={(taskId, releaseNote) => actions.save(taskId, { releaseNote })} />}
     </>
   )

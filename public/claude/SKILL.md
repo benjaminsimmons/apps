@@ -95,7 +95,7 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 | Propose a new task layout, or a change to one | `propose`, `[{"kind": "layout", "name": "<name>", "fields": ["notes", "due", "steps"], "layoutId": {"layout": "<name>"}}, "<why>"]`; leave out `layoutId` for a new one. Fields are `list`, `due`, `remind`, `repeat`, `notes`, `doneWhen`, `priority`, `focus`, `size`, `tokens`, `code`, `steps`, or `custom:<field id>`, in the order the form shows them |
 | Propose a saved search, or a change to one | `propose`, `[{"kind": "search", "name": "<name>", "done": "open", "groups": [[{"id": "c1", "field": "due", "to": "2027-01-31"}]], "searchId": {"search": "<name>"}}, "<why>"]`; leave out `searchId` for a new one. `done` is `open`, `done` or `all`; the conditions are those of the file's schema |
 
-`node planner-edit.mjs show <their file> <Claude's copy>` lists the custom fields, areas, lists, open tasks, plans,
+`node planner-edit.mjs show <their file> <Claude's copy>` lists the custom fields, areas, lists, open tasks, plans (`sprint` is true for one that shows in App Builder),
 settings, task layouts, saved searches and the proposals still waiting.
 
 ## Settings, task layouts and saved searches are proposed

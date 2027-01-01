@@ -1,7 +1,8 @@
 /** What Planner itself shows: everything but the development areas and the sprints, which are App Builder's ("Planner:
  * show development areas only in App Builder", "App Builder: one Sprints page and menu box, with only Focus plans left
  * in Planner"). Nothing is moved or deleted: the file still holds it all. */
-import { live } from '../shared/records.ts'
+import { live, touch } from '../shared/records.ts'
+import { liveAreas } from './areaOrder.ts'
 import { codingOn } from './codingSetting.ts'
 import type { FocusPlan, PlannerData } from './types.ts'
 
@@ -17,7 +18,7 @@ export function builderListIds(data: PlannerData): Set<string> {
  * menu shows every list. */
 export function newListArea(data: PlannerData): string | null {
   const { devAreas, extras } = data.settings
-  return extras ? live(data.areas).find((a) => a.archived !== true && devAreas?.includes(a.id) === true)?.id ?? null : null
+  return extras ? liveAreas(data).find((a) => a.archived !== true && devAreas?.includes(a.id) === true)?.id ?? null : null
 }
 
 /** The plans that are sprints, which App Builder shows and Planner does not: those started there, and any with a task
@@ -29,6 +30,22 @@ export function sprintIds(data: PlannerData): Set<string> {
   const taskIds = new Set(devTasks.map((t) => t.id))
   const carries = (p: FocusPlan) => Array.isArray(p.carried) && p.carried.some((id) => taskIds.has(id))
   return new Set(live(data.plans).filter((p) => p.sprint === true || inPlans.has(p.id) || carries(p)).map((p) => p.id))
+}
+
+/** `after`, where a plan that was a sprint only because of its tasks is marked as one when its last development task is
+ * taken out of it or deleted, so it does not slip into Planner's Focus plans. Moving the task to another list, or ticking
+ * other areas, marks nothing. */
+export function keepSprints(before: PlannerData, after: PlannerData, now: Date): PlannerData {
+  if (before.tasks === after.tasks) return after
+  const still = sprintIds(after)
+  const lost = [...sprintIds(before)].filter((id) => !still.has(id))
+  if (lost.length === 0) return after
+  const dev = builderListIds(after)
+  const was = new Map(before.tasks.map((t) => [t.id, t]))
+  const left = new Set(after.tasks.filter((t) => dev.has(t.listId) && was.get(t.id)?.listId === t.listId
+    && (t.deleted === true || was.get(t.id)?.focusId !== t.focusId)).map((t) => was.get(t.id)?.focusId))
+  if (!lost.some((id) => left.has(id))) return after
+  return { ...after, plans: after.plans.map((p) => (lost.includes(p.id) && left.has(p.id) ? touch({ ...p, sprint: true }, now) : p)) }
 }
 
 /** The plans an app offers for a task: sprints in App Builder and Focus plans in Planner, with the one the task is in. */
