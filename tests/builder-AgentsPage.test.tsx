@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { AgentsPage } from '../src/builder/AgentsPage.tsx'
-import { setAgents } from '../src/planner/agentSettings.ts'
+import { resetWords, setAgents } from '../src/planner/agentSettings.ts'
 import type { AgentActions } from '../src/planner/agentActions.ts'
 import { sampleData as plainData } from './planner-fixtures.ts'
 import { setCoding } from '../src/planner/codingSetting.ts'
@@ -59,7 +59,7 @@ describe('planner AgentsPage ("Planner: an Agents page with who does each role, 
     fireEvent.click(screen.getByRole('button', { name: "Save: Running low at this share of Claude's limit (%)" }))
     expect(a.claudeUsageLimit).toHaveBeenCalledWith(null)
     const text = screen.getByRole('region', { name: 'Agents' }).textContent ?? ''
-    for (const part of ["Claude's 5-hour and weekly limits", 'at 80% unless you set another share', 'App Builder cannot see that use']) expect(text).toContain(part)
+    for (const part of ["Claude's 5-hour and weekly limits", 'at 80% unless you set another share', "from each Claude run and from Claude's own usage report", 'App Builder cannot see that use']) expect(text).toContain(part)
     expect(text).not.toMatch(/monthly/i)
   })
   it('day-allowance ("Planner: allow Claude a share of its weekly limit each day"): today\'s allowance shows the default when blank, saves on its Save button, and blank saves the default', () => {
@@ -67,7 +67,7 @@ describe('planner AgentsPage ("Planner: an Agents page with who does each role, 
     const a = actions()
     render(<AgentsPage data={sampleData([])} actions={a} now={friday} />)
     const label = "Claude may use up to this much of its weekly limit today (%)"
-    expect(screen.getByText("Left blank, Claude may use 42% of its weekly limit by tonight: 14% for each day of its week, and today is day 3, counting Wednesday, its reset day, as day 1.")).toBeTruthy()
+    expect(screen.getByText("Left blank, Claude may use 42% of its weekly limit by tonight: 14% for each day of its week, and today is day 3. Its week starts again at day 1 on " + resetWords(NOW) + ".")).toBeTruthy()
     fireEvent.change(screen.getByLabelText(label), { target: { value: '80' } })
     expect(a.claudeDayAllowance).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Save: ' + label }))

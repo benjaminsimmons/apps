@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { agentsOf, buildsStopped, claudeLow, dayAllowance, DEFAULT_ROLES, ladderInUse, readAgents, setAgents, weekDay } from '../src/planner/agentSettings.ts'
+import { agentsOf, buildsStopped, claudeLow, dayAllowance, DEFAULT_ROLES, ladderInUse, readAgents, resetWords, setAgents, weekDay } from '../src/planner/agentSettings.ts'
 import { mergeSettings } from '../src/planner/viewSettings.ts'
 import { exportJson, parseJson } from '../src/planner/transfer.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
@@ -52,12 +52,16 @@ describe('planner agent settings ("Planner: an Agents page with who does each ro
     expect(buildsStopped(setAgents(one, { paused: true }, NOW))).toBe('Paused: no new work starts until you press Resume.')
     expect(buildsStopped(setAgents(one, { waitingLimit: 1 }, NOW))).toBe('No new build starts: 1 items wait on you, and the limit is 1.')
   })
-  it('day-allowance ("Planner: allow Claude a share of its weekly limit each day"): the day of the week times 14%, Wednesday being day 1, or Ben\'s figure for today, as the runner\'s shared cases say', () => {
+  it('day-allowance ("Planner: allow Claude a share of its weekly limit each day"): the day of the week times 14%, counted from the weekly reset on Wednesday, or Ben\'s figure for today, as the runner\'s shared cases say', () => {
     const { cases } = JSON.parse(readFileSync('spec/fixtures/day-allowance-cases.json', 'utf8')) as { cases: { now: string, set: { date: string, percent: number } | null, day: number, expect: number }[] }
     for (const c of cases) {
       const data = c.set === null ? sampleData([]) : setAgents(sampleData([]), { claudeDayAllowance: c.set }, NOW)
       expect([c, weekDay(new Date(c.now)), dayAllowance(data, new Date(c.now)).percent]).toEqual([c, c.day, c.expect])
     }
+    // From midnight on a Wednesday to the reset the runner counts day 7; the page used to say day 1.
+    const reset = new Date('2027-01-06T05:00:00Z')
+    expect([weekDay(new Date(reset.getTime() - 1)), weekDay(reset), resetWords(reset)]).toEqual([7, 1, resetWords(new Date('2027-01-12T05:00:00Z'))])
+    expect(resetWords(reset)).toMatch(/^(Tues|Wednes)day at \d{1,2}(:\d\d)? [ap]m$/)
     const friday = new Date('2026-12-25T02:00:00Z')
     expect(dayAllowance(sampleData([]), friday)).toEqual({ percent: 42, day: 3, set: false })
     const set = setAgents(sampleData([]), { claudeDayAllowance: { date: '2026-12-25', percent: 80 } }, NOW)
