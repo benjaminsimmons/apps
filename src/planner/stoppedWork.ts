@@ -19,11 +19,13 @@ export function stoppedWhy(task: Task): string | undefined {
   return check === undefined ? undefined : check.output ?? 'No reason was given.'
 }
 
-/** Every open task in a development area whose work stopped, in Planner's usual order. */
+const OUTSIDE = ' Its list is outside your development areas, so tick its area in Settings too: the agents leave it alone until then.'
+
+/** Every open task whose work stopped, in Planner's usual order. */
 export function stoppedWork(data: PlannerData): { task: Task; why: string }[] {
-  return activeTasks(data).filter((t) => !t.done && isDevTask(data, t)).flatMap((task) => {
+  return activeTasks(data).filter((t) => !t.done).flatMap((task) => {
     const why = stoppedWhy(task)
-    return why === undefined ? [] : [{ task, why }]
+    return why === undefined ? [] : [{ task, why: isDevTask(data, task) ? why : why + OUTSIDE }]
   })
 }
 
@@ -31,7 +33,7 @@ export function stoppedWork(data: PlannerData): { task: Task; why: string }[] {
  * wins a merge: a whole second later, as the runner's times have whole seconds. */
 function afterStop(task: Task, now: Date): Date {
   const stops = (task.work?.checks ?? []).filter((c) => c.name === STOPPED).map((c) => Date.parse(c.at) + 1000)
-  return new Date(Math.max(now.getTime(), Date.parse(task.updatedAt) + 1, ...stops))
+  return new Date(Math.max(now.getTime(), (Date.parse(task.updatedAt) || 0) + 1, ...stops))
 }
 
 /** Gives the stopped task's agents fresh tries: the runner counts only the steps after this time. A task that has not

@@ -1,6 +1,7 @@
 // What the build queue is working on ("App Builder: Waiting for you shows what is being worked on now").
 import { describe, expect, it } from 'vitest'
 import { workUnderWay } from '../src/planner/workUnderWay.ts'
+import { setAgents } from '../src/planner/agentSettings.ts'
 import { setDevAreas } from '../src/planner/codingSetting.ts'
 import type { Task } from '../src/planner/types.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
@@ -27,6 +28,12 @@ describe('workUnderWay', () => {
   })
   it('tester: never the builder\'s model, so a test Gemini hands on goes past Qwen to Claude', () => {
     expect(now(task({ roles: { build: 'qwen', test: 'gemini' }, steps: [step('build', 'qwen'), step('test', 'gemini', 'handed off')] }))).toEqual(['Testing, by Claude'])
+  })
+  it('low: while Claude is running low Gemini has a step that would pass on to Claude, but never the code', () => {
+    const low = (t: Task) => workUnderWay(setAgents(sampleData([t]), { claudeRunningLow: true }, new Date(AT))).map((u) => u.now)
+    const built = [step('build', 'qwen'), step('test', 'gemini'), step('review', 'qwen', 'handed off')]
+    expect(low(task({ roles: { build: 'qwen', review: 'qwen' }, steps: built }))).toEqual(['Review, by Gemini'])
+    expect(low(task({ roles: { build: 'qwen' }, steps: [step('build', 'qwen', 'handed off')] }))).toEqual(['Typing the code, by Claude'])
   })
   it('new cards: a hand-off before them no longer counts', () => {
     const steps = [step('build', 'qwen', 'handed off'), step('cards', 'claude')]

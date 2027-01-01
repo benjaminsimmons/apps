@@ -48,8 +48,11 @@ describe('stoppedWork', () => {
     expect(plainWaiting(data).build).toEqual([])
     expect(waitingItems(data)).toHaveLength(1)
   })
-  it('leaves out a task outside the development areas, which the runner never takes', () => {
-    expect(stoppedWork(setDevAreas(sampleData([stuck()]), [], LATER))).toEqual([])
+  it('a task outside the development areas says to tick its area too, as the runner leaves it alone', () => {
+    expect(stoppedWork(setDevAreas(sampleData([stuck()]), [], LATER))[0].why).toMatch(/^No agent is left\. Its list is outside your development areas/)
+  })
+  it('tryAgain: a task whose change time cannot be read still gets its tries', () => {
+    expect(stoppedWork(tryAgain(sampleData([{ ...stuck(), updatedAt: 'nonsense' }]), 's', LATER))).toEqual([])
   })
   it('tryAgain: a task that has not stopped is left as it was', () => {
     const data = sampleData([sampleTask('a', 'tasks', { work: work() })])

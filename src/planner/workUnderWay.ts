@@ -8,7 +8,7 @@ import { latestRound } from './decisions.ts'
 import { toDecide } from './workWaiting.ts'
 import { notOnTestYet } from './onTestSite.ts'
 import { stoppedWhy } from './stoppedWork.ts'
-import { agentsOf, claudeLow } from './agentSettings.ts'
+import { agentsOf, canDo, claudeLow } from './agentSettings.ts'
 import { isDevTask } from './codingSetting.ts'
 import { agentName, modelOf, roleAgent, ROLE_NAMES, waitingForClaude } from './workText.ts'
 
@@ -49,8 +49,10 @@ function whoHas(data: PlannerData, work: WorkOrder, role: Role): AgentName {
   const gone = new Set(since.filter((s) => s.result === 'handed off').map((s) => s.agent))
   const builder = role === 'test' ? counted.filter(passed('build')).at(-1)?.agent : undefined
   const ladder = agentsOf(data).roles[role]
-  const can = [roleAgent(work, role, claudeLow(data)), ...ladder].filter((a) => a !== '' && !gone.has(a) && (builder === undefined || modelOf(a) !== modelOf(builder)))
-  return can[0] ?? ladder[0]
+  const free = (agents: AgentName[]) => agents.filter((a) => a !== '' && !gone.has(a) && (builder === undefined || modelOf(a) !== modelOf(builder)))
+  const can = free([roleAgent(work, role, claudeLow(data)), ...ladder])
+  const first = can[0] ?? ladder[0]
+  return claudeLow(data) && modelOf(first) === 'claude' && canDo('gemini', role) ? free(['gemini'])[0] ?? first : first
 }
 
 const RESULT: Record<WorkStep['result'], string> = { passed: 'finished', failed: 'did not pass, so it is tried again', 'handed off': 'ran out of tries' }
