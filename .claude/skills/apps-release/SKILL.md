@@ -20,17 +20,12 @@ update every guide in the app).
 
 ## The guides review
 
-1. **Start a fresh reviewer subagent** (read-only), after the feature is built and every check
-   passes. Give it the release's diff (`git diff origin/<base>...HEAD`) and the in-app documentation
-   files for every app the release touches, and for the app list when the change is shared:
-   - `src/*/*GuideView.tsx` and `*HowItWorksView.tsx` (user guide and how it works, per app);
-   - `src/planner/ForAiView.tsx` and `SummaryView.tsx` (the pages for Claude);
-   - each app's `*SettingsView.tsx` and `src/shared/SettingsView.tsx` (the Gemini and storage help text);
-   - `src/home/PrivacyPage.tsx` and `Launcher.tsx`.
-
-   Ask it to list every sentence that is now wrong, missing or out of date, with the file, line and
-   what the code does instead. Have it write the list to a scratchpad file and read the file.
-2. **Fix each item in its file and test**, and record the files (`work_brief.record`).
+1. **`spec/release_branch.py --release` runs it** before its checks: a fresh, read-only Claude
+   (`spec/guides_review.py`) reads what the branch changes and every in-app guide, and lists each sentence that is now
+   wrong or missing. To see the list sooner, run `python3 spec/guides_review.py`. The answer is kept until `src/` or
+   `public/` changes, so the release does not pay for it twice.
+2. **Fix each item in its file and test**, record the files (`work_brief.record`), commit, and run it again.
+   When every item left is a mistake by the reviewer, release with `--guides-checked "<why>"`.
    Nothing found is a valid result: say so in the report.
 3. **For a main release**, the review covers everything merged into `integration` since the last
    main release, not only the last branch.
@@ -74,13 +69,13 @@ Run `npx vitest run tests/shared-changelog.test.ts` after editing.
 
 ## Order of a release
 
-**A test release of a branch Claude built by hand is one command**, run in the branch's own checkout after the guides
-review and Ben's yes: `python3 spec/release_branch.py <notes.json> --release`. It does every step below except the
-guides review, the Planner ticks, the email and restarting the build queue, which it asks for when needed. Without
+**A test release of a branch Claude built by hand is one command**, run in the branch's own checkout after
+Ben's yes: `python3 spec/release_branch.py <notes.json> --release`. It does every step below except the
+Planner ticks and restarting the build queue, which it asks for when needed. Without
 `--release` it is a practice run that only reads. The notes' form is at the top of the script. The steps, for a main
 release or when the command stops part way (once it has committed the change log entry it cannot be run again, so do the rest by hand):
 
-1. Cards built, every check passing (typecheck, lint, build, secrets, unit tests, browser tests,
+1. Everything built and recorded, every check passing (typecheck, lint, build, secrets, unit tests, browser tests,
    `python3 spec/provenance.py`).
 2. The guides review, and its fixes built and checked.
 3. The change log entry, committed last.
@@ -94,9 +89,9 @@ release or when the command stops part way (once it has committed the change log
    `node planner-edit.mjs show|prepare|write ...` (see the top of `scripts/planner_edit.ts`).
    The site serves the same two files at `claude/planner-edit.mjs` (built by `vite.config.ts`) and
    `claude/SKILL.md`, linked from the page for AI assistants; after the release, check both download.
-7. **After every merge into `integration`, email Ben** once the test site has published: what the release
-   brings (the change log lines), the version number, and the test site link. Pre-approved, no need to ask.
-   Ben's rule, 2026-12-13.
+7. **After every merge into `integration`, Ben is emailed**: what the release brings (the change log lines), the build
+   number and the test site link. Pre-approved, no need to ask. Ben's rule, 2026-12-13. The release commands send it
+   themselves (`spec/release_email.py`) once Ben has set it up; when a line says `Email Ben: ...`, send it with the Gmail connector.
 
 ## Learnings
 

@@ -30,9 +30,12 @@ class Rig:
             return 1, f"{self.fails} broke"
         return 0, self.answers.get(line, "ok")
 
-    def go(self, notes=NOTES, really=True, live=lambda build: True):
+    def go(self, notes=NOTES, really=True, live=lambda build: True, guides=(True, "Nothing to fix."), checked=""):
+        self.reviewed, self.emails = [], []
         return release_branch.release(notes, checkout=self.at, repo=self.at, run=self.run, clock=lambda: "2026-12-30T10:00:00+10:00",
-                                      live=live, really=really)
+                                      live=live, really=really, checked=checked,
+                                      review=lambda checkout: self.reviewed.append(checkout) or guides,
+                                      email=lambda *said: self.emails.append(said) or "emailed Ben")
 
     def did(self, start):
         return [line for line in self.ran if line.startswith(start)]
@@ -48,6 +51,34 @@ def test_it_checks_commits_the_change_log_last_merges_attaches_the_tool_and_wait
              ("npm run build", "npx playwright", "git commit", "git push", "gh pr create", "gh pr merge", "gh release create")]
     assert order == sorted(order)
     assert said[-1] == "live: test build 42, https://example.invalid/pull/9"
+
+
+def test_the_guides_review_comes_before_the_checks_and_stops_a_release_that_leaves_one_wrong(tmp_path):
+    rig = Rig(tmp_path)
+    ok, said = rig.go(guides=(False, "- `src/planner/GuideView.tsx:9`: wrong"))
+    assert not ok and any("GuideView.tsx:9" in line for line in said) and "nothing was pushed" in said[-1]
+    assert not rig.did("npm") and not rig.did("git push") and rig.emails == []
+    ok, said = rig.go(guides=(False, "- wrong"), checked="it reads an old file")
+    assert ok and rig.reviewed == [] and any("it reads an old file" in line for line in said)
+
+
+def test_the_guides_review_is_not_paid_for_when_practising_or_when_the_app_did_not_change(tmp_path):
+    rig = Rig(tmp_path)
+    _, said = rig.go(really=False)
+    assert rig.reviewed == [] and rig.emails == [] and "would run the guides review" in said
+    (tmp_path / "again").mkdir()
+    rig = Rig(tmp_path / "again", **{"git diff --name-only origin/integration...HEAD": "spec/a.py\n"})
+    assert rig.go()[0] and rig.reviewed == []
+
+
+def test_ben_is_emailed_once_the_build_is_live(tmp_path):
+    rig = Rig(tmp_path)
+    _, said = rig.go()
+    assert rig.emails == [("Test build 42: Planner: copy a list", ["Copy a list.", "Faster saving."], "https://example.invalid/pull/9")] and "emailed Ben" in said
+    (tmp_path / "again").mkdir()
+    rig = Rig(tmp_path / "again")
+    rig.go(live=lambda build: False)
+    assert rig.emails == []
 
 
 def test_a_practice_run_is_the_default_and_changes_nothing(tmp_path):

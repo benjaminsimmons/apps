@@ -46,3 +46,10 @@ def no_real_walk(monkeypatch):
 def a_build_changes_a_file(monkeypatch):
     """A faked builder changes no real file, so the check on what a build changed is told of one under src/."""
     monkeypatch.setattr(work_brief, "changed_files", lambda folder: ["src/kitchen.ts"])
+
+
+@pytest.fixture(autouse=True)
+def no_real_email(monkeypatch, tmp_path_factory):
+    """No test ever emails Ben, on a Mac where the release email is set up."""
+    import release_email
+    monkeypatch.setattr(release_email, "SETTINGS", tmp_path_factory.getbasetemp() / "not-set-up.json")

@@ -11,8 +11,8 @@ file the screens use (src/, e2e/, public/ or the site build); a release of spec/
 pushes the branch, opens the pull request into integration, merges it, deletes the branch on GitHub, attaches
 Claude's edit tool to the release from a clean checkout of the merge, and ticks the task in the runner's copy in one
 write. It stops at the first failure, before anything is written or pushed when a check fails. --dry-run runs only
-the reads and says each step it would take. The guides review is the work order's review step; the email after
-the release is left to Claude, since it needs the Gmail connector.
+the reads and says each step it would take. The guides are checked in the work order's review step
+(spec/work_prompts.py); Ben is emailed by spec/release_email.py once that is set up.
 
 --for-review puts each work order waiting for Ben's build review onto the test site the same way, without ticking it,
 so he can follow its walkthrough on the real screens (Ben's choice, 2026-12-24, for "Build queue: a work order waiting
@@ -27,7 +27,7 @@ import argparse, json, pathlib, subprocess, sys
 SPEC = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(SPEC))
 import release_plan as plan  # noqa: E402
-import work_branch, work_brief  # noqa: E402
+import release_email, work_branch, work_brief  # noqa: E402
 from agents import contract  # noqa: E402
 from work_files import default_copy, planner_edit, read_planner  # noqa: E402
 
@@ -237,7 +237,8 @@ def ship(tasks, *, checkout, branch, title, said, repo, copy, planner, run, writ
         return said
     write_progress(calls, pathlib.Path(planner), pathlib.Path(copy))
     what = title if len(tasks) == 1 else f"{len(tasks)} tasks together ({'; '.join(titles)})"
-    said.append(f"released {what} in test build {build}: {url}; ticked in {copy.name}. Email Ben: {' '.join(lines)}")
+    said.append(f"released {what} in test build {build}: {url}; ticked in {copy.name}. "
+                + release_email.send(f"Test build {build}: {title}", lines, url))
     return said
 
 
@@ -250,7 +251,8 @@ def put_on_test(task, entry, url, at, said, write_progress, planner, copy, dry_r
         said.append(f"would write {len(calls)} Planner calls to {copy.name}: {', '.join(c['call'] for c in calls)}")
         return said
     write_progress(calls, pathlib.Path(planner), pathlib.Path(copy))
-    said.append(f"on the test site for review: {task['title']} in test build {entry['build']}: {url}. Email Ben: {' '.join(lines)}")
+    said.append(f"on the test site for review: {task['title']} in test build {entry['build']}: {url}. "
+                + release_email.send(f"For your review in test build {entry['build']}: {task['title']}", lines, url))
     return said
 
 

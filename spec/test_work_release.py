@@ -76,6 +76,18 @@ def test_a_release_runs_the_checks_commits_the_change_log_publishes_and_ticks_th
     assert "change log, test build 2180" in message and f"Planner task: {TITLE}" in message
     assert len(rig.writes) == 1 and [c["call"] for c in rig.writes[0]] == ["setWork", "save", "completeTasks"]
     assert any("https://github.com/o/r/pull/80" in line for line in said)
+    assert "Email Ben: " in said[-1] and said[-1].startswith("released ")
+
+
+def test_each_way_a_build_goes_out_emails_ben_once(tmp_path, monkeypatch):
+    emails = []
+    monkeypatch.setattr(work_release.release_email, "send", lambda subject, lines, url: emails.append((subject, url)) or "emailed Ben")
+    said = Rig(tmp_path).release()
+    assert said[-1].endswith("emailed Ben") and emails == [(f"Test build 2180: {TITLE}", "https://github.com/o/r/pull/80")]
+    (tmp_path / "again").mkdir()
+    rig = Rig(tmp_path / "again", failing=["npx vitest"])
+    rig.release()
+    assert len(emails) == 1
 
 
 def test_a_failing_check_stops_the_release_before_anything_is_written_or_pushed(tmp_path):

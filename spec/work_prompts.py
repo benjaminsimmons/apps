@@ -117,7 +117,8 @@ def work_prompt(role, task, round_, brief, agent, folder, head):
         return f"{made}{walk_failed(task)}{sent_back(task, round_)}{evidence(task)}\n" + TESTER + no_screen + f"\n{READ_ONLY}"
     return (f"{made}\nFirst read the change against the brief, once. The tests pass, and in the trials they still missed real "
             "mistakes, so look for: a case under Done when that the code gets wrong or no test covers, the wrong thing "
-            "saved or shown when something is missing, code written twice, and changes the brief did not ask for. "
+            "saved or shown when something is missing, code written twice, changes the brief did not ask for, and any sentence in "
+            "the app's guide, How it works, Settings help or page for AI assistants that the change makes wrong. "
             f"Recommend \"Send back\" for any real mistake, and name it with its file under Check before you answer.\n"
             f"{REVIEWER.format(round=round_, walkthrough=latest_body(task, 'walkthrough'))}{review_again(task, round_)}\n{READ_ONLY}")
 
