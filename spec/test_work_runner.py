@@ -419,6 +419,17 @@ def test_a_fix_waits_while_claude_is_over_its_limit_says_so_once_and_then_runs(t
     assert work_order.WAITING_FOR_CLAUDE not in [c["name"] for c in rig.task()["work"]["checks"]]
 
 
+def test_a_task_whose_agents_are_all_out_of_tries_is_told_to_ben_once(tmp_path):
+    data = with_tasks(sent_back_task())
+    gone = {"role": "fix", "agent": "claude", "attempts": 3, "minutes": 0, "result": "handed off", "at": "2026-12-22T09:00:00Z", "note": "tries ran out"}
+    data["tasks"][0]["work"]["steps"].append(gone)
+    rig = Rig(tmp_path, data)
+    rig.run(act_on_decisions=True)
+    rig.run(act_on_decisions=True)
+    said = [c for c in rig.task()["work"]["checks"] if c["name"] == work_order.STOPPED]
+    assert rig.ran == [] and len(rig.writes) == 1 and len(said) == 1 and "the fix step" in said[0]["output"]
+
+
 def git_folder(path):
     for args in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "start"]):
         subprocess.run(["git", "-C", str(path), *args], check=True)
@@ -464,7 +475,7 @@ def test_when_the_tries_run_out_one_hand_off_is_recorded_once(tmp_path):
     rig.run()
     rig.run()
     steps = rig.task()["work"]["steps"]
-    assert rig.ran == [] and len(rig.writes) == 1 and len(steps) == work_order.MAX_ATTEMPTS + 1
+    assert rig.ran == [] and len(rig.writes) == 2 and len(steps) == work_order.MAX_ATTEMPTS + 1   # the second says it stopped
     assert steps[-1]["result"] == "handed off" and steps[-1]["agent"] == "qwen" and "tries" in steps[-1]["note"]
 
 
