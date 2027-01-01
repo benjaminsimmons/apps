@@ -3,6 +3,28 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2625,
+      "time": "2027-01-01T21:56:44+10:00",
+      "versions": {
+        "menu": "1.26.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Plan this week and the weeks after it, each with its own meals, order and best-before dates. A button starts the next week when you are ready."
+        },
+        {
+          "app": "menu",
+          "text": "In Settings, choose the days in each plan, how many of each meal, how many plans ahead and how many days to shop for. A change starts with the next week or now, and names any meals that would come off."
+        },
+        {
+          "app": "menu",
+          "text": "The shopping list covers the days you choose, across weeks, and says which days each item is for."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2620,
       "time": "2027-01-01T21:01:05+10:00",
       "versions": {
