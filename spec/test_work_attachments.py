@@ -37,7 +37,7 @@ def test_images_on_the_task_and_files_in_its_folder_are_saved_in_the_checkout_an
     assert (checkout / ".work-attachments/design.pdf").read_text() == "a document"
     assert (checkout / ".work-attachments/image-1.jpg").read_bytes() == base64.b64decode(JPEG)
     prompt = work_prompts.prompt_for("cards", t, 1, folder=checkout, drive_roots=[drive])
-    assert "Attached files: read each before you write the cards" in prompt
+    assert "Attached files: read each before you write the brief" in prompt
     assert "- .work-attachments/image-1.jpg (Wireframe 1)" in prompt and "- .work-attachments/notes.txt" in prompt
 
 

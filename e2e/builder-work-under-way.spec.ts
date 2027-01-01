@@ -17,7 +17,7 @@ test('Waiting for you shows the work under way, and a stopped task goes back to 
 
   await page.goto('./builder/#/builder/waiting')
   await expect(page.getByText('1 task is waiting for you.')).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Being worked on (1)' }).getByRole('article', { name: 'Paint the shed' }).getByText('Typing the code, by Qwen')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Being worked on (1)' }).getByRole('article', { name: 'Paint the shed' }).getByText('Writing the code, by Qwen')).toBeVisible()
   const stopped = page.getByRole('region', { name: 'Stopped (1)' })
   await expect(stopped.getByText('No agent is left for the build step.')).toBeVisible()
 

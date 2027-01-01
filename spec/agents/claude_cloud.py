@@ -2,7 +2,7 @@
 
 It is the `claude` adapter (claude.py: `claude -p <prompt> --output-format stream-json` in the job's folder) under its own
 name, so a work order shows the step was done in the cloud; its tokens still go into cost.claudeTokens.
-In the cloud there is no Qwen, so the cloud runner gives Qwen's roles (cards, build and typing, fix) to this agent.
+In the cloud there is no Qwen, so the cloud runner gives Qwen's roles (the brief, build and typing, fix) to this agent.
 """
 
 from . import claude, contract

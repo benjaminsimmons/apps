@@ -12,6 +12,7 @@ import agents
 import cloud_issue, cloud_runner, work_order, work_prompts, work_runner
 from agents import claude, claude_cloud, contract
 
+pytestmark = pytest.mark.usefixtures("a_build_changes_a_file")
 FIXTURE = pathlib.Path(__file__).resolve().parent / "fixtures" / "github-issue-work-order.json"
 TITLE, OWNER = "Add a shopping list", "sample-owner"
 WALKTHROUGH = "## What to open\nThe menu page.\n## What to do\nPress Add item.\n## What you should see\nThe list."
@@ -209,12 +210,12 @@ def test_without_a_gemini_key_the_test_waits_and_says_so_once():
     assert len(rig.posted) == 1
 
 
-def test_the_build_job_names_the_card_and_tells_claude_how_to_keep_provenance():
+def test_the_build_job_carries_the_brief_and_the_comment_what_it_was_sent():
     rig = Rig()
     rig.passes(once=True)
     (role, name, job), = rig.ran
-    assert (role, name) == ("build", "claude-cloud") and [c.name for c in job.cards] == ["kitchen-ShoppingList.md"]
-    assert "kitchen-ShoppingList" in job.prompt and "spec/qwen_build.py spec/cards/kitchen-ShoppingList.md" in job.prompt
+    assert (role, name) == ("build", "claude-cloud") and job.brief.startswith(f"# Brief: {TITLE}")
+    assert job.brief.splitlines()[0] in job.prompt
     order = rig.latest()
     assert order["work"]["roles"] == {"build": "qwen"} and order["specCards"] == "kitchen-ShoppingList"
 
@@ -245,7 +246,7 @@ def test_a_send_back_in_the_block_has_the_cloud_fix_it_then_test_and_review_a_ne
     rig = Rig(issue)
     rig.passes()
     assert [(r, n, j.round) for r, n, j in rig.ran] == [("fix", "claude-cloud", 1), ("test", "gemini", 2), ("review", "claude-cloud", 2)]
-    assert "Make the list sortable." in rig.ran[0][2].prompt and "spec/card_code.py" in rig.ran[0][2].prompt
+    assert "Make the list sortable." in rig.ran[0][2].prompt
     order = rig.latest()
     assert order["decisions"] == [send_back]
     assert [d["round"] for d in order["work"]["documents"] if d["type"] == "build review"] == [1, 2]

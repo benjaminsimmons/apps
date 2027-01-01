@@ -20,8 +20,8 @@ describe('planner AgentsPage ("Planner: an Agents page with who does each role, 
   it('roles: each role shows its first choice and the order in use; choosing another agent puts it first', () => {
     const a = actions()
     render(<AgentsPage data={sampleData([])} actions={a} />)
-    expect(row('Typing the code')).toContain('Qwen, then Claude')
-    fireEvent.change(screen.getByLabelText('First choice for Typing the code'), { target: { value: 'claude' } })
+    expect(row('Writing the code')).toContain('Qwen, then Claude')
+    fireEvent.change(screen.getByLabelText('First choice for Writing the code'), { target: { value: 'claude' } })
     expect(a.setRoleAgents).toHaveBeenCalledWith('build', ['claude', 'qwen'])
   })
   it('running-low ("Build queue: follow Claude\'s 5-hour and weekly limits, not a monthly cap"): the switch calls claudeRunningLow, and when on, every role with Claude first shows Gemini first, but fixing waits for Claude', () => {
@@ -30,13 +30,13 @@ describe('planner AgentsPage ("Planner: an Agents page with who does each role, 
     fireEvent.click(screen.getByLabelText(/Claude running low/))
     expect(a.claudeRunningLow).toHaveBeenCalledWith(true)
     rerender(<AgentsPage data={setAgents(sampleData([]), { claudeRunningLow: true }, NOW)} actions={a} />)
-    expect([row('Fixing').includes('Gemini'), row('Cards and tests'), row('Review')]).toEqual([
+    expect([row('Fixing').includes('Gemini'), row('Writing the brief'), row('Review')]).toEqual([
       false, expect.stringContaining('Gemini, then Claude'), expect.stringContaining('Gemini, then Claude')])
   })
   it('can-do ("Build queue: a build or fix never goes to an agent that cannot change files"): Gemini is not offered for typing or fixing the code', () => {
     render(<AgentsPage data={sampleData([])} actions={actions()} />)
     const offered = (name: string) => Array.from((screen.getByLabelText('First choice for ' + name) as HTMLSelectElement).options).map((o) => o.value)
-    expect([offered('Typing the code').includes('gemini'), offered('Fixing').includes('gemini'), offered('Review').includes('gemini')]).toEqual([false, false, true])
+    expect([offered('Writing the code').includes('gemini'), offered('Fixing').includes('gemini'), offered('Review').includes('gemini')]).toEqual([false, false, true])
   })
   it('pause: Pause all new work pauses, and once paused the page says so and offers Resume', () => {
     const a = actions()
@@ -84,7 +84,7 @@ describe('planner AgentsPage ("Planner: an Agents page with who does each role, 
     render(<AgentsPage data={sampleData([reviewedTask()])} actions={actions()} now={NOW} />)
     const board = screen.getByRole('table', { name: 'This month by agent and role' })
     expect([...board.querySelectorAll('tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))).toEqual([
-      ['Qwen', 'Typing the code', '1', '2', '0'], ['Claude', 'Testing', '1', '1', '0']])
+      ['Qwen', 'Writing the code', '1', '2', '0'], ['Claude', 'Testing', '1', '1', '0']])
     cleanup()
     render(<AgentsPage data={sampleData([reviewedTask()])} actions={actions()} now={new Date('2027-05-01T09:00:00.000Z')} />)
     expect(screen.getByText('No steps have run this month.')).toBeTruthy()

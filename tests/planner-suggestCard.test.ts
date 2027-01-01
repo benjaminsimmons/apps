@@ -2,14 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { CARD_HEADING, CARD_TEMPLATE, cardPrompt, parseCard } from '../src/planner/suggestCard.ts'
 import { stepsPrompt } from '../src/planner/suggest.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
-import { readFileSync } from 'node:fs'
 
 const card = '# export.ts\n\n**File:** `src/planner/export.ts`\n\n## Purpose\nSaves tasks.\n\n## Rules\n- **csv**: one row per task.'
 
 describe('planner suggestCard', () => {
-  it('template: the shape sent is spec/TEMPLATE.md without its Exact code section', () => {
-    const file = readFileSync('spec/TEMPLATE.md', 'utf8')
-    expect(CARD_TEMPLATE).toBe(file.slice(0, file.indexOf('\n## Exact code')).trimEnd())
+  it('template: the shape sent has each part of a card, in order', () => {
+    expect(CARD_TEMPLATE.split('\n').filter((l) => /^(#|\*\*)/.test(l)).map((l) => l.split(':**')[0])).toEqual([
+      '# <file name>', '**File', '**Tests', '**Depends on', '## Purpose', '## Interface', '## Rules', '## Shape', '## Out of scope'])
   })
   it('prompt', () => {
     const task = sampleTask('a', 'tasks', { title: 'Export tasks as CSV', notes: 'For the spreadsheet' })

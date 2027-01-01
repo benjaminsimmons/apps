@@ -15,16 +15,16 @@ describe('workUnderWay', () => {
   it('names the step and who has it, from the first to the test site', () => {
     const roles = { cards: 'claude', build: 'qwen', test: 'gemini', review: 'claude' }
     const brief = doc('cards', 1, '# Brief')
-    expect(now(task({ roles }))).toEqual(['Cards and tests, by Claude'])
-    expect(now(task({ roles, documents: [brief], steps: [step('cards', 'claude')] }))).toEqual(['Typing the code, by Qwen'])
+    expect(now(task({ roles }))).toEqual(['Writing the brief, by Claude'])
+    expect(now(task({ roles, documents: [brief], steps: [step('cards', 'claude')] }))).toEqual(['Writing the code, by Qwen'])
     expect(now(task({ roles, documents: [brief], steps: [step('cards', 'claude'), step('build', 'qwen')] }))).toEqual(['Testing, by Gemini'])
     expect(now(task({ roles, documents: [brief], steps: [step('cards', 'claude'), step('build', 'qwen'), step('test', 'gemini')] }))).toEqual(['Review, by Claude'])
     expect(now(reviewedTask())).toEqual(['Going onto the test site'])
   })
   it('handed on: the next agent on the Agents page has the step, until Try again gives it back', () => {
     const steps = [step('build', 'qwen', 'handed off')]
-    expect(now(task({ roles: { build: 'qwen' }, steps }))).toEqual(['Typing the code, by Claude'])
-    expect(now(task({ roles: { build: 'qwen' }, steps, triedAgainAt: LATER }))).toEqual(['Typing the code, by Qwen'])
+    expect(now(task({ roles: { build: 'qwen' }, steps }))).toEqual(['Writing the code, by Claude'])
+    expect(now(task({ roles: { build: 'qwen' }, steps, triedAgainAt: LATER }))).toEqual(['Writing the code, by Qwen'])
   })
   it('tester: never the builder\'s model, so a test Gemini hands on goes past Qwen to Claude', () => {
     expect(now(task({ roles: { build: 'qwen', test: 'gemini' }, steps: [step('build', 'qwen'), step('test', 'gemini', 'handed off')] }))).toEqual(['Testing, by Claude'])
@@ -33,15 +33,11 @@ describe('workUnderWay', () => {
     const low = (t: Task) => workUnderWay(setAgents(sampleData([t]), { claudeRunningLow: true }, new Date(AT))).map((u) => u.now)
     const built = [step('build', 'qwen'), step('test', 'gemini'), step('review', 'qwen', 'handed off')]
     expect(low(task({ roles: { build: 'qwen', review: 'qwen' }, steps: built }))).toEqual(['Review, by Gemini'])
-    expect(low(task({ roles: { build: 'qwen' }, steps: [step('build', 'qwen', 'handed off')] }))).toEqual(['Typing the code, by Claude'])
+    expect(low(task({ roles: { build: 'qwen' }, steps: [step('build', 'qwen', 'handed off')] }))).toEqual(['Writing the code, by Claude'])
   })
   it('new cards: a hand-off before them no longer counts', () => {
     const steps = [step('build', 'qwen', 'handed off'), step('cards', 'claude')]
-    expect(now(task({ roles: { build: 'qwen' }, steps, documents: [doc('cards', 1, '# Brief')] }))).toEqual(['Typing the code, by Qwen'])
-  })
-  it('back to the cards: a build the cards\' own tests stopped has its cards written again', () => {
-    const steps = [step('cards', 'claude'), step('build', 'qwen', 'failed', { note: 'back to the cards: type errors' })]
-    expect(now(task({ roles: { cards: 'claude', build: 'qwen' }, steps, documents: [doc('cards', 1, 'Cards')] }))).toEqual(['Cards and tests, by Claude'])
+    expect(now(task({ roles: { build: 'qwen' }, steps, documents: [doc('cards', 1, '# Brief')] }))).toEqual(['Writing the code, by Qwen'])
   })
   it('leaves out a task outside the development areas, which the runner never takes', () => {
     expect(workUnderWay(setDevAreas(sampleData([task({})]), [], new Date(AT)))).toEqual([])
@@ -61,7 +57,7 @@ describe('workUnderWay', () => {
     const [first] = workUnderWay(sampleData([task({ startedAt: AT })]))
     expect([first.last, first.startedAt]).toEqual([undefined, AT])
     const [next] = workUnderWay(sampleData([task({ steps: [step('build', 'qwen', 'failed')] })]))
-    expect(next.last).toEqual({ text: 'Typing the code, by Qwen, did not pass, so it is tried again', at: AT })
+    expect(next.last).toEqual({ text: 'Writing the code, by Qwen, did not pass, so it is tried again', at: AT })
   })
   it('held: a build waiting for Claude says why', () => {
     const checks = [{ name: 'waiting for Claude', passed: false, at: AT, output: 'Claude is over its limit.' }]

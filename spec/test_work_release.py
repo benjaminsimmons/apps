@@ -4,25 +4,25 @@ checkout, every command and Planner write faked. Run: python3 -m pytest spec"""
 import json, pathlib, subprocess, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import work_branch, work_queue, work_release
+import work_branch, work_brief, work_release
 from test_release_plan import CHANGELOG, TITLE, approved_task
 
-CARD = "# planner-copyMerge\n\n**File:** `src/planner/copyMerge.ts`\n**Tests:** `tests/planner-copyMerge.test.ts`\n"
 NOW = "2026-12-23T02:00:00Z"
 
 
 class Rig:
-    def __init__(self, tmp_path, failing=(), changed=("src/planner/copyMerge.ts", "spec/cards/planner-copyMerge.md")):
+    def __init__(self, tmp_path, failing=(), changed=("src/planner/copyMerge.ts", "tests/planner-copyMerge.test.ts")):
         self.repo = tmp_path / "apps"
-        self.task = approved_task(specCards="planner-copyMerge")
+        self.task = approved_task()
         self.checkout = self.repo / ".claude" / "worktrees" / work_branch.branch_for(self.task)
-        (self.checkout / "spec/cards").mkdir(parents=True)
-        (self.checkout / "spec/cards/planner-copyMerge.md").write_text(CARD)
+        for name, text in (("src/planner/copyMerge.ts", "export const a = 1\n"), ("spec/runs.jsonl", "")):
+            (self.checkout / name).parent.mkdir(parents=True)
+            (self.checkout / name).write_text(text)
+        work_brief.append_runs(self.checkout, [work_brief.entry(self.checkout, "src/planner/copyMerge.ts", "brief", task=TITLE)])
         (self.checkout / "changelog.json").write_text(json.dumps(CHANGELOG))
         for args in (["init", "-q", "-b", "work"], ["config", "user.name", "Test"],
                      ["config", "user.email", "test@example.invalid"], ["add", "."], ["commit", "-q", "-m", "built"]):
             subprocess.run(["git", "-C", str(self.checkout), *args], check=True, capture_output=True)
-        work_queue.record_built(self.checkout, "planner-copyMerge.md")
         self.ran, self.writes, self.failing, self.changed, self.on_test = [], [], failing, changed, False
 
     def run(self, argv, cwd):
@@ -84,13 +84,6 @@ def test_a_failing_check_stops_the_release_before_anything_is_written_or_pushed(
     assert not any(c.startswith(("git push", "gh ")) for c in rig.commands()) and rig.writes == []
     assert json.loads((rig.checkout / "changelog.json").read_text()) == CHANGELOG
     assert any("lint failed" in line for line in said)
-
-
-def test_a_card_the_queue_would_build_again_stops_the_release(tmp_path):
-    rig = Rig(tmp_path)
-    (rig.checkout / "spec/cards/planner-copyMerge.md").write_text(CARD + "\nA new rule.\n")
-    said = rig.release()
-    assert rig.ran == [] and any("planner-copyMerge.md" in line and "not built" in line for line in said)
 
 
 def test_a_dry_run_says_every_step_and_runs_only_the_reads(tmp_path):
@@ -258,24 +251,24 @@ def test_a_conflict_only_in_scripts_the_runner_copied_in_takes_integrations_vers
 
 
 def test_after_taking_in_integration_every_script_the_runner_copied_in_is_integrations_version_conflict_or_not(tmp_path):
-    """2026-12-24: the Exercise branch kept an old copy of spec/start_queue.py the runner had copied in, with no conflict,
+    """2026-12-24: the Exercise branch kept an old copy of spec/work_brief.py the runner had copied in, with no conflict,
     and its runner tests failed on it. Integration's copy wins for every such script, not only the ones that conflict."""
     rig = waiting_rig(tmp_path)
     real = rig.run
     def run(argv, cwd):
         if argv[:2] == ["git", "log"] and f"--grep={work_release.COPIED}" in argv:
             rig.ran.append((argv, pathlib.Path(cwd)))
-            return 0, "spec/start_queue.py\nspec/work_take.py\n"
+            return 0, "spec/work_brief.py\nspec/work_take.py\n"
         if argv[:4] == ["git", "diff", "--name-only", "--diff-filter=M"]:
             rig.ran.append((argv, pathlib.Path(cwd)))
-            return 0, "spec/start_queue.py\n"
+            return 0, "spec/work_brief.py\n"
         return real(argv, cwd)
     rig.run = run
     said = rig.for_review()
     commands = rig.commands()
-    restore = commands.index("git checkout origin/integration -- spec/start_queue.py")
+    restore = commands.index("git checkout origin/integration -- spec/work_brief.py")
     assert commands.index("git merge --no-edit origin/integration") < restore < commands.index(f"{sys.executable} spec/provenance.py")
-    assert any("took integration's copy of spec/start_queue.py" in line for line in said)
+    assert any("took integration's copy of spec/work_brief.py" in line for line in said)
 
 
 def test_a_branch_whose_copied_scripts_already_match_integration_changes_nothing_more(tmp_path):
@@ -365,7 +358,7 @@ def test_a_build_that_cannot_go_up_says_why_in_its_work_order_once(tmp_path, mon
 
 def test_a_dry_run_that_stops_writes_nothing(tmp_path, monkeypatch):
     rig = waiting_rig(tmp_path)
-    (rig.checkout / "spec/cards/planner-copyMerge.md").write_text(CARD + "\nA new rule.\n")
+    rig.failing = ("fetch",)
     review_pass(rig, monkeypatch, dry_run=True)
     assert rig.writes == []
 

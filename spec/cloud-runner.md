@@ -9,7 +9,7 @@ Both take each step through one function, `work_runner.take_step`.
 - Use it only when the Mac is off, or will be for a while. While the Mac is on, its runner does the work.
 - Never run both on one task at the same time. Each appends steps to its own copy of the work order,
   and two runners would each add the same step.
-- In the cloud there is no Qwen, and no Ollama to run it. Claude does Qwen's roles: the cards,
+- In the cloud there is no Qwen, and no Ollama to run it. Claude does Qwen's roles: the brief,
   the build and its typing, and the fixes.
 
 ## The first checks, done by hand, once, and recorded
@@ -46,7 +46,7 @@ A short line for people.
 {
   "task": "<the task's exact title>",
   "notes": "<the task's notes, optional>",
-  "specCards": "<the task's card names, one per line, optional>",
+  "specCards": "<names a task from before briefs carries, one per line, optional>",
   "decisions": [ "<Ben's decisions on the task, optional, copied from Planner>" ],
   "work": {
     "roles": { "build": "qwen" },
@@ -65,7 +65,7 @@ This is a short copy of the work order's shape. The full shape will be in `spec/
 once the Planner branch lands; `spec/work_step.py` (`empty_work`) is the shape the runners write today.
 
 Each runner reports by adding a comment of the same shape: one short line, then the updated block.
-The notes, cards and decisions are carried forward unchanged in every comment.
+The notes and decisions are carried forward unchanged in every comment.
 
 - The latest good block wins: the comments in order after the body, and the last good block in each.
 - Only trusted authors count. A comment counts when its author is the repository's owner, a member or a
@@ -107,7 +107,7 @@ It then moves each agent that is not there to the one that is:
 
 | Role | On the Mac, by default | In the cloud |
 | --- | --- | --- |
-| Cards | Claude, then Gemini | `claude-cloud` writes the spec cards, following `spec/STANDARD.md`. |
+| Brief (`cards`) | Claude, then Gemini | `claude-cloud` writes the brief. |
 | Build | Qwen, then Claude | `claude-cloud` builds and types the code, and the trust checks run after it. |
 | Test | Gemini, then Qwen, then Claude | Gemini, when `GEMINI_API_KEY` is set. Otherwise the test waits. |
 | Fix | Claude, then Gemini | `claude-cloud`, then Gemini. The trust checks run after it. |
@@ -125,18 +125,8 @@ In the cloud there is usually nobody else on the ladder, so the task then waits 
 `claude-cloud` is the `claude` adapter under its own name, so the work order shows the step was done in the cloud.
 Its tokens go into `claudeTokens`.
 
-**Build and fix keep provenance.** Every file under `src/` must be built from its card (`python3 spec/provenance.py`).
-The build and fix prompts for Claude (`work_prompts.prompt_for`) tell the nested `claude -p` how:
-make and test the change in a scratch copy, write the card's "Exact code" with `spec/card_code.py`,
-and apply it with `python3 spec/qwen_build.py spec/cards/<card>.md`, which asks no model, so it works without Ollama.
-The prompt names every card the task builds, in order: those its `specCards` names, then those its approved
-cards document adds.
-
-**Cards documents.** A cards document gives each file under a heading line `### File: spec/cards/<name>.md`
-(or `tests/<name>.test.ts`), its whole text between two lines of four backticks.
-The cards step fails when the document gives no card, or a file outside spec cards and tests.
-Once Ben approves the cards (or they need no approval), the runner writes those files into the checkout
-before the build (`spec/work_cards.py`).
+**Build and fix keep provenance.** A build edits `src/` directly from the brief, and the runner records its files
+(`work_brief.record`), so `python3 spec/provenance.py` passes. A task with no brief is built from its title and notes.
 
 The trust checks are the Mac runner's: tests, typecheck, lint, build and browser tests.
 A build or fix passes only when Claude passed and every check passed.

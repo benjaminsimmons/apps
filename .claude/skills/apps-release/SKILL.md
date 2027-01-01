@@ -20,17 +20,17 @@ update every guide in the app).
 
 ## The guides review
 
-1. **Start a fresh reviewer subagent** (read-only), after the feature's cards are built and every check
+1. **Start a fresh reviewer subagent** (read-only), after the feature is built and every check
    passes. Give it the release's diff (`git diff origin/<base>...HEAD`) and the in-app documentation
-   cards for every app the release touches, and for the app list when the change is shared:
-   - `*GuideView.md` and `*HowItWorksView.md` (user guide and how it works, per app);
-   - `planner-ForAiView.md` and `planner-SummaryView.md` (the pages for Claude);
-   - each app's `*SettingsView.md` and `shared-SettingsView.md` (the Gemini and storage help text);
-   - `home-PrivacyPage.md` and `home-Launcher.md`.
+   files for every app the release touches, and for the app list when the change is shared:
+   - `src/*/*GuideView.tsx` and `*HowItWorksView.tsx` (user guide and how it works, per app);
+   - `src/planner/ForAiView.tsx` and `SummaryView.tsx` (the pages for Claude);
+   - each app's `*SettingsView.tsx` and `src/shared/SettingsView.tsx` (the Gemini and storage help text);
+   - `src/home/PrivacyPage.tsx` and `Launcher.tsx`.
 
-   Ask it to list every sentence that is now wrong, missing or out of date, with the card, line and
+   Ask it to list every sentence that is now wrong, missing or out of date, with the file, line and
    what the code does instead. Have it write the list to a scratchpad file and read the file.
-2. **Fix each item in its card and test**, never in `src/` (the queue builds them, from exact code where it is written).
+2. **Fix each item in its file and test**, and record the files (`work_brief.record`).
    Nothing found is a valid result: say so in the report.
 3. **For a main release**, the review covers everything merged into `integration` since the last
    main release, not only the last branch.
@@ -38,12 +38,12 @@ update every guide in the app).
 ## Plan the guides with the features, not after them
 
 A goal brief or sprint plan for app features lists, under each feature, the in-app wording it changes:
-the app's guide (`*GuideView.md`), How it works (`*HowItWorksView.md`), the page for Claude
-(`planner-ForAiView.md`), Settings help, the Privacy page, and the published file format
-(`public/schemas/*.schema.json`) when the saved data gains a field. Those card and test changes are
-written with the feature's own cards and queued with them, so the release's guides review above is a
+the app's guide (`*GuideView.tsx`), How it works (`*HowItWorksView.tsx`), the page for Claude
+(`src/planner/ForAiView.tsx`), Settings help, the Privacy page, and the published file format
+(`public/schemas/*.schema.json`) when the saved data gains a field. Those changes are
+built with the feature, so the release's guides review above is a
 check that finds little, not a second round of work.
-Why: on 2026-12-16 the guides review found 16 out-of-date sentences across five cards, and a file format
+Why: on 2026-12-16 the guides review found 16 out-of-date sentences across five pages, and a file format
 that rejected the new fields, only after all eight features were built (#355 (Apps goal briefs: plan the
 guide and help page changes with each feature)).
 
@@ -102,4 +102,4 @@ release or when the command stops part way (once it has committed the change log
 
 - 2026-12-16, sprint "Apps 2026-12-13": the guides review ran after all eight features were built and
   found 16 out-of-date sentences, plus a published file format that rejected the new fields. Fixing
-  them took a second round of cards and Qwen builds. Hence "Plan the guides with the features" above.
+  them took a second round of builds. Hence "Plan the guides with the features" above.

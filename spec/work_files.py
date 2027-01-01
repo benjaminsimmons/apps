@@ -1,11 +1,11 @@
-"""The runner's files: Ben's Planner file and the copies beside it, the cards, the runner log, and the check that
+"""The runner's files: Ben's Planner file and the copies beside it, the runner log, and the check that
 Planner can take the runner's write at all. Ben's file is only read: the runner's progress goes to its own copy,
 through scripts/planner_edit.ts.
 """
 
 import errno, json, pathlib, re, subprocess, tempfile, time
 
-import work_merge, work_prompts
+import work_merge
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PLANNER_EDIT = ROOT / "scripts" / "planner_edit.ts"
@@ -70,16 +70,6 @@ def read_planner(planner, copies=None):
     ben = read_json(planner)
     paths = default_copies(planner) if copies is None else list(dict.fromkeys(map(pathlib.Path, copies)))
     return work_merge.merge(ben, [read_json(p) for p in paths if p.exists()])
-
-
-def read_cards(task, folder):
-    """{card name: text} for every card the work order builds, found in spec/cards/: the task's named cards and
-    every card its cards document added, so the tester checks the whole build."""
-    found = {}
-    for path in work_prompts.card_paths(task, folder):
-        if path.exists():
-            found[path.stem] = path.read_text()
-    return found
 
 
 def append_log(path, line):

@@ -20,7 +20,7 @@ export function WorkToApprove({ items, onOpen }: WorkToApproveProps): JSX.Elemen
   return (
     <section aria-labelledby="waiting-work">
       <h2 id="waiting-work">Work to approve ({items.length})</h2>
-      <p>Press Review to see each one and answer it. Approve accepts a build that is on the test site, and it joins Release to main; approving cards sends them on to be built. Send back returns it, with what should change, to be fixed.</p>
+      <p>Press Review to see each one and answer it. Approve accepts a build that is on the test site, and it joins Release to main; approving a brief sends it on to be built. Send back returns it, with what should change, to be fixed.</p>
       {items.length === 0 ? <p className="empty">None.</p> : (
         <ul className="waiting-tasks">
           {items.map((item) => <WorkItem key={item.task.id} item={item} onOpen={onOpen} />)}

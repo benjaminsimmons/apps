@@ -50,7 +50,6 @@ on the test site, who does each part, and what to do when something gets stuck.<
   <li><a href="#big-picture">The big picture</a></li>
   <li><a href="#cast">Who does what</a></li>
   <li><a href="#briefs">Briefs: how new work is described</a></li>
-  <li><a href="#cards">Cards: the older recipe for each file</a></li>
   <li><a href="#journey">A task's journey, step by step</a></li>
   <li><a href="#python">The runner's Python, with examples</a></li>
   <li><a href="#run">Running it day to day</a></li>
@@ -62,13 +61,13 @@ on the test site, who does each part, and what to do when something gets stuck.<
 <h2 id="big-picture">The big picture</h2>
 <p>Every change to the apps starts as a <strong>task</strong> in Planner. When you press <strong>Start work</strong>
 on a task in App Builder, a small Python program on the Mac, <strong>the runner</strong>, notices. It hands the task to AI agents
-one step at a time: one writes a plan for each file (the <strong>cards</strong>), one writes the code, another tests it,
+one step at a time: one writes a one-page <strong>brief</strong>, one writes the code, another tests it,
 and another reviews it. Every step is checked by ordinary tests. When everything passes, the task shows on
 <strong>Waiting for you</strong> in App Builder, once it is on the test site for you to try; approved builds then go to the main site together.</p>
 
 <svg viewBox="0 0 820 300" role="img" aria-labelledby="flow-title">
   <title id="flow-title">The flow: Ben presses Start work in App Builder; the runner reads Planner's file in Google Drive,
-  runs each step with an agent (Claude writes cards, Qwen or Claude builds, Gemini tests, Claude reviews), runs the checks,
+  runs each step with an agent (Claude writes the brief, Qwen or Claude builds, Gemini tests, Claude reviews), runs the checks,
   writes progress to its own copy, and the task waits for Ben's approval before release.</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -92,7 +91,7 @@ and another reviews it. Every step is checked by ordinary tests. When everything
   <text x="335" y="143" text-anchor="middle" font-weight="600">The runner (Python)</text>
   <text x="335" y="163" text-anchor="middle" class="small">every 5 minutes</text>
   <text x="570" y="32" text-anchor="middle" font-weight="600">Claude</text>
-  <text x="570" y="49" text-anchor="middle" class="small">writes the cards</text>
+  <text x="570" y="49" text-anchor="middle" class="small">writes the brief</text>
   <text x="570" y="97" text-anchor="middle" font-weight="600">Qwen, then Claude</text>
   <text x="570" y="114" text-anchor="middle" class="small">builds the code</text>
   <text x="570" y="162" text-anchor="middle" font-weight="600">Gemini</text>
@@ -115,8 +114,8 @@ and another reviews it. Every step is checked by ordinary tests. When everything
   <text x="186" y="276" class="small">progress written back; Waiting for you</text>
 </svg>
 
-<p class="note">Three rules hold everything together. <strong>Nobody edits the app's code by hand</strong>: every
-file under <code>src/</code> is built from its card. <strong>Every step is checked</strong> by the same tests a
+<p class="note">Three rules hold everything together. <strong>Every change to the app's code is recorded</strong>: each
+file under <code>src/</code> is exactly what a build last made. <strong>Every step is checked</strong> by the same tests a
 person would run. <strong>You decide</strong>: nothing reaches the test site until you approve it.</p>
 
 <h2 id="cast">Who does what</h2>
@@ -169,82 +168,10 @@ file left behind. The files it built are then recorded, so <code>spec/provenance
 <code>src/</code> was changed any other way. The rules are in <code>spec/work_brief.py</code>, and what Qwen is always told
 is in <code>QWEN.md</code>.</p>
 
-<h2 id="cards">Cards: the older recipe for each file</h2>
-<p class="note">Work orders that already had cards still build from them, as this section says. New ones use a brief, and the
-card of a file changed by a brief is not updated, so read the file rather than its card.</p>
-<p>A <strong>card</strong> is a short Markdown file in <code>spec/cards/</code> that describes one source file:
-what it is for, what it must do, how it is tested, and the exact change to make. There is one card for every file under
-<code>src/</code> (342 of them today). The code is always built <em>from</em> the card, never edited directly, so the card
-is the real source and the code can always be rebuilt from it.</p>
-<p>Why work this way? A card is small enough for a person to read and approve, and precise enough for a cheaper model
-like Qwen to build from. It also means every file can be checked: <code>spec/provenance.py</code> confirms each file
-under <code>src/</code> matches what its card last built.</p>
-
-<h3>The parts of a card</h3>
-<table>
-  <tr><th>Part</th><th>What it says</th></tr>
-  <tr><td><strong>File</strong></td><td>The one source file the card builds.</td></tr>
-  <tr><td><strong>Tests</strong></td><td>The test files that prove it works. The builder may change only these and the file.</td></tr>
-  <tr><td><strong>Depends on</strong></td><td>Other files it uses, so the builder can read them.</td></tr>
-  <tr><td><strong>Purpose</strong></td><td>One or two plain sentences.</td></tr>
-  <tr><td><strong>Interface</strong></td><td>What other code can call: function names and their types.</td></tr>
-  <tr><td><strong>Rules</strong></td><td>Each behaviour, named, with the task it came from in brackets.</td></tr>
-  <tr><td><strong>Out of scope</strong></td><td>What the file deliberately does not do.</td></tr>
-  <tr><td><strong>Exact code</strong></td><td>The change itself, as search-and-replace blocks against the current file.</td></tr>
-</table>
-
-<h3>An example card (shortened)</h3>
-<p>This is the card for the prompt Planner sends Gemini for bulk changes, shortened to fit:</p>
-<pre><code># planner bulkPrompt.ts
-
-**File:** `src/planner/bulkPrompt.ts`
-**Tests:** `tests/planner-bulkPrompt.test.ts`
-**Depends on:** `src/planner/types.ts`, `src/planner/bulkTaskFields.ts`, …
-
-## Purpose
-The request Planner sends Gemini for bulk changes.
-
-## Interface
-```ts
-export function bulkPrompt(request: string, data: PlannerData, today: DateString): string
-```
-
-## Rules
-- **prompt**: the lines joined with a new line. The lists are each list's id, name and area …
-- **waiting** ("Planner: bulk set Waiting for you from search results"): the editTask line has
-  "waiting" straight after "doneWhen" …
-
-## Out of scope
-Sending it.
-
-## Exact code
-&lt;&lt;&lt;&lt;&lt;&lt;&lt; SEARCH
-    '…"doneWhen":"&lt;text&gt;","priority":"&lt;high, medium or low&gt;"…'
-=======
-    '…"doneWhen":"&lt;text&gt;","waiting":"&lt;plan, build or null&gt;","priority":"&lt;high, medium or low&gt;"…'
-&gt;&gt;&gt;&gt;&gt;&gt;&gt; REPLACE</code></pre>
-<p>Read it top to bottom and you know what the file is, why it changed, how it is tested and exactly what changed.
-The rule names (<em>prompt</em>, <em>waiting</em>) also appear in the test names, so a failing test points straight
-back to the rule it checks.</p>
-
-<h3>Building a file from its card</h3>
-<p>Two commands do all of it, run from the repository's top folder in a scratch worktree:</p>
-<pre><code># 1. After changing the file and testing it, write the change into the card's Exact code section.
-#    The file is then put back as it was.
-python3 spec/card_code.py spec/cards/planner-bulkPrompt.md
-
-# 2. Build the file from the card: apply the Exact code, then run the card's tests.
-python3 spec/qwen_build.py spec/cards/planner-bulkPrompt.md
-#    "APPLIED the card's exact code" means it built and its tests passed.
-
-# 3. Check every file still matches its card.
-python3 spec/provenance.py
-#    "342 of 342 files under src/ match their last build."</code></pre>
-
 <h2 id="journey">A task's journey, step by step</h2>
 
 <svg viewBox="0 0 820 170" role="img" aria-labelledby="stages-title">
-  <title id="stages-title">The stages of a work order in order: cards, build, test, review, waiting for Ben, approved,
+  <title id="stages-title">The stages of a work order in order: brief, build, test, review, waiting for Ben, approved,
   released. A send-back from Ben returns the task to a fix and review.</title>
   <defs>
     <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -261,7 +188,7 @@ python3 spec/provenance.py
     <rect x="710" y="40" width="100" height="50" rx="8" stroke="var(--python)"/>
   </g>
   <g text-anchor="middle" font-weight="600">
-    <text x="52" y="70">cards</text><text x="167" y="70">build</text><text x="282" y="70">test</text>
+    <text x="52" y="70">brief</text><text x="167" y="70">build</text><text x="282" y="70">test</text>
     <text x="397" y="70">review</text><text x="520" y="64">waiting</text><text x="520" y="80">for Ben</text>
     <text x="642" y="70">approved</text><text x="760" y="70">released</text>
   </g>
@@ -298,7 +225,7 @@ python3 spec/provenance.py
 <code>.claude/worktrees/</code>. Nothing is pushed until the release.</p>
 
 <h2 id="python">The runner's Python, with examples</h2>
-<p>The runner is about 2,900 lines of Python in <code>spec/</code>, split into small files that each do one job.
+<p>The runner is a few thousand lines of Python in <code>spec/</code>, split into small files that each do one job.
 Most of it is <strong>pure</strong>: it reads a task and returns an answer, changing nothing, which makes it easy to
 test. These are the parts you will meet first.</p>
 
@@ -341,7 +268,7 @@ exactly as a person would (<code>spec/work_trust.py</code>):</p>
 <pre><code>TRUST_CHECKS = [("tests", ["npm", "run", "test"]), ("typecheck", ["npm", "run", "typecheck"]),
                 ("lint", ["npm", "run", "lint"]), ("build", ["npm", "run", "build"]),
                 ("browser tests", ["npm", "run", "e2e"]),
-                ("provenance", ["python3", "spec/provenance.py"])]   # every file is its card's last build</code></pre>
+                ("provenance", ["python3", "spec/provenance.py"])]   # every file is a recorded build</code></pre>
 
 <h3>Waiting for the browser-test port (<code>work_take.py</code>)</h3>
 <p>The browser tests start a small web server on port 4175, and only one can run at a time. Before running them the
@@ -376,13 +303,13 @@ def commit(path, title, what, titles=None):
 
 <h3>How each test is written</h3>
 <p>Every rule has a test in <code>spec/test_*.py</code>, run with <code>python3 -m pytest spec</code>. The tests fake
-the agents and the slow commands, so the whole set runs in under ten seconds. A typical one:</p>
-<pre><code>def test_a_build_that_breaks_a_browser_test_no_card_owns_goes_back_to_the_cards_author(tmp_path):
-    rig = other_test_rig(tmp_path, OTHER_TEST_FAILS["browser"])   # a fake build that broke e2e/exercise.spec.ts
+the agents and the slow commands, so the whole set runs in about 20 seconds. A typical one:</p>
+<pre><code>def test_a_build_with_a_file_no_build_made_fails_and_is_tried_again(tmp_path):
+    rig = Rig(tmp_path, failing_commands=(PROVENANCE[-1],))        # a fake build whose provenance check fails
     rig.run()                                                      # one pass of the runner
     step = rig.task()["work"]["steps"][-1]
-    assert step["note"].startswith(work_order.BACK_TO_CARDS) and "e2e/exercise.spec.ts" in step["note"]
-    assert work_order.next_step(rig.task()) == "cards"             # the cards author goes next, not the builder</code></pre>
+    assert (step["role"], step["result"]) == ("build", "failed") and "provenance" in step["note"]
+    assert work_order.next_step(rig.task()) == "build"             # the build is tried again</code></pre>
 
 <h2 id="run">Running it day to day</h2>
 
@@ -427,10 +354,7 @@ output, which usually names the problem.</p>
   <tr><th>What you see</th><th>What it usually means</th><th>What to do</th></tr>
   <tr><td>A build failed three times by each agent, then <em>nothing to run</em></td>
       <td>Every agent on the ladder ran out of tries.</td>
-      <td>Read the failed check's output in the work order. Send the brief or cards back with what to change, or drop the task.</td></tr>
-  <tr><td>A test file the task never touched fails</td>
-      <td>With cards only: the change broke another card's test, which the builder may not change.</td>
-      <td>It goes back to the cards author, who adds that card or changes the screen.</td></tr>
+      <td>Read the failed check's output in the work order. Send the brief back with what to change, or drop the task.</td></tr>
   <tr><td><em>Qwen Code is not set up on this Mac</em></td>
       <td>The tool or its model is missing, for example on a new Mac.</td>
       <td>Run the two commands at the top of <code>spec/qwen_code.py</code>.</td></tr>
@@ -439,7 +363,7 @@ output, which usually names the problem.</p>
       <td>Nothing: the runner tries again on its next pass.</td></tr>
   <tr><td>A release says <em>merge of … conflicts in …</em></td>
       <td>Two approved branches changed the same lines.</td>
-      <td>Combine both sides through their cards (<code>card_code.py</code> then <code>qwen_build.py</code>), then release again.</td></tr>
+      <td>Merge <code>integration</code> into the task's branch, keep both sides, run the tests and commit, then release again.</td></tr>
   <tr><td><em>Resource deadlock avoided</em></td>
       <td>Google Drive was saving Planner's file while the runner read it.</td>
       <td>Nothing: the next pass works.</td></tr>
@@ -450,7 +374,7 @@ output, which usually names the problem.</p>
   <li>Make a branch from <code>integration</code> in its own worktree:
     <code>git worktree add -b &lt;name&gt; .claude/worktrees/&lt;name&gt; origin/integration</code>.</li>
   <li>Write the test first in <code>spec/test_*.py</code>, and watch it fail.</li>
-  <li>Change the Python in <code>spec/</code> (it is edited directly; only <code>src/</code> goes through briefs or cards).</li>
+  <li>Change the Python in <code>spec/</code> (it is edited directly).</li>
   <li>Run <code>python3 -m pytest spec</code>, then the app's checks: <code>npx vitest run</code>, <code>npx tsc -b</code>,
     <code>npx eslint .</code>, <code>npm run build</code>, <code>python3 spec/provenance.py</code>.</li>
   <li>Commit with a <code>Planner task: &lt;exact title&gt;</code> line, release through a pull request into
@@ -466,12 +390,10 @@ writes it. Agents and scripts write their own copy, and Planner merges it in.</p
   <tr><td>Task</td><td>One piece of work in Planner.</td></tr>
   <tr><td>Work order</td><td>The record on a task of its AI work: its steps, checks and documents. Made by Start work.</td></tr>
   <tr><td>Brief</td><td>One page saying what a task must do, from which it is built and tested.</td></tr>
-  <tr><td>Card</td><td>The description of one source file, from which that file is built.</td></tr>
-  <tr><td>Cards document</td><td>Claude's plan for a task: the full text of every card it adds or changes.</td></tr>
-  <tr><td>Role</td><td>A kind of step: cards, build, test, fix or review.</td></tr>
+  <tr><td>Role</td><td>A kind of step: writing the brief (called <code>cards</code> in Planner's file), build, test, fix or review.</td></tr>
   <tr><td>Ladder</td><td>The agents to try for a role, in order.</td></tr>
   <tr><td>Trust checks</td><td>The tests, typecheck, lint, build, browser tests and provenance run after every build.</td></tr>
-  <tr><td>Provenance</td><td>The check that every file under <code>src/</code> is exactly what was last built, from a brief or a card.</td></tr>
+  <tr><td>Provenance</td><td>The check that every file under <code>src/</code> is exactly what was last built.</td></tr>
   <tr><td>Send back</td><td>Your answer asking for changes, with a comment saying what should change.</td></tr>
   <tr><td>Integration</td><td>The branch the test site is published from. Releases merge into it.</td></tr>
   <tr><td>Worktree</td><td>A second folder holding one branch of the repository, so tasks never share files.</td></tr>

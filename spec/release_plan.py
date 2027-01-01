@@ -107,11 +107,6 @@ def checks(browser=True):
     return found + ([("browser tests", ["npx", "playwright", "test"])] if browser else [])
 
 
-def unbuilt(cards, state, up_to_date):
-    """The work order's cards the build queue would build again: not recorded as built from their current text."""
-    return [c for c in cards if not up_to_date(c, state.get(c, {}))]
-
-
 def publish(branch, title, build, lines, titles=None, review=False):
     tasks = "\n".join(f"Planner task: {t}" for t in titles or [title])
     source = "the approved work order" if len(titles or [title]) == 1 else "the approved work orders"

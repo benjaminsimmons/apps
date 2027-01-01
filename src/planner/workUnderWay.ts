@@ -15,7 +15,7 @@ import { agentName, modelOf, roleAgent, ROLE_NAMES, waitingForClaude } from './w
 
 export interface UnderWay {
   task: Task
-  /** The step the task is at and who has it, such as `Typing the code, by Qwen`. */
+  /** The step the task is at and who has it, such as `Writing the code, by Qwen`. */
   now: string
   /** How its last step ended, or undefined before the first has finished. */
   last?: { text: string; at: string }
@@ -27,13 +27,8 @@ export interface UnderWay {
 
 const ROLE_AT: Partial<Record<Stage, Role>> = { cards: 'cards', build: 'build', test: 'test', review: 'review', 'sent back': 'fix' }
 
-/** A build step's note when the card's own tests stopped it, as spec/work_steps.py writes it: the cards are written again. */
-const BACK_TO_CARDS = 'back to the cards: '
-
 /** The role the task needs now, as the runner's next_role has it: once a fix has passed for the round sent back, its test and then its review. */
 function roleNow(task: Task, work: WorkOrder, now: Stage): Role | undefined {
-  const last = work.steps.at(-1)
-  if (now === 'build' && last?.result === 'failed' && (last.note ?? '').startsWith(BACK_TO_CARDS)) return 'cards'
   const fixes = work.steps.filter((s) => s.role === 'fix' && s.result === 'passed').length
   const round = latestRound(task, 'build review')?.round ?? 0
   if (now !== 'sent back' || fixes < round) return ROLE_AT[now]

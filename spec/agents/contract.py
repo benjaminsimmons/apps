@@ -24,8 +24,7 @@ class Job:
     role: str                      # one of ROLES
     round: int = 1
     prompt: str = ""
-    cards: list = field(default_factory=list)   # the card files a build or fix builds, in order
-    brief: str = ""                # the brief a build works from, in place of cards (spec/work_brief.py)
+    brief: str = ""                # the brief a build works from (spec/work_brief.py)
     folder: pathlib.Path | str = ROOT
 
     def __post_init__(self):
@@ -73,13 +72,6 @@ def result(agent, job, output, checks, minutes=0.0, cost=None, tokens=None):
 def failed(agent, job, why, minutes=0.0):
     """A Result for a run that could not happen: one failed check saying why."""
     return result(agent, job, why, [check(f"{agent} ran", False, why)], minutes)
-
-
-def prompt_of(job):
-    """The job's own prompt, else its first card's text."""
-    if job.prompt or not job.cards:
-        return job.prompt
-    return pathlib.Path(job.cards[0]).read_text()
 
 
 def log_line(result):

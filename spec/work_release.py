@@ -6,8 +6,7 @@
 --together releases every approved task as one test build: their branches merged into one release branch, one run of
 the checks, one change log entry naming them all, one pull request and one Planner write.
 
-For each approved task (or the one named): every card the work order built must be recorded as built from its
-current text, and every check must pass (spec/release_plan.py). The browser tests run only when the branch changes a
+For each approved task (or the one named), every check must pass (spec/release_plan.py). The browser tests run only when the branch changes a
 file the screens use (src/, e2e/, public/ or the site build); a release of spec/ files alone says it skipped them. Then it adds the change log entry, commits it last,
 pushes the branch, opens the pull request into integration, merges it, deletes the branch on GitHub, attaches
 Claude's edit tool to the release from a clean checkout of the merge, and ticks the task in the runner's copy in one
@@ -19,8 +18,7 @@ the release is left to Claude, since it needs the Gmail connector.
 so he can follow its walkthrough on the real screens (Ben's choice, 2026-12-24, for "Build queue: a work order waiting
 for review is built where Ben can open it"); the runner does this before every pass. A work order already on
 integration is left alone, and once approved it is ticked without a second build. One approved before it was on the test
-site is released then. A conflict with integration that is only in the cards' Exact code sections is settled by
-rebuilding those cards (spec/work_settle.py); one that cannot go up says why in its work order ("Planner: tell me a build is ready only
+site is released then. One that cannot go up says why in its work order ("Planner: tell me a build is ready only
 once it is on the test site, and still ship one I approve early": Planner lists a build only with its ON_TEST check).
 """
 
@@ -29,9 +27,8 @@ import argparse, json, pathlib, subprocess, sys
 SPEC = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(SPEC))
 import release_plan as plan  # noqa: E402
-import run_queue, work_branch, work_brief, work_cards, work_queue, work_settle  # noqa: E402
+import work_branch, work_brief  # noqa: E402
 from agents import contract  # noqa: E402
-from build_helpers import card_fields  # noqa: E402
 from work_files import default_copy, planner_edit, read_planner  # noqa: E402
 
 
@@ -57,8 +54,7 @@ def waiting_build(task):
 
 
 def ready(task, repo, run, review=False):
-    """(the task's checkout, its cards) when it is approved (or, for review, waits on Ben's build review) and every card
-    is built from its current text, else the line saying why not."""
+    """The task's checkout when it is approved (or, for review, waits on Ben's build review), else the line saying why not."""
     title = task["title"]
     if review and not waiting_build(task):
         return f"{title}: not waiting for Ben, so not put on the test site"
@@ -67,11 +63,7 @@ def ready(task, repo, run, review=False):
     checkout = pathlib.Path(repo) / ".claude" / "worktrees" / work_branch.branch_for(task)
     if not checkout.is_dir():
         return f"{title}: its checkout {checkout} is missing"
-    cards = [work_cards.card_file(c) for c in work_cards.cards_to_build(task)]
-    left = plan.unbuilt(cards, run_queue.load_state(checkout / "spec"), lambda n, e: work_queue.up_to_date(checkout, n, e))
-    if left:
-        return f"{title}: not built from their current text, so the queue would build them again: {', '.join(left)}"
-    return checkout, cards
+    return checkout
 
 
 def stepper(said, run, dry_run, default_cwd):
@@ -92,22 +84,6 @@ def conflicted(checkout, run):
     return run(["git", "diff", "--name-only", "--diff-filter=U"], checkout)[1].split()
 
 
-def settle(checkout, run, said, clean):
-    """True when the merge's conflicts are not real clashes and are settled: scripts the runner copied in and the change
-    log take integration's copy, then cards whose Exact code sections alone conflict are rebuilt. The cards need a
-    checkout that was `clean` before the merge, since a failed rebuild puts it back to its last commit."""
-    if settle_copied_scripts(checkout, run, said):
-        return True
-    conflicts = conflicted(checkout, run)
-    if not clean or not any(c.startswith("spec/cards/") for c in conflicts):
-        return False
-    if CHANGELOG in conflicts:   # only a failed try at releasing changes it, and the release writes its entry again
-        conflicts.remove(CHANGELOG)
-        for argv in (["git", "checkout", "--theirs", "--", CHANGELOG], ["git", "add", "--", CHANGELOG]):
-            run(argv, checkout)
-    return work_settle.settle_cards(checkout, conflicts, f"origin/{plan.BASE}", run, said)
-
-
 def settle_copied_scripts(checkout, run, said):
     """True when every conflict of the merge is in a script the runner copied into the branch: integration's copy of
     those is newer and is not the task's work, so it is taken and the merge committed. The change log is settled the
@@ -126,9 +102,8 @@ def settle_copied_scripts(checkout, run, said):
 def take_in_integration(checkout, run, said, step):
     """Merges integration into the work branch, settling what is not the task's work; False when a conflict is left.
     The branch then has integration's change log exactly: entries from tries that failed after writing one are dropped."""
-    clean = run(["git", "status", "--porcelain"], checkout)[1].strip() == ""
     if not step("take in integration", ["git", "merge", "--no-edit", f"origin/{plan.BASE}"])[0] and \
-            not settle(checkout, run, said, clean):
+            not settle_copied_scripts(checkout, run, said):
         return False
     if run(["git", "diff", "--quiet", f"origin/{plan.BASE}", "HEAD", "--", CHANGELOG], checkout)[0] == 1:
         for argv in (["git", "checkout", f"origin/{plan.BASE}", "--", CHANGELOG],
@@ -139,7 +114,7 @@ def take_in_integration(checkout, run, said, step):
 
 def restore_copied_scripts(checkout, run, said):
     """After integration is taken in: every script the runner copied into the branch that still differs from
-    integration's (a copy git merged with no conflict, such as an older spec/start_queue.py) becomes integration's,
+    integration's (a copy git merged with no conflict, such as an older spec/work_take.py) becomes integration's,
     in one commit. The task's own changes are never in those copies (work_branch.current_scripts keeps them)."""
     copied = sorted(set(run(["git", "log", f"--grep={COPIED}", "--format=", "--name-only", f"origin/{plan.BASE}..HEAD"], checkout)[1].split()))
     if not copied:
@@ -201,10 +176,10 @@ def keep_merged(checkout, title, said):
         said.append(f"kept both builds' work in {', '.join(merged)}")
 
 
-def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, run, write_progress, dry_run, browser, now, clock,
+def ship(tasks, *, checkout, branch, title, said, repo, copy, planner, run, write_progress, dry_run, browser, now, clock,
          review=False, catch_up=False):
     """From a checkout holding every task's work: the checks once, one change log entry, the pull request, the edit
-    tool, and every task ticked in one write. `cards` is each task's cards, in order. With `catch_up`, a work branch
+    tool, and every task ticked in one write. With `catch_up`, a work branch
     first takes in integration, so the checks run on what will be merged and the change log entry and build number
     follow the latest release."""
     step = stepper(said, run, dry_run, checkout)
@@ -214,8 +189,8 @@ def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, ru
                 else take_in_integration(checkout, run, said, step)):
             files = conflicted(checkout, run)
             run(["git", "merge", "--abort"], checkout)
-            said.append(f"{title}: its branch conflicts with integration in {', '.join(files) or 'cards that could not be rebuilt'}; "
-                        "nothing was pushed: fix it through its cards, then try again")
+            said.append(f"{title}: its branch conflicts with integration in {', '.join(files) or 'files git did not name'}; "
+                        "nothing was pushed: merge integration into the branch by hand, then try again")
             return said
         if not dry_run:
             keep_merged(checkout, title, said)
@@ -229,8 +204,7 @@ def ship(tasks, cards, *, checkout, branch, title, said, repo, copy, planner, ru
             return said
     changelog = json.loads((checkout / "changelog.json").read_text())
     count = int(run(["git", "rev-list", "--count", f"origin/{plan.BASE}", "HEAD"], checkout)[1].strip())
-    targets = [[card_fields((checkout / "spec/cards" / c).read_text())[0] for c in mine] or work_brief.files_built(checkout, task["title"])
-               for task, mine in zip(tasks, cards)]
+    targets = [work_brief.files_built(checkout, task["title"]) for task in tasks]
     entry = plan.entry_for(changelog, list(zip(tasks, targets)), plan.build_number(count), clock())
     lines, build, titles = [c["text"] for c in entry["changes"]], entry["build"], [t["title"] for t in tasks]
     if dry_run:
@@ -300,10 +274,10 @@ def release(task, *, repo, planner, copy, run=run_command, write_progress=planne
     found = ready(task, repo, run)
     if isinstance(found, str):
         return [found]
-    checkout, cards = found
+    checkout = found
     if (was_shown(task) or not dry_run) and on_test(checkout, run, shown=was_shown(task)):
         return tick_from_test(task, now(), write_progress, planner, copy, dry_run)
-    return ship([task], [cards], checkout=checkout, branch=work_branch.branch_for(task), title=task["title"], said=[],
+    return ship([task], checkout=checkout, branch=work_branch.branch_for(task), title=task["title"], said=[],
                 repo=repo, copy=copy, planner=planner, run=run, write_progress=write_progress, dry_run=dry_run,
                 browser=browser, now=now, clock=clock, catch_up=True)
 
@@ -314,7 +288,7 @@ def for_review(task, *, repo, planner, copy, run=run_command, write_progress=pla
     found = ready(task, repo, run, review=True)
     if isinstance(found, str):
         return [found]
-    checkout, cards = found
+    checkout = found
     if on_test(checkout, run, shown=was_shown(task)):
         if not shown_since_built(task) and not dry_run:
             # Merged by hand, or a fix that changed no file: without a check later than its build Planner never lists it
@@ -322,7 +296,7 @@ def for_review(task, *, repo, planner, copy, run=run_command, write_progress=pla
             write_progress([with_check(task, True, last[-1] if last else "its work is already in integration", now())],
                            pathlib.Path(planner), pathlib.Path(copy))
         return [f"{task['title']}: already on the test site"]
-    return ship([task], [cards], checkout=checkout, branch=work_branch.branch_for(task), title=task["title"], said=[],
+    return ship([task], checkout=checkout, branch=work_branch.branch_for(task), title=task["title"], said=[],
                 repo=repo, copy=copy, planner=planner, run=run, write_progress=write_progress, dry_run=dry_run,
                 browser=browser, now=now, clock=clock, review=True, catch_up=True)
 
@@ -381,7 +355,7 @@ def release_together(tasks, *, repo, planner, copy, run=run_command, write_progr
                 files = run(["git", "diff", "--name-only", "--diff-filter=U"], checkout)[1].split()
                 run(["git", "merge", "--abort"], checkout)
                 said.append(f"merge of {argv[-1]} conflicts in {', '.join(files) or 'files git did not name'}: "
-                            "nothing was released; combine the branches through their cards, then release again")
+                            "nothing was released; merge the branches by hand, then release again")
             return said
         if argv[1] == "merge" and not dry_run:
             keep_merged(checkout, f"Release {len(tasks)} approved work orders together", said)
@@ -389,7 +363,7 @@ def release_together(tasks, *, repo, planner, copy, run=run_command, write_progr
         said.append(f"would run the checks once, add one change log entry for {len(tasks)} tasks, publish, and tick them in one write")
         return said
     setup(checkout)
-    return ship(tasks, [cards for _, cards in found], checkout=checkout, branch=branch,
+    return ship(tasks, checkout=checkout, branch=branch,
                 title=f"Release {len(tasks)} approved work orders together", said=said, repo=repo, copy=copy,
                 planner=planner, run=run, write_progress=write_progress, dry_run=False, browser=browser, now=now, clock=clock)
 

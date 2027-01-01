@@ -7,7 +7,7 @@ The decision helpers live in work_decisions.py and the step helpers in work_step
 from agents.contract import ROLES
 from work_decisions import (FINGERPRINT_LENGTH, approved, counts, decision_on, document,  # noqa: F401
                             fingerprint, fingerprint_matches, latest_round, work_of)
-from work_steps import (BACK_TO_CARDS, MAX_ATTEMPTS, RECHECK_FAILED, attempts, cards_sent_back_by_build,  # noqa: F401
+from work_steps import (MAX_ATTEMPTS, RECHECK_FAILED, attempts,  # noqa: F401
                         counted_steps, failed_in_a_row, fix_done, fix_tested, handed_off, out_of_tries, passed,
                         role_steps_since_passing, standing_builds)
 
@@ -15,7 +15,7 @@ DEFAULT_ROLES = {              # the ladder per role, cheapest first, when the A
     "cards": ["claude", "gemini"],
     "build": ["qwen", "claude"],
     "test": ["gemini", "qwen", "claude"],
-    "fix": ["claude"],   # a Qwen fix builds the card again and never sees Ben's comments
+    "fix": ["claude"],
     "review": ["claude", "gemini"],
 }
 EDIT_ROLES = ("build", "fix")
@@ -123,8 +123,6 @@ def next_role(task, act_on_decisions=False):
         if not fix_done(task):
             return "fix"
         return "review" if fix_tested(task) else "test"
-    if now == "build" and cards_sent_back_by_build(task):
-        return "cards"
     return STEP_FOR_STAGE.get(now)
 
 

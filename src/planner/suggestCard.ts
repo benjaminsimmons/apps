@@ -4,7 +4,7 @@ import { stepsPrompt } from './suggest.ts'
 /** The heading the accepted card goes under, at the end of the task's notes. */
 export const CARD_HEADING = '## Spec card'
 
-/** The shape of a card: spec/TEMPLATE.md without its Exact code section (a test keeps the two the same). */
+/** The shape of a card: what one source file should do. */
 export const CARD_TEMPLATE = [
   '# <file name>',
   '',
