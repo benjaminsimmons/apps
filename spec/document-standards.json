@@ -1,0 +1,7 @@
+{
+  "cards": { "name": "brief", "words": 1000, "title": "# Brief", "headings": ["Done when"] },
+  "walkthrough": { "name": "walkthrough", "words": 300, "headings": ["What to open", "What to do", "What you should see"] },
+  "build review": { "name": "build review", "words": 700, "headings": ["Summary", "Recommendation", "Check before you answer", "What was built", "Details"] },
+  "plan": { "name": "plan", "words": 1200, "headings": ["What will be done"] },
+  "result": { "name": "result", "words": 600, "headings": ["Done", "Verified", "Not done", "Needs your call"] }
+}

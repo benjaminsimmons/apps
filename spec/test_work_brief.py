@@ -9,7 +9,7 @@ import pytest
 import brief_files, ollama_server, provenance, qwen_code, release_plan, work_brief, work_order, work_prompts, work_release, work_runner, work_trust
 from agents import contract
 from agents.qwen import Qwen
-from test_work_runner import TITLE, WALKTHROUGH, FakeAgent, Rig, git_folder, sample
+from test_work_runner import REVIEW, TITLE, WALKTHROUGH, FakeAgent, Rig, git_folder, sample
 
 BRIEF = """# Brief: the recipe box counts its recipes
 
@@ -98,7 +98,7 @@ def test_a_brief_sent_back_is_shown_to_its_author_with_bens_comments():
 @pytest.mark.parametrize("body, why", [
     (BRIEF, ""), (WITH_TESTS, ""), (BRIEF + "word " * work_brief.WORDS_ASKED, ""),
     (BRIEF.split("## Done when")[0], "no bullet"),
-    (BRIEF + "word " * work_brief.WORD_LIMIT, "at most"),
+    (BRIEF + "word " * 1000, "at most"),
     ("The change, described in prose.", "does not start with"),
     (BRIEF + "### File: spec/cards/kitchen.md\n````\ncard\n````\n", "may not give"),
     (BRIEF + "### File: src/kitchen.ts\n````\ncode\n````\n", "may not give"),
@@ -197,7 +197,7 @@ class BriefRig(Rig):
         repository(tmp_path)
 
     def agent(self, name):
-        rig, given = self, {"cards": BRIEF, "test": WALKTHROUGH, "review": "Built and checked."}
+        rig, given = self, {"cards": BRIEF, "test": WALKTHROUGH, "review": REVIEW}
 
         class Builder(FakeAgent):
             def run(self, job):

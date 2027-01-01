@@ -6,11 +6,11 @@ recorded in spec/runs.jsonl, so spec/provenance.py still proves nothing under sr
 
 import json, pathlib, re, subprocess, time
 
-import brief_files, work_decisions, work_order
+import brief_files, document_standards, work_decisions, work_order
 from build_helpers import file_hash, passing_versions
 
 HEADING = "# Brief"
-WORDS_ASKED, WORD_LIMIT = 500, 1000   # about a page is asked for; only one far longer is refused, since writing it again costs Claude's tokens
+WORDS_ASKED = 500   # about a page is asked for; only one far longer is refused (spec/document_standards.py)
 BUILDS = ("src/", "tests/", "e2e/", "public/")   # where a build may change files; any other only when the brief names it
 OUTSIDE = "only the brief's files changed"
 DIFF_LIMIT = 80000             # characters of the change the reviewer is shown
@@ -69,13 +69,12 @@ def done_when(body):
 
 
 def check(body):
-    """The brief step's own check: a page or less, with its cases, and no file but tests."""
-    words = len(text_only(body).split())
+    """Whether the builder can work from it: a page or less, with its cases, and no file but tests."""
     refused = [p for p in given_tests(body) if not p.startswith(("tests/", "e2e/")) or not brief_files.allowed(p)]
     why = (f"it does not start with `{HEADING}`" if not is_brief(body) else
            f"files a brief may not give: {', '.join(refused)}" if refused else
            "no bullet under a line that is just `## Done when`" if not done_when(body) else
-           f"{words} words: a brief is at most {WORD_LIMIT}" if words > WORD_LIMIT else "")
+           document_standards.wrong("cards", body))
     return {"name": "the brief is a page with its cases", "passed": not why, "output": why}
 
 

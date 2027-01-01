@@ -1,6 +1,6 @@
 """What the runner asks each agent, and how it reads the tester's walkthrough."""
 
-import review_text, work_attachments, work_brief, work_decisions, work_order, work_trust
+import document_standards, review_text, work_attachments, work_brief, work_decisions, work_order, work_trust
 
 WALKTHROUGH_PARTS = ("What to open", "What to do", "What you should see")
 REVIEW_PARTS = ("Summary", "Recommendation", "Check before you answer", "What was built", "Details")   # read by src/planner/buildReview.ts
@@ -45,6 +45,14 @@ def walk_failed(task):
     return "" if not tried or not walks or walks[-1]["passed"] else (
         f"\nYour last walkthrough was followed in a real browser and did not match:\n{walks[-1]['output']}\nIf the app is right and the "
         "walkthrough was wrong, write it with the names and steps the app really has. If the app is wrong, keep the line as it should work.\n")
+
+
+def refused(task, role):
+    """For whoever writes a document again after the last one was refused before Ben saw it: why."""
+    checks = work_decisions.work_of(task).get("checks", [])
+    tried = work_order.role_steps_since_passing(task, role)
+    why = [c["output"] for c in checks if c["name"] == document_standards.NAME and not c["passed"] and tried and c["at"] == tried[-1]["at"]]
+    return f"\n\nYour last reply was refused: {why[-1]}. Write the whole document again with that put right." if why else ""
 
 
 def review_again(task, round_):
@@ -137,5 +145,6 @@ def prompt_for(role, task, round_, agent=None, folder=None, drive_roots=None):
         raise ValueError(f"unknown role {role!r}")
     attached = work_attachments.prompt_lines(work_attachments.gather(task, folder, drive_roots)) if folder is not None else ""
     head = about(task, attached)
-    return brief_request(task, head) if role == "cards" else \
+    asked = brief_request(task, head) if role == "cards" else \
         work_prompt(role, task, round_, work_brief.of(task), agent, folder, head)
+    return asked + refused(task, role)

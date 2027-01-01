@@ -19,7 +19,8 @@ FIXTURE = pathlib.Path(__file__).resolve().parent / "fixtures" / "planner-sample
 PACKAGE = pathlib.Path(__file__).resolve().parent.parent / "package.json"
 TITLE = "Add a recipe box"
 WALKTHROUGH = "## What to open\nThe menu page.\n## What to do\nPress Add recipe.\n## What you should see\nA recipe box."
-AGAIN = "## What you asked for\n- Done: the box is blue.\n## What changed\nThe recipe box is blue.\n## Summary\nIt works."
+REVIEW = "## Summary\nBuilt and checked.\n## Recommendation\nApprove: it works.\n## Check before you answer\nNone.\n## What was built\n- The box.\n## Details\nNone."
+AGAIN = "## What you asked for\n- Done: the box is blue.\n## What changed\nThe recipe box is blue.\n" + REVIEW
 BRIEF = "# Brief: a recipe box\n\n## What to build\nA box that holds saved recipes.\n\n## Done when\n- It holds a recipe.\n"
 COST = {"qwen": {"qwenMinutes": 0.5}, "gemini": {"geminiTokens": 20}, "claude": {"claudeTokens": 10}}
 
@@ -59,7 +60,7 @@ class Rig:
         self.failing_commands, self.failing_roles, self.handing_off = failing_commands, failing_roles, handing_off
 
     def agent(self, name):
-        return FakeAgent(name, self.ran, {"cards": BRIEF, "test": WALKTHROUGH, "review": "Built and checked."}, self.failing_roles,
+        return FakeAgent(name, self.ran, {"cards": BRIEF, "test": WALKTHROUGH, "review": REVIEW}, self.failing_roles,
                          self.handing_off)
 
     def command(self, cmd, cwd):
@@ -772,7 +773,7 @@ def test_the_sample_work_order_is_built_tested_by_another_agent_reviewed_and_wai
     assert walkthrough["by"] == "gemini" and walkthrough["round"] == 1
     assert all(part in walkthrough["body"] for part in work_prompts.WALKTHROUGH_PARTS)
     review = next(d for d in work["documents"] if d["type"] == "build review")
-    assert review["by"] == "claude" and review["body"] == "Built and checked." and review["round"] == 1
+    assert review["by"] == "claude" and review["body"] == REVIEW and review["round"] == 1
     assert len(rig.commands) == 6
     assert work["cost"] == {"claudeTokens": 10, "geminiTokens": 20, "qwenMinutes": 0.5, "qwenTokens": 0}
 

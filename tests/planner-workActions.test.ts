@@ -14,17 +14,19 @@ describe('planner work actions', () => {
   it('submit: submitDocument adds the document as the next round and says whether it did', () => {
     const r = runner(sampleData([sampleTask('a', 'tasks')]))
     const a = workActions(r.run)
-    expect(a.submitDocument('a', 'plan', 'The plan', 'claude')).toBe(true)
-    expect(a.submitDocument('a', 'plan', 'The plan, corrected', 'claude')).toBe(true)
-    expect(r.get().tasks[0].work!.documents.map((d) => [d.round, d.body])).toEqual([[1, 'The plan'], [2, 'The plan, corrected']])
+    const plan = (text: string) => '# A plan\n\n## What will be done\n- ' + text
+    expect(a.submitDocument('a', 'plan', plan('this'), 'claude')).toBe(true)
+    expect(a.submitDocument('a', 'plan', plan('that'), 'claude')).toBe(true)
+    expect(a.submitDocument('a', 'plan', 'The plan, with no headings', 'claude')).toBe(false)
+    expect(r.get().tasks[0].work!.documents.map((d) => [d.round, d.body])).toEqual([[1, plan('this')], [2, plan('that')]])
     expect(a.submitDocument('a', 'plan', ' ', 'claude')).toBe(false)
   })
   it('decide: decide records Ben\'s answer on the latest round and says whether it did', () => {
     const r = runner(sampleData([sampleTask('a', 'tasks')]))
     const a = workActions(r.run)
-    a.submitDocument('a', 'build review', 'Review', 'gemini')
-    expect(a.decide('a', 'build review', 'send back', [{ line: 1, text: 'Review', comment: 'More' }])).toBe(true)
-    expect(r.get().tasks[0].decisions?.map((d) => [d.answer, d.comments])).toEqual([['send back', [{ line: 1, text: 'Review', comment: 'More' }]]])
+    a.submitDocument('a', 'build review', '## Summary\nReview\n## Recommendation\nApprove\n## Check before you answer\nNone.\n## What was built\n- x\n## Details\nNone.', 'gemini')
+    expect(a.decide('a', 'build review', 'send back', [{ line: 2, text: 'Review', comment: 'More' }])).toBe(true)
+    expect(r.get().tasks[0].decisions?.map((d) => [d.answer, d.comments])).toEqual([['send back', [{ line: 2, text: 'Review', comment: 'More' }]]])
     expect(a.decide('a', 'build review', 'send back', [])).toBe(false)
   })
   it('set-work: setWork saves the runner\'s work order and says whether it did', () => {

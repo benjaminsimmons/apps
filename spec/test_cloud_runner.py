@@ -36,7 +36,8 @@ def passed(role, agent):
     return {"role": role, "agent": agent, "attempts": 1, "minutes": 1, "result": "passed", "at": "2026-12-22T08:00:00Z"}
 
 
-AGAIN = "## What you asked for\n- Done: the list is sortable.\n## What changed\nThe list is sortable.\n## Summary\nIt works."
+REVIEW = "## Summary\nBuilt and checked.\n## Recommendation\nApprove: it works.\n## Check before you answer\nNone.\n## What was built\n- The box.\n## Details\nNone."
+AGAIN = "## What you asked for\n- Done: the list is sortable.\n## What changed\nThe list is sortable.\n" + REVIEW
 
 
 class FakeAgent:
@@ -45,7 +46,7 @@ class FakeAgent:
 
     def run(self, job):
         self.ran.append((job.role, self.name, job))
-        output = {"test": WALKTHROUGH, "review": AGAIN if job.round > 1 else "Built and checked."}.get(job.role, f"{self.name} did the {job.role}.")
+        output = {"test": WALKTHROUGH, "review": AGAIN if job.round > 1 else REVIEW}.get(job.role, f"{self.name} did the {job.role}.")
         cost = {"claudeTokens": 10} if self.name == "claude-cloud" else {"geminiTokens": 5}
         ok = job.role not in self.failing
         return contract.result(self.name, job, output, [contract.check(f"{self.name} {job.role}", ok)], 0.5, cost)
