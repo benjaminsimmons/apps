@@ -7,11 +7,12 @@ import type { FetchLike } from '../shared/driveStore.ts'
 import type { Route } from '../shared/router.ts'
 import type { Actions } from './actions.ts'
 import type { SidebarProps } from './Sidebar.tsx'
-import type { FocusPlan, PlannerData, Task } from './types.ts'
+import type { DateString, PlannerData, Task } from './types.ts'
 
 /** What a page of the other app is given. */
 export interface PartsPageProps {
   data: PlannerData
+  today: DateString
   store: TextStore
   actions: Actions
   route: Route
@@ -52,8 +53,6 @@ export interface AppParts {
   TaskTools: ComponentType<PartsTaskProps>
   /** Shown in a task's details, after its fields. */
   TaskWork: ComponentType<{ task: Task; data: PlannerData }>
-  /** Shown on each open Focus plan. */
-  PlanTools: ComponentType<{ plan: FocusPlan; data: PlannerData; actions: Actions }>
 }
 
 export const PartsContext = createContext<AppParts | null>(null)

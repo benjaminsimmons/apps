@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react'
-import type { JSX, ReactNode } from 'react'
-import type { DateString, FocusPlan, PlannerData } from './types.ts'
+import type { JSX } from 'react'
+import type { DateString, PlannerData } from './types.ts'
 import { openPlans, planProgress } from './focus.ts'
 import { workTotal } from './estimates.ts'
 import { formatDue } from './dates.ts'
 import { TaskRow } from './TaskRow.tsx'
 import { ClearDate } from './ClearDate.tsx'
-import { routeHash } from '../shared/router.ts'
-import { useAppName } from './appParts.ts'
 
 export interface FocusViewProps {
   data: PlannerData
@@ -23,16 +21,10 @@ export interface FocusViewProps {
   onToggle: (taskId: string) => void
   onImportant: (taskId: string) => void
   onOpen: (taskId: string) => void
-  /** What App Builder adds to each open plan; nothing in Planner. */
-  planTools?: (plan: FocusPlan) => ReactNode
-  /** How many tasks still to do in the plan show only in App Builder; none when not given. */
-  openElsewhere?: (planId: string) => number
 }
 
 export function FocusView(props: FocusViewProps): JSX.Element {
   const { data, today, onAddPlan, onFinish, onPlanDates, onPlanDetails, onReopen, onToggle, onImportant, onOpen } = props
-  // Planning and reviewing a sprint are App Builder's pages, so Planner's links say where they go.
-  const inBuilder = useAppName() === 'builder' ? '' : ' in App Builder'
   
   const [name, setName] = useState('')
   const [goal, setGoal] = useState('')
@@ -78,7 +70,6 @@ export function FocusView(props: FocusViewProps): JSX.Element {
       
       {openPlansList.length > 0 ? (
         openPlansList.map(plan => {
-          const elsewhere = props.openElsewhere?.(plan.id) ?? 0
           const progress = planProgress(data, plan.id)
           const planTasks = data.tasks.filter(task => task.focusId === plan.id)
           const livePlanTasks = planTasks.filter(task => !task.deleted && !archivedListIds.has(task.listId))
@@ -193,10 +184,6 @@ export function FocusView(props: FocusViewProps): JSX.Element {
                   />
                 ))}
               </ul>
-              {props.planTools?.(plan)}
-              <p><a href={routeHash({ app: 'builder', view: 'sprint-pick', id: plan.id })} aria-label={'Plan a sprint' + inBuilder + ': ' + plan.name}>Plan a sprint{inBuilder}</a></p>
-              <p><a href={routeHash({ app: 'builder', view: 'sprint-review', id: plan.id })} aria-label={'Sprint review so far' + inBuilder + ': ' + plan.name}>Sprint review so far{inBuilder}</a></p>
-              {elsewhere > 0 && <p className="hint">{(elsewhere === 1 ? '1 more task to do in this plan is' : elsewhere + ' more tasks to do in this plan are') + ' in App Builder. Finishing the plan takes ' + (elsewhere === 1 ? 'it' : 'them') + ' off it too.'}</p>}
               <button
                 type="button"
                 aria-label={`Finish ${plan.name}`}
@@ -270,7 +257,7 @@ export function FocusView(props: FocusViewProps): JSX.Element {
                 const progress = planProgress(data, plan.id)
                 return (
                   <li key={plan.id}>
-                    <a href={routeHash({ app: 'builder', view: 'sprint-review', id: plan.id })} aria-label={plan.name + ': sprint review' + inBuilder}>{plan.name}</a>: {progress.done} of {progress.total} done
+                    {plan.name}: {progress.done} of {progress.total} done
                     {onReopen && (
                       <>
                         {' '}

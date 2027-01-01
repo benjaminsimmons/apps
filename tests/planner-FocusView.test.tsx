@@ -24,12 +24,6 @@ const props = (extra: Partial<FocusViewProps> = {}): FocusViewProps => ({
 })
 
 describe('FocusView', () => {
-  it('elsewhere: a plan with tasks that only App Builder shows says so before it is finished', () => {
-    const { rerender } = render(<FocusView {...props({ openElsewhere: () => 2 })} />)
-    expect(screen.getAllByText('2 more tasks to do in this plan are in App Builder. Finishing the plan takes them off it too.').length).toBeGreaterThan(0)
-    rerender(<FocusView {...props({ openElsewhere: () => 0 })} />)
-    expect(screen.queryByText(/in App Builder\. Finishing/)).toBeNull()
-  })
   it('heading', () => {
     render(<FocusView {...props()} />)
     expect(screen.getByRole('heading', { level: 1, name: 'Focus plans' }).id).toBe('view-title')
@@ -159,11 +153,5 @@ describe('FocusView', () => {
       expect((screen.getByLabelText(label) as HTMLInputElement).value, label).toBe('')
     }
     expect(screen.getByRole('button', { name: 'Cancel changes: Spring clean' })).toBeTruthy()
-  })
-  it('plan-tools: what App Builder adds shows on each open plan, and nothing without it', () => {
-    const { rerender } = render(<FocusView {...props()} />)
-    expect(screen.queryByText(/^Tools for/)).toBeNull()
-    rerender(<FocusView {...props({ planTools: (plan) => <p>Tools for {plan.name}</p> })} />)
-    expect(screen.getByText('Tools for Spring clean')).toBeTruthy()
   })
 })

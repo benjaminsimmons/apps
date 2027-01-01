@@ -165,7 +165,7 @@ test('the Focus plan drop-down lists a plan that has not started, and its task n
   await page.getByLabel('Start', { exact: true }).fill('2099-12-24')
   await page.getByLabel('End', { exact: true }).fill('2099-12-31')
   await page.getByRole('button', { name: 'Start plan' }).click()
-  await expect(page.getByLabel('Focus plan to show').locator('option')).toHaveText(['Summer garden (starts 24 Dec)'])
+  await expect(page.locator('.running-plan')).toContainText('starts 24 Dec')
   await open(page, 'list/tasks')
   await addTask(page, 'Plant beans')
   await page.getByRole('button', { name: 'Plant beans', exact: true }).click()

@@ -12,7 +12,7 @@ const store: TextStore = { kind: 'folder', label: 'Folder: tasks', read: async (
 const from = sampleData()
 function Page({ onData }: { onData?: (d: PlannerData) => void }) {
   const { data, actions } = usePageData(from, onData)
-  return <BuilderSettings data={data} store={store} actions={actions} canUseFolder={false} onUseBrowser={() => undefined}
+  return <BuilderSettings data={data} today="2027-03-02" store={store} actions={actions} canUseFolder={false} onUseBrowser={() => undefined}
     onUseFolder={() => undefined} onUseDrive={null} geminiKey="" onGeminiKey={() => undefined} />
 }
 

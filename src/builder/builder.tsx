@@ -12,9 +12,7 @@ import { BuilderSettings } from './BuilderSettings.tsx'
 import { BuilderTaskTools } from './BuilderTaskTools.tsx'
 import { BuilderWaitingPage } from './BuilderWaitingPage.tsx'
 import { FinishedReview } from './FinishedReview.tsx'
-import { SprintPickPage } from './SprintPickPage.tsx'
-import { SprintReviewView } from './SprintReviewView.tsx'
-import { PlanStartWork } from './StartWorkButtons.tsx'
+import { SprintsPage } from './SprintsPage.tsx'
 import { WorkOrderPanel } from './WorkOrderPanel.tsx'
 
 export const BUILDER: AppParts = {
@@ -27,16 +25,13 @@ export const BUILDER: AppParts = {
     review: ({ data, store, actions, route, go }) => <FinishedReview store={store} key={(route.id ?? '') + ':' + (route.params.doc ?? '')} data={data}
       taskId={route.id ?? ''} type={route.params.doc} onDecide={actions.decide} onDone={() => { go(routeHash({ app: 'builder', view: 'waiting' })) }} />,
     agents: ({ data, actions }) => <AgentsPage data={data} actions={actions} />,
-    'sprint-pick': ({ data, actions, route, go, onOpen }) => <SprintPickPage data={data} planId={route.id ?? ''} onPick={(p, t, to) => { actions.pickTask(p, t, to) }}
-      onSearch={(p, s) => { actions.pickSearch(p, s) }} onOpen={onOpen} go={go} />,
-    'sprint-review': ({ data, actions, route }) => <SprintReviewView data={data} planId={route.id ?? ''} onReleaseNote={(taskId, note) => actions.save(taskId, { releaseNote: note })} />,
+    sprints: ({ data, today, actions, route, go, onOpen }) => <SprintsPage data={data} today={today} actions={actions} planId={route.id ?? ''} tab={route.params.tab} go={go} onOpen={onOpen} />,
     settings: (props) => <BuilderSettings {...props} />,
     guide: () => <BuilderGuideView />,
     'how-it-works': () => <BuilderHowItWorksView />,
   },
-  shares: ['list', 'focus', 'search', 'advanced-search'],
+  shares: ['list', 'search', 'advanced-search'],
   Menu: BuilderMenu,
   TaskTools: BuilderTaskTools,
   TaskWork: ({ task, data }) => (codingOn(data) ? <WorkOrderPanel task={task} claudeLow={claudeLow(data)} /> : null),
-  PlanTools: ({ plan, data, actions }) => (codingOn(data) ? <PlanStartWork data={data} planId={plan.id} planName={plan.name} onStart={actions.startWork} /> : null),
 }

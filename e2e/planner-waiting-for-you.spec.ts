@@ -33,7 +33,7 @@ test('the waiting page is "Waiting for you", and no Planner screen says "Ben", w
     await expect(page.locator('body'), view).not.toContainText(/\bBen\b/)
   }
   await expect(page.getByLabel('Waiting for you')).toBeVisible()
-  for (const view of ['waiting', 'agents', 'review/a?doc=build%20review', 'sprint-pick', 'focus', 'settings', 'guide', 'how-it-works', 'list/' + listId + '?task=a']) {
+  for (const view of ['waiting', 'agents', 'review/a?doc=build%20review', 'sprints', 'settings', 'guide', 'how-it-works', 'list/' + listId + '?task=a']) {
     await page.goto('./builder/#/builder/' + view)
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
     await expect(page.locator('body'), view).not.toContainText(/\bBen\b/)

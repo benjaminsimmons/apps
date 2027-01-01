@@ -86,6 +86,7 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 | Give a list a colour, or take it off | `listColour`, `[{"list": "<list>"}, "green"]` (`blue`, `green`, `amber`, `red`, `purple`, `teal` or `pink`; `null` for none) |
 | Show a list as a grid, or as the usual list | `listShow`, `[{"list": "<list>"}, "grid"]` (`grid` or `list`) |
 | A Focus plan, and a task in it | `addPlan`, `["<name>", "<goal>", "<start>", "<end>"]`; then `save`, `[{"task": "<title>"}, {"focusId": {"plan": "<name>"}}]` |
+| A sprint, which shows in App Builder and not in Planner | `addSprint`, `["<name>", "<goal>", "<start>", "<end>"]`; the other Focus plan calls work on it too |
 | Rename a Focus plan, or change its goal | `planDetails`, `[{"plan": "<name>"}, "<new name>", "<goal>"]` (give both, the same as before for the one that stays) |
 | Change a Focus plan's dates | `planDates`, `[{"plan": "<name>"}, "<start>", "<end>"]`, dates as `2027-01-31` |
 | Finish a Focus plan | `finishPlan`, `[{"plan": "<name>"}]`; its open tasks leave the plan and keep their lists |

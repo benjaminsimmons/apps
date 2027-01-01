@@ -42,7 +42,7 @@ import { cloudStore, loadCloud, saveCloud, type CloudCopySettings, type CloudRea
 import type { FetchLike } from '../shared/driveStore.ts'
 import type { BulkUndo } from './bulk.ts'
 import { live } from '../shared/records.ts'
-import { openInBuilder, plannerOnly } from './plannerOnly.ts'
+import { newListArea, plannerOnly, plansFor } from './plannerOnly.ts'
 import { SEARCH_PLACE, withoutDone } from './hideDone.ts'
 import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
 import { ReminderAlerts } from './ReminderAlerts.tsx'
@@ -88,7 +88,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   const planStore = useMemo(() => cloudStore(store, reading, props.fetchFn, (read) => setLastRead({ from: reading, read })), [store, reading, props.fetchFn])
   const api = usePlanner(planStore, undefined, app === 'planner' ? props.sharing : null)
   const { data, today } = api
-  // What the day pages, Summary and Focus plans show: Planner leaves out the development areas, App Builder nothing.
+  // What the day pages, Summary and Focus plans show: Planner leaves out the development areas and the sprints, App Builder nothing.
   const shown = useMemo(() => (app === 'planner' ? plannerOnly(data) : data), [app, data])
   useFinishedWork(store, api.loaded, data, api.message, api.run)
   const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
@@ -130,14 +130,14 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   )
 
   let content: ReactNode
-  const pageProps: PartsPageProps = { data, store, actions, route, go, onOpen: open, canUseFolder: props.canUseFolder, onUseBrowser: props.onUseBrowser,
+  const pageProps: PartsPageProps = { data, today, store, actions, route, go, onOpen: open, canUseFolder: props.canUseFolder, onUseBrowser: props.onUseBrowser,
     onUseFolder: props.onUseFolder, onUseDrive: props.onUseDrive, geminiKey: props.geminiKey, onGeminiKey: props.onGeminiKey }
   if (parts !== undefined && Object.hasOwn(parts.pages, view)) content = parts.pages[view](pageProps)
   else if (view === 'important') content = taskView('Important', 'Tasks you starred, from every list.', importantTasks(shown), 'Tasks you star appear here.', (t, r, w) => actions.addTask('important', null, t, r, w),
     undefined, (ids) => { actions.orderImportant([...ids, ...importantTasks(data).map((t) => t.id).filter((id) => !ids.includes(id))]) })
   else if (view === 'planned') content = <PlannedPage data={shown} today={today} selectedId={taskId} actions={actions} onOpen={open} />
   else if (view === 'list') content = <ListPage data={data} today={today} listId={route.id} selecting={route.params.select === '1'} selectedId={taskId} actions={actions} go={go} onOpen={open} withDocuments={(file) => withFinished(store, file)} />
-  else if (view === 'focus') content = <FocusView data={shown} today={today} openElsewhere={parts === undefined ? (id) => openInBuilder(data, id) : undefined} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} planTools={parts && ((plan) => <parts.PlanTools plan={plan} data={data} actions={actions} />)} {...rowHandlers} />
+  else if (view === 'focus') content = <FocusView data={shown} today={today} onAddPlan={actions.addPlan} onFinish={(id) => { actions.finishPlan(id) }} onPlanDates={actions.planDates} onPlanDetails={actions.planDetails} onReopen={(id) => { actions.reopenPlan(id) }} {...rowHandlers} />
   else if (view === 'transfer') content = <TransferView appUrl={props.appUrl} defaultList={(liveLists(shown)[0] ?? lists[0])?.name ?? 'Tasks'} onExportJson={async () => {
     const full = await withFinished(store, data)
     downloadText(document, 'planner-backup-' + today + '.json', exportJson(full.data), 'application/json')
@@ -160,7 +160,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   }
   else if (view === 'advanced-search') content = <AdvancedSearchView key={'start:' + (route.params.q ?? '') + '|' + (route.params.lists ?? '')}
     start={startGroups(readStart(route.params, data), newId)} data={data} actions={actions} newId={newId} onOpen={open} onSave={actions.save}
-    select={{ lists, today, plans: data.settings.extras ? data.plans.filter((p) => !p.finished && p.deleted !== true) : undefined,
+    select={{ lists, today, plans: data.settings.extras ? plansFor(data, app).filter((p) => !p.finished && p.deleted !== true) : undefined,
       onComplete: actions.completeTasks, onMove: actions.moveTasks, onDelete: actions.deleteTasks, onChange: actions.editTasks }}
     renderList={(tasks) => taskView('Search results', tasks.length === 1 ? '1 task found.' : tasks.length + ' tasks found.', tasks, 'No tasks match this search.', null)} />
   else if (view === 'guide') content = <GuideView />
@@ -190,9 +190,9 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
       <TopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} query={query} onSearch={search} onAdvanced={advanced} onRefresh={api.refresh} />
       <ReminderAlerts data={data} loaded={api.loaded} onOpen={open} />
       <div className="planner-body">
-      <Menu data={data} today={today} current={current} onAddList={actions.addList} onPick={drawer.close}
+      <Menu data={data} today={today} current={current} onAddList={(name) => actions.addList(name, parts === undefined ? null : newListArea(data))} onPick={drawer.close}
         onOrderLists={(ids) => { actions.orderLists(ids) }} onDropTask={(taskId, listId) => { actions.save(taskId, { listId }) }}
-        onDropPlan={(taskId, planId) => { actions.save(taskId, { focusId: planId }) }} onLeavePlan={(taskId) => { actions.save(taskId, { focusId: null }) }}
+        onDropPlan={(taskId, planId) => { actions.save(taskId, { focusId: planId }) }}
         onHide={() => { hidePanel(true) }} />
       <ListResizer width={listWidth} onChange={setListWidth} />
       {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}

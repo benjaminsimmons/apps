@@ -10,6 +10,8 @@ export interface PlanActions {
   orderAreas(ids: string[]): boolean
   areaArchived(areaId: string, on: boolean): boolean
   addPlan(name: string, goal: string, start: DateString, end: DateString): boolean
+  /** Starts a sprint, a plan that shows in App Builder; gives its id, or null when it was not made. */
+  addSprint(name: string, goal: string, start: DateString, end: DateString): string | null
   finishPlan(planId: string): boolean
   planDates(planId: string, start: DateString, end: DateString): boolean
   planDetails(planId: string, name: string, goal: string): boolean
@@ -45,6 +47,11 @@ export function planActions(run: (change: Change, replaceUnreadable?: boolean) =
 
     addPlan(name, goal, start, end) {
       return run((data, now) => addPlan(data, name, goal, start, end, newId(), now))
+    },
+
+    addSprint(name, goal, start, end) {
+      const id = newId()
+      return run((data, now) => addPlan(data, name, goal, start, end, id, now, true)) ? id : null
     },
 
     finishPlan(planId) {

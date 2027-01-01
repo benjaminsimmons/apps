@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { plannerActions } from '../src/planner/actions.ts'
 import { setCoding, setDevAreas } from '../src/planner/codingSetting.ts'
-import { builderListIds, openInBuilder, plannerOnly } from '../src/planner/plannerOnly.ts'
+import { builderListIds, newListArea, plannerOnly, plansFor, sprintIds } from '../src/planner/plannerOnly.ts'
 import type { PlannerData } from '../src/planner/types.ts'
 import { sampleData, sampleTask, T0, T1 } from './planner-fixtures.ts'
 
@@ -24,21 +24,15 @@ const chosen = () => setDevAreas(setCoding(mixed(), true, T0), ['apps'], T1)
 const ids = (items: { id: string }[]) => items.map((i) => i.id)
 
 describe('plannerOnly', () => {
-  it('leaves out the ticked areas, their lists and tasks, and a plan of only their tasks', () => {
+  it('leaves out the ticked areas, their lists and tasks, and a plan with any of their tasks, which is a sprint', () => {
     const shown = plannerOnly(chosen())
-    expect([ids(shown.areas), ids(shown.lists), ids(shown.tasks), ids(shown.plans)]).toEqual([['home'], ['shop'], ['tax'], ['both', 'empty']])
+    expect([ids(shown.areas), ids(shown.lists), ids(shown.tasks), ids(shown.plans)]).toEqual([['home'], ['shop'], ['tax'], ['empty']])
   })
   it('leaves out a finished sprint whose tasks are done', () => {
     const data = chosen()
     data.plans[0] = { ...data.plans[0], finished: true }
     data.tasks[0] = { ...data.tasks[0], done: true }
-    expect(ids(plannerOnly(data).plans)).toEqual(['both', 'empty'])
-  })
-  it('counts the tasks of a mixed plan that only App Builder shows', () => {
-    const data = chosen()
-    expect([openInBuilder(data, 'both'), openInBuilder(data, 'empty')]).toEqual([1, 0])
-    data.tasks[1] = { ...data.tasks[1], done: true }
-    expect(openInBuilder(data, 'both')).toBe(0)
+    expect(ids(plannerOnly(data).plans)).toEqual(['empty'])
   })
   it('a deleted task does not keep a plan in Planner', () => {
     const data = chosen()
@@ -60,5 +54,29 @@ describe('plannerOnly', () => {
     data = setDevAreas(data, ['apps', 'home'], T1)
     add('bread')
     expect(data.tasks.at(-1), 'with every list hidden, the first of all').toMatchObject({ title: 'bread', listId: 'tasks' })
+  })
+  it('a sprint is one started in App Builder, or one with a development task, in it or carried over', () => {
+    const data = chosen()
+    data.plans[2] = { ...data.plans[2], sprint: true }
+    expect([...sprintIds(data)]).toEqual(['sprint', 'both', 'empty'])
+    const moved = { ...data, tasks: data.tasks.map((t) => ({ ...t, focusId: null })) }
+    expect([...sprintIds(moved)]).toEqual(['empty'])
+    moved.plans[0] = { ...moved.plans[0], finished: true, carried: ['code'] }
+    moved.plans[1] = { ...moved.plans[1], finished: true, carried: ['tax'] }
+    expect([...sprintIds(moved)]).toEqual(['sprint', 'empty'])
+  })
+  it('a sprint started in App Builder is not in Planner even before any area is ticked', () => {
+    const data = mixed()
+    data.plans[2] = { ...data.plans[2], sprint: true }
+    const shown = plannerOnly(data)
+    expect([ids(shown.plans), ids(shown.lists)]).toEqual([['sprint', 'both'], ids(data.lists)])
+  })
+  it('a task is offered sprints in App Builder and Focus plans in Planner, with the plan it is in', () => {
+    const data = chosen()
+    expect([ids(plansFor(data, 'builder')), ids(plansFor(data, 'planner'))]).toEqual([['sprint', 'both'], ['empty']])
+    expect(ids(plansFor(data, 'planner', 'both'))).toEqual(['both', 'empty'])
+  })
+  it('a list made in App Builder goes in the first development area, and in none while every list shows', () => {
+    expect([newListArea(chosen()), newListArea(mixed())]).toEqual(['apps', null])
   })
 })
