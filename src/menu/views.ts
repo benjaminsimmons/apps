@@ -5,7 +5,8 @@ import { addDays, dayLabel } from '../shared/dates.ts'
 import { ingredientKey } from './match.ts'
 import { checksDate } from './goesOff.ts'
 import { mealUseBy } from './order.ts'
-import { currentWeek, slotMeals, weekMeals } from './week.ts'
+import { currentWeek } from './currentWeek.ts'
+import { daysShown, slotDays, weekMeals } from './week.ts'
 
 export interface PlanDay {
   date: DateString
@@ -35,12 +36,15 @@ export function favouritesFirst(meals: Meal[]): Meal[] {
   return [...meals.filter((m) => m.favourite === true), ...meals.filter((m) => m.favourite !== true)]
 }
 
-/** The days of one meal of the day that have a meal picked. */
-export function planDays(data: MenuData, slot: Slot = 'dinner'): PlanDay[] {
+/** The days of one meal of the day, null for a free one. The days after the last meal show once all its meals are picked. */
+export function planDays(data: MenuData, slot: Slot = 'dinner'): (PlanDay | null)[] {
   const week = currentWeek(data)
   if (!week) return []
   
-  return slotMeals(data, slot).map((meal, i) => {
+  const meals = slotDays(data, slot)
+  return Array.from({ length: daysShown(data, slot) }, (_, i) => {
+    const meal = meals[i] ?? null
+    if (meal === null) return null
     const date = addDays(week.start, i)
     const useBy = mealUseBy(meal, week.bestBefore)
     const late = useBy !== null && useBy < date

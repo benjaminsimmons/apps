@@ -1,7 +1,6 @@
-import { MenuError, WEEK_ID, type Aisle, type Extra, type MenuData, type Week } from './types.ts'
+import { MenuError, type Aisle, type Extra, type MenuData, type Week } from './types.ts'
 import { byName, live } from '../shared/records.ts'
-import { todayString } from '../shared/dates.ts'
-import { currentWeek, startWeek } from './week.ts'
+import { currentWeek } from './currentWeek.ts'
 
 export interface ExtraInput {
   name: string
@@ -58,7 +57,7 @@ function changeWeek(data: MenuData, now: Date, change: (week: Week) => Week): Me
   const week = currentWeek(data)
   if (week === null) throw new MenuError(NO_WEEK)
   const next: Week = { ...change(week), updatedAt: now.toISOString() }
-  return { ...data, weeks: data.weeks.map((w) => (w.id === WEEK_ID && w.deleted !== true ? next : w)) }
+  return { ...data, weeks: data.weeks.map((w) => (w === week ? next : w)) }
 }
 
 /** Puts an item on this week's list by name: a saved one, or a new one saved first with the shop and aisle given (and the id given). */
@@ -72,14 +71,4 @@ export function addExtraToWeek(data: MenuData, input: ExtraInput, now: Date, id:
 
 export function removeExtraFromWeek(data: MenuData, extraId: string, now: Date): MenuData {
   return changeWeek(data, now, (w) => ({ ...w, extras: (w.extras ?? []).filter((x) => x !== extraId) }))
-}
-
-/** Ticks a shopping list item off (by `ingredientKey(name)`), as bought or already at home, or puts it back on the list. */
-export function toggleHave(data: MenuData, key: string, now: Date): MenuData {
-  // A batch planned for the freezer can be on the list with no week, such as after a restore, so one starts.
-  const withWeek = currentWeek(data) === null ? startWeek(data, todayString(now), now) : data
-  return changeWeek(withWeek, now, (w) => {
-    const have = w.have ?? []
-    return { ...w, have: have.includes(key) ? have.filter((k) => k !== key) : [...have, key] }
-  })
 }

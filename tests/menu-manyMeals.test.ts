@@ -18,9 +18,9 @@ describe('menu manyMeals', () => {
       "import { touch } from '../shared/records.ts'",
       "import { MenuError } from './types.ts'",
       "import { NO_MEAL, deleteMeal } from './meals.ts'",
-      "import { currentWeek } from './week.ts'",
+      "import { isOpen } from './plans.ts'",
       "import { isActive } from './active.ts'",
-      "import { changeLists, isPicked } from './weekLists.ts'",
+      "import { withoutMeals } from './weekLists.ts'",
     ])
   })
   it('none-ticked', () => {
@@ -70,7 +70,7 @@ describe('menu manyMeals', () => {
   })
   it('set-inactive: a meal not in the week leaves the weeks alone', () => {
     const data = sampleData()
-    expect(setActive(data, ['pizza'], false, NOW).weeks).toBe(data.weeks)
+    expect(setActive(data, ['pizza'], false, NOW).weeks[0]).toBe(data.weeks[0])
   })
   it('set-active', () => {
     const data = setActive(sampleData(), ['spag', 'pizza'], false, NOW)

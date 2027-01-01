@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { EXTRA_NAME, EXTRA_NAME_MAX, EXTRA_TAKEN, NO_EXTRA, NO_WEEK, addExtra, addExtraToWeek, deleteExtra, liveExtras, removeExtraFromWeek, toggleHave, updateExtra } from '../src/menu/extras.ts'
+import { EXTRA_NAME, EXTRA_NAME_MAX, EXTRA_TAKEN, NO_EXTRA, NO_WEEK, addExtra, addExtraToWeek, deleteExtra, liveExtras, removeExtraFromWeek, updateExtra } from '../src/menu/extras.ts'
+import { toggleHave } from '../src/menu/tickOff.ts'
 import { startWeek } from '../src/menu/week.ts'
 import { MenuError, type Extra, type MenuData } from '../src/menu/types.ts'
 import { NOW, sampleData } from './menu-fixtures.ts'

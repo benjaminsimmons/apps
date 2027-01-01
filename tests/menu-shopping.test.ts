@@ -30,16 +30,16 @@ describe('menu shopping', () => {
   it('merge', () => {
     const coles = shoppingList(sampleData())[1]
     expect(coles.aisles[0].items).toEqual([
-      { key: 'chicken thigh', name: 'Chicken thighs', amounts: ['1000 g'], meals: ['Chicken stir-fry', 'Chicken salad'] },
+      { key: 'chicken thigh', name: 'Chicken thighs', amounts: ['1000 g'], meals: ['Chicken stir-fry', 'Chicken salad'], days: ['2027-01-05', '2027-01-06'] },
     ])
     const rice = shoppingList(sampleData())[0].aisles[2].items[0]
-    expect(rice).toEqual({ key: 'rice', name: 'Rice', amounts: [], meals: ['Chicken stir-fry'] })
+    expect(rice).toEqual({ key: 'rice', name: 'Rice', amounts: [], meals: ['Chicken stir-fry'], days: ['2027-01-05'] })
     const d = sampleData()
     d.meals.push(sampleMeal('twice', 'Mince twice', [ing('t1', 'beef mince', '', 'ALDI', 'meat'), ing('t2', 'Beef mince', '1 kg', 'Coles', 'meat')]))
     d.weeks = [sampleWeek({ mealIds: ['spag', 'twice'] })]
     const list = shoppingList(d)
-    expect(list[0].aisles[0].items).toEqual([{ key: 'beef mince', name: 'Beef mince', amounts: ['500 g'], meals: ['Spaghetti bolognese', 'Mince twice'] }])
-    expect(list[1].aisles[0].items).toEqual([{ key: 'beef mince', name: 'Beef mince', amounts: ['1 kg'], meals: ['Mince twice'] }])
+    expect(list[0].aisles[0].items).toEqual([{ key: 'beef mince', name: 'Beef mince', amounts: ['500 g'], meals: ['Spaghetti bolognese', 'Mince twice'], days: ['2027-01-04', '2027-01-05'] }])
+    expect(list[1].aisles[0].items).toEqual([{ key: 'beef mince', name: 'Beef mince', amounts: ['1 kg'], meals: ['Mince twice'], days: ['2027-01-05'] }])
   })
   it('item-order', () => {
     const d = sampleData()
@@ -74,8 +74,8 @@ describe('menu shopping', () => {
       [ANY_SHOP, 'Other: Toilet paper'],
     ])
     const items = groups.flatMap((g) => g.aisles.flatMap((a) => a.items))
-    expect(items.find((i) => i.name === 'Milk')).toEqual({ key: 'milk', name: 'Milk', amounts: [], meals: [], extraId: 'e1' })
-    expect(items.find((i) => i.name === 'Rice')).toEqual({ key: 'rice', name: 'Rice', amounts: [], meals: ['Chicken stir-fry'], extraId: 'e4' })
+    expect(items.find((i) => i.name === 'Milk')).toEqual({ key: 'milk', name: 'Milk', amounts: [], meals: [], days: [], extraId: 'e1' })
+    expect(items.find((i) => i.name === 'Rice')).toEqual({ key: 'rice', name: 'Rice', amounts: [], meals: ['Chicken stir-fry'], days: ['2027-01-05'], extraId: 'e4' })
     expect('extraId' in (items.find((i) => i.name === 'Broccoli') ?? {})).toBe(false)
   })
   it('have', () => {

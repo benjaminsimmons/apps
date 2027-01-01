@@ -1,4 +1,4 @@
-import { AISLES, FREEZER_KINDS, MenuError, RECIPE_LEVELS, SEASONS, SLOTS, type Extra, type FreezerItem, type Likes, type Meal, type MenuData, type Planned, type Prefs, type SavedWeek, type Shop, type Week } from './types.ts'
+import { AISLES, FREEZER_KINDS, MAX_AHEAD, MAX_DAYS, MAX_SHOP_DAYS, MenuError, RECIPE_LEVELS, SEASONS, SLOTS, type Extra, type FreezerItem, type Likes, type Meal, type MenuData, type Planned, type Prefs, type SavedWeek, type Shop, type Week } from './types.ts'
 import { tidyBatches } from './batches.ts'
 import { isValidDate } from '../shared/dates.ts'
 import { mergeRecords } from '../shared/records.ts'
@@ -36,6 +36,8 @@ function isIngredient(i: unknown): boolean {
     && (i.checkDate === undefined || typeof i.checkDate === 'boolean')
 }
 
+const isWhole = (value: unknown, least: number, most = Infinity): boolean => typeof value === 'number' && Number.isInteger(value) && value >= least && value <= most
+
 const areSlots = (value: unknown): boolean => Array.isArray(value) && value.every((s) => SLOTS.some((known) => known === s))
 
 function isMeal(value: unknown): boolean {
@@ -52,14 +54,22 @@ function isMeal(value: unknown): boolean {
   return value.ingredients.every(isIngredient)
 }
 
-const isWhole = (value: unknown, least: number, most = Infinity): boolean => typeof value === 'number' && Number.isInteger(value) && value >= least && value <= most
-
 function isFreezerItem(value: unknown): boolean {
   return isObject(value) && isRecord(value) && typeof value.name === 'string' && FREEZER_KINDS.some((k) => k === value.kind)
     && Array.isArray(value.ingredients) && value.ingredients.every(isIngredient) && (value.recipe === undefined || typeof value.recipe === 'string')
     && isWhole(value.makes, 1, 200) && isWhole(value.low, 0, 99) && isWhole(value.months, 1, 24) && (value.toMake === undefined || typeof value.toMake === 'boolean')
     && Array.isArray(value.batches) && value.batches.every((b: unknown) => isObject(b) && typeof b.made === 'string' && isValidDate(b.made) && isWhole(b.left, 1))
 }
+
+function isSize(value: unknown): boolean {
+  return isObject(value) && areSlots(value.slots) && (value.days === undefined || isWhole(value.days, 1, MAX_DAYS))
+    && (value.counts === undefined || (isObject(value.counts) && Object.entries(value.counts).every(([slot, n]) => areSlots([slot]) && isWhole(n, 1, MAX_DAYS))))
+}
+
+/** Numbers of days by name. */
+const areCounts = (value: unknown): boolean => isObject(value) && Object.values(value).every((n) => isWhole(n, 0, MAX_DAYS))
+
+const areTexts = (value: unknown): boolean => isObject(value) && Object.values(value).every((v) => typeof v === 'string')
 
 const hasLists = (value: Record<string, unknown>): boolean => isStrings(value.mealIds) && [value.breakfastIds, value.lunchIds].every((ids) => ids === undefined || isStrings(ids))
 
@@ -69,11 +79,12 @@ function isSavedWeek(value: unknown): boolean {
 
 function isWeek(value: unknown): boolean {
   if (!isObject(value) || !isRecord(value) || typeof value.start !== 'string' || !hasLists(value)) return false
-  const bestBefore = value.bestBefore
   if (value.have !== undefined && !isStrings(value.have)) return false
   if (value.extras !== undefined && !isStrings(value.extras)) return false
-  if (value.changed !== undefined && !(isObject(value.changed) && Object.values(value.changed).every((t) => typeof t === 'string'))) return false
-  return isObject(bestBefore) && Object.values(bestBefore).every((d) => typeof d === 'string') && typeof value.byHand === 'boolean'
+  if (value.changed !== undefined && !areTexts(value.changed)) return false
+  if (value.haveDays !== undefined && !areCounts(value.haveDays)) return false
+  if ((value.begun !== undefined && value.begun !== true) || (value.size !== undefined && !isSize(value.size))) return false
+  return areTexts(value.bestBefore) && typeof value.byHand === 'boolean'
 }
 
 function isExtra(value: unknown): boolean {
@@ -89,7 +100,8 @@ function isPrefs(value: unknown): boolean {
 }
 
 function isPlanned(value: unknown): boolean {
-  return isObject(value) && isRecord(value) && areSlots(value.slots)
+  return isObject(value) && isRecord(value) && isSize(value)
+    && (value.ahead === undefined || isWhole(value.ahead, 0, MAX_AHEAD)) && (value.shopDays === undefined || isWhole(value.shopDays, 1, MAX_SHOP_DAYS))
 }
 
 function isLikes(value: unknown): boolean {

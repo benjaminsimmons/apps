@@ -35,7 +35,7 @@ describe('MenuSettingsView', () => {
     const p = props()
     render(<MenuSettingsView {...p} />)
     expect(screen.getByText(/suggest meals, and snacks and desserts to freeze, with their ingredients, write their recipes, read best-before dates it could not make out by itself, and read a receipt from its text or a photo, when you ask it to/)).toBeTruthy()
-    expect(screen.getByText(/Your key is sent only to Google, with what you write or ask it to read, a photo of a receipt included, the names of your meals, freezer snacks, shops and this week's food, the ingredients of a meal or freezer snack when it writes the recipe, every meal with its ingredients and recipe when you change meals in bulk, which meals you plan each day, your food preferences, and today's date\.$/)).toBeTruthy()
+    expect(screen.getByText(/Your key is sent only to Google, with what you write or ask it to read, a photo of a receipt included, the names of your meals, freezer snacks, shops and the food in the week you chose, the ingredients of a meal or freezer snack when it writes the recipe, every meal with its ingredients and recipe when you change meals in bulk, which meals you plan each day, your food preferences, and today's date\.$/)).toBeTruthy()
     const input = screen.getByLabelText('Your Gemini key') as HTMLInputElement
     expect(input.type).toBe('password')
     expect(input.id).toBe('menu-gemini-key')

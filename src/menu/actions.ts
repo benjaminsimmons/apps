@@ -4,22 +4,26 @@ import type { IngredientInput } from './ingredients.ts'
 import { setPeople as setPeopleData, type People } from './people.ts'
 import { deleteMeals as deleteMealsData, setActive as setActiveData } from './manyMeals.ts'
 import {
-  startWeek as startWeekData, togglePick as togglePickData, moveMeal as moveMealData,
+  togglePick as togglePickData, moveMeal as moveMealData,
   addDay as addDayData, removeDay as removeDayData, recordDates as recordDatesData, sortWeek as sortWeekData, type DateEntry,
 } from './week.ts'
 import { copyForSeason as copyForSeasonData, setSeasons as setSeasonsData } from './season.ts'
-import { setGoodFor as setGoodForData, setPlanned as setPlannedData } from './slots.ts'
+import { setGoodFor as setGoodForData } from './slots.ts'
+import { setPlan as setPlanData, type PlanChoice, type When } from './planSettings.ts'
+import { toggleHave as toggleHaveData } from './tickOff.ts'
+import type { ShopRange } from './shopDays.ts'
 import { fillWeek as fillWeekData } from './variety.ts'
 import {
   addShop as addShopData, renameShop as renameShopData, moveShop as moveShopData, deleteShop as deleteShopData, noteShop,
 } from './shops.ts'
 import { saveReceipt as saveReceiptData, type ReceiptRow } from './receipt.ts'
+import { beginNext as beginNextData, setFirstDay as setFirstDayData } from './nextPlan.ts'
 import { saysTheSame, withoutTimes } from './weekChanges.ts'
 import { mergeData, parseJson, type Restored } from './transfer.ts'
 import { setPrefs as setPrefsData, type PrefsInput } from './prefs.ts'
 import {
   addExtra as addExtraData, updateExtra as updateExtraData, deleteExtra as deleteExtraData,
-  addExtraToWeek as addExtraToWeekData, removeExtraFromWeek as removeExtraFromWeekData, toggleHave as toggleHaveData,
+  addExtraToWeek as addExtraToWeekData, removeExtraFromWeek as removeExtraFromWeekData,
   type ExtraInput,
 } from './extras.ts'
 import { applyBulk as applyBulkData, undoBulk as undoBulkData, type MenuBulkAction, type MenuBulkUndo } from './bulk.ts'
@@ -53,8 +57,8 @@ export interface MenuActions {
   setSeasons(id: string, seasons: Season[]): boolean
   /** Marks the meals of the day a meal suits. */
   setGoodFor(id: string, slots: Slot[]): boolean
-  /** Chooses which meals of the day to plan. */
-  setPlanned(slots: Slot[]): boolean
+  /** Saves how many days and meals to plan and how many days to shop for; `when` says whether this plan changes too. */
+  setPlan(choice: PlanChoice, when: When): boolean
   /** Copies a meal as its version for one season. Gives the copy's id, or null when a check failed. */
   copyForSeason(id: string, season: Season): string | null
   addIngredient(mealId: string, input: IngredientInput): boolean
@@ -62,13 +66,15 @@ export interface MenuActions {
   deleteIngredient(mealId: string, ingredientId: string): boolean
   /** Adds a meal Gemini suggested, with its ingredients, as one change. */
   addSuggestedMeal(meal: SuggestedMeal): boolean
-  startWeek(start: string): boolean
+  /** Starts the next week, keeping this one's extra items that are not ticked off when asked to. */
+  beginNext(start: string, keepExtras: boolean): boolean
+  setFirstDay(start: string): boolean
   /** The week's changes are to its dinners when no other meal of the day is given. */
   togglePick(mealId: string, slot?: Slot): boolean
   /** Has a picked meal on one more day (1) or one fewer (-1). */
   changeDays(mealId: string, step: -1 | 1, slot?: Slot): boolean
-  /** Fills the week's empty places with a varied choice of meals, keeping the ones already picked. */
-  fillWeek(slot?: Slot): boolean
+  /** Fills the week's empty places with a varied choice of meals, keeping the ones already picked; those in `near` come last. */
+  fillWeek(slot?: Slot, near?: string[]): boolean
   /** `at` is which of its days, counted among that meal of the day's; the first when not given. */
   moveMeal(mealId: string, step: -1 | 1, slot?: Slot, at?: number): boolean
   recordDates(entries: DateEntry[]): boolean
@@ -81,14 +87,14 @@ export interface MenuActions {
   /** Puts an item on this week's shopping list, saving it as an extra item first when it is new. */
   addExtraToWeek(input: ExtraInput): boolean
   removeExtraFromWeek(extraId: string): boolean
-  toggleHave(key: string): boolean
+  toggleHave(key: string, bought?: boolean, range?: ShopRange): boolean
   /** Changes to the list of shops, by name. Renaming also renames the shop in every ingredient and extra item. */
   addShop(name: string): boolean
   renameShop(from: string, to: string): boolean
   moveShop(name: string, step: -1 | 1): boolean
   deleteShop(name: string): boolean
   /** Saves the lines checked on a receipt as one change; gives how many shopping list items were ticked off and extra items added, or null when it failed. */
-  saveReceipt(rows: ReceiptRow[], shop: string): { ticked: number; added: number } | null
+  saveReceipt(rows: ReceiptRow[], shop: string, range?: ShopRange): { ticked: number; added: number } | null
   /** Makes the ticked bulk changes as one change; gives what Undo needs, or null when it failed. */
   applyBulk(list: MenuBulkAction[]): MenuBulkUndo | null
   undoBulk(undo: MenuBulkUndo): boolean
@@ -154,7 +160,7 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
 
     setSeasons: (id, seasons) => run((d, now) => setSeasonsData(d, id, seasons, now)),
     setGoodFor: (id, slots) => run((d, now) => setGoodForData(d, id, slots, now)),
-    setPlanned: (slots) => run((d, now) => setPlannedData(d, slots, now)),
+    setPlan: (choice, when) => run((d, now) => setPlanData(d, choice, when, now)),
     copyForSeason(id, season) {
       const copyId = makeId()
       return run((d, now) => copyForSeasonData(d, id, season, now, copyId, (d.meals.find((m) => m.id === id)?.ingredients ?? []).map(() => makeId()))) ? copyId : null
@@ -186,9 +192,9 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
       return run((d, now) => addSuggestedMealData(d, meal, now, mealId, ingredientIds))
     },
     
-    startWeek(start) {
-      return run((d, now) => startWeekData(d, start, now))
-    },
+    beginNext: (start, keepExtras) => run((d, now) => beginNextData(d, start, keepExtras, now)),
+
+    setFirstDay: (start) => run((d, now) => setFirstDayData(d, start, now)),
     
     togglePick(mealId, slot) {
       return run((d, now) => togglePickData(d, mealId, now, slot))
@@ -196,8 +202,8 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
 
     changeDays: (mealId, step, slot) => run((d, now) => (step === 1 ? addDayData : removeDayData)(d, mealId, now, slot)),
     
-    fillWeek(slot) {
-      return run((d, now) => fillWeekData(d, now, slot))
+    fillWeek(slot, near) {
+      return run((d, now) => fillWeekData(d, now, slot, near))
     },
     
     moveMeal(mealId, step, slot, at) {
@@ -238,8 +244,8 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
       return run((d, now) => removeExtraFromWeekData(d, extraId, now))
     },
     
-    toggleHave(key) {
-      return run((d, now) => toggleHaveData(d, key, now))
+    toggleHave(key, bought, range) {
+      return run((d, now) => toggleHaveData(d, key, now, bought, range))
     },
     
     addShop(name) {
@@ -258,10 +264,10 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
       return run((d, now) => deleteShopData(d, name, now, makeId))
     },
 
-    saveReceipt(rows, shop) {
+    saveReceipt(rows, shop, range) {
       let counts = { ticked: 0, added: 0 }
       const ok = run((d, now) => {
-        const saved = saveReceiptData(d, rows, shop, now, makeId)
+        const saved = saveReceiptData(d, rows, shop, now, makeId, range)
         counts = { ticked: saved.ticked, added: saved.added }
         return saved.data
       })

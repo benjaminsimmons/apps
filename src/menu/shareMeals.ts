@@ -7,7 +7,8 @@ import { exportJson, parseJson } from './transfer.ts'
 import { oneOfEach } from './sameExtras.ts'
 import { joinWeek, stampWeek } from './weekChanges.ts'
 import { isPicked } from './weekLists.ts'
-import { WEEK_SIZE } from './types.ts'
+import { isOpen } from './plans.ts'
+import { MAX_DAYS } from './types.ts'
 import type { Extra, FreezerItem, Likes, Meal, MenuData, Planned, Prefs, SavedWeek, Shop, Week } from './types.ts'
 
 const WEEK = 'week'
@@ -26,20 +27,20 @@ export const SHARE_MEALS: Shareable<MenuData> = {
   together: ['weeks', 'planned', 'extras', 'shops'],
   keysOf: (collection, record, data) => {
     // A meal in the week, or in a saved one, goes with the week, so its shopping list is whole.
-    if (collection === 'meals') return [record.id, ...([...live(data.weeks), ...live(data.savedWeeks ?? [])].some((w) => isPicked(w, record.id)) ? [WEEK] : [])]
+    if (collection === 'meals') return [record.id, ...([...data.weeks.filter((w) => isOpen(data, w)), ...live(data.savedWeeks ?? [])].some((w) => isPicked(w, record.id)) ? [WEEK] : [])]
     if (collection === 'prefs' || collection === 'likes') return [PREFS]
     if (collection === 'pages') return [PAGES]
     // Never with the week alone: one sent only while its batch is planned would stay on the other person's list once it is made.
     if (collection === 'freezer') return [FREEZER]
     // Of the saved extra items, only those on the week's list.
-    return collection !== 'extras' || live(data.weeks).some((w) => w.extras?.includes(record.id) === true) ? [WEEK] : []
+    return collection !== 'extras' || data.weeks.some((w) => isOpen(data, w) && w.extras?.includes(record.id) === true) ? [WEEK] : []
   },
   sends: {
     meals: { name: true, ingredients: true, recipe: true, serves: true, cookFor: true, minutes: true, tags: true, favourite: true, inactive: true, seasons: true, slots: true } satisfies Sends<Meal>,
-    weeks: { start: true, mealIds: true, breakfastIds: true, lunchIds: true, bestBefore: true, byHand: true, have: true, extras: true, changed: true } satisfies Sends<Week>,
+    weeks: { start: true, begun: true, size: true, haveDays: true, mealIds: true, breakfastIds: true, lunchIds: true, bestBefore: true, byHand: true, have: true, extras: true, changed: true } satisfies Sends<Week>,
     prefs: { avoid: true, allergies: true, level: true } satisfies Sends<Prefs>,
     likes: { text: true } satisfies Sends<Likes>,
-    planned: { slots: true } satisfies Sends<Planned>,
+    planned: { slots: true, days: true, counts: true, ahead: true, shopDays: true } satisfies Sends<Planned>,
     savedWeeks: { name: true, mealIds: true, breakfastIds: true, lunchIds: true } satisfies Sends<SavedWeek>,
     extras: { name: true, shop: true, aisle: true } satisfies Sends<Extra>,
     freezer: { name: true, kind: true, ingredients: true, recipe: true, makes: true, low: true, months: true, batches: true, toMake: true } satisfies Sends<FreezerItem>,
@@ -48,10 +49,10 @@ export const SHARE_MEALS: Shareable<MenuData> = {
   },
   words: {
     meals: { one: 'meal', fields: { name: 'Name', ingredients: 'Ingredients', recipe: 'Recipe', serves: 'Serves', cookFor: 'Cook for', minutes: 'Minutes', tags: 'Labels', favourite: 'Favourite', inactive: 'Not in use', seasons: 'Seasons', slots: 'Good for' } },
-    weeks: { one: 'week', fields: { start: 'First day', mealIds: 'Dinners picked', breakfastIds: 'Breakfasts picked', lunchIds: 'Lunches picked', bestBefore: 'Best-before dates', byHand: 'Order set by hand', have: 'Ticked off the shopping list', extras: 'Extra items' } },
+    weeks: { one: 'week', fields: { start: 'First day', begun: 'Started', size: 'Days and meals in it', haveDays: 'Days shopped for', mealIds: 'Dinners picked', breakfastIds: 'Breakfasts picked', lunchIds: 'Lunches picked', bestBefore: 'Best-before dates', byHand: 'Order set by hand', have: 'Ticked off the shopping list', extras: 'Extra items' } },
     prefs: { one: 'food preferences', fields: { avoid: 'Foods to avoid', allergies: 'Allergies', level: 'Recipe level' } },
     likes: { one: 'food likes', fields: { text: 'Likes' } },
-    planned: { one: 'meals to plan', fields: { slots: 'Meals to plan each day' } },
+    planned: { one: 'meals to plan', fields: { slots: 'Meals to plan', days: 'Days in each plan', counts: 'How many of each meal', ahead: 'Plans ahead', shopDays: 'Days to shop for' } },
     savedWeeks: { one: 'saved week', fields: { name: 'Name', mealIds: 'Dinners', breakfastIds: 'Breakfasts', lunchIds: 'Lunches' } },
     extras: { one: 'extra item', fields: { name: 'Name', shop: 'Shop', aisle: 'Aisle' } },
     freezer: { one: 'freezer snack', fields: { name: 'Name', kind: 'Snack or dessert', ingredients: 'Ingredients', recipe: 'Recipe', makes: 'Portions in a batch', low: 'When to make more', months: 'Months it keeps', batches: 'In the freezer', toMake: 'Batch planned' } },
@@ -59,7 +60,7 @@ export const SHARE_MEALS: Shareable<MenuData> = {
     pages: { one: 'saved page', fields: { name: 'Name' } },
   },
   joins: { weeks: { times: 'changed', join: (mine, theirs) => joinWeek(mine as Week, theirs as Week), stamp: (before, after, now) => stampWeek(before as Week, after as Week, now) } },
-  merging: { atMost: { mealIds: WEEK_SIZE, breakfastIds: WEEK_SIZE, lunchIds: WEEK_SIZE } },
+  merging: { atMost: { mealIds: MAX_DAYS, breakfastIds: MAX_DAYS, lunchIds: MAX_DAYS } },
   readable: canRead(parseJson, exportJson),
   needs: (collection, record) => (collection === 'weeks' ? (record as Week).extras ?? [] : []).map((id) => ({ collection: 'extras', id })),
   tidy: oneOfEach,

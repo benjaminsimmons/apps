@@ -1,8 +1,9 @@
-import { live, touch } from '../shared/records.ts'
-import { MenuError, WEEK_ID } from './types.ts'
+import { live } from '../shared/records.ts'
+import { MenuError } from './types.ts'
 import { matchItem } from './match.ts'
+import { usualRange } from './shopDays.ts'
 import { shoppingList } from './shopping.ts'
-import { currentWeek } from './week.ts'
+import { toggleHave } from './tickOff.ts'
 import { addExtra } from './extras.ts'
 import { noteShop } from './shops.ts'
 import type { Aisle, MenuData } from './types.ts'
@@ -60,14 +61,14 @@ export function readReceipt(text: string, shops: string[]): ReadReceipt {
   return { shop, items }
 }
 
-/** The things still to buy on this week's shopping list, in list order. */
-export function toBuy(data: MenuData): { key: string; name: string }[] {
-  return shoppingList(data).flatMap((g) => g.aisles.flatMap((a) => a.items)).map((i) => ({ key: i.key, name: i.name }))
+/** The things still to buy for the days shopped for, in list order. */
+export function toBuy(data: MenuData, range = usualRange(data)): { key: string; name: string }[] {
+  return shoppingList(data, range).flatMap((g) => g.aisles.flatMap((a) => a.items)).map((i) => ({ key: i.key, name: i.name }))
 }
 
 /** A first guess for each line: tick off the shopping list item it matches, else save it as a new extra item. */
-export function receiptRows(items: string[], data: MenuData): ReceiptRow[] {
-  const keys = toBuy(data).map((t) => t.key)
+export function receiptRows(items: string[], data: MenuData, range = usualRange(data)): ReceiptRow[] {
+  const keys = toBuy(data, range).map((t) => t.key)
   return items.map((name) => {
     const key = matchItem(name, keys)
     return { name, use: key === null ? { kind: 'extra', aisle: 'other' } : { kind: 'have', key } }
@@ -75,21 +76,20 @@ export function receiptRows(items: string[], data: MenuData): ReceiptRow[] {
 }
 
 /**
- * Saves the checked lines as one change: each `have` line ticks its item off this week's list, each `extra` line
+ * Saves the checked lines as one change: each `have` line ticks its item off the list, each `extra` line
  * becomes a new extra item at `shop` (one already saved with that name is left as it is), and `shop` joins the shop list.
  */
-export function saveReceipt(data: MenuData, rows: ReceiptRow[], shop: string, now: Date, makeId: () => string): { data: MenuData; ticked: number; added: number } {
+export function saveReceipt(data: MenuData, rows: ReceiptRow[], shop: string, now: Date, makeId: () => string, range = usualRange(data)): { data: MenuData; ticked: number; added: number } {
   const chosen = rows.filter((r) => r.use.kind !== 'skip' && r.name.trim() !== '')
   if (chosen.length === 0) throw new MenuError(SAVE_NOTHING)
   let next = data
   let ticked = 0
   let added = 0
-  const week = currentWeek(next)
-  if (week !== null) {
-    const have = [...(week.have ?? [])]
-    for (const r of chosen) if (r.use.kind === 'have' && !have.includes(r.use.key)) have.push(r.use.key)
-    ticked = have.length - (week.have ?? []).length
-    if (ticked > 0) next = { ...next, weeks: next.weeks.map((w) => (w.id === WEEK_ID && w.deleted !== true ? touch({ ...w, have }, now) : w)) }
+  const left = new Set(toBuy(data, range).map((t) => t.key))
+  for (const r of chosen) {
+    if (r.use.kind !== 'have' || !left.delete(r.use.key)) continue
+    next = toggleHave(next, r.use.key, now, true, range ?? undefined)
+    ticked++
   }
   for (const r of chosen) {
     if (r.use.kind !== 'extra') continue

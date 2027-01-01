@@ -27,9 +27,9 @@ function sent<D>(app: Shareable<D>, data: D, keys: string[], all = false): Recor
 describe('sharing parts of each app', () => {
   it('menu: a meal alone, or the week with its meals, extras and shops; preferences only when ticked', () => {
     const data = { ...emptyMenu(), meals: [{ id: 'tacos', name: 'Tacos', ingredients: [], ...R }, { id: 'soup', name: 'Soup', ingredients: [], ...R }],
-      weeks: [{ id: 'w', start: '2027-01-01', mealIds: ['tacos'], bestBefore: {}, byHand: false, extras: ['milk'], ...R }], extras: [{ id: 'milk', ...R }, { id: 'candles', ...R }], shops: [{ id: 'shop', ...R }], prefs: [{ id: 'prefs', ...R }] } as unknown as MenuData
+      weeks: [{ id: 'this-week', start: '2027-01-01', mealIds: ['tacos'], bestBefore: {}, byHand: false, extras: ['milk'], ...R }], extras: [{ id: 'milk', ...R }, { id: 'candles', ...R }], shops: [{ id: 'shop', ...R }], prefs: [{ id: 'prefs', ...R }] } as unknown as MenuData
     expect(sent(SHARE_MEALS, data, ['soup'])).toEqual({ meals: ['soup'] })
-    expect(sent(SHARE_MEALS, data, ['week'])).toEqual({ meals: ['tacos'], weeks: ['w'], extras: ['milk'], shops: ['shop'] })
+    expect(sent(SHARE_MEALS, data, ['week'])).toEqual({ meals: ['tacos'], weeks: ['this-week'], extras: ['milk'], shops: ['shop'] })
     expect(sent(SHARE_MEALS, data, [], true).prefs).toBeUndefined()
     const frozen = { ...data, freezer: [{ id: 'muffins', toMake: true, ...R }, { id: 'crumble', ...R }] } as unknown as MenuData
     expect(sent(SHARE_MEALS, frozen, ['week']).freezer).toBeUndefined()

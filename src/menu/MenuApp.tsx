@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { JSX } from 'react'
 import type { FetchLike } from '../shared/driveStore.ts'
 import { routeHash, type Route } from '../shared/router.ts'
@@ -15,15 +15,20 @@ import { ShareProvider } from '../shared/ShareContext.tsx'
 import { SHARE_MEALS } from './shareMeals.ts'
 import { browserListener, type Listener } from '../shared/speech.ts'
 import { weekMeals } from './week.ts'
-import { plannedSlots } from './slots.ts'
-import { haveList, shoppingList } from './shopping.ts'
+import { aheadCount } from './slots.ts'
+import { currentWeek, planNumber } from './currentWeek.ts'
+import { chosenRange, type ChosenDays } from './shopDays.ts'
+import { inPlan, planAt, planPhrase } from './plans.ts'
+import { places, planRows } from './planRows.ts'
+import { PlanPicker } from './PlanPicker.tsx'
+import { PlanSettings } from './PlanSettings.tsx'
 import { liveMeals } from './views.ts'
 import { shopNames } from './shops.ts'
 import { ShopsList } from './ShopsList.tsx'
 import { ReceiptView } from './ReceiptView.tsx'
 import { TakeawaysPage } from './TakeawaysPage.tsx'
 import { receiptRows, toBuy } from './receipt.ts'
-import { useMenu } from './useMenu.ts'
+import { useMenu, type Change } from './useMenu.ts'
 import { menuActions } from './actions.ts'
 import { savedWeekActions } from './savedWeekActions.ts'
 import { MenuTopBar } from './MenuTopBar.tsx'
@@ -32,18 +37,16 @@ import { WeekPage } from './WeekPage.tsx'
 import { PickPage } from './PickPage.tsx'
 import { MealsPage } from './MealsPage.tsx'
 import { MealPage } from './MealPage.tsx'
-import { ShoppingView } from './ShoppingView.tsx'
+import { ShoppingPage } from './ShoppingPage.tsx'
 import { DatesPage } from './DatesPage.tsx'
 import { MenuTransferPage } from './MenuTransferPage.tsx'
 import { MenuSettingsView } from './MenuSettingsView.tsx'
 import { MenuGuideView } from './MenuGuideView.tsx'
 import { MenuHowItWorksView } from './MenuHowItWorksView.tsx'
 import { currentPrefs } from './prefs.ts'
-import { MealsToPlan } from './MealsToPlan.tsx'
 import { FoodPrefs } from './FoodPrefs.tsx'
 import { liveExtras } from './extras.ts'
 import type { MenuBulkUndo } from './bulk.ts'
-import { runningLow } from './freezer.ts'
 import { FreezerPage } from './FreezerPage.tsx'
 import { ExtrasView } from './ExtrasView.tsx'
 import { BulkView } from './BulkView.tsx'
@@ -73,7 +76,20 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   const api = useMenu(store, props.clock, props.sharing)
   const { data, today } = api
   const actions = useMemo(() => menuActions(api.run, newId), [api.run])
-  const savedWeeks = useMemo(() => savedWeekActions(api.run, newId), [api.run])
+  /** The week chosen on This week, Pick meals and Best-before dates, by its number, so it stays the same one when the next starts. */
+  const [chosen, setChosen] = useState(0)
+  const week = currentWeek(data)
+  const first = week === null ? 0 : planNumber(week)
+  const ahead = Math.max(0, Math.min(chosen - first, aheadCount(data)))
+  /** The days chosen on the shopping list, for a receipt scanned after it too. */
+  const [shopDays, setShopDays] = useState<ChosenDays | null>(null)
+  const range = chosenRange(data, shopDays)
+  const run = api.run
+  const planRun = useCallback((change: Change) => run((d, now) => inPlan(d, ahead, (plan) => change(plan, now))), [run, ahead])
+  const planActions = useMemo(() => menuActions(planRun, newId), [planRun])
+  const savedWeeks = useMemo(() => savedWeekActions(planRun, newId), [planRun])
+  const inChosen = planAt(data, ahead)
+  const plans = <PlanPicker rows={planRows(data)} ahead={ahead} onChoose={(n) => setChosen(first + n)} />
   const drawer = useDrawer(route, 'menu-nav')
   const [navHidden, setNavHidden] = useNavHidden()
   const toggled = useRef(false)
@@ -96,9 +112,9 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
   if (!api.loaded) {
     content = <p role="status">Loading your meals…</p>
   } else if (page === 'week') {
-    content = <WeekPage data={data} actions={actions} />
+    content = <WeekPage all={data} data={inChosen} ahead={ahead} today={today} actions={planActions} current={actions} plans={plans} />
   } else if (page === 'pick') {
-    content = <PickPage data={data} today={today} slot={route.params.slot} actions={actions} savedWeeks={savedWeeks} />
+    content = <PickPage all={data} data={inChosen} ahead={ahead} today={today} slot={route.params.slot} actions={planActions} savedWeeks={savedWeeks} plans={plans} />
   } else if (page === 'meals') {
     content = <MealsPage data={data} today={today} actions={actions} geminiKey={props.geminiKey} fetchFn={props.fetchFn}
       onMade={(id) => go(routeHash({ app: 'menu', view: 'meal', id }))} />
@@ -106,12 +122,10 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
     content = <MealPage data={data} meal={meal} actions={actions} geminiKey={props.geminiKey} fetchFn={props.fetchFn}
       onCopied={(id) => go(routeHash({ app: 'menu', view: 'meal', id }))} onDeleted={() => go('#/menu/meals')} />
   } else if (page === 'shopping') {
-    content = <ShoppingView groups={shoppingList(data)} have={haveList(data)} extras={liveExtras(data)} shops={shopNames(data)} lowInFreezer={runningLow(data).map((i) => i.name)}
-      onHave={(key) => { actions.toggleHave(key) }} onAddExtra={actions.addExtraToWeek}
-      onRemoveExtra={(id) => { actions.removeExtraFromWeek(id) }} />
+    content = <ShoppingPage data={data} actions={actions} chosen={shopDays} onChoose={setShopDays} />
   } else if (page === 'receipt') {
-    content = <ReceiptView shops={shopNames(data)} toBuy={toBuy(data)} hasGeminiKey={props.geminiKey !== ''}
-      ask={(prompt, files) => askGemini(props.fetchFn, props.geminiKey, prompt, undefined, files)} rowsFor={(items) => receiptRows(items, data)} onSave={actions.saveReceipt} />
+    content = <ReceiptView shops={shopNames(data)} toBuy={toBuy(data, range)} hasGeminiKey={props.geminiKey !== ''}
+      ask={(prompt, files) => askGemini(props.fetchFn, props.geminiKey, prompt, undefined, files)} rowsFor={(items) => receiptRows(items, data, range)} onSave={(rows, shop) => actions.saveReceipt(rows, shop, range ?? undefined)} />
   } else if (page === 'takeaways') {
     content = <TakeawaysPage prefs={currentPrefs(data)} geminiKey={props.geminiKey} fetchFn={props.fetchFn} />
   } else if (page === 'extras') {
@@ -138,7 +152,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
       />
     )
   } else if (page === 'dates') {
-    content = <DatesPage data={data} today={today} actions={actions} listener={listener} geminiKey={props.geminiKey} fetchFn={props.fetchFn} />
+    content = <DatesPage data={inChosen} week={planPhrase(data, ahead)} plans={plans} today={today} actions={planActions} listener={listener} geminiKey={props.geminiKey} fetchFn={props.fetchFn} />
   } else if (page === 'transfer') {
     content = <MenuTransferPage data={data} today={today} actions={actions} message={api.message} geminiKey={props.geminiKey} fetchFn={props.fetchFn} />
   } else if (page === 'settings') {
@@ -146,7 +160,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
       <>
         <MenuSettingsView storeLabel={store.label} canUseFolder={props.canUseFolder} onUseBrowser={props.onUseBrowser}
           onUseFolder={props.onUseFolder} onUseDrive={props.onUseDrive} hasGeminiKey={props.geminiKey !== ''} onGeminiKey={props.onGeminiKey} />
-        <MealsToPlan planned={plannedSlots(data)} onChange={(slots) => { actions.setPlanned(slots) }} />
+        <PlanSettings data={data} onSave={actions.setPlan} />
         <FoodPrefs prefs={currentPrefs(data)} onSave={actions.setPrefs} />
         <ShopsList shops={shopNames(data)} onAdd={actions.addShop} onRename={actions.renameShop}
           onMove={(name, step) => { actions.moveShop(name, step) }} onDelete={(name) => { actions.deleteShop(name) }} />
@@ -169,7 +183,7 @@ export function MenuApp(props: MenuAppProps): JSX.Element {
     <div className={'planner' + (drawer.open ? ' menu-open' : '') + (navHidden ? ' nav-hidden' : '')}>
       <MenuTopBar menuOpen={drawer.open} onMenu={drawer.toggle} saveState={api.saveState} />
       <div className="planner-body">
-        <MenuNav picked={weekMeals(data).length} places={7 * plannedSlots(data).length} meals={liveMeals(data).length} current={page === 'meal' ? 'meals' : page === 'freezer-item' ? 'freezer' : page} onPick={drawer.close}
+        <MenuNav picked={weekMeals(data).length} places={places(data)} meals={liveMeals(data).length} current={page === 'meal' ? 'meals' : page === 'freezer-item' ? 'freezer' : page} onPick={drawer.close}
           onHide={() => { hideNav(true) }} />
         {drawer.open && <div className="backdrop" aria-hidden="true" onClick={drawer.dismiss} />}
         <main id="main" className="planner-main" tabIndex={-1} inert={drawer.open}>
