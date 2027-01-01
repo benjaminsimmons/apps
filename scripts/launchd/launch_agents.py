@@ -8,7 +8,7 @@ them to ~/Library/LaunchAgents readable only by you. Installing again moves the 
 and reloads both, so run it after every release. install.py and uninstall.py are the commands.
 """
 
-import os, pathlib, plistlib, subprocess, sys
+import os, pathlib, plistlib, subprocess, sys, time
 from dataclasses import dataclass
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -62,7 +62,31 @@ def agent_plist(label, places, planner, key):
     return plistlib.dumps(agent)
 
 
-def install(places, planner, run=run_command):
+UNLOAD_WAIT = 60   # seconds: macOS gives a job 20 to stop before it ends it
+LOAD_TRIES = 5
+
+
+def reload(label, places, path, run, sleep):
+    """Unloads the job, waits until macOS has let go of it, loads it again and checks it is there: '' or what failed.
+    Loading straight after unloading is refused while the old one is still stopping."""
+    job = f"gui/{places.uid}/{label}"
+    loaded = lambda: run(["launchctl", "print", job])[0] == 0   # noqa: E731
+    run(["launchctl", "bootout", job])   # not loaded yet is fine
+    for _ in range(UNLOAD_WAIT):
+        if not loaded():
+            break
+        sleep(1)
+    out = ""
+    for left in range(LOAD_TRIES, 0, -1):
+        out = run(["launchctl", "bootstrap", f"gui/{places.uid}", str(path)])[1]
+        if loaded():
+            return ""
+        if left > 1:
+            sleep(2)
+    return out.strip()[-300:] or "macOS does not list it as loaded"
+
+
+def install(places, planner, run=run_command, sleep=time.sleep):
     """Makes or updates the checkout, writes both agents and loads them; the lines it says (never the key)."""
     key = os.environ.get("GEMINI_API_KEY") or read_env_key(places.repo / ".env.local")
     if not key:
@@ -82,10 +106,9 @@ def install(places, planner, run=run_command):
         path = places.agents / f"{label}.plist"
         path.write_bytes(agent_plist(label, places, planner, key))
         path.chmod(0o600)
-        run(["launchctl", "bootout", f"gui/{places.uid}/{label}"])   # not loaded yet is fine
-        code, out = run(["launchctl", "bootstrap", f"gui/{places.uid}", str(path)])
-        said.append(f"loaded {label}, logging to {places.logs / label.split('.', 1)[1]}.log" if code == 0 else
-                    f"failed to load {label}: {out.strip()[-300:]}")
+        why = reload(label, places, path, run, sleep)
+        said.append(f"failed to load {label}, so it is off: {why}" if why else
+                    f"loaded {label}, logging to {places.logs / label.split('.', 1)[1]}.log")
     return said
 
 
