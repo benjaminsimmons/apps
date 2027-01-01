@@ -14,7 +14,7 @@ describe('MenuGuideView', () => {
       'Gemini, if you want it', 'Sharing with someone', 'Backups and moving to another device', 'More room on a computer'])
     const { container } = render(<MenuGuideView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_GUIDE_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(65)
+    expect(container.querySelectorAll('section > p')).toHaveLength(66)
     expect(screen.getByText('Press "Copy list" to paste the list into a note or a message.')).toBeTruthy()
     expect(screen.getByText(/^"Shopping list" lists everything the picked meals and any planned freezer batches need/)).toBeTruthy()
     expect(screen.getByText(/^After shopping, open "Best-before dates", press "Speak the dates"/)).toBeTruthy()
@@ -39,6 +39,11 @@ describe('MenuGuideView', () => {
   it('ask-ai', () => {
     render(<MenuGuideView />)
     expect(screen.getByText(/^At the top of "Import and export", "Ask an AI" helps another AI work with your meals\./)).toBeTruthy()
+  })
+  it('nutrition', () => {
+    render(<MenuGuideView />)
+    const text = screen.getByText(/^To keep a meal's calories, protein, carbs and fibre/).textContent
+    for (const part of ['"Estimate with Gemini"', 'for one serving', 'do not change when you change the ingredients']) expect(text).toContain(part)
   })
   it('recipe', () => {
     render(<MenuGuideView />)

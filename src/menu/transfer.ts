@@ -2,6 +2,7 @@ import { AISLES, FREEZER_KINDS, MAX_AHEAD, MAX_DAYS, MAX_SHOP_DAYS, MenuError, R
 import { tidyBatches } from './batches.ts'
 import { isValidDate } from '../shared/dates.ts'
 import { mergeRecords } from '../shared/records.ts'
+import { isNutrition } from './nutrition.ts'
 import { oneOfEach } from './sameExtras.ts'
 import { joinWeeks } from './weekChanges.ts'
 import { isSavedPage, type SavedPage } from '../shared/savedPages.ts'
@@ -46,6 +47,7 @@ function isMeal(value: unknown): boolean {
   if (value.serves !== undefined && (typeof value.serves !== 'number' || value.serves < 1 || !Number.isInteger(value.serves))) return false
   if (value.cookFor !== undefined && (typeof value.cookFor !== 'number' || value.cookFor < 1 || !Number.isInteger(value.cookFor))) return false
   if (value.minutes !== undefined && (typeof value.minutes !== 'number' || value.minutes < 1 || !Number.isInteger(value.minutes))) return false
+  if (value.nutrition !== undefined && !isNutrition(value.nutrition)) return false
   if (value.tags !== undefined && (!Array.isArray(value.tags) || !value.tags.every((t) => typeof t === 'string'))) return false
   if (value.favourite !== undefined && typeof value.favourite !== 'boolean') return false
   if (value.inactive !== undefined && typeof value.inactive !== 'boolean') return false

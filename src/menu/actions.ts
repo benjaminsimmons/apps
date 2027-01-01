@@ -1,7 +1,8 @@
-import { MenuError, type MenuData, type Season, type Slot } from './types.ts'
+import { MenuError, type MenuData, type Nutrition, type Season, type Slot } from './types.ts'
 import { addMeal as addMealData, renameMeal as renameMealData, deleteMeal as deleteMealData, setRecipe as setRecipeData, setFavourite as setFavouriteData, addIngredient as addIngredientData, updateIngredient as updateIngredientData, deleteIngredient as deleteIngredientData } from './meals.ts'
 import type { IngredientInput } from './ingredients.ts'
 import { setPeople as setPeopleData, type People } from './people.ts'
+import { setNutrition as setNutritionData } from './nutrition.ts'
 import { deleteMeals as deleteMealsData, setActive as setActiveData } from './manyMeals.ts'
 import {
   togglePick as togglePickData, moveMeal as moveMealData,
@@ -48,6 +49,8 @@ export interface MenuActions {
   setFavourite(id: string, on: boolean): boolean
   /** Saves how many people the meal's amounts are for, and how many to cook it for. */
   setPeople(id: string, people: People): boolean
+  /** Saves what one serving of the meal has in it; no numbers removes it. */
+  setNutrition(id: string, nutrition: Nutrition): boolean
   deleteMeal(id: string): boolean
   /** Deletes the ticked meals as one change, taking them out of this week. */
   deleteMeals(ids: string[]): boolean
@@ -150,6 +153,8 @@ export function menuActions(run: (change: Change, replaceUnreadable?: boolean) =
       return run((d, now) => setPeopleData(d, id, people, now))
     },
     
+    setNutrition: (id, nutrition) => run((d, now) => setNutritionData(d, id, nutrition, now)),
+
     deleteMeal(id) {
       return run((d, now) => deleteMealData(d, id, now))
     },

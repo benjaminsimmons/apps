@@ -179,6 +179,37 @@
           "minimum": 1,
           "description": "About how many minutes it takes to make. May be left out."
         },
+        "nutrition": {
+          "type": "object",
+          "properties": {
+            "calories": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9999,
+              "description": "Kilocalories."
+            },
+            "protein": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9999,
+              "description": "Grams."
+            },
+            "carbs": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9999,
+              "description": "Grams."
+            },
+            "fibre": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9999,
+              "description": "Grams."
+            }
+          },
+          "additionalProperties": false,
+          "description": "What one serving has in it, whatever serves and cookFor say; any number not known is left out. May be left out."
+        },
         "tags": {
           "type": "array",
           "items": {
