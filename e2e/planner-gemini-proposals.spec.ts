@@ -21,7 +21,7 @@ test('Change in bulk (Gemini mocked) proposes a setting, which changes only when
     const text = JSON.stringify([{ kind: 'propose', why: 'You asked to move tasks by button.', change: { kind: 'setting', setting: 'moveButtons', value: true } }])
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }) })
   })
-  await page.goto('./#/planner/bulk')
+  await page.goto('./planner/#/planner/bulk')
   await page.getByLabel('What should change?').fill('let me move tasks with buttons')
   await page.getByRole('button', { name: 'Ask Gemini' }).click()
   await page.getByLabel('Propose, to accept in Settings: Turn the Move up and Move down buttons on.').check()

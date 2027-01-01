@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 
 // A list's grid: the List or Grid choice, its columns, editing in place, the full-width page, and what waits for Ben.
 const open = async (page: Page, view: string) => {
-  await page.goto(`./#/planner/${view}`)
+  await page.goto(`./planner/#/planner/${view}`)
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
 }
 const addTask = async (page: Page, title: string) => {
@@ -30,7 +30,7 @@ test('a list shown as a grid stays a grid after a reload, and other lists keep t
 })
 
 test('a list with a task layout shows its fields on each row and as grid columns, in the layout order', async ({ page }) => {
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   await page.getByLabel('New field').fill('Supplier')
   await page.getByRole('button', { name: 'Add field' }).click()
   await page.getByLabel('New layout').fill('Buying')
@@ -54,7 +54,7 @@ test('a list with a task layout shows its fields on each row and as grid columns
 })
 
 test('grid cells change their task in place, on a list and in search results, and keep the change after a reload', async ({ page }) => {
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   for (const [name, type] of [['Supplier', 'Text'], ['Tins', 'Number'], ['Approved', 'Check box']]) {
     await page.getByLabel('New field').fill(name)
     await page.getByLabel('Type', { exact: true }).selectOption({ label: type })

@@ -10,6 +10,7 @@ import { CommentOn, type Commenting } from './CommentOn.tsx'
 import { DocumentText, InlineText } from './DocumentText.tsx'
 import { ReviewFold } from './ReviewFold.tsx'
 import { useWide } from '../planner/useWide.ts'
+import { siteUrl } from '../shared/appAddress.ts'
 
 /** The reviewer's suggestion, in words and colour. */
 export function Suggestion({ suggests }: { suggests: 'approve' | 'send back' | null }): JSX.Element | null {
@@ -45,7 +46,7 @@ export function BuildReviewBody({ task, doc, commenting }: BuildReviewBodyProps)
       <ol>{steps.steps.map((line, i) => <li key={i}><InlineText text={line} /></li>)}</ol>
       {steps.see.length > 0 && <><h3>You should see</h3><ul>{steps.see.map((line, i) => <li key={i}><InlineText text={line} /></li>)}</ul></>}
       {build === undefined ? <p>This build is not on the test site yet: the runner puts it there on its next pass.</p>
-        : <p><a href="./" target="_blank" rel="noreferrer">Open the test site (test build {build})</a></p>}
+        : <p><a href={siteUrl()} target="_blank" rel="noreferrer">Open the test site (test build {build})</a></p>}
     </section>
   )
   const points = parts !== null && (

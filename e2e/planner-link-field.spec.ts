@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test'
 
 test('a Link field holds a web address, shows it as a link that opens in a new tab, and keeps it after a reload', async ({ page }) => {
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   await page.getByLabel('New field').fill('Website')
   await page.getByLabel('Type', { exact: true }).selectOption({ label: 'Link' })
   await page.getByRole('button', { name: 'Add field' }).click()
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   await page.getByLabel('Add a task').fill('Order paint')
   await page.getByLabel('Add a task').press('Enter')
   await page.getByRole('button', { name: 'Order paint', exact: true }).click()
@@ -22,11 +22,11 @@ test('a Link field holds a web address, shows it as a link that opens in a new t
 })
 
 test('a Link field holds a Claude link, which opens in the Claude app rather than a new tab', async ({ page }) => {
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   await page.getByLabel('New field').fill('Session')
   await page.getByLabel('Type', { exact: true }).selectOption({ label: 'Link' })
   await page.getByRole('button', { name: 'Add field' }).click()
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   await page.getByLabel('Add a task').fill('Pick up the session')
   await page.getByLabel('Add a task').press('Enter')
   await page.getByRole('button', { name: 'Pick up the session', exact: true }).click()

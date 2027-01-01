@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test'
 
 test('an Attachments field shows a file box in Task details, and says files need Google Drive or a folder while data is kept in this browser', async ({ page }) => {
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   await page.getByLabel('New field').fill('Files')
   await page.getByLabel('Type', { exact: true }).selectOption({ label: 'Attachments' })
   await page.getByRole('button', { name: 'Add field' }).click()
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   await page.getByLabel('Add a task').fill('Fix the gate')
   await page.getByLabel('Add a task').press('Enter')
   await page.getByRole('button', { name: 'Fix the gate', exact: true }).click()
@@ -21,12 +21,12 @@ test('with data in a folder, chosen files go into Planner attachments/<task> [<i
   await page.addInitScript(() => {
     (window as unknown as { showDirectoryPicker: () => Promise<FileSystemDirectoryHandle> }).showDirectoryPicker = () => navigator.storage.getDirectory()
   })
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   await page.getByRole('button', { name: 'Use a folder' }).click()
   await page.getByLabel('New field').fill('Files')
   await page.getByLabel('Type', { exact: true }).selectOption({ label: 'Attachments' })
   await page.getByRole('button', { name: 'Add field' }).click()
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   await page.getByLabel('Add a task').fill('Fix the gate')
   await page.getByLabel('Add a task').press('Enter')
   await page.getByRole('button', { name: 'Fix the gate', exact: true }).click()

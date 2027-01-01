@@ -21,7 +21,7 @@ test('a walkthrough the tester wrote before the review shows on the review page'
   await addAgentTask(page, 'planner-claude.json', { id: 'a', title: 'Add the Agents page', work })
   await page.getByRole('button', { name: 'Sync now' }).click()
 
-  await page.goto('./#/builder/waiting')
+  await page.goto('./builder/#/builder/waiting')
   const item = page.getByRole('region', { name: 'Work to approve (1)' }).getByRole('article', { name: 'Add the Agents page' })
   await expect(item.getByText('Build review, round 1, by Claude')).toBeVisible()
   await item.getByRole('link', { name: 'Review: Add the Agents page' }).click()

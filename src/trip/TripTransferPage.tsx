@@ -10,6 +10,7 @@ import { askGemini } from '../shared/gemini.ts'
 import { tripContext } from './aiContext.ts'
 import { exportJson, parseJson } from './transfer.ts'
 import { TripTransferView } from './TripTransferView.tsx'
+import { siteUrl } from '../shared/appAddress.ts'
 
 export interface TripTransferPageProps {
   data: TripData
@@ -40,7 +41,7 @@ export function TripTransferPage(props: TripTransferPageProps): JSX.Element {
     <TripTransferView
       onExport={() => downloadText(document, 'trip-backup-' + today + '.json', exportJson(data), 'application/json')}
       onRestore={actions.restore} onImport={actions.importTrip} message={props.message}
-      aiPanel={<AskAiPanel appName="Trip planner" schemaUrl={new URL('schemas/trip.schema.json', document.baseURI).href}
+      aiPanel={<AskAiPanel appName="Trip planner" schemaUrl={siteUrl('schemas/trip.schema.json')}
         task="change-data" current={data} context={tripContext(data)}
         askGemini={geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, geminiKey, prompt)}
         isFile={canParse(parseJson)} today={today} onApply={apply} onUndo={undo}

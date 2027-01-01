@@ -11,7 +11,7 @@ test('Ben comments on one line of a review, with Approve off while he types, and
   await addAgentTask(page, 'planner-claude.json', { id: 'a', title: 'Add the Agents page', work: { ...reviewedWork, documents: [review, reviewedWork.documents[1]] } })
   await page.getByRole('button', { name: 'Sync now' }).click()
 
-  await page.goto('./#/builder/waiting')
+  await page.goto('./builder/#/builder/waiting')
   await page.getByRole('link', { name: 'Review: Add the Agents page' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Review: Add the Agents page' })).toBeVisible()
   await expect(page.getByRole('group', { name: 'The document, line by line' }).getByRole('button')).toHaveCount(3)

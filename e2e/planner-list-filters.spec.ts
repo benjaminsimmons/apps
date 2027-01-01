@@ -1,14 +1,14 @@
 import { test, expect } from '@playwright/test'
 
 test('a list filtered to tasks with no Focus plan updates as a task is given one, keeps its filter after a reload, and shows its Showing line with List options closed', async ({ page }) => {
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   await page.getByLabel('Show areas, priorities and Focus plans').check()
   await page.getByRole('link', { name: 'Focus plans' }).click()
   await page.getByLabel('Name').fill('Sprint')
   await page.getByLabel('Goal').fill('Ship it')
   await page.getByRole('button', { name: 'Start plan' }).click()
   await expect(page.getByRole('heading', { level: 2, name: 'Sprint' })).toBeVisible()
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   for (const title of ['Plan the trip', 'Pay the bill']) {
     await page.getByLabel('Add a task').fill(title)
     await page.getByLabel('Add a task').press('Enter')
@@ -35,16 +35,16 @@ test('a list filtered to tasks with no Focus plan updates as a task is given one
 })
 
 test('the list filters offer only the Focus plans and priorities its tasks have', async ({ page }) => {
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   await page.getByLabel('Show areas, priorities and Focus plans').check()
   for (const name of ['Docs plan', 'Garden plan']) {
-    await page.goto('./#/planner/focus')
+    await page.goto('./planner/#/planner/focus')
     await page.getByLabel('Name', { exact: true }).fill(name)
     await page.getByLabel('Goal', { exact: true }).fill('Finish it')
     await page.getByRole('button', { name: 'Start plan' }).click()
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible()
   }
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   await page.getByLabel('Add a task').fill('Write the docs')
   await page.getByLabel('Add a task').press('Enter')
   await page.getByRole('button', { name: 'Write the docs', exact: true }).click()

@@ -96,7 +96,7 @@ describe('SettingsView', () => {
     await userEvent.type(screen.getByLabelText('Your Gemini key'), 'visit-key')
     await userEvent.click(screen.getByRole('button', { name: 'Save key' }))
     expect(p.onGeminiKey).toHaveBeenCalledWith('visit-key', false)
-    expect(screen.getByRole('status').textContent).toBe('Key in use until you close or reload this page. It is not saved.')
+    expect(screen.getByRole('status').textContent).toBe('Key in use until you close or reload this page, or go to another app. It is not saved.')
   })
   it('remove-key', async () => {
     const p = props({ hasGeminiKey: true })

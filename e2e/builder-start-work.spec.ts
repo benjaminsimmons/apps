@@ -7,9 +7,9 @@ const workOf = async (page: Page, id: string) => (await readJson(page, 'planner.
 test('Start work on a Focus plan and on one task writes a work order to Ben\'s own file, with roles from the Agents page', async ({ page }) => {
   await useFolder(page)
   await turnOnCoding(page)
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   await page.getByLabel('Show areas, priorities and Focus plans').check()
-  await page.goto('./#/builder/focus')
+  await page.goto('./builder/#/builder/focus')
   const form = page.locator('form').filter({ has: page.getByRole('button', { name: 'Start plan' }) })
   await form.getByLabel('Name').fill('Build process')
   await form.getByLabel('Start', { exact: true }).fill('2020-01-01')
@@ -25,7 +25,7 @@ test('Start work on a Focus plan and on one task writes a work order to Ben\'s o
   await page.getByRole('button', { name: 'Sync now' }).click()
 
   // The Focus plan starts both of its tasks.
-  await page.goto('./#/builder/focus')
+  await page.goto('./builder/#/builder/focus')
   await page.getByRole('button', { name: 'Start work on 2 tasks: Build process' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Work started on 2 tasks.' })).toBeVisible()
   await expect.poll(async () => (await workOf(page, 'a'))?.roles).toEqual({ cards: 'claude', build: 'qwen', test: 'gemini', fix: 'claude', review: 'claude' })
@@ -33,9 +33,9 @@ test('Start work on a Focus plan and on one task writes a work order to Ben\'s o
   expect(await workOf(page, 'c')).toBeUndefined()
 
   // One task, from its details: the Agents page's first choice for typing the code is used.
-  await page.goto('./#/builder/agents')
+  await page.goto('./builder/#/builder/agents')
   await page.getByLabel('First choice for Typing the code').selectOption('claude')
-  await page.goto('./#/builder/list/' + listId + '?task=c')
+  await page.goto('./builder/#/builder/list/' + listId + '?task=c')
   await page.getByRole('region', { name: 'Start work' }).getByRole('button', { name: 'Start work' }).click()
   await expect(page.getByRole('region', { name: 'Work order' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Start work', exact: true })).toHaveCount(0)

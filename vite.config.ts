@@ -5,6 +5,8 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { execSync } from 'node:child_process'
 import { rolldown } from 'rolldown'
+import { appStartPage, manifestName } from './scripts/app-pages.ts'
+import { APP_NAMES } from './src/shared/appAddress.ts'
 
 // A developer's own Gemini key, from GEMINI_TEST_KEY in the git-ignored .env.local, reaches the
 // code only on the local dev server. A build never reads it, so it can never land in a published
@@ -35,31 +37,35 @@ function versionDefine(mode: string): Record<string, string> {
   }
 }
 
-// Each app installs as its own icon (#277 (Apps: polish installing as an app (names, install help, each app
-// installable on its own))): one manifest per app beside the app list's own, which the page points at while that
-// app is open (src/shared/install.ts). The test version installs apart from the main one, with (test) in its name.
+// Each app installs on its own, from its own address (/apps/menu/): a browser takes everything below an installed app's
+// address as that app, so apps that shared one address could not be installed side by side. Each gets a start page and an
+// install file as the site is built. The app list's address holds all the others, so it is not offered as an app. The
+// test version installs apart from the main one, with (test) in its name.
 const TEST = process.env.VITE_EDITION === 'test'
-const INSTALL_APPS: Record<string, { name: string; description: string }> = {
-  planner: { name: 'Planner', description: 'Tasks, lists and repeating jobs, kept on your device or in your own storage.' },
-  builder: { name: 'App Builder', description: 'Build software with AI agents from your Planner tasks: start work, approve builds, plan sprints and release.' },
-  trip: { name: 'Trip planner', description: 'Plan a trip day by day and keep its bookings together.' },
-  menu: { name: 'Menu planner', description: "Plan the week's meals and get the shopping list by shop and aisle." },
-  exercise: { name: 'Exercise planner', description: 'Plan your exercise week, log what you did and see your progress.' },
-  retirement: { name: 'Retirement planner', description: 'Work out what to earn to retire when you want to, and compare scenarios.' },
+const DESCRIPTIONS: Record<string, string> = {
+  planner: 'Tasks, lists and repeating jobs, kept on your device or in your own storage.',
+  builder: 'Build software with AI agents from your Planner tasks: start work, approve builds, plan sprints and release.',
+  trip: 'Plan a trip day by day and keep its bookings together.',
+  menu: "Plan the week's meals and get the shopping list by shop and aisle.",
+  exercise: 'Plan your exercise week, log what you did and see your progress.',
+  retirement: 'Work out what to earn to retire when you want to, and compare scenarios.',
 }
 const APPS_DESCRIPTION = 'Free apps that keep your data on your device or in your own storage: Planner, App Builder, Trip planner, Menu planner, Exercise planner and Retirement planner.'
+const shownName = (name: string) => name + (TEST ? ' (test)' : '')
 
-function manifestFor(id: string, name: string, description: string, startUrl: string, icon: string) {
+function installFile(app: string, name: string, description: string) {
+  const icon = app === '' ? 'icon' : 'icons/' + app
+  const address = app === '' ? './' : './' + app + '/'
   return {
-    id: (TEST ? 'apps-test' : 'apps') + (id === '' ? '' : '-' + id),
-    name: name + (TEST ? ' (test)' : ''),
-    short_name: name + (TEST ? ' (test)' : ''),
+    id: (TEST ? 'apps-test' : 'apps') + (app === '' ? '' : '-' + app),
+    name: shownName(name),
+    short_name: shownName(name),
     description,
     theme_color: '#2f5fb3',
     background_color: '#ffffff',
-    display: 'standalone' as const,
-    start_url: startUrl,
-    scope: './',
+    display: app === '' ? 'browser' as const : 'standalone' as const,
+    start_url: address,
+    scope: address,
     icons: [
       { src: icon + '-192.png', sizes: '192x192', type: 'image/png' },
       { src: icon + '-512.png', sizes: '512x512', type: 'image/png' },
@@ -68,14 +74,21 @@ function manifestFor(id: string, name: string, description: string, startUrl: st
   }
 }
 
-function appManifests(): Plugin {
+function appPages(): Plugin {
   return {
-    name: 'app-manifests',
-    generateBundle() {
-      for (const [app, { name, description }] of Object.entries(INSTALL_APPS)) {
-        const manifest = manifestFor(app, name, description, './#/' + app, 'icons/' + app)
-        this.emitFile({ type: 'asset', fileName: 'manifest-' + app + '.webmanifest', source: JSON.stringify(manifest, null, 2) })
-      }
+    name: 'app-pages',
+    enforce: 'post',
+    generateBundle: {
+      order: 'post',
+      handler(_, bundle) {
+        const start = bundle['index.html']
+        if (start?.type !== 'asset') throw new Error('No start page to make the apps\' own from')
+        for (const [app, name] of Object.entries(APP_NAMES)) {
+          const description = DESCRIPTIONS[app]
+          this.emitFile({ type: 'asset', fileName: manifestName(app), source: JSON.stringify(installFile(app, name, description), null, 2) })
+          this.emitFile({ type: 'asset', fileName: app + '/index.html', source: appStartPage(String(start.source), app, { name: shownName(name), description }) })
+        }
+      },
     },
   }
 }
@@ -105,21 +118,22 @@ export default defineConfig(({ command, mode }) => ({
   plugins: [
     react(),
     tailwindcss(),
-    appManifests(),
     claudeTool(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
       includeAssets: ['icon.svg', 'apple-touch-icon.png', 'icons/*.png'],
-      manifest: manifestFor('', 'Apps', APPS_DESCRIPTION, './', 'icon'),
+      manifest: installFile('', 'Apps', APPS_DESCRIPTION),
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
         navigateFallback: 'index.html',
         // The test version lives under /test/ on the same site and has its own service worker:
         // the main version's must not answer for it.
-        navigateFallbackDenylist: TEST ? [] : [/\/test\//],
+        // An app's own address has its own start page, which is kept too: the app list's must not answer for it.
+        navigateFallbackDenylist: [new RegExp('/(' + Object.keys(APP_NAMES).join('|') + ')(/|$)'), ...(TEST ? [] : [/\/test\//])],
       },
     }),
+    appPages(),
   ],
   test: {
     include: ['tests/**/*.test.{ts,tsx}'],

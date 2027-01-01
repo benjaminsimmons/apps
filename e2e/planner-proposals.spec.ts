@@ -16,7 +16,7 @@ test("a change Claude proposes in its copy shows in Settings, changes nothing un
   await page.addInitScript(() => {
     Object.assign(window, { showDirectoryPicker: () => navigator.storage.getDirectory() })
   })
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   await page.getByRole('button', { name: 'Use a folder' }).click()
   await expect.poll(() => readFile(page, 'planner.json')).toContain('"version": 1')
   await page.getByRole('button', { name: 'Let Claude edit' }).click()
@@ -38,7 +38,7 @@ test("a change Claude proposes in its copy shows in Settings, changes nothing un
   await page.getByRole('button', { name: 'Sync now' }).click()
 
   // "Planner: show a notice outside Settings when Claude has proposed a change": the menu counts them from any page.
-  await page.goto('./#/planner/my-day')
+  await page.goto('./planner/#/planner/my-day')
   const settingsLink = page.getByRole('navigation', { name: 'Planner' }).locator('a[href="#/planner/settings/proposals"]')
   await expect(settingsLink).toHaveText('Settings2 proposed changes')
   await settingsLink.click()

@@ -4,7 +4,7 @@ test('a Gemini request (mocked) is listed on the AI usage page with what was sen
   await page.addInitScript(() => window.localStorage.setItem('apps:gemini-key', 'made-up-test-key'))
   await page.route('https://generativelanguage.googleapis.com/**', (route) => route.fulfill({ status: 200, contentType: 'application/json',
     body: JSON.stringify({ candidates: [{ content: { parts: [{ text: '[]' }] } }], usageMetadata: { promptTokenCount: 2400, candidatesTokenCount: 12, totalTokenCount: 2412 } }) }))
-  await page.goto('./#/planner/bulk')
+  await page.goto('./planner/#/planner/bulk')
   await page.getByLabel('What should change?').fill('star every task due this week')
   await page.getByRole('button', { name: 'Ask Gemini' }).click()
   await expect(page.getByText('Gemini found nothing to change.')).toBeVisible()

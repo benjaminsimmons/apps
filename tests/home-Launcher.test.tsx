@@ -67,7 +67,7 @@ describe('Launcher', () => {
     const items = Array.from(h.nextElementSibling?.querySelectorAll('li') ?? []).map((li) => li.textContent)
     expect(items).toEqual([
       'Your data stays on this device, in a folder you pick, or in your own Google Drive.',
-      'Each app can be installed on its own, to use like any other app, even offline: press Install at the foot of this page.',
+      'Each app can be installed on its own, to use like any other app, even offline: open it, then press Install at the foot of its page.',
       'AI features are optional and use your own Google Gemini key.',
     ])
   })

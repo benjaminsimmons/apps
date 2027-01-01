@@ -33,7 +33,7 @@ const spoken = (n: number) => {
 }
 
 const openMenuApp = async (page: Page, view = '') => {
-  await page.goto(`./#/menu${view === '' ? '' : '/' + view}`)
+  await page.goto(`./menu/#/menu${view === '' ? '' : '/' + view}`)
   await expect(page.getByText('Loading your meals…')).toHaveCount(0)
 }
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Menu planner' })

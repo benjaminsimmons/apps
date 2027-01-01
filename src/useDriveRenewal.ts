@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { EDITION } from './shared/edition.ts'
+import { returnState, siteUrl } from './shared/appAddress.ts'
 import { savedToken } from './shared/driveSignIn.ts'
 import { accountToRenew, renewalUrl, startRenewal } from './shared/driveRenewal.ts'
 import { markSignIn } from './shared/oneDriveSignIn.ts'
@@ -17,8 +18,7 @@ function leaveToRenew(): boolean {
   const who = account()
   if (who === '' || !startRenewal(window.localStorage, EDITION.prefix)) return false
   markSignIn(window.localStorage, EDITION.prefix, 'drive')
-  const hash = window.location.hash
-  nav.replace(renewalUrl(GOOGLE_CLIENT_ID, window.location.origin + window.location.pathname, SIGN_IN_SCOPE, hash === '' ? '#/' : hash, who))
+  nav.replace(renewalUrl(GOOGLE_CLIENT_ID, siteUrl(), SIGN_IN_SCOPE, returnState(window.location.pathname, window.location.hash), who))
   return true
 }
 

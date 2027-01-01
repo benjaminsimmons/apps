@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 
 // Finding, sorting and changing tasks: list sort, the Planned choices, selecting several, the My Day picker, and Cancel changes.
 const open = async (page: Page, view: string) => {
-  await page.goto(`./#/planner/${view}`)
+  await page.goto(`./planner/#/planner/${view}`)
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
 }
 const day = (offset: number) => {

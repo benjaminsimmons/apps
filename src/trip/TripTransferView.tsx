@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type JSX, type ReactNode } from 'react'
 import { claudeUrl } from '../shared/askClaude.ts'
 import { IMPORT_EXAMPLE } from './importFile.ts'
+import { siteUrl } from '../shared/appAddress.ts'
 
 export const IMPORT_EMPTY = 'Paste a trip into the box first.'
 const COPY_FAILED = 'Copying did not work. Use Open Claude instead.'
@@ -109,7 +110,7 @@ export function TripTransferView(props: TripTransferViewProps): JSX.Element {
       
       <h2>For AI assistants and other apps</h2>
       <p>This app's backup file follows a published format, so an AI assistant or another app can write a file that this app restores. Give it this link:</p>
-      <a href={import.meta.env.BASE_URL + 'schemas/trip.schema.json'} target="_blank" rel="noreferrer">The file format (JSON Schema)</a>
+      <a href={siteUrl('schemas/trip.schema.json')} target="_blank" rel="noreferrer">The file format (JSON Schema)</a>
       
       <h2>Restore a backup</h2>
       <p>Every trip in the backup comes back as it was. Trips you have here that are not in the backup are kept.</p>

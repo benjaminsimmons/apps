@@ -31,10 +31,10 @@ test('a list added while the tasks are loading is kept, with the saved tasks', a
       return new File([text], file.name)
     }
   })
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   await page.getByRole('button', { name: 'Use a folder' }).click()
   await expect.poll(() => page.evaluate(() => Object.values(window.localStorage).includes('folder'))).toBe(true)
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   await page.getByLabel('Add a task').fill('Saved before the reload')
   await page.getByLabel('Add a task').press('Enter')
   await expect.poll(() => folderFile(page)).toContain('Saved before the reload')

@@ -5,7 +5,7 @@ const SHOTS = process.env.SHOTS
 test('a snack to freeze: plan a batch, shop for it, make it, eat one and put it back', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   page.on('dialog', (d) => { void d.accept() })
-  await page.goto('./#/menu/freezer')
+  await page.goto('./menu/#/menu/freezer')
   await page.getByLabel('Name', { exact: true }).fill('Banana muffins')
   await page.getByRole('button', { name: 'Add it' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Banana muffins' })).toBeVisible()
@@ -14,16 +14,16 @@ test('a snack to freeze: plan a batch, shop for it, make it, eat one and put it 
   await expect(page.getByLabel('Check its best-before date')).toHaveCount(0)
   await page.getByRole('button', { name: 'Add ingredient' }).click()
 
-  await page.goto('./#/menu/shopping')
+  await page.goto('./menu/#/menu/shopping')
   await expect(page.getByText('Running low in the freezer: Banana muffins.')).toBeVisible()
   await page.getByRole('link', { name: 'Plan a batch' }).click()
   await page.getByRole('button', { name: 'Plan a batch: Banana muffins' }).click()
-  await page.goto('./#/menu/shopping')
+  await page.goto('./menu/#/menu/shopping')
   await expect(page.getByText('Banana muffins (to freeze)')).toBeVisible()
   await expect(page.getByText('Running low in the freezer')).toHaveCount(0)
   await page.getByRole('checkbox', { name: 'Have Bananas' }).click()
 
-  await page.goto('./#/menu/freezer')
+  await page.goto('./menu/#/menu/freezer')
   await page.getByRole('link', { name: 'Banana muffins' }).click()
   await page.getByRole('button', { name: 'Add to the freezer' }).click()
   await expect(page.getByText('12 portions left.')).toBeVisible()
@@ -45,7 +45,7 @@ test('a snack to freeze: plan a batch, shop for it, make it, eat one and put it 
 
 test('the freezer pages pass the accessibility checks in light and dark', async ({ page }) => {
   const { default: AxeBuilder } = await import('@axe-core/playwright')
-  await page.goto('./#/menu/freezer')
+  await page.goto('./menu/#/menu/freezer')
   await page.getByLabel('Name', { exact: true }).fill('Apple crumble')
   await page.getByLabel('Snack or dessert').selectOption('Dessert')
   await page.getByRole('button', { name: 'Add it' }).click()

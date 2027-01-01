@@ -13,7 +13,7 @@ test('on a phone, a task typed or spoken with its day gets that due date, and th
     }
     Object.assign(window, { SpeechRecognition: Fake })
   })
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
   const box = page.getByLabel('Add a task')
   expect((await box.boundingBox())!.width).toBeGreaterThan(320)

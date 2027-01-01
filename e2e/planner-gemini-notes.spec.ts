@@ -8,7 +8,7 @@ test('Gemini (mocked) writes notes and steps from a task name; they show first a
     const text = '```json\n' + JSON.stringify({ notes: 'Book a van early.\nCheck the new address.', steps: ['Get boxes', 'Pack the kitchen'] }) + '\n```'
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }) })
   })
-  await page.goto('./#/planner/my-day')
+  await page.goto('./planner/#/planner/my-day')
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
   await page.getByLabel('Add a task').fill('Move house')
   await page.getByLabel('Add a task').press('Enter')
@@ -40,7 +40,7 @@ test('a suggestion that is discarded changes nothing', async ({ page }) => {
   await page.addInitScript(() => window.localStorage.setItem('apps:gemini-key', 'made-up-test-key'))
   await page.route('https://generativelanguage.googleapis.com/**', (route) => route.fulfill({ status: 200, contentType: 'application/json',
     body: JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ notes: 'Some notes', steps: ['A step'] }) }] } }] }) }))
-  await page.goto('./#/planner/my-day')
+  await page.goto('./planner/#/planner/my-day')
   await page.getByLabel('Add a task').fill('Paint the fence')
   await page.getByLabel('Add a task').press('Enter')
   await page.getByRole('button', { name: 'Paint the fence', exact: true }).click()

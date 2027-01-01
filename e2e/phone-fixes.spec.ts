@@ -16,7 +16,7 @@ test('when the phone refuses to listen, Speak tasks comes back and says where to
     }
     Object.assign(window, { SpeechRecognition: Refuses, webkitSpeechRecognition: Refuses })
   })
-  await page.goto('./#/planner/my-day')
+  await page.goto('./planner/#/planner/my-day')
   await page.getByRole('button', { name: 'Speak tasks' }).click()
   await expect(page.getByText(/turn on Enable Dictation/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Speak tasks' })).toBeVisible()
@@ -26,10 +26,10 @@ test('when the phone refuses to listen, Speak tasks comes back and says where to
 
 test('Takeaways nearby puts Google Maps first and explains a refused Gemini search', async ({ page }) => {
   await page.route('**/generativelanguage.googleapis.com/**', (route) => route.fulfill({ status: 429, json: { error: { message: 'You exceeded your current quota, please check your plan and billing details.' } } }))
-  await page.goto('./#/menu/settings')
+  await page.goto('./menu/#/menu/settings')
   await page.getByLabel('Your Gemini key').fill('test-key')
   await page.getByRole('button', { name: 'Save key' }).click()
-  await page.goto('./#/menu/takeaways')
+  await page.goto('./menu/#/menu/takeaways')
   await page.getByLabel('Where are you?').fill('Newtown')
   await expect(page.getByRole('link', { name: 'Search on Google Maps' })).toBeVisible()
   await page.getByRole('button', { name: 'Ask Gemini' }).click()
@@ -39,7 +39,7 @@ test('Takeaways nearby puts Google Maps first and explains a refused Gemini sear
 })
 
 test('a plan is raised by 10% after its preview, undone, and kept as the next version', async ({ page }) => {
-  await page.goto('./#/exercise/templates')
+  await page.goto('./exercise/#/exercise/templates')
   await page.getByRole('button', { name: 'Use this template' }).first().click()
   await page.getByText('Quick changes', { exact: true }).click()
   await expect(page.getByRole('list', { name: 'What would change' })).toBeVisible()

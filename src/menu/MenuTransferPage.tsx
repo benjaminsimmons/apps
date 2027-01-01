@@ -10,6 +10,7 @@ import type { MenuActions, MenuAnswerUndo } from './actions.ts'
 import { menuContext } from './aiContext.ts'
 import { exportJson, parseJson } from './transfer.ts'
 import { MenuTransferView } from './MenuTransferView.tsx'
+import { siteUrl } from '../shared/appAddress.ts'
 
 export interface MenuTransferPageProps {
   data: MenuData
@@ -40,7 +41,7 @@ export function MenuTransferPage(props: MenuTransferPageProps): JSX.Element {
     <MenuTransferView
       onExport={() => downloadText(document, 'menu-backup-' + today + '.json', exportJson(data), 'application/json')}
       onRestore={actions.restore} message={props.message}
-      aiPanel={<AskAiPanel appName="Menu planner" schemaUrl={new URL('schemas/menu.schema.json', document.baseURI).href}
+      aiPanel={<AskAiPanel appName="Menu planner" schemaUrl={siteUrl('schemas/menu.schema.json')}
         task="change-data" current={data} context={menuContext(data)}
         askGemini={geminiKey === '' ? undefined : (prompt: string) => askGemini(props.fetchFn, geminiKey, prompt)}
         isFile={canParse(parseJson)} today={today} onApply={apply} onUndo={undo}

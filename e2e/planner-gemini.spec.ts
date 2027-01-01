@@ -9,7 +9,7 @@ async function plannerWithGemini(page: Page, answer: (route: Route) => Promise<v
 test("when Google refuses a request, its own reason shows on its own line under Planner's message", async ({ page }) => {
   await plannerWithGemini(page, (route) => route.fulfill({ status: 403, contentType: 'application/json',
     body: JSON.stringify({ error: { code: 403, message: 'User location is not supported for the API use.', status: 'FAILED_PRECONDITION' } }) }))
-  await page.goto('./#/planner/bulk')
+  await page.goto('./planner/#/planner/bulk')
   await page.getByLabel('What should change?').fill('star every task')
   await page.getByRole('button', { name: 'Ask Gemini' }).click()
   const alert = page.getByRole('alert').filter({ hasText: 'Google said' })

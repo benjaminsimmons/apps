@@ -49,7 +49,7 @@ async function drive(page: Page, files: Made[]): Promise<{ files: Made[]; shared
 
 test('tick one trip, share it, and only that trip is in the file they can read', async ({ page }) => {
   const made = await drive(page, [{ id: 'MINE', name: ME + '-trip-planner.json', owner: ME, text: MINE }])
-  await page.goto('./#/trip/settings')
+  await page.goto('./trip/#/trip/settings')
   await page.getByLabel('Their Google address').fill('new@example.com')
   await page.getByRole('checkbox', { name: 'Lisbon' }).check()
   await page.getByRole('button', { name: 'Share', exact: true }).click()
@@ -66,7 +66,7 @@ test('accept one change and refuse another, and the other person\'s file says so
     { id: 'THEIRS', name: 'theirs', owner: THEM, text: part({ records: { trips: [trip('t1', 'Porto', LATER)], todos: [todo('d1', 'Pack'), todo('d2', 'Tram', LATER)] } }) },
     { id: 'SHARING', name: 'sharing.json', owner: ME, text: sharing({ decide: true }) },
   ])
-  await page.goto('./#/trip/changes')
+  await page.goto('./trip/#/trip/changes')
   await expect(page.getByRole('heading', { name: 'From ' + THEM + ' (2)' })).toBeVisible()
   await expect(page.getByText('Name: Lisbon, now Porto')).toBeVisible()
   await page.getByRole('button', { name: 'Accept Porto' }).click()
@@ -85,7 +85,7 @@ test('a change of mine that waits for them is marked beside it, with who decides
     { id: 'THEIRS', name: 'theirs', owner: THEM, text: part({ decide: true, answers: [{ collection: 'trips', id: 't1', at: 'before', ok: true }], records: { trips: [trip('t1', 'Lisbon')], todos: [] } }) },
     { id: 'SHARING', name: 'sharing.json', owner: ME, text: sharing({ got: ['t1'] }) },
   ])
-  await page.goto('./#/trip/trip/t1')
+  await page.goto('./trip/#/trip/trip/t1')
   await expect(page.getByText(THEM + ' decides on changes to this.')).toBeVisible()
   await expect(page.getByText('Waiting for ' + THEM)).toBeVisible()
   await expect(page.getByText('Accepted', { exact: true })).toBeVisible()

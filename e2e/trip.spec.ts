@@ -33,7 +33,7 @@ const label = (date: string) => {
 }
 
 const openTrip = async (page: Page, view = '') => {
-  await page.goto(`./#/trip${view === '' ? '' : '/' + view}`)
+  await page.goto(`./trip/#/trip${view === '' ? '' : '/' + view}`)
   await expect(page.getByText('Loading your trips…')).toHaveCount(0)
 }
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Trip planner' })

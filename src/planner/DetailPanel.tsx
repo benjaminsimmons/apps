@@ -10,6 +10,7 @@ import { DetailNotesFull } from './DetailNotesFull.tsx'
 import { usePopupFocus } from './popupFocus.ts'
 import { TaskScreenshots } from './TaskScreenshots.tsx'
 import { AddImageButton } from './AddImageButton.tsx'
+import { beforeLeaving } from '../shared/leaving.ts'
 
 export interface DetailPanelProps {
   task: Task
@@ -89,7 +90,11 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
     }
   })
 
-  useEffect(() => () => saveOnLeave.current(), [])
+  // Going to another app, or Back to one, is a new page, which does not close this panel first.
+  useEffect(() => {
+    const stop = beforeLeaving(() => saveOnLeave.current())
+    return () => { stop(); saveOnLeave.current() }
+  }, [])
   const { ref: popupRef, keepTabInside } = usePopupFocus<HTMLElement>()
 
   useImperativeHandle(props.notesRef, () => ({

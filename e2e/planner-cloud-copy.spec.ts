@@ -47,20 +47,20 @@ test('a cloud session\'s task comes in from GitHub and is saved to the Drive fil
   const files = await fakeDrive(context)
   const github = await fakeGithub(context)
   await signedIn(page)
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   await page.getByLabel('Add a task').fill('Mine')
   await page.getByLabel('Add a task').press('Enter')
   await expect.poll(() => files.get(FILE) ?? '').toContain('Mine')
 
   // A wrong token is said where it was entered, and on every other page.
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   const box = page.locator('.cloud-copy')
   await box.getByLabel('Repository for the cloud copy').fill('octo-org/planner-data')
   await box.getByLabel('A GitHub token that can read it').fill('bad-token')
   await box.getByRole('button', { name: 'Save' }).click()
   await expect(box.getByRole('alert')).toContainText('GitHub did not accept the token')
   await shot(page, 'cloud-copy-refused')
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   await expect(page.locator('p.message')).toContainText('Claude\'s changes from the cloud are not coming in.')
   await shot(page, 'cloud-copy-notice')
   await page.locator('p.message').getByRole('link', { name: 'Open Settings' }).click()
@@ -73,12 +73,12 @@ test('a cloud session\'s task comes in from GitHub and is saved to the Drive fil
   // The cloud session adds a task to its copy: it shows after Sync, and reaches the Drive file with nothing else changed.
   const cloud = JSON.parse(files.get(FILE) ?? '') as { tasks: { id: string; title: string }[] }
   github.text = JSON.stringify({ ...cloud, tasks: [...cloud.tasks, { ...cloud.tasks[0], id: 'from-the-cloud', title: 'Added in the cloud' }] })
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   await page.reload()
   await expect(page.getByRole('button', { name: 'Added in the cloud', exact: true })).toBeVisible()
   await expect.poll(() => files.get(FILE) ?? '').toContain('Added in the cloud')
   await expect(page.locator('p.message')).toHaveCount(0)
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   await expect(box).toContainText('The cloud copy was read, and its changes are merged in.')
   await page.setViewportSize({ width: 390, height: 844 })
   if (process.env.SHOTS !== undefined) await page.waitForTimeout(500)   // the menu slides away

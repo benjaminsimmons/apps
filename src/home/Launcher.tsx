@@ -61,7 +61,7 @@ export function Launcher(): JSX.Element {
         <h2>How these apps work</h2>
         <ul>
           <li>Your data stays on this device, in a folder you pick, or in your own Google Drive.</li>
-          <li>Each app can be installed on its own, to use like any other app, even offline: press Install at the foot of this page.</li>
+          <li>Each app can be installed on its own, to use like any other app, even offline: open it, then press Install at the foot of its page.</li>
           <li>AI features are optional and use your own Google Gemini key.</li>
         </ul>
         

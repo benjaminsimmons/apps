@@ -3,6 +3,24 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2583,
+      "time": "2027-01-01T10:34:51+10:00",
+      "versions": {
+        "platform": "1.22.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Each app has its own web address and installs on its own, with its own icon, so you can have all of them side by side. Old links and bookmarks still work, and your data stays where it is."
+        },
+        {
+          "app": "platform",
+          "text": "If you installed any of these apps before, remove the old ones first, then open each app and install it again. The list of all the apps no longer installs. Press Install at the foot of any page for the steps."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2579,
       "time": "2027-01-01T09:43:11+10:00",
       "versions": {

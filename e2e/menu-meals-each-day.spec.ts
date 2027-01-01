@@ -13,7 +13,7 @@ test('lunches are planned beside dinners: marked, picked for several days, moved
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations.map((v) => v.id)).toEqual([])
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   }
-  await page.goto('./#/menu/settings')
+  await page.goto('./menu/#/menu/settings')
   const setting = page.getByRole('region', { name: 'Meals to plan each day' })
   await expect(setting.getByLabel('Dinner')).toBeChecked()
   await expect(setting.getByLabel('Dinner')).toBeDisabled()
@@ -22,9 +22,9 @@ test('lunches are planned beside dinners: marked, picked for several days, moved
   await shot('settings')
   await clean()
 
-  await page.goto('./#/menu/pick?slot=lunch')
+  await page.goto('./menu/#/menu/pick?slot=lunch')
   for (const [name, lunch] of [['Vegetable soup', true], ['Tuna wraps', true], ['Roast lamb with rosemary potatoes', false]] as const) {
-    await page.goto('./#/menu/meals')
+    await page.goto('./menu/#/menu/meals')
     await page.getByLabel('New meal').fill(name)
     await page.getByRole('button', { name: 'Add meal' }).click()
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
@@ -34,7 +34,7 @@ test('lunches are planned beside dinners: marked, picked for several days, moved
     await page.getByLabel('Dinner', { exact: true }).uncheck()
     await expect(page.getByText('Good for: lunch')).toBeVisible()
   }
-  await page.goto('./#/menu/meals')
+  await page.goto('./menu/#/menu/meals')
   await page.locator('ul.meal-list a', { hasText: 'Vegetable soup' }).click()
   await page.getByText('Good for: lunch').click()
   await page.locator('form.ingredient-form').getByLabel('Ingredient', { exact: true }).fill('Carrots')
@@ -43,7 +43,7 @@ test('lunches are planned beside dinners: marked, picked for several days, moved
   await shot('meal')
   await clean()
 
-  await page.goto('./#/menu/pick')
+  await page.goto('./menu/#/menu/pick')
   const tabs = page.getByRole('navigation', { name: 'Meal of the day' })
   await expect(tabs.getByRole('link')).toHaveText(['Lunch 0 of 7', 'Dinner 0 of 7'])
   await expect(page.locator('ul.pick-list label')).toHaveText(['Tuna wraps', 'Vegetable soup'])
@@ -64,7 +64,7 @@ test('lunches are planned beside dinners: marked, picked for several days, moved
   await expect(page.locator('ul.pick-list label')).toHaveText(['Roast lamb with rosemary potatoes'])
   await page.getByLabel('Roast lamb with rosemary potatoes', { exact: true }).check()
 
-  await page.goto('./#/menu')
+  await page.goto('./menu/#/menu')
   const day = (name: string) => page.getByRole('region', { name })
   await expect(day('Mon 4 Jan')).toContainText('Vegetable soup')
   await expect(day('Tue 5 Jan').getByRole('link', { name: 'Pick a dinner' })).toBeVisible()
@@ -76,19 +76,19 @@ test('lunches are planned beside dinners: marked, picked for several days, moved
   await shot('week')
   await clean()
 
-  await page.goto('./#/menu/shopping')
+  await page.goto('./menu/#/menu/shopping')
   await expect(page.getByText('1500 g')).toBeVisible()
   await expect(page.getByText('Vegetable soup (3 days)')).toBeVisible()
   await shot('shopping')
   await clean()
 
-  await page.goto('./#/menu/settings')
+  await page.goto('./menu/#/menu/settings')
   await setting.getByLabel('Lunch').uncheck()
-  await page.goto('./#/menu')
+  await page.goto('./menu/#/menu')
   await expect(page.locator('ol.week-plan > li')).toHaveCount(1)
-  await page.goto('./#/menu/settings')
+  await page.goto('./menu/#/menu/settings')
   await setting.getByLabel('Lunch').check()
   await page.reload()
-  await page.goto('./#/menu')
+  await page.goto('./menu/#/menu')
   await expect(day('Wed 6 Jan')).toContainText('Tuna wraps')
 })
