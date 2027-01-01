@@ -11,8 +11,8 @@ describe('App Builder guide', () => {
     const { container } = render(<BuilderGuideView />)
     expect(screen.getByRole('heading', { level: 1, name: 'App Builder user guide' }).id).toBe('view-title')
     expect(headings()).toEqual(['Getting started', 'Tasks, lists and search', 'Start work', 'Waiting for you', 'Plan and review a sprint', 'Agents', 'Branches and GitHub'])
-    for (const part of ['It is off unless you switch it on in Settings, or your file already has a work order.', 'press "Start work" in its details', 'on a Focus plan, "Start work on" starts every such task',
-      'with who does each role from the Agents page', '"Approve the release to main"', 'press "Write a release note" under it on the review', 'shows no carried-over tasks', '"Draft a spec card with Gemini"']) expect(container.textContent).toContain(part)
+    for (const part of ['It is off unless you switch it on in Settings, or your file already has a work order.', 'press "Start work" in its details', '"Start work on all" there starts every such task', 'press "In sprint" or "Not in sprint"',
+      'with who does each role from the Agents page', '"Approve the release to main"', 'press "Write a release note" under it, type a sentence', 'shows no carried-over tasks', '"Draft a spec card with Gemini"']) expect(container.textContent).toContain(part)
     expect(container.textContent).not.toMatch(/\bBen\b/)
     for (const word of ['JSON', 'API', 'OAuth', 'localStorage', 'PWA']) expect(container.textContent).not.toContain(word)
   })

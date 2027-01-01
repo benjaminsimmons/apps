@@ -43,8 +43,7 @@ export interface FilterChoices {
 }
 
 /** The choices that match at least one of the tasks, so a filter never offers what the list does not have; the choice already made is always kept. `plans` are the plans that can be chosen. */
-export function filterChoices(tasks: Task[], plans: FocusPlan[], f: ListFilter, today: DateString): FilterChoices {
-  const ids = plans.map((p) => p.id)
+export function filterChoices(tasks: Task[], plans: FocusPlan[], f: ListFilter, today: DateString, ids = plans.map((p) => p.id)): FilterChoices {
   const has = <K extends 'priority' | 'due'>(part: K, value: ListFilter[K]) =>
     f[part] === value || filterTasks(tasks, { ...NO_FILTER, [part]: value }, today, ids).length > 0
   return {

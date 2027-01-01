@@ -158,6 +158,8 @@ export interface FocusPlan extends Rec {
   /** The ids of the tasks still open when the plan was finished, which left it then; written by `finishPlan` only, `[]` when none were open.
    * Left out on a plan never finished, and on one finished before Planner kept it ("Planner: a sprint review page for a Focus plan"). */
   carried?: string[]
+  /** True for a sprint started in App Builder, or whose last development task was taken out there, which shows there and not in Planner; left out on a Focus plan. */
+  sprint?: boolean
 }
 
 /** A field Task details can show or hide; `custom:` and its id for a custom field. */

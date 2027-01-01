@@ -12,7 +12,7 @@ import type { SidebarProps } from './Sidebar.tsx'
 import type { Area, PlannerList } from './types.ts'
 
 export type ListMenuProps = Pick<SidebarProps, 'data' | 'current' | 'onAddList' | 'onPick' | 'onOrderLists' | 'onDropTask'> & {
-  /** Only these areas' lists show; those of other areas fold away under Other lists, and a list with no area, such as a new one, stays in sight. Every list shows when left out, or with the planning extras off. */
+  /** Only these areas' lists show. Every list shows when left out, or with the planning extras off. */
   areaIds?: string[]
 }
 
@@ -53,28 +53,17 @@ export function ListMenu(props: ListMenuProps): JSX.Element {
     )
   }
 
-  const loose = lists.filter((l) => !inArea(l))
-  const open = extras ? liveAreas(data).filter((a) => a.archived !== true) : []
-  const archived = extras ? areas.filter((a) => a.archived === true && lists.some((l) => l.areaId === a.id)) : []
-  const chosen = extras && areaIds !== undefined ? open.filter((a) => areaIds.includes(a.id)) : null
-  const rest = chosen === null ? [] : open.filter((a) => !chosen.includes(a))
-  const hidesCurrent = lists.filter((l) => rest.some((a) => a.id === l.areaId)).some((l) => current === 'list:' + l.id)
+  const shows = (a: Area) => areaIds === undefined || areaIds.includes(a.id)
+  const some = extras && areaIds !== undefined
+  const loose = some ? [] : lists.filter((l) => !inArea(l))
+  const open = extras ? liveAreas(data).filter((a) => a.archived !== true && shows(a)) : []
+  const archived = extras ? areas.filter((a) => a.archived === true && shows(a) && lists.some((l) => l.areaId === a.id)) : []
   return (
     <>
       <h2>Lists</h2>
-      {chosen === null ? <>
-        <ul className="lists">{loose.map(listItem)}</ul>
-        {open.map(group)}
-      </> : <>
-        {loose.length > 0 && <ul className="lists">{loose.map(listItem)}</ul>}
-        {chosen.map(group)}
-        {rest.some((a) => lists.some((l) => l.areaId === a.id)) && (
-          <details className="archive" open={hidesCurrent}>
-            <summary>Other lists</summary>
-            {rest.map(group)}
-          </details>
-        )}
-      </>}
+      {some && open.length === 0 && <p className="hint">No development area is ticked in <a href={routeHash({ app, view: 'settings' })}>Settings</a>, so no lists show here.</p>}
+      {loose.length > 0 && <ul className="lists">{loose.map(listItem)}</ul>}
+      {open.map(group)}
       {archived.length > 0 && (
         <details className="archive">
           <summary>Archive</summary>
@@ -82,15 +71,17 @@ export function ListMenu(props: ListMenuProps): JSX.Element {
         </details>
       )}
 
-      <form className="new-list" onSubmit={(e) => {
-        e.preventDefault()
-        const input = e.currentTarget.querySelector('input') as HTMLInputElement
-        if (props.onAddList(input.value)) input.value = ''
-      }}>
-        <label htmlFor="new-list">New list</label>
-        <input id="new-list" type="text" autoComplete="off" />
-        <button type="submit">Add list</button>
-      </form>
+      {!(some && open.length === 0) && (
+        <form className="new-list" onSubmit={(e) => {
+          e.preventDefault()
+          const input = e.currentTarget.querySelector('input') as HTMLInputElement
+          if (props.onAddList(input.value)) input.value = ''
+        }}>
+          <label htmlFor="new-list">New list</label>
+          <input id="new-list" type="text" autoComplete="off" />
+          <button type="submit">Add list</button>
+        </form>
+      )}
     </>
   )
 }

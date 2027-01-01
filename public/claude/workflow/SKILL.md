@@ -17,7 +17,8 @@ and the person checks each finished task from what it shows. Planner is the reco
 
 - **Each task is one review**: small enough to describe in two lines and check on its own.
   Several tasks may share one branch and one release; each commit still names its task.
-- **The Focus plan is the sprint.** Claude works only its tasks.
+- **The Focus plan is the sprint.** Claude works only its tasks. For software work, start it with `addSprint`, so it
+  shows on App Builder's Sprints page; for anything else, with `addPlan`, so it shows under Planner's Focus plans.
 - **Anything else Claude finds becomes a new task**, fully written from what Claude already knows (what,
   where it was seen, the evidence, a suggested check), in a backlog list, never in the Focus plan.
   It is not investigated further, and Claude does not work on it.

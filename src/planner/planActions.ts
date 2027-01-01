@@ -10,9 +10,12 @@ export interface PlanActions {
   orderAreas(ids: string[]): boolean
   areaArchived(areaId: string, on: boolean): boolean
   addPlan(name: string, goal: string, start: DateString, end: DateString): boolean
+  /** Starts a sprint, a plan that shows in App Builder; gives its id, or null when it was not made. */
+  addSprint(name: string, goal: string, start: DateString, end: DateString): string | null
   finishPlan(planId: string): boolean
   planDates(planId: string, start: DateString, end: DateString): boolean
-  planDetails(planId: string, name: string, goal: string): boolean
+  /** Changes the name and goal, and the dates too when given: all of them, or none when one is refused. */
+  planDetails(planId: string, name: string, goal: string, start?: DateString, end?: DateString): boolean
   reopenPlan(planId: string): boolean
   extras(on: boolean): boolean
   moveButtons(on: boolean): boolean
@@ -47,6 +50,11 @@ export function planActions(run: (change: Change, replaceUnreadable?: boolean) =
       return run((data, now) => addPlan(data, name, goal, start, end, newId(), now))
     },
 
+    addSprint(name, goal, start, end) {
+      const id = newId()
+      return run((data, now) => addPlan(data, name, goal, start, end, id, now, true)) ? id : null
+    },
+
     finishPlan(planId) {
       return run((data, now) => finishPlan(data, planId, now))
     },
@@ -55,8 +63,11 @@ export function planActions(run: (change: Change, replaceUnreadable?: boolean) =
       return run((data, now) => setPlanDates(data, planId, start, end, now))
     },
 
-    planDetails(planId, name, goal) {
-      return run((data, now) => setPlanDetails(data, planId, name, goal, now))
+    planDetails(planId, name, goal, start, end) {
+      return run((data, now) => {
+        const named = setPlanDetails(data, planId, name, goal, now)
+        return start === undefined || end === undefined ? named : setPlanDates(named, planId, start, end, now)
+      })
     },
 
     reopenPlan(planId) {

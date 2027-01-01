@@ -4,18 +4,17 @@ import { addAgentTask, readJson, turnOnCoding, useFolder } from './planner-agent
 // "Planner: start work on a task or a Focus plan from Planner".
 const workOf = async (page: Page, id: string) => (await readJson(page, 'planner.json')).tasks.find((t: { id: string }) => t.id === id)?.work
 
-test('Start work on a Focus plan and on one task writes a work order to Ben\'s own file, with roles from the Agents page', async ({ page }) => {
+test('Start work on a sprint and on one task writes a work order to Ben\'s own file, with roles from the Agents page', async ({ page }) => {
   await useFolder(page)
   await turnOnCoding(page)
   await page.goto('./planner/#/planner/settings')
   await page.getByLabel('Show areas, priorities and Focus plans').check()
-  await page.goto('./builder/#/builder/focus')
-  const form = page.locator('form').filter({ has: page.getByRole('button', { name: 'Start plan' }) })
-  await form.getByLabel('Name').fill('Build process')
-  await form.getByLabel('Start', { exact: true }).fill('2020-01-01')
-  await form.getByLabel('End', { exact: true }).fill('2099-12-31')
-  await form.getByRole('button', { name: 'Start plan' }).click()
-  await expect(page.getByRole('button', { name: 'Finish Build process' })).toBeVisible()
+  await page.goto('./builder/#/builder/sprints')
+  await page.getByLabel('Name').fill('Build process')
+  await page.getByLabel('Start', { exact: true }).fill('2020-01-01')
+  await page.getByLabel('End', { exact: true }).fill('2099-12-31')
+  await page.getByRole('button', { name: 'Start sprint' }).click()
+  await expect(page.getByRole('link', { name: 'Choose tasks' })).toHaveAttribute('aria-current', 'page')
   await expect.poll(async () => (await readJson(page, 'planner.json')).plans?.length ?? 0).toBe(1)
   const planId = (await readJson(page, 'planner.json')).plans[0].id as string
 
@@ -24,9 +23,19 @@ test('Start work on a Focus plan and on one task writes a work order to Ben\'s o
   const listId = await addAgentTask(page, 'planner-claude.json', { id: 'c', title: 'Show Qwen\'s tokens' })
   await page.getByRole('button', { name: 'Sync now' }).click()
 
-  // The Focus plan starts both of its tasks.
-  await page.goto('./builder/#/builder/focus')
-  await page.getByRole('button', { name: 'Start work on 2 tasks: Build process' }).click()
+  // The sprint starts both of its tasks.
+  await page.goto('./builder/#/builder/sprints?tab=progress')
+  // Each task's own button is beside its title on a computer, and under it on a phone.
+  const title = page.getByRole('button', { name: 'Add Start work', exact: true })
+  const start = page.getByRole('button', { name: 'Start work: Add Start work' })
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const [wideTitle, wideStart] = [await title.boundingBox(), await start.boundingBox()]
+  expect(wideStart!.x).toBeGreaterThan(wideTitle!.x + 400)
+  expect(Math.abs(wideStart!.y + wideStart!.height / 2 - wideTitle!.y - wideTitle!.height / 2)).toBeLessThan(12)
+  await page.setViewportSize({ width: 375, height: 812 })
+  const [slimTitle, slimStart] = [await title.boundingBox(), await start.boundingBox()]
+  expect([slimStart!.x === slimTitle!.x, slimStart!.y >= slimTitle!.y + slimTitle!.height]).toEqual([true, true])
+  await page.getByRole('button', { name: /^Start work on all 2 tasks/ }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Work started on 2 tasks.' })).toBeVisible()
   await expect.poll(async () => (await workOf(page, 'a'))?.roles).toEqual({ cards: 'claude', build: 'qwen', test: 'gemini', fix: 'claude', review: 'claude' })
   expect((await workOf(page, 'b'))?.startedAt).toMatch(/^\d{4}-\d\d-\d\dT/)

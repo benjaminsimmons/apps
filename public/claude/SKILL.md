@@ -86,6 +86,7 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 | Give a list a colour, or take it off | `listColour`, `[{"list": "<list>"}, "green"]` (`blue`, `green`, `amber`, `red`, `purple`, `teal` or `pink`; `null` for none) |
 | Show a list as a grid, or as the usual list | `listShow`, `[{"list": "<list>"}, "grid"]` (`grid` or `list`) |
 | A Focus plan, and a task in it | `addPlan`, `["<name>", "<goal>", "<start>", "<end>"]`; then `save`, `[{"task": "<title>"}, {"focusId": {"plan": "<name>"}}]` |
+| A sprint, which shows in App Builder and not in Planner | `addSprint`, `["<name>", "<goal>", "<start>", "<end>"]`; the other Focus plan calls work on it too |
 | Rename a Focus plan, or change its goal | `planDetails`, `[{"plan": "<name>"}, "<new name>", "<goal>"]` (give both, the same as before for the one that stays) |
 | Change a Focus plan's dates | `planDates`, `[{"plan": "<name>"}, "<start>", "<end>"]`, dates as `2027-01-31` |
 | Finish a Focus plan | `finishPlan`, `[{"plan": "<name>"}]`; its open tasks leave the plan and keep their lists |
@@ -94,7 +95,7 @@ written. Name things instead of using ids: `{"list": "Home"}`, `{"task": "<exact
 | Propose a new task layout, or a change to one | `propose`, `[{"kind": "layout", "name": "<name>", "fields": ["notes", "due", "steps"], "layoutId": {"layout": "<name>"}}, "<why>"]`; leave out `layoutId` for a new one. Fields are `list`, `due`, `remind`, `repeat`, `notes`, `doneWhen`, `priority`, `focus`, `size`, `tokens`, `code`, `steps`, or `custom:<field id>`, in the order the form shows them |
 | Propose a saved search, or a change to one | `propose`, `[{"kind": "search", "name": "<name>", "done": "open", "groups": [[{"id": "c1", "field": "due", "to": "2027-01-31"}]], "searchId": {"search": "<name>"}}, "<why>"]`; leave out `searchId` for a new one. `done` is `open`, `done` or `all`; the conditions are those of the file's schema |
 
-`node planner-edit.mjs show <their file> <Claude's copy>` lists the custom fields, areas, lists, open tasks, plans,
+`node planner-edit.mjs show <their file> <Claude's copy>` lists the custom fields, areas, lists, open tasks, plans (`sprint` is true for one that shows in App Builder),
 settings, task layouts, saved searches and the proposals still waiting.
 
 ## Settings, task layouts and saved searches are proposed

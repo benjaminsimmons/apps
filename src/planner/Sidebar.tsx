@@ -24,8 +24,6 @@ export interface SidebarProps {
   onDropTask?: (taskId: string, listId: string) => void
   /** Puts a task dragged from a list page into the Focus plan shown at the top of the menu. */
   onDropPlan?: (taskId: string, planId: string) => void
-  /** Takes a task off its Focus plan; App Builder's sprint planning uses it. */
-  onLeavePlan?: (taskId: string) => void
   /** Hides the menu on a computer; no Hide menu button when not given. */
   onHide?: () => void
 }

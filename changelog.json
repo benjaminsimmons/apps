@@ -3,6 +3,29 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2592,
+      "time": "2027-01-01T11:46:01+10:00",
+      "versions": {
+        "planner": "1.64.0",
+        "builder": "1.4.0"
+      },
+      "changes": [
+        {
+          "app": "builder",
+          "text": "Sprints are in one place: a Sprints page with Choose tasks, Progress and Review, and one box in the menu for the current sprint. They replace Sprint planning, Plan a sprint and Focus plans, and old links still work."
+        },
+        {
+          "app": "builder",
+          "text": "Once you tick your development areas in Settings, the menu shows only their lists, and a list you add goes in the first of them."
+        },
+        {
+          "app": "planner",
+          "text": "Focus plans no longer include sprints: a plan started in App Builder, or with a task in a development area, shows only there. The box at the top of the menu shows how much of a plan is done."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2587,
       "time": "2027-01-01T11:18:21+10:00",
       "versions": {

@@ -6,6 +6,7 @@ import type { Actions } from './actions.ts'
 import { downloadText } from '../shared/download.ts'
 import { askGemini } from '../shared/gemini.ts'
 import { liveLists } from './views.ts'
+import { plansFor } from './plannerOnly.ts'
 import { layouts, listLayout } from './layouts.ts'
 import { liveFields } from './customFields.ts'
 import type { TaskChanges } from './tasks.ts'
@@ -121,7 +122,7 @@ export function TaskPanel(props: TaskPanelProps): JSX.Element | null {
   return (
     // Attachment fields keep their files in a folder named after this task.
     <AttachmentKeyContext.Provider value={{ id: task.id, title: task.title }}>
-    <DetailPanel key={task.id} task={task} lists={liveLists(data)} plans={data.plans} fields={liveFields(data)} extras={data.settings.extras} repo={data.settings.repo} inert={props.inert} waitingField={parts !== null}
+    <DetailPanel key={task.id} task={task} lists={liveLists(data)} plans={plansFor(data, parts?.app ?? 'planner', task.focusId)} fields={liveFields(data)} extras={data.settings.extras} repo={data.settings.repo} inert={props.inert} waitingField={parts !== null}
       layouts={layouts(data)} layoutId={listLayout(data, task.listId)?.id ?? null} onSave={(changes) => actions.save(task.id, changes)}
       onDelete={() => { if (actions.remove(task.id)) onClose() }} onClose={onClose} onReminderFile={saveReminder} onReminderCalendar={openCalendar} notesRef={notesRef}
       work={parts === null ? <WorkStatus task={task} data={data} /> : <parts.TaskWork task={task} data={data} />}

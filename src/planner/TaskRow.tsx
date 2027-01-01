@@ -1,6 +1,6 @@
 import { ShareMark } from '../shared/ShareContext.tsx'
 import { Fragment } from 'react'
-import type { JSX } from 'react'
+import type { JSX, ReactNode } from 'react'
 import type { DateString, Priority, Task } from './types.ts'
 import type { DragRowProps } from './useDragOrder.ts'
 import type { RowFact } from './rowFacts.ts'
@@ -32,6 +32,8 @@ export interface TaskRowProps {
   onPriority?: (taskId: string, priority: Priority) => void
   /** The fields of the list's layout, from `rowFacts`; when given, the row shows these in place of its usual facts. */
   facts?: RowFact[]
+  /** A button of the page's own at the end of the row, such as Start work. */
+  action?: ReactNode
 }
 
 const PRIORITIES: [Priority, string][] = [['', 'No priority'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']]
@@ -169,6 +171,7 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
       >
         {task.important ? '★' : '☆'}
       </button>
+      {props.action !== undefined && <span className="row-action">{props.action}</span>}
     </li>
   )
 }

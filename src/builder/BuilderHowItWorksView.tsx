@@ -3,7 +3,7 @@ import type { JSX } from 'react'
 const GUIDE: { heading: string; paragraphs: string[] }[] = [
   { heading: "Where your tasks are kept", paragraphs: [
     "In Planner's own file: App Builder has none. It opens, saves and merges that file as Planner does, so both apps can be open at once, on one device or several, and the most recent change to a task or a setting wins. Where the file is kept (this browser, a folder or Google Drive) is one choice for all the apps. Planner's How it works page explains that, and the copies that Claude and other agents keep.",
-    "The Plan a sprint page keeps, on each Focus plan in your file, the saved search it chooses from and the tasks you put in \"Not in plan\", so your other devices show the same; the plan it last showed is remembered on this device only.",
+    "The Sprints page keeps, on each sprint in your file, the saved search it chooses from and the tasks you put in \"Not in sprint\", so your other devices show the same; the sprint it last showed is remembered on this device only.",
   ] },
   { heading: "Work orders", paragraphs: [
     "Start work writes a work order on the task in your own file, with who does each role taken from the Agents page and the time it started. The task's change time moves on, so the newer task wins when Planner merges the agents' copies, and a runner on your computer picks the work order up from there, unless the task is outside the development areas you chose. The runner copies the files attached to the task into the work's folder on your computer, never into the branch, and gives the agent the task's notes, steps and those files. App Builder itself starts no agent.",

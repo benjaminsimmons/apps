@@ -64,4 +64,12 @@ describe('planner grid cells', () => {
     expect(cellEditor(d, d.tasks[0], 'waiting').options?.map((o) => o.label)).toEqual(['Nothing', 'Plan to approve', 'Build to check'])
     expect([cellChanges('waiting', 'plan'), cellChanges('waiting', '')]).toEqual([{ waiting: 'plan' }, { waiting: null }])
   })
+  it('focus-app: App Builder offers sprints and Planner offers Focus plans', () => {
+    const t = sampleTask('a', 'tasks')
+    const d = sampleData([t])
+    const plan = (id: string, sprint?: boolean) => ({ id, name: id, goal: '', start: '2027-01-01', end: '2027-01-31', finished: false, sprint, updatedAt: '2027-01-01T00:00:00.000Z' })
+    d.plans = [plan('Faster', true), plan('Garden')]
+    const labels = (app?: string) => cellEditor(d, t, 'focus', app).options?.map((o) => o.label)
+    expect([labels(), labels('builder')]).toEqual([['No Focus plan', 'Garden'], ['No Focus plan', 'Faster']])
+  })
 })

@@ -1,5 +1,5 @@
 /** The page for working through a list's tasks or search results and changing the selected ones together. It is laid
- * out like the Plan a sprint page: each task goes from Not decided to Selected or Not selected, then the actions work on
+ * out like the Sprints page's Choose tasks tab: each task goes from Not decided to Selected or Not selected, then the actions work on
  * the Selected ones ("Copy sprint planning layout and method for working through a list or search results to select
  * items then allow actions on selected tasks"). */
 import { useState, type JSX, type ReactNode } from 'react'

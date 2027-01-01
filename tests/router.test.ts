@@ -43,9 +43,15 @@ describe('currentHash', () => {
   it('sends the pages Planner no longer has to App Builder, with the rest kept', () => {
     expect(currentHash('#/planner/agents')).toBe('#/builder/agents')
     expect(currentHash('#/planner/review/a%2Fb?doc=build%20review')).toBe('#/builder/review/a%2Fb?doc=build%20review')
-    expect(currentHash('#/planner/sprint-review/p1')).toBe('#/builder/sprint-review/p1')
     expect(currentHash('#/planner/waiting')).toBe('#/builder/waiting')
     for (const hash of ['#/planner/reviews', '#/planner/list/agents']) expect(currentHash(hash)).toBe(hash)
+  })
+  it('sends the old sprint pages to the Sprints page, on the tab that took their place', () => {
+    expect(currentHash('#/planner/sprint-review/p1')).toBe('#/builder/sprints/p1?tab=review')
+    expect(currentHash('#/builder/sprint-pick/p1?task=a')).toBe('#/builder/sprints/p1?tab=choose&task=a')
+    expect(currentHash('#/builder/sprint-pick')).toBe('#/builder/sprints?tab=choose')
+    expect(currentHash('#/builder/focus?task=a')).toBe('#/builder/sprints?task=a')
+    for (const hash of ['#/planner/focus', '#/builder/sprints/p1', '#/builder/focused']) expect(currentHash(hash)).toBe(hash)
   })
   it('leaves every other address alone', () => {
     for (const hash of ['', '#/', '#/retirement/guide', '#/planner/list/budget', '#/budgeting', '#/toString']) expect(currentHash(hash)).toBe(hash)

@@ -5,9 +5,9 @@ import { live } from '../shared/records.ts'
 
 export const MAX_GOAL = 300
 
-export function addPlan(data: PlannerData, name: string, goal: string, start: DateString, end: DateString, id: string, now: Date): PlannerData {
+export function addPlan(data: PlannerData, name: string, goal: string, start: DateString, end: DateString, id: string, now: Date, sprint = false): PlannerData {
   const planNames = live(data.plans).map(plan => plan.name)
-  const checkedName = checkName(name, 'Focus plan', planNames)
+  const checkedName = checkName(name, sprint ? 'Sprint' : 'Focus plan', planNames)
 
   const trimmedGoal = goal.trim()
   if (trimmedGoal.length > MAX_GOAL) {
@@ -29,6 +29,7 @@ export function addPlan(data: PlannerData, name: string, goal: string, start: Da
     start,
     end,
     finished: false,
+    ...(sprint ? { sprint } : {}),
     updatedAt: now.toISOString(),
   }
 
@@ -104,7 +105,7 @@ export function setPlanDetails(data: PlannerData, planId: string, name: string, 
   if (!plan || plan.deleted) return data
 
   const otherNames = live(data.plans).filter(p => p.id !== planId).map(p => p.name)
-  const checkedName = checkName(name, 'Focus plan', otherNames)
+  const checkedName = checkName(name, plan.sprint === true ? 'Sprint' : 'Focus plan', otherNames)
 
   const trimmedGoal = goal.trim()
   if (trimmedGoal.length > MAX_GOAL) {

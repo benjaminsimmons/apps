@@ -26,18 +26,42 @@
   .running-plan.drop-target {
     @apply rounded-lg outline-2 -outline-offset-2 outline-blue-500;
   }
-  /* The Plan a sprint page, as its wireframes ("Planner: give the Plan a sprint page a proper layout on the phone"). */
+  /* App Builder's Sprints page, as its wireframes ("App Builder: one Sprints page and menu box, with only Focus plans left in Planner"). */
+  .sprint-chooser {
+    @apply flex max-w-3xl flex-wrap items-center gap-2;
+  }
+  .sprint-chooser > select {
+    @apply min-w-0 flex-1 basis-48;
+  }
+  .sprint-goal {
+    @apply mt-3 mb-1 max-w-3xl;
+  }
+  .sprint-facts {
+    @apply mt-2 mb-0 text-sm text-gray-600 dark:text-gray-400;
+  }
+  .sprint-edit > summary {
+    @apply min-h-8 cursor-pointer py-1 text-sm text-gray-600 dark:text-gray-400;
+  }
+  .sprint-tabs {
+    @apply mt-2 mb-4 flex border-b border-gray-300 dark:border-gray-700;
+  }
+  .sprint-tabs a {
+    @apply inline-flex min-h-11 items-center px-3 whitespace-nowrap text-gray-600 no-underline hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800;
+  }
+  .sprint-tabs a[aria-current="page"] {
+    @apply border-b-2 border-blue-700 font-semibold text-gray-900 dark:border-blue-400 dark:text-gray-100;
+  }
+  .sprint-actions {
+    @apply mt-4 mb-2 flex flex-wrap gap-2;
+  }
   .sprint-pick {
     @apply flex max-w-xl flex-col gap-3;
   }
   .sprint-pick-source {
-    @apply rounded-lg border border-gray-300 px-3 py-2 dark:border-gray-700;
+    @apply flex flex-wrap items-center gap-2;
   }
-  .sprint-pick-source > summary {
-    @apply cursor-pointer text-gray-700 dark:text-gray-300;
-  }
-  .sprint-pick-source[open] > summary {
-    @apply mb-2;
+  .sprint-pick-source > select {
+    @apply min-w-0 flex-1 basis-48;
   }
   .sprint-pick-size {
     @apply m-0 text-sm text-gray-600 dark:text-gray-400;
@@ -72,31 +96,6 @@
   .sprint-pick-moves > button {
     @apply min-h-11 rounded-full border border-gray-400 bg-transparent px-4 font-normal text-gray-900 hover:bg-gray-100 dark:border-gray-600 dark:bg-transparent dark:text-gray-100 dark:hover:bg-gray-800;
   }
-  /* Sprint planning mode: each open plan with its tasks, and a box to drag a task off its plan. */
-  .sprint-plans {
-    @apply flex flex-col gap-2;
-  }
-  .sprint-plan {
-    @apply rounded-lg border border-gray-200 p-2 dark:border-gray-700;
-  }
-  .sprint-plan > summary {
-    @apply flex cursor-pointer items-center gap-2 font-medium;
-  }
-  .sprint-plan > summary .count {
-    @apply ml-auto text-xs text-gray-600 dark:text-gray-400;
-  }
-  .sprint-plan ul li {
-    @apply flex items-center justify-between gap-2 py-1;
-  }
-  .sprint-plan.drop-target {
-    @apply outline-2 -outline-offset-2 outline-blue-500;
-  }
-  .sprint-off.drop-target {
-    @apply outline-2 -outline-offset-2 outline-blue-500;
-  }
-  .sprint-off {
-    @apply rounded-lg border border-dashed border-gray-300 p-2 text-sm text-gray-600 dark:border-gray-600 dark:text-gray-400;
-  }
   .task-images ul {
     @apply flex flex-wrap gap-3;
   }
@@ -120,9 +119,6 @@
   }
   .image-full img {
     @apply min-h-0 w-full flex-1 object-contain;
-  }
-  .sprint-toggle[aria-pressed="true"] {
-    @apply bg-blue-600 text-white;
   }
   .steps li button.move {
     @apply min-w-8 px-1 text-sm;
@@ -271,6 +267,13 @@
   .task:has(> .reorder) {
     @apply grid-cols-[auto_minmax(0,1fr)_auto_auto];
   }
+  /* The page's own button: after the star, or under the title on a phone. */
+  .task .row-action {
+    @apply col-start-2 row-start-3 justify-self-start pb-2 md:col-start-4 md:row-span-2 md:row-start-1 md:py-1;
+  }
+  .task:has(> .row-action) {
+    @apply md:grid-cols-[auto_minmax(0,1fr)_auto_auto];
+  }
   .task.moved {
     @apply bg-blue-50 dark:bg-blue-950;
   }
@@ -352,11 +355,29 @@
   .area-rename input {
     @apply min-w-0 flex-1 basis-full sm:basis-0;
   }
+  .running-plan {
+    @apply mb-2 rounded-lg border border-gray-300 dark:border-gray-700;
+  }
   .running-plan .plan-link {
-    @apply flex-wrap;
+    @apply flex-col items-stretch gap-1 py-2;
+  }
+  .sidebar .running-plan .name {
+    @apply overflow-visible font-semibold whitespace-normal;
+  }
+  .running-plan .plan-kind {
+    @apply text-xs text-gray-600 dark:text-gray-400;
   }
   .running-plan .plan-facts {
-    @apply w-full pl-8 text-xs text-gray-600 dark:text-gray-400;
+    @apply text-xs text-gray-600 dark:text-gray-400;
+  }
+  .running-plan .plan-bar {
+    @apply h-1.5 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700;
+  }
+  .running-plan .plan-bar > span {
+    @apply block h-full bg-blue-700 dark:bg-blue-400;
+  }
+  .running-plan > select {
+    @apply mx-2 mb-2 w-[calc(100%-1rem)];
   }
   .head-buttons {
     @apply flex flex-wrap justify-end gap-2;

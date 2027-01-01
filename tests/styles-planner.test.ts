@@ -142,15 +142,6 @@ describe('styles-planner.css', () => {
       expect(block(css, `.sidebar a[data-colour="${c}"] > .icon`), c).toContain(`--color-${c}-600`)
     }
   })
-  it('sprint-plans: in sprint planning mode each plan is a box, highlighted while a task is over it or the take-off box', async () => {
-    // "Have a sprint planning mode"
-    const css = await built()
-    expect(block(css, '.sprint-plan')).toMatch(/border-radius/)
-    expect(block(css, '.sprint-plan.drop-target'), 'a task dragged onto a plan').toMatch(/outline-style/)
-    expect(block(css, '.sprint-off')).toMatch(/border-style: dashed/)
-    expect(block(css, '.sprint-off.drop-target'), 'a task dragged off its plan').toMatch(/outline-style/)
-    expect(block(css, '.sprint-toggle[aria-pressed="true"]')).toMatch(/background-color/)
-  })
   it('task-images: screenshots are a row of small thumbnails, and one opens over the whole screen', async () => {
     // "Planner: show Claude's screenshots on a task"
     const css = await built()

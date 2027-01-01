@@ -22,6 +22,9 @@ import { ListSearch } from './ListSearch.tsx'
 import { FilterNote } from './FilterNote.tsx'
 import { listExport, listFileName } from './listExport.ts'
 import { exportJson } from './transfer.ts'
+import { useAppName } from './appParts.ts'
+import { openPlans } from './planViews.ts'
+import { plansFor } from './plannerOnly.ts'
 import { hasMoved } from './finishedWork.ts'
 import { shareOrDownload } from '../shared/shareFile.ts'
 import { listPlace, withoutDone } from './hideDone.ts'
@@ -72,14 +75,15 @@ export function ListPage({ data, today, listId, selecting, selectedId, actions, 
  * `folded`: the filters go inside List options, so the search box and the Showing line (`note`) are left for the page to show in sight. */
 function useShown(data: PlannerData, listId: string, all: Task[], today: DateString, words: string, onWords: (w: string) => void, extra?: ReactNode, folded = false) {
   const [chosen, setFilter] = useListFilter(listId)
-  const open = data.settings.extras ? data.plans.filter((p) => !p.finished && p.deleted !== true) : undefined
+  const app = useAppName()
+  const open = data.settings.extras ? plansFor(data, app).filter((p) => !p.finished && p.deleted !== true) : undefined
   // A plan that has since finished or gone no longer narrows the list, so a filter never hides tasks unseen.
   const plan = chosen.plan === 'none' || (open ?? []).some((p) => p.id === chosen.plan) ? chosen.plan : 'all'
   const filter = data.settings.extras ? { ...chosen, plan } : { ...NO_FILTER, due: chosen.due }
-  const tasks = filterTasks(all, filter, today, (open ?? []).map((p) => p.id)).filter((t) => hasWords(t, words))
+  const tasks = filterTasks(all, filter, today, openPlans(data).map((p) => p.id)).filter((t) => hasWords(t, words))
   const searching = words.trim() !== ''
   const filtered = isFiltered(filter) || searching
-  const choices = filterChoices(all, open ?? [], filter, today)
+  const choices = filterChoices(all, open ?? [], filter, today, openPlans(data).map((p) => p.id))
   const filters = <ListFilters filter={filter} onFilter={setFilter} plans={open} shown={tasks.length} total={all.length} choices={choices}
     words={words} onWords={folded ? undefined : onWords} noteOutside={folded}>{extra}</ListFilters>
   const note = filtered ? <FilterNote shown={tasks.length} total={all.length} onClear={() => { setFilter(NO_FILTER); onWords('') }} /> : null
