@@ -3,6 +3,30 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2587,
+      "time": "2027-01-01T11:18:21+10:00",
+      "versions": {
+        "platform": "1.22.1",
+        "planner": "1.63.0",
+        "builder": "1.3.0"
+      },
+      "changes": [
+        {
+          "app": "platform",
+          "text": "Each app's card on the list of apps has an Install link that opens that app's steps. Install is also at the top of every app until you install it; on a phone, use the card for Planner and App Builder."
+        },
+        {
+          "app": "planner",
+          "text": "Waiting for you has moved to App Builder, and old links to it go there. A task's details show the field only while it is set."
+        },
+        {
+          "app": "builder",
+          "text": "Waiting for you lists everything that needs your answer, including tasks marked as a plan to approve or a build to check."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2583,
       "time": "2027-01-01T10:34:51+10:00",
       "versions": {
