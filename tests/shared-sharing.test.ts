@@ -4,6 +4,7 @@ import { browserStore, type TextStore } from '../src/shared/storage.ts'
 import { NOT_AN_EMAIL, NOT_PICKED, NOTHING_CHOSEN, GONE_AFTER_MS, SHARING_FILE, inviteLink, inviteMessage, sharingApi, wrongOwner } from '../src/shared/sharing.ts'
 import { DRIVE_ABOUT, clearName, clearNameStore, sharingDrive, type SharingDrive } from '../src/shared/sharingDrive.ts'
 import { addPartner, addSharee, dismissEnded, emptySharing, endPerson, parseSharing, removePerson, sharingOf } from '../src/shared/sharingList.ts'
+import { COPY_AGENTS, copyFile } from '../src/planner/agentCopies.ts'
 import { newTerms, type Terms } from '../src/shared/shareTerms.ts'
 
 // Made-up people and file ids; no real Google calls.
@@ -131,6 +132,8 @@ describe('sharing records', () => {
   it('clear-name', () => {
     expect(clearName('a@b.com', 'planner.json')).toBe('a@b.com-planner.json')
     expect(clearName('a@b.com', 'planner-claude.json')).toBe('a@b.com-planner-claude.json')
+    // Every agent's copy is named like Claude's ("Planner: back up and name every agent's copy like Claude's").
+    for (const agent of COPY_AGENTS) expect(clearName('a@b.com', copyFile(agent))).toBe('a@b.com-' + copyFile(agent))
     expect(clearName('a@b.com', 'trip.json')).toBe('a@b.com-trip-planner.json')
     expect(clearName('a@b.com', 'menu.json')).toBe('a@b.com-menu-planner.json')
     expect(clearName('a@b.com', 'exercise.json')).toBe('a@b.com-exercise-planner.json')
@@ -138,6 +141,16 @@ describe('sharing records', () => {
     expect(clearName('a@b.com', 'sharing.json')).toBe('sharing.json')
     expect(clearName('', 'menu.json')).toBe('menu.json')
   })
+})
+
+it('agent-copy-renamed: an agent\'s copy saved under its old name is renamed the first time it is read, so it stays the same file', async () => {
+  const files = new Map([['planner-qwen.json', 'Q']])
+  const store = { kind: 'drive' as const, label: 'Drive', read: (n: string) => Promise.resolve(files.get(n) ?? null), write: (n: string, t: string) => { files.set(n, t); return Promise.resolve() } }
+  const rename = vi.fn((from: string, to: string) => { const text = files.get(from.slice(5)); if (text === undefined) return Promise.resolve(false); files.delete(from.slice(5)); files.set(to.slice(5), text); return Promise.resolve(true) })
+  const drive = { myEmail: () => Promise.resolve(ME), rename } as unknown as SharingDrive
+  expect(await clearNameStore(store, drive, 'test-').read('planner-qwen.json')).toBe('Q')
+  expect(rename.mock.calls[0]).toEqual(['test-planner-qwen.json', 'test-me@example.com-planner-qwen.json'])
+  expect([...files.keys()]).toEqual(['me@example.com-planner-qwen.json'])
 })
 
 describe('sharing drive calls', () => {
