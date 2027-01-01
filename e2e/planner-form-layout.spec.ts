@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 
 test('a layout put in order, with a custom field, shows in that order in task details after a reload', async ({ page }) => {
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   await page.getByLabel('New field').fill('Supplier')
   await page.getByRole('button', { name: 'Add field' }).click()
   await page.getByLabel('New layout').fill('Buying')
@@ -22,7 +22,7 @@ test('a layout put in order, with a custom field, shows in that order in task de
 
   await page.reload()
   await expect.poll(order).toEqual(wanted)
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   await page.getByLabel('Add a task').fill('Buy paint')
   await page.getByLabel('Add a task').press('Enter')
   await page.getByRole('button', { name: 'Buy paint', exact: true }).click()
@@ -39,12 +39,12 @@ test('a layout put in order, with a custom field, shows in that order in task de
 })
 
 test("a task's own layout is kept after a reload, on its details and its row, until it goes back to the list's layout", async ({ page }) => {
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   await page.getByLabel('New layout').fill('Notes only')
   await page.getByRole('button', { name: 'Add layout' }).click()
   const form = page.getByRole('group', { name: 'Notes only' })
   for (const name of ['List', 'Due date', 'Reminder', 'Repeat', 'Done when', 'Waiting for you', 'Steps']) await form.getByRole('button', { name: 'Remove: ' + name }).click()
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   await page.getByLabel('Add a task').fill('Buy paint')
   await page.getByLabel('Add a task').press('Enter')
   await page.getByRole('button', { name: 'Buy paint', exact: true }).click()

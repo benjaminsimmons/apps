@@ -27,7 +27,7 @@ const COMPUTER = { width: 1280, height: 800 }
 
 const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const openPlanner = async (page: Page, view = 'my-day') => {
-  await page.goto(`./#/planner/${view}`)
+  await page.goto(`./planner/#/planner/${view}`)
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
 }
 const addTask = async (page: Page, title: string) => {

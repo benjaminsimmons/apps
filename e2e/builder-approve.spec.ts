@@ -11,7 +11,7 @@ test('Ben approves one finished task and sends another back with a comment, from
   const listId = await addAgentTask(page, 'planner-claude.json', { id: 'b', title: 'Add the low switch', work: reviewedWork })
   await page.getByRole('button', { name: 'Sync now' }).click()
 
-  await page.goto('./#/builder/waiting')
+  await page.goto('./builder/#/builder/waiting')
   const work = page.getByRole('region', { name: 'Work to approve (2)' })
   const first = work.getByRole('article', { name: 'Add the Agents page' })
   await expect(first.getByText('Build review, round 1, by Gemini')).toBeVisible()
@@ -35,9 +35,9 @@ test('Ben approves one finished task and sends another back with a comment, from
     .toEqual([['send back', 'Put the switch at the top of the page.']])
 
   // Each task's stage follows from the decision, after a reload merges the copy in again.
-  await page.goto('./#/builder/list/' + listId + '?task=a')
+  await page.goto('./builder/#/builder/list/' + listId + '?task=a')
   await page.reload()
   await expect(page.getByRole('region', { name: 'Work order' }).getByText('Stage: Approved')).toBeVisible()
-  await page.goto('./#/builder/list/' + listId + '?task=b')
+  await page.goto('./builder/#/builder/list/' + listId + '?task=b')
   await expect(page.getByRole('region', { name: 'Work order' }).getByText('Stage: Sent back')).toBeVisible()
 })

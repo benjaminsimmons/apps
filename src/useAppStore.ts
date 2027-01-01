@@ -20,6 +20,7 @@ import {
   DRIVE_PREFIX, DRIVE_RECONNECT, DRIVE_SIGN_IN_FAILED, fetchFn, FOLDER_DB, GOOGLE_CLIENT_ID, MICROSOFT_CLIENT_ID, nav,
   ONEDRIVE_RECONNECT, ONEDRIVE_SIGN_IN_FAILED, PICKER_KEY, SIGN_IN_SCOPE,
 } from './appConfig.ts'
+import { returnState, siteUrl } from './shared/appAddress.ts'
 import { appSharing, type AppSharing } from './appSharing.ts'
 import { useDriveRenewal } from './useDriveRenewal.ts'
 
@@ -88,7 +89,7 @@ export function useAppStore(signInFailed: boolean, failedService: SignInService 
       drive: sharingDrive(fetchFn, driveToken),
       store: namedStore(driveStore(fetchFn, driveToken), DRIVE_PREFIX),
       prefix: DRIVE_PREFIX,
-      base: window.location.origin + window.location.pathname,
+      base: siteUrl(),
       pick: async (fileId, email) => pickFile(await loadPicker(browserPickerPage(window)), { fileId, email, token: await driveToken(), apiKey: typeof PICKER_KEY === 'string' ? PICKER_KEY : '' }),
     })
     // driveToken only reads the saved sign-in, so the store alone decides when this is made again.
@@ -107,8 +108,7 @@ export function useAppStore(signInFailed: boolean, failedService: SignInService 
   }, [store])
   const [notice, setNotice] = useState(signInFailed ? (failedService === 'onedrive' ? ONEDRIVE_SIGN_IN_FAILED : DRIVE_SIGN_IN_FAILED) : '')
   const leaveDrive = () => { window.localStorage.removeItem(EDITION.prefix + STORAGE_ITEM); forgetRenewal(window.localStorage, EDITION.prefix); setReconnect(false); setOneDriveReconnect(false) }
-  const state = () => (window.location.hash === '' ? '#/' : window.location.hash)
-  const here = () => window.location.origin + window.location.pathname
+  const state = () => returnState(window.location.pathname, window.location.hash)
 
   const onUseBrowser = () => { setNotice(''); leaveDrive(); setFolderAsk(false); setStore(local()) }
   const onUseFolder = () => {
@@ -133,12 +133,12 @@ export function useAppStore(signInFailed: boolean, failedService: SignInService 
     setNotice('')
     forgetRenewal(window.localStorage, EDITION.prefix)
     markSignIn(window.localStorage, EDITION.prefix, 'drive')
-    nav.to(signInUrl(GOOGLE_CLIENT_ID, here(), SIGN_IN_SCOPE, state()))
+    nav.to(signInUrl(GOOGLE_CLIENT_ID, siteUrl(), SIGN_IN_SCOPE, state()))
   }
   const onUseOneDrive = MICROSOFT_CLIENT_ID === '' ? null : () => {
     setNotice('')
     markSignIn(window.localStorage, EDITION.prefix, 'onedrive')
-    nav.to(oneDriveSignInUrl(MICROSOFT_CLIENT_ID, here(), state()))
+    nav.to(oneDriveSignInUrl(MICROSOFT_CLIENT_ID, siteUrl(), state()))
   }
   return {
     store, sharing, attachments, reconnect, renewing, oneDriveReconnect, folderAsk, notice, clearNotice: () => setNotice(''),

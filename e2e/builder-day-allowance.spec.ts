@@ -5,7 +5,7 @@ import { readJson, turnOnCoding, useFolder } from './planner-agent-helpers.ts'
 test('Ben lets Claude use up to 80% of its weekly limit today, then goes back to the default, from the Agents page', async ({ page }) => {
   await useFolder(page)
   await turnOnCoding(page)
-  await page.goto('./#/builder/agents')
+  await page.goto('./builder/#/builder/agents')
   const label = 'Claude may use up to this much of its weekly limit today (%)'
   await expect(page.getByText(/^Left blank, Claude may use \d+% of its weekly limit by tonight: 14% for each day of its week/)).toBeVisible()
 

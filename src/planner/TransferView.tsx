@@ -3,6 +3,7 @@ import type { JSX } from 'react'
 import { PasteImport } from './PasteImport.tsx'
 import type { PasteRow } from './paste.ts'
 import { claudeUrl, importPrompt } from '../shared/askClaude.ts'
+import { siteUrl } from '../shared/appAddress.ts'
 
 export interface TransferViewProps {
   appUrl: string
@@ -62,7 +63,7 @@ export function TransferView(props: TransferViewProps): JSX.Element {
       <section aria-labelledby="schema-title">
         <h2 id="schema-title">For AI assistants and other apps</h2>
         <p>This app's backup file follows a published format, so an AI assistant or another app can write a file that this app restores. Give it this link:</p>
-        <p><a href={import.meta.env.BASE_URL + 'schemas/planner.schema.json'} target="_blank" rel="noreferrer">The file format (JSON Schema)</a></p>
+        <p><a href={siteUrl('schemas/planner.schema.json')} target="_blank" rel="noreferrer">The file format (JSON Schema)</a></p>
       </section>
       
       <section aria-labelledby="restore-title">

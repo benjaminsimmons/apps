@@ -2,14 +2,14 @@ import { test, expect, type Page } from '@playwright/test'
 
 // "Planner: link a task's spec cards and branch"
 const open = async (page: Page, view: string) => {
-  await page.goto(`./#/planner/${view}`)
+  await page.goto(`./planner/#/planner/${view}`)
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
 }
 
 test('a task shows its spec cards and branch as links into the repository set in App Builder\'s Settings', async ({ page }) => {
   await open(page, 'settings')
   await page.getByLabel('Show areas, priorities and Focus plans').check()
-  await page.goto('./#/builder/settings')
+  await page.goto('./builder/#/builder/settings')
   await page.getByLabel('Repository', { exact: true }).fill('https://github.com/octo-org/planner')
   await page.getByRole('button', { name: 'Save repository' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Repository' })).toHaveText('Repository saved.')
@@ -38,7 +38,7 @@ test('with an Azure DevOps repository the spec cards and branch open there', asy
   // "Branch links for Azure DevOps"
   await open(page, 'settings')
   await page.getByLabel('Show areas, priorities and Focus plans').check()
-  await page.goto('./#/builder/settings')
+  await page.goto('./builder/#/builder/settings')
   await page.getByLabel('Repository', { exact: true }).fill('https://contoso@dev.azure.com/contoso/Fabrikam%20Web/_git/planner')
   await page.getByRole('button', { name: 'Save repository' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Repository' })).toHaveText('Repository saved.')

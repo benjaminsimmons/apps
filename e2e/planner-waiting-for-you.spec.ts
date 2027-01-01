@@ -19,19 +19,19 @@ test('the waiting page is "Waiting for you", and no Planner screen says "Ben", w
   await expect(page.getByText('1 task is waiting for you.')).toBeVisible()
 
   for (const view of PAGES) {
-    await page.goto('./#/planner/' + view)
+    await page.goto('./planner/#/planner/' + view)
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
     await expect(page.locator('body'), view).not.toContainText(/\bBen\b/)
   }
   // The list and the task's details, with its work order and the field it waits on.
   for (const view of ['list/' + listId, 'list/' + listId + '?task=a', 'list/' + listId + '?task=b']) {
-    await page.goto('./#/planner/' + view)
+    await page.goto('./planner/#/planner/' + view)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(page.locator('body'), view).not.toContainText(/\bBen\b/)
   }
   await expect(page.getByLabel('Waiting for you')).toBeVisible()
   for (const view of ['waiting', 'agents', 'review/a?doc=build%20review', 'sprint-pick', 'focus', 'settings', 'guide', 'how-it-works', 'list/' + listId + '?task=a']) {
-    await page.goto('./#/builder/' + view)
+    await page.goto('./builder/#/builder/' + view)
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
     await expect(page.locator('body'), view).not.toContainText(/\bBen\b/)
   }

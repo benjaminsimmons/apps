@@ -28,7 +28,7 @@ test('Change in bulk (Gemini mocked) reads and changes every task field, and a l
     ])
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }) })
   })
-  await page.goto('./#/planner/bulk')
+  await page.goto('./planner/#/planner/bulk')
   await page.getByLabel('What should change?').fill('get the fence ready for March')
   await page.getByRole('button', { name: 'Ask Gemini' }).click()
   await expect(page.getByLabel('Change "Paint the fence": notes "Two coats", priority high, put it in the Focus plan "March", size M, "Cost" "40"')).toBeChecked()

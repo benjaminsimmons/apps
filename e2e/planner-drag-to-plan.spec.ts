@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 
 // "Planner: drag tasks into a Focus plan"
 const open = async (page: Page, view: string) => {
-  await page.goto(`./#/planner/${view}`)
+  await page.goto(`./planner/#/planner/${view}`)
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
 }
 

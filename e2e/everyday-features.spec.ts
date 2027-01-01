@@ -5,7 +5,7 @@ const shot = async (page: Page, name: string) => { if (SHOTS !== undefined) awai
 test.use({ viewport: { width: 375, height: 812 }, actionTimeout: 5000 })
 
 test('a stay with a check-out date shows on every day it covers, and its cost counts against the budget', async ({ page }) => {
-  await page.goto('./#/trip/new')
+  await page.goto('./trip/#/trip/new')
   await page.getByLabel('Trip name').fill('Lisbon')
   await page.getByLabel('First day').fill('2027-01-22')
   await page.getByLabel('Last day').fill('2027-01-27')
@@ -33,7 +33,7 @@ test('a stay with a check-out date shows on every day it covers, and its cost co
 
 test('a packing list can start from an earlier trip\'s', async ({ page }) => {
   for (const [name, day] of [['Porto', '2027-02-01'], ['Rome', '2027-03-01']]) {
-    await page.goto('./#/trip/new')
+    await page.goto('./trip/#/trip/new')
     await page.getByLabel('Trip name').fill(name)
     await page.getByLabel('First day').fill(day)
     await page.getByRole('button', { name: 'Make trip' }).click()
@@ -49,7 +49,7 @@ test('a packing list can start from an earlier trip\'s', async ({ page }) => {
   await expect(page.getByRole('checkbox')).toHaveCount(2)
   await expect(page.getByLabel('Copy from another trip')).toHaveCount(0)
   await shot(page, 'packing')
-  await page.goto('./#/trip/new')
+  await page.goto('./trip/#/trip/new')
   await page.getByLabel('Trip name').fill('Oslo')
   await page.getByLabel('First day').fill('2027-04-01')
   await page.getByRole('button', { name: 'Make trip' }).click()
@@ -58,7 +58,7 @@ test('a packing list can start from an earlier trip\'s', async ({ page }) => {
 })
 
 test('cooking for more people changes the meal and the shopping list', async ({ page }) => {
-  await page.goto('./#/menu/meals')
+  await page.goto('./menu/#/menu/meals')
   await page.getByLabel('New meal').fill('Curry')
   await page.getByRole('button', { name: 'Add meal' }).click()
   await page.getByLabel('Ingredient', { exact: true }).fill('Chicken')
@@ -70,14 +70,14 @@ test('cooking for more people changes the meal and the shopping list', async ({ 
   await page.getByLabel('Cook for (people)').press('Enter')
   await expect(page.getByText(/^750 g/)).toBeVisible()
   await shot(page, 'cook-for')
-  await page.goto('./#/menu/pick')
+  await page.goto('./menu/#/menu/pick')
   await page.getByLabel(/Curry/).check()
-  await page.goto('./#/menu/shopping')
+  await page.goto('./menu/#/menu/shopping')
   await expect(page.getByText('750 g')).toBeVisible()
 })
 
 test('a recipe copied from a web page becomes a meal', async ({ page }) => {
-  await page.goto('./#/menu/meals')
+  await page.goto('./menu/#/menu/meals')
   await page.getByText('Bring in a recipe from a web page').click()
   await page.getByLabel('The recipe').fill('Bean chilli\nServes 4\nIngredients\n2 x 400g tins kidney beans, drained\n500g beef mince\n2 onions, chopped\nMethod\n1. Fry the onions.\n2. Add the rest and simmer.')
   await page.getByRole('button', { name: 'Read the recipe' }).click()
@@ -92,7 +92,7 @@ test('a recipe copied from a web page becomes a meal', async ({ page }) => {
 })
 
 test('the chart reads out savings and super at any age', async ({ page }) => {
-  await page.goto('./#/retirement')
+  await page.goto('./retirement/#/retirement')
   await page.getByLabel('Your age now', { exact: true }).fill('40')
   await page.getByLabel('Other savings now ($)', { exact: true }).fill('200000')
   await page.getByLabel('Spending a year in retirement ($)', { exact: true }).fill('60000')
@@ -118,7 +118,7 @@ test('the chart reads out savings and super at any age', async ({ page }) => {
 })
 
 test('a booking left outside the trip\'s new dates is listed to be fixed', async ({ page }) => {
-  await page.goto('./#/trip/new')
+  await page.goto('./trip/#/trip/new')
   await page.getByLabel('Trip name').fill('Lisbon')
   await page.getByLabel('First day').fill('2027-01-22')
   await page.getByLabel('Last day').fill('2027-01-25')

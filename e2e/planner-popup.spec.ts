@@ -5,7 +5,7 @@ const COMPUTER = { width: 1280, height: 800 }
 const PHONE = { width: 390, height: 844 }
 
 const openPlanner = async (page: Page, view = 'my-day') => {
-  await page.goto(`./#/planner/${view}`)
+  await page.goto(`./planner/#/planner/${view}`)
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
 }
 const addTask = async (page: Page, title: string) => {

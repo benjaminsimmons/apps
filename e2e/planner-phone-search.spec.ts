@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 // "Planner: keep the Planner title visible on mobile without cutting off the search placeholder". All tasks are made up.
 test('on a phone, the app name shows, and search opens a box wide enough to read', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 })
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
   await page.getByLabel('Add a task').fill('Compare insurance quotes')
   await page.getByLabel('Add a task').press('Enter')

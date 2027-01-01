@@ -16,8 +16,9 @@ export function InstallPage(): JSX.Element {
         </section>
         <section>
           <h2>Each app installs on its own</h2>
-          <p>Open the app you want first, for example the Menu planner, then install it. Its icon opens straight into that app. Do the same for each app you use. Installing from the app list gives one icon for all the apps.</p>
+          <p>Open the app you want first, for example the Menu planner, then install it from there. Its icon opens straight into that app. Do the same for each app you use. The list of all the apps does not install, as it would stand in the way of the others.</p>
           <p>The test version installs separately, with (test) after its name, so it never mixes with the main version.</p>
+          <p>If you installed any of these apps before January 2027, remove them first, then install the ones you want again. Until then an old one can open the others inside it. Removing the icon does not touch data in Google Drive or a folder. When Chrome or Edge asks, do not tick the box that also clears data: it clears what every app keeps in this browser.</p>
         </section>
         <section>
           <h2>Chrome or Edge on a computer</h2>
@@ -34,7 +35,7 @@ export function InstallPage(): JSX.Element {
         </section>
         <section>
           <h2>Safari on a Mac</h2>
-          <p>Open the File menu and choose Add to Dock.</p>
+          <p>Open the File menu and choose Add to Dock. An app added this way keeps its own data, apart from Safari, so choose where it saves in its Settings, such as Google Drive.</p>
         </section>
         <section>
           <h2>Firefox</h2>

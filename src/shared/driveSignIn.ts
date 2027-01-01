@@ -28,12 +28,8 @@ export function readSignInReply(hash: string, now: number): SignInReply | null {
   const params = new URLSearchParams(hash.slice(1))
   const token = params.get('access_token')
   const error = params.get('error')
-  let state = params.get('state') ?? '#/'
-  
-  // If state doesn't start with #, set it to #/
-  if (!state.startsWith('#')) {
-    state = '#/'
-  }
+  // The page to go back to, after the app whose address the sign-in left from; anything else is not ours.
+  const state = /^[a-z]*(#.*)$/.exec(params.get('state') ?? '')?.[1] ?? '#/'
   
   if (token !== null && error === null) {
     const expires_in = params.get('expires_in')

@@ -13,10 +13,10 @@ test('a photo of a receipt is sent only when asked, as a picture, and its lines 
     sent.push(route.request().postData() ?? '')
     return route.fulfill({ json: { candidates: [{ content: { parts: [{ text: '{"shop": "ALDI", "items": ["Bread", "Dish soap"]}' }] } }] } })
   })
-  await page.goto('./#/menu/settings')
+  await page.goto('./menu/#/menu/settings')
   await page.getByLabel('Your Gemini key').fill('made-up-test-key')
   await page.getByRole('button', { name: 'Save key' }).click()
-  await page.goto('./#/menu/receipt')
+  await page.goto('./menu/#/menu/receipt')
   // A real picture, too big to send as it is, so the browser has to shrink it.
   const picture = await page.evaluate(() => {
     const canvas = document.createElement('canvas')

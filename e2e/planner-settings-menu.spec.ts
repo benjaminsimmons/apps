@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 // "Tidy up the settings page with a menu for different sections" and "Make settings a consistent ui"
 test('the section menu on Settings jumps to each section, and the page stays on Settings', async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 700 })
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   const menu = page.getByRole('navigation', { name: 'Settings sections' })
   await expect(menu.getByRole('button')).toHaveText(['Where your tasks are saved', 'Planning extras', 'Custom fields', 'Task layouts', 'Ordering', 'AI helper'])
   await menu.getByRole('button', { name: 'AI helper' }).click()

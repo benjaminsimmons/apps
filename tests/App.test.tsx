@@ -141,11 +141,9 @@ describe('App', () => {
     expect(document.title).toBe('Menu planner')
     await goTo('#/exercise')
     expect(document.title).toBe('Exercise planner')
-    expect(document.head.querySelector('link[rel="manifest"]')?.getAttribute('href')).toBe('./manifest-exercise.webmanifest')
     await goTo('#/install')
     expect(document.title).toBe('Install as an app')
     expect(screen.getByRole('heading', { level: 1, name: 'Install as an app' })).toBeTruthy()
-    expect(document.head.querySelector('link[rel="manifest"]')?.getAttribute('href')).toBe('./manifest.webmanifest')
   })
   it('update', async () => {
     const update = vi.fn(() => Promise.resolve())

@@ -30,7 +30,7 @@ const todayWeekday = () => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new
 const TEMPLATE = 'Bodyweight strength, over 50'
 
 const openApp = async (page: Page, view = '') => {
-  await page.goto(`./#/exercise${view === '' ? '' : '/' + view}`)
+  await page.goto(`./exercise/#/exercise${view === '' ? '' : '/' + view}`)
   await expect(page.getByText('Loading your exercise plans…')).toHaveCount(0)
 }
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Exercise planner' })

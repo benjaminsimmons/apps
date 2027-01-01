@@ -24,20 +24,20 @@ test('a finished task\'s documents move to a file of their own, open from the ta
   await page.clock.runFor(61_000)
   expect(await readFile(page, 'planner.json')).not.toContain('Build the shelf page.')
 
-  await page.goto('./#/builder/list/' + listId + '?task=f')
+  await page.goto('./builder/#/builder/list/' + listId + '?task=f')
   if (process.env.SHOTS !== undefined) await page.screenshot({ path: process.env.SHOTS + '/finished-work.png', fullPage: true })
-  await page.goto('./#/builder/review/f?doc=cards')
+  await page.goto('./builder/#/builder/review/f?doc=cards')
   await expect(page.getByText('Build the shelf page.').first()).toBeVisible()
   if (process.env.SHOTS !== undefined) await page.screenshot({ path: process.env.SHOTS + '/finished-review.png', fullPage: true })
 
-  await page.goto('./#/planner/transfer')
+  await page.goto('./planner/#/planner/transfer')
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download backup' }).click()
   const { readFile: read } = await import('node:fs/promises')
   expect(await read((await (await download).path()), 'utf8')).toContain('Build the shelf page.')
 
   // Export this list has the text too.
-  await page.goto('./#/planner/list/' + listId)
+  await page.goto('./planner/#/planner/list/' + listId)
   await page.getByText('List options').click()
   const exported = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export this list' }).click()

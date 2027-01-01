@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test'
 test('on a phone, a reminder shows over the page when its time comes, and opens its task', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 })
   await page.clock.install({ time: new Date(2027, 2, 3, 9, 58) })
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
   await page.getByLabel('Add a task').fill('Ring the plumber today 10am')
   await page.getByLabel('Add a task').press('Enter')

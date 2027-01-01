@@ -8,7 +8,7 @@ test('a work order a runner writes to its copy shows in Task details, with the s
   const listId = await addAgentTask(page, 'planner-claude.json', { id: 'w', title: 'Add the Agents page', stage: 'approved', work: reviewedWork })
   await page.getByRole('button', { name: 'Sync now' }).click()
 
-  await page.goto('./#/builder/list/' + listId)
+  await page.goto('./builder/#/builder/list/' + listId)
   await page.getByRole('button', { name: 'Add the Agents page', exact: true }).click()
   const panel = page.getByRole('region', { name: 'Work order' })
   await expect(panel.getByText('Stage: Waiting for you')).toBeVisible()
@@ -35,10 +35,10 @@ test('cards Claude wrote, which needed no approval, are sent back from the work 
   }
   const listId = await addAgentTask(page, 'planner-claude.json', { id: 'c', title: 'Add the Agents page', work })
   await page.getByRole('button', { name: 'Sync now' }).click()
-  await page.goto('./#/builder/waiting')
+  await page.goto('./builder/#/builder/waiting')
   await expect(page.getByRole('link', { name: 'Review: Add the Agents page' })).toHaveCount(0)   // not waiting on Ben
 
-  await page.goto('./#/builder/list/' + listId)
+  await page.goto('./builder/#/builder/list/' + listId)
   await page.getByRole('button', { name: 'Add the Agents page', exact: true }).click()
   const panel = page.getByRole('region', { name: 'Work order' })
   await expect(panel.getByText('Stage: Test')).toBeVisible()
@@ -49,7 +49,7 @@ test('cards Claude wrote, which needed no approval, are sent back from the work 
   await page.getByRole('button', { name: 'Save comment' }).click()
   await page.getByRole('button', { name: 'Send back' }).click()
 
-  await page.goto('./#/builder/list/' + listId)
+  await page.goto('./builder/#/builder/list/' + listId)
   await page.getByRole('button', { name: 'Add the Agents page', exact: true }).click()
   await expect(page.getByRole('region', { name: 'Work order' }).getByText('Stage: Cards and tests')).toBeVisible()
 })

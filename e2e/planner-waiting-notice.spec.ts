@@ -16,7 +16,7 @@ test('Ben switches notifications on, and a plan Claude sends shows a notificatio
     Object.assign(window, { Notification: StandIn })
   })
   await useFolder(page)
-  await page.goto('./#/planner/waiting')
+  await page.goto('./planner/#/planner/waiting')
   await page.getByRole('button', { name: 'Notify me when something new is waiting' }).click()
   await expect(page.getByText('You are notified here when something new is waiting, while Planner or App Builder is open.')).toBeVisible()
 

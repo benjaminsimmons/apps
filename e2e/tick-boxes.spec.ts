@@ -35,16 +35,16 @@ async function misplaced(page: Page): Promise<string[]> {
 
 const pages: { name: string; url: string; loading: string; ready?: (page: Page) => Promise<void> }[] = [
   {
-    name: 'Planner settings and layouts', url: './#/planner/settings', loading: 'Loading your tasks…',
+    name: 'Planner settings and layouts', url: './planner/#/planner/settings', loading: 'Loading your tasks…',
     ready: async (page) => {
       await page.getByLabel('New layout').fill('Checklist')
       await page.getByRole('button', { name: 'Add layout' }).click()
       await expect(page.getByRole('group', { name: 'Checklist' })).toBeVisible()
     },
   },
-  { name: 'Menu planner Import and export', url: './#/menu/transfer', loading: 'Loading your meals…' },
-  { name: 'Trip planner Import and export', url: './#/trip/transfer', loading: 'Loading your trips…' },
-  { name: 'Exercise planner Import and export', url: './#/exercise/transfer', loading: 'Loading your exercise plans…' },
+  { name: 'Menu planner Import and export', url: './menu/#/menu/transfer', loading: 'Loading your meals…' },
+  { name: 'Trip planner Import and export', url: './trip/#/trip/transfer', loading: 'Loading your trips…' },
+  { name: 'Exercise planner Import and export', url: './exercise/#/exercise/transfer', loading: 'Loading your exercise plans…' },
 ]
 
 for (const size of [COMPUTER, PHONE]) {

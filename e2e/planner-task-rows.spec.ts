@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 // "Planner: task names and tick circles are easier to read and press on a phone". All tasks are made up.
 test('on a phone, a task row gives its name the room, wraps a long link, and ticks from just outside the circle', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 })
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
   const link = 'https://example.com/a-very-long-address/with-many-parts/that-never-has-a-space/in-it-at-all'
   for (const title of ['Ask the council about the footpath outside the library', link]) {

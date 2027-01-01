@@ -40,7 +40,7 @@ const work = { ...reviewedWork, documents: [{ ...reviewedWork.documents[0], body
 async function openReview(page: Page) {
   await addAgentTask(page, 'planner-claude.json', { id: 'a', title: 'Add image button in Task details', work })
   await page.getByRole('button', { name: 'Sync now' }).click()
-  await page.goto('./#/builder/waiting')
+  await page.goto('./builder/#/builder/waiting')
   const item = page.getByRole('article', { name: 'Add image button in Task details' })
   await expect(item.getByText('Reviewer suggests: approve')).toBeVisible()
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/waiting-${page.viewportSize()?.width}.png` })

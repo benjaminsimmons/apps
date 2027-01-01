@@ -12,7 +12,7 @@ const heading = (page: Page, name: string) => page.getByRole('heading', { level:
 test.use({ viewport: { width: 390, height: 700 } })
 
 test('a page opened from far down another starts at its top, in the same app and in another', async ({ page }) => {
-  await page.goto('./#/planner/how-it-works')
+  await page.goto('./planner/#/planner/how-it-works')
   await expect(page.locator('h1')).toBeVisible()
   await scrollDown(page, 900)
   await page.evaluate(() => { window.location.hash = '#/planner/settings' })
@@ -25,7 +25,7 @@ test('a page opened from far down another starts at its top, in the same app and
 })
 
 test('Back returns to where the person was on the page', async ({ page }) => {
-  await page.goto('./#/menu/guide')
+  await page.goto('./menu/#/menu/guide')
   await expect(page.locator('h1')).toBeVisible()
   await scrollDown(page, 900)
   await page.evaluate(() => { window.location.hash = '#/menu/week' })
@@ -39,7 +39,7 @@ test('Back returns to where the person was on the page', async ({ page }) => {
 })
 
 test('opening and closing a task keeps the place on the list', async ({ page }) => {
-  await page.goto('./#/planner/my-day')
+  await page.goto('./planner/#/planner/my-day')
   await expect(page.getByText('Loading your tasks…')).toHaveCount(0)
   for (let i = 1; i <= 16; i++) {
     await page.getByLabel('Add a task').fill('Task ' + i)
@@ -66,7 +66,7 @@ test('opening a page writes nothing to the browser history, which would cancel a
       history[name] = (...args) => { counted.writes += 1; real(...args) }
     }
   })
-  await page.goto('./#/planner/guide')
+  await page.goto('./planner/#/planner/guide')
   for (const hash of ['#/', '#/menu/guide', '#/retirement']) {
     await page.evaluate((h) => { window.location.hash = h }, hash)
     await expect(page.locator('h1').first()).toBeVisible()

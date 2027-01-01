@@ -9,7 +9,7 @@ test('Gemini (mocked) drafts a spec card from a task; it shows first, then goes 
     asked.push(route.request().postData() ?? '')
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text: '```markdown\n' + card + '\n```' }] } }] }) })
   })
-  await page.goto('./#/builder/list/tasks')
+  await page.goto('./builder/#/builder/list/tasks')
   await page.getByLabel('Add a task').fill('Export tasks as a spreadsheet')
   await page.getByLabel('Add a task').press('Enter')
   await page.getByRole('button', { name: 'Export tasks as a spreadsheet', exact: true }).click()

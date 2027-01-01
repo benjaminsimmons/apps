@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('a Focus plan can be renamed, given a new goal, finished and reopened, and it stays after a reload', async ({ page }) => {
-  await page.goto('./#/planner/settings')
+  await page.goto('./planner/#/planner/settings')
   await page.getByLabel('Show areas, priorities and Focus plans').check()
   await page.getByRole('link', { name: 'Focus plans' }).click()
   await page.getByLabel('Name', { exact: true }).fill('Spring clean')

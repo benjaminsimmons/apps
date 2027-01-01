@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 
 test('an AND and OR search across lists is saved, reloaded, edited, shown as a grid and deleted', async ({ page }) => {
-  await page.goto('./#/planner/list/tasks')
+  await page.goto('./planner/#/planner/list/tasks')
   for (const title of ['Pay the invoice', 'Call Mum']) {
     await page.getByLabel('Add a task').fill(title)
     await page.getByLabel('Add a task').press('Enter')
@@ -13,7 +13,7 @@ test('an AND and OR search across lists is saved, reloaded, edited, shown as a g
   await page.getByLabel('Add a task').fill('Buy paint')
   await page.getByLabel('Add a task').press('Enter')
 
-  await page.goto('./#/planner/search')
+  await page.goto('./planner/#/planner/search')
   await page.getByRole('link', { name: 'Advanced search' }).click()
   const found = page.getByRole('main').getByRole('button', { name: /^(Pay the invoice|Call Mum|Buy paint)$/ })
   await expect(found).toHaveCount(3)

@@ -9,12 +9,12 @@ test('a reviewed build waits for Ben only once it is on the test site; until the
   const listId = await addAgentTask(page, 'planner-claude.json', { id: 'stuck', title: 'Build not there yet', work: { ...reviewedWork, checks: [failed] } })
   await page.getByRole('button', { name: 'Sync now' }).click()
 
-  await page.goto('./#/builder/waiting')
+  await page.goto('./builder/#/builder/waiting')
   const waiting = page.getByRole('region', { name: 'Work to approve (1)' })
   await expect(waiting.getByRole('article', { name: 'Build on the test site' })).toBeVisible()
   await expect(page.getByText('Build not there yet')).toHaveCount(0)
 
-  await page.goto('./#/builder/list/' + listId + '?task=stuck')
+  await page.goto('./builder/#/builder/list/' + listId + '?task=stuck')
   const order = page.getByRole('region', { name: 'Work order' })
   await expect(order.getByText('Going onto the test site')).toBeVisible()
   await expect(order.getByText('Not on the test site yet. The last try stopped: browser tests failed. The runner tries again on each pass.')).toBeVisible()

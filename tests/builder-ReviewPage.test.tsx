@@ -122,7 +122,7 @@ describe('planner ReviewPage build reviews ("Planner: build reviews open as a sh
     expect(screen.getByText('Reviewer suggests: approve')).toBeTruthy()
     const tryIt = within(screen.getByRole('region', { name: 'Try it' }))
     expect(tryIt.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Press Add image.', 'Choose a photo.', 'The photo.'])
-    expect(tryIt.getByRole('link', { name: 'Open the test site (test build 2306)' }).getAttribute('href')).toBe('./')
+    expect(tryIt.getByRole('link', { name: 'Open the test site (test build 2306)' }).getAttribute('href')).toBe(window.location.origin + '/')
     expect(screen.queryByRole('table')).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: /Full review, line by line/ }))
     expect(screen.getByRole('columnheader', { name: 'Result' })).toBeTruthy()
