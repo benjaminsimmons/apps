@@ -97,7 +97,7 @@ const GUIDE = [
   },
   sharingGuide({
     why: 'To plan meals together', ticks: 'Tick the meals to share, and "This week and its shopping list": the meals picked for the week go with it. A version you make for another season is a new meal, so tick it too.', apart: 'Your freezer snacks, food preferences and saved pages are shared only when you tick them.',
-    also: ['With the week go its meals, the extra items on its list, your list of shops and which meals you plan each day. What a planned freezer batch needs is on their list only if you tick "Freezer snacks" too. Your other saved extra items stay with you.', 'Each of you has a week of your own to start with, so tick "This week and its shopping list" on both sides to plan the same week. The newer of the two weeks is then kept, unless one of you decides.',
+    also: ['With the week go its meals, the extra items on its list, your list of shops and which meals you plan each day. What a planned freezer batch needs is on their list only if you tick "Freezer snacks" too. Your other saved extra items stay with you.', 'Each of you has a week of your own to start with, so tick "This week and its shopping list" on both sides to plan the same week. When the two weeks start on different days, the one started last is kept; when they start on the same day, they are put together. After that you can both change the week at the same time. If one of you decides, the other\'s changes wait for a yes.',
       'If you shared Menu planner before you could choose, the other person goes on getting all of it until you change what they get. Google then emails them a new link to accept.'],
   }),
   {

@@ -31,7 +31,7 @@ describe('menu actions', () => {
       expect(source, name).toContain(name + ' as ' + name + 'Data')
     }
     const froms = [...source.matchAll(/ from '([^']+)'/g)].map((m) => m[1])
-    expect([...new Set(froms)].sort()).toEqual(['../shared/answerUndo.ts', '../shared/records.ts', '../shared/savedPages.ts', './bulk.ts', './extras.ts', './freezerActions.ts', './ingredients.ts', './manyMeals.ts', './meals.ts', './people.ts', './prefs.ts', './receipt.ts', './season.ts', './shops.ts', './slots.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './variety.ts', './week.ts'])
+    expect([...new Set(froms)].sort()).toEqual(['../shared/answerUndo.ts', '../shared/records.ts', '../shared/savedPages.ts', './bulk.ts', './extras.ts', './freezerActions.ts', './ingredients.ts', './manyMeals.ts', './meals.ts', './people.ts', './prefs.ts', './receipt.ts', './season.ts', './shops.ts', './slots.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './variety.ts', './week.ts', './weekChanges.ts'])
     expect(source).toContain('addPage as addPageData')
     const h = harness()
     expect(h.a.togglePick('pizza')).toBe(true)
@@ -277,6 +277,13 @@ describe('menu actions', () => {
     expect(h.data().meals.filter((m: Meal) => m.deleted !== true)).toHaveLength(start.meals.filter((m: Meal) => m.deleted !== true).length)
     expect(h.a.applyAnswer('{"meals": "lots"}')).toBeNull()
     expect(h.message()).toBe('This file is not a Menu planner backup.')
+  })
+  it('apply-answer: a week the answer leaves alone is not a change, and keeps its times', () => {
+    const start = sampleData()
+    start.weeks = start.weeks.map((w) => ({ ...w, changed: { start: '2027-01-01T00:00:00.000Z' } }))
+    const h = harness(start)
+    expect(h.a.applyAnswer(exportJson(start))?.count).toBe(0)
+    expect(h.data().weeks).toEqual(start.weeks)
   })
   it('apply-answer: pages are never touched', () => {
     const page = { id: 'pg1', updatedAt: NOW.toISOString(), name: 'Mine', html: '<html></html>', savedOn: '2027-01-03' }

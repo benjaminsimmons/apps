@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import type { TextStore } from '../shared/storage.ts'
 import type { SaveState } from '../shared/TopBar.tsx'
 import { todayString } from '../shared/dates.ts'
@@ -9,6 +10,7 @@ import { MenuError, emptyMenu } from './types.ts'
 import type { DateString, MenuData } from './types.ts'
 import { exportJson, mergeData, parseJson } from './transfer.ts'
 import { DATA_FILE, loadData, saveData } from './persist.ts'
+import { stampWeeks } from './weekChanges.ts'
 import { SHARE_MEALS } from './shareMeals.ts'
 
 export { systemClock }
@@ -42,5 +44,7 @@ export const MENU_SAVING: Saving<MenuData> = {
 /** Menu planner's data, loaded from `store` and saved after every change, with what other people share brought in. */
 export function useMenu(store: TextStore, clock: () => Date = systemClock, sharing?: SharingApi | null, watch?: Watch): MenuApi {
   const { data, loaded, message, saveState, run, clearMessage, syncedAt, syncNow, share } = useSharedData(store, MENU_SAVING, SHARE_MEALS, clock, sharing, watch)
-  return { data, loaded, today: todayString(clock()), message, saveState, run, clearMessage, syncedAt, syncNow, share }
+  // Every change goes through here, so none can forget to time what it changed in the week.
+  const timed = useCallback((change: Change, replaceUnreadable?: boolean) => run((d, now) => stampWeeks(d, change(d, now), now), replaceUnreadable), [run])
+  return { data, loaded, today: todayString(clock()), message, saveState, run: timed, clearMessage, syncedAt, syncNow, share }
 }

@@ -78,6 +78,8 @@ export interface Week extends Rec {
   have?: string[]
   /** The ids of the extra items on this week's list, in the order added. Left out when none. */
   extras?: string[]
+  /** When each tick, item, meal and date last changed, kept by `weekChanges.ts` so two people can change the week at once. Left out in a file from before it was kept. */
+  changed?: Record<string, string>
 }
 
 /** Something bought that is not in any meal, such as milk or toilet paper, kept so it is quick to add to a week's list. */

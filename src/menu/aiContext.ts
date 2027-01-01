@@ -1,3 +1,4 @@
+import { withoutTimes } from './weekChanges.ts'
 import { plannedSlots } from './slots.ts'
 import type { MenuData } from './types.ts'
 import type { AskAiContext } from '../shared/AskAiPanel.tsx'
@@ -15,7 +16,7 @@ export function menuContext(data: MenuData): AskAiContext[] {
   
   // Week part
   const weekPart = data.weeks.find(w => !w.deleted)
-  const weekText = [weekPart ? JSON.stringify(weekPart) : '', data.planned === undefined ? '' : 'The meals we plan each day: ' + plannedSlots(data).join(', ')].filter(line => line !== '').join('\n')
+  const weekText = [weekPart ? JSON.stringify(withoutTimes(weekPart)) : '', data.planned === undefined ? '' : 'The meals we plan each day: ' + plannedSlots(data).join(', ')].filter(line => line !== '').join('\n')
   
   // Freezer part
   const freezer = (data.freezer ?? []).filter(i => !i.deleted)

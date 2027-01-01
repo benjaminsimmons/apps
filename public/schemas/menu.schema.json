@@ -289,6 +289,14 @@
             "type": "string"
           },
           "description": "The ids of the extra items on this week's shopping list, in the order added. May be left out."
+        },
+        "changed": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": "When each thing in the week last changed, such as 'have:milk', so two people can change it at once. Only the app writes it; leave it out of a file to import."
         }
       },
       "required": [

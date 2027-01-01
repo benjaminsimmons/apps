@@ -34,10 +34,15 @@ export interface Shareable<D> {
   words: Record<string, { one: string; fields: Record<string, string> }>
   /** How two people's changes to one record go together. */
   merging?: Merging
+  /** Collections whose records keep a time for each thing inside them, in the field `times`. While nobody decides, `join` puts two
+   * copies together, keeping both people's changes; `stamp` times what differs from `before`. */
+  joins?: Record<string, { times: string; join(mine: Rec, theirs: Rec): Rec; stamp(before: Rec, after: Rec, now: Date): Rec }>
   /** True when the app could read this data back. */
   readable(data: D): boolean
   /** The records of collections in `together` that one needs, such as a plan's exercises. */
   needs?(collection: string, record: Rec): { collection: string; id: string }[]
+  /** Puts the data right once a change of theirs is in, such as the same item saved by both. */
+  tidy?(data: D): D
   toRecords(data: D): Records
   /** The app's data with these records, everything else as it was. */
   withRecords(data: D, records: Records): D
@@ -73,7 +78,8 @@ export function withOwn<D>(app: Shareable<D>, collection: string, theirs: Rec, m
 /** True when two copies say the same, apart from when they were changed and what stays each person's own. */
 export function sameRecord<D>(app: Shareable<D>, collection: string, a: Rec, b: Rec): boolean {
   if (a.deleted === true || b.deleted === true) return a.deleted === b.deleted
-  const text = (r: Rec) => plain({ ...outgoing(app, collection, r), updatedAt: '', deleted: false })
+  const times = app.joins?.[collection]?.times
+  const text = (r: Rec) => plain({ ...outgoing(app, collection, r), updatedAt: '', deleted: false, ...(times !== undefined && { [times]: '' }) })
   return text(a) === text(b)
 }
 
