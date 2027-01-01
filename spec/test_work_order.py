@@ -104,13 +104,22 @@ def test_a_sent_back_task_waits_unless_the_runner_acts_on_decisions():
     assert wo.stage(SENT_BACK) == "sent back" and wo.next_step(SENT_BACK) is None
 
 
-def test_acting_on_decisions_a_sent_back_task_is_fixed_then_reviewed_as_a_new_round():
+def test_acting_on_decisions_a_sent_back_task_is_fixed_then_tested_and_reviewed_as_a_new_round():
     assert wo.next_step(SENT_BACK, act_on_decisions=True) == "fix" and wo.current_round(SENT_BACK) == 1
     fixed = task([*BUILT_AND_TESTED, step("fix", "claude")], REVIEWED, SENT_BACK["decisions"])
     assert wo.stage(fixed) == "sent back"
+    assert wo.next_step(fixed, act_on_decisions=True) == "test" and wo.current_round(fixed) == 2
+    fixed["work"]["steps"].append(step("test", "gemini"))
     assert wo.next_step(fixed, act_on_decisions=True) == "review" and wo.current_round(fixed) == 2
     again = task(fixed["work"]["steps"], [*REVIEWED, doc("build review", 2, "Two.")], SENT_BACK["decisions"])
     assert wo.stage(again) == "waiting for Ben" and wo.next_step(again, act_on_decisions=True) is None
+
+
+def test_a_fix_is_never_tested_by_the_model_that_made_it():
+    fixed = task([*BUILT_AND_TESTED, step("fix", "claude")], REVIEWED, SENT_BACK["decisions"], roles={"test": "claude"})
+    assert wo.changed_by(fixed) == "claude" and wo.agent_for("test", fixed) == "gemini"
+    gone = task([*fixed["work"]["steps"], step("test", "gemini", "handed off")], REVIEWED, SENT_BACK["decisions"])
+    assert wo.agent_for("test", gone) == "qwen"   # Claude changed it last, so Qwen may test it
 
 
 def test_attempts_count_the_failures_in_a_row_and_a_hand_off_starts_again():

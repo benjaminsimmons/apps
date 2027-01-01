@@ -552,6 +552,12 @@
   .review-suggests[data-suggests="approve"] {
     @apply bg-green-100 text-green-900 dark:bg-green-900 dark:text-green-100;
   }
+  .review-done {
+    @apply mr-1 inline-block rounded bg-amber-100 px-2 py-0.5 text-sm font-medium text-amber-900 dark:bg-amber-900 dark:text-amber-100;
+  }
+  .review-done[data-done="true"] {
+    @apply bg-green-100 text-green-900 dark:bg-green-900 dark:text-green-100;
+  }
   .review-checks [data-passed="true"] {
     @apply bg-green-100 text-green-900 dark:bg-green-900 dark:text-green-100;
   }

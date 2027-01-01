@@ -35,6 +35,16 @@ def wrong_notes(notes):
     return f"the notes need both a step and a change for: {', '.join(odd)}" if odd else None
 
 
+def only_corrects(checkout, run):
+    """True when the branch only mends the words of old change log entries: the same builds and versions, in the same order."""
+    try:
+        was = json.loads(run(["git", "show", f"origin/{plan.BASE}:{CHANGELOG}"], checkout)[1])
+        now = json.loads((checkout / CHANGELOG).read_text())
+    except ValueError:
+        return False
+    return [{**r, "changes": 0} for r in was["releases"]] == [{**r, "changes": 0} for r in now["releases"]]
+
+
 def not_ready(branch, checkout, run):
     """(why the branch cannot be released or None, the files it changes)"""
     if branch in ("", "main", plan.BASE):
@@ -47,7 +57,7 @@ def not_ready(branch, checkout, run):
     if run(["git", "merge-base", "--is-ancestor", f"origin/{plan.BASE}", "HEAD"], checkout)[0] != 0:
         return f"{branch} does not hold the latest integration: merge origin/{plan.BASE} into it first", []
     changed = plan.changed_files(run(["git", "diff", "--name-only", f"origin/{plan.BASE}...HEAD"], checkout)[1])
-    if CHANGELOG in changed:
+    if CHANGELOG in changed and not only_corrects(checkout, run):
         return f"{branch} already changes {CHANGELOG}: this command writes the entry", changed
     return (None if changed else f"{branch} has nothing to release"), changed
 

@@ -87,8 +87,8 @@ export function parseChangelog(value: unknown): Release[] {
       if (typeof change.text !== 'string' || change.text.trim() === '') throw wrong('text')
       return { app: change.app, text: change.text.trim() }
     })
-    const changed = new Set(changes.map((c) => c.app))
-    if (changes.some((c) => versions[c.app] === undefined) || Object.keys(versions).some((line) => !changed.has(line as Line))) throw wrong('versions')
+    // A version may go up with no line of its own: a change shows once, under the app it is for, though it touched shared code too
+    if (changes.some((c) => versions[c.app] === undefined)) throw wrong('versions')
     return { edition: entry.edition, build: entry.build, time: entry.time, versions, changes }
   })
   checkOrder(releases)

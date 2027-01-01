@@ -6,7 +6,7 @@ Each pass reads the issue, takes its latest trusted work order (spec/cloud_issue
 through the Mac runner's own work_runner.take_step: the next step (acting on Ben's decisions carried in the block), a
 hand-off when the tries ran out, else the agent's run, the trust checks after a build or fix, and the record. In the
 cloud Qwen is not there and Claude is this session, so every role whose agent would be `qwen` or `claude` goes to
-`claude-cloud`. The tester is never the builder's model, which leaves Gemini, and only with GEMINI_API_KEY set; else
+`claude-cloud`. The tester is never the model that built or last fixed it, which leaves Gemini, and only with GEMINI_API_KEY set; else
 the test waits and one comment says so. Each step posts one comment holding the new work order. The Agents settings
 are the defaults. It never writes to Drive; the Mac picks the comments up later (spec/cloud-runner.md).
 """
@@ -52,7 +52,7 @@ def next_text(task, settings):
     role = work_order.next_step(task, settings, act_on_decisions=True)
     if role is None:
         now = work_order.stage(task)
-        wanted = work_order.STEP_FOR_STAGE.get(now)
+        wanted = work_order.next_role(task, act_on_decisions=True)
         if wanted and work_order.agent_for(wanted, task, settings) is None:
             return f"nothing: no agent is left for the {wanted}, so it waits for Ben"
         return f"nothing ({now})"

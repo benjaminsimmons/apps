@@ -1,4 +1,4 @@
-/** A build review on the review page: its summary and suggestion, what to try, what to check before answering, then the
+/** A build review on the review page: what was asked for when the last round was sent back, its summary and suggestion, what to try, what to check before answering, then the
  * checks, screenshots, what was built and the full text folded away ("Planner: build reviews open as a short, structured page"). */
 import type { JSX } from 'react'
 import type { Task } from '../planner/types.ts'
@@ -8,6 +8,7 @@ import { taskImages } from '../planner/taskImages.ts'
 import { TaskScreenshots } from '../planner/TaskScreenshots.tsx'
 import { CommentOn, type Commenting } from './CommentOn.tsx'
 import { DocumentText, InlineText } from './DocumentText.tsx'
+import { AskedFor } from './AskedFor.tsx'
 import { ReviewFold } from './ReviewFold.tsx'
 import { useWide } from '../planner/useWide.ts'
 import { siteUrl } from '../shared/appAddress.ts'
@@ -39,12 +40,15 @@ export function BuildReviewBody({ task, doc, commenting }: BuildReviewBodyProps)
       {parts === null ? <p>This review has no short summary, so it shows in full.</p> : <><p><InlineText text={parts.summary} /></p><Suggestion suggests={parts.suggests} /></>}
     </section>
   )
+  const asked = parts !== null && parts.asked.length > 0 && <AskedFor asked={parts.asked} commenting={commenting} />
   const trying = steps !== null && (
     <section className="review-part" aria-labelledby="review-try">
       <h2 id="review-try">Try it</h2>
       {steps.open.map((line, i) => <p key={i}><InlineText text={line} /></p>)}
       <ol>{steps.steps.map((line, i) => <li key={i}><InlineText text={line} /></li>)}</ol>
       {steps.see.length > 0 && <><h3>You should see</h3><ul>{steps.see.map((line, i) => <li key={i}><InlineText text={line} /></li>)}</ul></>}
+      {steps.followed.map((line, i) => <p key={i}>{line}</p>)}
+      {steps.shots !== undefined && <p><a href={steps.shots} target="_blank" rel="noreferrer">Open the screenshots in Google Drive</a></p>}
       {build === undefined ? <p>This build is not on the test site yet: the runner puts it there on its next pass.</p>
         : <p><a href={siteUrl()} target="_blank" rel="noreferrer">Open the test site (test build {build})</a></p>}
     </section>
@@ -75,6 +79,6 @@ export function BuildReviewBody({ task, doc, commenting }: BuildReviewBodyProps)
   )
   // The parts are placed in reading order for each width, so the keyboard and screen readers follow what is seen.
   return wide
-    ? <div className="review-columns"><div>{summary}{points}{text}</div><div>{trying}{shown}</div></div>
-    : <>{summary}{trying}{points}{shown}{text}</>
+    ? <div className="review-columns"><div>{asked}{summary}{points}{text}</div><div>{trying}{shown}</div></div>
+    : <>{asked}{summary}{trying}{points}{shown}{text}</>
 }

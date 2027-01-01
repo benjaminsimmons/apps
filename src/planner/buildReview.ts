@@ -6,7 +6,11 @@ import type { BlockLine } from './documentBlocks.ts'
 import { latestRound } from './decisions.ts'
 import { documentLines } from './workText.ts'
 
+/** One thing the person asked for when they sent the build back, and whether it was done. */
+export interface AskedLine extends BlockLine { done: boolean }
 export interface ReviewParts {
+  /** What they asked for when they sent the last round back; empty on a first round. */
+  asked: AskedLine[]
   /** What the person can now do, in a sentence or two. */
   summary: string
   /** What the reviewer suggests, or null when it does not say. */
@@ -16,7 +20,16 @@ export interface ReviewParts {
   /** What was built, file by file. */
   built: string[]
 }
-export interface TryIt { open: string[]; steps: string[]; see: string[] }
+export interface TryIt {
+  open: string[]
+  steps: string[]
+  see: string[]
+  /** What Gemini said after following the steps in a browser; empty for a walkthrough from before it did. */
+  followed: string[]
+  /** The Google Drive folder with a screenshot of each line. */
+  shots?: string
+}
+const DRIVE_FOLDER = /^https:\/\/drive\.google\.com\/drive\/folders\/[\w-]+$/
 
 const HEADING = /^#{1,6}\s+(.*?):?\s*$/
 const MARKER = /^\s*(?:[-*+]|\d+[.)])\s+/
@@ -34,6 +47,13 @@ function under(body: string, name: string): BlockLine[] | null {
 }
 
 const texts = (lines: BlockLine[] | null): string[] => (lines ?? []).map((l) => l.text)
+const ANSWERED = /^[*_]*(done|not done):?[*_]*:?\s*/i
+
+/** "Done: …" or "Not done: …" as what was asked and its answer; a line that says neither is not taken as done. */
+function askedLine({ line, text }: BlockLine): AskedLine {
+  const said = ANSWERED.exec(text)
+  return { line, text: said === null ? text : text.slice(said[0].length), done: said?.[1].toLowerCase() === 'done' }
+}
 const NOTHING = /^(none|nothing)\b[^.]*\.?$/i
 
 /** The review's short parts, or null for one without a Summary, such as a review written before there was one. */
@@ -42,6 +62,7 @@ export function reviewParts(body: string): ReviewParts | null {
   if (summary === '') return null
   const said = (texts(under(body, 'recommendation'))[0] ?? '').replace(/[*_`]/g, '').toLowerCase()
   return {
+    asked: (under(body, 'what you asked for') ?? []).map(askedLine),
     summary,
     suggests: said.startsWith('approve') ? 'approve' : said.startsWith('send back') ? 'send back' : null,
     points: (under(body, 'check before you answer') ?? []).filter((p) => !NOTHING.test(p.text)),
@@ -53,8 +74,10 @@ export function reviewParts(body: string): ReviewParts | null {
 export function tryIt(body: string): TryIt {
   const steps = under(body, 'what to do')
   const keep = (lines: string[]) => lines.filter((l) => !/^cards checked:/i.test(l))
-  if (steps === null) return { open: [], steps: keep(documentLines(body).map((l) => l.replace(MARKER, '').trim()).filter((l) => l !== '')), see: [] }
-  return { open: keep(texts(under(body, 'what to open'))), steps: keep(texts(steps)), see: keep(texts(under(body, 'what you should see'))) }
+  const followed = texts(under(body, 'screenshots'))
+  const shots = followed.find((l) => DRIVE_FOLDER.test(l))
+  if (steps === null) return { open: [], steps: keep(documentLines(body).map((l) => l.replace(MARKER, '').trim()).filter((l) => l !== '')), see: [], followed: [] }
+  return { open: keep(texts(under(body, 'what to open'))), steps: keep(texts(steps)), see: keep(texts(under(body, 'what you should see'))), followed: followed.filter((l) => l !== shots), ...(shots !== undefined && { shots }) }
 }
 
 /** When the latest passing build or fix was recorded. */

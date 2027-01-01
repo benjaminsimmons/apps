@@ -29,25 +29,26 @@ const ROLE_AT: Partial<Record<Stage, Role>> = { cards: 'cards', build: 'build', 
 /** A build step's note when the card's own tests stopped it, as spec/work_steps.py writes it: the cards are written again. */
 const BACK_TO_CARDS = 'back to the cards: '
 
-/** The role the task needs now, as the runner's next_role has it: once a fix has passed for the round sent back, its review. */
+/** The role the task needs now, as the runner's next_role has it: once a fix has passed for the round sent back, its test and then its review. */
 function roleNow(task: Task, work: WorkOrder, now: Stage): Role | undefined {
   const last = work.steps.at(-1)
   if (now === 'build' && last?.result === 'failed' && (last.note ?? '').startsWith(BACK_TO_CARDS)) return 'cards'
   const fixes = work.steps.filter((s) => s.role === 'fix' && s.result === 'passed').length
   const round = latestRound(task, 'build review')?.round ?? 0
-  return now === 'sent back' && fixes >= round ? 'review' : ROLE_AT[now]
+  if (now !== 'sent back' || fixes < round) return ROLE_AT[now]
+  return after(work.steps, passed('fix')).some(passed('test')) ? 'review' : 'test'
 }
 
 const after = (steps: WorkStep[], last: (s: WorkStep) => boolean): WorkStep[] => steps.slice(steps.map(last).lastIndexOf(true) + 1)
 const passed = (role: Role) => (s: WorkStep): boolean => s.role === role && s.result === 'passed'
 
 /** Who has the role, as the runner's agent_for picks it: its own agent, or the next on the Agents page that has not
- * handed it on since the last new cards or Try again; the tester is never the builder's model. */
+ * handed it on since the last new cards or Try again; the tester is never the model that built it, or that last fixed it. */
 function whoHas(data: PlannerData, work: WorkOrder, role: Role): AgentName {
   const counted = role === 'cards' ? work.steps : after(work.steps, passed('cards'))
   const since = after(counted.filter((s) => s.role === role), passed(role)).filter((s) => s.at > (work.triedAgainAt ?? ''))
   const gone = new Set(since.filter((s) => s.result === 'handed off').map((s) => s.agent))
-  const builder = role === 'test' ? counted.filter(passed('build')).at(-1)?.agent : undefined
+  const builder = role === 'test' ? counted.filter((s) => passed('build')(s) || passed('fix')(s)).at(-1)?.agent : undefined
   const ladder = agentsOf(data).roles[role]
   const free = (agents: AgentName[]) => agents.filter((a) => a !== '' && !gone.has(a) && (builder === undefined || modelOf(a) !== modelOf(builder)))
   const can = free([roleAgent(work, role, claudeLow(data)), ...ladder])

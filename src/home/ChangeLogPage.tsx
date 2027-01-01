@@ -41,7 +41,7 @@ export function ChangeLogPage(props: ChangeLogPageProps): JSX.Element {
         ) : (
           shown.map((r) => (
             <section key={r.edition + '-' + r.build}>
-              <h2>{whenText(r.time) + ': ' + LINES.filter((l) => r.versions[l] !== undefined && r.changes.some((c) => c.app === l)).map((l) => LINE_NAMES[l] + ' ' + r.versions[l]).join(', ')}</h2>
+              <h2>{whenText(r.time) + ': ' + LINES.filter((l) => r.versions[l] !== undefined && (app === 'all' || r.changes.some((c) => c.app === l))).map((l) => LINE_NAMES[l] + ' ' + r.versions[l]).join(', ')}</h2>
               <p className="hint">{(props.test ? (r.edition === 'test' ? 'Test version · ' : 'Main version · ') : '') + 'Build ' + r.build}</p>
               <ul>
                 {r.changes.map((c, i) => (

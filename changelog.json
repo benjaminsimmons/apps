@@ -3,6 +3,29 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2611,
+      "time": "2027-01-01T17:47:02+10:00",
+      "versions": {
+        "builder": "1.6.0",
+        "platform": "1.22.2"
+      },
+      "changes": [
+        {
+          "app": "builder",
+          "text": "After you send a build back, the next review opens with what you asked for, each point marked Done or Not done, with new steps to try."
+        },
+        {
+          "app": "builder",
+          "text": "Gemini follows each build's steps in a real browser before you see it, and the review links to a screenshot of every line."
+        },
+        {
+          "app": "platform",
+          "text": "What changed lists each change once, and the line for a fix says what the fix changed."
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2602,
       "time": "2027-01-01T16:00:23+10:00",
       "versions": {
@@ -926,12 +949,8 @@
       },
       "changes": [
         {
-          "app": "platform",
-          "text": "An Add image button in Task details that shrinks the image to fit."
-        },
-        {
           "app": "planner",
-          "text": "An Add image button in Task details that shrinks the image to fit."
+          "text": "Each image added to a task has a Remove button."
         }
       ]
     },
@@ -995,10 +1014,6 @@
       },
       "changes": [
         {
-          "app": "platform",
-          "text": "An Add image button in Task details that shrinks the image to fit."
-        },
-        {
           "app": "planner",
           "text": "An Add image button in Task details that shrinks the image to fit."
         }
@@ -1032,10 +1047,6 @@
         "planner": "1.44.0"
       },
       "changes": [
-        {
-          "app": "platform",
-          "text": "A readiness check with Gemini before Start work, in place of the spec card draft."
-        },
         {
           "app": "planner",
           "text": "A readiness check with Gemini before Start work, in place of the spec card draft."
