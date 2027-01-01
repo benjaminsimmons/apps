@@ -912,12 +912,8 @@
       },
       "changes": [
         {
-          "app": "platform",
-          "text": "An Add image button in Task details that shrinks the image to fit."
-        },
-        {
           "app": "planner",
-          "text": "An Add image button in Task details that shrinks the image to fit."
+          "text": "Each image added to a task has a Remove button."
         }
       ]
     },
@@ -981,10 +977,6 @@
       },
       "changes": [
         {
-          "app": "platform",
-          "text": "An Add image button in Task details that shrinks the image to fit."
-        },
-        {
           "app": "planner",
           "text": "An Add image button in Task details that shrinks the image to fit."
         }
@@ -1018,10 +1010,6 @@
         "planner": "1.44.0"
       },
       "changes": [
-        {
-          "app": "platform",
-          "text": "A readiness check with Gemini before Start work, in place of the spec card draft."
-        },
         {
           "app": "planner",
           "text": "A readiness check with Gemini before Start work, in place of the spec card draft."

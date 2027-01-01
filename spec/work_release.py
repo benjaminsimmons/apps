@@ -35,7 +35,7 @@ from build_helpers import card_fields  # noqa: E402
 from work_files import default_copy, planner_edit, read_planner  # noqa: E402
 
 
-ON_TEST = "on the test site"   # the check a work order gets once its build is on the test site for review; failed, with why, when it could not go up
+ON_TEST = plan.ON_TEST
 CHANGELOG = "changelog.json"
 
 

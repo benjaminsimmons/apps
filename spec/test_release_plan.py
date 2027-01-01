@@ -105,10 +105,33 @@ def test_the_screens_change_when_a_release_touches_src_e2e_public_or_the_site_bu
         assert plan.changes_screens(["spec/x.py", path]), path
 
 
-def test_one_entry_for_several_tasks_names_each_task_once_per_line_it_changes():
+def test_one_entry_for_several_tasks_names_each_task():
     one, two = approved_task(), approved_task("Build queue: back up the copies")
     entry = plan.entry_for(CHANGELOG, [(one, ["src/planner/SettingsView.tsx"]), (two, ["spec/work_files.py", "src/App.tsx"])],
                            2190, "2026-12-24T12:00:00+10:00")
     assert entry["versions"] == {"planner": "1.35.0", "platform": "1.10.0"}
     assert entry["changes"] == [{"app": "planner", "text": "Show the copy-merged line in Settings."},
                                 {"app": "platform", "text": "Back up the copies."}]
+
+
+@pytest.mark.parametrize("title, targets, app", [
+    ("Planner: add images", ["src/shared/image.ts", "src/shared/shrink.ts", "src/planner/AddImage.tsx"], "planner"),
+    ("Menu planner: add a box", ["src/planner/a.ts", "src/menu/b.ts"], "menu"),
+    ("App Builder: a count", ["src/planner/a.ts", "src/planner/b.ts", "src/builder/c.tsx"], "builder"),
+    ("Add images", ["src/planner/a.ts", "src/trip/b.ts", "src/trip/c.ts"], "trip"),
+    ("Planner: faster dates", ["src/shared/dates.ts"], "platform"),
+])
+def test_each_change_shows_once_under_the_app_it_is_for_and_every_version_goes_up(title, targets, app):
+    """"Build queue: What changed says each change once, and says what a fix changed"."""
+    entry = plan.entry_for(CHANGELOG, [(approved_task(title), targets)], 2190, "2026-12-24T12:00:00+10:00")
+    assert [c["app"] for c in entry["changes"]] == [app]
+    assert set(entry["versions"]) == {plan.line_of(t) for t in targets}
+
+
+def test_a_fix_says_what_it_changed_once_the_build_before_it_was_on_the_test_site():
+    task = approved_task("Planner: add images")
+    again = "## What you asked for\n- Done: a Remove button.\n## What changed\nEach image has a Remove button.\n## Summary\nImages."
+    task["work"]["documents"].append({"type": "build review", "round": 2, "body": again, "submittedAt": "z", "by": "claude"})
+    assert plan.change_text(task) == "Add images."   # nobody has seen the first round, so the title says it all
+    task["work"]["checks"] = [{"name": plan.ON_TEST, "passed": True, "at": "y", "output": "test build 1"}]
+    assert plan.change_text(task) == "Each image has a Remove button."
