@@ -12,7 +12,7 @@ const released = (id: string, ...more: ReturnType<typeof check>[]) => sampleTask
 describe('planner mainRelease', () => {
   it('queue: every released task not yet on main', () => {
     const data = sampleData([released('a'), released('b', check('on main', '2027-03-05T11:00:00.000Z')), sampleTask('c', 'tasks')])
-    expect(mainRelease(data)).toEqual({ queued: ['Task a'], held: [], fixing: [], stopped: [], approved: false })
+    expect(mainRelease(data)).toEqual({ queued: ['Task a'], held: [], fixing: [], stopped: [], out: [], approved: false })
   })
   it('held: an open build on the test site waiting for review holds the release', () => {
     const release = mainRelease(sampleData([released('a'), onTestTask({ title: 'Task w' })]))
@@ -35,6 +35,13 @@ describe('planner mainRelease', () => {
     const task = { ...shown, decisions: [decision(review, 'send back')], work: { ...shown.work!, checks: [...shown.work!.checks, { name: 'stopped', passed: false, at: '2027-03-06T10:00:00.000Z', output: 'x' }] } }
     const release = mainRelease(sampleData([released('a'), task]))
     expect([release.held, release.fixing, release.stopped, releaseWaits(release)]).toEqual([[], [], ['Task w'], false])
+  })
+  it('out: an unfinished build taken out of the queue holds it, until Start work puts it back', () => {
+    const shown = onTestTask({ title: 'Task w' })
+    const review = shown.work!.documents.find((d) => d.type === 'build review')!
+    const out = { ...shown, decisions: [decision(review, 'send back')], work: { ...shown.work!, queue: { out: true, at: '2027-03-06T10:00:00.000Z' } } }
+    const release = mainRelease(sampleData([released('a'), out]))
+    expect([release.held, release.fixing, release.stopped, release.out, releaseWaits(release)]).toEqual([[], [], [], ['Task w'], false])
   })
   it('approved: only an approval later than the last release to main counts', () => {
     const data = sampleData([released('a'), released('b', check('on main', '2027-03-05T11:00:00.000Z'))])

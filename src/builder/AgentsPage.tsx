@@ -76,7 +76,7 @@ export function AgentsPage({ data, actions, now }: AgentsPageProps): JSX.Element
       </p>
 
       <h2>Who does each role</h2>
-      <p>Each role is tried in order: when one agent hands a role on, the next takes it, and when none is left the work stops and shows on Waiting for you. The first choice can be changed; the rest keep their order. Gemini cannot change files, so it never types or fixes the code.</p>
+      <p>Each role is tried in order: when one agent hands a role on, the next takes it, and when none is left the work stops and shows on Waiting for you. The first choice can be changed; the rest keep their order. Gemini cannot change files, so it never writes or fixes the code.</p>
       <table>
         <thead><tr><th scope="col">Role</th><th scope="col">First choice</th><th scope="col">Tried in order now</th></tr></thead>
         <tbody>
