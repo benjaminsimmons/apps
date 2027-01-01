@@ -1,4 +1,5 @@
 import type { JSX } from 'react'
+import { siteUrl } from '../shared/appAddress.ts'
 
 export interface AppInfo {
   name: string
@@ -39,6 +40,9 @@ export const APPS: AppInfo[] = [
   },
 ]
 
+/** An app's install steps, at that app's own address: a browser installs the app whose address it is at. */
+const installAddress = (href: string) => href.split('/')[1] + '/#/install'
+
 export function Launcher(): JSX.Element {
   return (
     <>
@@ -54,6 +58,7 @@ export function Launcher(): JSX.Element {
             <li key={app.href}>
               <h2><a href={app.href}>{app.name}</a></h2>
               <p>{app.description}</p>
+              <a className="card-install" href={siteUrl(installAddress(app.href))} aria-label={'Install ' + app.name}>Install</a>
             </li>
           ))}
         </ul>
@@ -61,7 +66,7 @@ export function Launcher(): JSX.Element {
         <h2>How these apps work</h2>
         <ul>
           <li>Your data stays on this device, in a folder you pick, or in your own Google Drive.</li>
-          <li>Each app can be installed on its own, to use like any other app, even offline: open it, then press Install at the foot of its page.</li>
+          <li>Each app can be installed on its own, to use like any other app, even offline: press Install on its card.</li>
           <li>AI features are optional and use your own Google Gemini key.</li>
         </ul>
         

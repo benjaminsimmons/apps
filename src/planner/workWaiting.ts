@@ -37,7 +37,7 @@ export function workWaiting(data: PlannerData): WorkToDecide[] {
   })
 }
 
-/** What Planner's own Waiting for you lists: the tasks with the Waiting for you field set, but for those whose work order
+/** The other tasks App Builder's Waiting for you lists: those with the Waiting for you field set, but for those whose work order
  * waits, which show once, in App Builder. */
 export function plainWaiting(data: PlannerData): Record<Waiting, Task[]> {
   const inWork = new Set(codingOn(data) ? workWaiting(data).map((w) => w.task.id) : [])

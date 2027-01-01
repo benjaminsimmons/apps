@@ -13,7 +13,7 @@ const pay = (page: Page) => page.locator('.retirement-answer .retirement-pay')
 
 test('work out a plan, save it, change it, keep both, and delete one', async ({ page }) => {
   await page.goto('./#/')
-  await page.getByRole('link', { name: 'Retirement planner' }).click()
+  await page.getByRole('link', { name: 'Retirement planner', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'What do I need to earn?' })).toBeVisible()
   await expect(page).toHaveTitle('Retirement planner')
   await expect(page.getByText('Enter your age and yearly spending to see the answer.')).toBeVisible()

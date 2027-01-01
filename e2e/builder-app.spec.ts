@@ -75,7 +75,7 @@ test('old addresses of the pages that moved open them in App Builder, with the r
   await expect(page.getByRole('heading', { level: 1, name: 'Agents' })).toBeVisible()
 })
 
-test('Planner shows none of the building screens: a small status and a link on the task, and a link on Waiting for you', async ({ page }) => {
+test('Planner shows none of the building screens: a small status and a link on the task', async ({ page }) => {
   await useFolder(page)
   const listId = await addAgentTask(page, 'planner-claude.json', { id: 'a', title: 'Add the Agents page', work: reviewedWork })
   await page.getByRole('button', { name: 'Sync now' }).click()
@@ -86,9 +86,6 @@ test('Planner shows none of the building screens: a small status and a link on t
   await status.getByRole('link', { name: 'Open in App Builder' }).click()
   await expect(page.getByRole('region', { name: 'Work order' })).toBeVisible()
 
-  await page.goto('./planner/#/planner/waiting')
-  await page.getByRole('link', { name: '1 piece of work waits for you in App Builder' }).click()
-  await expect(page.getByRole('article', { name: 'Add the Agents page' })).toBeVisible()
 })
 
 for (const size of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {

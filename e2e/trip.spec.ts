@@ -61,7 +61,7 @@ const day = (page: Page, date: string) => page.locator('li.day').filter({ has: p
 
 test('the app list links to the Trip planner', async ({ page }) => {
   await page.goto('./')
-  await page.getByRole('link', { name: 'Trip planner' }).click()
+  await page.getByRole('link', { name: 'Trip planner', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'New trip' })).toBeVisible()
   await expect(page).toHaveTitle('Trip planner')
 })

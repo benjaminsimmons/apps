@@ -50,7 +50,7 @@ const logSet = async (page: Page, date: string, measure: string, value: string) 
 
 test('the app list links to the Exercise planner', async ({ page }) => {
   await page.goto('./')
-  await page.getByRole('link', { name: 'Exercise planner' }).click()
+  await page.getByRole('link', { name: 'Exercise planner', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible()
   await expect(page).toHaveTitle('Exercise planner')
 })

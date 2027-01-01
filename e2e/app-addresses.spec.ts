@@ -23,6 +23,36 @@ test('each app has its own address, name and install file, and the app list is n
   }
 })
 
+test('Install is in sight without scrolling: on each app\'s card, and at the top of each app until it is installed', async ({ page }) => {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 667 })
+    for (const [app, name] of Object.entries(APPS)) {
+      await page.goto('./')
+      await page.getByRole('link', { name: 'Install ' + name, exact: true }).click()
+      await expect(page.getByRole('heading', { level: 1, name: 'Install ' + name })).toBeVisible()
+      expect(at(page)).toBe(`/${app}/#/install`)
+      await page.getByRole('link', { name: 'Back to ' + name }).click()
+      // On a phone, Planner and App Builder have a search button in that place: their cards have Install.
+      const roomy = width > 375 || !['planner', 'builder'].includes(app)
+      if (roomy) await expect(page.getByRole('link', { name: 'Install this app' })).toBeInViewport()
+      else await expect(page.getByRole('link', { name: 'Install this app' })).toBeHidden()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${app}-${width}.png` })
+    }
+  }
+  await page.goto('./menu/#/install')
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/install.png` })
+  await page.goto('./')
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/list.png`, fullPage: true })
+  // The installed app's window cannot be stood in for here, so the rule that hides the link there is read instead.
+  await page.goto('./menu/')
+  const hides = await page.evaluate(() => [...document.styleSheets].flatMap((sheet) => {
+    const all = (rules: CSSRuleList): CSSRule[] => [...rules].flatMap((r) => [r, ...('cssRules' in r ? all(r.cssRules as CSSRuleList) : [])])
+    return all(sheet.cssRules)
+  }).some((r) => r instanceof CSSMediaRule && /display-mode: ?standalone/.test(r.conditionText) && /display: ?none/.test(r.cssText)))
+  expect(hides).toBe(true)
+})
+
 test('links from before still open the same page, and Back returns to the app before', async ({ page }) => {
   await page.goto('./#/menu/meals')
   await expect(page.getByLabel('New meal')).toBeVisible()
@@ -32,7 +62,7 @@ test('links from before still open the same page, and Back returns to the app be
   await page.goto('./menu/#/menu/meals')
   await page.getByRole('link', { name: 'All apps' }).first().click()
   await expect.poll(() => at(page)).toBe('/#/')
-  await page.getByRole('link', { name: 'Trip planner' }).click()
+  await page.getByRole('link', { name: 'Trip planner', exact: true }).click()
   await expect.poll(() => at(page)).toContain('/trip/#/trip')
   await page.goBack()
   await expect.poll(() => at(page)).toBe('/#/')

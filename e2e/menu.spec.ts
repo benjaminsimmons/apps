@@ -72,7 +72,7 @@ const planNames = (page: Page) => page.locator('ol.week-plan .meal-name')
 
 test('the app list links to the Menu planner', async ({ page }) => {
   await page.goto('./')
-  await page.getByRole('link', { name: 'Menu planner' }).click()
+  await page.getByRole('link', { name: 'Menu planner', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'This week' })).toBeVisible()
   await expect(page).toHaveTitle('Menu planner')
 })

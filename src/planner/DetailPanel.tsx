@@ -33,6 +33,8 @@ export interface DetailPanelProps {
   layouts?: TaskLayout[]
   /** The layout of the task's list, used when the task has none of its own; null or left out shows all fields. */
   layoutId?: string | null
+  /** Shows Waiting for you even when it is not set: App Builder, whose page lists what waits, asks for it. */
+  waitingField?: boolean
   /** The custom fields, in order. */
   fields?: CustomField[]
   /** The repository from Settings, for the Spec cards and Branch links. */
@@ -63,7 +65,8 @@ export function DetailPanel(props: DetailPanelProps): JSX.Element {
   const layoutToUse = own ?? props.layouts?.find((l) => l.id === props.layoutId) ?? null
   const shown = [...new Set(shownFields(layoutToUse, props.fields))]
   const extra = (field: LayoutField) => LAYOUT_FIELDS.some((f) => f.field === field && f.extras)
-  const order = shown.filter((field) => props.extras || !extra(field))
+  const waits = props.waitingField === true || (props.task.waiting ?? null) !== null
+  const order = shown.filter((field) => (props.extras || !extra(field)) && (waits || field !== 'waiting'))
   // The steps have a form of their own, so the fields after them go in a second one.
   const steps = order.includes('steps') ? order.indexOf('steps') : order.length
   const drawn = (fields: LayoutField[]) => fields.map((field) => (

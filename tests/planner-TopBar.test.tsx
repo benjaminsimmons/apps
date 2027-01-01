@@ -13,7 +13,7 @@ describe('TopBar', () => {
     const { container } = render(<TopBar {...props()} />)
     const header = container.querySelector('header.topbar')
     expect(header).toBeTruthy()
-    expect(Array.from(header?.children ?? []).map((e) => e.className)).toEqual(['menu-button', 'brand', 'search-open', 'search', 'refresh', 'refresh-note', 'save-state', 'all-apps'])
+    expect(Array.from(header?.children ?? []).map((e) => e.className)).toEqual(['menu-button', 'brand', 'search-open', 'search', 'refresh', 'refresh-note', 'save-state', 'install-link', 'all-apps'])
   })
   it('menu-button', async () => {
     const onMenu = vi.fn()

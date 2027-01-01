@@ -16,7 +16,7 @@ test('Ben switches notifications on, and a plan Claude sends shows a notificatio
     Object.assign(window, { Notification: StandIn })
   })
   await useFolder(page)
-  await page.goto('./planner/#/planner/waiting')
+  await page.goto('./builder/#/builder/waiting')
   await page.getByRole('button', { name: 'Notify me when something new is waiting' }).click()
   await expect(page.getByText('You are notified here when something new is waiting, while Planner or App Builder is open.')).toBeVisible()
 
@@ -24,10 +24,10 @@ test('Ben switches notifications on, and a plan Claude sends shows a notificatio
   await page.getByRole('button', { name: 'Sync now' }).click()
   await expect(page.getByRole('heading', { name: 'Plans to approve (1)' })).toBeVisible()
   await expect.poll(() => page.evaluate(() => (window as unknown as { shownNotices: unknown[] }).shownNotices))
-    .toEqual([{ title: 'Waiting for you in Planner', body: 'Plan to approve: Plan the fence' }])
+    .toEqual([{ title: 'Waiting for you in App Builder', body: 'Plan to approve: Plan the fence' }])
 
   await page.getByRole('button', { name: 'Send a test notification' }).click()
   await expect(page.getByText(/^The browser showed the test notification\./)).toBeVisible()
   await expect.poll(() => page.evaluate(() => (window as unknown as { shownNotices: { title: string }[] }).shownNotices.map((n) => n.title)))
-    .toEqual(['Waiting for you in Planner', 'Test notification'])
+    .toEqual(['Waiting for you in App Builder', 'Test notification'])
 })

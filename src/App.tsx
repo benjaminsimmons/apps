@@ -6,7 +6,7 @@ import { pageKey, pageOpener } from './shared/pageTop.ts'
 import { canPickFolder } from './shared/folderStore.ts'
 import { appVersion } from './shared/version.ts'
 import { RELEASES, currentVersions, versionParts } from './shared/changelog.ts'
-import { siteUrl } from './shared/appAddress.ts'
+import { placeOf, siteUrl } from './shared/appAddress.ts'
 import { PlannerApp } from './planner/PlannerApp.tsx'
 import { BUILDER } from './builder/builder.tsx'
 import { TripApp } from './trip/TripApp.tsx'
@@ -98,7 +98,7 @@ export function App({ belongs = anywhere }: { belongs?: (hash: string) => boolea
   else if (route.app === 'retirement') content = <RetirementApp {...shared} sharing={storage.sharing?.retirement} />
   else if (route.app === 'privacy') content = <PrivacyPage />
   else if (route.app === 'changes') content = <ChangeLogPage test={EDITION.test} releases={RELEASES} />
-  else if (route.app === 'install') content = <InstallPage />
+  else if (route.app === 'install') content = <InstallPage app={placeOf(window.location.pathname).app} />
   else if (route.app === 'ai-usage') content = <AiUsagePage store={browserStore} logKey={AI_LOG_KEY} />
   else content = <Launcher />
 

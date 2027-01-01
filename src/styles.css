@@ -136,6 +136,17 @@
   .all-apps {
     @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800;
   }
+  /* Out of sight in the installed app, which has nothing left to install. */
+  .install-link {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium text-gray-700 no-underline hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800 [@media(display-mode:standalone)]:hidden;
+  }
+  /* Beside a search box on a phone it would squeeze the app's name; there, the app list's cards have it. */
+  .topbar:has(.search) .install-link {
+    @apply hidden md:inline-flex [@media(display-mode:standalone)]:hidden;
+  }
+  .install-link span {
+    @apply hidden md:inline;
+  }
   .planner-body {
     @apply relative md:grid md:grid-cols-[var(--list-width,16rem)_minmax(0,1fr)];
   }
@@ -345,7 +356,10 @@
     @apply m-0 grid list-none gap-4 p-0 md:grid-cols-2;
   }
   .app-cards li {
-    @apply rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900;
+    @apply flex flex-col rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .app-cards .card-install {
+    @apply mt-auto inline-flex min-h-11 items-center self-start;
   }
   .app-cards h2 {
     @apply mt-0;

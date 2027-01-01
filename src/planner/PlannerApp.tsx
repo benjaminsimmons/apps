@@ -30,7 +30,6 @@ import { GuideView } from './GuideView.tsx'
 import { HowItWorksView } from './HowItWorksView.tsx'
 import { ForAiView } from './ForAiView.tsx'
 import { AdvancedSearchView } from './AdvancedSearchView.tsx'
-import { WaitingPage } from './WaitingPage.tsx'
 import { withFinished } from './finishedWork.ts'
 import { useFinishedWork } from './useFinishedWork.ts'
 import type { Task } from './types.ts'
@@ -47,7 +46,7 @@ import { openInBuilder, plannerOnly } from './plannerOnly.ts'
 import { SEARCH_PLACE, withoutDone } from './hideDone.ts'
 import { HideDoneSwitch, useHideDone } from './HideDoneSwitch.tsx'
 import { ReminderAlerts } from './ReminderAlerts.tsx'
-import { useWaitingNotice } from './waitingNotice.ts'
+import { browserNotice, useWaitingNotice } from './waitingNotice.ts'
 import { PartsContext, type AppParts, type PartsPageProps } from './appParts.ts'
 import { keptParams, readStart, startGroups, startParams } from './searchStart.ts'
 
@@ -71,7 +70,7 @@ export interface PlannerAppProps {
 }
 
 /** Planner's pages. App Builder shows those it `shares`, and its own. */
-const PAGES = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'waiting', 'accept', 'changes']
+const PAGES = ['my-day', 'important', 'planned', 'list', 'focus', 'transfer', 'summary', 'settings', 'guide', 'how-it-works', 'for-ai', 'search', 'advanced-search', 'bulk', 'accept', 'changes']
 
 /** Where this browser remembers that Planner's menu on the left is hidden on a computer. */
 export const PANEL_HIDDEN_KEY = 'planner-panel-hidden'
@@ -94,7 +93,7 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
   useFinishedWork(store, api.loaded, data, api.message, api.run)
   const actions = useMemo(() => plannerActions(api.run, newId), [api.run])
   // "Planner: notify me when something new is waiting for me, while Planner is open".
-  useWaitingNotice(data, api.loaded)
+  useWaitingNotice(data, api.loaded, browserNotice, app === 'builder')
   const [note, setNote] = useState('')
   const [bulkUndo, setBulkUndo] = useState<BulkUndo | null>(null)
   const [listWidth, setListWidth] = useListWidth()
@@ -164,7 +163,6 @@ export function PlannerApp(props: PlannerAppProps): JSX.Element {
     select={{ lists, today, plans: data.settings.extras ? data.plans.filter((p) => !p.finished && p.deleted !== true) : undefined,
       onComplete: actions.completeTasks, onMove: actions.moveTasks, onDelete: actions.deleteTasks, onChange: actions.editTasks }}
     renderList={(tasks) => taskView('Search results', tasks.length === 1 ? '1 task found.' : tasks.length + ' tasks found.', tasks, 'No tasks match this search.', null)} />
-  else if (view === 'waiting') content = <WaitingPage data={data} onOpen={open} onApprove={actions.approve} onAskForChanges={actions.askForChanges} />
   else if (view === 'guide') content = <GuideView />
   else if (view === 'how-it-works') content = <HowItWorksView />
   else if (view === 'for-ai') content = <ForAiView appUrl={props.appUrl} />

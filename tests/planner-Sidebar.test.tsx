@@ -27,12 +27,11 @@ describe('Sidebar', () => {
     expect(screen.getByRole('navigation', { name: 'Planner' }).className).toBe('sidebar')
     expect(screen.getByRole('navigation', { name: 'Planner' }).id).toBe('planner-menu')
   })
-  it('waiting: Waiting for you links to its page with how many tasks wait', () => {
+  it('waiting: what waits for an answer is App Builder\'s, so Planner\'s menu has no Waiting for you', () => {
     const d = data()
-    d.tasks = [...d.tasks, sampleTask('w1', 'tasks', { waiting: 'plan' }), sampleTask('w2', 'tasks', { waiting: 'build' })]
-    render(<Sidebar {...props({ data: d, current: 'waiting' })} />)
-    const link = screen.getByRole('link', { name: /^Waiting for you/ })
-    expect([link.getAttribute('href'), link.getAttribute('aria-current'), link.textContent]).toEqual(['#/planner/waiting', 'page', 'Waiting for you2'])
+    d.tasks = [...d.tasks, sampleTask('w1', 'tasks', { waiting: 'plan' })]
+    render(<Sidebar {...props({ data: d })} />)
+    expect(screen.queryByRole('link', { name: /^Waiting for you/ })).toBeNull()
   })
   it('dev-areas: a development area shows in App Builder and not here, with its tasks out of the counts', () => {
     // "Planner: show development areas only in App Builder"

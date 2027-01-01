@@ -12,7 +12,7 @@ export interface Route {
 const MOVED: Record<string, string> = { budget: 'retirement' }
 
 /** Planner's pages that App Builder has now, so a link kept from before still opens. */
-const TO_BUILDER = /^#\/planner\/(agents|review|sprint-pick|sprint-review)(?=[/?]|$)/
+const TO_BUILDER = /^#\/planner\/(agents|review|sprint-pick|sprint-review|waiting)(?=[/?]|$)/
 
 /** The address to use for one that may be from before its app or page moved, with the rest of it kept. */
 export function currentHash(hash: string): string {
