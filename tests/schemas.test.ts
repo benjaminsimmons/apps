@@ -213,6 +213,8 @@ describe('the Planner schema and task images ("Planner: show Claude\'s screensho
     const file = JSON.parse(exportPlanner(started)) as { tasks: { work: Record<string, unknown> }[] }
     expect(file.tasks[0].work.startedAt).toBe(NOW.toISOString())
     expect(checkSchema(schema('planner'), file)).toEqual([])
+    file.tasks[0].work.triedAgainAt = NOW.toISOString()
+    expect(checkSchema(schema('planner'), file)).toEqual([])
     file.tasks[0].work.startedAt = 3
     expect(checkSchema(schema('planner'), file)).not.toEqual([])
   })

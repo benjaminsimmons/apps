@@ -8,7 +8,9 @@ import { MenuLink } from '../planner/MenuLink.tsx'
 import { PlanBox } from '../planner/PlanBox.tsx'
 import { codingOn } from '../planner/codingSetting.ts'
 import { mainRelease, releaseWaits } from '../planner/mainRelease.ts'
-import { plainWaiting, workWaiting } from '../planner/workWaiting.ts'
+import { stoppedWork } from '../planner/stoppedWork.ts'
+import { plainWaiting } from '../planner/plainWaiting.ts'
+import { workWaiting } from '../planner/workWaiting.ts'
 import { currentSprint, sprintHash, useLastSprintId } from './sprints.ts'
 
 export function BuilderMenu(props: SidebarProps): JSX.Element {
@@ -17,7 +19,7 @@ export function BuilderMenu(props: SidebarProps): JSX.Element {
   const lastId = useLastSprintId()
   const sprint = extras ? currentSprint(data, lastId) : null
   const plain = plainWaiting(data)
-  const work = codingOn(data) ? workWaiting(data).length + (releaseWaits(mainRelease(data)) ? 1 : 0) : 0
+  const work = codingOn(data) ? workWaiting(data).length + stoppedWork(data).length + (releaseWaits(mainRelease(data)) ? 1 : 0) : 0
   const page = (view: string, icon: IconName, name: string, count = 0) => (
     <MenuLink href={routeHash({ app: 'builder', view })} icon={icon} name={name} current={current === view} count={count} onPick={onPick} />
   )

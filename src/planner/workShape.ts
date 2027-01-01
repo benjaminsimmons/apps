@@ -73,6 +73,7 @@ export function readWork(v: unknown): WorkOrder | undefined {
   if (isCount(cost.qwenTokens)) work.cost.qwenTokens = cost.qwenTokens
   if (v.touchesSavedData === true) work.touchesSavedData = true
   if (isText(v.startedAt)) work.startedAt = v.startedAt
+  if (isText(v.triedAgainAt)) work.triedAgainAt = v.triedAgainAt
   return work
 }
 

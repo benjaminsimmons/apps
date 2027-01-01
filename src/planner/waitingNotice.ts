@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { PlannerData } from './types.ts'
 import { WAITING, waitingTasks, waitingText } from './waiting.ts'
 import { workWaiting } from './workWaiting.ts'
+import { stoppedWork } from './stoppedWork.ts'
 import { codingOn } from './codingSetting.ts'
 import { isBrief } from './briefSummary.ts'
 
@@ -22,14 +23,16 @@ const workLabel = (doc: { type: string; body: string }): string => {
   return WORK_LABEL[doc.type] ?? 'To review'
 }
 
-/** Everything App Builder's Waiting for you lists: work orders first (with Coding with AI on), then plans to approve and
+/** Everything App Builder's Waiting for you asks the person to act on: work orders to answer, then those that stopped (with Coding with AI on), then plans to approve and
  * builds to check, each task once. */
 export function waitingItems(data: PlannerData): WaitingItem[] {
   const work = codingOn(data) ? workWaiting(data) : []
-  const inWork = new Set(work.map((w) => w.task.id))
+  const stopped = codingOn(data) ? stoppedWork(data) : []
+  const inWork = new Set([...work, ...stopped].map((w) => w.task.id))
   const all = waitingTasks(data)
   return [
     ...work.map(({ task, doc }) => ({ key: task.id + ':' + doc.type + ':' + doc.round, label: workLabel(doc), title: task.title })),
+    ...stopped.map(({ task }) => ({ key: task.id + ':stopped:' + (task.work?.triedAgainAt ?? ''), label: 'Stopped', title: task.title })),
     ...WAITING.flatMap(([kind]) => all[kind]).filter((t) => !inWork.has(t.id))
       .map((t) => ({ key: t.id + ':' + (t.waiting ?? ''), label: waitingText(t), title: t.title })),
   ]

@@ -23,7 +23,7 @@ export function CodingSwitch({ on, onChange, areas = [], devAreas, onDevAreas }:
         <input type="checkbox" id="coding-with-ai" checked={on} onChange={(e) => onChange(e.target.checked)} />
         <label htmlFor="coding-with-ai">Turn on coding with AI</label>
       </div>
-      <p>For building software with AI agents. It turns on the Agents page, work orders and Start work, Work to approve, Let Qwen edit and Let Gemini edit, and the Gemini branch review here, and a task's stage in Planner. It is off unless you turn it on, or your file already has a work order.</p>
+      <p>For building software with AI agents. It turns on the Agents page, work orders and Start work, Work to approve, Stopped and Being worked on, Let Qwen edit and Let Gemini edit, and the Gemini branch review here, and a task's stage in Planner. It is off unless you turn it on, or your file already has a work order.</p>
       {on && areas.length > 0 && (
         <fieldset className="dev-areas">
           <legend>Development areas</legend>

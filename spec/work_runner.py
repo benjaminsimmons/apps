@@ -69,7 +69,8 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
                               allowed=lambda r: not (r == "build" and waiting >= settings["waitingLimit"]))
             if taken is None:
                 waits = work_order.waits_for_claude(task, now_settings, act_on_decisions)
-                told = work_order.told_to_wait(task, waits, contract.now()) if waits else None
+                told = work_order.told_to_wait(task, waits, contract.now()) if waits else \
+                    work_order.told_stopped(task, now_settings, contract.now(), act_on_decisions) if role is None else None
                 if told:   # so the task says why nothing happens, once
                     write_progress([{"call": "setWork", "args": [{"task": task["title"]}, told]}], pathlib.Path(planner),
                                    pathlib.Path(own_copy))

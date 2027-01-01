@@ -5,6 +5,7 @@ import { decide } from './workWaiting.ts'
 import { setWork } from './workWrite.ts'
 import { saveReview } from './geminiReview.ts'
 import { startWork } from './startWork.ts'
+import { tryAgain } from './stoppedWork.ts'
 
 export interface WorkActions {
   /** Adds a document to the task as its next round ("Planner: documents in rounds, each approval tied to the exact text"). */
@@ -17,6 +18,8 @@ export interface WorkActions {
   geminiReview(taskId: string, branch: string, findings: string): boolean
   /** Writes a new work order on each task named that can start, with roles from the Agents page ("Planner: start work on a task or a Focus plan from Planner"). */
   startWork(taskIds: string[]): boolean
+  /** Gives a stopped task's agents fresh tries ("Build queue: when an agent uses up its tries at a build or fix, the task tells you and says what you can do"). */
+  tryAgain(taskId: string): boolean
 }
 
 /** The work-order actions. Each runs one change and says whether it was made. */
@@ -36,6 +39,9 @@ export function workActions(run: (change: Change, replaceUnreadable?: boolean) =
     },
     startWork(taskIds) {
       return run((data, now) => startWork(data, taskIds, now))
+    },
+    tryAgain(taskId) {
+      return run((data, now) => tryAgain(data, taskId, now))
     },
   }
 }

@@ -19,10 +19,12 @@ SPEC = pathlib.Path(__file__).resolve().parent
 HOME_FOLDER = pathlib.Path.home() / "Library/Application Support/apps-runner/qwen-code"
 MODEL, WINDOW, REPLY = "qwen36-27b-96k", 98304, 16000   # Qwen Code keeps part of the window free, so a larger reply shrinks what it remembers
 TRIES, SESSION = 3, 50 * 60
+TIME_UP = "wall-clock budget"   # in what Qwen Code says when --max-wall-time stops it
 SILENCE = 30 * 60 * 1000   # milliseconds: Ollama sends nothing during a long edit, and Qwen Code gave up after four minutes
 QUICK_CHECKS = (("TESTS", ["npx", "vitest", "run"]), ("TYPES", ["npx", "tsc", "-b"]), ("LINT", ["npx", "eslint", "--quiet", "."]))
 LAST_CHECKS = (("BUILD", ["npm", "run", "build"]), ("BROWSER TESTS", ["npm", "run", "e2e"]))
 FAILURE_CHARS = 6000
+CUT_OFF = "TIME LIMIT:\nthe last session was stopped by the time limit before it said it had finished, so the work may be half done"
 
 
 def cli():
@@ -96,18 +98,19 @@ class Session:
             return 1, f"stopped after {limit // 60} minutes"
 
     def ask(self, prompt, n):
-        """One Qwen Code session; its tokens and what it said last. One model run at a time on this Mac: every checkout
+        """One Qwen Code session: (tokens, replies, last words, whether the time limit cut it off). One model run at a time on this Mac: every checkout
         shares the lock. It stays in the runner's process group, so stopping the runner stops it too."""
         log = self.place / f"try-{n}.jsonl"
         with open(qwen_model.model_lock_path(), "w") as lock, open(log, "w") as out, open(self.place / f"try-{n}.err", "w") as err:
             fcntl.flock(lock, fcntl.LOCK_EX)
+            cut = False
             try:
                 subprocess.run(self.argv(["node", str(cli()), "--approval-mode", "yolo", "--max-wall-time", f"{SESSION}s",
                                           "--output-format", "stream-json", "-m", MODEL, "-p", prompt]),
                                cwd=self.folder, stdin=subprocess.DEVNULL, stdout=out, stderr=err, timeout=SESSION + 120)
             except subprocess.TimeoutExpired:
-                pass   # what it wrote is still checked
-        return used(log.read_text())
+                cut = True   # what it wrote is still checked
+        return *used(log.read_text()), cut or TIME_UP in (self.place / f"try-{n}.err").read_text()
 
 
 def plain(text):
@@ -178,12 +181,15 @@ def build(job, start, agent="qwen"):
         again = (f"\n\n## What fails now\nAn earlier try left the code as it is. Read it, then fix this:\n\n{failing}") if failing else ""
         if not ollama_server.ensure():   # it can also stop between tries
             return contract.failed(agent, job, f"Ollama, which runs Qwen, did not start: see {ollama_server.LOG}", contract.minutes_since(start))
-        spent, replies, said = session.ask(job.prompt + again, n)
+        spent, replies, said, cut = session.ask(job.prompt + again, n)
         tokens += spent
         if replies == 0:   # the model or Qwen Code did not start: not a try at the work
             why = (session.place / f"try-{n}.err").read_text()[-800:]
             return contract.failed(agent, job, f"Qwen Code gave no reply: {why}", contract.minutes_since(start))
         failing = still_fails(session, job.brief)
+        if cut:   # the old tests can pass on half the work, so a session cut off never finishes the build
+            failing = "\n\n".join([CUT_OFF, failing or "Every check passes on what is there. Go through each line under Done when, "
+                                   "finish what is missing with its tests, and say when it is all done."])
         if not failing:
             break
     minutes = contract.minutes_since(start)
