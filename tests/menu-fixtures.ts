@@ -1,4 +1,5 @@
-import type { Aisle, Ingredient, Meal, MenuData, Week } from '../src/menu/types.ts'
+import { planChoice, setPlan } from '../src/menu/planSettings.ts'
+import type { Aisle, Ingredient, Meal, MenuData, Slot, Week } from '../src/menu/types.ts'
 
 /** Made-up sample data for the Menu planner tests. */
 export const NOW = new Date('2027-01-03T09:00:00.000Z')
@@ -52,3 +53,6 @@ export function sampleData(): MenuData {
 export function checkAll(meals: Meal[]): Meal[] {
   return meals.map((m) => ({ ...m, ingredients: m.ingredients.map((i) => ({ ...i, checkDate: true })) }))
 }
+
+/** The meals of the day to plan, changed at once in every plan. */
+export const setPlanned = (data: MenuData, slots: Slot[], now: Date): MenuData => setPlan(data, { ...planChoice(data), slots }, 'now', now)

@@ -5,13 +5,15 @@ import { deleteMeal } from '../src/menu/meals.ts'
 import { copyForSeason } from '../src/menu/season.ts'
 import { SHARE_MEALS } from '../src/menu/shareMeals.ts'
 import { shoppingList } from '../src/menu/shopping.ts'
-import { goodFor, plannedSlots, setGoodFor, setPlanned, slotsLine } from '../src/menu/slots.ts'
+import { goodFor, plannedSlots, setGoodFor, slotsLine } from '../src/menu/slots.ts'
+import { setPlanned } from './menu-fixtures.ts'
 import { addSuggestedMeal, parseSuggestReply, suggestPrompt } from '../src/menu/suggest.ts'
 import { exportJson, mergeData, parseJson } from '../src/menu/transfer.ts'
 import { threeWay } from '../src/shared/threeWay.ts'
 import { emptyMenu, type Meal, type MenuData, type Slot, type Week } from '../src/menu/types.ts'
 import { fillWeek } from '../src/menu/variety.ts'
-import { WEEK_FULL, addDay, currentWeek, moveMeal, recordDates, removeDay, startWeek, togglePick, weekMeals } from '../src/menu/week.ts'
+import { currentWeek } from '../src/menu/currentWeek.ts'
+import { weekFull, addDay, moveMeal, recordDates, removeDay, startWeek, togglePick, weekMeals } from '../src/menu/week.ts'
 import { weekDays } from '../src/menu/weekDays.ts'
 import { checkAll, ing, NOW, sampleData, sampleMeal } from './menu-fixtures.ts'
 
@@ -64,7 +66,7 @@ describe('the week with more than one meal a day', () => {
     expect(week(removeDay(d, 'soup', NOW, 'lunch')).lunchIds).toEqual(['soup', 'wraps'])
     expect(removeDay(d, 'wraps', NOW, 'lunch')).toBe(d)
     for (let i = 0; i < 4; i++) d = addDay(d, 'soup', NOW, 'lunch')
-    expect(() => addDay(d, 'soup', NOW, 'lunch')).toThrow(WEEK_FULL)
+    expect(() => addDay(d, 'soup', NOW, 'lunch')).toThrow(weekFull(7))
     expect(week(togglePick(d, 'soup', NOW, 'lunch')).lunchIds).toEqual(['wraps'])
   })
   it('moves only among the same meal of the day, by its place', () => {

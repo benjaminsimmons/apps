@@ -6,7 +6,7 @@ import { WeekView, type WeekViewProps } from '../src/menu/WeekView.tsx'
 import { planDays, type PlanDay } from '../src/menu/views.ts'
 import { sampleData, sampleMeal, sampleWeek } from './menu-fixtures.ts'
 
-const days = (): PlanDay[] => planDays({ ...sampleData(), weeks: [sampleWeek({ bestBefore: { 'chicken thigh': '2027-01-05', 'cos lettuce': '2027-01-05' } })] })
+const days = (): PlanDay[] => planDays({ ...sampleData(), weeks: [sampleWeek({ bestBefore: { 'chicken thigh': '2027-01-05', 'cos lettuce': '2027-01-05' } })] }).filter((d) => d !== null)
 const props = (extra: Partial<WeekViewProps> = {}): WeekViewProps => ({ days: days(), hasDates: true, byHand: false, onMove: vi.fn(), onSort: vi.fn(), ...extra })
 const seven = (): PlanDay[] => Array.from({ length: 7 }, (_, i) => ({
   date: '2027-01-0' + String(4 + i), label: 'Day ' + String(i), meal: sampleMeal('m' + String(i), 'Meal ' + String(i), []), useBy: null, late: false,

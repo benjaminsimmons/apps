@@ -1,9 +1,9 @@
-import { AISLES, AISLE_LABELS, type Aisle, type Meal, type MenuData } from './types.ts'
+import { AISLES, AISLE_LABELS, type Aisle, type DateString, type MenuData } from './types.ts'
 import { addAmounts, canScale } from './addAmounts.ts'
 import { ingredientKey } from './match.ts'
 import { cookingIngredients } from './people.ts'
-import { plannedSlots } from './slots.ts'
-import { currentWeek, slotMeals } from './week.ts'
+import { eatenIn, isBought, usualRange, type ShopRange } from './shopDays.ts'
+import { currentWeek } from './currentWeek.ts'
 import { byName, live } from '../shared/records.ts'
 
 export interface ShoppingItem {
@@ -16,6 +16,8 @@ export interface ShoppingItem {
   meals: string[]
   /** The extra item's id when the line came from an extra item on this week's list; left out otherwise. */
   extraId?: string
+  /** The days a meal needs it, in order. */
+  days: DateString[]
 }
 export interface AisleGroup {
   aisle: Aisle
@@ -37,27 +39,32 @@ interface Line {
   /** The name of the meal, or of the snack or dessert to freeze; null for an extra item. */
   meal: string | null
   extraId?: string
+  /** The days it is needed, for a meal. */
+  days?: DateString[]
 }
 
-/** Each meal of the week once, with how many times it is eaten: days, unless it is picked for two meals of the day. */
-function mealTimes(data: MenuData): { meal: Meal; times: number; often: string }[] {
-  const lists = plannedSlots(data).map((slot) => slotMeals(data, slot))
-  return [...new Set(lists.flat())].map((meal) => {
-    const counts = lists.map((list) => list.filter((m) => m === meal).length).filter((n) => n > 0)
-    const times = counts.reduce((a, b) => a + b, 0)
-    return { meal, times, often: times + (counts.length === 1 ? ' days' : ' times') }
+/** What the meals in the days shopped for need, either still to buy or already ticked off. */
+function mealLines(data: MenuData, range: ShopRange | null, bought: boolean): Line[] {
+  const eaten = range === null ? [] : eatenIn(data, range)
+  return [...new Set(eaten.map((e) => e.meal))].flatMap((meal) => {
+    const all = eaten.filter((e) => e.meal === meal)
+    return meal.ingredients.flatMap((ing, i): Line[] => {
+      const on = all.filter((e) => isBought(e.week, ingredientKey(ing.name), e.date) === bought)
+      const times = on.length
+      if (times === 0) return []
+      // Days, unless it is picked for two meals of the day.
+      const often = times + (new Set(on.map((e) => e.slot)).size === 1 ? ' days' : ' times')
+      const scaled = cookingIngredients(meal, times)[i]
+      // One with no number to multiply says how many times it is needed instead.
+      const amount = times === 1 || canScale(ing.amount) ? scaled.amount : (scaled.amount.trim() + ' ' + times + ' times').trim()
+      return [{ shop: ing.shop, aisle: ing.aisle, name: ing.name, amount, meal: times === 1 ? meal.name : meal.name + ' (' + often + ')', days: on.map((e) => e.date) }]
+    })
   })
 }
 
-function lines(data: MenuData): Line[] {
+function lines(data: MenuData, range: ShopRange | null, bought: boolean): Line[] {
+  const have = currentWeek(data)?.have ?? []
   const out: Line[] = []
-  for (const { meal, times, often } of mealTimes(data)) {
-    cookingIngredients(meal, times).forEach((ing, i) => {
-      // One with no number to multiply says how many times it is needed instead.
-      const amount = times === 1 || canScale(meal.ingredients[i].amount) ? ing.amount : (ing.amount.trim() + ' ' + times + ' times').trim()
-      out.push({ shop: ing.shop, aisle: ing.aisle, name: ing.name, amount, meal: times === 1 ? meal.name : meal.name + ' (' + often + ')' })
-    })
-  }
   for (const item of live(data.freezer ?? []).filter((i) => i.toMake === true)) {
     for (const ing of item.ingredients) out.push({ shop: ing.shop, aisle: ing.aisle, name: ing.name, amount: ing.amount, meal: item.name + ' (to freeze)' })
   }
@@ -66,7 +73,7 @@ function lines(data: MenuData): Line[] {
     const extra = extras.find((e) => e.id === id)
     if (extra !== undefined) out.push({ shop: extra.shop, aisle: extra.aisle, name: extra.name, amount: '', meal: null, extraId: extra.id })
   }
-  return out
+  return [...mealLines(data, range, bought), ...out.filter((l) => have.includes(ingredientKey(l.name)) === bought)]
 }
 
 function group(all: Line[]): ShopGroup[] {
@@ -81,10 +88,11 @@ function group(all: Line[]): ShopGroup[] {
     if (!items) { items = new Map(); shop.aisles.set(line.aisle, items) }
     const key = ingredientKey(line.name)
     let item = items.get(key)
-    if (!item) { item = { key, name: line.name.trim(), amounts: [], meals: [] }; items.set(key, item) }
+    if (!item) { item = { key, name: line.name.trim(), amounts: [], meals: [], days: [] }; items.set(key, item) }
     if (line.amount.trim() !== '') item.amounts.push(line.amount.trim())
     if (line.meal !== null && !item.meals.includes(line.meal)) item.meals.push(line.meal)
     if (line.extraId !== undefined) item.extraId = line.extraId
+    item.days = [...new Set([...item.days, ...(line.days ?? [])])].sort()
   }
   return [...shops.entries()]
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
@@ -98,20 +106,14 @@ function group(all: Line[]): ShopGroup[] {
     }))
 }
 
-function haveKeys(data: MenuData): string[] {
-  return currentWeek(data)?.have ?? []
-}
-
-/** What is left to buy: the week's meals' ingredients, those of the snacks and desserts planned for the freezer, and its extra items, less what is ticked off. */
-export function shoppingList(data: MenuData): ShopGroup[] {
-  const have = haveKeys(data)
-  return group(lines(data).filter((l) => !have.includes(ingredientKey(l.name))))
+/** What is left to buy for the days shopped for: the meals' ingredients, those of the snacks and desserts planned for the freezer, and the extra items, less what is ticked off. */
+export function shoppingList(data: MenuData, range = usualRange(data)): ShopGroup[] {
+  return group(lines(data, range, false))
 }
 
 /** The items ticked off, by name. */
-export function haveList(data: MenuData): ShoppingItem[] {
-  const have = haveKeys(data)
-  return group(lines(data).filter((l) => have.includes(ingredientKey(l.name)))).flatMap((s) => s.aisles.flatMap((a) => a.items)).sort(byName)
+export function haveList(data: MenuData, range = usualRange(data)): ShoppingItem[] {
+  return group(lines(data, range, true)).flatMap((s) => s.aisles.flatMap((a) => a.items)).sort(byName)
 }
 
 export function shoppingText(groups: ShopGroup[]): string {

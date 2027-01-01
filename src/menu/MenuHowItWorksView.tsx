@@ -10,7 +10,14 @@ const HOW = [
       'A Google Drive sign-in lasts about an hour. The app renews it by itself when you open it, or when you move to another page, by going to Google and straight back. If Google needs an answer from you, press "Reconnect Google Drive"; until then your changes are saved on this device, and they sync once you have signed in.',
       'Menu planner keeps its own file, separate from the other apps\', so they never mix. In Google Drive the file is named with your Google address, such as you@gmail.com-menu-planner.json.',
       SHARING_WORKS,
-      'You and someone you share with, or your phone and your computer, can change the week at the same time: every tick, extra item, picked meal and best-before date is kept, and the same extra item added by both, such as coffee, becomes one. Only when both change the same thing does the newest change win, and a week still has seven of each meal at most. Starting a new week clears the old one for both of you. If you both change the same saved week at once, the newest change is kept. If one of you decides what comes in, the other\'s changes wait for a yes. Every device needs the newest version of the app for this.'
+      'You and someone you share with, or your phone and your computer, can change the week at the same time: every tick, extra item, picked meal and best-before date is kept, and the same extra item added by both, such as coffee, becomes one. Only when both change the same thing does the newest change win, and a week never shows more meals than it has room for. The weeks ahead work the same way, and when one of you presses "Start next week", it starts for both of you. If you both change the same saved week at once, the newest change is kept. If one of you decides what comes in, the other\'s changes wait for a yes. Every device needs the newest version of the app for this.'
+    ]
+  },
+  {
+    heading: 'How the weeks follow on',
+    paragraphs: [
+      'Each week starts the day after the one before it ends, so only this week has a first day of its own to change. The next week starts only when one of you presses the button. If it is pressed after that whole week has gone by, it starts that day instead.',
+      'A finished week is kept in your data file for a year, out of sight, then removed. The shopping list adds up the meals on the days you chose, from this week and the ones after it, and a tick remembers the last of those days. Changing "From" or the days on the list is for that visit only and is not saved.'
     ]
   },
   {
@@ -24,8 +31,8 @@ const HOW = [
     heading: 'How the week is put in order',
     paragraphs: [
       'Each meal takes the earliest best-before date among its ingredients that have "Check its best-before date" ticked. Meals are put on days from the earliest date to the latest, and meals with no dates come last. Meals with the same date stay next to each other. Breakfasts, lunches and dinners are each put in order by themselves, so a lunch never takes a dinner\'s place.',
-      '"Pick a varied week" is worked out by the app itself, with no Gemini. It takes each meal\'s main protein from the first ingredient that names one, such as chicken, beef or salmon, or from an ingredient in the meat or fish aisle. A meal tagged vegetarian or vegan, or with no meat or fish, counts as vegetarian. It then adds meals one at a time, choosing one that suits the season before any that does not, then one not already picked for another meal of the day, then a protein not yet among the meals picked for that meal of the day, then a favourite, then the meal higher in your list, so the same meals always give the same choice.',
-      'An inactive meal stays in your data file, with its ingredients and recipe, and reaches your other devices like any change, but "Pick meals" and "Pick a varied week" leave it out, and making it inactive takes it out of this week. When you ask Gemini to suggest meals, only your active meals are named as the meals you have, and the inactive ones are named as meals not to suggest. "Change meals in bulk" and "Ask an AI" still include every meal.'
+      '"Pick a varied week" is worked out by the app itself, with no Gemini. It takes each meal\'s main protein from the first ingredient that names one, such as chicken, beef or salmon, or from an ingredient in the meat or fish aisle. A meal tagged vegetarian or vegan, or with no meat or fish, counts as vegetarian. It then adds meals one at a time, choosing one that suits the season before any that does not, then one not already picked for another meal of the day or for the week before or after, then a protein not yet among the meals picked for that meal of the day, then a favourite, then the meal higher in your list, so the same meals always give the same choice.',
+      'An inactive meal stays in your data file, with its ingredients and recipe, and reaches your other devices like any change, but "Pick meals" and "Pick a varied week" leave it out, and making it inactive takes it out of this week and the ones after it. When you ask Gemini to suggest meals, only your active meals are named as the meals you have, and the inactive ones are named as meals not to suggest. "Change meals in bulk" and "Ask an AI" still include every meal.'
     ]
   },
   {
@@ -68,7 +75,7 @@ const HOW = [
   {
     heading: 'Backups',
     paragraphs: [
-      'A backup is one file holding every meal, this week\'s plan, your saved weeks and your freezer snacks. Restoring it brings every meal, saved week and freezer snack in it back as it was, and keeps any that are not in it.'
+      'A backup is one file holding every meal, your weeks, your saved weeks and your freezer snacks. Restoring it brings every meal, saved week and freezer snack in it back as it was, and keeps any that are not in it.'
     ]
   }
 ]

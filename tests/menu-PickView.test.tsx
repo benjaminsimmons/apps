@@ -1,19 +1,19 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { PickView, type PickViewProps } from '../src/menu/PickView.tsx'
 import { sampleMeals } from './menu-fixtures.ts'
 
 const props = (extra: Partial<PickViewProps> = {}): PickViewProps => ({
-  meals: sampleMeals(), picked: ['spag', 'stirfry', 'gone'], start: '2027-01-04', today: '2027-01-03', onToggle: vi.fn(), onDays: vi.fn(), onStartWeek: vi.fn(() => true), onFill: vi.fn(() => true), ...extra,
+  meals: sampleMeals(), picked: ['spag', 'stirfry', 'gone'], start: '2027-01-04', today: '2027-01-03', onToggle: vi.fn(), onDays: vi.fn(), onFill: vi.fn(() => true), ...extra,
 })
 
 describe('PickView', () => {
   it('heading', () => {
     render(<PickView {...props()} />)
     expect(screen.getByRole('heading', { level: 1, name: 'Pick meals' }).id).toBe('view-title')
-    expect(screen.getByText(/^Pick seven meals for the week\./).className).toBe('subtitle')
+    expect(screen.getByText(/^Pick 7 meals\./).className).toBe('subtitle')
   })
   it('count', () => {
     const { container, rerender } = render(<PickView {...props()} />)
@@ -41,31 +41,13 @@ describe('PickView', () => {
     await userEvent.click(screen.getByLabelText('Spaghetti bolognese'))
     expect(p.onToggle).toHaveBeenLastCalledWith('spag')
   })
-  it('new-week', async () => {
-    const p = props()
-    const { container, unmount } = render(<PickView {...p} />)
-    expect(container.querySelector('details.list-tools > summary')?.textContent).toBe('Start a new week')
-    const date = screen.getByLabelText('First day') as HTMLInputElement
-    expect(date.value).toBe('2027-01-03')
-    expect(screen.getByText('This clears the picked meals, the best-before dates, and the shopping list\'s ticks and extra items.')).toBeTruthy()
-    fireEvent.change(date, { target: { value: '2027-01-11' } })
-    await userEvent.click(screen.getByRole('button', { name: 'Start new week' }))
-    expect(p.onStartWeek).toHaveBeenCalledWith('2027-01-11')
-    expect(screen.getByRole('status').textContent).toBe('New week started.')
-    unmount()
-    render(<PickView {...props({ onStartWeek: vi.fn(() => false) })} />)
-    await userEvent.click(screen.getByRole('button', { name: 'Start new week' }))
-    expect(screen.queryByRole('status')).toBeNull()
-  })
-  it('a saved week deleted after it was chosen does not stop a new week', async () => {
-    const p = props({ saved: [{ id: 'easy', name: 'Easy week' }] })
-    const { rerender } = render(<PickView {...p} />)
-    await userEvent.selectOptions(screen.getByLabelText('Meals'), 'easy')
-    await userEvent.click(screen.getByRole('button', { name: 'Start new week' }))
-    expect(p.onStartWeek).toHaveBeenLastCalledWith('2027-01-03', 'easy')
-    rerender(<PickView {...p} saved={[]} />)
-    await userEvent.click(screen.getByRole('button', { name: 'Start new week' }))
-    expect(p.onStartWeek).toHaveBeenLastCalledWith('2027-01-03')
+  it('as many as the plan has room for, and which are in other weeks', () => {
+    const { container } = render(<PickView {...props({ limit: 2, elsewhere: new Map([['pizza', 'next week']]), plans: <p>The weeks</p> })} />)
+    expect(screen.getByText(/^Pick 2 meals\./)).toBeTruthy()
+    expect(container.querySelector('p.picked-count')?.textContent).toBe('2 of 2 picked')
+    expect(container.querySelector('label[for="pick-pizza"]')?.textContent).toBe('Homemade pizza Also next week')
+    expect(screen.queryByRole('button', { name: 'Pick a varied week' })).toBeNull()
+    expect(screen.getByText('The weeks')).toBeTruthy()
   })
   it('favourite-mark', () => {
     const meals = sampleMeals().map((m) => (m.id === 'pizza' ? { ...m, favourite: true } : m))

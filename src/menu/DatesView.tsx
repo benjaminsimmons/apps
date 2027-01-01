@@ -1,4 +1,4 @@
-import { useState, type JSX } from 'react'
+import { useState, type JSX, type ReactNode } from 'react'
 import { dayLabel } from '../shared/dates.ts'
 import { matchItem } from './match.ts'
 import type { SpokenDate } from './phrase.ts'
@@ -22,6 +22,8 @@ export interface DatesViewProps {
   listener: Listener | null
   readWithAi: ((text: string) => Promise<SpokenDate[]>) | null
   today: DateString
+  /** The row of weeks. */
+  plans?: ReactNode
   /** Saves the dates. True when they were saved. */
   onRecord: (entries: DateEntry[]) => boolean
 }
@@ -63,6 +65,7 @@ export function DatesView(props: DatesViewProps): JSX.Element {
     return (
       <section aria-labelledby="view-title">
         <h1 id="view-title">Best-before dates</h1>
+        {props.plans}
         <p className="empty">None of this week's food goes off within the week, so there are no dates to check. {CHANGE_WHICH}</p>
       </section>
     )
@@ -72,6 +75,7 @@ export function DatesView(props: DatesViewProps): JSX.Element {
     return (
       <section aria-labelledby="view-title">
         <h1 id="view-title">Best-before dates</h1>
+        {props.plans}
         <p className="empty">No meals picked yet, so there is nothing to match the dates to. <a href="#/menu/pick">Pick this week's meals</a></p>
       </section>
     )
@@ -80,6 +84,7 @@ export function DatesView(props: DatesViewProps): JSX.Element {
   return (
     <section aria-labelledby="view-title">
       <h1 id="view-title">Best-before dates</h1>
+        {props.plans}
       <p className="subtitle">After shopping, open the fridge and read out each food and its best-before date. Each one is matched to this week's food, and the week is put in order so food is eaten before its date.</p>
       <SpeakDates listener={props.listener} readWithAi={props.readWithAi} today={props.today} onRead={onRead} />
       {saved !== '' && <p role="status">{saved}</p>}

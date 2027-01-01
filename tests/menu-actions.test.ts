@@ -27,11 +27,11 @@ const garlic = { name: 'Garlic', amount: '1 bulb', shop: 'ALDI', aisle: 'veg' as
 describe('menu actions', () => {
   it('imports', () => {
     const source = readFileSync(fileURLToPath(new URL('../src/menu/actions.ts', import.meta.url)), 'utf8')
-    for (const name of ['addMeal', 'renameMeal', 'setRecipe', 'deleteMeal', 'deleteMeals', 'setActive', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'startWeek', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek', 'addSuggestedMeal', 'setPrefs', 'addExtra', 'updateExtra', 'deleteExtra', 'addExtraToWeek', 'removeExtraFromWeek', 'toggleHave', 'applyBulk', 'undoBulk', 'renamePage', 'deletePage', 'fillWeek', 'addShop', 'renameShop', 'moveShop', 'deleteShop', 'saveReceipt']) {
+    for (const name of ['addMeal', 'renameMeal', 'setRecipe', 'deleteMeal', 'deleteMeals', 'setActive', 'addIngredient', 'updateIngredient', 'deleteIngredient', 'setFirstDay', 'beginNext', 'setPlan', 'togglePick', 'moveMeal', 'recordDates', 'sortWeek', 'addSuggestedMeal', 'setPrefs', 'addExtra', 'updateExtra', 'deleteExtra', 'addExtraToWeek', 'removeExtraFromWeek', 'toggleHave', 'applyBulk', 'undoBulk', 'renamePage', 'deletePage', 'fillWeek', 'addShop', 'renameShop', 'moveShop', 'deleteShop', 'saveReceipt']) {
       expect(source, name).toContain(name + ' as ' + name + 'Data')
     }
     const froms = [...source.matchAll(/ from '([^']+)'/g)].map((m) => m[1])
-    expect([...new Set(froms)].sort()).toEqual(['../shared/answerUndo.ts', '../shared/records.ts', '../shared/savedPages.ts', './bulk.ts', './extras.ts', './freezerActions.ts', './ingredients.ts', './manyMeals.ts', './meals.ts', './people.ts', './prefs.ts', './receipt.ts', './season.ts', './shops.ts', './slots.ts', './suggest.ts', './transfer.ts', './types.ts', './useMenu.ts', './variety.ts', './week.ts', './weekChanges.ts'])
+    expect([...new Set(froms)].sort()).toEqual(['../shared/answerUndo.ts', '../shared/records.ts', '../shared/savedPages.ts', './bulk.ts', './extras.ts', './freezerActions.ts', './ingredients.ts', './manyMeals.ts', './meals.ts', './nextPlan.ts', './people.ts', './planSettings.ts', './prefs.ts', './receipt.ts', './season.ts', './shopDays.ts', './shops.ts', './slots.ts', './suggest.ts', './tickOff.ts', './transfer.ts', './types.ts', './useMenu.ts', './variety.ts', './week.ts', './weekChanges.ts'])
     expect(source).toContain('addPage as addPageData')
     const h = harness()
     expect(h.a.togglePick('pizza')).toBe(true)
@@ -78,9 +78,11 @@ describe('menu actions', () => {
     expect(h.data().weeks[0].mealIds[0]).toBe('fish')
     expect(h.a.deleteMeal('fish')).toBe(true)
     expect(meal(h.data(), 'fish')?.deleted).toBe(true)
-    expect(h.a.startWeek('2027-01-11')).toBe(true)
-    expect(h.data().weeks[0]).toMatchObject({ start: '2027-01-11', mealIds: [] })
-    expect(h.a.startWeek('soon')).toBe(false)
+    expect(h.a.setFirstDay('2027-01-05')).toBe(true)
+    expect(h.data().weeks[0].start).toBe('2027-01-05')
+    expect(h.a.beginNext('2027-01-12', false)).toBe(true)
+    expect(h.data().weeks.at(-1)).toMatchObject({ id: 'plan-1', start: '2027-01-12', mealIds: [] })
+    expect(h.a.setFirstDay('soon')).toBe(false)
     expect(h.message()).toBe('Pick the first day of the week.')
   })
   it('many-meals', () => {
@@ -195,7 +197,6 @@ describe('menu actions', () => {
     const ing = meal(h.data(), 'spag')?.ingredients[4]
     expect(h.a.updateIngredient('spag', ing?.id ?? '', { ...garlic, shop: 'IGA' })).toBe(true)
     expect(h.a.addExtra({ name: 'Milk', shop: 'Corner shop', aisle: 'dairy' })).toBe(true)
-    expect(h.a.startWeek('2027-01-04')).toBe(true)
     expect(h.a.addExtraToWeek({ name: 'Bread', shop: 'Bakery Co', aisle: 'bakery' })).toBe(true)
     const extra = h.data().extras?.[0]
     expect(h.a.updateExtra(extra?.id ?? '', { name: 'Milk', shop: 'Dairy farm', aisle: 'dairy' })).toBe(true)

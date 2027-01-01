@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { MenuError, type MenuData } from '../src/menu/types.ts'
-import { currentWeek } from '../src/menu/week.ts'
+import { currentWeek } from '../src/menu/currentWeek.ts'
 import { shoppingList } from '../src/menu/shopping.ts'
 import { shopNames } from '../src/menu/shops.ts'
 import { RECEIPT_EMPTY, RECEIPT_NOTHING, SAVE_NOTHING, readReceipt, receiptRows, saveReceipt, toBuy, type ReceiptRow } from '../src/menu/receipt.ts'
@@ -42,11 +42,11 @@ describe('menu receipt', () => {
     const source = readFileSync(fileURLToPath(new URL('../src/menu/receipt.ts', import.meta.url)), 'utf8')
     const imports = source.split('\n').filter((l) => l.startsWith('import ') && !l.startsWith('import type '))
     expect(imports).toEqual([
-      "import { live, touch } from '../shared/records.ts'",
-      "import { MenuError, WEEK_ID } from './types.ts'",
+      "import { live } from '../shared/records.ts'",
+      "import { MenuError } from './types.ts'",
       "import { matchItem } from './match.ts'",
       "import { shoppingList } from './shopping.ts'",
-      "import { currentWeek } from './week.ts'",
+      "import { toggleHave } from './tickOff.ts'",
       "import { addExtra } from './extras.ts'",
       "import { noteShop } from './shops.ts'",
     ])

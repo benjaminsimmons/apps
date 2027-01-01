@@ -3,7 +3,8 @@
 import { live, touch } from '../shared/records.ts'
 import { NO_MEAL } from './meals.ts'
 import { andList } from './words.ts'
-import { MenuError, PREFS_ID, SLOTS, type Meal, type MenuData, type Slot } from './types.ts'
+import { currentWeek } from './currentWeek.ts'
+import { MenuError, PREFS_ID, SLOTS, WEEK_SIZE, type Meal, type MenuData, type PlanSize, type Planned, type Slot } from './types.ts'
 
 export const SLOT_LABELS: Record<Slot, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' }
 export const SLOT_PLURALS: Record<Slot, string> = { breakfast: 'breakfasts', lunch: 'lunches', dinner: 'dinners' }
@@ -16,16 +17,37 @@ export function slotsIn(value: unknown): Slot[] {
 
 const orDinner = (slots: Slot[]): Slot[] => (slots.length === 0 ? ['dinner'] : slots)
 
-/** What the household plans each day; dinner until they choose. */
-export function plannedSlots(data: MenuData): Slot[] {
-  return orDinner(slotsIn(live(data.planned ?? []).find((p) => p.id === PREFS_ID)?.slots))
+export function plannedRecord(data: MenuData): Planned | undefined {
+  return live(data.planned ?? []).find((p) => p.id === PREFS_ID)
 }
 
-/** Chooses what to plan each day. Meals picked for one that is no longer planned stay picked, out of sight. */
-export function setPlanned(data: MenuData, slots: Slot[], now: Date): MenuData {
-  const chosen = slotsIn(slots)
-  if (chosen.length === 0) throw new MenuError(NO_SLOT)
-  return { ...data, planned: [{ id: PREFS_ID, slots: chosen, updatedAt: now.toISOString() }] }
+/** The size the settings give a plan: seven dinners in seven days until they are changed. */
+export function settingsSize(data: MenuData): PlanSize {
+  const { slots, days, counts } = plannedRecord(data) ?? { slots: [] }
+  return { slots: orDinner(slotsIn(slots)), ...(days !== undefined && { days }), ...(counts !== undefined && { counts }) }
+}
+
+/** The size of this plan: its own while it has one, otherwise the settings'. */
+export function planSize(data: MenuData): PlanSize {
+  return currentWeek(data)?.size ?? settingsSize(data)
+}
+
+export const sizeDays = (size: PlanSize): number => size.days ?? WEEK_SIZE
+
+/** How many of one meal of the day a plan has room for. */
+export const mealLimit = (size: PlanSize, slot: Slot): number => Math.min(sizeDays(size), size.counts?.[slot] ?? sizeDays(size))
+
+/** What a day with no meal says. */
+export const freeText = (slot: Slot): string => (slot === 'dinner' ? 'Free night' : 'No ' + slot)
+
+export const aheadCount = (data: MenuData): number => plannedRecord(data)?.ahead ?? 3
+
+/** The days to shop for, when that is not the days in a plan. */
+export const shopDaysSet = (data: MenuData): number | undefined => plannedRecord(data)?.shopDays
+
+/** The meals of the day this plan has; dinner until they choose. */
+export function plannedSlots(data: MenuData): Slot[] {
+  return orDinner(slotsIn(planSize(data).slots))
 }
 
 /** The meals of the day a meal suits; dinner until it is marked. */

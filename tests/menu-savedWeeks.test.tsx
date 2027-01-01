@@ -2,17 +2,19 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { addExtraToWeek, toggleHave } from '../src/menu/extras.ts'
+import { addExtraToWeek } from '../src/menu/extras.ts'
+import { toggleHave } from '../src/menu/tickOff.ts'
 import { addMeal, deleteMeal } from '../src/menu/meals.ts'
 import { savedWeekActions, type SavedWeekActions } from '../src/menu/savedWeekActions.ts'
 import { NONE_LEFT, NOTHING_PICKED, NOT_PLANNED, SAVED_BLANK, SAVED_GONE, SAVED_SAME, deleteSavedWeek, pickSavedWeek, renameSavedWeek, saveWeek, savedWeekRows, updateSavedWeek } from '../src/menu/savedWeeks.ts'
 import { SavedWeeks } from '../src/menu/SavedWeeks.tsx'
 import { SHARE_MEALS } from '../src/menu/shareMeals.ts'
-import { setPlanned } from '../src/menu/slots.ts'
+import { setPlanned } from './menu-fixtures.ts'
 import { exportJson, mergeData, parseJson } from '../src/menu/transfer.ts'
 import { MenuError, emptyMenu, type MenuData } from '../src/menu/types.ts'
 import type { Change } from '../src/menu/useMenu.ts'
-import { currentWeek, startWeek, togglePick } from '../src/menu/week.ts'
+import { currentWeek } from '../src/menu/currentWeek.ts'
+import { startWeek, togglePick } from '../src/menu/week.ts'
 
 const NOW = new Date('2027-01-03T09:00:00Z')
 const LATER = new Date('2027-01-10T09:00:00Z')
@@ -49,10 +51,6 @@ describe('saving a week', () => {
 })
 
 describe('using a saved week', () => {
-  it('starts a new week with its meals and nothing else from the old one', () => {
-    const old = addExtraToWeek(toggleHave(saved(), 'lime', NOW), { name: 'Milk', shop: '', aisle: 'dairy' }, NOW, 'milk')
-    expect(currentWeek(pickSavedWeek(old, 'easy', LATER, '2027-01-11'))).toEqual({ id: 'this-week', updatedAt: LATER.toISOString(), start: '2027-01-11', mealIds: ['soup', 'tacos'], bestBefore: {}, byHand: false })
-  })
   it('in this week, keeps the ticks, the extra items and the lunches it has none for', () => {
     let d = togglePick(setPlanned(saved(), ['lunch', 'dinner'], NOW), 'toast', NOW, 'lunch')
     d = addExtraToWeek(toggleHave(togglePick(d, 'pie', NOW), 'lime', NOW), { name: 'Milk', shop: '', aisle: 'dairy' }, NOW, 'milk')
@@ -71,9 +69,9 @@ describe('using a saved week', () => {
   })
 })
 
-it('picks at most seven, and says when its meals are not planned now', () => {
+it('picks at most what the week has room for, and says when its meals are not planned now', () => {
   const many = { ...saved(), savedWeeks: [{ id: 'many', updatedAt: NOW.toISOString(), name: 'Many', mealIds: Array<string>(9).fill('pie') }] }
-  expect(savedWeekRows(many)[0]).toMatchObject({ line: '7 dinners', leftOut: [] })
+  expect(savedWeekRows(many)[0]).toMatchObject({ line: '9 dinners', leftOut: [] })
   expect(currentWeek(pickSavedWeek(many, 'many', LATER))?.mealIds).toHaveLength(7)
   const lunches = saveWeek(togglePick(setPlanned(menu(), ['lunch'], NOW), 'toast', NOW, 'lunch'), 'Lunches', NOW, 'l')
   fails(() => pickSavedWeek(setPlanned(lunches, ['dinner'], NOW), 'l', LATER), NOT_PLANNED)
@@ -144,9 +142,9 @@ describe('the Saved weeks box', () => {
 it('the actions make each change', () => {
   let data = menu('soup', 'tacos')
   const a = savedWeekActions((change: Change) => { data = change(data, NOW); return true }, () => 'w1')
-  a.save('Easy'); a.rename('w1', 'Easier'); a.update('w1'); a.pick('w1', '2027-01-11')
+  a.save('Easy'); a.rename('w1', 'Easier'); a.update('w1'); a.pick('w1')
   expect(data.savedWeeks?.[0].name).toBe('Easier')
-  expect(currentWeek(data)?.start).toBe('2027-01-11')
+  expect(currentWeek(data)?.start).toBe('2027-01-04')
   a.remove('w1')
   expect(savedWeekRows(data)).toEqual([])
 })

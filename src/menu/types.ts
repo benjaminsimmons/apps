@@ -62,8 +62,8 @@ export interface Meal extends Rec {
 
 /** The picked meals, a list for each meal of the day. */
 export interface PickedLists {
-  /** The picked dinners' ids in eating order: the first is eaten on `start`, the next the day after. At most seven, with a meal
-   * eaten on several days there once for each. */
+  /** The picked dinners' ids in eating order: the first is eaten on `start`, the next the day after, with a meal eaten on several
+   * days there once for each, and `''` for a free night between meals. */
   mealIds: string[]
   /** The picked breakfasts, as `mealIds`. Left out when none. */
   breakfastIds?: string[]
@@ -76,15 +76,32 @@ export interface SavedWeek extends Rec, PickedLists {
   name: string
 }
 
+/** How many days a plan covers, and how many of each meal of the day it has. */
+export interface PlanSize {
+  /** The meals of the day planned. */
+  slots: Slot[]
+  /** A whole number from 1 to `MAX_DAYS`. Left out for seven. */
+  days?: number
+  /** How many of each meal, at most one a day. Left out for one every day. */
+  counts?: Partial<Record<Slot, number>>
+}
+
+/** One plan: a week, unless the settings say otherwise. See `currentWeek` for its id. */
 export interface Week extends Rec, PickedLists {
-  /** The day the first meal is eaten. */
+  /** The day the first meal is eaten. A later plan follows on from the one before, so the app works its day out again. */
   start: DateString
+  /** True once it has been started. Left out for a later plan, and for the first, which always has. */
+  begun?: true
+  /** Its own size, when that is not what the settings say: this plan while a change waits for the next, or a finished one. */
+  size?: PlanSize
   /** Best-before dates, keyed by `ingredientKey(name)` from `match.ts`. */
   bestBefore: Record<string, DateString>
   /** True once the order was changed by hand; recording dates then leaves the order alone. */
   byHand: boolean
   /** Shopping list items ticked off, bought or already at home, by `ingredientKey(name)`; they leave this week's list. Left out when none. */
   have?: string[]
+  /** For an item bought for only some of the days, the last day it covers, by `ingredientKey(name)`. Left out when it covers them all. */
+  haveTo?: Record<string, DateString>
   /** The ids of the extra items on this week's list, in the order added. Left out when none. */
   extras?: string[]
   /** When each tick, item, meal and date last changed, kept by `weekChanges.ts` so two people can change the week at once. Left out in a file from before it was kept. */
@@ -136,21 +153,24 @@ export interface FreezerItem extends Rec {
   toMake?: boolean
 }
 
-/** Which meals of the day the household plans. */
-export interface Planned extends Rec {
-  slots: Slot[]
+/** How the household plans and shops. */
+export interface Planned extends Rec, PlanSize {
+  /** How many plans after this one can be filled in. Left out for three. */
+  ahead?: number
+  /** How many days the shopping list covers. Left out for the days in a plan. */
+  shopDays?: number
 }
 
 export interface MenuData {
   version: 1
   meals: Meal[]
-  /** Holds at most one live week, whose id is `WEEK_ID`. */
+  /** This plan and the later and finished ones. */
   weeks: Week[]
   /** The household's food preferences: at most one live record, whose id is `PREFS_ID`. Missing in files saved before preferences existed. */
   prefs?: Prefs[]
   /** The household's preferences in their own words, sent to Gemini: at most one live record, whose id is `PREFS_ID`, with its own change time. Missing in files saved before it existed. */
   likes?: Likes[]
-  /** Which meals of the day are planned: at most one live record, whose id is `PREFS_ID`. Missing until it is first changed, which means dinner only. */
+  /** How many days and meals are planned, and how many days are shopped for: at most one live record, whose id is `PREFS_ID`. Missing until it is first changed, which means dinner only. */
   planned?: Planned[]
   /** Weeks of meals kept to pick again. Missing in files saved before they existed. */
   savedWeeks?: SavedWeek[]
@@ -188,6 +208,9 @@ export interface Likes extends Rec {
 export const PREFS_ID = 'household'
 export const WEEK_ID = 'this-week'
 export const WEEK_SIZE = 7
+export const MAX_DAYS = 14
+export const MAX_AHEAD = 8
+export const MAX_SHOP_DAYS = 28
 
 /** An error whose message is shown to the user as it is. */
 export class MenuError extends Error {}

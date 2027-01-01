@@ -1,4 +1,4 @@
-import type { JSX } from 'react'
+import type { JSX, ReactNode } from 'react'
 import type { FetchLike } from '../shared/driveStore.ts'
 import { askGemini } from '../shared/gemini.ts'
 import type { MenuData } from './types.ts'
@@ -18,6 +18,8 @@ export interface DatesPageProps {
   listener: Listener | null
   geminiKey: string
   fetchFn: FetchLike
+  /** The row of weeks. */
+  plans?: ReactNode
 }
 
 /** Menu planner's page for saying or typing best-before dates. */
@@ -30,5 +32,5 @@ export function DatesPage(props: DatesPageProps): JSX.Element {
     if (found === null) throw new Error(DATES_NOTHING)
     return found
   }
-  return <DatesView items={items} nothingToCheck={items.length === 0 && weekMeals(data).length > 0} listener={props.listener} readWithAi={readWithAi} today={today} onRecord={props.actions.recordDates} />
+  return <DatesView items={items} nothingToCheck={items.length === 0 && weekMeals(data).length > 0} listener={props.listener} readWithAi={readWithAi} today={today} plans={props.plans} onRecord={props.actions.recordDates} />
 }

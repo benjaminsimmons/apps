@@ -7,7 +7,7 @@ const dated = (): MenuData => ({ ...sampleData(), weeks: [sampleWeek({ bestBefor
 
 describe('menu views', () => {
   it('imports', () => {
-    expect(planDays(sampleData())[0].label).toBe('Mon 4 Jan')
+    expect(planDays(sampleData())[0]?.label).toBe('Mon 4 Jan')
   })
   it('live-meals', () => {
     const d = sampleData()
@@ -22,7 +22,7 @@ describe('menu views', () => {
   })
   it('plan-days', () => {
     const days = planDays(dated())
-    expect(days.map((d) => [d.date, d.label, d.meal.id, d.useBy, d.late])).toEqual([
+    expect(days.map((d) => [d?.date, d?.label, d?.meal.id, d?.useBy, d?.late])).toEqual([
       ['2027-01-04', 'Mon 4 Jan', 'spag', null, false],
       ['2027-01-05', 'Tue 5 Jan', 'stirfry', '2027-01-05', false],
       ['2027-01-06', 'Wed 6 Jan', 'salad', '2027-01-05', true],
@@ -31,7 +31,7 @@ describe('menu views', () => {
     expect(planDays(emptyMenu())).toEqual([])
     const gone = sampleData()
     gone.meals[1] = { ...gone.meals[1], deleted: true }
-    expect(planDays(gone).map((d) => [d.date, d.meal.id])).toEqual([['2027-01-04', 'spag'], ['2027-01-05', 'salad'], ['2027-01-06', 'fish']])
+    expect(planDays(gone).map((d) => [d?.date, d?.meal.id])).toEqual([['2027-01-04', 'spag'], ['2027-01-05', 'salad'], ['2027-01-06', 'fish']])
   })
   it('week-items', () => {
     const items = weekItems(dated())

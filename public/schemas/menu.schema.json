@@ -19,7 +19,7 @@
       "items": {
         "$ref": "#/$defs/Week"
       },
-      "description": "At most one live week, whose id is 'this-week'."
+      "description": "The plans, each a week unless planned.days says otherwise: the first has the id 'this-week', the next 'plan-1', then 'plan-2' and so on. This week is the last one begun; later ones can be filled in ahead, and finished ones are kept for a year."
     },
     "prefs": {
       "type": "array",
@@ -40,7 +40,7 @@
       "items": {
         "$ref": "#/$defs/Planned"
       },
-      "description": "Which meals of the day the household plans: at most one live record, whose id is 'household'. May be left out, meaning dinner only."
+      "description": "How the household plans and shops: at most one live record, whose id is 'household'. May be left out, meaning seven dinners in seven days."
     },
     "savedWeeks": {
       "type": "array",
@@ -233,7 +233,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique within its list; the app makes them with crypto.randomUUID(). Records with the same id are merged, and the newer updatedAt wins."
+          "description": "'this-week' for the first plan, then 'plan-1', 'plan-2' and so on. Any other id is left out of the app's pages. Records with the same id are merged."
         },
         "updatedAt": {
           "type": "string",
@@ -246,22 +246,76 @@
         },
         "start": {
           "$ref": "#/$defs/DateString",
-          "description": "The day the first meal is eaten."
+          "description": "The day the first meal is eaten. For a plan not begun yet the app works it out again from the one before."
+        },
+        "begun": {
+          "const": true,
+          "description": "True once the plan was started. Left out for one not started yet, and for 'this-week', which always counts as started."
+        },
+        "size": {
+          "type": "object",
+          "properties": {
+            "slots": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "breakfast",
+                  "lunch",
+                  "dinner"
+                ]
+              },
+              "description": "The meals of the day planned, in the day's order."
+            },
+            "days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 14,
+              "description": "How many days a plan covers. Left out for 7."
+            },
+            "counts": {
+              "type": "object",
+              "properties": {
+                "breakfast": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 14
+                },
+                "lunch": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 14
+                },
+                "dinner": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 14
+                }
+              },
+              "additionalProperties": false,
+              "description": "How many of each meal a plan has, for those with fewer than one a day. Left out for one every day."
+            }
+          },
+          "required": [
+            "slots"
+          ],
+          "additionalProperties": false,
+          "description": "The plan's own size, when that is not what planned says: a finished plan, or this one while a change waits for the next. May be left out."
         },
         "mealIds": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "maxItems": 7,
-          "description": "The picked dinners' ids in eating order: the first is eaten on start, the next the day after. A meal eaten on several days is there once for each."
+          "maxItems": 14,
+          "description": "The picked dinners' ids in eating order: the first is eaten on start, the next the day after. A meal eaten on several days is there once for each. '' is a free night between meals. Ids past what the plan has room for are kept but not shown."
         },
         "breakfastIds": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "maxItems": 7,
+          "maxItems": 14,
           "description": "The picked breakfasts, as mealIds. May be left out when none."
         },
         "lunchIds": {
@@ -269,7 +323,7 @@
           "items": {
             "type": "string"
           },
-          "maxItems": 7,
+          "maxItems": 14,
           "description": "The picked lunches, as mealIds. May be left out when none."
         },
         "bestBefore": {
@@ -289,6 +343,13 @@
             "type": "string"
           },
           "description": "Shopping list items ticked off, bought or already at home, by ingredient key (the name in lower case, without a plural ending); they leave this week's list. May be left out."
+        },
+        "haveTo": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/DateString"
+          },
+          "description": "For an item in have that was bought for only some of the days, the last day it covers, by ingredient key. Left out when it covers them all."
         },
         "extras": {
           "type": "array",
@@ -420,7 +481,47 @@
               "dinner"
             ]
           },
-          "description": "The meals planned each day, in the day's order."
+          "description": "The meals of the day planned, in the day's order."
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 14,
+          "description": "How many days a plan covers. Left out for 7."
+        },
+        "counts": {
+          "type": "object",
+          "properties": {
+            "breakfast": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 14
+            },
+            "lunch": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 14
+            },
+            "dinner": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 14
+            }
+          },
+          "additionalProperties": false,
+          "description": "How many of each meal a plan has, for those with fewer than one a day. Left out for one every day."
+        },
+        "ahead": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "How many plans after this one can be filled in. Left out for 3."
+        },
+        "shopDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 28,
+          "description": "How many days the shopping list covers. Left out for the days in a plan."
         }
       },
       "required": [

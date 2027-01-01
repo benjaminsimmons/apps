@@ -1,12 +1,16 @@
 // Two people, or two devices, changing the same week at once.
 import { describe, expect, it } from 'vitest'
-import { addExtra, addExtraToWeek, liveExtras, removeExtraFromWeek, toggleHave } from '../src/menu/extras.ts'
+import { addExtra, addExtraToWeek, liveExtras, removeExtraFromWeek } from '../src/menu/extras.ts'
+import { toggleHave } from '../src/menu/tickOff.ts'
 import { addMeal, deleteMeal } from '../src/menu/meals.ts'
 import { SHARE_MEALS } from '../src/menu/shareMeals.ts'
 import { exportJson, mergeData, parseJson } from '../src/menu/transfer.ts'
 import { saveWeek } from '../src/menu/savedWeeks.ts'
 import { emptyMenu, type MenuData, type Week } from '../src/menu/types.ts'
-import { recordDates, startWeek, togglePick } from '../src/menu/week.ts'
+import { beginNext, setFirstDay } from '../src/menu/nextPlan.ts'
+import { inPlan } from '../src/menu/plans.ts'
+import { currentWeek } from '../src/menu/currentWeek.ts'
+import { recordDates, slotMeals, startWeek, togglePick } from '../src/menu/week.ts'
 import { joinWeek, stampWeeks, withoutTimes } from '../src/menu/weekChanges.ts'
 import { partText } from '../src/shared/sharePartFile.ts'
 import { putBack, takeIn } from '../src/shared/shareIncoming.ts'
@@ -102,19 +106,30 @@ describe('two people changing one week at the same time', () => {
     p.edit(0, 5, pick('salad'))
     p.edit(1, 6, pick('roast'))
     p.settle()
-    expect(week(p.people[0].data).mealIds).toHaveLength(7)
+    expect(slotMeals(p.people[0].data, 'dinner')).toHaveLength(7)
     expect(withoutTimes(week(p.people[0].data))).toEqual(withoutTimes(week(p.people[1].data)))
   })
-  it('a new week started by one clears both, apart from what the other did after that', () => {
+  it('a next week started by one keeps what the other did to either week at the same time', () => {
     const p = pair(change(start(), 2, tick('lime')))
     p.settle()
-    p.edit(0, 4, extra('tissues'))
     p.edit(0, 4, tick('rice'))
-    p.edit(0, 4, pick('soup'))
-    p.edit(1, 5, (d, now) => startWeek(d, '2027-01-09', now))
-    p.edit(0, 6, tick('bread'))
+    p.edit(0, 4, (d, now) => inPlan(d, 1, (next) => togglePick(next, 'soup', now)))
+    p.edit(1, 5, (d, now) => beginNext(d, '2027-01-09', false, now))
+    p.edit(1, 6, pick('pie'))
     p.settle()
-    for (const { data } of p.people) { expect(week(data)).toMatchObject({ start: '2027-01-09', mealIds: [], have: ['bread'] }); expect(week(data).extras).toBeUndefined() }
+    for (const { data } of p.people) {
+      expect(data.weeks.find((w) => w.id === 'this-week')).toMatchObject({ have: ['lime', 'rice'], mealIds: ['tacos'] })
+      expect(currentWeek(data)).toMatchObject({ id: 'plan-1', start: '2027-01-09', begun: true })
+      expect([...(currentWeek(data)?.mealIds ?? [])].sort()).toEqual(['pie', 'soup'])
+      expect(currentWeek(data)?.have).toBeUndefined()
+    }
+  })
+  it('both starting the next week start the same one', () => {
+    const p = pair(start())
+    p.settle()
+    for (const who of [0, 1] as const) p.edit(who, 5 + who, (d, now) => beginNext(d, '2027-01-09', false, now))
+    p.settle()
+    for (const { data } of p.people) expect(data.weeks.map((w) => w.id).sort()).toEqual(['plan-1', 'this-week'])
   })
   it('a device that was away comes back without undoing anything', () => {
     const away = change(start(), 2, tick('lime'))
@@ -153,14 +168,13 @@ describe('two people changing one week at the same time', () => {
     for (const { data } of p.people) { expect(liveExtras(data)).toHaveLength(1); expect(week(data).extras).toEqual([liveExtras(data)[0].id]) }
     expect(liveExtras(p.people[0].data)[0]).toMatchObject({ shop: 'ALDI', aisle: 'pantry' })
   })
-  it('a start day changed and changed back does not bring the old week back', () => {
-    const p = pair(change(start(), 2, tick('lime')))
+  it('a first day changed by one keeps the ticks of the other', () => {
+    const p = pair(start())
     p.settle()
-    p.edit(0, 5, (d, now) => startWeek(d, '2027-01-09', now))
-    p.edit(0, 6, (d, now) => startWeek(d, '2027-01-02', now))
-    p.edit(1, 7, tick('rice'))
+    p.edit(1, 4, tick('rice'))
+    p.edit(0, 5, (d, now) => setFirstDay(d, '2027-01-03', now))
     p.settle()
-    for (const { data } of p.people) expect(week(data)).toMatchObject({ start: '2027-01-02', mealIds: [], have: ['rice'] })
+    for (const { data } of p.people) expect(week(data)).toMatchObject({ start: '2027-01-03', mealIds: ['tacos'], have: ['rice'] })
   })
   it('a deleted meal leaves the week for both', () => {
     const p = pair(start())

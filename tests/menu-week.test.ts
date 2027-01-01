@@ -3,10 +3,8 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { NO_MEAL, deleteMeal } from '../src/menu/meals.ts'
 import { MenuError, emptyMenu, type Meal, type MenuData, type Week } from '../src/menu/types.ts'
-import {
-  DATE_BAD, NO_WEEK, WEEK_DATE, WEEK_FULL,
-  currentWeek, moveMeal, recordDates, sortWeek, startWeek, togglePick, weekMeals,
-} from '../src/menu/week.ts'
+import { currentWeek } from '../src/menu/currentWeek.ts'
+import { DATE_BAD, NO_WEEK, WEEK_DATE, weekFull, moveMeal, recordDates, sortWeek, startWeek, togglePick, weekMeals } from '../src/menu/week.ts'
 import { checkAll, NOW, STAMP, sampleData, sampleMeal, sampleMeals, sampleWeek } from './menu-fixtures.ts'
 
 const fails = (f: () => unknown, message: string): void => {
@@ -31,10 +29,11 @@ describe('menu week', () => {
     expect(imports).toEqual([
       "import { live, touch } from '../shared/records.ts'",
       "import { isValidDate, todayString } from '../shared/dates.ts'",
-      "import { MenuError, WEEK_ID, WEEK_SIZE } from './types.ts'",
+      "import { MenuError, WEEK_ID } from './types.ts'",
+      "import { currentWeek } from './currentWeek.ts'",
       "import { NO_MEAL } from './meals.ts'",
       "import { orderByBestBefore } from './order.ts'",
-      "import { plannedSlots } from './slots.ts'",
+      "import { mealLimit, planSize, plannedSlots, sizeDays } from './slots.ts'",
       "import { changeLists, idsIn, withIds } from './weekLists.ts'",
     ])
   })
@@ -82,7 +81,7 @@ describe('menu week', () => {
     full.meals.push(sampleMeal('m6', 'Six', []), sampleMeal('m7', 'Seven', []))
     full.weeks = [sampleWeek({ mealIds: ['spag', 'stirfry', 'salad', 'fish', 'pizza', 'm6', 'm7'] })]
     full.meals.push(sampleMeal('m8', 'Eight', []))
-    fails(() => togglePick(full, 'm8', NOW), WEEK_FULL)
+    fails(() => togglePick(full, 'm8', NOW), weekFull(7))
     expect(week(togglePick(full, 'm6', NOW)).mealIds).toHaveLength(6)
   })
   it('move', () => {

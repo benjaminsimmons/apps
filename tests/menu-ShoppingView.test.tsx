@@ -92,7 +92,7 @@ describe('ShoppingView', () => {
     const onRemoveExtra = vi.fn()
     const { container } = render(<ShoppingView groups={shoppingList(d)} have={haveList(d)} onHave={onHave} onRemoveExtra={onRemoveExtra} />)
     await userEvent.click(screen.getByRole('checkbox', { name: 'Have Broccoli' }))
-    expect(onHave).toHaveBeenCalledWith('broccoli')
+    expect(onHave).toHaveBeenCalledWith('broccoli', true)
     expect(screen.queryByRole('button', { name: 'Remove Broccoli' })).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Remove Milk' }))
     expect(onRemoveExtra).toHaveBeenCalledWith('e1')
@@ -101,7 +101,7 @@ describe('ShoppingView', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Ticked off' }).id).toBe('have-title')
     expect([...(home?.querySelectorAll('.name') ?? [])].map((e) => e.textContent)).toEqual(['Rice'])
     await userEvent.click(screen.getByRole('checkbox', { name: 'Put back Rice' }))
-    expect(onHave).toHaveBeenLastCalledWith('rice')
+    expect(onHave).toHaveBeenLastCalledWith('rice', false)
     expect(container.querySelector('section.have')?.previousElementSibling?.className).toBe('shop')
   })
   it('empty: everything at home still shows the list', () => {

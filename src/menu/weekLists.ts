@@ -1,4 +1,5 @@
 /** The week's lists of picked meals, one for each meal of the day. A meal is in a list once for each day it is eaten. */
+import { touch } from '../shared/records.ts'
 import { SLOTS, type PickedLists, type Slot, type Week } from './types.ts'
 
 const FIELDS = { breakfast: 'breakfastIds', lunch: 'lunchIds', dinner: 'mealIds' } as const
@@ -17,6 +18,11 @@ export function withIds<T extends PickedLists>(week: T, slot: Slot, ids: string[
 /** True when the meal is picked for any meal of the day, planned now or not. */
 export function isPicked(week: PickedLists, id: string): boolean {
   return SLOTS.some((slot) => idsIn(week, slot).includes(id))
+}
+
+/** The week without these meals, or the same one when it has none of them. */
+export function withoutMeals(week: Week, gone: string[], now: Date): Week {
+  return gone.some((id) => isPicked(week, id)) ? touch(changeLists(week, (ids) => ids.filter((id) => !gone.includes(id))), now) : week
 }
 
 /** The week with every list put through `change`. */

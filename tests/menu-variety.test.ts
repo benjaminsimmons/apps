@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { MenuError, type Meal, type MenuData } from '../src/menu/types.ts'
-import { currentWeek, WEEK_FULL } from '../src/menu/week.ts'
+import { currentWeek } from '../src/menu/currentWeek.ts'
+import { weekFull } from '../src/menu/week.ts'
 import { ALL_PICKED, fillWeek, isVegetarian, mixLine, pickVaried, proteinOf } from '../src/menu/variety.ts'
 import { NOW, ing, sampleData, sampleMeal, sampleMeals } from './menu-fixtures.ts'
 
@@ -35,11 +36,12 @@ describe('menu variety', () => {
       "import { live } from '../shared/records.ts'",
       "import { todayString } from '../shared/dates.ts'",
       "import { MenuError, WEEK_SIZE } from './types.ts'",
-      "import { WEEK_FULL, currentWeek, newWeek, putWeek } from './week.ts'",
+      "import { currentWeek } from './currentWeek.ts'",
+      "import { addToDays, newWeek, putWeek, slotDays, slotMeals, weekFull } from './week.ts'",
       "import { isActive } from './active.ts'",
       "import { seasonOf, suits } from './season.ts'",
-      "import { goodFor, plannedSlots } from './slots.ts'",
-      "import { idsIn, withIds } from './weekLists.ts'",
+      "import { goodFor, mealLimit, planSize, plannedSlots, sizeDays } from './slots.ts'",
+      "import { withIds } from './weekLists.ts'",
     ])
   })
   it('protein', () => {
@@ -130,7 +132,7 @@ describe('menu variety', () => {
   })
   it('fill-refused', () => {
     const full = { ...sampleData(), meals: MANY, weeks: [{ ...sampleData().weeks[0], mealIds: MANY.slice(0, 7).map((m) => m.id) }] }
-    fails(() => fillWeek(full, NOW), WEEK_FULL)
+    fails(() => fillWeek(full, NOW), weekFull(7))
     const all = sampleData()
     all.weeks[0].mealIds = sampleMeals().map((m) => m.id)
     fails(() => fillWeek(all, NOW), ALL_PICKED)

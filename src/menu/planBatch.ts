@@ -3,7 +3,8 @@ import { touch } from '../shared/records.ts'
 import { changeFreezer, findFreezer } from './freezer.ts'
 import { ingredientKey } from './match.ts'
 import { haveList } from './shopping.ts'
-import { currentWeek, startWeek } from './week.ts'
+import { currentWeek } from './currentWeek.ts'
+import { startWeek } from './week.ts'
 import type { MenuData } from './types.ts'
 
 /** Puts a batch's ingredients on the shopping list. The list belongs to a week, so one starts today when there is none.

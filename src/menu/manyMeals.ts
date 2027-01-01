@@ -1,9 +1,9 @@
 import { touch } from '../shared/records.ts'
 import { MenuError } from './types.ts'
 import { NO_MEAL, deleteMeal } from './meals.ts'
-import { currentWeek } from './week.ts'
+import { isOpen } from './plans.ts'
 import { isActive } from './active.ts'
-import { changeLists, isPicked } from './weekLists.ts'
+import { withoutMeals } from './weekLists.ts'
 import type { Meal, MenuData } from './types.ts'
 
 export const NONE_TICKED = 'Tick at least one meal first.'
@@ -18,14 +18,14 @@ function checked(data: MenuData, ids: string[]): string[] {
   return once
 }
 
-/** Deletes every ticked meal as one change, taking them out of this week. */
+/** Deletes every ticked meal as one change, taking them out of this plan and the later ones. */
 export function deleteMeals(data: MenuData, ids: string[], now: Date): MenuData {
   let next = data
   for (const id of checked(data, ids)) next = deleteMeal(next, id, now)
   return next
 }
 
-/** Makes every ticked meal active (true) or inactive (false) as one change; making them inactive takes them out of this week. */
+/** Makes every ticked meal active (true) or inactive (false) as one change; making them inactive takes them out of this plan and the later ones. */
 export function setActive(data: MenuData, ids: string[], active: boolean, now: Date): MenuData {
   const once = checked(data, ids)
   const changed: string[] = []
@@ -38,8 +38,5 @@ export function setActive(data: MenuData, ids: string[], active: boolean, now: D
     return touch(back, now)
   })
   if (changed.length === 0) return data
-  const week = currentWeek(data)
-  if (active || week === null || !changed.some((id) => isPicked(week, id))) return { ...data, meals }
-  const next = touch(changeLists(week, (ids) => ids.filter((id) => !changed.includes(id))), now)
-  return { ...data, meals, weeks: data.weeks.map((w) => (w === week ? next : w)) }
+  return { ...data, meals, weeks: active ? data.weeks : data.weeks.map((w) => (isOpen(data, w) ? withoutMeals(w, changed, now) : w)) }
 }

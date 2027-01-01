@@ -257,6 +257,39 @@
   .slot-tabs span {
     @apply text-sm font-normal;
   }
+  .plan-row {
+    @apply m-0 mb-4 flex list-none gap-2 overflow-x-auto p-0 pb-1;
+  }
+  .plan-row li {
+    @apply shrink-0;
+  }
+  .plan-row button {
+    @apply flex min-h-11 flex-col items-start px-3 py-2 text-left text-sm font-normal whitespace-nowrap aria-pressed:border-gray-900 aria-pressed:bg-gray-200 dark:aria-pressed:border-gray-100 dark:aria-pressed:bg-gray-700;
+  }
+  .week-ended {
+    @apply mb-4 rounded-xl border border-blue-200 bg-blue-50 p-3 dark:border-blue-900 dark:bg-blue-950;
+  }
+  .week-ended p {
+    @apply mt-0 mb-2 font-semibold;
+  }
+  .week-tools {
+    @apply mt-4;
+  }
+  .plan-settings > ul {
+    @apply m-0 mb-3 list-none overflow-hidden rounded-xl border border-gray-200 bg-white p-0 dark:border-gray-800 dark:bg-gray-900;
+  }
+  .plan-settings > ul > li {
+    @apply flex min-h-14 items-center justify-between gap-3 border-t border-gray-200 px-3 first:border-t-0 dark:border-gray-800;
+  }
+  .shop-days {
+    @apply mb-4 flex flex-wrap items-end gap-x-4 gap-y-2;
+  }
+  .shop-days .field {
+    @apply mb-0;
+  }
+  .shop-days p {
+    @apply m-0 w-full;
+  }
   .picked-count {
     @apply mb-3 font-semibold;
   }

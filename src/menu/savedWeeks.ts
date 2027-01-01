@@ -2,9 +2,10 @@
 import { todayString } from '../shared/dates.ts'
 import { live, touch } from '../shared/records.ts'
 import { isActive } from './active.ts'
-import { plannedSlots, SLOT_LABELS, SLOT_PLURALS } from './slots.ts'
-import { MenuError, SLOTS, WEEK_SIZE, type DateString, type MenuData, type SavedWeek } from './types.ts'
-import { currentWeek, putWeek, slotMeals, startWeek } from './week.ts'
+import { SLOT_LABELS, SLOT_PLURALS, mealLimit, planSize, plannedSlots } from './slots.ts'
+import { MAX_DAYS, MenuError, SLOTS, type MenuData, type SavedWeek } from './types.ts'
+import { currentWeek } from './currentWeek.ts'
+import { newWeek, putWeek, slotMeals } from './week.ts'
 import { idsIn, withIds } from './weekLists.ts'
 import { andList } from './words.ts'
 
@@ -13,7 +14,7 @@ export const SAVED_SAME = 'You already have a saved week with this name.'
 export const SAVED_GONE = 'This saved week is not there any more.'
 export const NOTHING_PICKED = 'Pick some meals first, then save the week.'
 export const NONE_LEFT = 'None of the meals in this saved week are in use any more.'
-export const NOT_PLANNED = 'This saved week is only for meals you do not plan now. Tick them under "Meals to plan each day" in Settings first.'
+export const NOT_PLANNED = 'This saved week is only for meals you do not plan now. Tick them under "How you plan and shop" in Settings first.'
 
 /** A saved week as the page shows it. */
 export interface SavedWeekRow {
@@ -29,10 +30,10 @@ export function liveSavedWeeks(data: MenuData): SavedWeek[] {
   return live(data.savedWeeks ?? []).sort((a, b) => a.name.localeCompare(b.name))
 }
 
-/** The ids that can still be picked, at most a week's worth. */
+/** The ids that can still be picked, at most a plan's worth. */
 function usable(data: MenuData, ids: string[]): string[] {
   const active = new Set(live(data.meals).filter(isActive).map((m) => m.id))
-  return ids.filter((id) => active.has(id)).slice(0, WEEK_SIZE)
+  return ids.filter((id) => active.has(id)).slice(0, MAX_DAYS)
 }
 
 export function savedWeekRows(data: MenuData): SavedWeekRow[] {
@@ -89,15 +90,14 @@ export function deleteSavedWeek(data: MenuData, id: string, now: Date): MenuData
   return replaced(data, touch({ ...needSaved(data, id), deleted: true }, now))
 }
 
-/** Picks a saved week's meals: for a new week from `start`, or in this week, where a meal of the day the saved week has none for stays as it is. */
-export function pickSavedWeek(data: MenuData, id: string, now: Date, start?: DateString): MenuData {
+/** Picks a saved week's meals, as many as this plan has room for. A meal of the day the saved week has none for stays as it is. */
+export function pickSavedWeek(data: MenuData, id: string, now: Date): MenuData {
   const saved = needSaved(data, id)
   const slots = SLOTS.filter((slot) => usable(data, idsIn(saved, slot)).length > 0)
   if (slots.length === 0) throw new MenuError(NONE_LEFT)
   const planned = plannedSlots(data)
   if (!slots.some((slot) => planned.includes(slot))) throw new MenuError(NOT_PLANNED)
-  const ready = start === undefined && currentWeek(data) !== null ? data : startWeek(data, start ?? todayString(now), now)
-  const week = currentWeek(ready)
-  if (week === null) throw new MenuError(SAVED_GONE)
-  return putWeek(ready, slots.reduce((next, slot) => withIds(next, slot, usable(data, idsIn(saved, slot))), week), now)
+  const week = currentWeek(data) ?? newWeek(todayString(now), now)
+  const size = planSize(data)
+  return putWeek(data, slots.reduce((next, slot) => withIds(next, slot, usable(data, idsIn(saved, slot)).slice(0, mealLimit(size, slot))), week), now)
 }

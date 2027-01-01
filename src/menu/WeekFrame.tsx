@@ -8,18 +8,25 @@ export interface WeekFrameProps {
   /** True when the order was changed by hand. */
   byHand: boolean
   onSort: () => void
+  /** What the plan is called; This week when not given. */
+  title?: string
+  /** The row of plans, under the heading. */
+  plans?: ReactNode
+  /** What goes at the end, such as starting the next week. */
+  after?: ReactNode
 }
 
 /** What This week says around its days, whichever way they are shown. No `children` when nothing is picked. */
 export function WeekFrame(props: WeekFrameProps & { children: ReactNode }): JSX.Element {
-  const { hasDates, datesToCheck = true, byHand, onSort, children } = props
+  const { hasDates, datesToCheck = true, byHand, onSort, title = 'This week', children } = props
   return (
     <section className="week" aria-labelledby="view-title">
-      <h1 id="view-title">This week</h1>
+      <h1 id="view-title">{title}</h1>
+      {props.plans}
       {children === null ? (
         <>
           <p className="empty">No meals picked yet.</p>
-          <p><a href="#/menu/pick">Pick this week's meals</a></p>
+          <p><a href="#/menu/pick">{'Pick ' + title.toLowerCase() + "'s meals"}</a></p>
         </>
       ) : (
         <>
@@ -31,6 +38,7 @@ export function WeekFrame(props: WeekFrameProps & { children: ReactNode }): JSX.
           <button type="button" onClick={onSort}>Sort by best-before dates</button>
         </>
       )}
+      {props.after}
     </section>
   )
 }

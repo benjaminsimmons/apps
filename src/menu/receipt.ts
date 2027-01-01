@@ -1,8 +1,8 @@
-import { live, touch } from '../shared/records.ts'
-import { MenuError, WEEK_ID } from './types.ts'
+import { live } from '../shared/records.ts'
+import { MenuError } from './types.ts'
 import { matchItem } from './match.ts'
 import { shoppingList } from './shopping.ts'
-import { currentWeek } from './week.ts'
+import { toggleHave } from './tickOff.ts'
 import { addExtra } from './extras.ts'
 import { noteShop } from './shops.ts'
 import type { Aisle, MenuData } from './types.ts'
@@ -84,12 +84,11 @@ export function saveReceipt(data: MenuData, rows: ReceiptRow[], shop: string, no
   let next = data
   let ticked = 0
   let added = 0
-  const week = currentWeek(next)
-  if (week !== null) {
-    const have = [...(week.have ?? [])]
-    for (const r of chosen) if (r.use.kind === 'have' && !have.includes(r.use.key)) have.push(r.use.key)
-    ticked = have.length - (week.have ?? []).length
-    if (ticked > 0) next = { ...next, weeks: next.weeks.map((w) => (w.id === WEEK_ID && w.deleted !== true ? touch({ ...w, have }, now) : w)) }
+  const left = new Set(toBuy(data).map((t) => t.key))
+  for (const r of chosen) {
+    if (r.use.kind !== 'have' || !left.delete(r.use.key)) continue
+    next = toggleHave(next, r.use.key, now, true)
+    ticked++
   }
   for (const r of chosen) {
     if (r.use.kind !== 'extra') continue

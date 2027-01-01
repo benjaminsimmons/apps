@@ -6,7 +6,7 @@ import {
 import { addFreezerIdea, freezerPrompt, freezingLine, parseFreezerReply } from '../src/menu/freezerAi.ts'
 import { freezerRows } from '../src/menu/freezerRows.ts'
 import { cancelBatch, planBatch } from '../src/menu/planBatch.ts'
-import { toggleHave } from '../src/menu/extras.ts'
+import { toggleHave } from '../src/menu/tickOff.ts'
 import { haveList, shoppingList } from '../src/menu/shopping.ts'
 import { renameShop, shopNames } from '../src/menu/shops.ts'
 import { exportJson, mergeData, parseJson } from '../src/menu/transfer.ts'

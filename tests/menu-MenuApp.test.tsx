@@ -141,9 +141,6 @@ describe('MenuApp', () => {
     expect(screen.getByText('4 of 7 picked')).toBeTruthy()
     await userEvent.click(screen.getByLabelText('Homemade pizza'))
     await waitFor(() => expect(saved(s).weeks[0].mealIds).toEqual(['spag', 'stirfry', 'salad', 'fish', 'pizza']))
-    fireEvent.change(screen.getByLabelText('First day'), { target: { value: '2027-01-11' } })
-    await userEvent.click(screen.getByRole('button', { name: 'Start new week' }))
-    await waitFor(() => expect(saved(s).weeks[0]).toMatchObject({ start: '2027-01-11', mealIds: [] }))
   })
   it('meals-page', async () => {
     const go = vi.fn()
@@ -372,7 +369,7 @@ describe('MenuApp', () => {
     const r = render(<MenuApp {...props('#/menu/pick', { store: s })} />)
     await loaded()
     await userEvent.click(screen.getByLabelText('Eight'))
-    expect(screen.getByRole('alert').textContent).toContain('Seven meals are picked already. Untick one first.')
+    expect(screen.getByRole('alert').textContent).toContain('7 meals are picked already. Untick one first.')
     r.rerender(<MenuApp {...props('#/menu/guide', { store: s })} />)
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
   })

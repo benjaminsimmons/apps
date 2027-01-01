@@ -22,8 +22,8 @@ describe('menu meals', () => {
     const source = readFileSync(fileURLToPath(new URL('../src/menu/meals.ts', import.meta.url)), 'utf8')
     const imports = source.split('\n').filter((l) => l.startsWith('import '))
     expect(imports).toContain("import { touch } from '../shared/records.ts'")
-    expect(imports).toContain("import { MenuError, WEEK_ID } from './types.ts'")
-    for (const line of imports) expect(line).toMatch(/from '(\.\.\/shared\/records|\.\/types|\.\/ingredients|\.\/weekLists)\.ts'$/)
+    expect(imports).toContain("import { MenuError } from './types.ts'")
+    for (const line of imports) expect(line).toMatch(/from '(\.\.\/shared\/records|\.\/types|\.\/ingredients|\.\/weekLists|\.\/plans)\.ts'$/)
   })
   it('blank', () => {
     expect(blankIngredient()).toEqual({ name: '', amount: '', shop: '', aisle: 'veg' })
