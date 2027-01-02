@@ -3,6 +3,22 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2649,
+      "time": "2027-01-02T21:33:15+10:00",
+      "versions": {
+        "platform": "1.24.0",
+        "menu": "1.28.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Add nutrition info fields eg protein carbs calories fibre for a meal either keyed in or added by Gemini.",
+          "task": "Add nutrition info fields eg protein carbs calories fibre for a meal either keyed in or added by Gemini"
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2644,
       "time": "2027-01-02T21:25:09+10:00",
       "versions": {

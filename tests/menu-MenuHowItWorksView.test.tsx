@@ -12,7 +12,7 @@ describe('MenuHowItWorksView', () => {
     expect(MENU_HOW_SECTIONS).toEqual(['Where your meals are kept', 'How the weeks follow on', 'Listening for dates', 'How the week is put in order', 'Meals for each season', 'What is in the freezer', 'Food preferences', 'What needs the internet', 'The AI helper', 'Backups'])
     const { container } = render(<MenuHowItWorksView />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(MENU_HOW_SECTIONS)
-    expect(container.querySelectorAll('section > p')).toHaveLength(26)
+    expect(container.querySelectorAll('section > p')).toHaveLength(27)
     expect(screen.getByText(/^The folder is remembered, so you choose it once/)).toBeTruthy()
     expect(screen.getByText(/^"Scan a receipt" reads the pasted text with the app's own code/).textContent).toContain('"Read the text with Gemini" sends only the receipt\'s text and the names of your shops')
     expect(screen.getByText(/^"Pick a varied week" is worked out by the app itself, with no Gemini/).textContent).toContain('the same meals always give the same choice')
@@ -35,6 +35,12 @@ describe('MenuHowItWorksView', () => {
     render(<MenuHowItWorksView />)
     expect(screen.getByText(/^Your food preferences are kept with your meals\./).textContent).toContain('always check the ingredients yourself for allergies.')
     expect(screen.getByText(/To write a recipe, the meal's name, its ingredients, how many it serves, how long it takes and your food preferences are sent, only when you press "Write with Gemini"/)).toBeTruthy()
+  })
+  it('nutrition', () => {
+    render(<MenuHowItWorksView />)
+    const paragraph = screen.getByText(/name, ingredients, recipe and how many it serves are sent, only when you press "Estimate with Gemini"/)
+    expect(paragraph.textContent).toContain('nothing is saved until you press "Save nutrition"')
+    expect(paragraph.closest('section')?.querySelector('h2')?.textContent).toBe('The AI helper')
   })
   it('bulk', () => {
     render(<MenuHowItWorksView />)

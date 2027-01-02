@@ -37,6 +37,16 @@ export type Slot = 'breakfast' | 'lunch' | 'dinner'
 
 export const SLOTS: Slot[] = ['breakfast', 'lunch', 'dinner']
 
+/** What one serving has in it, each from 0 to 9,999. Any not given is left out. */
+export interface Nutrition {
+  /** Kilocalories. */
+  calories?: number
+  /** Grams, as are the two below. */
+  protein?: number
+  carbs?: number
+  fibre?: number
+}
+
 export interface Meal extends Rec {
   name: string
   ingredients: Ingredient[]
@@ -48,6 +58,8 @@ export interface Meal extends Rec {
   cookFor?: number
   /** About how many minutes it takes to make, a whole number from 1. Left out when not given. */
   minutes?: number
+  /** What one serving has in it, typed in or estimated. Left out when empty. */
+  nutrition?: Nutrition
   /** Short labels such as `vegetarian` or `quick`, in the order written. Left out when not given. */
   tags?: string[]
   /** True for a favourite meal, shown first in the meal list and when picking the week. Left out when it is not one. */

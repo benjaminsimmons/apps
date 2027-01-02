@@ -31,11 +31,19 @@ describe('menu actions', () => {
       expect(source, name).toContain(name + ' as ' + name + 'Data')
     }
     const froms = [...source.matchAll(/ from '([^']+)'/g)].map((m) => m[1])
-    expect([...new Set(froms)].sort()).toEqual(['../shared/answerUndo.ts', '../shared/records.ts', '../shared/savedPages.ts', './bulk.ts', './extras.ts', './freezerActions.ts', './ingredients.ts', './manyMeals.ts', './meals.ts', './nextPlan.ts', './people.ts', './planSettings.ts', './prefs.ts', './receipt.ts', './season.ts', './shopDays.ts', './shops.ts', './slots.ts', './suggest.ts', './tickOff.ts', './transfer.ts', './types.ts', './useMenu.ts', './variety.ts', './week.ts', './weekChanges.ts'])
+    expect([...new Set(froms)].sort()).toEqual(['../shared/answerUndo.ts', '../shared/records.ts', '../shared/savedPages.ts', './bulk.ts', './extras.ts', './freezerActions.ts', './ingredients.ts', './manyMeals.ts', './meals.ts', './nextPlan.ts', './nutrition.ts', './people.ts', './planSettings.ts', './prefs.ts', './receipt.ts', './season.ts', './shopDays.ts', './shops.ts', './slots.ts', './suggest.ts', './tickOff.ts', './transfer.ts', './types.ts', './useMenu.ts', './variety.ts', './week.ts', './weekChanges.ts'])
     expect(source).toContain('addPage as addPageData')
     const h = harness()
     expect(h.a.togglePick('pizza')).toBe(true)
     expect(h.data().weeks[0].mealIds).toContain('pizza')
+  })
+  it('nutrition', () => {
+    const h = harness()
+    expect(h.a.setNutrition('pizza', { calories: 700 })).toBe(true)
+    expect(meal(h.data(), 'pizza')?.nutrition).toEqual({ calories: 700 })
+    expect(h.a.setNutrition('pizza', { calories: NaN })).toBe(false)
+    expect(h.message()).toBe('Enter each nutrition number as 0 to 9,999, or leave it blank.')
+    expect(meal(h.data(), 'pizza')?.nutrition).toEqual({ calories: 700 })
   })
   it('add-meal', () => {
     const h = harness(emptyMenu())

@@ -12,15 +12,19 @@ export interface RecipeReply {
   ingredients: IngredientInput[]
 }
 
+/** The meal's ingredients for a prompt, each with its amount as typed. */
+export function ingredientsText(meal: Pick<Meal, 'ingredients'>): string {
+  return meal.ingredients.map((i) => (i.amount === '' ? i.name : i.name + ' (' + i.amount + ')')).join(', ')
+}
+
 /** `more` is said after the dish's own facts, such as that it is made to freeze. */
 export function recipePrompt(meal: Pick<Meal, 'name' | 'ingredients' | 'serves' | 'minutes'>, prefs: PrefsInput, more: string[] = []): string {
-  const items = meal.ingredients.map((i) => (i.amount === '' ? i.name : i.name + ' (' + i.amount + ')'))
   const lines = [
     'Write a recipe for a household to cook at home. Reply with only JSON, with no markdown, laid out like this:',
     '{"ingredients": [{"name": "Chicken thighs", "amount": "500 g", "aisle": "meat"}], "method": ["1. Heat the oven to 200 degrees, 10 minutes."]}',
     'Each aisle is one of: ' + AISLES.join(', ') + '.',
     'The meal: ' + meal.name,
-    items.length > 0 ? 'Its ingredients: ' + items.join(', ') + '.' : 'No ingredients are listed yet, so choose them.',
+    meal.ingredients.length > 0 ? 'Its ingredients: ' + ingredientsText(meal) + '.' : 'No ingredients are listed yet, so choose them.',
   ]
   if (meal.serves !== undefined) lines.push('It serves ' + meal.serves + '.')
   if (meal.minutes !== undefined) lines.push('It should take about ' + meal.minutes + ' minutes.')

@@ -11,6 +11,13 @@ export const MEAL_NAME_TAKEN = 'There is already a meal with that name.'
 export const NO_MEAL = 'That meal no longer exists.'
 export const RECIPE_LONG = 'Keep the recipe under 10,000 characters.'
 
+/** The meal with that id; refused when it is missing or deleted. */
+export function findMeal(data: MenuData, id: string): Meal {
+  const meal = data.meals.find((m) => m.id === id)
+  if (!meal || meal.deleted) throw new MenuError(NO_MEAL)
+  return meal
+}
+
 export function addMeal(data: MenuData, name: string, now: Date, id: string): MenuData {
   const trimmedName = name.trim()
   if (trimmedName === '') {

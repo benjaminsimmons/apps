@@ -1,6 +1,6 @@
-import { MenuError, SEASONS, type DateString, type Meal, type MenuData, type Season } from './types.ts'
+import { SEASONS, type DateString, type Meal, type MenuData, type Season } from './types.ts'
 import { live, touch } from '../shared/records.ts'
-import { NO_MEAL, addMeal } from './meals.ts'
+import { addMeal, findMeal } from './meals.ts'
 import { andList } from './words.ts'
 
 export const SEASON_LABELS: Record<Season, string> = { summer: 'Summer', autumn: 'Autumn', winter: 'Winter', spring: 'Spring' }
@@ -42,12 +42,6 @@ function withSeasons(meal: Meal, seasons: Season[]): Meal {
   return next
 }
 
-function findMeal(data: MenuData, id: string): Meal {
-  const meal = live(data.meals).find((m) => m.id === id)
-  if (meal === undefined) throw new MenuError(NO_MEAL)
-  return meal
-}
-
 /** Marks the seasons a meal suits; none means all year. */
 export function setSeasons(data: MenuData, id: string, seasons: Season[], now: Date): MenuData {
   const meal = findMeal(data, id)
@@ -74,8 +68,8 @@ export function versionsLeft(data: MenuData, meal: Meal): Season[] {
 export function copyForSeason(data: MenuData, id: string, season: Season, now: Date, copyId: string, ingredientIds: string[]): MenuData {
   const meal = findMeal(data, id)
   const next = addMeal(data, versionName(meal, season), now, copyId)
-  const { ingredients, recipe, serves, cookFor, minutes, tags, favourite, slots } = meal
-  const same = { ...(recipe === undefined ? {} : { recipe }), ...(serves === undefined ? {} : { serves }), ...(cookFor === undefined ? {} : { cookFor }), ...(minutes === undefined ? {} : { minutes }), ...(tags === undefined ? {} : { tags }), ...(favourite === undefined ? {} : { favourite }), ...(slots === undefined ? {} : { slots }) }
+  const { ingredients, recipe, serves, cookFor, minutes, nutrition, tags, favourite, slots } = meal
+  const same = { ...(recipe === undefined ? {} : { recipe }), ...(serves === undefined ? {} : { serves }), ...(cookFor === undefined ? {} : { cookFor }), ...(minutes === undefined ? {} : { minutes }), ...(nutrition === undefined ? {} : { nutrition }), ...(tags === undefined ? {} : { tags }), ...(favourite === undefined ? {} : { favourite }), ...(slots === undefined ? {} : { slots }) }
   const others = (marked(meal).length === 0 ? SEASONS : marked(meal)).filter((s) => s !== season)
   return {
     ...next,

@@ -1,3 +1,4 @@
+import { objectIn } from '../shared/replyJson.ts'
 import type { ReadReceipt } from './receipt.ts'
 
 export const GEMINI_NOTHING = 'Gemini found no items in that. Check the text, or press "Read the text".'
@@ -18,16 +19,8 @@ export function receiptPrompt(text: string | null, shops: string[]): string {
 
 /** Gemini's reply as a read receipt, items trimmed and each once (case ignored); null when it holds no items. */
 export function parseReceiptReply(reply: string): ReadReceipt | null {
-  const first = reply.indexOf('{')
-  const last = reply.lastIndexOf('}')
-  if (first === -1 || last <= first) return null
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(reply.slice(first, last + 1))
-  } catch {
-    return null
-  }
-  if (typeof parsed !== 'object' || parsed === null || !('items' in parsed) || !Array.isArray(parsed.items)) return null
+  const parsed = objectIn(reply)
+  if (parsed === null || !Array.isArray(parsed.items)) return null
   const seen = new Set<string>()
   const items: string[] = []
   for (const item of parsed.items as unknown[]) {
@@ -36,6 +29,6 @@ export function parseReceiptReply(reply: string): ReadReceipt | null {
     items.push(item.trim())
   }
   if (items.length === 0) return null
-  const shop = 'shop' in parsed && typeof parsed.shop === 'string' ? parsed.shop.trim() : ''
+  const shop = typeof parsed.shop === 'string' ? parsed.shop.trim() : ''
   return { shop, items }
 }
