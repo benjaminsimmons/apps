@@ -8,13 +8,9 @@ test-results
 public/*.png
 public/icons/
 *.tsbuildinfo
-spec/queue.log
-spec/queue_state.json
-spec/queue-status.txt
-spec/failures/
-spec/QUEUE_CLOSED
 lighthouse-report*
 scripts/drive-scope-test/picker-key.js
 __pycache__/
 *.pyc
 .work-attachments/
+training-videos/

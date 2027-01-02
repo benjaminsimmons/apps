@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ESLint } from 'eslint'
 
-// The builder rules (spec/STANDARD.md) forbid non-null assertions in the code Qwen writes; the lint holds src/ to it.
+// Non-null assertions are forbidden in src/; the lint holds src/ to it.
 const lint = async (filePath: string, code: string) => {
   const [result] = await new ESLint().lintText(code, { filePath })
   return result.messages.filter((m) => m.ruleId === '@typescript-eslint/no-non-null-assertion')

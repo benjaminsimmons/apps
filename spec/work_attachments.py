@@ -1,5 +1,5 @@
 """The files attached to a task, saved in its work order's checkout for the agent to read ("Build queue: the runner gives
-Claude every file attached to a task when it writes the cards"). Planner keeps them two ways: images on the task itself
+Claude every file attached to a task when it writes the cards"; it writes a brief now). Planner keeps them two ways: images on the task itself
 (PNG or JPEG data URLs), and the task's attachment folder, `<prefix>Planner attachments/<title> [<task id>]/` in Google
 Drive, which Drive for desktop syncs to this Mac. The folder is found by the task id in its name, as Planner finds it.
 The copies go in DIR, which is never committed (work_branch.NEVER_COMMIT)."""
@@ -81,7 +81,7 @@ def prompt_lines(found):
     """The lines for the prompt: the files to read, and the folders that could not be."""
     lines = []
     if found.files:
-        lines.append("Attached files: read each before you write the cards (screenshots, wireframes and documents Ben attached):")
+        lines.append("Attached files: read each before you write the brief (screenshots, wireframes and documents Ben attached):")
         lines += [f"- {f.path}" + (f" ({f.label})" if f.label else "") for f in found.files]
     for ref in found.unread:
         lines.append(f"The task's attachment folder could not be read on this machine: {ref}")

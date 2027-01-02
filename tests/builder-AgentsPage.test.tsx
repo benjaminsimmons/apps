@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { AgentsPage } from '../src/builder/AgentsPage.tsx'
-import { setAgents } from '../src/planner/agentSettings.ts'
+import { resetWords, setAgents } from '../src/planner/agentSettings.ts'
 import type { AgentActions } from '../src/planner/agentActions.ts'
 import { sampleData as plainData } from './planner-fixtures.ts'
 import { setCoding } from '../src/planner/codingSetting.ts'
@@ -20,8 +20,8 @@ describe('planner AgentsPage ("Planner: an Agents page with who does each role, 
   it('roles: each role shows its first choice and the order in use; choosing another agent puts it first', () => {
     const a = actions()
     render(<AgentsPage data={sampleData([])} actions={a} />)
-    expect(row('Typing the code')).toContain('Qwen, then Claude')
-    fireEvent.change(screen.getByLabelText('First choice for Typing the code'), { target: { value: 'claude' } })
+    expect(row('Writing the code')).toContain('Qwen, then Claude')
+    fireEvent.change(screen.getByLabelText('First choice for Writing the code'), { target: { value: 'claude' } })
     expect(a.setRoleAgents).toHaveBeenCalledWith('build', ['claude', 'qwen'])
   })
   it('running-low ("Build queue: follow Claude\'s 5-hour and weekly limits, not a monthly cap"): the switch calls claudeRunningLow, and when on, every role with Claude first shows Gemini first, but fixing waits for Claude', () => {
@@ -30,13 +30,13 @@ describe('planner AgentsPage ("Planner: an Agents page with who does each role, 
     fireEvent.click(screen.getByLabelText(/Claude running low/))
     expect(a.claudeRunningLow).toHaveBeenCalledWith(true)
     rerender(<AgentsPage data={setAgents(sampleData([]), { claudeRunningLow: true }, NOW)} actions={a} />)
-    expect([row('Fixing').includes('Gemini'), row('Cards and tests'), row('Review')]).toEqual([
+    expect([row('Fixing').includes('Gemini'), row('Writing the brief'), row('Review')]).toEqual([
       false, expect.stringContaining('Gemini, then Claude'), expect.stringContaining('Gemini, then Claude')])
   })
   it('can-do ("Build queue: a build or fix never goes to an agent that cannot change files"): Gemini is not offered for typing or fixing the code', () => {
     render(<AgentsPage data={sampleData([])} actions={actions()} />)
     const offered = (name: string) => Array.from((screen.getByLabelText('First choice for ' + name) as HTMLSelectElement).options).map((o) => o.value)
-    expect([offered('Typing the code').includes('gemini'), offered('Fixing').includes('gemini'), offered('Review').includes('gemini')]).toEqual([false, false, true])
+    expect([offered('Writing the code').includes('gemini'), offered('Fixing').includes('gemini'), offered('Review').includes('gemini')]).toEqual([false, false, true])
   })
   it('pause: Pause all new work pauses, and once paused the page says so and offers Resume', () => {
     const a = actions()
@@ -59,7 +59,7 @@ describe('planner AgentsPage ("Planner: an Agents page with who does each role, 
     fireEvent.click(screen.getByRole('button', { name: "Save: Running low at this share of Claude's limit (%)" }))
     expect(a.claudeUsageLimit).toHaveBeenCalledWith(null)
     const text = screen.getByRole('region', { name: 'Agents' }).textContent ?? ''
-    for (const part of ["Claude's 5-hour and weekly limits", 'at 80% unless you set another share', 'App Builder cannot see that use']) expect(text).toContain(part)
+    for (const part of ["Claude's 5-hour and weekly limits", 'at 80% unless you set another share', "from each Claude run and from Claude's own usage report", 'App Builder cannot see that use']) expect(text).toContain(part)
     expect(text).not.toMatch(/monthly/i)
   })
   it('day-allowance ("Planner: allow Claude a share of its weekly limit each day"): today\'s allowance shows the default when blank, saves on its Save button, and blank saves the default', () => {
@@ -67,7 +67,7 @@ describe('planner AgentsPage ("Planner: an Agents page with who does each role, 
     const a = actions()
     render(<AgentsPage data={sampleData([])} actions={a} now={friday} />)
     const label = "Claude may use up to this much of its weekly limit today (%)"
-    expect(screen.getByText("Left blank, Claude may use 42% of its weekly limit by tonight: 14% for each day of its week, and today is day 3, counting Wednesday, its reset day, as day 1.")).toBeTruthy()
+    expect(screen.getByText("Left blank, Claude may use 42% of its weekly limit by tonight: 14% for each day of its week, and today is day 3. Its week starts again at day 1 on " + resetWords(NOW) + ".")).toBeTruthy()
     fireEvent.change(screen.getByLabelText(label), { target: { value: '80' } })
     expect(a.claudeDayAllowance).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Save: ' + label }))
@@ -84,7 +84,7 @@ describe('planner AgentsPage ("Planner: an Agents page with who does each role, 
     render(<AgentsPage data={sampleData([reviewedTask()])} actions={actions()} now={NOW} />)
     const board = screen.getByRole('table', { name: 'This month by agent and role' })
     expect([...board.querySelectorAll('tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))).toEqual([
-      ['Qwen', 'Typing the code', '1', '2', '0'], ['Claude', 'Testing', '1', '1', '0']])
+      ['Qwen', 'Writing the code', '1', '2', '0'], ['Claude', 'Testing', '1', '1', '0']])
     cleanup()
     render(<AgentsPage data={sampleData([reviewedTask()])} actions={actions()} now={new Date('2027-05-01T09:00:00.000Z')} />)
     expect(screen.getByText('No steps have run this month.')).toBeTruthy()

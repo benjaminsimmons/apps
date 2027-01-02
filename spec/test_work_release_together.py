@@ -5,7 +5,7 @@ Every command is faked except git, which runs in temporary repositories. Run: py
 import json, pathlib, subprocess, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import work_branch, work_queue, work_release
+import work_branch, work_brief, work_release
 from test_release_plan import CHANGELOG, approved_task
 
 NOW = "2026-12-24T02:00:00Z"
@@ -20,7 +20,9 @@ def git(folder, *args):
 class Rig:
     def __init__(self, tmp_path):
         self.repo = tmp_path / "apps"
-        (self.repo / "spec/cards").mkdir(parents=True)
+        (self.repo / "spec").mkdir(parents=True)
+        (self.repo / "spec/runs.jsonl").write_text("")
+        (self.repo / ".gitattributes").write_text("spec/runs.jsonl merge=union\n")
         (self.repo / "changelog.json").write_text(json.dumps(CHANGELOG))
         git(tmp_path, "init", "-q", "-b", "integration", str(self.repo))
         for args in (["config", "user.name", "Test"], ["config", "user.email", "test@example.invalid"],
@@ -28,17 +30,15 @@ class Rig:
             git(self.repo, *args)
         git(self.repo, "update-ref", "refs/remotes/origin/integration", "HEAD")
         self.tasks = []
-        for title, card, file in TASKS:
-            task = approved_task(title, specCards=card)
+        for title, name, file in TASKS:
+            task = approved_task(title)
             checkout = self.repo / ".claude" / "worktrees" / work_branch.branch_for(task)
             git(self.repo, "worktree", "add", "-q", "-b", work_branch.branch_for(task), str(checkout), "integration")
-            (checkout / "spec/cards").mkdir(parents=True, exist_ok=True)
-            (checkout / "spec/cards" / f"{card}.md").write_text(f"# {card}\n\n**File:** `{file}`\n**Tests:** `tests/x.test.ts`\n")
             (checkout / file).parent.mkdir(parents=True, exist_ok=True)
-            (checkout / file).write_text(f"export const built = '{card}'\n")
+            (checkout / file).write_text(f"export const built = '{name}'\n")
+            work_brief.append_runs(checkout, [work_brief.entry(checkout, file, "brief", task=title)])
             git(checkout, "add", ".")
-            git(checkout, "commit", "-q", "-m", f"built {card}")
-            work_queue.record_built(checkout, f"{card}.md")
+            git(checkout, "commit", "-q", "-m", f"built {name}")
             self.tasks.append(task)
         self.ran, self.writes = [], []
 

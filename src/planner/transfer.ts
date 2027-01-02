@@ -9,6 +9,7 @@ import { isRepeatRule, repeatText } from './dates.ts'
 import { readProposal } from './proposalShape.ts'
 import { cleanAttachments } from './taskImages.ts'
 import { readDecisions, readWork } from './workShape.ts'
+import { keepQueue } from './outOfQueue.ts'
 
 export const CSV_HEADER = ['Title', 'List', 'Done', 'Due', 'Important', 'My Day', 'Repeat', 'Notes', 'Steps', 'Priority', 'Focus plan', 'Created', 'Completed']
 
@@ -190,7 +191,7 @@ function withTaskLists(lists: PlannerList[], tasks: Task[]): PlannerList[] {
 }
 
 export function mergeData(mine: PlannerData, theirs: PlannerData): PlannerData {
-  const tasks = mergeRecords(mine.tasks, theirs.tasks)
+  const tasks = keepQueue(mergeRecords(mine.tasks, theirs.tasks), mine.tasks, theirs.tasks)
   return {
     version: 1,
     lists: withTaskLists(mergeRecords(mine.lists, theirs.lists), tasks),

@@ -6,6 +6,8 @@ export interface ChangeLogPageProps {
   /** True in the test version (`EDITION.test`). */
   test: boolean
   releases: Release[]
+  /** Where each change's task opens, by the task's title: only the tasks in this person's own Planner. */
+  taskLinks?: Map<string, string>
 }
 
 export const CHANGES_MAIN_INTRO = 'What is new in each version of the apps, newest first. The version number is at the foot of every page.'
@@ -45,7 +47,7 @@ export function ChangeLogPage(props: ChangeLogPageProps): JSX.Element {
               <p className="hint">{(props.test ? (r.edition === 'test' ? 'Test version · ' : 'Main version · ') : '') + 'Build ' + r.build}</p>
               <ul>
                 {r.changes.map((c, i) => (
-                  <li key={i}>{(app === 'all' && c.app !== 'platform' ? LINE_NAMES[c.app] + ': ' : '') + c.text}</li>
+                  <li key={i}>{(app === 'all' && c.app !== 'platform' ? LINE_NAMES[c.app] + ': ' : '') + c.text}{c.task !== undefined && props.taskLinks?.has(c.task) === true && <>{' '}<a href={props.taskLinks.get(c.task)} aria-label={'Task: ' + c.task}>Task</a></>}</li>
                 ))}
               </ul>
             </section>

@@ -76,7 +76,7 @@ class Gemini:
         start = time.monotonic()
         try:
             reply = post(f"{API}/{MODEL}:generateContent",
-                         {"contents": [{"parts": [{"text": contract.prompt_of(job)}]}]}, key)
+                         {"contents": [{"parts": [{"text": job.prompt}]}]}, key)
         except Exception as e:  # never let the key out in an error
             return contract.failed(NAME, job, f"Gemini could not run: {e}".replace(key, "(the key)"), contract.minutes_since(start))
         text = reply_text(reply)

@@ -97,28 +97,6 @@ def test_the_repository_ignores_python_cache_folders():
     assert "__pycache__/" in ignore and "*.pyc" in ignore
 
 
-GOOD = "# a\n\n**File:** `src/a.ts`\n**Tests:** `tests/a.test.ts`\n"
-BAD = "# b\n\n**File:** `src/b.ts`\n**Tests:** `tests/b.test.ts`\n"
-
-
-def test_a_failed_multi_card_build_keeps_the_cards_that_built_and_drops_the_rest(repo):
-    for path, text in {"spec/cards/a.md": GOOD, "spec/cards/b.md": BAD, "src/a.ts": "export const a = 1\n",
-                       "tests/a.test.ts": "a test\n", "src/b.ts": "broken\n", "tests/b.test.ts": "b test\n"}.items():
-        (repo / path).parent.mkdir(parents=True, exist_ok=True)
-        (repo / path).write_text(text)
-    line = {"passed": False, "checks": {"build a.md": True, "build b.md": False}}
-    sha = work_branch.keep_built(repo, ONE, line)
-    work_branch.reset(repo)
-    assert sha and git(repo, "log", "-1", "--format=%B").startswith(f"{ONE}: kept the cards that built: a.md")
-    assert sorted(git(repo, "show", "--name-only", "--format=", "HEAD").split()) == ["spec/cards/a.md", "src/a.ts", "tests/a.test.ts"]
-    assert not (repo / "src/b.ts").exists() and not (repo / "spec/cards/b.md").exists()
-
-
-def test_a_failed_build_with_no_card_that_built_keeps_nothing(repo):
-    assert work_branch.keep_built(repo, ONE, {"passed": False, "checks": {"build b.md": False}}) is None
-    assert work_branch.keep_built(repo, ONE, {"passed": False, "checks": {"claude replied": True}}) is None
-
-
 def test_an_existing_work_orders_checkout_is_left_as_it_is(repo):
     """"Build queue: the runner stops copying its own scripts into each work branch": taking up a work order's
     checkout again commits nothing, so its branch holds only the task's own work."""

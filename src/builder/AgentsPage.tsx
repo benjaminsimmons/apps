@@ -2,7 +2,7 @@ import { useState, type JSX } from 'react'
 import type { PlannerData } from '../planner/types.ts'
 import type { AgentActions } from '../planner/agentActions.ts'
 import type { AgentName, Role } from '../planner/workTypes.ts'
-import { AGENT_CHOICES, agentsOf, buildsStopped, canDo, dayAllowance, DAY_SHARE, ladderInUse } from '../planner/agentSettings.ts'
+import { AGENT_CHOICES, agentsOf, buildsStopped, canDo, dayAllowance, DAY_SHARE, ladderInUse, resetWords } from '../planner/agentSettings.ts'
 import { ROLES } from '../planner/workShape.ts'
 import { agentName, ROLE_NAMES } from '../planner/workText.ts'
 import { codingOn } from '../planner/codingSetting.ts'
@@ -29,7 +29,7 @@ function DayAllowance(props: { data: PlannerData; now: Date; onSave: (n: number 
       <NumberSetting key={String(today.set) + String(today.percent)} id="claude-day-allowance" label="Claude may use up to this much of its weekly limit today (%)" value={today.set ? today.percent : undefined} blankIsNone onSave={props.onSave} />
       <p>{today.set
         ? 'Today Claude may use up to ' + String(today.percent) + '% of its weekly limit, as you set it, until midnight; then the default applies again.'
-        : 'Left blank, Claude may use ' + String(today.percent) + '% of its weekly limit by tonight: ' + String(DAY_SHARE) + '% for each day of its week, and today is day ' + String(today.day) + ', counting Wednesday, its reset day, as day 1.'}</p>
+        : 'Left blank, Claude may use ' + String(today.percent) + '% of its weekly limit by tonight: ' + String(DAY_SHARE) + '% for each day of its week, and today is day ' + String(today.day) + '. Its week starts again at day 1 on ' + resetWords(props.now) + '.'}</p>
     </>
   )
 }
@@ -76,7 +76,7 @@ export function AgentsPage({ data, actions, now }: AgentsPageProps): JSX.Element
       </p>
 
       <h2>Who does each role</h2>
-      <p>Each role is tried in order: when one agent hands a role on, the next takes it, and when none is left the work stops and shows on Waiting for you. The first choice can be changed; the rest keep their order. Gemini cannot change files, so it never types or fixes the code.</p>
+      <p>Each role is tried in order: when one agent hands a role on, the next takes it, and when none is left the work stops and shows on Waiting for you. The first choice can be changed; the rest keep their order. Gemini cannot change files, so it never writes or fixes the code.</p>
       <table>
         <thead><tr><th scope="col">Role</th><th scope="col">First choice</th><th scope="col">Tried in order now</th></tr></thead>
         <tbody>
@@ -100,8 +100,8 @@ export function AgentsPage({ data, actions, now }: AgentsPageProps): JSX.Element
           <input type="checkbox" checked={s.claudeRunningLow} onChange={(e) => { actions.claudeRunningLow(e.target.checked) }} /> Claude running low: every role Claude would take first goes to Gemini first
         </label>
       </p>
-      <p>Typing and fixing the code wait for Claude instead, unless another agent can do them, and the task's work order says so.</p>
-      <p>The runner also counts Claude as running low while either of Claude's 5-hour and weekly limits is nearly used up: at 80% unless you set another share here. It reads that use from each Claude run, at no token cost. App Builder cannot see that use, so the switch above stays as you set it.</p>
+      <p>Writing and fixing the code wait for Claude instead, unless another agent can do them, and the task's work order says so.</p>
+      <p>The runner also counts Claude as running low while either of Claude's 5-hour and weekly limits is nearly used up: at 80% unless you set another share here. It reads that use from each Claude run and from Claude's own usage report, at no token cost. App Builder cannot see that use, so the switch above stays as you set it.</p>
       <NumberSetting id="claude-usage-limit" label="Running low at this share of Claude's limit (%)" value={s.claudeUsageLimit} blankIsNone onSave={(n) => actions.claudeUsageLimit(n)} />
       <DayAllowance data={data} now={now ?? new Date()} onSave={(n) => actions.claudeDayAllowance(n)} />
 

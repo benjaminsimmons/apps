@@ -7,24 +7,15 @@ The design is in the owner's notes (`Computing/_notes/personal-app-platform.md`)
 
 - **New work is built from a brief** (`spec/work_brief.py`): Claude writes one page saying what to build and every case
   under "Done when", Qwen builds it and its tests with Qwen Code (`spec/qwen_code.py`), and Claude reads the change once.
-  A step building from a brief edits `src/` directly; the runner records its files, so `python3 spec/provenance.py` still
-  passes. The card of a file a brief changed is not updated: read the file, not its card. Ben's choice, 2026-12-26.
-- **A work order that already has cards still builds from them**, and the rest of this section is about those.
-  Every file under `src/` is then built from its spec card in `spec/cards/`, by the build queue, never by hand.
-  A card whose "Exact code" section holds code already tested in a scratch copy has it applied by the runner in
-  seconds; any other card is written by the local model (Qwen3-Coder on Ollama). Ben's choice, 2026-12-20.
-  `python3 spec/provenance.py` must pass. The method is in `spec/STANDARD.md`.
-- **Build queue:** add the card name to `spec/queue.txt`; `python3 spec/start_queue.py` runs
-  `spec/run_queue.py` detached, which builds cards in order and commits each file that passes.
-  Watch `spec/queue-status.txt` (its last line is `IDLE` when nothing is left).
-- **A failing card is fixed in the card or its tests**, never in the model's code.
+  The same goes for work Claude builds here: edit `src/` directly, then record the files with
+  `work_brief.record(".", "<exact task title>", "claude")`, so `python3 spec/provenance.py` passes. Ben's choice, 2026-12-26.
 - **While building, run only the tests for what you changed** (`npx vitest related --run <files>`, that change's
   browser or `spec/` tests), with types and lint. The full suites run once, when the work is finished and ready to
   release: the build queue and `spec/release_branch.py` run every check themselves.
 - **Small, decoupled files, no copies.** One job per file, under about 150 lines, pure logic apart from
   screens, and code needed twice moved into one file and imported. Read the `apps-architecture` skill
-  (`.claude/skills/apps-architecture/SKILL.md`) before writing or changing a card.
-- **Plan each feature's guide and help wording with its cards**, in the same brief and queue (the `apps-release`
+  (`.claude/skills/apps-architecture/SKILL.md`) before adding or changing a file.
+- **Plan each feature's guide and help wording with its code**, in the same brief (the `apps-release`
   skill, "Plan the guides with the features").
 
 ## Rules for every app

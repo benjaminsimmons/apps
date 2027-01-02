@@ -43,7 +43,7 @@ test('Start work on a sprint and on one task writes a work order to Ben\'s own f
 
   // One task, from its details: the Agents page's first choice for typing the code is used.
   await page.goto('./builder/#/builder/agents')
-  await page.getByLabel('First choice for Typing the code').selectOption('claude')
+  await page.getByLabel('First choice for Writing the code').selectOption('claude')
   await page.goto('./builder/#/builder/list/' + listId + '?task=c')
   await page.getByRole('region', { name: 'Start work' }).getByRole('button', { name: 'Start work' }).click()
   await expect(page.getByRole('region', { name: 'Work order' })).toBeVisible()
