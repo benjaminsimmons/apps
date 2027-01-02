@@ -3,6 +3,21 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2644,
+      "time": "2027-01-02T21:25:09+10:00",
+      "versions": {
+        "menu": "1.27.0"
+      },
+      "changes": [
+        {
+          "app": "menu",
+          "text": "Give the empty This week screen a friendly welcome and button that explains adding meals first.",
+          "task": "Menu planner: give the empty This week screen a friendly welcome and button that explains adding meals first"
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2640,
       "time": "2027-01-02T05:18:33+10:00",
       "versions": {

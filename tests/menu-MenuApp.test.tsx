@@ -10,7 +10,7 @@ import { DATA_FILE } from '../src/menu/persist.ts'
 import type { Listener } from '../src/shared/speech.ts'
 import { exportJson, parseJson } from '../src/menu/transfer.ts'
 import { emptyMenu, type MenuData } from '../src/menu/types.ts'
-import { checkAll, sampleData, sampleMeal, sampleWeek } from './menu-fixtures.ts'
+import { checkAll, NOW, sampleData, sampleMeal, sampleWeek, STAMP, setPlanned } from './menu-fixtures.ts'
 
 function memStore(data: MenuData | null): TextStore & { files: Map<string, string> } {
   const files = new Map<string, string>()
@@ -586,5 +586,129 @@ describe('MenuApp', () => {
     expect(asked[0]).toContain('no meat')
     await userEvent.click(screen.getByRole('button', { name: 'Undo' }))
     await waitFor(() => expect(saved(s).meals.find((m) => m.id === 'spag')?.name).toBe('Spaghetti bolognese'))
+  })
+
+  // --- Empty week welcome and mealsState tests ---
+  it('with nothing saved, This week shows welcome', async () => {
+    const s = memStore(emptyMenu())
+    render(<MenuApp {...props('#/menu', { store: s })} />)
+    await loaded()
+    expect(screen.getByRole('heading', { level: 1, name: 'This week' })).toBeTruthy()
+    expect(screen.getByText('Welcome. Start by adding the meals you like to cook. Then pick some for the week, and the shopping list is made from their ingredients.')).toBeTruthy()
+    const link = screen.getByRole('link', { name: 'Add your first meal' })
+    expect(link.getAttribute('href')).toBe('#/menu/meals')
+    expect(screen.queryByText('No meals picked yet.')).toBeNull()
+    expect(screen.queryByRole('link', { name: "Pick this week's meals" })).toBeNull()
+  })
+  it('while loading, only loading message shows', () => {
+    render(<MenuApp {...props('#/menu')} />)
+    expect(screen.getByRole('status').textContent).toBe('Loading your meals…')
+    expect(screen.queryByText('Welcome.')).toBeNull()
+  })
+  it('opening This week with nothing saved saves nothing', async () => {
+    const s = memStore(null)
+    render(<MenuApp {...props('#/menu', { store: s })} />)
+    await loaded()
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(s.files.get(DATA_FILE)).toBeUndefined()
+  })
+  it('with every meal deleted, welcome shows even with week ids', async () => {
+    const deleted = sampleData().meals.map((m) => ({ ...m, deleted: true }))
+    const s = memStore({ ...sampleData(), meals: deleted, weeks: [sampleWeek()] })
+    render(<MenuApp {...props('#/menu', { store: s })} />)
+    await loaded()
+    expect(screen.getByText((t) => t.startsWith('Welcome.'))).toBeTruthy()
+  })
+  it('with every remaining meal inactive and nothing picked, inactive message shows', async () => {
+    const inactive = sampleData().meals.map((m) => ({ ...m, inactive: true }))
+    const s = memStore({ ...sampleData(), meals: inactive, weeks: [] })
+    render(<MenuApp {...props('#/menu', { store: s })} />)
+    await loaded()
+    expect(screen.getByText('Every meal is inactive. Make some active on the Meals page, then pick them for the week.')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Open Meals' })).toBeTruthy()
+    expect(screen.queryByText('Welcome.')).toBeNull()
+  })
+  it('deleted meals do not affect inactive state', async () => {
+    const data = sampleData()
+    data.meals = [
+      { ...data.meals[0], deleted: true },
+      { ...data.meals[1], inactive: true },
+    ]
+    const s = memStore({ ...data, weeks: [] })
+    render(<MenuApp {...props('#/menu', { store: s })} />)
+    await loaded()
+    expect(screen.getByText((t) => t.startsWith('Every meal is inactive.'))).toBeTruthy()
+    expect(screen.queryByText((t) => t.startsWith('Welcome.'))).toBeNull()
+  })
+  it('with at least one active meal and nothing picked, default message shows', async () => {
+    const s = memStore({ ...sampleData(), weeks: [] })
+    render(<MenuApp {...props('#/menu', { store: s })} />)
+    await loaded()
+    expect(screen.getByText('No meals picked yet.')).toBeTruthy()
+    expect(screen.getByRole('link', { name: "Pick this week's meals" })).toBeTruthy()
+    expect(screen.queryByText('Welcome.')).toBeNull()
+  })
+  it('with active meal and week saved, default message shows', async () => {
+    const s = memStore(sampleData())
+    render(<MenuApp {...props('#/menu', { store: s })} />)
+    await loaded()
+    expect(screen.queryByText('Welcome.')).toBeNull()
+  })
+  it('inactive meals alongside active one change nothing', async () => {
+    const data = sampleData()
+    data.meals[0] = { ...data.meals[0], inactive: true }
+    const s = memStore({ ...data, weeks: [] })
+    render(<MenuApp {...props('#/menu', { store: s })} />)
+    await loaded()
+    expect(screen.getByText('No meals picked yet.')).toBeTruthy()
+    expect(screen.queryByText('Every meal is inactive.')).toBeNull()
+    expect(screen.queryByText('Welcome.')).toBeNull()
+  })
+  it('with active meal and empty next week, link reads Pick next week', async () => {
+    const data = sampleData()
+    data.weeks = [sampleWeek(), { id: 'week-2', start: '2027-01-11', mealIds: [], bestBefore: {}, byHand: false, updatedAt: STAMP }]
+    const s = memStore(data)
+    render(<MenuApp {...props('#/menu', { store: s })} />)
+    await loaded()
+    await userEvent.click(screen.getByRole('button', { name: /Next week/ }))
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Next week' })).toBeTruthy())
+    expect(screen.getByRole('link', { name: "Pick next week's meals" })).toBeTruthy()
+    expect(screen.queryByText('Welcome.')).toBeNull()
+  })
+  it('with breakfast lunch and dinner planned and no meals, welcome shows', async () => {
+    const data = setPlanned(emptyMenu(), ['breakfast', 'lunch', 'dinner'], NOW)
+    const s = memStore(data)
+    render(<MenuApp {...props('#/menu', { store: s })} />)
+    await loaded()
+    expect(screen.getByText((t) => t.startsWith('Welcome.'))).toBeTruthy()
+  })
+  it('with finished week and every meal deleted, welcome shows with Start next week', async () => {
+    const deleted = sampleData().meals.map((m) => ({ ...m, deleted: true }))
+    const week = sampleWeek({ mealIds: ['spag', 'stirfry', 'salad', 'fish'], begun: true, start: '2026-12-27' })
+    const s = memStore({ ...sampleData(), meals: deleted, weeks: [week] })
+    render(<MenuApp {...props('#/menu', { store: s })} />)
+    await loaded()
+    expect(screen.getByText((t) => t.startsWith('Welcome.'))).toBeTruthy()
+    expect(screen.getByText((t) => t.startsWith('This week ended on'))).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Start next week' })).toBeTruthy()
+  })
+  it('with meals picked, normal view shows without welcome', async () => {
+    const s = memStore(sampleData())
+    render(<MenuApp {...props('#/menu', { store: s })} />)
+    await loaded()
+    expect(screen.queryByText('Welcome.')).toBeNull()
+    expect(screen.queryByText('Every meal is inactive.')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Pick more' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Sort by best-before dates' })).toBeTruthy()
+  })
+  it('side menu shows Meals 0 and Pick meals 0/7 with nothing saved', async () => {
+    const s = memStore(emptyMenu())
+    render(<MenuApp {...props('#/menu', { store: s })} />)
+    await loaded()
+    expect(document.querySelector('#menu-nav a[href="#/menu/meals"] .name')?.textContent).toBe('Meals')
+    expect(document.querySelector('#menu-nav a[href="#/menu/meals"] .count')?.textContent).toBe('0')
+    const pickRow = document.querySelector('#menu-nav a[href="#/menu/pick"]')
+    expect(pickRow?.querySelector('.name')?.textContent).toBe('Pick meals')
+    expect(pickRow?.querySelector('.count')?.textContent).toBe('0/7')
   })
 })
