@@ -1,11 +1,11 @@
-"""The runner's files: Ben's Planner file and the copies beside it, the cards, the runner log, and the check that
+"""The runner's files: Ben's Planner file and the copies beside it, the runner log, and the check that
 Planner can take the runner's write at all. Ben's file is only read: the runner's progress goes to its own copy,
 through scripts/planner_edit.ts.
 """
 
 import errno, json, pathlib, re, subprocess, tempfile, time
 
-import work_merge, work_prompts
+import work_merge
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PLANNER_EDIT = ROOT / "scripts" / "planner_edit.ts"
@@ -39,18 +39,30 @@ def default_copies(planner, own_copy=None):
     return [p for p in sorted(folder.iterdir()) if p.is_file() and is_copy(p.name) and p not in skip]
 
 
-READ_TRIES, READ_WAIT = 3, 2   # Google Drive refuses a read while it saves the file: tries, and seconds between them
+READ_TRIES, READ_WAIT = 3, 2      # tries at a file Google Drive is still saving, and seconds between them
+WRITE_TRIES, WRITE_WAIT = 20, 15  # longer before a write: a step that took an hour is lost if it cannot be saved
 
 
-def read_json(path):
-    """The file's JSON, read again after a short wait while Drive answers "Resource deadlock avoided" (EDEADLK)."""
-    for tries in range(READ_TRIES, 0, -1):
+class UnreadableFile(OSError):
+    """One of Planner's files stayed unreadable; the message names it."""
+
+
+def read_json(path, tries=READ_TRIES, wait=READ_WAIT):
+    """The file's JSON, read again after a wait while the Mac's copy is not whole: Drive answers "Resource deadlock
+    avoided" (EDEADLK) while it saves, and a half-synced copy is cut short, so it is not JSON."""
+    path = pathlib.Path(path)
+    for left in range(tries, 0, -1):
         try:
-            return json.loads(pathlib.Path(path).read_text())
+            return json.loads(path.read_text())
         except OSError as e:
-            if e.errno != errno.EDEADLK or tries == 1:
+            if e.errno != errno.EDEADLK:
                 raise
-            time.sleep(READ_WAIT)
+            why = "Google Drive is still saving it"
+        except ValueError:   # not JSON, or cut in the middle of a letter
+            why = f"the Mac's copy is cut short or damaged ({path.stat().st_size:,} bytes)"
+        if left > 1:
+            time.sleep(wait)
+    raise UnreadableFile(f"could not read {path.name}: {why}")
 
 
 def read_planner(planner, copies=None):
@@ -58,16 +70,6 @@ def read_planner(planner, copies=None):
     ben = read_json(planner)
     paths = default_copies(planner) if copies is None else list(dict.fromkeys(map(pathlib.Path, copies)))
     return work_merge.merge(ben, [read_json(p) for p in paths if p.exists()])
-
-
-def read_cards(task, folder):
-    """{card name: text} for every card the work order builds, found in spec/cards/: the task's named cards and
-    every card its cards document added, so the tester checks the whole build."""
-    found = {}
-    for path in work_prompts.card_paths(task, folder):
-        if path.exists():
-            found[path.stem] = path.read_text()
-    return found
 
 
 def append_log(path, line):
@@ -101,7 +103,11 @@ def run_node(argv):
 
 
 def planner_edit(calls, planner, own_copy, run=run_node):
-    """Writes the calls into the runner's copy with scripts/planner_edit.ts: prepare a draft, then write it."""
+    """Writes the calls into the runner's copy with scripts/planner_edit.ts: prepare a draft, then write it. Waits for
+    both files to be whole first."""
+    for path in (planner, own_copy):
+        if pathlib.Path(path).exists():
+            read_json(path, WRITE_TRIES, WRITE_WAIT)
     with tempfile.TemporaryDirectory() as folder:
         calls_path, draft = pathlib.Path(folder) / "calls.json", pathlib.Path(folder) / "draft.json"
         calls_path.write_text(json.dumps(calls))

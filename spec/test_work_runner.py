@@ -7,20 +7,21 @@ import copy, json, pathlib, re, subprocess, sys, time
 import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import review_text, work_branch, work_decisions, work_merge, work_order, work_prompts, work_runner, work_step, work_take
+import review_text, work_branch, work_brief, work_decisions, work_merge, work_order, work_prompts, work_runner, work_step, work_take
 import browser_port
 from agents import claude_limits, contract
 
+REAL_CHANGED_FILES = work_brief.changed_files
+pytestmark = pytest.mark.usefixtures("a_build_changes_a_file")
 PROVENANCE = dict(work_runner.TRUST_CHECKS)["provenance"]   # the runner's own provenance script, run against the checkout
 
 FIXTURE = pathlib.Path(__file__).resolve().parent / "fixtures" / "planner-sample.json"
 PACKAGE = pathlib.Path(__file__).resolve().parent.parent / "package.json"
 TITLE = "Add a recipe box"
-CARD_TEXT = "# kitchen-RecipeBox\nThe recipe box holds saved recipes."
-CHECKED = "\nCards checked: kitchen-RecipeBox"
-WALKTHROUGH = "## What to open\nThe menu page.\n## What to do\nPress Add recipe.\n## What you should see\nA recipe box." + CHECKED
-AGAIN = "## What you asked for\n- Done: the box is blue.\n## What changed\nThe recipe box is blue.\n## Summary\nIt works."
-CARDS_DOC = f"### File: spec/cards/kitchen-RecipeBox.md\n````\n{CARD_TEXT}\n````\n"
+WALKTHROUGH = "## What to open\nThe menu page.\n## What to do\nPress Add recipe.\n## What you should see\nA recipe box."
+REVIEW = "## Summary\nBuilt and checked.\n## Recommendation\nApprove: it works.\n## Check before you answer\nNone.\n## What was built\n- The box.\n## Details\nNone."
+AGAIN = "## What you asked for\n- Done: the box is blue.\n## What changed\nThe recipe box is blue.\n" + REVIEW
+BRIEF = "# Brief: a recipe box\n\n## What to build\nA box that holds saved recipes.\n\n## Done when\n- It holds a recipe.\n"
 COST = {"qwen": {"qwenMinutes": 0.5}, "gemini": {"geminiTokens": 20}, "claude": {"claudeTokens": 10}}
 
 
@@ -42,15 +43,14 @@ class FakeAgent:
 
 
 class Rig:
-    """A folder with Ben's file, the runner's copy, a card, Planner's actions, and faked agents, commands and writes."""
+    """A folder with Ben's file, the runner's copy, Planner's actions, and faked agents, commands and writes."""
 
     def __init__(self, tmp_path, ben=None, failing_commands=(), failing_roles=(), handing_off=(), set_work=True):
         self.folder = tmp_path
         (tmp_path / "src/planner").mkdir(parents=True)
         (tmp_path / "src/planner/workActions.ts").write_text(
             "export interface WorkActions {\n  setWork(taskId: string, work: WorkOrder): boolean\n}\n" if set_work else "")
-        (tmp_path / "spec/cards").mkdir(parents=True)
-        (tmp_path / "spec/cards/kitchen-RecipeBox.md").write_text(CARD_TEXT)
+        (tmp_path / "spec").mkdir(exist_ok=True)
         self.ben_path, self.copy_path = tmp_path / "planner.json", tmp_path / "planner-claude.json"
         self.ben_path.write_text(json.dumps(ben or sample()))
         self.copy_path.write_text(json.dumps({"version": 1, "lists": [], "tasks": [], "areas": [], "plans": [], "settings": {}}))
@@ -60,7 +60,7 @@ class Rig:
         self.failing_commands, self.failing_roles, self.handing_off = failing_commands, failing_roles, handing_off
 
     def agent(self, name):
-        return FakeAgent(name, self.ran, {"cards": CARDS_DOC, "test": WALKTHROUGH, "review": "Built and checked."}, self.failing_roles,
+        return FakeAgent(name, self.ran, {"cards": BRIEF, "test": WALKTHROUGH, "review": REVIEW}, self.failing_roles,
                          self.handing_off)
 
     def command(self, cmd, cwd):
@@ -404,10 +404,9 @@ def test_a_fix_whose_checks_fail_is_recorded_as_failed(tmp_path):
     assert (rig.task()["work"]["steps"][-1]["role"], rig.task()["work"]["steps"][-1]["result"]) == ("fix", "failed")
 
 
-def test_a_fix_never_puts_the_approved_cards_back_over_an_earlier_fix(tmp_path, monkeypatch):
-    import work_take
+def test_a_fix_never_puts_the_briefs_tests_back_over_an_earlier_fix(tmp_path, monkeypatch):
     wrote = []
-    monkeypatch.setattr(work_take.work_cards, "write_approved", lambda task, folder: wrote.append(task["title"]))
+    monkeypatch.setattr(work_take.brief_files, "write", lambda body, folder: wrote.append(body))
     Rig(tmp_path, with_tasks(sent_back_task())).run(act_on_decisions=True)
     assert wrote == []
 
@@ -452,7 +451,8 @@ def test_a_fix_that_changes_no_file_is_not_passed_and_its_reply_is_kept(tmp_path
     class Fixer:
         def run(self, job):
             if changes:
-                (tmp_path / "new.txt").write_text("fixed")
+                (tmp_path / "src").mkdir()
+                (tmp_path / "src/new.ts").write_text("fixed")
             return contract.result("claude", job, "Nothing is wrong here.", [contract.check("claude replied", True)], 1, {})
 
     ran = []
@@ -503,21 +503,11 @@ def test_both_runners_take_a_step_through_one_function_that_hands_off_when_the_t
                                  allowed=lambda role: False) is None
 
 
-def test_the_build_and_fix_prompts_tell_claude_how_to_keep_provenance_and_other_agents_not():
-    t = {"title": TITLE, "specCards": "kitchen-RecipeBox", "work": {}}
-    for role in ("build", "fix"):
-        for name in ("claude", "claude-cloud"):
-            prompt = work_prompts.prompt_for(role, t, 1, agent=name)
-            assert "spec/card_code.py" in prompt and "spec/qwen_build.py spec/cards/kitchen-RecipeBox.md" in prompt
-        assert "card_code.py" not in work_prompts.prompt_for(role, t, 1, agent="qwen")
-    assert "card_code.py" not in work_prompts.prompt_for("review", t, 1, agent="claude")
-
-
-def test_a_build_is_trusted_only_when_every_file_under_src_matches_its_card():
+def test_a_build_is_trusted_only_when_every_file_under_src_is_a_recorded_build():
     assert ("provenance", PROVENANCE) in work_runner.TRUST_CHECKS
 
 
-def test_a_build_whose_src_files_do_not_match_their_cards_fails_and_is_tried_again(tmp_path):
+def test_a_build_with_a_file_no_build_made_fails_and_is_tried_again(tmp_path):
     rig = Rig(tmp_path, failing_commands=(PROVENANCE[-1],))
     rig.run()
     step = rig.task()["work"]["steps"][-1]
@@ -525,67 +515,9 @@ def test_a_build_whose_src_files_do_not_match_their_cards_fails_and_is_tried_aga
     assert work_order.next_step(rig.task()) == "build"
 
 
-def test_claude_building_builds_each_card_here_through_the_card_commands_with_no_scratch_copy():
-    t = {"title": TITLE, "specCards": "kitchen-RecipeBox", "work": {}}
-    for role in ("build", "fix"):
-        prompt = work_prompts.prompt_for(role, t, 1, agent="claude")
-        assert "python3 spec/card_code.py spec/cards/kitchen-RecipeBox.md" in prompt
-        assert "python3 spec/qwen_build.py spec/cards/kitchen-RecipeBox.md" in prompt
-        assert "scratch copy" not in prompt.replace("Make no scratch copy", "")
-        assert "Make no scratch copy" in prompt and "resets this checkout" in prompt
-        assert "Never leave a change under src/ that qwen_build.py did not make" in prompt and "fails the build" in prompt
-
-
-def test_claudes_build_is_given_the_card_its_file_its_tests_and_the_last_errors_and_told_to_read_nothing_else(tmp_path):
-    """"Build queue: Claude's build step is sent only the failing card and its errors": a Claude build step cost about
-    1.1 million tokens, mostly re-reading the repository, so everything it needs is in the prompt."""
-    (tmp_path / "spec/cards").mkdir(parents=True)
-    (tmp_path / "spec/cards/kitchen-RecipeBox.md").write_text(
-        "# kitchen-RecipeBox\n\n**File:** `src/kitchen/RecipeBox.tsx`\n**Tests:** `tests/kitchen-RecipeBox.test.tsx`\n\nShows recipes.\n")
-    for name, text in (("src/kitchen/RecipeBox.tsx", "export const box = 1\n"), ("tests/kitchen-RecipeBox.test.tsx", "it('box', () => {})\n")):
-        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / name).write_text(text)
-    failed = {"name": "unit tests", "passed": False, "at": "x", "output": "expected 2, got 1 in tests/kitchen-RecipeBox.test.tsx"}
-    t = {"title": TITLE, "specCards": "kitchen-RecipeBox", "work": {"checks": [failed], "steps": [{"role": "build", "agent": "qwen", "result": "failed"}]}}
-    prompt = work_prompts.prompt_for("build", t, 1, agent="claude", folder=tmp_path)
-    for part in ("Shows recipes.", "export const box = 1", "it('box', () => {})", "expected 2, got 1", "unit tests"):
-        assert part in prompt
-    assert "Read no other file" in prompt
-    assert "Read no other file" not in work_prompts.prompt_for("build", t, 1, agent="qwen", folder=tmp_path)
-
-
-BROKEN = ("kitchen-RecipeBox.md: The card's tests have type errors of their own; fix them before running the model:\n"
-          "tests/kitchen-RecipeBox.test.ts(25,37): error TS7006: Parameter 't' implicitly has an 'any' type.")
-
-
-def broken_tests_rig(tmp_path):
-    ben = sample()
-    ben["tasks"][0]["work"]["roles"] = {"cards": "claude", "build": "qwen"}
-    ben["tasks"][0]["work"]["documents"] = [{"type": "cards", "round": 1, "body": CARDS_DOC, "submittedAt": "t", "by": "claude"}]
-    rig = Rig(tmp_path, ben)
-    rig.agent = lambda name: FakeAgent(name, rig.ran, {"cards": CARDS_DOC, "build": BROKEN}, failing=("build",))
-    return rig
-
-
-def test_a_build_stopped_by_the_cards_own_test_errors_goes_back_to_the_cards_author_with_the_error(tmp_path):
-    rig = broken_tests_rig(tmp_path)
-    rig.run()
-    step = rig.task()["work"]["steps"][-1]
-    assert step["role"] == "build" and step["result"] == "failed"
-    assert step["note"].startswith(work_order.BACK_TO_CARDS) and "TS7006" in step["note"]
-    assert work_order.next_step(rig.task()) == "cards"
-    rig.run()
-    role, agent, job = rig.ran[-1]
-    assert (role, agent, job.round) == ("cards", "claude", 2)
-    assert "TS7006" in job.prompt and "every file again" in job.prompt
-    assert [d["round"] for d in rig.task()["work"]["documents"] if d["type"] == "cards"] == [1, 2]
-    assert work_order.next_step(rig.task()) == "build"
-
-
-def test_an_ordinary_build_failure_stays_with_the_build(tmp_path):
+def test_a_build_that_fails_is_tried_again(tmp_path):
     rig = Rig(tmp_path, failing_roles=("build",))
     rig.run()
-    assert not rig.task()["work"]["steps"][-1]["note"].startswith(work_order.BACK_TO_CARDS)
     assert work_order.next_step(rig.task()) == "build"
 
 
@@ -599,23 +531,23 @@ def test_a_walkthrough_without_its_three_parts_fails_the_test_and_sends_no_docum
     assert work["steps"][-1]["result"] == "failed" and work["documents"] == []
 
 
-def test_the_tester_is_sent_the_card_text_and_the_last_trust_check_output(tmp_path):
+def test_the_tester_is_sent_the_brief_and_the_last_trust_check_output(tmp_path):
     rig = Rig(tmp_path, failing_commands=("lint",))
     rig.run()
     rig.failing_commands = ()
     work = rig.task()["work"]
     work["steps"][-1]["result"] = "passed"   # as if the build had passed with the lint output kept
-    prompt = work_prompts.prompt_for("test", {**rig.task(), "work": work}, 1, cards={"kitchen-RecipeBox": CARD_TEXT})
+    prompt = work_prompts.prompt_for("test", {**rig.task(), "work": work}, 1)
     assert all(part in prompt for part in work_prompts.WALKTHROUGH_PARTS)
-    assert CARD_TEXT in prompt and "it broke" in prompt and "test output" in prompt
+    assert "# Brief: Add a recipe box" in prompt and "it broke" in prompt and "test output" in prompt
 
 
-def test_the_runner_reads_the_cards_for_the_tester(tmp_path):
+def test_the_tester_reads_the_brief_the_build_was_made_from(tmp_path):
     rig = Rig(tmp_path)
     rig.run()
     rig.run()
     role, name, job = rig.ran[-1]
-    assert (role, name) == ("test", "gemini") and CARD_TEXT in job.prompt and "e2e output" in job.prompt
+    assert (role, name) == ("test", "gemini") and "# Brief: Add a recipe box" in job.prompt and "e2e output" in job.prompt
 
 
 def test_trust_check_output_in_the_testers_prompt_is_trimmed():
@@ -666,8 +598,8 @@ def test_a_comment_on_the_whole_build_reaches_the_fixer_as_such():
     assert "- on the whole build: Bigger buttons." in work_prompts.prompt_for("fix", t, 1)
 
 
-def test_cards_sent_back_are_written_again_as_the_next_round(tmp_path):
-    t = task_like(TITLE, documents=[{"type": "cards", "round": 1, "body": "C", "submittedAt": "x", "by": "claude"}],
+def test_a_brief_sent_back_is_written_again_as_the_next_round(tmp_path):
+    t = task_like(TITLE, documents=[{"type": "cards", "round": 1, "body": BRIEF, "submittedAt": "x", "by": "claude"}],
                   id=sample()["tasks"][0]["id"])
     t["work"]["touchesSavedData"] = True
     t["decisions"] = [{"documentType": "cards", "round": 1, "answer": "send back", "fingerprint": "f", "at": "z"}]
@@ -675,11 +607,6 @@ def test_cards_sent_back_are_written_again_as_the_next_round(tmp_path):
     rig.run()
     assert rig.ran[0][0] == "cards" and rig.ran[0][2].round == 2
     assert [d["round"] for d in rig.task()["work"]["documents"]] == [1, 2]
-
-
-def test_the_card_paths_are_every_card_with_md_kept_or_added(tmp_path):
-    assert work_prompts.card_paths({"specCards": "a.md\nb"}, tmp_path) == [tmp_path / "spec/cards/a.md", tmp_path / "spec/cards/b.md"]
-    assert work_prompts.card_paths({}, tmp_path) == []
 
 
 def test_what_was_there_is_kept_and_the_cost_and_minutes_add_up(tmp_path):
@@ -846,7 +773,7 @@ def test_the_sample_work_order_is_built_tested_by_another_agent_reviewed_and_wai
     assert walkthrough["by"] == "gemini" and walkthrough["round"] == 1
     assert all(part in walkthrough["body"] for part in work_prompts.WALKTHROUGH_PARTS)
     review = next(d for d in work["documents"] if d["type"] == "build review")
-    assert review["by"] == "claude" and review["body"] == "Built and checked." and review["round"] == 1
+    assert review["by"] == "claude" and review["body"] == REVIEW and review["round"] == 1
     assert len(rig.commands) == 6
     assert work["cost"] == {"claudeTokens": 10, "geminiTokens": 20, "qwenMinutes": 0.5, "qwenTokens": 0}
 
@@ -946,35 +873,11 @@ def test_with_no_copies_given_the_runner_reads_the_qwen_copy_by_its_drive_name(t
     assert seen == {"copies": [tmp_path / "test-planner-qwen.json"], "own": tmp_path / DRIVE[1]}
 
 
-def test_a_card_the_runner_builds_goes_into_the_build_queue_and_the_queue_reports_idle(tmp_path):
-    rig = Rig(tmp_path)
-    rig.run()
-    assert (tmp_path / "spec/queue.txt").read_text().splitlines() == ["kitchen-RecipeBox.md"]
-    assert (tmp_path / "spec/queue-status.txt").read_text().splitlines()[-1] == "IDLE"
-
-
-def test_a_build_that_fails_its_checks_adds_nothing_to_the_queue(tmp_path):
-    rig = Rig(tmp_path, failing_commands=("lint",))
-    rig.run()
-    assert not (tmp_path / "spec/queue.txt").exists()
-
-
-# A checkout per work order, building every card ("Build queue: a branch or worktree per work order, building every spec card")
-
-def test_a_build_builds_every_card_the_task_names_and_queues_each(tmp_path):
-    ben = sample()
-    ben["tasks"][0]["specCards"] = "kitchen-RecipeBox\nkitchen-RecipeList"
-    rig = Rig(tmp_path, ben)
-    (tmp_path / "spec/cards/kitchen-RecipeList.md").write_text("# kitchen-RecipeList\nThe list of recipes.")
-    rig.run()
-    build = next(job for role, _, job in rig.ran if role == "build")
-    assert [c.name for c in build.cards] == ["kitchen-RecipeBox.md", "kitchen-RecipeList.md"]
-    assert (tmp_path / "spec/queue.txt").read_text().splitlines() == ["kitchen-RecipeBox.md", "kitchen-RecipeList.md"]
-
+# A checkout per work order
 
 def test_each_work_order_runs_in_its_own_checkout_and_a_passing_step_is_committed_there(tmp_path):
     ben = sample()
-    second = task_like("Add a shopping list", specCards="kitchen-RecipeBox")
+    second = task_like("Add a shopping list")
     ben["tasks"].append(second)
     rig = Rig(tmp_path, ben)
     checkouts, commits = {}, []
@@ -982,16 +885,13 @@ def test_each_work_order_runs_in_its_own_checkout_and_a_passing_step_is_committe
     def workspace(task):
         path = tmp_path / "checkouts" / task["id"]
         if not path.exists():
-            (path / "spec/cards").mkdir(parents=True)
-            (path / "spec/cards/kitchen-RecipeBox.md").write_text(CARD_TEXT)
+            (path / "spec").mkdir(parents=True)
         checkouts[task["title"]] = path
         return path
     rig.run(workspace=workspace, commit=lambda path, title, what: commits.append((path, title, what)) or "abc1234")
     folders = {job.task: pathlib.Path(job.folder) for _, _, job in rig.ran}
     assert folders == {TITLE: checkouts[TITLE], "Add a shopping list": checkouts["Add a shopping list"]}
     assert len(set(folders.values())) == 2
-    assert [c.name for c in next(j for r, _, j in rig.ran if j.task == TITLE).cards] == ["kitchen-RecipeBox.md"]
-    assert next(j for r, _, j in rig.ran if j.task == TITLE).cards[0].parent == checkouts[TITLE] / "spec/cards"
     assert commits == [(checkouts[TITLE], TITLE, "build by qwen, round 1"),
                        (checkouts["Add a shopping list"], "Add a shopping list", "build by qwen, round 1")]
     assert [line["commit"] for line in rig.lines()] == ["abc1234", "abc1234"]
@@ -1033,25 +933,23 @@ def test_without_a_checkout_of_its_own_the_runners_folder_is_never_reset(tmp_pat
     assert resets == []
 
 
-def approved_cards(task, body):
+def approved_brief(task, body):
     task["work"]["touchesSavedData"] = True
     task["work"]["documents"] = [{"type": "cards", "round": 1, "body": body, "submittedAt": "t", "by": "claude"}]
     task["decisions"] = [{"documentType": "cards", "round": 1, "answer": "approve", "at": "2026-12-22T09:30:00Z",
                           "fingerprint": work_decisions.fingerprint(body)}]
 
 
-def test_approved_cards_are_written_into_the_checkout_before_the_build_and_built_with_the_rest(tmp_path):
+def test_the_tests_an_approved_brief_gives_are_written_into_the_checkout_before_the_build(tmp_path):
     ben = sample()
-    card = "# kitchen-RecipeTags\n\nTags on a recipe.\n"
-    approved_cards(ben["tasks"][0], f"### File: spec/cards/kitchen-RecipeTags.md\n````\n{card}````\n")
+    approved_brief(ben["tasks"][0], f"{BRIEF}\n### File: tests/kitchen-tags.test.ts\n````\nit('tags')\n````\n")
     rig = Rig(tmp_path, ben)
     rig.run()
-    build = next(job for role, _, job in rig.ran if role == "build")
-    assert [c.name for c in build.cards] == ["kitchen-RecipeBox.md", "kitchen-RecipeTags.md"]
-    assert (tmp_path / "spec/cards/kitchen-RecipeTags.md").read_text() == card
+    assert [role for role, _, _ in rig.ran] == ["build"]
+    assert (tmp_path / "tests/kitchen-tags.test.ts").read_text() == "it('tags')\n"
 
 
-def test_a_cards_agent_writes_the_cards_first_and_cards_needing_no_approval_go_straight_to_the_build(tmp_path):
+def test_the_brief_is_written_first_and_one_needing_no_approval_goes_straight_to_the_build(tmp_path):
     ben = sample()
     ben["tasks"][0]["work"]["roles"] = {"cards": "claude", "build": "qwen", "test": "gemini", "review": "claude"}
     rig = Rig(tmp_path, ben)
@@ -1060,24 +958,30 @@ def test_a_cards_agent_writes_the_cards_first_and_cards_needing_no_approval_go_s
     assert [d["type"] for d in rig.task()["work"]["documents"]] == ["cards"]
     rig.run()
     assert [(role, agent) for role, agent, _ in rig.ran][1:] == [("build", "qwen")]
-    build = rig.ran[1][2]
-    assert [c.name for c in build.cards] == ["kitchen-RecipeBox.md"]
-    assert (tmp_path / "spec/cards/kitchen-RecipeBox.md").read_text() == CARD_TEXT + "\n"
+    assert rig.ran[1][2].brief == BRIEF
 
 
-def test_a_cards_document_not_in_the_runners_format_fails_the_cards_step(tmp_path):
+def test_a_reply_that_is_not_a_brief_fails_the_step(tmp_path):
     ben = sample()
     ben["tasks"][0]["work"]["touchesSavedData"] = True
     rig = Rig(tmp_path, ben)
-    rig.agent = lambda name: FakeAgent(name, rig.ran, {"cards": "The cards, described in prose."})
+    rig.agent = lambda name: FakeAgent(name, rig.ran, {"cards": "The change, described in prose."})
     rig.run()
     step = rig.task()["work"]["steps"][-1]
-    assert step["role"] == "cards" and step["result"] == "failed" and "cards document gives its files" in step["note"]
+    assert step["role"] == "cards" and step["result"] == "failed" and "the brief is a page with its cases" in step["note"]
 
 
-def test_a_real_work_order_branch_holds_the_build_and_its_queue_entry(tmp_path):
+def test_a_real_work_order_branch_holds_the_build_and_its_record(tmp_path, monkeypatch):
+    monkeypatch.setattr(work_brief, "changed_files", REAL_CHANGED_FILES)
     rig = Rig(tmp_path)
-    (tmp_path / ".gitignore").write_text("spec/queue_state.json\nspec/queue-status.txt\n")   # as the repository's own
+
+    class Builder(FakeAgent):
+        def run(self, job):
+            (pathlib.Path(job.folder) / "src/kitchen.ts").write_text("export const a = 1\n")
+            return super().run(job)
+    rig.agent = lambda name: Builder(name, rig.ran)
+    (tmp_path / "spec/runs.jsonl").write_text("")
+    (tmp_path / ".gitignore").write_text(".claude/\n")
     for args in (["init", "-q", "-b", "integration"], ["config", "user.name", "Test"],
                  ["config", "user.email", "test@example.invalid"], ["add", "src", "spec", ".gitignore"],
                  ["commit", "-q", "-m", "start"]):
@@ -1088,50 +992,8 @@ def test_a_real_work_order_branch_holds_the_build_and_its_queue_entry(tmp_path):
     git = lambda *a: subprocess.run(["git", "-C", str(checkout), *a], capture_output=True, text=True).stdout.strip()
     assert git("branch", "--show-current") == "work-add-a-recipe-box"
     assert git("log", "-1", "--format=%s") == "Add a recipe box: build by qwen, round 1"
-    assert git("show", "--name-only", "--format=", "HEAD").splitlines() == ["spec/queue.txt"]
+    assert git("show", "--name-only", "--format=", "HEAD").splitlines() == ["spec/runs.jsonl", "src/kitchen.ts"]
     assert rig.lines()[0]["commit"] == git("rev-parse", "--short", "HEAD")
-
-
-OWNED_CARD = "# kitchen-RecipeBox\n\n**File:** `src/kitchen/RecipeBox.tsx`\n**Tests:** `tests/kitchen-RecipeBox.test.tsx`\n"
-OTHER_TEST_FAILS = {
-    "unit": " FAIL  tests/planner-bulk.test.ts > planner bulk > prompt\n      Tests  1 failed | 2416 passed (2417)",
-    "browser": "  1) e2e/exercise.spec.ts:243:1 › the Exercise planner passes the accessibility scan\n  1 failed",
-    "own": " FAIL  tests/kitchen-RecipeBox.test.tsx > recipe box > adds a recipe\n      Tests  1 failed",
-}
-
-
-def other_test_rig(tmp_path, output):
-    ben = sample()
-    ben["tasks"][0]["work"]["roles"] = {"cards": "claude", "build": "qwen"}
-    doc = f"### File: spec/cards/kitchen-RecipeBox.md\n````\n{OWNED_CARD}\n````\n"
-    ben["tasks"][0]["work"]["documents"] = [{"type": "cards", "round": 1, "body": doc, "submittedAt": "t", "by": "claude"}]
-    rig = Rig(tmp_path, ben)
-    rig.agent = lambda name: FakeAgent(name, rig.ran, {"cards": doc, "build": output}, failing=("build",))
-    return rig
-
-
-def test_a_build_that_fails_only_another_cards_unit_test_goes_back_to_the_cards_author_naming_it(tmp_path):
-    rig = other_test_rig(tmp_path, OTHER_TEST_FAILS["unit"])
-    rig.run()
-    step = rig.task()["work"]["steps"][-1]
-    assert step["result"] == "failed" and step["note"].startswith(work_order.BACK_TO_CARDS)
-    assert "tests/planner-bulk.test.ts" in step["note"] and "no card in this work order" in step["note"]
-    assert work_order.next_step(rig.task()) == "cards"
-
-
-def test_a_build_that_breaks_a_browser_test_no_card_owns_goes_back_to_the_cards_author(tmp_path):
-    rig = other_test_rig(tmp_path, OTHER_TEST_FAILS["browser"])
-    rig.run()
-    step = rig.task()["work"]["steps"][-1]
-    assert step["note"].startswith(work_order.BACK_TO_CARDS) and "e2e/exercise.spec.ts" in step["note"]
-    assert work_order.next_step(rig.task()) == "cards"
-
-
-def test_a_build_that_fails_its_own_cards_test_stays_with_the_builder(tmp_path):
-    rig = other_test_rig(tmp_path, OTHER_TEST_FAILS["own"])
-    rig.run()
-    assert not rig.task()["work"]["steps"][-1].get("note", "").startswith(work_order.BACK_TO_CARDS)
-    assert work_order.next_step(rig.task()) == "build"
 
 
 def test_the_browser_tests_wait_for_port_4175_to_free_before_they_run(tmp_path, monkeypatch):
@@ -1155,26 +1017,39 @@ def test_a_build_whose_browser_tests_never_get_the_port_is_not_counted_as_a_try(
     assert work_order.next_step(rig.task()) == "build"
 
 
-def test_a_failed_build_keeps_the_cards_that_built_before_its_checkout_is_reset(tmp_path):
-    order, rig = [], Rig(tmp_path, failing_roles=("build",))
-    rig.run(workspace=lambda task: tmp_path, commit=lambda *a: None, reset=lambda c: order.append("reset"),
-            keep=lambda c, title, line: order.append(("keep", title, line["passed"])))
-    assert order == [("keep", TITLE, False), "reset"]
+# Taking one task out of the queue ("App Builder: take one task out of the build queue without stopping the rest")
+
+def put_out(task, at="2026-12-22T09:00:00.000Z", out=True):
+    return {**task, "work": {**task["work"], "queue": {"out": out, "at": at}}}
 
 
-def test_a_bare_tester_reply_fails_the_test_step(tmp_path):
-    """"Build queue: the test step checks the build, not only that the tester replied": a walkthrough that does not
-    say it checked every card it was given fails, and no walkthrough is sent."""
-    rig = Rig(tmp_path, with_tasks(task_like(TITLE, [passed_step("build", "qwen")], id=sample()["tasks"][0]["id"])))
-    bare = WALKTHROUGH.replace(CHECKED, "")
-    rig.agent = lambda name: FakeAgent(name, rig.ran, {"test": bare})
-    rig.run()
-    work = rig.task()["work"]
-    assert work["steps"][-1]["result"] == "failed" and "every card it was given" in work["steps"][-1]["note"]
-    assert work["documents"] == [] and "Cards checked:" in rig.ran[-1][2].prompt
+def test_a_task_taken_out_of_the_queue_is_left_alone_and_named_while_the_rest_go_on(tmp_path):
+    rig = Rig(tmp_path, ben=with_tasks(put_out(task_like("Held one")), task_like("Next one")))
+    summary = {}
+    lines = rig.run(summary=summary)
+    assert "Next one" in [line["task"] for line in lines] and "Held one" not in [line["task"] for line in lines]
+    assert "taken out of the queue: Held one" in work_runner.pass_line("T", summary, lines)
 
 
-def test_a_walkthrough_that_names_every_card_checked_passes(tmp_path):
-    rig = Rig(tmp_path, with_tasks(task_like(TITLE, [passed_step("build", "qwen")], id=sample()["tasks"][0]["id"])))
-    rig.run()
-    assert rig.task()["work"]["steps"][-1]["result"] == "passed"
+def test_one_taken_out_or_ticked_while_the_pass_is_on_another_task_gets_no_step(tmp_path):
+    for change in (put_out, lambda t: {**t, "done": True}):
+        folder = tmp_path / change.__name__.strip("<>")
+        folder.mkdir()
+        rig = Rig(folder, ben=with_tasks(task_like("First"), task_like("Second")))
+
+        def write(calls, planner, own_copy, rig=rig, change=change):
+            type(rig).write(rig, calls, planner, own_copy)
+            ben = json.loads(planner.read_text())
+            ben["tasks"] = [{**change(t), "updatedAt": "2026-12-23T00:00:00.000Z"} if t["title"] == "Second" else t for t in ben["tasks"]]
+            planner.write_text(json.dumps(ben))
+        rig.write = write
+        titles = [line["task"] for line in rig.run()]
+        assert "First" in titles and "Second" not in titles
+
+
+def test_the_latest_press_wins_over_a_step_saved_later_without_it():
+    ben, step = put_out(task_like("A")), {**task_like("A"), "updatedAt": "2030-01-01T00:00:00.000Z"}
+    merged = work_merge.merge_tasks({"tasks": [ben]}, [{"tasks": [step]}])[0]
+    assert merged["updatedAt"] == step["updatedAt"] and work_order.out_of_queue(merged)
+    back = put_out(task_like("A"), at="2026-12-22T10:00:00.000Z", out=False)
+    assert not work_order.out_of_queue(work_merge.merge_tasks({"tasks": [back]}, [{"tasks": [{**ben, "updatedAt": "2030"}]}])[0])

@@ -1,16 +1,15 @@
 """Taking one step of a task's work order, shared by every runner (the Mac runner, the Planner watcher and the cloud
-runner): pick the role and the agent, write Ben's approved cards into the checkout, run the agent on every card, run
-the trust checks after a build or fix, queue the cards built, and record the step in the work order. Where the step
+runner): pick the role and the agent, write the brief's tests into the checkout, run the agent, run the
+trust checks after a build or fix, and record the step in the work order. Where the step
 runs and where it is written are the runner's business.
 """
 
-import pathlib, subprocess
+import subprocess
 
 import agents
 from agents import contract
-import browser_port, other_tests, qwen_build, work_branch, work_brief, work_cards, work_order, work_prompts, work_queue, work_step
+import brief_files, browser_port, work_branch, work_brief, work_order, work_prompts, work_step
 import walk_through
-from work_files import read_cards
 from work_trust import TRUST_CHECKS
 
 TRUSTED_ROLES = ("build", "fix")
@@ -68,19 +67,16 @@ def run_step(task, role, settings, get_agent, run, folder, now=contract.now):
     """Runs the role on the task: (the new work order, the log line)."""
     name = work_order.agent_for(role, task, settings)
     round_ = round_for(role, task)
-    if role == "build":   # never before a fix: the checkout's cards are built, and an earlier fix may have changed them
-        work_cards.write_approved(task, folder)   # Ben's approved cards go into spec/cards/ before they are built
-    cards = read_cards(task, folder) if role == "test" else None
     brief = work_brief.of(task) if role in TRUSTED_ROLES else ""
+    if role == "build":   # never before a fix: an earlier fix may have changed the tests the brief gave
+        brief_files.write(brief, folder)
     job = agents.Job(task=task["title"], role=role, round=round_, folder=folder,
-                     prompt=work_prompts.prompt_for(role, task, round_, cards=cards, agent=name, folder=folder),
-                     cards=work_prompts.card_paths(task, folder) if role in TRUSTED_ROLES else [], brief=brief)
+                     prompt=work_prompts.prompt_for(role, task, round_, agent=name, folder=folder), brief=brief)
     before = work_branch.files_state(folder) if role == "fix" else None
     result = get_agent(name).run(job)
     idle = result.passed and before is not None and work_branch.files_state(folder) == before
     checks = [work_step.check(FIX_CHANGED, False, "no file was changed")] if idle else \
-        brief_checks(task, brief, name, run, folder) if brief and result.passed else \
-        trust(run, folder) if role in TRUSTED_ROLES and result.passed else []
+        brief_checks(task, brief, name, run, folder) if brief and result.passed else []
     if role == "test" and result.passed and work_prompts.has_parts(result.output):   # followed on the real screens, whoever wrote it
         walked, shots, tokens = walk_through.try_it(task, result.output, folder, round_, work_order.attempts(task, role))
         checks.append(walked)
@@ -91,20 +87,10 @@ def run_step(task, role, settings, get_agent, run, folder, now=contract.now):
         return task["work"], {"time": now(), "task": task["title"], "role": role, "agent": name, "passed": False,
                               "result": "waited", "note": f"{browser_port.PORT_BUSY}; the {role} runs again next pass, not counted"}
     work, ok = work_step.record(task["work"], role=role, agent=name, result=result, trust=checks,
-                                attempts=work_order.attempts(task, role), round_=round_, at=now(),
-                                cards=list(cards or {}))
-    if ok and job.cards:
-        work_queue.built(pathlib.Path(folder), [c.name for c in job.cards])   # so the queue lists them and reports IDLE
+                                attempts=work_order.attempts(task, role), round_=round_, at=now())
     step = work["steps"][-1]
     if idle:   # the old code would pass every check, so an empty fix must not (work_order.ONLY_REPLIES)
         step["note"] = ("changed no file, so nothing is fixed. It said: " + (result.output or "nothing").strip())[:800]
-    elif role in TRUSTED_ROLES and not ok and qwen_build.TESTS_BROKEN in (result.output or ""):
-        found = [ln for ln in result.output.splitlines() if qwen_build.TESTS_BROKEN in ln or "error TS" in ln]
-        step["note"] = work_order.BACK_TO_CARDS + "\n".join(found)[:1500]
-    elif role in TRUSTED_ROLES and not ok and not brief:   # a brief's builder may change any test, so none is another card's
-        said = "\n".join([result.output or ""] + [c.get("output") or "" for c in result.checks + checks if not c["passed"]])
-        if broke := other_tests.outside(said, job.cards):
-            step["note"] = work_order.BACK_TO_CARDS + other_tests.note(broke)
     line = {"time": step["at"], "task": task["title"], "role": role, "agent": name, "passed": ok,
             "result": step["result"], "attempts": step["attempts"], "minutes": step["minutes"],
             "tokens": result.log.get("tokens", 0), "checks": {c["name"]: c["passed"] for c in result.checks + checks}}

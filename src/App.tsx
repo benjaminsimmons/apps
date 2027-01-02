@@ -22,6 +22,7 @@ import { AppNotices } from './AppNotices.tsx'
 import { AI_LOG_KEY, browserStore, fetchFn, takeSignInReply } from './appConfig.ts'
 import { useAppStore } from './useAppStore.ts'
 import { useGeminiKey } from './useGeminiKey.ts'
+import { useTaskLinks } from './useTaskLinks.ts'
 import { useSendWaiting } from './useSendWaiting.ts'
 import { setSyncSignIn } from './shared/syncStatus.ts'
 import { SyncLine } from './shared/SyncLine.tsx'
@@ -73,6 +74,7 @@ export function App({ belongs = anywhere }: { belongs?: (hash: string) => boolea
   useLayoutEffect(() => { opened() }, [page, opened])
   const storage = useAppStore(reply?.kind === 'failed' && !reply.renewal, reply?.service ?? 'drive', reply !== null)
   useSendWaiting(storage.store, route.app)
+  const taskLinks = useTaskLinks(storage.store, RELEASES, route.app === 'changes')
   const { geminiKey, onGeminiKey } = useGeminiKey()
 
   // Sync signs in, or opens the folder, first when that is what stands in the way.
@@ -97,7 +99,7 @@ export function App({ belongs = anywhere }: { belongs?: (hash: string) => boolea
   else if (route.app === 'exercise') content = <ExerciseApp {...shared} sharing={storage.sharing?.exercise} />
   else if (route.app === 'retirement') content = <RetirementApp {...shared} sharing={storage.sharing?.retirement} />
   else if (route.app === 'privacy') content = <PrivacyPage />
-  else if (route.app === 'changes') content = <ChangeLogPage test={EDITION.test} releases={RELEASES} />
+  else if (route.app === 'changes') content = <ChangeLogPage test={EDITION.test} releases={RELEASES} taskLinks={taskLinks} />
   else if (route.app === 'install') content = <InstallPage app={placeOf(window.location.pathname).app} />
   else if (route.app === 'ai-usage') content = <AiUsagePage store={browserStore} logKey={AI_LOG_KEY} />
   else content = <Launcher />

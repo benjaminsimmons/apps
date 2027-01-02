@@ -7,7 +7,7 @@ without it. Each pass reads Ben's file and the copies, merges them (newest recor
 settings from Ben's file only), and does nothing while the Agents page is paused. Otherwise, for each open task with
 a work order, it runs the next step (spec/work_take.py): no new build starts while `waitingLimit` tasks wait for
 Ben, and a build sent back is fixed, checked, committed and reviewed again as the next round (act_on_decisions). Each work order runs in its own
-checkout, on its own branch named for the task (spec/work_branch.py), and every card it names is built. A build or
+checkout, on its own branch named for the task (spec/work_branch.py). A build or
 fix is trusted only when the agent passed and every trust check passed. A step that passed is committed on the work
 order's branch; nothing is pushed. The step goes to the runner's own copy through scripts/planner_edit.ts (prepare,
 then write) and one line to the runner log. A task that fails is logged and the pass goes on.
@@ -19,10 +19,10 @@ SPEC = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(SPEC))
 import agents  # noqa: E402
 from agents import contract  # noqa: E402
-import work_branch, work_decisions, work_order  # noqa: E402
+import queue_trouble, work_branch, work_decisions, work_order  # noqa: E402
 from agents import claude_limits  # noqa: E402
 from work_files import (COPY_BACKUPS, COPY_NAME, PLANNER_EDIT, WritePathMissing, append_log, default_copies,  # noqa: E402,F401
-                        default_copy, missing_actions, planner_edit, preflight, read_cards, read_json, read_planner, run_node)
+                        default_copy, missing_actions, planner_edit, preflight, read_json, read_planner, run_node)
 from work_take import TRUSTED_ROLES, hand_off, round_for, run_command, run_step, take_step, trust  # noqa: E402,F401
 from work_trust import TRUST_CHECKS  # noqa: E402,F401
 
@@ -32,7 +32,7 @@ utc_now = contract.now
 
 
 def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run_command, write_progress=planner_edit,
-             log_path=LOG, folder=ROOT, act_on_decisions=False, workspace=None, commit=None, reset=None, keep=None,
+             log_path=LOG, folder=ROOT, act_on_decisions=False, workspace=None, commit=None, reset=None,
              usage=None, summary=None):
     """One pass over every task: returns the log lines of the steps it ran, and puts into `summary` (a dict) how many
     work orders it saw, or that Planner is paused. Refuses (WritePathMissing) before any
@@ -55,12 +55,18 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
     if emptied:
         summary["documents not back yet"] = [t["title"] for t in emptied]
         live = [t for t in live if t not in emptied]
+    out = [t for t in live if work_order.out_of_queue(t)]
+    if out:
+        summary["out of the queue"] = [t["title"] for t in out]
+        live = [t for t in live if t not in out]
     summary["work orders"] = len(live)
     waiting = sum(work_order.stage(t) == "waiting for Ben" for t in live)
     lines = []
     for task in live:
         role, checkout = None, None
         try:
+            if not still_wanted(planner, [*copies, own_copy], task["id"]):
+                continue
             now_settings = claude_limits.with_limits(settings, time.time(), usage)   # Claude's 5-hour and weekly use
             role = work_order.next_step(task, now_settings, act_on_decisions=act_on_decisions)   # named in an error line
             checkout = workspace(task) if workspace else folder
@@ -78,8 +84,6 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
                 continue
             role, work, line = taken
             if reset and workspace and not line["passed"]:
-                if keep:   # the cards that built stay, so a failed multi-card build loses only the rest
-                    keep(checkout, task["title"], line)
                 reset(checkout)
             if commit and line["passed"]:
                 sha = commit(checkout, task["title"], f"{role} by {line['agent']}, round {round_for(role, task)}")
@@ -99,6 +103,15 @@ def one_pass(planner, copies, own_copy, *, get_agent=agents.get, run_command=run
     return lines
 
 
+def still_wanted(planner, copies, task_id):
+    """False when, since the pass began, Ben paused the queue, or took the task out of it, ticked it or deleted it: a
+    pass over several tasks lasts for hours."""
+    tasks, settings = read_planner(planner, copies)
+    task = next((t for t in tasks if t["id"] == task_id), None)
+    return not settings["paused"] and task is not None and not task.get("done") and not task.get("deleted") \
+        and not work_order.out_of_queue(task)
+
+
 def not_development(ben, tasks):
     """The tasks outside the development areas Ben chose in Settings; none until he has chosen."""
     chosen = (ben.get("settings") or {}).get("devAreas")
@@ -115,6 +128,8 @@ def pass_line(now, summary, lines):
                     for l in lines)
     skipped = summary.get("not development") or []
     alone = f"; left alone, not in a development area: {', '.join(skipped)}" if skipped else ""
+    out = summary.get("out of the queue") or []
+    alone += f"; taken out of the queue: {', '.join(out)}" if out else ""
     waiting = summary.get("documents not back yet") or []
     alone += f"; waiting for Planner to put the documents back: {', '.join(waiting)}" if waiting else ""
     return f"{now} work_runner: {seen}, " + (f"ran {ran}" if ran else "nothing to run") + alone
@@ -151,6 +166,7 @@ def main(argv=None):
     except WritePathMissing as e:
         print(f"work_runner: {e}", file=sys.stderr)
         return 2
+    trouble = queue_trouble.Trouble()
     while True:
         try:
             summary = {}
@@ -162,12 +178,14 @@ def main(argv=None):
             claude_limits.poll(now=time.time(), claude=agents.claude.find_claude())   # Claude's use, before a limit is near
             lines = one_pass(args.planner, copies, own, log_path=args.log, folder=args.folder, act_on_decisions=True,
                              workspace=lambda task: work_branch.checkout_for(task, args.folder),
-                             commit=work_branch.commit, reset=work_branch.reset, keep=work_branch.keep_built, summary=summary)
+                             commit=work_branch.commit, reset=work_branch.reset, summary=summary)
             print(pass_line(contract.now(), summary, lines), flush=True)   # the step lines are in runner-log.jsonl
+            trouble.pass_worked()
         except Exception as e:  # a half-written file, a Drive hiccup: say so and try again next pass
             if args.once:
                 raise
             print(f"{contract.now()} work_runner: the pass failed: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+            trouble.pass_failed(e)
         if args.once:
             return 0
         time.sleep(args.every * 60)

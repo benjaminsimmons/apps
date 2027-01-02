@@ -74,6 +74,7 @@ export function readWork(v: unknown): WorkOrder | undefined {
   if (v.touchesSavedData === true) work.touchesSavedData = true
   if (isText(v.startedAt)) work.startedAt = v.startedAt
   if (isText(v.triedAgainAt)) work.triedAgainAt = v.triedAgainAt
+  if (isRaw(v.queue) && typeof v.queue.out === 'boolean' && isText(v.queue.at)) work.queue = { out: v.queue.out, at: v.queue.at }
   return work
 }
 

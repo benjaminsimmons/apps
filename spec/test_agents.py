@@ -27,8 +27,7 @@ def no_real_calls(tmp_path, monkeypatch):
     monkeypatch.setattr(gemini, "post", lambda url, body, key: pytest.fail("Gemini was called"))
     monkeypatch.setattr(claude, "call", lambda args, cwd: pytest.fail("Claude was called"))
     monkeypatch.setattr(claude, "claude_bin", lambda: "/fake/claude")
-    monkeypatch.setattr(qwen.qwen_build, "ask", lambda messages: pytest.fail("Qwen was asked"))
-    monkeypatch.setattr(qwen.qwen_build, "build", lambda card: pytest.fail("Qwen built a card"))
+    monkeypatch.setattr(qwen.qwen_model, "ask", lambda messages: pytest.fail("Qwen was asked"))
 
 
 def job(role="review", prompt="Review this.", **more):
@@ -66,7 +65,7 @@ def fakes(monkeypatch):
         sent["claude"] = (args, cwd)
         return 0, claude_reply("Claude says fine."), ""
 
-    monkeypatch.setattr(qwen.qwen_build, "ask", ask)
+    monkeypatch.setattr(qwen.qwen_model, "ask", ask)
     monkeypatch.setattr(gemini, "post", post)
     monkeypatch.setattr(claude, "call", call)
     return sent
@@ -129,87 +128,11 @@ def test_a_result_passes_only_when_it_has_checks_and_every_one_passed():
     assert contract.result("x", job(), "", [contract.check("a", True)]).passed
 
 
-def test_a_job_without_a_prompt_sends_its_first_card(tmp_path):
-    card = tmp_path / "a.md"
-    card.write_text("# a card")
-    assert contract.prompt_of(job(prompt="", cards=[card, tmp_path / "b.md"])) == "# a card"
-    assert contract.prompt_of(job(prompt="Own words.", cards=[card])) == "Own words."
-
-
 # Qwen
 
-@pytest.fixture
-def builds(monkeypatch):
-    """Fakes running the checkout's own spec/qwen_build.py: {card name: exit code}, default 0; records each run."""
-    ran, codes = [], {}
-
-    def run_build(cards, folder):
-        names = [pathlib.Path(c).name for c in cards]
-        ran.append((", ".join(names), pathlib.Path(folder)))
-        return max(codes.get(n, 0) for n in names), f"APPLIED {', '.join(names)}'s exact code, 2s"
-    monkeypatch.setattr(qwen, "run_build", run_build)
-    return ran, codes
-
-
-def test_qwen_builds_the_card_in_the_jobs_checkout_and_reports_the_build_as_its_check(builds, tmp_path):
-    ran, _ = builds
-    result = agents.get("qwen").run(job(role="build", prompt="", cards=[tmp_path / "a.md"], folder=tmp_path))
-    assert ran == [("a.md", tmp_path)]
-    assert result.passed and "APPLIED" in result.output and "APPLIED" in result.checks[0]["output"]
-    assert result.cost["qwenMinutes"] >= 0 and result.log["minutes"] == result.cost["qwenMinutes"]
-
-
-def test_qwen_builds_every_card_together_in_one_build(builds, tmp_path):
-    """"Build queue: build all of a work order's cards, then run the tests once"."""
-    ran, codes = builds
-    cards = [tmp_path / n for n in ("a.md", "b.md", "c.md")]
-    result = agents.get("qwen").run(job(role="build", cards=cards, folder=tmp_path))
-    assert [name for name, _ in ran] == ["a.md, b.md, c.md"] and result.passed
-    assert [c["name"] for c in result.checks] == ["build a.md, b.md, c.md"]
-    codes["b.md"] = 1
-    assert not agents.get("qwen").run(job(role="build", cards=cards, folder=tmp_path)).passed
-
-
-def test_qwen_runs_the_runners_own_qwen_build_against_the_checkout_it_builds_in(monkeypatch, tmp_path):
-    """"Build queue: the runner stops copying its own scripts into each work branch": the runner's current
-    spec/qwen_build.py builds in the work order's checkout, named by APPS_CHECKOUT, so nothing is copied there."""
-    seen = {}
-
-    def fake_run(argv, cwd, env=None, **k):
-        seen.update(argv=argv, cwd=cwd, env=env or {})
-        return subprocess.CompletedProcess(argv, 0, "APPLIED", "")
-    monkeypatch.setattr(qwen.subprocess, "run", fake_run)
-    assert qwen.run_build(tmp_path / "spec/cards/a.md", tmp_path) == (0, "APPLIED")
-    runner_spec = pathlib.Path(qwen.__file__).resolve().parent.parent
-    assert seen["argv"][1:] == [str(runner_spec / "qwen_build.py"), str(tmp_path / "spec/cards/a.md")]
-    assert seen["cwd"] == tmp_path and seen["env"]["APPS_CHECKOUT"] == str(tmp_path)
-
-
-def test_qwens_tokens_for_a_build_come_from_the_runs_logged_in_its_checkout(monkeypatch, tmp_path):
-    log = tmp_path / "spec/runs.jsonl"
-    log.parent.mkdir()
-    log.write_text(json.dumps({"card": "a.md", "prompt_tokens": 999, "output_tokens": 1}) + "\n")   # an earlier build
-
-    def run_build(cards, folder):
-        with log.open("a") as f:
-            for name, tokens_in, tokens_out in (("a.md", 5655, 751), ("a.md", 100, 20), ("b.md", 7, 3)):
-                if name in [pathlib.Path(c).name for c in cards]:
-                    f.write(json.dumps({"card": name, "prompt_tokens": tokens_in, "output_tokens": tokens_out}) + "\n")
-        return 0, "built"
-    monkeypatch.setattr(qwen, "run_build", run_build)
-    result = agents.get("qwen").run(job(role="build", cards=[tmp_path / "a.md", tmp_path / "b.md"], folder=tmp_path))
-    assert result.cost["qwenTokens"] == 5655 + 751 + 100 + 20 + 10 and result.log["tokens"] == 6536
-
-
-@pytest.mark.parametrize("code, passed", [(0, True), (3, True), (1, False), (2, False)])
-def test_qwen_exit_codes_zero_and_kept_pass_and_the_rest_fail(builds, code, passed):
-    builds[1]["a.md"] = code
-    assert agents.get("qwen").run(job(role="fix", cards=["spec/cards/a.md"])).passed is passed
-
-
-def test_qwen_cannot_build_without_a_card():
+def test_qwen_cannot_build_without_a_brief():
     result = agents.get("qwen").run(job(role="build"))
-    assert not result.passed and "card" in result.output
+    assert not result.passed and "brief" in result.output
 
 
 def test_qwen_asks_the_model_with_the_prompt_for_other_roles(fakes):
@@ -221,7 +144,7 @@ def test_qwen_asks_the_model_with_the_prompt_for_other_roles(fakes):
 def test_qwen_unreachable_is_a_failed_result_not_an_exception(monkeypatch):
     def down(messages):
         raise urllib.error.URLError("connection refused")
-    monkeypatch.setattr(qwen.qwen_build, "ask", down)
+    monkeypatch.setattr(qwen.qwen_model, "ask", down)
     result = agents.get("qwen").run(job())
     assert not result.passed and "connection refused" in result.output
 
@@ -368,24 +291,13 @@ def allowed_tools(args):
 
 CHECKS = ["Bash(npx tsc:*)", "Bash(npx eslint:*)", "Bash(npx vitest:*)", "Bash(npm run build)",
           "Bash(python3 spec/provenance.py)"]
-CARD_BUILD = ["Bash(python3 spec/card_code.py:*)", "Bash(python3 spec/qwen_build.py:*)"]
 
 
-@pytest.mark.parametrize("role", ["cards", "test", "review"])
-def test_a_step_that_writes_a_document_may_run_exactly_the_check_commands_and_nothing_else(fakes, tmp_path, role):
+@pytest.mark.parametrize("role", ["cards", "build", "fix", "test", "review"])
+def test_every_step_may_run_exactly_the_check_commands_and_nothing_else(fakes, tmp_path, role):
     agents.get("claude").run(job(role=role, prompt="Review it.", folder=tmp_path))
     args, _ = fakes["claude"]
     assert allowed_tools(args) == CHECKS
-    assert args.count("--allowedTools") == 1 and "--dangerously-skip-permissions" not in args
-
-
-@pytest.mark.parametrize("role", ["build", "fix"])
-def test_a_build_or_fix_may_also_build_its_cards_through_the_card_commands(fakes, tmp_path, role):
-    """On 2026-12-23 a headless Claude build was refused `python3 spec/qwen_build.py` ("requires approval"), so it
-    could only edit src/ by hand, which provenance fails."""
-    agents.get("claude").run(job(role=role, prompt="Build it.", folder=tmp_path))
-    args, _ = fakes["claude"]
-    assert allowed_tools(args) == CHECKS + CARD_BUILD
     assert args.count("--allowedTools") == 1 and "--dangerously-skip-permissions" not in args
 
 

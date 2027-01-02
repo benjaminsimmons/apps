@@ -321,7 +321,7 @@ describe('Claude\'s tool and screenshots ("Planner: show Claude\'s screenshots o
     const d = start()
     const withTask = runCalls(d, [{ call: 'addTask', args: ['list', null, 'x'] }], NOW, newId)
     const id = withTask.tasks[0].id
-    const reviewed = runCalls(withTask, [{ call: 'submitDocument', args: [id, 'build review', 'Review', 'gemini'] }], NOW, newId)
+    const reviewed = runCalls(withTask, [{ call: 'submitDocument', args: [id, 'build review', '## Summary\nReview\n## Recommendation\nApprove\n## Check before you answer\nNone.\n## What was built\n- x\n## Details\nNone.', 'gemini'] }], NOW, newId)
     expect(() => prepare(exportJson(reviewed), null, [{ call: 'decide', args: [id, 'build review', 'approve', []] }], NOW, newId)).toThrow(COPY_ONLY)
   })
   it('set-work: the runner saves a work order with setWork, naming the task by its title, and the draft carries it', () => {

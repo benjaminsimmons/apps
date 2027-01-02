@@ -3,6 +3,7 @@
 import { useState, type JSX } from 'react'
 import type { PlannerData, Task } from '../planner/types.ts'
 import { canStart } from '../planner/startWork.ts'
+import { outOfQueue } from '../planner/outOfQueue.ts'
 
 export interface StartWorkButtonProps {
   task: Task
@@ -12,13 +13,14 @@ export interface StartWorkButtonProps {
   onStart: (taskIds: string[]) => boolean
 }
 
-/** Start work in Task details, for an open task with no work order; nothing otherwise. */
+/** Start work in Task details, for an open task with no work order, or one taken out of the queue; nothing otherwise. */
 export function StartWorkButton({ task, data, onStart }: StartWorkButtonProps): JSX.Element | null {
   const [failed, setFailed] = useState(false)
   if (!canStart(task, data)) return null
   return (
     <section className="start-work" aria-label="Start work">
-      <p>Start work writes a work order on this task, with who does each role from the Agents page. The runner picks it up.</p>
+      <p>{outOfQueue(task) ? 'This task is out of the build queue, so the agents leave it alone. Start work puts it back, and it carries on from where it was.'
+        : 'Start work writes a work order on this task, with who does each role from the Agents page. The runner picks it up.'}</p>
       <button type="button" onClick={() => setFailed(!onStart([task.id]))}>Start work</button>
       {failed && <p role="status">App Builder could not start work on this task.</p>}
     </section>

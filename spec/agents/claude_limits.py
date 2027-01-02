@@ -5,7 +5,7 @@ sets `claudeUsageLimit`, a percentage) and has not reset since, which moves ever
 refused request counts as high. The monthly cap plays no part. The stream gives no figure until a limit is close, so
 `poll` also asks `claude -p /usage`, which spends no tokens, at most every POLL_EVERY seconds. Claude also counts as
 running low once the weekly figure passes the day's allowance: the day of the week times DAY_SHARE, counted from the
-weekly reset (Wednesday is day 1), or the figure Ben set on the Agents page for today, until midnight.
+weekly reset, or the figure Ben set on the Agents page for today, until midnight.
 """
 
 import datetime, json, pathlib, re, subprocess
@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 USAGE = pathlib.Path.home() / "Library/Application Support/apps-runner/claude-usage.json"   # beside the runner log
 LIMIT = 0.8
 POLL_EVERY = 600
+A_RESET = 1799211600   # one of the weekly resets: every Wednesday at 05:00 UTC, 3 pm in Brisbane
 DAY_SHARE, WEEK = 14, 7 * 86400   # each day of the week may use 14% more of the weekly limit
 USAGE_LINES = {"five_hour": r"Current session: (\d+)% used.*?resets (\w{3} \d+) at (\d+(?::\d+)?[ap]m) \(([^)]+)\)",
                "seven_day": r"Current week \(all models\): (\d+)% used.*?resets (\w{3} \d+) at (\d+(?::\d+)?[ap]m) \(([^)]+)\)"}
@@ -105,16 +106,16 @@ def local_date(seconds):
 def day_allowance(settings, now, week_resets_at=None):
     """The percentage of the weekly limit Claude may have used by tonight: Ben's figure for today if he set one, else the
     day of the week times DAY_SHARE, counted from the week's start (its reset, a week before `week_resets_at`), or with no
-    reset known, Wednesday as day 1 ("Planner: allow Claude a share of its weekly limit each day")."""
+    reset known, the last Wednesday at 05:00 UTC ("Planner: allow Claude a share of its weekly limit each day")."""
     own = settings.get("claudeDayAllowance")
     if isinstance(own, dict) and own.get("date") == local_date(now).isoformat() and isinstance(own.get("percent"), int) \
             and 1 <= own["percent"] <= 100:
         return own["percent"]
     if isinstance(week_resets_at, (int, float)):
         start = week_resets_at - WEEK if week_resets_at > now else week_resets_at
-        day = (local_date(now) - local_date(start)).days + 1
     else:
-        day = (local_date(now).weekday() - 2) % 7 + 1   # Monday is 0, so Wednesday is day 1
+        start = now - (now - A_RESET) % WEEK
+    day = (local_date(now) - local_date(start)).days + 1
     return min(max(day, 1), 7) * DAY_SHARE
 
 

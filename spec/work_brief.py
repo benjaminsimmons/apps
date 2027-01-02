@@ -1,22 +1,21 @@
 """A work order built from a brief ("Build queue: Claude writes a short brief, Qwen builds with Qwen Code, and Claude
-reads the change"). The brief takes the place of the cards: it is sent as the cards document, starting "# Brief", so
-Planner shows and approves it as it does cards, and a work order that already has cards still builds from them. The
-builder finds the code itself, writes the tests, and changes files directly; every file under src/ it leaves is then
+reads the change"). The brief is the work order's document of type "cards", the name Planner's file has for what is
+written before a build; it starts "# Brief". The builder finds the code itself, writes the tests, and changes files directly; every file under src/ it leaves is then
 recorded in spec/runs.jsonl, so spec/provenance.py still proves nothing under src/ was changed outside a checked build.
 """
 
 import json, pathlib, re, subprocess, time
 
-import work_cards, work_decisions
+import brief_files, document_standards, work_decisions, work_order
 from build_helpers import file_hash, passing_versions
 
 HEADING = "# Brief"
-WORDS_ASKED, WORD_LIMIT = 500, 1000   # about a page is asked for; only one far longer is refused, since writing it again costs Claude's tokens
+WORDS_ASKED = 500   # about a page is asked for; only one far longer is refused (spec/document_standards.py)
 BUILDS = ("src/", "tests/", "e2e/", "public/")   # where a build may change files; any other only when the brief names it
 OUTSIDE = "only the brief's files changed"
 DIFF_LIMIT = 80000             # characters of the change the reviewer is shown
 
-FORMAT = f"""Write a brief, not cards: at most one page ({WORDS_ASKED} words), in plain words. Another agent builds from it. It
+FORMAT = f"""Write a brief: at most one page ({WORDS_ASKED} words), in plain words. Another agent builds from it. It
 can search and read the code, so give no code and no line-by-line steps. Start with exactly `{HEADING}: <what changes>`, then:
 
 ## Why
@@ -34,34 +33,33 @@ what must not change. If you would have to explain a case later, write it now.
 
 Read the code first, so each name and file is real. When the task changes saved data or its logic is easy to get wrong,
 write the tests too, after the brief: each under its own line `### File: tests/<name>.test.ts` (or `.test.tsx`), then its
-whole text between two lines that are just {work_cards.FENCE}. The builder cannot change those. Give no other file."""
+whole text between two lines that are just {brief_files.FENCE}. The builder cannot change those. Give no other file."""
 
 
 def is_brief(body):
     return (body or "").lstrip().startswith(HEADING)
 
 
-def wanted(task):
-    """True when the task's next cards round is a brief: it names no cards and has none written the older way."""
-    doc = work_decisions.latest_round(task, "cards")
-    return not work_cards.cards_of(task) and (doc is None or is_brief(doc["body"]))
-
-
 def of(task):
-    """The brief the task builds from, once it is approved or needs no approval; '' when it builds from cards."""
-    doc = work_cards.approved_document(task)
-    return doc["body"] if doc and is_brief(doc["body"]) else ""
+    """The brief the task builds from: the latest, once it is approved or needs no approval, and '' until then. A task
+    with none written this way (nobody writes briefs on the Agents page, or it is from before briefs) builds from its
+    own title and notes."""
+    doc = work_decisions.latest_round(task, "cards")
+    if doc and not (work_order.approved(task, "cards") or not work_order.cards_need_approval(task)):
+        return ""
+    return doc["body"] if doc and is_brief(doc["body"]) else \
+        f"{HEADING}: {task['title']}\n\n## What to build\n{task.get('notes') or 'What the title says.'}"
 
 
 def text_only(body):
     """The brief without the tests it gives."""
     lines = body.splitlines()
-    cut = next((i for i, line in enumerate(lines) if work_cards.FILE_LINE.match(line.strip())), len(lines))
+    cut = next((i for i, line in enumerate(lines) if brief_files.FILE_LINE.match(line.strip())), len(lines))
     return "\n".join(lines[:cut]).strip()
 
 
 def given_tests(body):
-    return [path for path, _ in work_cards.files_in(body)]
+    return [path for path, _ in brief_files.files_in(body)]
 
 
 def done_when(body):
@@ -71,12 +69,12 @@ def done_when(body):
 
 
 def check(body):
-    """The brief step's own check: a page or less, with its cases, and no file but tests."""
-    words = len(text_only(body).split())
-    refused = [p for p in given_tests(body) if not p.startswith(("tests/", "e2e/")) or not work_cards.allowed(p)]
-    why = (f"files a brief may not give: {', '.join(refused)}" if refused else
+    """Whether the builder can work from it: a page or less, with its cases, and no file but tests."""
+    refused = [p for p in given_tests(body) if not p.startswith(("tests/", "e2e/")) or not brief_files.allowed(p)]
+    why = (f"it does not start with `{HEADING}`" if not is_brief(body) else
+           f"files a brief may not give: {', '.join(refused)}" if refused else
            "no bullet under a line that is just `## Done when`" if not done_when(body) else
-           f"{words} words: a brief is at most {WORD_LIMIT}" if words > WORD_LIMIT else "")
+           document_standards.wrong("cards", body))
     return {"name": "the brief is a page with its cases", "passed": not why, "output": why}
 
 

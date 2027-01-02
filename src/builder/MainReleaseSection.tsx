@@ -8,7 +8,7 @@ export interface MainReleaseSectionProps {
   onApprove: () => boolean
 }
 
-export function MainReleaseSection({ release: { queued, held, fixing, stopped, approved }, onApprove }: MainReleaseSectionProps): JSX.Element {
+export function MainReleaseSection({ release: { queued, held, fixing, stopped, out, approved }, onApprove }: MainReleaseSectionProps): JSX.Element {
   const are = (titles: string[]) => titles.join(', ') + (titles.length === 1 ? ' is' : ' are')
   return (
     <section aria-labelledby="waiting-main">
@@ -18,7 +18,8 @@ export function MainReleaseSection({ release: { queued, held, fixing, stopped, a
         {held.length > 0 && <p>{'Held: ' + are(held) + ' on the test site for your review. Approve or send ' + (held.length === 1 ? 'it' : 'them') + ' back first.'}</p>}
         {fixing.length > 0 && <p>{'Held: ' + are(fixing) + ' being fixed or checked. Nothing for you to do: ' + (fixing.length === 1 ? 'it comes' : 'they come') + ' back to Work to approve when ready.'}</p>}
         {stopped.length > 0 && <p>{'Held: ' + are(stopped) + ' stopped. Press Try again under Stopped.'}</p>}
-        {held.length > 0 || fixing.length > 0 || stopped.length > 0 ? null
+        {out.length > 0 && <p>{'Held: ' + are(out) + ' out of the queue and not finished. Press Start work under Taken out of the queue.'}</p>}
+        {held.length > 0 || fixing.length > 0 || stopped.length > 0 || out.length > 0 ? null
           : approved ? <p>Approved: the runner releases it to main on its next pass.</p>
             : <button type="button" onClick={() => onApprove()}>Approve the release to main</button>}
       </>}

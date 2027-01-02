@@ -1,0 +1,105 @@
+How to use Menu planner
+
+This file is the whole video: what is said and what is done on the screen, in order. Change it, then run
+  npm run build && npm run training-video -- menu-planner
+Everything above the first line that starts with "date:" is only a note.
+
+  # Words        starts a chapter; it shows beside the captions and in YouTube's list of chapters
+                 (YouTube needs each to last at least ten seconds)
+  say: words     is spoken, and shown as the caption; the lines under it happen while it is said
+  card: big | small   a full-screen card, until the next thing happens
+  open: page     goes to a page of the app, such as menu/shopping
+  press: name    presses the button, link or heading with that name
+  tick: name     ticks a box
+  type: box = words       types into a box
+  choose: box = option    picks from a drop-down
+  show: words    puts a ring around those words
+  meals: file    puts made-up meals in, from a file beside this one
+  wait: seconds  holds the picture still
+A name that ends in ... matches anything that starts that way.
+
+date: 2027-02-06 10:00
+
+card: Menu planner | Plan the week's meals and shop from one list
+say: Menu planner helps you choose the week's meals, and writes the shopping list for you.
+say: It's free, it needs no account, and it works on your phone or your computer.
+
+# Add your meals
+open: menu/meals
+say: Start on the Meals page. Type the name of a meal you like to cook, then press Add meal.
+type: New meal = Spaghetti bolognese
+press: Add meal
+say: Next, add what it needs: the ingredient, how much, the shop you buy it at, and its aisle.
+type: Ingredient = Beef mince
+type: Amount = 500 g
+type: Shop = ALDI
+choose: Aisle = Meat
+press: Add ingredient
+say: Do the same for each ingredient. You only do this once for each meal.
+type: Ingredient = Pasta
+type: Amount = 400 g
+choose: Aisle = Pantry
+press: Add ingredient
+open: menu/meals
+say: If the recipe is on a web page, copy it, and bring it in here instead of typing it.
+show: Bring in a recipe from a web page
+meals: menu-planner-meals.txt
+open: menu/meals
+say: Here are some more made-up meals, so there is something to choose from.
+
+# Pick the week
+open: menu/pick
+say: On Pick meals, tick what you would like this week.
+tick: Beef tacos
+tick: Chicken stir-fry
+say: Or press Pick a varied week. It keeps what you ticked, and fills the other days with a mix.
+press: Pick a varied week
+say: To plan further ahead, press Next week at the top, and pick meals for that one too.
+show: Next week...
+
+open: menu
+say: This week shows a meal for every day. Earlier and Later move a meal to another day.
+press: Move Beef tacos later
+
+# Shop from one list
+open: menu/shopping
+say: The shopping list is already written. It is sorted by shop, then by aisle, for every meal you picked.
+show: Meat
+say: Tick what you have at home, or what you have put in the trolley. It moves to the bottom.
+tick: Have Beef mince
+say: Add anything else you need, such as milk.
+type: Add an item = Milk
+press: Add to list
+
+# Eat food before it goes off
+open: menu/dates
+say: When the shopping is put away, open Best-before dates. Say the dates out loud, or type them.
+type: Foods and their dates = chicken breast 7 Feb, beef mince 9 Feb
+press: Read the dates
+open: menu
+say: This week now shows each date, and marks a meal that is planned for after its food goes off.
+show: Past its best-before by then
+say: Press Sort by best-before dates, and the food that goes off first is eaten first.
+press: Sort by best-before dates
+wait: 1
+
+# Use a good week again
+open: menu/pick
+say: If a week works well, save it under a name, and use it again whenever you like.
+press: Saved weeks
+type: Save this week's meals as = Easy week
+press: Save week
+say: Later, choose a week at the top, open Saved weeks, and press Use. All its meals are picked for you.
+press: Next week...
+press: Use Easy week for next week
+
+# On your phone, and with someone else
+open: menu/settings
+say: In Settings, choose Google Drive to have the same meals on your phone and your computer.
+show: Use Google Drive
+say: You can then share the week and its shopping list with someone you live with.
+wait: 1
+
+card: Menu planner | Open it at benjaminsimmons.github.io/apps
+say: That's Menu planner. The user guide in the menu covers everything else. Happy cooking.
+wait: 1

@@ -3,6 +3,47 @@
   "releases": [
     {
       "edition": "test",
+      "build": 2640,
+      "time": "2027-01-02T05:18:33+10:00",
+      "versions": {
+        "builder": "1.7.0",
+        "platform": "1.23.0"
+      },
+      "changes": [
+        {
+          "app": "builder",
+          "text": "A started task has a button that takes it out of the build queue, and the rest carries on. Start work puts it back.",
+          "task": "App Builder: take one task out of the build queue without stopping the rest"
+        },
+        {
+          "app": "builder",
+          "text": "The steps are named for what they do now: writing the brief, then writing the code. The old spec cards are gone from the queue.",
+          "task": "Build queue: remove the old spec cards and the code that builds from them"
+        },
+        {
+          "app": "builder",
+          "text": "The Agents page counts the days of Claude's week from when it really starts again, and says where its use is read from.",
+          "task": "Planner: on Wednesday before the weekly reset, the Agents page shows day 1 where the runner counts day 7"
+        },
+        {
+          "app": "builder",
+          "text": "A brief, plan, review or other document that is too long or missing a heading is sent back to be written again before it reaches you.",
+          "task": "Planner: document standards checked before a document is offered"
+        },
+        {
+          "app": "platform",
+          "text": "A line on What changed links to the task it finished, if that task is in your Planner.",
+          "task": "Planner: release notes link to their tasks"
+        },
+        {
+          "app": "platform",
+          "text": "In Google Drive, the files Qwen and Gemini suggest Planner changes in are named like Claude's.",
+          "task": "Planner: back up and name every agent's copy like Claude's"
+        }
+      ]
+    },
+    {
+      "edition": "test",
       "build": 2625,
       "time": "2027-01-01T21:56:44+10:00",
       "versions": {

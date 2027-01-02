@@ -21,7 +21,8 @@ def no_key_in_the_environment(monkeypatch):
 
 class Rig:
     def __init__(self, tmp_path, key=FAKE_KEY, checkout_exists=False):
-        self.home, self.ran = tmp_path / "home", []
+        self.home, self.ran, self.slept = tmp_path / "home", [], []
+        self.loaded, self.stopping, self.refuse = set(), 0, 0   # launchctl's jobs; checks a job takes to go; loads refused
         self.repo = self.home / "dev/apps"
         self.repo.mkdir(parents=True)
         if key:
@@ -31,7 +32,27 @@ class Rig:
 
     def run(self, argv, cwd=None):
         self.ran.append(argv)
+        if argv[0] != "launchctl":
+            return 0, ""
+        label = pathlib.Path(argv[-1]).name.removesuffix(".plist")
+        if argv[1] == "print":
+            if label in self.loaded and self.stopping > 0:
+                self.stopping -= 1
+                if self.stopping == 0:
+                    self.loaded.discard(label)
+                return 0, ""
+            return (0 if label in self.loaded else 113), ""
+        if argv[1] == "bootout" and self.stopping == 0:
+            self.loaded.discard(label)
+        if argv[1] == "bootstrap":
+            if label in self.loaded or self.refuse > 0:
+                self.refuse -= 1
+                return 5, "Bootstrap failed: 5: Input/output error"
+            self.loaded.add(label)
         return 0, ""
+
+    def install(self):
+        return la.install(self.places(), PLANNER, run=self.run, sleep=self.slept.append)
 
     def places(self):
         return la.Places(home=self.home, repo=self.repo, python="/usr/bin/python3", uid=501)
@@ -86,6 +107,30 @@ def test_installing_again_moves_the_checkout_to_the_latest_integration_and_reloa
     assert not any(a[3:5] == ["worktree", "add"] for a in rig.ran)
     boot_out = rig.ran.index(["launchctl", "bootout", "gui/501/apps.work-runner"])
     assert boot_out < rig.ran.index(["launchctl", "bootstrap", "gui/501", str(rig.home / "Library/LaunchAgents/apps.work-runner.plist")])
+
+
+def test_it_waits_for_the_old_job_to_stop_before_loading_it_again(tmp_path):
+    """On 2026-12-25 macOS had not let go of the runner yet, refused to load it, and the runner stayed off."""
+    rig = Rig(tmp_path, checkout_exists=True)
+    rig.loaded, rig.stopping = {"apps.work-runner"}, 4
+    said = rig.install()
+    assert rig.loaded == set(la.LABELS) and len(rig.slept) == 4
+    assert [line.split(",")[0] for line in said[-2:]] == [f"loaded {label}" for label in la.LABELS]
+
+
+def test_a_refused_load_is_tried_again(tmp_path):
+    rig = Rig(tmp_path)
+    rig.refuse = 2
+    rig.install()
+    assert rig.loaded == set(la.LABELS)
+
+
+def test_a_job_that_never_loads_is_named_as_off_and_the_other_still_loads(tmp_path):
+    rig = Rig(tmp_path)
+    rig.refuse = la.LOAD_TRIES
+    said = rig.install()
+    assert said[-2].startswith("failed to load apps.work-runner, so it is off: Bootstrap failed")
+    assert said[-1].startswith("loaded apps.planner-watch")
 
 
 def test_install_refuses_without_a_gemini_key_and_writes_nothing(tmp_path, monkeypatch):

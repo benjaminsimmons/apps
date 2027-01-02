@@ -7,7 +7,7 @@ import { setCoding } from '../src/planner/codingSetting.ts'
 import { sampleData, sampleTask } from './planner-fixtures.ts'
 import { onTestTask, step, work } from './planner-work-fixtures.ts'
 
-const props = (data: BuilderWaitingPageProps['data']): BuilderWaitingPageProps => ({ data, onOpen: vi.fn(), onApproveMainRelease: vi.fn(() => true), onApprove: vi.fn(() => true), onAskForChanges: vi.fn(() => true), onTryAgain: vi.fn(() => true) })
+const props = (data: BuilderWaitingPageProps['data']): BuilderWaitingPageProps => ({ data, onOpen: vi.fn(), onApproveMainRelease: vi.fn(() => true), onApprove: vi.fn(() => true), onAskForChanges: vi.fn(() => true), onTryAgain: vi.fn(() => true), onTakeOut: vi.fn(() => true), onStart: vi.fn(() => true) })
 
 describe('BuilderWaitingPage', () => {
   it('work: a build on the test site shows once under Work to approve, even with the older waiting field set too ("Planner: a task shows once on Waiting for Ben")', () => {
@@ -42,14 +42,25 @@ describe('BuilderWaitingPage', () => {
     expect(p.onTryAgain).toHaveBeenCalledWith('s')
     expect(screen.getByRole('region', { name: 'Being worked on (0)' })).toBeTruthy()
   })
+  it('taken out ("App Builder: take one task out of the build queue without stopping the rest"): a task under way has a button that takes it out, and one taken out has Start work', async () => {
+    const going = sampleTask('g', 'tasks', { title: 'Shed', work: work() })
+    const held = sampleTask('h', 'tasks', { title: 'Gate', work: { ...work(), queue: { out: true, at: '2027-03-05T10:00:00.000Z' } } })
+    const p = props(sampleData([going, held]))
+    render(<BuilderWaitingPage {...p} />)
+    expect(screen.getByText('No work is waiting for you.')).toBeTruthy()
+    await userEvent.click(within(screen.getByRole('region', { name: 'Being worked on (1)' })).getByRole('button', { name: 'Take out of the queue: Shed' }))
+    expect(p.onTakeOut).toHaveBeenCalledWith('g')
+    await userEvent.click(within(screen.getByRole('region', { name: 'Taken out of the queue (1)' })).getByRole('button', { name: 'Start work: Gate' }))
+    expect(p.onStart).toHaveBeenCalledWith(['h'])
+  })
   it('working ("App Builder: Waiting for you shows what is being worked on now"): a started task shows its step, its agent and its last step, and is not counted as waiting', async () => {
     const going = sampleTask('g', 'tasks', { title: 'Shed', work: work({ roles: { cards: 'claude', build: 'qwen' }, steps: [step('cards', 'claude')], documents: [{ type: 'cards', round: 1, body: '# Brief', submittedAt: '2027-03-05T10:00:00.000Z', by: 'claude' }] }) })
     const p = props(sampleData([going]))
     render(<BuilderWaitingPage {...p} />)
     expect(screen.getByText('No work is waiting for you.')).toBeTruthy()
     const row = within(screen.getByRole('region', { name: 'Being worked on (1)' })).getByRole('article', { name: 'Shed' })
-    expect(within(row).getByText('Typing the code, by Qwen')).toBeTruthy()
-    expect(within(row).getByText(/^Last step: Cards and tests, by Claude, finished, .*Mar.*\.$/)).toBeTruthy()
+    expect(within(row).getByText('Writing the code, by Qwen')).toBeTruthy()
+    expect(within(row).getByText(/^Last step: Writing the brief, by Claude, finished, .*Mar.*\.$/)).toBeTruthy()
     await userEvent.click(within(row).getByRole('button', { name: 'Shed' }))
     expect(p.onOpen).toHaveBeenCalledWith('g')
   })

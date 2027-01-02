@@ -70,7 +70,7 @@ def entry_for(changelog, released, build, time):
     """One change log entry for (task, targets) pairs released together: each line the targets change, one step up,
     and each task's change line once, under the app it is for."""
     found = versions(changelog, [t for _, targets in released for t in targets])
-    changes = [{"app": app_of(task, targets), "text": change_text(task)} for task, targets in released if targets]
+    changes = [{"app": app_of(task, targets), "text": change_text(task), "task": task["title"]} for task, targets in released if targets]
     return {"edition": "test", "build": build, "time": time, "versions": found, "changes": changes}
 
 
@@ -105,11 +105,6 @@ def checks(browser=True):
              ("build", ["npm", "run", "build"]), ("unit tests", ["npx", "vitest", "run"]),
              ("runner tests", [sys.executable, "-m", "pytest", "spec", "-q"])]
     return found + ([("browser tests", ["npx", "playwright", "test"])] if browser else [])
-
-
-def unbuilt(cards, state, up_to_date):
-    """The work order's cards the build queue would build again: not recorded as built from their current text."""
-    return [c for c in cards if not up_to_date(c, state.get(c, {}))]
 
 
 def publish(branch, title, build, lines, titles=None, review=False):

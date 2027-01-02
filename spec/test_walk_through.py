@@ -7,7 +7,7 @@ import pytest
 import walk_shots, walk_through, work_attachments, work_brief, work_prompts, work_take
 from agents import contract, gemini
 
-TEXT = "## What to open\nThe plans page.\n## What to do\n1. Press Delete.\n## What you should see\n- No plan is left.\n\nCards checked: a"
+TEXT = "## What to open\nThe plans page.\n## What to do\n1. Press Delete.\n## What you should see\n- No plan is left."
 TASK = {"id": "t", "title": "Planner: delete a plan/now", "work": {"steps": [], "checks": []}}
 
 

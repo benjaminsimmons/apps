@@ -58,4 +58,14 @@ describe('ChangeLogPage', () => {
     expect(container.querySelector('p.empty')?.textContent).toBe(CHANGES_NONE)
     expect(headings(container)).toEqual([])
   })
+  it('task-links ("Planner: release notes link to their tasks"): a change links to its task only for the person who has that task', () => {
+    const one: Release[] = [{ edition: 'test', build: 9, time: at(3, 9, 5), versions: { planner: '1.0.0' }, changes: [
+      { app: 'planner', text: 'Copy a list.', task: 'Planner: copy a list' }, { app: 'planner', text: 'Theirs.', task: 'Not in this Planner' }, { app: 'planner', text: 'Plain.' }] }]
+    const { container, unmount } = render(<ChangeLogPage test={true} releases={one} taskLinks={new Map([['Planner: copy a list', '#/builder?task=a']])} />)
+    expect(screen.getByRole('link', { name: 'Task: Planner: copy a list' }).getAttribute('href')).toBe('#/builder?task=a')
+    expect(container.querySelectorAll('main > section li a')).toHaveLength(1)
+    unmount()
+    const plain = render(<ChangeLogPage test={true} releases={one} />)
+    expect(plain.container.querySelectorAll('main > section li a')).toHaveLength(0)
+  })
 })
